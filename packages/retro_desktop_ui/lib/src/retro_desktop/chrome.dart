@@ -310,12 +310,17 @@ class _MenuBar extends StatelessWidget {
                   if (end.isNotEmpty)
                     SizedBox(
                       height: room,
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: end,
+                      // No scrollbar over the controls, as over a strip of tabs.
+                      child: ScrollConfiguration(
+                        behavior: ScrollConfiguration.of(context)
+                            .copyWith(scrollbars: false),
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: end,
+                          ),
                         ),
                       ),
                     ),
@@ -617,57 +622,61 @@ class RetroDesktopDeskStrip extends StatelessWidget {
         style: style,
         scale: RetroDesktopSurfaceScale.surface,
         padding: EdgeInsets.zero,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: RetroDesktopSpacing.px,
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: 25 * t.density.vertical),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final m in items)
-                    RetroDesktopPixelPaint(
-                      painter: _ModulePainter(c),
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          9,
-                          0,
-                          11,
-                          0,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (m.icon != null) ...[
-                              retroDesktopGlyph(
-                                m.icon,
-                                size: 14,
-                                color: m.highlighted
-                                    ? c.highlight
-                                    : c.textSecondary,
+        // No scrollbar over the controls, as over a strip of tabs.
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: RetroDesktopSpacing.px,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: 25 * t.density.vertical),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final m in items)
+                      RetroDesktopPixelPaint(
+                        painter: _ModulePainter(c),
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            9,
+                            0,
+                            11,
+                            0,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (m.icon != null) ...[
+                                retroDesktopGlyph(
+                                  m.icon,
+                                  size: 14,
+                                  color: m.highlighted
+                                      ? c.highlight
+                                      : c.textSecondary,
+                                ),
+                                const SizedBox(width: RetroDesktopSpacing.s6),
+                              ],
+                              Text(
+                                m.text,
+                                style: t.textTheme.chrome,
+                                maxLines: 1,
+                                softWrap: false,
                               ),
-                              const SizedBox(width: RetroDesktopSpacing.s6),
                             ],
-                            Text(
-                              m.text,
-                              style: t.textTheme.chrome,
-                              maxLines: 1,
-                              softWrap: false,
-                            ),
-                          ],
+                          ),
                         ),
                       ),
+                    SizedBox(
+                      width: 13,
+                      child: RetroDesktopPixelPaint(
+                        painter: _GripPainter(c, width: 5),
+                      ),
                     ),
-                  SizedBox(
-                    width: 13,
-                    child: RetroDesktopPixelPaint(
-                      painter: _GripPainter(c, width: 5),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

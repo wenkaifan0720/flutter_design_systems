@@ -327,7 +327,13 @@ class ClayButtonSurface extends StatelessWidget {
       child: ConstrainedBox(
         constraints: clayBox(
           layered,
-          layered.minimumSize ?? Size(theme.controlHeight, theme.controlHeight),
+          Size(
+            layered.minimumSize?.width ?? theme.controlHeight,
+            clayGrownHeight(
+              context,
+              layered.minimumSize?.height ?? theme.controlHeight,
+            ),
+          ),
         ),
         child: AnimatedClaySurface(
           decoration: face,
@@ -365,7 +371,10 @@ class ClayButtonSurface extends StatelessWidget {
           layered,
           Size(
             layered.minimumSize?.width ?? 0,
-            layered.minimumSize?.height ?? theme.controlHeight,
+            clayGrownHeight(
+              context,
+              layered.minimumSize?.height ?? theme.controlHeight,
+            ),
           ),
         ),
         child: ClayPressDepth(

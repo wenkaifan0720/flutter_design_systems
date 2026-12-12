@@ -1103,6 +1103,16 @@ Widget brutalTapTarget(
   );
 }
 
+/// How tall a control [height] tall stands at the reader's text size: every
+/// control grows by the body line, so a field, a select and a button side by
+/// side stay one height and large text stays clear of their rules.
+double brutalGrownHeight(BuildContext context, double height) =>
+    RawControlBox.grownHeight(
+      context,
+      height,
+      BrutalTheme.of(context).textTheme.body,
+    );
+
 /// The cursor a part's style layers ask for, state by state: null when no
 /// layer sets one, so the part keeps its own (a hand over what presses).
 MouseCursor? brutalCursor(List<RawStyle?> layers) {

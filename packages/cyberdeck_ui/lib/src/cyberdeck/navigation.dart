@@ -1719,7 +1719,7 @@ class CyberdeckTabBar extends StatefulWidget {
 }
 
 class _CyberdeckTabBarState extends State<CyberdeckTabBar>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late RawTabController _controller = _make();
   static const double _cueWidth = 44;
   bool _canScrollStart = false;

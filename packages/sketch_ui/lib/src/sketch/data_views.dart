@@ -1245,20 +1245,9 @@ void _paintFoot(
         math.max(0.0, to - texts[i].width),
       ),
   ];
-  bool clear(int stride) {
-    for (var i = stride; i < names.length; i += stride) {
-      final (a, b) = lefts[i - stride] <= lefts[i]
-          ? (i - stride, i)
-          : (i, i - stride);
-      if (lefts[a] + texts[a].width + gap > lefts[b]) return false;
-    }
-    return true;
-  }
-
-  var stride = 1;
-  while (!clear(stride)) {
-    stride++;
-  }
+  final stride = RawScaleTick.labelStep([
+    for (final (i, left) in lefts.indexed) (left, left + texts[i].width),
+  ], gap: gap);
   for (var i = 0; i < names.length; i += stride) {
     texts[i].paint(canvas, Offset(lefts[i], top));
   }
@@ -1657,6 +1646,10 @@ class _SketchDataInk {
 
   double tickLength({required bool major}) => major ? 16 : 8;
 
+  // How far down the scale its numbers start: past the indicator's foot, so it
+  // never stands on the number it picks.
+  double get numberTop => 24;
+
   // A tick: a short pencil stroke, the numbered ones heavier.
   void paintTick(
     Canvas canvas,
@@ -1684,7 +1677,7 @@ class _SketchDataInk {
     _line(
       0x6964,
       Offset(scale.center.dx, scale.top + 1),
-      Offset(scale.center.dx, scale.top + 24),
+      Offset(scale.center.dx, scale.top + 21),
       wobble: .6,
     ),
     _pencil(error ? c.danger : c.accent, 3),

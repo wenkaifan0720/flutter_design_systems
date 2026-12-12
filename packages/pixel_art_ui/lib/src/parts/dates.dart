@@ -588,8 +588,11 @@ class _PickerWell extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
+                    // A value takes the lines it needs, so a date never loses
+                    // its time or its end; a hint keeps to one.
                     child: pixelLabel(
                       Text(text ?? hint ?? ''),
+                      maxLines: text == null ? 1 : null,
                       style: look.text(theme.textTheme.body),
                       color: disabled
                           ? c.textFaint

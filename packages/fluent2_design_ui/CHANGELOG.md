@@ -74,6 +74,21 @@
   before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
   again as the font arrives, once, and nothing is added to other frames.
 - On a desktop, a `Fluent2TabList` longer than its room draws no scrollbar over its labels.
+- In light mode a chosen list row, tree item, table row, destination, page number, subtle toggle button or subtle card
+  is darker than one under the pointer on the page too, where the two had the same fill. On a white card it is Fluent's
+  `subtleBackgroundSelected`, as before.
+- A `Fluent2TabList` that scrolls opens with the chosen tab in view, and keeps it there in a window made narrower.
+  Choosing a tab scrolls the row alone; it scrolled the page round it too.
+- Buttons (toggle, menu and split ones too), segmented controls and the frame every field stands in grow with the
+  reader's text. They kept close to their own height while the text doubled, so at 200% a tall letter lost its top or
+  its tail, and an Arabic one the dots that tell it from another. Each takes the room its line gains, so the controls
+  of a row stay one height, and at the normal text size each is as tall as it was. A button of an icon alone keeps its
+  size.
+- A `Fluent2Tour` step with more words than the window has room for scrolls them in its card, with Back and Next
+  always in reach under them; they left the card, and on a phone on its side the window. Each step opens at the top of
+  its words.
+- Where the labels along the foot of a `Fluent2Scatter` don't all fit, every second or every third stands, one step
+  all along; they were left out unevenly.
 
 ## 5.1.0
 

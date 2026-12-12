@@ -456,7 +456,9 @@ class ComicSplitButton extends StatelessWidget {
     final outer = comicPartShape(t, look, RawCorner.small);
     final rim = comicFilledBorderSide(t, look, c.nightLine);
     final inner = comicInsetShape(outer, rim.width + 3);
-    final height = t.density.height(48);
+    final side = t.density.height(48);
+    // Taller as its words grow with the reader's text size, as an act is.
+    final height = RawControlBox.grownHeight(context, side, t.type.body);
     return comicSized(
       look,
       RawSplitButton(
@@ -489,7 +491,7 @@ class ComicSplitButton extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  main,
+                  Flexible(child: main),
                   Container(width: rim.width, color: rim.color),
                   toggle,
                 ],
@@ -503,7 +505,7 @@ class ComicSplitButton extends StatelessWidget {
           final face = ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: math.max(height, comicTargetOf(context)),
-              minWidth: math.max(height - 4, comicTargetOf(context)),
+              minWidth: math.max(side - 4, comicTargetOf(context)),
             ),
             child: Padding(
               padding: EdgeInsets.all(rim.width + 3),
@@ -528,8 +530,10 @@ class ComicSplitButton extends StatelessWidget {
                               t.type.button
                                   .merge(look.textStyle)
                                   .copyWith(color: ink),
-                              maxLines: 1,
-                              softWrap: false,
+                              // A second line where one can't hold them, as
+                              // an act's words take.
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
                             ),
                           )
                         : ComicGlyph(

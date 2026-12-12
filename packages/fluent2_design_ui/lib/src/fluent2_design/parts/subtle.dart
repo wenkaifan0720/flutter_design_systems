@@ -4,10 +4,11 @@ import '../theme.dart';
 
 /// A part's fill under the pointer, under a press or chosen, where the part
 /// may stand on the page itself ([token] is one of Fluent's light steps: a
-/// subtle part's `subtleBackgroundHover` and `subtleBackgroundPressed`, a
+/// subtle part's `subtleBackgroundHover`, `…Pressed` and `…Selected`, a
 /// calendar day's `brandBackgroundInvertedHover`, `…Pressed` and
 /// `…Selected`): in light mode the step the token is from white, laid over
-/// whatever stands under the part (#F5F5F5 is 4% black, #E0E0E0 12%). On a
+/// whatever stands under the part (#F5F5F5 is 4% black, #EBEBEB 8%, #E0E0E0
+/// 12%), so the three stay apart on every ground. On a
 /// card that is Fluent's colour itself; on the page, #F5F5F5 too on the web,
 /// it is the same step darker, where the token would not show at all. In
 /// dark mode the token.

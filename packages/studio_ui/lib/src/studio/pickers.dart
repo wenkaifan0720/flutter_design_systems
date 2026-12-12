@@ -598,7 +598,13 @@ class _PickerWindow extends StatelessWidget {
           ),
         );
         return ConstrainedBox(
-          constraints: BoxConstraints(minHeight: theme.controlHeight),
+          constraints: BoxConstraints(
+            minHeight: RawControlBox.grownHeight(
+              context,
+              theme.controlHeight,
+              theme.textTheme.body,
+            ),
+          ),
           // Focused, the window glows from inside: no ring round it.
           child: StudioFocusLight(
             edge: c.focusRing.withValues(alpha: 0),
@@ -796,7 +802,13 @@ _segmentWindow(
         ),
       );
       final glass = ConstrainedBox(
-        constraints: BoxConstraints(minHeight: theme.controlHeight),
+        constraints: BoxConstraints(
+          minHeight: RawControlBox.grownHeight(
+            context,
+            theme.controlHeight,
+            theme.textTheme.body,
+          ),
+        ),
         // Focused, the window glows from inside: no ring round it.
         child: StudioFocusLight(
           edge: c.focusRing.withValues(alpha: 0),
@@ -848,7 +860,11 @@ _segmentWindow(
       return ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: touch.width * 0.75,
-          minHeight: theme.controlHeight,
+          minHeight: RawControlBox.grownHeight(
+            context,
+            theme.controlHeight,
+            theme.textTheme.body,
+          ),
         ),
         child: Center(
           widthFactor: 1,

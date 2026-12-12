@@ -428,7 +428,7 @@ class Fluent2Card extends StatelessWidget {
       ),
       Fluent2CardAppearance.subtle => _CardFace(
         on
-            ? fluent2Step(t, c.subtleBackgroundSelected)
+            ? fluent2SubtleStep(t, c.subtleBackgroundSelected)
             : press.pick(
                 c.subtleBackground,
                 fluent2SubtleStep(t, c.subtleBackgroundHover),

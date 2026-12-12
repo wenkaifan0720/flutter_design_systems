@@ -95,14 +95,12 @@ class BrutalButtonGroup extends StatelessWidget {
     final strip = RawStyleOf(layers, const {});
     // The strip's height, and its width as long as its cells, as its
     // style's sizes hold them.
-    final box = strip.boxOf(
-      BoxConstraints.tightFor(
-        height: strip.minimumSize?.height ?? theme.controlHeight,
-      ),
-    );
-    final height = box.constrainHeight(
+    final grown = brutalGrownHeight(
+      context,
       strip.minimumSize?.height ?? theme.controlHeight,
     );
+    final box = strip.boxOf(BoxConstraints.tightFor(height: grown));
+    final height = box.constrainHeight(grown);
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: _maxTextScale,
       child: RawToolbar(
@@ -127,26 +125,31 @@ class BrutalButtonGroup extends StatelessWidget {
               ),
               // Too wide for its room (at large text), the cells scroll inside
               // the frame.
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (i, item) in items.indexed) ...[
-                      if (i > 0)
-                        SizedBox(
-                          width: theme.borderWidth,
-                          child: ColoredBox(
-                            color:
-                                strip.side?.color ??
-                                strip.sideColor ??
-                                theme.ruleColor,
+              // No scrollbar over the cells, as over a strip of tabs.
+              child: ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context)
+                    .copyWith(scrollbars: false),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, item) in items.indexed) ...[
+                        if (i > 0)
+                          SizedBox(
+                            width: theme.borderWidth,
+                            child: ColoredBox(
+                              color:
+                                  strip.side?.color ??
+                                  strip.sideColor ??
+                                  theme.ruleColor,
+                            ),
                           ),
-                        ),
-                      _cell(context, theme, item, height, layers),
+                        _cell(context, theme, item, height, layers),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -334,14 +337,12 @@ class BrutalToggleGroup<T> extends StatelessWidget {
     final rule = strip.ruleColor(c) ?? (enabled ? c.foreground : c.disabled);
     // The strip's height, and its width as long as its cells, as its
     // style's sizes hold them.
-    final box = strip.boxOf(
-      BoxConstraints.tightFor(
-        height: strip.minimumSize?.height ?? theme.controlHeight,
-      ),
-    );
-    final height = box.constrainHeight(
+    final grown = brutalGrownHeight(
+      context,
       strip.minimumSize?.height ?? theme.controlHeight,
     );
+    final box = strip.boxOf(BoxConstraints.tightFor(height: grown));
+    final height = box.constrainHeight(grown);
     return Align(
       alignment: AlignmentDirectional.centerStart,
       widthFactor: 1,
@@ -369,21 +370,26 @@ class BrutalToggleGroup<T> extends StatelessWidget {
             minimumSize: Size.zero,
             // Too wide for its room (at large text), the cells scroll inside
             // the frame.
-            layoutBuilder: (context, items) => SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, item) in items.indexed) ...[
-                    if (i > 0)
-                      SizedBox(
-                        width: theme.borderWidth,
-                        child: ColoredBox(color: rule),
-                      ),
-                    item,
+            // No scrollbar over the cells, as over a strip of tabs.
+            layoutBuilder: (context, items) => ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context)
+                  .copyWith(scrollbars: false),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, item) in items.indexed) ...[
+                      if (i > 0)
+                        SizedBox(
+                          width: theme.borderWidth,
+                          child: ColoredBox(color: rule),
+                        ),
+                      item,
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
             itemBuilder: (context, value, states) {

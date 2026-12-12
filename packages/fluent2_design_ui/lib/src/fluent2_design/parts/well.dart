@@ -99,10 +99,10 @@ Color fluent2WellDisabled(Fluent2ThemeData t) {
 
 /// Fluent's grey [token] as the part draws it: the token itself. On a
 /// tinted background ([fluent2OnTintedBackground]) in light mode Fluent's greys (a disabled
-/// fill #F0F0F0, a disabled stroke or a divider #E0E0E0, a selected row
-/// #EBEBEB) are laid as the same step of text colour over whatever stands under them
-/// (#E0E0E0 is 12% black): Fluent's grey on a card and the same step darker
-/// on the page. In dark mode, and for a colour that is not a grey, the token.
+/// fill #F0F0F0, a disabled stroke or a divider #E0E0E0) are laid as the
+/// same step of text colour over whatever stands under them (#E0E0E0 is 12%
+/// black): Fluent's grey on a card and the same step darker on the page. In
+/// dark mode, and for a colour that is not a grey, the token.
 Color fluent2Step(Fluent2ThemeData t, Color token) {
   if (!fluent2OnTintedBackground(t)) return token;
   if (t.brightness == Brightness.dark || token.a < 1) return token;

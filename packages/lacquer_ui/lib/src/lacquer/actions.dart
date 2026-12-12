@@ -109,22 +109,27 @@ class LacquerButtonGroup extends StatelessWidget {
             shape: shape,
             textDirection: Directionality.of(context),
           ),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: IntrinsicHeight(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, item) in items.indexed) ...[
-                    if (i > 0) const _Rule(),
-                    _GroupButton(
-                      item: item,
-                      iconOnly: iconsOnly && item.icon != null,
-                      style: style,
-                    ),
+          // No scrollbar over the buttons, as over a strip of tabs.
+          child: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: false),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: IntrinsicHeight(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, item) in items.indexed) ...[
+                      if (i > 0) const _Rule(),
+                      _GroupButton(
+                        item: item,
+                        iconOnly: iconsOnly && item.icon != null,
+                        style: style,
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -189,7 +194,10 @@ class _GroupButton extends StatelessWidget {
             child: ConstrainedBox(
               constraints: lacquerConstraints(
                 layered,
-                minHeight: theme.metrics.controlHeight,
+                minHeight: lacquerGrownHeight(
+                  context,
+                  theme.metrics.controlHeight,
+                ),
                 minWidth: iconOnly ? theme.metrics.controlHeight : 56,
               ),
               child: CustomPaint(
@@ -390,22 +398,27 @@ class LacquerToggleGroup<T> extends StatelessWidget {
                   shape: shape,
                   textDirection: Directionality.of(context),
                 ),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: IntrinsicHeight(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, item) in items.indexed) ...[
-                    if (i > 0)
-                      SizedBox(
-                        width: theme.stroke,
-                        child: ColoredBox(color: c.line),
-                      ),
-                    item,
+          // No scrollbar over the buttons, as over a strip of tabs.
+          child: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: false),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: IntrinsicHeight(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, item) in items.indexed) ...[
+                      if (i > 0)
+                        SizedBox(
+                          width: theme.stroke,
+                          child: ColoredBox(color: c.line),
+                        ),
+                      item,
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -440,7 +453,7 @@ class LacquerToggleGroup<T> extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: lacquerConstraints(
                     at,
-                    minHeight: 40,
+                    minHeight: lacquerGrownHeight(context, 40),
                     minWidth: 44,
                   ),
                   child: Padding(
@@ -573,7 +586,8 @@ class LacquerSplitButton extends StatelessWidget {
       shape: layered.shape,
       borderRadius: layered.borderRadius,
     );
-    final height = LacquerTheme.of(context).metrics.controlHeight;
+    final side = LacquerTheme.of(context).metrics.controlHeight;
+    final height = lacquerGrownHeight(context, side);
     return CustomPaint(
       painter: LacquerPlatePainter(
         LacquerPlate(
@@ -601,7 +615,7 @@ class LacquerSplitButton extends StatelessWidget {
         onPressed: onPressed,
         actions: actions,
         menuLabel: menuLabel,
-        minimumSize: Size(height, height),
+        minimumSize: Size(side, height),
         layoutBuilder: (context, main, toggle) => IntrinsicHeight(
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -638,7 +652,7 @@ class LacquerSplitButton extends StatelessWidget {
                   constraints: lacquerConstraints(
                     layered,
                     minHeight: height,
-                    minWidth: height,
+                    minWidth: side,
                   ),
                   child: CustomPaint(
                     painter: LacquerPlatePainter(

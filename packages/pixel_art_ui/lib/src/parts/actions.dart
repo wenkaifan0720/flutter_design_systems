@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../grid/canvas.dart';
-import '../grid/device_box.dart';
 import '../grid/grid.dart';
 import '../grid/shape.dart';
 import '../icons/icons.dart';
@@ -14,6 +13,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'focus.dart';
 import 'kit.dart';
+import 'segment_row.dart';
 import 'select.dart';
 
 MouseCursor _cursor(List<PixelStyle?> layers) =>
@@ -121,7 +121,7 @@ Widget _segmentWords(
   required String label,
   Widget? icon,
   bool iconOnly = false,
-  bool fit = false,
+  bool wraps = false,
 }) {
   final theme = PixelTheme.of(context);
   final glyph = icon;
@@ -132,18 +132,17 @@ Widget _segmentWords(
     children: [
       if (glyph != null) ...[pixelTinted(glyph, glyphInk), const PixelGapX(3)],
       Flexible(
-        child: fit
-            // Sharing a fixed width: the words step down to fit it.
-            ? PixelText(
-                label,
-                fit: true,
-                style: look.text(theme.textTheme.label).copyWith(color: ink),
-              )
-            : pixelLabel(
-                Text(label),
-                style: look.text(theme.textTheme.label),
-                color: ink,
-              ),
+        // Words its share of the width cannot hold on a line take the lines
+        // they need.
+        child: pixelLabel(
+          Text(label, textAlign: wraps ? TextAlign.center : null),
+          style: look.text(theme.textTheme.label),
+          color: ink,
+          maxLines: wraps ? null : 1,
+          alignment: wraps
+              ? AlignmentDirectional.topCenter
+              : AlignmentDirectional.centerStart,
+        ),
       ),
     ],
   );
@@ -227,38 +226,42 @@ class PixelButtonGroup extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       label: semanticLabel,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final (i, item) in items.indexed)
-              RawButton(
-                onPressed: item.onPressed,
-                statesController: item.statesController,
-                semanticLabel: iconsOnly && item.icon != null
-                    ? item.label
-                    : null,
-                excludeSemantics: iconsOnly && item.icon != null,
-                mouseCursor: _cursor(layers),
-                builder: (context, states, _) => _Segment(
-                  index: i,
-                  count: items.length,
-                  states: states,
-                  layers: layers,
-                  minWidth: iconsOnly ? 18 : 20,
-                  pad: iconsOnly ? 3 : 6,
-                  child: (context, ink, look) => _segmentWords(
-                    context,
-                    ink,
-                    look,
-                    label: item.label,
-                    icon: item.icon,
-                    iconOnly: iconsOnly,
+      // No scrollbar over the keys, as over a strip of tabs.
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (i, item) in items.indexed)
+                RawButton(
+                  onPressed: item.onPressed,
+                  statesController: item.statesController,
+                  semanticLabel: iconsOnly && item.icon != null
+                      ? item.label
+                      : null,
+                  excludeSemantics: iconsOnly && item.icon != null,
+                  mouseCursor: _cursor(layers),
+                  builder: (context, states, _) => _Segment(
+                    index: i,
+                    count: items.length,
+                    states: states,
+                    layers: layers,
+                    minWidth: iconsOnly ? 18 : 20,
+                    pad: iconsOnly ? 3 : 6,
+                    child: (context, ink, look) => _segmentWords(
+                      context,
+                      ink,
+                      look,
+                      label: item.label,
+                      icon: item.icon,
+                      iconOnly: iconsOnly,
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -376,6 +379,7 @@ class PixelToggleGroup<T> extends StatelessWidget {
       semanticLabel: semanticLabel,
       minimumSize: Size.zero,
       mouseCursor: _cursor(layers),
+      layoutBuilder: (context, items) => PixelSegmentRow(children: items),
       itemBuilder: (context, value, states) {
         final option = byValue[value]!;
         return _Segment(
@@ -393,6 +397,7 @@ class PixelToggleGroup<T> extends StatelessWidget {
             label: option.label,
             icon: option.icon,
             iconOnly: iconsOnly,
+            wraps: true,
           ),
         );
       },
@@ -452,7 +457,9 @@ class PixelSegmented<T> extends StatelessWidget {
   /// Called with the choice; null turns it off.
   final ValueChanged<T>? onChanged;
 
-  /// Whether it fills the width it is given, its choices sharing it.
+  /// Whether it fills the width it is given, its choices sharing it: equally
+  /// while that holds every choice's words on a line, by what each needs
+  /// after that.
   final bool expanded;
 
   /// What a screen reader calls it.
@@ -488,12 +495,7 @@ class PixelSegmented<T> extends StatelessWidget {
             canvas.well(colors: c, effects: effects, disabled: change == null),
         child: Padding(
           padding: EdgeInsets.all(2 * u),
-          child: expanded
-              ? PixelFlexRow(
-                  flexes: [for (final _ in items) 1],
-                  children: items,
-                )
-              : Row(mainAxisSize: MainAxisSize.min, children: items),
+          child: PixelSegmentRow(expanded: expanded, children: items),
         ),
       ),
       itemBuilder: (context, v, states) {
@@ -562,7 +564,7 @@ class PixelSegmented<T> extends StatelessWidget {
                   look,
                   label: option.label,
                   icon: option.icon,
-                  fit: expanded,
+                  wraps: true,
                 ),
               ),
             ),
@@ -1039,13 +1041,18 @@ class PixelToolbar extends StatelessWidget {
         (left: 3, top: 3, right: 3, bottom: 3);
     final overflow = overflowBuilder;
     final Widget line = overflow == null
-        ? SingleChildScrollView(
-            scrollDirection: direction,
-            child: Flex(
-              direction: direction,
-              mainAxisSize: MainAxisSize.min,
-              spacing: grid.art(2),
-              children: children,
+        // No scrollbar over the keys, as over a strip of tabs.
+        ? ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: false),
+            child: SingleChildScrollView(
+              scrollDirection: direction,
+              child: Flex(
+                direction: direction,
+                mainAxisSize: MainAxisSize.min,
+                spacing: grid.art(2),
+                children: children,
+              ),
             ),
           )
         : RawToolbarOverflow(

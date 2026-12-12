@@ -221,8 +221,8 @@ class _RawToolbarState extends State<RawToolbar> {
   bool _typing() =>
       _focused()?.context?.findAncestorStateOfType<EditableTextState>() != null;
 
-  // Moves the focus from the focused control; the key is taken whether or
-  // not the focus could move.
+  // Moves the focus from the focused control, into view where the controls
+  // scroll; the key is taken whether or not the focus could move.
   bool _moveFocus(RawRovingFocusMove move) {
     final from = _focused();
     if (from == null) return false;
@@ -241,7 +241,16 @@ class _RawToolbarState extends State<RawToolbar> {
       case RawRovingFocusMove.previous:
         to = at > 0 ? at - 1 : (widget.loop ? n - 1 : null);
     }
-    if (to != null && to != at) all[to].requestFocus();
+    if (to != null && to != at) {
+      all[to].requestFocus();
+      // The least way: each policy moves only when its own edge is out.
+      for (final policy in const [
+        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      ]) {
+        Scrollable.ensureVisible(all[to].context!, alignmentPolicy: policy);
+      }
+    }
     return true;
   }
 

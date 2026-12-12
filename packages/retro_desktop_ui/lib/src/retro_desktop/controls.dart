@@ -3602,8 +3602,6 @@ class _TabBarState extends State<RetroDesktopTabBar>
     with TickerProviderStateMixin {
   RawTabController? _controller;
   final _metrics = ValueNotifier(0);
-  // The strip's room, from its scroll view: no tab stands wider (a longer label ends in an ellipsis).
-  final _room = ValueNotifier<double?>(null);
   // The scroller keeps its place when the arrows come and go around it.
   final _scroller = GlobalKey();
   final List<GlobalKey> _tabKeys = [];
@@ -3655,7 +3653,6 @@ class _TabBarState extends State<RetroDesktopTabBar>
       ?..removeListener(_chosen)
       ..dispose();
     _metrics.dispose();
-    _room.dispose();
     super.dispose();
   }
 
@@ -3665,6 +3662,10 @@ class _TabBarState extends State<RetroDesktopTabBar>
 
   // The bar's own width, arrows included.
   double _wide = 0;
+
+  // A bar narrower than this goes without its arrows: they would leave its tabs less room than a short name and its
+  // count take.
+  static const double _leastWideForArrows = 160;
   ScrollPosition? get _position {
     final p = _strip;
     return p != null && p.hasContentDimensions && p.hasPixels ? p : null;
@@ -3799,6 +3800,9 @@ class _TabBarState extends State<RetroDesktopTabBar>
     final bar = RawTabBar(
       controller: controller,
       isScrollable: true,
+      // A tab stands no wider than the strip: a label longer than its room ends in an ellipsis (a screen reader hears it
+      // whole, the tab's label), never cut mid-word at the strip's edge.
+      scrollInsets: EdgeInsets.zero,
       semanticLabel: widget.semanticLabel ?? words.tabs,
       tabs: [
         for (var i = 0; i < widget.tabs.length; i++)
@@ -3863,38 +3867,23 @@ class _TabBarState extends State<RetroDesktopTabBar>
                         12,
                         selected && widget.child != null ? 6 + join : 6,
                       ),
-                      // A tab stands no wider than the strip: a label longer than its room ends in an
-                      // ellipsis (a screen reader hears it whole, the tab's label), never cut mid-word at the
-                      // strip's edge.
-                      child: ValueListenableBuilder<double?>(
-                        valueListenable: _room,
-                        builder: (context, room, row) => ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: math.max(
-                              0,
-                              (room ?? MediaQuery.widthOf(context)) - 32,
-                            ),
-                          ),
-                          child: row,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: RetroDesktopCaps(
-                                RetroDesktopSlotText(
-                                  widget.tabs[i],
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: RetroDesktopCaps(
+                              RetroDesktopSlotText(
+                                widget.tabs[i],
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            if (count != null) ...[
-                              const SizedBox(width: RetroDesktopSpacing.s6),
-                              RetroDesktopCaps(Text(count)),
-                            ],
+                          ),
+                          if (count != null) ...[
+                            const SizedBox(width: RetroDesktopSpacing.s6),
+                            RetroDesktopCaps(Text(count)),
                           ],
-                        ),
+                        ],
                       ),
                     ),
                   ),
@@ -3916,6 +3905,7 @@ class _TabBarState extends State<RetroDesktopTabBar>
         // whole of it: tabs that have come to fit (in a wider window, or in a
         // font that arrived) stand without them again.
         if (p == null ||
+            _wide < _leastWideForArrows ||
             p.maxScrollExtent <= 0 ||
             p.maxScrollExtent + p.viewportDimension <= _wide) {
           return child!;
@@ -3974,10 +3964,6 @@ class _TabBarState extends State<RetroDesktopTabBar>
               _wide = box.size.width;
             }
             _metrics.value++;
-            final strip = _strip;
-            if (strip != null && strip.hasViewportDimension) {
-              _room.value = strip.viewportDimension;
-            }
           }
           return false;
         },

@@ -88,7 +88,7 @@ class SketchButtonGroup extends StatelessWidget {
     final c = theme.colors;
     final layers = [style, theme.buttonGroupStyle, theme.buttonStyle];
     final layered = RawStyleOf(layers, const {});
-    final height = theme.controlHeight;
+    final height = sketchGrownHeight(context, theme.controlHeight);
     final box = Size(160, height);
     final ink = sketchDecoration(
       theme,
@@ -357,7 +357,7 @@ class SketchSplitButton extends StatelessWidget {
     final layered = RawStyleOf(layers, const {});
     final menu = [menuStyle, theme.menuStyle];
     final panel = RawStyleOf(menu, const {});
-    final height = theme.controlHeight;
+    final height = sketchGrownHeight(context, theme.controlHeight);
     final box = Size(140, height);
     final words = layered.foregroundColor ?? (_primary ? c.onAccent : c.text);
     final ink = sketchDecoration(
@@ -392,7 +392,7 @@ class SketchSplitButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              main,
+              Flexible(child: main),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 child: SketchRule(
@@ -454,6 +454,7 @@ class SketchSplitButton extends StatelessWidget {
                             child: sketchSlotText(
                               label,
                               maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.label
                                   .copyWith(color: ink)
                                   .merge(layered.textStyle),

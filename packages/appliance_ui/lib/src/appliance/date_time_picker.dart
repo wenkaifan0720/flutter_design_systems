@@ -319,7 +319,10 @@ Widget _well(
     ),
     colors: c,
   );
-  final height = layered.minimumSize?.height ?? theme.controlHeight;
+  final height = applianceGrownHeight(
+    context,
+    layered.minimumSize?.height ?? theme.controlHeight,
+  );
   return ConstrainedBox(
     constraints: BoxConstraints(minHeight: height),
     child: AnimatedApplianceSurface(

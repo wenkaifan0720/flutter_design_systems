@@ -1491,6 +1491,8 @@ class _TourCard extends StatelessWidget {
             // In a short window the words scroll, the keys stay in view.
             Flexible(
               child: SingleChildScrollView(
+                // Each step starts at its top.
+                key: ValueKey(details.step),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,

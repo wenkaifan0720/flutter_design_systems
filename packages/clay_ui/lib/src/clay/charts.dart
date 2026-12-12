@@ -385,16 +385,23 @@ abstract class _AxesPainter extends CustomPainter {
         ..dispose();
     }
     final xs = d.xTicks;
-    // The x words, thinned to those that fit side by side.
-    var lastEdge = double.negativeInfinity;
-    for (final tick in rtl ? xs.reversed : xs) {
-      final words = _label(tick.label, labelStyle, direction);
-      final left = (tick.position - words.width / 2)
-          .clamp(0.0, math.max(0.0, d.size.width - words.width))
-          .toDouble();
-      if (left >= lastEdge + 8) {
-        words.paint(canvas, Offset(left, plot.bottom + 8));
-        lastEdge = left + words.width;
+    // The x words: every tick's, or every second's, every third's..., the least
+    // even step at which no two touch.
+    final xWords = [
+      for (final tick in xs) _label(tick.label, labelStyle, direction),
+    ];
+    final lefts = [
+      for (final (i, tick) in xs.indexed)
+        (tick.position - xWords[i].width / 2)
+            .clamp(0.0, math.max(0.0, d.size.width - xWords[i].width))
+            .toDouble(),
+    ];
+    final step = RawScaleTick.labelStep([
+      for (final (i, left) in lefts.indexed) (left, left + xWords[i].width),
+    ], gap: 8);
+    for (final (i, words) in xWords.indexed) {
+      if (i % step == 0) {
+        words.paint(canvas, Offset(lefts[i], plot.bottom + 8));
       }
       words.dispose();
     }

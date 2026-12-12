@@ -114,7 +114,11 @@ class LedgerChip extends StatelessWidget {
               t.meta.medium.sized(11).line(_labelLine).tracked(.02),
               s.foregroundColor,
             );
-            final tall = math.max(heightOf(t), least?.height ?? 0);
+            final tall = RawControlBox.grownHeight(
+              context,
+              math.max(heightOf(t), least?.height ?? 0),
+              words,
+            );
             return Container(
               constraints: so.sized(
                 BoxConstraints(

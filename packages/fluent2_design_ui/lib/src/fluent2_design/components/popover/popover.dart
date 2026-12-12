@@ -845,6 +845,21 @@ class Fluent2TeachingPopover extends StatelessWidget {
             padding: EdgeInsets.only(bottom: t.spacing.m),
             child: _media,
           );
+    // A tour step's words: in a short window they scroll, its buttons stay in
+    // view. Elsewhere they stand as they are.
+    Widget wordsOf(List<Widget> children) {
+      final column = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      );
+      return _tour
+          ? Flexible(
+              child: SingleChildScrollView(key: ValueKey(step), child: column),
+            )
+          : column;
+    }
+
     final Widget content = win
         // WinUI's TeachingTip: the title semibold with the subtitle under
         // it (`TitleTextBlock`, `SubtitleTextBlock`), then the action and
@@ -857,36 +872,38 @@ class Fluent2TeachingPopover extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ?media,
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: fluent2Text(title, style: t.body1Strong.c(ink)),
+              wordsOf([
+                ?media,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: fluent2Text(title, style: t.body1Strong.c(ink)),
+                      ),
                     ),
-                  ),
-                  if (dismiss != null)
-                    Fluent2IconButton(
-                      const Fluent2Icon(Fluent2Icons.dismiss),
-                      semanticLabel: dismissLabel ?? words.dismiss,
-                      size: Fluent2ButtonSize.small,
-                      appearance: Fluent2ButtonAppearance.transparent,
-                      color: quiet,
-                      onPressed: dismiss,
-                    ),
-                ],
-              ),
-              fluent2Text(body, style: t.body1.c(ink)),
-              if (count != null) ...[
-                const SizedBox(height: Fluent2WinMetrics.teachingTipGap),
-                Text(
-                  count,
-                  style: t.caption1.figuresIn(t).c(quiet),
-                  semanticsLabel: words.stepOf(step!, steps!),
+                    if (dismiss != null)
+                      Fluent2IconButton(
+                        const Fluent2Icon(Fluent2Icons.dismiss),
+                        semanticLabel: dismissLabel ?? words.dismiss,
+                        size: Fluent2ButtonSize.small,
+                        appearance: Fluent2ButtonAppearance.transparent,
+                        color: quiet,
+                        onPressed: dismiss,
+                      ),
+                  ],
                 ),
-              ],
+                fluent2Text(body, style: t.body1.c(ink)),
+                if (count != null) ...[
+                  const SizedBox(height: Fluent2WinMetrics.teachingTipGap),
+                  Text(
+                    count,
+                    style: t.caption1.figuresIn(t).c(quiet),
+                    semanticsLabel: words.stepOf(step!, steps!),
+                  ),
+                ],
+              ]),
               const SizedBox(height: Fluent2WinMetrics.teachingTipGap),
               Row(
                 children: [
@@ -922,31 +939,33 @@ class Fluent2TeachingPopover extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ?media,
-              Padding(
-                padding: EdgeInsets.only(bottom: t.spacing.s),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: fluent2Text(title, style: t.subtitle2.c(ink)),
+              wordsOf([
+                ?media,
+                Padding(
+                  padding: EdgeInsets.only(bottom: t.spacing.s),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: fluent2Text(title, style: t.subtitle2.c(ink)),
+                        ),
                       ),
-                    ),
-                    if (dismiss != null)
-                      Fluent2IconButton(
-                        const Fluent2Icon(Fluent2Icons.dismiss),
-                        semanticLabel: dismissLabel ?? words.dismiss,
-                        size: Fluent2ButtonSize.small,
-                        appearance: Fluent2ButtonAppearance.transparent,
-                        color: quiet,
-                        onPressed: dismiss,
-                      ),
-                  ],
+                      if (dismiss != null)
+                        Fluent2IconButton(
+                          const Fluent2Icon(Fluent2Icons.dismiss),
+                          semanticLabel: dismissLabel ?? words.dismiss,
+                          size: Fluent2ButtonSize.small,
+                          appearance: Fluent2ButtonAppearance.transparent,
+                          color: quiet,
+                          onPressed: dismiss,
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              fluent2Text(body, style: t.body1.c(ink)),
+                fluent2Text(body, style: t.body1.c(ink)),
+              ]),
               SizedBox(height: t.spacing.xxl),
               Row(
                 children: [

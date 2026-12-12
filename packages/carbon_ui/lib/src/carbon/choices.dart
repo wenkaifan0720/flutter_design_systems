@@ -916,7 +916,10 @@ Widget _segmentFace(
             (hovered ? c.layerHoverAt(level + 1) : null);
   const radius = BorderRadius.all(Radius.circular(4));
   return ConstrainedBox(
-    constraints: carbonConstraints(layered, minHeight: _segmentHeight(theme)),
+    constraints: carbonConstraints(
+      layered,
+      minHeight: carbonGrownHeight(context, _segmentHeight(theme)),
+    ),
     child: CustomPaint(
       painter: fill == null
           ? null
@@ -1687,6 +1690,9 @@ class _CarbonTabBarState<T> extends State<CarbonTabBar<T>>
       controller: _controller,
       semanticLabel: widget.semanticLabel,
       isScrollable: true,
+      // A name longer than the whole row ends in an ellipsis; any other
+      // shows whole.
+      scrollInsets: EdgeInsets.zero,
       mouseCursor: carbonCursor([widget.style, theme.tabStyle]),
       tabs: [
         for (final s in widget.tabs)
@@ -1723,22 +1729,11 @@ class _CarbonTabBarState<T> extends State<CarbonTabBar<T>>
             ? c.borderStrongAt(1)
             : c.borderSubtle01;
         return ConstrainedBox(
-          // A long name ends in an ellipsis at most 320 wide (three fifths
-          // of a phone), so the chosen tab and its neighbour show whole.
           constraints: carbonConstraints(
             layered,
             minHeight: theme.density.height(
               CarbonMetrics.of(context).tabHeight,
               least: 32,
-            ),
-            maxWidth: math.max(
-              120,
-              math.min(
-                320,
-                (MediaQuery.sizeOf(context).width -
-                        2 * CarbonSpacing.spacing05) *
-                    0.6,
-              ),
             ),
           ),
           child: TweenAnimationBuilder<Color?>(

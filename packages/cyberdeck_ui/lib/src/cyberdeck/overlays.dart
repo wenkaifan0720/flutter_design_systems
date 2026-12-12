@@ -2231,26 +2231,38 @@ class _TourCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          tour.stepLabel,
-          style: theme.textTheme.caption.copyWith(color: c.textMuted),
-        ),
-        const SizedBox(height: CyberdeckSpacing.tight),
-        if (step.media case final media?) ...[
-          media,
-          const SizedBox(height: CyberdeckSpacing.small),
-        ],
-        Semantics(
-          header: true,
-          child: Text(
-            step.title,
-            style: theme.textTheme.heading.copyWith(color: c.text),
+        // In a short window the words scroll, the buttons stay in view.
+        Flexible(
+          child: SingleChildScrollView(
+            // Each step starts at its top.
+            key: ValueKey(tour.step),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  tour.stepLabel,
+                  style: theme.textTheme.caption.copyWith(color: c.textMuted),
+                ),
+                const SizedBox(height: CyberdeckSpacing.tight),
+                if (step.media case final media?) ...[
+                  media,
+                  const SizedBox(height: CyberdeckSpacing.small),
+                ],
+                Semantics(
+                  header: true,
+                  child: Text(
+                    step.title,
+                    style: theme.textTheme.heading.copyWith(color: c.text),
+                  ),
+                ),
+                const SizedBox(height: CyberdeckSpacing.tight),
+                Text(
+                  step.body,
+                  style: theme.textTheme.body.copyWith(color: c.textMuted),
+                ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: CyberdeckSpacing.tight),
-        Text(
-          step.body,
-          style: theme.textTheme.body.copyWith(color: c.textMuted),
         ),
         const SizedBox(height: CyberdeckSpacing.regular),
         // Skip (not on the last step), Back (from the second), and Next or

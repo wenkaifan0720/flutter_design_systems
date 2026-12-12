@@ -212,9 +212,13 @@ class ApplianceButton extends StatelessWidget {
                         ApplianceSpacing.large + theme.density.paddingDelta,
                     vertical: ApplianceSpacing.tight,
                   ));
-        final minimum =
+        final least =
             layered.minimumSize ??
             Size(text ? 0 : theme.controlHeight, theme.controlHeight);
+        final minimum = Size(
+          least.width,
+          applianceGrownHeight(context, least.height),
+        );
         final words = layered.text(
           theme.textTheme.label.copyWith(
             color: face.foreground,

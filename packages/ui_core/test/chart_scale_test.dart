@@ -10,6 +10,45 @@ List<String> labels(RawScale s, {int count = 5}) => [
 ];
 
 void main() {
+  group('RawScaleTick.labelStep', () {
+    List<(double, double)> at(List<double> middles, double width) => [
+      for (final x in middles) (x - width / 2, x + width / 2),
+    ];
+    const ticks = [0.0, 50.0, 100.0, 150.0, 200.0, 250.0];
+
+    test('labels every tick while they stand apart', () {
+      expect(RawScaleTick.labelStep(at(ticks, 40)), 1);
+      expect(RawScaleTick.labelStep(at(ticks, 42), gap: 8), 1);
+      expect(RawScaleTick.labelStep(const []), 1);
+      expect(RawScaleTick.labelStep(at([10], 90)), 1);
+    });
+
+    test('labels every second or third tick where they would meet', () {
+      expect(RawScaleTick.labelStep(at(ticks, 43), gap: 8), 2);
+      expect(RawScaleTick.labelStep(at(ticks, 99)), 2);
+      expect(RawScaleTick.labelStep(at(ticks, 120)), 3);
+    });
+
+    test('one label too wide for its place widens the step of all', () {
+      final labels = at(ticks, 30);
+      labels[2] = (40, 160);
+      expect(RawScaleTick.labelStep(labels), greaterThan(1));
+    });
+
+    test('a right to left axis takes the same step', () {
+      for (final width in const [40.0, 99.0, 120.0]) {
+        expect(
+          RawScaleTick.labelStep(at(ticks.reversed.toList(), width)),
+          RawScaleTick.labelStep(at(ticks, width)),
+        );
+      }
+    });
+
+    test('at least the first label stands', () {
+      expect(RawScaleTick.labelStep(at(ticks, 900)), ticks.length);
+    });
+  });
+
   group('RawLinearScale', () {
     test('maps and inverts, either way round', () {
       const s = RawLinearScale(min: 0, max: 100, start: 0, end: 300);

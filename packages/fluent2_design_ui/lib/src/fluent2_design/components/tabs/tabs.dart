@@ -308,7 +308,7 @@ class _Fluent2TabListState extends State<Fluent2TabList>
     // so its tabs keep their own widths and the row its keyline outline. The
     // indicator stands over the tabs, as Fluent's does, so a focused tab's
     // ring never covers it.
-    final bar = RawTabBar(
+    Widget bar({double? room}) => RawTabBar(
       controller: tabs,
       mouseCursor: fluent2PressCursor,
       indicatorPosition: DecorationPosition.foreground,
@@ -320,6 +320,7 @@ class _Fluent2TabListState extends State<Fluent2TabList>
       ],
       tabBuilder: (context, tab, details) {
         final face = _Reveal(
+          room: room,
           selected: details.states.contains(WidgetState.selected),
           focused: details.states.contains(WidgetState.focused),
           child: _Tab(
@@ -393,8 +394,8 @@ class _Fluent2TabListState extends State<Fluent2TabList>
       // A column of tabs takes the room's width, as a stretched column.
       return LayoutBuilder(
         builder: (context, box) => box.hasBoundedWidth
-            ? SizedBox(width: box.maxWidth, child: bar)
-            : bar,
+            ? SizedBox(width: box.maxWidth, child: bar())
+            : bar(),
       );
     }
     // The first tab's inset: its padding at the side, and the words' 2 when
@@ -431,10 +432,10 @@ class _Fluent2TabListState extends State<Fluent2TabList>
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: AlignmentDirectional.centerStart,
-                        child: bar,
+                        child: bar(room: box.maxWidth),
                       ),
                     )
-                  : bar,
+                  : bar(room: box.maxWidth),
             ),
           ),
         );
@@ -490,14 +491,18 @@ class _Fluent2TabListState extends State<Fluent2TabList>
 /// Scrolls [child], a tab, into view in a row that scrolls: centred as it
 /// is chosen ([selected] turns true), as the old row did, and the least way
 /// as the keys reach it ([focused] turns true), over Fluent's
-/// `durationNormal` (a cut under Reduce Motion).
+/// `durationNormal` (a cut under Reduce Motion). The chosen tab is centred at
+/// once as the row opens and as its [room] changes.
 class _Reveal extends StatefulWidget {
   const _Reveal({
+    required this.room,
     required this.selected,
     required this.focused,
     required this.child,
   });
 
+  /// The width the row scrolls in; null for a column, which its page scrolls.
+  final double? room;
   final bool selected;
   final bool focused;
   final Widget child;
@@ -507,13 +512,23 @@ class _Reveal extends StatefulWidget {
 }
 
 class _RevealState extends State<_Reveal> {
-  void _show({double? centre}) {
+  void _show({double? centre, bool jump = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final duration = Fluent2Motion.on(context)
+      final duration = Fluent2Motion.on(context) && !jump
           ? Fluent2Theme.of(context).motion.normal
           : Duration.zero;
       final curve = Fluent2Theme.of(context).motion.decelerateMid;
+      // A row scrolls itself to its chosen tab; the page round it stays.
+      if (centre != null && widget.room != null) {
+        Scrollable.of(context).position.ensureVisible(
+          context.findRenderObject()!,
+          alignment: centre,
+          duration: duration,
+          curve: curve,
+        );
+        return;
+      }
       if (centre != null) {
         Scrollable.ensureVisible(
           context,
@@ -538,10 +553,18 @@ class _RevealState extends State<_Reveal> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.selected && widget.room != null) _show(centre: 0.5, jump: true);
+  }
+
+  @override
   void didUpdateWidget(_Reveal old) {
     super.didUpdateWidget(old);
     if (widget.selected && !old.selected) {
       _show(centre: 0.5);
+    } else if (widget.selected && widget.room != old.room) {
+      _show(centre: 0.5, jump: true);
     } else if (widget.focused && !old.focused) {
       _show();
     }

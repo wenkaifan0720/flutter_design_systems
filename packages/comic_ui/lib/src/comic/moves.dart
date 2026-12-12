@@ -252,27 +252,6 @@ class _ComicTabBarState extends State<ComicTabBar>
     with TickerProviderStateMixin {
   RawTabController? _controller;
   bool _still = false;
-  BuildContext? _chosenTab;
-
-  // ui_core's bar brings a tab into view as it is chosen; the tab chosen as the bar first shows is brought inside the
-  // rim here, after the frame, at once: the bar's first frame. Only the bar's own row moves; the page around it stays.
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final tab = _chosenTab;
-      if (!mounted || tab == null || !tab.mounted) return;
-      final row = Scrollable.maybeOf(tab, axis: Axis.horizontal)?.position;
-      final box = tab.findRenderObject();
-      if (row == null || box == null || !box.attached) return;
-      for (final policy in const [
-        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-      ]) {
-        row.ensureVisible(box, alignmentPolicy: policy);
-      }
-    });
-  }
 
   int get _chosen => widget.tabs.isEmpty
       ? 0
@@ -408,10 +387,6 @@ class _ComicTabBarState extends State<ComicTabBar>
                     RawTab(label: tab, enabled: enabled),
                 ],
                 tabBuilder: (context, tab, at) {
-                  // A fixed strip has no viewport of its own to reveal a tab in.
-                  if (at.index == _chosen) {
-                    _chosenTab = scrolls ? context : null;
-                  }
                   // A disabled face is screened back toward its paper, as every Comic press is; the thumb stays.
                   return ComicScreened(
                     on: at.states.contains(WidgetState.disabled),

@@ -26,17 +26,33 @@ export 'package:ui_core/ui_core.dart' show RawOverlayAnchor;
 
 /// A plate lifted off the panel, holding [child] with space round it.
 class _Plate extends StatelessWidget {
-  const _Plate({required this.child, required this.style, this.maxHeight});
+  const _Plate({
+    required this.child,
+    required this.style,
+    this.maxHeight,
+    this.scrolls = true,
+  });
 
   final Widget child;
   final ApplianceStyle? style;
   final double? maxHeight;
+
+  /// Whether the plate scrolls [child] as a whole; false where [child]
+  /// scrolls a part of itself.
+  final bool scrolls;
 
   @override
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.popoverStyle], const {});
+    final padding =
+        layered.padding(Directionality.of(context)) ??
+        const EdgeInsets.all(ApplianceSpacing.regular);
+    final content = DefaultTextStyle.merge(
+      style: layered.text(theme.textTheme.body.copyWith(color: c.text)),
+      child: child,
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: ApplianceSpacing.tight),
       child: ApplianceSurface(
@@ -53,15 +69,9 @@ class _Plate extends StatelessWidget {
           constraints: layered.boxOf(
             BoxConstraints(maxHeight: maxHeight ?? double.infinity),
           ),
-          child: SingleChildScrollView(
-            padding:
-                layered.padding(Directionality.of(context)) ??
-                const EdgeInsets.all(ApplianceSpacing.regular),
-            child: DefaultTextStyle.merge(
-              style: layered.text(theme.textTheme.body.copyWith(color: c.text)),
-              child: child,
-            ),
-          ),
+          child: scrolls
+              ? SingleChildScrollView(padding: padding, child: content)
+              : Padding(padding: padding, child: content),
         ),
       ),
     );
@@ -909,26 +919,38 @@ class _TourCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          tour.stepLabel,
-          style: theme.textTheme.legend.copyWith(color: c.textMuted),
-        ),
-        const SizedBox(height: ApplianceSpacing.tight),
-        if (step.media case final media?) ...[
-          media,
-          const SizedBox(height: ApplianceSpacing.small),
-        ],
-        Semantics(
-          header: true,
-          child: Text(
-            step.title,
-            style: theme.textTheme.heading.copyWith(color: c.text),
+        // In a short window the words scroll, the buttons stay in view.
+        Flexible(
+          child: SingleChildScrollView(
+            // Each step starts at its top.
+            key: ValueKey(tour.step),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  tour.stepLabel,
+                  style: theme.textTheme.legend.copyWith(color: c.textMuted),
+                ),
+                const SizedBox(height: ApplianceSpacing.tight),
+                if (step.media case final media?) ...[
+                  media,
+                  const SizedBox(height: ApplianceSpacing.small),
+                ],
+                Semantics(
+                  header: true,
+                  child: Text(
+                    step.title,
+                    style: theme.textTheme.heading.copyWith(color: c.text),
+                  ),
+                ),
+                const SizedBox(height: ApplianceSpacing.tight),
+                Text(
+                  step.body,
+                  style: theme.textTheme.body.copyWith(color: c.textMuted),
+                ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: ApplianceSpacing.tight),
-        Text(
-          step.body,
-          style: theme.textTheme.body.copyWith(color: c.textMuted),
         ),
         const SizedBox(height: ApplianceSpacing.regular),
         // Skip (not on the last step), Back (from the second), and Next or
@@ -968,7 +990,7 @@ class _TourCard extends StatelessWidget {
         final width = box.maxWidth < _tourWidth ? box.maxWidth : _tourWidth;
         return SizedBox(
           width: width,
-          child: _Plate(style: null, child: content),
+          child: _Plate(style: null, scrolls: false, child: content),
         );
       },
     );

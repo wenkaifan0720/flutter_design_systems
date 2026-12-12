@@ -218,6 +218,51 @@ void main() {
     expect(_focused(nodes), 'Bold');
   });
 
+  testWidgets('in a toolbar that scrolls, the control a key lands on comes '
+      'into view', (tester) async {
+    for (final direction in TextDirection.values) {
+      final nodes = _nodes(_labels);
+      await tester.pumpWidget(
+        harness(
+          Center(
+            child: SizedBox(
+              width: 150,
+              child: RawToolbar(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final label in _labels)
+                        _button(label, node: nodes[label], width: 80),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          textDirection: direction,
+        ),
+      );
+      nodes['Bold']!.requestFocus();
+      await tester.pump();
+      final room = tester.getRect(find.byType(SingleChildScrollView));
+      for (final (key, label) in [
+        (LogicalKeyboardKey.end, 'Link'),
+        (LogicalKeyboardKey.home, 'Bold'),
+        (LogicalKeyboardKey.end, 'Link'),
+      ]) {
+        await _key(tester, key);
+        expect(_focused(nodes), label);
+        final box = nodes[label]!.rect;
+        expect(
+          box.left >= room.left - .5 && box.right <= room.right + .5,
+          isTrue,
+          reason: '$label at $box in $room, ${direction.name}',
+        );
+      }
+    }
+  });
+
   testWidgets('a text field keeps Left and Right for its caret', (
     tester,
   ) async {

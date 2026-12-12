@@ -100,6 +100,17 @@
   browser fetches that script's font after the first frame, and a part that measures its words kept the width from
   before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
   again as the font arrives, once, and nothing is added to other frames.
+- On a desktop, a `RetroDesktopDeskStrip`, or the end of a menu bar, longer than its room scrolls with no scrollbar over
+  it.
+- A `RetroDesktopTabBar` that scrolls opens with the chosen tab in view, and keeps it there in a window made narrower;
+  it opened on the first tabs, the chosen one out of sight.
+- A `RetroDesktopTabBar` narrower than 160 goes without its arrows: they left its tabs too little room for a name and
+  its count, which overflowed.
+- The words of a `RetroDesktopSegmentedButton` in a row stand whole: the room over and under them left less than their
+  line, so a letter's tail and an Arabic letter's dots were cut. The control is as tall as it was.
+- Each step of a `RetroDesktopTour` opens at the top of its words. After a long step that had been scrolled, the next
+  one opened scrolled as far.
+- The mark of a `RetroDesktopRulerPicker` ends above its numbers; it ran into the number it picked.
 
 ## 5.1.0
 

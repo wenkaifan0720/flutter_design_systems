@@ -1492,7 +1492,7 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
       if (widget.onChanged == null) WidgetState.disabled,
     });
     final words = frame.text(theme.textTheme.label);
-    final height = frame.heightOf(theme.controlHeight);
+    final height = frame.grownHeightOf(context, theme.controlHeight);
     final scale = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     final widths = <double>[];

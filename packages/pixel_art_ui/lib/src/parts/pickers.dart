@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../grid/canvas.dart';
+import '../grid/device_box.dart';
 import '../grid/grid.dart';
 import '../grid/shape.dart';
 import '../theme/materials.dart';
@@ -818,12 +819,22 @@ class PixelDialPicker extends StatelessWidget {
                       );
                     }
                   },
-                  // The value, in the knob's middle.
-                  child: pixelLabel(
-                    Text(dial.label),
-                    style: look.text(theme.textTheme.title),
-                    color: enabled ? look.words(c.text) : c.textFaint,
-                    alignment: AlignmentDirectional.center,
+                  // The value, in the knob's middle: it steps down to stay
+                  // inside the rim, then takes a line a word.
+                  child: Center(
+                    child: SizedBox(
+                      width: grid.art((size * 0.62 * 0.86).floor()),
+                      child: PixelText(
+                        dial.label,
+                        fit: true,
+                        textAlign: TextAlign.center,
+                        style: look
+                            .text(theme.textTheme.title)
+                            .copyWith(
+                              color: enabled ? look.words(c.text) : c.textFaint,
+                            ),
+                      ),
+                    ),
                   ),
                 ),
               ),

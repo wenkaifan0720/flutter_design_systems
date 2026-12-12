@@ -1914,13 +1914,39 @@ extension StudioStyleFace on RawStyleOf {
 
   /// The height of a part whose own is [own]: `minimumSize`'s height in its place (as Studio has read it), held
   /// under `maximumSize`'s, and `fixedSize`'s when it gives one.
-  double heightOf(double own) {
-    var height = minimumSize?.height ?? own;
+  double heightOf(double own) => _held(minimumSize?.height ?? own);
+
+  /// [heightOf], taller as the reader's text size makes Studio's body line taller: the height of a part that holds a
+  /// line of words, so every control in a row grows alike and none cuts its words. A `fixedSize` or `maximumSize`
+  /// holds it as given.
+  double grownHeightOf(BuildContext context, double own) => _held(
+    RawControlBox.grownHeight(
+      context,
+      minimumSize?.height ?? own,
+      StudioTheme.of(context).textTheme.body,
+    ),
+  );
+
+  // [height] under `maximumSize`'s, and `fixedSize`'s when it gives one.
+  double _held(double height) {
     final most = maximumSize?.height;
-    if (most != null) height = math.min(height, most);
+    final held = most == null ? height : math.min(height, most);
     final fixed = fixedSize?.height;
-    if (fixed != null && fixed.isFinite) height = fixed;
-    return height;
+    return fixed != null && fixed.isFinite ? fixed : held;
+  }
+
+  /// [box], its least height taller as the reader's text size grows ([grownHeightOf]).
+  BoxConstraints grownBox(BuildContext context, Size least) {
+    final own = box(least);
+    final height = math.min(
+      own.maxHeight,
+      RawControlBox.grownHeight(
+        context,
+        own.minHeight,
+        StudioTheme.of(context).textTheme.body,
+      ),
+    );
+    return own.copyWith(minHeight: math.max(own.minHeight, height));
   }
 
   /// The surface's box for a part whose own least size is [least]: at least `minimumSize` (else [least]) and at most

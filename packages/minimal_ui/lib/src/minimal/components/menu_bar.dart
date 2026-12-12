@@ -269,10 +269,15 @@ class MinimalMenuBar extends StatelessWidget {
             // scroll along the bar rather than run off it.
             child: ClipRect(
               clipper: const MinimalFocusRingClipper(),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                clipBehavior: Clip.none,
-                child: Row(mainAxisSize: MainAxisSize.min, children: items),
+              // No scrollbar over the menus, as over a strip of tabs.
+              child: ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context)
+                    .copyWith(scrollbars: false),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: items),
+                ),
               ),
             ),
           ),

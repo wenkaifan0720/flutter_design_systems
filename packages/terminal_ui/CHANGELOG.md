@@ -106,6 +106,8 @@
   turns with the row as its `action` does.
 - On a desktop, a `TermTabBar` longer than its room draws no scrollbar over its labels; half a line high, it hid them
   for a moment each time a chosen tab was scrolled into view. A `TermToolbar` draws none either.
+- Each step of a `TermTour` opens at the top of its words. After a long step that had been scrolled, the next one
+  opened scrolled as far.
 
 ## 5.1.0
 

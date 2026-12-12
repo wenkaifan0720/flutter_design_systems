@@ -216,7 +216,12 @@ class _LedgerSelectState<T> extends State<LedgerSelect<T>> {
                 RawInputDecorator.isErrorOf(context),
             child: ConstrainedBox(
               constraints: so.sized(
-                BoxConstraints.tightFor(height: LedgerTextField.heightOf(t)),
+                BoxConstraints.tightFor(
+                  height: ledgerGrownHeight(
+                    context,
+                    LedgerTextField.heightOf(t),
+                  ),
+                ),
               ),
               child: Row(
                 spacing: LedgerSpacing.s8,

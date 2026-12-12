@@ -473,6 +473,16 @@ Size cyberdeckIndicatorSize(RawStyleOf style, Size own) {
   );
 }
 
+/// How tall a control [height] tall stands at the reader's text size: every
+/// control grows by the body line, so a field, a select and a button side by
+/// side stay one height and large text stays clear of their edges.
+double cyberdeckGrownHeight(BuildContext context, double height) =>
+    RawControlBox.grownHeight(
+      context,
+      height,
+      CyberdeckTheme.of(context).textTheme.body,
+    );
+
 /// [child], a control's surface, kept at least the minimum touch target to a finger
 /// when [style] sizes it (its `fixedSize` or `maximumSize`): the surface
 /// draws as small as given, its target never under the base. Untouched by

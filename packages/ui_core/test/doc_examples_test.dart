@@ -125,6 +125,14 @@ final Map<String, DocExample> _examples = {
   ),
   'RawControlBox': (context) =>
       const RawControlBox(minHeight: 40, child: Text('Save')),
+  'RawControlBox.grownHeight': (context) => SizedBox(
+    height: RawControlBox.grownHeight(
+      context,
+      40,
+      const TextStyle(fontSize: 16, height: 1.5),
+    ),
+    child: const Center(widthFactor: 1, child: Text('Week')),
+  ),
   'RawTextEntryBox': (context) {
     final controller = _own(TextEditingController());
     final focusNode = _own(FocusNode());
@@ -1066,6 +1074,19 @@ final Map<String, DocExample> _examples = {
     end: 400,
     labels: ['Q1', 'Q2', 'Q3', 'Q4'],
   ).map(2),
+  'RawScaleTick.labelStep': (context) {
+    const scale = RawLinearScale(min: 0, max: 100, start: 0, end: 300);
+    final details = (xTicks: scale.ticks(RawWidgetsLocalizations.of(context)));
+    final widths = [for (final tick in details.xTicks) tick.label.length * 9.0];
+    final step = RawScaleTick.labelStep([
+      for (final (i, tick) in details.xTicks.indexed)
+        (tick.position - widths[i] / 2, tick.position + widths[i] / 2),
+    ], gap: 8);
+    for (var i = 0; i < details.xTicks.length; i += step) {
+      // Draw the label of tick i.
+    }
+    return null;
+  },
   'RawChartValueFormat': (context) =>
       const RawChartValueFormat(suffix: ' h')
           .format(4, RawWidgetsLocalizations.of(context)),

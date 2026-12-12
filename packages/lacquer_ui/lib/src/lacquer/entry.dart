@@ -860,7 +860,8 @@ class LacquerNumberField extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;
-    const height = 48.0;
+    const side = 48.0;
+    final height = lacquerGrownHeight(context, side);
     return RawNumberField(
       value: value,
       onChanged: onChanged,
@@ -876,7 +877,8 @@ class LacquerNumberField extends StatelessWidget {
         final layered = RawStyleOf([style, theme.textFieldStyle], field.states);
         final focused = field.states.contains(WidgetState.focused);
         final hovered = field.states.contains(WidgetState.hovered);
-        // The well: [width] by 48, or the style's size.
+        // The well: [width] by 48, taller as its figures grow, or the style's
+        // size.
         final box = lacquerSizeOf(layered, Size(width, height));
         // The field's node takes its value from here; the entry's own node is
         // merged into the well, so it stands as tall as the well under a
@@ -974,7 +976,7 @@ class LacquerNumberField extends StatelessWidget {
             off: off,
           );
           return SizedBox.square(
-            dimension: height,
+            dimension: side,
             child: Center(
               child: SizedBox.square(
                 dimension: LacquerTheme.of(context).metrics.controlHeight,
@@ -1416,7 +1418,7 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
                   : LacquerSpacing.small,
             ),
             child: SizedBox(
-              height: _tagSlot,
+              height: lacquerGrownHeight(context, _tagSlot),
               child: RawCapCenter(
                 capHeightFactor: lacquerCapHeightFactor,
                 child: LacquerEntryText(
@@ -1425,7 +1427,7 @@ class LacquerTagInput<T extends Object> extends StatelessWidget {
                   style: theme.textTheme.body.copyWith(
                     color: enabled ? c.text : c.textDisabled,
                   ),
-                  minHeight: _tagSlot,
+                  minHeight: lacquerGrownHeight(context, _tagSlot),
                   hintText: values.isEmpty ? hintText : null,
                   semanticLabel: semanticLabel,
                   expanded: field.isOpen,
@@ -1526,7 +1528,7 @@ class _TagWellState extends State<_TagWell> {
               shape: layered.shape,
               borderRadius: layered.borderRadius,
               side: lacquerStateSide(layered, theme),
-              minHeight: 48,
+              minHeight: lacquerGrownHeight(context, 48),
               child: Padding(
                 padding: const EdgeInsets.all(LacquerSpacing.tight),
                 child: RawChipGroup(

@@ -283,11 +283,7 @@ void main() {
             _Owner<int>(
               0,
               (i, set) => FrostedTabBar(
-                tabs: const [
-                  Text('Overview'),
-                  Text('Activity'),
-                  Text('Statements'),
-                ],
+                tabs: const [Text('Week'), Text('Month'), Text('Year')],
                 selectedIndex: i,
                 expand: true,
                 onChanged: set,
@@ -315,25 +311,25 @@ void main() {
       SemanticsNode tab(String name) =>
           t.getSemantics(find.bySemanticsLabel(RegExp('^$name\n')));
       expect(
-        tab('Overview'),
-        isSemantics(label: 'Overview\nTab 1 of 3', isSelected: true),
+        tab('Week'),
+        isSemantics(label: 'Week\nTab 1 of 3', isSelected: true),
       );
-      expect(tab('Activity'), isSemantics(isSelected: false));
+      expect(tab('Month'), isSemantics(isSelected: false));
       expect(find.bySemanticsLabel('Sections'), findsOneWidget);
       expect(find.bySemanticsLabel('More sections'), findsOneWidget);
       final tabs = t.getRect(find.byType(FrostedTabBar).first);
-      final statements = t.getRect(find.text('Statements'));
-      expect(statements.right, lessThanOrEqualTo(tabs.right));
+      final year = t.getRect(find.text('Year'));
+      expect(year.right, lessThanOrEqualTo(tabs.right));
       expect(
         t.getSize(find.byType(FrostedTabBar).first).height,
         greaterThanOrEqualTo(FrostedChromeMetrics.tabHeight),
       );
       final row = t.getRect(find.byType(FrostedTabBar).last);
       expect(t.getRect(find.text('Rewards')).right, greaterThan(row.right));
-      await t.tap(find.text('Activity'));
+      await t.tap(find.text('Month'));
       await t.pump();
       expect(seen, [1]);
-      expect(tab('Activity'), isSemantics(isSelected: true));
+      expect(tab('Month'), isSemantics(isSelected: true));
     },
   );
 

@@ -137,6 +137,24 @@
 - The buttons at the foot of a dialog, a sheet or a date picker stand side by side again as soon as they fit: in a
   window made wider, at smaller text, with a shorter label. Once stacked they stayed stacked, and each change between
   the two showed one frame of the new layout with the old one's lettering.
+- A `FrostedTabBar` that scrolls keeps the chosen tab in view, as it opens, as the choice moves and in a window made
+  narrower, left to right and right to left; under Reduce Motion it goes there at once.
+- On a desktop, a `FrostedButtonGroup` or a row of `FrostedFilterChipGroup` chips longer than its room scrolls with no
+  scrollbar over its words.
+- A `FrostedTabBar` grows with the reader's text, and a name that ends in an ellipsis keeps its foot (the tails of g
+  and y, and of many Arabic letters), which its line cut.
+- Tabs that share their row's width (`FrostedTabBar.expand`) share it by need: evenly, but a longer name takes the
+  room it needs from the others, and names too long for the row together scroll along it. Two long names both ended in
+  an ellipsis, some after the same letters.
+- A `FrostedTabBar` takes another number of tabs; it threw when the number changed.
+- `FrostedButtonGroup` grows with the reader's text, a `FrostedToggleGroup` too wide for its row scrolls along its
+  strip (it spilled out of it), and where a `FrostedDateTimePicker`'s time stands under its day both lines keep clear
+  of the field's edges. At 200% text an Arabic letter's tail or its dots crossed the edge.
+- A `FrostedTour` step with more words than the window has room for scrolls them in its card, with Skip, Back and Next
+  always in reach under them; they left the card, and on a phone on its side the window. Each step opens at the top of
+  its words.
+- Where the labels along the foot of a `FrostedScatter` don't all fit, every second or every third stands, one step
+  all along; they were left out unevenly.
 
 ## 5.1.0
 

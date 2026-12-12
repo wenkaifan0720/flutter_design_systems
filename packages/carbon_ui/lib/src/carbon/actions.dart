@@ -87,7 +87,7 @@ class CarbonButtonGroup extends StatelessWidget {
     final c = theme.colors;
     final layers = [style, theme.buttonGroupStyle, theme.buttonStyle];
     final layered = RawStyleOf(layers, const {});
-    final height = theme.controlHeight;
+    final height = carbonGrownHeight(context, theme.controlHeight);
     final box = Size(160, height);
     final ink = carbonStyledDecoration(
       theme,
@@ -347,7 +347,7 @@ class CarbonSplitButton extends StatelessWidget {
     final layers = [style, theme.splitButtonStyle, themed];
     final menu = [menuStyle, theme.menuStyle];
     final panel = RawStyleOf(menu, const {});
-    final height = theme.controlHeight;
+    final height = carbonGrownHeight(context, theme.controlHeight);
     final said = carbonTextOf(label);
     return RawSplitButton(
       label: semanticLabel ?? said ?? '',
@@ -750,7 +750,9 @@ class CarbonKbd extends StatelessWidget {
 /// Carbon's toolbar (the `.cds--table-toolbar` strip): its [children],
 /// usually ghost [CarbonIconButton]s and a button or two, side by side on
 /// the next layer up (`layer-01` on the background), with no gaps between
-/// them; along a column with [direction] [Axis.vertical].
+/// them; along a column with [direction] [Axis.vertical]. Where they don't
+/// fit, the strip scrolls; one with an [Expanded] or a [Spacer] keeps to its
+/// room.
 ///
 /// The strip is one Tab stop: Tab enters on the control last used, else the
 /// first, and the next Tab leaves. Left and Right (Up and Down down a
@@ -799,6 +801,14 @@ class CarbonToolbar extends StatelessWidget {
       children: children,
     );
     if (room != null) strip = Padding(padding: room, child: strip);
+    // A control that takes the room left over keeps them all in view.
+    if (!children.any((child) => child is Flexible || child is Spacer)) {
+      // No scrollbar over the controls, as over a strip of tabs.
+      strip = ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+        child: SingleChildScrollView(scrollDirection: direction, child: strip),
+      );
+    }
     return RawToolbar(
       orientation: direction,
       semanticLabel: semanticLabel,

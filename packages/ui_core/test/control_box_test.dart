@@ -28,6 +28,42 @@ final _renderEditable = find.byWidgetPredicate(
 );
 
 void main() {
+  group('RawControlBox.grownHeight', () {
+    const body = TextStyle(fontSize: 16, height: 1.5);
+
+    testWidgets('a height grows by what its line of text gains, also while '
+        'it is up', (tester) async {
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      late double own;
+      late double unset;
+      await tester.pumpWidget(
+        Builder(
+          builder: (context) {
+            own = RawControlBox.grownHeight(context, 40, body);
+            unset = RawControlBox.grownHeight(
+              context,
+              40,
+              const TextStyle(fontSize: 10),
+            );
+            return const SizedBox();
+          },
+        ),
+      );
+      expect((own, unset), (40, 40));
+      for (final (scale, height, other) in const [
+        (2.0, 64.0, 52.0),
+        (1.3, 48.0, 44.0),
+        (1.0, 40.0, 40.0),
+        // Smaller text leaves a control its own height.
+        (.8, 40.0, 40.0),
+      ]) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await tester.pump();
+        expect((own, unset), (height, other), reason: '$scale');
+      }
+    });
+  });
+
   group('RawControlBox', () {
     final content = find.byKey(const Key('content'));
     const small = SizedBox(key: Key('content'), width: 20, height: 16);

@@ -10,6 +10,7 @@ import '../grid/grid.dart';
 import '../grid/shape.dart';
 import '../icons/icons.dart';
 import '../theme/colors.dart';
+import '../theme/fonts.dart';
 import '../theme/materials.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -1235,8 +1236,55 @@ class PixelSparkline extends StatelessWidget {
   }
 }
 
-/// A ring's middle: [figure], stepped down to fit [room] art pixels across,
-/// over [label] when both fit.
+/// How many art pixels a font pixel of [style] takes: what its words can step
+/// down by. 1 in a font that isn't Pixel's.
+int _stepsOf(BuildContext context, TextStyle style) {
+  final face = PixelFace.ofFamily(style.fontFamily);
+  final size = style.fontSize;
+  return face == null || size == null
+      ? 1
+      : math.max(1, (size / (face.em * PixelGrid.of(context).unit)).round());
+}
+
+/// [figure] as a round middle [room] art pixels across holds it: on one line,
+/// stepped down to fit, or on the lines its words need at the smallest step.
+/// Null when neither stands whole in it: a word wider than the middle, or
+/// lines that would run into the ring. [height] is the height it takes,
+/// [wraps] whether it takes more than one line.
+({double height, bool wraps})? _ringFigure(
+  BuildContext context,
+  int room,
+  String figure,
+  TextStyle style,
+) {
+  final across = PixelGrid.of(context).art(room);
+  final line = _measure(context, figure, style);
+  final size = style.fontSize;
+  final steps = _stepsOf(context, style);
+  for (var k = steps; k >= 1; k--) {
+    if (line.width * k / steps <= across + 1e-6) {
+      return (height: line.height * k / steps, wraps: false);
+    }
+  }
+  final words = TextPainter(
+    text: TextSpan(
+      text: figure,
+      style: size == null ? style : style.copyWith(fontSize: size / steps),
+    ),
+    textDirection: Directionality.of(context),
+    textWidthBasis: TextWidthBasis.longestLine,
+  )..layout(maxWidth: across);
+  final block = Size(words.width, words.height);
+  final whole = words.minIntrinsicWidth <= across + 1e-6;
+  words.dispose();
+  // The lines' corners stay within the circle the middle is cut from.
+  final radius = across / 1.6;
+  final reach = Offset(block.width / 2, block.height / 2).distance;
+  return whole && reach <= radius ? (height: block.height, wraps: true) : null;
+}
+
+/// A ring's middle: [figure], fitted to [room] art pixels across as
+/// [_ringFigure] fits it, over [label] when both fit.
 Widget _ringWords(
   BuildContext context,
   int room,
@@ -1246,11 +1294,12 @@ Widget _ringWords(
   TextStyle labelStyle,
 ) {
   final grid = PixelGrid.of(context);
+  final block =
+      _ringFigure(context, room, figure, figureStyle)?.height ??
+      double.infinity;
   final fits =
       label != null &&
-      _measure(context, figure, figureStyle).height +
-              _measure(context, label, labelStyle).height <=
-          grid.art(room) &&
+      block + _measure(context, label, labelStyle).height <= grid.art(room) &&
       _measure(context, label, labelStyle).width <= grid.art(room);
   return Center(
     child: SizedBox(
@@ -1618,7 +1667,18 @@ class PixelGauge extends StatelessWidget {
           final inner = outer - (size < 40 ? 5 : 7);
           final whole = d.sweepAngle.abs();
           final lit = (d.valueAngle - d.startAngle).abs();
-          return PixelPaint(
+          final room = (inner * 1.6).floor();
+          final figure = look
+              .text(theme.textTheme.label)
+              .copyWith(color: look.words(c.text));
+          final caption = theme.textTheme.caption.copyWith(color: c.textMuted);
+          final block = _ringFigure(context, room, d.valueLabel, figure);
+          // A figure too long for the ring's middle stands whole under it,
+          // and so does the label of one that takes the middle's lines.
+          final inside = block != null;
+          final lines = block?.wraps ?? true;
+          final below = lines ? under : null;
+          final ring = PixelPaint(
             size: (size, size),
             painter: (canvas) => _pixels(canvas, size, size, (x, y) {
               final dx = x + 0.5 - outer;
@@ -1638,16 +1698,33 @@ class PixelGauge extends StatelessWidget {
               }
               return along <= lit ? ramp.face : c.well.face;
             }),
-            child: _ringWords(
-              context,
-              (inner * 1.6).floor(),
-              d.valueLabel,
-              look
-                  .text(theme.textTheme.label)
-                  .copyWith(color: look.words(c.text)),
-              under,
-              theme.textTheme.caption.copyWith(color: c.textMuted),
-            ),
+            child: inside
+                ? _ringWords(
+                    context,
+                    room,
+                    d.valueLabel,
+                    figure,
+                    lines ? null : under,
+                    caption,
+                  )
+                : null,
+          );
+          if (inside && below == null) return ring;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ring,
+              const PixelGapY(2),
+              if (!inside)
+                PixelText(
+                  d.valueLabel,
+                  fit: true,
+                  style: figure,
+                  textAlign: TextAlign.center,
+                ),
+              if (below != null)
+                PixelText(below, style: caption, textAlign: TextAlign.center),
+            ],
           );
         },
       ),
@@ -1781,12 +1858,49 @@ class PixelHeatmap extends StatelessWidget {
               ? grid.floor(constraints.maxWidth) - nameArt
               : cell * columns;
           final side = math.max(3, math.min(cell, room ~/ columns));
+          // One even step of columns is named, as close as the widest name
+          // allows. A name the room ends before is left out; the last one
+          // may stand past the last column. Where not even the first has
+          // room, the names step down a whole pixel size.
+          var head = axis;
+          var everyColumn = 1;
+          var named = const <int>[];
+          var past = 0;
+          final steps = _stepsOf(context, axis);
+          for (
+            var k = steps;
+            k >= 1 && named.isEmpty && columnLabels.isNotEmpty;
+            k--
+          ) {
+            head = k == steps
+                ? axis
+                : axis.copyWith(fontSize: axis.fontSize! * k / steps);
+            int wide(int column) =>
+                grid.ceil(_measure(context, columnLabels[column], head).width);
+            final count = math.min(columns, columnLabels.length);
+            final widest = [
+              for (var column = 0; column < count; column++) wide(column),
+            ].fold(0, math.max);
+            everyColumn = math.max(1, ((widest + 2) / side).ceil());
+            named = [
+              for (var column = 0; column < count; column += everyColumn)
+                if (!constraints.maxWidth.isFinite ||
+                    column * side + wide(column) <= room)
+                  column,
+            ];
+            if (named.isNotEmpty) {
+              past = math.max(
+                0,
+                named.last * side + wide(named.last) - side * columns,
+              );
+            }
+          }
           return Align(
             alignment: AlignmentDirectional.topStart,
             widthFactor: 1,
             heightFactor: 1,
             child: SizedBox(
-              width: grid.art(nameArt + side * columns),
+              width: grid.art(nameArt + side * columns + past),
               child: RawHeatmap(
                 values: values,
                 rowLabels: rowLabels,
@@ -1801,6 +1915,7 @@ class PixelHeatmap extends StatelessWidget {
                 autofocus: autofocus,
                 padding: EdgeInsetsDirectional.only(
                   start: grid.art(nameArt),
+                  end: grid.art(past),
                   top: grid.art(lineArt + 1),
                   bottom: grid.art(lineArt + 2),
                 ),
@@ -1835,16 +1950,26 @@ class PixelHeatmap extends StatelessWidget {
                   }
 
                   final cellWidth = grid.art(side);
-                  final widest = columnLabels.fold<double>(
-                    0,
-                    (w, s) => math.max(w, _measure(context, s, axis).width),
-                  );
-                  final everyColumn = math.max(
-                    1,
-                    ((widest + grid.art(2)) / cellWidth).ceil(),
-                  );
                   final everyRow = math.max(1, (line / cellWidth).ceil());
                   final value = active == null ? null : d.valueAt(active);
+                  final reading = active == null || value == null
+                      ? null
+                      : [
+                          if (active.row < rowLabels.length)
+                            rowLabels[active.row],
+                          if (active.column < columnLabels.length)
+                            columnLabels[active.column],
+                          written(value),
+                        ].join(l.listSeparator);
+                  // The reading stands under the cells, or under the rows'
+                  // names too where it needs their room.
+                  final readingStart =
+                      reading == null ||
+                          grid.art(nameArt) +
+                                  _measure(context, reading, axis).width <=
+                              constraints.maxWidth
+                      ? grid.art(nameArt)
+                      : 0.0;
                   return PixelFocusMark(
                     shown: d.states.contains(WidgetState.focused),
                     child: Stack(
@@ -1856,11 +1981,7 @@ class PixelHeatmap extends StatelessWidget {
                             child: const SizedBox.expand(),
                           ),
                         ),
-                        for (
-                          var column = 0;
-                          column < math.min(d.columns, columnLabels.length);
-                          column += everyColumn
-                        )
+                        for (final column in named)
                           Positioned(
                             left: grid.art(
                               a(
@@ -1873,7 +1994,7 @@ class PixelHeatmap extends StatelessWidget {
                             height: line,
                             child: _words(
                               columnLabels[column],
-                              axis,
+                              head,
                               alignment: everyColumn == 1
                                   ? Alignment.center
                                   : AlignmentDirectional.centerStart,
@@ -1900,21 +2021,21 @@ class PixelHeatmap extends StatelessWidget {
                               alignment: AlignmentDirectional.centerEnd,
                             ),
                           ),
-                        if (active != null && value != null)
+                        if (reading != null)
                           PositionedDirectional(
-                            start: grid.art(nameArt),
+                            start: readingStart,
                             bottom: 0,
+                            width: constraints.maxWidth.isFinite
+                                ? constraints.maxWidth - readingStart
+                                : null,
                             height: line,
-                            child: _words(
-                              [
-                                if (active.row < rowLabels.length)
-                                  rowLabels[active.row],
-                                if (active.column < columnLabels.length)
-                                  columnLabels[active.column],
-                                written(value),
-                              ].join(l.listSeparator),
-                              axis.copyWith(color: c.text),
+                            child: Align(
                               alignment: AlignmentDirectional.centerStart,
+                              child: PixelText(
+                                reading,
+                                fit: true,
+                                style: axis.copyWith(color: c.text),
+                              ),
                             ),
                           ),
                       ],
@@ -2056,7 +2177,8 @@ class PixelStat extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                PixelText(d.label, style: small, fit: true),
+                // At the size of the tile's other words: a long one wraps.
+                PixelText(d.label, style: small),
                 const PixelGapY(2),
                 // The figure fits by whole pixel sizes, so ui_core's own
                 // fractional fit stays off.

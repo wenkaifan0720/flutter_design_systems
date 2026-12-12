@@ -244,7 +244,11 @@ class BrutalButton extends StatelessWidget {
                 : EdgeInsets.symmetric(
                     horizontal: 20 + theme.density.paddingDelta,
                   ));
-        final minimum = layered.minimumSize ?? Size(0, theme.controlHeight);
+        final least = layered.minimumSize ?? Size(0, theme.controlHeight);
+        final minimum = Size(
+          least.width,
+          brutalGrownHeight(context, least.height),
+        );
         final words = DefaultTextStyle.merge(
           // The face's words: the label's own colour is ink, which on
           // signal by night would be light words on orange.
@@ -806,17 +810,18 @@ class BrutalSplitButton extends StatelessWidget {
           destructive: false,
           layers: layers,
         );
+        final side = layered.minimumSize?.height ?? theme.controlHeight;
         final height = layered
-            .sizeOf(
-              Size.square(layered.minimumSize?.height ?? theme.controlHeight),
-            )
+            .sizeOf(Size.square(brutalGrownHeight(context, side)))
             .height;
         return brutalTapTarget(
           context,
           layered,
           child: SizedBox(
             height: height,
-            width: part == RawSplitPart.toggle ? height : null,
+            width: part == RawSplitPart.toggle
+                ? layered.sizeOf(Size.square(side)).width
+                : null,
             child: AnimatedBrutalSurface(
               decoration: face,
               child: part == RawSplitPart.main

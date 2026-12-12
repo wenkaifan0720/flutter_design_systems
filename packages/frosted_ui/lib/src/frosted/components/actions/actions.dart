@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
+import '../../parts/cap.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/keys.dart';
@@ -93,7 +94,9 @@ class FrostedButtonGroup extends StatelessWidget {
 
   Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
-    final h = t.controlHeights.atDensity(t.density).medium;
+    final side = t.controlHeights.atDensity(t.density).medium;
+    // Taller as its words grow with the reader's text size.
+    final h = frostedGrownHeight(context, side, t.textTheme.labelLarge);
     // An app's outline for the group: a chosen item's plate runs concentric
     // inside it, the group's side less (it pushes the items in); nothing
     // given, the look's pill.
@@ -121,7 +124,7 @@ class FrostedButtonGroup extends StatelessWidget {
       final ink = t.colorScheme.textPrimary;
       Widget face = Container(
         height: h,
-        constraints: BoxConstraints(minWidth: h),
+        constraints: BoxConstraints(minWidth: side),
         padding: EdgeInsets.symmetric(
           horizontal: item.showLabel ? FrostedSpacing.s14 : FrostedSpacing.s10,
         ),
@@ -179,12 +182,17 @@ class FrostedButtonGroup extends StatelessWidget {
         // the capsule, cut at its rounded ends, rather than spill out of it.
         child: ClipRRect(
           borderRadius: BorderRadius.circular(h / 2),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: children,
+          // No scrollbar over the acts, as over a strip of tabs.
+          child: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: false),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: children,
+              ),
             ),
           ),
         ),

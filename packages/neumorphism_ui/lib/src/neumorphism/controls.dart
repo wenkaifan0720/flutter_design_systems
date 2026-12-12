@@ -1344,13 +1344,13 @@ class _ActMeasures {
   ) {
     final t = NeumorphicTheme.of(context);
     final padding = look.padding(Directionality.of(context));
-    final height = math.max(
+    final own = math.max(
       t.density.height(_buttonHeight(size)),
       look.minimumSize?.height ?? 0,
     );
     return _ActMeasures._(
-      height: height,
-      diameter: math.max(height, look.minimumSize?.width ?? 0),
+      height: neumorphicGrownHeight(context, own),
+      diameter: math.max(own, look.minimumSize?.width ?? 0),
       sides: padding ?? t.density.padding(_buttonSides(size)),
       padded: padding != null,
       glyph: neumorphicGlyphBeside(context, look.iconSize ?? 20),
@@ -1808,7 +1808,9 @@ class _LineButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final act = this.act;
-    final height = act?.height ?? t.density.height(_buttonHeight(size));
+    final height =
+        act?.height ??
+        neumorphicGrownHeight(context, t.density.height(_buttonHeight(size)));
     final themeStyle = NeumorphicStyle.layered([t.buttonStyle]);
     final shape = size == NeumorphicButtonSize.small && !wide
         ? t.shapes.capsule
@@ -2035,7 +2037,10 @@ class _QuietButton extends StatelessWidget {
           return ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: math.max(
-                t.density.height(_buttonHeight(size)) +
+                neumorphicGrownHeight(
+                      context,
+                      t.density.height(_buttonHeight(size)),
+                    ) +
                     (outline?.dimensions
                             .resolve(Directionality.of(context))
                             .vertical ??

@@ -88,6 +88,17 @@
 - An `ApplianceAvatar` as an `ApplianceListTile`'s `leading` stands at its own size, up to 40; it was squeezed into the
   24 px slot of a glyph and its initials ran past the disc. A glyph keeps its slot. An avatar given a smaller place
   draws its initials smaller with it.
+- Buttons, split buttons, toggles, segmented controls, steppers, text and number fields, input groups, selects,
+  comboboxes, tag inputs and the date and time fields grow with the reader's text. They kept close to their own height
+  while the text doubled, so at 200% a tall letter lost its top or its tail, and an Arabic one the dots that tell it
+  from another. Each takes the room its line gains, so the controls of a row stay one height, and at the normal text
+  size each is as tall as it was.
+- An `ApplianceTour` step with more words than the window has room for scrolls them in its card, with Skip, Back and
+  Next always in reach under them; they left the card, and on a phone on its side the window. Each step opens at the top
+  of its words.
+- The mark of an `ApplianceRulerPicker` ends above its numbers; it ran into the number it picked.
+- Where the labels along the foot of an `ApplianceScatter` don't all fit, every second or every third stands, one step
+  all along; they were left out unevenly.
 
 ## 5.1.0
 

@@ -378,7 +378,10 @@ class _ApplianceComboboxState<T extends Object>
                             child: ApplianceBareField(
                               controller: field.controller,
                               focusNode: field.focusNode,
-                              minHeight: theme.controlHeight,
+                              minHeight: applianceGrownHeight(
+                                context,
+                                theme.controlHeight,
+                              ),
                               textStyle: layered.textStyle,
                               hint: widget.hintText,
                               hintWidget: widget.hint,
@@ -651,7 +654,12 @@ class _ApplianceTagInputState<T extends Object>
                 ),
                 child: ConstrainedBox(
                   constraints: layered.boxOf(
-                    BoxConstraints(minHeight: theme.controlHeight),
+                    BoxConstraints(
+                      minHeight: applianceGrownHeight(
+                        context,
+                        theme.controlHeight,
+                      ),
+                    ),
                   ),
                   // A run of tags is the field's row high, never under the
                   // touch floor (the keys drawn smaller in it), so the
@@ -723,10 +731,11 @@ class _ApplianceTagInputState<T extends Object>
 }
 
 /// A run of tags' height: the field's row (its height less a hairline pair
-/// above and below), never under the minimum touch target, so a tag's remove key
-/// reaches a finger's whole run.
+/// above and below), taller as the words grow and never under the minimum touch
+/// target, so a tag's remove key reaches a finger's whole run.
 double _tagRow(BuildContext context, ApplianceThemeData theme) => math.max(
-  theme.controlHeight - 2 * ApplianceSpacing.nudge,
+  applianceGrownHeight(context, theme.controlHeight) -
+      2 * ApplianceSpacing.nudge,
   RawTapTargets.of(context).touch.height,
 );
 

@@ -123,7 +123,7 @@ class ClaySelect<T> extends StatelessWidget {
     // Where the options have glyphs, the key keeps their place before its
     // words even with none chosen, so its words stand over the list's.
     final glyphs = items.any((i) => i.leading != null);
-    final height = theme.controlHeight;
+    final height = clayGrownHeight(context, theme.controlHeight);
     Widget anchorKey(VoidCallback? toggle, bool open) => RawButton(
       onPressed: toggle,
       focusNode: focusNode,

@@ -219,7 +219,13 @@ class _MinimalTourCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Flexible(child: SingleChildScrollView(child: wordsMinimal)),
+            Flexible(
+              child: SingleChildScrollView(
+                // Each step starts at its top.
+                key: ValueKey(tour.step),
+                child: wordsMinimal,
+              ),
+            ),
             const SizedBox(height: MinimalSpacing.s16),
             // Skip at the start, Back and Next at the end; one under another
             // where a row does not fit.

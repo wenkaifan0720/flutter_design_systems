@@ -135,6 +135,16 @@ OutlinedBorder lacquerOutline(
 LacquerStyle? lacquerStyleOver(LacquerStyle? style, LacquerStyle? themed) =>
     style?.merge(themed) ?? themed;
 
+/// How tall a control [height] tall stands at the reader's text size: every
+/// control grows by the body line, so a field, a select and a button side by
+/// side stay one height and large text stays clear of their edges.
+double lacquerGrownHeight(BuildContext context, double height) =>
+    RawControlBox.grownHeight(
+      context,
+      height,
+      LacquerTheme.of(context).textTheme.body,
+    );
+
 /// A part's box as [style] sizes it, as Material's `ButtonStyle` does: its
 /// `fixedSize` in each direction it gives (a side it leaves infinite keeps
 /// the part's), else at least its `minimumSize` (else [minWidth] and

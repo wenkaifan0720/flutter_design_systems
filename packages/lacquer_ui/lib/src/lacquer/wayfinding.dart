@@ -268,46 +268,51 @@ class LacquerPagination extends StatelessWidget {
               turn(false),
               const SizedBox(width: LacquerSpacing.tight),
               Flexible(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final p in _pagesShown(
-                        page,
-                        pageCount,
-                        siblings: siblings,
-                      ))
-                        if (p == null)
-                          SizedBox(
-                            width: 24,
-                            height: _pageKey,
-                            child: Center(
-                              child: Text(
-                                '…',
-                                style: theme.textTheme.body.copyWith(
-                                  color: c.textMuted,
+                // No scrollbar over the pages, as over a strip of tabs.
+                child: ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(context)
+                      .copyWith(scrollbars: false),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final p in _pagesShown(
+                          page,
+                          pageCount,
+                          siblings: siblings,
+                        ))
+                          if (p == null)
+                            SizedBox(
+                              width: 24,
+                              height: _pageKey,
+                              child: Center(
+                                child: Text(
+                                  '…',
+                                  style: theme.textTheme.body.copyWith(
+                                    color: c.textMuted,
+                                  ),
                                 ),
                               ),
+                            )
+                          else
+                            _PageKey(
+                              style: keyStyle,
+                              label: words.formatDecimal(p),
+                              semanticLabel: words.positionLabel(p, pageCount),
+                              current: p == page,
+                              // The current page stays a key among its
+                              // neighbours (MUI's and USWDS's pagination keep
+                              // it so): said as the current page, the same
+                              // click, and a press on it changes nothing.
+                              onPressed: onPageChanged == null
+                                  ? null
+                                  : p == page
+                                  ? () {}
+                                  : () => onPageChanged!(p),
                             ),
-                          )
-                        else
-                          _PageKey(
-                            style: keyStyle,
-                            label: words.formatDecimal(p),
-                            semanticLabel: words.positionLabel(p, pageCount),
-                            current: p == page,
-                            // The current page stays a key among its
-                            // neighbours (MUI's and USWDS's pagination keep
-                            // it so): said as the current page, the same
-                            // click, and a press on it changes nothing.
-                            onPressed: onPageChanged == null
-                                ? null
-                                : p == page
-                                ? () {}
-                                : () => onPageChanged!(p),
-                          ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

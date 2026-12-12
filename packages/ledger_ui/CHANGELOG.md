@@ -96,6 +96,18 @@
   browser fetches that script's font after the first frame, and a part that measures its words kept the width from
   before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
   again as the font arrives, once, and nothing is added to other frames.
+- On a desktop, a `LedgerToolbar` longer than its room scrolls with no scrollbar over its buttons.
+- A `LedgerTabs` that scrolls opens with the chosen tab in view, and keeps it there in a window made narrower; it
+  opened on the first tabs, the chosen one out of sight.
+- Buttons, split buttons, chips, text, search and number fields, input groups, selects, multi-selects and their tags,
+  the command palette's field and the date and time field grow with the reader's text. They kept close to their own
+  height while the text doubled, so at 200% a tall letter lost its top or its tail, and an Arabic one the dots that
+  tell it from another. Each takes the room its line gains, so the controls of a row stay one height, and at the
+  normal text size each is as tall as it was.
+- Each step of a `LedgerTour` opens at the top of its words. After a long step that had been scrolled, the next one
+  opened scrolled as far.
+- The mark of a `LedgerRulerPicker` ends above its numbers; it ran into the number it picked.
+
 ## 5.1.0
 
 - A `LedgerRow` stands as tall as its lines in a loose box, and so does a `LedgerSwipeActions` round it: a swipe

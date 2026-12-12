@@ -1,0 +1,116 @@
+// Tabs that share their row's width share it by need: no name is cut short,
+// and names too long for the row together scroll along it.
+import 'package:frosted_ui/frosted_ui.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const _rows = {
+  TextDirection.ltr: [
+    ['Details', 'Comments (3)'],
+    ['Order history', 'Order settings'],
+    ['Overview', 'Supplier reconciliation', 'Activity', 'Closing notes'],
+  ],
+  TextDirection.rtl: [
+    ['التفاصيل', 'التعليقات (٣)'],
+    ['سجل الطلبات', 'سجل الإعدادات'],
+    ['نظرة عامة', 'تسوية حسابات الموردين', 'النشاط', 'ملاحظات ختامية'],
+  ],
+};
+
+void main() {
+  setUpAll(frostedLoadFonts);
+
+  Future<void> show(
+    WidgetTester tester,
+    List<String> tabs,
+    ValueNotifier<int> selected, {
+    required double width,
+    double scale = 1,
+    TextDirection direction = TextDirection.ltr,
+  }) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = Size(width, 844);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      FrostedApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
+          child: Directionality(textDirection: direction, child: child!),
+        ),
+        home: Center(
+          child: ValueListenableBuilder<int>(
+            valueListenable: selected,
+            builder: (context, index, _) => FrostedTabBar(
+              tabs: [for (final tab in tabs) Text(tab)],
+              selectedIndex: index,
+              expand: true,
+              onChanged: (value) => selected.value = value,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  }
+
+  for (final direction in TextDirection.values) {
+    for (final width in const [390.0, 820.0, 1440.0]) {
+      for (final scale in const [1.0, 2.0]) {
+        testWidgets('every name is whole, $width wide at $scale, '
+            '${direction.name}', (tester) async {
+          for (final tabs in _rows[direction]!) {
+            final selected = ValueNotifier(0);
+            addTearDown(selected.dispose);
+            await show(
+              tester,
+              tabs,
+              selected,
+              width: width,
+              scale: scale,
+              direction: direction,
+            );
+            for (final (index, name) in tabs.indexed) {
+              selected.value = index;
+              await tester.pumpAndSettle();
+              for (final tab in tabs) {
+                final words = tester.renderObject<RenderParagraph>(
+                  find.descendant(
+                    of: find.text(tab),
+                    matching: find.byType(RichText),
+                  ),
+                );
+                expect(words.didExceedMaxLines, isFalse, reason: tab);
+                expect(
+                  words.size.width,
+                  greaterThanOrEqualTo(
+                    words.getMaxIntrinsicWidth(double.infinity) - .5,
+                  ),
+                  reason: '$tab, with $name chosen',
+                );
+              }
+              final chosen = tester.getRect(find.text(name));
+              if (chosen.width > width - 40) continue;
+              expect(chosen.left, greaterThanOrEqualTo(-.5), reason: name);
+              expect(chosen.right, lessThanOrEqualTo(width + .5), reason: name);
+            }
+          }
+        });
+      }
+    }
+  }
+
+  testWidgets('names that fit an even share have one each', (tester) async {
+    final selected = ValueNotifier(0);
+    addTearDown(selected.dispose);
+    await show(tester, const ['Day', 'Week', 'Month'], selected, width: 820);
+    double middle(String name) => tester.getCenter(find.text(name)).dx;
+    expect(middle('Week'), moreOrLessEquals(410, epsilon: 1));
+    expect(
+      middle('Week') - middle('Day'),
+      moreOrLessEquals(middle('Month') - middle('Week'), epsilon: 1),
+    );
+    expect(middle('Week') - middle('Day'), greaterThan(820 / 3 - 24));
+  });
+}

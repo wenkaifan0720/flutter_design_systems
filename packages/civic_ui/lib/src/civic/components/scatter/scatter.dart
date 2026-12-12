@@ -332,19 +332,28 @@ void _paintAxes(
   }
   // The x words stand under the lowest y word's lower half.
   final drop = math.max(CivicSpacing.s8, tallest / 2);
-  var lastEdge = double.negativeInfinity;
-  for (final tick in rtl ? d.xTicks.reversed : d.xTicks) {
+  // The x words: every tick's, or every second's, every third's..., the least
+  // even step at which no two touch.
+  final xWords = [
+    for (final tick in d.xTicks)
+      _label(tick.label, labels, d.textDirection, scaler),
+  ];
+  final lefts = [
+    for (final (i, tick) in d.xTicks.indexed)
+      (tick.position - xWords[i].width / 2)
+          .clamp(0.0, math.max(0.0, d.size.width - xWords[i].width))
+          .toDouble(),
+  ];
+  final step = RawScaleTick.labelStep([
+    for (final (i, left) in lefts.indexed) (left, left + xWords[i].width),
+  ], gap: CivicSpacing.s8);
+  for (final (i, tick) in d.xTicks.indexed) {
     final x = tick.position.roundToDouble() + 0.5;
     rule(Offset(x, plot.top), Offset(x, plot.bottom), false);
-    final words = _label(tick.label, labels, d.textDirection, scaler);
-    final left = (tick.position - words.width / 2)
-        .clamp(0.0, math.max(0.0, d.size.width - words.width))
-        .toDouble();
-    if (left >= lastEdge + CivicSpacing.s8) {
-      words.paint(canvas, Offset(left, plot.bottom + drop));
-      lastEdge = left + words.width;
+    if (i % step == 0) {
+      xWords[i].paint(canvas, Offset(lefts[i], plot.bottom + drop));
     }
-    words.dispose();
+    xWords[i].dispose();
   }
 }
 

@@ -2037,6 +2037,8 @@ class _ExpressiveTabBarState extends State<ExpressiveTabBar>
   /// when it stands at them without motion.
   ({double left, double width})? _target;
   int? _scrolledTo;
+  double? _room;
+  _TabPosition? _selected;
   bool _scrollable = false;
 
   @override
@@ -2082,6 +2084,7 @@ class _ExpressiveTabBarState extends State<ExpressiveTabBar>
       }
     }
     _target = (left: left, width: width);
+    _selected = selected;
     if (_scrollable && _scrolledTo != widget.selectedIndex) {
       _scrolledTo = widget.selectedIndex;
       _scrollToCentre(selected);
@@ -2116,6 +2119,17 @@ class _ExpressiveTabBarState extends State<ExpressiveTabBar>
         constraints.maxWidth < widget.tabs.length * ExpressiveSpacing.s48;
     if (_scrollable != scrollable) _scrolledTo = null;
     _scrollable = scrollable;
+    // A row given another width centres its selected tab again: its tabs keep
+    // their places, so its layout is not told.
+    if (_room != constraints.maxWidth) {
+      _room = constraints.maxWidth;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final selected = _selected;
+        if (mounted && _scrollable && selected != null) {
+          _scrollToCentre(selected);
+        }
+      });
+    }
     // From 600, fixed tabs keep to their labels from the start edge.
     final start =
         !scrollable && MediaQuery.widthOf(context) >= ExpressiveSelect.wideFrom;

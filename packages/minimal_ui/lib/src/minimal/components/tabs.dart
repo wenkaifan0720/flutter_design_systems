@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -147,6 +147,8 @@ class _MinimalTabBarState extends State<MinimalTabBar>
   late RawTabController _controller;
   late int _shown;
   List<GlobalKey> _keys = const [];
+  final ScrollController _scroll = ScrollController();
+  double? _room;
 
   @override
   void initState() {
@@ -189,29 +191,46 @@ class _MinimalTabBarState extends State<MinimalTabBar>
     }
   }
 
-  // A choice made off screen (a key press, a parent, a swipe of the
-  // panels) scrolls into view.
-  void _reveal(int index, {required bool forward}) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || index >= _keys.length) return;
-      final tab = _keys[index].currentContext;
-      if (tab == null) return;
-      final motion = MinimalMotion.of(tab);
-      Scrollable.ensureVisible(
-        tab,
-        duration: motion.base,
-        curve: motion.curve,
-        alignmentPolicy: forward
-            ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
-            : ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-      );
-    });
+  // Brings the chosen tab into view. The strip alone scrolls, the least way
+  // that shows the tab clear of the faded ends; a tab wider than that shows
+  // its start.
+  void _reveal({bool jump = false}) {
+    if (!mounted || !_scroll.hasClients || _shown >= _keys.length) return;
+    final tab = _keys[_shown].currentContext?.findRenderObject();
+    if (tab is! RenderBox) return;
+    final rect = const EdgeInsets.symmetric(horizontal: MinimalEdgeFade.extent)
+        .inflateRect(Offset.zero & tab.size);
+    final viewport = RenderAbstractViewport.of(tab);
+    final start = viewport.getOffsetToReveal(tab, 0, rect: rect).offset;
+    final end = viewport.getOffsetToReveal(tab, 1, rect: rect).offset;
+    final position = _scroll.position;
+    final to = (end <= start ? position.pixels.clamp(end, start) : start).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    final motion = MinimalMotion.of(context);
+    if (jump || motion.base == Duration.zero) {
+      position.jumpTo(to);
+    } else {
+      position.animateTo(to, duration: motion.base, curve: motion.curve);
+    }
+  }
+
+  // The strip opened, or was given another width: at once.
+  bool _measured(ScrollMetricsNotification note) {
+    final room = note.metrics.viewportDimension;
+    if (room != _room) {
+      _room = room;
+      _reveal(jump: true);
+    }
+    return false;
   }
 
   @override
   void dispose() {
     _controller.removeListener(_chosen);
     _own?.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -222,9 +241,8 @@ class _MinimalTabBarState extends State<MinimalTabBar>
   void _chosen() {
     final i = _controller.index;
     if (i == _shown) return;
-    final forward = i > _shown;
     setState(() => _shown = i);
-    _reveal(i, forward: forward);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
     final onChanged = widget.onChanged;
     final kept = widget.selectedIndex;
     if (widget.controller == null && i == kept) return;
@@ -459,28 +477,32 @@ class _MinimalTabBarState extends State<MinimalTabBar>
                 child: ScrollConfiguration(
                   behavior: ScrollConfiguration.of(context)
                       .copyWith(scrollbars: false),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    padding: inset,
-                    clipBehavior: Clip.none,
-                    // The tabs keep their own widths: in the scroll's unbounded
-                    // width, ui_core's bar shares none out.
-                    child: RawTabBar(
-                      // The arrow, as over every Minimal control but a link.
-                      mouseCursor: SystemMouseCursors.basic,
-                      controller: _controller,
-                      tabs: [
-                        for (var i = 0; i < tabs.length; i++)
-                          RawTab(
-                            // A count is heard with its name, as it is seen.
-                            label: counts?[i] == null
-                                ? minimalSlotText(tabs[i]) ?? ''
-                                : '${minimalSlotText(tabs[i]) ?? ''}\n${RawWidgetsLocalizations.of(context).formatDecimal(counts![i]!)}',
-                            enabled: enabled,
-                          ),
-                      ],
-                      tabBuilder: (context, design, details) =>
-                          tab(design, details),
+                  child: NotificationListener<ScrollMetricsNotification>(
+                    onNotification: _measured,
+                    child: SingleChildScrollView(
+                      controller: _scroll,
+                      scrollDirection: Axis.horizontal,
+                      padding: inset,
+                      clipBehavior: Clip.none,
+                      // The tabs keep their own widths: in the scroll's unbounded
+                      // width, ui_core's bar shares none out.
+                      child: RawTabBar(
+                        // The arrow, as over every Minimal control but a link.
+                        mouseCursor: SystemMouseCursors.basic,
+                        controller: _controller,
+                        tabs: [
+                          for (var i = 0; i < tabs.length; i++)
+                            RawTab(
+                              // A count is heard with its name, as it is seen.
+                              label: counts?[i] == null
+                                  ? minimalSlotText(tabs[i]) ?? ''
+                                  : '${minimalSlotText(tabs[i]) ?? ''}\n${RawWidgetsLocalizations.of(context).formatDecimal(counts![i]!)}',
+                              enabled: enabled,
+                            ),
+                        ],
+                        tabBuilder: (context, design, details) =>
+                            tab(design, details),
+                      ),
                     ),
                   ),
                 ),

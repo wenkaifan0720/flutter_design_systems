@@ -84,7 +84,7 @@ class SketchFieldBox extends StatelessWidget {
       if (hovered) WidgetState.hovered,
       if (isError) WidgetState.error,
     };
-    final height = minHeight ?? theme.fieldHeight;
+    final height = minHeight ?? sketchGrownHeight(context, theme.fieldHeight);
     // Held (a field that opens a choice, as a button is): the pencil's wash
     // and the line pressed harder, as soon as the finger is down.
     final pressed = enabled && states.contains(WidgetState.pressed);

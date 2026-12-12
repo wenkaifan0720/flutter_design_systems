@@ -128,6 +128,11 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
 - `RawChartBounds`: keeps a chart inside the box it is given, whatever its size. With the room the chart wants nothing
   changes; with less height its plot gets shorter first, and what still does not fit is cut at the edge with no
   overflow error, down to a box of no size. Every design system here stands its charts in one.
+- `RawControlBox.grownHeight`: a control's own height at the reader's text size, taller by what a line of its text
+  gains, in whole pixels. Controls grown by the same style stay one height side by side, and large text never meets
+  their edges.
+- `RawScaleTick.labelStep`: how many ticks apart an axis's labels stand so that none touches the next: every one,
+  every second, every third. A chart that leaves out labels one by one thins them unevenly.
 
 ### Fixed
 
@@ -167,6 +172,17 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
 - A `RawTabBar` that scrolls sideways (`isScrollable`) takes no scrollbar, as Material's `TabBar`: on a desktop the
   bar of the app's `ScrollBehavior` lay over the labels each time a chosen tab was scrolled into view. A vertical strip
   keeps it.
+- `RawToolbar`: the control an arrow, Home or End lands on comes into view where the toolbar scrolls; the focus could go
+  to one scrolled out of sight.
+- A `RawTabBar` that scrolls (`isScrollable`) opens with its selected tab in view, and a row keeps it there as its
+  width changes. Without `scrollInsets` it opened on its first tabs, whichever was selected.
+- A row of `RawTabBar` tabs that fill, given only a least width (in a horizontal scroll view), shares it by need:
+  evenly, but a tab wider than its even share keeps its own width and the others share what it leaves.
+- `RawTour` followed its target only after its own overlay was built or the page scrolled, so when the page moved by
+  itself while a step showed (a font or a picture arriving late, a list getting its items) the spotlight and the card
+  stayed behind: in Arabic on the web, the fallback font landed after the tour opened and the light stood 35 pt off its
+  row. While a step shows, the tour now looks again after every frame that happens anyway; it asks for no frame of its
+  own.
 
 ## 3.4.0
 

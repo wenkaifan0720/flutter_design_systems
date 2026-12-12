@@ -155,7 +155,7 @@ class CarbonRulerPicker extends StatelessWidget {
                 // long one at each labelled value.
                 Container(width: 1, height: tick.isMajor ? 16 : 8, color: ink),
                 if (numbered(tick)) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: _tickZone - 16),
                   Flexible(
                     child: OverflowBox(
                       maxWidth: double.infinity,
@@ -236,7 +236,11 @@ class CarbonRulerPicker extends StatelessWidget {
                         // than the longest tick.
                         Align(
                           alignment: Alignment.topCenter,
-                          child: Container(width: 2, height: 24, color: mark),
+                          child: Container(
+                            width: 2,
+                            height: _tickZone - 2,
+                            color: mark,
+                          ),
                         ),
                       ],
                     ),
@@ -269,8 +273,9 @@ const double _spacing = 10;
 // The least room between two numbers.
 const double _gap = 8;
 
-// The long tick's length and the room under it before its label.
-const double _tickZone = 20;
+// The long tick's length and the room under it before its label, where the
+// mark ends, so it never stands on the label it picks.
+const double _tickZone = 24;
 
 // The room under the labels, inside the field.
 const double _inset = 8;

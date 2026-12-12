@@ -105,14 +105,12 @@ int minimalSeekIndex(
 double minimalTapTargetHeight(BuildContext context) =>
     RawTapTargets.of(context).sizeOn().height;
 
-/// A control's [height] grown by what the text scale adds to its 16 px
-/// label line, so the text keeps at 130% the space it has at 100% (the
-/// control grows taller rather than crowd its text); [height] itself at
-/// 100% and below.
-double minimalGrownHeight(BuildContext context, double height) {
-  final line = MediaQuery.textScalerOf(context).scale(16);
-  return line <= 16 ? height : height + line - 16;
-}
+/// A control's [height] at the reader's text size: every control grows by the
+/// body line, so a field, a select and a button side by side stay one height
+/// and tall scripts (Arabic's tails) stay clear of their edges. [height]
+/// itself at 100% and below.
+double minimalGrownHeight(BuildContext context, double height) =>
+    RawControlBox.grownHeight(context, height, context.minimalTheme.body);
 
 /// The mono count style beside a label: [MinimalThemeData.mono] at
 /// [MinimalControlMetrics.countFigure].

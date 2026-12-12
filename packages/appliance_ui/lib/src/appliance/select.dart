@@ -215,9 +215,11 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
         RawInputDecorator.isErrorOf(context);
     final enabled = onChanged != null;
     final chosen = items.where((i) => i.value == value).firstOrNull;
-    final height =
-        RawStyleOf([style, theme.selectStyle], const {}).minimumSize?.height ??
-        theme.controlHeight;
+    final height = applianceGrownHeight(
+      context,
+      RawStyleOf([style, theme.selectStyle], const {}).minimumSize?.height ??
+          theme.controlHeight,
+    );
 
     Widget face(RawOverlayAnchor? anchor) {
       final open = anchor?.isOpen ?? false;

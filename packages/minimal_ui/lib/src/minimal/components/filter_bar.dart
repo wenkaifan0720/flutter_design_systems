@@ -318,26 +318,31 @@ class MinimalFilterBar extends StatelessWidget {
         children: [
           Expanded(
             child: MinimalEdgeFade(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: padding.copyWith(
-                  end: trailing == null ? padding.end : MinimalSpacing.s8,
-                ),
-                // Each 28 px filter is laid out at the tap floor, the strip
-                // as tall as their targets. One filter of them is on: a
-                // radio group to a screen reader.
-                child: Semantics(
-                  container: true,
-                  role: SemanticsRole.radioGroup,
-                  explicitChildNodes: true,
-                  child: Row(
-                    children: [
-                      for (final (i, child) in children.indexed) ...[
-                        if (i > 0)
-                          const SizedBox.square(dimension: MinimalSpacing.s4),
-                        child,
+              // No scrollbar over the filters, as over a strip of tabs.
+              child: ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context)
+                    .copyWith(scrollbars: false),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: padding.copyWith(
+                    end: trailing == null ? padding.end : MinimalSpacing.s8,
+                  ),
+                  // Each 28 px filter is laid out at the tap floor, the strip
+                  // as tall as their targets. One filter of them is on: a
+                  // radio group to a screen reader.
+                  child: Semantics(
+                    container: true,
+                    role: SemanticsRole.radioGroup,
+                    explicitChildNodes: true,
+                    child: Row(
+                      children: [
+                        for (final (i, child) in children.indexed) ...[
+                          if (i > 0)
+                            const SizedBox.square(dimension: MinimalSpacing.s4),
+                          child,
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),

@@ -1455,7 +1455,10 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
     final pad = frame.padding(direction);
     final cell = widest + (pad?.horizontal ?? 2 * ApplianceSpacing.regular);
     final hugged = segments.length * cell + 2 * inset;
-    final minimumHeight = frame.minimumSize?.height ?? theme.controlHeight;
+    final ownHeight = frame.minimumSize?.height ?? theme.controlHeight;
+    final minimumHeight = _tabs
+        ? ownHeight
+        : applianceGrownHeight(context, ownHeight);
     final index = math.max(0, segments.indexWhere((s) => s.value == value));
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -2230,7 +2233,10 @@ class ApplianceStepper extends StatelessWidget {
       Size(
         math.max(52.0, figureSize.width + 2 * ApplianceSpacing.medium),
         math.max(
-          frame.minimumSize?.height ?? theme.controlHeight,
+          applianceGrownHeight(
+            context,
+            frame.minimumSize?.height ?? theme.controlHeight,
+          ),
           figureSize.height + 2 * ApplianceSpacing.small,
         ),
       ),

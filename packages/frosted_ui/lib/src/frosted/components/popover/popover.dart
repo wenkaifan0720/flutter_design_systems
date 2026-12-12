@@ -384,26 +384,38 @@ class _TourCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          tour.stepLabel,
-          style: t.textTheme.labelMedium.c(t.colorScheme.textSecondary),
-        ),
-        const SizedBox(height: FrostedSpacing.s4),
-        if (step.media case final media?) ...[
-          media,
-          const SizedBox(height: FrostedSpacing.s8),
-        ],
-        Semantics(
-          header: true,
-          child: Text(
-            step.title,
-            style: t.textTheme.titleMedium.c(t.colorScheme.textPrimary),
+        // In a short window the words scroll, the buttons stay in view.
+        Flexible(
+          child: SingleChildScrollView(
+            // Each step starts at its top.
+            key: ValueKey(tour.step),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  tour.stepLabel,
+                  style: t.textTheme.labelMedium.c(t.colorScheme.textSecondary),
+                ),
+                const SizedBox(height: FrostedSpacing.s4),
+                if (step.media case final media?) ...[
+                  media,
+                  const SizedBox(height: FrostedSpacing.s8),
+                ],
+                Semantics(
+                  header: true,
+                  child: Text(
+                    step.title,
+                    style: t.textTheme.titleMedium.c(t.colorScheme.textPrimary),
+                  ),
+                ),
+                const SizedBox(height: FrostedSpacing.s4),
+                Text(
+                  step.body,
+                  style: t.textTheme.bodyMedium.c(t.colorScheme.textSecondary),
+                ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: FrostedSpacing.s4),
-        Text(
-          step.body,
-          style: t.textTheme.bodyMedium.c(t.colorScheme.textSecondary),
         ),
         const SizedBox(height: FrostedSpacing.s16),
         // Skip (not on the last step), Back (from the second), and Next or

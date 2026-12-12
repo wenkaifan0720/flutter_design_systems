@@ -130,7 +130,8 @@ class MinimalSplitButton extends StatelessWidget {
         t.body.medium,
       ),
     };
-    final h = t.density.height(height);
+    final own = t.density.height(height);
+    final h = minimalGrownHeight(context, own);
     final byLabel = {for (final a in actions) a.label: a};
     final ground = minimalBackgroundColor(context);
     final action = onPressed;
@@ -150,7 +151,9 @@ class MinimalSplitButton extends StatelessWidget {
       return Container(
         height: tall,
         // The menu half is square, and a finger wide at a finger.
-        width: main ? null : math.max(tall, minimalTapTargetHeight(context)),
+        width: main
+            ? null
+            : math.max(_height(so, own), minimalTapTargetHeight(context)),
         padding: main
             ? (so.paddingIn(context) ?? EdgeInsets.symmetric(horizontal: pad))
             : null,

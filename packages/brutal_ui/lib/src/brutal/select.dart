@@ -185,12 +185,13 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
     final c = theme.colors;
     final enabled = onChanged != null;
     final chosen = items.where((i) => i.value == value).firstOrNull;
-    final height =
+    final side =
         RawStyleOf([
           style,
           theme.textFieldStyle,
         ], const {}).minimumSize?.height ??
         theme.controlHeight;
+    final height = brutalGrownHeight(context, side);
     // The box. Disabled (no [onChanged]) it opens nothing, so it is drawn
     // without the overlay and says nothing about opening.
     Widget face(RawOverlayAnchor? anchor) {
@@ -306,7 +307,7 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
                   // Held down, the chevron's cell turns over, as a cell does
                   // under a press.
                   SizedBox(
-                    width: height - 2 * theme.borderWidth,
+                    width: side - 2 * theme.borderWidth,
                     child: ColoredBox(
                       color: held ? rule : rule.withValues(alpha: 0),
                       child: Center(

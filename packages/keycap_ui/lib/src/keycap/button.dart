@@ -205,7 +205,11 @@ class KeycapButton extends StatelessWidget {
       semanticLabel: semanticLabel,
       builder: (context, states, _) {
         final layered = RawStyleOf([style, _themed(theme)], states);
-        final height = layered.minimumSize?.height ?? theme.controlHeight;
+        final height = KeycapMetrics.grown(
+          context,
+          layered.minimumSize?.height ?? theme.controlHeight,
+          theme.textTheme.label,
+        );
         final walls = theme.profile.walls(theme.controlHeight);
         final dir = Directionality.of(context);
         final textStyle = theme.textTheme.label.merge(layered.textStyle);
