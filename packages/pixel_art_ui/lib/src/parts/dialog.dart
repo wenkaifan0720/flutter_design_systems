@@ -43,7 +43,8 @@ class PixelDialog extends StatelessWidget {
   /// Its title: usually a [Text].
   final Widget title;
 
-  /// What it says.
+  /// What it says: words, or parts (a choice of radios, a form) laid out as
+  /// they are, their own labels at their own size.
   final Widget? content;
 
   /// Its buttons, the main one last.

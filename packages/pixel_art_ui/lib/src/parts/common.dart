@@ -44,22 +44,34 @@ PixelInsets pixelInsetsFor(
 
 /// A part's words: [child] set in [style] and [color] in device pixels, on
 /// one line unless [maxLines] says otherwise.
+///
+/// Only words (a [Text] or a [RichText]) go in a [PixelDeviceBox]. Any other
+/// child (a dialog's form: radios, a button) is laid out as it is, with
+/// [style] and [color] for the words it has: measured in device pixels, its
+/// gaps would shrink and its parts' own labels would show at a fraction of
+/// their size.
 Widget pixelLabel(
   Widget child, {
   required TextStyle style,
   required Color color,
   int? maxLines = 1,
   AlignmentGeometry alignment = AlignmentDirectional.centerStart,
-}) => PixelDeviceBox(
-  alignment: alignment,
-  style: style,
-  child: DefaultTextStyle.merge(
+}) {
+  final words = DefaultTextStyle.merge(
     style: style.copyWith(color: color),
     maxLines: maxLines,
     overflow: maxLines == null ? null : TextOverflow.ellipsis,
     child: child,
-  ),
-);
+  );
+  return child is Text || child is RichText
+      ? PixelDeviceBox(alignment: alignment, style: style, child: words)
+      : Align(
+          alignment: alignment,
+          widthFactor: 1,
+          heightFactor: 1,
+          child: words,
+        );
+}
 
 /// [child] level with the first line of words in [style] beside it: at
 /// least one line tall, [child] centred in it, so a glyph or a box next to
