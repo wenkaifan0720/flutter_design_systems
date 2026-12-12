@@ -76,6 +76,8 @@
   evenly where they need more than two lines.
 - A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
   from the first load.
+- `NeumorphicRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no
+  two numbers meet, and draws each one whole.
 
 ## 5.1.0
 

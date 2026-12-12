@@ -91,36 +91,43 @@ class NeumorphicRulerPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ink = _NeumorphicDataInk.of(context);
-    final scaler = MediaQuery.textScalerOf(context);
     final words = RawWidgetsLocalizations.of(context);
     final format = valueFormat;
     final label = this.label;
-    // A line of [style] as the engine lays it out.
-    double line(TextStyle style) {
-      final painter = TextPainter(
-        text: TextSpan(text: '0', style: style),
-        textDirection: TextDirection.ltr,
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
-      final height = painter.height;
-      painter.dispose();
-      return height;
-    }
+    // The ticks' numbers, without the unit.
+    final numbers = RawChartValueFormat(fractionDigits: format?.fractionDigits);
+    // The numbers the scale starts with and its last, the widest among them.
+    final ends = {
+      for (var i = 0; i < 4; i++)
+        numbers.format(math.min(max, min + i * majorEvery * step), words),
+      numbers.format(max, words),
+    };
+    Size sizeOf(String text, TextStyle style) =>
+        _NeumorphicRulerTick._sizeOf(context, text, style);
+    final caption = sizeOf(ends.join(' '), ink.caption).height;
+    // A number at every so many long ticks, so the widest keeps clear of the
+    // next.
+    final widest = ends
+        .map((number) => sizeOf(number, ink.caption).width)
+        .reduce(math.max);
+    final every =
+        ((widest + _NeumorphicRulerTick._gap) / (ink.tickSpacing * majorEvery))
+            .ceil();
 
     // The scale: the long ticks, their numbers under them and room round them.
-    final scaleHeight =
-        ink.tickLength(major: true) + line(ink.caption) + ink.gap;
+    final scaleHeight = ink.tickLength(major: true) + caption + ink.gap;
+    // The reading's line, in the script the scale is written in.
+    final reading = format == null
+        ? ends.join(' ')
+        : '${format.format(min, words)} ${format.format(max, words)}';
     // Room the look's frame takes round the scale.
     final outset = ink.frameOutset;
     final height =
-        (label == null ? 0 : line(ink.caption)) +
-        line(ink.rulerReading(error: false)) +
+        (label == null ? 0 : sizeOf(label, ink.caption).height) +
+        sizeOf(reading, ink.rulerReading(error: false)).height +
         ink.gap / 2 +
         scaleHeight +
         2 * outset;
-    // The ticks' numbers, without the unit.
-    final numbers = RawChartValueFormat(fractionDigits: format?.fractionDigits);
     return LayoutBuilder(
       builder: (context, box) => SizedBox(
         height: height,
@@ -142,7 +149,10 @@ class NeumorphicRulerPicker extends StatelessWidget {
             tick: tick,
             ink: ink,
             number: numbers.format(tick.value, words),
-            height: ink.tickLength(major: true) + line(ink.caption),
+            height: ink.tickLength(major: true) + caption,
+            numbered:
+                tick.isMajor &&
+                ((tick.value - min) / (step * majorEvery)).round() % every == 0,
             // Without the fade a number the scale's ends would cut is left out.
             room: ink.rulerFade ? double.infinity : box.maxWidth / 2 - outset,
           ),
@@ -257,6 +267,7 @@ class _NeumorphicRulerTick extends StatelessWidget {
     required this.tick,
     required this.ink,
     required this.number,
+    required this.numbered,
     required this.height,
     required this.room,
   });
@@ -265,24 +276,42 @@ class _NeumorphicRulerTick extends StatelessWidget {
   final _NeumorphicDataInk ink;
   final String number;
 
+  // Whether its number is written: on every long tick while they fit, else on
+  // every second, third...
+  final bool numbered;
+
   // Every tick stands as tall as a numbered one, so all hang from one edge.
   final double height;
 
   // How far from the middle a number may reach.
   final double room;
 
-  bool _fits(BuildContext context) {
-    if (room == double.infinity) return true;
+  // The least room between two numbers.
+  static const double _gap = 8;
+
+  // [text] on one line at the reader's text size, under the page's line
+  // height rules.
+  static Size _sizeOf(BuildContext context, String text, TextStyle style) {
+    final ambient = DefaultTextStyle.of(context);
     final painter = TextPainter(
-      text: TextSpan(text: number, style: ink.caption),
-      textDirection: TextDirection.ltr,
+      text: TextSpan(text: text, style: ambient.style.merge(style)),
+      textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
+      textHeightBehavior:
+          DefaultTextHeightBehavior.maybeOf(context) ??
+          ambient.textHeightBehavior,
     )..layout();
-    final width = painter.width;
+    final size = painter.size;
     painter.dispose();
-    return tick.distance.abs() + width / 2 <= room;
+    return size;
   }
+
+  bool _fits(BuildContext context) =>
+      room == double.infinity ||
+      tick.distance.abs() +
+              (_sizeOf(context, number, ink.caption).width + _gap) / 2 <=
+          room;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -300,8 +329,18 @@ class _NeumorphicRulerTick extends StatelessWidget {
             ),
           ),
         ),
-        if (tick.isMajor && _fits(context))
-          Text(number, style: ink.caption, maxLines: 1, softWrap: false),
+        if (numbered && _fits(context))
+          // Past its slot where the number is wider.
+          OverflowBox(
+            maxWidth: double.infinity,
+            fit: OverflowBoxFit.deferToChild,
+            child: Text(
+              number,
+              style: ink.caption,
+              maxLines: 1,
+              softWrap: false,
+            ),
+          ),
       ],
     ),
   );
