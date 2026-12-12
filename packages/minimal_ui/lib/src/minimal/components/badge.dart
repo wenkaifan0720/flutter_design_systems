@@ -70,6 +70,13 @@ class MinimalBadge extends StatelessWidget {
     final t = context.minimalTheme;
     final so = RawStyleOf([style, t.components.badge], const {});
     final n = count;
+    // The count in the reader's digits.
+    final digits = RawWidgetsLocalizations.of(context);
+    final figure = n == null
+        ? null
+        : n > max
+        ? '${digits.formatDecimal(max)}+'
+        : digits.formatDecimal(n);
     // A dot is a disc, a count a capsule; a style's `shape`,
     // `borderRadius` or `corners` outline either.
     final shape =
@@ -125,7 +132,7 @@ class MinimalBadge extends StatelessWidget {
               heightFactor: 1,
               child: minimalCapLabel(
                 Text(
-                  n > max ? '$max+' : '$n',
+                  figure!,
                   maxLines: 1,
                   style: so.text(
                     t.mono.copyWith(fontSize: 10.5, height: 1.2).semibold,
@@ -135,8 +142,7 @@ class MinimalBadge extends StatelessWidget {
               ),
             ),
           );
-    final spoken =
-        semanticLabel ?? (n == null ? null : (n > max ? '$max+' : '$n'));
+    final spoken = semanticLabel ?? figure;
     final badge = Semantics(
       label: spoken,
       child: ExcludeSemantics(child: mark),

@@ -75,6 +75,14 @@
   Show menu are heard as one node, for a child that is one thing (a message, a file's tile); a `MinimalMessageBubble`
   in one reads as one sentence with Show menu as its action. `regionLabel` names the region a child of several parts
   stands in.
+- `MinimalScatterChart` and `MinimalHeatmap` name as many ticks, columns and rows as fit with space between them,
+  evenly, at any text size and in either reading direction, and a long series name takes a second line in the key.
+- A long series name takes a second line in a line or area chart's key, and `MinimalBarChart`'s names thin out evenly
+  where they don't all fit, the highlighted bar's always shown; both ran over their neighbours or past the chart.
+- Counts on `MinimalTabBar`, `MinimalFilter`, `MinimalChip` and `MinimalBadge` are written and read in the reader's
+  digits (١٢ in Arabic).
+- A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
+  from the first load.
 
 ## 5.1.0
 

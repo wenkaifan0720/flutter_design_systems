@@ -372,7 +372,8 @@ class _MinimalTabBarState extends State<MinimalTabBar>
                       ),
                       minimalCapLabel(
                         Text(
-                          '$count',
+                          RawWidgetsLocalizations.of(context)
+                              .formatDecimal(count),
                           style: t.countFigure.c(t.mutedForeground),
                           maxLines: 1,
                         ),
@@ -470,7 +471,7 @@ class _MinimalTabBarState extends State<MinimalTabBar>
                           // A count is heard with its name, as it is seen.
                           label: counts?[i] == null
                               ? minimalSlotText(tabs[i]) ?? ''
-                              : '${minimalSlotText(tabs[i]) ?? ''}\n${counts![i]}',
+                              : '${minimalSlotText(tabs[i]) ?? ''}\n${RawWidgetsLocalizations.of(context).formatDecimal(counts![i]!)}',
                           enabled: enabled,
                         ),
                     ],

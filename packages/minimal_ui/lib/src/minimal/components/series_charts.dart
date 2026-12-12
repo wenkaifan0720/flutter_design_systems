@@ -395,7 +395,17 @@ class _SeriesChartState extends State<_SeriesChart> {
   });
 
   @override
+  void initState() {
+    super.initState();
+    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
+  }
+
+  // A font arrived: the gutters and the laid words are measured again.
+  void _fontsChanged() => setState(_words.dispose);
+
+  @override
   void dispose() {
+    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
     _shown.dispose();
     _words.dispose();
     super.dispose();
@@ -725,8 +735,10 @@ class _Legend extends StatelessWidget {
                   ),
                 ),
                 const SizedBox.square(dimension: MinimalSpacing.s4 + 2),
-                minimalCapLabel(
-                  Text(names[i], style: t.caption.c(t.mutedForeground)),
+                Flexible(
+                  child: minimalCapLabel(
+                    Text(names[i], style: t.caption.c(t.mutedForeground)),
+                  ),
                 ),
               ],
             ),

@@ -184,7 +184,7 @@ class MinimalChip extends StatelessWidget {
                   ),
                   minimalCapLabel(
                     Text(
-                      '$count',
+                      RawWidgetsLocalizations.of(context).formatDecimal(count),
                       style: t.countFigure.c(t.mutedForeground),
                       maxLines: 1,
                     ),
