@@ -75,6 +75,11 @@
 - `TermCalendar`'s text grows with the reader's only as far as a day's two figures and half a cell fit a seventh of
   the month, as Material's calendar's does: in a narrow month at large text no day is cut to one figure. Its head
   takes a second line for the year rather than losing it.
+- `TermScatterChart` and `TermHeatmap` name as many ticks, columns and rows as fit with space between them, evenly, at
+  any text size and in either reading direction, and a long series name takes a second line in the key.
+- `TermLineChart`'s two names under the plot share the line at large text, the last one wrapping rather than running
+  past the edge.
+- `TermBadge` writes and reads its count in the reader's digits (١٢ in Arabic).
 ## 5.1.0
 
 - Every part that takes a value can now show an error. `TermNumberField`, `TermCombobox`, `TermTagInput`,

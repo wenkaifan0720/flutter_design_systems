@@ -839,10 +839,18 @@ class TermLineChart extends StatelessWidget {
                     Padding(
                       padding: EdgeInsetsDirectional.only(start: axisWidth),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(xLabels!.$1, style: theme.dimStyle),
-                          Text(xLabels!.$2, style: theme.dimStyle),
+                          SizedBox(width: cw),
+                          // At large text it wraps beside the first.
+                          Expanded(
+                            child: Text(
+                              xLabels!.$2,
+                              textAlign: TextAlign.end,
+                              style: theme.dimStyle,
+                            ),
+                          ),
                         ],
                       ),
                     ),
