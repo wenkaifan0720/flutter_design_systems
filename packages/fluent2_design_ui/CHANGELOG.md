@@ -59,6 +59,11 @@
 - `Fluent2Badge` and the notifications bell write their counts in the reader's digits (١٢ in Arabic).
 - A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
   from the first load.
+- `Fluent2RulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole; a number the ruler's ends would cut is left out.
+- The label in a `Fluent2Gauge` and a `Fluent2DialPicker` keeps its own size however long it is: it wraps onto a second
+  line or ends in an ellipsis.
+- In a right-to-left language the padding of an assistant's `Fluent2Composer` mirrors.
 
 ## 5.1.0
 
