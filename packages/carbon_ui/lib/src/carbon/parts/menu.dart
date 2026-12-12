@@ -208,7 +208,8 @@ class CarbonMenuRow extends StatelessWidget {
     final layered = RawStyleOf(styles, states);
     // Carbon's menu row: text-secondary, text-primary on layer-hover under
     // the pointer; a destructive row fills with the danger button's red and
-    // turns text-on-color there; a chosen one stands on layer-selected.
+    // turns text-on-color there; a chosen one stands on layer-selected, on
+    // layer-selected-hover under the pointer or the keys.
     final pointed = enabled && (highlighted || hovered);
     final danger = isDestructiveAction && pointed;
     final ink = !enabled
@@ -233,6 +234,8 @@ class CarbonMenuRow extends StatelessWidget {
               : layered.overlayColor?.resolve(states) ??
                     (danger
                         ? c.buttonDangerPrimary
+                        : selected && pointed
+                        ? c.layerSelectedHover01
                         : highlighted
                         ? c.layerHover01
                         : hovered

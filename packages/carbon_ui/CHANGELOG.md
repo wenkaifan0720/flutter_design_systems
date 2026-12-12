@@ -60,6 +60,9 @@
   and a long series name takes a second line in the key.
 - `CarbonHeatmap` names every second or third row where the reader's text is too large for them all, never one name
   over the next.
+- A chosen `CarbonListTile`, menu or list-box option, or `CarbonDataTable` row takes Carbon's `layer-selected-hover`
+  (`background-selected-hover` in a table) under a pointer, the keys or a press. A list row and an option
+  took the plain hover wash, so the chosen one looked like any other, and a chosen table row did not answer the pointer.
 
 ## 5.1.0
 

@@ -436,11 +436,18 @@ class CarbonListTile extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final level = CarbonLayer.levelOf(context);
     // Carbon's interactive contained list item: `layer-hover` under a
-    // pointer, `layer-active` pressed, `layer-selected` chosen.
+    // pointer, `layer-active` pressed, `layer-selected` chosen and
+    // `layer-selected-hover` chosen under a pointer or a press, so a chosen
+    // row never reads as one not chosen.
+    final pointed =
+        states.contains(WidgetState.hovered) ||
+        states.contains(WidgetState.pressed);
     final wash =
         layered.overlayColor?.resolve(states) ??
         (off
             ? null
+            : selected && pointed
+            ? c.layerSelectedHoverAt(level + 1)
             : states.contains(WidgetState.pressed)
             ? c.layerActiveAt(level + 1)
             : states.contains(WidgetState.hovered)
