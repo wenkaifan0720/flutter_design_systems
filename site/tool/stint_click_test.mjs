@@ -46,7 +46,7 @@ const {values: args} = parseArgs({
   options: {
     base: {type: 'string', default: 'http://127.0.0.1:8000/docs/examples/'},
     editions: {type: 'string'},
-    screens: {type: 'string', default: 'today,tasks,detail,time,settings'},
+    screens: {type: 'string', default: 'today,tasks,detail,comments,time,report,settings'},
     widths: {type: 'string', default: '1440,390'},
     jobs: {type: 'string', default: '4'},
     out: {type: 'string'},
@@ -363,6 +363,8 @@ async function run(browser, edition, width) {
   };
 
   for (const screen of screens) {
+    // Flutter's own Material and Cupertino have no report: its address opens the timesheet.
+    if (screen === 'report' && lookData[edition]?.reference) continue;
     let base;
     try {
       base = await open(screen);

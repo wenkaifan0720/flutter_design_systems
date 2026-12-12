@@ -230,11 +230,20 @@ extension _TimeAndSettings on _WorkspaceState {
   }
 
   Future<void> addTime() async {
+    final entry = GlobalKey<_EntrySheetState>();
     final saved = await _raise<bool>(
       context: context,
       cancel: w.cancel,
       title: w.addEntry,
-      builder: (_) => _EntrySheet(c),
+      builder: (_) => _EntrySheet(c, key: entry),
+      actions: (close) => [
+        (
+          label: w.addEntry,
+          run: () {
+            if (entry.currentState?.add() ?? false) close(true);
+          },
+        ),
+      ],
     );
     if (saved == true && mounted) showGlossToast(context, Text(w.entrySaved));
   }
@@ -352,7 +361,7 @@ extension _TimeAndSettings on _WorkspaceState {
             value: p.weekTarget / 60,
             min: 5,
             max: 60,
-            majorEvery: 5,
+            majorEvery: targetLabelStep(context),
             format: (hours, _) => w.duration((hours * 60).round()),
             semanticLabel: w.weekTarget,
             onChanged: (hours) =>
@@ -403,7 +412,7 @@ extension _TimeAndSettings on _WorkspaceState {
 }
 
 class _EntrySheet extends StatefulWidget {
-  const _EntrySheet(this.model);
+  const _EntrySheet(this.model, {super.key});
   final StintController model;
   @override
   State<_EntrySheet> createState() => _EntrySheetState();
@@ -413,6 +422,9 @@ class _EntrySheetState extends State<_EntrySheet> {
   late final d = EntryDraft(
     widget.model.week == mondayOf(studyToday) ? studyToday : widget.model.week,
   );
+
+  /// Saves the entry, or shows what it still needs.
+  bool add() => widget.model.addEntry(d);
 
   @override
   void dispose() {
@@ -469,12 +481,6 @@ class _EntrySheetState extends State<_EntrySheet> {
             minLines: 2,
             maxLines: 5,
             onChanged: (v) => d.update(() => d.note = v),
-          ),
-          GlossButton.filled(
-            child: Text(w.addEntry),
-            onPressed: () {
-              if (c.addEntry(d)) Navigator.pop(ctx, true);
-            },
           ),
         ],
       );

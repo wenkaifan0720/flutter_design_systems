@@ -40,23 +40,26 @@ class _TaskFormState extends State<_TaskForm> {
     if (c.thread(widget.id).isEmpty) {
       return CivicEmptyState(title: Text(w.noComments));
     }
-    return TaskThread(
-      model: c,
-      task: widget.id,
-      day: (_, name) => Text(
-        name,
-        textAlign: TextAlign.center,
-        style: context.civicText.bodySmall,
-      ),
-      bubble: (_, item) => CivicMessageBubble(
-        text: w.text(item.comment.text),
-        side: item.comment.person == 'maya'
-            ? RawChatSide.outgoing
-            : RawChatSide.incoming,
-        position: item.position,
-        sender: c.personName(item.comment.person),
-        time: item.comment.at,
-        status: item.comment.status,
+    // On a card, as the page's own grey is the grey of a received message.
+    return CivicCard(
+      child: TaskThread(
+        model: c,
+        task: widget.id,
+        day: (_, name) => Text(
+          name,
+          textAlign: TextAlign.center,
+          style: context.civicText.bodySmall,
+        ),
+        bubble: (_, item) => CivicMessageBubble(
+          text: w.text(item.comment.text),
+          side: item.comment.person == 'maya'
+              ? RawChatSide.outgoing
+              : RawChatSide.incoming,
+          position: item.position,
+          sender: c.personName(item.comment.person),
+          time: item.comment.at,
+          status: item.comment.status,
+        ),
       ),
     );
   }

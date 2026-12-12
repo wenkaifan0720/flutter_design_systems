@@ -30,30 +30,64 @@ class _WorkspaceState extends State<_Workspace> {
 
   /// A short form: a bottom sheet on a phone; from 600 px a dialog on the
   /// rack, as the calendar and Sign out are, not a phone sheet on its foot.
+  /// [actions] (the main one last, each given `close`) stand at its end; a
+  /// dialog adds Cancel before the main one.
   Future<T?> formSheet<T>({
     required String title,
     required WidgetBuilder builder,
+    List<({String label, VoidCallback act})> Function(
+      void Function([T? result]) close,
+    )?
+    actions,
   }) => MediaQuery.sizeOf(context).width < 600
       ? showStudioBottomSheet<T>(
           context: context,
           title: title,
-          builder: (sheet) => SingleChildScrollView(child: builder(sheet)),
-        )
-      : showStudioDialog<T>(
-          context: context,
-          builder: (dialog) => SingleChildScrollView(
-            child: StudioDialog(
-              title: Text(title),
-              content: builder(dialog),
-              // The phone sheet's way out, as the task chooser's Cancel.
-              actions: [
-                StudioButton(
-                  Text(w.cancel),
-                  onPressed: () => Navigator.pop(dialog),
-                ),
+          builder: (sheet) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                builder(sheet),
+                if (actions != null)
+                  _Keys(
+                    litLast: true,
+                    actions: actions(
+                      ([result]) => Navigator.pop(sheet, result),
+                    ),
+                  ),
               ],
             ),
           ),
+        )
+      : showStudioDialog<T>(
+          context: context,
+          builder: (dialog) {
+            final own =
+                actions?.call(([result]) => Navigator.pop(dialog, result)) ??
+                const [];
+            return SingleChildScrollView(
+              child: StudioDialog(
+                title: Text(title),
+                content: builder(dialog),
+                actions: [
+                  for (final key in own.reversed.skip(1))
+                    StudioButton(Text(key.label), onPressed: key.act),
+                  // The phone sheet's way out, as the task chooser's Cancel.
+                  StudioButton(
+                    Text(w.cancel),
+                    onPressed: () => Navigator.pop(dialog),
+                  ),
+                  if (own.isNotEmpty)
+                    StudioButton.lit(
+                      Text(own.last.label),
+                      onPressed: own.last.act,
+                    ),
+                ],
+              ),
+            );
+          },
         );
 
   String shortcut(LogicalKeyboardKey key) {

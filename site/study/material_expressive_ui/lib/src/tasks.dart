@@ -233,7 +233,7 @@ extension _Tasks on _WorkspaceState {
           final project = await _raise<String>(
             context,
             cancel: w.cancel,
-            (ctx) => _Sheet(
+            (ctx, _) => _Sheet(
               title: w.move,
               children: [
                 ExpressiveListSection(
@@ -293,8 +293,8 @@ extension _Tasks on _WorkspaceState {
     await _raise<void>(
       context,
       cancel: w.cancel,
-      (ctx) => StatefulBuilder(
-        builder: (ctx, set) => _Sheet(
+      (_, keys) => StatefulBuilder(
+        builder: (_, set) => _Sheet(
           title: w.filters,
           children: [
             LayoutBuilder(
@@ -355,34 +355,31 @@ extension _Tasks on _WorkspaceState {
                 );
               },
             ),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                ExpressiveFilledButton(
-                  child: Text(w.apply),
-                  onPressed: () {
-                    c.filter((v) {
-                      v.status = status;
-                      v.sort = sort;
-                      v.projects = chosen;
-                      v.assignees = people;
-                    });
-                    Navigator.pop(ctx);
-                  },
-                ),
-                ExpressiveTextButton(
-                  child: Text(w.reset),
-                  onPressed: () {
-                    resetFilters();
-                    Navigator.pop(ctx);
-                  },
-                ),
-              ],
-            ),
+            ?keys,
           ],
         ),
       ),
+      actions: (close) => [
+        (
+          label: w.reset,
+          run: () {
+            resetFilters();
+            close();
+          },
+        ),
+        (
+          label: w.apply,
+          run: () {
+            c.filter((v) {
+              v.status = status;
+              v.sort = sort;
+              v.projects = chosen;
+              v.assignees = people;
+            });
+            close();
+          },
+        ),
+      ],
     );
   }
 }
@@ -391,23 +388,76 @@ extension _Tasks on _WorkspaceState {
 /// in the middle of the window, not a phone sheet on the window's foot.
 /// The dialog keeps the sheet's way out: its own [cancel] action (a sheet
 /// is dragged or tapped away).
+///
+/// [actions] are the form's own, the main one last, each given `close`. A
+/// dialog lists them with Cancel before the main one; a sheet is handed them
+/// to set at the end of its form.
 Future<T?> _raise<T>(
   BuildContext context,
-  WidgetBuilder sheet, {
+  Widget Function(BuildContext context, Widget? keys) sheet, {
   required String cancel,
-}) => _wide(context)
-    ? showExpressiveDialog<T>(
-        context: context,
-        builder: (ctx) => ExpressiveDialog(
-          content: SizedBox(width: 480, child: sheet(ctx)),
-          actions: [ExpressiveDialogAction(Text(cancel))],
-        ),
-      )
-    : showExpressiveBottomSheet<T>(
-        context,
-        skipPartiallyExpanded: true,
-        builder: sheet,
+  List<({String label, VoidCallback run})> Function(
+    void Function([T? result]) close,
+  )?
+  actions,
+}) {
+  if (!_wide(context)) {
+    return showExpressiveBottomSheet<T>(
+      context,
+      skipPartiallyExpanded: true,
+      builder: (ctx) {
+        final own = actions?.call(([result]) => Navigator.pop(ctx, result));
+        return sheet(
+          ctx,
+          own == null
+              ? null
+              : Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    for (final key in own.reversed.skip(1))
+                      ExpressiveTextButton(
+                        onPressed: key.run,
+                        child: Text(key.label),
+                      ),
+                    ExpressiveFilledButton(
+                      onPressed: own.last.run,
+                      child: Text(own.last.label),
+                    ),
+                  ],
+                ),
+        );
+      },
+    );
+  }
+  return showExpressiveDialog<T>(
+    context: context,
+    builder: (ctx) {
+      final own =
+          actions?.call(([result]) => Navigator.pop(ctx, result)) ?? const [];
+      return ExpressiveDialog(
+        content: SizedBox(width: 480, child: sheet(ctx, null)),
+        actions: [
+          for (final key in own.reversed.skip(1))
+            ExpressiveDialogAction(
+              Text(key.label),
+              closesDialog: false,
+              onPressed: key.run,
+            ),
+          ExpressiveDialogAction(Text(cancel)),
+          if (own.isNotEmpty)
+            ExpressiveDialogAction(
+              Text(own.last.label),
+              filled: true,
+              closesDialog: false,
+              onPressed: own.last.run,
+            ),
+        ],
       );
+    },
+  );
+}
 
 bool _wide(BuildContext context) => MediaQuery.sizeOf(context).width >= 600;
 

@@ -289,7 +289,7 @@ void main() {
       for (final choice in ['Open studio', 'Maya Reed']) {
         await press(tester, find.text(choice).hitTestable().last);
       }
-      await press(tester, find.widgetWithText(GlossButton, 'Apply'));
+      await press(tester, find.text('Apply'));
       final rows = find.byType(GlossSwipeRow);
       expect(rows, findsNWidgets(2));
       final titles = tester
@@ -390,7 +390,7 @@ void main() {
       await press(tester, find.text('24').hitTestable().last);
       await press(tester, find.text('Reminder time'));
       expect(find.byType(GlossTimePicker), findsOneWidget);
-      await press(tester, find.widgetWithText(GlossButton, 'Apply'));
+      await press(tester, find.text('Apply'));
       await press(tester, find.widgetWithText(GlossButton, 'Save changes'));
       final task = repo.snapshot.tasks.first;
       expect(task.assignee, 'noor');

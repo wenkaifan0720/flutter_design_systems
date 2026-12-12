@@ -497,34 +497,30 @@ extension _Tasks on _WorkspaceState {
                 );
               },
             ),
-            Wrap(
-              spacing: ClaySpacing.medium,
-              runSpacing: ClaySpacing.small,
-              children: [
-                ClayButton.filled(
-                  child: Text(w.apply),
-                  onPressed: () {
-                    c.filter((f) {
-                      f.status = status;
-                      f.sort = sort;
-                      f.projects = chosen;
-                      f.assignees = people;
-                    });
-                    Navigator.pop(ctx);
-                  },
-                ),
-                ClayButton.text(
-                  child: Text(w.reset),
-                  onPressed: () {
-                    reset();
-                    Navigator.pop(ctx);
-                  },
-                ),
-              ],
-            ),
           ],
         ),
       ),
+      actions: (close) => [
+        (
+          label: w.reset,
+          run: () {
+            reset();
+            close();
+          },
+        ),
+        (
+          label: w.apply,
+          run: () {
+            c.filter((f) {
+              f.status = status;
+              f.sort = sort;
+              f.projects = chosen;
+              f.assignees = people;
+            });
+            close();
+          },
+        ),
+      ],
     );
   }
 }
@@ -629,31 +625,71 @@ class _BandClip extends CustomClipper<Rect> {
 
 /// A short task sheet (Filters, Move, Add entry): on a phone Clay's sheet
 /// from the foot; from 600 px a dialog in the middle of the window, as Start
-/// a timer and Sign out are, rather than a panel set down on its foot.
+/// a timer and Sign out are, rather than a panel set down on its foot. [actions] (the main
+/// one last, each given `close`) stand at its end; a dialog adds Cancel before
+/// the main one.
 Future<T?> _raise<T>({
   required BuildContext context,
   required String title,
   required String cancel,
   required WidgetBuilder builder,
+  List<_FormKey> Function(void Function([T? result]) close)? actions,
 }) {
   if (MediaQuery.sizeOf(context).width < 600) {
     return showClayBottomSheet<T>(
       context: context,
       title: title,
-      builder: (ctx) => SingleChildScrollView(child: builder(ctx)),
+      builder: (ctx) {
+        final own =
+            actions?.call(([result]) => Navigator.pop(ctx, result)) ??
+            const <_FormKey>[];
+        return SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: ClaySpacing.large,
+            children: [
+              builder(ctx),
+              if (own.isNotEmpty)
+                ClayButton.filled(
+                  onPressed: own.last.run,
+                  child: Text(own.last.label),
+                ),
+              for (final key in own.reversed.skip(1))
+                ClayButton.text(onPressed: key.run, child: Text(key.label)),
+            ],
+          ),
+        );
+      },
     );
   }
   return showClayDialog<T>(
     context: context,
-    builder: (ctx) => ClayDialog(
-      title: Text(title),
-      content: SingleChildScrollView(child: builder(ctx)),
-      actions: [
-        ClayDialogAction(
-          label: Text(cancel),
-          onPressed: () => Navigator.pop(ctx),
-        ),
-      ],
-    ),
+    builder: (ctx) {
+      final own =
+          actions?.call(([result]) => Navigator.pop(ctx, result)) ??
+          const <_FormKey>[];
+      return ClayDialog(
+        title: Text(title),
+        content: SingleChildScrollView(child: builder(ctx)),
+        actions: [
+          for (final key in own.reversed.skip(1))
+            ClayDialogAction(label: Text(key.label), onPressed: key.run),
+          ClayDialogAction(
+            label: Text(cancel),
+            onPressed: () => Navigator.pop(ctx),
+          ),
+          if (own.isNotEmpty)
+            ClayDialogAction(
+              label: Text(own.last.label),
+              isDefaultAction: true,
+              onPressed: own.last.run,
+            ),
+        ],
+      );
+    },
   );
 }
+
+/// A button of a short form: its label and what it does.
+typedef _FormKey = ({String label, VoidCallback run});

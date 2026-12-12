@@ -23,7 +23,11 @@ extension _Timesheet on _StudioState {
                     spacing: _Columns.gap,
                     children: [
                       Expanded(child: tabs),
-                      SizedBox(width: 320, child: _weekSwitch()),
+                      // Wide enough for the range at any text size.
+                      SizedBox(
+                        width: 200 + MediaQuery.textScalerOf(ctx).scale(120),
+                        child: _weekSwitch(),
+                      ),
                     ],
                   )
                 else
@@ -61,7 +65,10 @@ extension _Timesheet on _StudioState {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: LayoutBuilder(
             builder: (ctx, box) {
-              final range = w.weekRange(c.week, compact: box.maxWidth < 320);
+              final range = w.weekRange(
+                c.week,
+                compact: box.maxWidth < MediaQuery.textScalerOf(ctx).scale(320),
+              );
               return Text(
                 range
                     .split(' – ')
@@ -330,7 +337,7 @@ extension _Timesheet on _StudioState {
                 value: p.weekTarget / 60,
                 min: 5,
                 max: 60,
-                majorEvery: 5,
+                majorEvery: targetLabelStep(context),
                 format: (hours, _) => w.duration((hours * 60).round()),
                 semanticLabel: w.weekTarget,
                 onChanged: (hours) =>

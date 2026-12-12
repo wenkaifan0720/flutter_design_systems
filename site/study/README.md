@@ -1,6 +1,6 @@
 # Stint
 
-Stint follows a five-person design studio through a work week. Each design system opens the same forty tasks, three projects and two weeks of time entries on Friday, November 20, 2026. Edits last for the running session.
+Stint follows a five-person design studio through a work week. Each design system opens the same forty tasks, three projects, comments and two weeks of time entries on Friday, November 20, 2026. Edits last for the running session.
 
 To build Stint in another design system, follow the [contributor guide](CONTRIBUTING.md).
 
@@ -8,7 +8,7 @@ Each directory is a member of the site's Flutter workspace. Run `flutter pub get
 
 ## Checks
 
-Run `bash site/tool/stint_gate.sh` before building or reviewing Stint. It runs strict analysis and every Stint test suite, including the shared Today check.
+Run `bash site/tool/stint_gate.sh` before building or reviewing Stint. It runs strict analysis and every Stint test suite, including the shared Today check and the shared check of the parts an edition uses.
 
 ## Click-through check
 
@@ -51,7 +51,7 @@ For a preview, pass `StintLaunch.fromUri(uri)` or construct a `StintLaunch`. The
 
 | Parameter | Values |
 | --- | --- |
-| `page` | `today`, `tasks`, `detail`, `time`, `settings` |
+| `page` | `today`, `tasks`, `detail`, `comments`, `time`, `report`, `settings`. Material and Cupertino have no report and open `time`. |
 | `brightness` or `theme` | `system`, `day`, `night` |
 | `lang` | `en`, `ar`, `ja`, `de` |
 | `dir` | `rtl` opens Arabic, kept for older links |

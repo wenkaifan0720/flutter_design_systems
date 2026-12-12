@@ -365,7 +365,7 @@ extension _Timesheet on _WorkspaceState {
                   value: s.weekTarget / 60,
                   min: 5,
                   max: 60,
-                  majorEvery: 5,
+                  majorEvery: targetLabelStep(context),
                   valueFormat: w.hoursFormat,
                   semanticLabel: w.weekTarget,
                   onChanged: (hours) =>

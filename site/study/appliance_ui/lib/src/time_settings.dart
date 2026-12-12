@@ -204,11 +204,20 @@ extension _TimesheetAndSettings on _WorkspaceState {
   }
 
   Future<void> addTime() async {
+    final entry = GlobalKey<_EntryState>();
     final saved = await _raise<bool>(
       context: context,
       title: w.addEntry,
       cancel: w.cancel,
-      builder: (_) => _EntryForm(c),
+      builder: (_) => _EntryForm(c, key: entry),
+      actions: (close) => [
+        ApplianceButton.filled(
+          child: Text(w.addEntry),
+          onPressed: () {
+            if (entry.currentState?.add() ?? false) close(true);
+          },
+        ),
+      ],
     );
     if (saved == true && mounted) showApplianceToast(context, w.entrySaved);
   }
@@ -374,7 +383,7 @@ extension _TimesheetAndSettings on _WorkspaceState {
 }
 
 class _EntryForm extends StatefulWidget {
-  const _EntryForm(this.model);
+  const _EntryForm(this.model, {super.key});
   final StintController model;
   @override
   State<_EntryForm> createState() => _EntryState();
@@ -384,6 +393,10 @@ class _EntryState extends State<_EntryForm> {
   late final d = EntryDraft(
     widget.model.week == mondayOf(studyToday) ? studyToday : widget.model.week,
   );
+
+  /// Saves the entry, or shows what it still needs.
+  bool add() => widget.model.addEntry(d);
+
   @override
   void dispose() {
     d.dispose();
@@ -437,12 +450,6 @@ class _EntryState extends State<_EntryForm> {
             minLines: 2,
             maxLines: 5,
             onChanged: (v) => d.update(() => d.note = v),
-          ),
-          ApplianceButton.filled(
-            child: Text(w.addEntry),
-            onPressed: () {
-              if (c.addEntry(d)) Navigator.pop(context, true);
-            },
           ),
         ],
       );

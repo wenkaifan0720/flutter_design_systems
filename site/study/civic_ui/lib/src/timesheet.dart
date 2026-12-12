@@ -264,7 +264,7 @@ extension _HoursAndSettings on _ServiceState {
               value: p.weekTarget / 60,
               min: 5,
               max: 60,
-              majorEvery: 5,
+              majorEvery: targetLabelStep(context),
               format: (hours, _) => w.duration((hours * 60).round()),
               semanticLabel: w.weekTarget,
               onChanged: (hours) =>

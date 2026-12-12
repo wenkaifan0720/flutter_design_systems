@@ -280,11 +280,21 @@ extension _TimeAndSettings on _WorkspaceState {
   }
 
   Future<void> addTime() async {
+    final entry = GlobalKey<_EntrySheetState>();
     final saved = await _raise<bool>(
       context: context,
       cancel: w.cancel,
       title: w.addEntry,
-      builder: (_) => _EntrySheet(c),
+      builder: (_) => _EntrySheet(c, key: entry),
+      actions: (close) => [
+        CarbonButton.primary(
+          icon: const Icon(CarbonIcons.add),
+          onPressed: () {
+            if (entry.currentState?.add() ?? false) close(true);
+          },
+          child: Text(w.addEntry),
+        ),
+      ],
     );
     if (saved == true && mounted) showCarbonToast(context, w.entrySaved);
   }
@@ -328,17 +338,24 @@ extension _TimeAndSettings on _WorkspaceState {
           title: Text(label),
           value: labelOf(value),
           onTap: () async {
+            var picked = value;
             final chosen = await _raise<T>(
               context: context,
               cancel: w.cancel,
               title: label,
               builder: (_) => _Pick<T>(
                 label: label,
-                apply: w.apply,
                 options: options,
                 labelOf: labelOf,
                 initial: value,
+                onChanged: (v) => picked = v,
               ),
+              actions: (close) => [
+                CarbonButton.primary(
+                  onPressed: () => close(picked),
+                  child: Text(w.apply),
+                ),
+              ],
             );
             if (chosen != null && mounted) onChanged(chosen);
           },
@@ -404,7 +421,7 @@ extension _TimeAndSettings on _WorkspaceState {
           value: p.weekTarget / 60,
           min: 5,
           max: 60,
-          majorEvery: 5,
+          majorEvery: targetLabelStep(context),
           format: (hours, _) => w.duration((hours * 60).round()),
           semanticLabel: w.weekTarget,
           onChanged: (hours) =>
@@ -478,15 +495,16 @@ extension _TimeAndSettings on _WorkspaceState {
 class _Pick<T> extends StatefulWidget {
   const _Pick({
     required this.label,
-    required this.apply,
     required this.options,
     required this.labelOf,
     required this.initial,
+    required this.onChanged,
   });
-  final String label, apply;
+  final String label;
   final List<T> options;
   final String Function(T) labelOf;
   final T initial;
+  final ValueChanged<T> onChanged;
 
   @override
   State<_Pick<T>> createState() => _PickState<T>();
@@ -506,18 +524,17 @@ class _PickState<T> extends State<_Pick<T>> {
         options: widget.options,
         groupValue: chosen,
         labelOf: widget.labelOf,
-        onChanged: (v) => setState(() => chosen = v),
-      ),
-      CarbonButton.primary(
-        onPressed: () => Navigator.pop(context, chosen),
-        child: Text(widget.apply),
+        onChanged: (v) {
+          setState(() => chosen = v);
+          widget.onChanged(v);
+        },
       ),
     ],
   );
 }
 
 class _EntrySheet extends StatefulWidget {
-  const _EntrySheet(this.model);
+  const _EntrySheet(this.model, {super.key});
   final StintController model;
   @override
   State<_EntrySheet> createState() => _EntrySheetState();
@@ -527,6 +544,9 @@ class _EntrySheetState extends State<_EntrySheet> {
   late final d = EntryDraft(
     widget.model.week == mondayOf(studyToday) ? studyToday : widget.model.week,
   );
+
+  /// Saves the entry, or shows what it still needs.
+  bool add() => widget.model.addEntry(d);
 
   @override
   void dispose() {
@@ -576,13 +596,6 @@ class _EntrySheetState extends State<_EntrySheet> {
             minLines: 2,
             maxLines: 5,
             onChanged: (v) => d.update(() => d.note = v),
-          ),
-          CarbonButton.primary(
-            icon: const Icon(CarbonIcons.add),
-            onPressed: () {
-              if (c.addEntry(d)) Navigator.pop(ctx, true);
-            },
-            child: Text(w.addEntry),
           ),
         ],
       );

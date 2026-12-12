@@ -463,34 +463,30 @@ extension _Tasks on _WorkspaceState {
                 );
               },
             ),
-            Wrap(
-              spacing: SketchSpacing.small,
-              runSpacing: SketchSpacing.small,
-              children: [
-                SketchButton.primary(
-                  onPressed: () {
-                    c.filter((f) {
-                      f.status = status;
-                      f.sort = sort;
-                      f.projects = chosen;
-                      f.assignees = people;
-                    });
-                    Navigator.pop(ctx);
-                  },
-                  child: Text(w.apply),
-                ),
-                SketchButton.text(
-                  onPressed: () {
-                    reset();
-                    Navigator.pop(ctx);
-                  },
-                  child: Text(w.reset),
-                ),
-              ],
-            ),
           ],
         ),
       ),
+      actions: (close) => [
+        SketchButton.text(
+          onPressed: () {
+            reset();
+            close();
+          },
+          child: Text(w.reset),
+        ),
+        SketchButton.primary(
+          onPressed: () {
+            c.filter((f) {
+              f.status = status;
+              f.sort = sort;
+              f.projects = chosen;
+              f.assignees = people;
+            });
+            close();
+          },
+          child: Text(w.apply),
+        ),
+      ],
     );
   }
 }
@@ -508,31 +504,43 @@ Widget _centred(Widget child) => LayoutBuilder(
 
 /// A short task sheet (Filters, Move, Add entry): on a phone Sketch's
 /// sheet from the foot of the screen; from 600 px a dialog in the middle of
-/// the window, as Start a timer and Sign out are.
+/// the window, as Start a timer and Sign out are. [actions] (the main
+/// one last, each given `close`) stand at its end; a dialog adds Cancel before
+/// the main one.
 Future<T?> _raise<T>({
   required BuildContext context,
   required String title,
   required String cancel,
   required WidgetBuilder builder,
+  List<Widget> Function(void Function([T? result]) close)? actions,
 }) {
   if (MediaQuery.sizeOf(context).width < _tabletWidth) {
+    final root = Navigator.of(context, rootNavigator: true);
     return showSketchBottomSheet<T>(
       context: context,
       title: Text(title),
       builder: builder,
+      footer: actions?.call(([result]) => root.pop(result)) ?? const [],
     );
   }
   return showSketchDialog<T>(
     context: context,
-    builder: (ctx) => SketchDialog(
-      title: Text(title),
-      content: builder(ctx),
-      actions: [
-        SketchButton.text(
-          onPressed: () => Navigator.pop(ctx),
-          child: Text(cancel),
-        ),
-      ],
-    ),
+    builder: (ctx) {
+      final own =
+          actions?.call(([result]) => Navigator.pop(ctx, result)) ??
+          const <Widget>[];
+      return SketchDialog(
+        title: Text(title),
+        content: builder(ctx),
+        actions: [
+          if (own.length > 1) ...own.take(own.length - 1),
+          SketchButton.text(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(cancel),
+          ),
+          if (own.isNotEmpty) own.last,
+        ],
+      );
+    },
   );
 }

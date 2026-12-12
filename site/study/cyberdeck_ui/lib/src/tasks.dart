@@ -473,34 +473,30 @@ extension _Tasks on _WorkspaceState {
                 );
               },
             ),
-            Wrap(
-              spacing: CyberdeckSpacing.small,
-              runSpacing: CyberdeckSpacing.small,
-              children: [
-                CyberdeckButton.primary(
-                  onPressed: () {
-                    c.filter((f) {
-                      f.status = status;
-                      f.sort = sort;
-                      f.projects = chosen;
-                      f.assignees = people;
-                    });
-                    Navigator.pop(ctx);
-                  },
-                  child: Text(w.apply),
-                ),
-                CyberdeckButton.text(
-                  onPressed: () {
-                    reset();
-                    Navigator.pop(ctx);
-                  },
-                  child: Text(w.reset),
-                ),
-              ],
-            ),
           ],
         ),
       ),
+      actions: (close) => [
+        CyberdeckButton.text(
+          onPressed: () {
+            reset();
+            close();
+          },
+          child: Text(w.reset),
+        ),
+        CyberdeckButton.primary(
+          onPressed: () {
+            c.filter((f) {
+              f.status = status;
+              f.sort = sort;
+              f.projects = chosen;
+              f.assignees = people;
+            });
+            close();
+          },
+          child: Text(w.apply),
+        ),
+      ],
     );
   }
 }
@@ -575,31 +571,43 @@ class _FrameBand extends StatelessWidget {
 
 /// A short task sheet (Filters, Move, Add entry): on a phone Cyberdeck's
 /// sheet from the foot of the screen; from 600 px a dialog in the middle of
-/// the window, as Start a timer and Sign out are.
+/// the window, as Start a timer and Sign out are. [actions] (the main
+/// one last, each given `close`) stand at its end; a dialog adds Cancel before
+/// the main one.
 Future<T?> _raise<T>({
   required BuildContext context,
   required String title,
   required String cancel,
   required WidgetBuilder builder,
+  List<Widget> Function(void Function([T? result]) close)? actions,
 }) {
   if (MediaQuery.sizeOf(context).width < CyberdeckMetrics.tabletWidth) {
+    final root = Navigator.of(context, rootNavigator: true);
     return showCyberdeckBottomSheet<T>(
       context: context,
       title: Text(title),
       builder: (ctx) => SingleChildScrollView(child: builder(ctx)),
+      footer: actions?.call(([result]) => root.pop(result)) ?? const [],
     );
   }
   return showCyberdeckDialog<T>(
     context: context,
-    builder: (ctx) => CyberdeckDialog(
-      title: Text(title),
-      content: SingleChildScrollView(child: builder(ctx)),
-      actions: [
-        CyberdeckButton.text(
-          onPressed: () => Navigator.pop(ctx),
-          child: Text(cancel),
-        ),
-      ],
-    ),
+    builder: (ctx) {
+      final own =
+          actions?.call(([result]) => Navigator.pop(ctx, result)) ??
+          const <Widget>[];
+      return CyberdeckDialog(
+        title: Text(title),
+        content: SingleChildScrollView(child: builder(ctx)),
+        actions: [
+          if (own.length > 1) ...own.take(own.length - 1),
+          CyberdeckButton.text(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(cancel),
+          ),
+          if (own.isNotEmpty) own.last,
+        ],
+      );
+    },
   );
 }

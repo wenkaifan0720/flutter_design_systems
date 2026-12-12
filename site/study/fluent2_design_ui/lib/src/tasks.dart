@@ -282,9 +282,7 @@ extension _Tasks on _WorkspaceState {
               child: Text(w.apply),
             ),
           ],
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 16,
+          child: Fluent2FormSection(
             children: [
               Fluent2FormField(
                 labelText: w.status,

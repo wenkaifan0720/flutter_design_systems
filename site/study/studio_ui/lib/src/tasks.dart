@@ -333,7 +333,7 @@ extension _TaskDesk on _WorkspaceState {
         people = f.assignees;
     await formSheet<void>(
       title: w.filters,
-      builder: (sheet) => StatefulBuilder(
+      builder: (_) => StatefulBuilder(
         builder: (_, change) => Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -383,33 +383,30 @@ extension _TaskDesk on _WorkspaceState {
                 ),
               ],
             ),
-            _Keys(
-              litLast: true,
-              actions: [
-                (
-                  label: w.reset,
-                  act: () {
-                    resetFilters();
-                    Navigator.pop(sheet);
-                  },
-                ),
-                (
-                  label: w.apply,
-                  act: () {
-                    c.filter((f) {
-                      f.status = status;
-                      f.sort = sort;
-                      f.projects = chosen;
-                      f.assignees = people;
-                    });
-                    Navigator.pop(sheet);
-                  },
-                ),
-              ],
-            ),
           ],
         ),
       ),
+      actions: (close) => [
+        (
+          label: w.reset,
+          act: () {
+            resetFilters();
+            close();
+          },
+        ),
+        (
+          label: w.apply,
+          act: () {
+            c.filter((f) {
+              f.status = status;
+              f.sort = sort;
+              f.projects = chosen;
+              f.assignees = people;
+            });
+            close();
+          },
+        ),
+      ],
     );
   }
 }

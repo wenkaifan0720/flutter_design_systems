@@ -389,33 +389,30 @@ extension _Jobs on _WorkspaceState {
                 );
               },
             ),
-            Wrap(
-              spacing: 8,
-              children: [
-                ApplianceButton.filled(
-                  child: Text(w.apply),
-                  onPressed: () {
-                    c.filter((f) {
-                      f.status = status;
-                      f.projects = chosen;
-                      f.assignees = people;
-                      f.sort = sort;
-                    });
-                    Navigator.pop(ctx);
-                  },
-                ),
-                ApplianceButton.text(
-                  child: Text(w.reset),
-                  onPressed: () {
-                    _reset();
-                    Navigator.pop(ctx);
-                  },
-                ),
-              ],
-            ),
           ],
         ),
       ),
+      actions: (close) => [
+        ApplianceButton.text(
+          child: Text(w.reset),
+          onPressed: () {
+            _reset();
+            close();
+          },
+        ),
+        ApplianceButton.filled(
+          child: Text(w.apply),
+          onPressed: () {
+            c.filter((f) {
+              f.status = status;
+              f.projects = chosen;
+              f.assignees = people;
+              f.sort = sort;
+            });
+            close();
+          },
+        ),
+      ],
     );
   }
 }
@@ -434,38 +431,45 @@ Widget _centred(Widget child) => LayoutBuilder(
 /// A short task sheet (Start a timer, Filters, Move, Add entry): on a phone
 /// it rises from the foot as Appliance's sheet; from 600 px it is a lid in
 /// the middle of the screen, as Sign out's is, rather than a phone sheet
-/// running off the panel's foot.
+/// running off the panel's foot. [actions] (the main
+/// one last, each given `close`) stand at its end; a dialog adds Cancel before
+/// the main one.
 Future<T?> _raise<T>({
   required BuildContext context,
   required String title,
   required String cancel,
   required WidgetBuilder builder,
+  List<Widget> Function(void Function([T? result]) close)? actions,
 }) {
   if (MediaQuery.sizeOf(context).width < 600) {
+    final root = Navigator.of(context, rootNavigator: true);
     return showApplianceBottomSheet<T>(
       context: context,
       title: Text(title),
       builder: builder,
+      footer: actions?.call(([result]) => root.pop(result)) ?? const [],
     );
   }
   return showApplianceDialog<T>(
     context: context,
-    builder: (ctx) => ApplianceDialog(
-      title: Text(title),
-      // The phone sheet's close: a lid with no key but its form's own
-      // left only the scrim and Esc to leave it by.
-      actions: [
-        ApplianceButton(
-          child: Text(cancel),
-          onPressed: () => Navigator.pop(ctx),
+    builder: (ctx) {
+      final own =
+          actions?.call(([result]) => Navigator.pop(ctx, result)) ??
+          const <Widget>[];
+      return SingleChildScrollView(
+        child: ApplianceDialog(
+          title: Text(title),
+          content: builder(ctx),
+          actions: [
+            if (own.length > 1) ...own.take(own.length - 1),
+            ApplianceButton(
+              child: Text(cancel),
+              onPressed: () => Navigator.pop(ctx),
+            ),
+            if (own.isNotEmpty) own.last,
+          ],
         ),
-      ],
-      content: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(ctx).height * 0.65,
-        ),
-        child: SingleChildScrollView(child: builder(ctx)),
-      ),
-    ),
+      );
+    },
   );
 }

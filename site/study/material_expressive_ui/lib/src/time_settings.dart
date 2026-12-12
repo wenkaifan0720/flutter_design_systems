@@ -219,10 +219,19 @@ extension _TimeAndSettings on _WorkspaceState {
   }
 
   Future<void> addTime() async {
+    final entry = GlobalKey<_EntryState>();
     final saved = await _raise<bool>(
       context,
-      (_) => _Entry(c),
+      (_, keys) => _Entry(c, key: entry, keys: keys),
       cancel: w.cancel,
+      actions: (close) => [
+        (
+          label: w.addEntry,
+          run: () {
+            if (entry.currentState?.add() ?? false) close(true);
+          },
+        ),
+      ],
     );
     if (saved == true && mounted) showExpressiveSnackBar(context, w.entrySaved);
   }
@@ -308,7 +317,7 @@ extension _TimeAndSettings on _WorkspaceState {
                 value: prefs.weekTarget / 60,
                 min: 5,
                 max: 60,
-                majorEvery: 5,
+                majorEvery: targetLabelStep(context),
                 valueFormat: w.hoursFormat,
                 semanticLabel: w.weekTarget,
                 onChanged: (hours) =>
@@ -358,8 +367,9 @@ extension _TimeAndSettings on _WorkspaceState {
 }
 
 class _Entry extends StatefulWidget {
-  const _Entry(this.c);
+  const _Entry(this.c, {super.key, this.keys});
   final StintController c;
+  final Widget? keys;
   @override
   State<_Entry> createState() => _EntryState();
 }
@@ -368,6 +378,10 @@ class _EntryState extends State<_Entry> {
   late final d = EntryDraft(
     widget.c.week == mondayOf(studyToday) ? studyToday : widget.c.week,
   );
+
+  /// Saves the entry, or shows what it still needs.
+  bool add() => widget.c.addEntry(d);
+
   @override
   void dispose() {
     d.dispose();
@@ -427,16 +441,7 @@ class _EntryState extends State<_Entry> {
             errorText: errors['note'],
             onChanged: (v) => d.update(() => d.note = v),
           ),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: ExpressiveFilledButton(
-              icon: Icon(ExpressiveSymbols.check),
-              onPressed: () {
-                if (widget.c.addEntry(d)) Navigator.pop(ctx, true);
-              },
-              child: Text(w.addEntry),
-            ),
-          ),
+          ?widget.keys,
         ],
       );
     },

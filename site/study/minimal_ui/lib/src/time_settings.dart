@@ -312,7 +312,7 @@ extension _TimeAndPreferences on _WorkspaceState {
                   value: prefs.weekTarget / 60,
                   min: 5,
                   max: 60,
-                  majorEvery: 5,
+                  majorEvery: targetLabelStep(context),
                   valueFormat: w.hoursFormat,
                   semanticLabel: w.weekTarget,
                   onChanged: (hours) => prefs.update(

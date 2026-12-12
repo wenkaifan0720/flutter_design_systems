@@ -247,9 +247,18 @@ extension _TimeConsole on _WorkspaceState {
   }
 
   Future<void> addTime() async {
+    final entry = GlobalKey<_TimeEntryState>();
     final saved = await formSheet<bool>(
       title: w.addEntry,
-      builder: (_) => _TimeEntry(c),
+      builder: (_) => _TimeEntry(c, key: entry),
+      actions: (close) => [
+        (
+          label: w.addEntry,
+          act: () {
+            if (entry.currentState?.add() ?? false) close(true);
+          },
+        ),
+      ],
     );
     if (mounted && saved == true) showStudioToast(context, w.entrySaved);
   }
@@ -418,7 +427,7 @@ extension _TimeConsole on _WorkspaceState {
 
 /// Seven level meters on the signal glass, with scalable, localized dial markings.
 class _TimeEntry extends StatefulWidget {
-  const _TimeEntry(this.c);
+  const _TimeEntry(this.c, {super.key});
   final StintController c;
   @override
   State<_TimeEntry> createState() => _TimeEntryState();
@@ -428,6 +437,10 @@ class _TimeEntryState extends State<_TimeEntry> {
   late final d = EntryDraft(
     widget.c.week == mondayOf(studyToday) ? studyToday : widget.c.week,
   );
+
+  /// Saves the entry, or shows what it still needs.
+  bool add() => widget.c.addEntry(d);
+
   @override
   void dispose() {
     d.dispose();
@@ -484,12 +497,6 @@ class _TimeEntryState extends State<_TimeEntry> {
             maxLines: 4,
             errorText: e['note'],
             onChanged: (v) => d.update(() => d.note = v),
-          ),
-          StudioButton.lit(
-            Text(w.addEntry),
-            onPressed: () {
-              if (c.addEntry(d)) Navigator.pop(ctx, true);
-            },
           ),
         ],
       );
