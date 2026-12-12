@@ -324,6 +324,8 @@ class _Plot extends StatelessWidget {
     this.horizontal = false,
     this.interaction = RawChartInteraction.tapAndDrag,
     this.valueFormat,
+    this.formatX,
+    this.semanticSummary,
     this.emptyLabel,
     this.onActivePointChanged,
     this.focusNode,
@@ -340,6 +342,8 @@ class _Plot extends StatelessWidget {
   final bool horizontal;
   final RawChartInteraction interaction;
   final RawChartValueFormat? valueFormat;
+  final String Function(double value)? formatX;
+  final String? semanticSummary;
   final String? emptyLabel;
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
   final FocusNode? focusNode;
@@ -426,6 +430,7 @@ class _Plot extends StatelessWidget {
 
     final chart = RawChart(
       semanticLabel: semanticLabel,
+      semanticSummary: semanticSummary,
       series: series,
       xAxis: mark == _Mark.bar ? RawChartXAxis.band : RawChartXAxis.linear,
       categories: mark == _Mark.bar ? names : null,
@@ -435,7 +440,7 @@ class _Plot extends StatelessWidget {
           : RawChartPicking.alongX,
       interaction: interaction,
       formatX: names == null
-          ? null
+          ? formatX
           : (x) {
               final i = x.round();
               return i >= 0 && i < count ? names[i] : '';
@@ -761,7 +766,10 @@ class _Plot extends StatelessWidget {
             title = d.series[active.series].label;
             lines = [
               (
-                [l.formatDecimal(p.x), written(p.y ?? 0)].join(l.listSeparator),
+                [
+                  formatX?.call(p.x) ?? l.formatDecimal(p.x),
+                  written(p.y ?? 0),
+                ].join(l.listSeparator),
                 inks[active.series],
               ),
             ];
@@ -830,6 +838,7 @@ abstract class _SeriesChart extends StatelessWidget {
     required this.semanticLabel,
     this.height = 80,
     this.valueFormat,
+    this.semanticSummary,
     this.interaction = PixelChartInteraction.tapAndDrag,
     this.emptyLabel,
     this.onActivePointChanged,
@@ -853,6 +862,9 @@ abstract class _SeriesChart extends StatelessWidget {
   /// How its values are written, with their unit; the reader's numbers
   /// alone when null.
   final PixelChartValueFormat? valueFormat;
+
+  /// The data in a sentence for a screen reader, in place of its own.
+  final String? semanticSummary;
 
   /// What touches and clicks do: [PixelChartInteraction.tapOnly] in a list
   /// that scrolls, [PixelChartInteraction.hoverOnly] on a card that opens.
@@ -897,6 +909,7 @@ abstract class _SeriesChart extends StatelessWidget {
     ],
     ramps: [for (final s in series) s.ramp],
     semanticLabel: semanticLabel,
+    semanticSummary: semanticSummary,
     height: height,
     valueFormat: valueFormat,
     interaction: interaction,
@@ -936,6 +949,7 @@ class PixelLineChart extends _SeriesChart {
     required super.semanticLabel,
     super.height,
     super.valueFormat,
+    super.semanticSummary,
     super.interaction,
     super.emptyLabel,
     super.onActivePointChanged,
@@ -965,6 +979,7 @@ class PixelAreaChart extends _SeriesChart {
     required super.semanticLabel,
     super.height,
     super.valueFormat,
+    super.semanticSummary,
     super.interaction,
     super.emptyLabel,
     super.onActivePointChanged,
@@ -997,6 +1012,7 @@ class PixelBarChart extends _SeriesChart {
     this.horizontal = false,
     super.height,
     super.valueFormat,
+    super.semanticSummary,
     super.interaction,
     super.emptyLabel,
     super.onActivePointChanged,
@@ -1033,6 +1049,8 @@ class PixelScatterChart extends StatelessWidget {
     required this.semanticLabel,
     this.height = 80,
     this.valueFormat,
+    this.formatX,
+    this.semanticSummary,
     this.interaction = PixelChartInteraction.tapAndDrag,
     this.emptyLabel,
     this.onActivePointChanged,
@@ -1052,6 +1070,12 @@ class PixelScatterChart extends StatelessWidget {
 
   /// How its y values are written, with their unit.
   final PixelChartValueFormat? valueFormat;
+
+  /// How its x values are written, along the foot and for the picked point.
+  final String Function(double value)? formatX;
+
+  /// The data in a sentence for a screen reader, in place of its own.
+  final String? semanticSummary;
 
   /// What touches and clicks do.
   final PixelChartInteraction interaction;
@@ -1085,8 +1109,10 @@ class PixelScatterChart extends StatelessWidget {
     ],
     ramps: [for (final s in series) s.ramp],
     semanticLabel: semanticLabel,
+    semanticSummary: semanticSummary,
     height: height,
     valueFormat: valueFormat,
+    formatX: formatX,
     interaction: interaction,
     emptyLabel: emptyLabel,
     onActivePointChanged: onActivePointChanged,
@@ -1285,6 +1311,7 @@ class PixelDonutChart extends StatelessWidget {
     this.size = 64,
     this.centerLabel,
     this.valueFormat,
+    this.semanticSummary,
     this.interaction = PixelChartInteraction.tapAndDrag,
     this.emptyLabel,
     this.legend = true,
@@ -1307,6 +1334,9 @@ class PixelDonutChart extends StatelessWidget {
 
   /// How its values are written, with their unit.
   final PixelChartValueFormat? valueFormat;
+
+  /// The data in a sentence for a screen reader, in place of its own.
+  final String? semanticSummary;
 
   /// What touches and clicks do.
   final PixelChartInteraction interaction;
@@ -1387,6 +1417,7 @@ class PixelDonutChart extends StatelessWidget {
         dimension: grid.art(size),
         child: RawPieChart(
           semanticLabel: semanticLabel,
+          semanticSummary: semanticSummary,
           slices: [
             for (final s in slices)
               RawPieSlice(label: s.label, value: math.max(0, s.value)),
@@ -1657,6 +1688,7 @@ class PixelHeatmap extends StatelessWidget {
     this.cell = 9,
     this.ramp,
     this.valueFormat,
+    this.semanticSummary,
     this.interaction = PixelChartInteraction.tapAndDrag,
     this.focusNode,
     this.autofocus = false,
@@ -1690,6 +1722,9 @@ class PixelHeatmap extends StatelessWidget {
 
   /// How its values are written, with their unit.
   final PixelChartValueFormat? valueFormat;
+
+  /// The data in a sentence for a screen reader, in place of its own.
+  final String? semanticSummary;
 
   /// What touches and clicks do.
   final PixelChartInteraction interaction;
@@ -1757,6 +1792,7 @@ class PixelHeatmap extends StatelessWidget {
                 rowLabels: rowLabels,
                 columnLabels: columnLabels,
                 semanticLabel: semanticLabel,
+                semanticSummary: semanticSummary,
                 min: min,
                 max: max,
                 valueFormat: valueFormat,
