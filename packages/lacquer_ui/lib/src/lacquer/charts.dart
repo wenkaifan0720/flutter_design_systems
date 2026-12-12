@@ -522,9 +522,10 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
   final Offset anchor;
   final double gap;
 
+  // As tall as its words: in a short chart it runs past the plot.
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      constraints.loosen();
+      BoxConstraints(maxWidth: constraints.maxWidth);
 
   @override
   Offset getPositionForChild(Size size, Size child) {
@@ -620,16 +621,23 @@ class _Readout extends StatelessWidget {
                       ),
                       const SizedBox(width: LacquerSpacing.small),
                       Flexible(
-                        child: Text(
-                          label,
-                          style: text.copyWith(color: c.textMuted),
-                        ),
-                      ),
-                      const SizedBox(width: LacquerSpacing.small),
-                      Text(
-                        value,
-                        style: text.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                        child: Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: LacquerSpacing.small,
+                          children: [
+                            Text(
+                              label,
+                              style: text.copyWith(color: c.textMuted),
+                            ),
+                            Text(
+                              value,
+                              style: text.copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -848,7 +856,7 @@ class _Cartesian extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          chart,
+          Flexible(child: chart),
           const SizedBox(height: LacquerSpacing.medium),
           _Legend(
             ink: look.foregroundColor,
@@ -862,6 +870,7 @@ class _Cartesian extends StatelessWidget {
     }
 
     return _WithTable(
+      height: box.height,
       toggle: showTableToggle,
       chart: framed,
       table: () => RawChartTable(
@@ -1423,11 +1432,15 @@ class _WithTable extends StatefulWidget {
     required this.chart,
     required this.table,
     required this.toggle,
+    this.height = 0,
   });
 
   final Widget Function(VoidCallback showTable) chart;
   final Widget Function() table;
   final bool toggle;
+
+  // The height of the plot, which gives way in a short box; 0 for a pie.
+  final double height;
 
   @override
   State<_WithTable> createState() => _WithTableState();
@@ -1437,24 +1450,29 @@ class _WithTableState extends State<_WithTable> {
   var _open = false;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      widget.chart(() => setState(() => _open = true)),
-      if (widget.toggle || _open) ...[
-        const SizedBox(height: LacquerSpacing.medium),
-        LacquerDisclosure(
-          title: Text(RawWidgetsLocalizations.of(context).chartShowTableLabel),
-          expanded: _open,
-          onExpansionChanged: (open) => setState(() => _open = open),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: widget.table(),
+  Widget build(BuildContext context) => RawChartBounds(
+    plotHeight: widget.height,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(child: widget.chart(() => setState(() => _open = true))),
+        if (widget.toggle || _open) ...[
+          const SizedBox(height: LacquerSpacing.medium),
+          LacquerDisclosure(
+            title: Text(
+              RawWidgetsLocalizations.of(context).chartShowTableLabel,
+            ),
+            expanded: _open,
+            onExpansionChanged: (open) => setState(() => _open = open),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: widget.table(),
+            ),
           ),
-        ),
+        ],
       ],
-    ],
+    ),
   );
 }
 

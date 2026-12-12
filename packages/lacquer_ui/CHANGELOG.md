@@ -86,6 +86,8 @@
 - On the web (CanvasKit and skwasm), a plate with a rim round a see-through face (a list tile given a `shape` with a
   side, a plaque fading in as it is chosen) filled that face with the rim's colour: the ring came back without its hole.
   The ring is now one even-odd path, cut on every renderer. Every release since 2.0.0 had this fault.
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
 
 ## 5.1.0
 
