@@ -60,6 +60,10 @@
   and a long series name takes a second line in the key.
 - `CarbonHeatmap` names every second or third row where the reader's text is too large for them all, never one name
   over the next.
+- `CarbonRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole.
+- The label in a `CarbonGauge` and a `CarbonDialPicker` keeps its own size however long it is: it wraps onto a second
+  line or ends in an ellipsis.
 
 ## 5.1.0
 

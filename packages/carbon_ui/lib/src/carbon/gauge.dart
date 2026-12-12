@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'parts/arc_words.dart';
 import 'parts/chart_inks.dart';
 import 'theme.dart';
 
@@ -119,9 +120,8 @@ class CarbonGauge extends StatelessWidget {
         const thick = 16.0;
         // A half circle, its outer edge on the box's.
         final radius = size / 2 - thick / 2;
-        final endWidth = thick * 3;
-        // The ends shrink by one measure (the wider's), so neither reads
-        // larger than the other.
+        // The ends take their own width, up to half the gauge's each; past it
+        // both shrink by one measure (the wider's), so neither reads larger.
         var endText = 0.0;
         for (final end in [min, max]) {
           final painter = TextPainter(
@@ -133,6 +133,10 @@ class CarbonGauge extends StatelessWidget {
           endText = math.max(endText, painter.width.ceilToDouble());
           painter.dispose();
         }
+        final endWidth = math.min(
+          math.max(thick * 3, endText),
+          (size - _endGap) / 2,
+        );
         final endInset = math.max(0.0, size / 2 - radius - endWidth / 2);
         return SizedBox(
           width: size,
@@ -161,30 +165,15 @@ class CarbonGauge extends StatelessWidget {
                       alignment: Alignment.topCenter,
                       child: SizedBox(
                         height: radius * 0.62,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                d.valueLabel,
-                                maxLines: 1,
-                                style: type.heading05.copyWith(
-                                  color: c.textPrimary,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                              if (label case final words?)
-                                Text(
-                                  words,
-                                  maxLines: 1,
-                                  style: type.bodyCompact01.copyWith(
-                                    color: c.textSecondary,
-                                  ),
-                                ),
-                            ],
+                        child: CarbonArcWords(
+                          reading: d.valueLabel,
+                          readingStyle: type.heading05.copyWith(
+                            color: c.textPrimary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                          label: label,
+                          labelStyle: type.bodyCompact01.copyWith(
+                            color: c.textSecondary,
                           ),
                         ),
                       ),
@@ -305,3 +294,6 @@ class _GaugePainter extends CustomPainter {
       old.thick != thick ||
       old.radius != radius;
 }
+
+// The least room between the scale's two ends.
+const double _endGap = 4;

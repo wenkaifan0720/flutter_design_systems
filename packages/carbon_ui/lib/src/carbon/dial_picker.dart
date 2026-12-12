@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'layer.dart';
+import 'parts/arc_words.dart';
 import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawDialDetails;
@@ -140,9 +141,11 @@ class CarbonDialPicker extends StatelessWidget {
           return Positioned(
             left: x.dx - width / 2,
             top: x.dy + 12,
+            bottom: 0,
             width: width,
             child: FittedBox(
               fit: BoxFit.scaleDown,
+              alignment: Alignment.topCenter,
               child: Text(written(v), maxLines: 1, style: quiet),
             ),
           );
@@ -167,35 +170,18 @@ class CarbonDialPicker extends StatelessWidget {
               Positioned.fill(
                 child: Padding(
                   padding: EdgeInsets.all(size / 2 - radius * 0.66),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            d.label,
-                            maxLines: 1,
-                            style: type.heading05.tabular.copyWith(
-                              color: !enabled
-                                  ? c.textDisabled
-                                  : error
-                                  ? c.textError
-                                  : c.textPrimary,
-                            ),
-                          ),
-                          if (label case final words?)
-                            Text(
-                              words,
-                              maxLines: 1,
-                              style: type.label01.copyWith(
-                                color: enabled
-                                    ? c.textSecondary
-                                    : c.textDisabled,
-                              ),
-                            ),
-                        ],
-                      ),
+                  child: CarbonArcWords(
+                    reading: d.label,
+                    readingStyle: type.heading05.tabular.copyWith(
+                      color: !enabled
+                          ? c.textDisabled
+                          : error
+                          ? c.textError
+                          : c.textPrimary,
+                    ),
+                    label: label,
+                    labelStyle: type.label01.copyWith(
+                      color: enabled ? c.textSecondary : c.textDisabled,
                     ),
                   ),
                 ),
