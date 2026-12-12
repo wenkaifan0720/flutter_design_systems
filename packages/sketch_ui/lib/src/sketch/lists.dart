@@ -452,17 +452,15 @@ class SketchListTile extends StatelessWidget {
     final words = layered.foregroundColor ?? (off ? c.disabledText : c.text);
     final chevron = showChevron ?? (onTap != null && trailing == null);
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final chosen = selected && !off ? c.accent.withValues(alpha: 0.14) : null;
+    final over = sketchChoiceOverlay(c, states);
+    // The pointer's and a press's wash lie over the chosen row's, as
+    // Material's state layers do: it stays the chosen one under either.
     final wash =
         layered.overlayColor?.resolve(states) ??
-        (off
-            ? null
-            : states.contains(WidgetState.pressed)
-            ? c.pressOverlay
-            : states.contains(WidgetState.hovered)
-            ? c.hoverOverlay
-            : selected
-            ? c.accent.withValues(alpha: 0.14)
-            : null);
+        (chosen == null || over == null
+            ? over ?? chosen
+            : Color.alphaBlend(over, chosen));
     final paper = layered.backgroundColor;
     final titleText = title is Text ? (title as Text).data : null;
     return sketchLayers(

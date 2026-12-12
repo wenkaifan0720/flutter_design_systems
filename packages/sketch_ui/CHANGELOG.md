@@ -77,6 +77,11 @@
   evenly, at any text size and in either reading direction, and a long series name takes a second line in the key.
 - The room beside a chart's scale grows with its values ("2 h 40 min"), the scale names every second value at large
   text, and a long series name takes a second line in every chart's key; they ran past the chart or over each other.
+- `SketchAppBar` grows with its title: at 200% text, and in a tall script such as Arabic, the title stood on the pencil
+  line and touched the window's edge. It now keeps 8 above and below its line; at the normal text size the bar is as
+  tall as it was. The name at the head of `SketchSideNavigation` grows the same way and stays level with it.
+- A pointer or a press over a chosen `SketchListTile` or `SketchDataTable` row lies over the choice's wash. In
+  a list it replaced it, so the chosen row looked like any other, and a chosen table row did not answer the pointer.
 
 ## 5.1.0
 
