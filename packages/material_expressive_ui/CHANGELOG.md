@@ -73,6 +73,9 @@
 - `ExpressiveBadge.count` writes its count in the reader's digits (١٢ in Arabic).
 - A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
   first, and what still does not fit is cut at the edge.
+- A chart's own figures (its value axis, its tooltip, its table and what a screen reader hears) stand in the reader's
+  digits and separators; `ExpressiveChartAxis.format` takes the reader's `RawWidgetsLocalizations` to write them. A
+  line at its peak stays inside the chart.
 
 ## 5.1.0
 
