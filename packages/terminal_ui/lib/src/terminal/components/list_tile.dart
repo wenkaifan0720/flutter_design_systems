@@ -944,57 +944,56 @@ class TermSectionHeader extends StatelessWidget {
       own,
       SizedBox(
         height: grid.lineHeight,
-        child: LayoutBuilder(
-          builder: (context, c) => Row(
-            children: [
-              // Not flexible (that would split the line with the rule): the
-              // title keeps its words up to all but three cells, the rule takes
-              // the rest.
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: (c.maxWidth - cw * 3).clamp(0, double.infinity),
-                ),
-                child: Semantics(
-                  container: true,
-                  header: true,
-                  child: termLabel(
-                    context,
-                    title,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.boldStyle
-                        .merge(own.textStyle)
-                        .copyWith(color: own.foregroundColor),
-                  ),
+        child: CustomMultiChildLayout(
+          delegate: _TermHeaderLayout(
+            cell: cw,
+            textDirection: Directionality.of(context),
+          ),
+          children: [
+            LayoutId(
+              id: _TermHeaderSlot.title,
+              child: Semantics(
+                container: true,
+                header: true,
+                child: termLabel(
+                  context,
+                  title,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.boldStyle
+                      .merge(own.textStyle)
+                      .copyWith(color: own.foregroundColor),
                 ),
               ),
-              SizedBox(width: cw),
-              Expanded(
-                child: CustomPaint(
-                  painter: TermRulePainter(
-                    box: theme.box,
-                    grid: grid,
-                    glyphStyle: theme.textStyle,
-                    color: own.sideColor ?? theme.rule,
-                    stroke: termStrokeWidth(theme, grid),
-                    gaps: const [],
-                  ),
-                  child: SizedBox(height: grid.lineHeight),
+            ),
+            LayoutId(
+              id: _TermHeaderSlot.rule,
+              child: CustomPaint(
+                painter: TermRulePainter(
+                  box: theme.box,
+                  grid: grid,
+                  glyphStyle: theme.textStyle,
+                  color: own.sideColor ?? theme.rule,
+                  stroke: termStrokeWidth(theme, grid),
+                  gaps: const [],
                 ),
+                child: SizedBox(height: grid.lineHeight),
               ),
-              if (trailing != null) ...[
-                SizedBox(width: cw),
-                termLabel(
+            ),
+            if (trailing != null)
+              LayoutId(
+                id: _TermHeaderSlot.trailing,
+                child: termLabel(
                   context,
                   trailing!,
                   maxLines: 1,
                   softWrap: false,
+                  overflow: TextOverflow.ellipsis,
                   style: theme.dimStyle.merge(own.textStyle),
                 ),
-              ],
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );
@@ -1009,4 +1008,57 @@ class TermSectionHeader extends StatelessWidget {
         DiagnosticsProperty<Widget>('trailing', trailing, defaultValue: null),
       );
   }
+}
+
+enum _TermHeaderSlot { title, rule, trailing }
+
+// A section header's line: the title keeps its words up to all but three
+// cells of it, the trailing words take up to half where both do not fit, and
+// the rule runs between them, at least a cell of it.
+class _TermHeaderLayout extends MultiChildLayoutDelegate {
+  _TermHeaderLayout({required this.cell, required this.textDirection});
+
+  final double cell;
+  final TextDirection textDirection;
+
+  @override
+  void performLayout(Size size) {
+    void place(_TermHeaderSlot slot, double start, Size child) => positionChild(
+      slot,
+      Offset(
+        textDirection == TextDirection.ltr
+            ? start
+            : size.width - start - child.width,
+        (size.height - child.height) / 2,
+      ),
+    );
+
+    Size line(_TermHeaderSlot slot, double width) => layoutChild(
+      slot,
+      BoxConstraints(maxWidth: math.max(0, width), maxHeight: size.height),
+    );
+
+    var end = size.width;
+    if (hasChild(_TermHeaderSlot.trailing)) {
+      final trailing = line(
+        _TermHeaderSlot.trailing,
+        ((size.width / cell / 2).floor() - 1) * cell,
+      );
+      end -= trailing.width;
+      place(_TermHeaderSlot.trailing, end, trailing);
+      end -= cell;
+    }
+    final title = line(_TermHeaderSlot.title, end - 2 * cell);
+    place(_TermHeaderSlot.title, 0, title);
+    final start = title.width + cell;
+    final rule = layoutChild(
+      _TermHeaderSlot.rule,
+      BoxConstraints.tight(Size(math.max(0, end - start), size.height)),
+    );
+    place(_TermHeaderSlot.rule, start, rule);
+  }
+
+  @override
+  bool shouldRelayout(_TermHeaderLayout old) =>
+      old.cell != cell || old.textDirection != textDirection;
 }

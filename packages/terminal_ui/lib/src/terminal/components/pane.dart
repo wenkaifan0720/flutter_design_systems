@@ -386,6 +386,9 @@ class _TermPaneState extends State<TermPane> {
       onFocusChange: (value) => setState(() => _within = value),
       child: TermSnap(
         grid: grid,
+        // The frame and the words in its lines stand on whole lines, whatever
+        // height the content takes.
+        stretch: true,
         child: TermSpring(
           target: active ? 1 : 0,
           token: context.termTheme.motion.move,

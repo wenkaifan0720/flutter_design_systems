@@ -83,6 +83,14 @@
 - On the web (CanvasKit and skwasm), a frame drawn round an outline (its style's `shape`, `borderRadius` or corners)
   ran its line through its title and its note: the gaps cut for them came back uncut. The line now keeps clear of them
   on every renderer. Every release since 2.0.0 had this fault.
+- `TermRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole; a number the ruler's ends would cut is left out.
+- A `TermDialPicker`'s label ends in an ellipsis inside the ring when it is long; it ran over the ring. The value and
+  the ends of its scale stand clear of each other.
+- A `TermTag` or `TermChip` label wider than its line ends in an ellipsis; it ran past the edge.
+- `TermPane`'s frame closes at the foot of its box; with content that was no whole number of lines tall it stopped
+  short of it.
+- `TermSectionHeader`'s `trailing` words take up to half the line and end in an ellipsis; long ones ran past the edge.
 
 ## 5.1.0
 
