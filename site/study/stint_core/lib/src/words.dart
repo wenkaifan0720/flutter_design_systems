@@ -1,6 +1,7 @@
 import 'dart:ui' show Locale;
 
-import 'package:ui_core/ui_core.dart' show RawStatValuePart;
+import 'package:ui_core/ui_core.dart'
+    show RawChartValueFormat, RawStatValuePart;
 
 import 'models.dart';
 
@@ -611,6 +612,15 @@ class StintWords {
     ).allMatches(duration(minutes)))
       RawStatValuePart(run[0]!, isUnit: run[1] == null),
   ];
+
+  /// Minutes on a part's scale, written as [duration].
+  RawChartValueFormat get minutesFormat =>
+      RawChartValueFormat.custom((minutes, _, _) => duration(minutes.round()));
+
+  /// Hours on a part's scale, written as [duration].
+  RawChartValueFormat get hoursFormat => RawChartValueFormat.custom(
+    (hours, _, _) => duration((hours * 60).round()),
+  );
 
   /// [duration] with each part on a line of its own, for a narrow column:
   /// "2h", "30m".

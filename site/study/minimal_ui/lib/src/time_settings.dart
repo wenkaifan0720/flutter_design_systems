@@ -116,12 +116,12 @@ extension _TimeAndPreferences on _WorkspaceState {
         today ??
         daily.indexOf(daily.reduce((a, b) => a > b ? a : b));
     final scale = MediaQuery.textScalerOf(context).scale(1);
+    final (:hours, scale: full) = c.weekProgress;
     final gauge = MinimalGauge(
-      value: total / 60,
-      // A week past its target fills the scale.
-      max: (total > target ? total : target) / 60,
+      value: hours,
+      max: full,
       label: w.weekTotal,
-      valueFormat: _hours,
+      valueFormat: w.hoursFormat,
       semanticValue: w.ofTarget(total, target),
       size: 148 * scale.clamp(1, 1.6),
     );
@@ -313,7 +313,7 @@ extension _TimeAndPreferences on _WorkspaceState {
                   min: 5,
                   max: 60,
                   majorEvery: 5,
-                  valueFormat: _hours,
+                  valueFormat: w.hoursFormat,
                   semanticLabel: w.weekTarget,
                   onChanged: (hours) => prefs.update(
                     () => prefs.weekTarget = (hours * 60).round(),

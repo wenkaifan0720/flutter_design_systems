@@ -28,62 +28,32 @@ class _EditorState extends State<_TaskEditor> {
     super.dispose();
   }
 
-  final latest = GlobalKey();
-
-  /// Posts a comment and brings it into view.
-  void send(String text) {
-    c.comment(widget.id, text);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (latest.currentContext case final comment?) {
-        Scrollable.ensureVisible(
-          comment,
-          alignment: 1,
-          duration: MinimalMotion.of(context).base,
-        );
-      }
-    });
-  }
-
-  Widget _comments(List<ThreadComment> thread) {
-    if (thread.isEmpty) {
+  Widget _comments() {
+    if (c.thread(widget.id).isEmpty) {
       return MinimalEmptyState(
         icon: Icon(LucideIcons.messageSquare),
         title: Text(w.noComments),
       );
     }
-    final t = context.minimalTheme, now = c.repository.now();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, (:comment, :position, :opensDay)) in thread.indexed) ...[
-          if (opensDay)
-            Padding(
-              padding: EdgeInsets.only(top: i == 0 ? 0 : 20, bottom: 8),
-              child: Text(
-                w.commentDay(comment.at, now),
-                textAlign: TextAlign.center,
-                style: t.caption.copyWith(color: t.mutedForeground),
-              ),
-            )
-          else
-            SizedBox(
-              height: switch (position) {
-                RawChatRunPosition.first || RawChatRunPosition.single => 12,
-                _ => 4,
-              },
-            ),
-          MinimalMessageBubble(
-            key: i == thread.length - 1 ? latest : null,
-            text: w.text(comment.text),
-            outgoing: comment.person == 'maya',
-            position: position,
-            sender: c.personName(comment.person),
-            time: comment.at,
-            status: comment.status,
-            alwaysUse24HourFormat: true,
-          ),
-        ],
-      ],
+    final t = context.minimalTheme;
+    return TaskThread(
+      model: c,
+      task: widget.id,
+      motion: MinimalMotion.of(context).base,
+      day: (_, name) => Text(
+        name,
+        textAlign: TextAlign.center,
+        style: t.caption.copyWith(color: t.mutedForeground),
+      ),
+      bubble: (_, item) => MinimalMessageBubble(
+        text: w.text(item.comment.text),
+        outgoing: item.comment.person == 'maya',
+        position: item.position,
+        sender: c.personName(item.comment.person),
+        time: item.comment.at,
+        status: item.comment.status,
+        alwaysUse24HourFormat: true,
+      ),
     );
   }
 
@@ -144,7 +114,10 @@ class _EditorState extends State<_TaskEditor> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 620),
                   child: commenting
-                      ? MinimalComposer(hintText: w.writeComment, onSend: send)
+                      ? MinimalComposer(
+                          hintText: w.writeComment,
+                          onSend: (text) => c.comment(widget.id, text),
+                        )
                       : MinimalButton(
                           expand: MediaQuery.sizeOf(context).width < 600,
                           onPressed: draft.dirty ? studio.saveShortcut : null,
@@ -157,7 +130,7 @@ class _EditorState extends State<_TaskEditor> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 620),
                   child: commenting
-                      ? _comments(thread)
+                      ? _comments()
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           spacing: 14,

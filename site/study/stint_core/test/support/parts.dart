@@ -1,0 +1,340 @@
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stint_core/stint_core.dart';
+import 'package:ui_core/ui_core.dart';
+
+/// Something an edition's library has no part for.
+enum Without { dayFolds, gauge, segmentedStart, toolbar, report, tour }
+
+/// Walks what an edition does with its look's parts: the week's target, the
+/// entries by day, an entry's start, filters of several choices, the commands
+/// on picked tasks, comments, the report and the tour. It finds everything by
+/// what a screen reader hears, so it reads the same for every look.
+void checkParts({
+  required Widget Function(StintLaunch launch, StintRepository repository) app,
+  Set<Without> without = const {},
+}) {
+  const w = StintWords();
+  bool has(Without part) => !without.contains(part);
+
+  Future<StintSettings> open(
+    WidgetTester tester,
+    String query, {
+    double width = 390,
+    StintRepository? repository,
+  }) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = Size(width, 900);
+    addTearDown(tester.view.reset);
+    final launch = StintLaunch.fromUri(
+      Uri.parse('https://stint.example/?$query'),
+    );
+    final settings = StintSettings(launch);
+    addTearDown(settings.dispose);
+    await tester.pumpWidget(
+      KeyedSubtree(
+        key: UniqueKey(),
+        child: app(
+          launch.sharing(settings),
+          repository ?? StintRepository(clock: () => studyMorning),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return settings;
+  }
+
+  // What a screen reader is told, in reading order.
+  List<SemanticsData> heard(WidgetTester tester) {
+    final all = <SemanticsData>[];
+    void visit(SemanticsNode node) {
+      if (!node.isMergedIntoParent) all.add(node.getSemanticsData());
+      for (final child in node.debugListChildrenInOrder(
+        DebugSemanticsDumpOrder.traversalOrder,
+      )) {
+        visit(child);
+      }
+    }
+
+    visit(
+      tester
+          .binding
+          .renderViews
+          .first
+          .owner!
+          .semanticsOwner!
+          .rootSemanticsNode!,
+    );
+    return all;
+  }
+
+  String words(WidgetTester tester) => [
+    for (final data in heard(tester))
+      '${data.label} ${data.value} ${data.hint}'.trim(),
+  ].where((s) => s.isNotEmpty).join('\n');
+
+  FinderBase<SemanticsNode> control(
+    Pattern label, [
+    SemanticsAction action = SemanticsAction.tap,
+  ]) => find.semantics.byPredicate((node) {
+    if (node.isMergedIntoParent) return false;
+    final data = node.getSemanticsData();
+    final said = data.label.trim();
+    return data.hasAction(action) &&
+        (label is String ? said == label : said.contains(label));
+  }, describeMatch: (_) => 'control "$label"');
+
+  Future<void> tap(WidgetTester tester, Pattern label) async {
+    final found = control(label);
+    expect(found, findsAtLeast(1));
+    tester.semantics.tap(found.last);
+    await tester.pumpAndSettle();
+  }
+
+  RegExp starting(String label) => RegExp('^${RegExp.escape(label)}');
+
+  for (final width in [390.0, 820.0, 1440.0]) {
+    for (final (name, options) in [
+      ('day', ''),
+      ('Arabic night at 200%', '&lang=ar&theme=night&scale=2'),
+      ('German at 150%', '&lang=de&scale=1.5'),
+      ('Japanese, compact', '&lang=ja&density=compact'),
+    ]) {
+      testWidgets('the parts fit ${width.round()}, $name', (tester) async {
+        for (final page in [
+          'today',
+          'time',
+          if (has(Without.report)) 'report',
+          'comments',
+          'settings',
+        ]) {
+          await open(tester, 'page=$page$options', width: width);
+          expect(tester.takeException(), isNull, reason: page);
+        }
+        final own = StintWords(
+          StintLaunch.fromUri(Uri.parse('?x$options')).language,
+        );
+        for (final (page, label) in [
+          ('time', own.addEntry),
+          ('tasks', own.filters),
+          ('tasks', own.select),
+        ]) {
+          await open(tester, 'page=$page$options', width: width);
+          await tap(tester, starting(label));
+          expect(tester.takeException(), isNull, reason: label);
+        }
+      });
+    }
+  }
+
+  testWidgets('the timesheet and the report hold with no work logged', (
+    tester,
+  ) async {
+    for (final width in [390.0, 1440.0]) {
+      for (final page in ['time', if (has(Without.report)) 'report']) {
+        await open(
+          tester,
+          'page=$page',
+          width: width,
+          repository: StintRepository(clock: () => studyMorning, empty: true),
+        );
+        expect(tester.takeException(), isNull, reason: page);
+      }
+      if (has(Without.report)) {
+        expect(words(tester), contains(w.noMeasuredTasks));
+        expect(words(tester), isNot(contains(w.withinEstimate)));
+      }
+    }
+  });
+
+  if (has(Without.dayFolds)) {
+    const latest = 'Check the evening lighting',
+        earlier = 'Proof the studio map',
+        thursday = 'Pack the welcome table';
+
+    testWidgets('a phone unfolds the latest day, a wide window every day', (
+      tester,
+    ) async {
+      await open(tester, 'page=time');
+      expect(words(tester), contains(latest));
+      expect(words(tester), isNot(contains(earlier)));
+      await tap(tester, starting(w.dayHeading(DateTime(2026, 11, 16))));
+      expect(words(tester), contains(earlier));
+      expect(words(tester), contains(latest));
+      await open(tester, 'page=time', width: 1440);
+      expect(words(tester), allOf(contains(latest), contains(earlier)));
+    });
+
+    testWidgets('arrow keys walk the days and Enter folds one', (tester) async {
+      await open(tester, 'page=time', width: 1440);
+      Focus.of(
+        tester.element(
+          find
+              .descendant(
+                of: find.byType(RawDisclosure).first,
+                matching: find.byWidgetPredicate(
+                  (widget) => widget is Text || widget is RichText,
+                ),
+              )
+              .first,
+        ),
+      ).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(words(tester), isNot(contains(thursday)));
+      expect(words(tester), contains(latest));
+    });
+  }
+
+  testWidgets('the week reads against the target set in Settings', (
+    tester,
+  ) async {
+    final settings = await open(tester, 'page=settings');
+    final target = control(starting(w.weekTarget), SemanticsAction.decrease);
+    expect(target, findsOne);
+    tester.semantics.decrease(target);
+    await tester.pumpAndSettle();
+    expect(settings.weekTarget, lessThan(20 * 60));
+    settings.update(() => settings.weekTarget = 15 * 60);
+    await tester.pumpAndSettle();
+    await tap(tester, RegExp('^${w.time}\\b'));
+    expect(words(tester), contains('45m over your target'));
+    if (has(Without.gauge)) {
+      expect(words(tester), contains('15h 45m of 15h'));
+      final gauge = tester.widget<RawGauge>(find.byType(RawGauge));
+      expect(gauge.value, gauge.max, reason: 'a week past its target is full');
+    }
+  });
+
+  if (has(Without.segmentedStart)) {
+    testWidgets('an entry starts at one day and time, and its day unfolds', (
+      tester,
+    ) async {
+      final repository = StintRepository(clock: () => studyMorning);
+      await open(tester, 'page=time', repository: repository);
+      await tap(tester, w.addEntry);
+      void start(DateTime? at) => tester
+          .widget<RawDateTimeField>(find.byType(RawDateTimeField))
+          .onChanged!(at);
+      start(null);
+      await tester.pumpAndSettle();
+      await tap(tester, w.addEntry);
+      expect(words(tester), contains(w.startError));
+      expect(repository.snapshot.entries.length, 20);
+      start(DateTime(2026, 11, 17, 16));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(EditableText).last, 'Sort the plates');
+      await tester.pumpAndSettle();
+      await tap(tester, w.addEntry);
+      final entry = repository.snapshot.entries.last;
+      expect(entry.date, DateTime(2026, 11, 17));
+      expect((entry.start, entry.end), (16 * 60, 17 * 60));
+      expect(words(tester), contains('Sort the plates'));
+    });
+  }
+
+  testWidgets('filters take several projects and people', (tester) async {
+    final repository = StintRepository(clock: () => studyMorning);
+    await open(tester, 'page=tasks', repository: repository);
+    await tap(tester, starting(w.filters));
+    for (final name in ['Open studio', 'Field guide', 'Maya Reed']) {
+      await tap(tester, name);
+    }
+    await tap(tester, w.apply);
+    final open_ = repository.snapshot.tasks.where((t) => !t.done);
+    final kept = open_.where(
+      (t) => {'studio', 'guide'}.contains(t.project) && t.assignee == 'maya',
+    );
+    expect(kept.map((t) => t.project).toSet().length, 2);
+    expect(words(tester), contains(w.text(kept.first.title)));
+    final dropped = open_.firstWhere((t) => t.assignee != 'maya');
+    expect(words(tester), isNot(contains(w.text(dropped.title))));
+  });
+
+  if (has(Without.toolbar)) {
+    testWidgets('the commands on picked tasks are off until one is picked, and '
+        'fold when a phone has no room', (tester) async {
+      final repository = StintRepository(clock: () => studyMorning);
+      await open(tester, 'page=tasks', repository: repository);
+      await tap(tester, w.select);
+      expect(control(w.complete), findsNothing);
+      await tap(tester, starting('Proof the studio map'));
+      expect(words(tester), contains(w.selected(1)));
+      expect(control(w.complete), findsOne);
+      if (control(w.delete).evaluate().isEmpty) await tap(tester, w.more);
+      await tap(tester, w.delete);
+      expect(repository.snapshot.tasks.length, 39);
+    });
+  }
+
+  testWidgets('a comment is sent and joins the thread', (tester) async {
+    final repository = StintRepository(clock: () => studyMorning);
+    await open(tester, 'page=detail', repository: repository);
+    await tap(tester, starting(w.comments));
+    expect(words(tester), contains('It’s marked in blue on the studio copy.'));
+    await tester.enterText(find.byType(EditableText).last, 'On the map now.');
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    expect(repository.snapshot.comments.last.text.$1, 'On the map now.');
+    expect(words(tester), contains('On the map now.'));
+    await tap(tester, starting(w.details));
+    expect(words(tester), contains(w.save));
+  });
+
+  testWidgets('a task with no comments says so', (tester) async {
+    await open(tester, 'page=tasks');
+    await tap(tester, starting('Confirm the print workshop'));
+    await tap(tester, starting(w.comments));
+    expect(words(tester), contains(w.noComments));
+  });
+
+  if (has(Without.tour)) {
+    testWidgets('the tour starts from a key on Today or the command palette, '
+        'and Escape ends it', (tester) async {
+      await open(tester, 'page=today');
+      await tap(tester, w.takeTour);
+      expect(words(tester), contains(w.tour.first.$1));
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(words(tester), isNot(contains(w.tour.first.$1)));
+
+      await open(tester, 'page=settings', width: 1440);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      await tap(tester, starting(w.takeTour));
+      for (final (i, (title, _)) in w.tour.indexed) {
+        expect(words(tester), contains(title));
+        if (i < w.tour.length - 1) await tap(tester, 'Next');
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(words(tester), isNot(contains(w.tour.last.$1)));
+      expect(words(tester), contains(w.greeting));
+    });
+  }
+
+  if (has(Without.report)) {
+    testWidgets('a screen reader hears the report in hours and minutes', (
+      tester,
+    ) async {
+      await open(tester, 'page=report', width: 1440);
+      final said = words(tester);
+      expect(said, matches(RegExp('Week total.*15h 45m')));
+      expect(said, contains('1h 15m'));
+      expect(said, matches(RegExp('Average day.*3h 9m')));
+      expect(said, contains('Mon 2h 30m, Tue 3h'));
+      expect(said, contains('Within estimate: 6 of 10 finished tasks'));
+      expect(find.byType(RawHeatmap), findsOneWidget);
+    });
+  }
+}

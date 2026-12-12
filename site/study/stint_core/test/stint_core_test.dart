@@ -449,6 +449,76 @@ void main() {
     expect(launch.sharing(StintSettings(launch)).timeView, TimeView.report);
   });
 
+  test('page=comments opens the task on its comments; another task opens on '
+      'its details', () async {
+    final c = StintController(
+      StintRepository(latency: Duration.zero),
+      launch: StintLaunch.fromUri(
+        Uri.parse('https://x.example/?page=comments'),
+      ),
+    );
+    await c.refresh();
+    expect((c.place, c.taskView), (Place.tasks, TaskView.comments));
+    expect(c.draft, isNotNull);
+    c.openTask(c.openTasks.last);
+    expect(c.taskView, TaskView.details);
+    c.dispose();
+  });
+
+  test(
+    'a narrow timesheet unfolds the latest day and the day just added',
+    () async {
+      final c = StintController(StintRepository(latency: Duration.zero));
+      await c.refresh();
+      final week = c.week, monday = week, friday = addDays(week, 4);
+      expect(c.openDays(week, all: false), {friday});
+      expect(c.openDays(week, all: true).length, 5);
+      final entry = EntryDraft(monday)..note = 'Sort the plates';
+      expect(c.addEntry(entry), isTrue);
+      expect(c.openDays(week, all: false), {monday, friday});
+      c.unfoldDays(week, {});
+      expect(c.openDays(week, all: true), isEmpty);
+      entry.dispose();
+      c.dispose();
+    },
+  );
+
+  test("the report's figures, charts and spoken summaries agree", () async {
+    final c = StintController(StintRepository(latency: Duration.zero));
+    await c.refresh();
+    expect(c.weekReview, (total: 945, change: 75, average: 189, days: 5));
+    expect(c.weekProgress, (hours: 15.75, scale: 20.0));
+    c.settings.weekTarget = 10 * 60;
+    expect(c.weekProgress.scale, 15.75);
+    final grid = c.hoursGrid;
+    expect((grid.days.length, grid.hours.length), (7, 12));
+    expect(
+      grid.minutes.expand((day) => day).reduce((a, b) => a + b),
+      c.totalMinutes(c.week),
+    );
+    final points = c.estimateSeries.expand((s) => s.points);
+    final marks = points.where((p) => p.y != null);
+    expect(marks.length, c.measuredTasks.length);
+    // The gaps stand outside every mark, across and up.
+    final gaps = points.where((p) => p.y == null).map((p) => p.x).toList();
+    expect(gaps.length, 2);
+    for (final mark in marks) {
+      expect(mark.x, inExclusiveRange(gaps.first, gaps.last));
+      expect(mark.y, inExclusiveRange(gaps.first, gaps.last));
+    }
+    expect(c.hoursSpoken, startsWith('Mon 2h 30m, Tue 3h'));
+    expect(c.estimateSpoken, 'Within estimate: 6 of 10 finished tasks');
+    c.dispose();
+
+    final empty = StintController(
+      StintRepository(latency: Duration.zero, empty: true),
+    );
+    await empty.refresh();
+    expect(empty.estimateSeries, isEmpty);
+    expect(empty.hoursSpoken, '0h');
+    empty.dispose();
+  });
+
   test('a shared settings object outlives the controller that borrows it', () {
     final settings = StintSettings(const StintLaunch());
     final borrowed = StintController(

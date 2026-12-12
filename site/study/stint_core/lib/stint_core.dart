@@ -10,9 +10,11 @@ export 'src/fixtures.dart';
 export 'src/forms.dart';
 export 'src/models.dart';
 export 'src/panes.dart';
+export 'src/report.dart';
 export 'src/repository.dart';
 export 'src/shortcuts.dart';
 export 'src/tap_targets.dart';
+export 'src/thread.dart';
 export 'src/words.dart';
 
 /// A text slot that stays absent when there is nothing to show.

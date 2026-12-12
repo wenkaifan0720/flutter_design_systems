@@ -1,16 +1,6 @@
 part of '../stint_minimal.dart';
 
 extension _Report on _WorkspaceState {
-  /// Hours on a scale, written as Stint writes time: "15h 45m".
-  RawChartValueFormat get _hours => RawChartValueFormat.custom(
-    (hours, _, _) => w.duration((hours * 60).round()),
-  );
-
-  /// Minutes on a scale, written the same way.
-  RawChartValueFormat get _minutes => RawChartValueFormat.custom(
-    (minutes, _, _) => w.duration(minutes.round()),
-  );
-
   /// The figures of a weekly review over the two charts behind them: side by
   /// side, each [half] wide, or one under the other when it is null.
   Widget _report({double? half}) => half == null
@@ -39,10 +29,7 @@ extension _Report on _WorkspaceState {
   );
 
   List<MinimalStat> _weekStats() {
-    final week = c.week, days = c.daysWorked(week).length;
-    final total = c.totalMinutes(week);
-    final change = total - c.totalMinutes(addDays(week, -7));
-    final average = days == 0 ? 0 : (total / days).round();
+    final (:total, :change, :average, :days) = c.weekReview;
     return [
       MinimalStat(
         label: w.weekTotal,
@@ -72,33 +59,19 @@ extension _Report on _WorkspaceState {
   };
 
   Widget _hoursChart() {
-    final week = c.week, daily = c.dailyMinutes(week);
-    final days = c.daysWorked(week), worked = c.workedHours(week);
+    final grid = c.hoursGrid;
     return MinimalSection(
       title: w.hoursWorked,
       child: MinimalCard(
         child: MinimalHeatmap.grid(
           semanticLabel: w.hoursWorked,
-          values: [
-            for (final day in worked.minutes)
-              [for (final minutes in day) minutes.toDouble()],
-          ],
+          values: grid.minutes,
           min: 0,
           max: 60,
-          rowLabels: [
-            for (var i = 0; i < 7; i++) w.weekdayShort(addDays(week, i)),
-          ],
-          columnLabels: [
-            for (var i = 0; i < worked.minutes.first.length; i++)
-              w.clock((worked.firstHour + i) * 60),
-          ],
-          valueFormat: _minutes,
-          semanticSummary: days.isEmpty
-              ? w.duration(0)
-              : [
-                  for (final day in days.reversed)
-                    '${w.weekday(day)} ${w.duration(daily[day.weekday - 1])}',
-                ].join(', '),
+          rowLabels: grid.days,
+          columnLabels: grid.hours,
+          valueFormat: w.minutesFormat,
+          semanticSummary: c.hoursSpoken,
         ),
       ),
     );
@@ -106,7 +79,6 @@ extension _Report on _WorkspaceState {
 
   Widget _estimateChart({required double height}) {
     final t = context.minimalTheme;
-    final measured = c.measuredTasks;
     return MinimalSection(
       title: w.estimateAndActual,
       child: MinimalCard(
@@ -121,25 +93,10 @@ extension _Report on _WorkspaceState {
             MinimalScatterChart(
               semanticLabel: w.estimateAndActual,
               height: height,
-              series: [
-                for (final p in projects)
-                  if (measured.where((task) => task.project == p.id)
-                      case final tasks when tasks.isNotEmpty)
-                    RawChartSeries(
-                      label: w.text(p.name),
-                      points: [
-                        for (final task in tasks)
-                          RawChartPoint(
-                            task.estimate.toDouble(),
-                            c.data.tracked[task.id]!.toDouble(),
-                          ),
-                      ],
-                    ),
-              ],
+              series: c.estimateSeries,
               formatX: (minutes) => w.duration(minutes.round()),
-              valueFormat: _minutes,
-              semanticSummary:
-                  '${w.withinEstimate}: ${w.countOf(c.withinEstimate, measured.length)} ${w.finishedTasks}',
+              valueFormat: w.minutesFormat,
+              semanticSummary: c.estimateSpoken,
               emptyLabel: w.noMeasuredTasks,
             ),
           ],
