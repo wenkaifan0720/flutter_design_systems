@@ -317,6 +317,7 @@ class _ClockRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => GlossListTile(
     title: Text(label),
+    subtitle: largeText(context) ? Text(words.clock(minute)) : null,
     onTap: () async {
       var chosen = GlossTime(hour: minute ~/ 60, minute: minute % 60);
       final result = await showGlossSheet<GlossTime>(
@@ -345,6 +346,6 @@ class _ClockRow extends StatelessWidget {
         onChanged(result.hour * 60 + result.minute);
       }
     },
-    value: Text(words.clock(minute)),
+    value: largeText(context) ? null : Text(words.clock(minute)),
   );
 }

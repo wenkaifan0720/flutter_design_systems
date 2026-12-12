@@ -71,8 +71,13 @@ extension _Report on _WorkspaceState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
+        // Built here, the legend wraps: the header keeps a plain [Text] to
+        // one line.
         ApplianceSectionHeader(
-          Text(title),
+          Builder(
+            builder: (_) =>
+                Text(title.toUpperCase(), semanticsLabel: title, maxLines: 3),
+          ),
           style: const ApplianceStyle(
             padding: WidgetStatePropertyAll(EdgeInsets.zero),
           ),

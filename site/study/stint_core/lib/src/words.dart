@@ -361,7 +361,7 @@ class StintWords {
     'Öffne eine Zeile, um die Details hier zu sehen und zu bearbeiten.',
   );
   String get taskDetail =>
-      _w('Task details', 'تفاصيل المهمة', 'タスクの詳細', 'Aufgabendetails');
+      _w('Task details', 'تفاصيل المهمة', 'タスクの詳細', 'Aufgabe');
   String get notes => _w('Notes', 'الملاحظات', 'メモ', 'Notizen');
   String get estimate => _w(
     'Estimate (minutes)',

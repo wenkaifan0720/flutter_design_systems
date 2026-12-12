@@ -315,7 +315,8 @@ class _TimeCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BrutalListTile(
     title: Text(label),
-    trailingText: words.clock(minute),
+    subtitle: largeText(context) ? Text(words.clock(minute)) : null,
+    trailingText: largeText(context) ? null : words.clock(minute),
     onTap: () async {
       var current = BrutalTime(hour: minute ~/ 60, minute: minute % 60);
       final time = await showBrutalSheet<BrutalTime>(

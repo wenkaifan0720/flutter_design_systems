@@ -343,7 +343,8 @@ class _TimeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FrostedValueRow(
     title: Text(label),
-    value: Text(words.clock(minute)),
+    subtitle: largeText(context) ? Text(words.clock(minute)) : null,
+    value: largeText(context) ? null : Text(words.clock(minute)),
     onPressed: () async {
       final chosen = await showFrostedTimePicker(
         context,

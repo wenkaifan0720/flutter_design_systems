@@ -448,7 +448,7 @@ extension _TimeAndSettings on _WorkspaceState {
     ]);
     final about = _group(w.about, [
       (rule) => CyberdeckListTile(
-        title: Text(w.aboutDetail, maxLines: 4),
+        title: Text(w.aboutDetail, maxLines: 8),
         leading: const _Lead(child: Icon(LucideIcons.info)),
         showRule: rule,
       ),

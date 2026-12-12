@@ -327,7 +327,8 @@ class _ClockRow extends StatelessWidget {
       excludeSemantics: true,
       child: LacquerListTile(
         title: Text(label),
-        value: Text(value),
+        subtitle: largeText(context) ? Text(value) : null,
+        value: largeText(context) ? null : Text(value),
         onTap: () async {
           var chosen = RawTimeOfDay(hour: minute ~/ 60, minute: minute % 60);
           Widget picker(BuildContext ctx) => StatefulBuilder(

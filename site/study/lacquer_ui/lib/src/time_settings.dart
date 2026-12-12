@@ -327,7 +327,8 @@ extension _TimeAndSettings on _WorkspaceState {
         excludeSemantics: true,
         child: LacquerListTile(
           title: Text(label),
-          value: Text(labelOf(value)),
+          subtitle: largeText(context) ? Text(labelOf(value)) : null,
+          value: largeText(context) ? null : Text(labelOf(value)),
           onTap: () async {
             var picked = value;
             final chosen = await _raise<T>(

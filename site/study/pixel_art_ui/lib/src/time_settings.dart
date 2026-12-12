@@ -293,10 +293,15 @@ extension _TimeAndSettings on _WorkspaceState {
     required ValueChanged<T> onChanged,
   }) => PixelListTile(
     title: Text(label),
-    trailing: PixelText(
-      labelOf(value),
-      style: theme.textTheme.label.copyWith(color: theme.colors.textMuted),
-    ),
+    subtitle: large ? Text(labelOf(value)) : null,
+    trailing: large
+        ? null
+        : PixelText(
+            labelOf(value),
+            style: theme.textTheme.label.copyWith(
+              color: theme.colors.textMuted,
+            ),
+          ),
     onTap: () async {
       var picked = value;
       final chosen = await _raise<T>(

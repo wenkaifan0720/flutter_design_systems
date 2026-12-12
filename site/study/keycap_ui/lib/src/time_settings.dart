@@ -412,7 +412,7 @@ extension _TimeAndSettings on _WorkspaceState {
       children: [
         KeycapListTile(
           title: Text(w.aboutDetail),
-          maxTitleLines: 3,
+          maxTitleLines: 8,
           leading: const Icon(LucideIcons.info),
         ),
       ],
