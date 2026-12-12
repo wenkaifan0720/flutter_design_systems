@@ -62,6 +62,7 @@
 - A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
   first, and what still does not fit is cut at the edge. The words along the axes of a line, area or bar chart follow
   the reader's text size.
+- A chart's values and `CyberdeckAvatarGroup`'s overflow count stand in the reader's digits.
 
 ## 5.1.0
 

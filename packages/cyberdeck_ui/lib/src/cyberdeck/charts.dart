@@ -432,13 +432,7 @@ class CyberdeckDonutChart extends StatelessWidget {
     final layered = RawStyleOf([style, theme.chartStyle], const {});
     final inks = _seriesPalette(c);
     final total = slices.fold<double>(0, (sum, s) => sum + s.value);
-    final Widget readout =
-        centerLabel ??
-        Text(
-          total == total.roundToDouble()
-              ? total.round().toString()
-              : total.toStringAsFixed(1),
-        );
+    final Widget readout = centerLabel ?? Text(_sayIn(context)(total));
     final words = cyberdeckTextOf(
       theme.textTheme.mono.copyWith(
         fontWeight: FontWeight.w700,
@@ -463,7 +457,7 @@ class CyberdeckDonutChart extends StatelessWidget {
           final Widget label = active != null && active < details.slices.length
               ? Text(
                   '${details.slices[active].label.toUpperCase()}\n'
-                  '${_say(slices[active].value)}',
+                  '${_sayIn(context)(slices[active].value)}',
                   textAlign: TextAlign.center,
                 )
               : readout;
@@ -492,7 +486,7 @@ class CyberdeckDonutChart extends StatelessWidget {
       toggle: showTableToggle,
       table: () => RawChartTable.slices(
         slices: slices,
-        formatValue: _say,
+        formatValue: _sayIn(context),
         xHeader: labelHeader ?? '',
         semanticLabel: semanticLabel,
         cellBuilder: _tableCell,
@@ -534,7 +528,7 @@ class CyberdeckDonutChart extends StatelessWidget {
                           Flexible(
                             child: Text(
                               '${slice.label.toUpperCase()}  '
-                              '${slice.value == slice.value.roundToDouble() ? slice.value.round() : slice.value.toStringAsFixed(1)}',
+                              '${_sayIn(context)(slice.value)}',
                               style: cyberdeckTextOf(
                                 theme.textTheme.mono.copyWith(
                                   fontSize: 12,
@@ -576,9 +570,12 @@ class CyberdeckDonutChart extends StatelessWidget {
 
 enum _ChartMode { line, bar, area }
 
-// A value as the deck reads it: whole, or to a tenth.
-String _say(double v) =>
-    v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(1);
+// A value as the deck reads it, whole or to a tenth, in the reader's digits.
+String Function(double value) _sayIn(BuildContext context) {
+  final words = RawWidgetsLocalizations.of(context);
+  return (v) =>
+      words.formatDecimal(v, fractionDigits: v == v.roundToDouble() ? 0 : 1);
+}
 
 /// A chart and, on request, its readings as a table under it: a screen
 /// reader's "Show data table" opens it, and with [toggle] a disclosure
@@ -696,7 +693,7 @@ class _DeckCartesianChart extends StatelessWidget {
       series: series,
       xAxis: categories != null ? RawChartXAxis.band : RawChartXAxis.linear,
       categories: categories,
-      formatY: _say,
+      formatY: _sayIn(context),
       xHeader: labelHeader ?? '',
       semanticLabel: semanticLabel,
       cellBuilder: _tableCell,
@@ -800,7 +797,7 @@ class _DeckCartesianChart extends StatelessWidget {
                     ? c.focusMark
                     : null,
                 onPicked: c.onFocus,
-                say: _say,
+                say: _sayIn(context),
                 inks: inks,
                 // The first series a column of the fill text colour, edged
                 // in the colour that holds it on paper; the reading picked
@@ -1231,6 +1228,7 @@ class _CartesianPainter extends CustomPainter {
   bool shouldRepaint(_CartesianPainter old) =>
       old.details != details ||
       old.mode != mode ||
+      old.labelStyle != labelStyle ||
       old.body != body ||
       old.bodyEdge != bodyEdge ||
       old.picked != picked ||
