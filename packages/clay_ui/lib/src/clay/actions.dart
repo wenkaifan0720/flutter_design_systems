@@ -127,26 +127,31 @@ class ClayButtonGroup extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: _inset),
             // Keys too wide for their row (long words, large text) scroll
             // along the slab, cut at its ends, rather than spill out of it.
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final (i, item) in items.indexed) ...[
-                    if (i > 0) const _Seam(),
-                    _DentKey(
-                      label: item.label,
-                      icon: item.icon,
-                      onPressed: item.onPressed,
-                      selected: item.selected,
-                      iconOnly: iconsOnly && item.icon != null,
-                      radius: dent.radius,
-                      shape: dent.shape,
-                      style: style,
-                      themeStyle: theme.buttonGroupStyle,
-                    ),
+            // No scrollbar over the keys, as over a strip of tabs.
+            child: ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context)
+                  .copyWith(scrollbars: false),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final (i, item) in items.indexed) ...[
+                      if (i > 0) const _Seam(),
+                      _DentKey(
+                        label: item.label,
+                        icon: item.icon,
+                        onPressed: item.onPressed,
+                        selected: item.selected,
+                        iconOnly: iconsOnly && item.icon != null,
+                        radius: dent.radius,
+                        shape: dent.shape,
+                        style: style,
+                        themeStyle: theme.buttonGroupStyle,
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -475,17 +480,21 @@ class ClayToggleGroup<T> extends StatelessWidget {
     bool enabled(T v) =>
         onSelectionChanged != null && (byValue[v]?.enabled ?? true);
     Widget layout(BuildContext context, List<Widget> items) =>
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final (i, item) in items.indexed) ...[
-                if (i > 0) const SizedBox(width: _inset),
-                item,
+        // No scrollbar over the keys, as over a strip of tabs.
+        ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (i, item) in items.indexed) ...[
+                  if (i > 0) const SizedBox(width: _inset),
+                  item,
+                ],
               ],
-            ],
+            ),
           ),
         );
     Widget toggleFace(T value, Set<WidgetState> states) {

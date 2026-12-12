@@ -222,49 +222,54 @@ class ClayPagination extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                       horizontal: ClaySpacing.hairline,
                     ),
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      clipBehavior: Clip.none,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (final p in _pagesShown(
-                            page,
-                            pageCount,
-                            siblings: box.maxWidth - ends >= 7 * key ? 1 : 0,
-                          ))
-                            p == null
-                                ? SizedBox(
-                                    width: side * 0.75,
-                                    child: Center(
-                                      child: Text(
-                                        '…',
-                                        style: theme.textTheme.body
-                                            .merge(frame.textStyle)
-                                            .copyWith(color: c.textSecondary),
+                    // No scrollbar over the pages, as over a strip of tabs.
+                    child: ScrollConfiguration(
+                      behavior: ScrollConfiguration.of(context)
+                          .copyWith(scrollbars: false),
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        clipBehavior: Clip.none,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final p in _pagesShown(
+                              page,
+                              pageCount,
+                              siblings: box.maxWidth - ends >= 7 * key ? 1 : 0,
+                            ))
+                              p == null
+                                  ? SizedBox(
+                                      width: side * 0.75,
+                                      child: Center(
+                                        child: Text(
+                                          '…',
+                                          style: theme.textTheme.body
+                                              .merge(frame.textStyle)
+                                              .copyWith(color: c.textSecondary),
+                                        ),
                                       ),
+                                    )
+                                  : _PageKey(
+                                      label: Text(words.formatDecimal(p)),
+                                      current: p == page,
+                                      side: side,
+                                      // The current page stays a key among
+                                      // its neighbours (MUI's and USWDS's
+                                      // pagination keep it so): said as the
+                                      // current page, the same click, and a
+                                      // press on it changes nothing.
+                                      onPressed: onPageChanged == null
+                                          ? null
+                                          : p == page
+                                          ? () {}
+                                          : () => onPageChanged!(p),
+                                      semanticLabel:
+                                          'Page ${words.formatDecimal(p)}',
+                                      style: style,
+                                      groove: groove,
                                     ),
-                                  )
-                                : _PageKey(
-                                    label: Text(words.formatDecimal(p)),
-                                    current: p == page,
-                                    side: side,
-                                    // The current page stays a key among
-                                    // its neighbours (MUI's and USWDS's
-                                    // pagination keep it so): said as the
-                                    // current page, the same click, and a
-                                    // press on it changes nothing.
-                                    onPressed: onPageChanged == null
-                                        ? null
-                                        : p == page
-                                        ? () {}
-                                        : () => onPageChanged!(p),
-                                    semanticLabel:
-                                        'Page ${words.formatDecimal(p)}',
-                                    style: style,
-                                    groove: groove,
-                                  ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
