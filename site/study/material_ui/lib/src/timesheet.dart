@@ -98,6 +98,7 @@ extension _Timesheet on _Desk {
           ],
         ),
         Card.filled(
+          margin: EdgeInsets.zero,
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
