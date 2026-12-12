@@ -59,6 +59,10 @@
   "Show data table" `ClayDisclosure` under the chart opens its values as a table drawn in the look's table style, with
   `labelHeader` over the first column. A screen reader's "Show data table" action opens the same table whether or not
   the toggle is on.
+- The room beside a chart's scale grows with its values ("2 h 40 min"), which ran past the chart's edge.
+- `ClayHeatmap` names every second or third row where the reader's text is too large for them all, never one name over
+  the next.
+- `ClayBadge` writes and reads its count in the reader's digits (١٢ in Arabic).
 
 ## 5.1.0
 

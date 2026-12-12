@@ -925,6 +925,15 @@ class _Cartesian extends StatelessWidget {
         )
         .merge(layered.textStyle);
     final size = layered.sizeOf(Size(double.infinity, height));
+    final room =
+        (layered.padding(direction) ??
+                const EdgeInsetsDirectional.fromSTEB(
+                  ClaySpacing.huge,
+                  ClaySpacing.medium,
+                  ClaySpacing.medium,
+                  ClaySpacing.extraLarge,
+                ))
+            .resolve(direction);
     final chart = SizedBox(
       width: size.width.isFinite ? size.width : null,
       height: size.height,
@@ -943,14 +952,18 @@ class _Cartesian extends StatelessWidget {
         formatY: formatY,
         yIncludesZero: yIncludesZero,
         onActivePointChanged: onActivePointChanged,
-        padding:
-            layered.padding(direction) ??
-            const EdgeInsetsDirectional.fromSTEB(
-              ClaySpacing.huge,
-              ClaySpacing.medium,
-              ClaySpacing.medium,
-              ClaySpacing.extraLarge,
-            ),
+        padding: room,
+        // Values wider than the padding's room take what more they need.
+        yLabelGutter: (ticks) => math.max(
+          0,
+          RawScaleTick.widestLabel(
+                ticks,
+                style: labels,
+                textDirection: direction,
+              ) +
+              8 -
+              (direction == TextDirection.rtl ? room.right : room.left),
+        ),
         builder: (context, d) {
           final a = _keysAt(d);
           final at = a == null ? null : d.positionOf(a);
