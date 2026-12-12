@@ -1230,7 +1230,10 @@ class BrutalBadge extends StatelessWidget {
         layered.foregroundColor ??
         (layered.backgroundColor == null ? c.onSignal : c.onColor(fill));
     final least = layered.minimumSize ?? const Size(22, 22);
-    final text = count > maxCount ? '$maxCount+' : '$count';
+    final digits = RawWidgetsLocalizations.of(context);
+    final text = count > maxCount
+        ? '${digits.formatDecimal(maxCount)}+'
+        : digits.formatDecimal(count);
     final badge = Semantics(
       label: semanticLabel ?? text,
       excludeSemantics: true,
