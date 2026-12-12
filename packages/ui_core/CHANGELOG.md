@@ -36,7 +36,7 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
   Focus moves into the card (its first control, or one marked `autofocus`; the control that moved the tour on keeps
   it) and stays there, Escape skips, focus returns where it was; each step is announced and
   the screen behind is hidden from a screen reader. The barrier holds pointers unless the step's target is
-  `targetInteractive`.
+  `targetInteractive`. `RawTourBarrier` cuts its spotlight on every renderer, the web's included.
 - `RawDateTimeField`: a `RawDateField` and a `RawTimeField` in one frame and one value, sent once both are complete;
   each part keeps what was typed while the other is empty. The frame is focused while either part has the focus and in
   error out of range or inside a field in error. Where the two do not fit side by side (a narrow screen, 200% text) the
@@ -132,6 +132,9 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
   offstage and without tickers while shut.
 - A one-open accordion that keeps its open section (`collapsible: false`) no longer offers a screen reader
   Collapse on that section's header, which a press would not do.
+- `RawLitEdge(inside: false)` drew its rim inside the outline on the web (CanvasKit and skwasm), over the part's face:
+  the clip that keeps it outside came back without its hole. It is now one even-odd path, cut on every renderer. Every
+  release since 2.0.0 had this fault.
 
 ## 3.4.0
 
