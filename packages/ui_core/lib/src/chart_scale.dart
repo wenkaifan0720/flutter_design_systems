@@ -76,6 +76,43 @@ class RawScaleTick {
     return widest;
   }
 
+  /// How many ticks apart an axis's labels stand, so they read at one even
+  /// step and none touches the next: 1 labels every tick, 2 every second, 3
+  /// every third, counted from the first. It is the least step at which the
+  /// labels keep [gap] between them.
+  ///
+  /// [labels] are the labels' starts and ends along the axis, in the ticks'
+  /// order, each where it would be drawn (centred on its tick, or held inside
+  /// the chart's edge). The axis may run either way, so a right to left chart
+  /// passes its ticks as they are.
+  ///
+  /// ```dart
+  /// final step = RawScaleTick.labelStep([
+  ///   for (final (i, tick) in details.xTicks.indexed)
+  ///     (tick.position - widths[i] / 2, tick.position + widths[i] / 2),
+  /// ], gap: 8);
+  /// for (var i = 0; i < details.xTicks.length; i += step) {
+  ///   // Draw the label of tick i.
+  /// }
+  /// ```
+  static int labelStep(List<(double, double)> labels, {double gap = 0}) {
+    bool clear(int step) {
+      for (var i = step; i < labels.length; i += step) {
+        final (before, after) = labels[i - step].$1 <= labels[i].$1
+            ? (labels[i - step], labels[i])
+            : (labels[i], labels[i - step]);
+        if (before.$2 + gap > after.$1) return false;
+      }
+      return true;
+    }
+
+    var step = 1;
+    while (!clear(step)) {
+      step++;
+    }
+    return step;
+  }
+
   @override
   bool operator ==(Object other) =>
       other is RawScaleTick &&
