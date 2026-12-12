@@ -339,7 +339,7 @@ class ComicKvRow extends StatelessWidget {
         child: Padding(
           padding:
               look.padding(Directionality.of(context)) ??
-              EdgeInsets.fromLTRB(
+              EdgeInsetsDirectional.fromSTEB(
                 quiet ? ComicSpace.gap : 0,
                 ComicSpace.close,
                 0,
