@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/cap.dart';
 import '../../chrome_metrics.dart';
 import '../../glyphs.dart';
 import '../../localizations.dart';
@@ -478,11 +479,7 @@ class FrostedCommand extends StatelessWidget {
       fieldBuilder: (context, field) => frostedFieldFloor(
         context,
         ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: context.frostedTheme.controlHeights
-                .atDensity(context.frostedTheme.density)
-                .medium,
-          ),
+          constraints: BoxConstraints(minHeight: frostedFieldHeight(context)),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: FrostedChromeMetrics.fieldInset,

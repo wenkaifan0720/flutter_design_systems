@@ -427,21 +427,24 @@ class FrostedSettingsGroup extends StatelessWidget {
     child: _buildPart(context),
   );
 
-  Widget _buildPart(BuildContext context) => FrostedCard(
-    // As much under the last row's content as over the head.
-    child: FrostedFlushEnd(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (title case final title?)
-            _TileHead(title, gap: FrostedChromeMetrics.settingsHeadGap),
-          for (var i = 0; i < children.length; i++)
-            i == 0 ? children[i] : _Ruled(child: children[i]),
-        ],
-      ),
-    ),
-  );
+  Widget _buildPart(BuildContext context) {
+    final title = this.title;
+    final rows = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title != null)
+          _TileHead(title, gap: FrostedChromeMetrics.settingsHeadGap),
+        for (var i = 0; i < children.length; i++)
+          i == 0 ? children[i] : _Ruled(child: children[i]),
+      ],
+    );
+    return FrostedCard(
+      // As much under the last row's content as over the head; with no head the
+      // first row keeps its room over its words, and the last the same under.
+      child: title == null ? rows : FrostedFlushEnd(child: rows),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

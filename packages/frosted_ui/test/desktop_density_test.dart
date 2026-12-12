@@ -333,7 +333,8 @@ final _cases = <_Case>[
           matching: find.byWidgetPredicate(
             (w) =>
                 w is ConstrainedBox &&
-                w.constraints.minHeight == FrostedChromeMetrics.field,
+                // Taller at large text, as its words are.
+                w.constraints.minHeight >= FrostedChromeMetrics.field,
           ),
         )
         .first,

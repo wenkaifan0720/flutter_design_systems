@@ -113,6 +113,16 @@
 - `FrostedHeatmap` names every second or third row where the reader's text is too large for them all, never one name
   over the next.
 - `FrostedBadge` writes and reads its count in the reader's digits (١٢ in Arabic).
+- `FrostedRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole; a number the ruler's ends would cut is left out.
+- The label in a `FrostedGauge` and a `FrostedDialPicker` keeps its own size however long it is: it wraps onto a second
+  line or ends in an ellipsis.
+- A `FrostedChip` label wider than its line ends in an ellipsis; it ran past the edge.
+- At large text Frosted's one-line fields (`FrostedTextField`, `FrostedSelect`, `FrostedDateField`, `FrostedCombobox`
+  and the rest) grow with their words and keep them centred.
+- A `FrostedSettingsGroup` without a title has as much room over its first row as under its last; one row alone sat
+  low.
+- In a right-to-left language the padding of `FrostedNavigationDrawer` and `FrostedPickerRow` mirrors.
 
 ## 5.1.0
 

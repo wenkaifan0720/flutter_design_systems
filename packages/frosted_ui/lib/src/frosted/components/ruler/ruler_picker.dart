@@ -5,6 +5,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -102,6 +103,12 @@ class FrostedRulerPicker extends StatelessWidget {
         format?.call(v, words) ?? words.formatDecimal(v);
     // The scale's numbers at both ends, so the line holds their script.
     final sample = '${written(min)} ${written(max)}';
+    // The numbers the scale starts with and its last, the widest among them.
+    final ends = {
+      for (var i = 0; i < 4; i++)
+        written(math.min(max, min + i * majorEvery * step)),
+      written(max),
+    };
     final small = type.labelMedium.copyWith(
       color: t.colorScheme.textSecondary,
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -113,13 +120,30 @@ class FrostedRulerPicker extends StatelessWidget {
     // The glass holds the ticks along both its edges and, between the long
     // ones, their figures: it grows with the figures' line, as a field grows
     // round its words.
-    final scaleHeight = 2 * _tickZone + _lineOf(context, small, scaler, sample);
+    final scaleHeight =
+        2 * _tickZone + _lineOf(context, small, scaler, sample).height;
+    // A number at every so many long ticks, so the widest keeps clear of the
+    // next.
+    final widest = ends
+        .map((n) => _lineOf(context, small, scaler, n).width)
+        .reduce(math.max);
+    final every = ((widest + _gap) / (_spacing * majorEvery)).ceil();
+    bool numbered(RawRulerTickDetails tick) =>
+        tick.isMajor &&
+        ((tick.value - min) / (step * majorEvery)).round() % every == 0;
+    // Half the scale's length, as laid out: a number its ends would cut is
+    // left out.
+    var room = double.infinity;
+    bool whole(RawRulerTickDetails tick) =>
+        tick.distance.abs() +
+            (_lineOf(context, small, scaler, tick.label).width + _gap) / 2 <=
+        room;
     // Off, the ruler is drawn off once, as one thing.
     return FrostedDim(
       off: !live,
       child: SizedBox(
         height:
-            _lineOf(context, reading, scaler) +
+            _lineOf(context, reading, scaler, sample).height +
             FrostedSpacing.s8 +
             2 * _rim +
             scaleHeight,
@@ -162,15 +186,19 @@ class FrostedRulerPicker extends StatelessWidget {
                   ),
                   // The figure on the glass's middle, by its capitals.
                   Expanded(
-                    child: tick.isMajor
+                    child: numbered(tick) && whole(tick)
                         ? Center(
-                            child: frostedCapCentred(
-                              Text(
-                                tick.label,
-                                maxLines: 1,
-                                softWrap: false,
-                                overflow: TextOverflow.visible,
-                                style: small,
+                            child: OverflowBox(
+                              maxWidth: double.infinity,
+                              fit: OverflowBoxFit.deferToChild,
+                              child: frostedCapCentred(
+                                Text(
+                                  tick.label,
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  overflow: TextOverflow.visible,
+                                  style: small,
+                                ),
                               ),
                             ),
                           )
@@ -219,7 +247,14 @@ class FrostedRulerPicker extends StatelessWidget {
                       ),
                       child: Stack(
                         children: [
-                          Positioned.fill(child: scale),
+                          Positioned.fill(
+                            child: LayoutBuilder(
+                              builder: (context, box) {
+                                room = box.maxWidth / 2;
+                                return scale;
+                              },
+                            ),
+                          ),
                           // The mark: a notch of the slider's accent at each
                           // edge, as a slide rule's cursor, the figures free
                           // between them.
@@ -305,21 +340,24 @@ class FrostedRulerPicker extends StatelessWidget {
 // The room between two steps along the scale.
 const double _spacing = 10;
 
+// The least room between two numbers.
+const double _gap = 8;
+
 // The long tick's length and the room past it before the figures.
 const double _tickZone = 18;
 
 // The glass's rim, inside which the scale runs.
 const double _rim = 1;
 
-// A style's line at the reader's text size, under the page's line height
-// rules, for [sample] (the scale's own words, whose script may stand taller
-// than Latin figures).
-double _lineOf(
+// [sample] on one line at the reader's text size, under the page's line
+// height rules: the scale's own words, whose script may stand taller than
+// Latin figures.
+Size _lineOf(
   BuildContext context,
   TextStyle style,
-  TextScaler scaler, [
-  String sample = '0',
-]) {
+  TextScaler scaler,
+  String sample,
+) {
   final ambient = DefaultTextStyle.of(context);
   final painter = TextPainter(
     text: TextSpan(text: sample, style: ambient.style.merge(style)),
@@ -330,7 +368,7 @@ double _lineOf(
         DefaultTextHeightBehavior.maybeOf(context) ??
         ambient.textHeightBehavior,
   )..layout();
-  final line = painter.height;
+  final line = painter.size;
   painter.dispose();
   return line;
 }
