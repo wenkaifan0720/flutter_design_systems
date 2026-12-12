@@ -54,13 +54,18 @@ class LedgerToolbar extends StatelessWidget {
       orientation: direction,
       semanticLabel: semanticLabel,
       child: overflow == null
-          ? SingleChildScrollView(
-              scrollDirection: direction,
-              child: Flex(
-                direction: direction,
-                mainAxisSize: MainAxisSize.min,
-                spacing: LedgerSpacing.s4,
-                children: children,
+          // No scrollbar over the controls, as over a strip of tabs.
+          ? ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context)
+                  .copyWith(scrollbars: false),
+              child: SingleChildScrollView(
+                scrollDirection: direction,
+                child: Flex(
+                  direction: direction,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: LedgerSpacing.s4,
+                  children: children,
+                ),
               ),
             )
           : RawToolbarOverflow(
