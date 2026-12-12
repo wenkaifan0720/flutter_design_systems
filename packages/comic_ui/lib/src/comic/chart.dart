@@ -421,7 +421,13 @@ class _ComicChartState extends State<ComicChart> {
       widget.series.fold<int>(0, (n, s) => math.max(n, s.values.length));
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    // The axes' room is measured again when a font arrives.
+    listenable: PaintingBinding.instance.systemFonts,
+    builder: (context, _) => _chart(context),
+  );
+
+  Widget _chart(BuildContext context) {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([
       widget.style,
@@ -484,7 +490,8 @@ class _ComicChartState extends State<ComicChart> {
     // A line's first and last labels stand centred on the plot's first and
     // last points, so each needs half its width beside the plot: the axis
     // gutter gives it at the start and the end keeps what the last one
-    // needs. Bars stand half a group in, which is room enough.
+    // needs. Bars stand half a group in, so the end keeps what the last
+    // label needs past that.
     double half(int i) =>
         _XLabels.widthOf(widget.labels[i], xStyle, context) / 2 - 4;
     final lastPoint = math.max(_count, widget.labels.length) - 1;
@@ -494,10 +501,14 @@ class _ComicChartState extends State<ComicChart> {
             ticks.map((v) => measure(fmt(v))).fold<double>(0, math.max) + 8,
             labelled && !widget._bars ? half(0) : 0.0,
           );
-    final end = labelled && !widget._bars && lastPoint < widget.labels.length
-        ? math.max(0.0, half(lastPoint))
-        : 0.0;
     final slots = math.max(_count, widget.labels.length);
+    double endIn(double width) {
+      if (!labelled || lastPoint >= widget.labels.length) return 0;
+      final group = widget._bars ? 1 / (2 * slots) : 0.0;
+      final room = width - start - 8;
+      return math.max(0, (half(lastPoint) - room * group) / (1 - group));
+    }
+
     String slotName(int i) =>
         i >= 0 && i < widget.labels.length ? widget.labels[i] : '${i + 1}';
     _focus.canRequestFocus = !widget.loading && !nothing;
@@ -524,7 +535,7 @@ class _ComicChartState extends State<ComicChart> {
     // ui_core's chart picks the point under a pointer or a finger, steps it with the keys and lets Escape drop it, and
     // tells a screen reader the chart and each point. Its plot is Comic's: the axis gutter and the last label's room
     // beside it, 4 of air inside each, so its points stand where the ink draws them.
-    final plot = SizedBox(
+    Widget plot(double end) => SizedBox(
       height: widget.height,
       child: RawChart(
         focusNode: _focus,
@@ -668,7 +679,7 @@ class _ComicChartState extends State<ComicChart> {
           ),
         ),
         const SizedBox(width: ComicSpace.close),
-        Text(words, style: axis),
+        Flexible(child: Text(words, style: axis)),
       ],
     );
     // A chart is a stop in the tab order (the arrows read its points); the point or bar the keys are on pops. Its
@@ -678,60 +689,79 @@ class _ComicChartState extends State<ComicChart> {
       look,
       // In a box of fixed height the plot gives up what its labels and key need; unbounded, it keeps its own height.
       LayoutBuilder(
-        builder: (context, room) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (room.maxHeight.isFinite) Flexible(child: plot) else plot,
-            if (labelled)
-              ExcludeSemantics(
-                child: Padding(
-                  padding: EdgeInsetsDirectional.only(start: start, end: end),
-                  child: _XLabels(
-                    labels: widget.labels,
-                    bars: widget._bars,
-                    count: math.max(_count, widget.labels.length),
-                    style: xStyle,
+        builder: (context, room) {
+          var end = endIn(room.maxWidth);
+          final named = labelled
+              ? _XLabels.pick(
+                  context,
+                  widget.labels,
+                  xStyle,
+                  bars: widget._bars,
+                  count: slots,
+                  width: room.maxWidth - start - end,
+                )
+              : const <int>[];
+          // With the last label left out, the plot keeps that room.
+          if (!named.contains(lastPoint)) end = 0;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (room.maxHeight.isFinite)
+                Flexible(child: plot(end))
+              else
+                plot(end),
+              if (labelled)
+                ExcludeSemantics(
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(start: start, end: end),
+                    child: _XLabels(
+                      labels: widget.labels,
+                      named: named,
+                      bars: widget._bars,
+                      count: slots,
+                      style: xStyle,
+                    ),
                   ),
                 ),
-              ),
-            if (!widget.loading && !nothing) ...[
-              const SizedBox(height: ComicSpace.close),
-              ExcludeSemantics(
-                child: Wrap(
-                  spacing: ComicSpace.near,
-                  runSpacing: ComicSpace.close,
-                  children: [
-                    for (final (i, s) in widget.series.indexed)
-                      entry(c.series[i % c.series.length], s.label),
-                    // The band keys its own fill, as a series keys its ink.
-                    if (widget.band?.label != null)
-                      entry(c.currentUserBackground, widget.band!.label!),
-                  ],
+              if (!widget.loading && !nothing) ...[
+                const SizedBox(height: ComicSpace.close),
+                ExcludeSemantics(
+                  child: Wrap(
+                    spacing: ComicSpace.near,
+                    runSpacing: ComicSpace.close,
+                    children: [
+                      for (final (i, s) in widget.series.indexed)
+                        entry(c.series[i % c.series.length], s.label),
+                      // The band keys its own fill, as a series keys its ink.
+                      if (widget.band?.label != null)
+                        entry(c.currentUserBackground, widget.band!.label!),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-            if (!widget.loading &&
-                !nothing &&
-                (widget.showTableToggle || _open)) ...[
-              const SizedBox(height: ComicSpace.close),
-              ComicChartTableDisclosure(
-                open: _open,
-                onChanged: (open) => setState(() => _open = open),
-                table: RawChartTable(
-                  series: data,
-                  xAxis: RawChartXAxis.band,
-                  categories: [for (var i = 0; i < slots; i++) slotName(i)],
-                  formatX: (x) => slotName(x.round()),
-                  valueFormat: valueFormat,
-                  xHeader: widget.labelHeader ?? '',
-                  semanticLabel: widget.semanticLabel,
-                  cellBuilder: comicChartTableCell,
+              ],
+              if (!widget.loading &&
+                  !nothing &&
+                  (widget.showTableToggle || _open)) ...[
+                const SizedBox(height: ComicSpace.close),
+                ComicChartTableDisclosure(
+                  open: _open,
+                  onChanged: (open) => setState(() => _open = open),
+                  table: RawChartTable(
+                    series: data,
+                    xAxis: RawChartXAxis.band,
+                    categories: [for (var i = 0; i < slots; i++) slotName(i)],
+                    formatX: (x) => slotName(x.round()),
+                    valueFormat: valueFormat,
+                    xHeader: widget.labelHeader ?? '',
+                    semanticLabel: widget.semanticLabel,
+                    cellBuilder: comicChartTableCell,
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -775,11 +805,15 @@ double _across(int i, int count, bool bars) => bars
 class _XLabels extends StatelessWidget {
   const _XLabels({
     required this.labels,
+    required this.named,
     required this.bars,
     required this.count,
     required this.style,
   });
   final List<String> labels;
+
+  /// The labels shown, as [pick] picks them.
+  final List<int> named;
   final bool bars;
   final int count;
   final TextStyle style;
@@ -800,50 +834,56 @@ class _XLabels extends StatelessWidget {
     return w;
   }
 
+  /// The [labels] that fit side by side under a plot [width] wide.
+  static List<int> pick(
+    BuildContext context,
+    List<String> labels,
+    TextStyle style, {
+    required bool bars,
+    required int count,
+    required double width,
+  }) {
+    final plot = math.max(0.0, width - 8);
+    final n = math.min(labels.length, count);
+    final widths = [
+      for (var i = 0; i < n; i++) widthOf(labels[i], style, context),
+    ];
+    bool fits(int k) {
+      for (var i = k; i < n; i += k) {
+        final apart =
+            (_across(i, count, bars) - _across(i - k, count, bars)) * plot;
+        if (apart < (widths[i - k] + widths[i]) / 2 + air) return false;
+      }
+      return true;
+    }
+
+    for (var k = 1; k < n; k++) {
+      if ((n - 1) % k == 0 && fits(k)) {
+        return [for (var i = 0; i < n; i += k) i];
+      }
+    }
+    return [if (n > 0) 0];
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final rtl = Directionality.of(context) == TextDirection.rtl;
       final plot = math.max(0.0, box.maxWidth - 8);
-      final n = math.min(labels.length, count);
-      final centres = [
-        for (var i = 0; i < n; i++)
-          4 +
-              (rtl ? 1 - _across(i, count, bars) : _across(i, count, bars)) *
-                  plot,
-      ];
-      final widths = [
-        for (var i = 0; i < n; i++) widthOf(labels[i], style, context),
-      ];
-      bool fits(List<int> picked) {
-        for (var j = 1; j < picked.length; j++) {
-          final a = picked[j - 1], b = picked[j];
-          if ((centres[b] - centres[a]).abs() <
-              (widths[a] + widths[b]) / 2 + air) {
-            return false;
-          }
-        }
-        return true;
+      double centre(int i) {
+        final at = _across(i, count, bars);
+        return 4 + (rtl ? 1 - at : at) * plot;
       }
 
-      var picked = n == 0 ? const <int>[] : const [0];
-      for (var k = 1; k < n; k++) {
-        if ((n - 1) % k != 0) continue;
-        final every = [for (var i = 0; i < n; i += k) i];
-        if (fits(every)) {
-          picked = every;
-          break;
-        }
-      }
       final line = (style.fontSize ?? 12) * (style.height ?? 1.3);
       return SizedBox(
         height: MediaQuery.textScalerOf(context).scale(line) + 4,
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            for (final i in picked)
+            for (final i in named)
               Positioned(
-                left: centres[i] - widths[i] / 2,
+                left: centre(i) - widthOf(labels[i], style, context) / 2,
                 top: 0,
                 child: Text(
                   labels[i],

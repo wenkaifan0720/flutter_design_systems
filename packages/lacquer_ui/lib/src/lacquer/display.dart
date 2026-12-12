@@ -1259,7 +1259,10 @@ class LacquerBadge extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.badgeStyle], const {});
     final dir = Directionality.of(context);
-    final words = count > maxCount ? '$maxCount+' : '$count';
+    final digits = RawWidgetsLocalizations.of(context);
+    final words = count > maxCount
+        ? '${digits.formatDecimal(maxCount)}+'
+        : digits.formatDecimal(count);
     final rim = layered.side ?? BorderSide(color: c.metal, width: theme.stroke);
     final fill = layered.backgroundColor ?? c.lacquer;
     final pill = Semantics(

@@ -153,7 +153,8 @@ class LedgerChip extends StatelessWidget {
                       ledgerCapCenter(
                         t.meta,
                         Text(
-                          '$count',
+                          RawWidgetsLocalizations.of(context)
+                              .formatDecimal(count!),
                           softWrap: false,
                           style: t.meta
                               .sized(11)
@@ -175,7 +176,9 @@ class LedgerChip extends StatelessWidget {
       child: LedgerPressable(
         onTap: onTap,
         semanticLabel: ledgerTextOf(label),
-        value: count == null ? null : '$count',
+        value: count == null
+            ? null
+            : RawWidgetsLocalizations.of(context).formatDecimal(count!),
         selected: selected,
         borderRadius: ledgerRadius(t, rest, RawCorner.full),
         child: face,

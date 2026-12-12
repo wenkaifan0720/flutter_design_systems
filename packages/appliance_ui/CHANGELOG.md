@@ -69,6 +69,11 @@
   `ApplianceDonutChart`: a "Show data table" disclosure under the chart opens its values as a table drawn in the
   look's table style, with `labelHeader` over the first column. A screen reader's "Show data table" action opens the
   same table whether or not the toggle is on.
+- The names along a line, area or bar chart's foot thin out evenly where large text leaves no room for them all, never
+  one over the next; `ApplianceHeatmap`'s row names do the same. A long series or slice name takes a second line in
+  the key; it ran past the card.
+- A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
+  from the first load.
 
 ## 5.1.0
 

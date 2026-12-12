@@ -3,6 +3,7 @@
 // beside ui_core's host.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 import '../icons.dart';
 import '../localizations.dart';
@@ -149,7 +150,9 @@ class _BellCount extends StatelessWidget {
         border: Border.all(color: t.colors.neutralBackground1),
       ),
       child: Text(
-        count > 99 ? '99+' : '$count',
+        count > 99
+            ? '${RawWidgetsLocalizations.of(context).formatDecimal(99)}+'
+            : RawWidgetsLocalizations.of(context).formatDecimal(count),
         textScaler: TextScaler.noScaling,
         style: t.caption2Strong.c(t.colors.neutralForegroundOnBrand).line(12),
       ),

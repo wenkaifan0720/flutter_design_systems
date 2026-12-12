@@ -409,7 +409,9 @@ class TermBadge extends StatelessWidget {
     final ink =
         own.backgroundColor ??
         (tone == TermTone.neutral ? theme.dim : tone.colorIn(theme));
-    final number = count > max ? '$max+' : '$count';
+    final digits = RawWidgetsLocalizations.of(context);
+    final counted = digits.formatDecimal(count);
+    final number = count > max ? '${digits.formatDecimal(max)}+' : counted;
     final marked = switch (tone) {
       TermTone.success || TermTone.warning || TermTone.error => true,
       TermTone.neutral || TermTone.info => false,
@@ -418,7 +420,7 @@ class TermBadge extends StatelessWidget {
         ? '${tone.glyphOf(context.termGlyphs)} $number'
         : number;
     return Semantics(
-      label: semanticLabel == null ? '$count' : '$count $semanticLabel',
+      label: semanticLabel == null ? counted : '$counted $semanticLabel',
       excludeSemantics: true,
       child: termBackground(
         own,

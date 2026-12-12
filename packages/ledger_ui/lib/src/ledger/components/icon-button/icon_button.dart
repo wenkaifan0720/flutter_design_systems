@@ -351,7 +351,8 @@ class LedgerBell extends StatelessWidget {
   Widget build(BuildContext context) => _outlined
       ? LedgerIconButton.outlined(
           const Icon(LucideIcons.bell),
-          semanticLabel: 'Notifications, $unread unread',
+          semanticLabel:
+              'Notifications, ${RawWidgetsLocalizations.of(context).formatDecimal(unread)} unread',
           onPressed: onPressed,
           showBadge: unread > 0,
           focusNode: focusNode,
@@ -361,7 +362,8 @@ class LedgerBell extends StatelessWidget {
         )
       : LedgerIconButton(
           const Icon(LucideIcons.bell),
-          semanticLabel: 'Notifications, $unread unread',
+          semanticLabel:
+              'Notifications, ${RawWidgetsLocalizations.of(context).formatDecimal(unread)} unread',
           onPressed: onPressed,
           showBadge: unread > 0,
           focusNode: focusNode,

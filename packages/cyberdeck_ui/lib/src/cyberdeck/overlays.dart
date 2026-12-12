@@ -2344,7 +2344,12 @@ class _CutSpotlight extends CustomPainter {
     final outline = shape.getOuterPath(cut, textDirection: direction);
     canvas
       ..drawPath(
-        Path.combine(PathOperation.difference, screen, outline),
+        // The cut-out as a second contour of one even-odd path: a
+        // Path.combine difference comes back uncut on the web.
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addPath(screen, Offset.zero)
+          ..addPath(outline, Offset.zero),
         Paint()..color = dim,
       )
       ..drawPath(

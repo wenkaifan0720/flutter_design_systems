@@ -1282,7 +1282,10 @@ class ClayBadge extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.badgeStyle], const {});
     final fill = layered.backgroundColor ?? c.accent;
-    final words = count > maxCount ? '$maxCount+' : '$count';
+    final digits = RawWidgetsLocalizations.of(context);
+    final words = count > maxCount
+        ? '${digits.formatDecimal(maxCount)}+'
+        : digits.formatDecimal(count);
     final box = layered.boxOf(
       const BoxConstraints(minWidth: 20, minHeight: 20, maxHeight: 20),
     );
@@ -1332,7 +1335,7 @@ class ClayBadge extends StatelessWidget {
               ),
             ),
           );
-    final said = semanticLabel ?? '$count new';
+    final said = semanticLabel ?? '${digits.formatDecimal(count)} new';
     if (child == null) {
       return pill == null
           ? const SizedBox.shrink()

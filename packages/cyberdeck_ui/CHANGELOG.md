@@ -55,6 +55,10 @@
   `CyberdeckDonutChart`: a "Show data table" `CyberdeckDisclosure` under the chart opens its values as a table drawn
   in the look's table style, with `labelHeader` over the first column. A screen reader's "Show data table" action
   opens the same table whether or not the toggle is on.
+- The names along a chart's foot thin out evenly where they don't all fit, never one over the next, and stay inside
+  the chart; `CyberdeckHeatmap`'s row names do the same at large text. A long slice name takes a second line in
+  `CyberdeckDonutChart`'s key.
+- `CyberdeckBadge` writes its count in the reader's digits (١٢ in Arabic).
 
 ## 5.1.0
 

@@ -895,7 +895,13 @@ class _MinimalHeatGrid extends StatelessWidget {
   final RawChartInteraction interaction;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    // The row names' gutter is measured again when a font arrives.
+    listenable: PaintingBinding.instance.systemFonts,
+    builder: (context, _) => _heatmap(context),
+  );
+
+  Widget _heatmap(BuildContext context) {
     final ink = _MinimalDataInk.of(context);
     final direction = Directionality.of(context);
     final scaler = MediaQuery.textScalerOf(context);
@@ -1118,12 +1124,10 @@ class _MinimalHeatmapPainter extends CustomPainter {
     }
     final rtl = map.textDirection == TextDirection.rtl;
     final cellHeight = map.grid.height / map.rows;
-    final cellWidth = map.grid.width / map.columns;
     // Row names at each row's start, as many as their lines leave room for.
-    final rowStride = math.max(
-      1,
-      (_lineOf(ink.label, scaler) / cellHeight).ceil(),
-    );
+    final rowStride = cellHeight <= 0
+        ? map.rows
+        : math.max(1, (_lineOf(ink.label, scaler) / cellHeight).ceil());
     for (var r = 0; r < map.rows && r < rowLabels.length; r += rowStride) {
       final text = _text(rowLabels[r], ink.label, scaler, map.textDirection);
       final y = map.grid.top + cellHeight * (r + 0.5) - text.height / 2;
@@ -1134,19 +1138,20 @@ class _MinimalHeatmapPainter extends CustomPainter {
       text.dispose();
     }
     // Column names under the grid, as many as fit side by side.
-    final widest = _widest(columnLabels, ink.label, scaler, map.textDirection);
-    final stride = math.max(1, ((widest + ink.gap) / cellWidth).ceil());
-    for (var c = 0; c < map.columns && c < columnLabels.length; c += stride) {
-      final text = _text(columnLabels[c], ink.label, scaler, map.textDirection);
-      final centre = map.cellRect(RawHeatmapCell(0, c)).center.dx;
-      final x = clampDouble(
-        centre - text.width / 2,
-        math.min(map.grid.left, size.width - text.width),
-        math.max(0.0, size.width - text.width),
-      );
-      text.paint(canvas, Offset(x, map.grid.bottom + ink.gap));
-      text.dispose();
-    }
+    _paintFoot(
+      canvas,
+      [
+        for (var c = 0; c < map.columns && c < columnLabels.length; c++)
+          (columnLabels[c], map.cellRect(RawHeatmapCell(0, c)).center.dx),
+      ],
+      top: map.grid.bottom + ink.gap,
+      from: map.grid.left,
+      to: size.width,
+      gap: ink.gap,
+      style: ink.label,
+      scaler: scaler,
+      direction: map.textDirection,
+    );
   }
 
   Rect _inset(Rect cell) => cell.deflate(ink.cellGap / 2);
@@ -1406,7 +1411,7 @@ class MinimalScatterChart extends StatelessWidget {
                       painter: _MinimalKeyPainter(ink, s),
                     ),
                     SizedBox(width: ink.gap),
-                    Text(ordered[s].label, style: ink.label),
+                    Flexible(child: Text(ordered[s].label, style: ink.label)),
                   ],
                 ),
             ],
@@ -1479,23 +1484,26 @@ class _MinimalScatterPainter extends CustomPainter {
     final plot = chart.plotArea;
     final rtl = chart.textDirection == TextDirection.rtl;
     ink.paintPlot(canvas, plot);
-    for (final tick in chart.yTicks) {
+    final yStride = _tickStride(chart.yTicks, _lineOf(ink.figure, scaler));
+    for (final (i, tick) in chart.yTicks.indexed) {
       ink.paintRule(canvas, plot, tick.position);
+      if (i % yStride != 0) continue;
       final text = _text(tick.label, ink.figure, scaler, chart.textDirection);
       final x = rtl ? plot.right + ink.gap : plot.left - ink.gap - text.width;
       text.paint(canvas, Offset(x, tick.position - text.height / 2));
       text.dispose();
     }
-    for (final tick in chart.xTicks) {
-      final text = _text(tick.label, ink.figure, scaler, chart.textDirection);
-      final x = clampDouble(
-        tick.position - text.width / 2,
-        0,
-        math.max(0.0, size.width - text.width),
-      );
-      text.paint(canvas, Offset(x, plot.bottom + ink.gap));
-      text.dispose();
-    }
+    _paintFoot(
+      canvas,
+      [for (final tick in chart.xTicks) (tick.label, tick.position)],
+      top: plot.bottom + ink.gap,
+      from: 0,
+      to: size.width,
+      gap: ink.gap,
+      style: ink.figure,
+      scaler: scaler,
+      direction: chart.textDirection,
+    );
     ink.paintBaseline(canvas, plot);
     final active = chart.active;
     for (var s = 0; s < chart.series.length; s++) {
@@ -1643,6 +1651,62 @@ TextPainter _text(
   textScaler: scaler,
   maxLines: 1,
 )..layout();
+
+/// How many of [ticks] each named one stands for, so that names [line] high
+/// up a plot's side stay clear of each other.
+int _tickStride(List<RawScaleTick> ticks, double line) {
+  if (ticks.length < 2) return 1;
+  final pitch = (ticks[1].position - ticks[0].position).abs();
+  return pitch <= 0 ? ticks.length : math.max(1, (line / pitch).ceil());
+}
+
+/// Paints the (name, centre) pairs [names] along a plot's foot at [top], each
+/// centred on its mark and held between [from] and [to]: every one, or every
+/// second, third and so on from the reading start, the most that stand [gap]
+/// apart.
+void _paintFoot(
+  Canvas canvas,
+  List<(String, double)> names, {
+  required double top,
+  required double from,
+  required double to,
+  required double gap,
+  required TextStyle style,
+  required TextScaler scaler,
+  required TextDirection direction,
+}) {
+  final texts = [
+    for (final (name, _) in names) _text(name, style, scaler, direction),
+  ];
+  final lefts = [
+    for (final (i, (_, centre)) in names.indexed)
+      clampDouble(
+        centre - texts[i].width / 2,
+        math.min(from, to - texts[i].width),
+        math.max(0.0, to - texts[i].width),
+      ),
+  ];
+  bool clear(int stride) {
+    for (var i = stride; i < names.length; i += stride) {
+      final (a, b) = lefts[i - stride] <= lefts[i]
+          ? (i - stride, i)
+          : (i, i - stride);
+      if (lefts[a] + texts[a].width + gap > lefts[b]) return false;
+    }
+    return true;
+  }
+
+  var stride = 1;
+  while (!clear(stride)) {
+    stride++;
+  }
+  for (var i = 0; i < names.length; i += stride) {
+    texts[i].paint(canvas, Offset(lefts[i], top));
+  }
+  for (final text in texts) {
+    text.dispose();
+  }
+}
 
 double _widest(
   List<String> texts,

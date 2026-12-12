@@ -226,6 +226,7 @@ class FrostedBadge extends StatelessWidget {
     final count = this.count;
     final shown = isLabelVisible && (count == null || count > 0);
     const gap = FrostedChromeMetrics.unreadDotRing;
+    final digits = RawWidgetsLocalizations.of(context);
     final s = FrostedStyleLayers(
       style,
       t.components.badge,
@@ -253,7 +254,9 @@ class FrostedBadge extends StatelessWidget {
         ),
       );
     } else {
-      final words = count > max ? '$max+' : '$count';
+      final words = count > max
+          ? '${digits.formatDecimal(max)}+'
+          : digits.formatDecimal(count);
       final padding =
           (s.padding ??
                   const EdgeInsets.symmetric(
@@ -308,7 +311,8 @@ class FrostedBadge extends StatelessWidget {
         ),
       );
     }
-    final spoken = label ?? (count == null ? null : '$count');
+    final spoken =
+        label ?? (count == null ? null : digits.formatDecimal(count));
     final child = this.child;
     if (child == null) {
       return shown

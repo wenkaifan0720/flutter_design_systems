@@ -58,6 +58,11 @@
   `BrutalPieChart`: a "Show data table" `BrutalDisclosure` under the chart opens its values as a table drawn in the
   look's table style, with `labelHeader` over the first column. A screen reader's "Show data table" action opens the
   same table whether or not the toggle is on.
+- `BrutalHeatmap` names every second or third row where the reader's text is too large for them all, never one name
+  over the next.
+- `BrutalBadge` writes its count in the reader's digits (١٢ in Arabic).
+- A scatter chart or a heatmap measures its words again when a font arrives, so on the web the names beside its scale
+  stay inside the card from the first load.
 
 ## 5.1.0
 

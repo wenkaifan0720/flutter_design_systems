@@ -302,7 +302,7 @@ class _Legend extends StatelessWidget {
                   child: const SizedBox.square(dimension: 10),
                 ),
                 const SizedBox(width: KeycapSpacing.small),
-                Text(label, style: theme.textTheme.secondary),
+                Flexible(child: Text(label, style: theme.textTheme.secondary)),
               ],
             ),
         ],
@@ -363,7 +363,13 @@ class _SeriesChartState extends State<_SeriesChart> {
       widget.series.every((s) => s.values.isEmpty);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    // The axes' room is measured again when a font arrives.
+    listenable: PaintingBinding.instance.systemFonts,
+    builder: (context, _) => _chart(context),
+  );
+
+  Widget _chart(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
@@ -410,7 +416,8 @@ class _SeriesChartState extends State<_SeriesChart> {
     ).merge(RawStyleOf([widget.style, theme.chartStyle], const {}).textStyle);
     final line = _measure(context, '0', axis).height;
     final factor = scaler.scale(axis.fontSize!) / axis.fontSize!;
-    final foot = math.max(20.0, line + 4);
+    // At large text the labels drop clear of the lowest figure beside them.
+    final foot = math.max(20.0, line + 4 + math.max(0.0, line - 20));
     final labelSpacing = widget.labels.fold<double>(
       44 * factor,
       (width, label) => math.max(

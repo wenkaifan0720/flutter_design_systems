@@ -666,6 +666,13 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
     });
     _node.addListener(_focusChanged);
     RawRangeCursor.ensure();
+    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
+  }
+
+  // A font arrived (on the web, after the first frame): the builder, and the
+  // y labels' gutter, measure their words again, as a Text does.
+  void _fontsChanged() {
+    if (mounted) setState(() {});
   }
 
   void updatePicking(FocusNode? oldNode) {
@@ -677,6 +684,7 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
 
   void disposePicking() {
     _activeBy = null;
+    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
     _node.removeListener(_focusChanged);
     _focusWatch.dispose();
     _ownNode?.dispose();

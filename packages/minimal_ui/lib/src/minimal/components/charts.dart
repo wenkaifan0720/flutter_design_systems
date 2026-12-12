@@ -4,6 +4,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -129,7 +130,12 @@ class MinimalBarChart extends StatelessWidget {
 
     // Bar [i]'s column and its name; [on] the bar in the full text colour,
     // [ringed] the one the keys are on, ringed 2 px out in the focus ring.
-    Widget cell(int i, {required bool on, bool ringed = false}) {
+    Widget cell(
+      int i,
+      ({double? start, double column, double width}) name, {
+      required bool on,
+      bool ringed = false,
+    }) {
       final v = values[i];
       final bs = barStyle(on);
       final ink = bs.backgroundColor ?? (on ? t.foreground : t.textTertiary);
@@ -197,12 +203,16 @@ class MinimalBarChart extends StatelessWidget {
             const SizedBox.square(dimension: MinimalSpacing.s4),
             MediaQuery.withClampedTextScaling(
               maxScaleFactor: maxLabelScale,
-              child: Text(
-                i < names.length ? names[i] : '',
-                style: nameStyle(on),
-                maxLines: 1,
-                overflow: TextOverflow.clip,
-                softWrap: false,
+              child: _OwnPlace(
+                start: name.start ?? 0,
+                column: name.column,
+                width: name.width,
+                child: Text(
+                  name.start == null ? '' : names[i],
+                  style: nameStyle(on),
+                  maxLines: 1,
+                  softWrap: false,
+                ),
               ),
             ),
           ],
@@ -210,23 +220,42 @@ class MinimalBarChart extends StatelessWidget {
       );
     }
 
+    final rest = highlight ?? (max > 0 ? values.indexOf(max) : -1);
     Widget row(
       int lit, {
       int? ringed,
       Widget Function(int i, Widget c)? wrap,
-    }) => Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        for (var i = 0; i < values.length; i++)
-          Expanded(
-            child: (wrap ?? (_, c) => c)(
-              i,
-              cell(i, on: i == lit, ringed: i == ringed),
-            ),
-          ),
-      ],
+    }) => ListenableBuilder(
+      // The names are measured again when a font arrives.
+      listenable: PaintingBinding.instance.systemFonts,
+      builder: (context, _) => LayoutBuilder(
+        builder: (context, box) {
+          final column = box.maxWidth / math.max(1, values.length);
+          final places = _namePlaces(
+            context,
+            [
+              for (var i = 0; i < values.length; i++)
+                names != null && i < names.length ? names[i] : '',
+            ],
+            nameStyle(true),
+            column,
+            keep: rest < 0 ? 0 : rest,
+          );
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (var i = 0; i < values.length; i++)
+                Expanded(
+                  child: (wrap ?? (_, c) => c)(
+                    i,
+                    cell(i, places[i], on: i == lit, ringed: i == ringed),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
-    final rest = highlight ?? (max > 0 ? values.indexOf(max) : -1);
     final tap = onBarPressed;
     final l = RawWidgetsLocalizations.of(context);
     Widget table() => RawChartTable(
@@ -382,6 +411,86 @@ class MinimalBarChart extends StatelessWidget {
         ),
       )
       ..add(StringProperty('labelHeader', labelHeader, defaultValue: null));
+  }
+}
+
+/// Where each of [names] starts in its own column, [column] wide, centred
+/// and held inside the row's sides: every one, or every second, third...
+/// counted from the one to [keep] when they are wider than their columns, so
+/// none is cut or runs into the next. A name left out has no start.
+List<({double? start, double column, double width})> _namePlaces(
+  BuildContext context,
+  List<String> names,
+  TextStyle style,
+  double column, {
+  required int keep,
+}) {
+  final scaler = MediaQuery.textScalerOf(context)
+      .clamp(maxScaleFactor: MinimalBarChart.maxLabelScale);
+  final widths = [
+    for (final name in names)
+      RawScaleTick.widestLabel(
+        [RawScaleTick(value: 0, position: 0, label: name)],
+        style: style,
+        textScaler: scaler,
+        textDirection: Directionality.of(context),
+      ),
+  ];
+  final starts = [
+    for (final (i, w) in widths.indexed)
+      ((i + 0.5) * column - w / 2)
+          .clamp(0.0, math.max(0.0, column * names.length - w))
+          .toDouble(),
+  ];
+  bool clear(int every) {
+    for (var i = keep % every + every; i < names.length; i += every) {
+      final before = i - every;
+      if (starts[before] + widths[before] + MinimalSpacing.s4 > starts[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  var every = 1;
+  while (!clear(every)) {
+    every++;
+  }
+  return [
+    for (final (i, w) in widths.indexed)
+      (
+        start: i % every == keep % every ? starts[i] - i * column : null,
+        column: column,
+        width: w,
+      ),
+  ];
+}
+
+/// [child], [width] wide, at [start] from its column's reading start; it
+/// may reach past the [column].
+class _OwnPlace extends StatelessWidget {
+  const _OwnPlace({
+    required this.start,
+    required this.column,
+    required this.width,
+    required this.child,
+  });
+
+  final double start;
+  final double column;
+  final double width;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final free = column - width;
+    if (free >= 0) return child;
+    return OverflowBox(
+      maxWidth: double.infinity,
+      fit: OverflowBoxFit.deferToChild,
+      alignment: AlignmentDirectional(2 * start / free - 1, 0),
+      child: child,
+    );
   }
 }
 

@@ -53,6 +53,12 @@
   `Fluent2PieChart`: a "Show data table" accordion under the chart opens its values as a table drawn in the look's
   table style, with `labelHeader` over the first column. A screen reader's "Show data table" action opens the same
   table whether or not the toggle is on.
+- A long series name takes a second line in a line or area chart's key; it ran past the chart. `Fluent2Heatmap` names
+  every second or third row where the reader's text is too large for them all, never one name over the next.
+- `Fluent2BarChart`'s bars stand on one base line in every script.
+- `Fluent2Badge` and the notifications bell write their counts in the reader's digits (١٢ in Arabic).
+- A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
+  from the first load.
 
 ## 5.1.0
 

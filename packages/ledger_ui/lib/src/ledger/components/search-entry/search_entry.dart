@@ -135,7 +135,9 @@ class LedgerSearchEntry extends StatelessWidget {
             onTap: onFilterPressed,
             semanticLabel:
                 (filterLabel ?? LedgerLocalizations.of(context).filters),
-            value: filterCount > 0 ? '$filterCount in force' : null,
+            value: filterCount > 0
+                ? '${RawWidgetsLocalizations.of(context).formatDecimal(filterCount)} in force'
+                : null,
             borderRadius: round.resolve(Directionality.of(context)),
             child: SizedBox.square(
               dimension: square,
@@ -183,7 +185,8 @@ class LedgerSearchEntry extends StatelessWidget {
                             child: ledgerCapCenter(
                               t.tag,
                               Text(
-                                '$filterCount',
+                                RawWidgetsLocalizations.of(context)
+                                    .formatDecimal(filterCount),
                                 textScaler: TextScaler.noScaling,
                                 style: t.tag.line(_mark).colored(t.onAccent),
                               ),

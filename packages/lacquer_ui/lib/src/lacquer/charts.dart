@@ -682,10 +682,12 @@ class _Legend extends StatelessWidget {
                   painter: _Swatch(color),
                 ),
                 const SizedBox(width: LacquerSpacing.small),
-                Text(
-                  label,
-                  style: theme.textTheme.secondary.copyWith(
-                    color: ink ?? theme.colors.textMuted,
+                Flexible(
+                  child: Text(
+                    label,
+                    style: theme.textTheme.secondary.copyWith(
+                      color: ink ?? theme.colors.textMuted,
+                    ),
                   ),
                 ),
               ],
@@ -758,6 +760,15 @@ class _Cartesian extends StatelessWidget {
         (xAxis == RawChartXAxis.linear && categories != null
             ? (double x) => _xWords(l, xAxis, x, categories, null)
             : null);
+    final room =
+        (look.padding(direction) ??
+                EdgeInsetsDirectional.fromSTEB(
+                  8 + 36 * grown,
+                  12,
+                  12,
+                  12 + 16 * grown,
+                ))
+            .resolve(direction);
     Widget chartOf(VoidCallback showTable) => SizedBox(
       width: box.width.isFinite ? box.width : null,
       height: box.height,
@@ -776,14 +787,18 @@ class _Cartesian extends StatelessWidget {
         formatY: formatY,
         yIncludesZero: yIncludesZero,
         onActivePointChanged: onActivePointChanged,
-        padding:
-            look.padding(direction) ??
-            EdgeInsetsDirectional.fromSTEB(
-              8 + 36 * grown,
-              12,
-              12,
-              12 + 16 * grown,
-            ),
+        padding: room,
+        // Values wider than the padding's room take what more they need.
+        yLabelGutter: (ticks) => math.max(
+          0,
+          RawScaleTick.widestLabel(
+                ticks,
+                style: labels,
+                textDirection: direction,
+              ) +
+              8 -
+              (direction == TextDirection.rtl ? room.right : room.left),
+        ),
         builder: (context, d) {
           final a = d.active;
           final at = d.activePosition;

@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -691,7 +690,7 @@ class LedgerNetWorthChart extends StatelessWidget {
           ),
           if (months case final keys?)
             ExcludeSemantics(
-              child: _PointKeys(
+              child: LedgerMonthKeys(
                 keys: keys,
                 gutter: s.gut,
                 now: keys.length - 1,
@@ -759,58 +758,6 @@ class LedgerNetWorthChart extends StatelessWidget {
       ],
     );
   }
-}
-
-/// The keys under the net worth's points: one slot per point and the
-/// plot's gutter after them (`repeat(12, 1fr) 30px`, 36 from 1024), 8 under the
-/// plot, each key centred on its slot (its point) in the 10 mono on 12 (11 from
-/// 1024), the [now] key medium in the green. CSS's `1fr` slot never clips its
-/// key (its least is the key's own width), so a key wider than its slot stands
-/// whole, centred, over its neighbours' empty slots.
-class _PointKeys extends StatelessWidget {
-  const _PointKeys({required this.keys, required this.gutter, this.now});
-
-  final List<String> keys;
-  final double gutter;
-  final int? now;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.ledgerTheme;
-    final base = t.plotScale(LedgerLayout.isWide(context));
-    return Padding(
-      padding: const EdgeInsets.only(top: _top),
-      // Under its plot, in the page's direction as the plot is; each key
-      // centred on its point grows as the plot's labels do.
-      child: MediaQuery.withClampedTextScaling(
-        maxScaleFactor: LedgerPlot.labelTextScale,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < keys.length; i++)
-              Expanded(
-                child: keys[i].isEmpty
-                    ? const SizedBox.shrink()
-                    : OverflowBox(
-                        maxWidth: double.infinity,
-                        fit: OverflowBoxFit.deferToChild,
-                        child: Text(
-                          keys[i],
-                          textAlign: TextAlign.center,
-                          softWrap: false,
-                          style: i == now ? base.medium.colored(t.pace) : base,
-                        ),
-                      ),
-              ),
-            if (gutter > 0) SizedBox(width: gutter),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // `.xlabs { margin-top: 8px }`.
-  static const double _top = 8;
 }
 
 /// A month's spending summed day in light mode against its budget

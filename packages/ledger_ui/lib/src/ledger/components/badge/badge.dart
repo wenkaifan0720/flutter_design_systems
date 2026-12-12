@@ -70,7 +70,12 @@ class LedgerBadge extends StatelessWidget {
     final t = context.ledgerTheme;
     final n = count;
     final shown = n != 0;
-    final words = n == null ? null : (n > 99 ? '99+' : '$n');
+    final digits = RawWidgetsLocalizations.of(context);
+    final words = n == null
+        ? null
+        : n > 99
+        ? '${digits.formatDecimal(99)}+'
+        : digits.formatDecimal(n);
     final so = LedgerStyleOf(
       [style, t.components.badge],
       {if (urgent) WidgetState.error},
@@ -139,7 +144,9 @@ class LedgerBadge extends StatelessWidget {
       widthFactor: 1,
       heightFactor: 1,
       child: Semantics(
-        value: shown && n != null ? '$n $semanticLabel' : null,
+        value: shown && n != null
+            ? '${digits.formatDecimal(n)} $semanticLabel'
+            : null,
         child: Stack(
           clipBehavior: Clip.none,
           children: [

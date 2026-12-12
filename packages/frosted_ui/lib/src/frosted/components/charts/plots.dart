@@ -455,7 +455,13 @@ class _XYChart extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    // The axes' room is measured again when a font arrives.
+    listenable: PaintingBinding.instance.systemFonts,
+    builder: (context, _) => _chart(context),
+  );
+
+  Widget _chart(BuildContext context) {
     final t = FrostedTheme.pageOf(context);
     final words = FrostedLocalizations.of(context);
     final fmt = format ?? _short;
@@ -497,6 +503,25 @@ class _XYChart extends StatelessWidget {
     // screen reader. Its plot is the painter's, mirrored on a right-to-left
     // page: the first point at the start, the values at the end.
     final direction = Directionality.of(context);
+    final note = t.textTheme.bodySmall;
+    // The values' column, at least 44 wide, grows with the widest of them.
+    final values = [for (final s in series) ...s.values.whereType<double>()];
+    final range = frostedValueRange(
+      values,
+      zero: kind != _Kind.line && !values.any((v) => v < 0),
+    );
+    final gutter = math.max(
+      44.0,
+      RawScaleTick.widestLabel(
+            [
+              for (final g in range.grid)
+                RawScaleTick(value: g, position: g, label: fmt(g)),
+            ],
+            style: note,
+            textDirection: direction,
+          ) +
+          _XYPainter._valueGap,
+    );
     Widget plot(VoidCallback showTable) => SizedBox(
       height: height,
       child: RawChart(
@@ -513,14 +538,14 @@ class _XYChart extends StatelessWidget {
         padding: EdgeInsetsDirectional.fromSTEB(
           0,
           _XYPainter._top,
-          _XYPainter._gutter + _XYPainter._endRoom,
+          gutter + _XYPainter._endRoom,
           labels.isEmpty ? 0 : _XYPainter._foot,
         ),
         builder: (context, d) {
           // Before their first arrow the keys stand on the first point.
           final keys = d.states.contains(WidgetState.focused);
           final at = d.active?.index ?? (keys && n > 0 ? 0 : null);
-          final inner = d.size.width - _XYPainter._gutter - _XYPainter._endRoom;
+          final inner = d.size.width - gutter - _XYPainter._endRoom;
           return Stack(
             clipBehavior: Clip.none,
             children: [
@@ -536,7 +561,8 @@ class _XYChart extends StatelessWidget {
                   curved: curved,
                   format: fmt,
                   chart: t.charts,
-                  note: t.textTheme.bodySmall,
+                  gutter: gutter,
+                  note: note,
                   now: t.colorScheme.textPrimary,
                   well: t.glass.track,
                   wellRing: t.sheens.tubeRing,
@@ -553,6 +579,7 @@ class _XYChart extends StatelessWidget {
                       _XYPainter.plotIn(
                             d.size,
                             direction,
+                            gutter,
                             labels.isEmpty,
                           ).left +
                           _XYPainter.along(kind, at, n, inner, direction),
@@ -658,6 +685,7 @@ class _Legend extends StatelessWidget {
 
 class _XYPainter extends CustomPainter {
   _XYPainter({
+    required this.gutter,
     required this.kind,
     required this.series,
     required this.labels,
@@ -706,7 +734,11 @@ class _XYPainter extends CustomPainter {
   final TextStyle note;
   final Color now;
 
-  static const double _gutter = 44;
+  /// The values' column beside the plot.
+  final double gutter;
+
+  /// The space between the plot's end and its values.
+  static const double _valueGap = 6;
 
   // Room past the plot's end for the end dot's ring (4.5 round, stroked
   // 2.5), so it stands clear of the values beside it; it sat on them.
@@ -721,8 +753,13 @@ class _XYPainter extends CustomPainter {
   )..layout();
 
   /// The plot's rectangle in a box of [size]: the values' gutter at the end.
-  static Rect plotIn(Size size, TextDirection direction, bool bare) {
-    final width = math.max(0.0, size.width - _gutter - _endRoom);
+  static Rect plotIn(
+    Size size,
+    TextDirection direction,
+    double gutter,
+    bool bare,
+  ) {
+    final width = math.max(0.0, size.width - gutter - _endRoom);
     final start = direction == TextDirection.rtl ? size.width - width : 0.0;
     return Rect.fromLTRB(
       start,
@@ -757,7 +794,7 @@ class _XYPainter extends CustomPainter {
     );
     final values = [for (final s in series) ...s.values.whereType<double>()];
     final rtl = direction == TextDirection.rtl;
-    final plot = plotIn(size, direction, labels.isEmpty);
+    final plot = plotIn(size, direction, gutter, labels.isEmpty);
     final negative = values.any((v) => v < 0);
     final range = frostedValueRange(
       values,
@@ -785,8 +822,8 @@ class _XYPainter extends CustomPainter {
           canvas,
           Offset(
             rtl
-                ? plot.left - _endRoom - 6 - tp.width
-                : plot.right + _endRoom + 6,
+                ? plot.left - _endRoom - _valueGap - tp.width
+                : plot.right + _endRoom + _valueGap,
             y(g) - tp.height / 2,
           ),
         )

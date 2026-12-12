@@ -78,6 +78,14 @@
 - `LacquerContextMenu` takes `mergeSemantics`: what it holds and its Show menu are heard as one node, for a child that
   is one thing (a message, a file's tile); a `LacquerMessageBubble` in one reads as one sentence with Show menu as its
   action. `regionLabel` names the region a child of several parts stands in.
+- `LacquerScatterChart` and `LacquerHeatmap` name as many ticks, columns and rows as fit with space between them,
+  evenly, at any text size and in either reading direction, and a long series name takes a second line in the key.
+- The room beside a chart's scale grows with its values ("2 h 40 min"), and a long series name takes a second line in
+  every chart's key; both ran past the chart.
+- `LacquerBadge` writes its count in the reader's digits (١٢ in Arabic).
+- On the web (CanvasKit and skwasm), a plate with a rim round a see-through face (a list tile given a `shape` with a
+  side, a plaque fading in as it is chosen) filled that face with the rim's colour: the ring came back without its hole.
+  The ring is now one even-odd path, cut on every renderer. Every release since 2.0.0 had this fault.
 
 ## 5.1.0
 

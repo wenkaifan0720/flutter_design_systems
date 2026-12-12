@@ -112,12 +112,13 @@ class RawLitEdge with Diagnosticable {
       canvas.clipPath(outline);
     } else {
       final reach = width * 2 + blur * 3 + 1;
+      // Everything round the outline as one even-odd path: a Path.combine
+      // difference comes back without its hole on the web.
       canvas.clipPath(
-        Path.combine(
-          PathOperation.difference,
-          Path()..addRect(rect.inflate(reach)),
-          outline,
-        ),
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(rect.inflate(reach))
+          ..addPath(outline, Offset.zero),
       );
     }
     canvas.drawPath(outline, stroke);

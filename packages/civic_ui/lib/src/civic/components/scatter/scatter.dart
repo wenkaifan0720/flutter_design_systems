@@ -326,6 +326,8 @@ void _paintAxes(
   for (final words in yWords) {
     words.dispose();
   }
+  // The x words stand under the lowest y word's lower half.
+  final drop = math.max(CivicSpacing.s8, tallest / 2);
   var lastEdge = double.negativeInfinity;
   for (final tick in rtl ? d.xTicks.reversed : d.xTicks) {
     final x = tick.position.roundToDouble() + 0.5;
@@ -335,7 +337,7 @@ void _paintAxes(
         .clamp(0.0, math.max(0.0, d.size.width - words.width))
         .toDouble();
     if (left >= lastEdge + CivicSpacing.s8) {
-      words.paint(canvas, Offset(left, plot.bottom + CivicSpacing.s8));
+      words.paint(canvas, Offset(left, plot.bottom + drop));
       lastEdge = left + words.width;
     }
     words.dispose();

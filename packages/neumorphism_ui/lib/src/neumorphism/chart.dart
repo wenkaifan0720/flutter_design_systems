@@ -17,6 +17,7 @@ import 'rows.dart';
 import 'tell.dart';
 import 'styled.dart';
 import 'theme.dart';
+import 'helpers/axis_labels.dart';
 import 'helpers/chart_relief.dart';
 import 'helpers/chart_table.dart';
 import 'helpers/geometry.dart' show neumorphicRoundStep;
@@ -150,7 +151,13 @@ class NeumorphicChart extends StatelessWidget {
   final String? labelHeader;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    // The axes' room is measured again when a font arrives.
+    listenable: PaintingBinding.instance.systemFonts,
+    builder: (context, _) => _chart(context),
+  );
+
+  Widget _chart(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     if (loading) {
       return _ChartLoading(
@@ -656,60 +663,23 @@ class _AxisLabels extends StatelessWidget {
   /// Whether the samples run right to left, the first at the right.
   final bool rtl;
   final TextStyle style;
+
+  Rect _plot(double width) =>
+      Rect.fromLTWH(left + 4, 0, math.max(0, width - left - right - 8), 1);
+
   @override
   Widget build(BuildContext context) {
-    final scaler = MediaQuery.textScalerOf(context);
-    final words = DefaultTextStyle.of(context).style.merge(style);
-    return LayoutBuilder(
-      builder: (context, box) {
-        final width = box.maxWidth;
-        final plot = Rect.fromLTWH(
-          left + 4,
-          0,
-          math.max(0, width - left - right - 8),
-          1,
-        );
-        final n = math.max(count, 1);
-        final slot = kind == NeumorphicChartKind.bar
-            ? plot.width / n
-            : n <= 1
-            ? plot.width
-            : plot.width / (n - 1);
-        final placed = <(String, double, double)>[];
-        var height = 0.0;
-        for (var i = 0; i < math.min(labels.length, n); i++) {
-          final x = _mirror(plot, _plotX(plot, i, n, kind), rtl);
-          final w = math.max(
-            1.0,
-            math.min(slot, math.min(2 * x, 2 * (width - x))),
-          );
-          final painter = TextPainter(
-            text: TextSpan(text: labels[i], style: words),
-            textAlign: TextAlign.center,
-            textDirection: Directionality.of(context),
-            textScaler: scaler,
-          )..layout(maxWidth: w);
-          height = math.max(height, painter.height);
-          painter.dispose();
-          placed.add((labels[i], x, w));
-        }
-        // The width is the row's own; only the height is the labels'.
-        return SizedBox(
-          height: height,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              for (final (value, x, w) in placed)
-                Positioned(
-                  left: x - w / 2,
-                  top: 0,
-                  width: w,
-                  child: Text(value, style: style, textAlign: TextAlign.center),
-                ),
-            ],
-          ),
-        );
+    final n = math.max(count, 1);
+    return NeumorphicAxisLabels(
+      labels: labels.take(n).toList(),
+      style: style,
+      middle: (width, i) {
+        final plot = _plot(width);
+        return _mirror(plot, _plotX(plot, i, n, kind), rtl);
       },
+      slot: (width) =>
+          _plot(width).width /
+          (kind == NeumorphicChartKind.bar ? n : math.max(1, n - 1)),
     );
   }
 }

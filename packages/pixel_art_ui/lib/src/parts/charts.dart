@@ -1688,7 +1688,13 @@ class PixelHeatmap extends StatelessWidget {
   final PixelStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    // The names' room is measured again when a font arrives.
+    listenable: PaintingBinding.instance.systemFonts,
+    builder: (context, _) => _heatmap(context),
+  );
+
+  Widget _heatmap(BuildContext context) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
     final grid = PixelGrid.of(context);

@@ -187,7 +187,15 @@ abstract class _AxesPainter extends CustomPainter {
       ..color = colors.hairline
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
-    for (final (i, t) in d.yTicks.indexed) {
+    // A name at each rule, or at every second, third... when their lines
+    // would meet.
+    final ys = d.yTicks;
+    final line = labelStyle.fontSize! * (labelStyle.height ?? 1.3);
+    final pitch = ys.length < 2
+        ? double.infinity
+        : (ys[1].position - ys[0].position).abs();
+    final every = pitch <= 0 ? ys.length : math.max(1, (line / pitch).ceil());
+    for (final (i, t) in ys.indexed) {
       final p = Path();
       SketchPencil.stroke(
         p,
@@ -198,6 +206,7 @@ abstract class _AxesPainter extends CustomPainter {
         0,
       );
       canvas.drawPath(p, grid);
+      if (i % every != 0) continue;
       _text(
         canvas,
         t.label,
@@ -790,13 +799,15 @@ class _Legend extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: theme.textTheme.bodySmall
-                      .merge(style?.textStyle)
-                      .copyWith(
-                        color: style?.foregroundColor ?? theme.colors.text,
-                      ),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: theme.textTheme.bodySmall
+                        .merge(style?.textStyle)
+                        .copyWith(
+                          color: style?.foregroundColor ?? theme.colors.text,
+                        ),
+                  ),
                 ),
               ],
             ),
@@ -866,6 +877,15 @@ class _Cartesian extends StatelessWidget {
         (xAxis == RawChartXAxis.linear && categories != null
             ? (double x) => _xWords(l, xAxis, x, categories, null)
             : null);
+    final room =
+        (rest.padding(direction) ??
+                EdgeInsetsDirectional.fromSTEB(
+                  8 + 36 * grow,
+                  12,
+                  12,
+                  10 + 18 * grow,
+                ))
+            .resolve(direction);
     Widget framed(VoidCallback showTable) {
       Widget chart = SizedBox(
         height: height,
@@ -884,14 +904,18 @@ class _Cartesian extends StatelessWidget {
           formatY: formatY,
           yIncludesZero: yIncludesZero,
           onActivePointChanged: onActivePointChanged,
-          padding:
-              rest.padding(direction) ??
-              EdgeInsetsDirectional.fromSTEB(
-                8 + 36 * grow,
-                12,
-                12,
-                10 + 18 * grow,
-              ),
+          padding: room,
+          // Values wider than the padding's room take what more they need.
+          yLabelGutter: (ticks) => math.max(
+            0,
+            RawScaleTick.widestLabel(
+                  ticks,
+                  style: _labelStyle(context, theme, rest),
+                  textDirection: direction,
+                ) +
+                8 -
+                (direction == TextDirection.rtl ? room.right : room.left),
+          ),
           builder: (context, d) {
             final a = d.active;
             final at = d.activePosition;

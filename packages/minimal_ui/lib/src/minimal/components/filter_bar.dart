@@ -118,7 +118,8 @@ class MinimalFilter extends StatelessWidget {
       shape: outline,
       style: base.press,
       semanticLabel: switch (minimalSlotText(label)) {
-        final words? when count != null => '$words, $count',
+        final words? when count != null =>
+          '$words, ${RawWidgetsLocalizations.of(context).formatDecimal(count)}',
         final words => words,
       },
       builder: (context, states) {
@@ -198,7 +199,7 @@ class MinimalFilter extends StatelessWidget {
                   ),
                   minimalCapLabel(
                     Text(
-                      '$count',
+                      RawWidgetsLocalizations.of(context).formatDecimal(count),
                       // A count is data: the secondary ink, which clears AA,
                       // never the tertiary.
                       style: t.countFigure.c(t.mutedForeground),

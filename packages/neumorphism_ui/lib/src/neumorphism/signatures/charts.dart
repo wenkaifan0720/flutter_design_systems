@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../frames.dart';
+import '../helpers/axis_labels.dart';
 import '../helpers/chart_table.dart';
 import '../raised.dart' show NeumorphicTooltipSurface;
 import '../helpers/chart_relief.dart';
@@ -1003,7 +1004,13 @@ class NeumorphicColumnBars extends StatelessWidget {
   /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    // The values' gutter is measured again when a font arrives.
+    listenable: PaintingBinding.instance.systemFonts,
+    builder: (context, _) => _columns(context),
+  );
+
+  Widget _columns(BuildContext context) {
     final words = NeumorphicLocalizations.of(context);
     if (values.isEmpty) {
       return NeumorphicEmptyState(title: Text(words.nothingToShow));
@@ -1215,26 +1222,26 @@ class NeumorphicColumnBars extends StatelessWidget {
                     start: 8 + gutter + gap,
                     end: 8,
                   ),
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < labels.length; i++)
-                        Expanded(
-                          child: Text(
-                            labels[i],
-                            textAlign: TextAlign.center,
-                            style: i == now
-                                ? t.textTheme.micro
-                                      .merge(look.textStyle)
-                                      .copyWith(
-                                        color: c.pigmentText,
-                                        fontWeight: FontWeight.w800,
-                                      )
-                                : t.textTheme.micro
-                                      .merge(look.textStyle)
-                                      .copyWith(color: look.foregroundColor),
-                          ),
+                  child: NeumorphicAxisLabels(
+                    labels: labels,
+                    middle: (width, i) {
+                      final at = (i + .5) / labels.length;
+                      return width *
+                          (Directionality.of(context) == TextDirection.rtl
+                              ? 1 - at
+                              : at);
+                    },
+                    slot: (width) => width / labels.length,
+                    style: t.textTheme.micro
+                        .merge(look.textStyle)
+                        .copyWith(color: look.foregroundColor),
+                    now: now,
+                    nowStyle: t.textTheme.micro
+                        .merge(look.textStyle)
+                        .copyWith(
+                          color: c.pigmentText,
+                          fontWeight: FontWeight.w800,
                         ),
-                    ],
                   ),
                 ),
               ),

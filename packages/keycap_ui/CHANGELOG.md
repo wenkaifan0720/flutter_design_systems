@@ -83,6 +83,12 @@
 - `KeycapContextMenu` takes `mergeSemantics`: what it holds and its Show menu are heard as one node, for a child that
   is one thing (a message, a file's tile); a `KeycapMessageBubble` in one reads as one sentence with Show menu as its
   action. `regionLabel` names the region a child of several parts stands in.
+- `KeycapScatterChart` and `KeycapHeatmap` name as many ticks, columns and rows as fit with space between them,
+  evenly, at any text size and in either reading direction, and a long series name takes a second line in the key.
+- A long series name takes a second line in every chart's key (it ran past the chart), and at large text the names
+  along a chart's foot stand clear of its lowest value.
+- A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
+  from the first load.
 
 ## 5.1.0
 
