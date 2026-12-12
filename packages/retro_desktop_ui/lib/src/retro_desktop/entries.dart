@@ -2125,8 +2125,7 @@ class _RadioOption<T> extends StatefulWidget {
 // focus, the tap and the keys and says the option is checked and one of a
 // group, standing the look's press chrome (its reach, focus ring and dimming)
 // round the disc and the words.
-class _RadioOptionState<T> extends State<_RadioOption<T>>
-    with _WordsAfterFonts<_RadioOption<T>> {
+class _RadioOptionState<T> extends State<_RadioOption<T>> {
   final FocusNode _focusNode = FocusNode();
 
   @override
@@ -2251,32 +2250,27 @@ class _RadioOptionState<T> extends State<_RadioOption<T>>
                         ),
                         const SizedBox(width: RetroDesktopSpacing.s10),
                         Expanded(
-                          child: fresh(
-                            Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                // The secondary right after the words, not at
-                                // the row's far end.
-                                if (option.secondary case final secondary?)
-                                  Row(
-                                    children: [
-                                      Flexible(child: words),
-                                      const SizedBox(
-                                        width: RetroDesktopSpacing.s8,
-                                      ),
-                                      secondary,
-                                    ],
-                                  )
-                                else
-                                  words,
-                                if (option.subtitle != null)
-                                  Text(
-                                    option.subtitle!,
-                                    style: t.textTheme.meta,
-                                  ),
-                              ],
-                            ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // The secondary right after the words, not at
+                              // the row's far end.
+                              if (option.secondary case final secondary?)
+                                Row(
+                                  children: [
+                                    Flexible(child: words),
+                                    const SizedBox(
+                                      width: RetroDesktopSpacing.s8,
+                                    ),
+                                    secondary,
+                                  ],
+                                )
+                              else
+                                words,
+                              if (option.subtitle != null)
+                                Text(option.subtitle!, style: t.textTheme.meta),
+                            ],
                           ),
                         ),
                       ],
@@ -2307,35 +2301,6 @@ class _Choice<T> {
   final bool enabled;
 }
 
-/// The text of a group that hugs its widest choice from 600 (a segmented button's segments, a radio group's
-/// options), built afresh each time the system's fonts change. A web app draws a script its typefaces lack (Arabic) in a
-/// surface the browser fetches after the first frame, and Flutter's text keeps the width it measured for its parent
-/// before that surface came: the group kept the narrower width and its text, drawn in the new surface, broke onto a line
-/// the segment cut off. Built afresh, they measure in the surface they are drawn in.
-mixin _WordsAfterFonts<W extends StatefulWidget> on State<W> {
-  int _fonts = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
-  }
-
-  @override
-  void dispose() {
-    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
-    super.dispose();
-  }
-
-  void _fontsChanged() {
-    if (mounted) setState(() => _fonts++);
-  }
-
-  /// [words], measured afresh once the fonts change.
-  Widget fresh(Widget words) =>
-      KeyedSubtree(key: ValueKey<int>(_fonts), child: words);
-}
-
 class _ChoiceGroup<T> extends StatefulWidget {
   const _ChoiceGroup({
     required this.options,
@@ -2353,8 +2318,7 @@ class _ChoiceGroup<T> extends StatefulWidget {
   State<_ChoiceGroup<T>> createState() => _ChoiceState<T>();
 }
 
-class _ChoiceState<T> extends State<_ChoiceGroup<T>>
-    with _WordsAfterFonts<_ChoiceGroup<T>> {
+class _ChoiceState<T> extends State<_ChoiceGroup<T>> {
   final List<FocusNode> _nodes = [];
   @override
   void dispose() {
@@ -2575,13 +2539,8 @@ class _ChoiceState<T> extends State<_ChoiceGroup<T>>
                               const SizedBox(width: RetroDesktopSpacing.s6),
                             ],
                             Flexible(
-                              child: fresh(
-                                RetroDesktopCaps(
-                                  Text(
-                                    option.label,
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ),
+                              child: RetroDesktopCaps(
+                                Text(option.label, textAlign: TextAlign.center),
                               ),
                             ),
                           ],

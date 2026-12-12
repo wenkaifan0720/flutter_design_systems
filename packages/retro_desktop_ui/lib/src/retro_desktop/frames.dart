@@ -387,12 +387,7 @@ class _TitleBar extends StatelessWidget {
       : ExcludeSemantics(child: words);
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: PaintingBinding.instance.systemFonts,
-    builder: (context, _) => _build(context),
-  );
-
-  Widget _build(BuildContext context) {
+  Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     final states = <WidgetState>{if (active) WidgetState.selected};
@@ -1840,8 +1835,7 @@ class _RetroDesktopDeskIconState extends State<RetroDesktopDeskIcon> {
 
 // A desk icon's name, whole, on at most two lines broken only between words ("Docu" over "ments" broke inside one). A
 // name that can't be (a word too long for its line, or three lines of words) stands on one line cut in its middle, as
-// the period's file browser cut a long name ("Quarterly…report"): never an ellipsis inside a two-line name. Measured
-// again when a font arrives (on the web a script's font loads after the first frame).
+// the period's file browser cut a long name ("Quarterly…report"): never an ellipsis inside a two-line name.
 class _IconName extends StatelessWidget {
   const _IconName(this.name, this.style, this.room);
 
@@ -1850,12 +1844,7 @@ class _IconName extends StatelessWidget {
   final double room;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: PaintingBinding.instance.systemFonts,
-    builder: (context, _) => _build(context),
-  );
-
-  Widget _build(BuildContext context) {
+  Widget build(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     bool fits(String words) {

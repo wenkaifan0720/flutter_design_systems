@@ -1124,16 +1124,8 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
   /// What a screen reader calls the group.
   final String? semanticLabel;
 
-  // It measures its words as it builds: it builds again when the
-  // platform's fonts change (a face or a script's fallback arriving on
-  // the web), so its widths follow the words drawn.
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: PaintingBinding.instance.systemFonts,
-    builder: (context, _) => _measured(context),
-  );
-
-  Widget _measured(BuildContext context) {
+  Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layers = [this.style, theme.segmentedButtonStyle];
@@ -1578,21 +1570,15 @@ class BrutalStepper extends StatelessWidget {
   /// and `foregroundBuilder`.
   final BrutalStyle? style;
 
-  // It measures its words as it builds: it builds again when the
-  // platform's fonts change (a face or a script's fallback arriving on
-  // the web), so its widths follow the words drawn.
   @override
   Widget build(BuildContext context) => brutalErrorField(
     errorText: errorText,
     ownSize: true,
     enabled: onChanged != null,
-    child: ListenableBuilder(
-      listenable: PaintingBinding.instance.systemFonts,
-      builder: (context, _) => _measured(context),
-    ),
+    child: Builder(builder: _stepper),
   );
 
-  Widget _measured(BuildContext context) {
+  Widget _stepper(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final off = onChanged == null;
