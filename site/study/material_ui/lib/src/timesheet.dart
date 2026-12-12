@@ -106,6 +106,7 @@ extension _Timesheet on _Desk {
               children: [
                 Text(w.weekTotal),
                 heading(w.duration(c.totalMinutes(c.week))),
+                _target(),
                 _WeekTotals(c, c.week),
                 FilledButton.icon(
                   onPressed: addTime,
@@ -124,23 +125,92 @@ extension _Timesheet on _Desk {
           padding: const EdgeInsetsDirectional.only(start: 16),
           child: heading(w.entries),
         ),
+        const SizedBox(height: 12),
         if (entries.isEmpty)
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 16),
             child: Text(w.noEntries),
           ),
-        for (final e in entries)
-          ListTile(
-            title: Text(w.text(e.note)),
-            subtitle: Text(
-              '${w.shortDate(e.date)}${w.dot}${c.projectName(e.project)}\n${w.clock(e.start)} – ${w.clock(e.end)}',
+        if (entries.isNotEmpty) _entryDays(entries),
+      ],
+    );
+  }
+
+  /// The week's hours against their target.
+  Widget _target() {
+    final total = c.totalMinutes(c.week), target = c.settings.weekTarget;
+    final (:hours, :scale) = c.weekProgress;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        Semantics(
+          label: w.weekTotal,
+          value: w.ofTarget(total, target),
+          excludeSemantics: true,
+          child: LinearProgressIndicator(
+            value: hours / scale,
+            minHeight: 10,
+            borderRadius: BorderRadius.circular(5),
+          ),
+        ),
+        Text(
+          '${w.weekTarget} ${w.duration(target)}${w.dot}${w.toTarget(total, target)}',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: 6),
+      ],
+    );
+  }
+
+  /// The week's entries, a panel for each day worked.
+  Widget _entryDays(List<TimeEntry> entries) {
+    final week = c.week, days = c.daysWorked(week).toList();
+    final theme = Theme.of(context), style = theme.textTheme.labelLarge;
+    final open = c.openDays(
+      week,
+      all: MediaQuery.sizeOf(context).width >= 1000,
+    );
+    return ExpansionPanelList(
+      elevation: 0,
+      expandedHeaderPadding: EdgeInsets.zero,
+      materialGapSize: 8,
+      expansionCallback: (i, unfold) => c.unfoldDays(
+        week,
+        unfold ? {...open, days[i]} : ({...open}..remove(days[i])),
+      ),
+      children: [
+        for (final day in days)
+          ExpansionPanel(
+            canTapOnHeader: true,
+            isExpanded: open.contains(day),
+            backgroundColor: theme.colorScheme.surfaceContainerLow,
+            headerBuilder: (_, _) => ListTile(
+              title: Text(w.dayHeading(day)),
+              trailing: Text(
+                w.duration(c.dailyMinutes(week)[day.weekday - 1]),
+                style: style,
+              ),
             ),
-            // The entry's hours in the label style a figure takes (M3's
-            // trailing text is the row's smallest; the hours are its key).
-            trailing: Text(
-              w.duration(e.end - e.start),
-              style: Theme.of(context).textTheme.labelLarge
-                  ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
+            body: Column(
+              children: [
+                for (final e in entries.where((e) => e.date == day))
+                  ListTile(
+                    title: Text(w.text(e.note)),
+                    subtitle: Text(
+                      '${w.clock(e.start)} – ${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                    ),
+                    // The entry's hours in the label style a figure takes
+                    // (M3's trailing text is the row's smallest; the hours
+                    // are its key).
+                    trailing: Text(
+                      w.duration(e.end - e.start),
+                      style: style?.copyWith(
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
       ],

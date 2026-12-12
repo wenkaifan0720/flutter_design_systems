@@ -446,6 +446,37 @@ class _Desk extends State<_Workspace> {
         ),
         CupertinoListSection.insetGrouped(
           hasLeading: false,
+          header: Text(w.weekTarget),
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              child: Row(
+                spacing: 12,
+                children: [
+                  Expanded(
+                    child: MergeSemantics(
+                      child: Semantics(
+                        label: w.weekTarget,
+                        child: CupertinoSlider(
+                          value: s.weekTarget / 60,
+                          min: 5,
+                          max: 60,
+                          divisions: 55,
+                          onChanged: (hours) => s.update(
+                            () => s.weekTarget = (hours * 60).round(),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Text(w.duration(s.weekTarget)),
+                ],
+              ),
+            ),
+          ],
+        ),
+        CupertinoListSection.insetGrouped(
+          hasLeading: false,
           header: Text(w.account),
           children: [
             _RowTile(

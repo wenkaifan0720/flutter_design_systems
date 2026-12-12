@@ -70,7 +70,7 @@ Future<DateTime?> _pick(
   BuildContext context,
   StintWords w,
   DateTime initial, {
-  bool time = false,
+  CupertinoDatePickerMode mode = CupertinoDatePickerMode.date,
 }) {
   var value = initial;
   Widget picker(BuildContext ctx) => ColoredBox(
@@ -96,9 +96,7 @@ Future<DateTime?> _pick(
           SizedBox(
             height: 216,
             child: CupertinoDatePicker(
-              mode: time
-                  ? CupertinoDatePickerMode.time
-                  : CupertinoDatePickerMode.date,
+              mode: mode,
               initialDateTime: initial,
               use24hFormat: true,
               onDateTimeChanged: (v) => value = v,
@@ -154,7 +152,13 @@ extension _Time on _Desk {
           hasLeading: false,
           header: Text(w.weekTotal),
           children: [
-            _RowTile(title: Text(w.duration(c.totalMinutes(week)))),
+            _RowTile(
+              title: Text(w.duration(c.totalMinutes(week))),
+              subtitle: Text(
+                w.toTarget(c.totalMinutes(week), c.settings.weekTarget),
+              ),
+              additionalInfo: Text(w.duration(c.settings.weekTarget)),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: _WeekChart(c, week),
@@ -171,24 +175,39 @@ extension _Time on _Desk {
         ),
       ],
       records: [
-        CupertinoListSection.insetGrouped(
-          hasLeading: false,
-          header: Text(w.entries),
-          children: [
-            if (entries.isEmpty) _RowTile(title: Text(w.noEntries)),
-            // An iOS subtitle row: the work as the title, its hours and
-            // project as one secondary line, the duration as the row's value.
-            for (final e in entries)
-              _RowTile(
-                title: Text(w.text(e.note)),
-                subtitle: Text(
-                  '${w.clock(e.start)} – ${w.clock(e.end)}${w.dot}'
-                  '${c.projectName(e.project)}${w.dot}${w.shortDate(e.date)}',
+        if (entries.isEmpty)
+          CupertinoListSection.insetGrouped(
+            hasLeading: false,
+            header: Text(w.entries),
+            children: [_RowTile(title: Text(w.noEntries))],
+          ),
+        for (final day in c.daysWorked(week))
+          CupertinoListSection.insetGrouped(
+            hasLeading: false,
+            header: Row(
+              children: [
+                Expanded(child: Text(w.dayHeading(day))),
+                Text(
+                  w.duration(c.dailyMinutes(week)[day.weekday - 1]),
+                  style: CupertinoTheme.of(context).textTheme.textStyle
+                      .copyWith(color: _secondaryInk(context)),
                 ),
-                additionalInfo: Text(w.duration(e.end - e.start)),
-              ),
-          ],
-        ),
+              ],
+            ),
+            children: [
+              // An iOS subtitle row: the work as the title, its hours and
+              // project as one secondary line, the duration as the row's
+              // value.
+              for (final e in entries.where((e) => e.date == day))
+                _RowTile(
+                  title: Text(w.text(e.note)),
+                  subtitle: Text(
+                    '${w.clock(e.start)} – ${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                  ),
+                  additionalInfo: Text(w.duration(e.end - e.start)),
+                ),
+            ],
+          ),
       ],
     );
   }
@@ -196,7 +215,7 @@ extension _Time on _Desk {
   Future<void> addTime() async {
     await _present<void>(
       context,
-      height: 560,
+      height: 480,
       (ctx, scroll) => _Entry(this, scroll),
     );
   }
@@ -225,29 +244,25 @@ class _EntryState extends State<_Entry> {
     final w = widget.desk.w,
         c = widget.desk.c,
         errors = d.submitted ? d.errors(w) : const <String, String>{};
-    Future<void> chooseTime(bool start) async {
-      final minute = start ? d.start : d.end,
-          v = await _pick(
-            context,
-            w,
-            DateTime(
-              d.date.year,
-              d.date.month,
-              d.date.day,
-              minute ~/ 60,
-              minute % 60,
-            ),
-            time: true,
-          );
+    Future<void> chooseStart() async {
+      final v = await _pick(
+        context,
+        w,
+        d.startsAt ?? d.date,
+        mode: CupertinoDatePickerMode.dateAndTime,
+      );
+      if (mounted && v != null) setState(() => d.setStart(v));
+    }
+
+    Future<void> chooseEnd() async {
+      final v = await _pick(
+        context,
+        w,
+        d.date.add(Duration(minutes: d.end)),
+        mode: CupertinoDatePickerMode.time,
+      );
       if (mounted && v != null) {
-        setState(() {
-          final m = v.hour * 60 + v.minute;
-          if (start) {
-            d.start = m;
-          } else {
-            d.end = m;
-          }
-        });
+        setState(() => d.end = v.hour * 60 + v.minute);
       }
     }
 
@@ -268,12 +283,12 @@ class _EntryState extends State<_Entry> {
             CupertinoListSection.insetGrouped(
               hasLeading: false,
               children: [
-                _SettingRow(w.date, w.shortDate(d.date), () async {
-                  final v = await _pick(context, w, d.date);
-                  if (mounted && v != null) setState(() => d.date = v);
-                }),
-                _SettingRow(w.start, w.clock(d.start), () => chooseTime(true)),
-                _SettingRow(w.end, w.clock(d.end), () => chooseTime(false)),
+                _SettingRow(
+                  w.starts,
+                  '${w.shortDate(d.date)}${w.dot}${w.clock(d.start)}',
+                  chooseStart,
+                ),
+                _SettingRow(w.ends, w.clock(d.end), chooseEnd),
                 if (errors['end'] case final error?)
                   Padding(
                     padding: const EdgeInsets.all(12),

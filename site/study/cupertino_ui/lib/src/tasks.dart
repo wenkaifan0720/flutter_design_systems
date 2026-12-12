@@ -158,10 +158,8 @@ extension _Tasks on _Desk {
 
   Future<void> filters() async {
     final f = c.filters;
-    var status = f.status,
-        sort = f.sort,
-        project = f.project,
-        assignee = f.assignee;
+    var status = f.status, sort = f.sort;
+    var chosen = f.projects, people = f.assignees;
     Widget form(BuildContext ctx, ScrollController? scroll) => StatefulBuilder(
       builder: (ctx, change) => CupertinoPageScaffold(
         backgroundColor: CupertinoColors.systemGroupedBackground,
@@ -191,32 +189,6 @@ extension _Tasks on _Desk {
                     }, value: status);
                     if (ctx.mounted && v != null) change(() => status = v);
                   }),
-                  _SettingRow(
-                    w.project,
-                    project.isEmpty ? w.all : c.projectName(project),
-                    () async {
-                      final v = await choose(w.project, {
-                        '': w.all,
-                        for (final p in projects) p.id: w.text(p.name),
-                      }, value: project);
-                      if (ctx.mounted && v != null) change(() => project = v);
-                    },
-                  ),
-                  _SettingRow(
-                    w.assignee,
-                    assignee.isEmpty ? w.all : c.personName(assignee),
-                    () async {
-                      final v = await choose(
-                        w.assignee,
-                        {'': w.all, for (final p in team) p.id: w.text(p.name)},
-                        value: assignee,
-                        searchable: true,
-                      );
-                      if (ctx.mounted && v != null) {
-                        change(() => assignee = v);
-                      }
-                    },
-                  ),
                   _SettingRow(w.sort, w.sortName(sort), () async {
                     final v = await choose(w.sort, {
                       for (final s in TaskSort.values) s: w.sortName(s),
@@ -225,13 +197,19 @@ extension _Tasks on _Desk {
                   }),
                 ],
               ),
+              _Checks(w.project, chosen, {
+                for (final p in projects) p.id: w.text(p.name),
+              }, (ids) => change(() => chosen = ids)),
+              _Checks(w.assignee, people, {
+                for (final p in team) p.id: w.text(p.name),
+              }, (ids) => change(() => people = ids)),
               CupertinoButton(
                 child: Text(w.reset),
                 onPressed: () => change(() {
                   status = TaskStatus.all;
                   sort = TaskSort.due;
-                  project = '';
-                  assignee = '';
+                  chosen = {};
+                  people = {};
                 }),
               ),
             ],
@@ -239,13 +217,13 @@ extension _Tasks on _Desk {
         ),
       ),
     );
-    final ok = await _present<bool>(context, height: 420, form);
+    final ok = await _present<bool>(context, height: 620, form);
     if (ok == true && mounted) {
       c.filter((f) {
         f.status = status;
         f.sort = sort;
-        f.project = project;
-        f.assignee = assignee;
+        f.projects = chosen;
+        f.assignees = people;
       });
     }
   }
@@ -303,6 +281,37 @@ extension _Tasks on _Desk {
   }
 }
 
+/// Choices of which several can hold at once: a row each, a check mark on the
+/// chosen ones.
+class _Checks extends StatelessWidget {
+  const _Checks(this.label, this.chosen, this.names, this.apply);
+  final String label;
+  final Set<String> chosen;
+  final Map<String, String> names;
+  final ValueChanged<Set<String>> apply;
+  @override
+  Widget build(BuildContext context) => CupertinoListSection.insetGrouped(
+    hasLeading: false,
+    header: Text(label),
+    children: [
+      for (final MapEntry(key: id, value: name) in names.entries)
+        _RowTile(
+          title: Text(name),
+          checked: chosen.contains(id),
+          trailing: chosen.contains(id)
+              ? Icon(
+                  CupertinoIcons.check_mark,
+                  color: CupertinoTheme.of(context).primaryColor,
+                )
+              : null,
+          onTap: () => apply(
+            chosen.contains(id) ? ({...chosen}..remove(id)) : {...chosen, id},
+          ),
+        ),
+    ],
+  );
+}
+
 class _Editor extends StatefulWidget {
   const _Editor(this.desk, this.draft, {super.key});
   final _Desk desk;
@@ -330,180 +339,300 @@ class _EditorState extends State<_Editor> {
           w = c.words,
           t = draft.task,
           errors = draft.submitted ? draft.errors(w) : const <String, String>{};
-      return ListView(
-        controller: scroll,
-        primary: false,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      final commenting = c.taskView == TaskView.comments;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CupertinoListSection.insetGrouped(
-            margin: const EdgeInsets.only(bottom: 16),
-            hasLeading: false,
-            header: Text(t.id),
-            children: [
-              _Input(
-                w.title,
-                w.text(t.title),
-                (v) => draft.title(v, w.language),
-                error: errors['title'],
-              ),
-              _Input(
-                w.notes,
-                w.text(t.notes),
-                (v) => draft.notes(v, w.language),
-                lines: 3,
-              ),
-              _SettingRow(w.project, c.projectName(t.project), () async {
-                final v = await desk.choose(w.project, {
-                  for (final p in projects) p.id: w.text(p.name),
-                }, value: t.project);
-                if (context.mounted && v != null) {
-                  draft.edit(t.copyWith(project: v));
-                }
-              }),
-              _SettingRow(w.assignee, c.personName(t.assignee), () async {
-                final v = await desk.choose(
-                  w.assignee,
-                  {for (final p in team) p.id: w.text(p.name)},
-                  value: t.assignee,
-                  searchable: true,
-                );
-                if (context.mounted && v != null) {
-                  draft.edit(t.copyWith(assignee: v));
-                }
-              }),
-              _SettingRow(w.due, w.shortDate(t.due), () async {
-                final v = await _pick(context, w, t.due);
-                if (context.mounted && v != null) draft.setDue(v);
-              }),
-              _Input(
-                w.estimate,
-                w.number(t.estimate),
-                (v) => draft.edit(t.copyWith(estimate: w.parseMinutes(v) ?? 0)),
-                numeric: true,
-                error: errors['estimate'],
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 12,
-                ),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 8,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: CupertinoSlidingSegmentedControl<TaskView>(
+              groupValue: c.taskView,
+              children: {
+                for (final view in TaskView.values)
+                  view: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(switch (view) {
+                      TaskView.details => w.details,
+                      TaskView.comments => w.commentsTab(c.thread(t.id).length),
+                    }, textAlign: TextAlign.center),
+                  ),
+              },
+              onValueChanged: (view) {
+                if (view case final view?) c.showTask(view);
+              },
+            ),
+          ),
+          Expanded(
+            child: commenting
+                ? _comments(context)
+                : ListView(
+                    controller: scroll,
+                    primary: false,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     children: [
-                      Text(w.priority),
-                      CupertinoSlidingSegmentedControl<Priority>(
-                        groupValue: t.priority,
-                        children: {
-                          for (final v in Priority.values)
-                            v: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                              ),
-                              child: Text(w.priorityName(v)),
+                      CupertinoListSection.insetGrouped(
+                        margin: const EdgeInsets.only(bottom: 16),
+                        hasLeading: false,
+                        header: Text(t.id),
+                        children: [
+                          _Input(
+                            w.title,
+                            w.text(t.title),
+                            (v) => draft.title(v, w.language),
+                            error: errors['title'],
+                          ),
+                          _Input(
+                            w.notes,
+                            w.text(t.notes),
+                            (v) => draft.notes(v, w.language),
+                            lines: 3,
+                          ),
+                          _SettingRow(
+                            w.project,
+                            c.projectName(t.project),
+                            () async {
+                              final v = await desk.choose(w.project, {
+                                for (final p in projects) p.id: w.text(p.name),
+                              }, value: t.project);
+                              if (context.mounted && v != null) {
+                                draft.edit(t.copyWith(project: v));
+                              }
+                            },
+                          ),
+                          _SettingRow(
+                            w.assignee,
+                            c.personName(t.assignee),
+                            () async {
+                              final v = await desk.choose(
+                                w.assignee,
+                                {for (final p in team) p.id: w.text(p.name)},
+                                value: t.assignee,
+                                searchable: true,
+                              );
+                              if (context.mounted && v != null) {
+                                draft.edit(t.copyWith(assignee: v));
+                              }
+                            },
+                          ),
+                          _SettingRow(w.due, w.shortDate(t.due), () async {
+                            final v = await _pick(context, w, t.due);
+                            if (context.mounted && v != null) draft.setDue(v);
+                          }),
+                          _Input(
+                            w.estimate,
+                            w.number(t.estimate),
+                            (v) => draft.edit(
+                              t.copyWith(estimate: w.parseMinutes(v) ?? 0),
                             ),
-                        },
-                        onValueChanged: (v) {
-                          if (v != null) draft.edit(t.copyWith(priority: v));
-                        },
+                            numeric: true,
+                            error: errors['estimate'],
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 12,
+                            ),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: 8,
+                                children: [
+                                  Text(w.priority),
+                                  CupertinoSlidingSegmentedControl<Priority>(
+                                    groupValue: t.priority,
+                                    children: {
+                                      for (final v in Priority.values)
+                                        v: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 4,
+                                          ),
+                                          child: Text(w.priorityName(v)),
+                                        ),
+                                    },
+                                    onValueChanged: (v) {
+                                      if (v != null) {
+                                        draft.edit(t.copyWith(priority: v));
+                                      }
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      CupertinoListSection.insetGrouped(
+                        margin: const EdgeInsets.only(bottom: 16),
+                        header: Text(w.labels),
+                        hasLeading: false,
+                        children: [
+                          for (final l in Label.values)
+                            _RowTile(
+                              title: Text(w.labelName(l)),
+                              checked: t.labels.contains(l),
+                              trailing: t.labels.contains(l)
+                                  ? Icon(
+                                      CupertinoIcons.check_mark,
+                                      color: CupertinoTheme.of(context)
+                                          .primaryColor,
+                                    )
+                                  : null,
+                              onTap: () => draft.toggle(l),
+                            ),
+                        ],
+                      ),
+                      CupertinoListSection.insetGrouped(
+                        margin: const EdgeInsets.only(bottom: 16),
+                        hasLeading: false,
+                        children: [
+                          _RowTile(
+                            title: Text(w.done),
+                            trailing: CupertinoSwitch(
+                              value: t.done,
+                              onChanged: (v) => draft.edit(t.copyWith(done: v)),
+                            ),
+                          ),
+                          _RowTile(
+                            title: Text(w.reminder),
+                            trailing: CupertinoSwitch(
+                              value: t.reminder,
+                              onChanged: (v) =>
+                                  draft.edit(t.copyWith(reminder: v)),
+                            ),
+                          ),
+                          if (t.reminder)
+                            _SettingRow(
+                              w.reminderTime,
+                              w.clock(t.reminderMinute),
+                              () async {
+                                final v = await _pick(
+                                  context,
+                                  w,
+                                  DateTime(
+                                    2026,
+                                    11,
+                                    20,
+                                    t.reminderMinute ~/ 60,
+                                    t.reminderMinute % 60,
+                                  ),
+                                  mode: CupertinoDatePickerMode.time,
+                                );
+                                if (context.mounted && v != null) {
+                                  draft.edit(
+                                    t.copyWith(
+                                      reminderMinute: v.hour * 60 + v.minute,
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                        ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: draft.dirty
+                            ? CupertinoButton.filled(
+                                onPressed: desk.save,
+                                child: Text(w.save),
+                              )
+                            : Semantics(
+                                liveRegion: true,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    spacing: 6,
+                                    children: [
+                                      const Icon(CupertinoIcons.check_mark),
+                                      Flexible(child: Text(w.saved)),
+                                    ],
+                                  ),
+                                ),
+                              ),
                       ),
                     ],
                   ),
-                ),
-              ),
-            ],
           ),
-          CupertinoListSection.insetGrouped(
-            margin: const EdgeInsets.only(bottom: 16),
-            header: Text(w.labels),
-            hasLeading: false,
-            children: [
-              for (final l in Label.values)
-                _RowTile(
-                  title: Text(w.labelName(l)),
-                  checked: t.labels.contains(l),
-                  trailing: t.labels.contains(l)
-                      ? Icon(
-                          CupertinoIcons.check_mark,
-                          color: CupertinoTheme.of(context).primaryColor,
-                        )
-                      : null,
-                  onTap: () => draft.toggle(l),
-                ),
-            ],
-          ),
-          CupertinoListSection.insetGrouped(
-            margin: const EdgeInsets.only(bottom: 16),
-            hasLeading: false,
-            children: [
-              _RowTile(
-                title: Text(w.done),
-                trailing: CupertinoSwitch(
-                  value: t.done,
-                  onChanged: (v) => draft.edit(t.copyWith(done: v)),
-                ),
-              ),
-              _RowTile(
-                title: Text(w.reminder),
-                trailing: CupertinoSwitch(
-                  value: t.reminder,
-                  onChanged: (v) => draft.edit(t.copyWith(reminder: v)),
-                ),
-              ),
-              if (t.reminder)
-                _SettingRow(
-                  w.reminderTime,
-                  w.clock(t.reminderMinute),
-                  () async {
-                    final v = await _pick(
-                      context,
-                      w,
-                      DateTime(
-                        2026,
-                        11,
-                        20,
-                        t.reminderMinute ~/ 60,
-                        t.reminderMinute % 60,
-                      ),
-                      time: true,
-                    );
-                    if (context.mounted && v != null) {
-                      draft.edit(
-                        t.copyWith(reminderMinute: v.hour * 60 + v.minute),
-                      );
-                    }
-                  },
-                ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: draft.dirty
-                ? CupertinoButton.filled(
-                    onPressed: desk.save,
-                    child: Text(w.save),
-                  )
-                : Semantics(
-                    liveRegion: true,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 6,
-                        children: [
-                          const Icon(CupertinoIcons.check_mark),
-                          Flexible(child: Text(w.saved)),
-                        ],
-                      ),
-                    ),
-                  ),
-          ),
+          if (commenting) _writeComment(),
         ],
       );
     },
   );
+
+  /// The thread as list rows, each with who wrote it and when.
+  Widget _comments(BuildContext context) {
+    final c = desk.c, w = c.words, id = draft.task.id;
+    if (c.thread(id).isEmpty) return Center(child: Text(w.noComments));
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: TaskThread(
+        model: c,
+        task: id,
+        gaps: (run: 8, turn: 8, day: 20),
+        day: (context, name) => Padding(
+          padding: const EdgeInsetsDirectional.only(start: 20),
+          child: Text(name, style: TextStyle(color: _secondaryInk(context))),
+        ),
+        bubble: (_, item) {
+          final (:comment, position: _, opensDay: _) = item;
+          return CupertinoListSection.insetGrouped(
+            margin: EdgeInsets.zero,
+            topMargin: 0,
+            hasLeading: false,
+            children: [
+              _RowTile(
+                title: Text(w.text(comment.text)),
+                subtitle: Text(
+                  '${c.personName(comment.person)}${w.dot}${w.clock(minuteOfDay(comment.at))}',
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _writeComment() {
+    final c = desk.c, w = c.words;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      child: CommentField(
+        onSend: (text) => c.comment(draft.task.id, text),
+        builder: (context, text, send) => CupertinoTextField(
+          controller: text,
+          placeholder: w.writeComment,
+          minLines: 1,
+          maxLines: 4,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(
+              context,
+            ),
+            border: Border.all(
+              color: CupertinoColors.separator.resolveFrom(context),
+            ),
+            borderRadius: BorderRadius.circular(22),
+          ),
+          suffix: CupertinoButton(
+            padding: EdgeInsets.zero,
+            onPressed: send,
+            child: Icon(
+              CupertinoIcons.arrow_up_circle_fill,
+              size: 30,
+              semanticLabel: w.send,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Input extends StatefulWidget {

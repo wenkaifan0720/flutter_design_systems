@@ -380,6 +380,27 @@ class _Desk extends State<_Workspace> {
           value: s.compact,
           onChanged: (v) => s.update(() => s.compact = v),
         ),
+        // The slider is the row: its name, its hours and its track.
+        MergeSemantics(
+          child: ListTile(
+            title: Text(w.weekTarget),
+            subtitle: Slider(
+              value: s.weekTarget / 60,
+              min: 5,
+              max: 60,
+              divisions: 55,
+              label: w.duration(s.weekTarget),
+              semanticFormatterCallback: (hours) =>
+                  w.duration((hours * 60).round()),
+              onChanged: (hours) =>
+                  s.update(() => s.weekTarget = (hours * 60).round()),
+            ),
+            trailing: Text(
+              w.duration(s.weekTarget),
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+          ),
+        ),
         const Divider(),
         ListTile(
           // Maya's initial, as Today's Team activity shows her.

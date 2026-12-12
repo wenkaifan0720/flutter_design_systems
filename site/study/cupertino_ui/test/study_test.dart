@@ -182,7 +182,7 @@ void main() {
     final row = t.getRect(
       find
           .ancestor(
-            of: find.text(w.date),
+            of: find.text(w.starts),
             matching: find.byType(CupertinoListTile),
           )
           .first,
