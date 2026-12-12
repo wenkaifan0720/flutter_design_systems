@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
+import '../../parts/cap.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/keys.dart';
@@ -93,7 +94,9 @@ class FrostedButtonGroup extends StatelessWidget {
 
   Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
-    final h = t.controlHeights.atDensity(t.density).medium;
+    final side = t.controlHeights.atDensity(t.density).medium;
+    // Taller as its words grow with the reader's text size.
+    final h = frostedGrownHeight(context, side, t.textTheme.labelLarge);
     // An app's outline for the group: a chosen item's plate runs concentric
     // inside it, the group's side less (it pushes the items in); nothing
     // given, the look's pill.
@@ -121,7 +124,7 @@ class FrostedButtonGroup extends StatelessWidget {
       final ink = t.colorScheme.textPrimary;
       Widget face = Container(
         height: h,
-        constraints: BoxConstraints(minWidth: h),
+        constraints: BoxConstraints(minWidth: side),
         padding: EdgeInsets.symmetric(
           horizontal: item.showLabel ? FrostedSpacing.s14 : FrostedSpacing.s10,
         ),
