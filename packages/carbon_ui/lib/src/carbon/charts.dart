@@ -542,14 +542,17 @@ class _Legend extends StatelessWidget {
                   painter: _Swatch(color, i),
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: theme.textTheme.helperText01
-                      .merge(style?.textStyle)
-                      .copyWith(
-                        color:
-                            style?.foregroundColor ?? theme.colors.textPrimary,
-                      ),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: theme.textTheme.helperText01
+                        .merge(style?.textStyle)
+                        .copyWith(
+                          color:
+                              style?.foregroundColor ??
+                              theme.colors.textPrimary,
+                        ),
+                  ),
                 ),
               ],
             ),
@@ -629,6 +632,15 @@ class _Cartesian extends StatelessWidget {
     final spring = carbonSpring(rest) ?? CarbonMotion.of(context).panelSpring;
     // Room for the axes' words, which grow with the text.
     final grow = MediaQuery.textScalerOf(context).scale(12) / 12;
+    final room =
+        (rest.padding(direction) ??
+                EdgeInsetsDirectional.fromSTEB(
+                  8 + 36 * grow,
+                  12,
+                  12,
+                  10 + 18 * grow,
+                ))
+            .resolve(direction);
     Widget chart = SizedBox(
       height: height,
       child: RawChart(
@@ -646,14 +658,18 @@ class _Cartesian extends StatelessWidget {
         formatY: formatY,
         yIncludesZero: yIncludesZero,
         onActivePointChanged: onActivePointChanged,
-        padding:
-            rest.padding(direction) ??
-            EdgeInsetsDirectional.fromSTEB(
-              8 + 36 * grow,
-              12,
-              12,
-              10 + 18 * grow,
-            ),
+        padding: room,
+        // Values wider than the padding's room take what more they need.
+        yLabelGutter: (ticks) => math.max(
+          0,
+          RawScaleTick.widestLabel(
+                ticks,
+                style: _labelStyle(context, theme, rest),
+                textDirection: direction,
+              ) +
+              8 -
+              (direction == TextDirection.rtl ? room.right : room.left),
+        ),
         builder: (context, d) {
           final a = _keysAt(d);
           final at = a == null ? null : d.positionOf(a);

@@ -56,6 +56,10 @@
   `CarbonPieChart`: a "Show data table" `CarbonDisclosure` under the chart opens its values as a table drawn in the
   look's table style, with `labelHeader` over the first column. A screen reader's "Show data table" action opens the
   same table whether or not the toggle is on.
+- The room beside a chart's scale grows with its values ("2 h 40 min", large text), which ran past the chart's edge,
+  and a long series name takes a second line in the key.
+- `CarbonHeatmap` names every second or third row where the reader's text is too large for them all, never one name
+  over the next.
 
 ## 5.1.0
 
