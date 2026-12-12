@@ -88,6 +88,8 @@
   browser fetches that script's font after the first frame, and a part that measures its words kept the width from
   before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
   again as the font arrives, once, and nothing is added to other frames.
+- An `ExpressiveTabBar` that scrolls centres its selected tab again in a window made narrower or wider.
+
 ## 5.1.0
 
 - A control inside an `ExpressiveFormField` in error shows it: a checkbox's box and a radio's ring take the error
