@@ -964,6 +964,8 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
               // 20 at the tightest density, Fluent's smallest control, as a
               // button; a style's least height is drawn as given.
               : t.density.height(widget.minHeight, least: 20));
+      // Taller as its words grow with the reader's text size.
+      final tall = set == 0 ? set : fluent2GrownHeight(context, set);
       // Under a finger the frame stands a whole target tall overall, as a
       // button's and a strip's faces do, so a row shows one height; its line
       // is the whole 48 (the strokes are drawn over its top and bottom edge),
@@ -974,8 +976,8 @@ class _Fluent2FieldFrameState extends State<Fluent2FieldFrame> {
           widget.touchTarget &&
           Fluent2Layout.padded(context);
       final least = touchLine
-          ? math.max(set, Fluent2Layout.hitTargetOf(context))
-          : set;
+          ? math.max(tall, Fluent2Layout.hitTargetOf(context))
+          : tall;
       final rims = touchLine
           ? EdgeInsets.only(left: strokes.left, right: strokes.right)
           : strokes;

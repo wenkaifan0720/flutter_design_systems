@@ -152,10 +152,11 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
     };
     // With a pointer Fluent's height at the theme's density (20 at the
     // tightest, as a button); under a finger the whole target (the floor), as
-    // every control's face, so a row shows one height.
-    height = Fluent2Layout.controlExtent(
+    // every control's face, and taller as its words grow, so a row shows one
+    // height.
+    height = fluent2GrownHeight(
       context,
-      t.density.height(height, least: 20),
+      Fluent2Layout.controlExtent(context, t.density.height(height, least: 20)),
     );
     final layers = [style, t.segmentedButtonTheme];
     final base = Fluent2StyleOf(layers, const {});
