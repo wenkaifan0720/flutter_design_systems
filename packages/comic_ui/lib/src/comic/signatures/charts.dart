@@ -1103,6 +1103,7 @@ class ComicFlow extends StatelessWidget {
                         height: popH,
                         // The figure is wider than its column on purpose: the burst stands over the ribbons' end.
                         child: OverflowBox(
+                          alignment: AlignmentDirectional.centerEnd,
                           maxWidth: popW,
                           maxHeight: popH,
                           child: ComicPop(
