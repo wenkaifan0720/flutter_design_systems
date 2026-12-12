@@ -143,17 +143,21 @@ extension _TaskDesk on _WorkspaceState {
                         onPressed: c.selectResults,
                       ),
                   ];
-                  return stacked
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 5,
-                          children: actions,
-                        )
-                      : RetroDesktopEqualRow(
-                          flex: List.filled(actions.length, 1),
-                          gap: 6,
-                          children: actions,
-                        );
+                  if (stacked) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 5,
+                      children: actions,
+                    );
+                  }
+                  // Past the look's widest button a wide one stands at its
+                  // words, so the pair keeps together at the list's start.
+                  if (share > 320) return Wrap(spacing: 6, children: actions);
+                  return RetroDesktopEqualRow(
+                    flex: List.filled(actions.length, 1),
+                    gap: 6,
+                    children: actions,
+                  );
                 },
               ),
               Row(

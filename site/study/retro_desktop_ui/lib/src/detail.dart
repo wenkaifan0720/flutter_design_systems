@@ -49,7 +49,9 @@ class _TaskEditorState extends State<_TaskEditor> {
       crossAxisAlignment: CrossAxisAlignment.end,
       spacing: 8,
       children: [
-        Expanded(
+        // A field keeps to the look's measure in a wide window, and Send
+        // stays beside it.
+        Flexible(
           child: Semantics(
             container: true,
             child: RetroDesktopTextField(

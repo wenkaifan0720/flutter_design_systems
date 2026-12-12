@@ -774,16 +774,22 @@ extension _Today on _WorkspaceState {
           // On a phone with large text it gives way to the title, never more
           // than a third of the row.
           trailing: running
-              ? ConstrainedBox(
+              ? Padding(
                   key: const ValueKey('today-plan-running'),
-                  constraints: BoxConstraints(
-                    maxWidth: MediaQuery.sizeOf(context).width / 3,
+                  // The tile's own inset, as the rows beside it end.
+                  padding: const EdgeInsetsDirectional.only(
+                    end: RetroDesktopSpacing.s10,
                   ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: RetroDesktopTag(
-                      Text(w.runningTimer),
-                      icon: Icon(RetroDesktopGlyphs.time),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(context).width / 3,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: RetroDesktopTag(
+                        Text(w.runningTimer),
+                        icon: Icon(RetroDesktopGlyphs.time),
+                      ),
                     ),
                   ),
                 )
