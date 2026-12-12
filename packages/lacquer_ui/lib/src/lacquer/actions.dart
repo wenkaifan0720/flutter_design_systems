@@ -109,22 +109,27 @@ class LacquerButtonGroup extends StatelessWidget {
             shape: shape,
             textDirection: Directionality.of(context),
           ),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: IntrinsicHeight(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, item) in items.indexed) ...[
-                    if (i > 0) const _Rule(),
-                    _GroupButton(
-                      item: item,
-                      iconOnly: iconsOnly && item.icon != null,
-                      style: style,
-                    ),
+          // No scrollbar over the buttons, as over a strip of tabs.
+          child: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: false),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: IntrinsicHeight(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, item) in items.indexed) ...[
+                      if (i > 0) const _Rule(),
+                      _GroupButton(
+                        item: item,
+                        iconOnly: iconsOnly && item.icon != null,
+                        style: style,
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -390,22 +395,27 @@ class LacquerToggleGroup<T> extends StatelessWidget {
                   shape: shape,
                   textDirection: Directionality.of(context),
                 ),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: IntrinsicHeight(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, item) in items.indexed) ...[
-                    if (i > 0)
-                      SizedBox(
-                        width: theme.stroke,
-                        child: ColoredBox(color: c.line),
-                      ),
-                    item,
+          // No scrollbar over the buttons, as over a strip of tabs.
+          child: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: false),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: IntrinsicHeight(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, item) in items.indexed) ...[
+                      if (i > 0)
+                        SizedBox(
+                          width: theme.stroke,
+                          child: ColoredBox(color: c.line),
+                        ),
+                      item,
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
