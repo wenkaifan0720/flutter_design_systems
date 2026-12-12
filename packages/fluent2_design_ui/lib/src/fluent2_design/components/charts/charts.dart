@@ -388,6 +388,9 @@ class Fluent2BarChart extends StatelessWidget {
     final top = bars.fold<double>(0, (a, b) => math.max(a, b.value));
     final scaler = MediaQuery.textScalerOf(context);
     final line = scaler.scale(t.caption1.fontSize!) * t.caption1.height!;
+    // Lines of one height whatever face draws them, so every bar stands on
+    // the same base line.
+    final strut = StrutStyle.fromTextStyle(t.caption1, forceStrutHeight: true);
     final pick = onHighlight;
     final direction = Directionality.of(context);
     int valueLines(double width) {
@@ -433,6 +436,7 @@ class Fluent2BarChart extends StatelessWidget {
                 maxLines: lines,
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
+                strutStyle: strut,
                 style: lit
                     ? t.caption1Strong.figuresIn(t).c(t.textPrimary)
                     : t.caption1.figuresIn(t).c(t.textSecondary),
@@ -474,6 +478,7 @@ class Fluent2BarChart extends StatelessWidget {
                 b.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
+                strutStyle: strut,
                 style: lit
                     ? t.caption1Strong.c(t.textPrimary)
                     : t.caption1.c(t.textTertiary),

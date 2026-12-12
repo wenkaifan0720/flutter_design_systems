@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart' show RawCorner, RawWidgetsLocalizations;
 
 import '../../parts/sizes.dart';
 import '../../icons.dart';
@@ -662,7 +662,10 @@ class Fluent2Badge extends StatelessWidget {
     } else if (count == 0 && !showZero) {
       badge = null;
     } else {
-      final text = textOf(count, overflowCount);
+      final digits = RawWidgetsLocalizations.of(context);
+      final text = count > overflowCount
+          ? '${digits.formatDecimal(overflowCount)}+'
+          : digits.formatDecimal(count);
       badge = Fluent2LabelBadge(
         label: Text(text),
         appearance: appearance,

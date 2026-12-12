@@ -101,7 +101,13 @@ class _Plot extends StatelessWidget {
       valueLabel?.call(v) ?? fluent2Figure(context, v);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    // The axes' room is measured again when a font arrives.
+    listenable: PaintingBinding.instance.systemFonts,
+    builder: (context, _) => _plot(context),
+  );
+
+  Widget _plot(BuildContext context) {
     final t = context.fluent2Theme;
     final colors = [
       for (final (i, s) in series.indexed) _hueOf(t, s, i, series.length),
@@ -197,7 +203,12 @@ class _Plot extends StatelessWidget {
                         spacing: t.spacing.xs,
                         children: [
                           _Swatch(colors[i]),
-                          Text(s.name, style: t.caption1.c(t.textSecondary)),
+                          Flexible(
+                            child: Text(
+                              s.name,
+                              style: t.caption1.c(t.textSecondary),
+                            ),
+                          ),
                         ],
                       ),
                   ],
@@ -361,7 +372,7 @@ class _Card extends StatelessWidget {
         ? (left >= 0 ? left : right)
         : (right + cardWidth <= width ? right : left);
     return Positioned(
-      left: at.clamp(0.0, width - cardWidth),
+      left: at.clamp(0.0, math.max(0.0, width - cardWidth)),
       top: 0,
       width: cardWidth,
       child: IgnorePointer(
@@ -525,7 +536,10 @@ class _PlotPainter extends CustomPainter {
         if (i % every != 0 && i != last) continue;
         if (i == yields && i != 0) continue;
         final p = _text(labels[i], tick);
-        final dx = (x(i) - p.width / 2).clamp(0.0, size.width - p.width);
+        final dx = math.max(
+          0.0,
+          math.min(x(i) - p.width / 2, size.width - p.width),
+        );
         p.paint(canvas, Offset(dx, bottom + drop));
         p.dispose();
       }
