@@ -70,14 +70,19 @@ class MinimalToolbar extends StatelessWidget {
             // scrolls along rather than run off it, as the menu bar does.
             ? ClipRect(
                 clipper: const MinimalFocusRingClipper(),
-                child: SingleChildScrollView(
-                  scrollDirection: direction,
-                  clipBehavior: Clip.none,
-                  child: Flex(
-                    direction: direction,
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: MinimalSpacing.s4,
-                    children: children,
+                // No scrollbar over the controls, as over a strip of tabs.
+                child: ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(context)
+                      .copyWith(scrollbars: false),
+                  child: SingleChildScrollView(
+                    scrollDirection: direction,
+                    clipBehavior: Clip.none,
+                    child: Flex(
+                      direction: direction,
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: MinimalSpacing.s4,
+                      children: children,
+                    ),
                   ),
                 ),
               )

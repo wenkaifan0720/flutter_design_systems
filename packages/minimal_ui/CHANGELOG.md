@@ -97,6 +97,11 @@
   before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
   again as the font arrives, once, and nothing is added to other frames.
 - On a desktop, a `MinimalTabBar` longer than its room draws no scrollbar over its labels.
+- A `MinimalTabBar` that scrolls shows the chosen tab as it opens and in a window made narrower, and right to left
+  too, where it stopped short of the tab; the tab stands clear of the strip's faded ends, and only the strip scrolls,
+  not the page round it.
+- On a desktop, a `MinimalMenuBar`, `MinimalToolbar` or `MinimalFilterBar` longer than its room scrolls with no
+  scrollbar over its controls.
 
 ## 5.1.0
 
