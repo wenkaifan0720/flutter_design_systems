@@ -134,28 +134,32 @@ class RetroDesktopGauge extends StatelessWidget {
         valueFormat: valueFormat,
         semanticLabel: semanticLabel ?? label,
         semanticValue: semanticValue,
-        builder: (context, gauge) => SizedBox.square(
-          dimension: size,
-          child: CustomPaint(
-            painter: _RetroDesktopGaugePainter(gauge, ink, scaler, ends),
-            child: Padding(
-              padding: ink.gaugeInner(size),
-              child: Center(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        format == null
-                            ? words.formatPercent(gauge.fraction)
-                            : gauge.valueLabel,
-                        style: ink.readingOf(gauge),
-                        maxLines: 1,
-                      ),
-                      if (label != null)
-                        Text(label, style: ink.caption, maxLines: 1),
-                    ],
+        builder: (context, gauge) => FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.topCenter,
+          child: SizedBox.square(
+            dimension: size,
+            child: CustomPaint(
+              painter: _RetroDesktopGaugePainter(gauge, ink, scaler, ends),
+              child: Padding(
+                padding: ink.gaugeInner(size),
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          format == null
+                              ? words.formatPercent(gauge.fraction)
+                              : gauge.valueLabel,
+                          style: ink.readingOf(gauge),
+                          maxLines: 1,
+                        ),
+                        if (label != null)
+                          Text(label, style: ink.caption, maxLines: 1),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -447,38 +451,40 @@ class RetroDesktopHeatmap extends StatelessWidget {
       },
     );
     if (!legend) return grid;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        grid,
-        SizedBox(height: ink.gap * 2),
-        ExcludeSemantics(
-          child: Padding(
-            padding: EdgeInsetsDirectional.only(start: rowGutter),
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: ink.gap,
-              runSpacing: ink.gap / 2,
-              children: [
-                Text(say(least), style: ink.label),
-                retroDesktopOwnSize(
-                  width: 5 * ink.swatch + 4 * ink.cellGap,
-                  height: ink.swatch,
-                  child: CustomPaint(
-                    painter: _RetroDesktopRampPainter(
-                      ink,
-                      signed: least < 0 && most > 0,
-                      rtl: direction == TextDirection.rtl,
+    return RawChartBounds(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          grid,
+          SizedBox(height: ink.gap * 2),
+          ExcludeSemantics(
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(start: rowGutter),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: ink.gap,
+                runSpacing: ink.gap / 2,
+                children: [
+                  Text(say(least), style: ink.label),
+                  retroDesktopOwnSize(
+                    width: 5 * ink.swatch + 4 * ink.cellGap,
+                    height: ink.swatch,
+                    child: CustomPaint(
+                      painter: _RetroDesktopRampPainter(
+                        ink,
+                        signed: least < 0 && most > 0,
+                        rtl: direction == TextDirection.rtl,
+                      ),
                     ),
                   ),
-                ),
-                Text(say(most), style: ink.label),
-              ],
+                  Text(say(most), style: ink.label),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -854,37 +860,43 @@ class RetroDesktopScatterChart extends StatelessWidget {
         },
       ),
     );
-    if (!many) return chart;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        chart,
-        SizedBox(height: ink.gap * 2),
-        ExcludeSemantics(
-          child: Wrap(
-            spacing: ink.gap * 3,
-            runSpacing: ink.gap,
-            children: [
-              for (var s = 0; s < ordered.length; s++)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    retroDesktopOwnSize(
-                      width: ink.markRadius * 2 + 4,
-                      height: ink.markRadius * 2 + 4,
-                      child: CustomPaint(
-                        painter: _RetroDesktopKeyPainter(ink, s),
-                      ),
-                    ),
-                    SizedBox(width: ink.gap),
-                    Flexible(child: Text(ordered[s].label, style: ink.label)),
-                  ],
+    return RawChartBounds(
+      plotHeight: height,
+      child: !many
+          ? chart
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(child: chart),
+                SizedBox(height: ink.gap * 2),
+                ExcludeSemantics(
+                  child: Wrap(
+                    spacing: ink.gap * 3,
+                    runSpacing: ink.gap,
+                    children: [
+                      for (var s = 0; s < ordered.length; s++)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            retroDesktopOwnSize(
+                              width: ink.markRadius * 2 + 4,
+                              height: ink.markRadius * 2 + 4,
+                              child: CustomPaint(
+                                painter: _RetroDesktopKeyPainter(ink, s),
+                              ),
+                            ),
+                            SizedBox(width: ink.gap),
+                            Flexible(
+                              child: Text(ordered[s].label, style: ink.label),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
-            ],
-          ),
-        ),
-      ],
+              ],
+            ),
     );
   }
 
@@ -1310,11 +1322,13 @@ class _RetroDesktopDataInk {
                 ),
                 const SizedBox(width: 6),
               ],
-              Text(
-                name.isEmpty ? value : '$name  $value',
-                style: theme.textTheme.caption.copyWith(
-                  color: c.text,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+              Flexible(
+                child: Text(
+                  name.isEmpty ? value : '$name  $value',
+                  style: theme.textTheme.caption.copyWith(
+                    color: c.text,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
             ],

@@ -78,6 +78,10 @@
   key.
 - The names along a line, area or bar chart's foot keep a space between them, the last one included, and its scale
   has room for a value as long as "2 h 20 min".
+- A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
+  first, and what still does not fit is cut at the edge.
+- The values beside a line, area or bar chart take at most half its width, and the axis of `RetroDesktopHatchBars`
+  names as many values as stand clear of each other at the reader's text size.
 
 ## 5.1.0
 
