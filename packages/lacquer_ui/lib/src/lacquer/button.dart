@@ -214,7 +214,10 @@ class LacquerButton extends StatelessWidget {
             child: ConstrainedBox(
               constraints: lacquerConstraints(
                 layered,
-                minHeight: theme.metrics.controlHeight,
+                minHeight: lacquerGrownHeight(
+                  context,
+                  theme.metrics.controlHeight,
+                ),
                 minWidth: _kind == LacquerButtonKind.text ? 48 : 72,
               ),
               child: Transform.translate(

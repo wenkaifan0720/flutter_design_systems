@@ -116,7 +116,7 @@ class LacquerRulerPicker extends StatelessWidget {
             .ceil();
 
     // The scale: the long ticks, their numbers under them and room round them.
-    final scaleHeight = ink.tickLength(major: true) + caption + ink.gap;
+    final scaleHeight = ink.numberTop + caption + ink.gap;
     // The reading's line, in the script the scale is written in.
     final reading = format == null
         ? ends.join(' ')
@@ -150,7 +150,7 @@ class LacquerRulerPicker extends StatelessWidget {
             tick: tick,
             ink: ink,
             number: numbers.format(tick.value, words),
-            height: ink.tickLength(major: true) + caption,
+            height: ink.numberTop + caption,
             numbered:
                 tick.isMajor &&
                 ((tick.value - min) / (step * majorEvery)).round() % every == 0,
@@ -327,7 +327,8 @@ class _LacquerRulerTick extends StatelessWidget {
             distance: tick.distance,
           ),
         ),
-        if (numbered && _fits(context))
+        if (numbered && _fits(context)) ...[
+          SizedBox(height: ink.numberTop - ink.tickLength(major: true)),
           // Past its slot where the number is wider.
           OverflowBox(
             maxWidth: double.infinity,
@@ -339,6 +340,7 @@ class _LacquerRulerTick extends StatelessWidget {
               softWrap: false,
             ),
           ),
+        ],
       ],
     ),
   );
