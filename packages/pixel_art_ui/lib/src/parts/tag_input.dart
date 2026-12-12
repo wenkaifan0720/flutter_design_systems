@@ -269,9 +269,12 @@ class _InputTag extends StatelessWidget {
             ..runs(s.outline(), ramp.edge);
         },
         child: Padding(
-          padding: EdgeInsetsDirectional.only(
-            start: grid.art(3),
-            end: grid.art(delete == null ? 3 : 1),
+          // Over and under the words, so no letter's tail meets the edge.
+          padding: EdgeInsetsDirectional.fromSTEB(
+            grid.art(3),
+            grid.art(2),
+            grid.art(delete == null ? 3 : 1),
+            grid.art(2),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

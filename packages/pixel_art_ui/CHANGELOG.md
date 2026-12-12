@@ -5,10 +5,15 @@
   plain) and a text ladder in pixel faces that follows the reader's text size in whole pixels.
 - Pixel text, editable and not, set in device pixels: the caret, selection, an input method's composing range, copy
   and paste and right to left as Flutter's own; type too large for a glyph atlas is set smaller and shown in whole
-  blocks. `PixelText(fit: true)` keeps a figure to one line by stepping down whole pixels.
+  blocks. `PixelText(fit: true)` keeps a figure to one line by stepping down whole pixels, and gives one
+  still too wide the lines it needs.
 - Buttons, a text field, checkbox, radio, switch, chip, slider, select, tabs, card, list row, avatar, divider, dialog,
   toast, progress bar and spinner, on ui_core's behaviours; focus drawn as corner brackets; Reduce Motion lands every
   step at once.
+- A value is never cut to another, at every text size: a gauge's and a dial's reading, a segmented control's choices,
+  a stat's label, a heatmap's picked cell and a date and time field's value step down, share the width by need or take
+  the lines they need. The choices of one control stand at one size, and a heatmap names its columns at one even step,
+  inside its own box.
 - Pixel Art 10 and 12 (from Fusion Pixel) for Latin, Greek, Cyrillic and Vietnamese, and Pixel Art Unifont 10 and 12
   (from GNU Unifont) for combining marks, Hebrew, Arabic and Thai, on the same grid; other scripts (Chinese, Japanese,
   Korean among them) fall back to the platform's fonts, or to an app's own faces through
