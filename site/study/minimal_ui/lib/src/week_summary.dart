@@ -22,13 +22,15 @@ class _WeekSummary extends StatelessWidget {
       final hours = words.duration(minutes);
       final compact = room < 380;
       final stack = room < 230;
+      // Side by side in a narrow column, a tile's label takes the whole line.
+      final icons = stack || room >= 340;
       final tiles = [
         MinimalStat(
           key: const ValueKey('today-stat-tasks'),
           label: words.openTasks,
           value: words.number(tasks),
           large: !compact,
-          icon: Icon(LucideIcons.listChecks),
+          icon: icons ? Icon(LucideIcons.listChecks) : null,
           onPressed: openTasks,
         ),
         MinimalStat(
@@ -36,7 +38,7 @@ class _WeekSummary extends StatelessWidget {
           label: words.hoursThisWeek,
           value: hours,
           large: !compact,
-          icon: Icon(LucideIcons.clock3),
+          icon: icons ? Icon(LucideIcons.clock3) : null,
           onPressed: openTime,
         ),
       ];

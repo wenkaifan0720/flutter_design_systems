@@ -249,6 +249,7 @@ extension _TimeAndPreferences on _WorkspaceState {
             spacing: 22,
             children: [
               MinimalListSection(
+                gutter: false,
                 children: [
                   MinimalListTile(
                     leading: MinimalAvatar(c.personName('maya'), size: 36),
