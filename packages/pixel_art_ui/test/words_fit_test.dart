@@ -398,4 +398,117 @@ void main() {
       }
     }
   });
+
+  testWidgets('a fold stays round its line as the line grows', (tester) async {
+    await tester.runAsync(pixelLoadFonts);
+    final title = GlobalKey<_GrowsState>();
+    final end = GlobalKey<_GrowsState>();
+    for (final reader in _Reader.values) {
+      await _show(
+        tester,
+        PixelDisclosure(
+          title: _Grows(const Size(80, 16), key: title),
+          trailing: _Grows(const Size(40, 16), key: end),
+          child: const SizedBox(height: 40),
+        ),
+        reader: reader,
+      );
+      final part = find.byKey(_part);
+      final first = tester.getSize(part);
+      void holds(String reason) {
+        expect(tester.takeException(), isNull, reason: reason);
+        final all = tester.getRect(part);
+        final words = tester.getRect(find.byKey(title));
+        final note = tester.getRect(find.byKey(end));
+        for (final one in [words, note]) {
+          expect(all.expandToInclude(one), all, reason: reason);
+        }
+        expect(
+          reader.direction == TextDirection.ltr
+              ? note.left - words.right
+              : words.left - note.right,
+          greaterThan(0),
+          reason: reason,
+        );
+      }
+
+      holds('at first');
+      for (final (key, name) in [(title, 'title'), (end, 'end')]) {
+        final from = key.currentState!._size;
+        await _grow(tester, key, const Size(60, 90));
+        holds('a taller $name');
+        expect(tester.getSize(find.byKey(key)).height, 90);
+        expect(tester.getSize(part).height, greaterThanOrEqualTo(90));
+        await _grow(tester, key, from);
+        holds('$name as it was');
+        expect(tester.getSize(part), first);
+      }
+      await _grow(tester, end, const Size(220, 16));
+      holds('a wider end');
+      expect(tester.getSize(find.byKey(end)).width, greaterThan(100));
+    }
+  });
+
+  testWidgets("a tour's card grows with its words", (tester) async {
+    await tester.runAsync(pixelLoadFonts);
+    final body = GlobalKey<_GrowsState>();
+    await _show(
+      tester,
+      SizedBox(
+        height: 600,
+        child: PixelTour(
+          step: 0,
+          onStepChanged: (_) {},
+          steps: [
+            PixelTourStep(
+              title: const Text('One'),
+              body: _Grows(const Size(40, 20), key: body),
+            ),
+          ],
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+    final first = tester.getRect(find.text('Done')).top;
+    await _grow(tester, body, const Size(40, 200));
+    expect(tester.takeException(), isNull);
+    final content = tester.getRect(find.byKey(body));
+    final key = tester.getRect(find.text('Done'));
+    expect(content.height, 200);
+    expect(key.top, greaterThanOrEqualTo(content.bottom));
+    await _grow(tester, body, const Size(40, 20));
+    expect(tester.getRect(find.text('Done')).top, closeTo(first, .1));
+  });
+}
+
+/// Contents that change their own size, as a fold or a growing field does:
+/// nothing round them is built again.
+class _Grows extends StatefulWidget {
+  const _Grows(this.from, {super.key});
+
+  final Size from;
+
+  @override
+  State<_Grows> createState() => _GrowsState();
+}
+
+class _GrowsState extends State<_Grows> {
+  late Size _size = widget.from;
+
+  void to(Size size) => setState(() => _size = size);
+
+  @override
+  Widget build(BuildContext context) => SizedBox.fromSize(size: _size);
+}
+
+/// Has the contents under [key] take [size] by their own state.
+Future<void> _grow(
+  WidgetTester tester,
+  GlobalKey<_GrowsState> key,
+  Size size,
+) async {
+  key.currentState!.to(size);
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 120));
+  }
 }
