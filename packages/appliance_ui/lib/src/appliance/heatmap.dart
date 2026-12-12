@@ -105,7 +105,13 @@ class ApplianceHeatmap extends StatelessWidget {
   final bool autofocus;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    // The row names' gutter is measured again when a font arrives.
+    listenable: PaintingBinding.instance.systemFonts,
+    builder: (context, _) => _heatmap(context),
+  );
+
+  Widget _heatmap(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final type = theme.textTheme;
@@ -298,9 +304,20 @@ void _paintLabels(
   TextScaler scaler,
 ) {
   final rtl = d.textDirection == TextDirection.rtl;
-  for (var r = 0; r < d.rows && r < rowLabels.length; r++) {
+  // Every row's name when their lines fit, else every second (third, ...).
+  final rows = [
+    for (var r = 0; r < d.rows && r < rowLabels.length; r++)
+      _label(rowLabels[r], labels, d.textDirection, scaler),
+  ];
+  final rowPitch = d.cellRect(const RawHeatmapCell(0, 0)).height;
+  final line = rows.fold<double>(0, (h, n) => math.max(h, n.height));
+  final everyRow = rowPitch <= 0 ? 1 : math.max(1, (line / rowPitch).ceil());
+  for (final (r, words) in rows.indexed) {
+    if (r % everyRow != 0) {
+      words.dispose();
+      continue;
+    }
     final rect = d.cellRect(RawHeatmapCell(r, 0));
-    final words = _label(rowLabels[r], labels, d.textDirection, scaler);
     final x = rtl
         ? d.grid.right + ApplianceSpacing.small
         : d.grid.left - ApplianceSpacing.small - words.width;

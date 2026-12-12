@@ -189,11 +189,13 @@ class _Legend extends StatelessWidget {
               children: [
                 ApplianceLamp(lit: true, color: color, size: 8),
                 const SizedBox(width: ApplianceSpacing.small),
-                Text(
-                  label,
-                  style: theme.textTheme.secondary
-                      .copyWith(color: theme.colors.textMuted)
-                      .merge(textStyle),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: theme.textTheme.secondary
+                        .copyWith(color: theme.colors.textMuted)
+                        .merge(textStyle),
+                  ),
                 ),
               ],
             ),
@@ -261,7 +263,13 @@ class _SeriesChartState extends State<_SeriesChart> {
       widget.series.every((s) => s.values.isEmpty);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    // The axes' room is measured again when a font arrives.
+    listenable: PaintingBinding.instance.systemFonts,
+    builder: (context, _) => _chart(context),
+  );
+
+  Widget _chart(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final traces = _traces(c);
@@ -299,13 +307,10 @@ class _SeriesChartState extends State<_SeriesChart> {
     final line = applianceLabelSize(context, '0', axisStyle).height;
     final factor = scale.scale(axisStyle.fontSize!) / axisStyle.fontSize!;
     final foot = math.max(18.0, line + 2);
-    final labelSpacing = widget.labels.fold<double>(
-      44 * factor,
-      (width, label) => math.max(
-        width,
-        applianceLabelSize(context, label, axisStyle).width + 8,
-      ),
-    );
+    final labelWidths = [
+      for (final label in widget.labels)
+        applianceLabelSize(context, label, axisStyle).width,
+    ];
     final data = [
       for (final s in widget.series)
         RawChartSeries(
@@ -367,7 +372,8 @@ class _SeriesChartState extends State<_SeriesChart> {
                   scale: axisStyle,
                   textScaler: scale,
                   direction: Directionality.of(context),
-                  labelSpacing: labelSpacing,
+                  labelWidths: labelWidths,
+                  labelSpacing: 44 * factor,
                   labels: widget.labels,
                   foot: foot,
                   glass: c.display,
@@ -595,6 +601,7 @@ class _SeriesPainter extends CustomPainter {
     required this.scale,
     required this.textScaler,
     required this.direction,
+    required this.labelWidths,
     required this.labelSpacing,
     required this.labels,
     required this.foot,
@@ -613,6 +620,8 @@ class _SeriesPainter extends CustomPainter {
   final TextStyle scale;
   final TextScaler textScaler;
   final TextDirection direction;
+  // What each label takes, and the least from one's middle to the next's.
+  final List<double> labelWidths;
   final double labelSpacing;
   final List<String> labels;
   final double foot;
@@ -683,10 +692,31 @@ class _SeriesPainter extends CustomPainter {
     );
     // The labels under it: every one that fits, within the glass's width, so
     // the first and last stand clear of the scale's figures at its side.
-    final every = math.max(
+    var every = math.max(
       1,
       (count * labelSpacing / math.max(plot.width, 1)).ceil(),
     );
+    // A label held in at either end stands nearer its neighbour.
+    double centre(int i) {
+      final start = plot.left + labelWidths[i] / 2;
+      return x(i)
+          .clamp(start, math.max(start, plot.right - labelWidths[i] / 2));
+    }
+
+    bool crowded(int every) {
+      for (var i = every; i < count; i += every) {
+        final before = i - every;
+        if ((centre(i) - centre(before)).abs() <
+            (labelWidths[before] + labelWidths[i]) / 2 + 8) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    while (every < count && crowded(every)) {
+      every++;
+    }
     for (var i = 0; i < count; i += every) {
       _text(
         canvas,
@@ -1331,12 +1361,14 @@ class _ApplianceDonutChartState extends State<ApplianceDonutChart> {
                         children: [
                           ApplianceLamp(lit: true, color: colours[i], size: 8),
                           const SizedBox(width: ApplianceSpacing.small),
-                          Text(
-                            label,
-                            style: look.text(
-                              t.secondary.copyWith(
-                                color: c.text,
-                                fontWeight: at == i ? FontWeight.w600 : null,
+                          Flexible(
+                            child: Text(
+                              label,
+                              style: look.text(
+                                t.secondary.copyWith(
+                                  color: c.text,
+                                  fontWeight: at == i ? FontWeight.w600 : null,
+                                ),
                               ),
                             ),
                           ),
