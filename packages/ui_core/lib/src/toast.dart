@@ -8,6 +8,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -915,8 +916,10 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
     // pauses on a pointer's move: a toast that rises under a resting pointer
     // (on the key just pressed) is not hovered, and runs its time.
     stack = MouseRegion(
-      onHover: (_) {
-        if (_hovered) return;
+      onHover: (event) {
+        // Not a finger's hover: the web sends one as a finger lifts, and no
+        // exit follows it.
+        if (_hovered || event.kind == PointerDeviceKind.touch) return;
         _hovered = true;
         setState(() {});
         _syncTimers();

@@ -6,6 +6,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -550,7 +551,14 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
           // pointer (the keys scroll the list), move the highlight; leaving
           // the list leaves it where it is.
           if (follows && enabled) {
-            item = MouseRegion(onHover: (_) => _moveTo(index), child: item);
+            item = MouseRegion(
+              // Not a finger's hover: the web sends one as a finger lifts, and no
+              // exit follows it.
+              onHover: (event) {
+                if (event.kind != PointerDeviceKind.touch) _moveTo(index);
+              },
+              child: item,
+            );
           }
           return _reveal.row(index, item);
         },

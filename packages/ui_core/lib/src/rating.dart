@@ -4,6 +4,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -336,7 +337,10 @@ class _RawRatingState extends State<RawRating> {
   }
 
   void _hover(PointerHoverEvent event) {
+    // Not a finger's hover: the web sends one as a finger lifts, and no
+    // exit follows it.
     if (!_interactive || _dragged != null) return;
+    if (event.kind == PointerDeviceKind.touch) return;
     final at = _valueAt(event.position);
     if (at != _preview) setState(() => _preview = at);
   }

@@ -252,6 +252,18 @@ void main() {
       await mouse.removePointer();
     });
 
+    testWidgets('a finger lifting on the web leaves no preview behind', (
+      tester,
+    ) async {
+      await tester.pumpWidget(harness(const _Host(value: 1)));
+      final at = _on(tester, 3, 0.5);
+      await tester.tapAt(at);
+      await tester.pump();
+      await fingerLifts(tester, at);
+      expect(_items[3]!.isPreview, isFalse);
+      expect(_items[0]!.states, isNot(contains(WidgetState.hovered)));
+    });
+
     testWidgets('a drag sweeps across, changing as it goes, a step played '
         'at each', (tester) async {
       final log = <String>[];

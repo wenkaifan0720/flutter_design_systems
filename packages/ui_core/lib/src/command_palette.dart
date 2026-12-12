@@ -6,6 +6,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -496,7 +497,10 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
         _reveal.row(
           items.length,
           MouseRegion(
-            onHover: (_) {
+            onHover: (event) {
+              // Not a finger's hover: the web sends one as a finger lifts, and no
+              // exit follows it.
+              if (event.kind == PointerDeviceKind.touch) return;
               if (_highlight != i && c.enabled) setState(() => _highlight = i);
             },
             child: RawButton(

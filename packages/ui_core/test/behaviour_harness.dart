@@ -1,6 +1,7 @@
 // A bare app for the behaviour tests: no Material, no Cupertino. WidgetsApp
 // gives MediaQuery, focus, the default shortcuts (Enter, Space, Escape, Tab)
 // and a Navigator with an Overlay; [harness] sets the reader's settings.
+import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -146,4 +147,21 @@ void expectHeadingAndTextApart(WidgetTester tester) {
   expect(heading.flagsCollection.isHeader, isTrue);
   expect(text.label, 'Low water at 7:10');
   expect(text.flagsCollection.isHeader, isFalse);
+}
+
+var _fingerDevice = 900;
+
+/// What a touch web build sends as a finger lifts at [at]: the browser's
+/// pointerleave, which Flutter's web engine passes on as a hover of kind
+/// touch (the events' default kind) from a new device. No exit ever follows
+/// it.
+Future<void> fingerLifts(WidgetTester tester, Offset at) async {
+  final device = _fingerDevice++;
+  tester.binding.handlePointerEvent(
+    PointerAddedEvent(device: device, position: at),
+  );
+  tester.binding.handlePointerEvent(
+    PointerHoverEvent(device: device, position: at),
+  );
+  await tester.pump();
 }
