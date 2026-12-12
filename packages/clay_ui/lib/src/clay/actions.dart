@@ -117,7 +117,9 @@ class ClayButtonGroup extends StatelessWidget {
       semanticLabel: semanticLabel,
       child: ConstrainedBox(
         constraints: layered.boxOf(
-          BoxConstraints.tightFor(height: theme.controlHeight),
+          BoxConstraints.tightFor(
+            height: clayGrownHeight(context, theme.controlHeight),
+          ),
         ),
         child: ClaySurface(
           decoration: slab,
@@ -470,6 +472,7 @@ class ClayToggleGroup<T> extends StatelessWidget {
       groove,
       const EdgeInsets.all(_inset),
     );
+    final height = clayGrownHeight(context, theme.controlHeight);
     final byValue = {for (final t in toggles) t.value: t};
     final values = [for (final t in toggles) t.value];
     bool enabled(T v) =>
@@ -558,7 +561,7 @@ class ClayToggleGroup<T> extends StatelessWidget {
         isEnabled: enabled,
         labelOf: (v) => clayTextOf(byValue[v]?.label) ?? '$v',
         semanticLabel: semanticLabel,
-        minimumSize: Size(0, theme.controlHeight),
+        minimumSize: Size(0, height),
         layoutBuilder: layout,
         itemBuilder: (context, value, states) => toggleFace(value, states),
       );
@@ -574,7 +577,7 @@ class ClayToggleGroup<T> extends StatelessWidget {
             enabled: enabled(value),
             toggleable: emptySelectionAllowed,
             builder: (context, states) => ConstrainedBox(
-              constraints: BoxConstraints(minHeight: theme.controlHeight),
+              constraints: BoxConstraints(minHeight: height),
               child: toggleFace(value, states),
             ),
           ),
@@ -590,9 +593,7 @@ class ClayToggleGroup<T> extends StatelessWidget {
       );
     }
     return ConstrainedBox(
-      constraints: frame.boxOf(
-        BoxConstraints.tightFor(height: theme.controlHeight),
-      ),
+      constraints: frame.boxOf(BoxConstraints.tightFor(height: height)),
       child: ClaySurface(
         decoration: groove,
         child: Padding(
@@ -677,7 +678,8 @@ class ClaySplitButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
-    final height = theme.controlHeight;
+    final side = theme.controlHeight;
+    final height = clayGrownHeight(context, side);
     final layered = RawStyleOf([style, theme.splitButtonStyle], const {});
     final fill = layered.backgroundColor ?? (filled ? c.accent : c.clay);
     final radius = clayCornerRadius(theme, layered, RawCorner.medium);
@@ -705,7 +707,7 @@ class ClaySplitButton extends StatelessWidget {
             onPressed: onPressed,
             actions: actions,
             menuLabel: menuLabel,
-            minimumSize: Size(height - 2 * _inset, height),
+            minimumSize: Size(side - 2 * _inset, height),
             layoutBuilder: (context, main, toggle) => Row(
               mainAxisSize: MainAxisSize.min,
               children: [main, const _Seam(), toggle],
@@ -745,7 +747,7 @@ class ClaySplitButton extends StatelessWidget {
                             layered: layered,
                           )
                         : SizedBox(
-                            width: height - 2 * _inset,
+                            width: side - 2 * _inset,
                             height: double.infinity,
                             child: Center(
                               child: SizedBox.square(

@@ -162,7 +162,7 @@ class ClayRulerPicker extends StatelessWidget {
                 ),
               ),
               if (numbered(tick)) ...[
-                const SizedBox(height: 4),
+                const SizedBox(height: _tickZone - 18),
                 Flexible(
                   child: OverflowBox(
                     maxWidth: double.infinity,
@@ -243,7 +243,7 @@ class ClayRulerPicker extends StatelessWidget {
                           alignment: Alignment.topCenter,
                           child: SizedBox(
                             width: 6,
-                            height: 26,
+                            height: _tickZone - 2,
                             child: AnimatedClaySurface(
                               decoration: enabled
                                   ? ClaySurfaceDecoration.raised(
@@ -290,8 +290,9 @@ const double _spacing = 12;
 // The least room between two numbers.
 const double _gap = 8;
 
-// The long tick's length and the room under it before its label.
-const double _tickZone = 22;
+// The long tick's length and the room under it before its label, where the
+// peg ends, so it never stands on the label it picks.
+const double _tickZone = 24;
 
 // The room over the ticks and under the labels, inside the well.
 const double _inset = 8;

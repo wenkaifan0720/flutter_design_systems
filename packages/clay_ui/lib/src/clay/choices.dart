@@ -1294,7 +1294,9 @@ class ClaySegmentedButton<T> extends StatelessWidget {
       [style, theme.segmentedButtonStyle],
       {if (!enabled) WidgetState.disabled},
     );
-    final height = frame.sizeOf(Size(0, theme.controlHeight)).height;
+    final height = frame
+        .sizeOf(Size(0, clayGrownHeight(context, theme.controlHeight)))
+        .height;
     final fill = expanded ?? MediaQuery.sizeOf(context).width < 600;
     final index = math.max(0, segments.indexWhere((s) => s.value == selected));
     final label = theme.textTheme.label;
@@ -1644,7 +1646,11 @@ class ClayChip extends StatelessWidget {
     final c = theme.colors;
     final filter = onSelected != null;
     final action = filter ? () => onSelected!(!selected) : onPressed;
-    const height = 36.0;
+    final height = RawControlBox.grownHeight(
+      context,
+      36,
+      theme.textTheme.secondary,
+    );
     return RawButton(
       onPressed: action,
       focusNode: focusNode,
@@ -1658,10 +1664,9 @@ class ClayChip extends StatelessWidget {
         final on = filter && selected;
         final fill =
             layered.backgroundColor ?? (on ? clayChosenFill(c) : c.clay);
-        // A tight height (36, or the style's sizes), the width the content's.
-        final box = layered.boxOf(
-          const BoxConstraints.tightFor(height: height),
-        );
+        // A tight height (36 and what its words grow by, or the style's
+        // sizes), the width the content's.
+        final box = layered.boxOf(BoxConstraints.tightFor(height: height));
         final round = (box.maxHeight.isFinite ? box.maxHeight : height) / 2;
         final radius = clayCornerRadius(
           theme,

@@ -378,19 +378,31 @@ class _ScatterPainter extends CustomPainter {
     for (final words in yWords) {
       words.dispose();
     }
-    var lastEdge = double.negativeInfinity;
-    for (final tick in rtl ? d.xTicks.reversed : d.xTicks) {
+    // The x words: every tick's, or every second's, every third's..., the least
+    // even step at which no two touch.
+    final xWords = [
+      for (final tick in d.xTicks)
+        _label(tick.label, labels, d.textDirection, scaler),
+    ];
+    final lefts = [
+      for (final (i, tick) in d.xTicks.indexed)
+        (tick.position - xWords[i].width / 2)
+            .clamp(0.0, math.max(0.0, d.size.width - xWords[i].width))
+            .toDouble(),
+    ];
+    final step = RawScaleTick.labelStep([
+      for (final (i, left) in lefts.indexed) (left, left + xWords[i].width),
+    ], gap: ClaySpacing.small);
+    for (final (i, tick) in d.xTicks.indexed) {
       final x = tick.position.roundToDouble() + 0.5;
       groove(Offset(x, plot.top), Offset(x, plot.bottom), const Offset(1, 0));
-      final words = _label(tick.label, labels, d.textDirection, scaler);
-      final left = (tick.position - words.width / 2)
-          .clamp(0.0, math.max(0.0, d.size.width - words.width))
-          .toDouble();
-      if (left >= lastEdge + ClaySpacing.small) {
-        words.paint(canvas, Offset(left, plot.bottom + ClaySpacing.small));
-        lastEdge = left + words.width;
+      if (i % step == 0) {
+        xWords[i].paint(
+          canvas,
+          Offset(lefts[i], plot.bottom + ClaySpacing.small),
+        );
       }
-      words.dispose();
+      xWords[i].dispose();
     }
     // The ball the keys are on: the pick, or before their first arrow the
     // first ball. Clay's keyboard focus is that ball rising, its rim
