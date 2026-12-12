@@ -92,36 +92,43 @@ class LacquerRulerPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ink = _LacquerDataInk.of(context);
-    final scaler = MediaQuery.textScalerOf(context);
     final words = RawWidgetsLocalizations.of(context);
     final format = valueFormat;
     final label = this.label;
-    // A line of [style] as the engine lays it out.
-    double line(TextStyle style) {
-      final painter = TextPainter(
-        text: TextSpan(text: '0', style: style),
-        textDirection: TextDirection.ltr,
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
-      final height = painter.height;
-      painter.dispose();
-      return height;
-    }
+    // The ticks' numbers, without the unit.
+    final numbers = RawChartValueFormat(fractionDigits: format?.fractionDigits);
+    // The numbers the scale starts with and its last, the widest among them.
+    final ends = {
+      for (var i = 0; i < 4; i++)
+        numbers.format(math.min(max, min + i * majorEvery * step), words),
+      numbers.format(max, words),
+    };
+    Size sizeOf(String text, TextStyle style) =>
+        _LacquerRulerTick._sizeOf(context, text, style);
+    final caption = sizeOf(ends.join(' '), ink.caption).height;
+    // A number at every so many long ticks, so the widest keeps clear of the
+    // next.
+    final widest = ends
+        .map((number) => sizeOf(number, ink.caption).width)
+        .reduce(math.max);
+    final every =
+        ((widest + _LacquerRulerTick._gap) / (ink.tickSpacing * majorEvery))
+            .ceil();
 
     // The scale: the long ticks, their numbers under them and room round them.
-    final scaleHeight =
-        ink.tickLength(major: true) + line(ink.caption) + ink.gap;
+    final scaleHeight = ink.tickLength(major: true) + caption + ink.gap;
+    // The reading's line, in the script the scale is written in.
+    final reading = format == null
+        ? ends.join(' ')
+        : '${format.format(min, words)} ${format.format(max, words)}';
     // Room the look's frame takes round the scale.
     final outset = ink.frameOutset;
     final height =
-        (label == null ? 0 : line(ink.caption)) +
-        line(ink.rulerReading(error: false)) +
+        (label == null ? 0 : sizeOf(label, ink.caption).height) +
+        sizeOf(reading, ink.rulerReading(error: false)).height +
         ink.gap / 2 +
         scaleHeight +
         2 * outset;
-    // The ticks' numbers, without the unit.
-    final numbers = RawChartValueFormat(fractionDigits: format?.fractionDigits);
     return LayoutBuilder(
       builder: (context, box) => SizedBox(
         height: height,
@@ -143,7 +150,10 @@ class LacquerRulerPicker extends StatelessWidget {
             tick: tick,
             ink: ink,
             number: numbers.format(tick.value, words),
-            height: ink.tickLength(major: true) + line(ink.caption),
+            height: ink.tickLength(major: true) + caption,
+            numbered:
+                tick.isMajor &&
+                ((tick.value - min) / (step * majorEvery)).round() % every == 0,
             // Without the fade a number the scale's ends would cut is left out.
             room: ink.rulerFade ? double.infinity : box.maxWidth / 2 - outset,
           ),
@@ -258,6 +268,7 @@ class _LacquerRulerTick extends StatelessWidget {
     required this.tick,
     required this.ink,
     required this.number,
+    required this.numbered,
     required this.height,
     required this.room,
   });
@@ -266,24 +277,42 @@ class _LacquerRulerTick extends StatelessWidget {
   final _LacquerDataInk ink;
   final String number;
 
+  // Whether its number is written: on every long tick while they fit, else on
+  // every second, third...
+  final bool numbered;
+
   // Every tick stands as tall as a numbered one, so all hang from one edge.
   final double height;
 
   // How far from the middle a number may reach.
   final double room;
 
-  bool _fits(BuildContext context) {
-    if (room == double.infinity) return true;
+  // The least room between two numbers.
+  static const double _gap = 8;
+
+  // [text] on one line at the reader's text size, under the page's line
+  // height rules.
+  static Size _sizeOf(BuildContext context, String text, TextStyle style) {
+    final ambient = DefaultTextStyle.of(context);
     final painter = TextPainter(
-      text: TextSpan(text: number, style: ink.caption),
-      textDirection: TextDirection.ltr,
+      text: TextSpan(text: text, style: ambient.style.merge(style)),
+      textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
+      textHeightBehavior:
+          DefaultTextHeightBehavior.maybeOf(context) ??
+          ambient.textHeightBehavior,
     )..layout();
-    final width = painter.width;
+    final size = painter.size;
     painter.dispose();
-    return tick.distance.abs() + width / 2 <= room;
+    return size;
   }
+
+  bool _fits(BuildContext context) =>
+      room == double.infinity ||
+      tick.distance.abs() +
+              (_sizeOf(context, number, ink.caption).width + _gap) / 2 <=
+          room;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -298,8 +327,18 @@ class _LacquerRulerTick extends StatelessWidget {
             distance: tick.distance,
           ),
         ),
-        if (tick.isMajor && _fits(context))
-          Text(number, style: ink.caption, maxLines: 1, softWrap: false),
+        if (numbered && _fits(context))
+          // Past its slot where the number is wider.
+          OverflowBox(
+            maxWidth: double.infinity,
+            fit: OverflowBoxFit.deferToChild,
+            child: Text(
+              number,
+              style: ink.caption,
+              maxLines: 1,
+              softWrap: false,
+            ),
+          ),
       ],
     ),
   );
@@ -531,24 +570,13 @@ class LacquerDialPicker extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: ink.gaugeInner(size),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            dial.label,
-                            style: error
-                                ? ink.rulerReading(error: true)
-                                : ink.readingOf(gauge),
-                            maxLines: 1,
-                          ),
-                          if (label != null)
-                            Text(label, style: ink.caption, maxLines: 1),
-                        ],
-                      ),
-                    ),
+                  child: _LacquerArcWords(
+                    reading: dial.label,
+                    readingStyle: error
+                        ? ink.rulerReading(error: true)
+                        : ink.readingOf(gauge),
+                    label: label,
+                    labelStyle: ink.caption,
                   ),
                 ),
               ),
@@ -627,16 +655,32 @@ class _LacquerDialPainter extends CustomPainter {
     ink.paintGauge(canvas, size, gauge);
     final centre = size.center(Offset.zero);
     final radius = ink.gaugeRadius(size);
-    for (final (value, written) in [
-      (gauge.min, ends.$1),
-      (gauge.max, ends.$2),
+    // Both at one size: large text that would run the two into each other is
+    // drawn as large as fits, each in its half of the box.
+    final texts = [
+      for (final written in [ends.$1, ends.$2])
+        TextPainter(
+          text: TextSpan(text: written, style: ink.figure),
+          textDirection: TextDirection.ltr,
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout(),
+    ];
+    final half = (size.width - ink.gap) / 2;
+    final widest = math.max(texts[0].width, texts[1].width);
+    if (widest > half) {
+      final own = ink.figure.fontSize ?? 14;
+      final fit = TextScaler.linear(scaler.scale(own) / own * half / widest);
+      for (final text in texts) {
+        text
+          ..textScaler = fit
+          ..layout();
+      }
+    }
+    for (final (value, text) in [
+      (gauge.min, texts[0]),
+      (gauge.max, texts[1]),
     ]) {
-      final text = TextPainter(
-        text: TextSpan(text: written, style: ink.figure),
-        textDirection: TextDirection.ltr,
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
       final end =
           centre + RawGaugeDetails.offsetOf(gauge.angleOf(value), radius);
       final at = Offset(
@@ -647,8 +691,9 @@ class _LacquerDialPainter extends CustomPainter {
         ),
         math.min(end.dy + ink.gap, size.height - text.height),
       );
-      text.paint(canvas, at);
-      text.dispose();
+      text
+        ..paint(canvas, at)
+        ..dispose();
     }
     ink.paintKnob(canvas, centre, radius, gauge.valueAngle, states);
   }

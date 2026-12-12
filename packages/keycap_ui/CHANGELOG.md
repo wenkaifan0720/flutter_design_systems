@@ -92,6 +92,12 @@
 - A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
   first, and what still does not fit is cut at the edge.
 - `KeycapHeatmap`: the well round the grid ends at the chart's own edge, where it reached 8 px past it.
+- `KeycapRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole.
+- The label in a `KeycapGauge` and a `KeycapDialPicker` keeps its own size however long it is: it wraps onto a second
+  line or ends in an ellipsis, and the two ends of the scale are written at one size.
+- A `KeycapTag` label wider than its line ends in an ellipsis; it ran past the edge.
+- `KeycapRulerPicker`'s well is drawn inside its own box.
 
 ## 5.1.0
 

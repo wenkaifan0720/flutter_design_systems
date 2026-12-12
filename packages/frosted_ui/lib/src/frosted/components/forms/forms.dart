@@ -369,9 +369,7 @@ class _FrostedTextFieldState extends State<FrostedTextField>
     final line =
         MediaQuery.textScalerOf(context).scale(style.fontSize ?? 16) *
         (style.height ?? 1.2);
-    final room = layers.constraintsOr(
-      t.controlHeights.atDensity(t.density).medium,
-    );
+    final room = layers.constraintsOr(frostedFieldHeight(context));
     final over = multi
         ? ((room.minHeight - line) / 2).clamp(0.0, double.infinity)
         : 0.0;
@@ -1366,7 +1364,7 @@ class _SearchPill extends StatelessWidget {
       if (focused) WidgetState.focused,
       if (error) WidgetState.error,
     }, t);
-    final room = s.constraintsOr(t.controlHeights.atDensity(t.density).medium);
+    final room = s.constraintsOr(frostedFieldHeight(context));
     final height = math.max(
       room.minHeight,
       FrostedBreakpoints.touchTargetOf(context),
@@ -1874,11 +1872,17 @@ class FrostedPickerRow extends StatelessWidget {
     //   border-radius: 14px }  .pick-r .i-chevron-down { 16px; ink-3 }
     // .row-main { gap: 1px }  .row-t { font: 500 16px/1.25 var(--font-t) }
     // .row-s { font: 400 14px/1.3 var(--font-t); color: var(--ink-2) }
+    const inset = FrostedChromeMetrics.pickerInset;
     final well = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: FrostedChromeMetrics.picker),
       child: FrostedWell(
         radius: t.corner(RawCorner.medium, FrostedChromeMetrics.pickerRadius),
-        padding: FrostedChromeMetrics.pickerInset,
+        padding: EdgeInsetsDirectional.fromSTEB(
+          inset.left,
+          inset.top,
+          inset.right,
+          inset.bottom,
+        ).resolve(Directionality.of(context)),
         child: Row(
           spacing: FrostedChromeMetrics.pickerGap,
           children: [
@@ -2635,9 +2639,7 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
           value: frostedPlainText(chosen?.label),
           radius: t.corner(RawCorner.medium, FrostedCorners.r12),
           child: ConstrainedBox(
-            constraints: layers.constraintsOr(
-              t.controlHeights.atDensity(t.density).medium,
-            ),
+            constraints: layers.constraintsOr(frostedFieldHeight(context)),
             child: FrostedWell(
               layers: layers,
               error: fw.hasError || RawInputDecorator.isErrorOf(context),
@@ -2850,9 +2852,7 @@ class FrostedDateField extends StatelessWidget {
       value: day == null ? null : words.shortDate(day),
       radius: t.corner(RawCorner.medium, FrostedCorners.r12),
       child: ConstrainedBox(
-        constraints: layers.constraintsOr(
-          t.controlHeights.atDensity(t.density).medium,
-        ),
+        constraints: layers.constraintsOr(frostedFieldHeight(context)),
         child: FrostedWell(
           layers: layers,
           error: fw.hasError || RawInputDecorator.isErrorOf(context),

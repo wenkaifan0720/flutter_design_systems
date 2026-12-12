@@ -99,6 +99,11 @@
   hover, and no exit follows it) no longer moves or keeps a highlight: a select's option taking the keys, a suggestion
   list's pointer mode.
 - Right to left, a line, area or bar chart's scale stands at the right, where reading starts.
+- `StudioRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole.
+- The label in a `StudioGauge` keeps its own size however long it is: it wraps onto a second line or ends in an
+  ellipsis, and the two ends of the scale are written at one size.
+- `StudioChip` grows with the reader's text, and a label wider than its line ends in an ellipsis; it ran past the edge.
 
 ## 5.1.0
 

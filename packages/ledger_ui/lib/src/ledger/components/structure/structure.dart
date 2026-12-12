@@ -404,11 +404,15 @@ class LedgerMoreLink extends StatelessWidget {
       spacing: LedgerChromeMetrics.linkGap,
       children: [
         // `.head-link`: white-space nowrap.
-        ledgerText(
-          child,
-          upper: true,
-          softWrap: false,
-          style: so.textStyleOver(t.link),
+        Flexible(
+          child: ledgerText(
+            child,
+            upper: true,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+            style: so.textStyleOver(t.link),
+          ),
         ),
         LedgerEndGlyph(
           LucideIcons.chevronRight,

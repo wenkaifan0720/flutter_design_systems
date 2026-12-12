@@ -1637,20 +1637,27 @@ class ClayTag extends StatelessWidget {
                 ),
                 const SizedBox(width: ClaySpacing.tight),
               ],
-              claySlot(
-                label,
-                theme.textTheme.caption
-                    .copyWith(
-                      color: words,
-                      fontWeight: FontWeight.w600,
-                      fontVariations: clayWeight(FontWeight.w600),
-                    )
-                    .merge(layered.textStyle),
-                (w, s) => RawCapCenter(
-                  capHeightFactor: ClayTheme.of(context).capHeightFactor,
-                  child: Text(w, maxLines: 1, style: s),
+              Flexible(
+                child: claySlot(
+                  label,
+                  theme.textTheme.caption
+                      .copyWith(
+                        color: words,
+                        fontWeight: FontWeight.w600,
+                        fontVariations: clayWeight(FontWeight.w600),
+                      )
+                      .merge(layered.textStyle),
+                  (w, s) => RawCapCenter(
+                    capHeightFactor: ClayTheme.of(context).capHeightFactor,
+                    child: Text(
+                      w,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: s,
+                    ),
+                  ),
+                  maxLines: 1,
                 ),
-                maxLines: 1,
               ),
             ],
           ),

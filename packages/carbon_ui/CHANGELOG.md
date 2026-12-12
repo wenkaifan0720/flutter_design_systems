@@ -62,6 +62,10 @@
   over the next.
 - A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
   first, and what still does not fit is cut at the edge.
+- `CarbonRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole.
+- The label in a `CarbonGauge` and a `CarbonDialPicker` keeps its own size however long it is: it wraps onto a second
+  line or ends in an ellipsis.
 
 ## 5.1.0
 

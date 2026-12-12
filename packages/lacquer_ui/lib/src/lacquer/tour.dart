@@ -214,7 +214,6 @@ class _LacquerTourCard extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: width),
       child: LacquerPanel(
-        foot: false,
         child: Padding(
           padding: const EdgeInsets.all(LacquerSpacing.large),
           child: Column(

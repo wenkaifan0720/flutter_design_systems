@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'arc_words.dart';
 import 'cut.dart';
 import 'theme.dart';
 
@@ -170,34 +171,19 @@ class CyberdeckDialPicker extends StatelessWidget {
               Positioned.fill(
                 child: Padding(
                   padding: EdgeInsets.all(size / 2 - radius * 0.62),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            d.label,
-                            maxLines: 1,
-                            style: type.figure.copyWith(
-                              fontFeatures: figures,
-                              color: !enabled
-                                  ? c.textFaint
-                                  : error
-                                  ? c.danger
-                                  : c.text,
-                            ),
-                          ),
-                          if (label case final words?)
-                            Text(
-                              words,
-                              maxLines: 1,
-                              style: type.label.copyWith(
-                                color: enabled ? c.textMuted : c.textFaint,
-                              ),
-                            ),
-                        ],
-                      ),
+                  child: CyberdeckArcWords(
+                    reading: d.label,
+                    readingStyle: type.figure.copyWith(
+                      fontFeatures: figures,
+                      color: !enabled
+                          ? c.textFaint
+                          : error
+                          ? c.danger
+                          : c.text,
+                    ),
+                    label: label,
+                    labelStyle: type.label.copyWith(
+                      color: enabled ? c.textMuted : c.textFaint,
                     ),
                   ),
                 ),

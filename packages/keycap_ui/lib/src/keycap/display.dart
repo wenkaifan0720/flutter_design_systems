@@ -500,13 +500,16 @@ class KeycapTag extends StatelessWidget {
                 ),
                 const SizedBox(width: KeycapSpacing.tight),
               ],
-              keycapText(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: words.copyWith(
-                  color: ink,
-                  fontWeight: layered.textStyle?.fontWeight ?? FontWeight.w500,
+              Flexible(
+                child: keycapText(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: words.copyWith(
+                    color: ink,
+                    fontWeight:
+                        layered.textStyle?.fontWeight ?? FontWeight.w500,
+                  ),
                 ),
               ),
             ],

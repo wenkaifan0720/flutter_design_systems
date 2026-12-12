@@ -65,6 +65,13 @@
   first, and what still does not fit is cut at the edge.
 - `CivicHeatmap`: the figures in its cells read at 4.5 to 1 or better on every step; by night the middle steps held
   dark figures on mid blue.
+- `CivicRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole.
+- The label in a `CivicGauge` and a `CivicDialPicker` keeps its own size however long it is: it wraps onto a second
+  line or ends in an ellipsis.
+- In `CivicTour`'s panel Skip stands on Next's centre line, and on a phone, where Next spans the panel, over its
+  middle.
+- In a right-to-left language the padding of `CivicColorPicker`'s swatches mirrors.
 
 ## 5.1.0
 

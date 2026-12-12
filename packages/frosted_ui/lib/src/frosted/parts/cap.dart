@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../internal/pixel_snap.dart';
+import '../theme.dart';
 
 /// DM Sans' capitals over its em (its OS/2 `sCapHeight` over `unitsPerEm`):
 /// the surface every control's label is set in.
@@ -56,4 +57,15 @@ double frostedGrownHeight(
   final scaled = MediaQuery.textScalerOf(context).scale(size);
   if (scaled <= size) return height;
   return height + (scaled - size) * (style.height ?? 1.25);
+}
+
+/// How tall a field of one line stands at the theme's density: a control's
+/// height, taller by what its words' line gains as the reader's text grows.
+double frostedFieldHeight(BuildContext context) {
+  final t = context.frostedTheme;
+  return frostedGrownHeight(
+    context,
+    t.controlHeights.atDensity(t.density).medium,
+    t.textTheme.bodyLarge.line(19.2),
+  );
 }

@@ -1622,7 +1622,16 @@ class RetroDesktopTag extends StatelessWidget {
               ),
               const SizedBox(width: RetroDesktopSpacing.s4),
             ],
-            RetroDesktopCaps(RetroDesktopSlotText(label)),
+            Flexible(
+              child: RetroDesktopCaps(
+                RetroDesktopSlotText(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
           ],
         ),
       ),

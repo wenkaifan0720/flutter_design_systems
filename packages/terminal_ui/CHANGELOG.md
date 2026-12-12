@@ -89,6 +89,14 @@
   cell, an open block), where it was a dot no bigger than the ones its rules are drawn with.
 - On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
   hover, and no exit follows it) no longer moves or keeps a highlight: a menu's row taking the keys.
+- `TermRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole; a number the ruler's ends would cut is left out.
+- A `TermDialPicker`'s label ends in an ellipsis inside the ring when it is long; it ran over the ring. The value and
+  the ends of its scale stand clear of each other.
+- A `TermTag` or `TermChip` label wider than its line ends in an ellipsis; it ran past the edge.
+- `TermPane`'s frame closes at the foot of its box; with content that was no whole number of lines tall it stopped
+  short of it.
+- `TermSectionHeader`'s `trailing` words take up to half the line and end in an ellipsis; long ones ran past the edge.
 
 ## 5.1.0
 

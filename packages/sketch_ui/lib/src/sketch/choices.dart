@@ -1102,7 +1102,7 @@ class SketchChip extends StatelessWidget {
   });
 
   /// Its text, in the hand on one line (a [Text] takes the label style and
-  /// fades at the line's end).
+  /// ends in an ellipsis).
   final Widget label;
 
   /// Its name to a screen reader; null: [label]'s text.
@@ -1247,8 +1247,8 @@ class SketchChip extends StatelessWidget {
                         if (selected || (icon != null && lead == null))
                           const SizedBox(width: 6),
                         if (lead != null) ...[lead, const SizedBox(width: 6)],
-                        // One line, as Material's chip: a label wider than
-                        // its line fades at the line's end, heard whole.
+                        // One line: a label wider than it ends in an ellipsis,
+                        // heard whole.
                         Flexible(
                           child: RawCapCenter(
                             capHeightFactor:
@@ -1256,8 +1256,7 @@ class SketchChip extends StatelessWidget {
                             child: sketchSlotText(
                               label,
                               maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.fade,
+                              overflow: TextOverflow.ellipsis,
                               style: theme.textTheme.label
                                   .copyWith(
                                     fontSize:

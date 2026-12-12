@@ -18,6 +18,7 @@ import '../../style.dart';
 import '../../parts/styled.dart';
 import '../../parts/corners.dart';
 import '../../parts/state_bleed.dart';
+import '../../parts/title_line.dart';
 
 /// Detail folded under a line (a fee's breakdown, the terms of a transfer):
 /// the [title] in the medium on a line 48 tall with a hairline under it and
@@ -180,6 +181,21 @@ class _LedgerDisclosureState extends State<LedgerDisclosure> {
                 if (open) WidgetState.selected,
               },
             );
+            final note = widget.note;
+            final title = LedgerSurface(
+              style: LedgerSurfaceStyle(
+                foregroundColor:
+                    so.foregroundColor ??
+                    (hot || open ? t.textPrimary : t.textSecondary),
+              ),
+              builder: (context, s, _) => ledgerCapCenter(
+                t.rowTitle,
+                ledgerText(
+                  widget.title,
+                  style: so.textStyleIn(t.rowTitle, s.foregroundColor),
+                ),
+              ),
+            );
             // The hairline drawn over the line's foot, not under it, so the
             // words and the chevron stand on the line's middle.
             return Container(
@@ -213,29 +229,20 @@ class _LedgerDisclosureState extends State<LedgerDisclosure> {
                     spacing: LedgerSpacing.s12,
                     children: [
                       Expanded(
-                        child: LedgerSurface(
-                          style: LedgerSurfaceStyle(
-                            foregroundColor:
-                                so.foregroundColor ??
-                                (hot || open ? t.textPrimary : t.textSecondary),
-                          ),
-                          builder: (context, s, _) => ledgerCapCenter(
-                            t.rowTitle,
-                            ledgerText(
-                              widget.title,
-                              style: so.textStyleIn(
-                                t.rowTitle,
-                                s.foregroundColor,
+                        child: note == null
+                            ? title
+                            : LedgerTitleLine(
+                                gap: LedgerSpacing.s12,
+                                title: title,
+                                end: ledgerCapCenter(
+                                  t.amount,
+                                  ledgerText(
+                                    note,
+                                    style: t.amount.colored(t.textPrimary),
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                        ),
                       ),
-                      if (widget.note case final n?)
-                        ledgerCapCenter(
-                          t.amount,
-                          ledgerText(n, style: t.amount.colored(t.textPrimary)),
-                        ),
                       LedgerRoleGlyph(
                         open ? RawGlyph.expand : RawGlyph.chevronEnd,
                         // A right chevron turns to the reading end in a

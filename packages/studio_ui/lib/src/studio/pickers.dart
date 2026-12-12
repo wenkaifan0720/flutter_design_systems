@@ -2561,7 +2561,15 @@ class StudioChip extends StatelessWidget {
       [style, theme.components.chip],
       {if (selected) WidgetState.selected, if (!enabled) WidgetState.disabled},
     );
-    final faceHeight = rest.heightOf(height);
+    // The key grows with its words.
+    final words = theme.textTheme.secondary.merge(rest.textStyle);
+    final own = math.max(
+      height,
+      MediaQuery.textScalerOf(context).scale(words.fontSize ?? 14) *
+              (words.height ?? 1.2) +
+          2 * StudioSpacing.tight,
+    );
+    final faceHeight = rest.heightOf(own);
     Widget body(Set<WidgetState> states) {
       final layered = RawStyleOf(
         [style, theme.components.chip],
@@ -2598,7 +2606,7 @@ class StudioChip extends StatelessWidget {
       return ConstrainedBox(
         constraints: layered.box(Size.zero),
         child: SizedBox(
-          height: layered.heightOf(height),
+          height: layered.heightOf(own),
           child: AnimatedStudioSurface(
             style: layered,
             states: states,
@@ -2631,19 +2639,22 @@ class StudioChip extends StatelessWidget {
                     ),
                     const SizedBox(width: StudioSpacing.tight),
                   ],
-                  RawCapCenter(
-                    capHeightFactor: theme.capHeightFactor,
-                    child: StudioSlotText(
-                      label,
-                      maxLines: 1,
-                      style: theme.textTheme.secondary
-                          .copyWith(
-                            color: ink,
-                            // One weight latched or not: a latch never
-                            // moves what stands beside it.
-                            fontWeight: FontWeight.w500,
-                          )
-                          .merge(layered.textStyle),
+                  Flexible(
+                    child: RawCapCenter(
+                      capHeightFactor: theme.capHeightFactor,
+                      child: StudioSlotText(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.secondary
+                            .copyWith(
+                              color: ink,
+                              // One weight latched or not: a latch never
+                              // moves what stands beside it.
+                              fontWeight: FontWeight.w500,
+                            )
+                            .merge(layered.textStyle),
+                      ),
                     ),
                   ),
                   if (onDeleted != null) const SizedBox(width: _cross),

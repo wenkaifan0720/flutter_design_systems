@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'ink.dart' show ComicScreen;
+import 'parts/arc_words.dart';
 import 'parts/lettering.dart' show comicDisplayFor;
 import 'theme.dart';
 
@@ -119,9 +120,8 @@ class ComicGauge extends StatelessWidget {
         // The band's ink line on the box's edges, as the column starts.
         final radius = size / 2 - thick / 2 - t.borderWidth() / 2;
         final drop = radius * math.sin(math.pi / 4);
-        final endWidth = thick * 3;
-        // The ends shrink by one measure (the wider's), so neither reads
-        // larger than the other.
+        // The ends take their own width, up to half the gauge's each; past it
+        // both shrink by one measure (the wider's), so neither reads larger.
         var endText = 0.0;
         for (final end in [min, max]) {
           final painter = TextPainter(
@@ -133,6 +133,10 @@ class ComicGauge extends StatelessWidget {
           endText = math.max(endText, painter.width.ceilToDouble());
           painter.dispose();
         }
+        final endWidth = math.min(
+          math.max(thick * 3, endText),
+          (size - _endGap) / 2,
+        );
         final endInset = math.max(0.0, size / 2 - drop - endWidth / 2);
         return FittedBox(
           fit: BoxFit.scaleDown,
@@ -168,34 +172,21 @@ class ComicGauge extends StatelessWidget {
                         alignment: Alignment.topCenter,
                         child: SizedBox(
                           height: radius * 0.9,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
+                          child: ComicArcWords(
+                            reading: d.valueLabel,
+                            readingStyle:
+                                comicDisplayFor(
                                   d.valueLabel,
-                                  maxLines: 1,
-                                  style:
-                                      comicDisplayFor(
-                                        d.valueLabel,
-                                        type.section,
-                                      ).copyWith(
-                                        color: c.text,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
+                                  type.section,
+                                ).copyWith(
+                                  color: c.text,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
                                 ),
-                                if (label case final words?)
-                                  Text(
-                                    words,
-                                    maxLines: 1,
-                                    style: type.label.copyWith(
-                                      color: c.textSecondary,
-                                    ),
-                                  ),
-                              ],
+                            label: label,
+                            labelStyle: type.label.copyWith(
+                              color: c.textSecondary,
                             ),
                           ),
                         ),
@@ -379,3 +370,6 @@ class _GaugePainter extends CustomPainter {
       old.dpr != dpr ||
       old.edge != edge;
 }
+
+// The least room between the scale's two ends.
+const double _endGap = 4;

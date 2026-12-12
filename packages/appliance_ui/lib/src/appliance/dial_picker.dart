@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'material.dart';
+import 'shared/arc_words.dart';
 import 'shared/control_light.dart';
 import 'shared/window.dart';
 import 'theme.dart';
@@ -138,9 +139,11 @@ class ApplianceDialPicker extends StatelessWidget {
           return Positioned(
             left: x.dx - width / 2,
             top: x.dy + _cap / 2 + ApplianceSpacing.tight,
+            bottom: 0,
             width: width,
             child: FittedBox(
               fit: BoxFit.scaleDown,
+              alignment: Alignment.topCenter,
               child: Text(written(v), maxLines: 1, style: quiet),
             ),
           );
@@ -169,34 +172,19 @@ class ApplianceDialPicker extends StatelessWidget {
               Positioned.fill(
                 child: Padding(
                   padding: EdgeInsets.all(size / 2 - radius * 0.62),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            d.label,
-                            maxLines: 1,
-                            style: type.display.copyWith(
-                              fontFeatures: figures,
-                              color: !enabled
-                                  ? c.textDisabled
-                                  : error
-                                  ? c.danger
-                                  : c.text,
-                            ),
-                          ),
-                          if (label case final words?)
-                            Text(
-                              words,
-                              maxLines: 1,
-                              style: type.label.copyWith(
-                                color: enabled ? c.textMuted : c.textDisabled,
-                              ),
-                            ),
-                        ],
-                      ),
+                  child: ApplianceArcWords(
+                    reading: d.label,
+                    readingStyle: type.display.copyWith(
+                      fontFeatures: figures,
+                      color: !enabled
+                          ? c.textDisabled
+                          : error
+                          ? c.danger
+                          : c.text,
+                    ),
+                    label: label,
+                    labelStyle: type.label.copyWith(
+                      color: enabled ? c.textMuted : c.textDisabled,
                     ),
                   ),
                 ),

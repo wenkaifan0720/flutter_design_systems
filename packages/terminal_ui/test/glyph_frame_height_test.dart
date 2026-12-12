@@ -91,12 +91,17 @@ void main() {
         expect(buttonText.height, greaterThan(line * 1.5));
         expect(buttonText.bottom, lessThanOrEqualTo(content.bottom + 0.5));
 
-        // The trailing words stay on the title row or occupy the last row.
+        // The trailing words stay on the title row or occupy the last row: the
+        // pane's last whole line, under the content and what is left of its
+        // own last line.
         final moved = scale == 2;
-        expect(label.top, closeTo(moved ? content.bottom : title.top, 0.5));
+        final pane = tester.getRect(find.byType(TermPane));
+        expect(label.top, closeTo(moved ? pane.bottom - line : title.top, 0.5));
+        if (moved) {
+          expect(label.top, inInclusiveRange(content.bottom, pane.bottom));
+        }
 
         // Find the actual border ink in the columns before a bottom label.
-        // The outer snap can reserve more space than the painted child.
         final origin = tester.getTopLeft(find.byKey(shot));
         final edgeRows = (await tester.runAsync(() async {
           final boundary =

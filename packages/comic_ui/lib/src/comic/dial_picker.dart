@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'knobs.dart' show ComicSpace;
+import 'parts/arc_words.dart';
 import 'parts/lettering.dart' show comicDisplayFor;
 import 'theme.dart';
 
@@ -137,10 +138,11 @@ class ComicDialPicker extends StatelessWidget {
               left: left ? 0 : null,
               right: left ? null : 0,
               top: x.dy + _knob / 2 + ComicSpace.tight,
+              bottom: 0,
               width: width,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                alignment: left ? Alignment.centerLeft : Alignment.centerRight,
+                alignment: left ? Alignment.topLeft : Alignment.topRight,
                 child: Text(written(v), maxLines: 1, style: quiet),
               ),
             );
@@ -155,30 +157,19 @@ class ComicDialPicker extends StatelessWidget {
                 Positioned.fill(
                   child: Padding(
                     padding: EdgeInsets.all(size / 2 - radius * 0.62),
-                    child: Center(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              d.label,
-                              maxLines: 1,
-                              style: comicDisplayFor(d.label, t.type.section)
-                                  .tabular
-                                  .copyWith(
-                                    color: !enabled
-                                        ? c.textSecondary
-                                        : error
-                                        ? c.tones.danger
-                                        : c.text,
-                                  ),
-                            ),
-                            if (label case final words?)
-                              Text(words, maxLines: 1, style: quiet),
-                          ],
-                        ),
-                      ),
+                    child: ComicArcWords(
+                      reading: d.label,
+                      readingStyle: comicDisplayFor(d.label, t.type.section)
+                          .tabular
+                          .copyWith(
+                            color: !enabled
+                                ? c.textSecondary
+                                : error
+                                ? c.tones.danger
+                                : c.text,
+                          ),
+                      label: label,
+                      labelStyle: quiet,
                     ),
                   ),
                 ),

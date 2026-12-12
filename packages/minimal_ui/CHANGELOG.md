@@ -88,6 +88,10 @@
 - A pie's key wraps a long name and grows its shares with the reader's text, where it cut both.
 - On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
   hover, and no exit follows it) no longer moves or keeps a highlight: a rating's hover after a press.
+- `MinimalRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole.
+- The label in a `MinimalGauge` and a `MinimalDialPicker` keeps its own size however long it is: it wraps onto a second
+  line or ends in an ellipsis, and the two ends of the scale are written at one size.
 
 ## 5.1.0
 

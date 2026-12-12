@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -492,6 +493,37 @@ class PixelRulerPicker extends StatelessWidget {
     final caption = theme.textTheme.caption;
     final figures = _lineArt(context, caption, 0, 8);
     final scaleArt = 4 + 10 + 2 + figures + 3;
+    final words = RawWidgetsLocalizations.of(context);
+    String written(double v) =>
+        format?.call(v, words) ?? words.formatDecimal(v);
+    // A number's width in whole art pixels, the room to the next with it.
+    int wide(String number) {
+      final line = TextPainter(
+        text: TextSpan(text: number, style: caption),
+        textDirection: Directionality.of(context),
+        maxLines: 1,
+      )..layout();
+      final art = grid.ceil(line.width) + 4;
+      line.dispose();
+      return art;
+    }
+
+    // A number at every so many long ticks, so the widest of the first four
+    // and the last keeps clear of the next.
+    final widest = [
+      for (var i = 0; i < 4; i++)
+        wide(written(math.min(max, min + i * majorEvery * step))),
+      wide(written(max)),
+    ].reduce(math.max);
+    final every = (widest / (4 * majorEvery)).ceil();
+    bool numbered(RawRulerTickDetails tick) =>
+        tick.isMajor &&
+        ((tick.value - min) / (step * majorEvery)).round() % every == 0;
+    // Half the scale's length, as laid out: a number its ends would cut is
+    // left out.
+    var room = double.infinity;
+    bool whole(RawRulerTickDetails tick) =>
+        tick.distance.abs() + grid.art(wide(tick.label)) / 2 <= room;
     return RawRulerPicker(
       value: value,
       onChanged: onChanged,
@@ -520,13 +552,18 @@ class PixelRulerPicker extends StatelessWidget {
                   painter: (canvas) => canvas.rect(0, 0, 1, canvas.height, ink),
                 ),
               ),
-              if (tick.isMajor) ...[
+              if (numbered(tick) && whole(tick)) ...[
                 const PixelGapY(2),
-                pixelLabel(
-                  Text(tick.label),
-                  style: caption,
-                  color: enabled ? c.textMuted : c.textFaint,
-                  alignment: AlignmentDirectional.center,
+                // A number wider than its tick's slot stands past it whole.
+                OverflowBox(
+                  maxWidth: double.infinity,
+                  fit: OverflowBoxFit.deferToChild,
+                  child: pixelLabel(
+                    Text(tick.label),
+                    style: caption,
+                    color: enabled ? c.textMuted : c.textFaint,
+                    alignment: AlignmentDirectional.center,
+                  ),
                 ),
               ],
             ],
@@ -565,7 +602,14 @@ class PixelRulerPicker extends StatelessWidget {
                     height: grid.art(scaleArt),
                     child: Stack(
                       children: [
-                        Positioned.fill(child: scale),
+                        Positioned.fill(
+                          child: LayoutBuilder(
+                            builder: (context, box) {
+                              room = box.maxWidth / 2;
+                              return scale;
+                            },
+                          ),
+                        ),
                         Positioned.fill(
                           child: IgnorePointer(
                             child: PixelPaint(

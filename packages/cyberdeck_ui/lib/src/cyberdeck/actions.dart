@@ -722,17 +722,19 @@ class CyberdeckLink extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      cyberdeckText(
-                        context,
-                        label,
-                        style: cyberdeckTextOf(
-                          theme.textTheme.body.copyWith(
-                            color: ink,
-                            fontWeight: FontWeight.w600,
-                            decoration: TextDecoration.underline,
-                            decorationColor: ink,
+                      Flexible(
+                        child: cyberdeckText(
+                          context,
+                          label,
+                          style: cyberdeckTextOf(
+                            theme.textTheme.body.copyWith(
+                              color: ink,
+                              fontWeight: FontWeight.w600,
+                              decoration: TextDecoration.underline,
+                              decorationColor: ink,
+                            ),
+                            layered.textStyle,
                           ),
-                          layered.textStyle,
                         ),
                       ),
                       if (icon case final glyph?) ...[

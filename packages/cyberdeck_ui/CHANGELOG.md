@@ -63,6 +63,11 @@
   first, and what still does not fit is cut at the edge. The words along the axes of a line, area or bar chart follow
   the reader's text size.
 - A chart's values and `CyberdeckAvatarGroup`'s overflow count stand in the reader's digits.
+- `CyberdeckRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no
+  two numbers meet, and draws each one whole; a number the ruler's ends would cut is left out.
+- The label in a `CyberdeckGauge` and a `CyberdeckDialPicker` keeps its own size however long it is: it wraps onto a
+  second line or ends in an ellipsis.
+- A `CyberdeckLink` wider than its line wraps; it ran past the edge.
 
 ## 5.1.0
 

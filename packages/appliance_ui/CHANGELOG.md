@@ -76,6 +76,11 @@
   from the first load.
 - A chart in a box too small for it, down to one of no size, no longer throws or overflows: its plot gets shorter
   first, and what still does not fit is cut at the edge.
+- `ApplianceRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no
+  two numbers meet, and draws each one whole.
+- The label in an `ApplianceGauge` and an `ApplianceDialPicker` keeps its own size however long it is: it wraps onto a
+  second line or ends in an ellipsis.
+- An `ApplianceChip` label wider than its line ends in an ellipsis; it ran past the edge.
 
 ## 5.1.0
 

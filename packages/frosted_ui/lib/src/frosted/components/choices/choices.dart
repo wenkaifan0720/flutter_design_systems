@@ -645,16 +645,19 @@ class FrostedChip extends StatelessWidget {
                     data: IconThemeData(size: s.iconSize ?? 14, color: ink),
                     child: lead,
                   ),
-                frostedText(
-                  context,
-                  label,
-                  s.resolveTextStyle(
-                    on
-                        ? t.textTheme.labelSmall.semibold.c(ink)
-                        : t.textTheme.labelSmall.c(ink),
+                Flexible(
+                  child: frostedText(
+                    context,
+                    label,
+                    s.resolveTextStyle(
+                      on
+                          ? t.textTheme.labelSmall.semibold.c(ink)
+                          : t.textTheme.labelSmall.c(ink),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    cap: true,
                   ),
-                  maxLines: 1,
-                  cap: true,
                 ),
                 // Its node spans the lane the chip stands in, as its tap
                 // does.

@@ -114,7 +114,7 @@ class FrostedNavigationDrawer extends StatelessWidget {
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
             FrostedChromeMetrics.sideStart,
             FrostedChromeMetrics.sideTop,
             FrostedChromeMetrics.sideEnd + FrostedChromeMetrics.outline,

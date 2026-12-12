@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'arc_words.dart';
 import 'shared/volume.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -138,9 +139,11 @@ class ClayDialPicker extends StatelessWidget {
           return Positioned(
             left: at.dx - width / 2,
             top: at.dy + _ball / 2 + 2,
+            bottom: 0,
             width: width,
             child: FittedBox(
               fit: BoxFit.scaleDown,
+              alignment: Alignment.topCenter,
               child: Text(written(v), maxLines: 1, style: quiet),
             ),
           );
@@ -165,38 +168,19 @@ class ClayDialPicker extends StatelessWidget {
               Positioned.fill(
                 child: Padding(
                   padding: EdgeInsets.all(size / 2 - radius * 0.62),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            d.label,
-                            maxLines: 1,
-                            style: type.headline.copyWith(
-                              color: !enabled
-                                  ? c.textDisabled
-                                  : error
-                                  ? c.dangerText
-                                  : c.text,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                          if (label case final words?)
-                            Text(
-                              words,
-                              maxLines: 1,
-                              style: type.secondary.copyWith(
-                                color: enabled
-                                    ? c.textSecondary
-                                    : c.textDisabled,
-                              ),
-                            ),
-                        ],
-                      ),
+                  child: ClayArcWords(
+                    reading: d.label,
+                    readingStyle: type.headline.copyWith(
+                      color: !enabled
+                          ? c.textDisabled
+                          : error
+                          ? c.dangerText
+                          : c.text,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                    label: label,
+                    labelStyle: type.secondary.copyWith(
+                      color: enabled ? c.textSecondary : c.textDisabled,
                     ),
                   ),
                 ),

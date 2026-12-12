@@ -73,6 +73,11 @@
 - On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
   hover, and no exit follows it) no longer moves or keeps a highlight: a menu's reached row, a page indicator's
   hovered dot.
+- `ComicRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole; a number the ruler's ends would cut is left out.
+- The label in a `ComicGauge` and a `ComicDialPicker` keeps its own size however long it is: it wraps onto a second
+  line or ends in an ellipsis.
+- In a right-to-left language the indent of a quiet `ComicKvRow` mirrors.
 
 ## 5.1.0
 

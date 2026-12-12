@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../internal/arc_words.dart';
 import '../../parts/key_focus.dart';
 import '../../parts/well.dart';
 import '../../theme.dart';
@@ -182,38 +183,21 @@ class Fluent2DialPicker extends StatelessWidget {
                 // inside the arc.
                 Positioned.fill(
                   child: Padding(
-                    padding: EdgeInsets.all(reach + _rail + t.spacing.l),
-                    child: Center(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              d.label,
-                              maxLines: 1,
-                              style: t.title2
-                                  .figuresIn(t)
-                                  .c(
-                                    !enabled
-                                        ? c.neutralForegroundDisabled
-                                        : error
-                                        ? danger
-                                        : t.textPrimary,
-                                  ),
-                            ),
-                            if (label case final words?)
-                              Text(
-                                words,
-                                maxLines: 1,
-                                style: t.body1.c(
-                                  enabled
-                                      ? t.textSecondary
-                                      : c.neutralForegroundDisabled,
-                                ),
-                              ),
-                          ],
-                        ),
+                    padding: EdgeInsets.all(reach + _rail + t.spacing.xl),
+                    child: Fluent2ArcWords(
+                      reading: d.label,
+                      readingStyle: t.title2
+                          .figuresIn(t)
+                          .c(
+                            !enabled
+                                ? c.neutralForegroundDisabled
+                                : error
+                                ? danger
+                                : t.textPrimary,
+                          ),
+                      label: label,
+                      labelStyle: t.body1.c(
+                        enabled ? t.textSecondary : c.neutralForegroundDisabled,
                       ),
                     ),
                   ),

@@ -85,6 +85,8 @@
 - On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
   hover, and no exit follows it) no longer moves or keeps a highlight: a menu's raised row, the menu's pointer mode
   and a date picker's pointer mode.
+- `NeumorphicRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no
+  two numbers meet, and draws each one whole.
 
 ## 5.1.0
 
