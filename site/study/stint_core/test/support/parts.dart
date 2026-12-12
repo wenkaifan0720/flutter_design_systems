@@ -133,10 +133,14 @@ void checkParts({
           ('time', own.addEntry),
           ('tasks', own.filters),
           ('tasks', own.select),
+          if (has(Without.tour)) ('today', own.takeTour),
         ]) {
           await open(tester, 'page=$page$options', width: width);
           await tap(tester, starting(label));
           fits(tester, label);
+          if (label == own.takeTour) {
+            expect(words(tester), contains(own.tour.first.$1));
+          }
         }
       });
       if (has(Without.report)) {
@@ -146,6 +150,70 @@ void checkParts({
         });
       }
     }
+  }
+
+  for (final language in ['ar', 'ja']) {
+    testWidgets('nothing is said in English in $language', (tester) async {
+      final own = StintWords(
+        StintLaunch.fromUri(Uri.parse('?lang=$language')).language,
+      );
+      // Names that stay as they are: the app's, a task's number, a language's
+      // own and a key's.
+      final names = RegExp(
+        r'\b(Stint|ST-\d+|ID|English|Deutsch|Control|Command|Ctrl|Cmd)\b',
+        caseSensitive: false,
+      );
+      // This test listens. The test font draws Arabic an em wide, so rows that
+      // fit in an edition's own fonts overflow here; the tests above measure.
+      final report = FlutterError.onError;
+      FlutterError.onError = (details) {
+        if (!'${details.exception}'.contains('overflowed')) {
+          report?.call(details);
+        }
+      };
+      final english = <String>{};
+      void hear() => english.addAll(
+        RegExp('.*[A-Za-z]{2,}.*')
+            .allMatches(words(tester).replaceAll(names, ''))
+            .map((line) => line[0]!),
+      );
+      for (final width in [390.0, 1440.0]) {
+        for (final page in [
+          'today',
+          'tasks',
+          'detail',
+          'comments',
+          'time',
+          if (has(Without.report)) 'report',
+          'settings',
+        ]) {
+          await open(tester, 'page=$page&lang=$language', width: width);
+          hear();
+        }
+        for (final (page, label) in [
+          ('time', own.addEntry),
+          ('tasks', own.filters),
+          ('tasks', own.select),
+          if (has(Without.tour)) ('today', own.takeTour),
+        ]) {
+          await open(tester, 'page=$page&lang=$language', width: width);
+          await tap(tester, starting(label));
+          hear();
+        }
+      }
+      if (has(Without.tour)) {
+        // The command palette.
+        await open(tester, 'page=settings&lang=$language', width: 1440);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await tester.pumpAndSettle();
+        expect(words(tester), contains(own.takeTour));
+        hear();
+      }
+      FlutterError.onError = report;
+      expect(english, isEmpty);
+    });
   }
 
   testWidgets('the timesheet and the report hold with no work logged', (

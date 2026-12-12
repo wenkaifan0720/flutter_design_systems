@@ -472,11 +472,16 @@ async function run(browser, edition, width) {
             const inner = fresh.find(v => v.role !== 'textbox') ?? fresh[0];
             if (inner) {
               const target = await reveal(inner, true);
-              const inside = !target.why && await respond(target, await read());
+              // Pressed once more when nothing came of it, as the control that opened it is.
+              const inside = !target.why &&
+                (await respond(target, await read()) ?? await respond(target, await read()));
               entry.inner = describe(inner);
               if (!inside) {
                 entry.result = 'failed';
-                entry.detail = 'opened, but ' + describe(inner) + ' inside it did not respond';
+                entry.detail = 'opened, but ' + describe(inner) + ' inside it ' +
+                  (target.why ? 'could not be reached: ' + target.why : 'did not respond');
+                // As it stands, before it is closed again.
+                await shoot(entry);
               }
             }
           }

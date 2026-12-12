@@ -176,6 +176,8 @@ extension _HoursAndSettings on _ServiceState {
           CivicEmptyState(title: Text(w.noEntries))
         else
           CivicAccordion(
+            showAllLabel: w.showAllDays,
+            hideAllLabel: w.hideAllDays,
             expanded: {
               for (final (i, day) in days.indexed)
                 if (open.contains(day)) i,

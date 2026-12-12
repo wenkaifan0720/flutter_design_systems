@@ -442,6 +442,17 @@ class StintWords {
   String get addEntry =>
       _w('Add entry', 'إضافة تسجيل', '記録を追加', 'Eintrag hinzufügen');
   String get date => _w('Date', 'التاريخ', '日付', 'Datum');
+  String get timeOfDay => _w('Time', 'الوقت', '時刻', 'Uhrzeit');
+
+  /// The timesheet's links that unfold every day, and fold them again.
+  String get showAllDays =>
+      _w('Show all days', 'عرض كل الأيام', 'すべての日を表示', 'Alle Tage anzeigen');
+  String get hideAllDays => _w(
+    'Hide all days',
+    'إخفاء كل الأيام',
+    'すべての日を閉じる',
+    'Alle Tage ausblenden',
+  );
   String get start => _w('Start time', 'وقت البدء', '開始時刻', 'Startzeit');
   String get end => _w('End time', 'وقت الانتهاء', '終了時刻', 'Endzeit');
   String get note => _w('Work note', 'ملاحظة العمل', '作業メモ', 'Arbeitsnotiz');
@@ -916,6 +927,10 @@ class StintWords {
   String get writeComment =>
       _w('Write a comment', 'اكتب تعليقًا', 'コメントを書く', 'Kommentar schreiben');
   String get send => _w('Send', 'إرسال', '送信', 'Senden');
+
+  /// Who wrote a comment of the reader's own, and that it was read.
+  String get you => _w('You', 'أنت', 'あなた', 'Du');
+  String get read => _w('Read', 'تمت القراءة', '既読', 'Gelesen');
   String get noComments => _w(
     'No comments on this task yet.',
     'لا تعليقات على هذه المهمة بعد.',

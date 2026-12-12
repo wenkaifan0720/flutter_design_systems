@@ -106,12 +106,15 @@ class _WorkspaceState extends State<_Workspace> {
     '${w.commands}  ${shortcut(LogicalKeyboardKey.keyK)}',
     palette,
   );
-  Widget _personAvatar(Person person, {double size = 32}) => Fluent2Avatar(
-    name: person.name.$1,
-    initials: fluent2Initials(w.text(person.name)),
-    semanticLabel: w.text(person.name),
-    color: Fluent2AvatarColor.colorful,
-    size: size,
+
+  /// [person]'s picture, silent: their name is always read beside it.
+  Widget _personAvatar(Person person, {double size = 32}) => ExcludeSemantics(
+    child: Fluent2Avatar(
+      name: person.name.$1,
+      initials: fluent2Initials(w.text(person.name)),
+      color: Fluent2AvatarColor.colorful,
+      size: size,
+    ),
   );
   Future<void> takeTour() async {
     await go(Place.today);

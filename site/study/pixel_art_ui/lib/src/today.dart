@@ -8,7 +8,7 @@ extension _Today on _WorkspaceState {
   /// The separator inside a list or timer meta line. At large text such a
   /// line wraps anyway, so its two parts take a line each rather than one
   /// breaking at the separator.
-  String get _metaSep => em >= 1.2 ? '\n' : _sep;
+  String get _metaSep => large ? '\n' : _sep;
 
   Widget today() => screen(
     w.today,
@@ -26,7 +26,7 @@ extension _Today on _WorkspaceState {
     final col = wide ? (width - 8) ~/ 4 * 2 : width;
     // Each activity time keeps its own line wherever a subtitle and its time
     // would not share one: at large text, and in a narrow column.
-    final timeSeparator = em >= 1.2 || col / em < 165 ? '\n' : _sep;
+    final timeSeparator = large || col / em < 165 ? '\n' : _sep;
     final tasks = c.todayTasks;
     final plan = _Group(
       key: const ValueKey('today-plan'),
@@ -458,7 +458,7 @@ extension _Today on _WorkspaceState {
           children: [
             // Two readings of one row; at large text in a phone's column
             // each takes the row, so neither label is cut.
-            if (em >= 1.2 && width / em < 150)
+            if (large && width / em < 150)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [open, const PixelGapY(4), logged],

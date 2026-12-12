@@ -29,6 +29,8 @@ class _ArabicGlass extends FrostedLocalizationsEn {
   @override
   String get done => w.done;
   @override
+  String get send => w.send;
+  @override
   String get tryAgain => 'إعادة المحاولة';
   @override
   String get sections => 'الأقسام';
@@ -87,6 +89,8 @@ class _JapaneseGlass extends FrostedLocalizationsEn {
   @override
   String get done => words.done;
   @override
+  String get send => words.send;
+  @override
   String get filters => words.filters;
   @override
   bool get alwaysUse24HourFormat => true;
@@ -143,6 +147,8 @@ class _GermanGlass extends FrostedLocalizationsEn {
   static const words = StintWords(StintLanguage.de);
   @override
   String get done => words.done;
+  @override
+  String get send => words.send;
   @override
   String get filters => words.filters;
   @override

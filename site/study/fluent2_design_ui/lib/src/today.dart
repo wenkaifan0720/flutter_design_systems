@@ -247,11 +247,9 @@ extension _Today on _WorkspaceState {
               spacing: 12,
               children: [
                 if (effectiveWidth >= 250)
-                  ExcludeSemantics(
-                    child: _personAvatar(
-                      team.firstWhere((p) => p.id == 'maya'),
-                      size: 44,
-                    ),
+                  _personAvatar(
+                    team.firstWhere((p) => p.id == 'maya'),
+                    size: 44,
                   ),
                 Expanded(
                   child: Column(

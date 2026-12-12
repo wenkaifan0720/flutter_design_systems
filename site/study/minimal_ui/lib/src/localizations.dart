@@ -21,6 +21,12 @@ class _StintControls extends MinimalLocalizationsEn {
   @override
   String get done => shared.doneButtonLabel;
   @override
+  String get sendMessage => words.send;
+  @override
+  String get date => words.date;
+  @override
+  String get time => words.timeOfDay;
+  @override
   List<String> get weekdays => words.weekdayNames;
   @override
   String relativeDay(int days) => words.relativeDay(days);

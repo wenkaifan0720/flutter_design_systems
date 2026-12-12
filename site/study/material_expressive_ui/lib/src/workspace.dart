@@ -534,6 +534,12 @@ class _WorkspaceState extends State<_Workspace> {
           style: theme.type.labelSmallEmphasized,
           slot: widthPerDay,
         );
+        // Large text can outgrow a column even so: then a row for each day.
+        final rows = readings.labels.any(
+          (reading) =>
+              textWidth(ctx, reading, theme.type.labelSmallEmphasized) >
+              widthPerDay,
+        );
         return Semantics(
           image: true,
           excludeSemantics: true,
@@ -543,55 +549,106 @@ class _WorkspaceState extends State<_Workspace> {
             for (final i in logicalDays)
               '${w.weekdayNames[i]} ${w.duration(minutes[i])}',
           ].join(', '),
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 5,
-              children: [
-                if (readings.compact)
-                  Text(
-                    w.logged,
-                    textDirection: direction,
-                    style: theme.type.labelSmall.copyWith(
-                      color: ink.onSurfaceVariant,
-                    ),
-                  ),
-                Row(
-                  children: [
-                    for (final day in physicalDays)
-                      Expanded(
-                        child: Text(
-                          readings.labels[day],
-                          maxLines: 1,
-                          softWrap: false,
+          child: rows
+              ? _DayRows(words: w, week: week, minutes: minutes)
+              : Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 5,
+                    children: [
+                      if (readings.compact)
+                        Text(
+                          w.logged,
                           textDirection: direction,
-                          textAlign: TextAlign.center,
-                          style: theme.type.labelSmallEmphasized.copyWith(
-                            color: ink.onSurface,
+                          style: theme.type.labelSmall.copyWith(
+                            color: ink.onSurfaceVariant,
                           ),
                         ),
+                      Row(
+                        children: [
+                          for (final day in physicalDays)
+                            Expanded(
+                              child: Text(
+                                readings.labels[day],
+                                maxLines: 1,
+                                softWrap: false,
+                                textDirection: direction,
+                                textAlign: TextAlign.center,
+                                style: theme.type.labelSmallEmphasized.copyWith(
+                                  color: ink.onSurface,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
-                  ],
-                ),
-                // No tooltip: each day's reading stands over its bar, and
-                // the chart's own would write it as a decimal (2.8).
-                ExpressiveBarChart(
-                  aspectRatio: (box.maxWidth / height).clamp(1.4, 10.0),
-                  highlight: week == mondayOf(studyToday) ? todayIndex : null,
-                  points: [
-                    for (final i in physicalDays)
-                      ExpressiveChartPoint(
-                        compact ? w.weekdayLetters[i] : labels[i],
-                        minutes[i] / 60,
+                      // No tooltip: each day's reading stands over its bar, and
+                      // the chart's own would write it as a decimal (2.8).
+                      ExpressiveBarChart(
+                        aspectRatio: (box.maxWidth / height).clamp(1.4, 10.0),
+                        highlight: week == mondayOf(studyToday)
+                            ? todayIndex
+                            : null,
+                        points: [
+                          for (final i in physicalDays)
+                            ExpressiveChartPoint(
+                              compact ? w.weekdayLetters[i] : labels[i],
+                              minutes[i] / 60,
+                            ),
+                        ],
                       ),
-                  ],
+                    ],
+                  ),
                 ),
-              ],
-            ),
-          ),
         );
       },
+    );
+  }
+}
+
+/// A week as a row for each day, its length beside its bar: what a phone
+/// shows at a text size the columns have no room for.
+class _DayRows extends StatelessWidget {
+  const _DayRows({
+    required this.words,
+    required this.week,
+    required this.minutes,
+  });
+  final StintWords words;
+  final DateTime week;
+  final List<int> minutes;
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.expressiveTheme;
+    final name = theme.type.labelSmall.copyWith(
+      color: theme.colors.onSurfaceVariant,
+    );
+    final length = theme.type.labelSmallEmphasized.copyWith(
+      color: theme.colors.onSurface,
+    );
+    final peak = minutes.fold(1, math.max);
+    return Table(
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      columnWidths: const {
+        0: IntrinsicColumnWidth(),
+        2: IntrinsicColumnWidth(),
+      },
+      children: [
+        for (final (i, n) in minutes.indexed)
+          TableRow(
+            children: [
+              Text(words.weekdayShort(addDays(week, i)), style: name),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: ExpressiveSpacing.s8,
+                  vertical: ExpressiveSpacing.s4,
+                ),
+                child: ExpressiveLinearProgressIndicator(value: n / peak),
+              ),
+              Text(words.duration(n), style: length, textAlign: TextAlign.end),
+            ],
+          ),
+      ],
     );
   }
 }

@@ -15,7 +15,7 @@ extension _Report on _WorkspaceState {
               _stats([..._weekStats(), ?estimate]),
               const PixelGapY(8),
               StintColumns(
-                minWidth: 300,
+                minWidth: 300 * em,
                 spacing: grid.art(8),
                 children: [hours, _estimateChart(height: 132)],
               ),
@@ -32,7 +32,7 @@ extension _Report on _WorkspaceState {
   }
 
   Widget _stats(List<Widget> stats) =>
-      StintColumns(minWidth: 150, spacing: grid.art(8), children: stats);
+      StintColumns(minWidth: 150 * em, spacing: grid.art(8), children: stats);
 
   List<PixelStat> _weekStats() {
     final (:total, :change, :average, :days) = c.weekReview;
@@ -115,16 +115,16 @@ extension _Report on _WorkspaceState {
         PixelScatterChart(
           semanticLabel: w.estimateAndActual,
           semanticSummary: c.estimateSpoken,
-          formatX: (minutes) => w.duration(minutes.round()),
+          formatX: (hours) => w.duration((hours * 60).round()),
           height: height,
           series: [
             for (final s in c.estimateSeries)
               PixelScatterSeries(s.label, [
                 for (final p in s.points)
-                  if (p.y case final y?) (p.x, y),
+                  if (p.y case final y?) (p.x / 60, y / 60),
               ]),
           ],
-          valueFormat: w.minutesFormat,
+          valueFormat: w.hoursFormat,
         ),
       ],
     ]);

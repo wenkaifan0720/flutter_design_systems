@@ -25,6 +25,8 @@ class _ArabicPlasterWords extends NeumorphicLocalizationsEn {
   const _ArabicPlasterWords() : super(localeName: 'ar');
   static const words = StintWords(StintLanguage.ar);
   @override
+  String get done => words.done;
+  @override
   List<String> get months => words.monthNames;
   @override
   List<String> get weekdaysShort => const ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح'];
@@ -122,6 +124,8 @@ class _JapanesePlasterWords extends NeumorphicLocalizationsEn {
   const _JapanesePlasterWords() : super(localeName: 'ja');
   static const words = StintWords(StintLanguage.ja);
   @override
+  String get done => words.done;
+  @override
   List<String> get months => words.monthNames;
   @override
   List<String> get weekdaysShort => words.weekdayNames;
@@ -218,6 +222,8 @@ class _JapanesePlasterWords extends NeumorphicLocalizationsEn {
 class _GermanPlasterWords extends NeumorphicLocalizationsEn {
   const _GermanPlasterWords() : super(localeName: 'de');
   static const words = StintWords(StintLanguage.de);
+  @override
+  String get done => words.done;
   @override
   List<String> get months => words.monthNames;
   @override

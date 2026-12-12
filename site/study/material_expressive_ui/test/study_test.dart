@@ -233,7 +233,7 @@ void main() {
   testWidgets(
     'day labels, data bars and the Friday highlight share physical positions in both directions',
     (tester) async {
-      window(tester, 390);
+      window(tester, 600);
       final week = mondayOf(studyToday);
       for (final rtl in [false, true]) {
         final repo = StintRepository();
@@ -248,7 +248,6 @@ void main() {
           StintLaunch(
             place: Place.time,
             language: rtl ? StintLanguage.ar : StintLanguage.en,
-            scale: 2,
           ),
           repo: repo,
         );
@@ -259,13 +258,53 @@ void main() {
           for (final value in rtl ? daily.reversed : daily) value / 60,
         ]);
         expect(chart.highlight, rtl ? 2 : 4);
-        expect(chart.points.first.label, rtl ? 'ح' : 'M');
+        expect(chart.points.first.label, rtl ? 'ح' : 'Mon');
         final range =
             '${StintWords(rtl ? StintLanguage.ar : StintLanguage.en).shortDate(week)} – ${StintWords(rtl ? StintLanguage.ar : StintLanguage.en).shortDate(addDays(week, 6))}';
         expect(find.bySemanticsLabel(range), findsOneWidget);
       }
     },
   );
+  testWidgets('a phone with large text reads the week a row for each day', (
+    tester,
+  ) async {
+    window(tester, 390);
+    for (final language in [StintLanguage.en, StintLanguage.ar]) {
+      final w = StintWords(language);
+      final repo = StintRepository();
+      final week = mondayOf(studyToday);
+      final minutes = [
+        for (var i = 0; i < 7; i++)
+          repo.snapshot.entries
+              .where((e) => e.date == addDays(week, i))
+              .fold(0, (sum, e) => sum + e.end - e.start),
+      ];
+      for (final place in [Place.today, Place.time]) {
+        await launch(
+          tester,
+          StintLaunch(place: place, language: language, scale: 2),
+          repo: repo,
+        );
+        await tester.scrollUntilVisible(
+          find.byType(Table).last,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        final rows = tester.widgetList<Text>(
+          find.descendant(
+            of: find.byType(Table).last,
+            matching: find.byType(Text),
+          ),
+        );
+        expect(rows.map((t) => t.data), [
+          for (final (i, n) in minutes.indexed) ...[
+            w.weekdayShort(addDays(week, i)),
+            w.duration(n),
+          ],
+        ]);
+      }
+    }
+  });
   testWidgets(
     'filter choices intersect and bulk Undo restores exactly the selected rows',
     (tester) async {
@@ -507,18 +546,25 @@ void main() {
   testWidgets(
     'the words of Time\'s week chart read 4.5:1 on its card in every palette',
     (tester) async {
-      window(tester, 390);
       for (final accent in sitePalettes.map((p) => p.id)) {
-        for (final appearance in [Appearance.day, Appearance.night]) {
+        // As bars, then a row for each day.
+        for (final (appearance, width, scale) in [
+          for (final appearance in [Appearance.day, Appearance.night])
+            for (final (width, scale) in [(600.0, 1.0), (390.0, 2.0)])
+              (appearance, width, scale),
+        ]) {
+          window(tester, width);
           await launch(
             tester,
             StintLaunch(
               place: Place.time,
               accent: accent,
               appearance: appearance,
+              scale: scale,
             ),
           );
-          final chart = find.byType(ExpressiveBarChart);
+          final bars = scale == 1;
+          final chart = find.byType(bars ? ExpressiveBarChart : Table);
           final card = tester.widget<ExpressiveCard>(
             find.ancestor(of: chart, matching: find.byType(ExpressiveCard)),
           );
@@ -526,9 +572,11 @@ void main() {
             card.variant,
             tester.element(chart).expressiveTheme.colors,
           ).container;
-          // The caption, each day's reading and each day's name.
+          // Each day's reading and name, and the bars' caption.
           final words = find.descendant(
-            of: find.ancestor(of: chart, matching: find.byType(Column)).first,
+            of: bars
+                ? find.ancestor(of: chart, matching: find.byType(Column)).first
+                : chart,
             matching: find.byType(RichText),
           );
           expect(words, findsWidgets);

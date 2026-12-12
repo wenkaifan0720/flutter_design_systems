@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/foundation.dart'
+    show SynchronousFuture, defaultTargetPlatform;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:stint_core/stint_core.dart';
@@ -11,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'design/theme.dart';
 
+part 'src/localizations.dart';
 part 'src/console.dart';
 part 'src/today.dart';
 part 'src/queue.dart';
@@ -74,7 +76,7 @@ class _StintTerminalState extends State<StintTerminal> {
         debugShowCheckedModeBanner: false,
         locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
-
+        localizationsDelegates: const [_JapaneseControls()],
         home: _Console(key: console, state: state),
         builder: (ctx, child) => StintTapTargets(
           settings: prefs,

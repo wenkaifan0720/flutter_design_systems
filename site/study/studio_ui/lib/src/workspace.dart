@@ -251,92 +251,115 @@ class _WorkspaceState extends State<_Workspace> {
         Place.time => time(),
         Place.settings => settings(),
       };
-      if (MediaQuery.sizeOf(ctx).width < StudioMetrics.tablet &&
-          MediaQuery.textScalerOf(ctx).scale(1) > 1.5) {
-        return RawAdaptiveShell(
-          mode: RawNavigationMode.bar,
-          selectedIndex: c.place.index,
-          showNavigation: c.draft == null,
-          destinations: [
-            for (final p in Place.values)
-              RawNavigationDestination(
-                label: w.place(p),
-                icon: Icon(_channels[p.index]),
-              ),
-          ],
-          onDestinationSelected: (i) => go(Place.values[i]),
-          destinationBuilder: (ctx, d, s) {
-            final colors = rack.colors,
-                selected = s.states.contains(WidgetState.selected);
-            final ink = selected ? colors.litLegend : colors.onKey;
-            final face = colors.keyDecoration
-                .copyWith(
-                  travel: selected || s.states.contains(WidgetState.pressed)
-                      ? 1
-                      : 0,
-                  focus: s.states.contains(WidgetState.focused)
-                      ? colors.focusRing
-                      : null,
-                )
-                .backlitIf(colors, selected);
-            return AnimatedStudioSurface(
-              key: ValueKey(Place.values[s.index]),
-              decoration: face,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 1),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
+      // The shell's keys have no room for large words on a phone: there the
+      // keys are Stint's own, each as wide as its word asks.
+      final large =
+          MediaQuery.sizeOf(ctx).width < StudioMetrics.tablet &&
+          MediaQuery.textScalerOf(ctx).scale(1) > 1.5;
+      final shell = large
+          ? RawAdaptiveShell(
+              mode: RawNavigationMode.bar,
+              selectedIndex: c.place.index,
+              showNavigation: c.draft == null,
+              destinations: [
+                for (final p in Place.values)
+                  RawNavigationDestination(
+                    label: w.place(p),
+                    icon: Icon(_channels[p.index]),
+                  ),
+              ],
+              onDestinationSelected: (i) => go(Place.values[i]),
+              destinationBuilder: (ctx, d, s) {
+                final colors = rack.colors,
+                    selected = s.states.contains(WidgetState.selected);
+                final ink = selected ? colors.litLegend : colors.onKey;
+                final face = colors.keyDecoration
+                    .copyWith(
+                      travel: selected || s.states.contains(WidgetState.pressed)
+                          ? 1
+                          : 0,
+                      focus: s.states.contains(WidgetState.focused)
+                          ? colors.focusRing
+                          : null,
+                    )
+                    .backlitIf(colors, selected);
+                return AnimatedStudioSurface(
+                  key: ValueKey(Place.values[s.index]),
+                  decoration: face,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 7,
+                      horizontal: 1,
+                    ),
+                    child: Column(
                       mainAxisSize: MainAxisSize.min,
-                      spacing: 3,
                       children: [
-                        IconTheme(
-                          data: IconThemeData(size: 17, color: ink),
-                          child: d.icon,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 3,
+                          children: [
+                            IconTheme(
+                              data: IconThemeData(size: 17, color: ink),
+                              child: d.icon,
+                            ),
+                            StudioLamp(on: selected, size: 5),
+                          ],
                         ),
-                        StudioLamp(on: selected, size: 5),
+                        Text(
+                          d.label,
+                          style: rack.textTheme.caption.copyWith(color: ink),
+                          textAlign: TextAlign.center,
+                        ),
                       ],
                     ),
-                    Text(
-                      d.label,
-                      style: rack.textTheme.caption.copyWith(color: ink),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
+                  ),
+                );
+              },
+              navigationBuilder: (ctx, n) => StudioPanel(
+                padding: const EdgeInsets.all(4),
+                child: SafeArea(
+                  top: false,
+                  child: Row(
+                    spacing: 2,
+                    children: [
+                      for (final p in Place.values)
+                        Expanded(
+                          flex:
+                              (TextPainter.computeWidth(
+                                        text: TextSpan(
+                                          text: w.place(p),
+                                          style: rack.textTheme.caption,
+                                        ),
+                                        textDirection: Directionality.of(ctx),
+                                        textScaler: MediaQuery.textScalerOf(
+                                          ctx,
+                                        ),
+                                      ) +
+                                      12)
+                                  .ceil(),
+                          child: n.destinations[p.index],
+                        ),
+                    ],
+                  ),
                 ),
               ),
+              body: body,
+            )
+          : StudioAppShell(
+              brand: Text('Stint'),
+              destinations: [
+                for (final p in Place.values)
+                  StudioDestination(
+                    icon: Icon(_channels[p.index]),
+                    label: Text(w.place(p)),
+                    key: ValueKey(p),
+                  ),
+              ],
+              selectedIndex: c.place.index,
+              onSelected: (i) => go(Place.values[i]),
+              showPlaces: c.draft == null,
+              child: body,
             );
-          },
-          navigationBuilder: (ctx, n) => StudioPanel(
-            padding: const EdgeInsets.all(4),
-            child: SafeArea(
-              top: false,
-              child: Row(
-                spacing: 2,
-                children: [
-                  for (final p in Place.values)
-                    Expanded(
-                      flex:
-                          (TextPainter.computeWidth(
-                                    text: TextSpan(
-                                      text: w.place(p),
-                                      style: rack.textTheme.caption,
-                                    ),
-                                    textDirection: Directionality.of(ctx),
-                                    textScaler: MediaQuery.textScalerOf(ctx),
-                                  ) +
-                                  12)
-                              .ceil(),
-                      child: n.destinations[p.index],
-                    ),
-                ],
-              ),
-            ),
-          ),
-          body: body,
-        );
-      }
       return StudioTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -354,21 +377,7 @@ class _WorkspaceState extends State<_Workspace> {
         ],
         step: c.tourStep,
         onStepChanged: c.showTourStep,
-        child: StudioAppShell(
-          brand: Text('Stint'),
-          destinations: [
-            for (final p in Place.values)
-              StudioDestination(
-                icon: Icon(_channels[p.index]),
-                label: Text(w.place(p)),
-                key: ValueKey(p),
-              ),
-          ],
-          selectedIndex: c.place.index,
-          onSelected: (i) => go(Place.values[i]),
-          showPlaces: c.draft == null,
-          child: body,
-        ),
+        child: shell,
       );
     },
   );

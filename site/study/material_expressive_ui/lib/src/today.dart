@@ -840,6 +840,13 @@ extension _Today on _WorkspaceState {
                   scaler.scale(readingStyle.fontSize!) *
                       (readingStyle.height ?? 1.4) +
                   4;
+              // Large text can outgrow a day even so: then a row for each.
+              final rows =
+                  !box.hasBoundedHeight &&
+                  readings.labels.any(
+                    (reading) =>
+                        textWidth(ctx, reading, readingStyle) > slot - 2,
+                  );
               final height = box.hasBoundedHeight
                   ? box.maxHeight
                   : 76.0 + 34 * scale + (readings.compact ? captionLine : 0);
@@ -862,46 +869,52 @@ extension _Today on _WorkspaceState {
                     horizontal: 6,
                     vertical: 8,
                   ),
-                  height: height,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 4,
-                    children: [
-                      if (readings.compact)
-                        Text(
-                          w.logged,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: readingStyle.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                      Expanded(
-                        child: Row(
+                  height: rows ? null : height,
+                  child: rows
+                      ? _DayRows(words: w, week: week, minutes: daily)
+                      : Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 4,
                           children: [
-                            for (final (i, n) in daily.indexed)
-                              Expanded(
-                                child: ExpressiveTooltip.plain(
-                                  message: Text(
-                                    '${w.weekdayNames[i]}${w.dot}${w.duration(n)}',
-                                  ),
-                                  child: _MaterialDay(
-                                    day: i,
-                                    fraction: n / peak,
-                                    reading: readings.labels[i],
-                                    tight: readings.compact,
-                                    label: compact
-                                        ? w.weekdayNarrow(addDays(week, i))
-                                        : w.weekdayShort(addDays(week, i)),
-                                  ),
+                            if (readings.compact)
+                              Text(
+                                w.logged,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: readingStyle.copyWith(
+                                  color: colors.onSurfaceVariant,
                                 ),
                               ),
+                            Expanded(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (final (i, n) in daily.indexed)
+                                    Expanded(
+                                      child: ExpressiveTooltip.plain(
+                                        message: Text(
+                                          '${w.weekdayNames[i]}${w.dot}${w.duration(n)}',
+                                        ),
+                                        child: _MaterialDay(
+                                          day: i,
+                                          fraction: n / peak,
+                                          reading: readings.labels[i],
+                                          tight: readings.compact,
+                                          label: compact
+                                              ? w.weekdayNarrow(
+                                                  addDays(week, i),
+                                                )
+                                              : w.weekdayShort(
+                                                  addDays(week, i),
+                                                ),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
-                      ),
-                    ],
-                  ),
                 ),
               );
             },
