@@ -496,16 +496,14 @@ void main() {
       grid.minutes.expand((day) => day).reduce((a, b) => a + b),
       c.totalMinutes(c.week),
     );
-    final points = c.estimateSeries.expand((s) => s.points);
-    final marks = points.where((p) => p.y != null);
-    expect(marks.length, c.measuredTasks.length);
-    // The gaps stand outside every mark, across and up.
-    final gaps = points.where((p) => p.y == null).map((p) => p.x).toList();
-    expect(gaps.length, 2);
-    for (final mark in marks) {
-      expect(mark.x, inExclusiveRange(gaps.first, gaps.last));
-      expect(mark.y, inExclusiveRange(gaps.first, gaps.last));
-    }
+    final marks = c.estimateSeries.expand((s) => s.points);
+    expect(
+      {for (final mark in marks) (mark.x, mark.y)},
+      {
+        for (final t in c.measuredTasks)
+          (t.estimate.toDouble(), c.data.tracked[t.id]!.toDouble()),
+      },
+    );
     expect(c.hoursSpoken, startsWith('Mon 2h 30m, Tue 3h'));
     expect(c.estimateSpoken, 'Within estimate: 6 of 10 finished tasks');
     c.dispose();

@@ -143,7 +143,7 @@ extension _Timesheet on _WorkspaceState {
     final gauge = RetroDesktopGauge(
       value: hours,
       max: full,
-      semanticLabel: w.weekTotal,
+      label: w.weekTotal,
       valueFormat: w.hoursFormat,
       semanticValue: w.ofTarget(total, target),
       size: 160 * scale.clamp(1, 1.6),
@@ -365,7 +365,7 @@ extension _Timesheet on _WorkspaceState {
                   value: s.weekTarget / 60,
                   min: 5,
                   max: 60,
-                  majorEvery: targetLabelStep(context),
+                  majorEvery: 5,
                   valueFormat: w.hoursFormat,
                   semanticLabel: w.weekTarget,
                   onChanged: (hours) =>

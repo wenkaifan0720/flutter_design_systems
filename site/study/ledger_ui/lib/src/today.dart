@@ -69,11 +69,6 @@ extension _Today on _BookState {
 
   /// A section's way on. It keeps to one line: at a large text size its words
   /// are set smaller where the column is too narrow for them.
-  Widget _more(String label, VoidCallback onTap) => FittedBox(
-    fit: BoxFit.scaleDown,
-    child: LedgerMoreLink(Text(label), onTap: onTap),
-  );
-
   Widget _timerSlip({double? keyline}) {
     final timer = c.data.timer, task = c.currentTask('maya');
     final active = timer != null && task != null;
@@ -414,7 +409,7 @@ extension _Today on _BookState {
           const SizedBox(height: 16),
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: _more(w.seeTime, () => go(Place.time)),
+            child: LedgerMoreLink(Text(w.seeTime), onTap: () => go(Place.time)),
           ),
         ],
       ),
@@ -777,7 +772,10 @@ extension _Today on _BookState {
         const SizedBox(height: 16),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: _more(w.viewTasks, () => go(Place.tasks)),
+          child: LedgerMoreLink(
+            Text(w.viewTasks),
+            onTap: () => go(Place.tasks),
+          ),
         ),
       ],
     ),

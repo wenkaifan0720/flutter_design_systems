@@ -59,11 +59,6 @@ double textWidth(BuildContext context, String text, TextStyle style) {
   }
 }
 
-/// The hours between two labels on the weekly target's ruler: five, or ten
-/// where the reader's text is large enough to run them together.
-int targetLabelStep(BuildContext context) =>
-    MediaQuery.textScalerOf(context).scale(1) > 1.4 ? 10 : 5;
-
 /// Two buttons in equal halves of a row when each fits its half at its own
 /// width, else one above the other at the full width: their words are never
 /// cut or broken to keep the row, whatever the language or text size.

@@ -83,32 +83,21 @@ extension _Report on _WorkspaceState {
     ),
   );
 
-  /// [chart] under what it shows in a sentence, for a screen reader: Pixel's
-  /// own charts say only their values.
-  Widget _told(String summary, Widget chart) => Semantics(
-    container: true,
-    explicitChildNodes: true,
-    label: summary,
-    child: chart,
-  );
-
   Widget _hoursChart(int plot) {
     final hours = c.hoursGrid;
     return _chartCard(w.hoursWorked, [
-      _told(
-        c.hoursSpoken,
-        PixelHeatmap(
-          semanticLabel: w.hoursWorked,
-          values: hours.minutes,
-          min: 0,
-          max: 60,
-          // As large as fit beside the days' names: the chart makes the squares
-          // smaller where they don't.
-          cell: math.max(9, plot ~/ hours.hours.length),
-          rowLabels: hours.days,
-          columnLabels: hours.hours,
-          valueFormat: w.minutesFormat,
-        ),
+      PixelHeatmap(
+        semanticLabel: w.hoursWorked,
+        semanticSummary: c.hoursSpoken,
+        values: hours.minutes,
+        min: 0,
+        max: 60,
+        // As large as fit beside the days' names: the chart makes the squares
+        // smaller where they don't.
+        cell: math.max(9, plot ~/ hours.hours.length),
+        rowLabels: hours.days,
+        columnLabels: hours.hours,
+        valueFormat: w.minutesFormat,
       ),
     ]);
   }
@@ -123,20 +112,19 @@ extension _Report on _WorkspaceState {
       else ...[
         PixelText(w.estimateAndActualHelp, style: muted),
         const PixelGapY(4),
-        _told(
-          c.estimateSpoken,
-          PixelScatterChart(
-            semanticLabel: w.estimateAndActual,
-            height: height,
-            series: [
-              for (final s in c.estimateSeries)
-                PixelScatterSeries(s.label, [
-                  for (final p in s.points)
-                    if (p.y case final y?) (p.x, y),
-                ]),
-            ],
-            valueFormat: w.minutesFormat,
-          ),
+        PixelScatterChart(
+          semanticLabel: w.estimateAndActual,
+          semanticSummary: c.estimateSpoken,
+          formatX: (minutes) => w.duration(minutes.round()),
+          height: height,
+          series: [
+            for (final s in c.estimateSeries)
+              PixelScatterSeries(s.label, [
+                for (final p in s.points)
+                  if (p.y case final y?) (p.x, y),
+              ]),
+          ],
+          valueFormat: w.minutesFormat,
         ),
       ],
     ]);

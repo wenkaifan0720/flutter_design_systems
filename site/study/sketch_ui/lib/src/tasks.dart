@@ -215,9 +215,9 @@ extension _Tasks on _WorkspaceState {
           children: [
             Semantics(
               liveRegion: true,
-              child: Text(
-                w.selected(c.selected.length),
-                style: theme.textTheme.label,
+              child: SketchTag(
+                label: Text(w.selected(c.selected.length)),
+                tone: SketchTone.info,
               ),
             ),
             glyphKey(LucideIcons.listChecks, w.selectAll, c.selectResults),

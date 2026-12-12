@@ -337,7 +337,7 @@ extension _Timesheet on _StudioState {
                 value: p.weekTarget / 60,
                 min: 5,
                 max: 60,
-                majorEvery: targetLabelStep(context),
+                majorEvery: 5,
                 format: (hours, _) => w.duration((hours * 60).round()),
                 semanticLabel: w.weekTarget,
                 onChanged: (hours) =>

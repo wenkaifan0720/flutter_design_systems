@@ -1,4 +1,4 @@
-import 'dart:math' show max, min;
+import 'dart:math' show max;
 
 import 'package:ui_core/ui_core.dart' show RawChartPoint, RawChartSeries;
 
@@ -57,28 +57,21 @@ extension StintReport on StintController {
   }
 
   /// The measured tasks, a series for each project: the estimate across, the
-  /// time it took up. A gap at either end runs the estimates' axis a little
-  /// past the shortest and longest of both, so no mark stands on the plot's
-  /// edge and the two axes count the same hours.
+  /// time it took up.
   List<RawChartSeries> get estimateSeries {
     final measured = measuredTasks;
     if (measured.isEmpty) return const [];
-    final minutes = [
-      for (final t in measured) ...[t.estimate, data.tracked[t.id]!],
-    ];
     final shown = projects.where((p) => measured.any((t) => t.project == p.id));
     return [
-      for (final (i, p) in shown.indexed)
+      for (final p in shown)
         RawChartSeries(
           label: words.text(p.name),
           points: [
-            if (i == 0) RawChartPoint(minutes.reduce(min) - 5, null),
             for (final t in measured.where((t) => t.project == p.id))
               RawChartPoint(
                 t.estimate.toDouble(),
                 data.tracked[t.id]!.toDouble(),
               ),
-            if (i == 0) RawChartPoint(minutes.reduce(max) + 5, null),
           ],
         ),
     ];

@@ -407,7 +407,7 @@ extension _TimeAndSettings on _WorkspaceState {
           value: p.weekTarget / 60,
           min: 5,
           max: 60,
-          majorEvery: targetLabelStep(context),
+          majorEvery: 5,
           valueFormat: w.hoursFormat,
           semanticLabel: w.weekTarget,
           onChanged: (hours) =>

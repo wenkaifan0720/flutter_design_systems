@@ -172,10 +172,8 @@ extension _TimeAndSettings on _WorkspaceState {
     if (entries.isEmpty) {
       return PixelStatusView(icon: PixelIcons.clock, title: Text(w.noEntries));
     }
-    // Large text gives each duration a line of its own.
+    // Large text gives each entry's length a line of its own.
     final large = em >= 1.2;
-    String logged(DateTime day) =>
-        w.duration(c.dailyMinutes(week)[day.weekday - 1]);
     return PixelAccordion<DateTime>(
       expanded: c.openDays(week, all: all),
       onExpansionChanged: (days) => c.unfoldDays(week, days),
@@ -183,19 +181,13 @@ extension _TimeAndSettings on _WorkspaceState {
         for (final day in c.daysWorked(week))
           PixelDisclosure(
             value: day,
-            title: Text(
-              large
-                  ? '${w.dayHeading(day)}\n${logged(day)}'
-                  : w.dayHeading(day),
+            title: Text(w.dayHeading(day)),
+            trailing: PixelText(
+              w.duration(c.dailyMinutes(week)[day.weekday - 1]),
+              style: theme.textTheme.label.copyWith(
+                color: theme.colors.textMuted,
+              ),
             ),
-            trailing: large
-                ? null
-                : PixelText(
-                    logged(day),
-                    style: theme.textTheme.label.copyWith(
-                      color: theme.colors.textMuted,
-                    ),
-                  ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -384,7 +376,7 @@ extension _TimeAndSettings on _WorkspaceState {
             value: p.weekTarget / 60,
             min: 5,
             max: 60,
-            majorEvery: targetLabelStep(context),
+            majorEvery: 5,
             format: (hours, _) => w.duration((hours * 60).round()),
             semanticLabel: w.weekTarget,
             onChanged: (hours) =>
