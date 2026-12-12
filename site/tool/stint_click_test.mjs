@@ -63,9 +63,17 @@ const editions = args.editions ? args.editions.split(',') : looks;
 const screens = args.screens.split(',');
 const widths = args.widths.split(',').map(Number);
 
-// How long a control has to respond, and how long the app gets to settle after it does.
+// How long a control has to respond, and how long the app gets to settle after it does. Both count
+// frames as well as time: the app shows its answer in a frame, and a loaded machine can go a
+// second or two without one while the page itself still answers. A control is pressed once. Pressed
+// again before the first answer showed, a toggle would be back where it was.
 const RESPONSE_MS = 1500;
+const RESPONSE_FRAMES = 30;
 const SETTLE_MS = 450;
+const PAUSE_FRAMES = 3;
+// How long the app has to load a screen, and the longest the page may go without drawing at all.
+const LOAD_MS = 90000;
+const STALL_MS = 60000;
 // A screen that repeats one control this often is a list; its first [SAMPLE] are clicked.
 const LIST_AT = 6;
 const SAMPLE = 2;
@@ -141,8 +149,8 @@ function readTree() {
   };
 }
 
-// Runs in the page: the fingerprint alone, cheap enough to poll every few milliseconds so a
-// response that lasts a moment (a refresh's loading state) is still seen.
+// Runs in the page: the fingerprint alone, cheap enough to read in every frame, so a response that
+// lasts a moment (a refresh's loading state) is still seen.
 function readPrint() {
   const states = ['aria-checked', 'aria-selected', 'aria-pressed', 'aria-expanded', 'aria-valuenow',
     'aria-valuetext', 'aria-current', 'aria-description', 'aria-disabled'];
@@ -159,6 +167,50 @@ function readPrint() {
   const active = document.activeElement;
   return {print: print + '@' + location.href,
     typing: !!active && (active.localName === 'input' || active.localName === 'textarea')};
+}
+
+// Runs in the page before the app: `stintWatch`, what the test waits on there.
+function installWatch(readPrint, stallMs) {
+  let frames = 0;
+  let armed = null;
+  const tick = () => {
+    frames++;
+    if (armed && !armed.change) {
+      const now = readPrint();
+      if (now.print !== armed.from.print || (now.typing && !armed.from.typing)) armed.change = now;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  // Resolves once [ms] have passed and [count] frames were drawn, or [early] says so.
+  const passed = (ms, count, early = () => false) => new Promise((resolve, reject) => {
+    const from = performance.now();
+    const first = frames;
+    const timer = setInterval(() => {
+      const time = performance.now() - from;
+      const drawn = frames - first;
+      if (early() || (time >= ms && drawn >= count)) {
+        clearInterval(timer);
+        resolve();
+      } else if (time > ms + stallMs) {
+        clearInterval(timer);
+        reject(new Error('the page drew ' + drawn + ' frames in ' + Math.round(time / 1000) + ' s'));
+      }
+    }, 15);
+  });
+  window.stintWatch = {
+    passed,
+    // Before a press: what the screen reads now.
+    arm() {
+      armed = {from: readPrint()};
+    },
+    // After it: the first change since, or null when none came in that time and those frames.
+    async answer(ms, count) {
+      const mine = armed;
+      await passed(ms, count, () => !!mine.change);
+      return mine.change ? {typing: mine.change.typing} : null;
+    },
+  };
 }
 
 // A control's name across reads: role, label and its place among controls of that role and label.
@@ -192,11 +244,14 @@ async function run(browser, edition, width) {
     isMobile: phone,
     deviceScaleFactor: 1,
   });
+  await context.addInitScript(`(${installWatch})(${readPrint}, ${STALL_MS})`);
   const page = await context.newPage();
   const results = [];
   const tested = new Set();
   const screensRead = new Set();
   const read = async () => keyed(await page.evaluate(readTree));
+  // At least [ms], and enough frames for what is moving to have moved.
+  const pause = ms => page.evaluate(([ms, count]) => stintWatch.passed(ms, count), [ms, PAUSE_FRAMES]);
 
   async function open(screen) {
     const q = new URLSearchParams({stint: edition, page: screen, theme: 'day', dir: 'ltr', a11y: '1'});
@@ -204,12 +259,12 @@ async function run(browser, edition, width) {
     await page.waitForFunction(() => {
       const labels = [...document.querySelectorAll('flt-semantics')].map(e => e.getAttribute('aria-label') || '');
       return labels.length > 10 && !labels.some(l => /^Loading/.test(l));
-    }, null, {timeout: 60000});
+    }, null, {timeout: LOAD_MS});
     // The task list can settle before its editor opens. Every English edition
     // exposes the editor's Title field once the requested record is present.
     if (screen === 'detail') {
       await page.getByRole('textbox', {name: 'Title', exact: true}).first()
-        .waitFor({state: 'attached', timeout: 15000});
+        .waitFor({state: 'attached', timeout: LOAD_MS});
     }
     // Wait for the route and any controls beneath it to finish moving.
     return settle(6);
@@ -222,7 +277,7 @@ async function run(browser, edition, width) {
     let last = await read();
     let same = 0;
     for (let i = 0; i < 40 && same < calm; i++) {
-      await page.waitForTimeout(150);
+      await pause(150);
       const next = await read();
       same = next.print === last.print && places(next) === places(last) ? same + 1 : 0;
       last = next;
@@ -267,7 +322,7 @@ async function run(browser, edition, width) {
         if (searched >= 16) return {why: last};
         await page.mouse.move(Math.min(Math.max(want.x + 12, 4), tree.w - 4), tree.h / 2);
         await page.mouse.wheel(0, searched < 6 ? 500 : -500);
-        await page.waitForTimeout(250);
+        await pause(250);
         searched++;
         i--;
         continue;
@@ -286,7 +341,7 @@ async function run(browser, edition, width) {
         await page.mouse.wheel(0, Math.max(-600, Math.min(600, delta)));
       }
       previous = c;
-      await page.waitForTimeout(200);
+      await pause(200);
     }
     return {why: last};
   }
@@ -314,42 +369,39 @@ async function run(browser, edition, width) {
 
   // Clicks [c] and waits for any change; returns the tree after it, or null when nothing changed.
   async function respond(c, before) {
-    const quick = await page.evaluate(readPrint);
+    await arm();
     // A slider under its own field's input is reached the way a screen reader reaches it.
     if (!(c.role === 'slider' && c.underInput)) await press(c);
-    let after = await changed(before, c.role === 'slider' ? 600 : RESPONSE_MS, quick);
+    let after = await changed(before, c.role === 'slider' ? 600 : RESPONSE_MS);
     // A press that left the slider's value as it was (it reached the stepper's figure under it):
     // step it the way a screen reader does.
     const own = a => a && find(a, c);
     if (c.role === 'slider' && !(own(after) && JSON.stringify(own(after).state) !== JSON.stringify(c.state))) {
-      const now = await page.evaluate(readPrint);
+      await arm();
       await nudge(c);
-      after = await changed(before, RESPONSE_MS, now) ?? after;
+      after = await changed(before, RESPONSE_MS) ?? after;
     }
     // A wide row's node can reach past what it draws (a check and its label at the start of a
     // full-width row): try its start, where the pointer target is.
     if (!after && c.role !== 'slider' && c.w > 160) {
+      await arm();
       await press({...c, x: c.x + 4, w: 24});
-      after = await changed(before, RESPONSE_MS, quick);
+      after = await changed(before, RESPONSE_MS);
     }
     return after;
   }
 
-  async function changed(before, wait, quick) {
-    const start = Date.now();
-    while (Date.now() - start < wait) {
-      await page.waitForTimeout(30);
-      const now = await page.evaluate(readPrint);
-      if (now.print !== quick.print || (now.typing && !quick.typing)) {
-        await page.waitForTimeout(SETTLE_MS);
-        const after = await settle();
-        const was = new Set(before.print.split('\n'));
-        after.change = now.typing && !before.typing ? ['focus in a text field']
-          : after.print.split('\n').filter(line => !was.has(line)).slice(0, 3);
-        return after;
-      }
-    }
-    return null;
+  const arm = () => page.evaluate(() => stintWatch.arm());
+
+  async function changed(before, wait) {
+    const change = await page.evaluate(([ms, count]) => stintWatch.answer(ms, count), [wait, RESPONSE_FRAMES]);
+    if (!change) return null;
+    await pause(SETTLE_MS);
+    const after = await settle();
+    const was = new Set(before.print.split('\n'));
+    after.change = change.typing && !before.typing ? ['focus in a text field']
+      : after.print.split('\n').filter(line => !was.has(line)).slice(0, 3);
+    return after;
   }
 
   async function shoot(entry) {
@@ -432,14 +484,11 @@ async function run(browser, edition, width) {
           if (field) {
             await page.mouse.click(field.x + field.w / 2, field.y + field.h / 2);
             await page.keyboard.type('print');
-            await page.waitForTimeout(RESPONSE_MS);
+            await pause(RESPONSE_MS);
           }
         }
         const before = await read();
-        let after = await respond(c, before);
-        // A response that lasts a moment (a refresh) can pass between two reads on a loaded
-        // machine: press once more before calling it dead.
-        if (!after && !selected(c)) after = await respond(c, await read());
+        const after = await respond(c, before);
         if (!after) {
           entry.result = selected(c) ? 'already selected' : 'failed';
           if (entry.result === 'failed') entry.detail = 'nothing changed when it was ' + (phone ? 'tapped' : 'clicked');
@@ -472,9 +521,7 @@ async function run(browser, edition, width) {
             const inner = fresh.find(v => v.role !== 'textbox') ?? fresh[0];
             if (inner) {
               const target = await reveal(inner, true);
-              // Pressed once more when nothing came of it, as the control that opened it is.
-              const inside = !target.why &&
-                (await respond(target, await read()) ?? await respond(target, await read()));
+              const inside = !target.why && await respond(target, await read());
               entry.inner = describe(inner);
               if (!inside) {
                 entry.result = 'failed';
@@ -583,7 +630,7 @@ async function checkPage(browser) {
       await page.click('[data-toggle="targets"]');
       // The note follows the app's answer.
       await page.waitForFunction(() => /tap targets/i.test(document.querySelector('#quick-note').textContent),
-        null, {timeout: 15000}).catch(() => {});
+        null, {timeout: STALL_MS}).catch(() => {});
       const note = await page.textContent('#quick-note');
       const want = (tapNotes[first] ?? ['the 24 × 24 pointer minimum (40 × 40 on touch)', 'the 40 × 40 touch minimum'])[phone ? 1 : 0];
       record(width, 'Tap targets note', note.includes(want) ? null : 'says "' + note + '", not "' + want + '"');
@@ -592,18 +639,20 @@ async function checkPage(browser) {
         const drawer = () => page.evaluate(() => ({open: document.querySelector('#settings').classList.contains('open'),
           inside: document.querySelector('#settings').contains(document.activeElement),
           focus: document.activeElement?.id, expanded: document.querySelector('#customise').getAttribute('aria-expanded')}));
+        const returned = () => page.waitForFunction(() => !document.querySelector('#settings').classList.contains('open') &&
+          document.activeElement?.id === 'customise', null, {timeout: STALL_MS / 4}).catch(() => {});
         for (let i = 0; i < 16; i++) await page.keyboard.press('Tab');
         const tabbed = await drawer();
         await page.keyboard.press('Escape');
-        await page.waitForTimeout(300);
+        await returned();
         const shut = [await drawer()];
         await page.click('#customise');
         await page.mouse.click(10, 400);
-        await page.waitForTimeout(300);
+        await returned();
         shut.push(await drawer());
         await page.click('#customise');
         await page.click('#settings .drawer-close');
-        await page.waitForTimeout(300);
+        await returned();
         shut.push(await drawer());
         record(width, 'Customise drawer: Tab stays inside; Esc, scrim and Close return focus',
           !tabbed.open || !tabbed.inside ? 'Tab left the drawer' :
@@ -621,7 +670,7 @@ async function checkPage(browser) {
         await page.keyboard.press(key);
         // The row shows what the app has in effect: wait for its answer.
         await page.waitForFunction(() => document.activeElement?.getAttribute('aria-checked') === 'true',
-          null, {timeout: 10000}).catch(() => {});
+          null, {timeout: STALL_MS}).catch(() => {});
         keys.push(await page.evaluate(() => {
           const a = document.activeElement;
           return a.getAttribute('aria-checked') === 'true' && a.tabIndex === 0 ? a.dataset.value : 'off:' + a.dataset.value;
