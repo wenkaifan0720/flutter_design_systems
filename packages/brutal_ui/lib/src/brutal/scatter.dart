@@ -197,46 +197,52 @@ class BrutalScatter extends StatelessWidget {
         },
       ),
     );
-    if (series.length < 2) return chart;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        chart,
-        const SizedBox(height: BrutalSpacing.medium),
-        ExcludeSemantics(
-          child: Wrap(
-            spacing: BrutalSpacing.regular,
-            runSpacing: BrutalSpacing.small,
-            children: [
-              for (final (i, s) in series.indexed)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: BrutalSpacing.small,
-                  children: [
-                    SizedBox.square(
-                      dimension: 14,
-                      child: CustomPaint(
-                        painter: _DotPainter(
-                          colors: c,
-                          color: palette[i],
-                          shape: i,
-                          mirrored: direction == TextDirection.rtl,
+    return RawChartBounds(
+      plotHeight: height,
+      child: series.length < 2
+          ? chart
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(child: chart),
+                const SizedBox(height: BrutalSpacing.medium),
+                ExcludeSemantics(
+                  child: Wrap(
+                    spacing: BrutalSpacing.regular,
+                    runSpacing: BrutalSpacing.small,
+                    children: [
+                      for (final (i, s) in series.indexed)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: BrutalSpacing.small,
+                          children: [
+                            SizedBox.square(
+                              dimension: 14,
+                              child: CustomPaint(
+                                painter: _DotPainter(
+                                  colors: c,
+                                  color: palette[i],
+                                  shape: i,
+                                  mirrored: direction == TextDirection.rtl,
+                                ),
+                              ),
+                            ),
+                            Flexible(
+                              child: Text(
+                                s.label,
+                                style: type.secondary.copyWith(
+                                  color: c.foreground,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ),
-                    Flexible(
-                      child: Text(
-                        s.label,
-                        style: type.secondary.copyWith(color: c.foreground),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-            ],
-          ),
-        ),
-      ],
+              ],
+            ),
     );
   }
 
@@ -529,9 +535,10 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
   final Offset anchor;
   final double gap;
 
+  // As tall as its words: in a short chart it runs past the plot.
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      constraints.loosen();
+      BoxConstraints(maxWidth: constraints.maxWidth);
 
   @override
   Offset getPositionForChild(Size size, Size child) {
@@ -600,19 +607,23 @@ class _Readout extends StatelessWidget {
               ),
               const SizedBox(width: BrutalSpacing.small),
               Flexible(
-                child: Text(
-                  name,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.secondary.copyWith(color: c.foreground),
-                ),
-              ),
-              const SizedBox(width: BrutalSpacing.small),
-              Text(
-                value,
-                style: type.label.copyWith(
-                  color: c.foreground,
-                  fontWeight: FontWeight.w800,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: BrutalSpacing.small,
+                  children: [
+                    Text(
+                      name,
+                      style: type.secondary.copyWith(color: c.foreground),
+                    ),
+                    Text(
+                      value,
+                      style: type.label.copyWith(
+                        color: c.foreground,
+                        fontWeight: FontWeight.w800,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
