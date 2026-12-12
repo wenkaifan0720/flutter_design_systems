@@ -298,6 +298,64 @@ void main() {
     );
   });
 
+  testWidgets('the page moves by itself: the spotlight and the card follow', (
+    tester,
+  ) async {
+    // A font or a picture that arrives late, or a list that gets its items,
+    // moves the target from inside the page: no scroll, no resize, no
+    // rebuild of the tour.
+    final top = ValueNotifier<double>(40);
+    addTearDown(top.dispose);
+    final target = GlobalKey(debugLabel: 'late');
+    RawTourDetails? card;
+    await tester.pumpWidget(
+      harness(
+        RawTour(
+          steps: [RawTourStep(target: target, semanticLabel: 'Late')],
+          step: 0,
+          onStepChanged: (_) {},
+          cardBuilder: (context, tour) {
+            card = tour;
+            return const SizedBox(width: 120, height: 40);
+          },
+          child: ValueListenableBuilder<double>(
+            valueListenable: top,
+            builder: (context, y, _) => Stack(
+              children: [
+                Positioned(
+                  left: 16,
+                  top: y,
+                  child: SizedBox(key: target, width: 100, height: 40),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Rect lit() =>
+        const EdgeInsets.all(8).inflateRect(tester.getRect(find.byKey(target)));
+    expect(card!.targetRect, lit());
+
+    top.value = 140;
+    await tester.pumpAndSettle();
+    expect(card!.targetRect, lit());
+    expect(
+      tester.widget<RawTourBarrier>(find.byType(RawTourBarrier)).hole,
+      lit(),
+    );
+  });
+
+  testWidgets('a step at rest asks for no frame', (tester) async {
+    await tester.pumpWidget(harness(const _Host()));
+    await _startAt(tester, 1);
+    await tester.pumpAndSettle();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+
   testWidgets('a step glides; under Reduce Motion it moves at once', (
     tester,
   ) async {

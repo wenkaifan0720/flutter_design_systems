@@ -173,6 +173,11 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
   width changes. Without `scrollInsets` it opened on its first tabs, whichever was selected.
 - A row of `RawTabBar` tabs that fill, given only a least width (in a horizontal scroll view), shares it by need:
   evenly, but a tab wider than its even share keeps its own width and the others share what it leaves.
+- `RawTour` followed its target only after its own overlay was built or the page scrolled, so when the page moved by
+  itself while a step showed (a font or a picture arriving late, a list getting its items) the spotlight and the card
+  stayed behind: in Arabic on the web, the fallback font landed after the tour opened and the light stood 35 pt off its
+  row. While a step shows, the tour now looks again after every frame that happens anyway; it asks for no frame of its
+  own.
 
 ## 3.4.0
 

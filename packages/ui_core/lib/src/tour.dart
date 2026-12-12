@@ -362,8 +362,10 @@ class _RawTourState extends State<RawTour> {
     return s.padding.inflateRect(rect);
   }
 
-  // After each frame while the tour shows: follow the target if it moved
-  // (a scroll, a resize), until it holds still.
+  // After each frame while a step shows: follow the target if it moved (a
+  // scroll, a resize, or the page moving by itself as a font or a picture
+  // arrives late). The check re-arms itself for the next frame until the step
+  // closes; it never asks for a frame of its own.
   void _follow() {
     if (_checking) return;
     _checking = true;
@@ -372,6 +374,7 @@ class _RawTourState extends State<RawTour> {
       if (!mounted || _step == null) return;
       final now = _measure();
       if (now != _target) setState(() => _target = now);
+      _follow();
     });
   }
 
