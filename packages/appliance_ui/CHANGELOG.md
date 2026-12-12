@@ -74,6 +74,9 @@
   the key; it ran past the card.
 - A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
   from the first load.
+- An `ApplianceAvatar` as an `ApplianceListTile`'s `leading` stands at its own size, up to 40; it was squeezed into the
+  24 px slot of a glyph and its initials ran past the disc. A glyph keeps its slot. An avatar given a smaller place
+  draws its initials smaller with it.
 
 ## 5.1.0
 

@@ -5,6 +5,8 @@
 /// (terms and their values, as a rating plate reads).
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -81,7 +83,7 @@ class ApplianceAvatar extends StatelessWidget {
       size <= 40 ? MediaQuery.textScalerOf(context).scale(size) : size,
     );
     final direction = Directionality.of(context);
-    final initials = Center(
+    final letters = Center(
       child: Text(
         _initials(name),
         textScaler: TextScaler.noScaling,
@@ -94,10 +96,20 @@ class ApplianceAvatar extends StatelessWidget {
         ),
       ),
     );
-    final picture = _shown(initials);
     // The ring round the picture: two hairlines on a large one, one on a
     // small one.
     final ring = side >= 40 ? ApplianceSpacing.nudge : ApplianceSpacing.hair;
+    final inside = layered.padding(direction) ?? EdgeInsets.all(ring);
+    // In a place smaller than its diameter the initials shrink with the disc.
+    final initials = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: SizedBox(
+        width: math.max(0, side - inside.horizontal),
+        height: math.max(0, side - inside.vertical),
+        child: letters,
+      ),
+    );
+    final picture = _shown(initials);
     // A disc unless an app gives it an outline of its own; the picture
     // clipped concentric with it.
     final outer = applianceOuterCorners(theme, layered, side / 2, direction);
@@ -116,7 +128,7 @@ class ApplianceAvatar extends StatelessWidget {
               ).copyWith(radius: BorderRadius.circular(side / 2)),
             ),
             child: Padding(
-              padding: layered.padding(direction) ?? EdgeInsets.all(ring),
+              padding: inside,
               child: outer == null
                   ? ClipOval(child: picture ?? initials)
                   : ClipRRect(
