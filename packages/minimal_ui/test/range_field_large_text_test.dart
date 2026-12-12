@@ -35,7 +35,7 @@ void main() {
 
     final at1 = await fieldAt(1);
     final at13 = await fieldAt(1.3);
-    // The 16 px line grows to 20.8; the field grows by as much.
-    expect(at13 - at1, moreOrLessEquals(16 * 0.3, epsilon: 0.01));
+    // The body's 20 px line grows to 26; the field grows by as much.
+    expect(at13 - at1, moreOrLessEquals(20 * 0.3, epsilon: 0.01));
   });
 }

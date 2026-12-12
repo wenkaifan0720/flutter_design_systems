@@ -97,6 +97,13 @@
   before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
   again as the font arrives, once, and nothing is added to other frames.
 - On a desktop, a `MinimalTabBar` longer than its room draws no scrollbar over its labels.
+- Every control grows by the same line of text at the reader's text size, `MinimalButtonGroup` and
+  `MinimalSplitButton` included, so a row of them stays one height and no letter is cut: at 200% the group and the
+  split button cut theirs, and Arabic lost its dots. The head of a dialog and a sheet grows with its title, which was
+  cut too.
+- Each step of a `MinimalTour` opens at the top of its words. After a long step that had been scrolled, the next one
+  opened scrolled as far.
+- The mark of a `MinimalRulerPicker` ends above its numbers; it ran into the number it picked.
 
 ## 5.1.0
 
