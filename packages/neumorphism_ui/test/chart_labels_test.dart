@@ -200,6 +200,10 @@ final _others = <String, Widget Function()>{
   'mini dial': () => const NeumorphicMiniDial(value: 40, figure: '40'),
 };
 
+/// How far a part stands out of its box by design: the light on a raised dial's
+/// rim.
+const _reach = <String, double>{'dial': 13, 'span dial': 13};
+
 /// [child] in the app, at [scale] times the text.
 Widget _host(
   Widget child, {
@@ -435,6 +439,71 @@ void main() {
       }
     });
   }
+
+  // Its shadows and glows aside: they fall on what stands round it.
+  group('paints inside its box:', () {
+    for (final MapEntry(key: name, value: chart) in {
+      ..._charts,
+      ..._others,
+    }.entries) {
+      testWidgets(name, (tester) async {
+        await tester.runAsync(neumorphicLoadFonts);
+        const round = 40.0;
+        for (final direction in TextDirection.values) {
+          await tester.pumpWidget(
+            _host(
+              Align(
+                alignment: Alignment.topLeft,
+                child: SingleChildScrollView(
+                  child: RepaintBoundary(
+                    key: const ValueKey('round'),
+                    child: Padding(
+                      padding: const EdgeInsets.all(round),
+                      child: SizedBox(width: 310, child: chart()),
+                    ),
+                  ),
+                ),
+              ),
+              direction: direction,
+            ),
+          );
+          await _settle(tester);
+          final outside = await tester.runAsync(() async {
+            final boundary = tester.renderObject<RenderRepaintBoundary>(
+              find.byKey(const ValueKey('round')),
+            );
+            final box = (Offset.zero & boundary.size).deflate(round);
+            final image = await boundary.toImage();
+            final bytes = await image.toByteData();
+            var most = 0.0;
+            for (var y = 0; y < image.height; y++) {
+              for (var x = 0; x < image.width; x++) {
+                if (bytes!.getUint8((y * image.width + x) * 4 + 3) < 128) {
+                  continue;
+                }
+                for (final out in [
+                  box.left - x,
+                  box.top - y,
+                  x + 1 - box.right,
+                  y + 1 - box.bottom,
+                ]) {
+                  if (out > most) most = out;
+                }
+              }
+            }
+            image.dispose();
+            return most;
+          });
+          // A pixel for the edge's antialiasing.
+          expect(
+            outside,
+            lessThan(_reach[name] ?? 1.6),
+            reason: direction.name,
+          );
+        }
+      });
+    }
+  });
 
   group('in a box of any size, down to nothing,', () {
     for (final MapEntry(key: name, value: chart) in {

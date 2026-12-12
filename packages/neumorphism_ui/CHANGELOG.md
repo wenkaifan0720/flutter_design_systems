@@ -80,6 +80,8 @@
   first, and what still does not fit is cut at the edge.
 - A chart in a row gives itself a width instead of throwing, a pie's key keeps its figures inside the chart at large
   text, and the sparkline's last mark stays inside its box.
+- `NeumorphicHeatmap` and `NeumorphicScatterChart`: the well round the plot ends at the chart's own edge, where it
+  reached 14 px past it, into a card's padding and the heading over it.
 
 ## 5.1.0
 
