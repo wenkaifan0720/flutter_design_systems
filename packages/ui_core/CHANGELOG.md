@@ -138,6 +138,9 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
 - `RawLitEdge(inside: false)` drew its rim inside the outline on the web (CanvasKit and skwasm), over the part itself:
   the clip that keeps it outside came back without its hole. It is now one even-odd path, cut on every renderer. Every
   release since 2.0.0 had this fault.
+- `RawStatDetails.signedChange` (the change a `RawStat` shows with its sign) put the sign of a change worded in a
+  right-to-left language at the left end, after its words. The sign now stands at the right, before the first word; a
+  change in figures alone keeps its sign on the left.
 
 ## 3.4.0
 

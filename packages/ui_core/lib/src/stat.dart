@@ -73,7 +73,16 @@ class RawStatValuePart {
 // Unicode's LEFT-TO-RIGHT ISOLATE and POP DIRECTIONAL ISOLATE: a signed
 // change keeps its sign before its figures in a right-to-left line.
 const _ltrIsolate = '\u2066';
+const _rtlIsolate = '\u2067';
 const _popIsolate = '\u2069';
+
+// A letter of a script written right to left; Arabic figures are not letters,
+// and a number in them still reads left to right.
+final RegExp _rtlLetter = RegExp(
+  r'(?=\p{L})[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}'
+  r'\p{Script=Thaana}\p{Script=Nko}]',
+  unicode: true,
+);
 
 /// A [RawStat] as its builder draws it.
 ///
@@ -135,14 +144,21 @@ class RawStatDetails {
   ///
   /// A signed change is set in a left-to-right isolate (U+2066 … U+2069), so
   /// its sign stands before its figures in a right-to-left line too ("+25%",
-  /// not "25%+"); the marks are invisible, and the surrounding words keep
+  /// not "25%+"). One worded in a right-to-left script is set in a
+  /// right-to-left isolate (U+2067 … U+2069), its sign at the right, where
+  /// its words start. The marks are invisible, and the surrounding words keep
   /// their own direction.
   String? get signedChange => switch ((change, trend)) {
-    (final c?, RawStatTrend.up) => '$_ltrIsolate+$c$_popIsolate',
-    (final c?, RawStatTrend.down) => '$_ltrIsolate−$c$_popIsolate',
+    (final c?, RawStatTrend.up) => _signed('+', c),
+    (final c?, RawStatTrend.down) => _signed('−', c),
     (final c?, _) => c,
     _ => null,
   };
+
+  static String _signed(String sign, String change) {
+    final isolate = _rtlLetter.hasMatch(change) ? _rtlIsolate : _ltrIsolate;
+    return '$isolate$sign$change$_popIsolate';
+  }
 }
 
 /// Draws a [RawStat] from its details.

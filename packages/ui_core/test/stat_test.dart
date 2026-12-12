@@ -168,6 +168,59 @@ void main() {
     }
   });
 
+  testWidgets('a change worded in a right-to-left script starts with its sign, '
+      'its words after it on the left', (tester) async {
+    Rect at(RenderParagraph p, int i) => p
+        .getBoxesForSelection(TextSelection(baseOffset: i, extentOffset: i + 1))
+        .single
+        .toRect();
+
+    for (final (trend, change) in [
+      (RawStatTrend.up, '٣ ساعات'),
+      (RawStatTrend.down, '٣ ساعات'),
+      (RawStatTrend.up, '3 שעות'),
+    ]) {
+      for (final direction in TextDirection.values) {
+        late RawStatDetails details;
+        await tester.pumpWidget(
+          harness(
+            textDirection: direction,
+            Center(
+              child: RawStat(
+                label: 'الساعات',
+                value: '42',
+                change: change,
+                trend: trend,
+                builder: (context, d) {
+                  details = d;
+                  return Text(d.signedChange!, key: const ValueKey('change'));
+                },
+              ),
+            ),
+          ),
+        );
+        final p = tester.renderObject<RenderParagraph>(
+          find.byKey(const ValueKey('change')),
+        );
+        final text = p.text.toPlainText();
+        final sign = text.indexOf(RegExp('[+−]'));
+        final where = '$trend $change ${direction.name}';
+        expect(details.signedChange, contains(change), reason: where);
+        // Read from the right: the sign, the figure, then the word.
+        expect(
+          at(p, sign).left,
+          greaterThanOrEqualTo(at(p, sign + 1).right - .01),
+          reason: where,
+        );
+        expect(
+          at(p, sign + 1).left,
+          greaterThanOrEqualTo(at(p, sign + 3).right - .01),
+          reason: where,
+        );
+      }
+    }
+  });
+
   testWidgets('the isolate marks take no room', (tester) async {
     late RawStatDetails details;
     await tester.pumpWidget(
