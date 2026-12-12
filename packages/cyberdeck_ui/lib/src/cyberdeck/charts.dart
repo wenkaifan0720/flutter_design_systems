@@ -877,15 +877,16 @@ class _CartesianPainter extends CustomPainter {
     maxLines: 1,
   )..layout();
 
-  /// The (name, centre) pairs [names] along the plot's foot, held inside
-  /// [width]: every one, or every second, third... from the first, the most
-  /// that stand apart.
+  /// The (name, centre) pairs [names] along the plot's foot, held clear of the
+  /// plate's sides in [width]: every one, or every second, third... from the
+  /// first, the most that stand apart.
   void _drawNames(Canvas canvas, List<(String, double)> names, double width) {
     final texts = [for (final (name, _) in names) _layLabel(name)];
+    const side = CyberdeckSpacing.small;
     final lefts = [
       for (final (i, (_, centre)) in names.indexed)
         (centre - texts[i].width / 2)
-            .clamp(0.0, math.max(0.0, width - texts[i].width))
+            .clamp(side, math.max(side, width - side - texts[i].width))
             .toDouble(),
     ];
     bool clear(int every) {

@@ -366,6 +366,39 @@ void main() {
     });
   }
 
+  testWidgets('large names stay clear of the plate\'s sides', (tester) async {
+    await tester.runAsync(cyberdeckLoadFonts);
+    const categories = ['20m', '40m', '1h', '1h 20m', '1h 40m', '2h', '2h 20m'];
+    for (final width in const [300.0, 318.0, 340.0, 480.0]) {
+      await tester.pumpWidget(
+        _host(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              key: const ValueKey('bars'),
+              width: width,
+              child: CyberdeckBarChart(
+                semanticLabel: 'Times',
+                categories: categories,
+                series: _lines,
+              ),
+            ),
+          ),
+          scale: 2,
+        ),
+      );
+      await _settle(tester);
+      for (final words in _wordsOf(tester, 'bars')) {
+        expect(words.bounds.left, greaterThanOrEqualTo(4), reason: '$width');
+        expect(
+          words.bounds.right,
+          lessThanOrEqualTo(width - 4),
+          reason: '$width',
+        );
+      }
+    }
+  });
+
   // Its shadows and glows aside: they fall on what stands round it.
   group('paints inside its box:', () {
     for (final MapEntry(key: name, value: chart) in {
