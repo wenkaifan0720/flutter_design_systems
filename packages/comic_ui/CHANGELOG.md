@@ -82,6 +82,14 @@
   browser fetches that script's font after the first frame, and a part that measures its words kept the width from
   before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
   again as the font arrives, once, and nothing is added to other frames.
+- `ComicSplitButton` grows with the reader's text and its words take a second line where one can't hold them, as a
+  button's do; at 200% they ran out past its end. A tag in a `ComicMultiSelect` keeps room over and under its words,
+  so no letter's tail meets its rim.
+- A `ComicTour` step with more words than the window has room for scrolls them in its card, with Skip, Back and Next
+  always in reach under them; they left the card, and on a phone on its side the window. Each step opens at the top of
+  its words.
+- Where the labels along the foot of a `ComicScatter` don't all fit, every second or every third stands, one step all
+  along; they were left out unevenly.
 
 ## 5.1.0
 

@@ -1206,20 +1206,26 @@ class _ComicTag extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               // On one line, ended with an ellipsis where it outgrows its field, as Material's chips' labels: at 300%
-              // text in a desk column a long tag overflowed its row.
+              // text in a desk column a long tag overflowed its row. Large text makes the tag taller than its cross,
+              // clear of its rim.
               Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.type
-                      .text(
-                        14,
-                        1.2,
-                        weight: FontWeight.w800,
-                        color: c.onCaption,
-                      )
-                      .merge(textStyle),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: ComicSpace.tight,
+                  ),
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.type
+                        .text(
+                          14,
+                          1.2,
+                          weight: FontWeight.w800,
+                          color: c.onCaption,
+                        )
+                        .merge(textStyle),
+                  ),
                 ),
               ),
               ExcludeSemantics(
