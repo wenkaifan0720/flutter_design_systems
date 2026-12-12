@@ -494,8 +494,18 @@ for (final tab in tabs)
   ),
 ```
 
-Any other group of the design's (a toolbar, a grid of swatches, a row of
-toggles) takes the same keys from `RawRovingFocusGroup` and a
+A toolbar is a `RawToolbar` round the design's strip: one Tab stop over
+whatever controls stand in it, entered on the one used last; the arrows
+along `orientation` (mirrored right to left), Home and End; a text field
+keeps its own arrows, and a segmented control in it hands an arrow past its
+ends back to the toolbar. A screen reader hears a group named
+`semanticLabel`. Where the strip may run out of room, `RawToolbarOverflow`
+lays the controls in a line while they fit and folds the rest into the
+control `overflowBuilder` builds (a More that opens a menu of them).
+[examples.md](examples.md) shows minimal_ui's.
+
+Any other group of the design's (a grid of swatches, a row of toggles)
+takes the same keys from `RawRovingFocusGroup` and a
 `RawRovingFocusItem` round each control: one Tab stop, the arrows along
 `orientation` (all four when null), `loop`, `homeAndEnd`. The item takes the
 control's own focus node (the caller makes it and disposes it). A selection
@@ -656,7 +666,10 @@ return TendIconButton(
 (`cancelButtonLabel`, `okButtonLabel`, `closeButtonLabel`,
 `modalBarrierDismissLabel` and more) in 30 languages. Register
 `RawWidgetsLocalizations.delegate` beside Flutter's delegates (SKILL.md, step
-2); extend `DefaultRawWidgetsLocalizations` to change the words.
+2); extend `DefaultRawWidgetsLocalizations` to change the words. The words a chat
+message, a stat and a guided tour say ("You", "up 12%", "Step 2 of 5",
+"Next", "Skip") come from the `RawPartWords` extension on the same
+localizations.
 
 `RawButton` plays the platform's feedback on a press when `enableFeedback`
 is true. The design's own moments play from `RawHaptics`
@@ -694,10 +707,12 @@ what it already announces, and which keys it takes.
 | Button, icon button, chip, card or row that acts | `RawButton` |
 | Checkbox, switch, toggle button | `RawButton(role: RawButtonRole.checkbox, checked:, mixed:)`, `RawButton(role: RawButtonRole.toggleSwitch, checked:)`, `RawButton(semanticSelected:)` |
 | Radio group | `RadioGroup`, `RawRadio`, `RawRadioGroupTraversal` |
+| Checkbox group (a legend, Select all) | `RawCheckboxGroup` in the design's `RawInputDecorator` |
 | Text field, search field | `EditableText`, `RawTextEntryBox`, `RawInputDecorator` |
 | Segmented control | `RawSegmentedButton` |
 | Split button | `RawSplitButton` |
-| Toolbar, a grid of choices | `RawRovingFocusGroup`, `RawRovingFocusItem` |
+| Toolbar | `RawToolbar`; `RawToolbarOverflow` folds what does not fit into a More control |
+| A grid of choices, a row of toggles | `RawRovingFocusGroup`, `RawRovingFocusItem` |
 | Password, one-time code, number field | `RawPasswordReveal`, `RawOtpField`, `RawNumberField` |
 | Input group (add-ons) | `RawInputGroup` |
 | Select, popover, hover card | `RawPopover` |
@@ -706,8 +721,10 @@ what it already announces, and which keys it takes.
 | Slider, range slider, rating | `RawValueHandle`, `RawRangeSlider`, `RawRating` |
 | Calendar, date picker | `RawCalendarDatePicker` in a `RawPopover` (`RawPopoverFit.whole`) |
 | Date field, time field | `RawDateField`, `RawTimeField` |
+| A day and a time together | `RawDateTimeField`; `RawDateTimePicker` in a `RawPopover` |
+| Ruler picker, dial picker | `RawRulerPicker`, `RawDialPicker` |
 | Wheel picker, colour picker | `RawPicker`, `RawColorPicker` |
-| App shell, navigation bar, rail, drawer | `RawAdaptiveShell` |
+| App shell, navigation bar, rail, drawer | `RawAdaptiveShell` (`extendBody` for navigation that floats over the page) |
 | Tabs | `RawTabBar`, `RawTabGroup` |
 | Menubar, command palette | `RawMenuBar`, `RawCommandPalette` |
 | Menu, context menu | `RawContextMenu`, `RawPopover`, `RawMenuEntry` |
@@ -715,6 +732,7 @@ what it already announces, and which keys it takes.
 | Scroll area, resizable panels | `RawScrollArea`, `RawSplitView` |
 | Carousel | `RawCarousel`; `RawCarouselController` for an app's own pager |
 | Tree | `RawTree` |
+| Disclosure, accordion | `RawDisclosure`, `RawAccordion` |
 | Reorderable list | `RawReorderableList` |
 | Swipe actions, pull to refresh | `RawSwipeActions`, `RawRefreshIndicator` |
 | Dialog | `RawModalDialogRoute`, `RawAlertDialog` |
@@ -722,7 +740,10 @@ what it already announces, and which keys it takes.
 | Bottom sheet, side sheet | `RawBottomSheetRoute`, `RawSideSheetRoute`, `RawActionBar` |
 | Toast | `RawToaster`, `RawToasterKeepClear` |
 | Tooltip | `RawTooltip`, `RawTooltipPlacement`, `RawTooltipFocusTrigger` |
-| Charts | `RawChart`, `RawPieChart` |
+| Guided tour | `RawTour` |
+| Charts | `RawChart` (`picking: RawChartPicking.nearest` for a scatter, `direction: Axis.vertical` for rows, `interaction` for a chart in a card or a list), `RawPieChart`, `RawHeatmap`, `RawGauge` |
+| Stat tile | `RawStat`, `RawStatValue` |
+| Chat message | `RawChatMessage` |
 
 A carousel paints its arrows, dots and play button in `layoutBuilder` from
 the `RawCarouselDetails` it gets (`previous`, `next`, `goToPage`, and

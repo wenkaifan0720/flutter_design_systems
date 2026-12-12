@@ -1,12 +1,14 @@
 # Examples from published designs
 
-Excerpts from two published designs on ui_core, each a different material
+Excerpts from three published designs on ui_core, each a different material
 (the rest, and pictures, on pub.dev):
 
 - [brutal_ui](https://pub.dev/packages/brutal_ui): hard blocks, hard offset
   shadows, no blur.
 - [neumorphism_ui](https://pub.dev/packages/neumorphism_ui): soft surfaces
   extruded from their ground, lit from the top start; focus raises a part.
+- [minimal_ui](https://pub.dev/packages/minimal_ui): quiet cards on hairlines,
+  ink for state.
 
 Each excerpt is quoted from the file named above it; `// ...` marks lines
 left out.
@@ -138,3 +140,34 @@ final content = child == null
 - The focus wrapper stays in the tree whether focused or not: inserting a
   widget on focus would remount the stateful face under it and reset its
   animations.
+
+## A toolbar: one Tab stop from ui_core, the strip from the design (minimal_ui)
+
+`RawToolbar` carries the keys and the group a screen reader hears; the design
+draws the strip round the controls. With an `overflowBuilder`, the controls
+stand in a `RawToolbarOverflow`, which folds what does not fit into a More
+control.
+
+<!-- source: minimal_ui/lib/src/minimal/components/toolbar.dart -->
+```dart
+return RawToolbar(
+  orientation: direction,
+  semanticLabel: semanticLabel,
+  child: Container(
+    padding: const EdgeInsets.all(MinimalControlMetrics.segmentInset),
+    decoration: minimalFrame(
+      minimalCornersOutline(t, null, RawCorner.small),
+      fill: t.card,
+      side: BorderSide(color: t.border, width: t.borderWidth),
+    ),
+    child: overflow == null
+// ...
+        : RawToolbarOverflow(
+            direction: direction,
+            spacing: MinimalSpacing.s4,
+            overflowBuilder: overflow,
+            children: children,
+          ),
+  ),
+);
+```

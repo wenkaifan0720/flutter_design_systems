@@ -5,7 +5,7 @@ description: Build a Flutter app's own design on the ui_core package, where ui_c
 
 # An app's own design on ui_core
 
-Written for ui_core 3.x and ui_core_test 2.2 or later, on Flutter 3.47 or later.
+Written for ui_core 3.5 and ui_core_test 2.2 or later, on Flutter 3.47 or later.
 
 This skill builds one app's design and the screens made of it: the design's
 laws, its theme, the face its parts share, then each part the screens need,
@@ -34,7 +34,7 @@ To install the skill, copy this folder into the project's `.claude/skills/`
 (or `~/.claude/skills/` for every project). The app takes:
 
 ```text
-flutter pub add ui_core:^3.0.0
+flutter pub add ui_core:^3.5.0
 flutter pub add flutter_localizations --sdk=flutter
 flutter pub add 'dev:ui_core_test:^2.2.0' dev:leak_tracker_flutter_testing
 ```
@@ -100,7 +100,7 @@ right form.
 | [references/contract.md](references/contract.md) | Wiring any part: each `Raw*` widget, the builder pattern, semantics, `RawStyleOf`, tap targets, motion, fields, dialogs, toasts, tabs, lists and menus, routes, words; and the ui_core API each kind of part is painted on. |
 | [ui_core's recipes](https://pub.dev/documentation/ui_core/latest/topics/Recipes-topic.html) | Starting one of the eight controls most designs need (text field, date field, switch row, slider, segmented choice, list row, dialog, app shell): its parts, and which of them paints, takes taps, sets the cursor and carries semantics. contract.md's "Recipes" sums them up. |
 | [references/taste.md](references/taste.md) | Designing any state, size or motion; making parts read as one family; deciding what to leave out. |
-| [references/examples.md](references/examples.md) | Seeing the pattern in two published designs on ui_core: brutal_ui and neumorphism_ui. |
+| [references/examples.md](references/examples.md) | Seeing the pattern in three published designs on ui_core: brutal_ui, neumorphism_ui and minimal_ui. |
 | [Tend](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/tool/skill_evals/samples) | A small app with a design of its own, in the repository beside this skill: `lib/design/` is the design, `lib/screens/` three screens made of it, `test/` the checks. Every Dart block in these pages is taken from it. |
 
 ## Workflow
@@ -275,9 +275,11 @@ not built. For each part:
 
 1. Find its ui_core API in [contract.md](references/contract.md) ("Parts
    and the API they are painted on"). A part with a behaviour API (tabs,
-   menus, combobox, date picker, data table, carousel, toaster, sheet) is
-   painted on that API, never rebuilt. One of the eight controls ui_core's
-   recipes build (contract.md, "Recipes") starts from its recipe.
+   menus, combobox, date picker, data table, carousel, toaster, sheet, and
+   since ui_core 3.5 a toolbar, checkbox group, accordion, guided tour, day
+   and time together, ruler or dial picker, stat, chat message, heatmap and
+   gauge) is painted on that API, never rebuilt. One of the eight controls
+   ui_core's recipes build (contract.md, "Recipes") starts from its recipe.
 2. Give it the semantics Flutter's own widget has. A checkbox says
    `checked`, a switch `toggled`, a toggle button `semanticSelected` (still a
    button), a radio is a `RawRadio` in a `RadioGroup`.
