@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 import '../component_themes.dart';
 import '../elevation.dart';
@@ -34,7 +35,9 @@ class ExpressiveBadge extends StatelessWidget {
     this.style,
     this.child,
     super.key,
-  }) : countLabel = null;
+  }) : countLabel = null,
+       _count = null,
+       _max = defaultMax;
 
   /// A count badge: [count], or `"$max+"` above [max] (Material's guidance:
   /// up to four characters, "999+").
@@ -47,11 +50,16 @@ class ExpressiveBadge extends StatelessWidget {
     super.key,
   }) : assert(count >= 0, 'a badge counts from 0'),
        label = null,
-       countLabel = count > max ? '$max+' : '$count';
+       countLabel = count > max ? '$max+' : '$count',
+       _count = count,
+       _max = max;
 
   /// A count badge's text: the count, or `"$max+"` above its max. Null for
-  /// a dot or a [label] badge.
+  /// a dot or a [label] badge. The badge writes it in the reader's digits.
   final String? countLabel;
+
+  final int? _count;
+  final int _max;
 
   /// Stateful visual overrides before the badge theme.
   ///
@@ -91,8 +99,17 @@ class ExpressiveBadge extends StatelessWidget {
 
   Widget _face(BuildContext context) {
     final t = context.expressiveTheme;
-    final count = countLabel;
-    final label = this.label ?? (count == null ? null : Text(count));
+    final count = _count;
+    final digits = RawWidgetsLocalizations.of(context);
+    final label =
+        this.label ??
+        (count == null
+            ? null
+            : Text(
+                count > _max
+                    ? '${digits.formatDecimal(_max)}+'
+                    : digits.formatDecimal(count),
+              ));
     final resolved = t.badgeTheme.layeredUnder(style);
     const states = <WidgetState>{};
     if (label == null) {

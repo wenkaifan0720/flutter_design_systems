@@ -1080,25 +1080,12 @@ class ExpressiveChart extends StatelessWidget {
           children: <Widget>[
             plot(pick),
             ExcludeSemantics(
-              child: Row(
-                children: <Widget>[
-                  for (var i = 0; i < points.length; i++)
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: gap / 2),
-                        child: Text(
-                          points[i].label,
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.clip,
-                          softWrap: false,
-                          style: i == (picked ?? highlight)
-                              ? accentLabel
-                              : labelStyle,
-                        ),
-                      ),
-                    ),
-                ],
+              child: _FootNames(
+                names: <String>[for (final p in points) p.label],
+                styleOf: (i) =>
+                    i == (picked ?? highlight) ? accentLabel : labelStyle,
+                measure: accentLabel,
+                keep: highlight ?? 0,
               ),
             ),
           ],
@@ -2568,10 +2555,20 @@ class _ScaledChartPainter extends CustomPainter {
         );
       }
       canvas.restore();
+      // A label at each line, or at every second, third... where large text
+      // would close them up.
+      final pitch = gridValues.length < 2
+          ? double.infinity
+          : (y(gridValues[1]) - y(gridValues[0])).abs();
+      final every = pitch <= 0
+          ? gridValues.length
+          : math.max(1, (yLabels.first.height / pitch).ceil());
       for (var i = 0; i < gridValues.length; i++) {
         final at = y(gridValues[i]);
         final label = yLabels[i];
         final top = at - label.height / 2;
+        centres.add(top + label.height / 2);
+        if (i % every != 0) continue;
         label.paint(
           canvas,
           Offset(
@@ -2581,7 +2578,6 @@ class _ScaledChartPainter extends CustomPainter {
             top,
           ),
         );
-        centres.add(top + label.height / 2);
       }
       // A measure's axis: its labels stand as evenly apart as its values,
       // or the axis reads as non-linear.
@@ -2797,6 +2793,104 @@ class _ScaledChartPainter extends CustomPainter {
 }
 
 /// A legend entry: the series' own mark beside its name.
+/// The names under a plot, each centred in its column on one line: every one,
+/// or every second, third... when they are wider than their columns, held
+/// inside the row's sides, so none is cut or runs into the next.
+class _FootNames extends StatelessWidget {
+  const _FootNames({
+    required this.names,
+    required this.styleOf,
+    required this.measure,
+    this.keep = 0,
+  });
+
+  final List<String> names;
+  final TextStyle Function(int index) styleOf;
+
+  /// The widest of the names' styles, which sets how many stand.
+  final TextStyle measure;
+
+  /// The space between two names, and at a lone name's sides.
+  static const double gap = ExpressiveSpacing.s4;
+
+  /// The name that always stands: the thinning counts from it.
+  final int keep;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    // The names are measured again when a font arrives.
+    listenable: PaintingBinding.instance.systemFonts,
+    builder: (context, _) => LayoutBuilder(builder: _names),
+  );
+
+  Widget _names(BuildContext context, BoxConstraints box) {
+    final column = box.maxWidth / math.max(1, names.length);
+    var height = 0.0;
+    final widths = <double>[];
+    for (final name in names) {
+      final text = TextPainter(
+        text: TextSpan(text: name, style: measure),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      widths.add(text.width);
+      height = math.max(height, text.height);
+      text.dispose();
+    }
+    Text text(int i) => Text(
+      names[i],
+      textAlign: TextAlign.center,
+      maxLines: 1,
+      softWrap: false,
+      style: styleOf(i),
+    );
+    if (widths.every((w) => w + gap <= column)) {
+      return Row(
+        children: [
+          for (var i = 0; i < names.length; i++) Expanded(child: text(i)),
+        ],
+      );
+    }
+    final starts = [
+      for (final (i, w) in widths.indexed)
+        ((i + 0.5) * column - w / 2)
+            .clamp(0.0, math.max(0.0, box.maxWidth - w))
+            .toDouble(),
+    ];
+    List<int> every(int step) => [
+      for (
+        var i = keep.clamp(0, names.length - 1) % step;
+        i < names.length;
+        i += step
+      )
+        i,
+    ];
+    bool clear(List<int> shown) {
+      for (var j = 1; j < shown.length; j++) {
+        final (a, b) = (shown[j - 1], shown[j]);
+        if (starts[a] + widths[a] + gap > starts[b]) return false;
+      }
+      return true;
+    }
+
+    var step = 1;
+    while (step < names.length && !clear(every(step))) {
+      step++;
+    }
+    return SizedBox(
+      height: height,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (final i in every(step))
+            PositionedDirectional(start: starts[i], top: 0, child: text(i)),
+        ],
+      ),
+    );
+  }
+}
+
 class _LegendEntry extends StatelessWidget {
   const _LegendEntry({
     required this.label,

@@ -65,6 +65,12 @@
   focus goes back where it was when the tour ends; a screen reader hears the card as a dialog named by its title and
   step ("Search, Step 1 of 3") and nothing under it. With Reduce Motion the hole moves at once. Built on ui_core's
   `RawTour`; `RawPopoverSide` is exported with the parts.
+- `ExpressiveScatterChart` and `ExpressiveHeatmap` name as many ticks, columns and rows as fit with space between
+  them, evenly, at any text size and in either reading direction, and a long series name takes a second line in the
+  key.
+- The names under an area, bar or line chart thin out evenly where they don't all fit, the highlighted one always
+  kept, and a paired chart's scale names every second value at large text; they stood over each other.
+- `ExpressiveBadge.count` writes its count in the reader's digits (١٢ in Arabic).
 ## 5.1.0
 
 - A control inside an `ExpressiveFormField` in error shows it: a checkbox's box and a radio's ring take the error
