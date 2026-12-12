@@ -100,6 +100,12 @@
   browser fetches that script's font after the first frame, and a part that measures its words kept the width from
   before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
   again as the font arrives, once, and nothing is added to other frames.
+- On a desktop, a `RetroDesktopDeskStrip`, or the end of a menu bar, longer than its room scrolls with no scrollbar over
+  it.
+- A `RetroDesktopTabBar` that scrolls opens with the chosen tab in view, and keeps it there in a window made narrower;
+  it opened on the first tabs, the chosen one out of sight.
+- A `RetroDesktopTabBar` narrower than 160 goes without its arrows: they left its tabs too little room for a name and
+  its count, which overflowed.
 
 ## 5.1.0
 
