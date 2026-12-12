@@ -205,7 +205,11 @@ Widget _chartBox(BuildContext context, int height, Widget child) {
           width: bounded
               ? grid.floorExtent(constraints.maxWidth)
               : grid.art(160),
-          height: grid.art(height),
+          // A shorter box takes the height too, in whole art pixels.
+          height: math.min(
+            grid.art(height),
+            grid.floorExtent(constraints.maxHeight),
+          ),
           child: child,
         ),
       );
@@ -291,7 +295,12 @@ class _Readout extends StatelessWidget {
                       ),
                       const PixelGapX(2),
                     ],
-                    PixelText(label, style: style.copyWith(color: c.text)),
+                    Flexible(
+                      child: PixelText(
+                        label,
+                        style: style.copyWith(color: c.text),
+                      ),
+                    ),
                   ],
                 ),
             ],
@@ -794,18 +803,21 @@ class _Plot extends StatelessWidget {
       },
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _chartBox(context, tall, chart),
-        if (series.length > 1) ...[
-          const PixelGapY(3),
-          _Legend([
-            for (final (i, s) in series.indexed) (s.label, inks[i]),
-          ], axis),
+    return RawChartBounds(
+      plotHeight: grid.art(tall),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Flexible(child: _chartBox(context, tall, chart)),
+          if (series.length > 1) ...[
+            const PixelGapY(3),
+            _Legend([
+              for (final (i, s) in series.indexed) (s.label, inks[i]),
+            ], axis),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -1446,18 +1458,21 @@ class PixelDonutChart extends StatelessWidget {
         ),
       );
     }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ring,
-        if (legend && slices.isNotEmpty && total > 0) ...[
-          const PixelGapY(3),
-          _Legend([
-            for (final (i, s) in slices.indexed)
-              ([s.label, written(s.value)].join(' '), faces[i]),
-          ], small),
+    return RawChartBounds(
+      minWidth: grid.art(size),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ring,
+          if (legend && slices.isNotEmpty && total > 0) ...[
+            const PixelGapY(3),
+            _Legend([
+              for (final (i, s) in slices.indexed)
+                ([s.label, written(s.value)].join(' '), faces[i]),
+            ], small),
+          ],
         ],
-      ],
+      ),
     );
   }
 
@@ -1544,64 +1559,67 @@ class PixelGauge extends StatelessWidget {
     final c = theme.colors;
     final look = PixelStyleOf([style, theme.chartStyle], const {});
     final under = label;
-    return RawGauge(
-      value: value,
-      min: min,
-      max: max,
-      low: low,
-      high: high,
-      optimum: optimum,
-      valueFormat: valueFormat,
-      semanticLabel: semanticLabel,
-      semanticValue: semanticValue,
-      builder: (context, d) {
-        final ramp = look.ramp(
-          PixelMeter(
-            value: d.value,
-            min: d.min,
-            max: d.max,
-            low: d.low,
-            high: d.high,
-            optimum: d.optimum,
-          ).rampOf(c),
-        );
-        const turn = 2 * math.pi;
-        final outer = size / 2;
-        final inner = outer - (size < 40 ? 5 : 7);
-        final whole = d.sweepAngle.abs();
-        final lit = (d.valueAngle - d.startAngle).abs();
-        return PixelPaint(
-          size: (size, size),
-          painter: (canvas) => _pixels(canvas, size, size, (x, y) {
-            final dx = x + 0.5 - outer;
-            final dy = y + 0.5 - outer;
-            final r = math.sqrt(dx * dx + dy * dy);
-            if (r > outer || r < inner) return null;
-            final angle = math.atan2(dy, dx);
-            final along = d.sweepAngle >= 0
-                ? (angle - d.startAngle) % turn
-                : (d.startAngle - angle) % turn;
-            if (along > whole) return null;
-            if (r > outer - 1 ||
-                r < inner + 1 ||
-                along * r < 1 ||
-                (whole - along) * r < 1) {
-              return c.well.edge;
-            }
-            return along <= lit ? ramp.face : c.well.face;
-          }),
-          child: _ringWords(
-            context,
-            (inner * 1.6).floor(),
-            d.valueLabel,
-            look
-                .text(theme.textTheme.label)
-                .copyWith(color: look.words(c.text)),
-            under,
-            theme.textTheme.caption.copyWith(color: c.textMuted),
-          ),
-        );
-      },
+    return RawChartBounds(
+      minWidth: PixelGrid.of(context).art(size),
+      child: RawGauge(
+        value: value,
+        min: min,
+        max: max,
+        low: low,
+        high: high,
+        optimum: optimum,
+        valueFormat: valueFormat,
+        semanticLabel: semanticLabel,
+        semanticValue: semanticValue,
+        builder: (context, d) {
+          final ramp = look.ramp(
+            PixelMeter(
+              value: d.value,
+              min: d.min,
+              max: d.max,
+              low: d.low,
+              high: d.high,
+              optimum: d.optimum,
+            ).rampOf(c),
+          );
+          const turn = 2 * math.pi;
+          final outer = size / 2;
+          final inner = outer - (size < 40 ? 5 : 7);
+          final whole = d.sweepAngle.abs();
+          final lit = (d.valueAngle - d.startAngle).abs();
+          return PixelPaint(
+            size: (size, size),
+            painter: (canvas) => _pixels(canvas, size, size, (x, y) {
+              final dx = x + 0.5 - outer;
+              final dy = y + 0.5 - outer;
+              final r = math.sqrt(dx * dx + dy * dy);
+              if (r > outer || r < inner) return null;
+              final angle = math.atan2(dy, dx);
+              final along = d.sweepAngle >= 0
+                  ? (angle - d.startAngle) % turn
+                  : (d.startAngle - angle) % turn;
+              if (along > whole) return null;
+              if (r > outer - 1 ||
+                  r < inner + 1 ||
+                  along * r < 1 ||
+                  (whole - along) * r < 1) {
+                return c.well.edge;
+              }
+              return along <= lit ? ramp.face : c.well.face;
+            }),
+            child: _ringWords(
+              context,
+              (inner * 1.6).floor(),
+              d.valueLabel,
+              look
+                  .text(theme.textTheme.label)
+                  .copyWith(color: look.words(c.text)),
+              under,
+              theme.textTheme.caption.copyWith(color: c.textMuted),
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -1720,155 +1738,158 @@ class PixelHeatmap extends StatelessWidget {
     final ink = _markInk(ramp ?? c.fill, track, c.text);
     String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final room = constraints.maxWidth.isFinite
-            ? grid.floor(constraints.maxWidth) - nameArt
-            : cell * columns;
-        final side = math.max(3, math.min(cell, room ~/ columns));
-        return Align(
-          alignment: AlignmentDirectional.topStart,
-          widthFactor: 1,
-          heightFactor: 1,
-          child: SizedBox(
-            width: grid.art(nameArt + side * columns),
-            child: RawHeatmap(
-              values: values,
-              rowLabels: rowLabels,
-              columnLabels: columnLabels,
-              semanticLabel: semanticLabel,
-              min: min,
-              max: max,
-              valueFormat: valueFormat,
-              interaction: interaction,
-              focusNode: focusNode,
-              autofocus: autofocus,
-              padding: EdgeInsetsDirectional.only(
-                start: grid.art(nameArt),
-                top: grid.art(lineArt + 1),
-                bottom: grid.art(lineArt + 2),
-              ),
-              builder: (context, d) {
-                int a(double v) => (v / u).round();
-                final rtl = d.textDirection == TextDirection.rtl;
-                final active = d.active;
-                void paint(PixelCanvas canvas) {
-                  for (var row = 0; row < d.rows; row++) {
-                    for (var column = 0; column < d.columns; column++) {
-                      final at = RawHeatmapCell(row, column);
-                      final v = d.valueAt(at);
-                      if (v == null) continue;
-                      final rect = d.cellRect(at);
-                      final x = a(rect.left);
-                      final y = a(rect.top);
-                      final w = a(rect.right) - x - 1;
-                      final h = a(rect.bottom) - y - 1;
-                      if (at == active) {
-                        canvas
-                          ..rect(x - 1, y - 1, w + 2, h + 2, c.edge)
-                          ..rect(x, y, w, h, c.focus);
-                        continue;
-                      }
-                      final step = (d.fractionOf(v) * 4).round();
-                      canvas.rect(x, y, w, h, step == 4 ? ink : track);
-                      if (step > 0 && step < 4) {
-                        canvas.dither(x, y, w, h, ink, step * 4);
+    return RawChartBounds(
+      minWidth: grid.art(nameArt + 3 * columns),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final room = constraints.maxWidth.isFinite
+              ? grid.floor(constraints.maxWidth) - nameArt
+              : cell * columns;
+          final side = math.max(3, math.min(cell, room ~/ columns));
+          return Align(
+            alignment: AlignmentDirectional.topStart,
+            widthFactor: 1,
+            heightFactor: 1,
+            child: SizedBox(
+              width: grid.art(nameArt + side * columns),
+              child: RawHeatmap(
+                values: values,
+                rowLabels: rowLabels,
+                columnLabels: columnLabels,
+                semanticLabel: semanticLabel,
+                min: min,
+                max: max,
+                valueFormat: valueFormat,
+                interaction: interaction,
+                focusNode: focusNode,
+                autofocus: autofocus,
+                padding: EdgeInsetsDirectional.only(
+                  start: grid.art(nameArt),
+                  top: grid.art(lineArt + 1),
+                  bottom: grid.art(lineArt + 2),
+                ),
+                builder: (context, d) {
+                  int a(double v) => (v / u).round();
+                  final rtl = d.textDirection == TextDirection.rtl;
+                  final active = d.active;
+                  void paint(PixelCanvas canvas) {
+                    for (var row = 0; row < d.rows; row++) {
+                      for (var column = 0; column < d.columns; column++) {
+                        final at = RawHeatmapCell(row, column);
+                        final v = d.valueAt(at);
+                        if (v == null) continue;
+                        final rect = d.cellRect(at);
+                        final x = a(rect.left);
+                        final y = a(rect.top);
+                        final w = a(rect.right) - x - 1;
+                        final h = a(rect.bottom) - y - 1;
+                        if (at == active) {
+                          canvas
+                            ..rect(x - 1, y - 1, w + 2, h + 2, c.edge)
+                            ..rect(x, y, w, h, c.focus);
+                          continue;
+                        }
+                        final step = (d.fractionOf(v) * 4).round();
+                        canvas.rect(x, y, w, h, step == 4 ? ink : track);
+                        if (step > 0 && step < 4) {
+                          canvas.dither(x, y, w, h, ink, step * 4);
+                        }
                       }
                     }
                   }
-                }
 
-                final cellWidth = grid.art(side);
-                final widest = columnLabels.fold<double>(
-                  0,
-                  (w, s) => math.max(w, _measure(context, s, axis).width),
-                );
-                final everyColumn = math.max(
-                  1,
-                  ((widest + grid.art(2)) / cellWidth).ceil(),
-                );
-                final everyRow = math.max(1, (line / cellWidth).ceil());
-                final value = active == null ? null : d.valueAt(active);
-                return PixelFocusMark(
-                  shown: d.states.contains(WidgetState.focused),
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned.fill(
-                        child: PixelPaint(
-                          painter: paint,
-                          child: const SizedBox.expand(),
+                  final cellWidth = grid.art(side);
+                  final widest = columnLabels.fold<double>(
+                    0,
+                    (w, s) => math.max(w, _measure(context, s, axis).width),
+                  );
+                  final everyColumn = math.max(
+                    1,
+                    ((widest + grid.art(2)) / cellWidth).ceil(),
+                  );
+                  final everyRow = math.max(1, (line / cellWidth).ceil());
+                  final value = active == null ? null : d.valueAt(active);
+                  return PixelFocusMark(
+                    shown: d.states.contains(WidgetState.focused),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned.fill(
+                          child: PixelPaint(
+                            painter: paint,
+                            child: const SizedBox.expand(),
+                          ),
                         ),
-                      ),
-                      for (
-                        var column = 0;
-                        column < math.min(d.columns, columnLabels.length);
-                        column += everyColumn
-                      )
-                        Positioned(
-                          left: grid.art(
-                            a(
-                              d.cellRect(RawHeatmapCell(0, column)).left -
-                                  (rtl ? cellWidth * (everyColumn - 1) : 0),
+                        for (
+                          var column = 0;
+                          column < math.min(d.columns, columnLabels.length);
+                          column += everyColumn
+                        )
+                          Positioned(
+                            left: grid.art(
+                              a(
+                                d.cellRect(RawHeatmapCell(0, column)).left -
+                                    (rtl ? cellWidth * (everyColumn - 1) : 0),
+                              ),
+                            ),
+                            top: 0,
+                            width: cellWidth * everyColumn,
+                            height: line,
+                            child: _words(
+                              columnLabels[column],
+                              axis,
+                              alignment: everyColumn == 1
+                                  ? Alignment.center
+                                  : AlignmentDirectional.centerStart,
                             ),
                           ),
-                          top: 0,
-                          width: cellWidth * everyColumn,
-                          height: line,
-                          child: _words(
-                            columnLabels[column],
-                            axis,
-                            alignment: everyColumn == 1
-                                ? Alignment.center
-                                : AlignmentDirectional.centerStart,
-                          ),
-                        ),
-                      for (
-                        var row = 0;
-                        row < math.min(d.rows, rowLabels.length);
-                        row += everyRow
-                      )
-                        PositionedDirectional(
-                          start: 0,
-                          top: grid.art(
-                            a(
-                              d.cellRect(RawHeatmapCell(row, 0)).center.dy -
-                                  line / 2,
+                        for (
+                          var row = 0;
+                          row < math.min(d.rows, rowLabels.length);
+                          row += everyRow
+                        )
+                          PositionedDirectional(
+                            start: 0,
+                            top: grid.art(
+                              a(
+                                d.cellRect(RawHeatmapCell(row, 0)).center.dy -
+                                    line / 2,
+                              ),
+                            ),
+                            width: grid.art(nameArt - 3),
+                            height: line,
+                            child: _words(
+                              rowLabels[row],
+                              axis,
+                              alignment: AlignmentDirectional.centerEnd,
                             ),
                           ),
-                          width: grid.art(nameArt - 3),
-                          height: line,
-                          child: _words(
-                            rowLabels[row],
-                            axis,
-                            alignment: AlignmentDirectional.centerEnd,
+                        if (active != null && value != null)
+                          PositionedDirectional(
+                            start: grid.art(nameArt),
+                            bottom: 0,
+                            height: line,
+                            child: _words(
+                              [
+                                if (active.row < rowLabels.length)
+                                  rowLabels[active.row],
+                                if (active.column < columnLabels.length)
+                                  columnLabels[active.column],
+                                written(value),
+                              ].join(l.listSeparator),
+                              axis.copyWith(color: c.text),
+                              alignment: AlignmentDirectional.centerStart,
+                            ),
                           ),
-                        ),
-                      if (active != null && value != null)
-                        PositionedDirectional(
-                          start: grid.art(nameArt),
-                          bottom: 0,
-                          height: line,
-                          child: _words(
-                            [
-                              if (active.row < rowLabels.length)
-                                rowLabels[active.row],
-                              if (active.column < columnLabels.length)
-                                columnLabels[active.column],
-                              written(value),
-                            ].join(l.listSeparator),
-                            axis.copyWith(color: c.text),
-                            alignment: AlignmentDirectional.centerStart,
-                          ),
-                        ),
-                    ],
-                  ),
-                );
-              },
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
