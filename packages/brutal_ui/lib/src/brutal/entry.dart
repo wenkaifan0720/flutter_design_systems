@@ -594,7 +594,10 @@ class _Entry extends StatelessWidget {
       capHeightFactor: theme.capHeightFactor,
       child: RawTextEntryBox(
         minHeight:
-            (layered.minimumSize?.height ?? theme.controlHeight) -
+            brutalGrownHeight(
+              context,
+              layered.minimumSize?.height ?? theme.controlHeight,
+            ) -
             2 * theme.borderWidth,
         controller: controller,
         hint: hint == null
@@ -2055,7 +2058,14 @@ class _Tag extends StatelessWidget {
     // its runs. The cross's target is the floor's square at the chip's end,
     // over its cell and the label's end, reaching above and below the face.
     final floor = RawTapTargets.of(context).sizeOn();
-    final outer = _face + 2 * theme.borderWidth;
+    final style = theme.textTheme.label.copyWith(
+      fontSize: 14,
+      height: 20 / 14,
+      color: words,
+    );
+    // The face grows with its words.
+    final face = RawControlBox.grownHeight(context, _face, style);
+    final outer = face + 2 * theme.borderWidth;
     final slot = math.max(floor.height, outer + 2 * BrutalSpacing.tight);
     final reach = math.max(floor.height, outer);
     final over = (reach - outer) / 2;
@@ -2072,7 +2082,7 @@ class _Tag extends StatelessWidget {
               foreground: words,
             ),
             child: SizedBox(
-              height: _face,
+              height: face,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2084,15 +2094,7 @@ class _Tag extends StatelessWidget {
                     ),
                     child: RawCapCenter(
                       capHeightFactor: theme.capHeightFactor,
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        style: theme.textTheme.label.copyWith(
-                          fontSize: 14,
-                          height: 20 / 14,
-                          color: words,
-                        ),
-                      ),
+                      child: Text(label, maxLines: 1, style: style),
                     ),
                   ),
                   BrutalRule(vertical: true, color: rule),

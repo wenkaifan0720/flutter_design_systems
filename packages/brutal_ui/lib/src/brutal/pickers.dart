@@ -655,9 +655,11 @@ class _PickerField extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
-    final height =
-        RawStyleOf([theme.textFieldStyle], const {}).minimumSize?.height ??
-        theme.controlHeight;
+    final height = brutalGrownHeight(
+      context,
+      RawStyleOf([theme.textFieldStyle], const {}).minimumSize?.height ??
+          theme.controlHeight,
+    );
     return RawButton(
       mouseCursor: brutalCursor([theme.textFieldStyle]),
       onPressed: enabled ? anchor.toggle : null,

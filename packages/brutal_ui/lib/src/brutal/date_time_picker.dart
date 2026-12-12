@@ -265,7 +265,10 @@ Widget _field(
           ? c.danger
           : c.foreground);
   final fill = layered.backgroundColor ?? c.surface;
-  final height = layered.minimumSize?.height ?? theme.controlHeight;
+  final height = brutalGrownHeight(
+    context,
+    layered.minimumSize?.height ?? theme.controlHeight,
+  );
   return ConstrainedBox(
     constraints: BoxConstraints(minHeight: height),
     child: BrutalRuledSurface(
