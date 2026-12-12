@@ -424,4 +424,83 @@ void main() {
       }
     }
   });
+
+  testWidgets("a heading's rule gives way as its words grow", (tester) async {
+    await tester.runAsync(termLoadFonts);
+    final title = GlobalKey<_GrowsState>();
+    final trailing = GlobalKey<_GrowsState>();
+    for (final reader in _Reader.values) {
+      await _show(
+        tester,
+        TermSectionHeader(
+          title: _Grows(const Size(80, 14), key: title),
+          trailing: _Grows(const Size(20, 14), key: trailing),
+        ),
+        reader: reader,
+      );
+      void holds() {
+        expect(tester.takeException(), isNull);
+        final all = tester.getRect(find.byKey(_part));
+        final rule = tester.getRect(
+          find
+              .descendant(
+                of: find.byType(TermSectionHeader),
+                matching: find.byType(CustomPaint),
+              )
+              .first,
+        );
+        final words = tester.getRect(find.byKey(title));
+        final end = tester.getRect(find.byKey(trailing));
+        expect(all.expandToInclude(end), all);
+        final inOrder = reader.direction == TextDirection.ltr
+            ? [words, rule, end]
+            : [end, rule, words];
+        expect(inOrder[0].right, lessThanOrEqualTo(inOrder[1].left));
+        expect(inOrder[1].right, lessThanOrEqualTo(inOrder[2].left));
+      }
+
+      holds();
+      await _grow(tester, title, const Size(170, 14));
+      expect(tester.getSize(find.byKey(title)).width, 170);
+      holds();
+      await _grow(tester, trailing, const Size(70, 14));
+      expect(tester.getSize(find.byKey(trailing)).width, 70);
+      holds();
+      await _grow(tester, title, const Size(40, 14));
+      expect(tester.getSize(find.byKey(title)).width, 40);
+      holds();
+    }
+  });
+}
+
+/// Contents that change their own size, as a fold or a growing field does:
+/// nothing round them is built again.
+class _Grows extends StatefulWidget {
+  const _Grows(this.from, {super.key});
+
+  final Size from;
+
+  @override
+  State<_Grows> createState() => _GrowsState();
+}
+
+class _GrowsState extends State<_Grows> {
+  late Size _size = widget.from;
+
+  void to(Size size) => setState(() => _size = size);
+
+  @override
+  Widget build(BuildContext context) => SizedBox.fromSize(size: _size);
+}
+
+/// Has the contents under [key] take [size] by their own state.
+Future<void> _grow(
+  WidgetTester tester,
+  GlobalKey<_GrowsState> key,
+  Size size,
+) async {
+  key.currentState!.to(size);
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 120));
+  }
 }

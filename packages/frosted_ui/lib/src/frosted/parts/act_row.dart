@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -78,9 +79,10 @@ class FrostedActRow extends InheritedWidget {
 /// A sheet's or a dialog's acts, on ui_core's [RawActionBar]: side by side
 /// and sharing the row while every act fits its share, each at the size the
 /// largest asks for; else stacked, each a wide act across the foot, the
-/// confirming one (the last given) on top. Give [acts] in reading order, the
-/// dismissive one first. Plumbing of the components.
-class FrostedActBar extends StatefulWidget {
+/// confirming one (the last given) on top. Which of the two is the width's
+/// alone to say, whatever the bar showed before. Give [acts] in reading
+/// order, the dismissive one first. Plumbing of the components.
+class FrostedActBar extends StatelessWidget {
   /// A bar of [acts].
   const FrostedActBar(this.acts, {super.key});
 
@@ -88,28 +90,81 @@ class FrostedActBar extends StatefulWidget {
   final List<Widget> acts;
 
   @override
-  State<FrostedActBar> createState() => _FrostedActBarState();
-}
-
-class _FrostedActBarState extends State<FrostedActBar> {
-  bool _stacked = false;
-
-  @override
   Widget build(BuildContext context) {
     final gap = FrostedBreakpoints.gap(context);
-    return RawActionBar(
-      expanded: true,
-      spacing: gap,
-      overflowSpacing: gap,
-      onStackedChanged: (stacked) {
-        if (stacked != _stacked) setState(() => _stacked = stacked);
-      },
-      children: _stacked
-          ? [
-              for (final act in widget.acts)
-                FrostedActRow(size: FrostedActSize.wide, child: act),
-            ]
-          : FrostedActRow.wrap(widget.acts),
+    return _RowOrStack(
+      builder: (context, stacked) => RawActionBar(
+        expanded: true,
+        spacing: gap,
+        overflowSpacing: gap,
+        children: stacked
+            ? [
+                for (final act in acts)
+                  FrostedActRow(size: FrostedActSize.wide, child: act),
+              ]
+            : FrostedActRow.wrap(acts),
+      ),
     );
+  }
+}
+
+/// Builds its bar as a row and, where that is wider than its room, as a
+/// stack, before either is laid out. A stacked act's word is set larger than
+/// a row's, so a stack can't say whether the row would fit: each new room, and
+/// each change in the acts, asks the row itself.
+class _RowOrStack extends AbstractLayoutBuilder<bool> {
+  const _RowOrStack({required this.builder});
+
+  /// Builds the bar, stacked or not.
+  @override
+  final Widget Function(BuildContext context, bool stacked) builder;
+
+  @override
+  _RenderRowOrStack createRenderObject(BuildContext context) =>
+      _RenderRowOrStack();
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderRowOrStack renderObject,
+  ) => renderObject.askAgain();
+}
+
+class _RenderRowOrStack extends RenderProxyBox
+    with
+        RenderObjectWithLayoutCallbackMixin,
+        RenderAbstractLayoutBuilderMixin<bool, RenderBox> {
+  bool _stacked = false;
+
+  /// The room and the width of the bar as it stands, when the row was last
+  /// asked; null to ask it again.
+  (double, double)? _asked;
+
+  void askAgain() => _asked = null;
+
+  @override
+  bool get layoutInfo => _stacked;
+
+  double get _width => child?.getMaxIntrinsicWidth(double.infinity) ?? 0;
+
+  @override
+  void performLayout() {
+    final room = constraints.maxWidth;
+    runLayoutCallback();
+    // A layout that changes neither (an act's frost forming under a pointer)
+    // leaves the answer be: asking builds the row again, and what animates to
+    // a new shape in it would start over, and lay this out, for ever.
+    if (_asked != (room, _width)) {
+      if (_stacked) {
+        _stacked = false;
+        runLayoutCallback();
+      }
+      if (_width > room + precisionErrorTolerance) {
+        _stacked = true;
+        runLayoutCallback();
+      }
+      _asked = (room, _width);
+    }
+    super.performLayout();
   }
 }
