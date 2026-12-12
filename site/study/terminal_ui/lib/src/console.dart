@@ -16,6 +16,12 @@ class _ConsoleState extends State<_Console> {
   final navigator = GlobalKey<NavigatorState>();
   final query = TextEditingController();
   bool asking = false;
+
+  // What the tour points at on Today.
+  final timerSpot = GlobalKey(),
+      planSpot = GlobalKey(),
+      weekSpot = GlobalKey(),
+      commandSpot = GlobalKey();
   @override
   void dispose() {
     query.dispose();
@@ -86,8 +92,13 @@ class _ConsoleState extends State<_Console> {
     }
   }
 
+  Future<void> takeTour() async {
+    await go(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
   Future<void> commands() async {
-    if (!c.signedIn || asking) return;
+    if (!c.signedIn || asking || c.tourStep != null) return;
     await showTermCommandPalette(
       context: context,
       title: w.commands,
@@ -101,6 +112,7 @@ class _ConsoleState extends State<_Console> {
             onPressed: () => go(p),
           ),
         RawCommand(label: w.addEntry, onPressed: addEntry),
+        RawCommand(label: w.takeTour, onPressed: takeTour),
         if (c.draft != null)
           RawCommand(
             label: w.save,
@@ -175,114 +187,140 @@ class _ConsoleState extends State<_Console> {
                 Place.settings => configuration(),
               },
       );
-      return TermScaffold(
-        title: Text(w.workspace),
-        selectedIndex: c.place.index,
-        onDestinationSelected: (i) => go(Place.values[i]),
-        destinations: [
-          if (c.signedIn && !reflow)
-            for (final p in Place.values)
-              TermNavigationDestination(
-                label: Text(w.place(p)),
-                glyph: Text(glyphs[p.index]),
-                shortcut: _windowKeys[p.index],
-              ),
+      return TermTour(
+        steps: [
+          for (final (i, (spot, side)) in [
+            (timerSpot, RawPopoverSide.below),
+            (planSpot, RawPopoverSide.above),
+            (weekSpot, RawPopoverSide.above),
+            (commandSpot, RawPopoverSide.below),
+          ].indexed)
+            TermTourStep(
+              target: spot,
+              side: side,
+              title: w.tour[i].$1,
+              description: Text(w.tour[i].$2),
+            ),
         ],
-        topBar: TermTopBar(
-          title: Text('stint'),
-          subtitle: stintText(
-            c.signedIn && !(enlarged && phone) ? w.place(c.place) : null,
-          ),
-          actions: [
-            if (c.signedIn)
-              act(
-                '>',
-                '${w.commands} ${shortcut(LogicalKeyboardKey.keyK)}',
-                commands,
-              ),
+        step: c.tourStep,
+        onStepChanged: c.showTourStep,
+        child: TermScaffold(
+          title: Text(w.workspace),
+          selectedIndex: c.place.index,
+          onDestinationSelected: (i) => go(Place.values[i]),
+          destinations: [
+            if (c.signedIn && !reflow)
+              for (final p in Place.values)
+                TermNavigationDestination(
+                  label: Text(w.place(p)),
+                  glyph: Text(glyphs[p.index]),
+                  shortcut: _windowKeys[p.index],
+                ),
           ],
-        ),
-        statusLine: !c.signedIn || reflow
-            ? null
-            : TermStatusLine(
-                mode: Text(w.place(c.place).toUpperCase()),
-                segments: [TermStatusSegment(c.draft?.task.id ?? w.teamName)],
-                keys: [
-                  if (!phone)
-                    (
-                      keys: shortcut(LogicalKeyboardKey.keyK),
-                      label: w.commands,
-                    ),
-                ],
-              ),
-        body: reflow
-            ? RawAdaptiveShell(
-                mode: RawNavigationMode.bar,
-                selectedIndex: c.place.index,
-                onDestinationSelected: (i) => go(Place.values[i]),
-                destinations: [
-                  for (final p in Place.values)
-                    RawNavigationDestination(
-                      label: w.place(p),
-                      icon: Icon(const IconData(0x20)),
-                    ),
-                ],
-                navigationBuilder: (ctx, nav) => ColoredBox(
-                  color: ink.surface,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (var i = 0; i < nav.destinations.length; i += 2)
-                        Row(
-                          children: [
-                            for (final cell in nav.destinations.skip(i).take(2))
-                              Expanded(child: cell),
-                          ],
-                        ),
-                    ],
+          topBar: TermTopBar(
+            title: Text('stint'),
+            subtitle: stintText(
+              c.signedIn && !(enlarged && phone) ? w.place(c.place) : null,
+            ),
+            actions: [
+              if (c.signedIn) ...[
+                if (c.place == Place.today) act('?', w.takeTour, takeTour),
+                KeyedSubtree(
+                  key: commandSpot,
+                  child: act(
+                    '>',
+                    '${w.commands} ${shortcut(LogicalKeyboardKey.keyK)}',
+                    commands,
                   ),
                 ),
-                destinationBuilder: (ctx, dest, state) {
-                  final selected = state.states.contains(WidgetState.selected);
-                  final focused = state.states.contains(WidgetState.focused);
-                  final fg = selected ? ink.background : ink.foreground;
-                  return Container(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    alignment: AlignmentDirectional.centerStart,
-                    decoration: BoxDecoration(
-                      color: selected ? ink.foreground : ink.surface,
-                      border: Border.all(
-                        color: focused ? ink.accent : ink.rule,
+              ],
+            ],
+          ),
+          statusLine: !c.signedIn || reflow
+              ? null
+              : TermStatusLine(
+                  mode: Text(w.place(c.place).toUpperCase()),
+                  segments: [TermStatusSegment(c.draft?.task.id ?? w.teamName)],
+                  keys: [
+                    if (!phone)
+                      (
+                        keys: shortcut(LogicalKeyboardKey.keyK),
+                        label: w.commands,
                       ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 2,
+                  ],
+                ),
+          body: reflow
+              ? RawAdaptiveShell(
+                  mode: RawNavigationMode.bar,
+                  selectedIndex: c.place.index,
+                  onDestinationSelected: (i) => go(Place.values[i]),
+                  destinations: [
+                    for (final p in Place.values)
+                      RawNavigationDestination(
+                        label: w.place(p),
+                        icon: Icon(const IconData(0x20)),
                       ),
-                      child: Row(
-                        children: [
-                          Text(
-                            w.number(state.index + 1),
-                            style: ink.textStyle.copyWith(
-                              color: selected ? fg : ink.accent,
-                            ),
+                  ],
+                  navigationBuilder: (ctx, nav) => ColoredBox(
+                    color: ink.surface,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (var i = 0; i < nav.destinations.length; i += 2)
+                          Row(
+                            children: [
+                              for (final cell
+                                  in nav.destinations.skip(i).take(2))
+                                Expanded(child: cell),
+                            ],
                           ),
-                          SizedBox(width: ctx.termGrid.cellWidth / 2),
-                          Flexible(
-                            child: Text(
-                              dest.label,
-                              style: ink.textStyle.copyWith(color: fg),
-                            ),
-                          ),
-                        ],
-                      ),
+                      ],
                     ),
-                  );
-                },
-                body: body,
-              )
-            : body,
+                  ),
+                  destinationBuilder: (ctx, dest, state) {
+                    final selected = state.states.contains(
+                      WidgetState.selected,
+                    );
+                    final focused = state.states.contains(WidgetState.focused);
+                    final fg = selected ? ink.background : ink.foreground;
+                    return Container(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      alignment: AlignmentDirectional.centerStart,
+                      decoration: BoxDecoration(
+                        color: selected ? ink.foreground : ink.surface,
+                        border: Border.all(
+                          color: focused ? ink.accent : ink.rule,
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 2,
+                        ),
+                        child: Row(
+                          children: [
+                            Text(
+                              w.number(state.index + 1),
+                              style: ink.textStyle.copyWith(
+                                color: selected ? fg : ink.accent,
+                              ),
+                            ),
+                            SizedBox(width: ctx.termGrid.cellWidth / 2),
+                            Flexible(
+                              child: Text(
+                                dest.label,
+                                style: ink.textStyle.copyWith(color: fg),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                  body: body,
+                )
+              : body,
+        ),
       );
     },
   );

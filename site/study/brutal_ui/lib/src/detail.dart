@@ -24,6 +24,60 @@ class _EditorState extends State<_Editor> {
     super.dispose();
   }
 
+  StintWords get w => c.words;
+
+  Widget _comments() {
+    if (c.thread(widget.id).isEmpty) {
+      return BrutalStateView(
+        state: BrutalState.empty,
+        title: Text(w.noComments),
+      );
+    }
+    return TaskThread(
+      model: c,
+      task: widget.id,
+      day: (_, name) => Text(
+        name,
+        textAlign: TextAlign.center,
+        style: context.brutalTheme.textTheme.secondary,
+      ),
+      bubble: (_, item) => BrutalMessageBubble(
+        text: w.text(item.comment.text),
+        side: item.comment.person == 'maya'
+            ? RawChatSide.outgoing
+            : RawChatSide.incoming,
+        position: item.position,
+        sender: c.personName(item.comment.person),
+        time: item.comment.at,
+        status: item.comment.status,
+      ),
+    );
+  }
+
+  Widget _writeComment() => CommentField(
+    onSend: (text) => c.comment(widget.id, text),
+    builder: (_, text, send) => Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      spacing: 12,
+      children: [
+        Expanded(
+          child: BrutalTextField(
+            controller: text,
+            hintText: w.writeComment,
+            semanticLabel: w.writeComment,
+            minLines: 1,
+            maxLines: 4,
+          ),
+        ),
+        BrutalIconButton(
+          icon: const Icon(LucideIcons.arrowUp),
+          tooltip: w.send,
+          onPressed: send,
+        ),
+      ],
+    ),
+  );
+
   Future<void> close() async {
     if (await widget.studio.mayLeave() && mounted) c.openTask(null);
   }
@@ -32,11 +86,16 @@ class _EditorState extends State<_Editor> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
     builder: (_, _) {
-      final d = c.draft, w = c.words;
+      final d = c.draft;
       if (d == null || d.task.id != widget.id) return const SizedBox.shrink();
       return ListenableBuilder(
         listenable: d,
         builder: (ctx, _) {
+          final thread = c.thread(d.task.id);
+          final commenting = c.taskView == TaskView.comments;
+          // A wide page's foot is only as long as a key, so there the field stands
+          // under the thread.
+          final wide = MediaQuery.sizeOf(context).width >= 600;
           final t = d.task,
               errors = d.submitted ? d.errors(w) : const <String, String>{};
           return PopScope<Object?>(
@@ -55,152 +114,165 @@ class _EditorState extends State<_Editor> {
                   onPressed: close,
                 ),
               ),
-              footer: BrutalButton.filled(
-                onPressed: d.dirty ? widget.studio.save : null,
-                child: Text(w.save),
-              ),
+              footer: commenting
+                  ? (wide ? null : _writeComment())
+                  : BrutalButton.filled(
+                      onPressed: d.dirty ? widget.studio.save : null,
+                      child: Text(w.save),
+                    ),
               body: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 16,
                 children: [
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: BrutalTag(Text(t.id)),
+                  BrutalTabBar(
+                    selectedIndex: c.taskView.index,
+                    onTap: (i) => c.showTask(TaskView.values[i]),
+                    tabs: [Text(w.details), Text(w.commentsTab(thread.length))],
                   ),
-                  BrutalTextField(
-                    labelText: w.title,
-                    controller: title,
-                    errorText: errors['title'],
-                    onChanged: (v) => d.title(v, w.language),
-                  ),
-                  BrutalTextField(
-                    labelText: w.notes,
-                    controller: notes,
-                    minLines: 3,
-                    maxLines: 5,
-                    onChanged: (v) => d.notes(v, w.language),
-                  ),
-                  LayoutBuilder(
-                    builder: (ctx, box) {
-                      final phone = MediaQuery.sizeOf(ctx).width < 600;
-                      final columns =
-                          box.maxWidth >= 600 &&
-                          MediaQuery.textScalerOf(ctx).scale(1) < 1.5;
-                      final width = phone
-                          ? box.maxWidth
-                          : (columns ? (box.maxWidth - 16) / 2 : box.maxWidth)
-                                .clamp(0.0, 320.0);
-                      return Wrap(
-                        spacing: 16,
-                        runSpacing: 16,
-                        children: [
-                          SizedBox(
-                            width: width,
-                            // One kind of field beside Assignee, which has
-                            // to be searchable: Brutal's select ends in a
-                            // solid triangle, its combobox in two chevrons.
-                            child: BrutalCombobox<String>(
-                              labelText: w.project,
-                              options: [for (final p in projects) p.id],
-                              value: t.project,
-                              displayStringForOption: c.projectName,
-                              errorText: errors['project'],
-                              onSelected: (v) => d.edit(t.copyWith(project: v)),
-                            ),
-                          ),
-                          SizedBox(
-                            width: width,
-                            child: BrutalCombobox<String>(
-                              labelText: w.assignee,
-                              hintText: w.selectPerson,
-                              emptyText: w.noPeople,
-                              options: [for (final p in team) p.id],
-                              value: t.assignee,
-                              displayStringForOption: c.personName,
-                              errorText: errors['assignee'],
-                              onSelected: (v) =>
-                                  d.edit(t.copyWith(assignee: v)),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                  _Due(draft: d, words: w, error: errors['due']),
-                  BrutalFormField(
-                    labelText: w.estimate,
-                    errorText: errors['estimate'],
-                    // The stepper's keys keep their own nodes, so a screen
-                    // reader's tap on one reaches it.
-                    child: Align(
+                  if (commenting) ...[
+                    _comments(),
+                    if (wide) _writeComment(),
+                  ] else ...[
+                    Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: BrutalStepper(
-                        value: t.estimate,
-                        min: 5,
-                        max: 480,
-                        semanticLabel: w.estimate,
-                        onChanged: (v) => d.edit(t.copyWith(estimate: v)),
+                      child: BrutalTag(Text(t.id)),
+                    ),
+                    BrutalTextField(
+                      labelText: w.title,
+                      controller: title,
+                      errorText: errors['title'],
+                      onChanged: (v) => d.title(v, w.language),
+                    ),
+                    BrutalTextField(
+                      labelText: w.notes,
+                      controller: notes,
+                      minLines: 3,
+                      maxLines: 5,
+                      onChanged: (v) => d.notes(v, w.language),
+                    ),
+                    LayoutBuilder(
+                      builder: (ctx, box) {
+                        final phone = MediaQuery.sizeOf(ctx).width < 600;
+                        final columns =
+                            box.maxWidth >= 600 &&
+                            MediaQuery.textScalerOf(ctx).scale(1) < 1.5;
+                        final width = phone
+                            ? box.maxWidth
+                            : (columns ? (box.maxWidth - 16) / 2 : box.maxWidth)
+                                  .clamp(0.0, 320.0);
+                        return Wrap(
+                          spacing: 16,
+                          runSpacing: 16,
+                          children: [
+                            SizedBox(
+                              width: width,
+                              // One kind of field beside Assignee, which has
+                              // to be searchable: Brutal's select ends in a
+                              // solid triangle, its combobox in two chevrons.
+                              child: BrutalCombobox<String>(
+                                labelText: w.project,
+                                options: [for (final p in projects) p.id],
+                                value: t.project,
+                                displayStringForOption: c.projectName,
+                                errorText: errors['project'],
+                                onSelected: (v) =>
+                                    d.edit(t.copyWith(project: v)),
+                              ),
+                            ),
+                            SizedBox(
+                              width: width,
+                              child: BrutalCombobox<String>(
+                                labelText: w.assignee,
+                                hintText: w.selectPerson,
+                                emptyText: w.noPeople,
+                                options: [for (final p in team) p.id],
+                                value: t.assignee,
+                                displayStringForOption: c.personName,
+                                errorText: errors['assignee'],
+                                onSelected: (v) =>
+                                    d.edit(t.copyWith(assignee: v)),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                    _Due(draft: d, words: w, error: errors['due']),
+                    BrutalFormField(
+                      labelText: w.estimate,
+                      errorText: errors['estimate'],
+                      // The stepper's keys keep their own nodes, so a screen
+                      // reader's tap on one reaches it.
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: BrutalStepper(
+                          value: t.estimate,
+                          min: 5,
+                          max: 480,
+                          semanticLabel: w.estimate,
+                          onChanged: (v) => d.edit(t.copyWith(estimate: v)),
+                        ),
                       ),
                     ),
-                  ),
-                  BrutalFormField(
-                    labelText: w.priority,
-                    child: BrutalSegmentedButton(
-                      semanticLabel: w.priority,
-                      value: t.priority,
-                      segments: [
-                        for (final p in Priority.values)
-                          BrutalSegment(
-                            value: p,
-                            label: Text(w.priorityName(p)),
-                          ),
-                      ],
-                      onChanged: (v) => d.edit(t.copyWith(priority: v)),
+                    BrutalFormField(
+                      labelText: w.priority,
+                      child: BrutalSegmentedButton(
+                        semanticLabel: w.priority,
+                        value: t.priority,
+                        segments: [
+                          for (final p in Priority.values)
+                            BrutalSegment(
+                              value: p,
+                              label: Text(w.priorityName(p)),
+                            ),
+                        ],
+                        onChanged: (v) => d.edit(t.copyWith(priority: v)),
+                      ),
                     ),
-                  ),
-                  BrutalFormField(
-                    labelText: w.labels,
-                    child: RawChipGroup(
-                      spacing: 8,
-                      runSpacing: 8,
+                    BrutalFormField(
+                      labelText: w.labels,
+                      child: RawChipGroup(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final l in Label.values)
+                            BrutalChip(
+                              label: Text(w.labelName(l)),
+                              selected: t.labels.contains(l),
+                              onSelected: (_) => d.toggle(l),
+                            ),
+                        ],
+                      ),
+                    ),
+                    BrutalListGroup(
                       children: [
-                        for (final l in Label.values)
-                          BrutalChip(
-                            label: Text(w.labelName(l)),
-                            selected: t.labels.contains(l),
-                            onSelected: (_) => d.toggle(l),
+                        BrutalListTile(
+                          title: Text(w.done),
+                          trailing: BrutalCheckbox(
+                            semanticLabel: w.done,
+                            value: t.done,
+                            onChanged: (v) => d.edit(t.copyWith(done: v)),
+                          ),
+                        ),
+                        BrutalListTile(
+                          title: Text(w.reminder),
+                          trailing: BrutalSwitch(
+                            semanticLabel: w.reminder,
+                            value: t.reminder,
+                            onChanged: (v) => d.edit(t.copyWith(reminder: v)),
+                          ),
+                        ),
+                        if (t.reminder)
+                          _TimeCell(
+                            label: w.reminderTime,
+                            minute: t.reminderMinute,
+                            words: w,
+                            onChanged: (v) =>
+                                d.edit(t.copyWith(reminderMinute: v)),
                           ),
                       ],
                     ),
-                  ),
-                  BrutalListGroup(
-                    children: [
-                      BrutalListTile(
-                        title: Text(w.done),
-                        trailing: BrutalCheckbox(
-                          semanticLabel: w.done,
-                          value: t.done,
-                          onChanged: (v) => d.edit(t.copyWith(done: v)),
-                        ),
-                      ),
-                      BrutalListTile(
-                        title: Text(w.reminder),
-                        trailing: BrutalSwitch(
-                          semanticLabel: w.reminder,
-                          value: t.reminder,
-                          onChanged: (v) => d.edit(t.copyWith(reminder: v)),
-                        ),
-                      ),
-                      if (t.reminder)
-                        _TimeCell(
-                          label: w.reminderTime,
-                          minute: t.reminderMinute,
-                          words: w,
-                          onChanged: (v) =>
-                              d.edit(t.copyWith(reminderMinute: v)),
-                        ),
-                    ],
-                  ),
+                  ],
                 ],
               ),
             ),

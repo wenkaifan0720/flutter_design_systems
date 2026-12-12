@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/services.dart';
@@ -12,6 +14,7 @@ part 'src/today.dart';
 part 'src/tasks.dart';
 part 'src/detail.dart';
 part 'src/time_settings.dart';
+part 'src/report.dart';
 
 /// The documentation site's and the standalone app's entry point, including
 /// Brutal's Space Grotesk face.

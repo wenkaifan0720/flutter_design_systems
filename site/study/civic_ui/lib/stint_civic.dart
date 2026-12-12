@@ -13,6 +13,7 @@ part 'src/tasks.dart';
 part 'src/task_form.dart';
 part 'src/fields.dart';
 part 'src/timesheet.dart';
+part 'src/report.dart';
 
 /// Opens the Fieldwork Studio service in Civic's bundled typefaces.
 Future<Widget> openStintCivic(StintLaunch launch) async {

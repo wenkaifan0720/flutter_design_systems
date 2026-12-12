@@ -260,17 +260,15 @@ void main() {
     final repo = StintRepository();
     await show(t, const StintLaunch(place: Place.tasks), repo: repo);
     await tap(t, text('Filters (1)'));
-    for (final (name, choice) in [
-      ('Project', 'Open studio'),
-      ('Assignee', 'Maya Reed'),
-      ('Sort by', 'Title'),
-    ]) {
-      await tap(
-        t,
-        find.byWidgetPredicate((v) => v is TermSelect && v.labelText == name),
-      );
-      await tap(t, find.text(choice).hitTestable().last);
-    }
+    await tap(t, find.widgetWithText(TermCheckbox, 'Open studio'));
+    await tap(t, find.widgetWithText(TermCheckbox, 'Maya Reed'));
+    await tap(
+      t,
+      find.byWidgetPredicate(
+        (v) => v is TermSelect && v.labelText == 'Sort by',
+      ),
+    );
+    await tap(t, find.text('Title').hitTestable().last);
     await tap(t, text('Apply'));
     expect(
       find.byWidgetPredicate(
@@ -285,7 +283,6 @@ void main() {
     await tap(t, find.bySemanticsLabel('Proof the studio map').first);
     await tap(t, find.bySemanticsLabel('Edit the walking route').first);
     expect(text('2 selected'), findsOneWidget);
-    await tap(t, icon('Task actions'));
     await tap(t, text('Delete'));
     expect(repo.snapshot.tasks.length, 38);
     await tap(t, text('Undo'));

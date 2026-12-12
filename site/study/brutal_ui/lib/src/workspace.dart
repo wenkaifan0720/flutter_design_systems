@@ -30,6 +30,12 @@ class _StudioState extends State<_Studio> {
   final search = TextEditingController();
   bool prompting = false;
 
+  // What the tour points at on Today.
+  final timerSpot = GlobalKey(),
+      planSpot = GlobalKey(),
+      weekSpot = GlobalKey(),
+      commandSpot = GlobalKey();
+
   /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
   /// "Ctrl+S" elsewhere.
   String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
@@ -126,8 +132,13 @@ class _StudioState extends State<_Studio> {
     }
   }
 
+  Future<void> takeTour() async {
+    await go(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
   Future<void> palette() async {
-    if (!c.signedIn || prompting) return;
+    if (!c.signedIn || prompting || c.tourStep != null) return;
     final selected = await showBrutalDialog<BrutalCommand>(
       context: context,
       builder: (ctx) => Semantics(
@@ -152,6 +163,11 @@ class _StudioState extends State<_Studio> {
                 icon: Icon(LucideIcons.timer),
                 onPressed: addEntry,
               ),
+              BrutalCommand(
+                label: w.takeTour,
+                icon: Icon(LucideIcons.circleQuestionMark),
+                onPressed: takeTour,
+              ),
               if (c.draft != null)
                 BrutalCommand(
                   label: w.save,
@@ -166,32 +182,44 @@ class _StudioState extends State<_Studio> {
     if (mounted) selected?.onPressed?.call();
   }
 
-  Widget bar(String title, {bool refresh = false}) => BrutalAppBar(
-    title: Text(title),
-    actions: [
-      if (refresh)
-        BrutalAppBarAction(
-          icon: const Icon(LucideIcons.refreshCw),
-          semanticLabel: w.refresh,
-          onPressed: c.refresh,
-        ),
-      // Commands in words on every page, as Today says it: a ⌘ glyph
-      // elsewhere, and on a phone, named a key the reader may not have.
-      // Where the words would push the page's own title off a phone (large
-      // text), the cell takes the search glyph and keeps the name to speak.
-      if (_roomForWords)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: BrutalButton.text(onPressed: palette, child: Text(w.commands)),
-        )
-      else
-        BrutalAppBarAction(
-          icon: const Icon(LucideIcons.search),
-          semanticLabel: w.commands,
-          onPressed: palette,
-        ),
-    ],
-  );
+  Widget bar(String title, {bool refresh = false, bool tour = false}) =>
+      BrutalAppBar(
+        title: Text(title),
+        actions: [
+          if (refresh)
+            BrutalAppBarAction(
+              icon: const Icon(LucideIcons.refreshCw),
+              semanticLabel: w.refresh,
+              onPressed: c.refresh,
+            ),
+          if (tour)
+            BrutalAppBarAction(
+              icon: const Icon(LucideIcons.circleQuestionMark),
+              semanticLabel: w.takeTour,
+              onPressed: takeTour,
+            ),
+          // Commands in words on every page, as Today says it: a ⌘ glyph
+          // elsewhere, and on a phone, named a key the reader may not have.
+          // Where the words would push the page's own title off a phone (large
+          // text), the cell takes the search glyph and keeps the name to speak.
+          KeyedSubtree(
+            key: tour ? commandSpot : null,
+            child: _roomForWords
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: BrutalButton.text(
+                      onPressed: palette,
+                      child: Text(w.commands),
+                    ),
+                  )
+                : BrutalAppBarAction(
+                    icon: const Icon(LucideIcons.search),
+                    semanticLabel: w.commands,
+                    onPressed: palette,
+                  ),
+          ),
+        ],
+      );
 
   bool get _roomForWords =>
       MediaQuery.sizeOf(context).width /
@@ -216,42 +244,60 @@ class _StudioState extends State<_Studio> {
           ),
         );
       }
-      return BrutalScaffold(
-        brand: LayoutBuilder(
-          builder: (ctx, box) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Align(
-              alignment: box.maxWidth < 100
-                  ? Alignment.center
-                  : AlignmentDirectional.centerStart,
-              child: Semantics(
-                header: true,
-                label: 'Stint',
-                excludeSemantics: true,
-                child: Text(
-                  box.maxWidth < 100 ? 'S' : 'Stint',
-                  style: ctx.brutalTheme.textTheme.title,
+      return BrutalTour(
+        steps: [
+          for (final (i, (spot, side)) in [
+            (timerSpot, RawPopoverSide.below),
+            (planSpot, RawPopoverSide.above),
+            (weekSpot, RawPopoverSide.above),
+            (commandSpot, RawPopoverSide.below),
+          ].indexed)
+            BrutalTourStep(
+              target: spot,
+              side: side,
+              title: w.tour[i].$1,
+              body: w.tour[i].$2,
+            ),
+        ],
+        step: c.tourStep,
+        onStepChanged: c.showTourStep,
+        child: BrutalScaffold(
+          brand: LayoutBuilder(
+            builder: (ctx, box) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Align(
+                alignment: box.maxWidth < 100
+                    ? Alignment.center
+                    : AlignmentDirectional.centerStart,
+                child: Semantics(
+                  header: true,
+                  label: 'Stint',
+                  excludeSemantics: true,
+                  child: Text(
+                    box.maxWidth < 100 ? 'S' : 'Stint',
+                    style: ctx.brutalTheme.textTheme.title,
+                  ),
                 ),
               ),
             ),
           ),
+          destinations: [
+            for (final p in Place.values)
+              BrutalDestination(
+                icon: Icon(_places[p.index]),
+                label: Text(w.place(p)),
+              ),
+          ],
+          showNavigation: c.draft == null,
+          selectedIndex: c.place.index,
+          onDestinationSelected: (i) => go(Place.values[i]),
+          body: switch (c.place) {
+            Place.today => today(),
+            Place.tasks => tasks(),
+            Place.time => time(),
+            Place.settings => settings(),
+          },
         ),
-        destinations: [
-          for (final p in Place.values)
-            BrutalDestination(
-              icon: Icon(_places[p.index]),
-              label: Text(w.place(p)),
-            ),
-        ],
-        showNavigation: c.draft == null,
-        selectedIndex: c.place.index,
-        onDestinationSelected: (i) => go(Place.values[i]),
-        body: switch (c.place) {
-          Place.today => today(),
-          Place.tasks => tasks(),
-          Place.time => time(),
-          Place.settings => settings(),
-        },
       );
     },
   );
@@ -313,14 +359,19 @@ class _Columns extends StatelessWidget {
   });
   final bool secondFirstOnPhone;
   final Widget first, second;
+  static const double gap = 32;
+
+  /// Whether a page this wide holds the two side by side.
+  static bool abreast(BuildContext context, double width) =>
+      width >= 780 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.4);
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (ctx, box) {
-      if (box.maxWidth >=
-          780 * MediaQuery.textScalerOf(ctx).scale(1).clamp(1, 1.4)) {
+      if (abreast(ctx, box.maxWidth)) {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 32,
+          spacing: gap,
           children: [
             Expanded(child: first),
             Expanded(child: second),

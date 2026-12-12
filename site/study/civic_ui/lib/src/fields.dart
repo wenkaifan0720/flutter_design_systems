@@ -7,7 +7,6 @@ String _problem(StintWords w) => w.thereIsAProblem;
 // typing, so a draft could not be saved from its well.)
 class _DateAnswer extends StatefulWidget {
   const _DateAnswer({
-    super.key,
     required this.label,
     required this.words,
     required this.date,

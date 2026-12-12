@@ -1,13 +1,6 @@
 part of '../stint_ledger.dart';
 
-enum _TaskAction { toggle, move, delete }
-
 extension _Register on _BookState {
-  List<LedgerSelectItem<String>> get projectItems => [
-    for (final p in projects)
-      LedgerSelectItem(value: p.id, label: w.text(p.name)),
-  ];
-
   Widget register() => NavigatorPopHandler<void>(
     onPopWithResult: (_) => navigator.currentState?.maybePop(),
     // The routes keep nodes of their own, as the app's navigator's do. Under
@@ -63,7 +56,7 @@ extension _Register on _BookState {
                               ),
                               subtitle: Text(w.openTasks),
                               onTap: () => c.filter((f) {
-                                f.project = p.id;
+                                f.projects = {p.id};
                                 f.status = TaskStatus.open;
                               }),
                             ),
@@ -157,9 +150,7 @@ extension _Register on _BookState {
           ),
         ],
       ),
-      if (f.project.isNotEmpty ||
-          f.assignee.isNotEmpty ||
-          f.status != TaskStatus.all)
+      if (f.count > 0)
         RawChipGroup(
           spacing: 8,
           runSpacing: 8,
@@ -170,28 +161,41 @@ extension _Register on _BookState {
                 selected: true,
                 onTap: () => c.filter((p) => p.status = TaskStatus.all),
               ),
-            if (f.project.isNotEmpty)
+            for (final id in f.projects)
               LedgerChip(
-                Text(c.projectName(f.project)),
+                Text(c.projectName(id)),
                 selected: true,
-                onTap: () => c.filter((p) => p.project = ''),
+                onTap: () =>
+                    c.filter((f) => f.projects = {...f.projects}..remove(id)),
               ),
-            if (f.assignee.isNotEmpty)
+            for (final id in f.assignees)
               LedgerChip(
-                Text(c.personName(f.assignee)),
+                Text(c.personName(id)),
                 selected: true,
-                onTap: () => c.filter((p) => p.assignee = ''),
+                onTap: () =>
+                    c.filter((f) => f.assignees = {...f.assignees}..remove(id)),
               ),
           ],
         ),
       if (c.selecting)
         Wrap(
-          spacing: 8,
+          spacing: 16,
+          runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(w.selected(c.selected.length), style: ink.meta),
-            action(LucideIcons.listChecks, w.selectAll, c.selectResults),
-            if (c.selected.isNotEmpty) actions(c.selected, w.actions),
+            LedgerToolbar(
+              semanticLabel: w.actions,
+              children: [
+                action(LucideIcons.listChecks, w.selectAll, c.selectResults),
+                for (final act in acts(c.selected))
+                  action(
+                    act.icon,
+                    act.label,
+                    c.selected.isEmpty ? null : act.run,
+                  ),
+              ],
+            ),
           ],
         ),
     ];
@@ -344,68 +348,86 @@ extension _Register on _BookState {
               onChanged: (_) => c.toggleSelection(task.id),
             )
           else
-            actions({task.id}, '${w.actions}${w.dot}${task.id}'),
+            rowActions(task),
         ],
       ),
     );
   }
 
-  Widget actions(Set<String> targets, String label) =>
-      action(LucideIcons.ellipsis, label, () async {
-        final ids = Set.of(targets);
-        final done = c.data.tasks
-            .where((t) => ids.contains(t.id))
-            .every((t) => t.done);
-        final chosen = await LedgerActionSheet.show<_TaskAction>(
-          context,
-          title: label,
-          cancelLabel: w.cancel,
-          actions: [
+  /// What can be done with the tasks [ids]: a row's sheet and the toolbar over
+  /// the picked rows offer the same.
+  List<({IconData icon, String label, VoidCallback run})> acts(
+    Set<String> ids,
+  ) {
+    final done =
+        ids.isNotEmpty &&
+        c.data.tasks.where((t) => ids.contains(t.id)).every((t) => t.done);
+    return [
+      (
+        icon: LucideIcons.check,
+        label: done ? w.reopen : w.complete,
+        run: () => change(ids, () => c.changeTasks(ids, done: !done)),
+      ),
+      (icon: LucideIcons.folderInput, label: w.move, run: () => move(ids)),
+      (
+        icon: LucideIcons.trash2,
+        label: w.delete,
+        run: () => change(ids, () => delete(ids)),
+      ),
+    ];
+  }
+
+  /// Runs [make] on the tasks [ids], once an open draft among them may go.
+  Future<void> change(Set<String> ids, VoidCallback make) async {
+    if (ids.contains(c.draft?.task.id) && !await mayLeave()) return;
+    if (mounted) make();
+  }
+
+  Future<void> move(Set<String> ids) async {
+    final to = await LedgerActionSheet.show<String>(
+      context,
+      title: w.move,
+      cancelLabel: w.cancel,
+      actions: [
+        for (final p in projects)
+          LedgerSheetAction(w.text(p.name), value: p.id),
+      ],
+    );
+    if (mounted && to != null) {
+      await change(ids, () => c.changeTasks(ids, project: to));
+    }
+  }
+
+  void delete(Set<String> ids) {
+    final deleted = c.deleteTasks(ids);
+    LedgerToast.show(
+      context,
+      w.deleted,
+      actionLabel: w.undo,
+      onActionPressed: () => c.undoDelete(deleted),
+    );
+  }
+
+  Widget rowActions(Task task) {
+    final label = '${w.actions}${w.dot}${task.id}';
+    return action(LucideIcons.ellipsis, label, () async {
+      final run = await LedgerActionSheet.show<VoidCallback>(
+        context,
+        title: label,
+        cancelLabel: w.cancel,
+        actions: [
+          for (final act in acts({task.id}))
             LedgerSheetAction(
-              done ? w.reopen : w.complete,
-              value: _TaskAction.toggle,
-              icon: Icon(LucideIcons.check),
+              act.label,
+              value: act.run,
+              icon: Icon(act.icon),
+              isDestructiveAction: act.label == w.delete,
             ),
-            LedgerSheetAction(
-              w.move,
-              value: _TaskAction.move,
-              icon: Icon(LucideIcons.folderInput),
-            ),
-            LedgerSheetAction(
-              w.delete,
-              value: _TaskAction.delete,
-              icon: Icon(LucideIcons.trash2),
-              isDestructiveAction: true,
-            ),
-          ],
-        );
-        if (chosen == null || !mounted) return;
-        if (ids.contains(c.draft?.task.id) && !await mayLeave()) return;
-        if (!mounted) return;
-        switch (chosen) {
-          case _TaskAction.toggle:
-            c.changeTasks(ids, done: !done);
-          case _TaskAction.move:
-            final to = await LedgerActionSheet.show<String>(
-              context,
-              title: w.move,
-              cancelLabel: w.cancel,
-              actions: [
-                for (final p in projects)
-                  LedgerSheetAction(w.text(p.name), value: p.id),
-              ],
-            );
-            if (mounted && to != null) c.changeTasks(ids, project: to);
-          case _TaskAction.delete:
-            final deleted = c.deleteTasks(ids);
-            LedgerToast.show(
-              context,
-              w.deleted,
-              actionLabel: w.undo,
-              onActionPressed: () => c.undoDelete(deleted),
-            );
-        }
-      });
+        ],
+      );
+      if (mounted) run?.call();
+    });
+  }
 
   void reset() {
     search.clear();
@@ -415,8 +437,8 @@ extension _Register on _BookState {
   Future<void> filter() async {
     final f = c.filters;
     var status = f.status,
-        project = f.project,
-        person = f.assignee,
+        chosen = f.projects,
+        people = f.assignees,
         sort = f.sort;
     await LedgerSheet.show<void>(
       context,
@@ -427,78 +449,49 @@ extension _Register on _BookState {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 14,
             children: [
-              LayoutBuilder(
-                builder: (ctx, box) {
-                  final paired =
-                      MediaQuery.sizeOf(ctx).width >= 600 &&
-                      box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >=
-                          350;
-                  const gap = 16.0;
-                  final width = paired
-                      ? (box.maxWidth - gap) / 2
-                      : box.maxWidth;
-                  return Wrap(
-                    spacing: gap,
-                    runSpacing: gap,
-                    children: [
-                      SizedBox(
-                        width: width,
-                        child: LedgerSelect(
-                          labelText: w.status,
-                          value: status,
-                          items: [
-                            for (final s in TaskStatus.values)
-                              LedgerSelectItem(
-                                value: s,
-                                label: w.statusName(s),
-                              ),
-                          ],
-                          onChanged: (v) => set(() => status = v),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: LedgerSelect(
-                          labelText: w.project,
-                          value: project,
-                          items: [
-                            LedgerSelectItem(value: '', label: w.all),
-                            ...projectItems,
-                          ],
-                          onChanged: (v) => set(() => project = v),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: LedgerSelect(
-                          labelText: w.assignee,
-                          value: person,
-                          items: [
-                            LedgerSelectItem(value: '', label: w.all),
-                            for (final p in team)
-                              LedgerSelectItem(
-                                value: p.id,
-                                label: w.text(p.name),
-                              ),
-                          ],
-                          onChanged: (v) => set(() => person = v),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: LedgerSelect(
-                          labelText: w.sort,
-                          value: sort,
-                          items: [
-                            for (final s in TaskSort.values)
-                              LedgerSelectItem(value: s, label: w.sortName(s)),
-                          ],
-                          onChanged: (v) => set(() => sort = v),
-                        ),
-                      ),
+              StintColumns(
+                minWidth: 180,
+                spacing: 16,
+                children: [
+                  LedgerSelect(
+                    labelText: w.status,
+                    value: status,
+                    items: [
+                      for (final s in TaskStatus.values)
+                        LedgerSelectItem(value: s, label: w.statusName(s)),
                     ],
-                  );
-                },
+                    onChanged: (v) => set(() => status = v),
+                  ),
+                  LedgerSelect(
+                    labelText: w.sort,
+                    value: sort,
+                    items: [
+                      for (final s in TaskSort.values)
+                        LedgerSelectItem(value: s, label: w.sortName(s)),
+                    ],
+                    onChanged: (v) => set(() => sort = v),
+                  ),
+                ],
+              ),
+              StintColumns(
+                minWidth: 150,
+                spacing: 16,
+                children: [
+                  LedgerCheckboxGroup<String>(
+                    labelText: w.project,
+                    options: [for (final p in projects) p.id],
+                    labelOf: c.projectName,
+                    value: chosen,
+                    onChanged: (v) => set(() => chosen = v),
+                  ),
+                  LedgerCheckboxGroup<String>(
+                    labelText: w.assignee,
+                    options: [for (final p in team) p.id],
+                    labelOf: c.personName,
+                    value: people,
+                    onChanged: (v) => set(() => people = v),
+                  ),
+                ],
               ),
             ],
           ),
@@ -517,8 +510,8 @@ extension _Register on _BookState {
           onPressed: () {
             c.filter((f) {
               f.status = status;
-              f.project = project;
-              f.assignee = person;
+              f.projects = chosen;
+              f.assignees = people;
               f.sort = sort;
             });
             Navigator.pop(sheet);

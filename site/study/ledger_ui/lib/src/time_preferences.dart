@@ -1,113 +1,159 @@
 part of '../stint_ledger.dart';
 
 extension _TimesAndPreferences on _BookState {
-  Widget timesheet() {
-    final week = c.week;
-    final entries = c.entriesFor(week);
-    return LedgerScreen(
-      topBar: bar(w.time),
-      body: load(
-        () => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 24,
-          children: [
-            Row(
-              children: [
-                action(
-                  LucideIcons.chevronLeft,
-                  w.previousWeek,
-                  () => c.shiftWeek(-1),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: LayoutBuilder(
-                      builder: (ctx, box) {
-                        final range = w.weekRange(
-                          week,
-                          compact: box.maxWidth < 320,
-                        );
-                        return Text(
-                          range
-                              .split(' – ')
-                              .map((date) => date.replaceAll(' ', '\u00a0'))
-                              .join(' – '),
-                          semanticsLabel: w.weekRange(week),
-                          textAlign: TextAlign.center,
-                          style: ink.barTitle,
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                action(
-                  LucideIcons.chevronRight,
-                  w.nextWeek,
-                  () => c.shiftWeek(1),
-                ),
-              ],
-            ),
-            _Spread(
-              main: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 14,
-                children: [
-                  LedgerHead(Text(w.weekTotal)),
-                  Text(
-                    w.duration(c.totalMinutes(week)),
-                    style: ink.figureMedium,
-                  ),
-                  chart(week),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: LedgerButton.filled(
-                      Text(w.addEntry),
-                      icon: Icon(LucideIcons.plus),
-                      onPressed: addEntry,
-                    ),
-                  ),
-                ],
-              ),
-              side: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  LedgerHead(Text(w.entries)),
-                  // The empty card keeps the 14 the week total's figure
-                  // stands below its head: flush, it sat on the head's words.
-                  if (entries.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 14),
-                      child: LedgerEmptyState(title: Text(w.noEntries)),
-                    ),
-                  for (var i = 0; i < entries.length; i++) ...[
-                    if (i == 0 || entries[i - 1].date != entries[i].date)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 18),
-                        child: Text(
-                          '${w.weekday(entries[i].date)}${w.dot}${w.shortDate(entries[i].date)}'
-                              .toUpperCase(),
-                          style: ink.meta,
-                        ),
-                      ),
-                    LedgerRow(
-                      title: Text(w.text(entries[i].note)),
-                      subtitle: Text(c.projectName(entries[i].project)),
-                      trailingSubtitle: Text(
-                        '${w.clock(entries[i].start)}–${w.clock(entries[i].end)}',
-                      ),
-                      value: Text(
-                        w.duration(entries[i].end - entries[i].start),
-                        style: ink.amount,
-                      ),
-                    ),
-                    const LedgerDivider(),
+  Widget timesheet() => LedgerScreen(
+    topBar: bar(w.time),
+    body: load(
+      () => LayoutBuilder(
+        builder: (ctx, box) {
+          final view = c.timeView;
+          final wide =
+              box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 820;
+          final tabs = LedgerTabs(
+            tabs: [for (final v in TimeView.values) Text(w.timeView(v))],
+            selectedIndex: view.index,
+            onSelected: (i) => c.showTime(TimeView.values[i]),
+          );
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 24,
+            children: [
+              if (wide)
+                Row(
+                  spacing: 40,
+                  children: [
+                    Expanded(child: tabs),
+                    SizedBox(width: 320, child: _weekSwitch()),
                   ],
-                ],
-              ),
+                )
+              else ...[
+                tabs,
+                _weekSwitch(),
+              ],
+              switch (view) {
+                TimeView.timesheet => _Spread(
+                  main: _weekHours(),
+                  side: _entryDays(all: wide),
+                ),
+                TimeView.report => _report(
+                  half: wide ? (box.maxWidth - 40) / 2 : null,
+                ),
+              },
+            ],
+          );
+        },
+      ),
+    ),
+  );
+
+  Widget _weekSwitch() => Row(
+    children: [
+      action(LucideIcons.chevronLeft, w.previousWeek, () => c.shiftWeek(-1)),
+      Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: LayoutBuilder(
+            builder: (ctx, box) => Text(
+              w
+                  .weekRange(c.week, compact: box.maxWidth < 320)
+                  .split(' – ')
+                  .map((date) => date.replaceAll(' ', '\u00a0'))
+                  .join(' – '),
+              semanticsLabel: w.weekRange(c.week),
+              textAlign: TextAlign.center,
+              style: ink.barTitle,
             ),
-          ],
+          ),
         ),
       ),
+      action(LucideIcons.chevronRight, w.nextWeek, () => c.shiftWeek(1)),
+    ],
+  );
+
+  /// The week's hours on Ledger's hatched gauge against their target, its
+  /// days under them, and the key that logs more.
+  Widget _weekHours() {
+    final total = c.totalMinutes(c.week), target = c.settings.weekTarget;
+    final (:hours, :scale) = c.weekProgress;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        LedgerHead(Text(w.weekTotal)),
+        ExcludeSemantics(
+          child: Text(w.duration(total), style: ink.figureMedium),
+        ),
+        Semantics(
+          label: w.weekTotal,
+          value: w.ofTarget(total, target),
+          excludeSemantics: true,
+          child: LedgerGauge(
+            ratio: hours / scale,
+            startLabel: Text(w.duration(0)),
+            endLabel: Text(w.duration(target)),
+          ),
+        ),
+        Text(
+          '${w.weekTarget}$_dot${w.toTarget(total, target)}',
+          style: ink.bodySmall.colored(ink.textSecondary),
+        ),
+        _weekChart(c.week),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: LedgerButton.filled(
+            Text(w.addEntry),
+            icon: Icon(LucideIcons.plus),
+            onPressed: addEntry,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The week's entries, a fold for each day worked.
+  Widget _entryDays({required bool all}) {
+    final week = c.week, entries = c.entriesFor(week);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LedgerHead(Text(w.entries)),
+        // The empty card keeps the 14 the week total's figure stands below
+        // its head: flush, it sat on the head's words.
+        if (entries.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: LedgerEmptyState(title: Text(w.noEntries)),
+          )
+        else
+          LedgerAccordion<DateTime>(
+            expanded: c.openDays(week, all: all),
+            onExpansionChanged: (days) => c.unfoldDays(week, days),
+            children: [
+              for (final day in c.daysWorked(week))
+                LedgerDisclosure(
+                  value: day,
+                  title: Text(w.dayHeading(day)),
+                  note: Text(w.duration(c.dailyMinutes(week)[day.weekday - 1])),
+                  child: LedgerRows(
+                    children: [
+                      for (final e in entries.where((e) => e.date == day))
+                        LedgerRow(
+                          title: Text(w.text(e.note)),
+                          subtitle: Text(c.projectName(e.project)),
+                          trailingSubtitle: Text(
+                            '${w.clock(e.start)}–${w.clock(e.end)}',
+                          ),
+                          value: Text(
+                            w.duration(e.end - e.start),
+                            style: ink.amount,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+      ],
     );
   }
 
@@ -176,6 +222,19 @@ extension _TimesAndPreferences on _BookState {
                 ),
               ],
             ),
+            LedgerField(
+              labelText: w.weekTarget,
+              child: LedgerRulerPicker(
+                value: p.weekTarget / 60,
+                min: 5,
+                max: 60,
+                majorEvery: 5,
+                valueFormat: w.hoursFormat,
+                semanticLabel: w.weekTarget,
+                onChanged: (hours) =>
+                    p.update(() => p.weekTarget = (hours * 60).round()),
+              ),
+            ),
           ],
         ),
         side: Column(
@@ -241,7 +300,6 @@ class _EntryFormState extends State<_EntryForm> {
   late final d = EntryDraft(
     widget.c.week == mondayOf(studyToday) ? studyToday : widget.c.week,
   );
-  bool missingDate = false;
   @override
   void dispose() {
     d.dispose();
@@ -259,32 +317,21 @@ class _EntryFormState extends State<_EntryForm> {
         spacing: 18,
         children: [
           if (errors.isNotEmpty) _Errors(errors.values),
-          _DateLine(
-            label: w.date,
-            date: d.date,
-            incomplete: missingDate,
-            error: d.submitted && missingDate ? w.dateError : null,
-            words: w,
-            change: (date) => d.update(() {
-              missingDate = date == null;
-              if (date != null) d.date = calendarDay(date);
-            }),
+          LedgerDateTimePicker(
+            labelText: w.starts,
+            value: d.startsAt,
+            firstDate: DateTime(2020),
+            lastDate: DateTime(2040, 12, 31),
+            currentDate: studyToday,
+            use24hFormat: true,
+            errorText: errors['start'],
+            onChanged: d.setStart,
           ),
-          LedgerRows(
-            children: [
-              _ClockLine(
-                label: w.start,
-                minute: d.start,
-                words: w,
-                onChanged: (v) => d.update(() => d.start = v),
-              ),
-              _ClockLine(
-                label: w.end,
-                minute: d.end,
-                words: w,
-                onChanged: (v) => d.update(() => d.end = v),
-              ),
-            ],
+          _ClockLine(
+            label: w.ends,
+            minute: d.end,
+            words: w,
+            onChanged: (v) => d.update(() => d.end = v),
           ),
           if (errors['end'] case final e?)
             Semantics(
@@ -318,10 +365,6 @@ class _EntryFormState extends State<_EntryForm> {
             Text(w.addEntry),
             expand: true,
             onPressed: () {
-              if (missingDate) {
-                d.validate(w);
-                return;
-              }
               if (c.addEntry(d)) Navigator.pop(ctx, true);
             },
           ),

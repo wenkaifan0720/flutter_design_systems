@@ -1,112 +1,132 @@
 part of '../stint_terminal.dart';
 
 extension _ConsoleTime on _ConsoleState {
-  Widget workLog() {
-    final days = <DateTime, List<TimeEntry>>{}, week = c.week;
-    for (final e in c.entriesFor(week)) {
-      (days[e.date] ??= []).add(e);
-    }
-    return _Page(
-      children: [
-        _Heading(w.time),
-        LayoutBuilder(
-          builder: (ctx, box) {
-            final text = w
-                .weekRange(week, compact: box.maxWidth < 580)
-                .split(' – ')
-                .map((date) => date.replaceAll(' ', '\u00a0'))
-                .join(' – ');
-            // The keys stand beside the week they step, on the page's start
-            // line: spread to the window's edges they stood 1,160 px apart.
-            return Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: ctx.termGrid.cellWidth,
-                children: [
-                  act(
-                    w.arabic ? '→' : '←',
-                    w.previousWeek,
-                    () => c.shiftWeek(-1),
-                  ),
-                  Flexible(
-                    child: Text(
-                      text,
-                      semanticsLabel: w.weekRange(week),
-                      textAlign: TextAlign.center,
-                      style: ink.boldStyle,
-                    ),
-                  ),
-                  act(w.arabic ? '←' : '→', w.nextWeek, () => c.shiftWeek(1)),
-                ],
-              ),
-            );
-          },
-        ),
-        content(
-          () => _Tiles(
-            first: TermPane(
-              title: Text(w.weekTotal),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    w.duration(c.totalMinutes(week)),
-                    style: ink.displayStyle,
-                  ),
-                  const SizedBox(height: 8),
-                  bars(week),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TermButton.filled(
-                      label: Text(w.addEntry),
-                      onPressed: addEntry,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            second: TermPane(
-              title: Text(w.entries),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (days.isEmpty)
-                    TermEmptyState(title: Text(w.noEntries))
-                  else
-                    for (final day in days.entries) ...[
-                      _Heading(
-                        '${w.weekday(day.key)}${w.dot}${w.shortDate(day.key)}',
-                      ),
-                      for (final e in day.value)
-                        Padding(
-                          padding: EdgeInsetsDirectional.only(
-                            start: context.termGrid.cellWidth,
-                            bottom: 6,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(w.text(e.note), style: ink.boldStyle),
-                              Text(
-                                '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${w.duration(e.end - e.start)}',
-                                style: ink.textStyle,
-                              ),
-                              Text(
-                                c.projectName(e.project),
-                                style: ink.dimStyle,
-                              ),
-                            ],
-                          ),
-                        ),
-                      const TermDivider(),
-                    ],
-                ],
-              ),
+  Widget workLog() => _Page(
+    children: [
+      _Heading(w.time),
+      TermTabBar(
+        showNumbers: false,
+        tabs: [for (final v in TimeView.values) Text(w.timeView(v))],
+        selectedIndex: c.timeView.index,
+        onTap: (i) => c.showTime(TimeView.values[i]),
+      ),
+      _weekSwitch(),
+      content(
+        () => switch (c.timeView) {
+          TimeView.timesheet => _Tiles(
+            first: _weekPane(),
+            second: _entryDays(all: _keyed),
+          ),
+          TimeView.report => _report(),
+        },
+      ),
+    ],
+  );
+
+  // The keys stand beside the week they step, on the page's start line:
+  // spread to the window's edges they stood 1,160 px apart.
+  Widget _weekSwitch() => LayoutBuilder(
+    builder: (ctx, box) => Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: ctx.termGrid.cellWidth,
+        children: [
+          act(w.arabic ? '→' : '←', w.previousWeek, () => c.shiftWeek(-1)),
+          Flexible(
+            child: Text(
+              w
+                  .weekRange(c.week, compact: box.maxWidth < 580)
+                  .split(' – ')
+                  .map((date) => date.replaceAll(' ', '\u00a0'))
+                  .join(' – '),
+              semanticsLabel: w.weekRange(c.week),
+              textAlign: TextAlign.center,
+              style: ink.boldStyle,
             ),
           ),
-        ),
-      ],
+          act(w.arabic ? '←' : '→', w.nextWeek, () => c.shiftWeek(1)),
+        ],
+      ),
+    ),
+  );
+
+  /// The week's hours against their target, its days, and the key that logs
+  /// more.
+  Widget _weekPane() {
+    final total = c.totalMinutes(c.week), target = c.settings.weekTarget;
+    final (:hours, :scale) = c.weekProgress;
+    return TermPane(
+      title: Text(w.weekTotal),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          ExcludeSemantics(
+            child: Text(w.duration(total), style: ink.displayStyle),
+          ),
+          LayoutBuilder(
+            builder: (ctx, box) => TermGauge(
+              value: hours,
+              max: scale,
+              label: '${w.weekTarget} ${w.duration(target)}',
+              cols: ctx.termGrid.colsIn(box.maxWidth),
+              semanticLabel: w.weekTotal,
+              semanticValue: w.ofTarget(total, target),
+            ),
+          ),
+          Text(w.toTarget(total, target), style: ink.dimStyle),
+          const TermDivider(),
+          bars(c.week),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TermButton.filled(
+              label: Text(w.addEntry),
+              onPressed: addEntry,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The week's entries, a fold for each day worked.
+  Widget _entryDays({required bool all}) {
+    final week = c.week, entries = c.entriesFor(week);
+    return TermPane(
+      title: Text(w.entries),
+      child: entries.isEmpty
+          ? TermEmptyState(title: Text(w.noEntries))
+          : TermAccordion<DateTime>(
+              expanded: c.openDays(week, all: all),
+              onExpansionChanged: (days) => c.unfoldDays(week, days),
+              children: [
+                for (final day in c.daysWorked(week))
+                  TermDisclosure(
+                    value: day,
+                    title: Text(
+                      '${w.dayHeading(day)}$_dot${w.duration(c.dailyMinutes(week)[day.weekday - 1])}',
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final e in entries.where(
+                          (e) => e.date == day,
+                        )) ...[
+                          Text(w.text(e.note), style: ink.boldStyle),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: Text(
+                              '${w.clock(e.start)}–${w.clock(e.end)}$_dot${w.duration(e.end - e.start)}$_dot${c.projectName(e.project)}',
+                              style: ink.dimStyle,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+              ],
+            ),
     );
   }
 
@@ -265,6 +285,19 @@ extension _ConsoleTime on _ConsoleState {
                   ),
                 ),
                 TermPane(
+                  title: Text(w.weekTarget),
+                  child: TermRulerPicker(
+                    value: p.weekTarget / 60,
+                    min: 5,
+                    max: 60,
+                    majorEvery: 5,
+                    valueFormat: w.hoursFormat,
+                    semanticLabel: w.weekTarget,
+                    onChanged: (hours) =>
+                        p.update(() => p.weekTarget = (hours * 60).round()),
+                  ),
+                ),
+                TermPane(
                   title: Text(w.account),
                   child: Column(
                     spacing: 8,
@@ -368,7 +401,6 @@ class _EntryState extends State<_Entry> {
   // A failed submission stays in the sheet until the next submission. Moving
   // focus from an input to Add entry must not move the button under the pointer.
   Map<String, String> errors = {};
-  bool missing = false;
   @override
   void dispose() {
     note.dispose();
@@ -388,14 +420,11 @@ class _EntryState extends State<_Entry> {
           TermButton.filled(
             label: Text(w.addEntry),
             onPressed: () {
-              if (!missing && widget.c.addEntry(d)) {
+              if (widget.c.addEntry(d)) {
                 Navigator.pop(ctx, true);
                 return;
               }
-              setState(
-                () =>
-                    errors = {...d.errors(w), if (missing) 'date': w.dateError},
-              );
+              setState(() => errors = d.errors(w));
             },
           ),
           TermButton(
@@ -409,25 +438,17 @@ class _EntryState extends State<_Entry> {
           spacing: 12,
           children: [
             if (errors.isNotEmpty) _Errors(errors),
-            _DateLine(
-              label: w.date,
-              words: w,
-              value: d.date,
-              missing: missing,
-              error: errors['date'],
-              change: (v) => d.update(() {
-                missing = v == null;
-                if (v != null) d.date = v;
-              }),
+            TermDateTimePicker(
+              labelText: w.starts,
+              value: d.startsAt,
+              firstDate: DateTime(2020),
+              lastDate: DateTime(2040, 12, 31),
+              currentDate: studyToday,
+              errorText: errors['start'],
+              onChanged: d.setStart,
             ),
             _ClockLine(
-              label: w.start,
-              words: w,
-              minute: d.start,
-              change: (v) => d.update(() => d.start = v),
-            ),
-            _ClockLine(
-              label: w.end,
+              label: w.ends,
               words: w,
               minute: d.end,
               change: (v) => d.update(() => d.end = v),

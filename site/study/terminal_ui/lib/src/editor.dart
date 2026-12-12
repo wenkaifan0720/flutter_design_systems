@@ -39,6 +39,48 @@ class _EditorState extends State<_Editor> {
     super.dispose();
   }
 
+  Widget _comments() {
+    if (c.thread(widget.id).isEmpty) {
+      return TermEmptyState(title: Text(c.words.noComments));
+    }
+    return TaskThread(
+      model: c,
+      task: widget.id,
+      day: (_, name) => Text(
+        name,
+        textAlign: TextAlign.center,
+        style: TermTheme.of(context).dimStyle,
+      ),
+      bubble: (_, item) => TermMessageBubble(
+        text: c.words.text(item.comment.text),
+        outgoing: item.comment.person == 'maya',
+        position: item.position,
+        sender: c.personName(item.comment.person),
+        time: item.comment.at,
+        status: item.comment.status,
+      ),
+    );
+  }
+
+  Widget _writeComment() => CommentField(
+    onSend: (text) => c.comment(widget.id, text),
+    builder: (_, text, send) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 4,
+      children: [
+        TermTextField(
+          controller: text,
+          prompt: const Text('>'),
+          hintText: c.words.writeComment,
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TermButton.filled(label: Text(c.words.send), onPressed: send),
+        ),
+      ],
+    ),
+  );
+
   Future<void> close() async {
     if (await widget.console.leave() && mounted) c.openTask(null);
   }
@@ -57,6 +99,7 @@ class _EditorState extends State<_Editor> {
           final t = draft.task,
               w = c.words,
               g = ctx.termGrid,
+              commenting = c.taskView == TaskView.comments,
               err = {
                 if (draft.submitted) ...draft.errors(w),
                 if (identical(rejectedTitle, draft) && titleFocus.hasFocus)
@@ -87,144 +130,160 @@ class _EditorState extends State<_Editor> {
                           Expanded(child: _Heading(w.taskDetail)),
                         ],
                       ),
-                      if (err.isNotEmpty) _Errors(err),
-                      TermPane(
-                        key: ValueKey(t.id),
-                        title: Text(t.id),
-                        padding:
-                            MediaQuery.sizeOf(ctx).width < 600 &&
-                                MediaQuery.textScalerOf(ctx).scale(1) > 1.45
-                            ? EdgeInsets.zero
-                            : null,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: g.lineHeight / 2,
-                          children: [
-                            _InputValidation(
-                              error: err['title'],
-                              child: TermTextField(
-                                labelText: w.title,
-                                lines:
-                                    MediaQuery.textScalerOf(ctx).scale(1) > 1.45
-                                    ? 3
-                                    : 1,
-                                textInputAction: TextInputAction.done,
-                                keyboardType: TextInputType.text,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter
-                                      .singleLineFormatter,
-                                ],
-                                controller: title,
-                                focusNode: titleFocus,
-                                errorText: err['title'],
-                                onChanged: (v) {
-                                  // Keep the rejected field and its terminal banner in place until
-                                  // the user finishes correcting it.
-                                  if (err.containsKey('title') &&
-                                      titleFocus.hasFocus) {
-                                    rejectedTitle = draft;
-                                  }
-                                  draft.title(v, w.language);
-                                },
+                      TermTabBar(
+                        showNumbers: false,
+                        tabs: [
+                          Text(w.details),
+                          Text(w.commentsTab(c.thread(t.id).length)),
+                        ],
+                        selectedIndex: c.taskView.index,
+                        onTap: (i) => c.showTask(TaskView.values[i]),
+                      ),
+                      if (commenting)
+                        TermPane(title: Text(t.id), child: _comments())
+                      else ...[
+                        if (err.isNotEmpty) _Errors(err),
+                        TermPane(
+                          key: ValueKey(t.id),
+                          title: Text(t.id),
+                          padding:
+                              MediaQuery.sizeOf(ctx).width < 600 &&
+                                  MediaQuery.textScalerOf(ctx).scale(1) > 1.45
+                              ? EdgeInsets.zero
+                              : null,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: g.lineHeight / 2,
+                            children: [
+                              _InputValidation(
+                                error: err['title'],
+                                child: TermTextField(
+                                  labelText: w.title,
+                                  lines:
+                                      MediaQuery.textScalerOf(ctx).scale(1) >
+                                          1.45
+                                      ? 3
+                                      : 1,
+                                  textInputAction: TextInputAction.done,
+                                  keyboardType: TextInputType.text,
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter
+                                        .singleLineFormatter,
+                                  ],
+                                  controller: title,
+                                  focusNode: titleFocus,
+                                  errorText: err['title'],
+                                  onChanged: (v) {
+                                    // Keep the rejected field and its terminal banner in place until
+                                    // the user finishes correcting it.
+                                    if (err.containsKey('title') &&
+                                        titleFocus.hasFocus) {
+                                      rejectedTitle = draft;
+                                    }
+                                    draft.title(v, w.language);
+                                  },
+                                ),
                               ),
-                            ),
-                            TermTextField(
-                              labelText: w.notes,
-                              controller: notes,
-                              lines: 4,
-                              keyboardType: TextInputType.multiline,
-                              onChanged: (v) => draft.notes(v, w.language),
-                            ),
-                            TermSelect(
-                              labelText: w.project,
-                              value: t.project,
-                              items: widget.console.projectChoices,
-                              errorText: err['project'],
-                              onChanged: (v) =>
-                                  draft.edit(t.copyWith(project: v)),
-                            ),
-                            TermSelect(
-                              labelText: w.assignee,
-                              value: t.assignee,
-                              items: [
-                                for (final p in team)
-                                  TermSelectItem(
-                                    value: p.id,
-                                    label: w.text(p.name),
-                                  ),
-                              ],
-                              errorText: err['assignee'],
-                              onChanged: (v) =>
-                                  draft.edit(t.copyWith(assignee: v)),
-                            ),
-                            _DateLine(
-                              label: w.due,
-                              words: w,
-                              value: t.due,
-                              change: draft.setDue,
-                              missing: draft.dueIncomplete,
-                              error: err['due'],
-                            ),
-                            _Field(
-                              w.estimate,
-                              child: TermNumberField(
-                                value: t.estimate.clamp(5, 480),
-                                min: 5,
-                                max: 480,
-                                step: 5,
-                                semanticLabel: w.estimate,
+                              TermTextField(
+                                labelText: w.notes,
+                                controller: notes,
+                                lines: 4,
+                                keyboardType: TextInputType.multiline,
+                                onChanged: (v) => draft.notes(v, w.language),
+                              ),
+                              TermSelect(
+                                labelText: w.project,
+                                value: t.project,
+                                items: widget.console.projectChoices,
+                                errorText: err['project'],
                                 onChanged: (v) =>
-                                    draft.edit(t.copyWith(estimate: v)),
+                                    draft.edit(t.copyWith(project: v)),
                               ),
-                            ),
-                            _Field(
-                              w.priority,
-                              child: TermToggleGroup<Priority>(
-                                options: Priority.values,
-                                selected: {t.priority},
-                                onSelectionChanged: (v) =>
-                                    draft.edit(t.copyWith(priority: v.single)),
-                                labelOf: w.priorityName,
-                                semanticLabel: w.priority,
-                              ),
-                            ),
-                            _Field(
-                              w.labels,
-                              child: RawChipGroup(
-                                spacing: g.cellWidth,
-                                runSpacing: 8,
-                                children: [
-                                  for (final l in Label.values)
-                                    TermChip(
-                                      label: Text(w.labelName(l)),
-                                      selected: t.labels.contains(l),
-                                      onSelected: (_) => draft.toggle(l),
+                              TermSelect(
+                                labelText: w.assignee,
+                                value: t.assignee,
+                                items: [
+                                  for (final p in team)
+                                    TermSelectItem(
+                                      value: p.id,
+                                      label: w.text(p.name),
                                     ),
                                 ],
+                                errorText: err['assignee'],
+                                onChanged: (v) =>
+                                    draft.edit(t.copyWith(assignee: v)),
                               ),
-                            ),
-                            TermCheckbox(
-                              label: Text(w.done),
-                              value: t.done,
-                              onChanged: (v) => draft.edit(t.copyWith(done: v)),
-                            ),
-                            TermSwitch(
-                              label: Text(w.reminder),
-                              value: t.reminder,
-                              onChanged: (v) =>
-                                  draft.edit(t.copyWith(reminder: v)),
-                            ),
-                            if (t.reminder)
-                              _ClockLine(
-                                label: w.reminderTime,
+                              _DateLine(
+                                label: w.due,
                                 words: w,
-                                minute: t.reminderMinute,
-                                change: (v) =>
-                                    draft.edit(t.copyWith(reminderMinute: v)),
+                                value: t.due,
+                                change: draft.setDue,
+                                missing: draft.dueIncomplete,
+                                error: err['due'],
                               ),
-                          ],
+                              _Field(
+                                w.estimate,
+                                child: TermNumberField(
+                                  value: t.estimate.clamp(5, 480),
+                                  min: 5,
+                                  max: 480,
+                                  step: 5,
+                                  semanticLabel: w.estimate,
+                                  onChanged: (v) =>
+                                      draft.edit(t.copyWith(estimate: v)),
+                                ),
+                              ),
+                              _Field(
+                                w.priority,
+                                child: TermToggleGroup<Priority>(
+                                  options: Priority.values,
+                                  selected: {t.priority},
+                                  onSelectionChanged: (v) => draft.edit(
+                                    t.copyWith(priority: v.single),
+                                  ),
+                                  labelOf: w.priorityName,
+                                  semanticLabel: w.priority,
+                                ),
+                              ),
+                              _Field(
+                                w.labels,
+                                child: RawChipGroup(
+                                  spacing: g.cellWidth,
+                                  runSpacing: 8,
+                                  children: [
+                                    for (final l in Label.values)
+                                      TermChip(
+                                        label: Text(w.labelName(l)),
+                                        selected: t.labels.contains(l),
+                                        onSelected: (_) => draft.toggle(l),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              TermCheckbox(
+                                label: Text(w.done),
+                                value: t.done,
+                                onChanged: (v) =>
+                                    draft.edit(t.copyWith(done: v)),
+                              ),
+                              TermSwitch(
+                                label: Text(w.reminder),
+                                value: t.reminder,
+                                onChanged: (v) =>
+                                    draft.edit(t.copyWith(reminder: v)),
+                              ),
+                              if (t.reminder)
+                                _ClockLine(
+                                  label: w.reminderTime,
+                                  words: w,
+                                  minute: t.reminderMinute,
+                                  change: (v) =>
+                                      draft.edit(t.copyWith(reminderMinute: v)),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
@@ -240,20 +299,26 @@ class _EditorState extends State<_Editor> {
                           horizontal: g.cellWidth,
                           vertical: 4,
                         ),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: TermButton.filled(
-                            label: Text(w.save),
-                            onPressed: draft.dirty ? widget.console.save : null,
-                            shortcut: SingleActivator(
-                              LogicalKeyboardKey.keyS,
-                              control:
-                                  defaultTargetPlatform != TargetPlatform.macOS,
-                              meta:
-                                  defaultTargetPlatform == TargetPlatform.macOS,
-                            ),
-                          ),
-                        ),
+                        child: commenting
+                            ? _writeComment()
+                            : Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: TermButton.filled(
+                                  label: Text(w.save),
+                                  onPressed: draft.dirty
+                                      ? widget.console.save
+                                      : null,
+                                  shortcut: SingleActivator(
+                                    LogicalKeyboardKey.keyS,
+                                    control:
+                                        defaultTargetPlatform !=
+                                        TargetPlatform.macOS,
+                                    meta:
+                                        defaultTargetPlatform ==
+                                        TargetPlatform.macOS,
+                                  ),
+                                ),
+                              ),
                       ),
                     ],
                   ),

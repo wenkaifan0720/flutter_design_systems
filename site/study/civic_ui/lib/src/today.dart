@@ -14,13 +14,18 @@ extension _TodayService on _ServiceState {
     decoration: decoration,
   );
 
+  /// What keeps a page as wide as the service's frame off the window's end.
+  double get _frameEnd {
+    final width = MediaQuery.sizeOf(context).width;
+    return CivicLayout.isApp(width)
+        ? 0
+        : CivicLayout.frameInset(width) - CivicLayout.marginFor(width);
+  }
+
   Widget overview() {
     final width = MediaQuery.sizeOf(context).width;
-    final end = CivicLayout.isApp(width)
-        ? 0.0
-        : CivicLayout.frameInset(width) - CivicLayout.marginFor(width);
     return Padding(
-      padding: EdgeInsetsDirectional.only(end: end),
+      padding: EdgeInsetsDirectional.only(end: _frameEnd),
       child: CivicPageBody(
         caption: Text(
           '${w.today}${w.dot}${w.weekday(studyToday)} ${w.shortDate(studyToday)}',
@@ -220,17 +225,34 @@ extension _TodayService on _ServiceState {
                   spacing: 24,
                   children: items,
                 );
+                final planned = KeyedSubtree(
+                  key: planSpot,
+                  child: _section(w.todaysPlan, plan),
+                );
                 return sections([
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: CivicLink(
+                      onPressed: takeTour,
+                      child: Text(w.takeTour),
+                    ),
+                  ),
                   CivicCard(
                     key: const ValueKey('today-timer-card'),
                     child: LayoutBuilder(
                       builder: (ctx, room) {
-                        final timer = _timeRecord(
-                          room.maxWidth /
-                              MediaQuery.textScalerOf(ctx).scale(1) /
-                              (wide ? 2 : 1),
+                        final timer = KeyedSubtree(
+                          key: timerSpot,
+                          child: _timeRecord(
+                            room.maxWidth /
+                                MediaQuery.textScalerOf(ctx).scale(1) /
+                                (wide ? 2 : 1),
+                          ),
                         );
-                        final summary = _weeklyRecord();
+                        final summary = KeyedSubtree(
+                          key: weekSpot,
+                          child: _weeklyRecord(),
+                        );
                         return wide
                             ? _CivicColumns(
                                 start: timer,
@@ -247,7 +269,7 @@ extension _TodayService on _ServiceState {
                   ),
                   if (wide) ...[
                     _CivicColumns(
-                      start: _section(w.todaysPlan, plan),
+                      start: planned,
                       end: _section(w.teamActivity, people),
                       gutter: 24,
                     ),
@@ -260,7 +282,7 @@ extension _TodayService on _ServiceState {
                       ],
                     ),
                   ] else ...[
-                    _section(w.todaysPlan, plan),
+                    planned,
                     times,
                     _section(w.teamActivity, people),
                     feed,

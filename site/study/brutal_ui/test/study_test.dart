@@ -54,7 +54,7 @@ void main() {
             final monday = mondayOf(studyToday);
             Finder visibleRange(DateTime start) => find.text(
               w
-                  .weekRange(start, compact: width == 390)
+                  .weekRange(start, compact: true)
                   .split(' – ')
                   .map((date) => date.replaceAll(' ', '\u00a0'))
                   .join(' – '),
@@ -207,9 +207,9 @@ void main() {
         await tap(find.text(option).hitTestable().last);
       }
 
-      await choose('Project', 'Open studio');
-      await choose('Assignee', 'Maya Reed');
       await choose('Sort by', 'Title');
+      await tap(find.text('Open studio').hitTestable().last);
+      await tap(find.text('Maya Reed').hitTestable().last);
       await tap(find.widgetWithText(BrutalButton, 'Apply'));
       expect(find.text('Proof the studio map'), findsOneWidget);
       expect(find.text('Edit the walking route'), findsNothing);
@@ -234,8 +234,7 @@ void main() {
         );
       }
       expect(find.text('2 selected'), findsOneWidget);
-      await tap(menu('Task actions'));
-      await tap(find.text('Delete'));
+      await tap(find.bySemanticsLabel('Delete'));
       expect(repo.snapshot.tasks.length, 38);
       await tap(find.text('Undo'));
       expect(repo.snapshot.tasks.length, 40);

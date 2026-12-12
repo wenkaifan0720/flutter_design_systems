@@ -2,104 +2,207 @@ part of '../stint_civic.dart';
 
 extension _HoursAndSettings on _ServiceState {
   Widget timePage() {
-    final start = c.week, entries = c.entriesFor(start);
-    final days = <DateTime, List<TimeEntry>>{};
-    for (final entry in entries) {
-      (days[entry.date] ??= []).add(entry);
-    }
-    return CivicPageBody(
-      title: Text(w.time),
-      children: [
-        load(
-          () => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              LayoutBuilder(
-                builder: (ctx, box) {
-                  final visible = w
-                      .weekRange(start, compact: box.maxWidth < 530)
-                      .split(' – ')
-                      .map((date) => date.replaceAll(' ', '\u00a0'))
-                      .join(' – ');
-                  return Row(
-                    children: [
-                      icon(
-                        w.arabic
-                            ? LucideIcons.chevronRight
-                            : LucideIcons.chevronLeft,
-                        w.previousWeek,
-                        () => c.shiftWeek(-1),
-                      ),
-                      Expanded(
-                        child: Text(
-                          visible,
-                          semanticsLabel: w.weekRange(start),
-                          textAlign: TextAlign.center,
-                          style: ctx.civicText.headingM,
-                        ),
-                      ),
-                      icon(
-                        w.arabic
-                            ? LucideIcons.chevronLeft
-                            : LucideIcons.chevronRight,
-                        w.nextWeek,
-                        () => c.shiftWeek(1),
-                      ),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-              CivicSummaryCard(
-                title: Text(w.weekTotal),
-                child: Column(
+    final view = c.timeView;
+    return Padding(
+      padding: EdgeInsetsDirectional.only(end: _frameEnd),
+      child: CivicPageBody(
+        title: Text(w.time),
+        maxWidth: CivicLayout.maxContentWidth,
+        children: [
+          load(
+            () => LayoutBuilder(
+              builder: (ctx, box) {
+                final wide =
+                    box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 680;
+                final tabs = CivicTabBar(
+                  selectedIndex: view.index,
+                  onTap: (i) => c.showTime(TimeView.values[i]),
+                  tabs: [
+                    for (final v in TimeView.values)
+                      CivicTab(label: Text(w.timeView(v))),
+                  ],
+                );
+                return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 24,
                   children: [
-                    Text(
-                      w.duration(c.totalMinutes(start)),
-                      style: context.civicText.headingL,
-                    ),
-                    const SizedBox(height: 16),
-                    chart(start),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: CivicButton(
-                  icon: Icon(LucideIcons.plus),
-                  onPressed: newEntry,
-                  child: Text(w.addEntry),
-                ),
-              ),
-              const SizedBox(height: 32),
-              CivicSectionHeader(title: Text(w.entries)),
-              if (entries.isEmpty) CivicEmptyState(title: Text(w.noEntries)),
-              for (final day in days.entries) ...[
-                Text(
-                  '${w.weekday(day.key)}${w.dot}${w.shortDate(day.key)}',
-                  style: context.civicText.label,
-                ),
-                const SizedBox(height: 8),
-                CivicListGroup(
-                  children: [
-                    for (final e in day.value)
-                      CivicListRow(
-                        title: Text(w.text(e.note)),
-                        subtitle: Text(
-                          '${c.projectName(e.project)}${w.dot}${w.clock(e.start)}–${w.clock(e.end)}',
-                        ),
-                        trailing: Text(w.duration(e.end - e.start)),
-                        showChevron: false,
+                    if (wide)
+                      Row(
+                        spacing: 24,
+                        children: [
+                          Expanded(child: tabs),
+                          SizedBox(width: 340, child: _weekSwitch()),
+                        ],
+                      )
+                    else ...[
+                      tabs,
+                      _weekSwitch(),
+                    ],
+                    switch (view) {
+                      TimeView.timesheet => _sides(
+                        _weekCard(),
+                        _entryDays(wide: wide),
+                        wide: wide,
                       ),
+                      TimeView.report => _report(),
+                    },
                   ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// [leading] and [trailing] side by side where the page is [wide], else one
+  /// under the other.
+  Widget _sides(Widget leading, Widget trailing, {required bool wide}) => wide
+      ? Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 24,
+          children: [
+            Expanded(child: leading),
+            Expanded(child: trailing),
+          ],
+        )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 24,
+          children: [leading, trailing],
+        );
+
+  Widget _weekSwitch() => LayoutBuilder(
+    builder: (ctx, box) {
+      final visible = w
+          .weekRange(c.week, compact: box.maxWidth < 530)
+          .split(' – ')
+          .map((date) => date.replaceAll(' ', '\u00a0'))
+          .join(' – ');
+      return Row(
+        children: [
+          icon(
+            w.arabic ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
+            w.previousWeek,
+            () => c.shiftWeek(-1),
+          ),
+          Expanded(
+            child: Text(
+              visible,
+              semanticsLabel: w.weekRange(c.week),
+              textAlign: TextAlign.center,
+              style: ctx.civicText.headingM,
+            ),
+          ),
+          icon(
+            w.arabic ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+            w.nextWeek,
+            () => c.shiftWeek(1),
+          ),
+        ],
+      );
+    },
+  );
+
+  /// The week's hours against their target, its days, and the button that logs
+  /// more.
+  Widget _weekCard() {
+    final total = c.totalMinutes(c.week), target = c.settings.weekTarget;
+    final (:hours, scale: full) = c.weekProgress;
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final text = context.civicText;
+    final gauge = CivicGauge(
+      value: hours,
+      max: full,
+      semanticLabel: w.weekTotal,
+      valueFormat: w.hoursFormat,
+      semanticValue: w.ofTarget(total, target),
+      size: 160 * scale.clamp(1, 1.6),
+    );
+    final goal = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        Text(w.weekTarget, style: text.bodySmall),
+        Text(w.duration(target), style: text.headingM),
+        Text(w.toTarget(total, target), style: text.bodySmall),
+      ],
+    );
+    return CivicSummaryCard(
+      title: Text(w.weekTotal),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 20,
+          children: [
+            if (scale > 1.4) ...[
+              Center(child: gauge),
+              goal,
+            ] else
+              Row(
+                spacing: 20,
+                children: [
+                  gauge,
+                  Expanded(child: goal),
+                ],
+              ),
+            chart(c.week),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: CivicButton(
+                icon: const Icon(LucideIcons.plus),
+                onPressed: newEntry,
+                child: Text(w.addEntry),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The week's entries, a section for each day with its total.
+  Widget _entryDays({required bool wide}) {
+    final week = c.week, entries = c.entriesFor(week);
+    final days = c.daysWorked(week).toList();
+    final open = c.openDays(week, all: wide);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CivicSectionHeader(title: Text(w.entries)),
+        if (days.isEmpty)
+          CivicEmptyState(title: Text(w.noEntries))
+        else
+          CivicAccordion(
+            expanded: {
+              for (final (i, day) in days.indexed)
+                if (open.contains(day)) i,
+            },
+            onExpandedChanged: (sections) =>
+                c.unfoldDays(week, {for (final i in sections) days[i]}),
+            sections: [
+              for (final day in days)
+                CivicAccordionSection(
+                  title: w.dayHeading(day),
+                  summary: w.duration(c.dailyMinutes(week)[day.weekday - 1]),
+                  child: CivicListGroup(
+                    children: [
+                      for (final e in entries.where((e) => e.date == day))
+                        CivicListRow(
+                          title: Text(w.text(e.note)),
+                          subtitle: Text(
+                            '${c.projectName(e.project)}${w.dot}${w.clock(e.start)}–${w.clock(e.end)}',
+                          ),
+                          trailing: Text(w.duration(e.end - e.start)),
+                          showChevron: false,
+                        ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 20),
-              ],
             ],
           ),
-        ),
       ],
     );
   }
@@ -151,6 +254,22 @@ extension _HoursAndSettings on _ServiceState {
           children: [
             for (final l in StintLanguage.values)
               CivicRadio(value: l, labelText: l.nativeName),
+          ],
+        ),
+        const SizedBox(height: 24),
+        CivicFieldset(
+          labelText: w.weekTarget,
+          children: [
+            CivicRulerPicker(
+              value: p.weekTarget / 60,
+              min: 5,
+              max: 60,
+              majorEvery: 5,
+              format: (hours, _) => w.duration((hours * 60).round()),
+              semanticLabel: w.weekTarget,
+              onChanged: (hours) =>
+                  p.update(() => p.weekTarget = (hours * 60).round()),
+            ),
           ],
         ),
         const SizedBox(height: 32),
@@ -217,10 +336,9 @@ class _EntryPageState extends State<_EntryPage> {
         : widget.controller.week,
   );
   final anchors = {
-    for (final label in ['date', 'end', 'project', 'note']) label: GlobalKey(),
+    for (final label in ['start', 'end', 'project', 'note']) label: GlobalKey(),
   };
   final noteFocus = FocusNode();
-  bool incomplete = false;
   @override
   void dispose() {
     entry.dispose();
@@ -233,10 +351,9 @@ class _EntryPageState extends State<_EntryPage> {
     listenable: entry,
     builder: (ctx, _) {
       final c = widget.controller, w = c.words;
-      final errors = {
-        if (entry.submitted) ...entry.errors(w),
-        if (entry.submitted && incomplete) 'date': w.dateError,
-      };
+      final errors = entry.submitted
+          ? entry.errors(w)
+          : const <String, String>{};
       return CivicScaffold(
         // The service's header, and the question page's back link above
         // the question (a back arrow beside the service's name read as
@@ -271,10 +388,6 @@ class _EntryPageState extends State<_EntryPage> {
                 ),
           action: CivicButton(
             onPressed: () {
-              if (incomplete) {
-                entry.validate(w);
-                return;
-              }
               if (c.addEntry(entry)) Navigator.pop(ctx, true);
             },
             child: Text(w.addEntry),
@@ -284,26 +397,19 @@ class _EntryPageState extends State<_EntryPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 20,
               children: [
-                _DateAnswer(
-                  key: anchors['date'],
-                  label: w.date,
-                  words: w,
-                  date: entry.date,
-                  incomplete: incomplete,
-                  error: errors['date'],
-                  change: (v) => entry.update(() {
-                    incomplete = v == null;
-                    if (v != null) entry.date = v;
-                  }),
-                ),
-                _TimeAnswer(
-                  label: w.start,
-                  minute: entry.start,
-                  change: (v) => entry.update(() => entry.start = v),
+                CivicDateTimePicker(
+                  key: anchors['start'],
+                  labelText: w.starts,
+                  value: entry.startsAt,
+                  firstDate: DateTime(2020),
+                  lastDate: DateTime(2040, 12, 31),
+                  currentDate: studyToday,
+                  errorText: errors['start'],
+                  onChanged: entry.setStart,
                 ),
                 _TimeAnswer(
                   key: anchors['end'],
-                  label: w.end,
+                  label: w.ends,
                   minute: entry.end,
                   error: errors['end'],
                   change: (v) => entry.update(() => entry.end = v),

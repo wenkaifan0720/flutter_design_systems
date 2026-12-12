@@ -12,7 +12,7 @@ extension _Today on _StudioState {
   Widget today() {
     final theme = context.brutalTheme;
     return BrutalScreen(
-      topBar: bar(w.today),
+      topBar: bar(w.today, tour: true),
       body: loaded(
         () => LayoutBuilder(
           builder: (ctx, space) {
@@ -154,6 +154,12 @@ extension _Today on _StudioState {
               spacing: 20,
               children: sections,
             );
+            final timer = KeyedSubtree(key: timerSpot, child: _trackingBlock());
+            final figures = KeyedSubtree(
+              key: weekSpot,
+              child: _weekFigures(week),
+            );
+            final planned = KeyedSubtree(key: planSpot, child: agenda);
             return stack([
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -176,17 +182,13 @@ extension _Today on _StudioState {
                 ],
               ),
               if (wide)
-                _BrutalPair(
-                  first: _trackingBlock(),
-                  second: _weekFigures(week),
-                  gap: 24,
-                )
+                _BrutalPair(first: timer, second: figures, gap: 24)
               else ...[
-                _trackingBlock(),
-                _weekFigures(week),
+                timer,
+                figures,
               ],
               if (wide) ...[
-                _BrutalPair(first: agenda, second: roster, gap: 24),
+                _BrutalPair(first: planned, second: roster, gap: 24),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 24,
@@ -196,7 +198,7 @@ extension _Today on _StudioState {
                   ],
                 ),
               ] else ...[
-                agenda,
+                planned,
                 blocks,
                 roster,
                 feed,

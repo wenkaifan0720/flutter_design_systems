@@ -16,6 +16,7 @@ part 'src/today.dart';
 part 'src/queue.dart';
 part 'src/editor.dart';
 part 'src/clock.dart';
+part 'src/report.dart';
 
 /// Opens the studio console with Terminal's bundled monospace faces.
 Future<Widget> openStintTerminal(StintLaunch launch) async {

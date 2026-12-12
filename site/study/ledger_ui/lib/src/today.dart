@@ -12,9 +12,10 @@ extension _Today on _BookState {
       final at when at > 0 => bar(
         w.greeting.substring(0, at + 1),
         italic: w.greeting.substring(at + 2),
+        tour: true,
         meta: _date,
       ),
-      _ => bar(w.greeting, meta: _date),
+      _ => bar(w.greeting, tour: true, meta: _date),
     },
     body: load(
       () => LayoutBuilder(
@@ -28,14 +29,18 @@ extension _Today on _BookState {
           // Where the second column starts: the slip sets its clock there,
           // over the week's first figure.
           final keyline = (box.maxWidth - gap) / 2 + gap;
-          final plan = _plan(), blocks = _blocks(), later = _later();
+          final plan = KeyedSubtree(key: planSpot, child: _plan());
+          final blocks = _blocks(), later = _later();
           final people = _people(), feed = _feed();
-          final week = _week();
+          final week = KeyedSubtree(key: weekSpot, child: _week());
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 24,
             children: [
-              _timerSlip(keyline: split ? keyline : null),
+              KeyedSubtree(
+                key: timerSpot,
+                child: _timerSlip(keyline: split ? keyline : null),
+              ),
               if (split)
                 _Columns(
                   gap: gap,
@@ -61,6 +66,13 @@ extension _Today on _BookState {
   /// The mark between two words of a line: the middle dot, but in Arabic
   /// its comma, as the dot would read as the Arabic zero (٠).
   String get _dot => w.arabic ? '، ' : ' · ';
+
+  /// A section's way on. It keeps to one line: at a large text size its words
+  /// are set smaller where the column is too narrow for them.
+  Widget _more(String label, VoidCallback onTap) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: LedgerMoreLink(Text(label), onTap: onTap),
+  );
 
   Widget _timerSlip({double? keyline}) {
     final timer = c.data.timer, task = c.currentTask('maya');
@@ -402,7 +414,7 @@ extension _Today on _BookState {
           const SizedBox(height: 16),
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: LedgerMoreLink(Text(w.seeTime), onTap: () => go(Place.time)),
+            child: _more(w.seeTime, () => go(Place.time)),
           ),
         ],
       ),
@@ -415,7 +427,8 @@ extension _Today on _BookState {
   Widget _weekChart(DateTime monday) {
     final minutes = c.dailyMinutes(monday);
     final most = minutes.fold(60, math.max);
-    final today = studyToday.weekday - 1;
+    // Today's column is inked darker, in its own week.
+    final today = monday == mondayOf(studyToday) ? studyToday.weekday - 1 : -1;
     final meta = w.arabic ? ink.meta.copyWith(letterSpacing: 0) : ink.meta;
     final marked = meta.colored(ink.textPrimary);
     const height = 120.0;
@@ -764,10 +777,7 @@ extension _Today on _BookState {
         const SizedBox(height: 16),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: LedgerMoreLink(
-            Text(w.viewTasks),
-            onTap: () => go(Place.tasks),
-          ),
+          child: _more(w.viewTasks, () => go(Place.tasks)),
         ),
       ],
     ),

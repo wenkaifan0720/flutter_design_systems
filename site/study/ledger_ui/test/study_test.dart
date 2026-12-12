@@ -327,8 +327,8 @@ void main() {
         await tap(find.text(option).hitTestable().last);
       }
 
-      await choose('Project', 'Open studio');
-      await choose('Assignee', 'Maya Reed');
+      await tap(find.text('Open studio').hitTestable().last);
+      await tap(find.text('Maya Reed').hitTestable().last);
       await choose('Sort by', 'Title');
       await tap(find.widgetWithText(LedgerButton, 'Apply'));
       expect(find.text('Proof the studio map'), findsOneWidget);
@@ -355,8 +355,7 @@ void main() {
       }
       await reveal(find.text('2 selected'));
       expect(find.text('2 selected'), findsOneWidget);
-      await tap(menu('Task actions'));
-      await tap(find.text('Delete'));
+      await tap(menu('Delete'));
       expect(repo.snapshot.tasks.length, 38);
       await tap(find.text('UNDO'));
       expect(repo.snapshot.tasks.length, 40);

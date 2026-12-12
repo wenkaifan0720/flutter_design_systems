@@ -31,6 +31,12 @@ class _BookState extends State<_Book> {
   final searchEnd = LayerLink();
   bool asking = false;
 
+  // What the tour points at on Today.
+  final timerSpot = GlobalKey(),
+      planSpot = GlobalKey(),
+      weekSpot = GlobalKey(),
+      commandSpot = GlobalKey();
+
   /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
   /// "Ctrl+S" elsewhere.
   String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
@@ -85,8 +91,13 @@ class _BookState extends State<_Book> {
     }
   }
 
+  Future<void> takeTour() async {
+    await go(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
   Future<void> palette() async {
-    if (!c.signedIn || asking) return;
+    if (!c.signedIn || asking || c.tourStep != null) return;
     await LedgerCommandPalette.show(
       context,
       hint: w.findCommand,
@@ -94,6 +105,7 @@ class _BookState extends State<_Book> {
         for (final place in Place.values)
           LedgerCommand(label: w.place(place), onPressed: () => go(place)),
         LedgerCommand(label: w.addEntry, onPressed: addEntry),
+        LedgerCommand(label: w.takeTour, onPressed: takeTour),
         if (c.draft != null)
           LedgerCommand(
             label: w.save,
@@ -178,6 +190,7 @@ class _BookState extends State<_Book> {
   Widget bar(
     String title, {
     bool refresh = false,
+    bool tour = false,
     String? meta,
     String? italic,
   }) => Builder(
@@ -187,15 +200,20 @@ class _BookState extends State<_Book> {
       final actions = <Widget>[
         if (strip || !narrow) ...[
           if (refresh) action(LucideIcons.rotateCw, w.refresh, c.refresh),
+          if (tour)
+            action(LucideIcons.circleQuestionMark, w.takeTour, takeTour),
           // A phone has no keyboard to press K on: the key shows the search
           // glyph there, as the palette searches the app's commands.
-          narrow
-              ? action(LucideIcons.search, w.commands, palette)
-              : action(
-                  LucideIcons.command,
-                  '${w.commands}  ${shortcut(LogicalKeyboardKey.keyK)}',
-                  palette,
-                ),
+          KeyedSubtree(
+            key: tour ? commandSpot : null,
+            child: narrow
+                ? action(LucideIcons.search, w.commands, palette)
+                : action(
+                    LucideIcons.command,
+                    '${w.commands}  ${shortcut(LogicalKeyboardKey.keyK)}',
+                    palette,
+                  ),
+          ),
         ],
       ];
       if (strip && narrow) {
@@ -268,132 +286,62 @@ class _BookState extends State<_Book> {
           LedgerNavItem(Icon(_marks[p.index]), w.place(p)),
       ];
       void choose(int i) => go(Place.values[i]);
-      return RawAdaptiveShell(
-        mode: mode,
-        showNavigation: mode != RawNavigationMode.bar || c.draft == null,
-        destinations: [
-          for (final item in items)
-            RawNavigationDestination(label: item.label, icon: item.icon),
+      return LedgerTour(
+        steps: [
+          for (final (i, (spot, side)) in [
+            (timerSpot, RawPopoverSide.below),
+            (planSpot, RawPopoverSide.above),
+            (weekSpot, RawPopoverSide.above),
+            (commandSpot, RawPopoverSide.below),
+          ].indexed)
+            LedgerTourStep(
+              target: spot,
+              side: side,
+              title: w.tour[i].$1,
+              description: Text(w.tour[i].$2),
+            ),
         ],
-        selectedIndex: c.place.index,
-        onDestinationSelected: choose,
-        destinationBuilder: (ctx, _, d) =>
-            LedgerShellDestination(index: d.index, states: d.states),
-        navigationBuilder: (ctx, d) => LedgerShellDestinations(
-          destinations: d.destinations,
-          child: mode == RawNavigationMode.bar
-              ? LedgerNavBar(
-                  items: items,
-                  selectedIndex: c.place.index,
-                  onDestinationSelected: choose,
-                )
-              : sideNavigation(mode, items, choose),
-        ),
-        body: Semantics(
-          container: true,
-          explicitChildNodes: true,
-          child: LedgerSideInset(
-            inset: 0,
-            beside: mode != RawNavigationMode.bar,
-            child: switch (c.place) {
-              Place.today => today(),
-              Place.tasks => register(),
-              Place.time => timesheet(),
-              Place.settings => preferences(),
-            },
+        step: c.tourStep,
+        onStepChanged: c.showTourStep,
+        child: RawAdaptiveShell(
+          mode: mode,
+          showNavigation: mode != RawNavigationMode.bar || c.draft == null,
+          destinations: [
+            for (final item in items)
+              RawNavigationDestination(label: item.label, icon: item.icon),
+          ],
+          selectedIndex: c.place.index,
+          onDestinationSelected: choose,
+          destinationBuilder: (ctx, _, d) =>
+              LedgerShellDestination(index: d.index, states: d.states),
+          navigationBuilder: (ctx, d) => LedgerShellDestinations(
+            destinations: d.destinations,
+            child: mode == RawNavigationMode.bar
+                ? LedgerNavBar(
+                    items: items,
+                    selectedIndex: c.place.index,
+                    onDestinationSelected: choose,
+                  )
+                : sideNavigation(mode, items, choose),
+          ),
+          body: Semantics(
+            container: true,
+            explicitChildNodes: true,
+            child: LedgerSideInset(
+              inset: 0,
+              beside: mode != RawNavigationMode.bar,
+              child: switch (c.place) {
+                Place.today => today(),
+                Place.tasks => register(),
+                Place.time => timesheet(),
+                Place.settings => preferences(),
+              },
+            ),
           ),
         ),
       );
     },
   );
-
-  Widget chart(DateTime week, {double height = 128}) {
-    final minutes = c.dailyMinutes(week);
-    final current = week == mondayOf(studyToday);
-    final today = studyToday.weekday - 1;
-    final peak = minutes.fold(60, (a, b) => a > b ? a : b);
-    final keys = [
-      for (var i = 0; i < minutes.length; i++) w.weekdayShort(addDays(week, i)),
-    ];
-    // The mono's tracking is for Latin capitals; Arabic letters keep their
-    // joins.
-    final meta = w.arabic ? ink.meta.copyWith(letterSpacing: 0) : ink.meta;
-    final marked = meta.colored(ink.textPrimary);
-    return Semantics(
-      image: true,
-      excludeSemantics: true,
-      label: [
-        w.logged,
-        for (var i = 0; i < minutes.length; i++)
-          '${w.weekday(addDays(week, i))} ${w.duration(minutes[i])}',
-      ].join(', '),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // The week runs Monday to Sunday from the reading start, the
-          // plot mirrored whole in Arabic so its last (solid) bar is still
-          // Sunday's; today's key is inked, not coloured as if chosen.
-          Transform.flip(
-            flipX: w.arabic,
-            child: LedgerMonthBars(
-              values: [for (final n in minutes) n.toDouble()],
-              high: peak.toDouble(),
-              tone: LedgerGaugeTone.ink,
-              height: height,
-              semanticLabel: w.logged,
-            ),
-          ),
-          // Every day keeps its slot, its key centred under its bar: the
-          // short name while it fits the slot, its first letter when not,
-          // and the day's hours under it only while every figure fits.
-          LayoutBuilder(
-            builder: (ctx, box) {
-              final slot = box.maxWidth / minutes.length;
-              double measure(String text) => TextPainter.computeWidth(
-                text: TextSpan(text: text, style: meta),
-                textDirection: Directionality.of(ctx),
-                textScaler: MediaQuery.textScalerOf(ctx),
-              );
-              // A key keeps air either side of it: a third of a short
-              // name's width, so neighbours never run together.
-              bool fits(Iterable<String> words) =>
-                  words.every((word) => measure(word) <= slot - 12);
-              final names = fits(keys)
-                  ? keys
-                  : [for (final k in keys) k.characters.first];
-              final hours = [for (final n in minutes) w.duration(n)];
-              final showHours = fits(hours);
-              return Row(
-                key: const ValueKey('week-chart-days'),
-                children: [
-                  for (var i = 0; i < minutes.length; i++)
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Text(
-                            names[i],
-                            style: current && i == today ? marked.medium : meta,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                          ),
-                          if (showHours)
-                            Text(
-                              hours[i],
-                              style: current && i == today ? marked : meta,
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                            ),
-                        ],
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _Spread extends StatelessWidget {

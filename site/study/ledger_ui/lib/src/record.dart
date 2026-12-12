@@ -27,6 +27,39 @@ class _RecordState extends State<_Record> {
     if (await widget.book.mayLeave() && mounted) c.openTask(null);
   }
 
+  Widget _comments() {
+    if (c.thread(widget.id).isEmpty) {
+      return LedgerEmptyState(title: Text(c.words.noComments));
+    }
+    return TaskThread(
+      model: c,
+      task: widget.id,
+      day: (_, name) => Text(
+        name,
+        textAlign: TextAlign.center,
+        style: context.ledgerTheme.meta,
+      ),
+      bubble: (_, item) => LedgerMessageBubble(
+        text: c.words.text(item.comment.text),
+        outgoing: item.comment.person == 'maya',
+        position: item.position,
+        sender: c.personName(item.comment.person),
+        time: item.comment.at,
+        status: item.comment.status,
+      ),
+    );
+  }
+
+  Widget _writeComment() => CommentField(
+    onSend: (text) => c.comment(widget.id, text),
+    builder: (_, text, send) => LedgerComposer(
+      controller: text,
+      hintText: c.words.writeComment,
+      sendLabel: c.words.send,
+      onSubmitted: send,
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
@@ -38,6 +71,7 @@ class _RecordState extends State<_Record> {
         builder: (ctx, _) {
           final w = c.words, t = d.task, ink = ctx.ledgerTheme;
           final errors = d.submitted ? d.errors(w) : const <String, String>{};
+          final commenting = c.taskView == TaskView.comments;
           final largePhone =
               MediaQuery.sizeOf(ctx).width < 600 &&
               MediaQuery.textScalerOf(ctx).scale(1) > 1.4;
@@ -63,11 +97,13 @@ class _RecordState extends State<_Record> {
                     ),
               // On a desk Save keeps to its words at the start, clear of
               // the notices standing at the end.
-              footer: LedgerButton.filled(
-                Text(w.save),
-                expand: !LedgerLayout.isWide(ctx),
-                onPressed: d.dirty ? widget.book.save : null,
-              ),
+              footer: commenting
+                  ? _writeComment()
+                  : LedgerButton.filled(
+                      Text(w.save),
+                      expand: !LedgerLayout.isWide(ctx),
+                      onPressed: d.dirty ? widget.book.save : null,
+                    ),
               body: _FormColumn(
                 children: [
                   if (largePhone) ...[
@@ -85,119 +121,131 @@ class _RecordState extends State<_Record> {
                     ),
                     const LedgerDivider(strong: true),
                   ],
-                  if (errors.isNotEmpty) _Errors(errors.values),
-                  LedgerTextField(
-                    labelText: w.title,
-                    controller: title,
-                    errorText: errors['title'],
-                    onChanged: (v) => d.title(v, w.language),
+                  LedgerTabs(
+                    tabs: [
+                      Text(w.details),
+                      Text(w.commentsTab(c.thread(t.id).length)),
+                    ],
+                    selectedIndex: c.taskView.index,
+                    onSelected: (i) => c.showTask(TaskView.values[i]),
                   ),
-                  LedgerTextArea(
-                    labelText: w.notes,
-                    controller: notes,
-                    minLines: 3,
-                    maxLines: 8,
-                    onChanged: (v) => d.notes(v, w.language),
-                  ),
-                  // The short fields keep Ledger's field measure, as its
-                  // stepper does: Project and Assignee are one field twice.
-                  LedgerLayout.measured(
-                    ctx,
-                    LedgerCombobox<String>(
-                      labelText: w.project,
-                      options: [for (final p in projects) p.id],
-                      value: t.project,
-                      displayStringForOption: c.projectName,
-                      requireSelection: true,
-                      errorText: errors['project'],
-                      onSelected: (v) => d.edit(t.copyWith(project: v)),
+                  if (commenting)
+                    _comments()
+                  else ...[
+                    if (errors.isNotEmpty) _Errors(errors.values),
+                    LedgerTextField(
+                      labelText: w.title,
+                      controller: title,
+                      errorText: errors['title'],
+                      onChanged: (v) => d.title(v, w.language),
                     ),
-                  ),
-                  LedgerLayout.measured(
-                    ctx,
-                    LedgerCombobox<String>(
-                      labelText: w.assignee,
-                      hintText: w.selectPerson,
-                      options: [for (final p in team) p.id],
-                      value: t.assignee,
-                      displayStringForOption: c.personName,
-                      requireSelection: true,
-                      errorText: errors['assignee'],
-                      onSelected: (v) => d.edit(t.copyWith(assignee: v)),
+                    LedgerTextArea(
+                      labelText: w.notes,
+                      controller: notes,
+                      minLines: 3,
+                      maxLines: 8,
+                      onChanged: (v) => d.notes(v, w.language),
                     ),
-                  ),
-                  LedgerLayout.measured(
-                    ctx,
-                    _DateLine(
-                      words: w,
-                      label: w.due,
-                      date: t.due,
-                      incomplete: d.dueIncomplete,
-                      error: errors['due'],
-                      change: d.setDue,
+                    // The short fields keep Ledger's field measure, as its
+                    // stepper does: Project and Assignee are one field twice.
+                    LedgerLayout.measured(
+                      ctx,
+                      LedgerCombobox<String>(
+                        labelText: w.project,
+                        options: [for (final p in projects) p.id],
+                        value: t.project,
+                        displayStringForOption: c.projectName,
+                        requireSelection: true,
+                        errorText: errors['project'],
+                        onSelected: (v) => d.edit(t.copyWith(project: v)),
+                      ),
                     ),
-                  ),
-                  // Ledger's field stepper writes its own label and error.
-                  LedgerStepper(
-                    size: LedgerStepperSize.field,
-                    labelText: w.estimate,
-                    errorText: errors['estimate'],
-                    value: t.estimate,
-                    min: 5,
-                    max: 480,
-                    step: 5,
-                    lowerLabel: w.adjust(w.estimate, increase: false),
-                    raiseLabel: w.adjust(w.estimate, increase: true),
-                    onChanged: (v) =>
-                        d.edit(t.copyWith(estimate: v.round().clamp(5, 480))),
-                  ),
-                  LedgerField(
-                    labelText: w.priority,
-                    child: LedgerSegmentedControl(
-                      value: t.priority,
-                      options: Priority.values,
-                      labelOf: w.priorityName,
-                      onChanged: (v) => d.edit(t.copyWith(priority: v)),
+                    LedgerLayout.measured(
+                      ctx,
+                      LedgerCombobox<String>(
+                        labelText: w.assignee,
+                        hintText: w.selectPerson,
+                        options: [for (final p in team) p.id],
+                        value: t.assignee,
+                        displayStringForOption: c.personName,
+                        requireSelection: true,
+                        errorText: errors['assignee'],
+                        onSelected: (v) => d.edit(t.copyWith(assignee: v)),
+                      ),
                     ),
-                  ),
-                  LedgerField(
-                    labelText: w.labels,
-                    child: RawChipGroup(
-                      spacing: 8,
-                      runSpacing: 8,
+                    LedgerLayout.measured(
+                      ctx,
+                      _DateLine(
+                        words: w,
+                        label: w.due,
+                        date: t.due,
+                        incomplete: d.dueIncomplete,
+                        error: errors['due'],
+                        change: d.setDue,
+                      ),
+                    ),
+                    // Ledger's field stepper writes its own label and error.
+                    LedgerStepper(
+                      size: LedgerStepperSize.field,
+                      labelText: w.estimate,
+                      errorText: errors['estimate'],
+                      value: t.estimate,
+                      min: 5,
+                      max: 480,
+                      step: 5,
+                      lowerLabel: w.adjust(w.estimate, increase: false),
+                      raiseLabel: w.adjust(w.estimate, increase: true),
+                      onChanged: (v) =>
+                          d.edit(t.copyWith(estimate: v.round().clamp(5, 480))),
+                    ),
+                    LedgerField(
+                      labelText: w.priority,
+                      child: LedgerSegmentedControl(
+                        value: t.priority,
+                        options: Priority.values,
+                        labelOf: w.priorityName,
+                        onChanged: (v) => d.edit(t.copyWith(priority: v)),
+                      ),
+                    ),
+                    LedgerField(
+                      labelText: w.labels,
+                      child: RawChipGroup(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final l in Label.values)
+                            LedgerChip(
+                              Text(w.labelName(l)),
+                              selected: t.labels.contains(l),
+                              onTap: () => d.toggle(l),
+                            ),
+                        ],
+                      ),
+                    ),
+                    LedgerRows(
                       children: [
-                        for (final l in Label.values)
-                          LedgerChip(
-                            Text(w.labelName(l)),
-                            selected: t.labels.contains(l),
-                            onTap: () => d.toggle(l),
+                        LedgerCheckbox(
+                          value: t.done,
+                          label: Text(w.done),
+                          semanticLabel: w.done,
+                          onChanged: (v) => d.edit(t.copyWith(done: v)),
+                        ),
+                        LedgerToggleRow(
+                          title: Text(w.reminder),
+                          value: t.reminder,
+                          onChanged: (v) => d.edit(t.copyWith(reminder: v)),
+                        ),
+                        if (t.reminder)
+                          _ClockLine(
+                            label: w.reminderTime,
+                            minute: t.reminderMinute,
+                            words: w,
+                            onChanged: (v) =>
+                                d.edit(t.copyWith(reminderMinute: v)),
                           ),
                       ],
                     ),
-                  ),
-                  LedgerRows(
-                    children: [
-                      LedgerCheckbox(
-                        value: t.done,
-                        label: Text(w.done),
-                        semanticLabel: w.done,
-                        onChanged: (v) => d.edit(t.copyWith(done: v)),
-                      ),
-                      LedgerToggleRow(
-                        title: Text(w.reminder),
-                        value: t.reminder,
-                        onChanged: (v) => d.edit(t.copyWith(reminder: v)),
-                      ),
-                      if (t.reminder)
-                        _ClockLine(
-                          label: w.reminderTime,
-                          minute: t.reminderMinute,
-                          words: w,
-                          onChanged: (v) =>
-                              d.edit(t.copyWith(reminderMinute: v)),
-                        ),
-                    ],
-                  ),
+                  ],
                 ],
               ),
             ),

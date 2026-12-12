@@ -25,7 +25,9 @@ extension _ConsoleToday on _ConsoleState {
   bool get _tracking => c.data.timer != null && c.currentTask('maya') != null;
 
   Future<void> _pick() async {
-    if (!c.signedIn || asking || _choices.isEmpty) return;
+    if (!c.signedIn || asking || c.tourStep != null || _choices.isEmpty) {
+      return;
+    }
     await showTermCommandPalette(
       context: context,
       title: _tracking ? w.switchTask : w.startTimer,
@@ -44,7 +46,7 @@ extension _ConsoleToday on _ConsoleState {
 
   /// Alt+T: stop what runs, or choose what to start.
   void timerKey() {
-    if (!c.signedIn || asking) return;
+    if (!c.signedIn || asking || c.tourStep != null) return;
     _tracking ? c.stopTimer() : _pick();
   }
 
@@ -82,10 +84,15 @@ extension _ConsoleToday on _ConsoleState {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: panes,
             );
-            final plan = _plan(), blocks = _blocks(), later = _later();
-            final week = _week(), people = _people(), feed = _feed();
+            final plan = KeyedSubtree(key: planSpot, child: _plan());
+            final blocks = _blocks(), later = _later();
+            final week = KeyedSubtree(key: weekSpot, child: _week());
+            final people = _people(), feed = _feed();
             return stack([
-              _timer(split: split, gap: gap, page: box.maxWidth),
+              KeyedSubtree(
+                key: timerSpot,
+                child: _timer(split: split, gap: gap, page: box.maxWidth),
+              ),
               if (split)
                 _Columns(
                   gap: gap,

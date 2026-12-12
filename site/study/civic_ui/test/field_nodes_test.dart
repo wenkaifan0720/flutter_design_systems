@@ -20,7 +20,7 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
-        tester.view.physicalSize = Size(width, 900);
+        tester.view.physicalSize = Size(width, 1200);
         await tester.pumpWidget(
           StintCivic(
             launch: const StintLaunch(place: Place.tasks, detail: true),

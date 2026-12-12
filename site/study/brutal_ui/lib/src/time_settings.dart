@@ -2,111 +2,187 @@ part of '../stint_brutal.dart';
 
 extension _Timesheet on _StudioState {
   Widget time() {
-    final week = c.week;
-    final theme = context.brutalTheme, entries = c.entriesFor(week);
+    final view = c.timeView;
     return BrutalScreen(
       topBar: bar(w.time),
       body: loaded(
-        () => _Columns(
-          first: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 16,
-            children: [
-              Row(
-                children: [
-                  BrutalIconButton(
-                    icon: Icon(
-                      w.arabic ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
-                    ),
-                    tooltip: w.previousWeek,
-                    onPressed: () => c.shiftWeek(-1),
+        () => LayoutBuilder(
+          builder: (ctx, box) {
+            final wide = _Columns.abreast(ctx, box.maxWidth);
+            final tabs = BrutalTabBar(
+              selectedIndex: view.index,
+              onTap: (i) => c.showTime(TimeView.values[i]),
+              tabs: [for (final v in TimeView.values) Text(w.timeView(v))],
+            );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 24,
+              children: [
+                if (wide)
+                  Row(
+                    spacing: _Columns.gap,
+                    children: [
+                      Expanded(child: tabs),
+                      SizedBox(width: 320, child: _weekSwitch()),
+                    ],
+                  )
+                else
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 16,
+                    children: [tabs, _weekSwitch()],
                   ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: LayoutBuilder(
-                        builder: (ctx, box) {
-                          final range = w.weekRange(
-                            week,
-                            compact: box.maxWidth < 320,
-                          );
-                          return Text(
-                            range
-                                .split(' – ')
-                                .map((date) => date.replaceAll(' ', '\u00a0'))
-                                .join(' – '),
-                            semanticsLabel: w.weekRange(week),
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.title,
-                          );
-                        },
-                      ),
-                    ),
+                switch (view) {
+                  TimeView.timesheet => _Columns(
+                    first: _weekFigure(),
+                    second: _entryDays(wide: wide),
                   ),
-                  BrutalIconButton(
-                    icon: Icon(
-                      w.arabic ? LucideIcons.arrowLeft : LucideIcons.arrowRight,
-                    ),
-                    tooltip: w.nextWeek,
-                    onPressed: () => c.shiftWeek(1),
+                  TimeView.report => _report(
+                    half: wide ? (box.maxWidth - _Columns.gap) / 2 : null,
                   ),
-                ],
-              ),
-              BrutalBlock(
-                lead: true,
-                color: theme.colors.blue,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 4,
-                  children: [
-                    Text(
-                      w.weekTotal.toUpperCase(),
-                      style: theme.textTheme.caption.copyWith(
-                        color: theme.colors.onBlock,
-                      ),
-                    ),
-                    Text(
-                      w.duration(c.totalMinutes(week)),
-                      style: theme.textTheme.display.copyWith(
-                        color: theme.colors.onBlock,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              // An empty week has nothing to chart: Brutal's axes would
-              // count 0.0 to 1.0 with no unit. The empty state beside it
-              // says so instead.
-              if (entries.isNotEmpty) weekChart(week),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: BrutalButton.filled(
-                  icon: const Icon(LucideIcons.plus),
-                  onPressed: addEntry,
-                  child: Text(w.addEntry),
-                ),
-              ),
-            ],
+                },
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _weekSwitch() => Row(
+    children: [
+      BrutalIconButton(
+        icon: Icon(w.arabic ? LucideIcons.arrowRight : LucideIcons.arrowLeft),
+        tooltip: w.previousWeek,
+        onPressed: () => c.shiftWeek(-1),
+      ),
+      Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: LayoutBuilder(
+            builder: (ctx, box) {
+              final range = w.weekRange(c.week, compact: box.maxWidth < 320);
+              return Text(
+                range
+                    .split(' – ')
+                    .map((date) => date.replaceAll(' ', '\u00a0'))
+                    .join(' – '),
+                semanticsLabel: w.weekRange(c.week),
+                textAlign: TextAlign.center,
+                style: context.brutalTheme.textTheme.title,
+              );
+            },
           ),
-          second: entries.isEmpty
-              ? BrutalStateView(
-                  state: BrutalState.empty,
-                  title: Text(w.noEntries),
-                )
-              : BrutalListGroup(
-                  header: Text(w.entries),
+        ),
+      ),
+      BrutalIconButton(
+        icon: Icon(w.arabic ? LucideIcons.arrowLeft : LucideIcons.arrowRight),
+        tooltip: w.nextWeek,
+        onPressed: () => c.shiftWeek(1),
+      ),
+    ],
+  );
+
+  /// The week's hours against their target, its days, and the key that logs
+  /// more.
+  Widget _weekFigure() {
+    final total = c.totalMinutes(c.week), target = c.settings.weekTarget;
+    final (:hours, scale: full) = c.weekProgress;
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final type = context.brutalTheme.textTheme;
+    final gauge = BrutalGauge(
+      value: hours,
+      max: full,
+      label: w.weekTotal,
+      valueFormat: w.hoursFormat,
+      semanticValue: w.ofTarget(total, target),
+      size: 168 * scale.clamp(1, 1.6),
+    );
+    final goal = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        Text(w.weekTarget.toUpperCase(), style: type.caption),
+        Text(w.duration(target), style: type.headline),
+        Text(w.toTarget(total, target), style: type.secondary),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        BrutalBlock(
+          child: scale > 1.4
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 16,
                   children: [
-                    for (final e in entries)
-                      BrutalListTile(
-                        title: Text(w.text(e.note)),
-                        subtitle: Text(
-                          '${w.shortDate(e.date)}${w.dot}${w.clock(e.start)}–${w.clock(e.end)}\n${c.projectName(e.project)}${w.dot}${w.duration(e.end - e.start)}',
-                        ),
-                      ),
+                    Center(child: gauge),
+                    goal,
+                  ],
+                )
+              : Row(
+                  spacing: 16,
+                  children: [
+                    gauge,
+                    Expanded(child: goal),
                   ],
                 ),
         ),
-      ),
+        // An empty week has nothing to chart: Brutal's axes would count 0.0
+        // to 1.0 with no unit. The empty state beside it says so instead.
+        if (total > 0) weekChart(c.week),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: BrutalButton.filled(
+            icon: const Icon(LucideIcons.plus),
+            onPressed: addEntry,
+            child: Text(w.addEntry),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The week's entries, a section for each day with its total.
+  Widget _entryDays({required bool wide}) {
+    final week = c.week, entries = c.entriesFor(week);
+    if (entries.isEmpty) {
+      return BrutalStateView(
+        state: BrutalState.empty,
+        title: Text(w.noEntries),
+      );
+    }
+    return BrutalAccordion<DateTime>(
+      expanded: c.openDays(week, all: wide),
+      onExpansionChanged: (days) => c.unfoldDays(week, days),
+      children: [
+        for (final day in c.daysWorked(week))
+          BrutalDisclosure(
+            value: day,
+            title: Text(w.dayHeading(day)),
+            subtitle: Text(w.duration(c.dailyMinutes(week)[day.weekday - 1])),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final e in entries.where((e) => e.date == day))
+                  BrutalListTile(
+                    // The section's own padding is the row's inset.
+                    style: const BrutalStyle(
+                      padding: WidgetStatePropertyAll(
+                        EdgeInsets.symmetric(vertical: 8),
+                      ),
+                    ),
+                    title: Text(w.text(e.note)),
+                    subtitle: Text(
+                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                    ),
+                    trailing: Text(w.duration(e.end - e.start)),
+                  ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 
@@ -248,6 +324,19 @@ extension _Timesheet on _StudioState {
               ],
               onChanged: widget.onDensity,
             ),
+            BrutalFormField(
+              labelText: w.weekTarget,
+              child: BrutalRulerPicker(
+                value: p.weekTarget / 60,
+                min: 5,
+                max: 60,
+                majorEvery: 5,
+                format: (hours, _) => w.duration((hours * 60).round()),
+                semanticLabel: w.weekTarget,
+                onChanged: (hours) =>
+                    p.update(() => p.weekTarget = (hours * 60).round()),
+              ),
+            ),
           ],
         ),
       ),
@@ -283,24 +372,19 @@ class _EntryState extends State<_Entry> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
-          BrutalDatePicker(
-            labelText: w.date,
-            value: d.date,
+          BrutalDateTimePicker(
+            labelText: w.starts,
+            value: d.startsAt,
             firstDate: DateTime(2020),
             lastDate: DateTime(2040, 12, 31),
             currentDate: studyToday,
-            onChanged: (v) => d.update(() => d.date = calendarDay(v)),
+            errorText: errors['start'],
+            onChanged: d.setStart,
           ),
           BrutalListGroup(
             children: [
               _TimeCell(
-                label: w.start,
-                minute: d.start,
-                words: w,
-                onChanged: (v) => d.update(() => d.start = v),
-              ),
-              _TimeCell(
-                label: w.end,
+                label: w.ends,
                 minute: d.end,
                 words: w,
                 onChanged: (v) => d.update(() => d.end = v),

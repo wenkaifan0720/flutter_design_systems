@@ -233,20 +233,16 @@ void main() {
   testWidgets('Cancel discards pending filter choices on phone and desktop', (
     t,
   ) async {
-    final project = find.byWidgetPredicate(
-      (widget) =>
-          widget is CivicSelect<String> && widget.labelText == 'Project',
-    );
+    final studio = find.widgetWithText(CivicCheckbox, 'Open studio');
     for (final width in [390.0, 1440.0]) {
       window(t, width);
       await show(t, const StintLaunch(place: Place.tasks));
       await tap(t, text('Filters (1)'));
-      await tap(t, project);
-      await tap(t, text('Open studio').hitTestable().last);
-      expect(t.widget<CivicSelect<String>>(project).value, isNotEmpty);
+      await tap(t, studio);
+      expect(t.widget<CivicCheckbox>(studio).value, isTrue);
       await tap(t, find.widgetWithText(CivicButton, 'Cancel'));
       await tap(t, text('Filters (1)'));
-      expect(t.widget<CivicSelect<String>>(project).value, isEmpty);
+      expect(t.widget<CivicCheckbox>(studio).value, isFalse);
     }
   });
   testWidgets('Intersection, sort and bulk delete preserve the undo batch', (
@@ -256,17 +252,15 @@ void main() {
     final repo = StintRepository();
     await show(t, const StintLaunch(place: Place.tasks), repo: repo);
     await tap(t, text('Filters (1)'));
-    for (final (name, choice) in [
-      ('Project', 'Open studio'),
-      ('Assignee', 'Maya Reed'),
-      ('Sort by', 'Title'),
-    ]) {
-      await tap(
-        t,
-        find.byWidgetPredicate((v) => v is CivicSelect && v.labelText == name),
-      );
-      await tap(t, find.text(choice).hitTestable().last);
-    }
+    await tap(t, find.widgetWithText(CivicCheckbox, 'Open studio'));
+    await tap(t, find.widgetWithText(CivicCheckbox, 'Maya Reed'));
+    await tap(
+      t,
+      find.byWidgetPredicate(
+        (v) => v is CivicSelect && v.labelText == 'Sort by',
+      ),
+    );
+    await tap(t, text('Title').hitTestable().last);
     await tap(t, text('Apply'));
     expect(text('2 tasks'), findsOneWidget);
     expect(text('Edit the walking route'), findsNothing);
@@ -276,7 +270,6 @@ void main() {
     await tap(t, find.bySemanticsLabel('Proof the studio map').first);
     await tap(t, find.bySemanticsLabel('Edit the walking route').first);
     expect(text('2 selected'), findsOneWidget);
-    await tap(t, icon('Task actions'));
     await tap(t, text('Delete'));
     expect(repo.snapshot.tasks.length, 38);
     await tap(t, text('Undo'));

@@ -75,7 +75,7 @@ extension _Queue on _ConsoleState {
                                   mark: '#',
                                   onOpen: () => c.filter((f) {
                                     f.status = TaskStatus.open;
-                                    f.project = p.id;
+                                    f.projects = {p.id};
                                   }),
                                 ),
                             ],
@@ -144,19 +144,23 @@ extension _Queue on _ConsoleState {
                     () => c.filter((v) => v.status = TaskStatus.all),
                     tone: TermTone.info,
                   ),
-                if (f.project.isNotEmpty)
+                for (final id in f.projects)
                   filterTag(
-                    c.projectName(f.project),
-                    () => c.filter((v) => v.project = ''),
+                    c.projectName(id),
+                    () => c.filter(
+                      (v) => v.projects = {...v.projects}..remove(id),
+                    ),
                   ),
-                if (f.assignee.isNotEmpty)
+                for (final id in f.assignees)
                   filterTag(
-                    c.personName(f.assignee),
-                    () => c.filter((v) => v.assignee = ''),
+                    c.personName(id),
+                    () => c.filter(
+                      (v) => v.assignees = {...v.assignees}..remove(id),
+                    ),
                   ),
               ],
             ),
-          if (c.selecting)
+          if (c.selecting) ...[
             Wrap(
               spacing: 8,
               runSpacing: 4,
@@ -164,9 +168,10 @@ extension _Queue on _ConsoleState {
               children: [
                 Text(w.selected(c.selected.length), style: ink.boldStyle),
                 TermLink(label: Text(w.selectAll), onPressed: c.selectResults),
-                if (c.selected.isNotEmpty) menu(c.selected, w.actions),
               ],
             ),
+            bulk(Set.of(c.selected)),
+          ],
           content(
             () => list.isEmpty
                 ? TermPane(
@@ -218,60 +223,89 @@ extension _Queue on _ConsoleState {
               semanticLabel: title,
               onChanged: (_) => c.toggleSelection(t.id),
             )
-          : menu({t.id}, '${w.actions}${w.dot}${t.id}'),
+          : TermMenu(
+              semanticLabel: '${w.actions}${w.dot}${t.id}',
+              anchorBuilder: (ctx, a) =>
+                  act('⋯', '${w.actions}${w.dot}${t.id}', a.toggle),
+              items: [
+                for (final act in acts({t.id})) menuItem(act),
+              ],
+            ),
     );
   }
 
-  Widget menu(Set<String> targets, String name) {
-    final ids = Set.of(targets),
-        done = c.data.tasks
-            .where((t) => targets.contains(t.id))
-            .every((t) => t.done);
-    Future<bool> mayChange() async =>
-        !ids.contains(c.draft?.task.id) || await leave();
-    return TermMenu(
-      semanticLabel: name,
-      anchorBuilder: (ctx, a) => act('⋯', name, a.toggle),
-      items: [
-        TermMenuItem(
-          label: Text(done ? w.reopen : w.complete),
-          onPressed: () async {
-            if (await mayChange() && mounted) c.changeTasks(ids, done: !done);
-          },
-        ),
-        TermMenuItem(
-          label: Text(w.move),
-          onPressed: () async {
-            if (!await mayChange() || !mounted) return;
-            final project = await showTermActionSheet<String>(
-              context: context,
-              title: Text(w.move),
-              cancelLabel: w.cancel,
-              actions: [
-                for (final p in projects)
-                  TermSheetAction(value: p.id, label: Text(w.text(p.name))),
-              ],
-            );
-            if (mounted && project != null) {
-              c.changeTasks(ids, project: project);
-            }
-          },
-        ),
-        TermMenuItem(
-          label: Text(w.delete),
-          isDestructiveAction: true,
-          onPressed: () async {
-            if (!await mayChange() || !mounted) return;
-            final deleted = c.deleteTasks(ids);
-            showTermToast(
-              notices.forList(context),
-              message: w.deleted,
-              actionLabel: w.undo,
-              onAction: () => c.undoDelete(deleted),
-              duration: const Duration(seconds: 8),
-            );
-          },
-        ),
+  /// What can be done with the tasks [ids]: a row's menu and the toolbar over
+  /// the picked rows offer the same.
+  List<({String label, bool danger, VoidCallback run})> acts(Set<String> ids) {
+    final done =
+        ids.isNotEmpty &&
+        c.data.tasks.where((t) => ids.contains(t.id)).every((t) => t.done);
+    Future<void> change(VoidCallback make) async {
+      if (ids.contains(c.draft?.task.id) && !await leave()) return;
+      if (mounted) make();
+    }
+
+    return [
+      (
+        label: done ? w.reopen : w.complete,
+        danger: false,
+        run: () => change(() => c.changeTasks(ids, done: !done)),
+      ),
+      (label: w.move, danger: false, run: () => change(() => move(ids))),
+      (label: w.delete, danger: true, run: () => change(() => remove(ids))),
+    ];
+  }
+
+  Future<void> move(Set<String> ids) async {
+    final project = await showTermActionSheet<String>(
+      context: context,
+      title: Text(w.move),
+      cancelLabel: w.cancel,
+      actions: [
+        for (final p in projects)
+          TermSheetAction(value: p.id, label: Text(w.text(p.name))),
+      ],
+    );
+    if (mounted && project != null) c.changeTasks(ids, project: project);
+  }
+
+  void remove(Set<String> ids) {
+    final deleted = c.deleteTasks(ids);
+    showTermToast(
+      notices.forList(context),
+      message: w.deleted,
+      actionLabel: w.undo,
+      onAction: () => c.undoDelete(deleted),
+      duration: const Duration(seconds: 8),
+    );
+  }
+
+  TermMenuItem menuItem(({String label, bool danger, VoidCallback run}) act) =>
+      TermMenuItem(
+        label: Text(act.label),
+        isDestructiveAction: act.danger,
+        onPressed: act.run,
+      );
+
+  /// The picked tasks' commands on one line; what does not fit it folds into
+  /// the menu at its end.
+  Widget bulk(Set<String> ids) {
+    final commands = acts(ids);
+    return TermToolbar(
+      semanticLabel: w.actions,
+      overflowBuilder: (_, hidden) => TermMenu(
+        semanticLabel: w.more,
+        anchorBuilder: (_, menu) =>
+            act('⋯', w.more, ids.isEmpty ? null : menu.toggle),
+        items: [for (final i in hidden) menuItem(commands[i])],
+      ),
+      children: [
+        for (final command in commands)
+          TermButton(
+            label: Text(command.label),
+            isDestructiveAction: command.danger,
+            onPressed: ids.isEmpty ? null : command.run,
+          ),
       ],
     );
   }
@@ -279,8 +313,8 @@ extension _Queue on _ConsoleState {
   Future<void> filterQueue() async {
     final f = c.filters;
     var status = f.status,
-        project = f.project,
-        assignee = f.assignee,
+        chosen = f.projects,
+        people = f.assignees,
         sort = f.sort;
     final result = await _raise<bool>(
       context: context,
@@ -302,6 +336,7 @@ extension _Queue on _ConsoleState {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
+            spacing: ctx.termGrid.lineHeight / 2,
             children: [
               TermSelect.inline(
                 labelCols: 11,
@@ -315,27 +350,6 @@ extension _Queue on _ConsoleState {
               ),
               TermSelect.inline(
                 labelCols: 11,
-                labelText: w.project,
-                value: project,
-                items: [
-                  TermSelectItem(value: '', label: w.all),
-                  ...projectChoices,
-                ],
-                onChanged: (v) => set(() => project = v),
-              ),
-              TermSelect.inline(
-                labelCols: 11,
-                labelText: w.assignee,
-                value: assignee,
-                items: [
-                  TermSelectItem(value: '', label: w.all),
-                  for (final p in team)
-                    TermSelectItem(value: p.id, label: w.text(p.name)),
-                ],
-                onChanged: (v) => set(() => assignee = v),
-              ),
-              TermSelect.inline(
-                labelCols: 11,
                 labelText: w.sort,
                 value: sort,
                 items: [
@@ -343,6 +357,26 @@ extension _Queue on _ConsoleState {
                     TermSelectItem(value: s, label: w.sortName(s)),
                 ],
                 onChanged: (v) => set(() => sort = v),
+              ),
+              StintColumns(
+                minWidth: 180,
+                spacing: ctx.termGrid.cellWidth,
+                children: [
+                  TermCheckboxGroup<String>(
+                    labelText: w.project,
+                    options: [for (final p in projects) p.id],
+                    labelOf: c.projectName,
+                    value: chosen,
+                    onChanged: (v) => set(() => chosen = v),
+                  ),
+                  TermCheckboxGroup<String>(
+                    labelText: w.assignee,
+                    options: [for (final p in team) p.id],
+                    labelOf: c.personName,
+                    value: people,
+                    onChanged: (v) => set(() => people = v),
+                  ),
+                ],
               ),
             ],
           ),
@@ -356,8 +390,8 @@ extension _Queue on _ConsoleState {
     }
     c.filter((f) {
       f.status = status;
-      f.project = project;
-      f.assignee = assignee;
+      f.projects = chosen;
+      f.assignees = people;
       f.sort = sort;
     });
   }

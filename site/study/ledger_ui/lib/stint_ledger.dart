@@ -23,6 +23,7 @@ part 'src/today.dart';
 part 'src/register.dart';
 part 'src/record.dart';
 part 'src/time_preferences.dart';
+part 'src/report.dart';
 
 /// Opens the studio register with Ledger's bundled typefaces.
 Future<Widget> openStintLedger(StintLaunch launch) async {

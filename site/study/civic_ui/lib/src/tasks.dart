@@ -3,11 +3,6 @@ part of '../stint_civic.dart';
 enum _Action { status, move, delete }
 
 extension _TasksService on _ServiceState {
-  List<CivicSelectItem<String>> get projectOptions => [
-    for (final p in projects)
-      CivicSelectItem(value: p.id, label: w.text(p.name)),
-  ];
-
   Widget taskService() => NavigatorPopHandler<void>(
     onPopWithResult: (_) => records.currentState?.maybePop(),
     // The routes keep nodes of their own, as the app's navigator's do. Under
@@ -61,7 +56,7 @@ extension _TasksService on _ServiceState {
                                       '${w.openTasks}${w.dot}${w.number(c.openTasks.where((t) => t.project == p.id).length)}',
                                     ),
                                     onTap: () => c.filter((f) {
-                                      f.project = p.id;
+                                      f.projects = {p.id};
                                       f.status = TaskStatus.open;
                                     }),
                                   ),
@@ -145,26 +140,46 @@ extension _TasksService on _ServiceState {
                   label: Text(w.statusName(f.status)),
                   tone: CivicTone.info,
                 ),
-              if (f.project.isNotEmpty)
-                CivicTag(label: Text(c.projectName(f.project))),
-              if (f.assignee.isNotEmpty)
-                CivicTag(label: Text(c.personName(f.assignee))),
+              for (final id in f.projects)
+                CivicTag(label: Text(c.projectName(id))),
+              for (final id in f.assignees)
+                CivicTag(label: Text(c.personName(id))),
             ],
           ),
         const SizedBox(height: 20),
-        if (c.selecting)
+        if (c.selecting) ...[
           Wrap(
             spacing: 12,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(
-                w.selected(c.selected.length),
-                style: context.civicText.label,
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  w.selected(c.selected.length),
+                  style: context.civicText.label,
+                ),
               ),
               CivicLink(onPressed: c.selectResults, child: Text(w.selectAll)),
-              if (c.selected.isNotEmpty) actionMenu(c.selected, w.actions),
             ],
           ),
+          const SizedBox(height: 8),
+          // Off until a row is picked.
+          CivicToolbar(
+            semanticLabel: w.actions,
+            children: [
+              for (final (action, name, glyph) in _actions(c.selected))
+                CivicButton.secondary(
+                  icon: Icon(glyph),
+                  isDestructiveAction: action == _Action.delete,
+                  onPressed: c.selected.isEmpty
+                      ? null
+                      : () => act(c.selected, action),
+                  child: Text(name),
+                ),
+            ],
+          ),
+          const SizedBox(height: 20),
+        ],
         load(
           () => results.isEmpty
               ? CivicEmptyState(
@@ -234,47 +249,51 @@ extension _TasksService on _ServiceState {
     );
   }
 
+  bool _allDone(Set<String> ids) =>
+      ids.isNotEmpty &&
+      c.data.tasks.where((t) => ids.contains(t.id)).every((t) => t.done);
+
+  /// What can be done to these tasks, in a row's menu and on the picked rows'
+  /// toolbar alike.
+  List<(_Action, String, IconData)> _actions(Set<String> ids) => [
+    (
+      _Action.status,
+      _allDone(ids) ? w.reopen : w.complete,
+      LucideIcons.circleCheck,
+    ),
+    (_Action.move, w.move, LucideIcons.folderInput),
+    (_Action.delete, w.delete, LucideIcons.trash2),
+  ];
+
   // The task's lesser actions, in Civic's menu from its ⋯ key; each is also
   // on the task's own page.
   Widget actionMenu(Set<String> targets, String name) {
     final ids = Set.of(targets);
-    final done = c.data.tasks
-        .where((t) => ids.contains(t.id))
-        .every((t) => t.done);
     return CivicMenu<_Action>(
       semanticLabel: name,
       align: RawPopoverAlign.end,
       items: [
-        CivicMenuItem(
-          value: _Action.status,
-          label: done ? w.reopen : w.complete,
-          icon: Icon(LucideIcons.circleCheck),
-        ),
-        CivicMenuItem(
-          value: _Action.move,
-          label: w.move,
-          icon: Icon(LucideIcons.folderInput),
-        ),
-        CivicMenuItem(
-          value: _Action.delete,
-          label: w.delete,
-          icon: Icon(LucideIcons.trash2),
-          isDestructiveAction: true,
-          startsGroup: true,
-        ),
+        for (final (action, name, glyph) in _actions(ids))
+          CivicMenuItem(
+            value: action,
+            label: name,
+            icon: Icon(glyph),
+            isDestructiveAction: action == _Action.delete,
+            startsGroup: action == _Action.delete,
+          ),
       ],
-      onSelected: (action) => act(ids, done, action),
+      onSelected: (action) => act(ids, action),
       builder: (ctx, anchor) => icon(LucideIcons.ellipsis, name, anchor.toggle),
     );
   }
 
-  Future<void> act(Set<String> ids, bool done, _Action action) async {
+  Future<void> act(Set<String> ids, _Action action) async {
     if (!mounted) return;
     if (ids.contains(c.draft?.task.id) && !await canLeave()) return;
     if (!mounted) return;
     switch (action) {
       case _Action.status:
-        c.changeTasks(ids, done: !done);
+        c.changeTasks(ids, done: !_allDone(ids));
       case _Action.move:
         final chosen = await showCivicDialog<String>(
           context: context,
@@ -312,22 +331,21 @@ extension _TasksService on _ServiceState {
   Future<void> filters() async {
     final f = c.filters;
     var status = f.status,
-        project = f.project,
-        assignee = f.assignee,
+        chosen = f.projects,
+        people = f.assignees,
         order = f.sort;
     final result = await showCivicDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, set) => Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: 320 + 4 * CivicSpacing.s32,
-            ),
-            child: CivicDialog(
-              title: Text(w.filters),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+        builder: (ctx, set) => CivicDialog(
+          title: Text(w.filters),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: [
+              StintColumns(
+                minWidth: 180,
                 spacing: 16,
                 children: [
                   CivicSelect(
@@ -340,25 +358,6 @@ extension _TasksService on _ServiceState {
                     onChanged: (v) => set(() => status = v),
                   ),
                   CivicSelect(
-                    labelText: w.project,
-                    value: project,
-                    items: [
-                      CivicSelectItem(value: '', label: w.all),
-                      ...projectOptions,
-                    ],
-                    onChanged: (v) => set(() => project = v),
-                  ),
-                  CivicSelect(
-                    labelText: w.assignee,
-                    value: assignee,
-                    items: [
-                      CivicSelectItem(value: '', label: w.all),
-                      for (final p in team)
-                        CivicSelectItem(value: p.id, label: w.text(p.name)),
-                    ],
-                    onChanged: (v) => set(() => assignee = v),
-                  ),
-                  CivicSelect(
                     labelText: w.sort,
                     value: order,
                     items: [
@@ -369,22 +368,42 @@ extension _TasksService on _ServiceState {
                   ),
                 ],
               ),
-              actions: [
-                CivicButton(
-                  onPressed: () => Navigator.pop(ctx, true),
-                  child: Text(w.apply),
-                ),
-                CivicButton.secondary(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: Text(w.cancel),
-                ),
-                CivicLink(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  child: Text(w.reset),
-                ),
-              ],
-            ),
+              StintColumns(
+                minWidth: 180,
+                spacing: 16,
+                children: [
+                  CivicCheckboxGroup<String>(
+                    labelText: w.project,
+                    options: [for (final p in projects) p.id],
+                    labelOf: c.projectName,
+                    value: chosen,
+                    onChanged: (v) => set(() => chosen = v),
+                  ),
+                  CivicCheckboxGroup<String>(
+                    labelText: w.assignee,
+                    options: [for (final p in team) p.id],
+                    labelOf: c.personName,
+                    value: people,
+                    onChanged: (v) => set(() => people = v),
+                  ),
+                ],
+              ),
+            ],
           ),
+          actions: [
+            CivicButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(w.apply),
+            ),
+            CivicButton.secondary(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(w.cancel),
+            ),
+            CivicLink(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(w.reset),
+            ),
+          ],
         ),
       ),
     );
@@ -395,8 +414,8 @@ extension _TasksService on _ServiceState {
     }
     c.filter((f) {
       f.status = status;
-      f.project = project;
-      f.assignee = assignee;
+      f.projects = chosen;
+      f.assignees = people;
       f.sort = order;
     });
   }

@@ -16,6 +16,12 @@ class _ServiceState extends State<_Service> {
   final search = TextEditingController();
   bool confirming = false;
 
+  // What the tour points at on Today.
+  final timerSpot = GlobalKey(),
+      planSpot = GlobalKey(),
+      weekSpot = GlobalKey(),
+      commandSpot = GlobalKey();
+
   /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
   /// "Ctrl+S" elsewhere.
   String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
@@ -79,8 +85,13 @@ class _ServiceState extends State<_Service> {
     }
   }
 
+  Future<void> takeTour() async {
+    await enter(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
   Future<void> commands() async {
-    if (!c.signedIn || confirming) return;
+    if (!c.signedIn || confirming || c.tourStep != null) return;
     await showCivicCommandPalette(
       context: context,
       labelText: w.findCommand,
@@ -88,6 +99,7 @@ class _ServiceState extends State<_Service> {
         for (final p in Place.values)
           RawCommand(label: w.place(p), onPressed: () => enter(p)),
         RawCommand(label: w.addEntry, onPressed: newEntry),
+        RawCommand(label: w.takeTour, onPressed: takeTour),
         if (c.draft != null)
           RawCommand(
             label: w.save,
@@ -158,77 +170,96 @@ class _ServiceState extends State<_Service> {
         LucideIcons.clock3,
         LucideIcons.settings,
       ];
-      return CivicScaffold(
-        skipLinkLabel: w.skipToContent,
-        topBar: CivicTopBar(
-          title: Text('Stint'),
-          emblem: const Icon(LucideIcons.clipboardList),
-          actions: [
-            // Commands in words on every page, as Today says it (a ⌘ glyph
-            // elsewhere, and on a phone, named a key the reader may not
-            // have). The bar lets its actions overhang its end by 12 so an
-            // icon's glyph, centred in its target, stands on the frame's
-            // line. Words have no such margin: end them on the line.
-            if (c.signedIn)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  end: CivicSpacing.s12,
+      return CivicTour(
+        steps: [
+          for (final (i, (spot, side)) in [
+            (timerSpot, RawPopoverSide.below),
+            (planSpot, RawPopoverSide.above),
+            (weekSpot, RawPopoverSide.above),
+            (commandSpot, RawPopoverSide.below),
+          ].indexed)
+            CivicTourStep(
+              target: spot,
+              side: side,
+              title: w.tour[i].$1,
+              body: w.tour[i].$2,
+            ),
+        ],
+        step: c.tourStep,
+        onStepChanged: c.showTourStep,
+        child: CivicScaffold(
+          skipLinkLabel: w.skipToContent,
+          topBar: CivicTopBar(
+            title: Text('Stint'),
+            emblem: const Icon(LucideIcons.clipboardList),
+            actions: [
+              // Commands in words on every page, as Today says it (a ⌘ glyph
+              // elsewhere, and on a phone, named a key the reader may not
+              // have). The bar lets its actions overhang its end by 12 so an
+              // icon's glyph, centred in its target, stands on the frame's
+              // line. Words have no such margin: end them on the line.
+              if (c.signedIn)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    end: CivicSpacing.s12,
+                  ),
+                  child: CivicLink(
+                    key: commandSpot,
+                    onPressed: commands,
+                    style: CivicStyle(
+                      foregroundColor: WidgetStatePropertyAll(
+                        CivicTopBar.onBandOf(ctx.civicTheme),
+                      ),
+                    ),
+                    child: Text(w.commands),
+                  ),
                 ),
-                child: CivicLink(
-                  onPressed: commands,
-                  style: CivicStyle(
-                    foregroundColor: WidgetStatePropertyAll(
-                      CivicTopBar.onBandOf(ctx.civicTheme),
+            ],
+          ),
+          body: !c.signedIn
+              ? CivicPageBody(
+                  title: Text(w.signedOut),
+                  children: [
+                    CivicButton.start(
+                      onPressed: () => c.signIn(true),
+                      child: Text(w.returnToStudio),
+                    ),
+                  ],
+                )
+              : Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: CivicLayout.isApp(MediaQuery.sizeOf(ctx).width)
+                        ? 0
+                        : CivicLayout.navigationOffset(
+                            MediaQuery.sizeOf(ctx).width,
+                          ),
+                  ),
+                  child: CivicAppShell(
+                    destinations: [
+                      for (final p in Place.values)
+                        CivicNavigationDestination(
+                          icon: Icon(places[p.index]),
+                          label: w.place(p),
+                        ),
+                    ],
+                    selectedIndex: c.place.index,
+                    onDestinationSelected: (i) => enter(Place.values[i]),
+                    showPlaces:
+                        c.draft == null ||
+                        MediaQuery.sizeOf(ctx).width >= CivicLayout.medium,
+                    child: Semantics(
+                      container: true,
+                      explicitChildNodes: true,
+                      child: switch (c.place) {
+                        Place.today => overview(),
+                        Place.tasks => taskService(),
+                        Place.time => timePage(),
+                        Place.settings => settingsPage(),
+                      },
                     ),
                   ),
-                  child: Text(w.commands),
                 ),
-              ),
-          ],
         ),
-        body: !c.signedIn
-            ? CivicPageBody(
-                title: Text(w.signedOut),
-                children: [
-                  CivicButton.start(
-                    onPressed: () => c.signIn(true),
-                    child: Text(w.returnToStudio),
-                  ),
-                ],
-              )
-            : Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: CivicLayout.isApp(MediaQuery.sizeOf(ctx).width)
-                      ? 0
-                      : CivicLayout.navigationOffset(
-                          MediaQuery.sizeOf(ctx).width,
-                        ),
-                ),
-                child: CivicAppShell(
-                  destinations: [
-                    for (final p in Place.values)
-                      CivicNavigationDestination(
-                        icon: Icon(places[p.index]),
-                        label: w.place(p),
-                      ),
-                  ],
-                  selectedIndex: c.place.index,
-                  onDestinationSelected: (i) => enter(Place.values[i]),
-                  showPlaces:
-                      c.draft == null ||
-                      MediaQuery.sizeOf(ctx).width >= CivicLayout.medium,
-                  child: Semantics(
-                    container: true,
-                    explicitChildNodes: true,
-                    child: switch (c.place) {
-                      Place.today => overview(),
-                      Place.tasks => taskService(),
-                      Place.time => timePage(),
-                      Place.settings => settingsPage(),
-                    },
-                  ),
-                ),
-              ),
       );
     },
   );
