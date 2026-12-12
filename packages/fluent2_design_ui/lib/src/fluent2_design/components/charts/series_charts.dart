@@ -230,7 +230,8 @@ class _Plot extends StatelessWidget {
                                   .reduce(math.max) +
                               t.spacing.s,
                         )
-                      : t.spacing.xs;
+                      // The last point's ring, inside the chart.
+                      : t.spacing.mNudge;
                   // ui_core's chart picks the point (a pointer along the run, a
                   // finger's scrub, a tap held, the keys) and says it; Fluent's
                   // painter draws the run, its value axis, the crosshair and
@@ -278,7 +279,7 @@ class _Plot extends StatelessWidget {
                                 name: t.caption1.c(t.textSecondary),
                                 scaler: scaler,
                                 direction: dir,
-                                direct: room > t.spacing.xs,
+                                direct: room > t.spacing.mNudge,
                                 focus: keys
                                     ? (
                                         t.colors.strokeFocus2,
