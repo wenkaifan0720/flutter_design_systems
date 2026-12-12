@@ -268,7 +268,13 @@ class _LedgerMenuRowState extends State<LedgerMenuRow> {
     return MouseRegion(
       // A move, not an entry: a menu opening under a resting pointer lights
       // nothing.
-      onHover: (_) => marks.point(node, enabled: widget.enabled),
+      // Not a finger's hover: the web sends one as a finger lifts, and no
+      // exit follows it.
+      onHover: (e) {
+        if (e.kind != PointerDeviceKind.touch) {
+          marks.point(node, enabled: widget.enabled);
+        }
+      },
       onExit: (_) => marks.leave(node),
       child: widget.builder(context, states),
     );

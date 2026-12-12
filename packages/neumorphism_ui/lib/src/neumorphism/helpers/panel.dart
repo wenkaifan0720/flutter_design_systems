@@ -4,6 +4,7 @@
 // barrel.
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -447,7 +448,10 @@ class NeumorphicPanelRow extends StatelessWidget {
     // The pointer's moves take the keys' place, as in a native menu: the keys go on from the pointer's row. A move,
     // not a row scrolled under a resting pointer.
     return MouseRegion(
-      onHover: (_) {
+      // Not a finger's hover: the web sends one as a finger lifts, and no
+      // exit follows it.
+      onHover: (event) {
+        if (event.kind == PointerDeviceKind.touch) return;
         if (!focus.hasFocus) focus.requestFocus();
       },
       child: face,
@@ -500,7 +504,10 @@ class _MenuPlaceState extends State<_MenuPlace> {
 
   @override
   Widget build(BuildContext context) => Listener(
-    onPointerHover: (_) {
+    // Not a finger's hover: the web sends one as a finger lifts, and no
+    // exit follows it.
+    onPointerHover: (event) {
+      if (event.kind == PointerDeviceKind.touch) return;
       if (_keys) setState(() => _keys = false);
     },
     child: _MenuPlaceScope(keys: _keys, child: widget.child),

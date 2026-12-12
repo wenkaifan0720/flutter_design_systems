@@ -3,6 +3,7 @@
 /// them.
 library;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -140,8 +141,10 @@ class TermMenuRow extends StatelessWidget {
     );
     if (marks == null || disabled) return row;
     return MouseRegion(
-      // A move, not a row coming up under a resting pointer.
-      onHover: (_) {
+      // A move, not a row coming up under a resting pointer, nor a finger's
+      // hover: the web sends one as a finger lifts, and no exit follows it.
+      onHover: (event) {
+        if (event.kind == PointerDeviceKind.touch) return;
         final node = Focus.maybeOf(context);
         if (node != null && node is! FocusScopeNode && !node.hasPrimaryFocus) {
           node.requestFocus();

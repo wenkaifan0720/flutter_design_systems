@@ -67,6 +67,9 @@
 - `ComicIconButton`'s `badge` writes its count in the reader's digits (١٢ in Arabic).
 - A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
   from the first load.
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a menu's reached row, a page indicator's
+  hovered dot.
 
 ## 5.1.0
 

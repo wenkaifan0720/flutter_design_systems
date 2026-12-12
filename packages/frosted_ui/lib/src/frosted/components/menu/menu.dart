@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -818,7 +819,11 @@ class _MenuRow extends StatelessWidget {
     return MouseRegion(
       // A pointer moving over a row moves the place there (not one resting
       // under a menu as it opens).
-      onHover: (_) => at.point(index),
+      // Not a finger's hover: the web sends one as a finger lifts, and no
+      // exit follows it.
+      onHover: (e) {
+        if (e.kind != PointerDeviceKind.touch) at.point(index);
+      },
       child: ValueListenableBuilder<int?>(
         valueListenable: at.current,
         builder: (context, _, _) => pressable(),

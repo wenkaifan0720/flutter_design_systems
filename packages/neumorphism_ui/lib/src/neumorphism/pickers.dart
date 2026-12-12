@@ -3,6 +3,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -297,7 +298,10 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
   Widget _built(BuildContext context) => neumorphicWideButtonSpace(
     AlignmentDirectional.topStart,
     Listener(
-      onPointerHover: (_) {
+      // Not a finger's hover: the web sends one as a finger lifts, and no
+      // exit follows it.
+      onPointerHover: (event) {
+        if (event.kind == PointerDeviceKind.touch) return;
         if (!_pointerMoved) setState(() => _pointerMoved = true);
       },
       child: MediaQuery.withClampedTextScaling(

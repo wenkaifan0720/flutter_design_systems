@@ -91,6 +91,9 @@
   evenly, at any text size and in either reading direction, and a long series name takes a second line in the key.
 - A long series name takes a second line in every chart's key; it ran past the chart.
 - `StudioBadge` is read out with its count in the reader's digits (١٢ in Arabic).
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a select's option taking the keys, a suggestion
+  list's pointer mode.
 
 ## 5.1.0
 

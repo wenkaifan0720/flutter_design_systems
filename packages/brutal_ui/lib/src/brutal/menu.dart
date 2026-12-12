@@ -10,6 +10,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -356,7 +357,10 @@ class BrutalMenuRow extends StatelessWidget {
     if (!onPanel || disabled) return row;
     // A move, not a row scrolled under a resting pointer, takes the keyboard.
     return MouseRegion(
-      onHover: (_) {
+      onHover: (e) {
+        // Not a finger's hover: the web sends one as a finger lifts, and no
+        // exit follows it.
+        if (e.kind == PointerDeviceKind.touch) return;
         final node = Focus.maybeOf(context, createDependency: false);
         if (node != null && node.canRequestFocus && !node.hasPrimaryFocus) {
           node.requestFocus();

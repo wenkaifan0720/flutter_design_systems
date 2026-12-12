@@ -83,6 +83,8 @@
 - On the web (CanvasKit and skwasm), a frame drawn round an outline (its style's `shape`, `borderRadius` or corners)
   ran its line through its title and its note: the gaps cut for them came back uncut. The line now keeps clear of them
   on every renderer. Every release since 2.0.0 had this fault.
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a menu's row taking the keys.
 
 ## 5.1.0
 

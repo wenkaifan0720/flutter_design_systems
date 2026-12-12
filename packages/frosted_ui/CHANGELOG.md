@@ -113,6 +113,9 @@
 - `FrostedHeatmap` names every second or third row where the reader's text is too large for them all, never one name
   over the next.
 - `FrostedBadge` writes and reads its count in the reader's digits (١٢ in Arabic).
+- On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
+  hover, and no exit follows it) no longer moves or keeps a highlight: a menu's row and the panel row that takes the
+  keys.
 
 ## 5.1.0
 

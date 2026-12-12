@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 // Material's words where ui_core has none: a popup menu's name, which an app
 // without Material's localizations goes without.
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -1687,8 +1688,14 @@ class _LitItemState extends State<_LitItem> {
               _lightAlone(focused: focused, hovered: _hovered);
     _tell(lead, on: light != _Light.off);
     return MouseRegion(
+      // Not a finger's hover: the web sends one as a finger lifts, and no
+      // exit follows it.
       onHover: widget.enabled && lead != null
-          ? (_) => lead.pointerOver(_focus)
+          ? (event) {
+              if (event.kind != PointerDeviceKind.touch) {
+                lead.pointerOver(_focus);
+              }
+            }
           : null,
       child: lead == null
           ? widget.builder(_focus, _states, light, false)

@@ -6,6 +6,7 @@ library;
 import 'dart:async' show scheduleMicrotask;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -477,7 +478,10 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                         // A move, not a row scrolled under a resting pointer,
                         // takes the keyboard to the pointer's row.
                         onHover: item.enabled
-                            ? (_) {
+                            ? (e) {
+                                // Not a finger's hover: the web sends one as a finger lifts, and no
+                                // exit follows it.
+                                if (e.kind == PointerDeviceKind.touch) return;
                                 if (!_nodes[i].hasPrimaryFocus) {
                                   _nodes[i].requestFocus();
                                 }
