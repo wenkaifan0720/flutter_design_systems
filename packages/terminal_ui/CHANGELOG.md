@@ -83,6 +83,12 @@
 - On the web (CanvasKit and skwasm), a frame drawn round an outline (its style's `shape`, `borderRadius` or corners)
   ran its line through its title and its note: the gaps cut for them came back uncut. The line now keeps clear of them
   on every renderer. Every release since 2.0.0 had this fault.
+- On a chosen `TermListTile`'s inverse bar every colour reads: a ticked `TermCheckbox` in its `action` stood at 2.5:1 in
+  the light theme, its brackets too under a pointer. The accent and the status colours take the nearest tone of their
+  own that reads as text on the bar, in every palette, and what stands in `leading` and `trailing` (a `TermTag`, say)
+  turns with the row as its `action` does.
+- On a desktop, a `TermTabBar` longer than its room draws no scrollbar over its labels; half a line high, it hid them
+  for a moment each time a chosen tab was scrolled into view. A `TermToolbar` draws none either.
 
 ## 5.1.0
 

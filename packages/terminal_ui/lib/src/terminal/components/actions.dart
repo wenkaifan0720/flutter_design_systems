@@ -153,13 +153,18 @@ class TermToolbar extends StatelessWidget {
       orientation: direction,
       semanticLabel: semanticLabel,
       child: overflow == null
-          ? SingleChildScrollView(
-              scrollDirection: direction,
-              child: Flex(
-                direction: direction,
-                mainAxisSize: MainAxisSize.min,
-                spacing: grid.cellWidth,
-                children: children,
+          // No scrollbar: half a line high, it would lie over the controls.
+          ? ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context)
+                  .copyWith(scrollbars: false),
+              child: SingleChildScrollView(
+                scrollDirection: direction,
+                child: Flex(
+                  direction: direction,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: grid.cellWidth,
+                  children: children,
+                ),
               ),
             )
           : RawToolbarOverflow(

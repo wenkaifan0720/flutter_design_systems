@@ -14,6 +14,15 @@ import '../theme.dart';
 import 'box.dart';
 import 'spring.dart';
 
+/// The ground a tag of a tone stands on: a wash of its text's [ink] over
+/// [ground].
+Color termTagGround(Color ink, Color ground) =>
+    Color.alphaBlend(ink.withValues(alpha: 0.18), ground);
+
+/// The ground a neutral tag stands on: a wash of the [rule] over [ground].
+Color termNeutralTagGround(Color rule, Color ground) =>
+    Color.alphaBlend(rule.withValues(alpha: 0.45), ground);
+
 /// The minimum tap target where [context] stands: Terminal's own (two lines for a
 /// finger, one for a pointer) rounded up to whole cells and lines, so a
 /// target padded to it still ends on the lattice; an app's tap areas

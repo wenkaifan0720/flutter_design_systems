@@ -291,6 +291,21 @@ class TermListTile extends StatelessWidget {
                 final faint = theme.textStyle
                     .merge(own.textStyle)
                     .copyWith(color: dim);
+                // What stands at the row's ends (a tag, a tick, a swatch) is in
+                // inverse video with the words; under the cleared bar of the
+                // keys' cursor, as it was.
+                final turned = inverse * (hollow ? 1 - cursor : 1);
+                final ends = turned == 0
+                    ? theme
+                    : TermThemeData.lerp(
+                        theme,
+                        _inverseOf(
+                          theme,
+                          own.backgroundColor ??
+                              (pointer ? theme.accent : null),
+                        ),
+                        turned,
+                      );
                 Widget slot(Widget child, TextStyle style) => DefaultTextStyle(
                   style: style,
                   maxLines: 1,
@@ -300,7 +315,7 @@ class TermListTile extends StatelessWidget {
                 );
                 final lead = [
                   if (leading != null) ...[
-                    slot(leading!, words),
+                    TermTheme(data: ends, child: slot(leading!, words)),
                     SizedBox(width: cw),
                   ],
                 ];
@@ -323,7 +338,10 @@ class TermListTile extends StatelessWidget {
                               : math.min(width / 2, room ?? width),
                         ),
                       ),
-                      child: slot(trailing!, faint),
+                      child: TermTheme(
+                        data: ends,
+                        child: slot(trailing!, faint),
+                      ),
                     ),
                   ],
                 ];
@@ -753,6 +771,61 @@ class _Stack {
   final int lines;
 }
 
+// The inverse-video themes already worked out ([_inverseOf]), each with its
+// bar's own colour: a frame of the springs works out none again.
+final _inverses = Expando<(Color?, TermThemeData)>();
+
+// [theme] in inverse video on the chosen bar ([ground], or the words' ink):
+// the words' ink and the ground swapped, and each colour that says something
+// (the accent of a tick, of a held or a pointed bracket and of the cursor; a
+// status) at the tone of its hue that reads as words there.
+TermThemeData _inverseOf(TermThemeData theme, Color? ground) {
+  if (_inverses[theme] case (final on, final inverse) when on == ground) {
+    return inverse;
+  }
+  final bar = Color.alphaBlend(ground ?? theme.foreground, theme.background);
+  Color reads(Color role, [Color? tint]) =>
+      RawPalette.readableTone(role, on: [bar, ?tint], ratio: 4.5);
+  // A status stands on the bar and on a tag's ground, which is a wash of the
+  // status itself over the bar: its tone settles in a few turns.
+  Color status(Color role) {
+    var ink = reads(role);
+    for (var turn = 0; turn < 6; turn++) {
+      ink = reads(role, termTagGround(ink, theme.foreground));
+    }
+    return ink;
+  }
+
+  // A line stands halfway to the words; nearer the bar where a neutral tag's
+  // words would not read on its ground, a wash of the line.
+  var rule = Color.lerp(theme.rule, theme.background, 0.5)!;
+  final neutral = termNeutralTagGround(rule, theme.foreground);
+  if (RawPalette.contrastRatio(theme.background, neutral) < 4.5) {
+    rule = RawPalette.readableTone(theme.rule, on: [bar], ratio: 3);
+  }
+  final accent = reads(theme.accent);
+  final inverse = theme.copyWith(
+    foreground: theme.background,
+    background: theme.foreground,
+    surface: theme.foreground,
+    dim: theme.background,
+    dimOnShade: theme.background,
+    dimOnFill: theme.background,
+    rule: rule,
+    accent: accent,
+    onAccent: RawPalette.mostReadable(
+      [theme.foreground, theme.background],
+      on: [accent],
+    ),
+    success: status(theme.success),
+    danger: status(theme.danger),
+    warning: status(theme.warning),
+    info: status(theme.info),
+  );
+  _inverses[theme] = (ground, inverse);
+  return inverse;
+}
+
 // A row and the control after its end on one chosen bar: the control stands
 // beside the row's press and its merged node, never inside them, and is
 // drawn in inverse video on the inverse bar. The keys' cursor on the chosen
@@ -794,14 +867,6 @@ class _ActionRowState extends State<_ActionRow> {
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    // The action in inverse video: the words' ink and the ground swapped.
-    final inverted = theme.copyWith(
-      foreground: theme.background,
-      background: theme.foreground,
-      surface: theme.foreground,
-      dim: theme.background,
-      rule: Color.lerp(theme.rule, theme.background, 0.5),
-    );
     return LayoutBuilder(
       builder: (context, box) {
         // The action's width: its tap target's floor, or a bracketed
@@ -811,7 +876,7 @@ class _ActionRowState extends State<_ActionRow> {
         final room =
             box.maxWidth - math.max(floor.width, grid.cols(3)) - grid.cellWidth;
         final top = box.hasBoundedWidth && widget.manyLines(room);
-        return _bar(context, theme, grid, inverted, top);
+        return _bar(context, theme, grid, top);
       },
     );
   }
@@ -820,7 +885,6 @@ class _ActionRowState extends State<_ActionRow> {
     BuildContext context,
     TermThemeData theme,
     TermGrid grid,
-    TermThemeData inverted,
     bool top,
   ) {
     final active = widget.active;
@@ -854,6 +918,7 @@ class _ActionRowState extends State<_ActionRow> {
             final ground = active && widget.selected
                 ? bar.withValues(alpha: bar.a * (1 - cursor))
                 : bar;
+            final turned = inverse * (1 - cursor);
             return ColoredBox(
               color: ground,
               child: Row(
@@ -863,11 +928,13 @@ class _ActionRowState extends State<_ActionRow> {
                 children: [
                   Expanded(child: widget.tile(_states)),
                   TermTheme(
-                    data: TermThemeData.lerp(
-                      theme,
-                      inverted,
-                      inverse * (1 - cursor),
-                    ),
+                    data: turned == 0
+                        ? theme
+                        : TermThemeData.lerp(
+                            theme,
+                            _inverseOf(theme, own.backgroundColor),
+                            turned,
+                          ),
                     child: TermTapTargetAlign(
                       alignment: top
                           ? AlignmentDirectional.topCenter
