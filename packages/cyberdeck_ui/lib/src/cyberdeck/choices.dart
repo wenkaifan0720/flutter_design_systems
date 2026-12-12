@@ -1888,7 +1888,13 @@ class CyberdeckSegmentedButton<T> extends StatelessWidget {
     );
     final height = cyberdeckIndicatorSize(
       layered,
-      Size(0, layered.minimumSize?.height ?? theme.controlHeight),
+      Size(
+        0,
+        cyberdeckGrownHeight(
+          context,
+          layered.minimumSize?.height ?? theme.controlHeight,
+        ),
+      ),
     ).height;
     return cyberdeckTarget(
       layered,

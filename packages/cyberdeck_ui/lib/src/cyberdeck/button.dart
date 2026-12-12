@@ -227,7 +227,10 @@ class CyberdeckButton extends StatelessWidget {
           shape: layered.shape,
           borderRadius: layered.borderRadius,
         );
-        final height = layered.minimumSize?.height ?? theme.controlHeight;
+        final height = cyberdeckGrownHeight(
+          context,
+          layered.minimumSize?.height ?? theme.controlHeight,
+        );
         final padding =
             layered.padding(dir) ??
             EdgeInsets.symmetric(

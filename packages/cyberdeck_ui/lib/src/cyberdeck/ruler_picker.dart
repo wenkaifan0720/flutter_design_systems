@@ -168,7 +168,7 @@ class CyberdeckRulerPicker extends StatelessWidget {
                     : c.edge,
               ),
               if (numbered(tick) && whole(tick)) ...[
-                const SizedBox(height: CyberdeckSpacing.tight),
+                const SizedBox(height: _tickZone - 14),
                 Flexible(
                   child: OverflowBox(
                     maxWidth: double.infinity,
@@ -249,8 +249,9 @@ class CyberdeckRulerPicker extends StatelessWidget {
                                 },
                               ),
                             ),
-                            // The needle: a line of the fill ink through
-                            // the scale, capped with the slider's diamond.
+                            // The needle: a line of the fill ink past the
+                            // longest tick, capped with the slider's
+                            // diamond.
                             Positioned.fill(
                               child: CustomPaint(painter: _NeedlePainter(ink)),
                             ),
@@ -281,7 +282,8 @@ class CyberdeckRulerPicker extends StatelessWidget {
   }
 }
 
-// The needle through the middle of the scale, a diamond at its head.
+// The needle over the middle of the scale, down to the figures, a diamond at
+// its head.
 class _NeedlePainter extends CustomPainter {
   const _NeedlePainter(this.ink);
 
@@ -291,7 +293,7 @@ class _NeedlePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final x = size.width / 2;
     final paint = Paint()..color = ink;
-    canvas.drawRect(Rect.fromLTWH(x - 1, 0, 2, size.height), paint);
+    canvas.drawRect(Rect.fromLTWH(x - 1, 0, 2, _tickZone - 2), paint);
     paintCyberdeckDiamond(canvas, Offset(x, 0), 5, paint);
   }
 
@@ -305,8 +307,9 @@ const double _spacing = 10;
 // The least room between two numbers.
 const double _gap = 8;
 
-// The long tick's length and the room under it before its figure.
-const double _tickZone = 14 + CyberdeckSpacing.tight;
+// The long tick's length and the room under it before its figure, where the
+// needle ends, so it never stands on the figure it picks.
+const double _tickZone = 22;
 
 // The room over the ticks and under the figures, inside the well.
 const double _inset = 4;

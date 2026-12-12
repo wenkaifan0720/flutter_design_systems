@@ -507,7 +507,10 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
       child: cyberdeckSized(
         entry,
         RawTextEntryBox(
-          minHeight: entry.minimumSize?.height ?? theme.controlHeight,
+          minHeight: cyberdeckGrownHeight(
+            context,
+            entry.minimumSize?.height ?? theme.controlHeight,
+          ),
           child: Padding(
             padding:
                 entry.padding(Directionality.of(context)) ??
@@ -884,7 +887,7 @@ class CyberdeckNumberField extends StatelessWidget {
               border: border,
               builder: (context, fg) => SizedBox(
                 width: theme.controlHeight,
-                height: theme.controlHeight,
+                height: cyberdeckGrownHeight(context, theme.controlHeight),
                 child: cyberdeckGlyph(
                   context,
                   btn.isIncrement ? RawGlyph.add : RawGlyph.remove,
@@ -936,7 +939,7 @@ class CyberdeckNumberField extends StatelessWidget {
             foreground: off ? c.textFaint : own.foregroundColor ?? c.text,
             border: border,
             builder: (context, fg) => RawTextEntryBox(
-              minHeight: theme.controlHeight,
+              minHeight: cyberdeckGrownHeight(context, theme.controlHeight),
               child: Stack(
                 fit: StackFit.passthrough,
                 children: [
@@ -1198,8 +1201,10 @@ class CyberdeckSelect<T> extends StatelessWidget {
                 builder: (context, fg) => cyberdeckSized(
                   layered,
                   RawControlBox(
-                    minHeight:
-                        layered.minimumSize?.height ?? theme.controlHeight,
+                    minHeight: cyberdeckGrownHeight(
+                      context,
+                      layered.minimumSize?.height ?? theme.controlHeight,
+                    ),
                     child: Stack(
                       fit: StackFit.passthrough,
                       children: [

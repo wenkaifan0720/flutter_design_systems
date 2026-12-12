@@ -447,8 +447,10 @@ class CyberdeckDatePicker extends StatelessWidget {
                     builder: (context, fg) => cyberdeckSized(
                       layered,
                       RawControlBox(
-                        minHeight:
-                            layered.minimumSize?.height ?? theme.controlHeight,
+                        minHeight: cyberdeckGrownHeight(
+                          context,
+                          layered.minimumSize?.height ?? theme.controlHeight,
+                        ),
                         child: Stack(
                           fit: StackFit.passthrough,
                           children: [
@@ -694,8 +696,10 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                     builder: (context, fg) => cyberdeckSized(
                       layered,
                       RawControlBox(
-                        minHeight:
-                            layered.minimumSize?.height ?? theme.controlHeight,
+                        minHeight: cyberdeckGrownHeight(
+                          context,
+                          layered.minimumSize?.height ?? theme.controlHeight,
+                        ),
                         child: Stack(
                           fit: StackFit.passthrough,
                           children: [
