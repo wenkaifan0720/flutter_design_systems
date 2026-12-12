@@ -138,92 +138,96 @@ class ApplianceGauge extends StatelessWidget {
         return applianceGlass(
           theme,
           padding: const EdgeInsets.all(ApplianceSpacing.medium),
-          child: SizedBox(
-            width: size,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: size,
-                  height: size / 2 + drop + thick / 2 + 2,
-                  child: CustomPaint(
-                    painter: _GaugePainter(
-                      details: d,
-                      colors: c,
-                      fill: fill,
-                      thick: thick,
-                      radius: radius,
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        thick * 2,
-                        size / 2 - radius * 0.45,
-                        thick * 2,
-                        0,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: size,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: size,
+                    height: size / 2 + drop + thick / 2 + 2,
+                    child: CustomPaint(
+                      painter: _GaugePainter(
+                        details: d,
+                        colors: c,
+                        fill: fill,
+                        thick: thick,
+                        radius: radius,
                       ),
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: SizedBox(
-                          height: radius * 0.9,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  d.valueLabel,
-                                  maxLines: 1,
-                                  style: type.figure.copyWith(
-                                    color: c.onDisplay,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
-                                ),
-                                if (label case final words?)
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          thick * 2,
+                          size / 2 - radius * 0.45,
+                          thick * 2,
+                          0,
+                        ),
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: SizedBox(
+                            height: radius * 0.9,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
                                   Text(
-                                    words,
+                                    d.valueLabel,
                                     maxLines: 1,
-                                    style: type.secondary.copyWith(
-                                      color: applianceDisplayFaint(c, 0.7),
+                                    style: type.figure.copyWith(
+                                      color: c.onDisplay,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
                                     ),
                                   ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                // The scale's ends under the arc's: the least where the arc
-                // starts (the reading start), the greatest where it ends.
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: endInset),
-                  child: Row(
-                    children: [
-                      for (final (i, end) in [min, max].indexed) ...[
-                        if (i == 1) const Spacer(),
-                        SizedBox(
-                          width: endWidth,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: SizedBox(
-                              width: endText,
-                              child: Text(
-                                written(end),
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                style: quiet,
+                                  if (label case final words?)
+                                    Text(
+                                      words,
+                                      maxLines: 1,
+                                      style: type.secondary.copyWith(
+                                        color: applianceDisplayFaint(c, 0.7),
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
                           ),
                         ),
-                      ],
-                    ],
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                  // The scale's ends under the arc's: the least where the arc
+                  // starts (the reading start), the greatest where it ends.
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: endInset),
+                    child: Row(
+                      children: [
+                        for (final (i, end) in [min, max].indexed) ...[
+                          if (i == 1) const Spacer(),
+                          SizedBox(
+                            width: endWidth,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: SizedBox(
+                                width: endText,
+                                child: Text(
+                                  written(end),
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  style: quiet,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
