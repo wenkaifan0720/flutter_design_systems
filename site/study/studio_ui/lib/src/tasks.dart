@@ -128,7 +128,13 @@ extension _TaskDesk on _WorkspaceState {
                 style: rack.textTheme.label.copyWith(color: rack.colors.legend),
               ),
             ),
-            if (c.selecting) _selectionKeys(),
+            // The bank is as wide as its keys.
+            if (c.selecting)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                heightFactor: 1,
+                child: _selectionKeys(),
+              ),
             // The status view is a pane of glass of its own: one pane, not
             // one set in a display.
             if (rows.isEmpty)

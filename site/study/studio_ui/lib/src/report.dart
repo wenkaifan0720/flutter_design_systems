@@ -66,8 +66,16 @@ extension _Report on _WorkspaceState {
     padding: const EdgeInsets.all(StudioSpacing.regular),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 6,
-      children: [_ConsoleHeader(title), chart],
+      spacing: StudioSpacing.medium,
+      children: [
+        // The legend alone, as the stat tiles above start: a section's
+        // header keeps room over it for a page.
+        Semantics(
+          header: true,
+          child: StudioLegend(Text(title), maxLines: null),
+        ),
+        chart,
+      ],
     ),
   );
 
