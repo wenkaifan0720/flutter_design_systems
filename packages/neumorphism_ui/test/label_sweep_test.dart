@@ -145,6 +145,14 @@ String? _named(String problem) {
   if (ring != null && double.parse(ring[1]!) <= 10) {
     return "a busy key's turning arc read as its ring";
   }
+  // A ruler's ticks stand over their numbers. One before the first number in sight reads as a mark that starts the
+  // numbers' row, as far over the row as the ticks are.
+  if (RegExp(
+    r'^(?:standard|compact) · a slider "Weight": its painted mark, before its words, is 1[34](?:\.\d)? px above the '
+    r'middle of its face as drawn$',
+  ).hasMatch(problem)) {
+    return "a ruler's tick over its numbers";
+  }
   final m = _problem.firstMatch(problem);
   if (m == null) return null;
   final (kind, control, label) = (m[1]!, m[2]!, m[3] ?? m[4]);
