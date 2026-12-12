@@ -21,6 +21,59 @@ class _EditorState extends State<_Editor> {
     super.dispose();
   }
 
+  Widget _comments() {
+    if (c.thread(widget.id).isEmpty) {
+      return CyberdeckEmptyState(
+        icon: const Icon(LucideIcons.messageSquare),
+        title: Text(w.noComments),
+      );
+    }
+    final theme = CyberdeckTheme.of(context);
+    return TaskThread(
+      model: c,
+      task: widget.id,
+      day: (_, name) => Text(
+        name.toUpperCase(),
+        textAlign: TextAlign.center,
+        style: theme.textTheme.caption.copyWith(color: theme.colors.textMuted),
+      ),
+      bubble: (_, item) => CyberdeckMessageBubble(
+        text: w.text(item.comment.text),
+        side: item.comment.person == 'maya'
+            ? RawChatSide.outgoing
+            : RawChatSide.incoming,
+        position: item.position,
+        sender: c.personName(item.comment.person),
+        time: item.comment.at,
+        status: item.comment.status,
+      ),
+    );
+  }
+
+  Widget _writeComment() => CommentField(
+    onSend: (text) => c.comment(widget.id, text),
+    builder: (_, text, send) => Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      spacing: CyberdeckSpacing.small,
+      children: [
+        Expanded(
+          child: CyberdeckTextField(
+            controller: text,
+            hintText: w.writeComment,
+            semanticLabel: w.writeComment,
+            minLines: 1,
+            maxLines: 4,
+          ),
+        ),
+        CyberdeckIconButton(
+          icon: const Icon(LucideIcons.arrowUp),
+          semanticLabel: w.send,
+          onPressed: send,
+        ),
+      ],
+    ),
+  );
+
   Future<void> close() async {
     if (await widget.studio.mayLeave() && mounted) c.openTask(null);
   }
@@ -34,6 +87,8 @@ class _EditorState extends State<_Editor> {
       return ListenableBuilder(
         listenable: d,
         builder: (ctx, _) {
+          final thread = c.thread(d.task.id);
+          final commenting = c.taskView == TaskView.comments;
           final t = d.task,
               errors = d.submitted ? d.errors(w) : const <String, String>{};
           // A field's own label, said by the control it names.
@@ -64,180 +119,193 @@ class _EditorState extends State<_Editor> {
               ),
               maxWidth: CyberdeckMetrics.readingWidth,
               // Save is the page's fill key, at its foot.
-              footer: CyberdeckTooltip(
-                message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
-                child: CyberdeckButton.primary(
-                  icon: const Icon(LucideIcons.check),
-                  onPressed: d.dirty ? widget.studio.save : null,
-                  child: Text(w.save),
-                ),
-              ),
+              footer: commenting
+                  ? _writeComment()
+                  : CyberdeckTooltip(
+                      message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
+                      child: CyberdeckButton.primary(
+                        icon: const Icon(LucideIcons.check),
+                        onPressed: d.dirty ? widget.studio.save : null,
+                        child: Text(w.save),
+                      ),
+                    ),
               body: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: CyberdeckSpacing.large,
                 children: [
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: CyberdeckTag(label: Text(t.id)),
+                  CyberdeckTabBar(
+                    semanticLabel: w.taskDetail,
+                    selectedIndex: c.taskView.index,
+                    onChanged: (i) => c.showTask(TaskView.values[i]),
+                    tabs: [Text(w.details), Text(w.commentsTab(thread.length))],
                   ),
-                  CyberdeckTextField(
-                    labelText: w.title,
-                    controller: title,
-                    errorText: errors['title'],
-                    onChanged: (v) => d.title(v, w.language),
-                  ),
-                  CyberdeckTextField(
-                    labelText: w.notes,
-                    controller: notes,
-                    minLines: 3,
-                    maxLines: 7,
-                    onChanged: (v) => d.notes(v, w.language),
-                  ),
-                  LayoutBuilder(
-                    builder: (ctx, box) {
-                      final columns =
-                          box.maxWidth >= 560 &&
-                          MediaQuery.textScalerOf(ctx).scale(1) < 1.5;
-                      // Side by side the pair fills the row, its outer edges
-                      // on the Title's; stacked, each takes the row.
-                      final width = columns
-                          ? (box.maxWidth - CyberdeckSpacing.regular) / 2
-                          : box.maxWidth;
-                      Widget error(String? text, Widget field) => text == null
-                          ? field
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                field,
-                                CyberdeckFieldMessage(errorText: text),
-                              ],
-                            );
-                      return Wrap(
-                        spacing: CyberdeckSpacing.regular,
-                        runSpacing: CyberdeckSpacing.large,
-                        children: [
-                          // Project and Assignee stand side by side, so they
-                          // are one kind of field, and the assignee has to be
-                          // searchable.
-                          SizedBox(
-                            width: width,
-                            child: error(
-                              errors['project'],
-                              CyberdeckCombobox<String>(
-                                labelText: w.project,
-                                value: t.project,
-                                options: [for (final p in projects) p.id],
-                                displayStringForOption: c.projectName,
-                                onSelected: (v) =>
-                                    d.edit(t.copyWith(project: v)),
-                              ),
-                            ),
-                          ),
-                          SizedBox(
-                            width: width,
-                            child: error(
-                              errors['assignee'],
-                              CyberdeckCombobox<String>(
-                                labelText: w.assignee,
-                                hintText: w.selectPerson,
-                                value: t.assignee,
-                                options: [for (final p in team) p.id],
-                                displayStringForOption: c.personName,
-                                onSelected: (v) =>
-                                    d.edit(t.copyWith(assignee: v)),
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                  CyberdeckDatePicker(
-                    labelText: w.due,
-                    value: t.due,
-                    firstDate: DateTime(2020),
-                    lastDate: DateTime(2040, 12, 31),
-                    errorText: errors['due'],
-                    onChanged: d.setDue,
-                  ),
-                  labelled(
-                    w.estimate,
-                    error: errors['estimate'],
+                  if (commenting)
+                    _comments()
+                  else ...[
                     Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: SizedBox(
-                        width: 220,
-                        child: CyberdeckNumberField(
-                          value: t.estimate.clamp(5, 480).toDouble(),
-                          min: 5,
-                          max: 480,
-                          step: 5,
-                          semanticLabel: w.estimate,
-                          onChanged: (n) {
-                            if (n != null) {
-                              d.edit(t.copyWith(estimate: n.round()));
-                            }
-                          },
+                      child: CyberdeckTag(label: Text(t.id)),
+                    ),
+                    CyberdeckTextField(
+                      labelText: w.title,
+                      controller: title,
+                      errorText: errors['title'],
+                      onChanged: (v) => d.title(v, w.language),
+                    ),
+                    CyberdeckTextField(
+                      labelText: w.notes,
+                      controller: notes,
+                      minLines: 3,
+                      maxLines: 7,
+                      onChanged: (v) => d.notes(v, w.language),
+                    ),
+                    LayoutBuilder(
+                      builder: (ctx, box) {
+                        final columns =
+                            box.maxWidth >= 560 &&
+                            MediaQuery.textScalerOf(ctx).scale(1) < 1.5;
+                        // Side by side the pair fills the row, its outer edges
+                        // on the Title's; stacked, each takes the row.
+                        final width = columns
+                            ? (box.maxWidth - CyberdeckSpacing.regular) / 2
+                            : box.maxWidth;
+                        Widget error(String? text, Widget field) => text == null
+                            ? field
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  field,
+                                  CyberdeckFieldMessage(errorText: text),
+                                ],
+                              );
+                        return Wrap(
+                          spacing: CyberdeckSpacing.regular,
+                          runSpacing: CyberdeckSpacing.large,
+                          children: [
+                            // Project and Assignee stand side by side, so they
+                            // are one kind of field, and the assignee has to be
+                            // searchable.
+                            SizedBox(
+                              width: width,
+                              child: error(
+                                errors['project'],
+                                CyberdeckCombobox<String>(
+                                  labelText: w.project,
+                                  value: t.project,
+                                  options: [for (final p in projects) p.id],
+                                  displayStringForOption: c.projectName,
+                                  onSelected: (v) =>
+                                      d.edit(t.copyWith(project: v)),
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              width: width,
+                              child: error(
+                                errors['assignee'],
+                                CyberdeckCombobox<String>(
+                                  labelText: w.assignee,
+                                  hintText: w.selectPerson,
+                                  value: t.assignee,
+                                  options: [for (final p in team) p.id],
+                                  displayStringForOption: c.personName,
+                                  onSelected: (v) =>
+                                      d.edit(t.copyWith(assignee: v)),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                    CyberdeckDatePicker(
+                      labelText: w.due,
+                      value: t.due,
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime(2040, 12, 31),
+                      errorText: errors['due'],
+                      onChanged: d.setDue,
+                    ),
+                    labelled(
+                      w.estimate,
+                      error: errors['estimate'],
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: SizedBox(
+                          width: 220,
+                          child: CyberdeckNumberField(
+                            value: t.estimate.clamp(5, 480).toDouble(),
+                            min: 5,
+                            max: 480,
+                            step: 5,
+                            semanticLabel: w.estimate,
+                            onChanged: (n) {
+                              if (n != null) {
+                                d.edit(t.copyWith(estimate: n.round()));
+                              }
+                            },
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  labelled(
-                    w.priority,
-                    CyberdeckSegmentedButton<Priority>(
-                      semanticLabel: w.priority,
-                      value: t.priority,
-                      segments: [
-                        for (final p in Priority.values)
-                          CyberdeckSegment(
-                            value: p,
-                            label: Text(w.priorityName(p)),
+                    labelled(
+                      w.priority,
+                      CyberdeckSegmentedButton<Priority>(
+                        semanticLabel: w.priority,
+                        value: t.priority,
+                        segments: [
+                          for (final p in Priority.values)
+                            CyberdeckSegment(
+                              value: p,
+                              label: Text(w.priorityName(p)),
+                            ),
+                        ],
+                        onChanged: (p) => d.edit(t.copyWith(priority: p)),
+                      ),
+                    ),
+                    labelled(
+                      w.labels,
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: RawChipGroup(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final l in Label.values)
+                              CyberdeckChip(
+                                label: Text(w.labelName(l)),
+                                selected: t.labels.contains(l),
+                                onSelected: (_) => d.toggle(l),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    CyberdeckDataFrame(
+                      children: [
+                        CyberdeckCheckboxListTile(
+                          title: Text(w.done),
+                          value: t.done,
+                          onChanged: (v) =>
+                              d.edit(t.copyWith(done: v ?? false)),
+                        ),
+                        CyberdeckSwitchListTile(
+                          title: Text(w.reminder),
+                          value: t.reminder,
+                          onChanged: (v) => d.edit(t.copyWith(reminder: v)),
+                        ),
+                        if (t.reminder)
+                          _ClockRow(
+                            words: w,
+                            label: w.reminderTime,
+                            minute: t.reminderMinute,
+                            rule: false,
+                            onChanged: (v) =>
+                                d.edit(d.task.copyWith(reminderMinute: v)),
                           ),
                       ],
-                      onChanged: (p) => d.edit(t.copyWith(priority: p)),
                     ),
-                  ),
-                  labelled(
-                    w.labels,
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: RawChipGroup(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final l in Label.values)
-                            CyberdeckChip(
-                              label: Text(w.labelName(l)),
-                              selected: t.labels.contains(l),
-                              onSelected: (_) => d.toggle(l),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  CyberdeckDataFrame(
-                    children: [
-                      CyberdeckCheckboxListTile(
-                        title: Text(w.done),
-                        value: t.done,
-                        onChanged: (v) => d.edit(t.copyWith(done: v ?? false)),
-                      ),
-                      CyberdeckSwitchListTile(
-                        title: Text(w.reminder),
-                        value: t.reminder,
-                        onChanged: (v) => d.edit(t.copyWith(reminder: v)),
-                      ),
-                      if (t.reminder)
-                        _ClockRow(
-                          words: w,
-                          label: w.reminderTime,
-                          minute: t.reminderMinute,
-                          rule: false,
-                          onChanged: (v) =>
-                              d.edit(d.task.copyWith(reminderMinute: v)),
-                        ),
-                    ],
-                  ),
+                  ],
                 ],
               ),
             ),

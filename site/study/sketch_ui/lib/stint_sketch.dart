@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sketch_ui/sketch_ui.dart';
@@ -11,6 +13,7 @@ part 'src/today.dart';
 part 'src/tasks.dart';
 part 'src/detail.dart';
 part 'src/time_settings.dart';
+part 'src/report.dart';
 
 /// Opens the standalone app and the documentation site's embed with the same
 /// bundled faces.

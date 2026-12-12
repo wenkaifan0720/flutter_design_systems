@@ -116,33 +116,20 @@ extension _Tasks on _WorkspaceState {
                 w.statusName(f.status),
                 () => c.filter((f) => f.status = TaskStatus.all),
               ),
-            if (f.project.isNotEmpty)
+            for (final id in f.projects)
               chip(
-                c.projectName(f.project),
-                () => c.filter((f) => f.project = ''),
+                c.projectName(id),
+                () => c.filter((f) => f.projects = f.projects.difference({id})),
               ),
-            if (f.assignee.isNotEmpty)
+            for (final id in f.assignees)
               chip(
-                c.personName(f.assignee),
-                () => c.filter((f) => f.assignee = ''),
+                c.personName(id),
+                () =>
+                    c.filter((f) => f.assignees = f.assignees.difference({id})),
               ),
           ],
         ),
-      if (c.selecting)
-        RawChipGroup(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            SketchTag(
-              label: Text(w.selected(c.selected.length)),
-              tone: SketchTone.info,
-            ),
-            glyphKey(LucideIcons.listChecks, w.selectAll, c.selectResults),
-            if (c.selected.isNotEmpty)
-              actions(c.selected, w.selected(c.selected.length)),
-          ],
-        ),
+      if (c.selecting) _selectionBar(),
     ];
     final empty = noMatches
         ? SketchStatusView(
@@ -213,6 +200,54 @@ extension _Tasks on _WorkspaceState {
     );
   }
 
+  /// How many rows are picked, over the commands on them, which are off while
+  /// none is. Those the pane has no room for go under More.
+  Widget _selectionBar() {
+    final items = _items(c.selected);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: SketchSpacing.small,
+      children: [
+        Wrap(
+          spacing: SketchSpacing.small,
+          runSpacing: SketchSpacing.small,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                w.selected(c.selected.length),
+                style: theme.textTheme.label,
+              ),
+            ),
+            glyphKey(LucideIcons.listChecks, w.selectAll, c.selectResults),
+          ],
+        ),
+        SketchToolbar(
+          semanticLabel: w.actions,
+          overflowBuilder: (_, hidden) => SketchMenu(
+            semanticLabel: w.more,
+            items: [for (final i in hidden) items[i]],
+            builder: (_, toggle, _) => SketchIconButton(
+              icon: const Icon(LucideIcons.ellipsis),
+              semanticLabel: w.more,
+              onPressed: toggle,
+            ),
+          ),
+          children: [
+            for (final item in items)
+              SketchButton(
+                icon: item.icon,
+                isDestructiveAction: item.isDestructiveAction,
+                onPressed: c.selected.isEmpty ? null : item.onPressed,
+                child: Text(item.label),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _taskRow(Task t, bool rule) {
     final ids = {t.id};
     final selected = c.selecting
@@ -278,32 +313,36 @@ extension _Tasks on _WorkspaceState {
     );
   }
 
+  List<SketchMenuItem> _items(Set<String> ids) {
+    final done =
+        ids.isNotEmpty &&
+        c.data.tasks.where((t) => ids.contains(t.id)).every((t) => t.done);
+    return [
+      SketchMenuItem(
+        label: done ? w.reopen : w.complete,
+        icon: Icon(done ? LucideIcons.rotateCcw : LucideIcons.check),
+        onPressed: () => act(ids, () => c.changeTasks(ids, done: !done)),
+      ),
+      SketchMenuItem(
+        label: w.move,
+        icon: Icon(LucideIcons.folderInput),
+        onPressed: () => move(ids),
+      ),
+      // Delete is the loss: its row is printed in the danger ink.
+      SketchMenuItem(
+        label: w.delete,
+        icon: Icon(LucideIcons.trash2),
+        isDestructiveAction: true,
+        onPressed: () => remove(ids),
+      ),
+    ];
+  }
+
   Widget actions(Set<String> ids, String label) {
-    final done = c.data.tasks
-        .where((t) => ids.contains(t.id))
-        .every((t) => t.done);
     final name = '${w.actions}${w.dot}$label';
     return SketchMenu(
       semanticLabel: w.actions,
-      items: [
-        SketchMenuItem(
-          label: done ? w.reopen : w.complete,
-          icon: Icon(done ? LucideIcons.rotateCcw : LucideIcons.check),
-          onPressed: () => act(ids, () => c.changeTasks(ids, done: !done)),
-        ),
-        SketchMenuItem(
-          label: w.move,
-          icon: Icon(LucideIcons.folderInput),
-          onPressed: () => move(ids),
-        ),
-        // Delete is the loss: its row is printed in the danger ink.
-        SketchMenuItem(
-          label: w.delete,
-          icon: Icon(LucideIcons.trash2),
-          isDestructiveAction: true,
-          onPressed: () => remove(ids),
-        ),
-      ],
+      items: _items(ids),
       builder: (_, toggle, _) => SketchTooltip(
         message: name,
         child: SketchIconButton(
@@ -354,7 +393,7 @@ extension _Tasks on _WorkspaceState {
   Future<void> filterSheet() async {
     final f = c.filters;
     var status = f.status, sort = f.sort;
-    var project = f.project, assignee = f.assignee;
+    var chosen = f.projects, people = f.assignees;
     await _raise<void>(
       context: context,
       cancel: w.cancel,
@@ -370,11 +409,11 @@ extension _Tasks on _WorkspaceState {
                 final paired =
                     MediaQuery.sizeOf(ctx).width >= 600 &&
                     box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 350;
-                const gap = SketchSpacing.regular;
+                const gap = SketchSpacing.large;
                 final width = paired ? (box.maxWidth - gap) / 2 : box.maxWidth;
                 return Wrap(
                   spacing: gap,
-                  runSpacing: gap,
+                  runSpacing: SketchSpacing.regular,
                   children: [
                     SizedBox(
                       width: width,
@@ -390,38 +429,6 @@ extension _Tasks on _WorkspaceState {
                     ),
                     SizedBox(
                       width: width,
-                      child: SketchSelect<String>(
-                        labelText: w.project,
-                        value: project,
-                        items: [
-                          SketchSelectItem(value: '', label: w.all),
-                          for (final p in projects)
-                            SketchSelectItem(
-                              value: p.id,
-                              label: w.text(p.name),
-                            ),
-                        ],
-                        onChanged: (v) => change(() => project = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: SketchSelect<String>(
-                        labelText: w.assignee,
-                        value: assignee,
-                        items: [
-                          SketchSelectItem(value: '', label: w.all),
-                          for (final p in team)
-                            SketchSelectItem(
-                              value: p.id,
-                              label: w.text(p.name),
-                            ),
-                        ],
-                        onChanged: (v) => change(() => assignee = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
                       child: SketchSelect<TaskSort>(
                         labelText: w.sort,
                         value: sort,
@@ -430,6 +437,26 @@ extension _Tasks on _WorkspaceState {
                             SketchSelectItem(value: s, label: w.sortName(s)),
                         ],
                         onChanged: (v) => change(() => sort = v),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width,
+                      child: SketchCheckboxGroup<String>(
+                        labelText: w.project,
+                        options: [for (final p in projects) p.id],
+                        labelOf: c.projectName,
+                        value: chosen,
+                        onChanged: (v) => change(() => chosen = v),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width,
+                      child: SketchCheckboxGroup<String>(
+                        labelText: w.assignee,
+                        options: [for (final p in team) p.id],
+                        labelOf: c.personName,
+                        value: people,
+                        onChanged: (v) => change(() => people = v),
                       ),
                     ),
                   ],
@@ -445,8 +472,8 @@ extension _Tasks on _WorkspaceState {
                     c.filter((f) {
                       f.status = status;
                       f.sort = sort;
-                      f.project = project;
-                      f.assignee = assignee;
+                      f.projects = chosen;
+                      f.assignees = people;
                     });
                     Navigator.pop(ctx);
                   },

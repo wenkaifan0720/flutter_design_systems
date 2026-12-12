@@ -118,33 +118,20 @@ extension _Tasks on _WorkspaceState {
                 w.statusName(f.status),
                 () => c.filter((f) => f.status = TaskStatus.all),
               ),
-            if (f.project.isNotEmpty)
+            for (final id in f.projects)
               chip(
-                c.projectName(f.project),
-                () => c.filter((f) => f.project = ''),
+                c.projectName(id),
+                () => c.filter((f) => f.projects = f.projects.difference({id})),
               ),
-            if (f.assignee.isNotEmpty)
+            for (final id in f.assignees)
               chip(
-                c.personName(f.assignee),
-                () => c.filter((f) => f.assignee = ''),
+                c.personName(id),
+                () =>
+                    c.filter((f) => f.assignees = f.assignees.difference({id})),
               ),
           ],
         ),
-      if (c.selecting)
-        RawChipGroup(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            CarbonTag(
-              label: Text(w.selected(c.selected.length)),
-              tone: CarbonTone.info,
-            ),
-            glyphKey(CarbonIcons.listChecked, w.selectAll, c.selectResults),
-            if (c.selected.isNotEmpty)
-              actions(c.selected, w.selected(c.selected.length)),
-          ],
-        ),
+      if (c.selecting) _selectionBar(),
     ];
     final empty = noMatches
         ? CarbonStatusView(
@@ -212,6 +199,50 @@ extension _Tasks on _WorkspaceState {
           ],
         ),
       ),
+    );
+  }
+
+  /// How many rows are picked, over the commands on them, which are off while
+  /// none is. Those the pane has no room for go under More.
+  Widget _selectionBar() {
+    final items = _items(c.selected);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: CarbonSpacing.spacing03,
+      children: [
+        Wrap(
+          spacing: CarbonSpacing.spacing03,
+          runSpacing: CarbonSpacing.spacing03,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Semantics(
+              liveRegion: true,
+              child: CarbonTag(
+                label: Text(w.selected(c.selected.length)),
+                tone: CarbonTone.info,
+              ),
+            ),
+            CarbonButton.text(
+              onPressed: c.selectResults,
+              child: Text(w.selectAll),
+            ),
+          ],
+        ),
+        CarbonToolbar(
+          semanticLabel: w.actions,
+          children: [
+            for (final item in items)
+              CarbonTooltip(
+                message: item.label,
+                child: CarbonIconButton(
+                  icon: item.icon!,
+                  semanticLabel: item.label,
+                  onPressed: c.selected.isEmpty ? null : item.onPressed,
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -290,32 +321,36 @@ extension _Tasks on _WorkspaceState {
     );
   }
 
+  List<CarbonMenuItem> _items(Set<String> ids) {
+    final done =
+        ids.isNotEmpty &&
+        c.data.tasks.where((t) => ids.contains(t.id)).every((t) => t.done);
+    return [
+      CarbonMenuItem(
+        label: done ? w.reopen : w.complete,
+        icon: Icon(done ? CarbonIcons.reset : CarbonIcons.checkmark),
+        onPressed: () => act(ids, () => c.changeTasks(ids, done: !done)),
+      ),
+      CarbonMenuItem(
+        label: w.move,
+        icon: Icon(CarbonIcons.folderMoveTo),
+        onPressed: () => move(ids),
+      ),
+      // Delete is the loss: its row is printed in the danger ink.
+      CarbonMenuItem(
+        label: w.delete,
+        icon: Icon(CarbonIcons.trashCan),
+        isDestructiveAction: true,
+        onPressed: () => remove(ids),
+      ),
+    ];
+  }
+
   Widget actions(Set<String> ids, String label) {
-    final done = c.data.tasks
-        .where((t) => ids.contains(t.id))
-        .every((t) => t.done);
     final name = '${w.actions}${w.dot}$label';
     return CarbonMenu(
       semanticLabel: w.actions,
-      items: [
-        CarbonMenuItem(
-          label: done ? w.reopen : w.complete,
-          icon: Icon(done ? CarbonIcons.reset : CarbonIcons.checkmark),
-          onPressed: () => act(ids, () => c.changeTasks(ids, done: !done)),
-        ),
-        CarbonMenuItem(
-          label: w.move,
-          icon: Icon(CarbonIcons.folderMoveTo),
-          onPressed: () => move(ids),
-        ),
-        // Delete is the loss: its row is printed in the danger ink.
-        CarbonMenuItem(
-          label: w.delete,
-          icon: Icon(CarbonIcons.trashCan),
-          isDestructiveAction: true,
-          onPressed: () => remove(ids),
-        ),
-      ],
+      items: _items(ids),
       builder: (_, toggle, _) => CarbonTooltip(
         message: name,
         child: CarbonIconButton(
@@ -366,7 +401,7 @@ extension _Tasks on _WorkspaceState {
   Future<void> filterSheet() async {
     final f = c.filters;
     var status = f.status, sort = f.sort;
-    var project = f.project, assignee = f.assignee;
+    var chosen = f.projects, people = f.assignees;
     await _raise<void>(
       context: context,
       cancel: w.cancel,
@@ -382,11 +417,11 @@ extension _Tasks on _WorkspaceState {
                 final paired =
                     MediaQuery.sizeOf(ctx).width >= 600 &&
                     box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 350;
-                const gap = CarbonSpacing.spacing05;
+                const gap = CarbonSpacing.spacing06;
                 final width = paired ? (box.maxWidth - gap) / 2 : box.maxWidth;
                 return Wrap(
                   spacing: gap,
-                  runSpacing: gap,
+                  runSpacing: CarbonSpacing.spacing05,
                   children: [
                     SizedBox(
                       width: width,
@@ -402,38 +437,6 @@ extension _Tasks on _WorkspaceState {
                     ),
                     SizedBox(
                       width: width,
-                      child: CarbonSelect<String>(
-                        labelText: w.project,
-                        value: project,
-                        items: [
-                          CarbonSelectItem(value: '', label: w.all),
-                          for (final p in projects)
-                            CarbonSelectItem(
-                              value: p.id,
-                              label: w.text(p.name),
-                            ),
-                        ],
-                        onChanged: (v) => change(() => project = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: CarbonSelect<String>(
-                        labelText: w.assignee,
-                        value: assignee,
-                        items: [
-                          CarbonSelectItem(value: '', label: w.all),
-                          for (final p in team)
-                            CarbonSelectItem(
-                              value: p.id,
-                              label: w.text(p.name),
-                            ),
-                        ],
-                        onChanged: (v) => change(() => assignee = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
                       child: CarbonSelect<TaskSort>(
                         labelText: w.sort,
                         value: sort,
@@ -442,6 +445,26 @@ extension _Tasks on _WorkspaceState {
                             CarbonSelectItem(value: s, label: w.sortName(s)),
                         ],
                         onChanged: (v) => change(() => sort = v),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width,
+                      child: CarbonCheckboxOptions<String>(
+                        legendText: w.project,
+                        options: [for (final p in projects) p.id],
+                        labelOf: c.projectName,
+                        value: chosen,
+                        onChanged: (v) => change(() => chosen = v),
+                      ),
+                    ),
+                    SizedBox(
+                      width: width,
+                      child: CarbonCheckboxOptions<String>(
+                        legendText: w.assignee,
+                        options: [for (final p in team) p.id],
+                        labelOf: c.personName,
+                        value: people,
+                        onChanged: (v) => change(() => people = v),
                       ),
                     ),
                   ],
@@ -457,8 +480,8 @@ extension _Tasks on _WorkspaceState {
                     c.filter((f) {
                       f.status = status;
                       f.sort = sort;
-                      f.project = project;
-                      f.assignee = assignee;
+                      f.projects = chosen;
+                      f.assignees = people;
                     });
                     Navigator.pop(ctx);
                   },

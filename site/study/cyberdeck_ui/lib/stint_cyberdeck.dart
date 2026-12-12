@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:cyberdeck_ui/cyberdeck_parts.dart' show CyberdeckCheckIndicator;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +14,7 @@ part 'src/today.dart';
 part 'src/tasks.dart';
 part 'src/detail.dart';
 part 'src/time_settings.dart';
+part 'src/report.dart';
 
 /// Opens the standalone app and the documentation site's embed with the same
 /// bundled faces.

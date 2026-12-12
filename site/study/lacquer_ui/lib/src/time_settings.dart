@@ -127,7 +127,7 @@ extension _TimeAndSettings on _WorkspaceState {
         );
 
   Widget _timesheet({required bool wide}) => _sides(
-    _weekCard(),
+    _weekReadout(),
     _entryDays(wide: wide),
     wide: wide,
     flex: (2, 3),
@@ -135,7 +135,7 @@ extension _TimeAndSettings on _WorkspaceState {
 
   /// The week's readout: its hours against their target, its chart, and the
   /// primary key to log more.
-  Widget _weekCard() {
+  Widget _weekReadout() {
     final type = theme.textTheme, colors = theme.colors;
     final total = c.totalMinutes(c.week), target = c.settings.weekTarget;
     final (:hours, scale: full) = c.weekProgress;

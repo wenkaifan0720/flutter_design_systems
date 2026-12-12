@@ -18,7 +18,13 @@ extension _Today on _WorkspaceState {
   String index(int n) => n < 10 ? '${w.number(0)}${w.number(n)}' : w.number(n);
 
   Widget today() => CarbonScreen(
-    topBar: CarbonAppBar(title: Text(w.today), actions: [command]),
+    topBar: CarbonAppBar(
+      title: Text(w.today),
+      actions: [
+        glyphKey(CarbonIcons.help, w.takeTour, takeTour),
+        KeyedSubtree(key: commandSpot, child: command),
+      ],
+    ),
     maxWidth: _measure,
     body: dataBody(
       () => LayoutBuilder(
@@ -153,8 +159,8 @@ extension _Today on _WorkspaceState {
             spacing: CarbonSpacing.spacing06,
             children: items,
           );
-          final timer = _timerCard();
-          final week = _weekCard();
+          final timer = KeyedSubtree(key: timerSpot, child: _timerCard());
+          final week = KeyedSubtree(key: weekSpot, child: _weekCard());
           return sections([
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -195,7 +201,7 @@ extension _Today on _WorkspaceState {
             ] else ...[
               timer,
               week,
-              FocusTraversalGroup(child: plan),
+              FocusTraversalGroup(key: planSpot, child: plan),
               blocks,
               people,
               feed,
@@ -231,7 +237,7 @@ extension _Today on _WorkspaceState {
       children: [
         row(first.heading(), second.heading()),
         row(
-          FocusTraversalGroup(child: first.frame()),
+          FocusTraversalGroup(key: planSpot, child: first.frame()),
           second.frame(),
           level: together,
         ),

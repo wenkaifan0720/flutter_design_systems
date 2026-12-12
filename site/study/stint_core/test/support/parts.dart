@@ -93,6 +93,13 @@ void checkParts({
     await tester.pumpAndSettle();
   }
 
+  void fits(WidgetTester tester, String page) {
+    final fault = tester.takeException();
+    if (fault != null) {
+      fail('$page: ${fault is FlutterError ? fault.toStringDeep() : fault}');
+    }
+  }
+
   RegExp starting(String label) => RegExp('^${RegExp.escape(label)}');
 
   for (final width in [390.0, 820.0, 1440.0]) {
@@ -103,15 +110,9 @@ void checkParts({
       ('Japanese, compact', '&lang=ja&density=compact'),
     ]) {
       testWidgets('the parts fit ${width.round()}, $name', (tester) async {
-        for (final page in [
-          'today',
-          'time',
-          if (has(Without.report)) 'report',
-          'comments',
-          'settings',
-        ]) {
+        for (final page in ['today', 'time', 'comments', 'settings']) {
           await open(tester, 'page=$page$options', width: width);
-          expect(tester.takeException(), isNull, reason: page);
+          fits(tester, page);
         }
         final own = StintWords(
           StintLaunch.fromUri(Uri.parse('?x$options')).language,
@@ -123,9 +124,15 @@ void checkParts({
         ]) {
           await open(tester, 'page=$page$options', width: width);
           await tap(tester, starting(label));
-          expect(tester.takeException(), isNull, reason: label);
+          fits(tester, label);
         }
       });
+      if (has(Without.report)) {
+        testWidgets('the report fits ${width.round()}, $name', (tester) async {
+          await open(tester, 'page=report$options', width: width);
+          fits(tester, 'report');
+        });
+      }
     }
   }
 
@@ -140,7 +147,7 @@ void checkParts({
           width: width,
           repository: StintRepository(clock: () => studyMorning, empty: true),
         );
-        expect(tester.takeException(), isNull, reason: page);
+        fits(tester, page);
       }
       if (has(Without.report)) {
         expect(words(tester), contains(w.noMeasuredTasks));
