@@ -496,4 +496,32 @@ void main() {
       });
     }
   });
+
+  testWidgets('a chart tells a row of tiles how tall it is', (tester) async {
+    for (final MapEntry(key: name, value: chart) in {
+      ..._charts,
+      ..._others,
+    }.entries) {
+      // A heatmap sizes its cells by its width.
+      if (name == 'heatmap') continue;
+      await tester.pumpWidget(
+        _host(
+          Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 326,
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [Expanded(child: chart())],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull, reason: name);
+    }
+  });
 }
