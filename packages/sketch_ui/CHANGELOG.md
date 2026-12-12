@@ -73,6 +73,10 @@
   action. `regionLabel` names the region a child of several parts stands in.
 - `SketchCalendar`'s day names stay whole in their columns at large text ("Mo", never "M" over "o"), drawn smaller
   where they outgrow them.
+- `SketchScatterChart` and `SketchHeatmap` name as many ticks, columns and rows as fit with space between them,
+  evenly, at any text size and in either reading direction, and a long series name takes a second line in the key.
+- The room beside a chart's scale grows with its values ("2 h 40 min"), the scale names every second value at large
+  text, and a long series name takes a second line in every chart's key; they ran past the chart or over each other.
 
 ## 5.1.0
 
