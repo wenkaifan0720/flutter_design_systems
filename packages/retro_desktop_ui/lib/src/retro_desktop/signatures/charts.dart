@@ -3626,8 +3626,10 @@ class RetroDesktopScaleBar extends StatelessWidget {
     final scale = RetroDesktopColumn(
       gap: 4,
       children: [
-        SizedBox(
-          height: sizes.constrainHeight(18),
+        Container(
+          // The marker stands out over the bar.
+          padding: const EdgeInsets.only(top: 4),
+          height: 4 + sizes.constrainHeight(18),
           child: RetroDesktopPixelPaint(
             painter: _ScalePainter(
               c,
@@ -3884,8 +3886,10 @@ class RetroDesktopSpanBar extends StatelessWidget {
     return RetroDesktopColumn(
       gap: 4,
       children: [
-        SizedBox(
-          height: 16,
+        Container(
+          // The marker stands out over the bar.
+          padding: const EdgeInsets.only(top: 4),
+          height: 20,
           child: RetroDesktopPixelPaint(
             painter: _SpanPainter(
               c,

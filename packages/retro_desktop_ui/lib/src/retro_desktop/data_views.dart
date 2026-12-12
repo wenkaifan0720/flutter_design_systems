@@ -401,6 +401,8 @@ class RetroDesktopHeatmap extends StatelessWidget {
       interaction: interaction,
       padding: EdgeInsetsDirectional.only(
         start: rowGutter,
+        top: ink.wellOutset,
+        end: ink.wellOutset,
         bottom: line + ink.labelGap,
       ),
       builder: (context, map) {
@@ -798,8 +800,8 @@ class RetroDesktopScatterChart extends StatelessWidget {
         interaction: interaction,
         padding: EdgeInsetsDirectional.fromSTEB(
           0,
-          line / 2 + ink.markRadius * 2,
-          line / 2,
+          math.max(line / 2 + ink.markRadius * 2, ink.wellOutset),
+          math.max(line / 2, ink.wellOutset),
           line + ink.labelGap,
         ),
         yLabelGutter: (ticks) =>
@@ -1205,6 +1207,10 @@ class _RetroDesktopDataInk {
 
   // The plate's room round the plot.
   static const double _margin = 6;
+
+  // How far the well stands out round the plot: the chart keeps that room, so
+  // the well ends at the chart's own edge.
+  double get wellOutset => _margin;
 
   double get gap => 8;
 

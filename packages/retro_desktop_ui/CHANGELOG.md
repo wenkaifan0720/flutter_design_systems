@@ -82,6 +82,8 @@
   first, and what still does not fit is cut at the edge.
 - The values beside a line, area or bar chart take at most half its width, and the axis of `RetroDesktopHatchBars`
   names as many values as stand clear of each other at the reader's text size.
+- `RetroDesktopHeatmap`: the frame round the grid ends at the chart's own edge, where it reached 6 px past it; the
+  markers of `RetroDesktopScaleBar` and `RetroDesktopSpanBar` stand inside the part.
 
 ## 5.1.0
 
