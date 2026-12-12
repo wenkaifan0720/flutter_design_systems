@@ -24,6 +24,12 @@ class _WorkspaceState extends State<_Workspace> {
   final taskNavigator = GlobalKey<NavigatorState>();
   bool deciding = false;
 
+  // What the tour points at on Today.
+  final timerSpot = GlobalKey(),
+      planSpot = GlobalKey(),
+      weekSpot = GlobalKey(),
+      commandSpot = GlobalKey();
+
   /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
   /// "Ctrl+S" elsewhere.
   String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
@@ -83,6 +89,11 @@ class _WorkspaceState extends State<_Workspace> {
     if (mounted) c.navigate(place);
   }
 
+  Future<void> takeTour() async {
+    await go(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
   Future<void> open(Task task) async {
     if (c.draft?.task.id != task.id && await mayLeave() && mounted) {
       c.openTask(task);
@@ -117,6 +128,11 @@ class _WorkspaceState extends State<_Workspace> {
           label: w.addEntry,
           icon: const PixelIcon(PixelIcons.add),
           onPressed: addTime,
+        ),
+        PixelCommand(
+          label: w.takeTour,
+          icon: const PixelIcon(PixelIcons.info),
+          onPressed: takeTour,
         ),
         if (c.draft != null)
           PixelCommand(
@@ -255,59 +271,77 @@ class _WorkspaceState extends State<_Workspace> {
       final bar =
           PixelScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
           RawNavigationMode.bar;
-      return PixelScaffold(
-        destinations: [
-          for (final p in Place.values)
-            PixelDestination(
-              icon: PixelIcon(_places[p.index]),
-              label: switch (p) {
-                Place.time when bar => w.timeShort,
-                Place.settings when bar => w.settingsShort,
-                _ => w.place(p),
-              },
+      return PixelTour(
+        steps: [
+          for (final (i, (spot, side)) in [
+            (timerSpot, RawPopoverSide.below),
+            (planSpot, RawPopoverSide.above),
+            (weekSpot, RawPopoverSide.above),
+            (commandSpot, RawPopoverSide.below),
+          ].indexed)
+            PixelTourStep(
+              target: spot,
+              side: side,
+              title: PixelText(w.tour[i].$1),
+              body: PixelText(w.tour[i].$2),
             ),
         ],
-        selectedIndex: c.place.index,
-        onDestinationSelected: (i) => go(Place.values[i]),
-        showNavigation: c.draft == null,
-        header: const Text('Stint'),
-        // The one main action, a new time entry, from any place: over the
-        // rail a square key, in the side column a key with words.
-        action: PixelTooltip(
-          message: w.addEntry,
-          child: PixelIconButton(
-            icon: const PixelIcon(PixelIcons.add),
-            semanticLabel: w.addEntry,
-            onPressed: addTime,
+        step: c.tourStep,
+        onStepChanged: c.showTourStep,
+        child: PixelScaffold(
+          destinations: [
+            for (final p in Place.values)
+              PixelDestination(
+                icon: PixelIcon(_places[p.index]),
+                label: switch (p) {
+                  Place.time when bar => w.timeShort,
+                  Place.settings when bar => w.settingsShort,
+                  _ => w.place(p),
+                },
+              ),
+          ],
+          selectedIndex: c.place.index,
+          onDestinationSelected: (i) => go(Place.values[i]),
+          showNavigation: c.draft == null,
+          header: const Text('Stint'),
+          // The one main action, a new time entry, from any place: over the
+          // rail a square key, in the side column a key with words.
+          action: PixelTooltip(
+            message: w.addEntry,
+            child: PixelIconButton(
+              icon: const PixelIcon(PixelIcons.add),
+              semanticLabel: w.addEntry,
+              onPressed: addTime,
+            ),
           ),
-        ),
-        // The column's key keeps its words whole: where they and the plus
-        // (the key's 7 art pixels each side, the glyph's 12 and 3 to the
-        // words) overrun the column, the words stand alone.
-        wideAction: LayoutBuilder(
-          builder: (context, box) => PixelButton.primary(
-            icon:
-                textWidth(context, w.addEntry, theme.textTheme.label) +
-                        grid.art(7 + 12 + 3 + 7) <=
-                    box.maxWidth
-                ? const PixelIcon(PixelIcons.add)
-                : null,
-            onPressed: addTime,
-            child: Text(w.addEntry),
+          // The column's key keeps its words whole: where they and the plus
+          // (the key's 7 art pixels each side, the glyph's 12 and 3 to the
+          // words) overrun the column, the words stand alone.
+          wideAction: LayoutBuilder(
+            builder: (context, box) => PixelButton.primary(
+              icon:
+                  textWidth(context, w.addEntry, theme.textTheme.label) +
+                          grid.art(7 + 12 + 3 + 7) <=
+                      box.maxWidth
+                  ? const PixelIcon(PixelIcons.add)
+                  : null,
+              onPressed: addTime,
+              child: Text(w.addEntry),
+            ),
           ),
+          footer: PixelListTile(
+            leading: PixelAvatar(initials: _initials(me), tone: _tone('maya')),
+            title: Text(me),
+            subtitle: Text(w.teamName),
+            onTap: () => go(Place.settings),
+          ),
+          body: switch (c.place) {
+            Place.today => today(),
+            Place.tasks => tasks(),
+            Place.time => time(),
+            Place.settings => settings(),
+          },
         ),
-        footer: PixelListTile(
-          leading: PixelAvatar(initials: _initials(me), tone: _tone('maya')),
-          title: Text(me),
-          subtitle: Text(w.teamName),
-          onTap: () => go(Place.settings),
-        ),
-        body: switch (c.place) {
-          Place.today => today(),
-          Place.tasks => tasks(),
-          Place.time => time(),
-          Place.settings => settings(),
-        },
       );
     },
   );

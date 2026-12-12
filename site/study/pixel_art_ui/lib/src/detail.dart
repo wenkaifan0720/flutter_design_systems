@@ -21,6 +21,57 @@ class _EditorState extends State<_Editor> {
     super.dispose();
   }
 
+  Widget _comments() {
+    final grid = PixelGrid.of(context);
+    if (c.thread(widget.id).isEmpty) {
+      return PixelStatusView(
+        icon: PixelIcons.comment,
+        title: Text(w.noComments),
+      );
+    }
+    return TaskThread(
+      model: c,
+      task: widget.id,
+      gaps: (run: grid.art(2), turn: grid.art(6), day: grid.art(10)),
+      day: (ctx, name) => Text(
+        name,
+        textAlign: TextAlign.center,
+        style: PixelTheme.of(ctx).textTheme.caption
+            .copyWith(color: PixelTheme.of(ctx).colors.textMuted),
+      ),
+      bubble: (_, item) => PixelChatBubble(
+        side: item.comment.person == 'maya'
+            ? PixelChatSide.outgoing
+            : PixelChatSide.incoming,
+        text: w.text(item.comment.text),
+        position: item.position,
+        sender: c.personName(item.comment.person),
+        time: item.comment.at,
+        status: item.comment.status,
+      ),
+    );
+  }
+
+  Widget _writeComment() => CommentField(
+    onSend: (text) => c.comment(widget.id, text),
+    builder: (ctx, text, send) => Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      spacing: PixelGrid.of(ctx).art(4),
+      children: [
+        Expanded(
+          child: PixelTextField(
+            controller: text,
+            hintText: w.writeComment,
+            semanticLabel: w.writeComment,
+            minLines: 1,
+            maxLines: 4,
+          ),
+        ),
+        PixelButton.primary(onPressed: send, child: Text(w.send)),
+      ],
+    ),
+  );
+
   Future<void> close() async {
     if (await widget.studio.mayLeave() && mounted) c.openTask(null);
   }
@@ -38,6 +89,7 @@ class _EditorState extends State<_Editor> {
               errors = d.submitted ? d.errors(w) : const <String, String>{};
           final grid = PixelGrid.of(ctx);
           final em = widget.studio.em;
+          final commenting = c.taskView == TaskView.comments;
           final fields = <Widget>[
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -239,25 +291,46 @@ class _EditorState extends State<_Editor> {
                     (_) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (final (i, field) in fields.indexed) ...[
-                          if (i > 0) const PixelGapY(6),
-                          field,
-                        ],
+                        PixelTabBar(
+                          semanticLabel: w.taskDetail,
+                          expand: true,
+                          tabs: [
+                            PixelTab(label: Text(w.details)),
+                            PixelTab(
+                              label: Text(w.commentsTab(c.thread(t.id).length)),
+                            ),
+                          ],
+                          selectedIndex: c.taskView.index,
+                          onChanged: (i) => c.showTask(TaskView.values[i]),
+                        ),
+                        const PixelGapY(6),
+                        if (commenting)
+                          _comments()
+                        else
+                          for (final (i, field) in fields.indexed) ...[
+                            if (i > 0) const PixelGapY(6),
+                            field,
+                          ],
                       ],
                     ),
                     measure: _reading,
                   ),
                 ),
-                // Save is the page's primary key, at its foot.
+                // The page's primary key at its foot: Save, or the field for a
+                // comment and its Send.
                 _Foot(
-                  child: PixelTooltip(
-                    message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
-                    child: PixelButton.primary(
-                      icon: const PixelIcon(PixelIcons.save),
-                      onPressed: d.dirty ? widget.studio.save : null,
-                      child: Text(w.save),
-                    ),
-                  ),
+                  child: commenting
+                      ? _writeComment()
+                      : PixelTooltip(
+                          message: widget.studio.shortcut(
+                            LogicalKeyboardKey.keyS,
+                          ),
+                          child: PixelButton.primary(
+                            icon: const PixelIcon(PixelIcons.save),
+                            onPressed: d.dirty ? widget.studio.save : null,
+                            child: Text(w.save),
+                          ),
+                        ),
                 ),
               ],
             ),

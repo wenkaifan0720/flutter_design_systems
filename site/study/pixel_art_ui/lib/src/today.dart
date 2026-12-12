@@ -12,7 +12,10 @@ extension _Today on _WorkspaceState {
 
   Widget today() => screen(
     w.today,
-    actions: [command],
+    actions: [
+      glyphKey(PixelIcons.info, w.takeTour, takeTour, flat: true),
+      KeyedSubtree(key: commandSpot, child: command),
+    ],
     scrolled((width) => dataBody(() => _todayBody(width))),
   );
 
@@ -160,7 +163,8 @@ extension _Today on _WorkspaceState {
         ),
       ],
     );
-    final timer = _timerCard(col), week = _weekCard(col);
+    final timer = KeyedSubtree(key: timerSpot, child: _timerCard(col));
+    final week = KeyedSubtree(key: weekSpot, child: _weekCard(col));
     if (!wide) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -171,7 +175,9 @@ extension _Today on _WorkspaceState {
           const PixelGapY(6),
           week,
           const PixelGapY(8),
-          FocusTraversalGroup(child: plan),
+          FocusTraversalGroup(
+            child: KeyedSubtree(key: planSpot, child: plan),
+          ),
           const PixelGapY(8),
           blocks,
           const PixelGapY(8),
@@ -217,7 +223,12 @@ extension _Today on _WorkspaceState {
             // one height; a day with nothing due keeps its plan to its rows.
             pair(_SectionHead(plan.header!), _SectionHead(people.header!)),
             pair(
-              FocusTraversalGroup(child: plan.face(key: plan.key)),
+              FocusTraversalGroup(
+                child: KeyedSubtree(
+                  key: planSpot,
+                  child: plan.face(key: plan.key),
+                ),
+              ),
               people.face(key: people.key),
               level: tasks.isNotEmpty,
             ),

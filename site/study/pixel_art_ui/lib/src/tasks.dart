@@ -112,23 +112,25 @@ extension _Tasks on _WorkspaceState {
                 selected: true,
                 onSelected: (_) => c.filter((f) => f.status = TaskStatus.all),
               ),
-            if (f.project.isNotEmpty)
+            for (final id in f.projects)
               PixelChip(
-                label: Text(c.projectName(f.project)),
+                label: Text(c.projectName(id)),
                 selected: true,
-                onSelected: (_) => c.filter((f) => f.project = ''),
+                onSelected: (_) =>
+                    c.filter((f) => f.projects = {...f.projects}..remove(id)),
               ),
-            if (f.assignee.isNotEmpty)
+            for (final id in f.assignees)
               PixelChip(
-                label: Text(c.personName(f.assignee)),
+                label: Text(c.personName(id)),
                 selected: true,
-                onSelected: (_) => c.filter((f) => f.assignee = ''),
+                onSelected: (_) =>
+                    c.filter((f) => f.assignees = {...f.assignees}..remove(id)),
               ),
           ],
         ),
       if (c.selecting)
-        RawChipGroup(
-          spacing: grid.art(3),
+        Wrap(
+          spacing: grid.art(4),
           runSpacing: grid.art(3),
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
@@ -136,9 +138,24 @@ extension _Tasks on _WorkspaceState {
               label: w.selected(c.selected.length),
               tone: PixelBadgeTone.info,
             ),
-            glyphKey(PixelIcons.success, w.selectAll, c.selectResults),
-            if (c.selected.isNotEmpty)
-              actions(c.selected, w.selected(c.selected.length)),
+            PixelToolbar(
+              semanticLabel: w.actions,
+              children: [
+                glyphKey(
+                  PixelIcons.tasks,
+                  w.selectAll,
+                  c.selectResults,
+                  flat: true,
+                ),
+                for (final act in acts(c.selected))
+                  glyphKey(
+                    act.glyph,
+                    act.label,
+                    c.selected.isEmpty ? null : act.run,
+                    flat: true,
+                  ),
+              ],
+            ),
           ],
         ),
     ];
@@ -292,35 +309,46 @@ extension _Tasks on _WorkspaceState {
         if (!c.selecting)
           Padding(
             padding: EdgeInsetsDirectional.only(end: grid.art(3)),
-            child: actions(ids, t.id),
+            child: rowActions(t),
           ),
       ],
     );
   }
 
-  /// The menu of what can be done to the tasks [ids], named after [label].
-  Widget actions(Set<String> ids, String label) {
-    final done = c.data.tasks
-        .where((t) => ids.contains(t.id))
-        .every((t) => t.done);
-    final name = '${w.actions}${w.dot}$label';
-    final entries = [
-      RawMenuEntry(
+  /// What can be done with the tasks [ids]: a row's menu and the toolbar over
+  /// the picked rows offer the same.
+  List<({PixelIconData glyph, String label, VoidCallback run})> acts(
+    Set<String> ids,
+  ) {
+    final done =
+        ids.isNotEmpty &&
+        c.data.tasks.where((t) => ids.contains(t.id)).every((t) => t.done);
+    return [
+      (
+        glyph: PixelIcons.success,
         label: done ? w.reopen : w.complete,
-        onPressed: () => act(ids, () => c.changeTasks(ids, done: !done)),
+        run: () => act(ids, () => c.changeTasks(ids, done: !done)),
       ),
-      RawMenuEntry(label: w.move, onPressed: () => move(ids)),
-      const RawMenuEntry.divider(),
-      // Delete is the loss: its row is set in the danger colour.
-      RawMenuEntry(
-        label: w.delete,
-        isDestructiveAction: true,
-        onPressed: () => remove(ids),
-      ),
+      (glyph: PixelIcons.folder, label: w.move, run: () => move(ids)),
+      (glyph: PixelIcons.trash, label: w.delete, run: () => remove(ids)),
     ];
+  }
+
+  Widget rowActions(Task task) {
+    final name = '${w.actions}${w.dot}${task.id}';
     return PixelMenu(
       semanticLabel: w.actions,
-      entries: entries,
+      entries: [
+        for (final act in acts({task.id})) ...[
+          // Delete is the loss: its row stands apart, in the danger colour.
+          if (act.label == w.delete) const RawMenuEntry.divider(),
+          RawMenuEntry(
+            label: act.label,
+            isDestructiveAction: act.label == w.delete,
+            onPressed: act.run,
+          ),
+        ],
+      ],
       builder: (_, anchor) => PixelTooltip(
         message: name,
         child: PixelIconButton(
@@ -374,7 +402,7 @@ extension _Tasks on _WorkspaceState {
   Future<void> filterSheet() async {
     final f = c.filters;
     var status = f.status, sort = f.sort;
-    var project = f.project, assignee = f.assignee;
+    var chosen = f.projects, people = f.assignees;
     await _raise<void>(
       context: context,
       cancel: w.cancel,
@@ -386,78 +414,66 @@ extension _Tasks on _WorkspaceState {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              LayoutBuilder(
-                builder: (ctx, box) {
-                  final paired =
-                      MediaQuery.sizeOf(ctx).width >= 600 &&
-                      box.maxWidth / em >= 350;
-                  final gap = grid.art(5);
-                  final width = paired
-                      ? (box.maxWidth - gap) / 2
-                      : box.maxWidth;
-                  return Wrap(
-                    spacing: gap,
-                    runSpacing: gap,
-                    children: [
-                      SizedBox(
-                        width: width,
-                        child: PixelSelect<TaskStatus>(
-                          labelText: w.status,
-                          value: status,
-                          items: [
-                            for (final s in TaskStatus.values)
-                              PixelSelectItem(value: s, label: w.statusName(s)),
-                          ],
-                          onChanged: (v) => change(() => status = v),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: PixelSelect<String>(
-                          labelText: w.project,
-                          value: project,
-                          items: [
-                            PixelSelectItem(value: '', label: w.all),
-                            for (final p in projects)
-                              PixelSelectItem(
-                                value: p.id,
-                                label: w.text(p.name),
-                              ),
-                          ],
-                          onChanged: (v) => change(() => project = v),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: PixelSelect<String>(
-                          labelText: w.assignee,
-                          value: assignee,
-                          items: [
-                            PixelSelectItem(value: '', label: w.all),
-                            for (final p in team)
-                              PixelSelectItem(
-                                value: p.id,
-                                label: w.text(p.name),
-                              ),
-                          ],
-                          onChanged: (v) => change(() => assignee = v),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: PixelSelect<TaskSort>(
-                          labelText: w.sort,
-                          value: sort,
-                          items: [
-                            for (final s in TaskSort.values)
-                              PixelSelectItem(value: s, label: w.sortName(s)),
-                          ],
-                          onChanged: (v) => change(() => sort = v),
-                        ),
-                      ),
+              StintColumns(
+                minWidth: 160,
+                spacing: grid.art(5),
+                children: [
+                  PixelSelect<TaskStatus>(
+                    labelText: w.status,
+                    value: status,
+                    items: [
+                      for (final s in TaskStatus.values)
+                        PixelSelectItem(value: s, label: w.statusName(s)),
                     ],
-                  );
-                },
+                    onChanged: (v) => change(() => status = v),
+                  ),
+                  PixelSelect<TaskSort>(
+                    labelText: w.sort,
+                    value: sort,
+                    items: [
+                      for (final s in TaskSort.values)
+                        PixelSelectItem(value: s, label: w.sortName(s)),
+                    ],
+                    onChanged: (v) => change(() => sort = v),
+                  ),
+                ],
+              ),
+              const PixelGapY(6),
+              StintColumns(
+                minWidth: 160,
+                spacing: grid.art(5),
+                children: [
+                  PixelCheckboxGroup(
+                    legendText: w.project,
+                    children: [
+                      for (final p in projects)
+                        PixelCheckbox(
+                          label: Text(w.text(p.name)),
+                          value: chosen.contains(p.id),
+                          onChanged: (on) => change(
+                            () => chosen = on ?? false
+                                ? {...chosen, p.id}
+                                : ({...chosen}..remove(p.id)),
+                          ),
+                        ),
+                    ],
+                  ),
+                  PixelCheckboxGroup(
+                    legendText: w.assignee,
+                    children: [
+                      for (final p in team)
+                        PixelCheckbox(
+                          label: Text(w.text(p.name)),
+                          value: people.contains(p.id),
+                          onChanged: (on) => change(
+                            () => people = on ?? false
+                                ? {...people, p.id}
+                                : ({...people}..remove(p.id)),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
               ),
             ],
           );
@@ -476,8 +492,8 @@ extension _Tasks on _WorkspaceState {
             c.filter((f) {
               f.status = status;
               f.sort = sort;
-              f.project = project;
-              f.assignee = assignee;
+              f.projects = chosen;
+              f.assignees = people;
             });
             close();
           },

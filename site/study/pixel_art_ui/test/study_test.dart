@@ -279,12 +279,10 @@ void main() {
       final repo = StintRepository();
       await launch(tester, const StintLaunch(place: Place.tasks), repo: repo);
       await press(tester, find.widgetWithText(PixelButton, 'Filters (1)'));
-      for (final choice in [
-        ('Status', 'Open'),
-        ('Project', 'Open studio'),
-        ('Assignee', 'Maya Reed'),
-        ('Sort by', 'Title'),
-      ]) {
+      for (final name in ['Open studio', 'Maya Reed']) {
+        await press(tester, find.widgetWithText(PixelCheckbox, name));
+      }
+      for (final choice in [('Status', 'Open'), ('Sort by', 'Title')]) {
         await press(tester, selectField(choice.$1));
         await press(tester, find.text(choice.$2).hitTestable().last);
       }
@@ -302,8 +300,7 @@ void main() {
       for (final title in titles) {
         await press(tester, find.text(title));
       }
-      await press(tester, ball('Task actions · 2 selected'));
-      await press(tester, find.text('Delete').hitTestable().last);
+      await press(tester, ball('Delete'));
       expect(repo.snapshot.tasks.length, 38);
       await press(tester, find.text('Undo').hitTestable().last);
       expect(repo.snapshot.tasks.length, 40);
@@ -397,6 +394,23 @@ void main() {
       expect(task.due, DateTime(2026, 11, 24));
     },
   );
+
+  testWidgets('an entry starts on the day picked, and its day unfolds', (
+    tester,
+  ) async {
+    window(tester, 390);
+    final repo = StintRepository();
+    await launch(tester, const StintLaunch(place: Place.time), repo: repo);
+    await press(tester, find.widgetWithText(PixelButton, 'Add entry'));
+    await press(tester, find.byType(PixelDateTimePicker));
+    await press(tester, find.text('17').hitTestable().last);
+    await press(tester, find.widgetWithText(PixelButton, 'OK'));
+    await tester.enterText(find.byType(EditableText).last, 'Sort the plates');
+    await tester.pumpAndSettle();
+    await press(tester, find.widgetWithText(PixelButton, 'Add entry').last);
+    expect(repo.snapshot.entries.last.date, DateTime(2026, 11, 17));
+    expect(find.text('Sort the plates'), findsOneWidget);
+  });
 
   testWidgets('settings retain night and Arabic through sign-out and return', (
     tester,

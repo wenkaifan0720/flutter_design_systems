@@ -1,69 +1,160 @@
 part of '../stint_pixel_art.dart';
 
 extension _TimeAndSettings on _WorkspaceState {
-  Widget time() {
-    final week = c.week;
-    final days = List.generate(7, (i) => addDays(week, i));
-    final entries = c.entriesFor(week);
-    final range = w.weekRange(week);
-    // The days with entries, the latest first.
-    final logged = [
-      for (final day in days.reversed)
-        if (entries.any((e) => e.date == day)) day,
-    ];
+  Widget time() => screen(
+    w.time,
+    actions: [command],
+    scrolled((width) {
+      final wide = grid.art(width) >= 760;
+      final tabs = PixelTabBar(
+        semanticLabel: w.time,
+        expand: true,
+        tabs: [
+          for (final v in TimeView.values) PixelTab(label: Text(w.timeView(v))),
+        ],
+        selectedIndex: c.timeView.index,
+        onChanged: (i) => c.showTime(TimeView.values[i]),
+      );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (wide)
+            Row(
+              children: [
+                Expanded(child: tabs),
+                const PixelGapX(12),
+                SizedBox(width: grid.art(160), child: _weekSwitch()),
+              ],
+            )
+          else ...[
+            tabs,
+            const PixelGapY(6),
+            _weekSwitch(),
+          ],
+          const PixelGapY(6),
+          dataBody(
+            () => switch (c.timeView) {
+              TimeView.report => _report(width, wide: wide),
+              TimeView.timesheet when wide => Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 2, child: _loggedCard()),
+                  const PixelGapX(8),
+                  Expanded(flex: 3, child: _entryDays(all: true)),
+                ],
+              ),
+              TimeView.timesheet => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _loggedCard(),
+                  const PixelGapY(8),
+                  _entryDays(all: false),
+                ],
+              ),
+            },
+          ),
+        ],
+      );
+    }),
+  );
+
+  Widget _weekSwitch() {
+    final range = w.weekRange(c.week);
+    return Row(
+      children: [
+        glyphKey(
+          PixelIcons.chevronStart,
+          w.previousWeek,
+          () => c.shiftWeek(-1),
+        ),
+        const PixelGapX(3),
+        Expanded(
+          child: Semantics(
+            label: range,
+            child: ExcludeSemantics(
+              child: LayoutBuilder(
+                builder: (ctx, box) {
+                  final style = theme.textTheme.label.copyWith(
+                    color: theme.colors.text,
+                  );
+                  final compact = w.weekRange(c.week, compact: true);
+                  return PixelText(
+                    textWidth(ctx, range, style) <= box.maxWidth
+                        ? range
+                        : compact.replaceFirst(' – ', ' –\n'),
+                    style: style,
+                    textAlign: TextAlign.center,
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+        const PixelGapX(3),
+        glyphKey(PixelIcons.chevronEnd, w.nextWeek, () => c.shiftWeek(1)),
+      ],
+    );
+  }
+
+  /// The week's hours against their target, its days, and the key that logs
+  /// more.
+  Widget _loggedCard() {
+    final week = c.week, total = c.totalMinutes(c.week);
+    final target = c.settings.weekTarget;
+    final (:hours, :scale) = c.weekProgress;
     final type = theme.textTheme, colors = theme.colors;
     final large = em >= 1.2;
-    final summary = PixelCard(
+    final gauge = PixelGauge(
+      value: hours,
+      max: scale,
+      size: large ? 84 : 64,
+      valueFormat: w.hoursFormat,
+      semanticLabel: w.weekTotal,
+      semanticValue: w.ofTarget(total, target),
+    );
+    final goal = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        PixelText(
+          w.weekTarget,
+          style: type.caption.copyWith(color: colors.textMuted),
+        ),
+        const PixelGapY(1),
+        PixelText(
+          w.duration(target),
+          style: type.title.copyWith(color: colors.text),
+        ),
+        const PixelGapY(2),
+        PixelText(
+          w.toTarget(total, target),
+          style: type.caption.copyWith(color: colors.textMuted),
+        ),
+      ],
+    );
+    return PixelCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              glyphKey(
-                PixelIcons.chevronStart,
-                w.previousWeek,
-                () => c.shiftWeek(-1),
-              ),
-              const PixelGapX(3),
-              Expanded(
-                child: Semantics(
-                  label: range,
-                  child: ExcludeSemantics(
-                    child: LayoutBuilder(
-                      builder: (ctx, box) {
-                        final style = type.label.copyWith(color: colors.text);
-                        final compact = w.weekRange(week, compact: true);
-                        return PixelText(
-                          textWidth(ctx, range, style) <= box.maxWidth
-                              ? range
-                              : compact.replaceFirst(' – ', ' –\n'),
-                          style: style,
-                          textAlign: TextAlign.center,
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ),
-              const PixelGapX(3),
-              glyphKey(PixelIcons.chevronEnd, w.nextWeek, () => c.shiftWeek(1)),
-            ],
-          ),
-          const PixelGapY(5),
-          const PixelDivider(),
-          const PixelGapY(5),
-          PixelText(
-            w.weekTotal,
-            style: type.caption.copyWith(color: colors.textMuted),
-          ),
-          const PixelGapY(1),
-          PixelText(
-            w.duration(c.totalMinutes(week)),
-            style: type.display.copyWith(color: colors.text),
-          ),
-          // An empty week has nothing to chart; the ledger beside it says
-          // so instead.
-          if (entries.isNotEmpty) ...[const PixelGapY(5), weekChart(week)],
+          if (large) ...[
+            Center(child: gauge),
+            const PixelGapY(4),
+            goal,
+          ] else
+            Row(
+              children: [
+                gauge,
+                const PixelGapX(8),
+                Expanded(child: goal),
+              ],
+            ),
+          // An empty week has nothing to chart; the days beside it say so
+          // instead.
+          if (c.entriesFor(week).isNotEmpty) ...[
+            const PixelGapY(5),
+            const PixelDivider(),
+            const PixelGapY(5),
+            weekChart(week),
+          ],
           const PixelGapY(6),
           PixelButton.primary(
             icon: const PixelIcon(PixelIcons.add),
@@ -73,53 +164,56 @@ extension _TimeAndSettings on _WorkspaceState {
         ],
       ),
     );
-    final ledger = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+  }
+
+  /// The week's entries, a fold for each day worked.
+  Widget _entryDays({required bool all}) {
+    final week = c.week, entries = c.entriesFor(week);
+    if (entries.isEmpty) {
+      return PixelStatusView(icon: PixelIcons.clock, title: Text(w.noEntries));
+    }
+    // Large text gives each duration a line of its own.
+    final large = em >= 1.2;
+    String logged(DateTime day) =>
+        w.duration(c.dailyMinutes(week)[day.weekday - 1]);
+    return PixelAccordion<DateTime>(
+      expanded: c.openDays(week, all: all),
+      onExpansionChanged: (days) => c.unfoldDays(week, days),
       children: [
-        if (entries.isEmpty)
-          PixelStatusView(icon: PixelIcons.clock, title: Text(w.noEntries)),
-        for (final (i, day) in logged.indexed) ...[
-          if (i > 0) const PixelGapY(8),
-          _Group(
-            header: '${w.weekday(day)}${w.dot}${w.shortDate(day)}',
-            rows: [
-              for (final e in entries.where((e) => e.date == day))
-                PixelListTile(
-                  leading: _Lead(child: _ProjectCap(project: e.project)),
-                  title: Text(w.text(e.note)),
-                  // Large text gives the duration its own line.
-                  subtitle: Text(
-                    '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}${large ? '\n${w.duration(e.end - e.start)}' : ''}',
+        for (final day in c.daysWorked(week))
+          PixelDisclosure(
+            value: day,
+            title: Text(
+              large
+                  ? '${w.dayHeading(day)}\n${logged(day)}'
+                  : w.dayHeading(day),
+            ),
+            trailing: large
+                ? null
+                : PixelText(
+                    logged(day),
+                    style: theme.textTheme.label.copyWith(
+                      color: theme.colors.textMuted,
+                    ),
                   ),
-                  trailing: large
-                      ? null
-                      : PixelText(w.duration(e.end - e.start)),
-                ),
-            ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final e in entries.where((e) => e.date == day))
+                  PixelListTile(
+                    leading: _Lead(child: _ProjectCap(project: e.project)),
+                    title: Text(w.text(e.note)),
+                    subtitle: Text(
+                      '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}${large ? '\n${w.duration(e.end - e.start)}' : ''}',
+                    ),
+                    trailing: large
+                        ? null
+                        : PixelText(w.duration(e.end - e.start)),
+                  ),
+              ],
+            ),
           ),
-        ],
       ],
-    );
-    return screen(
-      w.time,
-      actions: [command],
-      scrolled(
-        (width) => dataBody(
-          () => grid.art(width) >= 760
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(flex: 2, child: summary),
-                    const PixelGapX(12),
-                    Expanded(flex: 3, child: ledger),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [summary, const PixelGapY(8), ledger],
-                ),
-        ),
-      ),
     );
   }
 
@@ -281,6 +375,24 @@ extension _TimeAndSettings on _WorkspaceState {
         ),
       ],
     );
+    final target = _Group(
+      header: w.weekTarget,
+      rows: [
+        Padding(
+          padding: EdgeInsets.all(grid.art(4)),
+          child: PixelRulerPicker(
+            value: p.weekTarget / 60,
+            min: 5,
+            max: 60,
+            majorEvery: 5,
+            format: (hours, _) => w.duration((hours * 60).round()),
+            semanticLabel: w.weekTarget,
+            onChanged: (hours) =>
+                p.update(() => p.weekTarget = (hours * 60).round()),
+          ),
+        ),
+      ],
+    );
     final shortcuts = _Group(
       header: w.commands,
       rows: [
@@ -332,11 +444,11 @@ extension _TimeAndSettings on _WorkspaceState {
                 children: [
                   Expanded(child: column([account, about])),
                   const PixelGapX(12),
-                  Expanded(child: column([prefs, shortcuts])),
+                  Expanded(child: column([prefs, target, shortcuts])),
                 ],
               )
             // A phone has no keyboard to press the shortcuts on.
-            : column([account, prefs, if (!phone) shortcuts, about]),
+            : column([account, prefs, target, if (!phone) shortcuts, about]),
       ),
     );
   }
@@ -419,61 +531,26 @@ class _EntrySheetState extends State<_EntrySheet> {
       final c = widget.model,
           w = c.words,
           errors = d.submitted ? d.errors(w) : const <String, String>{};
-      final grid = PixelGrid.of(ctx);
-      PixelTime time(int minute) =>
-          PixelTime(hour: minute ~/ 60, minute: minute % 60);
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PixelDatePicker(
-            labelText: w.date,
-            value: d.date,
+          PixelDateTimePicker(
+            labelText: w.starts,
+            value: d.startsAt,
             firstDate: DateTime(2020),
             lastDate: DateTime(2040, 12, 31),
             currentDate: studyToday,
-            onChanged: (v) {
-              if (v != null) d.update(() => d.date = calendarDay(v));
-            },
+            errorText: errors['start'],
+            onChanged: d.setStart,
           ),
           const PixelGapY(5),
-          LayoutBuilder(
-            builder: (ctx, box) {
-              final gap = grid.art(5);
-              final width = box.maxWidth >= grid.art(200)
-                  ? (box.maxWidth - gap) / 2
-                  : box.maxWidth;
-              return Wrap(
-                spacing: gap,
-                runSpacing: gap,
-                children: [
-                  SizedBox(
-                    width: width,
-                    child: PixelTimeField(
-                      labelText: w.start,
-                      value: time(d.start),
-                      onChanged: (v) {
-                        if (v != null) {
-                          d.update(() => d.start = v.hour * 60 + v.minute);
-                        }
-                      },
-                    ),
-                  ),
-                  SizedBox(
-                    width: width,
-                    child: PixelTimeField(
-                      labelText: w.end,
-                      value: time(d.end),
-                      errorText: errors['end'],
-                      onChanged: (v) {
-                        if (v != null) {
-                          d.update(() => d.end = v.hour * 60 + v.minute);
-                        }
-                      },
-                    ),
-                  ),
-                ],
-              );
+          PixelTimeField(
+            labelText: w.ends,
+            value: PixelTime(hour: d.end ~/ 60, minute: d.end % 60),
+            errorText: errors['end'],
+            onChanged: (v) {
+              if (v != null) d.update(() => d.end = v.hour * 60 + v.minute);
             },
           ),
           const PixelGapY(5),

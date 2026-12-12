@@ -101,7 +101,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('today-stat-hours')));
     await tester.pumpAndSettle();
-    expect(find.text(w.weekTotal), findsOneWidget);
+    expect(find.text(w.weekTarget), findsOneWidget);
     await tester.tap(find.text(w.today).first);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('today-stat-tasks')));
