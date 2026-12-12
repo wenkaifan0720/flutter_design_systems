@@ -99,6 +99,14 @@
 - On a desktop, a `LedgerToolbar` longer than its room scrolls with no scrollbar over its buttons.
 - A `LedgerTabs` that scrolls opens with the chosen tab in view, and keeps it there in a window made narrower; it
   opened on the first tabs, the chosen one out of sight.
+- Buttons, split buttons, chips, text, search and number fields, input groups, selects, multi-selects and their tags,
+  the command palette's field and the date and time field grow with the reader's text. They kept close to their own
+  height while the text doubled, so at 200% a tall letter lost its top or its tail, and an Arabic one the dots that
+  tell it from another. Each takes the room its line gains, so the controls of a row stay one height, and at the
+  normal text size each is as tall as it was.
+- Each step of a `LedgerTour` opens at the top of its words. After a long step that had been scrolled, the next one
+  opened scrolled as far.
+- The mark of a `LedgerRulerPicker` ends above its numbers; it ran into the number it picked.
 
 ## 5.1.0
 

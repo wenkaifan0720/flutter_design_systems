@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../chrome_metrics.dart';
 import '../theme.dart';
@@ -52,11 +53,13 @@ class MinimalSheetHeader extends StatelessWidget {
         (square - MinimalIconSize.i18) / 2 +
         MinimalIconSize.i18 * minimalCrossBearing;
     // The band is as tall as the close's whole target: the tap floor in
-    // force, never less than its square with 4 px of air each side.
+    // force, never less than its square with 4 px of air each side. It
+    // grows with the title's line at the reader's text size.
     return SizedBox(
-      height: math.max(
-        minimalTapTargetHeight(context),
-        square + MinimalSpacing.s8,
+      height: RawControlBox.grownHeight(
+        context,
+        math.max(minimalTapTargetHeight(context), square + MinimalSpacing.s8),
+        scope == null ? t.h3 : t.bodySmall,
       ),
       child: Padding(
         padding: EdgeInsetsDirectional.only(

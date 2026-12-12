@@ -269,14 +269,12 @@ class KeycapToggleGroup<T> extends StatelessWidget {
     KeycapToggleOption<T> of(T v) => options.firstWhere((o) => o.value == v);
     String labelOf(T v) =>
         of(v).semanticLabel ?? keycapTextOf(of(v).label) ?? '$v';
-    Widget layout(BuildContext context, List<Widget> keys) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final (i, k) in keys.indexed) ...[
-          if (i > 0) const SizedBox(width: KeycapMetrics.keyGap),
-          k,
-        ],
-      ],
+    // Side by side while the row holds them; large text moves the rest to the
+    // next line.
+    Widget layout(BuildContext context, List<Widget> keys) => Wrap(
+      spacing: KeycapMetrics.keyGap,
+      runSpacing: KeycapMetrics.keyGap,
+      children: keys,
     );
     Widget keyFor(BuildContext context, T v, Set<WidgetState> states) {
       final o = of(v);

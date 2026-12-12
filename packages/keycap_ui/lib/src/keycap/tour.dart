@@ -226,7 +226,13 @@ class _KeycapTourCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Flexible(child: SingleChildScrollView(child: wordsKeycap)),
+              Flexible(
+                child: SingleChildScrollView(
+                  // Each step starts at its top.
+                  key: ValueKey(tour.step),
+                  child: wordsKeycap,
+                ),
+              ),
               const SizedBox(height: KeycapSpacing.regular),
               // Skip at the start, Back and Next at the end; one under another
               // where a row does not fit.

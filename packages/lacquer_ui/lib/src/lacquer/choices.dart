@@ -1464,7 +1464,10 @@ class LacquerChip extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: lacquerConstraints(
                     layered,
-                    minHeight: theme.metrics.chipHeight,
+                    minHeight: lacquerGrownHeight(
+                      context,
+                      theme.metrics.chipHeight,
+                    ),
                     minWidth: 48,
                   ),
                   child: Padding(
@@ -2017,7 +2020,7 @@ class LacquerSegmentedButton<T> extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: lacquerConstraints(
                     layered,
-                    minHeight: 40,
+                    minHeight: lacquerGrownHeight(context, 40),
                     minWidth: 48,
                   ),
                   child: Padding(

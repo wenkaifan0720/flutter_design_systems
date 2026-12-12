@@ -456,7 +456,9 @@ class _ClayTextFieldState extends State<ClayTextField> {
     );
     face = clayStyledDecoration(face, theme, layered, RawCorner.medium);
     // The field's box: the control height, or the style's sizes.
-    final sized = layered.boxOf(BoxConstraints(minHeight: theme.controlHeight));
+    final sized = layered.boxOf(
+      BoxConstraints(minHeight: clayGrownHeight(context, theme.controlHeight)),
+    );
     return RawTextField(
       controller: _controller,
       focusNode: _focus,

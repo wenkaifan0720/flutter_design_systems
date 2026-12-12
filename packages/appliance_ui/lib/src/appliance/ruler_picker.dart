@@ -161,7 +161,7 @@ class ApplianceRulerPicker extends StatelessWidget {
                     : c.textMuted,
               ),
               if (numbered(tick)) ...[
-                const SizedBox(height: 4),
+                const SizedBox(height: _tickZone - 16),
                 Flexible(
                   child: OverflowBox(
                     maxWidth: double.infinity,
@@ -235,13 +235,13 @@ class ApplianceRulerPicker extends StatelessWidget {
                             child: scale,
                           ),
                         ),
-                        // The needle: a 2 px line in the signal colour the
-                        // scale's height, as a tuner's pointer.
+                        // The needle: a 2 px line in the signal colour, longer
+                        // than the longest tick, as a tuner's pointer.
                         Align(
                           alignment: Alignment.topCenter,
                           child: Container(
                             width: 2,
-                            height: scaleHeight,
+                            height: _tickZone - 2,
                             color: !enabled
                                 ? c.textDisabled
                                 : error
@@ -280,8 +280,9 @@ const double _spacing = 10;
 // The least room between two numbers.
 const double _gap = 8;
 
-// The long tick's length and the room under it before its number.
-const double _tickZone = 20;
+// The long tick's length and the room under it before its number, where the
+// needle ends, so it never stands on the number it picks.
+const double _tickZone = 24;
 
 // The room over the ticks and under the numbers, inside the well.
 const double _inset = 6;

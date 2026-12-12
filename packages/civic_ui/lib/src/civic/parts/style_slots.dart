@@ -207,13 +207,18 @@ Widget civicClipInside(
 }
 
 /// A control's height in [so] (a field's, a select's): its finite
-/// `fixedSize` height, else its `minimumSize` height, else [t]'s
-/// [CivicThemeData.controlHeight]; at most its `maximumSize` height.
-double civicControlHeightOf(CivicThemeData t, RawStyleOf so) {
+/// `fixedSize` height, else its `minimumSize` height, else the theme's
+/// [CivicThemeData.controlHeight], the last two taller as the body line grows
+/// with the reader's text; at most its `maximumSize` height.
+double civicControlHeightOf(BuildContext context, RawStyleOf so) {
   final fixed = so.fixedSize?.height;
   final asked = fixed != null && fixed.isFinite
       ? fixed
-      : so.minimumSize?.height ?? t.controlHeight;
+      : RawControlBox.grownHeight(
+          context,
+          so.minimumSize?.height ?? context.civicTheme.controlHeight,
+          context.civicText.body,
+        );
   final most = so.maximumSize?.height;
   return most != null && most.isFinite ? math.min(asked, most) : asked;
 }

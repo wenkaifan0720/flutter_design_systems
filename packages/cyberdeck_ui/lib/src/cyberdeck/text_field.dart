@@ -446,7 +446,10 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
               (widget.enabled ? c.text : c.textFaint),
         );
     final oneLine = widget.maxLines == 1;
-    final height = layered.minimumSize?.height ?? theme.controlHeight;
+    final height = cyberdeckGrownHeight(
+      context,
+      layered.minimumSize?.height ?? theme.controlHeight,
+    );
     final dir = Directionality.of(context);
     final (:border, :defaultCut) = cyberdeckCut(
       theme,

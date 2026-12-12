@@ -87,7 +87,13 @@ class _Entry extends StatelessWidget {
     return Semantics(
       label: semanticLabel,
       child: RawTextEntryBox(
-        minHeight: minHeight ?? theme.controlHeight,
+        minHeight:
+            minHeight ??
+            RawControlBox.grownHeight(
+              context,
+              theme.controlHeight,
+              theme.textTheme.body,
+            ),
         controller: controller,
         hint: hint == null
             ? null
@@ -669,7 +675,10 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
                       hint: studioTextOr(widget.hint, widget.hintText),
                       enabled: widget.enabled,
                       textStyle: frame.textStyle,
-                      minHeight: frame.heightOf(theme.controlHeight),
+                      minHeight: frame.grownHeightOf(
+                        context,
+                        theme.controlHeight,
+                      ),
                       semanticLabel:
                           widget.labelText ?? studioPlainText(widget.label),
                       onChanged: widget.onChanged,
@@ -983,7 +992,14 @@ class StudioStepper extends StatelessWidget {
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
     )..layout();
-    final height = math.max(theme.controlHeight, line.height);
+    final height = math.max(
+      RawControlBox.grownHeight(
+        context,
+        theme.controlHeight,
+        theme.textTheme.body,
+      ),
+      line.height,
+    );
     line.dispose();
     final keyStyle = StudioStyle(
       minimumSize: WidgetStatePropertyAll(Size.square(height)),
@@ -1261,7 +1277,11 @@ class StudioFormField extends StatelessWidget {
 Widget _nothing(BuildContext context, String words) {
   final theme = StudioTheme.of(context);
   return SizedBox(
-    height: theme.controlHeight,
+    height: RawControlBox.grownHeight(
+      context,
+      theme.controlHeight,
+      theme.textTheme.body,
+    ),
     child: Padding(
       padding: const EdgeInsetsDirectional.only(
         start:
@@ -1356,7 +1376,11 @@ class _Moved extends InheritedWidget {
 Widget _searching(BuildContext context) {
   final theme = StudioTheme.of(context);
   return SizedBox(
-    height: theme.controlHeight,
+    height: RawControlBox.grownHeight(
+      context,
+      theme.controlHeight,
+      theme.textTheme.body,
+    ),
     child: Padding(
       padding: const EdgeInsetsDirectional.only(
         start:
@@ -1814,7 +1838,13 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
               ),
               child: ConstrainedBox(
                 constraints: layered.within(
-                  BoxConstraints(minHeight: theme.controlHeight),
+                  BoxConstraints(
+                    minHeight: RawControlBox.grownHeight(
+                      context,
+                      theme.controlHeight,
+                      theme.textTheme.body,
+                    ),
+                  ),
                 ),
                 child: Padding(
                   padding:
@@ -1943,11 +1973,18 @@ class _Plate extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: StudioSpacing.small + StudioSpacing.hair,
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: StudioSpacing.small + StudioSpacing.hair,
+                      ),
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: style,
+                      ),
                     ),
-                    child: Text(label, style: style),
                   ),
                   const SizedBox(width: _cross),
                 ],

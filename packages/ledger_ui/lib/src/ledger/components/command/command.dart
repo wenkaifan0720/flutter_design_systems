@@ -106,7 +106,12 @@ class LedgerCommandPalette extends StatelessWidget {
         onTap: field.focusNode.requestFocus,
         child: Container(
           constraints: so.sized(
-            BoxConstraints(minHeight: LedgerTextField.heightOf(t)),
+            BoxConstraints(
+              minHeight: ledgerGrownHeight(
+                context,
+                LedgerTextField.heightOf(t),
+              ),
+            ),
           ),
           padding:
               so.padding(Directionality.of(context)) ??

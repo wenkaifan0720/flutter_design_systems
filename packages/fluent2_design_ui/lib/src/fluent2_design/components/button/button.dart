@@ -625,6 +625,7 @@ final class Fluent2ButtonLook {
     this.icon = false,
     this.touch = false,
     double? minTapTargetSize,
+    this.growth = 0,
     this.danger = false,
   }) : minTapTargetSize = minTapTargetSize ?? 24;
 
@@ -661,6 +662,10 @@ final class Fluent2ButtonLook {
   /// `RawTapTargetScope`'s ([Fluent2Layout.hitTargetOf]), Fluent's 24 unless
   /// an app raises it.
   final double minTapTargetSize;
+
+  /// How much taller the surface stands at the reader's text size: 0 for a
+  /// button of a glyph alone.
+  final double growth;
 
   /// A loss's button: danger's colours ([Fluent2ButtonColors.of]).
   final bool danger;
@@ -712,7 +717,8 @@ final class Fluent2ButtonLook {
   /// else its least height, else Fluent's at the theme's density, 20 at the
   /// tightest (Fluent's smallest control, the extra-small tag: a small
   /// button two steps in would stand 16, its strokes on its text's line),
-  /// under a finger at least [minTapTargetSize]; at most the style's most height.
+  /// under a finger at least [minTapTargetSize], and [growth] taller; at most
+  /// the style's most height.
   /// The tap target keeps its base whatever the surface ([tapArea]).
   double get height {
     final look = Fluent2StyleOf(layers, const {});
@@ -720,7 +726,7 @@ final class Fluent2ButtonLook {
     if (fixed != null && fixed.isFinite) return fixed;
     final own =
         look.minimumSize?.height ?? t.density.height(metrics.height, least: 20);
-    final drawn = touch ? math.max(own, minTapTargetSize) : own;
+    final drawn = (touch ? math.max(own, minTapTargetSize) : own) + growth;
     final most = look.maximumSize?.height;
     return most != null && most < drawn ? most : drawn;
   }
@@ -1032,6 +1038,7 @@ class Fluent2Button extends StatelessWidget {
       context.fluent2Theme,
       touch: Fluent2Layout.padded(context),
       minTapTargetSize: Fluent2Layout.hitTargetOf(context),
+      growth: fluent2GrownHeight(context, 0),
       appearance: appearance,
       size: size,
       style: style,
@@ -1417,6 +1424,7 @@ class Fluent2ToggleButton extends StatelessWidget {
       context.fluent2Theme,
       touch: Fluent2Layout.padded(context),
       minTapTargetSize: Fluent2Layout.hitTargetOf(context),
+      growth: fluent2GrownHeight(context, 0),
       appearance: appearance,
       size: size,
       style: style,
@@ -1748,6 +1756,7 @@ class Fluent2MenuButton extends StatelessWidget {
       context.fluent2Theme,
       touch: Fluent2Layout.padded(context),
       minTapTargetSize: Fluent2Layout.hitTargetOf(context),
+      growth: fluent2GrownHeight(context, 0),
       appearance: appearance,
       size: size,
       style: style,
@@ -1950,6 +1959,7 @@ class Fluent2SplitButton extends StatelessWidget {
       t,
       touch: Fluent2Layout.padded(context),
       minTapTargetSize: Fluent2Layout.hitTargetOf(context),
+      growth: fluent2GrownHeight(context, 0),
       appearance: appearance,
       size: size,
       style: style,
@@ -2088,7 +2098,7 @@ class Fluent2SplitButton extends StatelessWidget {
               height: h,
               width: math.max(
                 math.max(24, least),
-                2 * ((h - m.glyph) / 2 - t.strokes.thin) +
+                2 * ((h - look.growth - m.glyph) / 2 - t.strokes.thin) +
                     m.chevron +
                     t.strokes.thin,
               ),

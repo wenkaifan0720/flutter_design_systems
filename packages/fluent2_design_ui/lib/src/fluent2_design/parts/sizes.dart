@@ -2,8 +2,10 @@
 // `minimumSize` and `maximumSize` over the part's own, as Material's
 // ButtonStyle reads them.
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawControlBox;
 
 import '../styled.dart';
+import '../theme.dart';
 
 /// A part's box as [look] sizes it, as Material's `ButtonStyle` does: its
 /// `fixedSize` on each side it gives (an infinite side keeps the part's),
@@ -64,6 +66,12 @@ Widget fluent2Sized(
     child: child,
   );
 }
+
+/// How tall a control [height] tall stands at the reader's text size: every
+/// control grows by the body line, so a field, a select and a button side by
+/// side stay one height and large text stays clear of their edges.
+double fluent2GrownHeight(BuildContext context, double height) =>
+    RawControlBox.grownHeight(context, height, context.fluent2Theme.body1);
 
 /// The least tap area round a part: [minimum] (the platform's: 40 under a
 /// finger), raised on either side by [look]'s `tapTargetSize`, never

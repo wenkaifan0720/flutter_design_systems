@@ -128,6 +128,11 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
 - `RawChartBounds`: keeps a chart inside the box it is given, whatever its size. With the room the chart wants nothing
   changes; with less height its plot gets shorter first, and what still does not fit is cut at the edge with no
   overflow error, down to a box of no size. Every design system here stands its charts in one.
+- `RawControlBox.grownHeight`: a control's own height at the reader's text size, taller by what a line of its text
+  gains, in whole pixels. Controls grown by the same style stay one height side by side, and large text never meets
+  their edges.
+- `RawScaleTick.labelStep`: how many ticks apart an axis's labels stand so that none touches the next: every one,
+  every second, every third. A chart that leaves out labels one by one thins them unevenly.
 
 ### Fixed
 

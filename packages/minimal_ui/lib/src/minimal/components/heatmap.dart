@@ -1825,20 +1825,9 @@ void _paintFoot(
         math.max(0.0, to - texts[i].width),
       ),
   ];
-  bool clear(int stride) {
-    for (var i = stride; i < names.length; i += stride) {
-      final (a, b) = lefts[i - stride] <= lefts[i]
-          ? (i - stride, i)
-          : (i, i - stride);
-      if (lefts[a] + texts[a].width + gap > lefts[b]) return false;
-    }
-    return true;
-  }
-
-  var stride = 1;
-  while (!clear(stride)) {
-    stride++;
-  }
+  final stride = RawScaleTick.labelStep([
+    for (final (i, left) in lefts.indexed) (left, left + texts[i].width),
+  ], gap: gap);
   for (var i = 0; i < names.length; i += stride) {
     texts[i].paint(canvas, Offset(lefts[i], top));
   }
@@ -2125,6 +2114,10 @@ class _MinimalDataInk {
 
   double tickLength({required bool major}) => major ? 14 : 7;
 
+  // How far down the scale its numbers start: past the indicator's foot, so it
+  // never stands on the number it picks.
+  double get numberTop => 20;
+
   // A tick: a hairline, the numbered ones in the muted foreground.
   void paintTick(
     Canvas canvas,
@@ -2148,9 +2141,9 @@ class _MinimalDataInk {
     bool focused = false,
   }) => canvas.drawRect(
     Rect.fromCenter(
-      center: Offset(scale.center.dx, scale.top + 10),
+      center: Offset(scale.center.dx, scale.top + 9),
       width: 2,
-      height: 20,
+      height: 18,
     ),
     Paint()..color = error ? t.destructive : t.foreground,
   );

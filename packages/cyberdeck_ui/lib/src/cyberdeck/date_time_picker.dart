@@ -289,7 +289,9 @@ Widget _well(
       foreground: enabled ? c.text : c.textFaint,
       border: border,
       builder: (context, _) => ConstrainedBox(
-        constraints: BoxConstraints(minHeight: theme.controlHeight),
+        constraints: BoxConstraints(
+          minHeight: cyberdeckGrownHeight(context, theme.controlHeight),
+        ),
         child: Stack(
           fit: StackFit.passthrough,
           children: [

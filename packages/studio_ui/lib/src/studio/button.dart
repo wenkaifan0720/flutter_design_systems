@@ -173,7 +173,10 @@ class StudioButton extends StatelessWidget {
         return RawTapTargetPadding(
           minSize: studioMinTapTargetSize(context, layered.tapTargetSize),
           child: ConstrainedBox(
-            constraints: layered.box(Size(0, theme.controlHeight)),
+            constraints: layered.grownBox(
+              context,
+              Size(0, theme.controlHeight),
+            ),
             child: AnimatedStudioSurface(
               seated: true,
               decoration: face,

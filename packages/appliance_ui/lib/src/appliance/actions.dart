@@ -241,7 +241,8 @@ class ApplianceToggleGroup<T> extends StatelessWidget {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final byValue = {for (final o in options) o.value: o};
-    final height = theme.controlHeight - 2 * ApplianceMetrics.capInset;
+    final grown = applianceGrownHeight(context, theme.controlHeight);
+    final height = grown - 2 * ApplianceMetrics.capInset;
     // A style's corners shape the strip's outer corners; every key in it
     // stands concentric with them.
     final outer = applianceOuterCorners(
@@ -267,7 +268,10 @@ class ApplianceToggleGroup<T> extends StatelessWidget {
           isEnabled: (v) => byValue[v]?.enabled ?? false,
           labelOf: (v) => applianceTextOf(byValue[v]?.label) ?? '$v',
           semanticLabel: semanticLabel,
-          minimumSize: Size(height, theme.controlHeight),
+          minimumSize: Size(
+            theme.controlHeight - 2 * ApplianceMetrics.capInset,
+            grown,
+          ),
           // One row while the keys fit; with large words, a second row of
           // keys in the same strip rather than keys past its end. Each key
           // reaches over the inset above and below it, so a row takes back
@@ -439,6 +443,7 @@ class ApplianceSplitButton extends StatelessWidget {
     ], const {});
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
+    final height = applianceGrownHeight(context, theme.controlHeight);
     final r = Radius.circular(theme.radiusKey);
     // A style's corners shape the pair's outer corners: the main key's start
     // ones and the menu key's end ones; the seam between them stays square.
@@ -454,7 +459,7 @@ class ApplianceSplitButton extends StatelessWidget {
       onPressed: onPressed,
       actions: actions,
       menuLabel: menuLabel,
-      minimumSize: Size(theme.controlHeight, theme.controlHeight),
+      minimumSize: Size(theme.controlHeight, height),
       layoutBuilder: (context, main, menu) => IntrinsicHeight(
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -503,7 +508,7 @@ class ApplianceSplitButton extends StatelessWidget {
             );
         // A style's sizes hold the keys: their height, and the main key's
         // width where it gives one.
-        final box = look.sizeOf(Size(theme.controlHeight, theme.controlHeight));
+        final box = look.sizeOf(Size(theme.controlHeight, height));
         final wide = look.fixedSize?.width.isFinite ?? false;
         return applianceTapTarget(
           context,
@@ -512,7 +517,8 @@ class ApplianceSplitButton extends StatelessWidget {
             height: box.height,
             width: main
                 ? (wide ? box.width : null)
-                : box.height - ApplianceSpacing.small,
+                : look.sizeOf(Size(0, theme.controlHeight)).height -
+                      ApplianceSpacing.small,
             child: AnimatedApplianceSurface(
               decoration: face,
               child: main

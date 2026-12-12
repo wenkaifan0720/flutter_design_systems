@@ -1204,7 +1204,13 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
           child: SizedBox(
             height: frame
                 .sizeOf(
-                  Size(0, frame.minimumSize?.height ?? theme.controlHeight),
+                  Size(
+                    0,
+                    brutalGrownHeight(
+                      context,
+                      frame.minimumSize?.height ?? theme.controlHeight,
+                    ),
+                  ),
                 )
                 .height,
             child: brutalShapedClip(
@@ -1625,7 +1631,10 @@ class BrutalStepper extends StatelessWidget {
           Size(
             0,
             math.max(
-              frame.minimumSize?.height ?? theme.controlHeight,
+              brutalGrownHeight(
+                context,
+                frame.minimumSize?.height ?? theme.controlHeight,
+              ),
               (widest.height + 2 * BrutalSpacing.small).ceilToDouble(),
             ),
           ),

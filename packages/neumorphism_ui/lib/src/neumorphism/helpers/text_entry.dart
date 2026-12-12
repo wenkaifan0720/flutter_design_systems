@@ -8,6 +8,8 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../theme.dart';
+
 /// [style] as a field's text and hint both take it: even leading, so a line's box is centred on its glyphs.
 TextStyle neumorphicEntryStyle(TextStyle style) =>
     style.copyWith(leadingDistribution: TextLeadingDistribution.even);
@@ -17,6 +19,14 @@ TextStyle neumorphicEntryStyle(TextStyle style) =>
 double neumorphicLineHeight(BuildContext context, TextStyle style) =>
     MediaQuery.textScalerOf(context).scale(style.fontSize ?? 14) *
     (style.height ?? 1);
+
+/// A control's [height] at the reader's text size, taller by as much as a field beside it (its line with 8 px of well
+/// above and below): so a field, a button and a split button in one row stay one height.
+double neumorphicGrownHeight(BuildContext context, double height) {
+  final t = NeumorphicTheme.of(context);
+  final field = neumorphicLineHeight(context, t.textTheme.body) + 16;
+  return height + math.max(0.0, field - t.density.height(48));
+}
 
 /// A glyph of [size] that stands beside text grows with them, up to half again: at twice the text a button's 18 px
 /// glyph would stand small and lost beside its text.

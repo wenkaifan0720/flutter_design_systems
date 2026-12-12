@@ -470,7 +470,10 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
             );
     final placeholder = widget.enabled ? c.textPlaceholder : c.textDisabled;
     final oneLine = widget.maxLines == 1;
-    final height = layered.minimumSize?.height ?? theme.fieldHeight;
+    final height = carbonGrownHeight(
+      context,
+      layered.minimumSize?.height ?? theme.fieldHeight,
+    );
     return RawTextField(
       controller: _controller,
       focusNode: _focus,

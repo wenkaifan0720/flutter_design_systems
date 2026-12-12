@@ -1266,8 +1266,13 @@ class NeumorphicMiniDial extends StatelessWidget {
         final inline = _dialWordsFit(context, diameter * .58, diameter * .58, [
           (figure, digits),
         ], scaler: reader);
-        return neumorphicOwnSize(
-          width: diameter,
+        // The dial keeps its size at every text size: a figure wider than it
+        // takes the width it needs under it, and only one wider than the room
+        // scales down to it.
+        return Align(
+          alignment: AlignmentDirectional.topStart,
+          widthFactor: 1,
+          heightFactor: 1,
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Column(
@@ -1308,7 +1313,17 @@ class NeumorphicMiniDial extends StatelessWidget {
                 ),
                 if (!inline) ...[
                   const SizedBox(height: 6),
-                  _atReader(context, reader, _hung(figure, digits, 0)),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: _atReader(
+                        context,
+                        reader,
+                        _hung(figure, digits, 0),
+                      ),
+                    ),
+                  ),
                 ],
               ],
             ),

@@ -578,7 +578,10 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
       magnifierConfiguration: BrutalTextMagnifier.configuration,
       builder: (context, field) {
         final Widget entryBox = RawTextEntryBox(
-          minHeight: layered.minimumSize?.height ?? theme.controlHeight,
+          minHeight: brutalGrownHeight(
+            context,
+            layered.minimumSize?.height ?? theme.controlHeight,
+          ),
           controller: _controller,
           maxLines: widget.maxLines,
           hint: widget.hintText == null && widget.hint == null

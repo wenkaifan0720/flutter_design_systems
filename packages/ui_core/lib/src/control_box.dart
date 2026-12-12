@@ -46,6 +46,36 @@ class RawControlBox extends StatelessWidget {
     required this.child,
   }) : assert(minHeight >= 0);
 
+  /// [height], a control's own at the ordinary text size, taller by what a line
+  /// of [style] gains at the reader's text size, in whole pixels: a control
+  /// told its height keeps the room round its text at every size, so large
+  /// text never meets its edge. [height] itself at the ordinary size and below.
+  ///
+  /// Grow every control that can share a line by the same [style] and they
+  /// stay one height, whatever each one's own text is. A [style] with no
+  /// [TextStyle.height] is taken as a line 1.2 times its size.
+  ///
+  /// ```dart
+  /// SizedBox(
+  ///   height: RawControlBox.grownHeight(
+  ///     context,
+  ///     40,
+  ///     const TextStyle(fontSize: 16, height: 1.5),
+  ///   ),
+  ///   child: const Center(widthFactor: 1, child: Text('Week')),
+  /// )
+  /// ```
+  static double grownHeight(
+    BuildContext context,
+    double height,
+    TextStyle style,
+  ) {
+    final size = style.fontSize ?? 14;
+    final gain = MediaQuery.textScalerOf(context).scale(size) - size;
+    if (gain <= 0) return height;
+    return (height + gain * (style.height ?? 1.2)).ceilToDouble();
+  }
+
   /// The least height of the box, in logical pixels.
   final double minHeight;
 

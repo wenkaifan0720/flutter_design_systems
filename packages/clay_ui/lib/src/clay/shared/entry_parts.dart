@@ -177,7 +177,7 @@ class ClayEntryText extends StatelessWidget {
     return RawCapCenter(
       capHeightFactor: ClayTheme.of(context).capHeightFactor,
       child: RawTextEntryBox(
-        minHeight: minHeight ?? theme.controlHeight,
+        minHeight: minHeight ?? clayGrownHeight(context, theme.controlHeight),
         controller: controller,
         hint: switch (hint ?? (hintText == null ? null : Text(hintText!))) {
           final shown? => claySlot(
@@ -286,7 +286,9 @@ class ClayEntryWell extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = style;
-    final box = BoxConstraints.tightFor(height: height ?? theme.controlHeight);
+    final box = BoxConstraints.tightFor(
+      height: height ?? clayGrownHeight(context, theme.controlHeight),
+    );
     return MouseRegion(
       cursor: enabled ? SystemMouseCursors.text : SystemMouseCursors.basic,
       child: GestureDetector(

@@ -242,7 +242,13 @@ class _StudioTourCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Flexible(child: SingleChildScrollView(child: wordsStudio)),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      // Each step starts at its top.
+                      key: ValueKey(tour.step),
+                      child: wordsStudio,
+                    ),
+                  ),
                   const SizedBox(height: StudioSpacing.regular),
                   // Skip at the start, Back and Next at the end; one under another
                   // where a row does not fit.

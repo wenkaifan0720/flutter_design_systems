@@ -508,7 +508,10 @@ class _SketchInputGroupState extends State<SketchInputGroup> {
                         ],
                         ConstrainedBox(
                           constraints: BoxConstraints(
-                            minHeight: theme.controlHeight,
+                            minHeight: sketchGrownHeight(
+                              context,
+                              theme.controlHeight,
+                            ),
                           ),
                           child: field,
                         ),

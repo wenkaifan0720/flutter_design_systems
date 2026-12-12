@@ -224,7 +224,13 @@ class _LedgerTourCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Flexible(child: SingleChildScrollView(child: wordsLedger)),
+              Flexible(
+                child: SingleChildScrollView(
+                  // Each step starts at its top.
+                  key: ValueKey(tour.step),
+                  child: wordsLedger,
+                ),
+              ),
               const SizedBox(height: LedgerSpacing.s16),
               // Skip at the start, Back and Next at the end; one under another
               // where a row does not fit.

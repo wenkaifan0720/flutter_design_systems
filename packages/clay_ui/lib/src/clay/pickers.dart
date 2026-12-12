@@ -552,7 +552,7 @@ class _PickerField extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
-    final height = theme.controlHeight;
+    final height = clayGrownHeight(context, theme.controlHeight);
     return RawButton(
       onPressed: enabled ? anchor.toggle : null,
       semanticLabel: semanticLabel,

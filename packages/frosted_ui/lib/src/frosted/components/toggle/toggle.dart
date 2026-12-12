@@ -141,8 +141,21 @@ class FrostedToggleGroup<T> extends StatelessWidget {
                     t.components.toggleGroup,
                   ).paddingIn(Directionality.of(context)) ??
                   const EdgeInsets.symmetric(horizontal: inset),
+              // Toggles too wide for their row (long words, large text)
+              // scroll along the strip rather than spill out of it.
               child: FrostedPartSurface.taken(
-                child: _group(context, t, height, reach, target, labels, plate),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: _group(
+                    context,
+                    t,
+                    height,
+                    reach,
+                    target,
+                    labels,
+                    plate,
+                  ),
+                ),
               ),
             ),
           ],

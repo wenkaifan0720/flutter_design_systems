@@ -510,7 +510,10 @@ class _CarbonInputGroupState extends State<CarbonInputGroup> {
                         ],
                         ConstrainedBox(
                           constraints: BoxConstraints(
-                            minHeight: theme.controlHeight,
+                            minHeight: carbonGrownHeight(
+                              context,
+                              theme.controlHeight,
+                            ),
                           ),
                           child: field,
                         ),

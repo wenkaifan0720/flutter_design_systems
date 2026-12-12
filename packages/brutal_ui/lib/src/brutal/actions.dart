@@ -95,14 +95,12 @@ class BrutalButtonGroup extends StatelessWidget {
     final strip = RawStyleOf(layers, const {});
     // The strip's height, and its width as long as its cells, as its
     // style's sizes hold them.
-    final box = strip.boxOf(
-      BoxConstraints.tightFor(
-        height: strip.minimumSize?.height ?? theme.controlHeight,
-      ),
-    );
-    final height = box.constrainHeight(
+    final grown = brutalGrownHeight(
+      context,
       strip.minimumSize?.height ?? theme.controlHeight,
     );
+    final box = strip.boxOf(BoxConstraints.tightFor(height: grown));
+    final height = box.constrainHeight(grown);
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: _maxTextScale,
       child: RawToolbar(
@@ -339,14 +337,12 @@ class BrutalToggleGroup<T> extends StatelessWidget {
     final rule = strip.ruleColor(c) ?? (enabled ? c.foreground : c.disabled);
     // The strip's height, and its width as long as its cells, as its
     // style's sizes hold them.
-    final box = strip.boxOf(
-      BoxConstraints.tightFor(
-        height: strip.minimumSize?.height ?? theme.controlHeight,
-      ),
-    );
-    final height = box.constrainHeight(
+    final grown = brutalGrownHeight(
+      context,
       strip.minimumSize?.height ?? theme.controlHeight,
     );
+    final box = strip.boxOf(BoxConstraints.tightFor(height: grown));
+    final height = box.constrainHeight(grown);
     return Align(
       alignment: AlignmentDirectional.centerStart,
       widthFactor: 1,

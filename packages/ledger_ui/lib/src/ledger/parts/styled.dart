@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'face.dart';
+import '../components/text-field/text_field.dart' show LedgerTextField;
 import '../theme.dart';
 import 'corners.dart';
 
@@ -257,3 +258,13 @@ BorderRadiusGeometry? ledgerCorners(OutlinedBorder shape) => switch (shape) {
 
 // Larger than any face's half height: a stadium's corners.
 const double _round = 999;
+
+/// How tall a control [height] tall stands at the reader's text size: every
+/// control grows by the body line, so a field, a select and a button side by
+/// side stay one height and large text stays clear of their edges.
+double ledgerGrownHeight(BuildContext context, double height) =>
+    RawControlBox.grownHeight(
+      context,
+      height,
+      LedgerTextField.textStyleOf(context.ledgerTheme),
+    );

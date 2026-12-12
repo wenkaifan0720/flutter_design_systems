@@ -2059,6 +2059,16 @@ extension ApplianceStyleFace on RawStyleOf {
   }
 }
 
+/// How tall a control [height] tall stands at the reader's text size: every
+/// control grows by the body line, so a field, a select and a button side by
+/// side stay one height and large text stays clear of their edges.
+double applianceGrownHeight(BuildContext context, double height) =>
+    RawControlBox.grownHeight(
+      context,
+      height,
+      ApplianceTheme.of(context).textTheme.body,
+    );
+
 /// [child] in its tap target: the base for what reaches it (40 for a
 /// finger, 24 for a pointer), raised to [layered]'s `tapTargetSize` where
 /// that is larger. A style never takes it under the base.

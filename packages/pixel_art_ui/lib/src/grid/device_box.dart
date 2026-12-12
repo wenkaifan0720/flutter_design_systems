@@ -434,7 +434,8 @@ class PixelText extends StatelessWidget {
   /// Whether the text keeps to one line by stepping down, a whole art pixel
   /// a font pixel at a time, until it fits the width it is given: a figure
   /// such as a timer at large text sizes. Pixel type is never scaled by a
-  /// fraction.
+  /// fraction. Text still too wide at its smallest step wraps onto the lines it
+  /// needs, so a figure is never cut to a wrong one.
   final bool fit;
 
   @override
@@ -445,12 +446,9 @@ class PixelText extends StatelessWidget {
         final base = DefaultTextStyle.of(context).style.merge(style);
         final face = PixelFace.ofFamily(base.fontFamily);
         final size = base.fontSize;
-        if (face == null || size == null || !constraints.hasBoundedWidth) {
+        if (size == null || !constraints.hasBoundedWidth) {
           return _text(context, style);
         }
-        final grid = PixelGrid.of(context);
-        final step = face.em * grid.unit;
-        final whole = (size / step).round();
         final painter = TextPainter(
           text: data != null
               ? TextSpan(text: data, style: base)
@@ -460,18 +458,27 @@ class PixelText extends StatelessWidget {
         )..layout();
         final width = painter.width;
         painter.dispose();
+        if (face == null) {
+          return _text(
+            context,
+            style,
+            wrap: width > constraints.maxWidth + 1e-6,
+          );
+        }
+        final step = face.em * PixelGrid.of(context).unit;
+        final whole = (size / step).round();
+        final k = _fitSteps(width, whole, constraints.maxWidth);
         return _text(
           context,
-          (style ?? const TextStyle()).copyWith(
-            fontSize: step * _fitSteps(width, whole, constraints.maxWidth),
-          ),
+          (style ?? const TextStyle()).copyWith(fontSize: step * k),
+          wrap: width * k / whole > constraints.maxWidth + 1e-6,
         );
       },
     );
   }
 
-  Widget _text(BuildContext context, TextStyle? style) {
-    final maxLines = this.maxLines ?? (fit ? 1 : null);
+  Widget _text(BuildContext context, TextStyle? style, {bool wrap = false}) {
+    final maxLines = this.maxLines ?? (fit && !wrap ? 1 : null);
     final align = textAlign ?? DefaultTextStyle.of(context).textAlign;
     final alignment = switch (align) {
       TextAlign.center => AlignmentDirectional.topCenter,

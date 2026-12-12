@@ -27,6 +27,7 @@ import 'helpers/out_of_use.dart';
 import 'helpers/moulded.dart';
 import 'helpers/relief.dart';
 import 'helpers/slot.dart';
+import 'helpers/text_entry.dart';
 
 /// One button of a [NeumorphicButtonGroup].
 @immutable
@@ -463,7 +464,7 @@ class NeumorphicSplitButton extends StatelessWidget {
       t.filledButtonStyle,
       t.buttonStyle,
     ]);
-    final height = t.density.height(48);
+    final height = neumorphicGrownHeight(context, t.density.height(48));
     // One capsule (or the theme's small frame) cut in two: the main half keeps the start's corners, the key the end's.
     final whole = t.shapes.corner(t.shapes.control);
     final hasIcons = actions.any((action) => action.icon != null);

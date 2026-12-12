@@ -89,7 +89,7 @@ class CarbonFieldBox extends StatelessWidget {
       if (hovered) WidgetState.hovered,
       if (isError) WidgetState.error,
     };
-    final height = minHeight ?? theme.fieldHeight;
+    final height = minHeight ?? carbonGrownHeight(context, theme.fieldHeight);
     return ConstrainedBox(
       constraints: carbonConstraints(layered, minHeight: height),
       child: carbonLayers(

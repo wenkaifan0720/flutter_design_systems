@@ -635,7 +635,9 @@ class _PickerKeyState extends State<_PickerKey> {
             layered,
             child: ConstrainedBox(
               constraints: layered.boxOf(
-                BoxConstraints(minHeight: theme.controlHeight),
+                BoxConstraints(
+                  minHeight: applianceGrownHeight(context, theme.controlHeight),
+                ),
               ),
               child: AnimatedApplianceSurface(
                 decoration: f,

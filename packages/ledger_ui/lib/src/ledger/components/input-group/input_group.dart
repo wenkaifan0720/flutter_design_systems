@@ -180,7 +180,7 @@ class _LedgerInputGroupState extends State<LedgerInputGroup> {
       },
     );
     final words = so.textStyleOver(LedgerTextField.textStyleOf(t));
-    final height = LedgerTextField.heightOf(t);
+    final height = ledgerGrownHeight(context, LedgerTextField.heightOf(t));
     final hint = widget.hintText;
     final box = RawTextEntryBox(
       minHeight: height,

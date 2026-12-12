@@ -190,7 +190,7 @@ Widget glossKeyPaint(
     child: ConstrainedBox(
       constraints: glossConstraints(
         layered,
-        minimum: Size(0, theme.controlHeight),
+        minimum: Size(0, glossGrownHeight(context, theme.controlHeight)),
       ),
       child: AnimatedGlossSurface(
         motion: layered.motion,

@@ -102,6 +102,14 @@
   room scrolls with no scrollbar over its buttons.
 - A `LacquerTabBar` that scrolls opens with the chosen tab in view, and keeps it there in a window made narrower; it
   opened on the first tabs, the chosen one out of sight.
+- Buttons, split buttons, button and toggle groups, segmented controls, chips, text and number fields, selects, tag
+  inputs and the date and time fields grow with the reader's text. They kept close to their own height while the text
+  doubled, so at 200% a tall letter lost its top or its tail, and an Arabic one the dots that tell it from another.
+  Each takes the room its line gains, so the controls of a row stay one height, and at the normal text size each is as
+  tall as it was.
+- Each step of a `LacquerTour` opens at the top of its words. After a long step that had been scrolled, the next one
+  opened scrolled as far.
+- The mark of a `LacquerRulerPicker` ends above its numbers; it ran into the number it picked.
 
 ## 5.1.0
 

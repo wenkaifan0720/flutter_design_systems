@@ -549,7 +549,11 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
                                 widget.labelText ??
                                 keycapTextOf(widget.label),
                             child: RawTextEntryBox(
-                              minHeight: theme.controlHeight,
+                              minHeight: KeycapMetrics.grown(
+                                context,
+                                theme.controlHeight,
+                                theme.textTheme.body,
+                              ),
                               controller: _controller,
                               hint:
                                   widget.hint == null && widget.hintText == null
@@ -861,7 +865,10 @@ class KeycapStepper extends StatelessWidget {
     final sized = RawStyleOf([style, theme.textFieldStyle], const {});
     final box = keycapControlSize(
       sized,
-      Size(unit == null ? 72 : 104, theme.controlHeight),
+      Size(
+        unit == null ? 72 : 104,
+        KeycapMetrics.grown(context, theme.controlHeight, theme.textTheme.body),
+      ),
     );
     final h = box.height;
     return RawNumberField(

@@ -87,7 +87,7 @@ class CarbonButtonGroup extends StatelessWidget {
     final c = theme.colors;
     final layers = [style, theme.buttonGroupStyle, theme.buttonStyle];
     final layered = RawStyleOf(layers, const {});
-    final height = theme.controlHeight;
+    final height = carbonGrownHeight(context, theme.controlHeight);
     final box = Size(160, height);
     final ink = carbonStyledDecoration(
       theme,
@@ -347,7 +347,7 @@ class CarbonSplitButton extends StatelessWidget {
     final layers = [style, theme.splitButtonStyle, themed];
     final menu = [menuStyle, theme.menuStyle];
     final panel = RawStyleOf(menu, const {});
-    final height = theme.controlHeight;
+    final height = carbonGrownHeight(context, theme.controlHeight);
     final said = carbonTextOf(label);
     return RawSplitButton(
       label: semanticLabel ?? said ?? '',

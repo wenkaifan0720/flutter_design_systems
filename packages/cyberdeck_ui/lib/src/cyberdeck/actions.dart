@@ -265,8 +265,10 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
                 child: cyberdeckSized(
                   layered,
                   RawControlBox(
-                    minHeight:
-                        layered.minimumSize?.height ?? theme.controlHeight,
+                    minHeight: cyberdeckGrownHeight(
+                      context,
+                      layered.minimumSize?.height ?? theme.controlHeight,
+                    ),
                     child: Padding(
                       padding:
                           layered.padding(dir) ??
@@ -476,7 +478,10 @@ class CyberdeckSplitButton extends StatelessWidget {
               builder: (context, fg) => cyberdeckSized(
                 layered,
                 RawControlBox(
-                  minHeight: layered.minimumSize?.height ?? theme.controlHeight,
+                  minHeight: cyberdeckGrownHeight(
+                    context,
+                    layered.minimumSize?.height ?? theme.controlHeight,
+                  ),
                   child: Padding(
                     padding:
                         (isMain ? layered.padding(dir) : null) ??

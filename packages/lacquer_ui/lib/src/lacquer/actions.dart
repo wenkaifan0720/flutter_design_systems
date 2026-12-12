@@ -194,7 +194,10 @@ class _GroupButton extends StatelessWidget {
             child: ConstrainedBox(
               constraints: lacquerConstraints(
                 layered,
-                minHeight: theme.metrics.controlHeight,
+                minHeight: lacquerGrownHeight(
+                  context,
+                  theme.metrics.controlHeight,
+                ),
                 minWidth: iconOnly ? theme.metrics.controlHeight : 56,
               ),
               child: CustomPaint(
@@ -450,7 +453,7 @@ class LacquerToggleGroup<T> extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: lacquerConstraints(
                     at,
-                    minHeight: 40,
+                    minHeight: lacquerGrownHeight(context, 40),
                     minWidth: 44,
                   ),
                   child: Padding(
@@ -583,7 +586,8 @@ class LacquerSplitButton extends StatelessWidget {
       shape: layered.shape,
       borderRadius: layered.borderRadius,
     );
-    final height = LacquerTheme.of(context).metrics.controlHeight;
+    final side = LacquerTheme.of(context).metrics.controlHeight;
+    final height = lacquerGrownHeight(context, side);
     return CustomPaint(
       painter: LacquerPlatePainter(
         LacquerPlate(
@@ -611,7 +615,7 @@ class LacquerSplitButton extends StatelessWidget {
         onPressed: onPressed,
         actions: actions,
         menuLabel: menuLabel,
-        minimumSize: Size(height, height),
+        minimumSize: Size(side, height),
         layoutBuilder: (context, main, toggle) => IntrinsicHeight(
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -648,7 +652,7 @@ class LacquerSplitButton extends StatelessWidget {
                   constraints: lacquerConstraints(
                     layered,
                     minHeight: height,
-                    minWidth: height,
+                    minWidth: side,
                   ),
                   child: CustomPaint(
                     painter: LacquerPlatePainter(

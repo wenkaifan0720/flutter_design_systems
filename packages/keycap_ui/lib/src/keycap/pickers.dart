@@ -402,7 +402,14 @@ class _KeycapComboboxState<T extends Object> extends State<KeycapCombobox<T>> {
     final sized = RawStyleOf([widget.style, theme.textFieldStyle], const {});
     final tall = keycapControlSize(
       sized,
-      Size(0, sized.minimumSize?.height ?? theme.controlHeight),
+      Size(
+        0,
+        KeycapMetrics.grown(
+          context,
+          sized.minimumSize?.height ?? theme.controlHeight,
+          theme.textTheme.body,
+        ),
+      ),
     ).height;
     return KeycapField(
       labelText: widget.labelText,
@@ -665,7 +672,14 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
     final sized = RawStyleOf([widget.style, theme.textFieldStyle], const {});
     final tall = keycapControlSize(
       sized,
-      Size(0, sized.minimumSize?.height ?? theme.controlHeight),
+      Size(
+        0,
+        KeycapMetrics.grown(
+          context,
+          sized.minimumSize?.height ?? theme.controlHeight,
+          theme.textTheme.body,
+        ),
+      ),
     ).height;
     final inset = math.max(
       KeycapSpacing.hairline,

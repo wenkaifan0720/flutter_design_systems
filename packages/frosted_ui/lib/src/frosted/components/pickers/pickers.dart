@@ -1646,6 +1646,12 @@ Widget _dateTimeGlass(
   required bool error,
   Widget? end,
 }) {
+  // Large text wraps the figures: the lines keep clear of the well's edges,
+  // by less than the well grows, so one line leaves its height alone.
+  final clear = math.max(
+    0.0,
+    (MediaQuery.textScalerOf(context).scale(16) - 16) / 3,
+  );
   return ConstrainedBox(
     constraints: layers.constraintsOr(frostedFieldHeight(context)),
     child: FrostedWell(
@@ -1663,7 +1669,10 @@ Widget _dateTimeGlass(
           Expanded(
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: parts,
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: clear),
+                child: parts,
+              ),
             ),
           ),
           ?end,

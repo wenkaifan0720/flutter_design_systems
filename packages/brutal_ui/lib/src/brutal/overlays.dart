@@ -800,21 +800,30 @@ class BrutalSheet extends StatelessWidget {
     );
     final header = title == null && onClose == null
         ? null
-        : SizedBox(
-            height: 56,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: BrutalSpacing.large,
-                    ),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: title == null
-                          ? null
-                          : Semantics(
+        // The head is as tall as its title, which wraps as a dialog's does;
+        // the close cell stands its whole height.
+        : Stack(
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: 56,
+                  minWidth: double.infinity,
+                ),
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: BrutalSpacing.large,
+                    end: onClose == null ? 0 : 56 + theme.borderWidth,
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    heightFactor: 1,
+                    child: title == null
+                        ? null
+                        : Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: BrutalSpacing.small,
+                            ),
+                            child: Semantics(
                               header: true,
                               child: brutalSlot(
                                 title!,
@@ -825,30 +834,39 @@ class BrutalSheet extends StatelessWidget {
                                 ),
                                 (w, s) => Text(
                                   w,
-                                  maxLines: 1,
+                                  maxLines: 3,
                                   overflow: TextOverflow.ellipsis,
                                   style: s,
                                 ),
-                                maxLines: 1,
+                                maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                    ),
+                          ),
                   ),
                 ),
-                if (onClose != null) ...[
-                  BrutalRule(vertical: true, color: face.border),
-                  SizedBox(
-                    width: 56,
-                    child: _CloseCell(
-                      label: closeLabel ?? words.closeButtonLabel,
-                      onPressed: onClose!,
-                      words: face.foreground,
-                    ),
+              ),
+              if (onClose != null)
+                PositionedDirectional(
+                  top: 0,
+                  bottom: 0,
+                  end: 0,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      BrutalRule(vertical: true, color: face.border),
+                      SizedBox(
+                        width: 56,
+                        child: _CloseCell(
+                          label: closeLabel ?? words.closeButtonLabel,
+                          onPressed: onClose!,
+                          words: face.foreground,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ],
-            ),
+                ),
+            ],
           );
     final panel = LayoutBuilder(
       builder: (context, constraints) => Column(

@@ -289,7 +289,7 @@ class _ClaySearchFieldState extends State<ClaySearchField>
               states,
               fill: layered.backgroundColor,
               edge: layered.sideColor,
-              radius: theme.controlHeight / 2,
+              radius: clayGrownHeight(context, theme.controlHeight) / 2,
             ),
             theme,
             layered,
@@ -695,7 +695,9 @@ class _ClayInputGroupState extends State<ClayInputGroup>
           ], states);
           return ConstrainedBox(
             constraints: layered.boxOf(
-              BoxConstraints.tightFor(height: theme.controlHeight),
+              BoxConstraints.tightFor(
+                height: clayGrownHeight(context, theme.controlHeight),
+              ),
             ),
             child: ClayPointedWell(
               enabled: !states.contains(WidgetState.disabled),
@@ -1062,7 +1064,7 @@ class ClayNumberField extends StatelessWidget {
           style,
           theme.numberFieldStyle,
         ], field.states);
-        final box = layered.sizeOf(Size(width, side));
+        final box = layered.sizeOf(Size(width, clayGrownHeight(context, side)));
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: ClaySpacing.small),
           child: MouseRegion(

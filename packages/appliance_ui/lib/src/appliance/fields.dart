@@ -515,6 +515,7 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
       [widget.style, theme.textFieldStyle],
       {if (!widget.enabled) WidgetState.disabled},
     );
+    final height = applianceGrownHeight(context, theme.controlHeight);
     Widget addOn(String words, {required bool start}) {
       final side = BorderSide(color: c.seamShade, width: 1);
       return DecoratedBox(
@@ -591,7 +592,7 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
           );
         },
         child: SizedBox(
-          height: look.sizeOf(Size(0, theme.controlHeight)).height,
+          height: look.sizeOf(Size(0, height)).height,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -612,7 +613,7 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
                           widget.labelText ??
                           applianceTextOf(widget.label),
                       child: RawTextEntryBox(
-                        minHeight: theme.controlHeight,
+                        minHeight: height,
                         controller: _controller,
                         maxLines: 1,
                         hint: applianceHint(

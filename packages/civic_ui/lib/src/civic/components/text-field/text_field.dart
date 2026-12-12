@@ -487,7 +487,7 @@ class _CivicTextFieldState extends State<CivicTextField> {
                 ? t.danger
                 : civicFieldEdgeColorOf(t, so));
         final ew = civicFieldEdgeOf(t, so);
-        final height = civicControlHeightOf(t, so);
+        final height = civicControlHeightOf(context, so);
         final outline = civicGivesOutline(so)
             ? civicShape(t, so, RawCorner.none)
             : null;
@@ -615,7 +615,7 @@ class _CivicTextFieldState extends State<CivicTextField> {
         };
     final ew = civicFieldEdgeOf(t, so);
     final box = RawTextEntryBox(
-      minHeight: civicControlHeightOf(t, so) - 2 * ew,
+      minHeight: civicControlHeightOf(context, so) - 2 * ew,
       controller: shown == null ? null : _controller,
       hint: shown == null
           ? null

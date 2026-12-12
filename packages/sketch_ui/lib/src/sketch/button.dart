@@ -202,14 +202,16 @@ class SketchButton extends StatelessWidget {
             : hovered
             ? c.hoverOverlay
             : null);
-    final height =
-        layered.minimumSize?.height ??
-        (small
-            ? theme.density.height(
-                SketchMetrics.of(context).smallButtonHeight,
-                least: 32,
-              )
-            : theme.controlHeight);
+    final height = sketchGrownHeight(
+      context,
+      layered.minimumSize?.height ??
+          (small
+              ? theme.density.height(
+                  SketchMetrics.of(context).smallButtonHeight,
+                  least: 32,
+                )
+              : theme.controlHeight),
+    );
     final pad =
         layered.padding(Directionality.of(context)) ??
         EdgeInsets.symmetric(

@@ -639,24 +639,36 @@ class _TourCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          tour.stepLabel,
-          style: t.type.meta.copyWith(color: c.textSecondary),
-        ),
-        const SizedBox(height: ComicSpace.tight),
-        if (step.media case final media?) ...[
-          media,
-          const SizedBox(height: ComicSpace.close),
-        ],
-        Semantics(
-          header: true,
-          child: Text(
-            step.title,
-            style: comicDisplayFor(step.title, t.type.item),
+        // In a short window the words scroll, the buttons stay in view.
+        Flexible(
+          child: SingleChildScrollView(
+            // Each step starts at its top.
+            key: ValueKey(tour.step),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  tour.stepLabel,
+                  style: t.type.meta.copyWith(color: c.textSecondary),
+                ),
+                const SizedBox(height: ComicSpace.tight),
+                if (step.media case final media?) ...[
+                  media,
+                  const SizedBox(height: ComicSpace.close),
+                ],
+                Semantics(
+                  header: true,
+                  child: Text(
+                    step.title,
+                    style: comicDisplayFor(step.title, t.type.item),
+                  ),
+                ),
+                const SizedBox(height: ComicSpace.tight),
+                Text(step.body, style: t.type.body),
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: ComicSpace.tight),
-        Text(step.body, style: t.type.body),
         const SizedBox(height: ComicSpace.gap),
         // Skip (not on the last step), Back (from the second), and Next or
         // Done, which takes the first focus. Keyed, so the focus stays on

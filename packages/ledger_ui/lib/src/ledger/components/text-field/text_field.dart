@@ -446,7 +446,7 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
         final editable = details.editableText;
         final hint = widget.hintText;
         final box = RawTextEntryBox(
-          minHeight: LedgerTextField.heightOf(t),
+          minHeight: ledgerGrownHeight(context, LedgerTextField.heightOf(t)),
           controller: hint == null ? null : _controller,
           hint: hint == null
               ? null

@@ -916,7 +916,10 @@ Widget _segmentFace(
             (hovered ? c.layerHoverAt(level + 1) : null);
   const radius = BorderRadius.all(Radius.circular(4));
   return ConstrainedBox(
-    constraints: carbonConstraints(layered, minHeight: _segmentHeight(theme)),
+    constraints: carbonConstraints(
+      layered,
+      minHeight: carbonGrownHeight(context, _segmentHeight(theme)),
+    ),
     child: CustomPaint(
       painter: fill == null
           ? null

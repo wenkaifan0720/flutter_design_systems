@@ -76,6 +76,17 @@
   browser fetches that script's font after the first frame, and a part that measures its words kept the width from
   before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
   again as the font arrives, once, and nothing is added to other frames.
+- Text fields, selects and segmented controls grow with the reader's text. They kept close to their own height while
+  the text doubled, so at 200% a tall letter lost its top or its tail, and an Arabic one the dots that tell it from
+  another. Each takes the room its line gains, so the controls of a row stay one height, and at the normal text size
+  each is as tall as it was.
+- A `CivicTour` step with more words than the window has room for scrolls them in its card, with Skip, Back and Next
+  always in reach under them; they left the card, and on a phone on its side the window. Each step opens at the top of
+  its words.
+- The mark of a `CivicRulerPicker` ends a little above its numbers at every text size; it all but touched the number
+  it picked.
+- Where the labels along the foot of a `CivicScatter` don't all fit, every second or every third stands, one step all
+  along; they were left out unevenly.
 
 ## 5.1.0
 

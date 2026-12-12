@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
 import '../helpers/cap_label.dart';
+import '../helpers/controls.dart';
 import '../helpers/give_way_row.dart';
 import '../helpers/styled.dart';
 import '../helpers/tap_band.dart';
@@ -102,7 +103,15 @@ class MinimalButtonGroup extends StatelessWidget {
     // A style's `minimumSize`, `fixedSize` and `maximumSize` hold the
     // group's height; the press of each cell keeps the tap floor.
     final height = so
-        .boxSize(Size(0, t.density.height(MinimalChromeMetrics.control)))
+        .boxSize(
+          Size(
+            0,
+            minimalGrownHeight(
+              context,
+              t.density.height(MinimalChromeMetrics.control),
+            ),
+          ),
+        )
         .height;
     final n = items.length;
     // The hairline between two cells, the frame's own rim: full height

@@ -1085,7 +1085,11 @@ _segmentWell(
 }) {
   final theme = KeycapTheme.of(context);
   final c = theme.colors;
-  final height = theme.controlHeight;
+  final height = KeycapMetrics.grown(
+    context,
+    theme.controlHeight,
+    theme.textTheme.body,
+  );
   final pad = KeycapSpacing.medium + theme.density.paddingDelta / 2;
   final figures = theme.textTheme.body.copyWith(
     fontFeatures: const [FontFeature.tabularFigures()],

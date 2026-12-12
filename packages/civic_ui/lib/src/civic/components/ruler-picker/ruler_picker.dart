@@ -162,7 +162,7 @@ class CivicRulerPicker extends StatelessWidget {
                     : t.textSecondary,
               ),
               if (numbered(tick)) ...[
-                const SizedBox(height: CivicSpacing.s2),
+                const SizedBox(height: _tickZone - 18),
                 Flexible(
                   child: OverflowBox(
                     maxWidth: double.infinity,
@@ -245,7 +245,11 @@ class CivicRulerPicker extends StatelessWidget {
                         // slider's fill, longer than the longest tick.
                         Align(
                           alignment: Alignment.topCenter,
-                          child: Container(width: 4, height: 26, color: mark),
+                          child: Container(
+                            width: 4,
+                            height: _tickZone - 2,
+                            color: mark,
+                          ),
                         ),
                       ],
                     ),
@@ -278,8 +282,9 @@ const double _spacing = 12;
 // The least room between two numbers.
 const double _gap = 8;
 
-// The long tick's length and the room under it before its number.
-const double _tickZone = 20;
+// The long tick's length and the room under it before its number, where the
+// mark ends, so it never stands on the number it picks.
+const double _tickZone = 24;
 
 // The room under the numbers, inside the well.
 const double _inset = 6;

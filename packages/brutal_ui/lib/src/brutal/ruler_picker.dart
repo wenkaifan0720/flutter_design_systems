@@ -163,7 +163,7 @@ class BrutalRulerPicker extends StatelessWidget {
                   color: ink,
                 ),
                 if (numbered(tick)) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: _tickZone - 18),
                   Flexible(
                     child: OverflowBox(
                       maxWidth: double.infinity,
@@ -253,7 +253,7 @@ class BrutalRulerPicker extends StatelessWidget {
                           alignment: Alignment.topCenter,
                           child: SizedBox(
                             width: 10,
-                            height: 26,
+                            height: _tickZone - 2,
                             child: DecoratedBox(
                               decoration: BoxDecoration(
                                 color: !enabled
@@ -300,8 +300,9 @@ const double _spacing = 12;
 // The least room between two numbers.
 const double _gap = 8;
 
-// The long tick's length and the room under it before its number.
-const double _tickZone = 20;
+// The long tick's length and the room under it before its number, where the
+// mark ends, so it never stands on the number it picks.
+const double _tickZone = 24;
 
 // The room under the numbers, inside the field.
 const double _inset = 6;

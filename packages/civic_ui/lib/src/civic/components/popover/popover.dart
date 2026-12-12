@@ -371,24 +371,39 @@ class _TourCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          tour.stepLabel,
-          style: text.caption.copyWith(color: t.textSecondary),
-        ),
-        const SizedBox(height: CivicSpacing.s4),
-        if (step.media case final media?) ...[
-          media,
-          const SizedBox(height: CivicSpacing.s8),
-        ],
-        Semantics(
-          header: true,
-          child: Text(
-            step.title,
-            style: text.headingS.copyWith(color: t.textPrimary),
+        // In a short window the words scroll, the buttons stay in view.
+        Flexible(
+          child: SingleChildScrollView(
+            // Each step starts at its top.
+            key: ValueKey(tour.step),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  tour.stepLabel,
+                  style: text.caption.copyWith(color: t.textSecondary),
+                ),
+                const SizedBox(height: CivicSpacing.s4),
+                if (step.media case final media?) ...[
+                  media,
+                  const SizedBox(height: CivicSpacing.s8),
+                ],
+                Semantics(
+                  header: true,
+                  child: Text(
+                    step.title,
+                    style: text.headingS.copyWith(color: t.textPrimary),
+                  ),
+                ),
+                const SizedBox(height: CivicSpacing.s4),
+                Text(
+                  step.body,
+                  style: text.body.copyWith(color: t.textPrimary),
+                ),
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: CivicSpacing.s4),
-        Text(step.body, style: text.body.copyWith(color: t.textPrimary)),
         const SizedBox(height: CivicSpacing.s16),
         // Skip (not on the last step), Back (from the second), and Next or
         // Done, which takes the first focus. Keyed, so the focus stays on

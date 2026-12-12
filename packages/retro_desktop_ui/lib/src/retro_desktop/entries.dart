@@ -2502,6 +2502,13 @@ class _ChoiceState<T> extends State<_ChoiceGroup<T>> {
                         // Flush in the row: an outside ring would cross its
                         // neighbours.
                         ringInside: true,
+                        // A row's height is the button face's, its words on
+                        // the middle: room of the cell's own above and below
+                        // them left less than their line and cut its tails.
+                        padding: EdgeInsets.symmetric(
+                          horizontal: RetroDesktopSpacing.s12,
+                          vertical: vertical ? RetroDesktopSpacing.s8 : 0,
+                        ),
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
