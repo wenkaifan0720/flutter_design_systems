@@ -98,7 +98,7 @@ right form.
 | Page | Read it when |
 |---|---|
 | [references/contract.md](references/contract.md) | Wiring any part: each `Raw*` widget, the builder pattern, semantics, `RawStyleOf`, tap targets, motion, fields, dialogs, toasts, tabs, lists and menus, routes, words; and the ui_core API each kind of part is painted on. |
-| [ui_core's recipes](https://pub.dev/documentation/ui_core/latest/topics/Recipes-topic.html) | Starting one of the eight controls most designs need (text field, date field, switch row, slider, segmented choice, list row, dialog, app shell): its parts, and which of them paints, takes taps, sets the cursor and carries semantics. contract.md's "Recipes" sums them up. |
+| [ui_core's recipes](https://pub.dev/documentation/ui_core/latest/topics/Recipes-topic.html) | Starting one of the thirteen controls most designs need (text field, date field, switch row, slider, progress bar, segmented choice, list row, pagination, dialog, app shell, select, disclosure, sheet that keeps a draft): its parts, and which of them paints, takes taps, sets the cursor and carries semantics. contract.md's "Recipes" sums them up. |
 | [references/taste.md](references/taste.md) | Designing any state, size or motion; making parts read as one family; deciding what to leave out. |
 | [references/examples.md](references/examples.md) | Seeing the pattern in three published designs on ui_core: brutal_ui, neumorphism_ui and minimal_ui. |
 | [Tend](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/tool/skill_evals/samples) | A small app with a design of its own, in the repository beside this skill: `lib/design/` is the design, `lib/screens/` three screens made of it, `test/` the checks. Every Dart block in these pages is taken from it. |
@@ -278,7 +278,7 @@ not built. For each part:
    menus, combobox, date picker, data table, carousel, toaster, sheet, and
    since ui_core 3.5 a toolbar, checkbox group, accordion, guided tour, day
    and time together, ruler or dial picker, stat, chat message, heatmap and
-   gauge) is painted on that API, never rebuilt. One of the eight controls
+   gauge) is painted on that API, never rebuilt. One of the thirteen controls
    ui_core's recipes build (contract.md, "Recipes") starts from its recipe.
 2. Give it the semantics Flutter's own widget has. A checkbox says
    `checked`, a switch `toggled`, a toggle button `semanticSelected` (still a

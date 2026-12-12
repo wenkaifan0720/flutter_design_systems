@@ -679,7 +679,7 @@ silence them all with a `RawHapticsScope`.
 
 ## Recipes
 
-ui_core's [recipes](https://pub.dev/documentation/ui_core/latest/topics/Recipes-topic.html) build eight controls most designs need, each
+ui_core's [recipes](https://pub.dev/documentation/ui_core/latest/topics/Recipes-topic.html) build thirteen controls most designs need, each
 with a face of placeholder colours to repaint in the design's own. Which part
 does what:
 
@@ -689,10 +689,15 @@ does what:
 | Date field | `segmentBuilder`, `literalBuilder`, the popover's surface, `dayBuilder` | each segment; the opener's `RawButton`; each day | segments: text; opener and days: click | `RawDateField` and its segments; the opener; each day by its whole date |
 | Switch row | the `RawButton`'s builder (row and track) | the `RawButton`, the whole row | click | the `RawButton` with `toggled` (a switch, no button) |
 | Slider | the track and `RawValueHandle`'s builder | the track's `GestureDetector`, which sets `dragging` | handle: grab, grabbing; track: click | the handle (a slider) |
+| Progress bar | the builder (the track to `details.fraction`, or the sweep while `details.indeterminate`) | nothing: a status | nothing | `RawProgress`: a progress bar with its percentage, a spinner while the value is unknown |
 | Segmented choice | `itemBuilder`, a frame round the group | each item, at least `minimumSize` | click | a radio group of radios |
 | List row | the `RawButton`'s builder | the `RawButton`, the whole row | click | one button merging its words (`mergeSemantics: false` with a control of its own inside) |
+| Pagination | the item builder (each page's key, each gap's mark), the step builder | each key; `RawPageWindow` picks the pages shown | click | each key a button named by its place ("3 of 12"), the current one selected; the bar is navigation |
 | Dialog | `frameBuilder`, `titleBuilder`, `actionBuilder`, the barrier colour | each action; the barrier when `barrierDismissible` | click on the actions | the route: an alert dialog named by its title |
 | App shell | `destinationBuilder`, `navigationBuilder` | each destination | click | a tab bar of tabs, or the navigation menu |
+| Select | `fieldBuilder`, `optionBuilder`, the popover's `surfaceBuilder`, the decorator's builder | the field's `RawButton`; each option; a tap outside shuts the list | click | the field, a button collapsed or expanded, named by the decorator's label; each option a button, selected or not |
+| Disclosure | `headerBuilder`, `bodyBuilder`, given `layoutBuilder`; a `RawAccordion` paints nothing | the header's `RawButton` | click | the header, a heading and a button, expanded or collapsed, that controls the answer's region |
+| Sheet that keeps a draft | the route's `builder` and `barrierColor`, each action | each action; the barrier and a drag ask before it closes | click on the actions | the route: a sheet named by `semanticLabel`, whose dismiss asks as Escape does |
 
 ## Parts and the API they are painted on
 
