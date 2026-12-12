@@ -676,16 +676,14 @@ class _BarrierPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final all = Path()..addRect(Offset.zero & size);
-    final h = hole;
-    final path = h == null
-        ? all
-        : Path.combine(
-            PathOperation.difference,
-            all,
-            Path()
-              ..addRRect(RRect.fromRectAndRadius(h, Radius.circular(radius))),
-          );
+    // The hole is a second contour of one even-odd path: a Path.combine
+    // difference comes back uncut on the web (CanvasKit and skwasm).
+    final path = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(Offset.zero & size);
+    if (hole case final h?) {
+      path.addRRect(RRect.fromRectAndRadius(h, Radius.circular(radius)));
+    }
     canvas.drawPath(path, Paint()..color = color);
   }
 

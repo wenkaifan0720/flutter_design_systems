@@ -416,25 +416,22 @@ class TermFramePainter extends CustomPainter {
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke;
-    final gaps = Path();
-    for (final g in top) {
-      gaps.addRect(Rect.fromLTRB(g.start, 0, g.end, lh));
+    // Everything but the gaps as one even-odd path (a Path.combine
+    // difference comes back without its holes on the web), the gaps merged
+    // first, as two that overlapped would cut their overlap back in.
+    final keep = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect((Offset.zero & size).inflate(out + 1));
+    for (final g in _merged(top)) {
+      keep.addRect(Rect.fromLTRB(g.start, 0, g.end, lh));
     }
-    for (final g in bottom) {
-      gaps.addRect(
+    for (final g in _merged(bottom)) {
+      keep.addRect(
         Rect.fromLTRB(g.start, size.height - lh, g.end, size.height),
       );
     }
     canvas.save();
-    if (top.isNotEmpty || bottom.isNotEmpty) {
-      canvas.clipPath(
-        Path.combine(
-          PathOperation.difference,
-          Path()..addRect((Offset.zero & size).inflate(out + 1)),
-          gaps,
-        ),
-      );
-    }
+    if (top.isNotEmpty || bottom.isNotEmpty) canvas.clipPath(keep);
     for (final d in half < 0.01 ? const [0.0] : [-half, half]) {
       final path = termOutlinePath(shape, mid, textDirection, by: -d);
       canvas.drawPath(
@@ -443,6 +440,20 @@ class TermFramePainter extends CustomPainter {
       );
     }
     canvas.restore();
+  }
+
+  // [gaps] along the line, each run of gaps that overlap or touch as one.
+  static List<TermGap> _merged(List<TermGap> gaps) {
+    final merged = <TermGap>[];
+    for (final g in [...gaps]..sort((a, b) => a.start.compareTo(b.start))) {
+      if (merged.isNotEmpty && g.start <= merged.last.end) {
+        final last = merged.removeLast();
+        merged.add((start: last.start, end: math.max(last.end, g.end)));
+      } else {
+        merged.add(g);
+      }
+    }
+    return merged;
   }
 
   void _rect(

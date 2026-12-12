@@ -80,6 +80,10 @@
 - `TermLineChart`'s two names under the plot share the line at large text, the last one wrapping rather than running
   past the edge.
 - `TermBadge` writes and reads its count in the reader's digits (١٢ in Arabic).
+- On the web (CanvasKit and skwasm), a frame drawn round an outline (its style's `shape`, `borderRadius` or corners)
+  ran its line through its title and its note: the gaps cut for them came back uncut. The line now keeps clear of them
+  on every renderer. Every release since 2.0.0 had this fault.
+
 ## 5.1.0
 
 - Every part that takes a value can now show an error. `TermNumberField`, `TermCombobox`, `TermTagInput`,

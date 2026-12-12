@@ -119,7 +119,14 @@ class LacquerPlatePainter extends CustomPainter {
     final covered = (p.fill?.a ?? 0) >= 1 || p.brass > 0;
     if (hasEdge) {
       canvas.drawPath(
-        covered ? outer : Path.combine(PathOperation.difference, outer, inner),
+        covered
+            ? outer
+            // A ring as one even-odd path: a Path.combine difference comes
+            // back without its hole on the web.
+            : (Path()
+                ..fillType = PathFillType.evenOdd
+                ..addPath(outer, Offset.zero)
+                ..addPath(inner, Offset.zero)),
         Paint()..color = rim,
       );
     }
