@@ -107,9 +107,76 @@ final _charts = <String, Widget Function()>{
   ),
 };
 
-/// The charts called [names] in a column, 326 wide: a card on a phone.
-Widget _page(
-  Iterable<String> names, {
+/// The charts with no names along an axis.
+final _others = <String, Widget Function()>{
+  'sparkline': () => const LedgerSparkline(label: 'Trend', values: _first),
+  'gauge': () => LedgerGauge(
+    ratio: .6,
+    pace: .4,
+    paceLabel: Text(_time(80)),
+    startLabel: Text(_time(20)),
+    endLabel: Text(_time(140)),
+  ),
+  'stack': () => const LedgerStackBar(
+    parts: [
+      LedgerStackPart(3, LedgerStackTone.ink),
+      LedgerStackPart(2, LedgerStackTone.accent),
+    ],
+  ),
+  'day bars': () => LedgerDayBars(
+    values: _first,
+    days: 31,
+    grid: [
+      for (final g in const [40, 80, 120])
+        LedgerGridLine(g.toDouble(), _time(g.toDouble())),
+    ],
+    month: DateTime(2026, 10),
+  ),
+  'cumulative': () => LedgerCumulativeChart(
+    cumulative: _first,
+    budget: 160,
+    days: 31,
+    high: 200,
+    grid: [
+      for (final g in const [40, 80, 120])
+        LedgerGridLine(g.toDouble(), _time(g.toDouble())),
+    ],
+    budgetLabel: Text(_time(160)),
+    month: DateTime(2026, 10),
+  ),
+  'goal': () => LedgerGoalChart(
+    history: const [(0, 10), (1, 14), (2, 19)],
+    projection: const [(4, 30)],
+    months: 6,
+    target: 40,
+    low: 0,
+    high: 50,
+    grid: const [LedgerGridLine(40, '40')],
+    targetLabel: const Text('Goal 40'),
+    keys: _names.take(6).toList(),
+  ),
+  'month line': () => LedgerMonthLine(
+    values: _first,
+    start: 35,
+    days: 31,
+    low: 0,
+    high: 200,
+    grid: [
+      for (final g in const [40, 80, 120])
+        LedgerGridLine(g.toDouble(), _time(g.toDouble())),
+    ],
+    month: DateTime(2026, 10),
+  ),
+  'ring': () =>
+      const LedgerProgressRing(label: Text('Goal'), value: .4, showValue: true),
+  'key': () => LedgerChartKey(
+    entries: [LedgerKeyEntry(LedgerKeySwatch.values.first, _long)],
+  ),
+};
+
+/// [child] in the app, at [scale] times the text.
+Widget _host(
+  Widget child, {
   TextDirection direction = TextDirection.ltr,
   double scale = 1,
 }) => LedgerApp(
@@ -119,22 +186,30 @@ Widget _page(
     builder: (context) => MediaQuery(
       data: MediaQuery.of(context)
           .copyWith(textScaler: TextScaler.linear(scale)),
-      child: Directionality(
-        textDirection: direction,
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              children: [
-                for (final name in names)
-                  RepaintBoundary(key: ValueKey(name), child: _charts[name]!()),
-              ],
-            ),
-          ),
-        ),
+      child: Directionality(textDirection: direction, child: child),
+    ),
+  ),
+);
+
+/// The charts called [names] in a column, 326 wide: a card on a phone.
+Widget _page(
+  Iterable<String> names, {
+  TextDirection direction = TextDirection.ltr,
+  double scale = 1,
+}) => _host(
+  SingleChildScrollView(
+    child: Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        children: [
+          for (final name in names)
+            RepaintBoundary(key: ValueKey(name), child: _charts[name]!()),
+        ],
       ),
     ),
   ),
+  direction: direction,
+  scale: scale,
 );
 
 Future<void> _settle(WidgetTester tester) async {
@@ -314,4 +389,46 @@ void main() {
       }
     });
   }
+
+  group('in a box of any size, down to nothing,', () {
+    for (final MapEntry(key: name, value: chart) in {
+      ..._charts,
+      ..._others,
+    }.entries) {
+      testWidgets('the $name draws what fits', (tester) async {
+        for (final scale in const [1.0, 3.0]) {
+          for (final side in const [0.0, 1.0, 8.0, 24.0, 48.0, 64.0, 80.0]) {
+            for (final (width, height) in [
+              (side, null),
+              (326.0, side),
+              (side, side),
+            ]) {
+              final box = SizedBox(
+                width: width,
+                height: height,
+                child: chart(),
+              );
+              await tester.pumpWidget(
+                _host(
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: height == null
+                        ? SingleChildScrollView(child: box)
+                        : box,
+                  ),
+                  scale: scale,
+                ),
+              );
+              await tester.pump(const Duration(seconds: 1));
+              expect(
+                tester.takeException(),
+                isNull,
+                reason: '$width by $height at $scale times the text',
+              );
+            }
+          }
+        }
+      });
+    }
+  });
 }

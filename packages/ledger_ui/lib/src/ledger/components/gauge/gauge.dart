@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawGauge;
+import 'package:ui_core/ui_core.dart' show RawChartBounds, RawGauge;
 
 import '../../format.dart';
 import '../../parts/engraving.dart';
@@ -146,83 +146,85 @@ class LedgerGauge extends StatelessWidget {
       max: budgetAt > 0 ? 1 / budgetAt : 1,
       semanticLabel: semanticLabel ?? LedgerLocalizations.of(context).spent,
       semanticValue: '$percent%',
-      builder: (context, gauge) => LayoutBuilder(
-        builder: (context, box) {
-          final w = box.maxWidth;
-          final at = budgetAt * w;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (paceLabel != null && pace != null) ...[
-                _LabelRow(
-                  mirrored: rtl,
-                  marks: [
-                    // `.gauge-pace span`: ending 6 short of the pace line.
-                    (
-                      x: pace! * at,
-                      shift: -1.0,
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          end: LedgerSpacing.s6,
-                        ),
-                        child: ledgerText(
-                          paceLabel!,
-                          style: line.medium.colored(t.pace),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: LedgerSpacing.s2),
-              ],
-              LedgerWholeAspect(
-                aspectRatio: _w / _h,
-                child: Transform.flip(
-                  flipX: rtl,
-                  child: CustomPaint(painter: _GaugePainter(this, t)),
-                ),
-              ),
-              if (startLabel != null ||
-                  endLabel != null ||
-                  budgetLabel != null) ...[
-                const SizedBox(height: LedgerSpacing.s6),
-                _LabelRow(
-                  mirrored: rtl,
-                  marks: [
-                    if (startLabel case final s?)
+      builder: (context, gauge) => RawChartBounds(
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final w = box.maxWidth;
+            final at = budgetAt * w;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (paceLabel != null && pace != null) ...[
+                  _LabelRow(
+                    mirrored: rtl,
+                    marks: [
+                      // `.gauge-pace span`: ending 6 short of the pace line.
                       (
-                        x: 0.0,
-                        shift: 0.0,
-                        child: ledgerText(
-                          s,
-                          style: line.colored(t.textTertiary),
-                        ),
-                      ),
-                    if (budgetLabel case final b?)
-                      (
-                        x: at,
-                        shift: -.5,
-                        child: ledgerText(
-                          b,
-                          style: line.colored(t.textPrimary),
-                        ),
-                      ),
-                    if (endLabel case final e?)
-                      (
-                        x: w,
+                        x: pace! * at,
                         shift: -1.0,
-                        child: ledgerText(
-                          e,
-                          style: line.colored(t.textTertiary),
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            end: LedgerSpacing.s6,
+                          ),
+                          child: ledgerText(
+                            paceLabel!,
+                            style: line.medium.colored(t.pace),
+                          ),
                         ),
                       ),
-                  ],
+                    ],
+                  ),
+                  const SizedBox(height: LedgerSpacing.s2),
+                ],
+                LedgerWholeAspect(
+                  aspectRatio: _w / _h,
+                  child: Transform.flip(
+                    flipX: rtl,
+                    child: CustomPaint(painter: _GaugePainter(this, t)),
+                  ),
                 ),
+                if (startLabel != null ||
+                    endLabel != null ||
+                    budgetLabel != null) ...[
+                  const SizedBox(height: LedgerSpacing.s6),
+                  _LabelRow(
+                    mirrored: rtl,
+                    marks: [
+                      if (startLabel case final s?)
+                        (
+                          x: 0.0,
+                          shift: 0.0,
+                          child: ledgerText(
+                            s,
+                            style: line.colored(t.textTertiary),
+                          ),
+                        ),
+                      if (budgetLabel case final b?)
+                        (
+                          x: at,
+                          shift: -.5,
+                          child: ledgerText(
+                            b,
+                            style: line.colored(t.textPrimary),
+                          ),
+                        ),
+                      if (endLabel case final e?)
+                        (
+                          x: w,
+                          shift: -1.0,
+                          child: ledgerText(
+                            e,
+                            style: line.colored(t.textTertiary),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
               ],
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -460,6 +462,7 @@ class _StackPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
     const w = 600.0, h = 22.0;
     // The parts 2 apart on screen, in the drawing's own (stretched) units.
     final gap = LedgerSpacing.s2 * w / size.width;
@@ -607,37 +610,39 @@ class LedgerChartKey extends StatelessWidget {
   Widget _chart(BuildContext context) {
     final t = context.ledgerTheme;
     final words = t.meta.sized(11).line(16).tracked(0).colored(t.textTertiary);
-    return Wrap(
-      spacing: LedgerSpacing.s16,
-      runSpacing: LedgerSpacing.s6,
-      children: [
-        for (final e in entries)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: LedgerSpacing.s6,
-            children: [
-              CustomPaint(
-                size: switch (e.swatch) {
-                  LedgerKeySwatch.line ||
-                  LedgerKeySwatch.pace => const Size(18, 1.5),
-                  LedgerKeySwatch.bar => const Size(10, 10),
-                  LedgerKeySwatch.payday => const Size(8, 8),
-                  LedgerKeySwatch.tick ||
-                  LedgerKeySwatch.suggestion => const Size(2, 12),
-                  LedgerKeySwatch.spent ||
-                  LedgerKeySwatch.spentOver => const Size(14, 9),
-                  LedgerKeySwatch.barGreen => const Size(10, 10),
-                  LedgerKeySwatch.allocationInk ||
-                  LedgerKeySwatch.allocationGreen ||
-                  LedgerKeySwatch.allocationPale => const Size(12, 12),
-                },
-                painter: _SwatchPainter(e.swatch, t),
-              ),
-              // A label wider than the key's line wraps beside its swatch.
-              Flexible(child: Text(e.label, style: words)),
-            ],
-          ),
-      ],
+    return RawChartBounds(
+      child: Wrap(
+        spacing: LedgerSpacing.s16,
+        runSpacing: LedgerSpacing.s6,
+        children: [
+          for (final e in entries)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: LedgerSpacing.s6,
+              children: [
+                CustomPaint(
+                  size: switch (e.swatch) {
+                    LedgerKeySwatch.line ||
+                    LedgerKeySwatch.pace => const Size(18, 1.5),
+                    LedgerKeySwatch.bar => const Size(10, 10),
+                    LedgerKeySwatch.payday => const Size(8, 8),
+                    LedgerKeySwatch.tick ||
+                    LedgerKeySwatch.suggestion => const Size(2, 12),
+                    LedgerKeySwatch.spent ||
+                    LedgerKeySwatch.spentOver => const Size(14, 9),
+                    LedgerKeySwatch.barGreen => const Size(10, 10),
+                    LedgerKeySwatch.allocationInk ||
+                    LedgerKeySwatch.allocationGreen ||
+                    LedgerKeySwatch.allocationPale => const Size(12, 12),
+                  },
+                  painter: _SwatchPainter(e.swatch, t),
+                ),
+                // A label wider than the key's line wraps beside its swatch.
+                Flexible(child: Text(e.label, style: words)),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }
