@@ -364,7 +364,13 @@ class ComicBarList extends StatelessWidget {
   /// The names' column: 52 on a phone and 60 on a desktop unless you set it.
   final double? labelWidth;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    // The words' room is measured again when a font arrives.
+    listenable: PaintingBinding.instance.systemFonts,
+    builder: (context, _) => _bars(context),
+  );
+
+  Widget _bars(BuildContext context) {
     if (entries.isEmpty) return const SizedBox.shrink();
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.chartStyle], const {});
@@ -924,7 +930,13 @@ class ComicFlow extends StatelessWidget {
   /// Pixels per unit of amount, if you want them exact; else the largest stack is held near 165 tall.
   final double? perUnit;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    // The words' room is measured again when a font arrives.
+    listenable: PaintingBinding.instance.systemFonts,
+    builder: (context, _) => _flow(context),
+  );
+
+  Widget _flow(BuildContext context) {
     if (from.isEmpty) return const SizedBox.shrink();
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.chartStyle], const {});
@@ -1885,7 +1897,11 @@ class ComicPieChart extends StatelessWidget {
       semanticLabel: _name,
       cellBuilder: comicChartTableCell,
     ),
-    chart: (showTable) => _pie(context, showTable),
+    chart: (showTable) => ListenableBuilder(
+      // The words' room is measured again when a font arrives.
+      listenable: PaintingBinding.instance.systemFonts,
+      builder: (context, _) => _pie(context, showTable),
+    ),
   );
 
   Widget _pie(BuildContext context, VoidCallback showTable) {
@@ -2188,7 +2204,13 @@ class ComicSegments extends StatelessWidget {
       labels != null && i < labels!.length ? labels![i] : '${i + 1}';
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    // The words' room is measured again when a font arrives.
+    listenable: PaintingBinding.instance.systemFonts,
+    builder: (context, _) => _segments(context),
+  );
+
+  Widget _segments(BuildContext context) {
     if (amounts.isEmpty) return const SizedBox.shrink();
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.chartStyle], const {});

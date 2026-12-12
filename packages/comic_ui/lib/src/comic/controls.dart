@@ -816,7 +816,10 @@ class ComicIconButton extends StatelessWidget {
                               child: badge == null
                                   ? null
                                   : Text(
-                                      badge! > 99 ? '99+' : '$badge',
+                                      badge! > 99
+                                          ? '${RawWidgetsLocalizations.of(context).formatDecimal(99)}+'
+                                          : RawWidgetsLocalizations.of(context)
+                                                .formatDecimal(badge!),
                                       style: ComicTheme.of(context).type.label
                                           .merge(look.textStyle)
                                           .copyWith(color: c.onCaption),
