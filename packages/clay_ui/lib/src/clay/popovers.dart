@@ -887,6 +887,7 @@ class _TourCard extends StatelessWidget {
         // Next as Back appears before it.
         Wrap(
           alignment: WrapAlignment.end,
+          crossAxisAlignment: WrapCrossAlignment.center,
           spacing: ClaySpacing.small,
           runSpacing: ClaySpacing.small,
           children: [

@@ -63,6 +63,12 @@
 - `ClayHeatmap` names every second or third row where the reader's text is too large for them all, never one name over
   the next.
 - `ClayBadge` writes and reads its count in the reader's digits (١٢ in Arabic).
+- `ClayRulerPicker` numbers its long ticks only as close as the widest number allows, at every text size, so no two
+  numbers meet, and draws each one whole.
+- The label in a `ClayGauge` and a `ClayDialPicker` keeps its own size however long it is: it wraps onto a second line
+  or ends in an ellipsis.
+- A `ClayTag` label wider than its line ends in an ellipsis; it ran past the edge.
+- In `ClayTour`'s card Skip stands on Next's centre line at large text too.
 
 ## 5.1.0
 
