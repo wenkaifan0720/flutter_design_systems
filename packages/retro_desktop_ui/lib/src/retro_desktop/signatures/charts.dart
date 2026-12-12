@@ -631,7 +631,7 @@ class RetroDesktopMonthGrid extends StatelessWidget
               child: SizedBox(
                 height: height,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
                     RetroDesktopSpacing.s6,
                     RetroDesktopSpacing.s4,
                     RetroDesktopSpacing.s4 + RetroDesktopSpacing.px,
@@ -643,7 +643,11 @@ class RetroDesktopMonthGrid extends StatelessWidget
                     children: [
                       Transform.translate(
                         offset: Offset(
-                          marks?.overdue == true && !now ? -3 : 0,
+                          marks?.overdue != true || now
+                              ? 0
+                              : Directionality.of(context) == TextDirection.rtl
+                              ? 3
+                              : -3,
                           0,
                         ),
                         child: day,
@@ -668,8 +672,8 @@ class RetroDesktopMonthGrid extends StatelessWidget
                             ),
                             if (marks.icon != null)
                               Padding(
-                                padding: const EdgeInsets.only(
-                                  left: RetroDesktopSpacing.s2,
+                                padding: const EdgeInsetsDirectional.only(
+                                  start: RetroDesktopSpacing.s2,
                                 ),
                                 child: retroDesktopGlyph(
                                   marks.icon,
@@ -2685,7 +2689,7 @@ class RetroDesktopHatchBars extends StatelessWidget
     Widget chartOf(VoidCallback showTable) => RetroDesktopWell(
       style: style,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
+        padding: EdgeInsetsDirectional.fromSTEB(
           RetroDesktopSpacing.s8,
           12 + over,
           RetroDesktopSpacing.s10,

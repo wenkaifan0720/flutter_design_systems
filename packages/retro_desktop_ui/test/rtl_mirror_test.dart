@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawChart;
 
 import 'support.dart';
 import 'palettes.dart';
@@ -128,4 +129,52 @@ void main() {
       expect(rtlStart, moreOrLessEquals(ltrEnd, epsilon: 6));
     }, tags: const ['goldens']);
   }
+
+  testWidgets('a month\'s marks and a bar chart\'s plot mirror', (
+    tester,
+  ) async {
+    const mark = ValueKey('mark');
+    final parts = <(Widget, List<Finder>)>[
+      (
+        const RetroDesktopMonthGrid(
+          year: 2026,
+          month: 3,
+          days: {
+            11: RetroDesktopDayMarks(
+              remaining: 1,
+              overdue: true,
+              icon: SizedBox.square(key: mark, dimension: 11),
+            ),
+          },
+        ),
+        [find.text('11'), find.byKey(mark)],
+      ),
+      (
+        const RetroDesktopHatchBars(
+          values: [3, 5, 4],
+          max: 6,
+          axis: ['6', '3', '0'],
+          semanticLabel: 'Hours',
+        ),
+        [find.byType(RawChart), find.text('6')],
+      ),
+    ];
+    for (final (part, marks) in parts) {
+      // How far each mark stands from the side reading starts at.
+      final away = <List<double>>[];
+      for (final direction in TextDirection.values) {
+        await _pump(tester, part, direction);
+        final box = tester.getRect(find.byKey(_part));
+        away.add([
+          for (final found in marks)
+            direction == TextDirection.rtl
+                ? box.right - tester.getRect(found).right
+                : tester.getRect(found).left - box.left,
+        ]);
+      }
+      for (final (i, from) in away.first.indexed) {
+        expect(away.last[i], moreOrLessEquals(from, epsilon: 1));
+      }
+    }
+  });
 }

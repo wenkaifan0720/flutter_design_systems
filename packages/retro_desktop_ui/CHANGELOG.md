@@ -86,6 +86,7 @@
   markers of `RetroDesktopScaleBar` and `RetroDesktopSpanBar` stand inside the part.
 - On a touch screen in a web build, the hover the browser sends as a finger lifts (Flutter passes it on as a touch's
   hover, and no exit follows it) no longer moves or keeps a highlight: a menu's row taking the keys.
+- Right to left, a month's day marks and the bars' well keep their spacing on the mirrored side.
 
 ## 5.1.0
 
