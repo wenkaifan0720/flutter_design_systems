@@ -132,6 +132,9 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
   offstage and without tickers while shut.
 - A one-open accordion that keeps its open section (`collapsible: false`) no longer offers a screen reader
   Collapse on that section's header, which a press would not do.
+- `RawChart`, `RawPieChart` and `RawHeatmap` build again when a font arrives, as a `Text` does, so `yLabelGutter` and
+  a builder that measures its words take their new widths. On the web, where a font can arrive after the first frame,
+  a gutter kept the fallback font's width until the chart's next rebuild.
 
 ## 3.4.0
 

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -162,6 +163,26 @@ void main() {
     expect(d.plotArea.left, 8);
     expect(d.xTicks.first.label, 'Mon');
     expect(d.xTicks.first.position, greaterThan(d.xTicks.last.position));
+  });
+
+  testWidgets('a font that arrives late widens the gutter at once, as it does '
+      'a Text', (tester) async {
+    var widest = 30.0;
+    await tester.pumpWidget(_host(yLabelGutter: (ticks) => widest));
+    expect(_last!.plotArea.left, 8 + 30);
+
+    widest = 52;
+    await tester.pump();
+    expect(_last!.plotArea.left, 8 + 30);
+
+    // What the engine sends once a font has loaded.
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      'flutter/system',
+      const JSONMessageCodec().encodeMessage({'type': 'fontsChange'}),
+      (_) {},
+    );
+    await tester.pump();
+    expect(_last!.plotArea.left, 8 + 52);
   });
 
   testWidgets('left to right, the gutter stands at the left, as wide as '
