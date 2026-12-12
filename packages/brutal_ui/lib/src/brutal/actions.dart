@@ -127,26 +127,31 @@ class BrutalButtonGroup extends StatelessWidget {
               ),
               // Too wide for its room (at large text), the cells scroll inside
               // the frame.
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (i, item) in items.indexed) ...[
-                      if (i > 0)
-                        SizedBox(
-                          width: theme.borderWidth,
-                          child: ColoredBox(
-                            color:
-                                strip.side?.color ??
-                                strip.sideColor ??
-                                theme.ruleColor,
+              // No scrollbar over the cells, as over a strip of tabs.
+              child: ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context)
+                    .copyWith(scrollbars: false),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, item) in items.indexed) ...[
+                        if (i > 0)
+                          SizedBox(
+                            width: theme.borderWidth,
+                            child: ColoredBox(
+                              color:
+                                  strip.side?.color ??
+                                  strip.sideColor ??
+                                  theme.ruleColor,
+                            ),
                           ),
-                        ),
-                      _cell(context, theme, item, height, layers),
+                        _cell(context, theme, item, height, layers),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -369,21 +374,26 @@ class BrutalToggleGroup<T> extends StatelessWidget {
             minimumSize: Size.zero,
             // Too wide for its room (at large text), the cells scroll inside
             // the frame.
-            layoutBuilder: (context, items) => SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, item) in items.indexed) ...[
-                    if (i > 0)
-                      SizedBox(
-                        width: theme.borderWidth,
-                        child: ColoredBox(color: rule),
-                      ),
-                    item,
+            // No scrollbar over the cells, as over a strip of tabs.
+            layoutBuilder: (context, items) => ScrollConfiguration(
+              behavior: ScrollConfiguration.of(context)
+                  .copyWith(scrollbars: false),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, item) in items.indexed) ...[
+                      if (i > 0)
+                        SizedBox(
+                          width: theme.borderWidth,
+                          child: ColoredBox(color: rule),
+                        ),
+                      item,
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
             itemBuilder: (context, value, states) {

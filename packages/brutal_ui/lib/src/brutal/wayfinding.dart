@@ -923,35 +923,40 @@ class BrutalMenuBar extends StatelessWidget {
               final room = constraints.maxWidth;
               // Menus wider than the bar (large text on a phone) scroll
               // along it.
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth: room.isFinite ? room : 0,
-                  ),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    widthFactor: 1,
-                    child: CustomPaint(
-                      foregroundPainter: _EndRule(
-                        rule,
-                        theme.borderWidth,
-                        Directionality.of(context),
-                        room,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final (i, item) in items.indexed) ...[
-                            if (i > 0)
-                              SizedBox(
-                                width: theme.borderWidth,
-                                child: ColoredBox(color: rule),
-                              ),
-                            item,
+              // No scrollbar over the menus, as over a strip of tabs.
+              return ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context)
+                    .copyWith(scrollbars: false),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: room.isFinite ? room : 0,
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: 1,
+                      child: CustomPaint(
+                        foregroundPainter: _EndRule(
+                          rule,
+                          theme.borderWidth,
+                          Directionality.of(context),
+                          room,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final (i, item) in items.indexed) ...[
+                              if (i > 0)
+                                SizedBox(
+                                  width: theme.borderWidth,
+                                  child: ColoredBox(color: rule),
+                                ),
+                              item,
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ),

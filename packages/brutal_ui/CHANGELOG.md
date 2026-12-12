@@ -77,6 +77,10 @@
   browser fetches that script's font after the first frame, and a part that measures its words kept the width from
   before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
   again as the font arrives, once, and nothing is added to other frames.
+- On a desktop, a `BrutalButtonGroup`, `BrutalToggleGroup` or `BrutalMenuBar` longer than its room scrolls with no
+  scrollbar over its cells.
+- A `BrutalTabBar` that scrolls opens with the chosen tab in view, and keeps it there in a window made narrower; it
+  opened on the first tabs, the chosen one out of sight.
 
 ## 5.1.0
 
