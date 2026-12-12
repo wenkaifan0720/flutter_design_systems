@@ -65,15 +65,20 @@ const widths = args.widths.split(',').map(Number);
 
 // How long a control has to respond, and how long the app gets to settle after it does. Both count
 // frames as well as time: the app shows its answer in a frame, and a loaded machine can go a
-// second or two without one while the page itself still answers. A control is pressed once. Pressed
+// second or more without one while the page itself still answers. A control is pressed once. Pressed
 // again before the first answer showed, a toggle would be back where it was.
 const RESPONSE_MS = 1500;
 const RESPONSE_FRAMES = 30;
 const SETTLE_MS = 450;
 const PAUSE_FRAMES = 3;
-// How long the app has to load a screen, and the longest the page may go without drawing at all.
+// An answer that lasts a moment (a refresh's loading state) is never drawn when the frames stop for
+// longer than it lasts. Only after such a gap, and only once the frames are back and show nothing
+// changed, is the control pressed again, one time; the end of the run names every one.
+const HELD_MS = 200;
+// How long the app has to load a screen, with the page drawing; and how long the page may go
+// without drawing at all, which is the machine's doing and not the app's.
 const LOAD_MS = 90000;
-const STALL_MS = 60000;
+const STALL_MS = 300000;
 // A screen that repeats one control this often is a list; its first [SAMPLE] are clicked.
 const LIST_AT = 6;
 const SAMPLE = 2;
@@ -172,9 +177,13 @@ function readPrint() {
 // Runs in the page before the app: `stintWatch`, what the test waits on there.
 function installWatch(readPrint, stallMs) {
   let frames = 0;
+  let last = performance.now();
   let armed = null;
   const tick = () => {
     frames++;
+    const time = performance.now();
+    if (armed) armed.held = Math.max(armed.held, time - last);
+    last = time;
     if (armed && !armed.change) {
       const now = readPrint();
       if (now.print !== armed.from.print || (now.typing && !armed.from.typing)) armed.change = now;
@@ -202,13 +211,14 @@ function installWatch(readPrint, stallMs) {
     passed,
     // Before a press: what the screen reads now.
     arm() {
-      armed = {from: readPrint()};
+      armed = {from: readPrint(), held: 0};
     },
-    // After it: the first change since, or null when none came in that time and those frames.
+    // After it: the first change since, if one came in that time and those frames, and the longest
+    // the page went without a frame.
     async answer(ms, count) {
       const mine = armed;
       await passed(ms, count, () => !!mine.change);
-      return mine.change ? {typing: mine.change.typing} : null;
+      return {change: mine.change ? {typing: mine.change.typing} : null, held: Math.round(mine.held)};
     },
   };
 }
@@ -246,6 +256,7 @@ async function run(browser, edition, width) {
   });
   await context.addInitScript(`(${installWatch})(${readPrint}, ${STALL_MS})`);
   const page = await context.newPage();
+  page.setDefaultTimeout(STALL_MS);
   const results = [];
   const tested = new Set();
   const screensRead = new Set();
@@ -253,18 +264,26 @@ async function run(browser, edition, width) {
   // At least [ms], and enough frames for what is moving to have moved.
   const pause = ms => page.evaluate(([ms, count]) => stintWatch.passed(ms, count), [ms, PAUSE_FRAMES]);
 
+  // Asks [ready] until it says so, for [LOAD_MS] with the page drawing.
+  async function until(problem, ready) {
+    for (let waited = 0; !await ready(); waited += 250) {
+      if (waited >= LOAD_MS) throw new Error(problem);
+      await pause(250);
+    }
+  }
+
   async function open(screen) {
     const q = new URLSearchParams({stint: edition, page: screen, theme: 'day', dir: 'ltr', a11y: '1'});
     await page.goto(args.base + '?' + q, {waitUntil: 'domcontentloaded'});
-    await page.waitForFunction(() => {
+    await until('the screen did not load', () => page.evaluate(() => {
       const labels = [...document.querySelectorAll('flt-semantics')].map(e => e.getAttribute('aria-label') || '');
       return labels.length > 10 && !labels.some(l => /^Loading/.test(l));
-    }, null, {timeout: LOAD_MS});
+    }));
     // The task list can settle before its editor opens. Every English edition
     // exposes the editor's Title field once the requested record is present.
     if (screen === 'detail') {
-      await page.getByRole('textbox', {name: 'Title', exact: true}).first()
-        .waitFor({state: 'attached', timeout: LOAD_MS});
+      const title = page.getByRole('textbox', {name: 'Title', exact: true});
+      await until('the task did not open', () => title.count());
     }
     // Wait for the route and any controls beneath it to finish moving.
     return settle(6);
@@ -368,7 +387,15 @@ async function run(browser, edition, width) {
   }
 
   // Clicks [c] and waits for any change; returns the tree after it, or null when nothing changed.
-  async function respond(c, before) {
+  async function respond(c, before, entry) {
+    held = 0;
+    const after = await clicked(c, before);
+    if (after || held < HELD_MS || selected(c)) return after;
+    entry.again = held;
+    return clicked(c, await read());
+  }
+
+  async function clicked(c, before) {
     await arm();
     // A slider under its own field's input is reached the way a screen reader reaches it.
     if (!(c.role === 'slider' && c.underInput)) await press(c);
@@ -391,10 +418,14 @@ async function run(browser, edition, width) {
     return after;
   }
 
+  // The longest the page went without a frame after the last control was pressed.
+  let held = 0;
   const arm = () => page.evaluate(() => stintWatch.arm());
 
   async function changed(before, wait) {
-    const change = await page.evaluate(([ms, count]) => stintWatch.answer(ms, count), [wait, RESPONSE_FRAMES]);
+    const answer = await page.evaluate(([ms, count]) => stintWatch.answer(ms, count), [wait, RESPONSE_FRAMES]);
+    held = Math.max(held, answer.held);
+    const change = answer.change;
     if (!change) return null;
     await pause(SETTLE_MS);
     const after = await settle();
@@ -488,7 +519,7 @@ async function run(browser, edition, width) {
           }
         }
         const before = await read();
-        const after = await respond(c, before);
+        const after = await respond(c, before, entry);
         if (!after) {
           entry.result = selected(c) ? 'already selected' : 'failed';
           if (entry.result === 'failed') entry.detail = 'nothing changed when it was ' + (phone ? 'tapped' : 'clicked');
@@ -521,7 +552,7 @@ async function run(browser, edition, width) {
             const inner = fresh.find(v => v.role !== 'textbox') ?? fresh[0];
             if (inner) {
               const target = await reveal(inner, true);
-              const inside = !target.why && await respond(target, await read());
+              const inside = !target.why && await respond(target, await read(), entry);
               entry.inner = describe(inner);
               if (!inside) {
                 entry.result = 'failed';
@@ -760,5 +791,10 @@ await Promise.all(Array.from({length: Math.min(Number(args.jobs), jobs.length)},
 await browser.close();
 if (args.out) fs.writeFileSync(args.out, JSON.stringify(all, null, 1));
 const failures = all.filter(r => r.result === 'failed');
+const again = all.filter(r => r.again);
+if (again.length) {
+  console.log(`${again.length} pressed again, the frames having stopped when they were first pressed:`);
+  for (const r of again) console.log(`  ${r.edition} ${r.width} ${r.screen}: ${r.inner ?? r.control} (${r.again} ms, ${r.result})`);
+}
 console.log(`${all.length} controls, ${failures.length} failed`);
 process.exit(failures.length ? 1 : 0);
