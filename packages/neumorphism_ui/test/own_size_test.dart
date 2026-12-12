@@ -245,6 +245,8 @@ const _flows = <String, String>{
   'NeumorphicHeatmap':
       'the grid fills its width in square cells, the key painted to its size',
   'NeumorphicScatterChart': 'fills the plot width at its own height, each key mark painted to its size',
+  'NeumorphicAxisLabels':
+      'words across the width of its row, each in its sample\'s share',
 };
 
 // A part drawn through its own RenderObject shows none of these, so it adds its private widget's name.
