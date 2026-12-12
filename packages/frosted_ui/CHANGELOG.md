@@ -113,6 +113,7 @@
 - `FrostedHeatmap` names every second or third row where the reader's text is too large for them all, never one name
   over the next.
 - `FrostedBadge` writes and reads its count in the reader's digits (١٢ in Arabic).
+- On a desktop, a `FrostedTabBar` longer than its room draws no scrollbar over its labels.
 
 ## 5.1.0
 
