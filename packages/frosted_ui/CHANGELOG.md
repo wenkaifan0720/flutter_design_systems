@@ -134,6 +134,9 @@
   before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
   again as the font arrives, once, and nothing is added to other frames.
 - On a desktop, a `FrostedTabBar` longer than its room draws no scrollbar over its labels.
+- The buttons at the foot of a dialog, a sheet or a date picker stand side by side again as soon as they fit: in a
+  window made wider, at smaller text, with a shorter label. Once stacked they stayed stacked, and each change between
+  the two showed one frame of the new layout with the old one's lettering.
 
 ## 5.1.0
 
