@@ -514,4 +514,75 @@ void main() {
       },
     );
   });
+
+  testWidgets('a field and a group grow with what they hold', (tester) async {
+    await tester.runAsync(frostedLoadFonts);
+    final row = GlobalKey<_GrowsState>();
+    final words = TextEditingController();
+    addTearDown(words.dispose);
+    for (final reader in _Reader.values) {
+      words.clear();
+      await _show(
+        tester,
+        FrostedSettingsGroup(
+          children: [
+            FrostedTextField(
+              labelText: reader.title,
+              controller: words,
+              maxLines: null,
+            ),
+            _Grows(const Size(40, 20), key: row),
+          ],
+        ),
+        reader: reader,
+      );
+      final field = find.byType(FrostedTextField);
+      final group = find.byType(FrostedSettingsGroup);
+      final fieldFirst = tester.getSize(field).height;
+      final first = tester.getSize(group).height;
+
+      words.text = 'a\nb\nc\nd';
+      await _grow(tester, row, const Size(40, 90));
+      expect(tester.takeException(), isNull);
+      final more = tester.getSize(field).height - fieldFirst;
+      expect(more, greaterThan(30));
+      expect(tester.getSize(group).height, closeTo(first + more + 70, .1));
+
+      words.clear();
+      await _grow(tester, row, const Size(40, 20));
+      expect(tester.getSize(group).height, closeTo(first, .1));
+    }
+  });
+}
+
+/// Contents that change their own size, as a fold or a growing field does:
+/// nothing round them is built again.
+class _Grows extends StatefulWidget {
+  const _Grows(this.from, {super.key});
+
+  final Size from;
+
+  @override
+  State<_Grows> createState() => _GrowsState();
+}
+
+class _GrowsState extends State<_Grows> {
+  late Size _size = widget.from;
+
+  void to(Size size) => setState(() => _size = size);
+
+  @override
+  Widget build(BuildContext context) => SizedBox.fromSize(size: _size);
+}
+
+/// Has the contents under [key] take [size] by their own state.
+Future<void> _grow(
+  WidgetTester tester,
+  GlobalKey<_GrowsState> key,
+  Size size,
+) async {
+  key.currentState!.to(size);
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 120));
+  }
 }
