@@ -429,7 +429,13 @@ class _Cartesian extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    // The axes' room is measured again when a font arrives.
+    listenable: PaintingBinding.instance.systemFonts,
+    builder: (context, _) => _cartesian(context),
+  );
+
+  Widget _cartesian(BuildContext context) {
     final t = context.civicTheme;
     final text = context.civicText;
     final so = RawStyleOf([style, t.chartStyle], const {});

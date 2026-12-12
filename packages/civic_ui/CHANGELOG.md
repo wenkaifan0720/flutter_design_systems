@@ -57,6 +57,10 @@
   fold.
 - New `civicChartFocusRing` in `civic_parts.dart`: a custom chart's painter edges the focused mark in ink with the
   yellow ring outside it, as the look's charts do.
+- `CivicHeatmap` names every second or third row where the reader's text is too large for them all, and
+  `CivicScatter`'s lowest value stays clear of the names under it at large text.
+- A chart measures its words again when a font arrives, so on the web the names beside its scale stay inside the card
+  from the first load.
 
 ## 5.1.0
 
