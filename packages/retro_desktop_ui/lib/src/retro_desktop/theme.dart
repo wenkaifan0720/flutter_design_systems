@@ -2226,7 +2226,8 @@ RetroDesktopThemeData retroDesktopThemeWith(
   required RetroDesktopMotion motion,
 }) => theme.copyWith(motion: motion);
 
-class _RetroDesktopScope extends InheritedTheme {
+class _RetroDesktopScope extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _RetroDesktopScope({required this.data, required super.child});
   final RetroDesktopThemeData data;
   @override

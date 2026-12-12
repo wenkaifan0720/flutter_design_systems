@@ -435,6 +435,14 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
       widget.controller?._row = this;
       widget.controller?._set(_open);
     }
+    // A row at rest open stays as far open as its actions are wide: they widen
+    // with the reader's text size, or with a font that arrives.
+    if (_open &&
+        !_dragging &&
+        !_offset.isAnimating &&
+        oldWidget.actionExtent != widget.actionExtent) {
+      _offset.value = _offset.value > 0 ? _rest(true) : -_rest(false);
+    }
   }
 
   void _scrolled() {

@@ -13,6 +13,11 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
   `RawDisclosure` under it joins, one that keeps its own state too, so a design system's disclosures in a group get
   the arrows from a `RawAccordion` round them. Each move is a `RawRovingFocusIntent` an `Actions` round the
   accordion overrides.
+- `RawRebuildWhenSystemFontsChangeMixin`: mixed into a design system's theme scope (an `InheritedTheme`, any
+  `InheritedWidget`), what reads the theme builds again when a font arrives and everything under it lays out again, so
+  every part that measures its words takes their width in that font. One line on the theme instead of a listener in each
+  part; once for each change of the fonts and nothing between. The widgets' counterpart of Flutter's
+  `RelayoutWhenSystemFontsChangeMixin`.
 - `RawDisclosure.headingLevel`: the header's level as a heading (1 to 6), as the page's outline places it; on the
   web, the `<h3>` round each header's button.
 - `RawCheckboxGroup`: a set of checkboxes over options, any number checked, controlled or not, with a parent
@@ -138,6 +143,11 @@ and let a tap through, and an accordion answers the arrow keys. Nothing breaks.
 - `RawChart`, `RawPieChart` and `RawHeatmap` build again when a font arrives, as a `Text` does, so `yLabelGutter` and
   a builder that measures its words take their new widths. On the web, where a font can arrive after the first frame,
   a gutter kept the fallback font's width until the chart's next rebuild.
+- What sizes itself to its text (an `IntrinsicWidth` round a menu, a table's column, an `IntrinsicHeight` round a row)
+  kept the old font's size when a font arrived after the first frame, and a rebuild didn't cure it: Flutter keeps the
+  measure (flutter/flutter#195134). Under a theme with `RawRebuildWhenSystemFontsChangeMixin` it takes the new size.
+- A `RawSwipeActions` row standing open kept its place when `actionExtent` changed under it (larger text, a font that
+  arrives), so its actions were cut short or left a gap. It now moves with them.
 - `RawLitEdge(inside: false)` drew its rim inside the outline on the web (CanvasKit and skwasm), over the part itself:
   the clip that keeps it outside came back without its hole. It is now one even-odd path, cut on every renderer. Every
   release since 2.0.0 had this fault.

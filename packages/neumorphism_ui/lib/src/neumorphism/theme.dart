@@ -2953,7 +2953,8 @@ class NeumorphicTheme extends StatelessWidget {
 
 /// The theme's data in scope, carried into a route pushed elsewhere ([InheritedTheme.capture]), as Material's
 /// `_InheritedTheme` carries `Theme`'s.
-class _InheritedNeumorphicTheme extends InheritedTheme {
+class _InheritedNeumorphicTheme extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _InheritedNeumorphicTheme({
     required this.theme,
     required this.windowed,

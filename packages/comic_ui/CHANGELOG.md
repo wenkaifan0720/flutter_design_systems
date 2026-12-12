@@ -78,6 +78,10 @@
 - The label in a `ComicGauge` and a `ComicDialPicker` keeps its own size however long it is: it wraps onto a second
   line or ends in an ellipsis.
 - In a right-to-left language the indent of a quiet `ComicKvRow` mirrors.
+- Text in a script the package doesn't bundle (Arabic, Japanese) lays out right on the first load on the web. The
+  browser fetches that script's font after the first frame, and a part that measures its words kept the width from
+  before it came, so a tab or a segment could cut or break them until something rebuilt it. Every part now measures
+  again as the font arrives, once, and nothing is added to other frames.
 
 ## 5.1.0
 

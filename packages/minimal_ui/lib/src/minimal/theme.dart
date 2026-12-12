@@ -1867,7 +1867,8 @@ class MinimalThemeData with Diagnosticable {
   }
 }
 
-class _MinimalScope extends InheritedTheme {
+class _MinimalScope extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _MinimalScope({
     required this.data,
     required this.dark,

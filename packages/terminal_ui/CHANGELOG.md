@@ -97,6 +97,9 @@
 - `TermPane`'s frame closes at the foot of its box; with content that was no whole number of lines tall it stopped
   short of it.
 - `TermSectionHeader`'s `trailing` words take up to half the line and end in an ellipsis; long ones ran past the edge.
+- Text in a script the package doesn't bundle (Arabic, Japanese) lays out right on the first load on the web: what takes
+  its size from its text (a table's column, a box as wide as its words) follows the font that arrives after the first
+  frame, as the cell grid already did.
 
 ## 5.1.0
 

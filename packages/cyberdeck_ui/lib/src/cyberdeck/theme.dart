@@ -2901,7 +2901,8 @@ class CyberdeckTheme extends StatelessWidget {
   }
 }
 
-class _InheritedCyberdeckTheme extends InheritedTheme {
+class _InheritedCyberdeckTheme extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _InheritedCyberdeckTheme({required this.theme, required super.child});
 
   final CyberdeckTheme theme;

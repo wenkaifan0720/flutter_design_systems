@@ -78,6 +78,7 @@ export 'src/split_view.dart';
 export 'src/stat.dart';
 export 'src/style.dart';
 export 'src/swipe_actions.dart';
+export 'src/system_fonts.dart';
 export 'src/tabs.dart';
 export 'src/tag_input.dart';
 export 'src/tap_target.dart';

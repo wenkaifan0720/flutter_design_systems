@@ -1475,7 +1475,8 @@ class PixelTheme extends StatelessWidget {
   }
 }
 
-class _PixelThemeScope extends InheritedWidget {
+class _PixelThemeScope extends InheritedWidget
+    with RawRebuildWhenSystemFontsChangeMixin {
   const _PixelThemeScope({
     required this.resolved,
     required this.scale,

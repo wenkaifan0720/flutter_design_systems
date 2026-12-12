@@ -1090,19 +1090,12 @@ class RetroDesktopTable extends StatelessWidget implements RetroDesktopFlush {
   /// end. Pass the figure formatted, with its currency.
   final (String, String)? due;
 
-  // Measured again when a font arrives: on the web a script's fallback font loads after the first frame, and a head
-  // measured without it ("עותקים", Copies) was cut to an ellipsis once it drew.
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
     context,
     component: RetroDesktopTheme.of(context).tableTheme,
     style: style,
-    child: _bare(context),
-  );
-
-  Widget _bare(BuildContext context) => ListenableBuilder(
-    listenable: PaintingBinding.instance.systemFonts,
-    builder: (context, _) => _build(context),
+    child: Builder(builder: _build),
   );
 
   Widget _build(BuildContext context) {
