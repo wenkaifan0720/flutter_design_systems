@@ -215,7 +215,7 @@ class HologramScrim extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FadeTransition(
-    opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+    opacity: animation.drive(CurveTween(curve: Curves.easeOut)),
     child: ColoredBox(
       color: theme.colors.room.withValues(alpha: theme.isNight ? 0.72 : 0.6),
       child: const SizedBox.expand(),

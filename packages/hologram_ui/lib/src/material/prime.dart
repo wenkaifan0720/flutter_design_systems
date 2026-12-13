@@ -1,0 +1,141 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+
+/// The check box's tick, [t] of its length drawn, in a box [s] wide. Not
+/// exported.
+Path hologramTickPath(double s, double t) {
+  final a = Offset(s * 0.27, s * 0.52);
+  final b = Offset(s * 0.43, s * 0.68);
+  final e = Offset(s * 0.74, s * 0.34);
+  final first = (a - b).distance;
+  final second = (e - b).distance;
+  final along = (first + second) * t;
+  final path = Path()..moveTo(a.dx, a.dy);
+  if (along <= first) {
+    final p = Offset.lerp(a, b, along / first)!;
+    path.lineTo(p.dx, p.dy);
+  } else {
+    final p = Offset.lerp(b, e, (along - first) / second)!;
+    path
+      ..lineTo(b.dx, b.dy)
+      ..lineTo(p.dx, p.dy);
+  }
+  return path;
+}
+
+/// The tick's and the dash's stroke in a box [s] wide. Not exported.
+Paint hologramTickPaint(double s, Color color) => Paint()
+  ..color = color
+  ..style = PaintingStyle.stroke
+  ..strokeWidth = s * 0.1 + 0.4
+  ..strokeCap = StrokeCap.round
+  ..strokeJoin = StrokeJoin.round;
+
+/// Draws, once, every plain shape the parts paint besides the light: a
+/// browser compiles a program for each kind of draw the first time it meets
+/// it, and a first touch that meets one waits for it. At the device's
+/// [scale], as the parts draw them. Not exported.
+void hologramPrimeShapes(
+  ui.Canvas canvas,
+  double scale, {
+  Color ink = const Color(0x80FFFFFF),
+}) {
+  canvas
+    ..save()
+    ..scale(scale);
+  // Rules, scrims and blanks: plain rects, on and off the pixel grid.
+  canvas
+    ..drawRect(const Rect.fromLTWH(0, 0, 40, 1), Paint()..color = ink)
+    ..drawRect(
+      const Rect.fromLTWH(0, 2, 40, 6),
+      Paint()
+        ..color = ink
+        ..isAntiAlias = false,
+    )
+    ..drawRect(const Rect.fromLTWH(0.3, 9.3, 20.4, 3.4), Paint()..color = ink)
+    // Carets, stand-ins and rounded boxes.
+    ..drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(0.5, 14.5, 30, 10),
+        const Radius.circular(3),
+      ),
+      Paint()..color = ink,
+    )
+    ..drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(1.5, 14.5, 2, 18),
+        const Radius.circular(1),
+      ),
+      Paint()..color = ink,
+    )
+    // Dots.
+    ..drawCircle(const Offset(36, 20), 4, Paint()..color = ink)
+    ..drawCircle(const Offset(36, 30), 2.5, Paint()..color = ink);
+  // The tick as it checks and unchecks, and the dash.
+  for (final t in const [0.2, 0.45, 0.7, 1.0]) {
+    canvas
+      ..save()
+      ..translate(0, 26 + t * 4)
+      ..drawPath(hologramTickPath(20, t), hologramTickPaint(20, ink))
+      ..restore();
+  }
+  canvas
+    ..drawLine(
+      const Offset(4, 38),
+      const Offset(14, 38),
+      hologramTickPaint(20, ink),
+    )
+    // Larger rounded boxes, round and elliptical, filled and stroked.
+    ..drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(0, 0, 120, 48),
+        const Radius.circular(14),
+      ),
+      Paint()..color = ink,
+    )
+    ..drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(0, 0, 6, 60),
+        const Radius.elliptical(3, 6),
+      ),
+      Paint()..color = ink,
+    )
+    ..drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(0.5, 0.5, 60, 24),
+        const Radius.circular(8),
+      ),
+      Paint()
+        ..color = ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    )
+    // A scrim: the whole canvas, directly and in a translucent layer.
+    ..drawPaint(Paint()..color = ink)
+    ..saveLayer(null, Paint()..color = const Color(0x80000000))
+    ..drawRect(const Rect.fromLTWH(0, 0, 400, 400), Paint()..color = ink)
+    ..restore()
+    ..restore();
+}
+
+/// Paints [hologramPrimeShapes] at the canvas's own scale, in [color]. A
+/// browser keeps a separate program for drawing on screen and for drawing
+/// into an image, so the host paints this once on screen in its first frame,
+/// over everything (a draw under the full-screen room is dropped unseen), in
+/// the room's colour at the faintest alpha. Not exported.
+class HologramShapePrimer extends CustomPainter {
+  /// The primer in [color].
+  const HologramShapePrimer(this.color);
+
+  /// The colour it paints in.
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      hologramPrimeShapes(canvas, 1, ink: color);
+
+  @override
+  bool shouldRepaint(HologramShapePrimer oldDelegate) =>
+      oldDelegate.color != color;
+}

@@ -113,8 +113,12 @@ void main() {
   float built = buildDir > 0.0 ? smoothstep(front - 1.0, front + 1.0, p.y)
                                : 1.0 - smoothstep(front - 1.0, front + 1.0, p.y);
   if (build >= 0.999) built = 1.0;
+  // The front is as wide as the shape is at its height, rounded corners and
+  // all, so near the end it never pokes past them.
+  float dF = sdRR(vec2(p.x, clamp(front, top, bot)) - c, hb, r);
   float frontLine = build < 0.999
-      ? hx * exp(-abs(p.y - front) / 0.9) * (0.6 + 0.4 * build) : 0.0;
+      ? (1.0 - smoothstep(-1.0, 0.5, dF)) * exp(-abs(p.y - front) / 0.9) * (0.6 + 0.4 * build)
+      : 0.0;
 
   // Scan raster, interference banding, a rare dropped row, and the rise: light
   // brightest at the base, about 40% dimmer at the top.
@@ -141,9 +145,12 @@ void main() {
   float by = bot + (coneK > 0.0 ? 9.0 : 3.0);
   float base = baseK * (1.0 - smoothstep(sx - 2.0, sx + 1.0, ax)) * exp(-abs(p.y - by) / 0.6);
   base += baseK * 0.25 * (1.0 - smoothstep(sx, sx + 8.0, ax)) * exp(-abs(p.y - by) / 3.0);
+  // A surface building down from its top line has its emitter there: the
+  // base under it shows only once it is whole.
+  if (buildDir < 0.0) base *= smoothstep(0.85, 1.0, build);
   float gap2 = step(bot, p.y) * step(p.y, by);
   float cone = coneK * 0.16 * gap2 * (1.0 - smoothstep(sx, sx + (by - p.y) * 0.8 + 1.0, ax))
-      * ((p.y - bot) / max(by - bot, 1.0));
+      * ((p.y - bot) / max(by - bot, 1.0)) * (buildDir < 0.0 ? smoothstep(0.85, 1.0, build) : 1.0);
 
   float sw = sideW(p);
   float rastB = 1.0 - min(raster * (1.0 + 0.35 * beam), 0.95) * (1.0 - lit);

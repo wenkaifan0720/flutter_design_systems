@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
+import '../material/prime.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -214,12 +215,7 @@ class _MarkPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (t <= 0) return;
     final s = size.width;
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = s * 0.1 + 0.4
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
+    final paint = hologramTickPaint(s, color);
     if (mixed) {
       final w = s * 0.28 * t;
       canvas.drawLine(
@@ -230,23 +226,7 @@ class _MarkPainter extends CustomPainter {
       return;
     }
     // The tick, drawn along its length as it checks.
-    final a = Offset(s * 0.27, s * 0.52);
-    final b = Offset(s * 0.43, s * 0.68);
-    final e = Offset(s * 0.74, s * 0.34);
-    final first = (a - b).distance;
-    final second = (e - b).distance;
-    final along = (first + second) * t;
-    final path = Path()..moveTo(a.dx, a.dy);
-    if (along <= first) {
-      final p = Offset.lerp(a, b, along / first)!;
-      path.lineTo(p.dx, p.dy);
-    } else {
-      final p = Offset.lerp(b, e, (along - first) / second)!;
-      path
-        ..lineTo(b.dx, b.dy)
-        ..lineTo(p.dx, p.dy);
-    }
-    canvas.drawPath(path, paint);
+    canvas.drawPath(hologramTickPath(s, t), paint);
   }
 
   @override

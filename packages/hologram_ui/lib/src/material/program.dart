@@ -1,9 +1,12 @@
 import 'dart:async';
+
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+
+import 'prime.dart';
 
 /// Hologram's one shader program: loading it, and building its pipeline
 /// before anything needs it.
@@ -116,8 +119,13 @@ abstract final class HologramProgram {
         u[15] = 1; // the day branch
         shader.setFloat(15, 1);
         canvas.drawRect(const Rect.fromLTWH(0, 0, 16, 16), paint);
+        // And every plain shape the parts draw, at the device's scale.
+        final scale =
+            ui.PlatformDispatcher.instance.implicitView?.devicePixelRatio ?? 1;
+        hologramPrimeShapes(canvas, scale);
         final pic = rec.endRecording();
-        final img = pic.toImageSync(16, 16);
+        final side = (44 * scale).ceil();
+        final img = pic.toImageSync(side, side);
         await img.toByteData(); // Skwasm rasterises only what is read
         img.dispose();
         pic.dispose();

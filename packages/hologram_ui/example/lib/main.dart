@@ -5,7 +5,7 @@ import 'gallery.dart';
 
 void main() {
   // `?slow=10` slows every animation, to look at a moment mid-way.
-  final slow = double.tryParse(Uri.base.queryParameters['slow'] ?? '');
+  final slow = double.tryParse(galleryQuery['slow'] ?? '');
   if (slow != null && slow > 0) timeDilation = slow;
   runApp(const HologramGalleryApp());
 }

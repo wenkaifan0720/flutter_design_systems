@@ -1,4 +1,8 @@
 import 'dart:math' as math;
+// The render object's fields sit behind public setters that repaint, so its
+// constructor assigns them rather than taking initializing formals.
+// ignore_for_file: prefer_initializing_formals
+
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -246,9 +250,15 @@ class _HologramSurfaceState extends State<HologramSurface>
           drop: _drop.isAnimating ? 0.75 : 0,
           dropRow: _dropRow,
           textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
-          child: b >= 0.999 || child == null
+          // A surface that builds keeps its clip once built (clipping
+          // nothing), so its content is never rebuilt when the build ends.
+          child: build == null || child == null
               ? child
-              : ClipRect(clipper: _Reveal(b, widget.buildDown), child: child),
+              : ClipRect(
+                  clipper: b >= 0.999 ? null : _Reveal(b, widget.buildDown),
+                  clipBehavior: b >= 0.999 ? Clip.none : Clip.hardEdge,
+                  child: child,
+                ),
         );
       },
     );
@@ -267,7 +277,8 @@ class _Reveal extends CustomClipper<Rect> {
 
   @override
   Rect getClip(Size size) {
-    final h = size.height * math.min(1, t * 1.05);
+    // The same front the shader draws, so no word shows past it.
+    final h = size.height * t.clamp(0.0, 1.0);
     return down
         ? Rect.fromLTRB(-_reach, -_reach, size.width + _reach, h)
         : Rect.fromLTRB(
@@ -372,9 +383,8 @@ class RenderHologramSurface extends RenderProxyBox {
     required HologramLight light,
     double devicePixelRatio = 1,
     RenderBox? child,
-  }) : _light = light, // ignore: prefer_initializing_formals, public names.
-       _devicePixelRatio =
-           devicePixelRatio, // ignore: prefer_initializing_formals
+  }) : _light = light,
+       _devicePixelRatio = devicePixelRatio,
        super(child);
 
   /// The light.

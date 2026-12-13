@@ -1,0 +1,70 @@
+# hologram_ui
+
+Flutter controls drawn as projected light: every surface is a pane of light raised from an emitter line, with a thin
+lit edge, a soft bloom that fades past its shape, faint raster lines and, at full projection, a cone of light under it
+and a little instability. Words stay crisp on top. Night is the native room; day is a lit studio with the same light.
+
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram/) · [Try it in
+Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hologram) · [API
+reference](https://pub.dev/documentation/hologram_ui/latest/)
+
+## Install
+
+```sh
+flutter pub add hologram_ui
+```
+
+Sora and Lucide's icons come with the package.
+
+## A first app
+
+```dart
+import 'package:hologram_ui/hologram_ui.dart';
+
+void main() => runApp(
+  HologramApp(
+    title: 'Hello',
+    theme: HologramThemeData.day(),
+    darkTheme: HologramThemeData.night(),
+    home: Builder(
+      builder: (context) => Center(
+        child: HologramButton.primary(
+          onPressed: () => showHologramToast(context, const Text('Saved')),
+          child: const Text('Save'),
+        ),
+      ),
+    ),
+  ),
+);
+```
+
+## Effects
+
+`HologramEffects` has five dials, each 1 at the default (Calm): `raster`, `bloom`, `rise`, `instability` and `depth`.
+`HologramEffects.fullProjection` turns them up (denser raster bands, a wider bloom, a cone of light under raised panels,
+a jitter on error and a dropout on press, more parallax); `HologramEffects.plain` turns them down to a flat panel with a
+lit edge. Reduce Motion stops every motion, and at rest nothing draws a frame.
+
+```dart
+HologramApp(effects: HologramEffects.fullProjection, home: ...)
+```
+
+## Your own light
+
+One default palette, cyan by night and by day. A hue and a chroma of your own give a whole palette that still reads:
+
+```dart
+HologramThemeData.night(hue: 150, chroma: 0.12)
+```
+
+## On the web
+
+The light is one fragment shader. `HologramApp` compiles it before the first frame, so a first press never waits for
+it. Safari runs the WebAssembly build (Skwasm) only when the app's `web/flutter_bootstrap.js` allows WebKit; the
+example's does:
+
+```js
+_flutter.loader.load({
+  config: { wasmAllowList: { blink: true, webkit: true, gecko: false, unknown: false } },
+});
+```

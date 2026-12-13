@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'material/prime.dart';
 import 'material/program.dart';
 import 'parts/toast.dart';
 import 'theme/effects.dart';
@@ -67,10 +68,22 @@ class HologramHost extends StatefulWidget {
 class _HologramHostState extends State<HologramHost> {
   final ValueNotifier<Offset> _pointer = ValueNotifier(Offset.zero);
 
+  // On the web, the first frame also paints every plain shape once, in the
+  // room's colour at the faintest alpha, so the browser has their programs
+  // before a touch.
+  bool _priming = hologramHoldsFirstFrame;
+
   @override
   void initState() {
     super.initState();
     holdFirstFrameForHologram();
+    if (_priming) {
+      // Once a frame with it has been drawn (the first is held for the
+      // warm-up, and a held frame is never drawn).
+      WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) {
+        if (mounted) setState(() => _priming = false);
+      });
+    }
   }
 
   @override
@@ -93,14 +106,19 @@ class _HologramHostState extends State<HologramHost> {
       child: Builder(
         builder: (context) {
           final theme = HologramTheme.of(context);
-          return ColoredBox(
-            color: theme.colors.room,
-            child: Listener(
-              behavior: HitTestBehavior.translucent,
-              onPointerHover: (e) => _track(context, e.position, e.kind),
-              child: HologramDepth(
-                pointer: _pointer,
-                child: HologramToaster(child: widget.child),
+          return CustomPaint(
+            foregroundPainter: _priming
+                ? HologramShapePrimer(theme.colors.room.withAlpha(1))
+                : null,
+            child: ColoredBox(
+              color: theme.colors.room,
+              child: Listener(
+                behavior: HitTestBehavior.translucent,
+                onPointerHover: (e) => _track(context, e.position, e.kind),
+                child: HologramDepth(
+                  pointer: _pointer,
+                  child: HologramToaster(child: widget.child),
+                ),
               ),
             ),
           );
@@ -456,11 +474,12 @@ class HologramPageRoute<T> extends PageRoute<T> {
     final mode = RawMotionScope.of(context);
     if (mode == RawMotionMode.off) return child;
     final room = HologramTheme.of(context).colors.room;
-    final fade = CurvedAnimation(
-      parent: animation,
-      curve: mode == RawMotionMode.reduced
-          ? Curves.linear
-          : const Interval(0.15, 1, curve: Curves.easeOutCubic),
+    final fade = animation.drive(
+      CurveTween(
+        curve: mode == RawMotionMode.reduced
+            ? Curves.linear
+            : const Interval(0.15, 1, curve: Curves.easeOutCubic),
+      ),
     );
     var page = child;
     if (mode == RawMotionMode.full) {
