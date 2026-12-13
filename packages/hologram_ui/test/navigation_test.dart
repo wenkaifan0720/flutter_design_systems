@@ -373,6 +373,17 @@ void main() {
       tester.getSemantics(find.bySemanticsLabel('Library')),
       isSemantics(label: 'Library', isLink: true),
     );
+    // A way back is in the light, as a link is; the page in strong ink.
+    final theme = HologramTheme.of(tester.element(find.text('Birds')));
+    TextStyle look(String words) =>
+        tester.renderObject<RenderParagraph>(find.text(words)).text.style!;
+    expect(look('Guides').color, theme.colors.light);
+    expect(look('Birds').color, theme.colors.ink);
+    expect(look('Birds').fontWeight, theme.textTheme.bodyStrong.fontWeight);
+    expect(
+      look('Guides').fontWeight,
+      isNot(theme.textTheme.bodyStrong.fontWeight),
+    );
     handle.dispose();
   });
 
@@ -516,6 +527,23 @@ void main() {
     await pumpHost(tester, const HologramPageDots(pageCount: 3, page: 0));
     expect(find.bySemanticsLabel('1 of 3'), findsOneWidget);
     expect(find.bySemanticsLabel('2 of 3'), findsNothing);
+    // The other pages' points keep a rim by night as by day.
+    for (final brightness in Brightness.values) {
+      await tester.pumpWidget(
+        host(
+          brightness: brightness,
+          const HologramPageDots(pageCount: 3, page: 0),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final rest = tester
+          .widgetList<HologramSurface>(find.byType(HologramSurface))
+          .where((s) => s.light != null);
+      expect(rest, hasLength(2));
+      for (final s in rest) {
+        expect(s.light!.edge, greaterThan(0));
+      }
+    }
     handle.dispose();
   });
 

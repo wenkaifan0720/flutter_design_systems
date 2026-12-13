@@ -16,27 +16,25 @@ class _SwitchDestinationState extends State<SwitchDestination> {
   int selected = 0;
 
   @override
-  // The sidebar takes a quarter of a desktop window; in a narrow one the
-  // places stand in the rail.
+  // The drawer: the rail extended into a sidebar of named places, on a
+  // phone as on a desktop.
   Widget build(BuildContext context) => SizedBox(
     height: 280,
-    child: LayoutBuilder(
-      builder: (context, constraints) => Row(
-        children: [
-          HologramNavigationRail(
-            extended: constraints.maxWidth >= 600,
-            header: const Text('Workspace'),
-            destinations: destinations,
-            selectedIndex: selected,
-            onDestinationSelected: (next) => setState(() => selected = next),
+    child: Row(
+      children: [
+        HologramNavigationRail(
+          extended: true,
+          header: const Text('Workspace'),
+          destinations: destinations,
+          selectedIndex: selected,
+          onDestinationSelected: (next) => setState(() => selected = next),
+        ),
+        Expanded(
+          child: Center(
+            child: Text(selected == 0 ? 'Home page' : 'Search page'),
           ),
-          Expanded(
-            child: Center(
-              child: Text(selected == 0 ? 'Home page' : 'Search page'),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }

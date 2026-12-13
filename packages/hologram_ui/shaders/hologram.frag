@@ -130,7 +130,7 @@ void main() {
 
   // Keyboard focus: the projector locks on, an emitter bar under the part and
   // light rising into it.
-  float hw = max(hb.x * 0.42, min(hb.x, 10.0));
+  float hw = max(hb.x * 0.6, min(hb.x, 10.0));
   float ey = bot + 4.0;
   float emit = beam * (1.0 - smoothstep(hw - 3.0, hw, ax)) * exp(-abs(p.y - ey) / 0.75);
   float emitHalo = beam * 0.3 * (1.0 - smoothstep(hw, hw + 12.0, ax)) * exp(-abs(p.y - ey) / 4.0);
@@ -226,7 +226,7 @@ void main() {
     // its haze rising into the part, so it reads as light, not a shadow.
     float span = beam * (1.0 - smoothstep(hw - 3.0, hw, ax));
     float ty = abs(p.y - ey);
-    float tube = clamp(span * (1.0 - smoothstep(1.5, 2.5, ty)), 0.0, 1.0);
+    float tube = clamp(span * (1.0 - smoothstep(2.0, 3.0, ty)), 0.0, 1.0);
     float core = span * 0.85 * exp(-ty / 0.4);
     float lines = clamp(edge * built * (1.0 + 0.6 * pulse) + core + base + frontLine, 0.0, 1.0);
     float rim = clamp(edgeK * sw * built * 0.75 * exp(-max(d, 0.0) / 1.3)

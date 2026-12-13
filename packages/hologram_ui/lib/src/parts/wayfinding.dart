@@ -80,9 +80,14 @@ class HologramBreadcrumb extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                           onPressed: crumb.onPressed,
-                          style: RawStyle(
-                            textStyle: WidgetStatePropertyAll(words),
-                          ),
+                          // A way back reads as a link, in the light; only
+                          // the style's own words override it.
+                          style: switch (look.textStyle) {
+                            final own? => RawStyle(
+                              textStyle: WidgetStatePropertyAll(own),
+                            ),
+                            null => null,
+                          },
                         )
                       : Semantics(
                           selected: i == crumbs.length - 1,
@@ -90,11 +95,14 @@ class HologramBreadcrumb extends StatelessWidget {
                             crumb.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: words.copyWith(
-                              color: i == crumbs.length - 1
-                                  ? (look.foregroundColor ?? c.ink)
-                                  : c.inkMuted,
-                            ),
+                            // Where the reader is: strong, in the words' ink.
+                            style: i == crumbs.length - 1
+                                ? theme.textTheme.bodyStrong
+                                      .merge(look.textStyle)
+                                      .copyWith(
+                                        color: look.foregroundColor ?? c.ink,
+                                      )
+                                : words.copyWith(color: c.inkMuted),
                           ),
                         ),
                 ),
@@ -468,9 +476,9 @@ class HologramPageDots extends StatelessWidget {
             width: on ? 18 : 6,
             height: 6,
             // A point of light, lit through: the shown page's at full
-            // strength, the others dim, a hover or press bringing one up.
-            // By day a dim plane is the room's own colour, so the others
-            // keep their rim.
+            // strength, the others a dim plane in a rim (by night and by
+            // day alike, at 3:1 or more against the room), a hover or
+            // press bringing one up.
             child: HologramSurface(
               kind: HologramSurfaceKind.knob,
               color: look.sideColor,
@@ -488,7 +496,7 @@ class HologramPageDots extends StatelessWidget {
                           : states.contains(WidgetState.hovered)
                           ? 0.5
                           : 0.28,
-                      edge: theme.colors.isNight ? 0.0 : 0.6,
+                      edge: 0.6,
                       bloom: 0.0,
                     ),
               states: {...states, if (on) WidgetState.selected},

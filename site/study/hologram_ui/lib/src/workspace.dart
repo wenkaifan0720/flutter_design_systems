@@ -246,10 +246,16 @@ class _WorkspaceState extends State<_Workspace> {
           onDestinationSelected: (i) => go(Place.values[i]),
           showNavigation: c.draft == null,
           header: const _StintMark(),
-          // The one main action, a new time entry, from any place: a
-          // floating key on a phone and over the rail, a key with words in
-          // the side column. A task's own page keeps its foot clear.
-          action: bar && c.draft != null
+          // The one main action, a new time entry: a floating key on a
+          // phone and over the rail, a key with words in the side column.
+          // On a phone it floats only where the page has no key of its own
+          // for it: Time has Add entry under its week, Settings has nothing
+          // to add, and a task's own page keeps its foot clear.
+          action:
+              bar &&
+                  (c.draft != null ||
+                      c.place == Place.time ||
+                      c.place == Place.settings)
               ? null
               : HologramTooltip(
                   message: w.addEntry,

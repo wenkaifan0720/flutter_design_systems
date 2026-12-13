@@ -79,7 +79,8 @@
 - Text fields, selects and segmented controls grow with the reader's text. They kept close to their own height while
   the text doubled, so at 200% a tall letter lost its top or its tail, and an Arabic one the dots that tell it from
   another. Each takes the room its line gains, so the controls of a row stay one height, and at the normal text size
-  each is as tall as it was.
+  each is as tall as it was. The parts' new `civicGrownControlHeightOf(context, style)` gives that height;
+  `civicControlHeightOf(theme, style)` still gives the height at the theme's own text size.
 - A `CivicTour` step with more words than the window has room for scrolls them in its card, with Skip, Back and Next
   always in reach under them; they left the card, and on a phone on its side the window. Each step opens at the top of
   its words.

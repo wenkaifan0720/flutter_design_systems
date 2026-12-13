@@ -48,6 +48,7 @@ class HologramSurface extends StatefulWidget {
     this.light,
     this.build,
     this.buildDown = false,
+    this.raised = false,
     this.child,
   });
 
@@ -78,6 +79,12 @@ class HologramSurface extends StatefulWidget {
   /// button) rather than up from its emitter.
   final bool buildDown;
 
+  /// Whether it stands over the page rather than on it: a floating key, a
+  /// badge on a glyph, an avatar over its neighbour. Like a menu's, its
+  /// shape then blanks the page behind it, so what lies under it never
+  /// shows through its light. Menus, dialogs and sheets are raised already.
+  final bool raised;
+
   /// What stands on the surface.
   final Widget? child;
 
@@ -90,7 +97,8 @@ class HologramSurface extends StatefulWidget {
     properties
       ..add(EnumProperty<HologramSurfaceKind>('kind', kind))
       ..add(IterableProperty<WidgetState>('states', states))
-      ..add(EnumProperty<HologramTone>('tone', tone, defaultValue: null));
+      ..add(EnumProperty<HologramTone>('tone', tone, defaultValue: null))
+      ..add(FlagProperty('raised', value: raised, ifTrue: 'raised'));
   }
 }
 
@@ -128,6 +136,11 @@ class _HologramSurfaceState extends State<HologramSurface>
   }
 
   HologramLight _target(HologramThemeData theme) {
+    final light = _light(theme);
+    return widget.raised ? light.copyWith(blank: 1) : light;
+  }
+
+  HologramLight _light(HologramThemeData theme) {
     final own = widget.light;
     if (own != null) return own;
     final light = HologramLight.of(

@@ -1,6 +1,7 @@
 // What each M1 part does: presses, choices, keys, overlays, semantics,
 // Reduce Motion and rest.
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hologram_ui/hologram_ui.dart';
@@ -285,6 +286,39 @@ void main() {
     await tester.tap(find.text('Design review'));
     await tester.pumpAndSettle();
     expect((chip, card, row), (true, 1, 1));
+  });
+
+  testWidgets('a chip says its words in full ink, chosen or not', (
+    tester,
+  ) async {
+    for (final brightness in Brightness.values) {
+      await tester.pumpWidget(
+        host(
+          brightness: brightness,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              HologramChip(
+                label: const Text('On'),
+                selected: true,
+                onSelected: (_) {},
+              ),
+              HologramChip(label: const Text('Off'), onSelected: (_) {}),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final ink = HologramTheme.of(tester.element(find.text('Off'))).colors.ink;
+      expect(
+        tester
+            .renderObject<RenderParagraph>(find.text('Off'))
+            .text
+            .style!
+            .color,
+        ink,
+      );
+    }
   });
 
   testWidgets('a dialog opens, traps focus and closes on Escape', (

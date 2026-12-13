@@ -111,7 +111,7 @@ Widget civicSegmentWell(
   final disabled = states.contains(WidgetState.disabled);
   final error = isError || states.contains(WidgetState.error);
   // A text field's height and edge: Civic's, or an app's.
-  final height = civicControlHeightOf(context, so);
+  final height = civicGrownControlHeightOf(context, so);
   return civicWidthOf(
     so,
     ConstrainedBox(

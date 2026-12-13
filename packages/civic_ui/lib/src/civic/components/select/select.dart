@@ -313,7 +313,7 @@ class _CivicSelectState<T> extends State<CivicSelect<T>> {
                         textDirection: direction,
                       ),
                       child: SizedBox(
-                        height: civicControlHeightOf(context, so),
+                        height: civicGrownControlHeightOf(context, so),
                         child: Padding(
                           // The words stand where a text field's do, past the
                           // edge, so a form's answers line up down the page and
