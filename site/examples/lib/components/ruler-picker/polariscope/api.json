@@ -1,0 +1,15 @@
+{
+  "widget": "PolariscopeRulerPicker",
+  "parameters": {
+    "value": "The value under the pointer.",
+    "onChanged": "Called with each new value; null disables it.",
+    "min": "The lowest value.",
+    "max": "The highest value.",
+    "step": "The value between two marks.",
+    "majorEvery": "Every how many marks a long, numbered one stands.",
+    "format": "How a value reads, above the strip and to a screen reader.",
+    "semanticLabel": "What a screen reader calls it.",
+    "onChangeStart": "Called when a drag starts.",
+    "onChangeEnd": "Called when a drag ends."
+  }
+}

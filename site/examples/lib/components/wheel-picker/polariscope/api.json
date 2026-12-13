@@ -1,0 +1,10 @@
+{
+  "widget": "PolariscopeWheelPicker",
+  "parameters": {
+    "columns": "The drums.",
+    "selection": "Each drum's chosen index.",
+    "onChanged": "Called with each new choice; null disables it.",
+    "semanticLabel": "What a screen reader calls it.",
+    "visibleItemCount": "How many items each drum shows."
+  }
+}

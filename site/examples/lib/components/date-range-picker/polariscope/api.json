@@ -1,0 +1,15 @@
+{
+  "widget": "PolariscopeDateRangePicker",
+  "parameters": {
+    "value": "The chosen span.",
+    "onChanged": "Called with the span chosen; null disables it.",
+    "firstDate": "The first day it offers.",
+    "lastDate": "The last day it offers.",
+    "label": "The words over it.",
+    "hintText": "Shown while no span is chosen.",
+    "helperText": "Help under it.",
+    "errorText": "An error under it.",
+    "currentDate": "Today; the clock's day when null.",
+    "focusNode": "Its focus."
+  }
+}

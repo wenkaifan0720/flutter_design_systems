@@ -1,0 +1,17 @@
+{
+  "widget": "PolariscopeOtpField",
+  "parameters": {
+    "length": "How many characters the code has.",
+    "controller": "The code, when the caller holds it.",
+    "focusNode": "Its focus.",
+    "onChanged": "Called with the code as it changes.",
+    "onCompleted": "Called with the code once every cell holds a character.",
+    "label": "The words over it.",
+    "helperText": "Help under it.",
+    "errorText": "An error under it.",
+    "obscureText": "Whether the characters are hidden.",
+    "enabled": "Whether it takes a code.",
+    "autofocus": "Whether it takes focus when it appears.",
+    "semanticLabel": "What a screen reader calls it; `label` when null."
+  }
+}

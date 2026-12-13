@@ -1,0 +1,16 @@
+{
+  "widget": "PolariscopeCheckboxGroup",
+  "parameters": {
+    "options": "The options, in order.",
+    "labelOf": "An option's words.",
+    "value": "The options checked.",
+    "onChanged": "Called with the options checked after a press; null turns the group off.",
+    "isEnabled": "Whether an option takes a press.",
+    "legendText": "The question, above the boxes.",
+    "helperText": "A line of help under them.",
+    "errorText": "What is wrong, under them.",
+    "required": "Whether one must be checked (the legend says so to a screen reader).",
+    "selectAllLabel": "The words of a parent box that checks them all; none when null.",
+    "direction": "Whether the boxes stand in a column or wrap along a row."
+  }
+}
