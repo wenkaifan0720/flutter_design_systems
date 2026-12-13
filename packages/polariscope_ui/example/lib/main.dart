@@ -5,6 +5,7 @@ import 'sheets/charts.dart';
 import 'sheets/feedback.dart';
 import 'sheets/forms.dart';
 import 'sheets/gate.dart';
+import 'sheets/gate_m2.dart';
 import 'sheets/gate_more.dart';
 import 'sheets/langs.dart';
 import 'sheets/lists.dart';
@@ -82,6 +83,8 @@ class _GalleryState extends State<Gallery> {
           ? const GateSheet()
           : _sheet == 'gate-more'
           ? const GateMoreSheet()
+          : _sheet == 'gate-m2'
+          ? const GateM2Sheet()
           : Column(
               children: [
                 Padding(
