@@ -327,7 +327,9 @@ extension _Today on _Desk {
                   child: change,
                 )
               : change)
-        : columnWidth < 225 * scale
+        // At a large text size the keys stack, each its own height (see the
+        // card's columns below).
+        : columnWidth < 225 * scale || large
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 8,
@@ -592,8 +594,9 @@ extension _Today on _Desk {
       children: [
         Padding(
           padding: const EdgeInsets.all(inset),
-          // At a large text size the two columns keep their own heights:
-          // matched, the timer's wrapped buttons were measured short and cut.
+          // At a large text size nothing here is measured ahead of layout:
+          // on the web a line set in a fallback face measures short, and a
+          // matched height cut it. The columns keep their own heights.
           child: split && large
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
