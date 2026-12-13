@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -394,4 +396,136 @@ class PaneText extends StatelessWidget {
     }
     return field;
   }
+}
+
+/// [child] at no less than [minWidth]: where its box is narrower (a phone,
+/// large text) it scrolls sideways, with a thumb under it so what is out of
+/// sight is known to be there, rather than squeeze its words a letter to a
+/// line. [overhang] keeps room round it for a moulded edge.
+class AtLeastWide extends StatefulWidget {
+  /// [child], scrolled sideways when its box is under [minWidth].
+  const AtLeastWide({
+    super.key,
+    required this.minWidth,
+    required this.child,
+    this.overhang = 0,
+  });
+
+  /// The least width [child] keeps.
+  final double minWidth;
+
+  /// The room kept round [child] while it scrolls.
+  final double overhang;
+
+  /// What scrolls.
+  final Widget child;
+
+  @override
+  State<AtLeastWide> createState() => _AtLeastWideState();
+}
+
+class _AtLeastWideState extends State<AtLeastWide> {
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      if (box.maxWidth >= widget.minWidth) return widget.child;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SingleChildScrollView(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            child: Padding(
+              padding: EdgeInsets.all(widget.overhang),
+              child: SizedBox(width: widget.minWidth, child: widget.child),
+            ),
+          ),
+          const Gap(4),
+          _SideThumb(
+            controller: _scroll,
+            fraction: box.maxWidth / (widget.minWidth + 2 * widget.overhang),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// A sideways thumb under a part wider than its box: a small key that
+/// drags the part along, as a scroll area's thumb does.
+class _SideThumb extends StatelessWidget {
+  const _SideThumb({required this.controller, required this.fraction});
+
+  final ScrollController controller;
+
+  /// How much of the part shows.
+  final double fraction;
+
+  static const _thick = 12.0;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      height: _thick,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final length = math.max(36.0, box.maxWidth * fraction);
+          final travel = box.maxWidth - length;
+          return ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) {
+              final max =
+                  controller.hasClients &&
+                      controller.position.hasContentDimensions
+                  ? controller.position.maxScrollExtent
+                  : 0.0;
+              final t = max == 0
+                  ? 0.0
+                  : (controller.offset / max).clamp(0.0, 1.0);
+              final rtl = Directionality.of(context) == TextDirection.rtl;
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onHorizontalDragUpdate: (d) {
+                  if (max == 0 || travel <= 0) return;
+                  final by = d.delta.dx / travel * max;
+                  controller.jumpTo(
+                    (controller.offset + (rtl ? -by : by)).clamp(0.0, max),
+                  );
+                },
+                child: Stack(
+                  children: [
+                    PositionedDirectional(
+                      start: travel * t,
+                      top: 0,
+                      bottom: 0,
+                      width: length,
+                      child: Padding(
+                        padding: const EdgeInsets.all(3),
+                        child: Moulding(
+                          mould: Mould(
+                            ground: groundOf(context),
+                            radius: _thick / 2,
+                          ),
+                          core: 6,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          );
+        },
+      ),
+    ),
+  );
 }

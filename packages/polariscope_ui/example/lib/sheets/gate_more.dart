@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 /// The page to show in a test, where the URL has none.

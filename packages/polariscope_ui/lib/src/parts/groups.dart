@@ -25,6 +25,14 @@ List<double> _grooves(int n, bool Function(int visual) bare) => [
     if (!bare(i - 1) && !bare(i)) i / n,
 ];
 
+/// A one-piece group at its own width [w]: where its box is narrower (a
+/// phone, large text) it scrolls sideways rather than squeeze its keys'
+/// words out of sight.
+Widget _fit(BoxConstraints box, double w, Widget group) =>
+    !box.hasBoundedWidth || w <= box.maxWidth + 0.5
+    ? group
+    : AtLeastWide(minWidth: w, overhang: 1, child: group);
+
 /// A key's words and icon, centred, in [ink].
 Widget _keyFace(
   BuildContext context, {
@@ -155,60 +163,64 @@ class _ButtonGroupState extends State<PolariscopeButtonGroup>
       child: LayoutBuilder(
         builder: (context, constraints) {
           final w = widget.expanded && constraints.hasBoundedWidth
-              ? constraints.maxWidth
-              : math.min(key * n, constraints.maxWidth);
+              ? math.max(constraints.maxWidth, key * n)
+              : key * n;
           final kw = w / n;
           final rtl = Directionality.of(context) == TextDirection.rtl;
           Rect at(int i) =>
               Rect.fromLTWH(rtl ? w - (i + 1) * kw : i * kw, 0, kw, h);
           final focused = focusedKey;
-          return FocusWithin(
-            builder: (context, keyboard) => SizedBox(
-              width: w,
-              height: h,
-              child: Moulding(
-                mould: Mould(
-                  ground: enabled ? groundOf(context) : c.annealed,
-                  radius: theme.shapes.control,
-                  annealed: !enabled,
-                  grooves: _grooves(n, (_) => false),
-                ),
-                pressed: pressedKey != null,
-                focused: keyboard && focused != null,
-                focusBox: focused == null ? null : at(focused),
-                enabled: enabled,
-                child: Row(
-                  children: [
-                    for (final (i, item) in items.indexed)
-                      Expanded(
-                        child: RawButton(
-                          onPressed: item.onPressed,
-                          semanticLabel: icons && item.icon != null
-                              ? item.label
-                              : null,
-                          excludeSemantics: icons && item.icon != null,
-                          builder: (context, states, _) {
-                            reportKey(i, states);
-                            final off = disabledIn(states);
-                            return SizedBox.expand(
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: icons ? 4 : 12,
+          return _fit(
+            constraints,
+            w,
+            FocusWithin(
+              builder: (context, keyboard) => SizedBox(
+                width: w,
+                height: h,
+                child: Moulding(
+                  mould: Mould(
+                    ground: enabled ? groundOf(context) : c.annealed,
+                    radius: theme.shapes.control,
+                    annealed: !enabled,
+                    grooves: _grooves(n, (_) => false),
+                  ),
+                  pressed: pressedKey != null,
+                  focused: keyboard && focused != null,
+                  focusBox: focused == null ? null : at(focused),
+                  enabled: enabled,
+                  child: Row(
+                    children: [
+                      for (final (i, item) in items.indexed)
+                        Expanded(
+                          child: RawButton(
+                            onPressed: item.onPressed,
+                            semanticLabel: icons && item.icon != null
+                                ? item.label
+                                : null,
+                            excludeSemantics: icons && item.icon != null,
+                            builder: (context, states, _) {
+                              reportKey(i, states);
+                              final off = disabledIn(states);
+                              return SizedBox.expand(
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: icons ? 4 : 12,
+                                  ),
+                                  child: _keyFace(
+                                    context,
+                                    label: item.label,
+                                    icon: item.icon,
+                                    ink: off ? c.annealedInk : c.ink,
+                                    iconOnly: icons,
+                                    weight: 560,
+                                  ),
                                 ),
-                                child: _keyFace(
-                                  context,
-                                  label: item.label,
-                                  icon: item.icon,
-                                  ink: off ? c.annealedInk : c.ink,
-                                  iconOnly: icons,
-                                  weight: 560,
-                                ),
-                              ),
-                            );
-                          },
+                              );
+                            },
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -312,86 +324,90 @@ class _ToggleGroupState<T> extends State<PolariscopeToggleGroup<T>>
     return LayoutBuilder(
       builder: (context, constraints) {
         final w = widget.expanded && constraints.hasBoundedWidth
-            ? constraints.maxWidth
-            : math.min(key * n, constraints.maxWidth);
+            ? math.max(constraints.maxWidth, key * n)
+            : key * n;
         final kw = w / n;
         final rtl = Directionality.of(context) == TextDirection.rtl;
         Rect at(int i) =>
             Rect.fromLTWH(rtl ? w - (i + 1) * kw : i * kw, 0, kw, h);
         bool on(int i) => enabled && widget.selected.contains(options[i].value);
         final focused = focusedKey;
-        return FocusWithin(
-          builder: (context, keyboard) => SizedBox(
-            width: w,
-            height: h,
-            child: Moulding(
-              mould: Mould(
-                ground: enabled ? groundOf(context) : c.annealed,
-                radius: radius,
-                annealed: !enabled,
-                grooves: _grooves(n, (v) => on(rtl ? n - 1 - v : v)),
-              ),
-              pressed: pressedKey != null,
-              focused: keyboard && focused != null,
-              focusBox: focused == null ? null : at(focused),
-              enabled: enabled,
-              child: Stack(
-                children: [
-                  for (var i = 0; i < n; i++)
-                    if (on(i) && options[i].enabled)
-                      Positioned.fromRect(
-                        rect: at(i),
-                        child: SelectionPrint(radius: radius),
-                      ),
-                  RawSegmentedButton<T>(
-                    options: [for (final o in options) o.value],
-                    selected: widget.selected,
-                    onSelectionChanged: widget.onSelectionChanged,
-                    multiSelectionEnabled: widget.multiSelectionEnabled,
-                    emptySelectionAllowed: widget.emptySelectionAllowed,
-                    isEnabled: (v) =>
-                        options.firstWhere((o) => o.value == v).enabled,
-                    labelOf: (v) =>
-                        options.firstWhere((o) => o.value == v).label,
-                    semanticLabel: widget.semanticLabel,
-                    minimumSize: Size.zero,
-                    layoutBuilder: (context, items) => Row(
-                      children: [
-                        for (final item in items) Expanded(child: item),
-                      ],
-                    ),
-                    itemBuilder: (context, value, states) {
-                      final i = options.indexWhere((o) => o.value == value);
-                      final o = options[i];
-                      reportKey(i, states);
-                      final selected = states.contains(WidgetState.selected);
-                      final off = disabledIn(states) || !o.enabled;
-                      final printed = selected && !off;
-                      final ink = off
-                          ? c.annealedInk
-                          : printed
-                          ? c.onKey
-                          : c.inkSoft;
-                      Widget face = _keyFace(
-                        context,
-                        label: o.label,
-                        icon: o.icon,
-                        ink: ink,
-                        iconOnly: icons,
-                        weight: selected ? 600 : 520,
-                      );
-                      if (printed) face = Relief(ground: c.key, child: face);
-                      return SizedBox.expand(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: icons ? 4 : 12,
-                          ),
-                          child: face,
+        return _fit(
+          constraints,
+          w,
+          FocusWithin(
+            builder: (context, keyboard) => SizedBox(
+              width: w,
+              height: h,
+              child: Moulding(
+                mould: Mould(
+                  ground: enabled ? groundOf(context) : c.annealed,
+                  radius: radius,
+                  annealed: !enabled,
+                  grooves: _grooves(n, (v) => on(rtl ? n - 1 - v : v)),
+                ),
+                pressed: pressedKey != null,
+                focused: keyboard && focused != null,
+                focusBox: focused == null ? null : at(focused),
+                enabled: enabled,
+                child: Stack(
+                  children: [
+                    for (var i = 0; i < n; i++)
+                      if (on(i) && options[i].enabled)
+                        Positioned.fromRect(
+                          rect: at(i),
+                          child: SelectionPrint(radius: radius),
                         ),
-                      );
-                    },
-                  ),
-                ],
+                    RawSegmentedButton<T>(
+                      options: [for (final o in options) o.value],
+                      selected: widget.selected,
+                      onSelectionChanged: widget.onSelectionChanged,
+                      multiSelectionEnabled: widget.multiSelectionEnabled,
+                      emptySelectionAllowed: widget.emptySelectionAllowed,
+                      isEnabled: (v) =>
+                          options.firstWhere((o) => o.value == v).enabled,
+                      labelOf: (v) =>
+                          options.firstWhere((o) => o.value == v).label,
+                      semanticLabel: widget.semanticLabel,
+                      minimumSize: Size.zero,
+                      layoutBuilder: (context, items) => Row(
+                        children: [
+                          for (final item in items) Expanded(child: item),
+                        ],
+                      ),
+                      itemBuilder: (context, value, states) {
+                        final i = options.indexWhere((o) => o.value == value);
+                        final o = options[i];
+                        reportKey(i, states);
+                        final selected = states.contains(WidgetState.selected);
+                        final off = disabledIn(states) || !o.enabled;
+                        final printed = selected && !off;
+                        final ink = off
+                            ? c.annealedInk
+                            : printed
+                            ? c.onKey
+                            : c.inkSoft;
+                        Widget face = _keyFace(
+                          context,
+                          label: o.label,
+                          icon: o.icon,
+                          ink: ink,
+                          iconOnly: icons,
+                          weight: selected ? 600 : 520,
+                        );
+                        if (printed) face = Relief(ground: c.key, child: face);
+                        return SizedBox.expand(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: icons ? 4 : 12,
+                            ),
+                            child: face,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -490,48 +506,52 @@ class _SplitButtonState extends State<PolariscopeSplitButton>
       placement: const RawPopoverPlacement(align: RawPopoverAlign.end, gap: 6),
       layoutBuilder: (context, mainKey, toggleKey) => LayoutBuilder(
         builder: (context, constraints) {
-          final w = math.min(main + toggle, constraints.maxWidth);
+          final w = main + toggle;
           final mw = w - toggle;
           final mainRect = Rect.fromLTWH(rtl ? toggle : 0, 0, mw, h);
           final toggleRect = Rect.fromLTWH(rtl ? 0 : mw, 0, toggle, h);
           final focused = focusedKey;
           final open = openKey != null;
           final printed = widget._primary && enabled;
-          return FocusWithin(
-            builder: (context, keyboard) => SizedBox(
-              width: w,
-              height: h,
-              child: Moulding(
-                mould: Mould(
-                  ground: enabled ? groundOf(context) : c.annealed,
-                  radius: radius,
-                  annealed: !enabled,
-                  grooves: [(rtl ? toggle : mw) / w],
-                ),
-                pressed: pressedKey != null,
-                focused: (keyboard && focused != null) || open,
-                focusBox: open
-                    ? toggleRect
-                    : focused == null
-                    ? null
-                    : (focused == 0 ? mainRect : toggleRect),
-                enabled: enabled,
-                child: Stack(
-                  children: [
-                    if (printed) ...[
-                      if (widget.onPressed != null)
+          return _fit(
+            constraints,
+            w,
+            FocusWithin(
+              builder: (context, keyboard) => SizedBox(
+                width: w,
+                height: h,
+                child: Moulding(
+                  mould: Mould(
+                    ground: enabled ? groundOf(context) : c.annealed,
+                    radius: radius,
+                    annealed: !enabled,
+                    grooves: [(rtl ? toggle : mw) / w],
+                  ),
+                  pressed: pressedKey != null,
+                  focused: (keyboard && focused != null) || open,
+                  focusBox: open
+                      ? toggleRect
+                      : focused == null
+                      ? null
+                      : (focused == 0 ? mainRect : toggleRect),
+                  enabled: enabled,
+                  child: Stack(
+                    children: [
+                      if (printed) ...[
+                        if (widget.onPressed != null)
+                          Positioned.fromRect(
+                            rect: mainRect,
+                            child: SelectionPrint(radius: radius),
+                          ),
                         Positioned.fromRect(
-                          rect: mainRect,
+                          rect: toggleRect,
                           child: SelectionPrint(radius: radius),
                         ),
-                      Positioned.fromRect(
-                        rect: toggleRect,
-                        child: SelectionPrint(radius: radius),
-                      ),
+                      ],
+                      Positioned.fromRect(rect: mainRect, child: mainKey),
+                      Positioned.fromRect(rect: toggleRect, child: toggleKey),
                     ],
-                    Positioned.fromRect(rect: mainRect, child: mainKey),
-                    Positioned.fromRect(rect: toggleRect, child: toggleKey),
-                  ],
+                  ),
                 ),
               ),
             ),

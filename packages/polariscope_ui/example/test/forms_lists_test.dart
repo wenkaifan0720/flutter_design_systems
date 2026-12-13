@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 import 'package:polariscope_ui_example/sheets/forms.dart';
+import 'package:polariscope_ui_example/sheets/gate_more.dart';
 import 'package:polariscope_ui_example/sheets/lists.dart';
 import 'package:polariscope_ui_example/sheets/pickers.dart';
 
@@ -59,6 +60,19 @@ void main() {
       }
     });
   }
+
+  testWidgets('each gate page fits one phone screen', (tester) async {
+    addTearDown(() => debugGateMorePage = null);
+    for (final page in ['forms', 'fields', 'dates', 'pickers', 'lists']) {
+      debugGateMorePage = page;
+      await _pump(
+        tester,
+        GateMoreSheet(key: ValueKey(page)),
+        size: const Size(440, 796),
+      );
+      expect(tester.takeException(), isNull, reason: page);
+    }
+  });
 
   testWidgets('Tab reaches the data table rows after their headings', (
     tester,

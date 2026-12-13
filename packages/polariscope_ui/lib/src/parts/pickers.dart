@@ -174,27 +174,42 @@ class PolariscopeRulerPicker extends StatelessWidget {
   }
 }
 
+/// The marks fade into the face towards the window's ends: drawn over them
+/// in the face's own ground, inside the rim (never over it), and dense
+/// enough at the very end that a figure half out of the window does not read
+/// as a whole one.
 class _FadePainter extends CustomPainter {
   _FadePainter({required this.color});
 
   final Color color;
 
+  /// How far in from the strip's edge the rim reaches.
+  static const _rim = 4.0;
+
   @override
   void paint(Canvas canvas, Size size) {
-    const w = 36.0;
+    const w = 48.0;
+    const stops = [0.0, 0.3, 1.0];
     final clear = color.withValues(alpha: 0);
+    final h = size.height - 2 * _rim;
+    final start = Rect.fromLTWH(0, _rim, w, h);
+    final end = Rect.fromLTWH(size.width - w, _rim, w, h);
     canvas
       ..drawRect(
-        Rect.fromLTWH(0, 0, w, size.height),
+        start,
         Paint()
-          ..shader = LinearGradient(colors: [color, clear])
-              .createShader(Rect.fromLTWH(0, 0, w, size.height)),
+          ..shader = LinearGradient(
+            colors: [color, color, clear],
+            stops: stops,
+          ).createShader(start),
       )
       ..drawRect(
-        Rect.fromLTWH(size.width - w, 0, w, size.height),
+        end,
         Paint()
-          ..shader = LinearGradient(colors: [clear, color])
-              .createShader(Rect.fromLTWH(size.width - w, 0, w, size.height)),
+          ..shader = LinearGradient(
+            colors: [clear, color, color],
+            stops: const [0.0, 0.7, 1.0],
+          ).createShader(end),
       );
   }
 
@@ -238,6 +253,8 @@ class _PointerPainter extends CustomPainter {
 ///
 /// {@category Inputs}
 class PolariscopeDialPicker extends StatelessWidget {
+  static const _tickScale = 1.3;
+
   /// A dial from [min] to [max] standing at [value].
   const PolariscopeDialPicker({
     super.key,
@@ -354,7 +371,7 @@ class PolariscopeDialPicker extends StatelessWidget {
                     context,
                     t.label,
                     angleOf(t.value),
-                    r - band - 14,
+                    r - band,
                     r,
                     enabled,
                   ),
@@ -374,30 +391,39 @@ class PolariscopeDialPicker extends StatelessWidget {
     );
   }
 
+  /// A mark's figure printed inside the bezel at [angle], [inner] from the
+  /// middle. The figures grow with the text, up to what the dial's face
+  /// holds: the value in the middle and the semantics carry the full size.
   Widget _tickLabel(
     BuildContext context,
     String label,
     double angle,
-    double at,
+    double inner,
     double r,
     bool enabled,
   ) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
+    final scaler = MediaQuery.textScalerOf(context)
+        .clamp(maxScaleFactor: _tickScale);
+    final style = theme.textTheme.caption.copyWith(
+      color: enabled ? c.inkSoft : c.annealedInk,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    // Clear of the bezel by most of a figure's height, wherever it sits.
+    final at = inner - scaler.scale(style.fontSize ?? 12) * 1.15;
     final p = Offset(r + at * math.cos(angle), r + at * math.sin(angle));
     return Positioned(
-      left: p.dx - 20,
-      top: p.dy - 10,
-      width: 40,
-      height: 20,
-      child: Center(
+      left: p.dx,
+      top: p.dy,
+      child: FractionalTranslation(
+        translation: const Offset(-0.5, -0.5),
         child: Text(
           label,
           maxLines: 1,
-          style: theme.textTheme.caption.copyWith(
-            color: enabled ? c.inkSoft : c.annealedInk,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
+          softWrap: false,
+          textScaler: scaler,
+          style: style,
         ),
       ),
     );
@@ -790,6 +816,18 @@ class PolariscopeWheelPicker extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: wheel,
           ),
+          // The drum turns away into the ground: rows fade out as they
+          // fold over its top and bottom, never sliced at its edge.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: _DrumFadePainter(
+                  color: enabled ? groundOf(context) : c.annealed,
+                  lens: extent,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
       layoutBuilder: (context, list) => Row(
@@ -802,4 +840,47 @@ class PolariscopeWheelPicker extends StatelessWidget {
       ),
     );
   }
+}
+
+class _DrumFadePainter extends CustomPainter {
+  _DrumFadePainter({required this.color, required this.lens});
+
+  final Color color;
+
+  /// The lens's height, which stays clear with a row either side of it.
+  final double lens;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final reach = (size.height - lens) / 2 - lens * 0.3;
+    if (reach <= 0) return;
+    final clear = color.withValues(alpha: 0);
+    final top = Rect.fromLTWH(0, 0, size.width, reach);
+    final bottom = Rect.fromLTWH(0, size.height - reach, size.width, reach);
+    canvas
+      ..drawRect(
+        top,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [color, color, clear],
+            stops: const [0.0, 0.5, 1.0],
+          ).createShader(top),
+      )
+      ..drawRect(
+        bottom,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [clear, color, color],
+            stops: const [0.0, 0.5, 1.0],
+          ).createShader(bottom),
+      );
+  }
+
+  @override
+  bool shouldRepaint(_DrumFadePainter old) =>
+      old.color != color || old.lens != lens;
 }
