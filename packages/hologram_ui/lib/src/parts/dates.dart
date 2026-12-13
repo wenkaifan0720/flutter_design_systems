@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -482,7 +483,7 @@ RawPopoverPlacement _placement(BuildContext context, {int months = 1}) =>
 // where the window is held short, and [keys] (Clear, or Cancel and OK) under
 // it, always in view.
 Widget _windowBody(Widget body, {Widget? keys}) {
-  final scrolled = SingleChildScrollView(child: body);
+  final scrolled = _ScrollWhenShort(child: body);
   return Padding(
     padding: const EdgeInsets.all(12),
     child: keys == null
@@ -1353,4 +1354,38 @@ class _HologramDateTimePickerState extends State<HologramDateTimePicker> {
       ),
     );
   }
+}
+
+// [child] scrolling only while it is taller than its room. A scroll view a
+// touch could drag holds every press under it for the press timeout (100
+// ms), in case the touch is a drag: where nothing scrolls, it takes no
+// drags, so a day lights at the touch.
+class _ScrollWhenShort extends StatefulWidget {
+  const _ScrollWhenShort({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ScrollWhenShort> createState() => _ScrollWhenShortState();
+}
+
+class _ScrollWhenShortState extends State<_ScrollWhenShort> {
+  bool _scrolls = false;
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (n) {
+          final scrolls = n.metrics.maxScrollExtent > n.metrics.minScrollExtent;
+          if (scrolls != _scrolls) setState(() => _scrolls = scrolls);
+          return false;
+        },
+        child: ScrollConfiguration(
+          behavior: _scrolls
+              ? ScrollConfiguration.of(context)
+              : ScrollConfiguration.of(context)
+                    .copyWith(dragDevices: const <PointerDeviceKind>{}),
+          child: SingleChildScrollView(primary: false, child: widget.child),
+        ),
+      );
 }

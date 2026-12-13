@@ -24,6 +24,8 @@ export 'src/parts/commands.dart';
 export 'src/parts/common.dart' show HologramLabel;
 export 'src/parts/containers.dart';
 export 'src/parts/dates.dart';
+export 'src/parts/pickers.dart';
+export 'src/parts/values.dart';
 export 'src/parts/dialog.dart';
 export 'src/parts/display.dart';
 export 'src/parts/editing.dart';

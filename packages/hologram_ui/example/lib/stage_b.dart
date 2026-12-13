@@ -162,6 +162,138 @@ List<Widget> rowBStage(String part) {
     'date-time-picker' => [
       at(120, const SizedBox(width: 300, child: _DateTimeField()), height: 90),
     ],
+    // A range slider: a press on the track moves the nearer knob.
+    'range-slider' => [
+      at(
+        185,
+        SizedBox(
+          width: 300,
+          child: _Held<HologramRangeValues>(
+            const HologramRangeValues(8, 17),
+            (v, set) => HologramRangeSlider(
+              values: v,
+              max: 24,
+              divisions: 24,
+              startLabel: 'From',
+              endLabel: 'To',
+              onChanged: set,
+            ),
+          ),
+        ),
+      ),
+    ],
+    // A rating: a press sets the stars.
+    'rating' => [
+      at(
+        185,
+        _Held<double>(
+          2,
+          (v, set) =>
+              HologramRating(value: v, semanticLabel: 'Rating', onChanged: set),
+        ),
+      ),
+    ],
+    // A carousel: the next key and a pip turn it.
+    'carousel' => [
+      at(
+        260,
+        SizedBox(
+          width: 320,
+          child: HologramCarousel(
+            itemCount: 3,
+            semanticLabel: 'Highlights',
+            itemBuilder: (context, i) => Center(
+              child: Text(
+                ['14 h 20 m', '9 days', '312 cards'][i],
+                style: HologramTheme.of(context).textTheme.figure,
+              ),
+            ),
+          ),
+        ),
+        height: 300,
+      ),
+    ],
+    // A wheel: a press on a row turns it to the band.
+    'wheel-picker' => [
+      at(
+        185,
+        SizedBox(
+          width: 240,
+          child: _Held<List<int>>(
+            const [9, 30],
+            (v, set) => HologramWheelPicker(
+              semanticLabel: 'Start at',
+              visibleItemCount: 3,
+              columns: [
+                HologramWheelColumn(
+                  itemCount: 24,
+                  itemLabel: (i) => i.toString().padLeft(2, '0'),
+                  semanticLabel: 'Hour',
+                ),
+                HologramWheelColumn(
+                  itemCount: 60,
+                  itemLabel: (i) => i.toString().padLeft(2, '0'),
+                  semanticLabel: 'Minute',
+                ),
+              ],
+              selection: v,
+              onChanged: set,
+            ),
+          ),
+        ),
+      ),
+    ],
+    // A colour picker: a press in the field, then on the hue strip.
+    'color-picker' => [
+      at(
+        280,
+        SizedBox(
+          width: 320,
+          child: _Held<Color>(
+            const Color(0xFF2EC9E6),
+            (v, set) => HologramColorPicker(value: v, onChanged: set),
+          ),
+        ),
+        height: 340,
+      ),
+    ],
+    // A ruler: a press on the scale moves the value there.
+    'ruler-picker' => [
+      at(
+        185,
+        SizedBox(
+          width: 340,
+          child: _Held<double>(
+            72,
+            (v, set) => HologramRulerPicker(
+              value: v,
+              min: 30,
+              max: 200,
+              semanticLabel: 'Weight',
+              onChanged: set,
+            ),
+          ),
+        ),
+      ),
+    ],
+    // A dial: a press on the arc points it there.
+    'dial-picker' => [
+      at(
+        200,
+        _Held<double>(
+          21,
+          (v, set) => HologramDialPicker(
+            value: v,
+            min: 10,
+            max: 30,
+            step: 0.5,
+            semanticLabel: 'Heat',
+            onChanged: set,
+          ),
+        ),
+        height: 220,
+      ),
+    ],
     _ => const [],
   };
 }
@@ -248,4 +380,23 @@ class _DateTimeFieldState extends State<_DateTimeField> {
     currentDate: _today,
     onChanged: (t) => setState(() => _at = t),
   );
+}
+
+// A part with its value held, as an app holds it.
+class _Held<T> extends StatefulWidget {
+  const _Held(this.initial, this.build);
+
+  final T initial;
+  final Widget Function(T value, ValueChanged<T> set) build;
+
+  @override
+  State<_Held<T>> createState() => _HeldState<T>();
+}
+
+class _HeldState<T> extends State<_Held<T>> {
+  late T _value = widget.initial;
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.build(_value, (v) => setState(() => _value = v));
 }

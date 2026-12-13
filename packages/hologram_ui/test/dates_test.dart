@@ -1,6 +1,7 @@
 // Row B's dates: the calendar and its span, the date, range, time and
 // date-time fields; what a screen reader hears; the theme's slots; right to
 // left, large text and rest.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hologram_ui/hologram_ui.dart';
@@ -263,6 +264,36 @@ void main() {
   });
 
   group('date field', () {
+    testWidgets('on a phone a day in the window lights at the press', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await tester.pumpWidget(
+        _host(
+          HologramDatePicker(
+            hintText: 'Pick a day',
+            value: null,
+            firstDate: _first,
+            lastDate: _last,
+            currentDate: _today,
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      await tester.tap(find.text('Pick a day'));
+      await tester.pumpAndSettle();
+      final press = await tester.startGesture(
+        tester.getCenter(find.text('24')),
+      );
+      // Nothing in the window scrolls, so no drag holds the press back.
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(_dayFace(tester, '24').states, contains(WidgetState.pressed));
+      await press.up();
+      await tester.pumpAndSettle();
+      debugDefaultTargetPlatformOverride = null;
+    });
+
     testWidgets('it opens a calendar; a day closes it and fills it', (
       tester,
     ) async {

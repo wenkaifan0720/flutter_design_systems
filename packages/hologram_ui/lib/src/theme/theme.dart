@@ -204,6 +204,14 @@ class HologramThemeData with Diagnosticable {
     this.calendarStyle,
     this.datePickerStyle,
     this.timeFieldStyle,
+    this.rangeSliderStyle,
+    this.ratingStyle,
+    this.meterStyle,
+    this.carouselStyle,
+    this.wheelPickerStyle,
+    this.colorPickerStyle,
+    this.rulerPickerStyle,
+    this.dialPickerStyle,
   });
 
   /// The projection in a dark room: light of [hue] at [chroma] (cyan by
@@ -533,6 +541,30 @@ class HologramThemeData with Diagnosticable {
   /// `HologramTimeField`, and the time in a date-time picker.
   final RawStyle? timeFieldStyle;
 
+  /// A range slider's overrides (HologramRangeSlider.style).
+  final RawStyle? rangeSliderStyle;
+
+  /// A rating's overrides (HologramRating.style).
+  final RawStyle? ratingStyle;
+
+  /// A meter's overrides (HologramMeter.style).
+  final RawStyle? meterStyle;
+
+  /// A carousel's overrides (HologramCarousel.style).
+  final RawStyle? carouselStyle;
+
+  /// A wheel picker's overrides (HologramWheelPicker.style).
+  final RawStyle? wheelPickerStyle;
+
+  /// A colour picker's overrides (HologramColorPicker.style).
+  final RawStyle? colorPickerStyle;
+
+  /// A ruler picker's overrides (HologramRulerPicker.style).
+  final RawStyle? rulerPickerStyle;
+
+  /// A dial picker's overrides (HologramDialPicker.style).
+  final RawStyle? dialPickerStyle;
+
   /// Whether this is the night theme.
   bool get isNight => colors.isNight;
 
@@ -622,6 +654,14 @@ class HologramThemeData with Diagnosticable {
     RawStyle? calendarStyle,
     RawStyle? datePickerStyle,
     RawStyle? timeFieldStyle,
+    RawStyle? rangeSliderStyle,
+    RawStyle? ratingStyle,
+    RawStyle? meterStyle,
+    RawStyle? carouselStyle,
+    RawStyle? wheelPickerStyle,
+    RawStyle? colorPickerStyle,
+    RawStyle? rulerPickerStyle,
+    RawStyle? dialPickerStyle,
   }) => HologramThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -707,6 +747,14 @@ class HologramThemeData with Diagnosticable {
     calendarStyle: calendarStyle ?? this.calendarStyle,
     datePickerStyle: datePickerStyle ?? this.datePickerStyle,
     timeFieldStyle: timeFieldStyle ?? this.timeFieldStyle,
+    rangeSliderStyle: rangeSliderStyle ?? this.rangeSliderStyle,
+    ratingStyle: ratingStyle ?? this.ratingStyle,
+    meterStyle: meterStyle ?? this.meterStyle,
+    carouselStyle: carouselStyle ?? this.carouselStyle,
+    wheelPickerStyle: wheelPickerStyle ?? this.wheelPickerStyle,
+    colorPickerStyle: colorPickerStyle ?? this.colorPickerStyle,
+    rulerPickerStyle: rulerPickerStyle ?? this.rulerPickerStyle,
+    dialPickerStyle: dialPickerStyle ?? this.dialPickerStyle,
   );
 
   /// Between [a] and [b]: colours, effects, type and sizes blend; the rest
@@ -805,6 +853,14 @@ class HologramThemeData with Diagnosticable {
       calendarStyle: s(a.calendarStyle, b.calendarStyle),
       datePickerStyle: s(a.datePickerStyle, b.datePickerStyle),
       timeFieldStyle: s(a.timeFieldStyle, b.timeFieldStyle),
+      rangeSliderStyle: s(a.rangeSliderStyle, b.rangeSliderStyle),
+      ratingStyle: s(a.ratingStyle, b.ratingStyle),
+      meterStyle: s(a.meterStyle, b.meterStyle),
+      carouselStyle: s(a.carouselStyle, b.carouselStyle),
+      wheelPickerStyle: s(a.wheelPickerStyle, b.wheelPickerStyle),
+      colorPickerStyle: s(a.colorPickerStyle, b.colorPickerStyle),
+      rulerPickerStyle: s(a.rulerPickerStyle, b.rulerPickerStyle),
+      dialPickerStyle: s(a.dialPickerStyle, b.dialPickerStyle),
     );
   }
 
@@ -894,7 +950,15 @@ class HologramThemeData with Diagnosticable {
       other.statStyle == statStyle &&
       other.calendarStyle == calendarStyle &&
       other.datePickerStyle == datePickerStyle &&
-      other.timeFieldStyle == timeFieldStyle;
+      other.timeFieldStyle == timeFieldStyle &&
+      other.rangeSliderStyle == rangeSliderStyle &&
+      other.ratingStyle == ratingStyle &&
+      other.meterStyle == meterStyle &&
+      other.carouselStyle == carouselStyle &&
+      other.wheelPickerStyle == wheelPickerStyle &&
+      other.colorPickerStyle == colorPickerStyle &&
+      other.rulerPickerStyle == rulerPickerStyle &&
+      other.dialPickerStyle == dialPickerStyle;
 
   @override
   int get hashCode => Object.hashAll([
@@ -982,6 +1046,14 @@ class HologramThemeData with Diagnosticable {
     calendarStyle,
     datePickerStyle,
     timeFieldStyle,
+    rangeSliderStyle,
+    ratingStyle,
+    meterStyle,
+    carouselStyle,
+    wheelPickerStyle,
+    colorPickerStyle,
+    rulerPickerStyle,
+    dialPickerStyle,
   ]);
 
   @override
