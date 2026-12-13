@@ -22,9 +22,14 @@ class _RowGround extends StatelessWidget {
     required this.states,
     required this.selected,
     required this.child,
+    this.isKey = false,
   });
 
   final Set<WidgetState> states;
+
+  /// Whether it is a small key (a heading that sorts), pressed in as a key
+  /// is, rather than a row a plate takes the touch of.
+  final bool isKey;
 
   /// Whether the row is chosen: printed in the key ink, as every chosen
   /// item is.
@@ -38,14 +43,16 @@ class _RowGround extends StatelessWidget {
     final focused = focusedIn(states);
     final pressed = pressedIn(states);
     final a = c.selection.a;
-    // As a menu's rows: the keyboard's row is lit, more than a hovered one;
-    // the plastic's stress at its corners marks it too.
+    // As a menu's rows: the keyboard's row is lit, more than a hovered or
+    // pressed one; the plastic's stress at its corners marks it too. A press
+    // does not mould the row on its own, as a list's rows: on a plate, the
+    // plate takes the touch, and the words under the finger stay readable.
     final inked = selected;
     final tint = inked
         ? null
         : focused
         ? c.selection.withValues(alpha: a * 2.4)
-        : hovered
+        : hovered || (pressed && !isKey)
         ? c.selection.withValues(alpha: a * 1.4)
         : null;
     return Stack(
@@ -61,11 +68,11 @@ class _RowGround extends StatelessWidget {
           ),
         // A printed row's print goes on the key while it is focused, so it
         // pulls back under the focus tint and the tint shows round it.
-        if (focused || pressed)
+        if (focused || (pressed && isKey))
           Positioned.fill(
             child: Moulding(
               mould: Mould(ground: groundOf(context), radius: 8, residual: 0),
-              pressed: pressed,
+              pressed: isKey ? pressed : null,
               focused: focused,
               core: 12,
               child: inked ? const SelectionPrint(radius: 8, inset: 1) : null,
@@ -363,6 +370,7 @@ class PolariscopeDataTable<R> extends StatelessWidget {
                   child: _RowGround(
                     states: states,
                     selected: false,
+                    isKey: true,
                     child: Padding(
                       padding: const EdgeInsets.all(6),
                       child: Row(
