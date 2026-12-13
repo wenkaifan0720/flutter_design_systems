@@ -1,0 +1,33 @@
+/// Flutter controls drawn as projected light: one hue rising from emitter
+/// lines, lit edges over faint planes, a fine scan raster, and words solid
+/// and crisp above it, by night or by day.
+///
+/// ```dart
+/// import 'package:hologram_ui/hologram_ui.dart';
+///
+/// void main() => runApp(const HologramApp(home: Today()));
+/// ```
+library;
+
+export 'package:flutter/widgets.dart';
+
+export 'src/app.dart';
+export 'src/material/light.dart';
+export 'src/material/program.dart' show HologramProgram, warmUpHologram;
+export 'src/material/surface.dart' show HologramSurface, RenderHologramSurface;
+export 'src/parts/button.dart';
+export 'src/parts/choices.dart';
+export 'src/parts/common.dart' show HologramLabel;
+export 'src/parts/containers.dart';
+export 'src/parts/dialog.dart';
+export 'src/parts/menu.dart';
+export 'src/parts/progress.dart';
+export 'src/parts/slider.dart';
+export 'src/parts/tabs.dart';
+export 'src/parts/text_field.dart';
+export 'src/parts/toast.dart';
+export 'src/theme/colors.dart';
+export 'src/theme/effects.dart';
+export 'src/theme/oklch.dart' show hologramOklch;
+export 'src/theme/text_theme.dart';
+export 'src/theme/theme.dart';

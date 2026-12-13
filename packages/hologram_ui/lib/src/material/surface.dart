@@ -1,0 +1,561 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../theme/colors.dart';
+import '../theme/theme.dart';
+import 'light.dart';
+import 'program.dart';
+
+/// A surface of light: Hologram's material, drawn behind [child].
+///
+/// Every Hologram part stands on one. It takes the light of its [kind] in
+/// its [states] ([HologramLight.of]) and moves to each new light as the
+/// states change; a press plays one scan pulse rising from the emitter, an
+/// error one short jitter, keyboard focus lights an emitter bar under it.
+/// [build] materialises it: the plane exists between its emitter line and a
+/// scan front, and its [child] is revealed behind the front.
+///
+/// The light is drawn with Hologram's one shader over the shape and a margin
+/// round it that the bloom fades out in; the [child] (words, glyphs) is
+/// drawn above it, solid and crisp.
+///
+/// ```dart
+/// HologramSurface(
+///   kind: HologramSurfaceKind.plane,
+///   child: const Padding(padding: EdgeInsets.all(16), child: Text('Today')),
+/// )
+/// ```
+///
+/// {@category Material}
+class HologramSurface extends StatefulWidget {
+  /// A surface of [kind] in [states].
+  const HologramSurface({
+    super.key,
+    this.kind = HologramSurfaceKind.plane,
+    this.states = const <WidgetState>{},
+    this.tone,
+    this.color,
+    this.radius,
+    this.light,
+    this.build,
+    this.buildDown = false,
+    this.child,
+  });
+
+  /// What the surface is.
+  final HologramSurfaceKind kind;
+
+  /// Its states: hovered, focused, pressed, selected, disabled, error.
+  final Set<WidgetState> states;
+
+  /// A status its light speaks in.
+  final HologramTone? tone;
+
+  /// The light's colour, in place of the theme's (or [tone]'s): a style's
+  /// `sideColor`. An error still speaks in danger.
+  final Color? color;
+
+  /// Its corner radius; the kind's own when null (a chip is a capsule).
+  final double? radius;
+
+  /// The light itself, in place of [kind]'s in [states]: for a part of an
+  /// app's own.
+  final HologramLight? light;
+
+  /// How far the surface has materialised, 0 to 1; whole when null.
+  final Animation<double>? build;
+
+  /// Whether it builds down from a line at its top (a menu under its
+  /// button) rather than up from its emitter.
+  final bool buildDown;
+
+  /// What stands on the surface.
+  final Widget? child;
+
+  @override
+  State<HologramSurface> createState() => _HologramSurfaceState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(EnumProperty<HologramSurfaceKind>('kind', kind))
+      ..add(IterableProperty<WidgetState>('states', states))
+      ..add(EnumProperty<HologramTone>('tone', tone, defaultValue: null));
+  }
+}
+
+class _HologramSurfaceState extends State<HologramSurface>
+    with TickerProviderStateMixin {
+  late final AnimationController _move = AnimationController(vsync: this)
+    ..value = 1;
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 240),
+  );
+  late final AnimationController _jitter = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 170),
+  );
+  late final AnimationController _drop = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 130),
+  );
+  HologramLight? _from;
+  HologramLight? _to;
+  double _seed = 0;
+  double _dropRow = -9999;
+  final math.Random _random = math.Random();
+
+  HologramLight get _now {
+    final to = _to!;
+    final from = _from;
+    if (from == null) return to;
+    return HologramLight.lerp(
+      from,
+      to,
+      Curves.easeOutCubic.transform(_move.value),
+    );
+  }
+
+  HologramLight _target(HologramThemeData theme) {
+    final own = widget.light;
+    if (own != null) return own;
+    final light = HologramLight.of(
+      widget.kind,
+      widget.states,
+      colors: theme.colors,
+      effects: theme.effects,
+      tone: widget.tone,
+      radius: widget.radius,
+    );
+    final color = widget.color;
+    if (color == null || widget.states.contains(WidgetState.error)) {
+      return light;
+    }
+    return light.copyWith(light: color);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _retarget(null);
+  }
+
+  @override
+  void didUpdateWidget(HologramSurface old) {
+    super.didUpdateWidget(old);
+    _retarget(old);
+  }
+
+  void _retarget(HologramSurface? old) {
+    final theme = HologramTheme.of(context);
+    final next = _target(theme);
+    if (_to == null) {
+      _to = next;
+      return;
+    }
+    if (next == _to) return;
+    final mode = RawMotionScope.of(context);
+    final reduced = mode != RawMotionMode.full;
+    final was = old?.states ?? const <WidgetState>{};
+    final now = widget.states;
+    bool added(WidgetState s) => now.contains(s) && !was.contains(s);
+    bool removed(WidgetState s) => !now.contains(s) && was.contains(s);
+    var ms = 150;
+    if (added(WidgetState.pressed)) {
+      ms = 90;
+    } else if (removed(WidgetState.pressed)) {
+      ms = 160;
+    } else if (added(WidgetState.hovered)) {
+      ms = 140;
+    } else if (removed(WidgetState.hovered)) {
+      ms = 220;
+    }
+    if (reduced) ms = math.min(ms, 120);
+    _from = _now;
+    _to = next;
+    if (mode == RawMotionMode.off) {
+      _move.value = 1;
+    } else {
+      _move
+        ..duration = Duration(milliseconds: ms)
+        ..forward(from: 0);
+    }
+    if (reduced) return;
+    final effects = theme.effects;
+    if (added(WidgetState.pressed)) {
+      _pulse.forward(from: 0);
+      if (effects.dropsOnPress) {
+        _dropRow = (_random.nextInt(6) + 3).toDouble();
+        _drop.forward(from: 0);
+      }
+    }
+    if (added(WidgetState.error) && effects.instability > 0) {
+      _jitter.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _move.dispose();
+    _pulse.dispose();
+    _jitter.dispose();
+    _drop.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = HologramTheme.of(context);
+    final build = widget.build;
+    final listenable = Listenable.merge([
+      _move,
+      _pulse,
+      _jitter,
+      _drop,
+      ?build,
+    ]);
+    return AnimatedBuilder(
+      animation: listenable,
+      child: widget.child,
+      builder: (context, child) {
+        final b = build == null ? 1.0 : build.value.clamp(0.0, 1.0);
+        final pulse = _pulse.isAnimating ? _pulse.value * 1.06 : -1.0;
+        var jitter = 0.0;
+        if (_jitter.isAnimating) {
+          final step = (_jitter.value * 4).floor();
+          _seed = step + 1.0;
+          jitter =
+              1.6 *
+              math.min(2.0, theme.effects.instability) *
+              (1 - _jitter.value);
+        }
+        return _SurfacePaint(
+          light: _now,
+          pulse: pulse,
+          build: b,
+          buildDown: widget.buildDown,
+          jitter: jitter,
+          seed: _seed,
+          drop: _drop.isAnimating ? 0.75 : 0,
+          dropRow: _dropRow,
+          textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
+          child: b >= 0.999 || child == null
+              ? child
+              : ClipRect(clipper: _Reveal(b, widget.buildDown), child: child),
+        );
+      },
+    );
+  }
+}
+
+class _Reveal extends CustomClipper<Rect> {
+  _Reveal(this.t, this.down);
+
+  final double t;
+  final bool down;
+
+  // Only the scan front cuts: the content's own light reaches past the
+  // panel's sides and its emitter line untouched.
+  static const double _reach = 48;
+
+  @override
+  Rect getClip(Size size) {
+    final h = size.height * math.min(1, t * 1.05);
+    return down
+        ? Rect.fromLTRB(-_reach, -_reach, size.width + _reach, h)
+        : Rect.fromLTRB(
+            -_reach,
+            size.height - h,
+            size.width + _reach,
+            size.height + _reach,
+          );
+  }
+
+  @override
+  bool shouldReclip(_Reveal old) => old.t != t || old.down != down;
+}
+
+class _SurfacePaint extends SingleChildRenderObjectWidget {
+  const _SurfacePaint({
+    required this.light,
+    required this.pulse,
+    required this.build,
+    required this.buildDown,
+    required this.jitter,
+    required this.seed,
+    required this.drop,
+    required this.dropRow,
+    required this.textDirection,
+    super.child,
+  });
+
+  final HologramLight light;
+  final double pulse;
+  final double build;
+  final bool buildDown;
+  final double jitter;
+  final double seed;
+  final double drop;
+  final double dropRow;
+  final TextDirection textDirection;
+
+  @override
+  RenderHologramSurface createRenderObject(BuildContext context) =>
+      RenderHologramSurface(
+          light: light,
+          devicePixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+        )
+        ..moment = _moment
+        ..textDirection = textDirection;
+
+  HologramMoment get _moment => (
+    pulse: pulse,
+    build: build,
+    buildDown: buildDown,
+    jitter: jitter,
+    seed: seed,
+    drop: drop,
+    dropRow: dropRow,
+    opacity: 1,
+  );
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    RenderHologramSurface renderObject,
+  ) {
+    renderObject
+      ..light = light
+      ..moment = _moment
+      ..textDirection = textDirection
+      ..devicePixelRatio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
+  }
+}
+
+/// The transient part of a surface's light: what a moment plays over its
+/// steady [HologramLight]. Not exported.
+typedef HologramMoment = ({
+  double pulse,
+  double build,
+  bool buildDown,
+  double jitter,
+  double seed,
+  double drop,
+  double dropRow,
+  double opacity,
+});
+
+const HologramMoment _still = (
+  pulse: -1,
+  build: 1,
+  buildDown: false,
+  jitter: 0,
+  seed: 0,
+  drop: 0,
+  dropRow: -9999,
+  opacity: 1,
+);
+
+/// Paints a [HologramLight] behind its child with Hologram's shader.
+///
+/// {@category Material}
+class RenderHologramSurface extends RenderProxyBox {
+  /// A surface of [light].
+  RenderHologramSurface({
+    required HologramLight light,
+    double devicePixelRatio = 1,
+    RenderBox? child,
+  }) : _light = light, // ignore: prefer_initializing_formals, public names.
+       _devicePixelRatio =
+           devicePixelRatio, // ignore: prefer_initializing_formals
+       super(child);
+
+  /// The light.
+  HologramLight get light => _light;
+  HologramLight _light;
+  set light(HologramLight value) {
+    if (value == _light) return;
+    _light = value;
+    markNeedsPaint();
+  }
+
+  /// The moment over it. Not exported.
+  HologramMoment get moment => _moment;
+  HologramMoment _moment = _still;
+  set moment(HologramMoment value) {
+    if (value == _moment) return;
+    _moment = value;
+    markNeedsPaint();
+  }
+
+  /// Which way the start edge is (a rail's edge mirrors).
+  TextDirection get textDirection => _textDirection;
+  TextDirection _textDirection = TextDirection.ltr;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsPaint();
+  }
+
+  /// Device pixels per logical pixel: the raster's pitch is whole device
+  /// pixels.
+  double get devicePixelRatio => _devicePixelRatio;
+  double _devicePixelRatio;
+  set devicePixelRatio(double value) {
+    if (value == _devicePixelRatio) return;
+    _devicePixelRatio = value;
+    markNeedsPaint();
+  }
+
+  ui.FragmentShader? _shader;
+  final Float32List _u = Float32List(HologramProgram.floats);
+  bool _asked = false;
+
+  @override
+  void dispose() {
+    _shader?.dispose();
+    _shader = null;
+    super.dispose();
+  }
+
+  @override
+  Rect get paintBounds => (Offset.zero & size).inflate(_light.margin);
+
+  @override
+  bool get alwaysNeedsCompositing => false;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (size.isEmpty) {
+      super.paint(context, offset);
+      return;
+    }
+    final program = HologramProgram.programOrNull;
+    if (program == null) {
+      _paintStandIn(context.canvas, offset);
+      if (!_asked) {
+        _asked = true;
+        HologramProgram.load().then((p) {
+          if (p != null && attached) markNeedsPaint();
+        });
+      }
+    } else {
+      _paintLight(context.canvas, offset, program);
+    }
+    super.paint(context, offset);
+  }
+
+  void _paintLight(Canvas canvas, Offset offset, ui.FragmentProgram program) {
+    final shader = _shader ??= program.fragmentShader();
+    final l = _light;
+    final m = _moment;
+    final rect = offset & size;
+    final margin = l.margin;
+    final rtl = _textDirection == TextDirection.rtl;
+    // The raster's pitch in whole device pixels, so every line is as thick.
+    final pitchPx = math.max(
+      2.0,
+      (l.pitch * _devicePixelRatio).roundToDouble(),
+    );
+    final pitch = pitchPx / _devicePixelRatio;
+    final u = _u;
+    u[0] = rect.left;
+    u[1] = rect.top;
+    u[2] = rect.width;
+    u[3] = rect.height;
+    u[4] = l.radius;
+    u[5] = margin;
+    u[6] = _devicePixelRatio;
+    u[7] = m.seed;
+    u[8] = l.sides.top;
+    u[9] = rtl ? l.sides.left : l.sides.right;
+    u[10] = l.sides.bottom;
+    u[11] = rtl ? l.sides.right : l.sides.left;
+    u[12] = l.light.r;
+    u[13] = l.light.g;
+    u[14] = l.light.b;
+    u[15] = l.night ? 0 : 1;
+    u[16] = l.core.r;
+    u[17] = l.core.g;
+    u[18] = l.core.b;
+    u[19] = m.opacity;
+    u[20] = l.fill;
+    u[21] = l.ink;
+    u[22] = l.edge;
+    u[23] = l.bloom;
+    u[24] = l.bloomRadius;
+    u[25] = l.raster;
+    u[26] = pitch;
+    u[27] = l.banding;
+    u[28] = l.bandPeriod;
+    u[29] = l.rise;
+    u[30] = l.base;
+    u[31] = l.beam;
+    u[32] = m.pulse;
+    u[33] = m.build;
+    u[34] = m.buildDown ? -1 : 1;
+    u[35] = m.jitter;
+    u[36] = l.cone;
+    u[37] = l.fringe;
+    u[38] = 0; // the raster's phase: the layer's own grid, shared by its parts
+    u[39] = 0;
+    u[40] = m.drop;
+    u[41] = m.dropRow + (rect.top / pitch).floorToDouble();
+    u[42] = 0;
+    u[43] = 0;
+    u[44] = l.panel.r;
+    u[45] = l.panel.g;
+    u[46] = l.panel.b;
+    u[47] = l.blank;
+    for (var i = 0; i < HologramProgram.floats; i++) {
+      shader.setFloat(i, u[i]);
+    }
+    canvas.drawRect(
+      rect.inflate(margin),
+      Paint()
+        ..shader = shader
+        ..isAntiAlias = false,
+    );
+  }
+
+  // Before the program has loaded (and in a widget test, which cannot load
+  // a package's shaders): the shape's fill and edge in plain paint.
+  void _paintStandIn(Canvas canvas, Offset offset) {
+    final l = _light;
+    final rect = offset & size;
+    final r = math.min(l.radius, size.shortestSide / 2);
+    final rr = RRect.fromRectAndRadius(rect, Radius.circular(r));
+    if (l.blank > 0) {
+      canvas.drawRRect(rr, Paint()..color = l.panel.withValues(alpha: l.blank));
+    }
+    final fill = l.night ? l.fill : math.max(l.ink, 0.0);
+    if (fill > 0) {
+      canvas.drawRRect(
+        rr,
+        Paint()..color = l.light.withValues(alpha: fill.clamp(0.0, 1.0)),
+      );
+    }
+    if (l.edge > 0) {
+      canvas.drawRRect(
+        rr.deflate(0.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = l.light.withValues(alpha: (l.edge * 0.8).clamp(0.0, 1.0)),
+      );
+    }
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DiagnosticsProperty<HologramLight>('light', light));
+  }
+}

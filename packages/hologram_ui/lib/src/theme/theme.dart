@@ -1,0 +1,640 @@
+import 'dart:ui' show lerpDouble;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart';
+
+import 'colors.dart';
+import 'effects.dart';
+import 'text_theme.dart';
+
+/// Hologram's motion tokens.
+///
+/// Light changes quickly and calmly: a state eases out in about 150 ms, a
+/// surface materialises from its emitter in 210 ms and goes in 160 ms. Under
+/// Reduce Motion ui_core cuts each to a short crossfade, and a surface's
+/// pulse and jitter do not play.
+///
+/// {@category Theme}
+@immutable
+class HologramMotion with Diagnosticable {
+  /// Hologram's tokens, each replaceable.
+  const HologramMotion({
+    this.state = const RawMotion.timed(
+      duration: Duration(milliseconds: 150),
+      curve: Curves.easeOutCubic,
+    ),
+    this.toggle = const RawMotion.timed(
+      duration: Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+    ),
+    this.materialize = const RawMotion.timed(
+      duration: Duration(milliseconds: 210),
+      curve: Curves.easeOutCubic,
+      reverseDuration: Duration(milliseconds: 160),
+      reverseCurve: Curves.easeInQuad,
+    ),
+    this.travel = const RawMotion.timed(
+      duration: Duration(milliseconds: 240),
+      curve: Curves.easeOutCubic,
+    ),
+  });
+
+  /// Hologram's own motion.
+  static const HologramMotion standard = HologramMotion();
+
+  /// No motion: every part lands at once.
+  static const HologramMotion off = HologramMotion(
+    state: RawMotion.none,
+    toggle: RawMotion.none,
+    materialize: RawMotion.none,
+    travel: RawMotion.none,
+  );
+
+  /// Hover, press, focus and selection moving a surface's light (150 ms).
+  final RawMotion state;
+
+  /// A switch's knob, a check drawn, a value moving along its track (180 ms).
+  final RawMotion toggle;
+
+  /// A dialog, menu, sheet or toast building from its emitter line (210 ms
+  /// in, 160 ms out).
+  final RawMotion materialize;
+
+  /// A page, a tab's indicator, the theme moving (240 ms).
+  final RawMotion travel;
+
+  /// A copy with the tokens given changed.
+  HologramMotion copyWith({
+    RawMotion? state,
+    RawMotion? toggle,
+    RawMotion? materialize,
+    RawMotion? travel,
+  }) => HologramMotion(
+    state: state ?? this.state,
+    toggle: toggle ?? this.toggle,
+    materialize: materialize ?? this.materialize,
+    travel: travel ?? this.travel,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is HologramMotion &&
+      other.state == state &&
+      other.toggle == toggle &&
+      other.materialize == materialize &&
+      other.travel == travel;
+
+  @override
+  int get hashCode => Object.hash(state, toggle, materialize, travel);
+}
+
+/// Hologram's own glyph roles, beyond ui_core's.
+///
+/// {@category Theme}
+abstract final class HologramGlyph {
+  /// Nothing here yet: an empty list, an empty search.
+  static const RawGlyph empty = RawGlyph('hologram.empty');
+
+  /// A picture that has not loaded.
+  static const RawGlyph image = RawGlyph('hologram.image');
+}
+
+/// Hologram's theme: its colours, effects, type, motion and part styles.
+///
+/// [HologramThemeData.night] is the projection in a dark room, the look's
+/// home; [HologramThemeData.day] the same light drawn on a lit table. Each
+/// takes a hue and a chroma for an app's own light, or whole [HologramColors].
+///
+/// ```dart
+/// HologramApp(
+///   theme: HologramThemeData.day(),
+///   darkTheme: HologramThemeData.night(),
+///   home: const Today(),
+/// )
+/// ```
+///
+/// {@category Theme}
+@immutable
+class HologramThemeData with Diagnosticable {
+  /// A theme of every value given.
+  const HologramThemeData({
+    required this.colors,
+    required this.textTheme,
+    this.effects = HologramEffects.calm,
+    this.motion = HologramMotion.standard,
+    this.controlHeight = 40,
+    this.controlRadius = 10,
+    this.panelRadius = 14,
+    this.tapTargets = RawTapTargets.fallback,
+    this.glyphs = lucide,
+    this.extensions = RawThemeExtensions.empty,
+    this.buttonStyle,
+    this.primaryButtonStyle,
+    this.textButtonStyle,
+    this.iconButtonStyle,
+    this.textFieldStyle,
+    this.checkboxStyle,
+    this.radioStyle,
+    this.switchStyle,
+    this.sliderStyle,
+    this.selectStyle,
+    this.menuStyle,
+    this.tabsStyle,
+    this.chipStyle,
+    this.cardStyle,
+    this.listRowStyle,
+    this.dialogStyle,
+    this.toastStyle,
+    this.progressStyle,
+  });
+
+  /// The projection in a dark room: light of [hue] at [chroma] (cyan by
+  /// default), or [colors] whole.
+  factory HologramThemeData.night({
+    HologramColors? colors,
+    double hue = HologramColors.defaultHue,
+    double chroma = HologramColors.defaultChroma,
+    HologramEffects effects = HologramEffects.calm,
+    RawTypeface? typeface,
+  }) {
+    final c = colors ?? HologramColors.night(hue: hue, chroma: chroma);
+    return HologramThemeData(
+      colors: c,
+      textTheme: HologramTextTheme.from(c, typeface: typeface),
+      effects: effects,
+    );
+  }
+
+  /// The projection drawn on a lit table: [hue]'s deep ink, planes a pale
+  /// film.
+  factory HologramThemeData.day({
+    HologramColors? colors,
+    double hue = HologramColors.defaultHue,
+    double chroma = HologramColors.defaultChroma,
+    HologramEffects effects = HologramEffects.calm,
+    RawTypeface? typeface,
+  }) {
+    final c = colors ?? HologramColors.day(hue: hue, chroma: chroma);
+    return HologramThemeData(
+      colors: c,
+      textTheme: HologramTextTheme.from(c, typeface: typeface),
+      effects: effects,
+    );
+  }
+
+  /// The colours.
+  final HologramColors colors;
+
+  /// The type.
+  final HologramTextTheme textTheme;
+
+  /// How much of the projection shows ([HologramEffects.calm] by default).
+  final HologramEffects effects;
+
+  /// The motion tokens.
+  final HologramMotion motion;
+
+  /// A control's height: a button, a field, a select (40).
+  final double controlHeight;
+
+  /// A control's corner radius (10).
+  final double controlRadius;
+
+  /// A card's, a menu's or a dialog's corner radius (14).
+  final double panelRadius;
+
+  /// The least a part takes a tap over; [HologramTheme] puts them in a
+  /// `RawTapTargetScope`.
+  final RawTapTargets tapTargets;
+
+  /// The glyphs parts draw by role: Lucide's by default ([lucide]).
+  final RawGlyphs glyphs;
+
+  /// An app's own tokens on Hologram's theme, found by type ([extension]).
+  final RawThemeExtensions extensions;
+
+  /// The app's extension of type [T] on this theme, or null.
+  T? extension<T>() => extensions.get<T>();
+
+  /// Hologram's glyphs: Lucide's, by role.
+  static const RawGlyphs lucide = RawGlyphs.icons({
+    RawGlyph.back: LucideIcons.arrowLeft,
+    RawGlyph.forward: LucideIcons.arrowRight,
+    RawGlyph.close: LucideIcons.x,
+    RawGlyph.menu: LucideIcons.menu,
+    RawGlyph.more: LucideIcons.ellipsis,
+    RawGlyph.expand: LucideIcons.chevronDown,
+    RawGlyph.collapse: LucideIcons.chevronUp,
+    RawGlyph.dropdown: LucideIcons.chevronDown,
+    RawGlyph.chevronStart: LucideIcons.chevronLeft,
+    RawGlyph.chevronEnd: LucideIcons.chevronRight,
+    RawGlyph.check: LucideIcons.check,
+    RawGlyph.indeterminate: LucideIcons.minus,
+    RawGlyph.search: LucideIcons.search,
+    RawGlyph.clear: LucideIcons.x,
+    RawGlyph.calendar: LucideIcons.calendar,
+    RawGlyph.clock: LucideIcons.clock,
+    RawGlyph.reveal: LucideIcons.eye,
+    RawGlyph.conceal: LucideIcons.eyeOff,
+    RawGlyph.sortAscending: LucideIcons.chevronUp,
+    RawGlyph.sortDescending: LucideIcons.chevronDown,
+    RawGlyph.sortable: LucideIcons.chevronsUpDown,
+    RawGlyph.dragHandle: LucideIcons.gripVertical,
+    RawGlyph.add: LucideIcons.plus,
+    RawGlyph.remove: LucideIcons.minus,
+    RawGlyph.upload: LucideIcons.upload,
+    RawGlyph.busy: LucideIcons.loaderCircle,
+    RawGlyph.info: LucideIcons.info,
+    RawGlyph.success: LucideIcons.circleCheck,
+    RawGlyph.warning: LucideIcons.triangleAlert,
+    RawGlyph.error: LucideIcons.circleAlert,
+    HologramGlyph.empty: LucideIcons.inbox,
+    HologramGlyph.image: LucideIcons.image,
+  });
+
+  /// `HologramButton`.
+  final RawStyle? buttonStyle;
+
+  /// `HologramButton.primary`.
+  final RawStyle? primaryButtonStyle;
+
+  /// `HologramButton.text`.
+  final RawStyle? textButtonStyle;
+
+  /// `HologramIconButton`.
+  final RawStyle? iconButtonStyle;
+
+  /// `HologramTextField`.
+  final RawStyle? textFieldStyle;
+
+  /// `HologramCheckbox`.
+  final RawStyle? checkboxStyle;
+
+  /// `HologramRadio`.
+  final RawStyle? radioStyle;
+
+  /// `HologramSwitch`.
+  final RawStyle? switchStyle;
+
+  /// `HologramSlider`.
+  final RawStyle? sliderStyle;
+
+  /// `HologramSelect`'s field.
+  final RawStyle? selectStyle;
+
+  /// `HologramMenu` and a select's list.
+  final RawStyle? menuStyle;
+
+  /// `HologramTabs`.
+  final RawStyle? tabsStyle;
+
+  /// `HologramChip`.
+  final RawStyle? chipStyle;
+
+  /// `HologramCard`.
+  final RawStyle? cardStyle;
+
+  /// `HologramListRow`.
+  final RawStyle? listRowStyle;
+
+  /// `HologramDialog`.
+  final RawStyle? dialogStyle;
+
+  /// `HologramToast`.
+  final RawStyle? toastStyle;
+
+  /// `HologramProgress`.
+  final RawStyle? progressStyle;
+
+  /// Whether this is the night theme.
+  bool get isNight => colors.isNight;
+
+  /// A copy with the values given changed.
+  HologramThemeData copyWith({
+    HologramColors? colors,
+    HologramTextTheme? textTheme,
+    HologramEffects? effects,
+    HologramMotion? motion,
+    double? controlHeight,
+    double? controlRadius,
+    double? panelRadius,
+    RawTapTargets? tapTargets,
+    RawGlyphs? glyphs,
+    RawThemeExtensions? extensions,
+    RawStyle? buttonStyle,
+    RawStyle? primaryButtonStyle,
+    RawStyle? textButtonStyle,
+    RawStyle? iconButtonStyle,
+    RawStyle? textFieldStyle,
+    RawStyle? checkboxStyle,
+    RawStyle? radioStyle,
+    RawStyle? switchStyle,
+    RawStyle? sliderStyle,
+    RawStyle? selectStyle,
+    RawStyle? menuStyle,
+    RawStyle? tabsStyle,
+    RawStyle? chipStyle,
+    RawStyle? cardStyle,
+    RawStyle? listRowStyle,
+    RawStyle? dialogStyle,
+    RawStyle? toastStyle,
+    RawStyle? progressStyle,
+  }) => HologramThemeData(
+    colors: colors ?? this.colors,
+    textTheme: textTheme ?? this.textTheme,
+    effects: effects ?? this.effects,
+    motion: motion ?? this.motion,
+    controlHeight: controlHeight ?? this.controlHeight,
+    controlRadius: controlRadius ?? this.controlRadius,
+    panelRadius: panelRadius ?? this.panelRadius,
+    tapTargets: tapTargets ?? this.tapTargets,
+    glyphs: glyphs ?? this.glyphs,
+    extensions: extensions ?? this.extensions,
+    buttonStyle: buttonStyle ?? this.buttonStyle,
+    primaryButtonStyle: primaryButtonStyle ?? this.primaryButtonStyle,
+    textButtonStyle: textButtonStyle ?? this.textButtonStyle,
+    iconButtonStyle: iconButtonStyle ?? this.iconButtonStyle,
+    textFieldStyle: textFieldStyle ?? this.textFieldStyle,
+    checkboxStyle: checkboxStyle ?? this.checkboxStyle,
+    radioStyle: radioStyle ?? this.radioStyle,
+    switchStyle: switchStyle ?? this.switchStyle,
+    sliderStyle: sliderStyle ?? this.sliderStyle,
+    selectStyle: selectStyle ?? this.selectStyle,
+    menuStyle: menuStyle ?? this.menuStyle,
+    tabsStyle: tabsStyle ?? this.tabsStyle,
+    chipStyle: chipStyle ?? this.chipStyle,
+    cardStyle: cardStyle ?? this.cardStyle,
+    listRowStyle: listRowStyle ?? this.listRowStyle,
+    dialogStyle: dialogStyle ?? this.dialogStyle,
+    toastStyle: toastStyle ?? this.toastStyle,
+    progressStyle: progressStyle ?? this.progressStyle,
+  );
+
+  /// Between [a] and [b]: colours, effects, type and sizes blend; the rest
+  /// switches at the middle.
+  static HologramThemeData lerp(
+    HologramThemeData a,
+    HologramThemeData b,
+    double t,
+  ) {
+    if (identical(a, b)) return a;
+    final near = t < 0.5 ? a : b;
+    double l(double x, double y) => lerpDouble(x, y, t)!;
+    RawStyle? s(RawStyle? x, RawStyle? y) => RawStyle.lerp(x, y, t);
+    return HologramThemeData(
+      colors: HologramColors.lerp(a.colors, b.colors, t),
+      textTheme: HologramTextTheme.lerp(a.textTheme, b.textTheme, t),
+      effects: HologramEffects.lerp(a.effects, b.effects, t),
+      motion: near.motion,
+      controlHeight: l(a.controlHeight, b.controlHeight),
+      controlRadius: l(a.controlRadius, b.controlRadius),
+      panelRadius: l(a.panelRadius, b.panelRadius),
+      tapTargets: near.tapTargets,
+      glyphs: near.glyphs,
+      extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
+      buttonStyle: s(a.buttonStyle, b.buttonStyle),
+      primaryButtonStyle: s(a.primaryButtonStyle, b.primaryButtonStyle),
+      textButtonStyle: s(a.textButtonStyle, b.textButtonStyle),
+      iconButtonStyle: s(a.iconButtonStyle, b.iconButtonStyle),
+      textFieldStyle: s(a.textFieldStyle, b.textFieldStyle),
+      checkboxStyle: s(a.checkboxStyle, b.checkboxStyle),
+      radioStyle: s(a.radioStyle, b.radioStyle),
+      switchStyle: s(a.switchStyle, b.switchStyle),
+      sliderStyle: s(a.sliderStyle, b.sliderStyle),
+      selectStyle: s(a.selectStyle, b.selectStyle),
+      menuStyle: s(a.menuStyle, b.menuStyle),
+      tabsStyle: s(a.tabsStyle, b.tabsStyle),
+      chipStyle: s(a.chipStyle, b.chipStyle),
+      cardStyle: s(a.cardStyle, b.cardStyle),
+      listRowStyle: s(a.listRowStyle, b.listRowStyle),
+      dialogStyle: s(a.dialogStyle, b.dialogStyle),
+      toastStyle: s(a.toastStyle, b.toastStyle),
+      progressStyle: s(a.progressStyle, b.progressStyle),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is HologramThemeData &&
+      other.colors == colors &&
+      other.textTheme == textTheme &&
+      other.effects == effects &&
+      other.motion == motion &&
+      other.controlHeight == controlHeight &&
+      other.controlRadius == controlRadius &&
+      other.panelRadius == panelRadius &&
+      other.tapTargets == tapTargets &&
+      other.glyphs == glyphs &&
+      other.extensions == extensions &&
+      other.buttonStyle == buttonStyle &&
+      other.primaryButtonStyle == primaryButtonStyle &&
+      other.textButtonStyle == textButtonStyle &&
+      other.iconButtonStyle == iconButtonStyle &&
+      other.textFieldStyle == textFieldStyle &&
+      other.checkboxStyle == checkboxStyle &&
+      other.radioStyle == radioStyle &&
+      other.switchStyle == switchStyle &&
+      other.sliderStyle == sliderStyle &&
+      other.selectStyle == selectStyle &&
+      other.menuStyle == menuStyle &&
+      other.tabsStyle == tabsStyle &&
+      other.chipStyle == chipStyle &&
+      other.cardStyle == cardStyle &&
+      other.listRowStyle == listRowStyle &&
+      other.dialogStyle == dialogStyle &&
+      other.toastStyle == toastStyle &&
+      other.progressStyle == progressStyle;
+
+  @override
+  int get hashCode => Object.hashAll([
+    colors,
+    textTheme,
+    effects,
+    motion,
+    controlHeight,
+    controlRadius,
+    panelRadius,
+    tapTargets,
+    glyphs,
+    extensions,
+    buttonStyle,
+    primaryButtonStyle,
+    textButtonStyle,
+    iconButtonStyle,
+    textFieldStyle,
+    checkboxStyle,
+    radioStyle,
+    switchStyle,
+    sliderStyle,
+    selectStyle,
+    menuStyle,
+    tabsStyle,
+    chipStyle,
+    cardStyle,
+    listRowStyle,
+    dialogStyle,
+    toastStyle,
+    progressStyle,
+  ]);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<HologramColors>('colors', colors))
+      ..add(DiagnosticsProperty<HologramEffects>('effects', effects))
+      ..add(DoubleProperty('controlHeight', controlHeight, defaultValue: 40))
+      ..add(DoubleProperty('controlRadius', controlRadius, defaultValue: 10))
+      ..add(DoubleProperty('panelRadius', panelRadius, defaultValue: 14));
+  }
+}
+
+/// Gives a subtree Hologram's theme, with ui_core's tap targets, spacing and
+/// typeface, the words' colour and the selection's.
+///
+/// {@category Theme}
+class HologramTheme extends StatelessWidget {
+  /// Hologram in [data] for [child].
+  const HologramTheme({super.key, required this.data, required this.child});
+
+  /// The theme.
+  final HologramThemeData data;
+
+  /// What wears it.
+  final Widget child;
+
+  static final HologramThemeData _fallback = HologramThemeData.night();
+
+  /// The theme above [context], or the night theme when there is none.
+  static HologramThemeData of(BuildContext context) =>
+      maybeOf(context) ?? _fallback;
+
+  /// The theme above [context], or null.
+  static HologramThemeData? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<_InheritedHologramTheme>()
+      ?.theme
+      .data;
+
+  /// [glyph] as the theme above [context] draws it.
+  static Widget glyph(BuildContext context, RawGlyph glyph) =>
+      of(context).glyphs.build(context, glyph);
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = data.colors;
+    return _InheritedHologramTheme(
+      theme: this,
+      child: RawSpacingScope(
+        spacing: RawSpacing.fallback,
+        child: RawTapTargetScope(
+          targets: data.tapTargets,
+          child: DefaultSelectionStyle(
+            cursorColor: colors.light,
+            selectionColor: colors.light.withValues(
+              alpha: colors.isNight ? 0.34 : 0.24,
+            ),
+            child: IconTheme(
+              data: IconThemeData(color: colors.ink, size: 20),
+              child: DefaultTextStyle(
+                style: data.textTheme.body,
+                child: RawTypefaceScope.merge(
+                  typefaces: [data.textTheme.typeface],
+                  child: child,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DiagnosticsProperty<HologramThemeData>('data', data));
+  }
+}
+
+class _InheritedHologramTheme extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
+  const _InheritedHologramTheme({required this.theme, required super.child});
+
+  final HologramTheme theme;
+
+  @override
+  Widget wrap(BuildContext context, Widget child) =>
+      HologramTheme(data: theme.data, child: child);
+
+  @override
+  bool updateShouldNotify(_InheritedHologramTheme old) =>
+      theme.data != old.theme.data;
+}
+
+/// [HologramTheme] that moves to a new [data] (night to day, one hue to
+/// another) in [HologramMotion.travel]; at once under Reduce Motion.
+///
+/// {@category Theme}
+class AnimatedHologramTheme extends StatefulWidget {
+  /// Moves to [data] whenever it changes.
+  const AnimatedHologramTheme({
+    super.key,
+    required this.data,
+    required this.child,
+  });
+
+  /// The theme to arrive at.
+  final HologramThemeData data;
+
+  /// What wears it.
+  final Widget child;
+
+  @override
+  State<AnimatedHologramTheme> createState() => _AnimatedHologramThemeState();
+}
+
+class _AnimatedHologramThemeState extends State<AnimatedHologramTheme>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _t = AnimationController(vsync: this)
+    ..value = 1;
+  late HologramThemeData _from = widget.data;
+  late HologramThemeData _to = widget.data;
+  Curve _curve = Curves.linear;
+
+  @override
+  void didUpdateWidget(AnimatedHologramTheme old) {
+    super.didUpdateWidget(old);
+    if (widget.data == _to) return;
+    _from = HologramThemeData.lerp(_from, _to, _curve.transform(_t.value));
+    _to = widget.data;
+    final mode = RawMotionScope.of(context);
+    final travel = widget.data.motion.travel;
+    _t.duration = RawMotion.durationOf(travel, mode: mode, effects: true);
+    _curve = RawMotion.curveOf(travel, mode: mode, effects: true);
+    if (_t.duration == Duration.zero) {
+      _t.value = 1;
+      return;
+    }
+    _t.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _t.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _t,
+    builder: (context, child) => HologramTheme(
+      data: _t.value >= 1
+          ? _to
+          : HologramThemeData.lerp(_from, _to, _curve.transform(_t.value)),
+      child: child!,
+    ),
+    child: widget.child,
+  );
+}
