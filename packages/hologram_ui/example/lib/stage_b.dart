@@ -294,6 +294,53 @@ List<Widget> rowBStage(String part) {
         height: 220,
       ),
     ],
+    // A data table: a press on a name sorts, a press on a row chooses it.
+    'data-table' => [
+      at(185, const SizedBox(width: 360, child: _Sessions()), height: 300),
+    ],
+    // A tree: a press on a branch's chevron opens it, on a row chooses it.
+    'tree-view' => [
+      at(
+        200,
+        SizedBox(
+          width: 320,
+          child: HologramTreeView<String>(
+            controller: _folders,
+            semanticLabel: 'Notes',
+            labelOf: (n) => n,
+          ),
+        ),
+        height: 300,
+      ),
+    ],
+    // A reorderable list: a drag on a handle moves an item.
+    'reorderable-list' => [
+      at(220, const SizedBox(width: 340, child: _Order()), height: 280),
+    ],
+    // A swipe row: a drag from the end shows its actions.
+    'swipe-actions' => [
+      at(
+        185,
+        SizedBox(
+          width: 340,
+          child: HologramSwipeActions(
+            endActions: [
+              HologramSwipeAction(label: 'Archive', onPressed: () {}),
+              HologramSwipeAction(
+                label: 'Delete',
+                isDestructiveAction: true,
+                onPressed: () {},
+              ),
+            ],
+            child: const HologramListRow(
+              title: Text('Lab report'),
+              subtitle: Text('Due Friday'),
+            ),
+          ),
+        ),
+        height: 90,
+      ),
+    ],
     _ => const [],
   };
 }
@@ -399,4 +446,85 @@ class _HeldState<T> extends State<_Held<T>> {
   @override
   Widget build(BuildContext context) =>
       widget.build(_value, (v) => setState(() => _value = v));
+}
+
+final _folders = HologramTreeController<String>(
+  roots: const ['Courses', 'Reading list', 'Archive'],
+  childrenOf: (n) => switch (n) {
+    'Courses' => const ['Biology', 'Chemistry'],
+    'Biology' => const ['Cells', 'Genetics'],
+    'Archive' => const ['Last term'],
+    _ => const [],
+  },
+  expanded: const ['Courses'],
+);
+
+typedef _Row = ({String subject, int minutes});
+
+class _Sessions extends StatefulWidget {
+  const _Sessions();
+
+  @override
+  State<_Sessions> createState() => _SessionsState();
+}
+
+class _SessionsState extends State<_Sessions> {
+  final _table = HologramDataTableController<_Row>(
+    rows: const [
+      (subject: 'Biology', minutes: 50),
+      (subject: 'Chemistry', minutes: 25),
+      (subject: 'History', minutes: 40),
+      (subject: 'Maths', minutes: 65),
+    ],
+    columns: [
+      HologramDataColumn<_Row>(
+        id: 'subject',
+        label: 'Subject',
+        sortKey: (r) => r.subject,
+      ),
+      HologramDataColumn<_Row>(
+        id: 'minutes',
+        label: 'Minutes',
+        numeric: true,
+        sortKey: (r) => r.minutes,
+      ),
+    ],
+  );
+
+  @override
+  void dispose() {
+    _table.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => HologramDataTable<_Row>(
+    controller: _table,
+    selectable: true,
+    cellBuilder: (context, r, column) =>
+        Text(column.id == 'subject' ? r.subject : '${r.minutes}'),
+  );
+}
+
+class _Order extends StatefulWidget {
+  const _Order();
+
+  @override
+  State<_Order> createState() => _OrderState();
+}
+
+class _OrderState extends State<_Order> {
+  var _items = const ['Flashcards', 'Read chapter 4', 'Practice test'];
+
+  @override
+  Widget build(BuildContext context) => HologramReorderableList<String>(
+    shrinkWrap: true,
+    items: _items,
+    labelOf: (s) => s,
+    onReorder: (from, to) => setState(() {
+      final next = [..._items];
+      next.insert(to, next.removeAt(from));
+      _items = next;
+    }),
+  );
 }

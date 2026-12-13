@@ -212,6 +212,12 @@ class HologramThemeData with Diagnosticable {
     this.colorPickerStyle,
     this.rulerPickerStyle,
     this.dialPickerStyle,
+    this.tableStyle,
+    this.dataTableStyle,
+    this.treeViewStyle,
+    this.timelineStyle,
+    this.reorderableListStyle,
+    this.swipeActionsStyle,
   });
 
   /// The projection in a dark room: light of [hue] at [chroma] (cyan by
@@ -565,6 +571,24 @@ class HologramThemeData with Diagnosticable {
   /// A dial picker's overrides (HologramDialPicker.style).
   final RawStyle? dialPickerStyle;
 
+  /// A table's overrides (HologramTable.style).
+  final RawStyle? tableStyle;
+
+  /// A data table's overrides (HologramDataTable.style).
+  final RawStyle? dataTableStyle;
+
+  /// A tree's overrides (HologramTreeView.style).
+  final RawStyle? treeViewStyle;
+
+  /// A timeline's overrides (HologramTimeline.style).
+  final RawStyle? timelineStyle;
+
+  /// A reorderable list's overrides (HologramReorderableList.style).
+  final RawStyle? reorderableListStyle;
+
+  /// A swipe row's overrides (HologramSwipeActions.style).
+  final RawStyle? swipeActionsStyle;
+
   /// Whether this is the night theme.
   bool get isNight => colors.isNight;
 
@@ -662,6 +686,12 @@ class HologramThemeData with Diagnosticable {
     RawStyle? colorPickerStyle,
     RawStyle? rulerPickerStyle,
     RawStyle? dialPickerStyle,
+    RawStyle? tableStyle,
+    RawStyle? dataTableStyle,
+    RawStyle? treeViewStyle,
+    RawStyle? timelineStyle,
+    RawStyle? reorderableListStyle,
+    RawStyle? swipeActionsStyle,
   }) => HologramThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -755,6 +785,12 @@ class HologramThemeData with Diagnosticable {
     colorPickerStyle: colorPickerStyle ?? this.colorPickerStyle,
     rulerPickerStyle: rulerPickerStyle ?? this.rulerPickerStyle,
     dialPickerStyle: dialPickerStyle ?? this.dialPickerStyle,
+    tableStyle: tableStyle ?? this.tableStyle,
+    dataTableStyle: dataTableStyle ?? this.dataTableStyle,
+    treeViewStyle: treeViewStyle ?? this.treeViewStyle,
+    timelineStyle: timelineStyle ?? this.timelineStyle,
+    reorderableListStyle: reorderableListStyle ?? this.reorderableListStyle,
+    swipeActionsStyle: swipeActionsStyle ?? this.swipeActionsStyle,
   );
 
   /// Between [a] and [b]: colours, effects, type and sizes blend; the rest
@@ -861,6 +897,12 @@ class HologramThemeData with Diagnosticable {
       colorPickerStyle: s(a.colorPickerStyle, b.colorPickerStyle),
       rulerPickerStyle: s(a.rulerPickerStyle, b.rulerPickerStyle),
       dialPickerStyle: s(a.dialPickerStyle, b.dialPickerStyle),
+      tableStyle: s(a.tableStyle, b.tableStyle),
+      dataTableStyle: s(a.dataTableStyle, b.dataTableStyle),
+      treeViewStyle: s(a.treeViewStyle, b.treeViewStyle),
+      timelineStyle: s(a.timelineStyle, b.timelineStyle),
+      reorderableListStyle: s(a.reorderableListStyle, b.reorderableListStyle),
+      swipeActionsStyle: s(a.swipeActionsStyle, b.swipeActionsStyle),
     );
   }
 
@@ -958,7 +1000,13 @@ class HologramThemeData with Diagnosticable {
       other.wheelPickerStyle == wheelPickerStyle &&
       other.colorPickerStyle == colorPickerStyle &&
       other.rulerPickerStyle == rulerPickerStyle &&
-      other.dialPickerStyle == dialPickerStyle;
+      other.dialPickerStyle == dialPickerStyle &&
+      other.tableStyle == tableStyle &&
+      other.dataTableStyle == dataTableStyle &&
+      other.treeViewStyle == treeViewStyle &&
+      other.timelineStyle == timelineStyle &&
+      other.reorderableListStyle == reorderableListStyle &&
+      other.swipeActionsStyle == swipeActionsStyle;
 
   @override
   int get hashCode => Object.hashAll([
@@ -1054,6 +1102,12 @@ class HologramThemeData with Diagnosticable {
     colorPickerStyle,
     rulerPickerStyle,
     dialPickerStyle,
+    tableStyle,
+    dataTableStyle,
+    treeViewStyle,
+    timelineStyle,
+    reorderableListStyle,
+    swipeActionsStyle,
   ]);
 
   @override

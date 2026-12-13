@@ -27,7 +27,7 @@ typedef HologramRangeValues = RawRangeValues;
 /// ```
 ///
 /// {@category Parts}
-class HologramRangeSlider extends StatelessWidget {
+class HologramRangeSlider extends StatefulWidget {
   /// A range slider at [values].
   const HologramRangeSlider({
     super.key,
@@ -83,85 +83,7 @@ class HologramRangeSlider extends StatelessWidget {
   final RawStyle? style;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = HologramTheme.of(context);
-    final layers = [style, theme.rangeSliderStyle];
-    const knob = 20.0;
-    const inset = knob / 2;
-    return SizedBox(
-      height: 40,
-      child: RawRangeSlider(
-        values: values,
-        onChanged: onChanged,
-        min: min,
-        max: max,
-        divisions: divisions,
-        minGap: minGap,
-        onChangeStart: onChangeStart,
-        onChangeEnd: onChangeEnd,
-        startLabel: startLabel,
-        endLabel: endLabel,
-        semanticFormatterCallback: semanticFormatterCallback,
-        mouseCursor: hologramCursor(layers),
-        thumbSize: const Size(knob, knob),
-        trackBuilder: (context, track) {
-          final look = RawStyleOf(layers, const {});
-          final rtl = Directionality.of(context) == TextDirection.rtl;
-          final quiet = {if (!track.enabled) WidgetState.disabled};
-          return LayoutBuilder(
-            builder: (context, box) {
-              final span = math.max(0.0, box.maxWidth - 2 * inset);
-              final from = span * track.start;
-              final lit = span * (track.end - track.start);
-              return Stack(
-                alignment: Alignment.center,
-                children: [
-                  Positioned(
-                    left: inset - 3,
-                    right: inset - 3,
-                    child: HologramSurface(
-                      kind: HologramSurfaceKind.track,
-                      states: quiet,
-                      color: look.sideColor,
-                      radius: 3,
-                      child: const SizedBox(height: 6),
-                    ),
-                  ),
-                  if (lit > 0.5)
-                    Positioned(
-                      left: rtl ? null : inset + from - 3,
-                      right: rtl ? inset + from - 3 : null,
-                      width: lit + 6,
-                      child: HologramSurface(
-                        kind: HologramSurfaceKind.track,
-                        states: {...quiet, WidgetState.selected},
-                        color: look.sideColor,
-                        radius: 3,
-                        child: const SizedBox(height: 6),
-                      ),
-                    ),
-                ],
-              );
-            },
-          );
-        },
-        thumbBuilder: (context, index, states) {
-          final look = RawStyleOf(layers, states);
-          return HologramSurface(
-            kind: HologramSurfaceKind.knob,
-            states: {
-              ...states,
-              if (states.contains(WidgetState.dragged)) WidgetState.pressed,
-              if (!states.contains(WidgetState.disabled)) WidgetState.selected,
-            },
-            color: look.sideColor,
-            radius: knob / 2,
-            child: const SizedBox.square(dimension: knob),
-          );
-        },
-      ),
-    );
-  }
+  State<HologramRangeSlider> createState() => _HologramRangeSliderState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -170,6 +92,123 @@ class HologramRangeSlider extends StatelessWidget {
       ..add(DiagnosticsProperty<HologramRangeValues>('values', values))
       ..add(DoubleProperty('min', min, defaultValue: 0))
       ..add(DoubleProperty('max', max, defaultValue: 1));
+  }
+}
+
+class _HologramRangeSliderState extends State<HologramRangeSlider> {
+  static const _knob = 20.0;
+
+  // The knob a pointer is down nearest: it lights at the touch, before a
+  // drag or the tap's end moves it.
+  int? _held;
+
+  void _down(PointerDownEvent event, double width) {
+    if (widget.onChanged == null) return;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final span = math.max(1.0, width - _knob);
+    double x(double v) {
+      final f = (v - widget.min) / (widget.max - widget.min);
+      return _knob / 2 + span * (rtl ? 1 - f : f);
+    }
+
+    final dx = event.localPosition.dx;
+    final a = (dx - x(widget.values.start)).abs();
+    final b = (dx - x(widget.values.end)).abs();
+    setState(() => _held = a <= b ? 0 : 1);
+  }
+
+  void _up([PointerEvent? _]) {
+    if (_held != null) setState(() => _held = null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = HologramTheme.of(context);
+    final layers = [widget.style, theme.rangeSliderStyle];
+    const knob = _knob;
+    const inset = knob / 2;
+    return SizedBox(
+      height: 40,
+      child: LayoutBuilder(
+        builder: (context, box) => Listener(
+          onPointerDown: (e) => _down(e, box.maxWidth),
+          onPointerUp: _up,
+          onPointerCancel: _up,
+          child: RawRangeSlider(
+            values: widget.values,
+            onChanged: widget.onChanged,
+            min: widget.min,
+            max: widget.max,
+            divisions: widget.divisions,
+            minGap: widget.minGap,
+            onChangeStart: widget.onChangeStart,
+            onChangeEnd: widget.onChangeEnd,
+            startLabel: widget.startLabel,
+            endLabel: widget.endLabel,
+            semanticFormatterCallback: widget.semanticFormatterCallback,
+            mouseCursor: hologramCursor(layers),
+            thumbSize: const Size(knob, knob),
+            trackBuilder: (context, track) {
+              final look = RawStyleOf(layers, const {});
+              final rtl = Directionality.of(context) == TextDirection.rtl;
+              final quiet = {if (!track.enabled) WidgetState.disabled};
+              return LayoutBuilder(
+                builder: (context, box) {
+                  final span = math.max(0.0, box.maxWidth - 2 * inset);
+                  final from = span * track.start;
+                  final lit = span * (track.end - track.start);
+                  return Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Positioned(
+                        left: inset - 3,
+                        right: inset - 3,
+                        child: HologramSurface(
+                          kind: HologramSurfaceKind.track,
+                          states: quiet,
+                          color: look.sideColor,
+                          radius: 3,
+                          child: const SizedBox(height: 6),
+                        ),
+                      ),
+                      if (lit > 0.5)
+                        Positioned(
+                          left: rtl ? null : inset + from - 3,
+                          right: rtl ? inset + from - 3 : null,
+                          width: lit + 6,
+                          child: HologramSurface(
+                            kind: HologramSurfaceKind.track,
+                            states: {...quiet, WidgetState.selected},
+                            color: look.sideColor,
+                            radius: 3,
+                            child: const SizedBox(height: 6),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              );
+            },
+            thumbBuilder: (context, index, states) {
+              final look = RawStyleOf(layers, states);
+              return HologramSurface(
+                kind: HologramSurfaceKind.knob,
+                states: {
+                  ...states,
+                  if (states.contains(WidgetState.dragged) || index == _held)
+                    WidgetState.pressed,
+                  if (!states.contains(WidgetState.disabled))
+                    WidgetState.selected,
+                },
+                color: look.sideColor,
+                radius: knob / 2,
+                child: const SizedBox.square(dimension: knob),
+              );
+            },
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -617,12 +656,9 @@ class HologramCarousel extends StatelessWidget {
               padding: const EdgeInsets.all(6),
               child: AspectRatio(
                 aspectRatio: aspectRatio,
-                // The slides keep to the frame's inner shape as they cross
-                // its edge.
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(math.max(0, radius - 6)),
-                  child: viewport,
-                ),
+                // Inset past the frame's corners, the viewport's own square
+                // cut keeps the slides inside the frame's shape.
+                child: viewport,
               ),
             ),
           ),

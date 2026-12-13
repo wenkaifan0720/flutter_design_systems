@@ -311,7 +311,7 @@ class _PickersSheetState extends State<PickersSheet> {
                     max: 30,
                     step: 0.5,
                     semanticLabel: w('Room heat', 'حرارة الغرفة'),
-                    format: (v, words) => ltr('${words.formatDecimal(v)}°'),
+                    format: (v, words) => '${words.formatDecimal(v)}°',
                     onChanged: (v) => setState(() => _heat = v),
                   ),
                   const SizedBox(width: 12),

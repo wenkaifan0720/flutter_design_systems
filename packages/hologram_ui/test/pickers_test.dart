@@ -468,6 +468,26 @@ void main() {
       expect(knob.states, contains(WidgetState.focused));
     });
 
+    testWidgets('a press on the arc points the dial there', (tester) async {
+      double? got;
+      await tester.pumpWidget(
+        host(
+          HologramDialPicker(
+            value: 20,
+            min: 10,
+            max: 30,
+            onChanged: (v) => got = v,
+          ),
+        ),
+      );
+      final dial = tester.getRect(find.byType(HologramDialPicker));
+      // Three o'clock, past the top: a higher value.
+      await tester.tapAt(dial.centerRight - const Offset(10, 0));
+      await tester.pumpAndSettle();
+      expect(got, isNotNull);
+      expect(got, greaterThan(20));
+    });
+
     testWidgets('the dial grows with the text', (tester) async {
       await tester.pumpWidget(
         host(

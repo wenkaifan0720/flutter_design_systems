@@ -2,6 +2,7 @@ import 'package:hologram_ui/hologram_ui.dart';
 
 import 'sheets/charts.dart';
 import 'sheets/core.dart';
+import 'sheets/data.dart';
 import 'sheets/dates.dart';
 import 'sheets/pickers.dart';
 import 'sheets/navigation.dart';
@@ -67,6 +68,7 @@ class _HologramGalleryAppState extends State<HologramGalleryApp> {
               'display' => const DisplaySheet(),
               'charts' => const ChartsSheet(),
               'dates' => const DatesSheet(),
+              'data' => const DataSheet(),
               'pickers' => const PickersSheet(),
               _ => CoreSheet(
                 night: _night,

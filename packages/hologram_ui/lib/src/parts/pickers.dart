@@ -119,31 +119,36 @@ class HologramWheelPicker extends StatelessWidget {
               ),
             ),
           ),
-          columnBuilder: (context, details, wheel) {
-            final look = RawStyleOf(layers, details.states);
-            return Stack(
-              children: [
-                Positioned.fill(
-                  child: Center(
-                    child: HologramSurface(
-                      kind: HologramSurfaceKind.segment,
-                      states: {
-                        ...details.states,
-                        if (enabled) WidgetState.selected,
-                      },
-                      color: look.sideColor,
-                      radius: math.max(0, radius - 4),
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: details.itemExtent,
+          columnBuilder: (context, details, wheel) => _Held(
+            builder: (context, held) {
+              final look = RawStyleOf(layers, details.states);
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: Center(
+                      child: HologramSurface(
+                        kind: HologramSurfaceKind.segment,
+                        states: {
+                          ...details.states,
+                          if (enabled) WidgetState.selected,
+                          // A touch on the column lights its band before a
+                          // drag past the slop turns it.
+                          if (enabled && held) WidgetState.pressed,
+                        },
+                        color: look.sideColor,
+                        radius: math.max(0, radius - 4),
+                        child: SizedBox(
+                          width: double.infinity,
+                          height: details.itemExtent,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                wheel,
-              ],
-            );
-          },
+                  wheel,
+                ],
+              );
+            },
+          ),
           layoutBuilder: (context, wheels) => Row(
             children: [
               for (final (i, w) in wheels.indexed) ...[
@@ -249,63 +254,24 @@ class _HologramColorPickerState extends State<HologramColorPicker> {
     final radius = hologramRadiusOf(rest, theme.controlRadius);
     final ring = rest.sideColor ?? c.light;
 
-    // A rim of light round a true-colour field.
-    void rim(Canvas canvas, RRect shape, HologramPen pen) => pen.line(
-      canvas,
-      Path()..addRRect(shape),
-      c.light,
-      width: 1,
-      strength: 0.55,
+    final rim = c.light.withValues(alpha: 0.55);
+    final checker = c.isNight
+        ? (const Color(0xFF3A3F46), const Color(0xFF24282E))
+        : (const Color(0xFFD9DCE1), const Color(0xFFF4F5F7));
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+
+    // A strip of [colors] along it, over the checker where it is clear.
+    Widget strip(List<Color> colors, {bool clear = false}) => SizedBox(
+      height: 14,
+      child: _TrueColorBox(
+        _TrueColor(
+          radius: 7,
+          rim: rim,
+          checker: clear ? checker : null,
+          across: rtl ? colors.reversed.toList() : colors,
+        ),
+      ),
     );
-
-    void checker(Canvas canvas, RRect shape) {
-      canvas.save();
-      canvas.clipRRect(shape);
-      final a = Paint()
-        ..color = c.isNight ? const Color(0xFF3A3F46) : const Color(0xFFD9DCE1);
-      final b = Paint()
-        ..color = c.isNight ? const Color(0xFF24282E) : const Color(0xFFF4F5F7);
-      canvas.drawRect(shape.outerRect, b);
-      const s = 6.0;
-      final r = shape.outerRect;
-      for (var y = 0; y * s < r.height; y++) {
-        for (var x = 0; x * s < r.width; x++) {
-          if ((x + y).isEven) {
-            canvas.drawRect(
-              Rect.fromLTWH(r.left + x * s, r.top + y * s, s, s),
-              a,
-            );
-          }
-        }
-      }
-      canvas.restore();
-    }
-
-    // A strip of colours along [shader]'s run, over the checker where it
-    // is clear.
-    Widget strip(List<Color> Function() colors, {bool clear = false}) =>
-        SizedBox(
-          height: 14,
-          child: HologramLightPaint(
-            painter: (canvas, rect, pen) {
-              final shape = RRect.fromRectAndRadius(
-                rect,
-                const Radius.circular(7),
-              );
-              if (clear) checker(canvas, shape);
-              final rtl = Directionality.of(context) == TextDirection.rtl;
-              final run = colors();
-              canvas.drawRRect(
-                shape,
-                Paint()
-                  ..shader = LinearGradient(
-                    colors: rtl ? run.reversed.toList() : run,
-                  ).createShader(rect),
-              );
-              rim(canvas, shape, pen);
-            },
-          ),
-        );
 
     // A ring of light round [fill]; its emitter beam lit under it while the
     // keys hold it.
@@ -339,59 +305,35 @@ class _HologramColorPickerState extends State<HologramColorPicker> {
       ),
     );
 
-    const hue = HSVColor.fromAHSV(1, 0, 1, 1);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 320),
       child: RawColorPicker(
         controller: _controller,
         showAlpha: widget.showAlpha,
         areaHeight: 180,
-        areaBuilder: (context, area) => HologramLightPaint(
-          painter: (canvas, rect, pen) {
-            final shape = RRect.fromRectAndRadius(
-              rect,
-              Radius.circular(radius),
-            );
-            final rtl = Directionality.of(context) == TextDirection.rtl;
-            final pure = HSVColor.fromAHSV(1, area.color.hue, 1, 1).toColor();
-            canvas.drawRRect(
-              shape,
-              Paint()
-                ..shader = LinearGradient(
-                  colors: rtl
-                      ? [pure, const Color(0xFFFFFFFF)]
-                      : [const Color(0xFFFFFFFF), pure],
-                ).createShader(rect),
-            );
-            canvas.drawRRect(
-              shape,
-              Paint()
-                ..shader = const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x00000000), Color(0xFF000000)],
-                ).createShader(rect),
-            );
-            rim(canvas, shape, pen);
-          },
-        ),
+        areaBuilder: (context, area) {
+          final pure = HSVColor.fromAHSV(1, area.color.hue, 1, 1).toColor();
+          final ltr = Directionality.of(context) == TextDirection.ltr;
+          return _TrueColorBox(
+            _TrueColor(
+              radius: radius,
+              rim: rim,
+              across: ltr
+                  ? [const Color(0xFFFFFFFF), pure]
+                  : [pure, const Color(0xFFFFFFFF)],
+              down: const [Color(0x00000000), Color(0xFF000000)],
+            ),
+          );
+        },
         areaThumbBuilder: (context, area) =>
             thumb(area.states, area.color.toColor()),
         trackBuilder: (context, channel, color) =>
             channel == RawColorChannel.hue
-            ? strip(
-                () => [
-                  for (var i = 0; i <= 6; i++)
-                    hue.withHue((i * 60) % 360.0).toColor(),
-                ]..last = const Color(0xFFFF0000),
-              )
-            : strip(
-                () => [
-                  color.withAlpha(0).toColor(),
-                  color.withAlpha(1).toColor(),
-                ],
-                clear: true,
-              ),
+            ? strip(_hues)
+            : strip([
+                color.withAlpha(0).toColor(),
+                color.withAlpha(1).toColor(),
+              ], clear: true),
         thumbBuilder: (context, states) => thumb(states, _controller.color),
         layoutBuilder: (context, parts) => Column(
           mainAxisSize: MainAxisSize.min,
@@ -406,19 +348,13 @@ class _HologramColorPickerState extends State<HologramColorPicker> {
               children: [
                 SizedBox.square(
                   dimension: 28,
-                  child: HologramLightPaint(
-                    painter: (canvas, rect, pen) {
-                      final shape = RRect.fromRectAndRadius(
-                        rect,
-                        Radius.circular(math.min(radius, 8)),
-                      );
-                      checker(canvas, shape);
-                      canvas.drawRRect(
-                        shape,
-                        Paint()..color = _controller.color,
-                      );
-                      rim(canvas, shape, pen);
-                    },
+                  child: _TrueColorBox(
+                    _TrueColor(
+                      radius: math.min(radius, 8),
+                      rim: rim,
+                      checker: checker,
+                      fill: _controller.color,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -435,6 +371,132 @@ class _HologramColorPickerState extends State<HologramColorPicker> {
       ),
     );
   }
+}
+
+// The hue strip's run, red round to red.
+final _hues = [
+  for (var i = 0; i < 6; i++) HSVColor.fromAHSV(1, i * 60.0, 1, 1).toColor(),
+  const Color(0xFFFF0000),
+];
+
+// True colours, not light, in a box with rounded corners: a run [across] it
+// and one [down] over that, or a [fill], over a [checker] where they are
+// clear, under a thin rim of the look's light. Its own layer, painted again
+// only when what it shows changes: a thumb moving over it does not repaint
+// it.
+class _TrueColorBox extends StatelessWidget {
+  const _TrueColorBox(this.painter);
+
+  final _TrueColor painter;
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: CustomPaint(painter: painter, size: Size.infinite),
+  );
+}
+
+class _TrueColor extends CustomPainter {
+  const _TrueColor({
+    required this.radius,
+    required this.rim,
+    this.checker,
+    this.across = const [],
+    this.down = const [],
+    this.fill,
+  });
+
+  final double radius;
+  final Color rim;
+  final (Color, Color)? checker;
+  final List<Color> across;
+  final List<Color> down;
+  final Color? fill;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final shape = RRect.fromRectAndRadius(rect, Radius.circular(radius));
+    if (checker case (final dark, final light)) {
+      canvas
+        ..save()
+        ..clipRRect(shape)
+        ..drawRect(rect, Paint()..color = light);
+      const s = 6.0;
+      final squares = Path();
+      for (var y = 0; y * s < size.height; y++) {
+        for (var x = 0; x * s < size.width; x++) {
+          if ((x + y).isEven) {
+            squares.addRect(Rect.fromLTWH(x * s, y * s, s, s));
+          }
+        }
+      }
+      canvas
+        ..drawPath(squares, Paint()..color = dark)
+        ..restore();
+    }
+    if (across.isNotEmpty) {
+      canvas.drawRRect(
+        shape,
+        Paint()..shader = LinearGradient(colors: across).createShader(rect),
+      );
+    }
+    if (down.isNotEmpty) {
+      canvas.drawRRect(
+        shape,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: down,
+          ).createShader(rect),
+      );
+    }
+    if (fill case final fill?) {
+      canvas.drawRRect(shape, Paint()..color = fill);
+    }
+    canvas.drawRRect(
+      shape.deflate(0.5),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = rim,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_TrueColor old) =>
+      radius != old.radius ||
+      rim != old.rim ||
+      checker != old.checker ||
+      fill != old.fill ||
+      !listEquals(across, old.across) ||
+      !listEquals(down, old.down);
+}
+
+// [builder] told whether a pointer is down on it.
+class _Held extends StatefulWidget {
+  const _Held({required this.builder});
+
+  final Widget Function(BuildContext context, bool held) builder;
+
+  @override
+  State<_Held> createState() => _HeldState();
+}
+
+class _HeldState extends State<_Held> {
+  bool _held = false;
+
+  void _set(bool held) {
+    if (held != _held) setState(() => _held = held);
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => _set(true),
+    onPointerUp: (_) => _set(false),
+    onPointerCancel: (_) => _set(false),
+    child: widget.builder(context, _held),
+  );
 }
 
 /// A ruler: a value picked on a scale of ticks of light that scrolls under
@@ -786,119 +848,125 @@ class HologramDialPicker extends StatelessWidget {
                 dial.states.contains(WidgetState.dragged) ||
                 dial.states.contains(WidgetState.pressed);
             final knob = (d * 0.6).roundToDouble();
-            return Stack(
-              alignment: Alignment.center,
-              children: [
-                Positioned.fill(
-                  child: HologramLightPaint(
-                    painter: (canvas, rect, pen) {
-                      final o = rect.center;
-                      final r = d / 2 - 8;
-                      final ring = Rect.fromCircle(center: o, radius: r);
-                      pen.line(
-                        canvas,
-                        Path()..addArc(ring, dial.startAngle, dial.sweepAngle),
-                        enabled ? c.light : c.inkFaint,
-                        width: 3,
-                        strength: 0.3,
-                        cap: StrokeCap.round,
-                      );
-                      final run = dial.valueAngle - dial.startAngle;
-                      if (enabled && run.abs() > 1e-3) {
-                        pen.line(
-                          canvas,
-                          Path()..addArc(ring, dial.startAngle, run),
-                          lit,
-                          width: 3,
-                          hot: held,
-                          cap: StrokeCap.round,
-                        );
-                      }
-                      for (final tick in dial.ticks) {
-                        final a = dial.angleOf(tick.value);
-                        final u = Offset(math.cos(a), math.sin(a));
+            // The whole square, arc and all, takes the press: the handle
+            // round it gives loose room.
+            return SizedBox.square(
+              dimension: d,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Positioned.fill(
+                    child: HologramLightPaint(
+                      painter: (canvas, rect, pen) {
+                        final o = rect.center;
+                        final r = d / 2 - 8;
+                        final ring = Rect.fromCircle(center: o, radius: r);
                         pen.line(
                           canvas,
                           Path()
-                            ..moveTo(
-                              o.dx + u.dx * (r + 4),
-                              o.dy + u.dy * (r + 4),
-                            )
-                            ..lineTo(
-                              o.dx + u.dx * (r + 7),
-                              o.dy + u.dy * (r + 7),
-                            ),
-                          c.inkMuted,
-                          width: 1.25,
-                          strength: 0.8,
-                          cap: StrokeCap.butt,
+                            ..addArc(ring, dial.startAngle, dial.sweepAngle),
+                          enabled ? c.light : c.inkFaint,
+                          width: 3,
+                          strength: 0.3,
+                          cap: StrokeCap.round,
                         );
-                      }
-                    },
+                        final run = dial.valueAngle - dial.startAngle;
+                        if (enabled && run.abs() > 1e-3) {
+                          pen.line(
+                            canvas,
+                            Path()..addArc(ring, dial.startAngle, run),
+                            lit,
+                            width: 3,
+                            hot: held,
+                            cap: StrokeCap.round,
+                          );
+                        }
+                        for (final tick in dial.ticks) {
+                          final a = dial.angleOf(tick.value);
+                          final u = Offset(math.cos(a), math.sin(a));
+                          pen.line(
+                            canvas,
+                            Path()
+                              ..moveTo(
+                                o.dx + u.dx * (r + 4),
+                                o.dy + u.dy * (r + 4),
+                              )
+                              ..lineTo(
+                                o.dx + u.dx * (r + 7),
+                                o.dy + u.dy * (r + 7),
+                              ),
+                            c.inkMuted,
+                            width: 1.25,
+                            strength: 0.8,
+                            cap: StrokeCap.butt,
+                          );
+                        }
+                      },
+                    ),
                   ),
-                ),
-                HologramSurface(
-                  kind: HologramSurfaceKind.knob,
-                  states: {...dial.states, if (held) WidgetState.pressed},
-                  color: look.sideColor,
-                  radius: knob / 2,
-                  child: SizedBox.square(
-                    dimension: knob,
-                    child: Stack(
-                      children: [
-                        Positioned.fill(
-                          child: HologramLightPaint(
-                            painter: (canvas, rect, pen) {
-                              // The notch: a short line from near the
-                              // knob's rim toward its middle.
-                              final o = rect.center;
-                              final a = dial.valueAngle;
-                              final u = Offset(math.cos(a), math.sin(a));
-                              final outer = knob / 2 - 6;
-                              final inner = knob / 2 - 16;
-                              pen.line(
-                                canvas,
-                                Path()
-                                  ..moveTo(
-                                    o.dx + u.dx * inner,
-                                    o.dy + u.dy * inner,
-                                  )
-                                  ..lineTo(
-                                    o.dx + u.dx * outer,
-                                    o.dy + u.dy * outer,
-                                  ),
-                                enabled ? lit : c.inkFaint,
-                                width: 2.5,
-                                hot: enabled,
-                                cap: StrokeCap.round,
-                              );
-                            },
-                          ),
-                        ),
-                        Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(knob * 0.2),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                dial.label,
-                                maxLines: 1,
-                                style: theme.textTheme.title
-                                    .merge(look.textStyle)
-                                    .copyWith(
-                                      color: enabled
-                                          ? look.foregroundColor ?? c.ink
-                                          : c.inkFaint,
+                  HologramSurface(
+                    kind: HologramSurfaceKind.knob,
+                    states: {...dial.states, if (held) WidgetState.pressed},
+                    color: look.sideColor,
+                    radius: knob / 2,
+                    child: SizedBox.square(
+                      dimension: knob,
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: HologramLightPaint(
+                              painter: (canvas, rect, pen) {
+                                // The notch: a short line from near the
+                                // knob's rim toward its middle.
+                                final o = rect.center;
+                                final a = dial.valueAngle;
+                                final u = Offset(math.cos(a), math.sin(a));
+                                final outer = knob / 2 - 6;
+                                final inner = knob / 2 - 16;
+                                pen.line(
+                                  canvas,
+                                  Path()
+                                    ..moveTo(
+                                      o.dx + u.dx * inner,
+                                      o.dy + u.dy * inner,
+                                    )
+                                    ..lineTo(
+                                      o.dx + u.dx * outer,
+                                      o.dy + u.dy * outer,
                                     ),
+                                  enabled ? lit : c.inkFaint,
+                                  width: 2.5,
+                                  hot: enabled,
+                                  cap: StrokeCap.round,
+                                );
+                              },
+                            ),
+                          ),
+                          Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(knob * 0.2),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  dial.label,
+                                  maxLines: 1,
+                                  style: theme.textTheme.title
+                                      .merge(look.textStyle)
+                                      .copyWith(
+                                        color: enabled
+                                            ? look.foregroundColor ?? c.ink
+                                            : c.inkFaint,
+                                      ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             );
           },
         ),
