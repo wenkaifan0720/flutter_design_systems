@@ -9,8 +9,9 @@ import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// How far a field's plastic reaches round its window.
-const double _kRim = 14;
+/// Where a field's text starts while an error notch is cut into its start
+/// edge: clear of the stress gathered at the notch's root.
+const double _kNotchRoom = 30;
 
 /// A field's frame: its label above, the window, and its message below.
 class _FieldFrame extends StatelessWidget {
@@ -83,8 +84,8 @@ class _FieldFrame extends StatelessWidget {
   }
 }
 
-/// The window a field's text shows through: cut through the plate, the
-/// plastic stressed round its rim.
+/// The pane a field's text shows through: clear plastic set into the page,
+/// its stress inside its outline (an error notch cuts in from the start).
 class _Window extends StatelessWidget {
   const _Window({
     required this.focused,
@@ -107,9 +108,7 @@ class _Window extends StatelessWidget {
     final r = theme.shapes.field;
     return Moulding(
       mould: Mould(
-        ground: enabled ? groundOf(context) : c.annealed,
-        shape: MouldShape.window,
-        rim: _kRim,
+        ground: enabled ? c.stage : c.annealed,
         radius: r,
         annealed: !enabled,
         notch: error,
@@ -117,17 +116,11 @@ class _Window extends StatelessWidget {
       focused: focused,
       enabled: enabled,
       relieve: false,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: enabled ? c.stage : c.annealed,
-          borderRadius: BorderRadius.circular(r),
-        ),
-        child: Relief(
-          ground: enabled ? c.stage : c.annealed,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: minHeight),
-            child: child,
-          ),
+      child: Relief(
+        ground: enabled ? c.stage : c.annealed,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minHeight),
+          child: child,
         ),
       ),
     );
@@ -277,7 +270,12 @@ class PolariscopeTextField extends StatelessWidget {
           error: field.states.contains(WidgetState.error),
           minHeight: (maxLines ?? 2) > 1 ? 84 : 46,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: EdgeInsetsDirectional.fromSTEB(
+              field.states.contains(WidgetState.error) ? _kNotchRoom : 14,
+              12,
+              14,
+              12,
+            ),
             child: IconTheme.merge(
               data: IconThemeData(color: c.inkSoft, size: 20),
               child: Row(
@@ -413,7 +411,12 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
             enabled: enabled,
             error: errorText != null,
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 10, 0),
+              padding: EdgeInsetsDirectional.fromSTEB(
+                errorText != null ? _kNotchRoom : 14,
+                0,
+                10,
+                0,
+              ),
               child: Row(
                 children: [
                   Expanded(

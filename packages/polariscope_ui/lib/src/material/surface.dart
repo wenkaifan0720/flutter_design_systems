@@ -562,7 +562,10 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       u[48] = rtl ? gw : 0;
       u[49] = gh / 2;
       u[50] = (gh * 0.28).clamp(4.0, 7.0);
-      u[51] = k > 0 ? math.max(_kNotch, 1.6 / math.max(k, 0.01)) : 0;
+      // A small part (a check box) is mostly notch: fewer orders keep it
+      // calm while it still reads as cut.
+      final small = (math.min(gw, gh) / 36).clamp(0.6, 1.0);
+      u[51] = k > 0 ? math.max(_kNotch, 1.6 / math.max(k, 0.01)) * small : 0;
     }
     // uTicks: none (52..55)
     // Loads: own (with their edges) first, then carried ones.

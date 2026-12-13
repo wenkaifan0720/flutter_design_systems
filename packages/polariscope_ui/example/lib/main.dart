@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
+import 'sheets/parts.dart';
 import 'sheets/selection.dart';
+import 'stint/today.dart';
 
 void main() => runApp(const Gallery());
 
@@ -14,9 +16,15 @@ class Gallery extends StatefulWidget {
 }
 
 class _GalleryState extends State<Gallery> {
-  late Brightness _brightness = Uri.base.fragment.contains('day')
+  late Brightness _brightness = _query.contains('day')
       ? Brightness.light
       : Brightness.dark;
+
+  static String get _query {
+    final f = Uri.base.fragment;
+    final q = f.indexOf('?');
+    return q < 0 ? '' : f.substring(q + 1);
+  }
 
   String get _sheet {
     final f = Uri.base.fragment;
@@ -29,39 +37,62 @@ class _GalleryState extends State<Gallery> {
     title: 'Polariscope',
     brightness: _brightness,
     debugShowCheckedModeBanner: false,
+    // `rtl`, `big` (200% text) and `still` (Reduce Motion) in the query
+    // walk the gallery in those settings.
+    builder: (context, child) {
+      final q = _query.split('&');
+      Widget c = child!;
+      if (q.contains('rtl')) {
+        c = Directionality(textDirection: TextDirection.rtl, child: c);
+      }
+      if (q.contains('big') || q.contains('still')) {
+        final m = MediaQuery.of(context);
+        c = MediaQuery(
+          data: m.copyWith(
+            textScaler: q.contains('big') ? const TextScaler.linear(2) : null,
+            disableAnimations: q.contains('still') ? true : null,
+          ),
+          child: c,
+        );
+      }
+      return c;
+    },
     home: Builder(
-      builder: (context) => Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-            child: Row(
+      builder: (context) => _sheet == 'today'
+          ? const StintToday()
+          : Column(
               children: [
-                const Expanded(child: Text('Polariscope')),
-                PolariscopeIconButton(
-                  icon: PolariscopeIcon(
-                    _brightness == Brightness.dark
-                        ? PolariscopeIcons.sun
-                        : PolariscopeIcons.moon,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                  child: Row(
+                    children: [
+                      const Expanded(child: Text('Polariscope')),
+                      PolariscopeIconButton(
+                        icon: PolariscopeIcon(
+                          _brightness == Brightness.dark
+                              ? PolariscopeIcons.sun
+                              : PolariscopeIcons.moon,
+                        ),
+                        semanticLabel: _brightness == Brightness.dark
+                            ? 'Day'
+                            : 'Night',
+                        onPressed: () => setState(
+                          () => _brightness = _brightness == Brightness.dark
+                              ? Brightness.light
+                              : Brightness.dark,
+                        ),
+                      ),
+                    ],
                   ),
-                  semanticLabel: _brightness == Brightness.dark
-                      ? 'Day'
-                      : 'Night',
-                  onPressed: () => setState(
-                    () => _brightness = _brightness == Brightness.dark
-                        ? Brightness.light
-                        : Brightness.dark,
-                  ),
+                ),
+                Expanded(
+                  child: switch (_sheet) {
+                    'selection' => const SelectionSheet(),
+                    _ => const PartsSheet(),
+                  },
                 ),
               ],
             ),
-          ),
-          Expanded(
-            child: switch (_sheet) {
-              _ => const SelectionSheet(),
-            },
-          ),
-        ],
-      ),
     ),
   );
 }
