@@ -275,16 +275,20 @@ Widget _placeFace(
             ),
             const SizedBox(height: 3),
             // A name wider than its place shrinks to fit it rather than lose
-            // its end.
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: ReliefText(
-                d.label,
-                style: theme.textTheme.caption.copyWith(
-                  color: ink,
-                  fontVariations: [weight],
+            // its end, and keeps clear of the place's sides: its halo (the
+            // print's colour) would spill past the print onto the plate.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: ReliefText(
+                  d.label,
+                  style: theme.textTheme.caption.copyWith(
+                    color: ink,
+                    fontVariations: [weight],
+                  ),
+                  maxLines: 1,
                 ),
-                maxLines: 1,
               ),
             ),
           ],
@@ -457,8 +461,15 @@ class _RailColumn extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top;
     final bottom = MediaQuery.paddingOf(context).bottom;
     final head = header;
+    // A sidebar widens with the text, so a name and its footer keep their
+    // words on one line at large text (248 at 100%, 304 at 200%); a narrow
+    // rail's names shrink to fit instead.
+    final grow = (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(
+      1.0,
+      2.0,
+    );
     return SizedBox(
-      width: wide ? 248 : 92,
+      width: wide ? 248 + 56 * (grow - 1) : 92,
       child: Padding(
         padding: EdgeInsets.fromLTRB(12, 12 + top, 12, 12 + bottom),
         child: Column(
@@ -731,14 +742,14 @@ class PolariscopeBreadcrumb extends StatelessWidget {
   const PolariscopeBreadcrumb({
     super.key,
     required this.crumbs,
-    this.semanticLabel = 'Breadcrumb',
+    this.semanticLabel,
   });
 
   /// The places, the current page last.
   final List<PolariscopeCrumb> crumbs;
 
   /// What a screen reader calls the trail.
-  final String semanticLabel;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -766,8 +777,8 @@ class PolariscopeBreadcrumb extends StatelessWidget {
               ),
             if (i == crumbs.length - 1 || crumb.onPressed == null)
               Semantics(
-                // The current page, as aria-current says it.
-                value: i == crumbs.length - 1 ? 'current page' : null,
+                // The current page, as aria-current marks it.
+                selected: i == crumbs.length - 1,
                 child: relieved(
                   Text(crumb.label),
                   theme.textTheme.body.copyWith(
@@ -1078,12 +1089,9 @@ class PolariscopeStepProgress extends StatelessWidget {
               Expanded(
                 child: Semantics(
                   label: steps[i],
-                  value: i < current
-                      ? 'done'
-                      : i == current
-                      ? 'current step'
-                      : null,
-                  hint: l.tabLabel(tabIndex: i + 1, tabCount: n),
+                  value: i < current ? l.doneButtonLabel : null,
+                  selected: i == current,
+                  hint: l.positionLabel(i + 1, n),
                   excludeSemantics: true,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -1183,15 +1191,15 @@ class PolariscopeCommandPalette extends StatelessWidget {
   const PolariscopeCommandPalette({
     super.key,
     required this.commands,
-    this.hintText = 'Type a command',
+    this.hintText,
     this.onSelected,
   });
 
   /// The commands.
   final List<PolariscopeCommand> commands;
 
-  /// The field's hint.
-  final String hintText;
+  /// The field's hint; the platform's word for search when null.
+  final String? hintText;
 
   /// Takes the command chosen; when null, the command runs its own
   /// [PolariscopeCommand.onPressed].
@@ -1221,7 +1229,9 @@ class PolariscopeCommandPalette extends StatelessWidget {
             fieldBuilder: (context, field) => PolariscopeTextField(
               controller: field.controller,
               focusNode: field.focusNode,
-              hintText: hintText,
+              hintText:
+                  hintText ??
+                  RawWidgetsLocalizations.of(context).searchFieldLabel,
               leading: const PolariscopeIcon(PolariscopeIcons.search),
               onSubmitted: (_) => field.submit(),
             ),
@@ -1263,7 +1273,7 @@ class PolariscopeCommandPalette extends StatelessWidget {
 Future<void> showPolariscopeCommandPalette(
   BuildContext context, {
   required List<PolariscopeCommand> commands,
-  String hintText = 'Type a command',
+  String? hintText,
 }) async {
   final theme = PolariscopeTheme.of(context);
   final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
