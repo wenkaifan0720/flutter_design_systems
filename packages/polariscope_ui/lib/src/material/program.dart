@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -132,7 +133,9 @@ abstract final class PolariscopeMaterial {
           text: true,
         );
         final picture = recorder.endRecording();
-        final image = picture.toImageSync(16, 16);
+        // Larger than every warm-up draw: the renderer turns an opaque draw
+        // over a whole target into a clear and drops the draws before it.
+        final image = picture.toImageSync(64, 64);
         // Skwasm rasterises an image only when something reads it; this runs
         // once, before the first frame, never on an interaction.
         await image.toByteData();
@@ -181,15 +184,33 @@ List<ui.Paragraph> _warmPlainDraws(
     for (final alpha in const [0x80, 0xFF]) {
       fill.color = color.withAlpha(alpha);
       stroke.color = fill.color;
+      // A rect over each filled shape before its stroke: the renderer merges
+      // a filled and a stroked circle drawn back to back into one stroked
+      // draw, and the filled-only program (a lone dot) never builds.
       canvas
         ..drawRect(const Rect.fromLTWH(0, 0, 4, 4), fill)
         ..drawRect(const Rect.fromLTWH(0.5, 0.5, 4, 4), fill)
         ..drawCircle(const Offset(4.3, 4.3), 3, fill)
+        ..drawRect(const Rect.fromLTWH(0, 0, 8, 8), fill)
         ..drawCircle(const Offset(4.3, 4.3), 3, stroke)
         ..drawOval(const Rect.fromLTWH(0.5, 1.5, 7, 4), fill)
+        ..drawRect(const Rect.fromLTWH(0, 0, 8, 8), fill)
         ..drawOval(const Rect.fromLTWH(0.5, 1.5, 7, 4), stroke);
     }
-    canvas.restore();
+    // A fill under a clip with four round corners (a carousel's window, a
+    // printed face), which the renderer cuts with a program of its own.
+    canvas
+      ..save()
+      ..clipRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(0, 0, 8, 8),
+          const Radius.circular(3),
+        ),
+      )
+      ..drawRect(const Rect.fromLTWH(0, 0, 8, 8), fill)
+      ..drawRect(const Rect.fromLTWH(0.5, 0.5, 7, 7), fill)
+      ..restore()
+      ..restore();
   }
   canvas
     ..drawPath(icon, fill)
@@ -223,8 +244,38 @@ List<ui.Paragraph> _warmPlainDraws(
 /// pipeline of its own for each as well, which a cold phone otherwise builds
 /// under the first touch that needs it (a switch's moving pin, a barrier).
 /// [PolariscopeHost] calls it on its first paint.
-void warmPlainDrawsOnScreen(Canvas canvas, Color ground) =>
-    _warmPlainDraws(canvas, ground, text: false);
+///
+/// [devicePixelRatio] sizes the busy frame's paths in device pixels: the
+/// renderer fills a frame's small paths through a path atlas with one pair
+/// of programs, and switches to another pair once the atlas holds more than
+/// about fifty path segments over more than 256 x 256 pixels, as a page full
+/// of icons does on its first frame, or on a touch that draws them anew.
+void warmPlainDrawsOnScreen(
+  Canvas canvas,
+  Color ground, {
+  required double devicePixelRatio,
+}) {
+  _warmPlainDraws(canvas, ground, text: false);
+  // Three paths, each its own (the atlas reuses a repeated path), even-odd so
+  // they stencil apart from the small icon above, which keeps the first pair.
+  final fill = Paint()..color = ground;
+  final side = 200 / devicePixelRatio;
+  for (var k = 0; k < 3; k++) {
+    final path = Path()..fillType = PathFillType.evenOdd;
+    const n = 24;
+    for (var i = 0; i <= n; i++) {
+      final a = 2 * math.pi * i / n + k;
+      final r = side / 2 * (i.isEven ? 1 : 0.7);
+      final p = Offset(side / 2 + r * math.cos(a), side / 2 + r * math.sin(a));
+      if (i == 0) {
+        path.moveTo(p.dx, p.dy);
+      } else {
+        path.quadraticBezierTo(side / 2, side / 2, p.dx, p.dy);
+      }
+    }
+    canvas.drawPath(path..close(), fill);
+  }
+}
 
 /// The one paint every part draws its material with.
 abstract final class PolariscopePaint {
