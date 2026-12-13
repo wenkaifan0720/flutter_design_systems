@@ -15,8 +15,9 @@ import 'stint/today.dart';
 /// The gallery: every part in its states, by night or by day, in each
 /// effects preset. `?day`, `?preset=full|calm|plain`, `?dir=rtl` and
 /// `?lang=ar` (Arabic samples, right to left) in the web address set the
-/// first view, `?ts=2` doubles the text. `?s=` picks a sheet: `today` (with
-/// `form=desktop`) is Stint's Today; with none, the core parts.
+/// first view, `?ts=2` doubles the text, `?palette=classic` draws the day in
+/// deep ink. `?s=` picks a sheet: `today` (with `form=desktop`) is Stint's
+/// Today; with none, the core parts.
 /// The page's query (`?day&preset=full`), or on a device the same words
 /// given as `--dart-define=HOLOGRAM_QUERY=day&preset=full`.
 final Map<String, String> galleryQuery = {
@@ -43,6 +44,11 @@ class _HologramGalleryAppState extends State<HologramGalleryApp> {
   late final bool _ar = _q['lang'] == 'ar';
   late final bool _rtl = _q['dir'] == 'rtl' || _ar;
   late final double _ts = double.tryParse(_q['ts'] ?? '') ?? 1;
+  late final HologramThemeData? _day = _q['palette'] == 'classic'
+      ? HologramThemeData.day(
+          colors: HologramColors.day(style: HologramDayStyle.ink),
+        )
+      : null;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +56,7 @@ class _HologramGalleryAppState extends State<HologramGalleryApp> {
       title: 'Hologram',
       debugShowCheckedModeBanner: false,
       brightness: _night ? Brightness.dark : Brightness.light,
+      theme: _day,
       effects: _effects,
       locale: Locale(_ar ? 'ar' : 'en'),
       supportedLocales: const [Locale('en'), Locale('ar')],

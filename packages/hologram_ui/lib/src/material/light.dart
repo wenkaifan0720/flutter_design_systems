@@ -80,6 +80,7 @@ class HologramLight with Diagnosticable {
     required this.light,
     required this.core,
     required this.night,
+    this.inkByDay = false,
     this.panel = const Color(0xFF000000),
     this.blank = 0,
     this.fill = 0,
@@ -109,6 +110,10 @@ class HologramLight with Diagnosticable {
   /// Whether the light is emitted in a dark room (night) or drawn on a lit
   /// table (day).
   final bool night;
+
+  /// Whether dense light by day is the deep ink of [light] rather than the
+  /// vivid body of [core] ([HologramDayStyle.ink]).
+  final bool inkByDay;
 
   /// The panel a raised surface stands on.
   final Color panel;
@@ -184,7 +189,9 @@ class HologramLight with Diagnosticable {
     double? radius,
   }) {
     final day = !colors.isNight;
-    final role = _roles[kind]!;
+    // Ink by day keeps the amounts its look was drawn with.
+    final ink = colors.inkByDay;
+    final role = ink ? _inkRoles[kind] ?? _roles[kind]! : _roles[kind]!;
     final u = _Amounts.from(_base)..merge(role.night);
     if (day) u.merge(role.day);
     final isPrimary = kind == HologramSurfaceKind.primary;
@@ -198,7 +205,7 @@ class HologramLight with Diagnosticable {
       u.merge(day ? role.selectedDay! : role.selected!);
     } else if (selected) {
       if (day) {
-        u.ink += isPrimary ? 0 : 0.3;
+        u.ink += isPrimary ? 0 : (ink ? 0.12 : 0.3);
         u.fill += 0.08;
       } else {
         u.fill += isPrimary ? 0.02 : 0.11;
@@ -210,7 +217,7 @@ class HologramLight with Diagnosticable {
       // By day thin light washes out, so a hover lifts the film and the
       // edge further than by night.
       u.fill += day ? 0.14 : (isPrimary ? 0.025 : 0.035);
-      u.ink += day ? 0.12 : 0;
+      u.ink += day ? (ink ? 0.1 : 0.12) : 0;
       u.edge = math.min(1.25, u.edge * (day ? 1.45 : 1.3) + (day ? 0.2 : 0.12));
       u.bloom = u.bloom * 1.6 + 0.12;
       u.bloomRadius *= 1.25;
@@ -218,7 +225,7 @@ class HologramLight with Diagnosticable {
     }
     if (pressed && !disabled) {
       if (day) {
-        u.ink += isPrimary ? 0.05 : 0.22;
+        u.ink += isPrimary ? 0.05 : (ink ? 0.15 : 0.22);
       } else {
         u.fill += isPrimary ? 0.09 : 0.12;
       }
@@ -269,6 +276,7 @@ class HologramLight with Diagnosticable {
       light: colors.toneLight(t),
       core: colors.toneCore(t),
       night: !day,
+      inkByDay: ink,
       panel: colors.panel,
       blank: _raised.contains(kind) ? 1 : 0,
       fill: u.fill,
@@ -295,6 +303,7 @@ class HologramLight with Diagnosticable {
     Color? light,
     Color? core,
     bool? night,
+    bool? inkByDay,
     Color? panel,
     double? blank,
     double? fill,
@@ -317,6 +326,7 @@ class HologramLight with Diagnosticable {
     light: light ?? this.light,
     core: core ?? this.core,
     night: night ?? this.night,
+    inkByDay: inkByDay ?? this.inkByDay,
     panel: panel ?? this.panel,
     blank: blank ?? this.blank,
     fill: fill ?? this.fill,
@@ -346,6 +356,7 @@ class HologramLight with Diagnosticable {
       light: Color.lerp(a.light, b.light, t)!,
       core: Color.lerp(a.core, b.core, t)!,
       night: t < 0.5 ? a.night : b.night,
+      inkByDay: t < 0.5 ? a.inkByDay : b.inkByDay,
       panel: Color.lerp(a.panel, b.panel, t)!,
       blank: l(a.blank, b.blank),
       fill: l(a.fill, b.fill),
@@ -378,6 +389,7 @@ class HologramLight with Diagnosticable {
       other.light == light &&
       other.core == core &&
       other.night == night &&
+      other.inkByDay == inkByDay &&
       other.panel == panel &&
       other.blank == blank &&
       other.fill == fill &&
@@ -402,6 +414,7 @@ class HologramLight with Diagnosticable {
     light,
     core,
     night,
+    inkByDay,
     panel,
     blank,
     fill,
@@ -427,6 +440,7 @@ class HologramLight with Diagnosticable {
     super.debugFillProperties(properties);
     properties
       ..add(ColorProperty('light', light))
+      ..add(FlagProperty('inkByDay', value: inkByDay, ifTrue: 'ink by day'))
       ..add(DoubleProperty('fill', fill))
       ..add(DoubleProperty('ink', ink, defaultValue: 0))
       ..add(DoubleProperty('edge', edge))
@@ -661,5 +675,94 @@ const Map<HologramSurfaceKind, _Role> _roles = {
       #sides: (top: 0.0, right: 0.0, bottom: 1.0, left: 0.0),
     },
     {#fill: 0.0, #edge: 0.42, #bloom: 0.25},
+  ),
+};
+
+// The ink look by day (HologramDayStyle.ink): night as above, day as the
+// projection drawn in deep ink. Kinds not here draw as above.
+final Map<HologramSurfaceKind, _Role> _inkRoles = {
+  HologramSurfaceKind.plane: _Role(
+    _roles[HologramSurfaceKind.plane]!.night,
+    {#fill: 0.78, #edge: 0.42, #bloom: 0.3},
+    _roles[HologramSurfaceKind.plane]!.selected,
+    _roles[HologramSurfaceKind.plane]!.selectedDay,
+  ),
+  HologramSurfaceKind.control: _Role(
+    _roles[HologramSurfaceKind.control]!.night,
+    {#fill: 0.86, #edge: 0.95, #bloom: 0.25},
+    _roles[HologramSurfaceKind.control]!.selected,
+    _roles[HologramSurfaceKind.control]!.selectedDay,
+  ),
+  HologramSurfaceKind.primary: _Role(
+    _roles[HologramSurfaceKind.primary]!.night,
+    {#fill: 0.0, #ink: 0.93, #edge: 0.4, #bloom: 0.55, #raster: 0.25},
+    _roles[HologramSurfaceKind.primary]!.selected,
+    _roles[HologramSurfaceKind.primary]!.selectedDay,
+  ),
+  HologramSurfaceKind.segment: _Role(
+    _roles[HologramSurfaceKind.segment]!.night,
+    _roles[HologramSurfaceKind.segment]!.day,
+    _roles[HologramSurfaceKind.segment]!.selected,
+    {#fill: 0.75, #ink: 0.13, #edge: 0.6, #bloom: 0.2},
+  ),
+  HologramSurfaceKind.tab: _Role(
+    _roles[HologramSurfaceKind.tab]!.night,
+    _roles[HologramSurfaceKind.tab]!.day,
+    _roles[HologramSurfaceKind.tab]!.selected,
+    {#fill: 0.7, #ink: 0.1, #edge: 0.7},
+  ),
+  HologramSurfaceKind.chip: _Role(
+    _roles[HologramSurfaceKind.chip]!.night,
+    {#fill: 0.7, #ink: 0.08, #edge: 0.6, #bloom: 0.15},
+    _roles[HologramSurfaceKind.chip]!.selected,
+    _roles[HologramSurfaceKind.chip]!.selectedDay,
+  ),
+  HologramSurfaceKind.box: _Role(
+    _roles[HologramSurfaceKind.box]!.night,
+    {#fill: 0.86, #edge: 0.95, #bloom: 0.25},
+    _roles[HologramSurfaceKind.box]!.selected,
+    {#fill: 0.0, #ink: 0.93, #edge: 0.5, #bloom: 0.35},
+  ),
+  HologramSurfaceKind.indicator: _Role(
+    _roles[HologramSurfaceKind.indicator]!.night,
+    {#fill: 0.7, #ink: 0.13, #edge: 0.6, #bloom: 0.2},
+    _roles[HologramSurfaceKind.indicator]!.selected,
+    _roles[HologramSurfaceKind.indicator]!.selectedDay,
+  ),
+  HologramSurfaceKind.track: _Role(
+    _roles[HologramSurfaceKind.track]!.night,
+    {#fill: 0.3, #ink: 0.12, #edge: 0.3},
+    _roles[HologramSurfaceKind.track]!.selected,
+    {#fill: 0.3, #ink: 0.55, #edge: 0.45},
+  ),
+  HologramSurfaceKind.knob: _Role(
+    _roles[HologramSurfaceKind.knob]!.night,
+    {#fill: 0.0, #ink: 0.55, #edge: 0.5, #bloom: 0.2},
+    _roles[HologramSurfaceKind.knob]!.selected,
+    {#fill: 0.0, #ink: 1.0, #edge: 0.4, #bloom: 0.6},
+  ),
+  HologramSurfaceKind.float: _Role(
+    _roles[HologramSurfaceKind.float]!.night,
+    {#fill: 0.92, #edge: 0.6, #bloom: 0.45},
+    _roles[HologramSurfaceKind.float]!.selected,
+    _roles[HologramSurfaceKind.float]!.selectedDay,
+  ),
+  HologramSurfaceKind.sheet: _Role(
+    _roles[HologramSurfaceKind.sheet]!.night,
+    {#fill: 0.94, #edge: 0.6, #bloom: 0.45},
+    _roles[HologramSurfaceKind.sheet]!.selected,
+    _roles[HologramSurfaceKind.sheet]!.selectedDay,
+  ),
+  HologramSurfaceKind.bar: _Role(
+    _roles[HologramSurfaceKind.bar]!.night,
+    {#fill: 0.6, #edge: 0.4, #bloom: 0.15},
+    _roles[HologramSurfaceKind.bar]!.selected,
+    _roles[HologramSurfaceKind.bar]!.selectedDay,
+  ),
+  HologramSurfaceKind.rail: _Role(
+    _roles[HologramSurfaceKind.rail]!.night,
+    {#fill: 0.5, #edge: 0.35, #bloom: 0.15},
+    _roles[HologramSurfaceKind.rail]!.selected,
+    _roles[HologramSurfaceKind.rail]!.selectedDay,
   ),
 };

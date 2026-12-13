@@ -90,7 +90,8 @@ final paletteIds = <String, List<String>>{
 };
 
 /// Every edition offers the Stint page's accent menu its look's six named
-/// palettes, the look's own first, and nothing else; and opens in each of
+/// palettes (Hologram seven: its first look, Classic, as well), the look's
+/// own first, and nothing else; and opens in each of
 /// them, by day and by night, at phone and desktop width, with nothing
 /// thrown (an assert included) and nothing overflowing.
 void main() {
@@ -123,7 +124,7 @@ void main() {
     },
   );
   for (final look in looks) {
-    testWidgets('$look offers its look\'s six palettes, its own first', (
+    testWidgets('$look offers its look\'s palettes, its own first', (
       tester,
     ) async {
       final settings = StintSettings(const StintLaunch());
@@ -135,8 +136,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       final offered = settings.palettes;
       expect(offered.map((p) => p.id), paletteIds[look]);
-      expect(offered, hasLength(6));
-      expect(offered.map((p) => p.name).toSet(), hasLength(6));
+      final count = look == 'hologram' ? 7 : 6;
+      expect(offered, hasLength(count));
+      expect(offered.map((p) => p.name).toSet(), hasLength(count));
       if (editionDesigns[look]?.palettes case final palettes?) {
         expect(offered.map((p) => p.name), [
           for (final p in palettes) p.label,

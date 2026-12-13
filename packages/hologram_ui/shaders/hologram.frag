@@ -31,7 +31,7 @@ uniform vec4 uB;      // bloom radius, raster depth, raster pitch, banding depth
 uniform vec4 uC;      // banding period, rise, base emitter, focus beam
 uniform vec4 uD;      // pulse (< 0 off), build (1 whole), build direction, jitter
 uniform vec4 uE;      // cone, fringe, raster phase, banding phase
-uniform vec4 uF;      // dropout depth, dropout row, unused, unused
+uniform vec4 uF;      // dropout depth, dropout row, ink by day (0 or 1), unused
 uniform vec4 uG;      // the panel under a raised surface: rgb, and how much it blanks
 
 out vec4 fragColor;
@@ -202,6 +202,34 @@ void main() {
     o = vec4(col, max(col.r, max(col.g, col.b)));
     // A raised surface blanks the projection behind it: its light stands on
     // the room's own dark, so the page does not show through.
+    float blank = uG.a * inside * built;
+    o = over(o, vec4(uG.rgb * blank, blank));
+  } else if (uF.z > 0.5) {
+    // Day in ink (the Classic look): planes add a pale tinted film, lines and
+    // dense light are drawn in the hue's saturated ink, because thin light
+    // washes out in a lit room.
+    float L = clamp(fill * built, 0.0, 1.0);
+    float halo = clamp(bloomO * 0.9 * built, 0.0, 1.0);
+    float inkF = clamp(ink0 * inside * built * (1.0 - 0.18 * raster * (1.0 - lit)) * band
+        * (0.72 + 0.28 * grad), 0.0, 1.0);
+    float rInk = inside * built * raster * (1.0 - lit) * 0.07 * step(0.001, fill0 + ink0);
+    float lines = clamp(edge * built * (1.0 + 0.6 * pulse) + emit + cone + base + frontLine, 0.0, 1.0);
+    // The light's own glow by day is a pale film of its colour, never a shade.
+    float glow = clamp((emitHalo + 0.5 * cone) * 0.5, 0.0, 0.5);
+    float solid = step(0.5, ink0);
+    float pl = clamp(0.22 * pulse * built, 0.0, 0.3);
+    o = vec4(mix(vec3(1.0), tint, 0.16) * L, L);
+    o = over(vec4(tint * halo * 0.6, halo * 0.6), o);
+    o = over(vec4(mix(tint, light, 0.25) * glow, glow), o);
+    o = over(vec4(light * inkF, inkF), o);
+    o = over(vec4(light * rInk, rInk), o);
+    // Solid ink shows its raster as paler rows.
+    float sRows = inside * built * solid * lit * 0.13 * min(raster * 4.0, 1.0);
+    o = over(vec4(vec3(sRows), sRows), o);
+    // A press washes the pane with its light; on solid ink, with white.
+    vec3 pc = mix(light, vec3(1.0), solid);
+    o = over(vec4(pc * pl, pl), o);
+    o = over(vec4(light * lines, lines), o);
     float blank = uG.a * inside * built;
     o = over(o, vec4(uG.rgb * blank, blank));
   } else {

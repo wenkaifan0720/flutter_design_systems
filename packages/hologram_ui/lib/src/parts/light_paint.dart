@@ -228,13 +228,15 @@ class HologramPen {
           ], rise),
       );
       if (body > 0) {
-        // The vivid body, paler toward its far side.
+        // The vivid body (or, ink by day, the deep ink), paler toward its
+        // far side.
+        final solid = theme.colors.inkByDay ? color : vivid;
         canvas.drawPath(
           path,
           Paint()
             ..shader = _five(Offset(0, emitterY), Offset(0, farY), [
               for (final t in rise)
-                _alpha(Color.lerp(vivid, _white, 0.22 * t)!, body),
+                _alpha(Color.lerp(solid, _white, 0.22 * t)!, body),
             ], rise),
         );
       }

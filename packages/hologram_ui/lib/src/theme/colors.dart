@@ -16,7 +16,10 @@ import 'oklch.dart';
 ///
 /// [HologramColors.night] and [HologramColors.day] build a palette from a hue
 /// and a chroma; the default is the cyan of the package. Any colour can be
-/// replaced with [copyWith].
+/// replaced with [copyWith]. By day, [dayStyle] chooses how dense light is
+/// drawn: a vivid body with dark words ([HologramDayStyle.vivid]), or the
+/// hue's deep ink with white words ([HologramDayStyle.ink], the Classic
+/// look).
 ///
 /// ```dart
 /// HologramThemeData.night(colors: HologramColors.night(hue: 293, chroma: .14))
@@ -44,6 +47,7 @@ class HologramColors with Diagnosticable {
     required this.successCore,
     required this.warningCore,
     required this.dangerCore,
+    this.dayStyle = defaultDayStyle,
   });
 
   /// The palette by night: light of [hue] (OKLCH degrees) at [chroma] in a
@@ -83,13 +87,41 @@ class HologramColors with Diagnosticable {
   /// dense light its vivid body with dark words on it. Not the night
   /// inverted: thin light would wash out in a lit room, so edges and the
   /// emitter keep a deep core.
+  ///
+  /// With [style] [HologramDayStyle.ink], dense light is the hue's deep ink
+  /// with white words on it, as a projection drawn on paper: [core] and the
+  /// status cores are then the pale tint of a plane's film.
   factory HologramColors.day({
     double hue = defaultHue,
     double chroma = defaultChroma,
+    HologramDayStyle style = defaultDayStyle,
   }) {
     final h = hue;
     final s = _statusHues(h);
     final inkC = _min(chroma + 0.02, 0.15);
+    if (style == HologramDayStyle.ink) {
+      final film = chroma * 0.75 < 0.02 ? 0.02 : chroma * 0.75;
+      return HologramColors(
+        brightness: Brightness.light,
+        dayStyle: style,
+        room: hologramOklch(0.925, 0.013, h),
+        panel: hologramOklch(0.965, 0.010, h),
+        light: hologramOklch(0.47, inkC, h),
+        core: hologramOklch(0.84, film, h),
+        ink: hologramOklch(0.23, 0.03, h),
+        inkMuted: hologramOklch(0.43, 0.035, h),
+        inkFaint: hologramOklch(0.50, 0.025, h),
+        onSolid: hologramOklch(0.985, 0.01, h),
+        info: hologramOklch(0.45, inkC, h),
+        success: hologramOklch(0.45, 0.12, s.success),
+        warning: hologramOklch(0.47, 0.11, s.warning - 14),
+        danger: hologramOklch(0.48, 0.17, s.danger),
+        infoCore: hologramOklch(0.84, film, h),
+        successCore: hologramOklch(0.86, 0.08, s.success),
+        warningCore: hologramOklch(0.88, 0.08, s.warning),
+        dangerCore: hologramOklch(0.86, 0.07, s.danger),
+      );
+    }
     final vivid = _min(chroma + 0.015, 0.13);
     return HologramColors(
       brightness: Brightness.light,
@@ -117,6 +149,12 @@ class HologramColors with Diagnosticable {
 
   /// The package's chroma.
   static const double defaultChroma = 0.115;
+
+  /// How the package draws dense light by day.
+  static const HologramDayStyle defaultDayStyle = HologramDayStyle.vivid;
+
+  /// How dense light is drawn by day; night ignores it.
+  final HologramDayStyle dayStyle;
 
   /// Day or night.
   final Brightness brightness;
@@ -189,6 +227,10 @@ class HologramColors with Diagnosticable {
     HologramTone.danger => danger,
   };
 
+  /// Whether dense light is drawn by day in the deep ink of [light], with
+  /// [onSolid] words on it ([HologramDayStyle.ink]).
+  bool get inkByDay => !isNight && dayStyle == HologramDayStyle.ink;
+
   /// The core of a tone: [core] for none.
   Color toneCore(HologramTone? tone) => switch (tone) {
     null => core,
@@ -217,6 +259,7 @@ class HologramColors with Diagnosticable {
     Color? successCore,
     Color? warningCore,
     Color? dangerCore,
+    HologramDayStyle? dayStyle,
   }) => HologramColors(
     brightness: brightness ?? this.brightness,
     room: room ?? this.room,
@@ -235,6 +278,7 @@ class HologramColors with Diagnosticable {
     successCore: successCore ?? this.successCore,
     warningCore: warningCore ?? this.warningCore,
     dangerCore: dangerCore ?? this.dangerCore,
+    dayStyle: dayStyle ?? this.dayStyle,
   );
 
   /// Between [a] and [b].
@@ -259,6 +303,7 @@ class HologramColors with Diagnosticable {
       successCore: c(a.successCore, b.successCore),
       warningCore: c(a.warningCore, b.warningCore),
       dangerCore: c(a.dangerCore, b.dangerCore),
+      dayStyle: t < 0.5 ? a.dayStyle : b.dayStyle,
     );
   }
 
@@ -281,7 +326,8 @@ class HologramColors with Diagnosticable {
       other.infoCore == infoCore &&
       other.successCore == successCore &&
       other.warningCore == warningCore &&
-      other.dangerCore == dangerCore;
+      other.dangerCore == dangerCore &&
+      other.dayStyle == dayStyle;
 
   @override
   int get hashCode => Object.hash(
@@ -302,6 +348,7 @@ class HologramColors with Diagnosticable {
     successCore,
     warningCore,
     dangerCore,
+    dayStyle,
   );
 
   @override
@@ -311,8 +358,29 @@ class HologramColors with Diagnosticable {
       ..add(EnumProperty<Brightness>('brightness', brightness))
       ..add(ColorProperty('room', room))
       ..add(ColorProperty('light', light))
-      ..add(ColorProperty('ink', ink));
+      ..add(ColorProperty('ink', ink))
+      ..add(
+        EnumProperty<HologramDayStyle>(
+          'dayStyle',
+          dayStyle,
+          defaultValue: defaultDayStyle,
+        ),
+      );
   }
+}
+
+/// How Hologram draws dense light by day: the primary action, a checked
+/// box, a switch's track, a slider's value.
+///
+/// {@category Theme}
+enum HologramDayStyle {
+  /// Light brighter than the table: a vivid body of the hue with dark words
+  /// on it, light knobs, planes a luminous film.
+  vivid,
+
+  /// The Classic look: the hue's deep ink with white words on it, dark
+  /// knobs, planes a pale film, as a projection drawn on paper.
+  ink,
 }
 
 /// A status a part can speak in: its light takes the tone's colour.

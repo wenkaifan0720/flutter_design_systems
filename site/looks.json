@@ -1109,6 +1109,20 @@
         ]
       },
       {
+        "id": "classic",
+        "name": "Classic",
+        "day": [
+          "#036675",
+          "#84daeb",
+          "#dde9eb"
+        ],
+        "night": [
+          "#61def6",
+          "#e4faff",
+          "#030a0b"
+        ]
+      },
+      {
         "id": "jade",
         "name": "Jade",
         "day": [
