@@ -152,6 +152,7 @@ class Mould {
     this.loads = const <PolariscopeLoad>[],
     this.inherit = true,
     this.opacity = 1,
+    this.words,
   });
 
   /// The body's colour where it holds no stress.
@@ -208,6 +209,11 @@ class Mould {
   /// Opacity, applied inside the material's own coverage.
   final double opacity;
 
+  /// Whether words sit on the face, so the focus tint keeps to the share
+  /// that leaves them 4.5:1. Null decides by size: a part under 40 px across
+  /// is taken for a box, a radio or a switch, and takes most of the tint.
+  final bool? words;
+
   @override
   bool operator ==(Object other) =>
       other is Mould &&
@@ -227,7 +233,8 @@ class Mould {
       other.print == print &&
       listEquals(other.loads, loads) &&
       other.inherit == inherit &&
-      other.opacity == opacity;
+      other.opacity == opacity &&
+      other.words == words;
 
   @override
   int get hashCode => Object.hash(
@@ -248,6 +255,7 @@ class Mould {
     Object.hashAll(loads),
     inherit,
     opacity,
+    words,
   );
 }
 
@@ -601,6 +609,8 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     // carries none, so it takes a small part's share.
     u[21] = m.print != null || (s?.focusInked ?? false)
         ? _kTintFaceSmall
+        : m.words ?? false
+        ? face
         : face +
               (_kTintFaceSmall - face) * (1 - _sst(24, 40, math.min(gw, gh)));
     u[22] = m.ringInner;

@@ -663,6 +663,7 @@ class PolariscopeChip extends StatelessWidget {
               ground: off ? c.annealed : groundOf(context),
               radius: 16,
               annealed: off,
+              words: true,
             ),
             pressed: pressedIn(states),
             focused: focusedIn(states),

@@ -194,6 +194,7 @@ class _ButtonBody extends StatelessWidget {
         radius: radius,
         residual: kind == _Kind.text ? 0 : 1,
         annealed: disabled,
+        words: true,
         print: printed == null
             ? null
             : MouldPrint(color: printed, inset: 3, radius: radius - 3),

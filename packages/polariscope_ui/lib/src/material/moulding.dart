@@ -13,8 +13,9 @@ import 'surface.dart';
 const double kPolariscopePress = 1.0;
 
 /// A touch on a plate (a card, a list's rows): light, a soft glow in the
-/// first-order greys, so the words under the finger stay readable.
-const double kPolariscopePlatePress = 0.2;
+/// first-order greys that keeps to the row under the finger, so the words
+/// in the rows round it keep their plain halos.
+const double kPolariscopePlatePress = 0.1;
 
 /// See [kPolariscopePress].
 const double kPolariscopeHover = 0.15;
@@ -171,23 +172,33 @@ class _MouldPrintTintState extends State<MouldPrintTint> {
   void _check() {
     final part = _part;
     if (!mounted || part == null || !part.mounted) return;
-    final box = context.getInheritedWidgetOfExactType<_FocusTint>()?.box;
+    final scope = context.getInheritedWidgetOfExactType<_FocusTint>();
+    final box = scope?.box;
     final mine = context.findRenderObject() as RenderBox?;
     final whole = part.context.findRenderObject() as RenderBox?;
     var inBox = false;
-    if (box != null &&
-        mine != null &&
+    var inked = false;
+    if (mine != null &&
         whole != null &&
         mine.attached &&
         whole.attached &&
-        mine.hasSize) {
+        mine.hasSize &&
+        whole.hasSize) {
       final at = MatrixUtils.transformRect(
         mine.getTransformTo(whole),
         Offset.zero & mine.size,
       );
-      inBox = box.contains(at.center);
+      if (box != null) {
+        inBox = box.contains(at.center);
+        inked = inBox;
+      } else {
+        // Under the whole part's tint: a print over most of the part (a
+        // chosen chip, a printed row) holds its words.
+        final area = whole.size.width * whole.size.height;
+        inked = area > 0 && at.width * at.height >= area / 2;
+      }
     }
-    part._inked(this, inBox);
+    part._inked(this, inked);
     if (inBox != _inBox) setState(() => _inBox = inBox);
   }
 
