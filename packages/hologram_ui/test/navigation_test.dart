@@ -430,6 +430,25 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('narrower, at large text, the steps and the page alone', (
+      tester,
+    ) async {
+      await pumpHost(
+        tester,
+        _wide(
+          width: 342,
+          HologramPagination(page: 0, pageCount: 3, onPageChanged: (_) {}),
+        ),
+        textScale: 2,
+      );
+      expect(find.text('1'), findsOneWidget);
+      expect(find.text('2'), findsNothing);
+      // One line: the steps stand level with the page.
+      final back = tester.getCenter(find.bySemanticsLabel('Previous page'));
+      final on = tester.getCenter(find.bySemanticsLabel('Next page'));
+      expect(back.dy, moreOrLessEquals(on.dy));
+    });
+
     testWidgets('no way back from the first page; off without a callback', (
       tester,
     ) async {

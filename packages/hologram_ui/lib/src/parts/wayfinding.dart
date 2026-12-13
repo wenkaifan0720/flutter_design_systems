@@ -211,9 +211,18 @@ class HologramPagination extends StatelessWidget {
         onChanged: onPageChanged,
         semanticLabel: semanticLabel,
         mouseCursor: hologramCursor(layers),
-        // Nine keys where they fit; else the current page alone between the
-        // ends.
-        window: RawPageWindow(siblings: box.maxWidth >= 9 * key ? 1 : 0),
+        // Nine keys where they fit; else seven, the current page alone
+        // between the first and the last; else three, the current page
+        // alone between the steps. Never a second line.
+        window: box.maxWidth >= 9 * key
+            ? const RawPageWindow()
+            : box.maxWidth >= 7 * key
+            ? const RawPageWindow(siblings: 0)
+            : const RawPageWindow(
+                siblings: 0,
+                boundaries: 0,
+                shape: RawPageWindowShape.compact,
+              ),
         itemBuilder: (context, d) => d.item.isGap
             ? SizedBox(
                 width: 24,
