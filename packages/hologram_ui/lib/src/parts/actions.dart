@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -126,26 +127,25 @@ class _GroupFrame extends StatelessWidget {
       radius: theme.controlRadius,
       child: Padding(
         padding: const EdgeInsets.all(3),
-        child: IntrinsicHeight(
-          child: Row(
-            mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, part) in children.indexed) ...[
-                if (i > 0)
-                  SizedBox(
-                    width: 1,
-                    child: lit[i - 1] || lit[i]
-                        ? null
-                        : Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: ColoredBox(color: c.rule),
-                          ),
-                  ),
-                if (expanded) Expanded(child: part) else part,
-              ],
+        child: _Joined(
+          expanded: expanded,
+          children: [
+            for (final (i, part) in children.indexed) ...[
+              // One kind of widget whether it shows or not, so a key
+              // beside it keeps its element (and its focus) as the light
+              // moves.
+              if (i > 0)
+                SizedBox(
+                  child: lit[i - 1] || lit[i]
+                      ? null
+                      : Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: ColoredBox(color: c.rule),
+                        ),
+                ),
+              part,
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -159,6 +159,202 @@ class _GroupFrame extends StatelessWidget {
             child: frame,
           );
   }
+}
+
+/// Joined keys in a row, a 1-px rule between each two, all at the tallest
+/// key's height. [expanded], the keys share the row equally. Otherwise each
+/// key keeps its own width while they all fit; where they don't (long words,
+/// large text, a narrow window), the room is shared out, keys that need less
+/// than a share keeping their own width, and the rest wrap their words.
+class _Joined extends MultiChildRenderObjectWidget {
+  const _Joined({required this.expanded, required super.children});
+
+  final bool expanded;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderJoined(
+    expanded: expanded,
+    textDirection: Directionality.of(context),
+  );
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderJoined renderObject) {
+    renderObject
+      ..expanded = expanded
+      ..textDirection = Directionality.of(context);
+  }
+}
+
+class _JoinedData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderJoined extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _JoinedData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _JoinedData> {
+  _RenderJoined({required bool expanded, required TextDirection textDirection})
+    // ignore: prefer_initializing_formals, the setters below relayout.
+    : _expanded = expanded,
+      // ignore: prefer_initializing_formals
+      _textDirection = textDirection;
+
+  bool get expanded => _expanded;
+  bool _expanded;
+  set expanded(bool value) {
+    if (value == _expanded) return;
+    _expanded = value;
+    markNeedsLayout();
+  }
+
+  TextDirection get textDirection => _textDirection;
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  /// The rule between two keys.
+  static const double _rule = 1;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _JoinedData) child.parentData = _JoinedData();
+  }
+
+  // The keys stand at even places, the rules at odd ones.
+  List<RenderBox> get _all => getChildrenAsList();
+  List<RenderBox> get _keys => [
+    for (final (i, child) in _all.indexed)
+      if (i.isEven) child,
+  ];
+  double get _rules => (_keys.length - 1).clamp(0, 1 << 20) * _rule;
+
+  /// Each key's width in [maxWidth].
+  List<double> _widths(double maxWidth) {
+    final keys = _keys;
+    if (keys.isEmpty) return const [];
+    final natural = [
+      for (final key in keys) key.getMaxIntrinsicWidth(double.infinity),
+    ];
+    if (maxWidth.isInfinite) return natural;
+    final room = (maxWidth - _rules).clamp(0.0, double.infinity);
+    if (expanded) return List.filled(keys.length, room / keys.length);
+    final total = natural.fold(0.0, (a, b) => a + b);
+    if (total <= room) return natural;
+    // Share the room out: a key needing less than a share keeps its own
+    // width; the share of the rest grows by what it leaves.
+    final widths = List<double?>.filled(keys.length, null);
+    var left = room;
+    while (true) {
+      final open = [
+        for (var i = 0; i < keys.length; i++)
+          if (widths[i] == null) i,
+      ];
+      if (open.isEmpty) break;
+      final share = left / open.length;
+      final fits = [
+        for (final i in open)
+          if (natural[i] <= share) i,
+      ];
+      if (fits.isEmpty) {
+        for (final i in open) {
+          widths[i] = share;
+        }
+        break;
+      }
+      for (final i in fits) {
+        widths[i] = natural[i];
+        left -= natural[i];
+      }
+    }
+    return [for (final w in widths) w!];
+  }
+
+  Size _size(BoxConstraints constraints, {required bool dry}) {
+    final keys = _keys;
+    if (keys.isEmpty) return constraints.smallest;
+    final widths = _widths(constraints.maxWidth);
+    var height = constraints.minHeight;
+    for (final (i, key) in keys.indexed) {
+      final loose = BoxConstraints(
+        minWidth: widths[i],
+        maxWidth: widths[i],
+        maxHeight: constraints.maxHeight,
+      );
+      final size = dry
+          ? key.getDryLayout(loose)
+          : (key..layout(loose, parentUsesSize: true)).size;
+      if (size.height > height) height = size.height;
+    }
+    final width = widths.fold(0.0, (a, b) => a + b) + _rules;
+    return constraints.constrain(Size(width, height));
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _size(constraints, dry: true);
+
+  @override
+  void performLayout() {
+    size = _size(constraints, dry: false);
+    final widths = _widths(constraints.maxWidth);
+    final rtl = textDirection == TextDirection.rtl;
+    var x = 0.0;
+    var k = 0;
+    for (final (i, child) in _all.indexed) {
+      final width = i.isEven ? widths[k++] : _rule;
+      child.layout(BoxConstraints.tightFor(width: width, height: size.height));
+      (child.parentData! as _JoinedData).offset = Offset(
+        rtl ? size.width - x - width : x,
+        0,
+      );
+      x += width;
+    }
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _keys.fold(0.0, (a, key) => a + key.getMinIntrinsicWidth(height)) +
+      _rules;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _keys.fold(0.0, (a, key) => a + key.getMaxIntrinsicWidth(height)) +
+      _rules;
+
+  @override
+  double computeMinIntrinsicHeight(double width) {
+    final widths = _widths(width);
+    var height = 0.0;
+    for (final (i, key) in _keys.indexed) {
+      final h = key.getMinIntrinsicHeight(widths[i]);
+      if (h > height) height = h;
+    }
+    return height;
+  }
+
+  @override
+  double computeMaxIntrinsicHeight(double width) {
+    final widths = _widths(width);
+    var height = 0.0;
+    for (final (i, key) in _keys.indexed) {
+      final h = key.getMaxIntrinsicHeight(widths[i]);
+      if (h > height) height = h;
+    }
+    return height;
+  }
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      defaultComputeDistanceToFirstActualBaseline(baseline);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }
 
 // One part of a group: its words and glyph on a segment, lit when chosen.
@@ -226,6 +422,8 @@ class _Part extends StatelessWidget {
                     color: ink,
                     iconColor: look.iconColor,
                     style: theme.textTheme.label.merge(look.textStyle),
+                    // Keys that share a narrow row wrap their words.
+                    maxLines: 3,
                   ),
           ),
         ),
