@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
+import 'package:polariscope_ui/src/material/moulding.dart';
 
 import 'support.dart';
 
@@ -324,6 +325,42 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pumpAndSettle();
       expect(sel, [2, 30]);
+    });
+
+    testWidgets('a wheel\'s lens takes the finger on the down', (tester) async {
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 300,
+            child: PolariscopeWheelPicker(
+              semanticLabel: 'Duration',
+              selection: const [1, 30],
+              onChanged: (_) {},
+              columns: [
+                PolariscopeWheelColumn(itemCount: 24, itemLabel: (i) => '$i h'),
+                PolariscopeWheelColumn(
+                  itemCount: 60,
+                  itemLabel: (i) => '$i min',
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final lenses = find.descendant(
+        of: find.byType(PolariscopeWheelPicker),
+        matching: find.byType(Moulding),
+      );
+      expect(lenses, findsNWidgets(2));
+      bool pressed(int i) => tester.widget<Moulding>(lenses.at(i)).pressed!;
+      // Down on the hours drum, before the scroll claims the pointer.
+      final g = await tester.startGesture(tester.getCenter(find.text('3 h')));
+      await tester.pump();
+      expect(pressed(0), isTrue);
+      expect(pressed(1), isFalse);
+      await g.up();
+      await tester.pumpAndSettle();
+      expect(pressed(0), isFalse);
     });
   });
 

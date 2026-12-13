@@ -543,3 +543,38 @@ Widget focusedItemFace(BuildContext context, bool focused, Widget face) =>
         child: face,
       )
     : face;
+
+/// Builds [builder] with whether a pointer is down anywhere on it, from the
+/// pointer itself: a part under a scroll view or a drag shows its press on
+/// the down, before the scroll or drag claims the pointer past the slop.
+class PointerHeld extends StatefulWidget {
+  /// Tracks the pointers down on what [builder] builds.
+  const PointerHeld({super.key, required this.builder, this.enabled = true});
+
+  /// Builds the part, held or not.
+  final Widget Function(BuildContext context, bool held) builder;
+
+  /// Whether a pointer counts.
+  final bool enabled;
+
+  @override
+  State<PointerHeld> createState() => _PointerHeldState();
+}
+
+class _PointerHeldState extends State<PointerHeld> {
+  final Set<int> _down = {};
+
+  void _set(int pointer, bool down) {
+    final was = _down.isNotEmpty;
+    down ? _down.add(pointer) : _down.remove(pointer);
+    if (was != _down.isNotEmpty) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: widget.enabled ? (e) => _set(e.pointer, true) : null,
+    onPointerUp: (e) => _set(e.pointer, false),
+    onPointerCancel: (e) => _set(e.pointer, false),
+    child: widget.builder(context, widget.enabled && _down.isNotEmpty),
+  );
+}

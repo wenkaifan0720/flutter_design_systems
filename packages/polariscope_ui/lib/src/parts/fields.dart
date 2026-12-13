@@ -7,6 +7,7 @@ import '../icons.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
+import '../theme/colors.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
@@ -940,10 +941,46 @@ class _RangeSliderState extends State<PolariscopeRangeSlider>
     with KeyStates<PolariscopeRangeSlider> {
   static const _h = 32.0;
 
+  // The pin a finger is down on, from the pointer itself: the pins lie over
+  // the track and take the touch, and a drag only claims it past the touch
+  // slop, so the press shows on the down rather than when the pin moves.
+  int? _touched;
+
+  void _down(PointerDownEvent e, double width) {
+    final span = widget.max - widget.min;
+    final usable = width - _h;
+    if (span <= 0 || !usable.isFinite || usable <= 0) return;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    double centre(double v) {
+      final f = ((v - widget.min) / span).clamp(0.0, 1.0);
+      return _h / 2 + usable * (rtl ? 1 - f : f);
+    }
+
+    final x = e.localPosition.dx;
+    final a = (x - centre(widget.values.start)).abs();
+    final b = (x - centre(widget.values.end)).abs();
+    setState(() => _touched = b < a ? 1 : 0);
+  }
+
+  void _up(PointerEvent _) {
+    if (_touched != null) setState(() => _touched = null);
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = PolariscopeTheme.of(context).colors;
     final enabled = widget.onChanged != null;
+    return LayoutBuilder(
+      builder: (context, box) => Listener(
+        onPointerDown: enabled ? (e) => _down(e, box.maxWidth) : null,
+        onPointerUp: _up,
+        onPointerCancel: _up,
+        child: _slider(c, enabled),
+      ),
+    );
+  }
+
+  Widget _slider(PolariscopeColors c, bool enabled) {
     return RawRangeSlider(
       values: widget.values,
       onChanged: widget.onChanged,
@@ -973,7 +1010,7 @@ class _RangeSliderState extends State<PolariscopeRangeSlider>
           final b = Offset(x(track.end), _h / 2);
           final slot = Rect.fromLTRB(12, _h / 2 - 2, w - 12, _h / 2 + 2);
           final focus = focusedKey;
-          final pressed = pressedKey;
+          final pressed = enabled ? _touched ?? pressedKey : null;
           final at = pressed ?? focus;
           final off = !track.enabled;
           return SizedBox(
@@ -990,8 +1027,7 @@ class _RangeSliderState extends State<PolariscopeRangeSlider>
                   slot: slot,
                   pins: [MouldPin(a, 10), MouldPin(b, 10)],
                 ),
-                // As a slider's: wherever the finger holds the track, the
-                // plastic takes the load at once and follows the drag.
+                pressed: pressed != null,
                 focused: focus != null,
                 focusBox: at == null
                     ? null
