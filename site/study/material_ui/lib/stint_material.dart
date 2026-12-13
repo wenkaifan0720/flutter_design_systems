@@ -372,7 +372,10 @@ class _Desk extends State<_Workspace> {
         _Option<StintLanguage>(w.languageLabel, s.language, {
           for (final l in StintLanguage.values) l: l.nativeName,
         }, (v) => s.update(() => s.language = v)),
+        // The rows' words stand where the fields' words do, 12 inside the
+        // field's line, and their switch and hours end where the fields end.
         SwitchListTile(
+          contentPadding: const EdgeInsetsDirectional.only(start: 12),
           title: Text(w.density),
           // The setting's value, as the selects above show theirs ("Compact"
           // under a switch that was off read as a contradiction).
@@ -380,11 +383,22 @@ class _Desk extends State<_Workspace> {
           value: s.compact,
           onChanged: (v) => s.update(() => s.compact = v),
         ),
-        // The slider is the row: its name, its hours and its track.
+        // The slider is the row: its name and its hours on one line, its
+        // track under them from where the name starts.
         MergeSemantics(
           child: ListTile(
-            title: Text(w.weekTarget),
+            contentPadding: const EdgeInsetsDirectional.only(start: 12),
+            title: Row(
+              children: [
+                Expanded(child: Text(w.weekTarget)),
+                Text(
+                  w.duration(s.weekTarget),
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+              ],
+            ),
             subtitle: Slider(
+              padding: const EdgeInsets.symmetric(vertical: 16),
               value: s.weekTarget / 60,
               min: 5,
               max: 60,
@@ -395,14 +409,11 @@ class _Desk extends State<_Workspace> {
               onChanged: (hours) =>
                   s.update(() => s.weekTarget = (hours * 60).round()),
             ),
-            trailing: Text(
-              w.duration(s.weekTarget),
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
           ),
         ),
         const Divider(),
         ListTile(
+          contentPadding: const EdgeInsetsDirectional.only(start: 12),
           // Maya's initial, as Today's Team activity shows her.
           leading: CircleAvatar(
             child: Text(w.text(team.first.name).characters.first),
@@ -410,7 +421,11 @@ class _Desk extends State<_Workspace> {
           title: Text(w.text(team.first.name)),
           subtitle: Text(w.teamName),
         ),
-        ListTile(title: Text(w.about), subtitle: Text(w.aboutDetail)),
+        ListTile(
+          contentPadding: const EdgeInsetsDirectional.only(start: 12),
+          title: Text(w.about),
+          subtitle: Text(w.aboutDetail),
+        ),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(

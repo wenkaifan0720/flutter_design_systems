@@ -230,7 +230,7 @@ void main() {
     expect(repo.snapshot.entries.last.note.$1, 'Light the entry');
     expect(text('16h 45m'), findsOneWidget);
   });
-  testWidgets('Cancel discards pending filter choices on phone and desktop', (
+  testWidgets('Leaving discards pending filter choices on phone and desktop', (
     t,
   ) async {
     final studio = find.widgetWithText(CivicCheckbox, 'Open studio');
@@ -240,7 +240,13 @@ void main() {
       await tap(t, text('Filters (1)'));
       await tap(t, studio);
       expect(t.widget<CivicCheckbox>(studio).value, isTrue);
-      await tap(t, find.widgetWithText(CivicButton, 'Cancel'));
+      // A page on the phone, left by its back link; a dialog beside.
+      await tap(
+        t,
+        width < 600
+            ? find.widgetWithText(CivicBackLink, 'Back')
+            : find.widgetWithText(CivicButton, 'Cancel'),
+      );
       await tap(t, text('Filters (1)'));
       expect(t.widget<CivicCheckbox>(studio).value, isFalse);
     }

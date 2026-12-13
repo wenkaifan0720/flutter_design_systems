@@ -571,18 +571,15 @@ class _EntrySheetState extends State<_EntrySheet> {
             errorText: errors['start'],
             onChanged: d.setStart,
           ),
-          LacquerListGroup(
-            children: [
-              _ClockRow(
-                words: w,
-                label: w.ends,
-                minute: d.end,
-                rule: false,
-                onChanged: (v) => d.update(() => d.end = v),
-              ),
-            ],
+          // A well as Starts is, so the two times read as a pair.
+          LacquerTimeField(
+            labelText: w.ends,
+            value: LacquerTime(hour: d.end ~/ 60, minute: d.end % 60),
+            errorText: errors['end'],
+            onChanged: (v) {
+              if (v != null) d.update(() => d.end = v.hour * 60 + v.minute);
+            },
           ),
-          if (errors['end'] case final error?) _FieldError(error),
           LacquerSelect<String>(
             labelText: w.project,
             value: d.project,

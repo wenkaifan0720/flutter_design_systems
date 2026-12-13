@@ -219,7 +219,7 @@ extension _Tasks on _WorkspaceState {
               liveRegion: true,
               child: CyberdeckTag(
                 label: Text(w.selected(c.selected.length)),
-                tone: CyberdeckTagTone.info,
+                tone: CyberdeckTagTone.fill,
               ),
             ),
             CyberdeckButton.text(

@@ -215,7 +215,7 @@ extension _Tasks on _WorkspaceState {
               liveRegion: true,
               child: LacquerTag(
                 Text(w.selected(c.selected.length)),
-                tone: LacquerTone.info,
+                tone: LacquerTone.neutral,
               ),
             ),
             LacquerButton.text(

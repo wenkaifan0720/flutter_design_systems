@@ -277,7 +277,7 @@ extension _Today on _Desk {
     final pick = choices.isEmpty ? null : () => _chooseTimer(running, choices);
     const inset = 16.0, gap = 20.0;
     final available = width - 2 * inset;
-    final split = available >= 535 * scale;
+    final split = available >= 535 * scale, large = largeText(context);
     final columnWidth = split ? (available - gap) / 2 : available;
     final red = CupertinoColors.systemRed.resolveFrom(context);
     final light = CupertinoTheme.brightnessOf(context) == Brightness.light;
@@ -580,7 +580,7 @@ extension _Today on _Desk {
             ),
           ],
         ),
-        if (split)
+        if (split && !large)
           Expanded(child: chart)
         else
           SizedBox(height: 66 + 16 * scale, child: chart),
@@ -592,7 +592,18 @@ extension _Today on _Desk {
       children: [
         Padding(
           padding: const EdgeInsets.all(inset),
-          child: split
+          // At a large text size the two columns keep their own heights:
+          // matched, the timer's wrapped buttons were measured short and cut.
+          child: split && large
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: gap,
+                  children: [
+                    Expanded(child: timerColumn),
+                    Expanded(child: weekColumn),
+                  ],
+                )
+              : split
               ? IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

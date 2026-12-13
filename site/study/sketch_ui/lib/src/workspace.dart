@@ -226,10 +226,26 @@ class _WorkspaceState extends State<_Workspace> {
               onPressed: addTime,
             ),
           ),
-          wideAction: SketchButton.primary(
-            icon: const Icon(LucideIcons.plus),
-            onPressed: addTime,
-            child: Text(w.addEntry),
+          // The column's key keeps its words whole: where they, the plus
+          // (18, and 8 to the words) and the key's ends (18 each) overrun the
+          // column, the words stand alone.
+          wideAction: LayoutBuilder(
+            builder: (context, box) => SketchButton.primary(
+              icon:
+                  textWidth(
+                            context,
+                            w.addEntry,
+                            SketchTheme.of(context).textTheme.label,
+                          ) +
+                          18 +
+                          8 +
+                          36 <=
+                      box.maxWidth
+                  ? const Icon(LucideIcons.plus)
+                  : null,
+              onPressed: addTime,
+              child: Text(w.addEntry),
+            ),
           ),
           // The side column's foot: the account.
           sideFooter: _AccountKey(

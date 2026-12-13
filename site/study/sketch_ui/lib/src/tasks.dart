@@ -217,7 +217,7 @@ extension _Tasks on _WorkspaceState {
               liveRegion: true,
               child: SketchTag(
                 label: Text(w.selected(c.selected.length)),
-                tone: SketchTone.info,
+                tone: SketchTone.neutral,
               ),
             ),
             glyphKey(LucideIcons.listChecks, w.selectAll, c.selectResults),
@@ -265,6 +265,9 @@ extension _Tasks on _WorkspaceState {
         '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
       ),
       selected: selected,
+      // The actions key stands at the row's end; a chevron beside it would
+      // be a second sign for one row.
+      showChevron: false,
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
     if (c.selecting) {

@@ -172,64 +172,73 @@ class _EditorState extends State<_Editor> {
                             ],
                           ),
                         ),
+                        // Each control under its name, set as the card
+                        // above sets Title and Notes.
                         ComicPanel(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: 12,
+                            spacing: 14,
                             children: [
-                              ComicLabel(Text(w.due)),
-                              _DateLine(
-                                w: w,
-                                value: d.dueIncomplete ? null : t.due,
-                                fallback: t.due,
-                                onChanged: d.setDue,
-                              ),
-                              if (err['due'] case final error?)
-                                Semantics(liveRegion: true, child: Text(error)),
-                              ComicLabel(Text(w.estimate)),
-                              Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: ComicNumberField(
-                                  value: t.estimate,
-                                  min: 5,
-                                  max: 480,
-                                  step: 5,
-                                  format: w.number,
-                                  lessLabel: w.adjust(
-                                    w.estimate,
-                                    increase: false,
-                                  ),
-                                  moreLabel: w.adjust(
-                                    w.estimate,
-                                    increase: true,
-                                  ),
-                                  onChanged: (v) =>
-                                      d.edit(t.copyWith(estimate: v)),
+                              ComicFormField(
+                                Text(w.due),
+                                errorText: err['due'],
+                                child: _DateLine(
+                                  w: w,
+                                  value: d.dueIncomplete ? null : t.due,
+                                  fallback: t.due,
+                                  onChanged: d.setDue,
                                 ),
                               ),
-                              ComicLabel(Text(w.priority)),
-                              ComicSegmentedButton(
-                                semanticLabel: w.priority,
-                                segments: [
-                                  for (final p in Priority.values)
-                                    ComicButtonSegment(p, w.priorityName(p)),
-                                ],
-                                value: t.priority,
-                                onChanged: (v) =>
-                                    d.edit(t.copyWith(priority: v)),
-                              ),
-                              ComicLabel(Text(w.labels)),
-                              RawChipGroup(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: [
-                                  for (final l in Label.values)
-                                    ComicChip.filter(
-                                      Text(w.labelName(l)),
-                                      selected: t.labels.contains(l),
-                                      onSelected: (_) => d.toggle(l),
+                              ComicFormField(
+                                Text(w.estimate),
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: ComicNumberField(
+                                    value: t.estimate,
+                                    min: 5,
+                                    max: 480,
+                                    step: 5,
+                                    format: w.number,
+                                    lessLabel: w.adjust(
+                                      w.estimate,
+                                      increase: false,
                                     ),
-                                ],
+                                    moreLabel: w.adjust(
+                                      w.estimate,
+                                      increase: true,
+                                    ),
+                                    onChanged: (v) =>
+                                        d.edit(t.copyWith(estimate: v)),
+                                  ),
+                                ),
+                              ),
+                              ComicFormField(
+                                Text(w.priority),
+                                child: ComicSegmentedButton(
+                                  semanticLabel: w.priority,
+                                  segments: [
+                                    for (final p in Priority.values)
+                                      ComicButtonSegment(p, w.priorityName(p)),
+                                  ],
+                                  value: t.priority,
+                                  onChanged: (v) =>
+                                      d.edit(t.copyWith(priority: v)),
+                                ),
+                              ),
+                              ComicFormField(
+                                Text(w.labels),
+                                child: RawChipGroup(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    for (final l in Label.values)
+                                      ComicChip.filter(
+                                        Text(w.labelName(l)),
+                                        selected: t.labels.contains(l),
+                                        onSelected: (_) => d.toggle(l),
+                                      ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
