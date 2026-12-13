@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -72,61 +75,42 @@ class PolariscopeListTile extends StatelessWidget {
               // the row, then wraps: at large text the row grows rather
               // than overflow. On a row too narrow for the text's size, it
               // goes under the title instead, so neither breaks mid-word.
-              child: LayoutBuilder(
-                builder: (context, box) {
+              child: Builder(
+                builder: (context) {
                   final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
-                  final under = end != null && box.maxWidth < 220 * scale;
-                  final value = end == null
-                      ? null
-                      : relieved(
-                          end,
-                          theme.textTheme.body.copyWith(color: soft),
-                          maxLines: 2,
-                          textAlign: under ? TextAlign.start : TextAlign.end,
-                        );
-                  return Row(
-                    children: [
-                      if (leading != null) ...[leading!, const Gap(14)],
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            relieved(
-                              title,
-                              theme.textTheme.body.copyWith(
-                                color: ink,
-                                fontVariations: const [
-                                  FontVariation.weight(520),
-                                ],
-                              ),
-                              maxLines: 2,
-                            ),
-                            if (sub != null)
-                              relieved(
-                                sub,
-                                theme.textTheme.small.copyWith(
-                                  color: off ? c.inkFaint : soft,
-                                ),
-                                maxLines: 2,
-                              ),
-                            if (value != null && under) ...[
-                              const Gap(4),
-                              value,
-                            ],
-                          ],
-                        ),
-                      ),
-                      if (value != null && !under) ...[
-                        const Gap(12),
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: box.maxWidth * 0.4,
+                  return _TileRow(
+                    under: 220 * scale,
+                    textDirection: Directionality.of(context),
+                    leading: leading,
+                    main: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        relieved(
+                          title,
+                          theme.textTheme.body.copyWith(
+                            color: ink,
+                            fontVariations: const [FontVariation.weight(520)],
                           ),
-                          child: value,
+                          maxLines: 2,
                         ),
+                        if (sub != null)
+                          relieved(
+                            sub,
+                            theme.textTheme.small.copyWith(
+                              color: off ? c.inkFaint : soft,
+                            ),
+                            maxLines: 2,
+                          ),
                       ],
-                    ],
+                    ),
+                    value: end == null
+                        ? null
+                        : relieved(
+                            end,
+                            theme.textTheme.body.copyWith(color: soft),
+                            maxLines: 2,
+                          ),
                   );
                 },
               ),
@@ -146,6 +130,253 @@ class PolariscopeListTile extends StatelessWidget {
       semanticSelected: selected ? true : null,
       builder: (context, states, _) => body(states),
     );
+  }
+}
+
+enum _TileSlot { leading, main, value }
+
+/// A tile's row: [leading], the [main] words, and a [value] after them that
+/// takes what it needs up to two fifths of the row, at the row's end. On a row narrower than [under] the value goes under the words
+/// instead, so neither breaks mid-word. Laid out by hand, rather than by a
+/// layout builder, so a tile can be measured.
+class _TileRow
+    extends SlottedMultiChildRenderObjectWidget<_TileSlot, RenderBox> {
+  const _TileRow({
+    required this.under,
+    required this.textDirection,
+    required this.leading,
+    required this.main,
+    required this.value,
+  });
+
+  final double under;
+  final TextDirection textDirection;
+  final Widget? leading;
+  final Widget main;
+  final Widget? value;
+
+  @override
+  Iterable<_TileSlot> get slots => _TileSlot.values;
+
+  @override
+  Widget? childForSlot(_TileSlot slot) => switch (slot) {
+    _TileSlot.leading => leading,
+    _TileSlot.main => main,
+    _TileSlot.value => value,
+  };
+
+  @override
+  _RenderTileRow createRenderObject(BuildContext context) =>
+      _RenderTileRow(under, textDirection);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderTileRow renderObject) {
+    renderObject
+      ..under = under
+      ..textDirection = textDirection;
+  }
+}
+
+class _RenderTileRow extends RenderBox
+    with SlottedContainerRenderObjectMixin<_TileSlot, RenderBox> {
+  _RenderTileRow(this._under, this._textDirection);
+
+  static const double _leadGap = 14, _sideGap = 12, _underGap = 4;
+
+  double get under => _under;
+  double _under;
+  set under(double value) {
+    if (value == _under) return;
+    _under = value;
+    markNeedsLayout();
+  }
+
+  TextDirection get textDirection => _textDirection;
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  RenderBox? get _lead => childForSlot(_TileSlot.leading);
+  RenderBox get _main => childForSlot(_TileSlot.main)!;
+  RenderBox? get _value => childForSlot(_TileSlot.value);
+
+  @override
+  Iterable<RenderBox> get children => [
+    ?_lead,
+    ?childForSlot(_TileSlot.main),
+    ?_value,
+  ];
+
+  bool _isUnder(double width) => _value != null && width < _under;
+
+  double _leadExtent(double Function(RenderBox) width) {
+    final lead = _lead;
+    return lead == null ? 0 : width(lead) + _leadGap;
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) {
+    final value = _value;
+    return _leadExtent((b) => b.getMinIntrinsicWidth(height)) +
+        math.max(
+          _main.getMinIntrinsicWidth(height),
+          value?.getMinIntrinsicWidth(height) ?? 0,
+        );
+  }
+
+  @override
+  double computeMaxIntrinsicWidth(double height) {
+    final value = _value;
+    return _leadExtent((b) => b.getMaxIntrinsicWidth(height)) +
+        _main.getMaxIntrinsicWidth(height) +
+        (value == null ? 0 : _sideGap + value.getMaxIntrinsicWidth(height));
+  }
+
+  /// The sizes of the row's parts on a row [width] wide: the leading's, the
+  /// words', the value's, and whether the value goes under.
+  ({Size lead, Size main, Size value, bool isUnder}) _sizes(
+    double width,
+    Size Function(RenderBox child, BoxConstraints constraints) size,
+  ) {
+    final lead = _lead == null
+        ? Size.zero
+        : size(_lead!, BoxConstraints(maxWidth: width));
+    final body = math.max(
+      0.0,
+      width - (_lead == null ? 0 : lead.width + _leadGap),
+    );
+    final isUnder = _isUnder(width);
+    final value = _value;
+    if (value == null) {
+      return (
+        lead: lead,
+        main: size(_main, BoxConstraints.tightFor(width: body)),
+        value: Size.zero,
+        isUnder: false,
+      );
+    }
+    if (isUnder) {
+      return (
+        lead: lead,
+        main: size(_main, BoxConstraints.tightFor(width: body)),
+        value: size(value, BoxConstraints(maxWidth: body)),
+        isUnder: true,
+      );
+    }
+    final v = size(value, BoxConstraints(maxWidth: width * 0.4));
+    return (
+      lead: lead,
+      main: size(
+        _main,
+        BoxConstraints.tightFor(
+          width: math.max(0.0, body - _sideGap - v.width),
+        ),
+      ),
+      value: v,
+      isUnder: false,
+    );
+  }
+
+  double _height(({Size lead, Size main, Size value, bool isUnder}) s) =>
+      math.max(
+        s.lead.height,
+        s.isUnder
+            ? s.main.height + _underGap + s.value.height
+            : math.max(s.main.height, s.value.height),
+      );
+
+  double _width(BoxConstraints constraints) => constraints.hasBoundedWidth
+      ? constraints.maxWidth
+      : constraints.constrainWidth(getMaxIntrinsicWidth(double.infinity));
+
+  Size _dry(RenderBox child, BoxConstraints constraints) =>
+      child.getDryLayout(constraints);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _height(_sizes(width, _dry));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _height(_sizes(width, _dry));
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final width = _width(constraints);
+    return constraints.constrain(Size(width, _height(_sizes(width, _dry))));
+  }
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) {
+    final main = _main.getDistanceToActualBaseline(baseline);
+    return main == null
+        ? null
+        : main + (_main.parentData! as BoxParentData).offset.dy;
+  }
+
+  @override
+  void performLayout() {
+    final width = _width(constraints);
+    final s = _sizes(width, (child, c) {
+      child.layout(c, parentUsesSize: true);
+      return child.size;
+    });
+    final height = _height(s);
+    size = constraints.constrain(Size(width, height));
+    final rtl = textDirection == TextDirection.rtl;
+    void place(RenderBox child, double start, double top) {
+      (child.parentData! as BoxParentData).offset = Offset(
+        rtl ? size.width - start - child.size.width : start,
+        top,
+      );
+    }
+
+    final lead = _lead;
+    if (lead != null) place(lead, 0, (size.height - s.lead.height) / 2);
+    final body = lead == null ? 0.0 : s.lead.width + _leadGap;
+    final value = _value;
+    if (s.isUnder && value != null) {
+      final words = s.main.height + _underGap + s.value.height;
+      final top = (size.height - words) / 2;
+      place(_main, body, top);
+      place(value, body, top + s.main.height + _underGap);
+    } else {
+      place(_main, body, (size.height - s.main.height) / 2);
+      if (value != null) {
+        place(
+          value,
+          size.width - s.value.width,
+          (size.height - s.value.height) / 2,
+        );
+      }
+    }
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    for (final child in children) {
+      context.paintChild(
+        child,
+        offset + (child.parentData! as BoxParentData).offset,
+      );
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    for (final child in children.toList().reversed) {
+      final hit = result.addWithPaintOffset(
+        offset: (child.parentData! as BoxParentData).offset,
+        position: position,
+        hitTest: (result, transformed) =>
+            child.hitTest(result, position: transformed),
+      );
+      if (hit) return true;
+    }
+    return false;
   }
 }
 

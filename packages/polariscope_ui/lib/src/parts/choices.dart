@@ -217,7 +217,14 @@ class _SegmentedState<T> extends State<PolariscopeSegmented<T>> {
                           ),
                         ],
                       );
-                      if (printed) face = Relief(ground: c.key, child: face);
+                      if (printed) {
+                        face = Relief(ground: c.key, child: face);
+                      } else if (focusedIn(states)) {
+                        face = Relief(
+                          ground: Moulding.focusedItemGround(context, ground),
+                          child: face,
+                        );
+                      }
                       return SizedBox.expand(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -528,6 +535,14 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
                                   );
                                   if (printed) {
                                     face = Relief(ground: c.key, child: face);
+                                  } else if (focusedIn(states)) {
+                                    face = Relief(
+                                      ground: Moulding.focusedItemGround(
+                                        context,
+                                        c.plate,
+                                      ),
+                                      child: face,
+                                    );
                                   }
                                   return SizedBox.expand(child: face);
                                 },
