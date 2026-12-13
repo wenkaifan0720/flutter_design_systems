@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 /// Every core part, at rest and in its states.

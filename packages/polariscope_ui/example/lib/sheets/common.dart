@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 /// A titled group of parts on a gallery sheet, [width] wide.

@@ -1,7 +1,8 @@
 /// Polariscope: Flutter controls moulded in clear plastic and seen between
 /// polarisers. Stress shows as interference colours (the Michel-Levy chart):
 /// moulding stress along every edge, and rings round every touch that relax
-/// as it lifts. Night is the dark field, day the light field.
+/// as it lifts. Night is the dark field, day the light field. An app imports
+/// this library for every widget it draws.
 ///
 /// ```dart
 /// import 'package:polariscope_ui/polariscope_ui.dart';
@@ -15,6 +16,15 @@
 /// );
 /// ```
 library;
+
+export 'package:flutter/services.dart'
+    show
+        SmartDashesType,
+        SmartQuotesType,
+        TextCapitalization,
+        TextInputAction,
+        TextInputType;
+export 'package:flutter/widgets.dart';
 
 export 'src/app.dart'
     show PolariscopeApp, PolariscopeHost, PolariscopePageRoute;
@@ -44,4 +54,5 @@ export 'src/parts/slider.dart';
 export 'src/parts/toast.dart';
 export 'src/theme/colors.dart';
 export 'src/theme/effects.dart';
+export 'src/theme/fonts.dart';
 export 'src/theme/theme.dart';

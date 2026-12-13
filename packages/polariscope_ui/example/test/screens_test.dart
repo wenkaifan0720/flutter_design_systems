@@ -1,6 +1,5 @@
 // Every screen of the example lays out without an overflow or an error, on a
 // phone and a desktop, by day and by night, at 200% text.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 import 'package:polariscope_ui_example/sheets/gate.dart';
