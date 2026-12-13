@@ -93,15 +93,17 @@ class HologramFieldButton extends StatelessWidget {
   final RawStyle? style;
 
   @override
-  Widget build(BuildContext context) => RawButton(
-    onPressed: onPressed,
-    focusNode: focusNode,
-    semanticLabel: semanticLabel,
-    selected: selected ?? false,
-    semanticSelected: selected,
-    mouseCursor: hologramCursor([style]),
-    builder: (context, states, _) =>
-        _GlyphKeyFace(icon: icon, states: states, layers: [style]),
+  Widget build(BuildContext context) => RawTapTargetPadding(
+    child: RawButton(
+      onPressed: onPressed,
+      focusNode: focusNode,
+      semanticLabel: semanticLabel,
+      selected: selected ?? false,
+      semanticSelected: selected,
+      mouseCursor: hologramCursor([style]),
+      builder: (context, states, _) =>
+          _GlyphKeyFace(icon: icon, states: states, layers: [style]),
+    ),
   );
 
   @override

@@ -240,13 +240,15 @@ class _DisplaySheetState extends State<DisplaySheet> {
         say(context, 'Sent at 17:00 local.', 'تُرسل الساعة ١٧:٠٠ محليًا.'),
       ),
       children: [
+        // The switch is the row's one control, heard as a switch: the row
+        // itself takes no tap.
         HologramListRow(
           title: Text(say(context, 'Daily summary', 'ملخص يومي')),
           trailing: HologramSwitch(
             value: _daily,
+            semanticLabel: say(context, 'Daily summary', 'ملخص يومي'),
             onChanged: (v) => setState(() => _daily = v),
           ),
-          onTap: () => setState(() => _daily = !_daily),
         ),
         HologramListRow(
           title: Text(say(context, 'Weekly report', 'تقرير أسبوعي')),

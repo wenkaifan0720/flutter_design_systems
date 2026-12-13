@@ -430,14 +430,15 @@ class _HologramTextFieldState extends State<HologramTextField> {
             constraints: BoxConstraints(
               minHeight: min?.height ?? theme.controlHeight,
             ),
+            // The words keep their padding above and below; a key at either
+            // end may reach into it, so its tap target grows without making
+            // the field taller.
             child: Padding(
               padding:
                   look.padding(Directionality.of(context)) ??
-                  EdgeInsetsDirectional.fromSTEB(
-                    widget.leading == null ? 14 : 10,
-                    9,
-                    end == null ? 14 : 10,
-                    9,
+                  EdgeInsetsDirectional.only(
+                    start: widget.leading == null ? 14 : 10,
+                    end: end == null ? 14 : 10,
                   ),
               child: Row(
                 crossAxisAlignment: widget.maxLines == 1
@@ -454,7 +455,14 @@ class _HologramTextFieldState extends State<HologramTextField> {
                     ),
                     const SizedBox(width: 8),
                   ],
-                  Expanded(child: body),
+                  Expanded(
+                    child: look.padding(Directionality.of(context)) == null
+                        ? Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 9),
+                            child: body,
+                          )
+                        : body,
+                  ),
                   if (end != null) ...[
                     const SizedBox(width: 8),
                     IconTheme.merge(

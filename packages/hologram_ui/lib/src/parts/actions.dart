@@ -52,41 +52,45 @@ class HologramLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
     final layers = [style, theme.linkStyle];
-    return RawButton(
-      mouseCursor: hologramCursor(layers),
-      onPressed: onPressed,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      semanticLabel: semanticLabel,
-      role: RawButtonRole.link,
-      builder: (context, states, _) {
-        final c = theme.colors;
-        final look = RawStyleOf(layers, states);
-        final off = states.contains(WidgetState.disabled);
-        final hot =
-            states.contains(WidgetState.hovered) ||
-            states.contains(WidgetState.pressed);
-        final ink = off ? c.inkFaint : (look.foregroundColor ?? c.light);
-        return HologramSurface(
-          kind: HologramSurfaceKind.quiet,
-          // The keyboard's focus only: a link has no plane to light.
-          states: {
-            if (states.contains(WidgetState.focused)) WidgetState.focused,
-          },
-          radius: 4,
-          child: DefaultTextStyle.merge(
-            style: theme.textTheme.body
-                .copyWith(
-                  color: ink,
-                  decoration: hot ? TextDecoration.underline : null,
-                  decorationColor: ink,
-                  decorationThickness: 1.5,
-                )
-                .merge(look.textStyle),
-            child: child,
-          ),
-        );
-      },
+    // A line of words is shorter than a pointer's or a finger's reach: the
+    // link takes a tap over the whole target, its words where they were.
+    return RawTapTargetPadding(
+      child: RawButton(
+        mouseCursor: hologramCursor(layers),
+        onPressed: onPressed,
+        focusNode: focusNode,
+        autofocus: autofocus,
+        semanticLabel: semanticLabel,
+        role: RawButtonRole.link,
+        builder: (context, states, _) {
+          final c = theme.colors;
+          final look = RawStyleOf(layers, states);
+          final off = states.contains(WidgetState.disabled);
+          final hot =
+              states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.pressed);
+          final ink = off ? c.inkFaint : (look.foregroundColor ?? c.light);
+          return HologramSurface(
+            kind: HologramSurfaceKind.quiet,
+            // The keyboard's focus only: a link has no plane to light.
+            states: {
+              if (states.contains(WidgetState.focused)) WidgetState.focused,
+            },
+            radius: 4,
+            child: DefaultTextStyle.merge(
+              style: theme.textTheme.body
+                  .copyWith(
+                    color: ink,
+                    decoration: hot ? TextDecoration.underline : null,
+                    decorationColor: ink,
+                    decorationThickness: 1.5,
+                  )
+                  .merge(look.textStyle),
+              child: child,
+            ),
+          );
+        },
+      ),
     );
   }
 

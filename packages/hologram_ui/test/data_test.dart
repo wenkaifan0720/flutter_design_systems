@@ -131,6 +131,42 @@ void main() {
   setUpAll(loadSora);
 
   group('table', () {
+    testWidgets('a table in a labelled section keeps a node of its own', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpHost(
+        tester,
+        Semantics(
+          label: 'This week',
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(
+                width: 400,
+                child: HologramTable(
+                  columns: [HologramTableColumn('Task')],
+                  rows: [
+                    [Text('Lab report')],
+                  ],
+                ),
+              ),
+              HologramButton(onPressed: () {}, child: const Text('More')),
+            ],
+          ),
+        ),
+      );
+      // Merged into the section, the table took its button as a row.
+      expect(tester.takeException(), isNull);
+      final table = tester.getSemantics(find.byType(HologramTable));
+      expect(table.role, SemanticsRole.table);
+      table.visitChildren((row) {
+        expect(row.role, SemanticsRole.row);
+        return true;
+      });
+      semantics.dispose();
+    });
+
     testWidgets('a screen reader hears a table of rows and cells', (
       tester,
     ) async {

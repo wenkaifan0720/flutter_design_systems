@@ -239,24 +239,26 @@ class _FieldTag extends StatelessWidget {
               // The tag's own keys (Backspace, Delete) speak for it; this
               // one is for a pointer and a screen reader.
               ExcludeFocus(
-                child: RawButton(
-                  onPressed: delete,
-                  semanticLabel: deleteLabel,
-                  excludeSemantics: deleteLabel != null,
-                  mouseCursor: hologramCursor(const []),
-                  builder: (context, states, _) => HologramSurface(
-                    kind: HologramSurfaceKind.quiet,
-                    states: states,
-                    radius: 999,
-                    child: SizedBox.square(
-                      dimension: hologramGlyphSize(context, 14) + 6,
-                      child: Center(
-                        child: IconTheme.merge(
-                          data: IconThemeData(
-                            color: c.inkMuted,
-                            size: hologramGlyphSize(context, 14),
+                child: RawTapTargetPadding(
+                  child: RawButton(
+                    onPressed: delete,
+                    semanticLabel: deleteLabel,
+                    excludeSemantics: deleteLabel != null,
+                    mouseCursor: hologramCursor(const []),
+                    builder: (context, states, _) => HologramSurface(
+                      kind: HologramSurfaceKind.quiet,
+                      states: states,
+                      radius: 999,
+                      child: SizedBox.square(
+                        dimension: hologramGlyphSize(context, 14) + 6,
+                        child: Center(
+                          child: IconTheme.merge(
+                            data: IconThemeData(
+                              color: c.inkMuted,
+                              size: hologramGlyphSize(context, 14),
+                            ),
+                            child: HologramTheme.glyph(context, RawGlyph.close),
                           ),
-                          child: HologramTheme.glyph(context, RawGlyph.close),
                         ),
                       ),
                     ),
@@ -447,7 +449,10 @@ class _HologramTagInputState<T extends Object>
               ...tags,
               // The words take the rest of the line, or a line of their
               // own.
-              IntrinsicWidth(stepWidth: 120, child: field),
+              RawTapTargetPadding(
+                alignment: AlignmentDirectional.centerStart,
+                child: IntrinsicWidth(stepWidth: 120, child: field),
+              ),
             ],
           ),
         ),

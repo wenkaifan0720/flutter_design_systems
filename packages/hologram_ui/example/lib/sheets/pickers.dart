@@ -193,6 +193,8 @@ class _PickersSheetState extends State<PickersSheet> {
               w('Carousel', 'العرض الدوّار'),
               HologramCarousel(
                 itemCount: slides.length,
+                // A taller frame for larger words.
+                aspectRatio: 16 / 9 / MediaQuery.textScalerOf(context).scale(1),
                 semanticLabel: w('Highlights', 'أبرز النقاط'),
                 itemBuilder: (context, i) => Center(
                   child: Column(
@@ -303,7 +305,10 @@ class _PickersSheetState extends State<PickersSheet> {
             ),
             card(
               w('Dial', 'القرص'),
-              Row(
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   HologramDialPicker(
                     value: _heat,
@@ -314,14 +319,11 @@ class _PickersSheetState extends State<PickersSheet> {
                     format: (v, words) => '${words.formatDecimal(v)}°',
                     onChanged: (v) => setState(() => _heat = v),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: HologramDialPicker(
-                      value: 40,
-                      size: 104,
-                      semanticLabel: w('Locked', 'مقفل'),
-                      onChanged: null,
-                    ),
+                  HologramDialPicker(
+                    value: 40,
+                    size: 104,
+                    semanticLabel: w('Locked', 'مقفل'),
+                    onChanged: null,
                   ),
                 ],
               ),

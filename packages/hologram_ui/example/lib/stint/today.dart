@@ -543,9 +543,11 @@ class _BottomBar extends StatelessWidget {
                       kind: HologramSurfaceKind.segment,
                       states: states,
                       radius: 12,
-                      child: SizedBox(
-                        height: 54,
+                      // Grows with large text.
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 54),
                         child: Column(
+                          mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(

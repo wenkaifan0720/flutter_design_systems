@@ -146,7 +146,11 @@ class _HologramRangeSliderState extends State<HologramRangeSlider> {
             startLabel: widget.startLabel,
             endLabel: widget.endLabel,
             semanticFormatterCallback: widget.semanticFormatterCallback,
-            mouseCursor: hologramCursor(layers),
+            // Off, it defers to what is under it: RawRangeSlider's thumbs
+            // would show a state cursor unresolved, the click cursor.
+            mouseCursor: widget.onChanged == null
+                ? MouseCursor.defer
+                : hologramCursor(layers),
             thumbSize: const Size(knob, knob),
             trackBuilder: (context, track) {
               final look = RawStyleOf(layers, const {});

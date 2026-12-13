@@ -135,7 +135,10 @@ class HologramTable extends StatelessWidget {
         ),
       ),
     );
+    // A node of its own: merged into a card or a section round it, the
+    // table would take that section's other nodes as its rows.
     return Semantics(
+      container: true,
       role: SemanticsRole.table,
       label: semanticLabel,
       explicitChildNodes: true,
@@ -144,6 +147,7 @@ class HologramTable extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Semantics(
+            container: true,
             role: SemanticsRole.row,
             explicitChildNodes: true,
             child: _LightFrame(
@@ -160,6 +164,7 @@ class HologramTable extends StatelessWidget {
           ),
           for (final (r, row) in rows.indexed)
             Semantics(
+              container: true,
               role: SemanticsRole.row,
               explicitChildNodes: true,
               child: _LightFrame(
