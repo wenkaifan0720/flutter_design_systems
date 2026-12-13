@@ -82,13 +82,20 @@ class FrostedActRow extends InheritedWidget {
 /// confirming one (the last given) on top. Which of the two is the width's
 /// alone to say, whatever the bar showed before. Give [acts] in reading
 /// order, the dismissive one first. Plumbing of the components.
-class FrostedActBar extends StatelessWidget {
+class FrostedActBar extends StatefulWidget {
   /// A bar of [acts].
   const FrostedActBar(this.acts, {super.key});
 
   /// The acts, the dismissive one first and the confirming one last.
   final List<Widget> acts;
 
+  @override
+  State<FrostedActBar> createState() => _FrostedActBarState();
+}
+
+// The bar keeps no state of its own (its layout picks row or stack); it stays
+// a StatefulWidget as 5.1 published it.
+class _FrostedActBarState extends State<FrostedActBar> {
   @override
   Widget build(BuildContext context) {
     final gap = FrostedBreakpoints.gap(context);
@@ -99,10 +106,10 @@ class FrostedActBar extends StatelessWidget {
         overflowSpacing: gap,
         children: stacked
             ? [
-                for (final act in acts)
+                for (final act in widget.acts)
                   FrostedActRow(size: FrostedActSize.wide, child: act),
               ]
-            : FrostedActRow.wrap(acts),
+            : FrostedActRow.wrap(widget.acts),
       ),
     );
   }
