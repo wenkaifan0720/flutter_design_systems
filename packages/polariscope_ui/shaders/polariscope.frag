@@ -12,7 +12,8 @@
 //
 // Stress comes from: the moulding (a skin along every edge, pockets in sharp
 // corners), pressed-in pins, a slot, moulded grooves, engraved ticks, an error
-// notch, the inspection jig (keyboard focus), and up to four contact loads.
+// notch, and up to four contact loads. Keyboard focus slides a tint plate
+// over the part.
 // A load near a free edge follows Flamant and fades by depth, so every fringe
 // closes inside the plastic; a window cut into a plate is a hole its loads
 // fade toward.
@@ -33,8 +34,8 @@ uniform vec4 uOpt;      // orders at unit stress, field (0 dark, 1 light), devic
 uniform vec4 uOrigin;   // the part's top-left in the canvas (logical px) xy, canvas margin, light from: 1 left, -1 right
 uniform vec4 uGround;   // the zero-order colour (rgb, sRGB) and the silhouette strength
 uniform vec4 uEdge;     // residual: edge amplitude, skin width, corner boost, rise of a printed rim under load
-uniform vec4 uAna;      // analyser turn (0 circular .. 1 plane), its angle, a ring's inner radius, jig load
-uniform vec4 uJig;      // the jig box inside a one-piece part: centre xy, half size zw (z = 0: the whole part)
+uniform vec4 uAna;      // focus: the tint plate in (0..1), its share over the face, a ring's inner radius, its retardation (nm)
+uniform vec4 uJig;      // the focused box inside a one-piece part: centre xy, half size zw (z = 0: the whole part)
 uniform vec4 uHole0;    // a pressed-in pin: x, y, radius, interference (0 = none)
 uniform vec4 uHole1;
 uniform vec4 uSlot;     // a slot: x0, x1, y, half width (0 = none)
@@ -234,20 +235,6 @@ void main() {
     // A printed part hides its loads under the ink; pressed, the moulding
     // stress in the clear plastic round the ink rises with the load.
     m *= 1.0 + uEdge.w * min(uLoad0.z + uLoad1.z + uLoad2.z + uLoad3.z, 1.0);
-    // Keyboard focus: the part sits in the inspection jig; four pins load it
-    // at the corners.
-    if (uAna.x > 0.0 && shape < 1.5) {
-      bool sub = uJig.z > 0.0;
-      vec2 jb = sub ? uJig.zw : b;
-      vec2 jp = sub ? pc - uJig.xy : pc;
-      float jr = min(r, min(jb.x, jb.y));
-      vec2 q = abs(jp) - (max(jb - jr, 0.0) + jr * 0.7071);
-      float rq = dot(q, q);
-      float cf = max(4.0, min(jb.x, jb.y) * 0.42);
-      float mf = uAna.x * uAna.w * cf * cf / (rq + cf * cf) * (1.0 - smoothstep(cf * 1.5, cf * 3.0, sqrt(rq)));
-      vec2 dq = lame(q, mf);
-      D += vec2(dq.x, dq.y * sign(jp.x + 1e-5) * sign(jp.y + 1e-5));
-    }
     if (cut) {
       m *= 1.0 - smoothstep(pad * 0.45, pad * 0.9, e);
     }
@@ -277,10 +264,10 @@ void main() {
       float outward = side ? (uNotch.x < b.x ? -1.0 : 1.0) : (uNotch.y > b.y ? 1.0 : -1.0);
       if (side) q = q.yx;
       float dir = -outward * (cut ? -1.0 : 1.0);
-      float tri = max(abs(q.x) * 0.9 + (q.y * dir) * 0.55 - s * 0.62, -(q.y * dir));
+      float tri = max(abs(q.x) * 1.2 + (q.y * dir) * 0.5 - s * 0.6, -(q.y * dir));
       inside = max(inside, -tri);
-      vec2 rr = q - vec2(0.0, dir * s * 1.1);
-      vec2 dq = lame(rr, uNotch.w * 36.0 / (dot(rr, rr) + 36.0) * (1.0 - smoothstep(12.0, 22.0, length(rr))));
+      vec2 rr = q - vec2(0.0, dir * s * 1.2);
+      vec2 dq = lame(rr, uNotch.w * 9.0 / (dot(rr, rr) + 9.0) * (1.0 - smoothstep(5.0, 10.0, length(rr))));
       D += side ? vec2(-dq.x, dq.y) : dq;
     }
     D += pin(p, uHole0) + pin(p, uHole1);
@@ -311,12 +298,26 @@ void main() {
   uv.y = 1.0 - uv.y;
 #endif
   vec3 df = pow(texture(uLut, uv).rgb, vec3(2.2));
-  // The analyser: a circular polariscope; a plane one (keyboard focus) adds
-  // the isoclinics.
-  float iso = sin(atan(D.y, D.x + 1e-6) - 2.0 * uAna.y);
-  float f = mix(1.0, iso * iso, uAna.x * 0.6);
+  if (uAna.x > 0.0 && shape < 1.5) {
+    // Keyboard focus: a full-wave tint plate slides over the part, or over
+    // the focused item's box. Over the face a share of it shows, adding to
+    // the stress's as a vector, so labels keep their contrast and a press
+    // still shows through. In the edge's own fringe band the moulding stress
+    // works against it: the rim reads the order just below, a deeper shade of
+    // the same hue, no wider than the rim was.
+    float mk = 1.0;
+    if (uJig.z > 0.0) {
+      mk = 1.0 - smoothstep(-0.5, 0.5, sdBox(pc - uJig.xy, uJig.zw, min(r, min(uJig.z, uJig.w))) * px);
+    }
+    float band = max(e, 0.0) / uEdge.y;
+    float rim = exp(-band * band);
+    vec2 Dt = D * (uOpt.x * plastic * th * LAMBDA) + vec2(0.0, uAna.w * plastic);
+    float Gt = clamp(mix(length(Dt), 0.0, rim), 0.0, GMAX - 1.0);
+    vec3 dt = pow(texture(uLut, vec2(Gt / GMAX, uv.y)).rgb, vec3(2.2));
+    df = mix(df, dt, uAna.x * mk * mix(uAna.y, 1.0, rim));
+  }
   vec3 g = pow(uGround.rgb, vec3(2.2));
-  vec3 col = uOpt.y < 0.5 ? 1.0 - (1.0 - g) * (1.0 - f * df) : g * (1.0 - f * df);
+  vec3 col = uOpt.y < 0.5 ? 1.0 - (1.0 - g) * (1.0 - df) : g * (1.0 - df);
   // The moulded edge refracts a thin line in both fields, inside the outline.
   float sil = plastic * (1.0 - smoothstep(0.0, tau + 0.3, max(cut ? d : -d, 0.0))) * uGround.a;
   col = uOpt.y < 0.5 ? col + vec3(sil * 0.16) : col * (1.0 - sil * 0.22);

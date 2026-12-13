@@ -372,7 +372,7 @@ class _IconPainter extends CustomPainter {
     final ground = relief;
     if (ground != null) {
       // The icon sits on relieved plastic: no stress where it is engraved.
-      for (final (w, a) in Relief.halo) {
+      for (final (w, a) in Relief.haloFor(ground)) {
         canvas.drawPath(
           path,
           paint

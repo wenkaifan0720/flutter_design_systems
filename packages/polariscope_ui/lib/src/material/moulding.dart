@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../theme/theme.dart';
 import 'relief.dart';
@@ -37,7 +38,7 @@ MouldOptics opticsOf(BuildContext context) {
 final Map<int, Object> _taken = <int, Object>{};
 
 /// A part's plastic: its outline and moulding, loaded where it is touched,
-/// with the analyser turned when it has keyboard focus.
+/// tinted while it shows keyboard focus.
 ///
 /// [pressed] null: any pointer that lands on the part loads it (a plate).
 /// Otherwise a load shows while [pressed] is true, where the pointer went
@@ -65,7 +66,8 @@ class Moulding extends StatefulWidget {
   /// Whether the part is pressed, or null for a plate a pointer loads.
   final bool? pressed;
 
-  /// Whether keyboard focus shows on the part.
+  /// Whether the part has the focus. The tint plate slides in only while
+  /// focus is shown (it came from a key, not a touch or a click).
   final bool focused;
 
   /// The box focus holds inside a one-piece part, or null for the whole part.
@@ -90,13 +92,30 @@ class Moulding extends StatefulWidget {
   /// The part's content.
   final Widget? child;
 
+  /// How far the focus tint has slid over the part round [context]: 0 with
+  /// none, or when it covers one item's box rather than the whole part.
+  static double focusOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_FocusTint>()?.amount ?? 0;
+
   @override
   State<Moulding> createState() => _MouldingState();
+}
+
+class _FocusTint extends InheritedWidget {
+  const _FocusTint({required this.amount, required super.child});
+
+  final double amount;
+
+  @override
+  bool updateShouldNotify(_FocusTint oldWidget) => amount != oldWidget.amount;
 }
 
 class _MouldingState extends State<Moulding>
     with SingleTickerProviderStateMixin {
   late final PolariscopeStress _stress = PolariscopeStress(vsync: this);
+  late final RawFocusShown _shown = RawFocusShown(
+    (shown) => _stress.setFocus(shown, box: widget.focusBox),
+  );
   final Object _id = Object();
   int? _pointer;
   Offset? _down;
@@ -114,7 +133,7 @@ class _MouldingState extends State<Moulding>
   @override
   void initState() {
     super.initState();
-    _stress.setFocus(widget.focused, box: widget.focusBox);
+    _shown.onFocusChange(widget.focused);
     if (widget.settle) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -132,8 +151,10 @@ class _MouldingState extends State<Moulding>
   @override
   void didUpdateWidget(Moulding old) {
     super.didUpdateWidget(old);
-    if (widget.focused != old.focused || widget.focusBox != old.focusBox) {
-      _stress.setFocus(widget.focused, box: widget.focusBox);
+    if (widget.focused != old.focused) {
+      _shown.onFocusChange(widget.focused);
+    } else if (widget.focusBox != old.focusBox) {
+      _stress.setFocus(_shown.value, box: widget.focusBox);
     }
     if (widget.pressed != old.pressed) _syncPress();
     if (!widget.enabled && old.enabled) _stress.releaseAll();
@@ -142,6 +163,7 @@ class _MouldingState extends State<Moulding>
   @override
   void dispose() {
     _taken.removeWhere((_, owner) => owner == _id);
+    _shown.dispose();
     _stress.dispose();
     super.dispose();
   }
@@ -229,8 +251,29 @@ class _MouldingState extends State<Moulding>
   Widget build(BuildContext context) {
     final optics = opticsOf(context);
     Widget? child = widget.child;
-    if (child != null && widget.relieve) {
-      child = Relief(ground: widget.mould.ground, child: child);
+    if (child != null) {
+      final content = child;
+      // Labels keep a halo of the plastic behind them: under the focus tint,
+      // the tinted face. A selection print inside pulls back by the tint.
+      child = ListenableBuilder(
+        listenable: _stress,
+        builder: (context, _) {
+          final focus = widget.mould.annealed ? 0.0 : _stress.focus;
+          return _FocusTint(
+            amount: widget.focusBox == null ? focus : 0,
+            child: widget.relieve
+                ? Relief(
+                    ground: polariscopeTintedFace(
+                      widget.mould.ground,
+                      optics,
+                      focus,
+                    ),
+                    child: content,
+                  )
+                : content,
+          );
+        },
+      );
     }
     return Listener(
       onPointerDown: _onDown,

@@ -23,6 +23,15 @@ class Relief extends InheritedWidget {
     (3.4, 1),
   ];
 
+  /// The halo by night, on a dark ground: two strokes, so it never reads as
+  /// a dark outline where stress or the focus tint lights the plastic behind
+  /// the letters.
+  static const List<(double, double)> haloNight = [(5.5, 0.3), (3.4, 1)];
+
+  /// The halo for labels relieved to [ground].
+  static List<(double, double)> haloFor(Color ground) =>
+      ground.computeLuminance() < 0.2 ? haloNight : halo;
+
   /// The ground the nearest part relieves its labels to, or null off a part.
   static Color? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<Relief>()?.ground;
@@ -98,7 +107,7 @@ class ReliefText extends StatelessWidget {
   }
 }
 
-/// Paints [Relief.halo] of [text] behind its [Text]: one render object that
+/// Paints [Relief.haloFor] its ground of [text] behind its [Text]: one render object that
 /// lays its strokes out to the text's own box, so the halo follows every
 /// line break and ellipsis of the text above it.
 class _Halo extends SingleChildRenderObjectWidget {
@@ -174,7 +183,7 @@ class _RenderHalo extends RenderProxyBox {
     if (_painters.isEmpty) {
       final style = w.text.style ?? const TextStyle();
       _painters = [
-        for (final (stroke, alpha) in Relief.halo)
+        for (final (stroke, alpha) in Relief.haloFor(w.ground))
           TextPainter(
             text: TextSpan(
               text: w.text.text,

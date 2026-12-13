@@ -22,9 +22,11 @@ class SelectionPrint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
-    final r = math.max(0.0, radius - inset);
+    // Under the focus tint the ink pulls back, so the tint shows round it.
+    final at = inset + kTintPull * Moulding.focusOf(context);
+    final r = math.max(0.0, radius - at);
     return Padding(
-      padding: EdgeInsets.all(inset),
+      padding: EdgeInsets.all(at),
       child: PolariscopeSurface(
         optics: opticsOf(context),
         mould: Mould(

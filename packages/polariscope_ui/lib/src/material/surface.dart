@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'lut.dart';
 import 'program.dart';
 import 'stress.dart';
 
@@ -260,7 +261,44 @@ const double _kCorner = 0.72;
 const double _kPin = 0.42;
 const double _kGroove = 0.12;
 const double _kNotch = 0.7;
-const double _kJig = 0.5;
+
+/// Keyboard focus slides a tint plate over a part: its retardation in the
+/// dark field (second-order blue) and the light field (whose complement
+/// reads blue), in nanometres.
+const double _kTintDark = 640;
+const double _kTintLight = 350;
+
+/// The share of the tint over a part's face, by night and by day, so labels
+/// keep 4.5:1; a small part (a box, a radio, a switch) carries no text and
+/// takes most of it. The edge's own fringe band takes all of it.
+const double _kTintFaceDark = 0.15;
+const double _kTintFaceLight = 0.22;
+const double _kTintFaceSmall = 0.85;
+
+/// The colour of a part's face of [ground] under the focus tint slid in by
+/// [focus], as the shader draws it: labels relieved to it keep a halo that
+/// matches the plastic behind them.
+Color polariscopeTintedFace(Color ground, MouldOptics optics, double focus) {
+  if (focus <= 0 || optics.orders <= 0) return ground;
+  final light = optics.lightField;
+  final share = focus * (light ? _kTintFaceLight : _kTintFaceDark);
+  final (r, g, b) = MichelLevyTable.instance.darkField(
+    light ? _kTintLight : _kTintDark,
+  );
+  double lin(double c) => math.pow(c, 2.2).toDouble();
+  double srgb(double c) => math.pow(c.clamp(0.0, 1.0), 1 / 2.2).toDouble();
+  double mixed(double c, double d) =>
+      light ? lin(c) * (1 - share * d) : 1 - (1 - lin(c)) * (1 - share * d);
+  return Color.from(
+    alpha: ground.a,
+    red: srgb(mixed(ground.r, r)),
+    green: srgb(mixed(ground.g, g)),
+    blue: srgb(mixed(ground.b, b)),
+  );
+}
+
+/// How far printed ink pulls back under focus, so the tint shows round it.
+const double kTintPull = 2;
 
 /// Paints a part's material under its child.
 class PolariscopeSurface extends SingleChildRenderObjectWidget {
@@ -556,9 +594,11 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     final s = _stress;
     final focus = m.annealed ? 0.0 : (s?.focus ?? 0);
     u[20] = focus;
-    u[21] = 0;
+    final face = o.lightField ? _kTintFaceLight : _kTintFaceDark;
+    u[21] =
+        face + (_kTintFaceSmall - face) * (1 - _sst(24, 40, math.min(gw, gh)));
     u[22] = m.ringInner;
-    u[23] = _kJig;
+    u[23] = o.lightField ? _kTintLight : _kTintDark;
     // uJig
     final box = s?.focusBox;
     if (focus > 0 && box != null) {
@@ -597,11 +637,11 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     if (m.notch && m.shape != MouldShape.ring) {
       u[48] = rtl ? gw : 0;
       u[49] = gh / 2;
-      u[50] = (gh * 0.28).clamp(4.0, 7.0);
+      u[50] = (gh * 0.3).clamp(5.0, 8.0);
       // A small part (a check box) is mostly notch: fewer orders keep it
       // calm while it still reads as cut.
       final small = (math.min(gw, gh) / 36).clamp(0.6, 1.0);
-      u[51] = k > 0 ? math.max(_kNotch, 1.6 / math.max(k, 0.01)) * small : 0;
+      u[51] = k > 0 ? math.max(_kNotch, 1.0 / math.max(k, 0.01)) * small : 0;
     }
     // uTicks: none (52..55)
     // Loads: own (with their edges) first, then carried ones.
@@ -639,12 +679,14 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     if (ink != null && m.shape == MouldShape.part) {
       u[92] = gw / 2;
       u[93] = gh / 2;
-      u[94] = math.max(0.5, gw / 2 - ink.inset);
-      u[95] = math.max(0.5, gh / 2 - ink.inset);
+      // Focused, the ink pulls back: the tint shows round it, never under it.
+      final pull = kTintPull * focus;
+      u[94] = math.max(0.5, gw / 2 - ink.inset - pull);
+      u[95] = math.max(0.5, gh / 2 - ink.inset - pull);
       u[96] = ink.color.r;
       u[97] = ink.color.g;
       u[98] = ink.color.b;
-      u[99] = ink.radius;
+      u[99] = math.max(0.0, ink.radius - pull);
     }
   }
 
