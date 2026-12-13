@@ -257,6 +257,7 @@ const List<Type> rawTypes = [
   RawRatingItemBuilder,
   RawRatingItemDetails,
   RawRatingLayoutBuilder,
+  RawRebuildWhenSystemFontsChangeMixin,
   RawRefreshIndicator,
   RawRefreshIndicatorDetails,
   RawRefreshIndicatorMode,
