@@ -1,3 +1,13 @@
+## 3.5.1
+
+Fixed; nothing breaks.
+
+- With a screen reader on, a list that changed while a dialog covered it could throw inside Flutter
+  (flutter/flutter#195316) when a button just past the list's end was built again. The reader missed that frame's
+  update: it read the open dialog as it was until something else changed. Each `RawButton` now has Flutter work out its
+  place again when it is built; what the reader hears is the same. Every release had this fault. The work-round goes
+  once the least Flutter has flutter/flutter#192724.
+
 ## 3.5.0
 
 New parts for a design system to build on: a checkbox group, a toolbar, a guided tour, a day and a time in one field
