@@ -213,6 +213,61 @@ void main() {
     expect(find.textContaining('60%'), findsOneWidget);
   });
 
+  testWidgets('a gauge and a donut keep to a box narrower than they grow', (
+    tester,
+  ) async {
+    Widget narrow(Widget child) => Builder(
+      builder: (context) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: const TextScaler.linear(2)),
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(width: 120, child: child),
+        ),
+      ),
+    );
+    await pumpHost(
+      tester,
+      narrow(
+        const HologramGauge(value: 0.4, label: 'Week', semanticLabel: 'Week'),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    // What it paints from is what it is laid out at: no wider than the box.
+    final gauge = tester
+        .widgetList<SizedBox>(
+          find.descendant(
+            of: find.byType(HologramGauge),
+            matching: find.byType(SizedBox),
+          ),
+        )
+        .firstWhere((b) => b.width != null);
+    expect(gauge.width, lessThanOrEqualTo(120));
+    expect(
+      tester.getSize(find.byType(HologramGauge)).width,
+      lessThanOrEqualTo(120),
+    );
+
+    await pumpHost(
+      tester,
+      narrow(
+        const HologramDonutChart(
+          semanticLabel: 'Time',
+          legend: false,
+          slices: [
+            HologramChartSlice('Reading', 3),
+            HologramChartSlice('Writing', 2),
+          ],
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final donut = tester.getSize(find.byType(HologramDonutChart));
+    expect(donut.width, lessThanOrEqualTo(120));
+    // Square: the ring is as tall as it is wide.
+    expect(donut.height, donut.width);
+  });
+
   testWidgets('a gauge writes its reading and says it', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpHost(

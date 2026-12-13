@@ -1544,7 +1544,12 @@ class HologramDonutChart extends StatelessWidget {
   final RawStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    // No wider than the room it is given.
+    builder: (context, box) => _build(context, box.maxWidth),
+  );
+
+  Widget _build(BuildContext context, double room) {
     final theme = HologramTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
@@ -1558,7 +1563,7 @@ class HologramDonutChart extends StatelessWidget {
     ];
     String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
     final total = slices.fold<double>(0, (a, s) => a + math.max(0, s.value));
-    final size = this.size * _grown(context);
+    final size = math.min(this.size * _grown(context), room);
     final hole = ((size / 2 - thickness) / (size / 2)).clamp(0.0, 0.95);
 
     Widget middle(String figure, String? words, {Color? color}) => Column(
@@ -1875,100 +1880,120 @@ class HologramGauge extends StatelessWidget {
           math.max(value.width, name.width) + 8,
           value.height + name.height,
         );
-        final size = math.max(
-          this.size * _grown(context),
+        final want = math.max(
+          size * _grown(context),
           2 * (words.center(Offset.zero).distance + thickness + 10),
         );
-        // A 270° arc is about 0.85 of its width tall.
-        return SizedBox(
-          width: size,
-          height: size * 0.86,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: HologramLightPaint(
-                  painter: (canvas, rect, pen) {
-                    final r = size / 2 - thickness / 2 - 3;
-                    final centre = Offset(rect.center.dx, rect.top + size / 2);
-                    // The track: a faint band of light with a dim edge, as a
-                    // slider's.
-                    pen.plane(
-                      canvas,
-                      _sector(
-                        centre,
-                        r - thickness / 2,
-                        r + thickness / 2,
-                        d.startAngle,
-                        d.sweepAngle,
-                      ),
-                      run,
-                      emitterY: centre.dy + r,
-                      farY: centre.dy - r,
-                      fill: theme.isNight ? 0.08 : 0.5,
-                      edge: theme.isNight ? 0.36 : 0.45,
-                    );
-                    final sweep = d.valueAngle - d.startAngle;
-                    if (sweep.abs() > 0.002) {
-                      pen.plane(
-                        canvas,
-                        _sector(
-                          centre,
-                          r - thickness / 2,
-                          r + thickness / 2,
-                          d.startAngle,
-                          sweep,
-                        ),
-                        run,
-                        emitterY: centre.dy + r,
-                        farY: centre.dy - r,
-                        fill: theme.isNight ? 0.3 : 0.3,
-                        body: 1,
-                        edge: 0.95,
-                        bloom: 1,
-                      );
-                    }
-                    // The low and high marks: short ticks across the arc.
-                    for (final f in [
-                      if (low != null) d.lowFraction,
-                      if (high != null) d.highFraction,
-                    ]) {
-                      final a = d.startAngle + d.sweepAngle * f;
-                      final from =
-                          centre +
-                          RawGaugeDetails.offsetOf(a, r - thickness / 2 - 3);
-                      final to =
-                          centre +
-                          RawGaugeDetails.offsetOf(a, r + thickness / 2 + 3);
-                      pen.line(
-                        canvas,
-                        Path()
-                          ..moveTo(from.dx, from.dy)
-                          ..lineTo(to.dx, to.dy),
-                        c.light,
-                        width: 1.5,
-                        cap: StrokeCap.butt,
-                      );
-                    }
-                  },
-                ),
-              ),
-              Positioned(
-                left: thickness + 8,
-                right: thickness + 8,
-                top: 0,
-                height: size,
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(d.valueLabel, maxLines: 1, style: figure),
-                      if (label != null) Text(label!, maxLines: 1, style: axis),
-                    ],
+        // No wider than the room it is given: its words shrink to the hole
+        // there.
+        return LayoutBuilder(
+          builder: (context, box) {
+            final size = math.min(want, box.maxWidth);
+            // A 270° arc is about 0.85 of its width tall.
+            return SizedBox(
+              width: size,
+              height: size * 0.86,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: HologramLightPaint(
+                      painter: (canvas, rect, pen) {
+                        final r = size / 2 - thickness / 2 - 3;
+                        final centre = Offset(
+                          rect.center.dx,
+                          rect.top + size / 2,
+                        );
+                        // The track: a faint band of light with a dim edge, as a
+                        // slider's.
+                        pen.plane(
+                          canvas,
+                          _sector(
+                            centre,
+                            r - thickness / 2,
+                            r + thickness / 2,
+                            d.startAngle,
+                            d.sweepAngle,
+                          ),
+                          run,
+                          emitterY: centre.dy + r,
+                          farY: centre.dy - r,
+                          fill: theme.isNight ? 0.08 : 0.5,
+                          edge: theme.isNight ? 0.36 : 0.45,
+                        );
+                        final sweep = d.valueAngle - d.startAngle;
+                        if (sweep.abs() > 0.002) {
+                          pen.plane(
+                            canvas,
+                            _sector(
+                              centre,
+                              r - thickness / 2,
+                              r + thickness / 2,
+                              d.startAngle,
+                              sweep,
+                            ),
+                            run,
+                            emitterY: centre.dy + r,
+                            farY: centre.dy - r,
+                            fill: theme.isNight ? 0.3 : 0.3,
+                            body: 1,
+                            edge: 0.95,
+                            bloom: 1,
+                          );
+                        }
+                        // The low and high marks: short ticks across the arc.
+                        for (final f in [
+                          if (low != null) d.lowFraction,
+                          if (high != null) d.highFraction,
+                        ]) {
+                          final a = d.startAngle + d.sweepAngle * f;
+                          final from =
+                              centre +
+                              RawGaugeDetails.offsetOf(
+                                a,
+                                r - thickness / 2 - 3,
+                              );
+                          final to =
+                              centre +
+                              RawGaugeDetails.offsetOf(
+                                a,
+                                r + thickness / 2 + 3,
+                              );
+                          pen.line(
+                            canvas,
+                            Path()
+                              ..moveTo(from.dx, from.dy)
+                              ..lineTo(to.dx, to.dy),
+                            c.light,
+                            width: 1.5,
+                            cap: StrokeCap.butt,
+                          );
+                        }
+                      },
+                    ),
                   ),
-                ),
+                  Positioned(
+                    left: thickness + 8,
+                    right: thickness + 8,
+                    top: 0,
+                    height: size,
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(d.valueLabel, maxLines: 1, style: figure),
+                            if (label != null)
+                              Text(label!, maxLines: 1, style: axis),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
