@@ -247,6 +247,48 @@ abstract final class PolariscopeIcons {
     'M12 15V4m-5 5 5-5 5 5M4 15v4q0 1 1 1h14q1 0 1-1v-4',
   );
 
+  /// Save: a disk.
+  static const save = PolariscopeIconData(
+    'M5 3h11l3 3v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1ZM8 3v5h7V3M8 21v-7h8v7',
+  );
+
+  /// Log out: through a door.
+  static const logOut = PolariscopeIconData(
+    'M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9',
+    directional: true,
+  );
+
+  /// A comment: a speech bubble.
+  static const comment = PolariscopeIconData('M4 5h16v11H9l-5 4Z');
+
+  /// Refresh: a turning arrow.
+  static const refresh = PolariscopeIconData(
+    'M20 12a8 8 0 1 1-2.34-5.66M20 3v4h-4',
+  );
+
+  /// Offline: a cloud struck through.
+  static const offline = PolariscopeIconData(
+    'M3 3l18 18M17.5 18H7a4 4 0 0 1-.6-8A6 6 0 0 1 9 6.3M13 6a6 6 0 0 1 4.6 4.4A4 4 0 0 1 20.8 16',
+  );
+
+  /// A hash: a number or a tag.
+  static const hash = PolariscopeIconData(
+    'M5 9h15M4 15h15M10 3 8 21M16 3l-2 18',
+  );
+
+  /// A folder.
+  static const folder = PolariscopeIconData(
+    'M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z',
+  );
+
+  /// A file.
+  static const file = PolariscopeIconData('M6 3h8l5 5v13H6ZM14 3v5h5');
+
+  /// The command key.
+  static const command = PolariscopeIconData(
+    'M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3',
+  );
+
   /// Busy: an open ring.
   static const busy = PolariscopeIconData('M21 12a9 9 0 1 1-9-9');
 
