@@ -990,7 +990,8 @@ class _RangeSliderState extends State<PolariscopeRangeSlider>
                   slot: slot,
                   pins: [MouldPin(a, 10), MouldPin(b, 10)],
                 ),
-                pressed: pressed != null,
+                // As a slider's: wherever the finger holds the track, the
+                // plastic takes the load at once and follows the drag.
                 focused: focus != null,
                 focusBox: at == null
                     ? null

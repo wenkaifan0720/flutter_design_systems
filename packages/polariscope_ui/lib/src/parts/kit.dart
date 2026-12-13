@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
 import '../material/moulding.dart';
+import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -531,3 +532,14 @@ class _SideThumb extends StatelessWidget {
     ),
   );
 }
+
+/// [face] relieved to the tinted face while its item holds the focus of a
+/// one-piece part whose focus tint covers one item's box (a group's key, an
+/// accordion's heading): its words keep a halo of the plastic they sit on.
+Widget focusedItemFace(BuildContext context, bool focused, Widget face) =>
+    focused
+    ? Relief(
+        ground: Moulding.focusedItemGround(context, groundOf(context)),
+        child: face,
+      )
+    : face;
