@@ -9,10 +9,6 @@ final _first = DateTime(2026);
 final _last = DateTime(2027, 12, 31);
 final _today = DateTime(2026, 12, 13);
 
-// A tap on a Moulding inside a RawPopover is taken as a tap outside it
-// (reported to the core lane); these come back once that is fixed.
-const _waitsOnPopoverTaps = true;
-
 void main() {
   group('calendars', () {
     testWidgets('a calendar takes a tap and the keys, not a closed day', (
@@ -93,6 +89,9 @@ void main() {
 
   group('date pickers', () {
     testWidgets('a date picker opens, chooses and clears', (tester) async {
+      tester.view.physicalSize = const Size(800, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       DateTime? v = DateTime(2026, 12, 18);
       await tester.pumpWidget(
         host(
@@ -129,10 +128,12 @@ void main() {
       expect(find.text('December 2026'), findsNothing);
       await tester.tap(find.byType(PolariscopeDatePicker));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Clear'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Clear'));
       await tester.pumpAndSettle();
       expect(v, isNull);
-    }, skip: _waitsOnPopoverTaps);
+    });
 
     testWidgets('a range picker takes two days', (tester) async {
       PolariscopeDateRange? v;
@@ -159,7 +160,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(v?.start, DateTime(2026, 12, 8));
       expect(v?.end, DateTime(2026, 12, 12));
-    }, skip: _waitsOnPopoverTaps);
+    });
 
     testWidgets('a date and time picker keeps the time with OK', (
       tester,
@@ -198,7 +199,7 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(v, DateTime(2026, 12, 17, 14, 30));
-    }, skip: _waitsOnPopoverTaps);
+    });
 
     testWidgets('a time field steps the segment in focus', (tester) async {
       PolariscopeTimeOfDay? t = const PolariscopeTimeOfDay(hour: 9, minute: 30);
