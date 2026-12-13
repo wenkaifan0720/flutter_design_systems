@@ -1,0 +1,19 @@
+{
+  "widget": "PolariscopeTagInput",
+  "parameters": {
+    "values": "The tags.",
+    "onChanged": "Called with the new list of tags.",
+    "options": "Suggestions, filtered by what is typed.",
+    "displayStringForOption": "How a tag reads.",
+    "onCreate": "Turns typed words into a tag; null takes only `options`.",
+    "maxTags": "The most tags it holds.",
+    "separators": "Typed characters that end a tag.",
+    "controller": "The entry's text, when the caller holds it.",
+    "focusNode": "The entry's focus.",
+    "label": "The words over it.",
+    "hintText": "Shown while the entry is empty.",
+    "helperText": "Help under it.",
+    "errorText": "An error under it.",
+    "enabled": "Whether it takes tags."
+  }
+}

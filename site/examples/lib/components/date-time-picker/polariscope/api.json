@@ -1,0 +1,17 @@
+{
+  "widget": "PolariscopeDateTimePicker",
+  "parameters": {
+    "value": "The chosen moment.",
+    "onChanged": "Called with the moment chosen; null disables it.",
+    "firstDate": "The first day it offers.",
+    "lastDate": "The last day it offers.",
+    "label": "The words over it.",
+    "hintText": "Shown while no moment is chosen.",
+    "helperText": "Help under it.",
+    "errorText": "An error under it.",
+    "currentDate": "Today; the clock's day when null.",
+    "selectableDayPredicate": "Whether a day can be chosen.",
+    "alwaysUse24HourFormat": "Whether it keeps a 24-hour clock; the system's choice when null.",
+    "focusNode": "Its focus."
+  }
+}

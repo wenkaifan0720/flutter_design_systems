@@ -1,0 +1,13 @@
+{
+  "widget": "PolariscopeToggleGroup",
+  "parameters": {
+    "options": "The toggles, in reading order. Up to five show grooves between them.",
+    "selected": "The values that are on.",
+    "onSelectionChanged": "Called with the values on after a press; null turns the group off.",
+    "multiSelectionEnabled": "Whether more than one can be on.",
+    "emptySelectionAllowed": "Whether all can be off.",
+    "iconsOnly": "Whether the toggles show only their icons (each heard by its label).",
+    "expanded": "Whether it fills the width it is given, the toggles sharing it.",
+    "semanticLabel": "What a screen reader calls the group."
+  }
+}

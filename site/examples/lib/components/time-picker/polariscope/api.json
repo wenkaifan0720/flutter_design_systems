@@ -1,0 +1,13 @@
+{
+  "widget": "PolariscopeTimeField",
+  "parameters": {
+    "value": "The time.",
+    "onChanged": "Called with each new time, or null when it is cleared; null disables it.",
+    "label": "The words over it.",
+    "helperText": "Help under it.",
+    "errorText": "An error under it.",
+    "showSeconds": "Whether it takes seconds.",
+    "alwaysUse24HourFormat": "Whether it keeps a 24-hour clock; the system's choice when null.",
+    "semanticLabel": "What a screen reader calls it; `label` when null."
+  }
+}

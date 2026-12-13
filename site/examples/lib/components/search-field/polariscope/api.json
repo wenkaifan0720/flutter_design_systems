@@ -1,0 +1,14 @@
+{
+  "widget": "PolariscopeSearchField",
+  "parameters": {
+    "controller": "The text; the field keeps its own when null.",
+    "focusNode": "Its focus node.",
+    "label": "Its name, above it.",
+    "hintText": "What shows while it is empty.",
+    "semanticLabel": "What a screen reader calls it; \"Search\" when there is no `label`.",
+    "onChanged": "Called as the text changes (with '' when cleared).",
+    "onSubmitted": "Called on the keyboard's search key.",
+    "enabled": "Whether it takes input.",
+    "autofocus": "Whether it takes focus when it appears."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "widget": "PolariscopeRangeSlider",
+  "parameters": {
+    "values": "The range.",
+    "onChanged": "Called with each new range; null disables it.",
+    "min": "The lowest value.",
+    "max": "The highest value.",
+    "divisions": "How many steps the range snaps to; null for none.",
+    "minGap": "The least room between the pins.",
+    "onChangeStart": "Called when a drag starts.",
+    "onChangeEnd": "Called when a drag ends.",
+    "startLabel": "What a screen reader calls the start pin.",
+    "endLabel": "What a screen reader calls the end pin.",
+    "semanticFormatterCallback": "How a screen reader says a value."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "widget": "PolariscopeDatePicker",
+  "parameters": {
+    "value": "The chosen day.",
+    "onChanged": "Called with the day chosen, or null when cleared; null disables it.",
+    "firstDate": "The first day it offers.",
+    "lastDate": "The last day it offers.",
+    "label": "The words over it.",
+    "hintText": "Shown while no day is chosen.",
+    "helperText": "Help under it.",
+    "errorText": "An error under it.",
+    "currentDate": "Today; the clock's day when null.",
+    "selectableDayPredicate": "Whether a day can be chosen.",
+    "clearable": "Whether the calendar offers a key to clear the day.",
+    "focusNode": "Its focus."
+  }
+}

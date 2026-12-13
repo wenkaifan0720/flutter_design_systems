@@ -1,0 +1,21 @@
+{
+  "widget": "PolariscopeNumberField",
+  "parameters": {
+    "value": "The figure; null while the field is empty.",
+    "onChanged": "Called with each new figure, or null when the field is cleared.",
+    "min": "The lowest figure.",
+    "max": "The highest figure.",
+    "step": "How far a key or an arrow steps it.",
+    "pageStep": "How far Page Up and Page Down step it; ten steps when null.",
+    "fractionDigits": "The digits after the point it shows and keeps.",
+    "controller": "The text, when the caller holds it.",
+    "focusNode": "Its focus.",
+    "autofocus": "Whether it takes focus when it appears.",
+    "label": "The words over it.",
+    "hintText": "Shown while it is empty.",
+    "helperText": "Help under it.",
+    "errorText": "An error under it, drawn as a notch in its window.",
+    "semanticLabel": "What a screen reader calls it; `label` when null.",
+    "semanticFormatterCallback": "How a screen reader says a figure."
+  }
+}

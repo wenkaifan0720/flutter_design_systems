@@ -1,0 +1,9 @@
+{
+  "widget": "PolariscopeDescriptionList",
+  "parameters": {
+    "items": "The terms and descriptions.",
+    "stacked": "Whether each description goes under its term; by the width when null (under it below 360 wide or at large text).",
+    "termFlex": "The term column's share of the width, side by side.",
+    "detailsFlex": "The description column's share of the width, side by side."
+  }
+}

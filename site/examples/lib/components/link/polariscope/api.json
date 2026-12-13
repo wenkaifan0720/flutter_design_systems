@@ -1,0 +1,10 @@
+{
+  "widget": "PolariscopeLink",
+  "parameters": {
+    "onPressed": "What a press does; null turns it off.",
+    "child": "The words, usually a `Text`.",
+    "focusNode": "Its focus node.",
+    "autofocus": "Whether it takes focus when it appears.",
+    "semanticLabel": "What a screen reader hears in place of the words."
+  }
+}

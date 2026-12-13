@@ -1,0 +1,10 @@
+{
+  "widget": "PolariscopeSplitButton",
+  "parameters": {
+    "label": "The main action's words.",
+    "onPressed": "The main action; null turns the main key off.",
+    "actions": "The menu's actions.",
+    "icon": "An icon before the words.",
+    "menuLabel": "What a screen reader hears for the menu key."
+  }
+}

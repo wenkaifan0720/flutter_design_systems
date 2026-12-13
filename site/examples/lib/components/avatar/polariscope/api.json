@@ -1,0 +1,9 @@
+{
+  "widget": "PolariscopeAvatar",
+  "parameters": {
+    "initials": "Up to three characters (two letters, or a count such as `+12`), shown when there is no `child`.",
+    "child": "A picture, usually an `Image`: shown inside the disc's rim.",
+    "size": "Its diameter.",
+    "semanticLabel": "Who it is, for a screen reader."
+  }
+}

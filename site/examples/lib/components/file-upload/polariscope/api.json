@@ -1,0 +1,13 @@
+{
+  "widget": "PolariscopeFileUpload",
+  "parameters": {
+    "onPressed": "Opens the picker; null disables the box.",
+    "buttonLabel": "The key's words.",
+    "files": "The files' names.",
+    "onRemoved": "Called with the index of a file to take away; null shows no keys.",
+    "label": "The words over it.",
+    "message": "What it takes ('PDF or PNG, up to 10 MB').",
+    "helperText": "Help under it.",
+    "errorText": "An error under it."
+  }
+}
