@@ -11,11 +11,13 @@ import 'common.dart';
 
 /// Where a field's text starts while an error notch is cut into its start
 /// edge: clear of the stress gathered at the notch's root.
-const double _kNotchRoom = 30;
+const double kFieldNotchRoom = 30;
 
 /// A field's frame: its label above, the window, and its message below.
-class _FieldFrame extends StatelessWidget {
-  const _FieldFrame({
+class FieldFrame extends StatelessWidget {
+  /// A frame of [window] under [label], over [errorText] or [helperText].
+  const FieldFrame({
+    super.key,
     required this.label,
     required this.window,
     required this.helperText,
@@ -23,10 +25,19 @@ class _FieldFrame extends StatelessWidget {
     required this.enabled,
   });
 
+  /// The words above the window.
   final String? label;
+
+  /// The window: a [FieldWindow] round the field's own content.
   final Widget window;
+
+  /// The message below, when there is no [errorText].
   final String? helperText;
+
+  /// The error below, with its icon; the window cuts its notch for it.
   final String? errorText;
+
+  /// Whether the field takes input; the label fades when not.
   final bool enabled;
 
   @override
@@ -86,8 +97,11 @@ class _FieldFrame extends StatelessWidget {
 
 /// The pane a field's text shows through: clear plastic set into the page,
 /// its stress inside its outline (an error notch cuts in from the start).
-class _Window extends StatelessWidget {
-  const _Window({
+class FieldWindow extends StatelessWidget {
+  /// A pane round [child]; its text should start [kFieldNotchRoom] in when
+  /// [error] is set.
+  const FieldWindow({
+    super.key,
     required this.focused,
     required this.enabled,
     required this.error,
@@ -95,10 +109,19 @@ class _Window extends StatelessWidget {
     this.minHeight = 46,
   });
 
+  /// Whether keyboard focus shows on it.
   final bool focused;
+
+  /// Whether it takes input; annealed when not.
   final bool enabled;
+
+  /// Whether an error notch is cut into its start edge.
   final bool error;
+
+  /// What shows through the pane.
   final Widget child;
+
+  /// Its least height.
   final double minHeight;
 
   @override
@@ -236,7 +259,7 @@ class PolariscopeTextField extends StatelessWidget {
     final style = theme.textTheme.body.copyWith(
       color: enabled ? c.ink : c.annealedInk,
     );
-    return _FieldFrame(
+    return FieldFrame(
       label: label,
       helperText: helperText,
       errorText: errorText,
@@ -264,14 +287,14 @@ class PolariscopeTextField extends StatelessWidget {
         cursorColor: c.ink,
         cursorErrorColor: c.danger,
         selectionColor: c.ink.withValues(alpha: 0.22),
-        builder: (context, field) => _Window(
+        builder: (context, field) => FieldWindow(
           focused: field.states.contains(WidgetState.focused),
           enabled: enabled,
           error: field.states.contains(WidgetState.error),
           minHeight: (maxLines ?? 2) > 1 ? 84 : 46,
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
-              field.states.contains(WidgetState.error) ? _kNotchRoom : 14,
+              field.states.contains(WidgetState.error) ? kFieldNotchRoom : 14,
               12,
               14,
               12,
@@ -375,7 +398,7 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;
-    return _FieldFrame(
+    return FieldFrame(
       label: label,
       helperText: helperText,
       errorText: errorText,
@@ -406,13 +429,13 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
           expanded: field.isOpen,
           semanticValue: field.label,
           isError: errorText != null,
-          builder: (context, states, _) => _Window(
+          builder: (context, states, _) => FieldWindow(
             focused: focusedIn(states) || field.isOpen,
             enabled: enabled,
             error: errorText != null,
             child: Padding(
               padding: EdgeInsetsDirectional.fromSTEB(
-                errorText != null ? _kNotchRoom : 14,
+                errorText != null ? kFieldNotchRoom : 14,
                 0,
                 10,
                 0,

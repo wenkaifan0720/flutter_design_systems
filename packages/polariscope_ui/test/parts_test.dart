@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'support.dart';
 
@@ -115,6 +116,69 @@ void main() {
       expect(
         tester.getSemantics(find.text('Week')),
         isSemantics(isChecked: true, hasCheckedState: true),
+      );
+    });
+
+    testWidgets('radios in a RadioGroup: tap, arrows, one Tab stop', (
+      tester,
+    ) async {
+      String? chosen = 'Day';
+      await tester.pumpWidget(
+        host(
+          StatefulBuilder(
+            builder: (context, set) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RadioGroup<String>(
+                  groupValue: chosen,
+                  onChanged: (x) => set(() => chosen = x),
+                  child: const RawRadioGroupTraversal<String>(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        PolariscopeRadio<String>(
+                          value: 'Day',
+                          label: Text('Day'),
+                        ),
+                        PolariscopeRadio<String>(
+                          value: 'Week',
+                          label: Text('Week'),
+                        ),
+                        PolariscopeRadio<String>(
+                          value: 'Month',
+                          label: Text('Month'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                PolariscopeButton(onPressed: () {}, child: const Text('After')),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(chosen, 'Week');
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSemantics(find.text('After')),
+        isSemantics(isFocused: true),
+      );
+      await tester.tap(find.text('Month'));
+      await tester.pumpAndSettle();
+      expect(chosen, 'Month');
+      expect(
+        tester.getSemantics(find.text('Month')),
+        isSemantics(
+          isChecked: true,
+          hasCheckedState: true,
+          isInMutuallyExclusiveGroup: true,
+          label: 'Month',
+        ),
       );
     });
 
