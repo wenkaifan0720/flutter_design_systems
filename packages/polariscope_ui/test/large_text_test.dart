@@ -90,4 +90,38 @@ void main() {
       expect(tester.takeException(), isNull);
     }
   });
+
+  // A chip in a column narrower than its words at large text keeps to the
+  // column: the words end in an ellipsis and are still heard whole.
+  testWidgets('a chip narrower than its words keeps to its column', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 144,
+            child: Wrap(
+              children: [
+                PolariscopeChip(
+                  label: 'Proof the studio map',
+                  selected: true,
+                  onSelected: (_) {},
+                ),
+                PolariscopeChip(label: 'Field guide', onDeleted: () {}),
+              ],
+            ),
+          ),
+        ),
+        textScale: 2,
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getSize(find.byType(PolariscopeChip).first).width,
+      lessThanOrEqualTo(144),
+    );
+    expect(find.bySemanticsLabel('Proof the studio map'), findsOneWidget);
+  });
 }
