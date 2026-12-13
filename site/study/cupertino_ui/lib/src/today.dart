@@ -277,7 +277,7 @@ extension _Today on _Desk {
     final pick = choices.isEmpty ? null : () => _chooseTimer(running, choices);
     const inset = 16.0, gap = 20.0;
     final available = width - 2 * inset;
-    final split = available >= 535 * scale;
+    final split = available >= 535 * scale, large = largeText(context);
     final columnWidth = split ? (available - gap) / 2 : available;
     final red = CupertinoColors.systemRed.resolveFrom(context);
     final light = CupertinoTheme.brightnessOf(context) == Brightness.light;
@@ -327,7 +327,9 @@ extension _Today on _Desk {
                   child: change,
                 )
               : change)
-        : columnWidth < 225 * scale
+        // At a large text size the keys stack, each its own height (see the
+        // card's columns below).
+        : columnWidth < 225 * scale || large
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 8,
@@ -580,7 +582,7 @@ extension _Today on _Desk {
             ),
           ],
         ),
-        if (split)
+        if (split && !large)
           Expanded(child: chart)
         else
           SizedBox(height: 66 + 16 * scale, child: chart),
@@ -592,7 +594,19 @@ extension _Today on _Desk {
       children: [
         Padding(
           padding: const EdgeInsets.all(inset),
-          child: split
+          // At a large text size nothing here is measured ahead of layout:
+          // on the web a line set in a fallback face measures short, and a
+          // matched height cut it. The columns keep their own heights.
+          child: split && large
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: gap,
+                  children: [
+                    Expanded(child: timerColumn),
+                    Expanded(child: weekColumn),
+                  ],
+                )
+              : split
               ? IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

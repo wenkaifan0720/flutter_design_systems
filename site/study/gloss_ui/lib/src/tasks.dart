@@ -607,28 +607,30 @@ Future<T?> _raise<T>({
     return showGlossSheet<T>(
       context: context,
       title: Text(title),
-      builder: (ctx) {
-        final own =
-            actions?.call(([result]) => Navigator.pop(ctx, result)) ??
-            const <_FormKey>[];
-        return SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: GlossSpacing.large,
-            children: [
-              builder(ctx),
-              if (own.isNotEmpty)
-                GlossButton.filled(
-                  onPressed: own.last.run,
-                  child: Text(own.last.label),
-                ),
-              for (final key in own.reversed.skip(1))
-                GlossButton.text(onPressed: key.run, child: Text(key.label)),
-            ],
-          ),
-        );
-      },
+      builder: (ctx) => SingleChildScrollView(child: builder(ctx)),
+      // The keys hold the sheet's foot, in sight however far the form runs.
+      footerBuilder: actions == null
+          ? null
+          : (ctx) {
+              final own = actions(([result]) => Navigator.pop(ctx, result));
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: GlossSpacing.small,
+                children: [
+                  if (own.isNotEmpty)
+                    GlossButton.filled(
+                      onPressed: own.last.run,
+                      child: Text(own.last.label),
+                    ),
+                  for (final key in own.reversed.skip(1))
+                    GlossButton.text(
+                      onPressed: key.run,
+                      child: Text(key.label),
+                    ),
+                ],
+              );
+            },
     );
   }
   return showGlossDialog<T>(

@@ -297,25 +297,3 @@ const double _tabletWidth = 600;
 
 /// A coming row's height while the data loads.
 const double _rowHeight = 56;
-
-/// An error under a group of rows, set in the danger ink as a field sets
-/// its own message.
-class _FieldError extends StatelessWidget {
-  const _FieldError(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = LacquerTheme.of(context);
-    return Semantics(
-      liveRegion: true,
-      child: Padding(
-        padding: const EdgeInsets.only(top: LacquerSpacing.small),
-        child: Text(
-          text,
-          style: theme.textTheme.secondary.copyWith(color: theme.colors.danger),
-        ),
-      ),
-    );
-  }
-}

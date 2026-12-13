@@ -33,8 +33,13 @@ extension _Queue on _ConsoleState {
                   // At 1380 and up the list takes a row's whole line: the title in
                   // its 30 cells (the longest, 27, and its mark) and the project
                   // and date beside it (24), neither cut. At 520 the row's three
-                  // fifths cut both.
-                  listWidth: MediaQuery.sizeOf(ctx).width >= 1380 ? 600 : 320,
+                  // fifths cut both. At a large text size no width holds that
+                  // line, and the task's pane keeps the larger share.
+                  listWidth: MediaQuery.textScalerOf(ctx).scale(1) > 1.45
+                      ? panes.maxWidth * .42
+                      : MediaQuery.sizeOf(ctx).width >= 1380
+                      ? 600
+                      : 320,
                   selectedItem: c.draft?.task.id,
                   onSelectedItemChanged: (id) {
                     if (id == null) c.openTask(null);

@@ -374,11 +374,22 @@ extension _TimeConsole on _WorkspaceState {
                 onChanged: (turn) =>
                     s.update(() => s.weekTarget = (5 + turn * 55).round() * 60),
               ),
+              // The readout, and under it the knob's travel, as a knob's
+              // legend on a rack names its ends.
               Expanded(
                 child: ExcludeSemantics(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: StudioReadout(w.duration(s.weekTarget)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 6,
+                    children: [
+                      StudioReadout(w.duration(s.weekTarget)),
+                      Text(
+                        '${w.duration(5 * 60)} – ${w.duration(60 * 60)}',
+                        style: rack.textTheme.caption.copyWith(
+                          color: rack.colors.legendMuted,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

@@ -334,79 +334,121 @@ extension _TasksService on _ServiceState {
         chosen = f.projects,
         people = f.assignees,
         order = f.sort;
-    final result = await showCivicDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, set) => CivicDialog(
-          title: Text(w.filters),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 16,
-            children: [
-              StintColumns(
-                minWidth: 180,
-                spacing: 16,
-                children: [
-                  CivicSelect(
-                    labelText: w.status,
-                    value: status,
-                    items: [
-                      for (final s in TaskStatus.values)
-                        CivicSelectItem(value: s, label: w.statusName(s)),
-                    ],
-                    onChanged: (v) => set(() => status = v),
-                  ),
-                  CivicSelect(
-                    labelText: w.sort,
-                    value: order,
-                    items: [
-                      for (final s in TaskSort.values)
-                        CivicSelectItem(value: s, label: w.sortName(s)),
-                    ],
-                    onChanged: (v) => set(() => order = v),
-                  ),
-                ],
-              ),
-              StintColumns(
-                minWidth: 180,
-                spacing: 16,
-                children: [
-                  CivicCheckboxGroup<String>(
-                    labelText: w.project,
-                    options: [for (final p in projects) p.id],
-                    labelOf: c.projectName,
-                    value: chosen,
-                    onChanged: (v) => set(() => chosen = v),
-                  ),
-                  CivicCheckboxGroup<String>(
-                    labelText: w.assignee,
-                    options: [for (final p in team) p.id],
-                    labelOf: c.personName,
-                    value: people,
-                    onChanged: (v) => set(() => people = v),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          actions: [
-            CivicButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(w.apply),
+    Widget form(StateSetter set) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        StintColumns(
+          minWidth: 180,
+          spacing: 16,
+          children: [
+            CivicSelect(
+              labelText: w.status,
+              value: status,
+              items: [
+                for (final s in TaskStatus.values)
+                  CivicSelectItem(value: s, label: w.statusName(s)),
+              ],
+              onChanged: (v) => set(() => status = v),
             ),
-            CivicButton.secondary(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(w.cancel),
-            ),
-            CivicLink(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(w.reset),
+            CivicSelect(
+              labelText: w.sort,
+              value: order,
+              items: [
+                for (final s in TaskSort.values)
+                  CivicSelectItem(value: s, label: w.sortName(s)),
+              ],
+              onChanged: (v) => set(() => order = v),
             ),
           ],
         ),
-      ),
+        StintColumns(
+          minWidth: 180,
+          spacing: 16,
+          children: [
+            CivicCheckboxGroup<String>(
+              labelText: w.project,
+              options: [for (final p in projects) p.id],
+              labelOf: c.projectName,
+              value: chosen,
+              onChanged: (v) => set(() => chosen = v),
+            ),
+            CivicCheckboxGroup<String>(
+              labelText: w.assignee,
+              options: [for (final p in team) p.id],
+              labelOf: c.personName,
+              value: people,
+              onChanged: (v) => set(() => people = v),
+            ),
+          ],
+        ),
+      ],
     );
+    // On a phone the choices are a task of their own, a page as adding an
+    // entry is, with Apply held at its foot; a dialog there would scroll its
+    // buttons out of sight.
+    final result = MediaQuery.sizeOf(context).width < CivicLayout.medium
+        ? await Navigator.of(context, rootNavigator: true).push(
+            CivicSheetPage<bool>(
+              child: StatefulBuilder(
+                builder: (ctx, set) => CivicScaffold(
+                  topBar: const CivicTopBar(
+                    title: Text('Stint'),
+                    emblem: Icon(LucideIcons.clipboardList),
+                  ),
+                  body: CivicPageBody(
+                    backLink: CivicBackLink(
+                      label: Text(w.back),
+                      onPressed: () => Navigator.pop(ctx),
+                    ),
+                    title: Text(w.filters),
+                    action: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 12,
+                      children: [
+                        CivicButton(
+                          onPressed: () => Navigator.pop(ctx, true),
+                          child: Text(w.apply),
+                        ),
+                        Center(
+                          child: CivicLink(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: Text(w.reset),
+                          ),
+                        ),
+                      ],
+                    ),
+                    children: [form(set)],
+                  ),
+                ),
+              ),
+            ).createRoute(context),
+          )
+        : await showCivicDialog<bool>(
+            context: context,
+            builder: (ctx) => StatefulBuilder(
+              builder: (ctx, set) => CivicDialog(
+                title: Text(w.filters),
+                content: form(set),
+                actions: [
+                  CivicButton(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: Text(w.apply),
+                  ),
+                  CivicButton.secondary(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text(w.cancel),
+                  ),
+                  CivicLink(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: Text(w.reset),
+                  ),
+                ],
+              ),
+            ),
+          );
     if (!mounted || result == null) return;
     if (!result) {
       reset();
