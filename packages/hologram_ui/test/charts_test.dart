@@ -250,8 +250,16 @@ void main() {
         ),
       ),
     );
-    final cells = _surfaces(tester, find.byType(HologramHeatmap)).toList();
-    expect(cells, hasLength(5));
+    // Five cells, then the scale's five steps under the grid at rest.
+    final all = _surfaces(tester, find.byType(HologramHeatmap)).toList();
+    expect(all, hasLength(10));
+    final cells = all.take(5).toList();
+    final scale = [for (final c in all.skip(5)) c.light!.fill];
+    for (var i = 1; i < scale.length; i++) {
+      expect(scale[i], greaterThan(scale[i - 1]));
+    }
+    expect(find.text('0'), findsWidgets);
+    expect(find.text('4'), findsOneWidget);
     final fills = [for (final c in cells) c.light!.fill];
     // The 4 is the fullest light, the 0 the faintest.
     expect(fills[2], greaterThan(fills[1]));
@@ -261,6 +269,8 @@ void main() {
     // The focus shows the first cell; the first arrow takes it, the next
     // moves on.
     expect(find.text('Mon, 9: 0'), findsOneWidget);
+    // The readout takes the scale's place.
+    expect(find.text('4'), findsNothing);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);

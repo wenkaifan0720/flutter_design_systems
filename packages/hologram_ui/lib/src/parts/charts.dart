@@ -2206,7 +2206,7 @@ class HologramHeatmap extends StatelessWidget {
                 ),
               );
             }
-            // The picked cell in words under the grid.
+            // The picked cell in words under the grid; at rest, the scale.
             if (active != null) {
               final v = d.valueAt(active);
               final words = [
@@ -2224,6 +2224,45 @@ class HologramHeatmap extends StatelessWidget {
                     v == null ? words : '$words: ${written(v)}',
                     maxLines: 1,
                     style: axis.copyWith(color: c.ink),
+                  ),
+                ),
+              );
+            } else {
+              // At rest, the scale in its place: the least value, the steps
+              // of light, the most.
+              children.add(
+                Positioned(
+                  left: rtl ? null : start,
+                  right: rtl ? start : null,
+                  top: d.grid.bottom + 6,
+                  height: line,
+                  child: ExcludeSemantics(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 3,
+                      children: [
+                        Text(written(d.min), maxLines: 1, style: axis),
+                        const SizedBox(width: 3),
+                        for (var step = 0; step <= 4; step++)
+                          SizedBox(
+                            width: 14,
+                            height: math.min(10, line),
+                            child: HologramSurface(
+                              light: step == 0
+                                  ? _emptyCell(theme, ink)
+                                  : _heatLight(
+                                      theme,
+                                      ink,
+                                      step: step,
+                                      picked: false,
+                                      keyboard: false,
+                                    ),
+                            ),
+                          ),
+                        const SizedBox(width: 3),
+                        Text(written(d.max), maxLines: 1, style: axis),
+                      ],
+                    ),
                   ),
                 ),
               );

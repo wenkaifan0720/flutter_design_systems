@@ -330,7 +330,9 @@ class HologramPen {
       ..drawCircle(
         centre,
         r,
-        Paint()..color = hot ? vivid : Color.lerp(_white, vivid, 0.3)!,
+        // Filled with its colour, a little paler at rest: a pale fill under
+        // its rim would read as a ring, not a mark.
+        Paint()..color = hot ? vivid : Color.lerp(_white, vivid, 0.72)!,
       )
       ..drawCircle(centre, r - 0.6, _stroke(color, 1.2));
   }

@@ -951,11 +951,7 @@ class HologramTimeline extends StatelessWidget {
                             : c.toneLight(entry.tone);
                         switch (entry.status) {
                           case HologramTimelineStatus.done:
-                            // Filled: a bead of light inside the dot, so a
-                            // done step reads full by day as by night.
-                            pen
-                              ..dot(canvas, node, ink, radius: 4.5)
-                              ..dot(canvas, node, ink, radius: 2.2);
+                            pen.dot(canvas, node, ink, radius: 4.5);
                           case HologramTimelineStatus.current:
                             pen.line(
                               canvas,
