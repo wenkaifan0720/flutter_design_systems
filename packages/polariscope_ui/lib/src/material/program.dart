@@ -117,7 +117,7 @@ abstract final class PolariscopeMaterial {
         // themselves; ui_core fades a dialog under Reduce Motion and the
         // toasts as a modal opens, and those draws must not compile then.
         final recorder = ui.PictureRecorder();
-        Canvas(recorder)
+        final canvas = Canvas(recorder)
           ..drawRect(
             const Rect.fromLTWH(0, 0, 8, 8),
             PolariscopePaint.forShader(shader),
@@ -126,13 +126,17 @@ abstract final class PolariscopeMaterial {
             const Rect.fromLTWH(0, 0, 8, 8),
             PolariscopePaint.forShader(shader)..color = const Color(0x80000000),
           );
+        final paragraphs = _warmPlainDraws(canvas);
         final picture = recorder.endRecording();
-        final image = picture.toImageSync(8, 8);
+        final image = picture.toImageSync(16, 16);
         // Skwasm rasterises an image only when something reads it; this runs
         // once, before the first frame, never on an interaction.
         await image.toByteData();
         image.dispose();
         picture.dispose();
+        for (final p in paragraphs) {
+          p.dispose();
+        }
         shader.dispose();
       } catch (_) {
         // A backend that refuses the off-screen draw builds the pipeline on the
@@ -141,6 +145,66 @@ abstract final class PolariscopeMaterial {
     }
     _warm = true;
   }
+}
+
+/// The renderer's own programs that the parts use beside the material: a
+/// solid fill on whole pixels and off them (a barrier, a scrolled rule), filled
+/// and stroked circles and ovals (pins, rings, a moving pin), a stroked path
+/// (icons and their halos) and filled and stroked text (labels, halos). On the
+/// web each is a program that otherwise compiles on the first frame that
+/// needs it, half a second on a cold phone, which may be under a touch.
+List<ui.Paragraph> _warmPlainDraws(Canvas canvas) {
+  final fill = Paint()..color = const Color(0x80808080);
+  final stroke = Paint()
+    ..color = const Color(0x80808080)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2;
+  final icon = Path()
+    ..moveTo(2, 8)
+    ..lineTo(6, 12)
+    ..cubicTo(8, 4, 12, 4, 14, 2)
+    ..addOval(const Rect.fromLTWH(3, 3, 7, 7));
+  // Opaque and translucent, and at a device pixel ratio as well as at one:
+  // the renderer keys a program by its blend and its transform too.
+  for (final scale in const [1.0, 2.0]) {
+    canvas
+      ..save()
+      ..scale(scale);
+    for (final alpha in const [0x80, 0xFF]) {
+      fill.color = Color.fromARGB(alpha, 128, 128, 128);
+      stroke.color = fill.color;
+      canvas
+        ..drawRect(const Rect.fromLTWH(0, 0, 4, 4), fill)
+        ..drawRect(const Rect.fromLTWH(0.5, 0.5, 4, 4), fill)
+        ..drawCircle(const Offset(4.3, 4.3), 3, fill)
+        ..drawCircle(const Offset(4.3, 4.3), 3, stroke)
+        ..drawOval(const Rect.fromLTWH(0.5, 1.5, 7, 4), fill)
+        ..drawOval(const Rect.fromLTWH(0.5, 1.5, 7, 4), stroke);
+    }
+    canvas.restore();
+  }
+  canvas
+    ..drawPath(icon, fill)
+    ..drawPath(
+      icon,
+      Paint()
+        ..color = const Color(0x80808080)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.75
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  final paragraphs = <ui.Paragraph>[];
+  for (final foreground in [fill, stroke..strokeJoin = StrokeJoin.round]) {
+    final builder = ui.ParagraphBuilder(ui.ParagraphStyle(fontSize: 12))
+      ..pushStyle(ui.TextStyle(foreground: foreground))
+      ..addText('Aa');
+    final paragraph = builder.build()
+      ..layout(const ui.ParagraphConstraints(width: 40));
+    canvas.drawParagraph(paragraph, Offset.zero);
+    paragraphs.add(paragraph);
+  }
+  return paragraphs;
 }
 
 /// The one paint every part draws its material with.
