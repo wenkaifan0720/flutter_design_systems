@@ -279,7 +279,7 @@ class _Reading {
 
   @override
   String toString() =>
-      '$word: ${near.toStringAsFixed(2)} near, ${wide.toStringAsFixed(2)} '
+      '${near.toStringAsFixed(2)} near, ${wide.toStringAsFixed(2)} '
       'past the halo (needs $bar)';
 }
 
@@ -473,7 +473,12 @@ void main() {
         for (final e in readings.entries)
           if (!e.value.ok) '${e.key}: ${e.value}',
       ];
-      expect(low, isEmpty, reason: readings.values.join('\n'));
+      expect(
+        low,
+        isEmpty,
+        reason: [for (final e in readings.entries) '${e.key}: ${e.value}']
+            .join('\n'),
+      );
       // A selected row's second line, the softest words on a print, keeps
       // 5.5:1 under a press.
       final soft = readings["selected row '8 tasks · 3h 05m' held"]!;
