@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 /// The parts are the same plastic: one plate of parts by night and by day,

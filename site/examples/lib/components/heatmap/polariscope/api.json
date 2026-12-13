@@ -1,0 +1,13 @@
+{
+  "widget": "PolariscopeHeatmap",
+  "parameters": {
+    "values": "The grid of values, a row at a time; null: no value.",
+    "rowLabels": "The rows' names.",
+    "columnLabels": "The columns' names.",
+    "semanticLabel": "What the chart shows, for a screen reader.",
+    "min": "The scale's low end; null: the smallest value.",
+    "max": "The scale's high end; null: the largest value.",
+    "formatValue": "How a value is written in the readout."
+  },
+  "keyboardNote": "Cells are printed in five steps of the key ink; the picked cell presses the plate. A missing value is an empty outline."
+}

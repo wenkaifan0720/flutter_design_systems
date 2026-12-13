@@ -1,5 +1,4 @@
 // What the tests share: a host app.
-import 'package:flutter/widgets.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 /// [child] in a Polariscope app, centred, at [textScale], right to left

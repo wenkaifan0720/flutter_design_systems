@@ -1,0 +1,13 @@
+{
+  "widget": "PolariscopeMeter",
+  "parameters": {
+    "value": "The measure.",
+    "min": "The scale's low end.",
+    "max": "The scale's high end.",
+    "low": "Below it, the measure is low.",
+    "high": "Above it, the measure is high: the fill turns warning.",
+    "optimum": "The best measure, which decides which range is good.",
+    "semanticLabel": "What is measured, for a screen reader.",
+    "semanticValue": "How a screen reader says the measure."
+  }
+}

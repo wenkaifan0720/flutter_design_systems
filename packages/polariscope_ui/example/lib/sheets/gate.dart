@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 /// One phone screen of parts at fixed places, for the first-touch gate:

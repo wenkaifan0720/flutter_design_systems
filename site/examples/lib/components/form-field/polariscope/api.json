@@ -1,0 +1,10 @@
+{
+  "widget": "PolariscopeTextField",
+  "parameters": {
+    "label": "The field's name, over its window.",
+    "helperText": "Help under the field.",
+    "errorText": "An error under the field; the window's rim takes a notch of stress where the label sits.",
+    "onChanged": "Called with the text as it changes."
+  },
+  "keyboardNote": "An error shows as stress concentrated in a notch of the window's rim, with the message and its icon under the field."
+}

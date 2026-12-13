@@ -1,0 +1,9 @@
+{
+  "widget": "PolariscopeAppBar",
+  "parameters": {
+    "title": "The page's name.",
+    "leading": "A key before the title; null shows Back when the route can pop.",
+    "actions": "Keys at the end of the bar.",
+    "automaticallyImplyLeading": "Whether a Back key shows when the route can pop."
+  }
+}

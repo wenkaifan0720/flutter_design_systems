@@ -1,0 +1,11 @@
+{
+  "widget": "PolariscopeIconButton",
+  "parameters": {
+    "icon": "The glyph: usually a `PolariscopeIcon`.",
+    "semanticLabel": "What the key does, for a screen reader.",
+    "onPressed": "Called when the key is pressed; null turns it off.",
+    "selected": "Whether a toggle is on: its face is printed. Null when it is no toggle.",
+    "flat": "Whether it shows no key at rest, as a bar's quiet action.",
+    "small": "The compact size."
+  }
+}

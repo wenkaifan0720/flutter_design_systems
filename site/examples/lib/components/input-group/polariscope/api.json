@@ -1,0 +1,10 @@
+{
+  "widget": "PolariscopeTextField",
+  "parameters": {
+    "trailing": "The unit after the number, inside the window: here `kg`.",
+    "leading": "A glyph or words before the text in the window.",
+    "label": "The field's name, over its window.",
+    "keyboardType": "The keyboard a phone shows: numbers with a decimal point.",
+    "onChanged": "Called with the text as it changes."
+  }
+}

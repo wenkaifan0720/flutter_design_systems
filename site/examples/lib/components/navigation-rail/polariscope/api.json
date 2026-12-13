@@ -1,0 +1,12 @@
+{
+  "widget": "PolariscopeNavigationRail",
+  "parameters": {
+    "destinations": "The places, each a glyph and a label.",
+    "selectedIndex": "The place shown.",
+    "onDestinationSelected": "Receives the chosen place's index.",
+    "extended": "Whether labels stand beside the glyphs: the sidebar.",
+    "header": "Above the places.",
+    "action": "A key above the places, such as a floating action button.",
+    "footer": "At the foot of the rail."
+  }
+}

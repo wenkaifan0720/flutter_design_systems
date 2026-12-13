@@ -26,6 +26,7 @@ const designSystems = [
   'minimal',
   'neumorphism',
   'pixel_art',
+  'polariscope',
   'retro_desktop',
   'sketch',
   'studio',

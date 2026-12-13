@@ -1,0 +1,12 @@
+{
+  "widget": "PolariscopeListTile",
+  "parameters": {
+    "title": "The row's first line.",
+    "subtitle": "A second line, softer.",
+    "leading": "A glyph or avatar before the words.",
+    "trailing": "A value, glyph or control at the end.",
+    "onTap": "Makes the row a target; null: a plain row.",
+    "selected": "Whether the row is the chosen one.",
+    "enabled": "Whether the row takes a touch."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "widget": "PolariscopeChip",
+  "parameters": {
+    "label": "The chip's words.",
+    "selected": "Whether a filter chip is on: its face is printed. Null for a plain chip.",
+    "onSelected": "Receives the next value of a filter chip.",
+    "onDeleted": "Shows a remove key; called when it is pressed.",
+    "icon": "A glyph before the label."
+  }
+}

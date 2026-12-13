@@ -53,6 +53,10 @@ Color polariscopeSeriesInk(PolariscopeColors c, int index) {
   return inks[index % inks.length];
 }
 
+/// How far the plot plate stands out from the plot: most at the top, where
+/// the scale's maximum would otherwise meet the rim.
+const EdgeInsets _kPlateOut = EdgeInsets.fromLTRB(10, 14, 10, 8);
+
 /// A picked value's load on the plot: the look's highlight is stress.
 const double _kPickForce = 0.85;
 
@@ -345,7 +349,12 @@ class _Painter extends CustomPainter {
         canvas,
         t.label,
         labels,
-        Offset(rtl ? plot.right + 10 : plot.left - 10, t.position),
+        Offset(
+          rtl
+              ? plot.right + _kPlateOut.right + 8
+              : plot.left - _kPlateOut.left - 8,
+          t.position,
+        ),
         direction: direction,
         alignX: rtl ? 0 : 1,
         alignY: 0.5,
@@ -379,7 +388,7 @@ class _Painter extends CustomPainter {
       final p = painters[i];
       final left = ticks[i].position - p.width / 2;
       if (left >= 0 && left + p.width <= d.size.width) {
-        p.paint(canvas, Offset(left, plot.bottom + 10));
+        p.paint(canvas, Offset(left, plot.bottom + _kPlateOut.bottom + 6));
       }
     }
     for (final p in painters) {
@@ -604,9 +613,9 @@ class _Cartesian extends StatelessWidget {
             : null);
     final room = EdgeInsetsDirectional.fromSTEB(
       10 + 30 * grown,
-      14,
-      14,
-      14 + 18 * grown,
+      _kPlateOut.top + 6,
+      _kPlateOut.right + 6,
+      _kPlateOut.bottom + 22 + 18 * grown,
     ).resolve(direction);
     final chart = SizedBox(
       height: height,
@@ -631,7 +640,8 @@ class _Cartesian extends StatelessWidget {
                 style: labels,
                 textDirection: direction,
               ) +
-              10 -
+              _kPlateOut.left +
+              8 -
               (direction == TextDirection.rtl ? room.right : room.left),
         ),
         builder: (context, d) {
@@ -646,7 +656,7 @@ class _Cartesian extends StatelessWidget {
           return Stack(
             clipBehavior: Clip.none,
             children: [
-              _PlotPlate(rect: d.plotArea.inflate(6), load: load),
+              _PlotPlate(rect: _kPlateOut.inflateRect(d.plotArea), load: load),
               CustomPaint(
                 size: d.size,
                 painter: _Painter(
@@ -1376,7 +1386,8 @@ class PolariscopeGauge extends StatelessWidget {
   /// What a screen reader says for the reading.
   final String? semanticValue;
 
-  /// How the reading and the scale are written.
+  /// How the reading and the scale are written; null: the reading as a
+  /// whole percentage of the scale, as a screen reader hears it.
   final PolariscopeChartValueFormat? valueFormat;
 
   @override
@@ -1406,11 +1417,7 @@ class PolariscopeGauge extends StatelessWidget {
             children: [
               Positioned.fill(
                 child: Moulding(
-                  mould: Mould(
-                    ground: groundOf(context),
-                    radius: size / 2,
-                    pins: [MouldPin(Offset(size / 2, size / 2), 6)],
-                  ),
+                  mould: Mould(ground: groundOf(context), radius: size / 2),
                   pressed: false,
                   hover: false,
                   enabled: false,
@@ -1434,7 +1441,11 @@ class PolariscopeGauge extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            d.valueLabel,
+                            // Unformatted, it reads as a screen reader hears it.
+                            valueFormat == null
+                                ? RawWidgetsLocalizations.of(context)
+                                      .formatPercent(d.fraction)
+                                : d.valueLabel,
                             style: theme.textTheme.heading.copyWith(
                               color: c.ink,
                               fontFeatures: const [

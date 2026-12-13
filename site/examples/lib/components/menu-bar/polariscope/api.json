@@ -1,0 +1,8 @@
+{
+  "widget": "PolariscopeMenuBar",
+  "parameters": {
+    "menus": "The bar's menus: each a `PolariscopeMenuEntry` whose `children` are its items.",
+    "semanticLabel": "Names the bar for a screen reader."
+  },
+  "keyboardNote": "Arrows move along the bar and through an open menu; each item is a `PolariscopeMenuEntry` with `onPressed`, an optional `shortcut` and `isDestructiveAction`."
+}

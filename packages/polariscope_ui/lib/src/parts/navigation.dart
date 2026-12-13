@@ -844,89 +844,110 @@ class PolariscopePagination extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
-    return RawPagination(
-      page: page,
-      count: count,
-      onChanged: onChanged,
-      semanticLabel: semanticLabel,
-      itemBuilder: (context, details) {
-        final on = details.current;
-        final off = disabledIn(details.states);
-        if (details.item.isGap) {
-          return SizedBox(
-            width: 32,
-            height: 40,
-            child: Center(
-              child: ReliefText(
-                '…',
-                style: theme.textTheme.body.copyWith(color: c.inkSoft),
+    return LayoutBuilder(
+      builder: (context, constraints) => RawPagination(
+        page: page,
+        count: count,
+        onChanged: onChanged,
+        semanticLabel: semanticLabel,
+        window: _windowFor(constraints.maxWidth),
+        itemBuilder: (context, details) {
+          final on = details.current;
+          final off = disabledIn(details.states);
+          if (details.item.isGap) {
+            return SizedBox(
+              width: 32,
+              height: 40,
+              child: Center(
+                child: ReliefText(
+                  '…',
+                  style: theme.textTheme.body.copyWith(color: c.inkSoft),
+                ),
               ),
+            );
+          }
+          final label = Text(
+            '${details.item.first + 1}',
+            style: theme.textTheme.label.copyWith(
+              color: off ? c.inkFaint : (on ? c.onKey : c.ink),
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           );
-        }
-        final label = Text(
-          '${details.item.first + 1}',
-          style: theme.textTheme.label.copyWith(
-            color: off ? c.inkFaint : (on ? c.onKey : c.ink),
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        );
-        return ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-          child: Moulding(
-            mould: Mould(
-              ground: groundOf(context),
-              radius: 12,
-              annealed: off,
-              print: on ? MouldPrint(color: c.key, inset: 3, radius: 9) : null,
-            ),
-            pressed: pressedIn(details.states),
-            focused: focusedIn(details.states),
-            enabled: !off,
-            child: Relief(
-              ground: on ? c.key : groundOf(context),
-              child: Center(
-                widthFactor: 1,
-                heightFactor: 1,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: relieved(label, label.style!),
+          return ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+            child: Moulding(
+              mould: Mould(
+                ground: groundOf(context),
+                radius: 12,
+                annealed: off,
+                print: on
+                    ? MouldPrint(color: c.key, inset: 3, radius: 9)
+                    : null,
+              ),
+              pressed: pressedIn(details.states),
+              focused: focusedIn(details.states),
+              enabled: !off,
+              child: Relief(
+                ground: on ? c.key : groundOf(context),
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: relieved(label, label.style!),
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      },
-      stepBuilder: (context, details) {
-        final off = disabledIn(details.states);
-        return SizedBox.square(
-          dimension: 40,
-          child: Moulding(
-            mould: Mould(ground: groundOf(context), radius: 20, annealed: off),
-            pressed: pressedIn(details.states),
-            focused: focusedIn(details.states),
-            enabled: !off,
-            child: Center(
-              child: PolariscopeIcon(
-                details.step == RawPageStep.next
-                    ? PolariscopeIcons.chevronEnd
-                    : PolariscopeIcons.chevronStart,
-                size: 18,
-                color: off ? c.inkFaint : c.ink,
+          );
+        },
+        stepBuilder: (context, details) {
+          final off = disabledIn(details.states);
+          return SizedBox.square(
+            dimension: 40,
+            child: Moulding(
+              mould: Mould(
+                ground: groundOf(context),
+                radius: 20,
+                annealed: off,
+              ),
+              pressed: pressedIn(details.states),
+              focused: focusedIn(details.states),
+              enabled: !off,
+              child: Center(
+                child: PolariscopeIcon(
+                  details.step == RawPageStep.next
+                      ? PolariscopeIcons.chevronEnd
+                      : PolariscopeIcons.chevronStart,
+                  size: 18,
+                  color: off ? c.inkFaint : c.ink,
+                ),
               ),
             ),
-          ),
-        );
-      },
-      layoutBuilder: (context, parts) => Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [?parts.previous, ...parts.items, ?parts.next],
+          );
+        },
+        layoutBuilder: (context, parts) => Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: _kPageGap,
+          children: [?parts.previous, ...parts.items, ?parts.next],
+        ),
       ),
     );
   }
+
+  /// The widest window whose keys fit in [width] on one row: a key and its
+  /// gap take about 46 px; the arrows, both ends and their gaps take 7.
+  static RawPageWindow _windowFor(double width) {
+    if (!width.isFinite) return const RawPageWindow();
+    final slots = ((width + _kPageGap) / 46).floor();
+    return RawPageWindow(
+      siblings: ((slots - 7) ~/ 2).clamp(0, 1),
+      boundaries: slots >= 7 ? 1 : 0,
+    );
+  }
 }
+
+const double _kPageGap = 6;
 
 /// Progress through a task's steps: a disc for each step on a moulded bar,
 /// the steps done printed with a check, the current one pinned, the ones to

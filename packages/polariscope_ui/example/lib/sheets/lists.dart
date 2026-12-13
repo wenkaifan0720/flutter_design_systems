@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 /// The list and data parts, at rest and in their states.

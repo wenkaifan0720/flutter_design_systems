@@ -1,0 +1,12 @@
+{
+  "widget": "PolariscopeSelect",
+  "parameters": {
+    "items": "The choices: each a `PolariscopeSelectItem` with a value and a label.",
+    "value": "The chosen value.",
+    "onChanged": "Receives the chosen value; null turns the field off.",
+    "label": "The field's name, over its window.",
+    "hintText": "Words in the window while nothing is chosen.",
+    "errorText": "An error under the field; the window's rim takes a notch of stress where the label sits."
+  },
+  "keyboardNote": "The list drops on a raised plate; the chosen row is printed."
+}

@@ -1,0 +1,8 @@
+{
+  "widget": "PolariscopeStepProgress",
+  "parameters": {
+    "steps": "The steps' names, in order.",
+    "current": "The step under way, from 0; the length of `steps` when all are done."
+  },
+  "keyboardNote": "Steps done are printed with a check; the current step's disc carries a pin, its stress ringing round it."
+}

@@ -1,11 +1,14 @@
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/widgets.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
+import 'sheets/charts.dart';
+import 'sheets/feedback.dart';
 import 'sheets/forms.dart';
 import 'sheets/gate.dart';
 import 'sheets/lists.dart';
 import 'sheets/material.dart';
+import 'sheets/navigation.dart';
+import 'sheets/overlays.dart';
 import 'sheets/parts.dart';
 import 'sheets/pickers.dart';
 import 'stint/today.dart';
@@ -106,6 +109,10 @@ class _GalleryState extends State<Gallery> {
                     'lists' => const ListsSheet(),
                     'material' => const MaterialSheet(),
                     'pickers' => const PickersSheet(),
+                    'navigation' => const NavigationSheet(),
+                    'overlays' => const OverlaysSheet(),
+                    'feedback' => const FeedbackSheet(),
+                    'charts' => const ChartsSheet(),
                     _ => const PartsSheet(),
                   },
                 ),

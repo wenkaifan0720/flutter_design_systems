@@ -1,0 +1,8 @@
+{
+  "widget": "PolariscopeTooltip",
+  "parameters": {
+    "message": "The tip's words.",
+    "richMessage": "A tip with styled content, in place of `message`.",
+    "child": "What the tip explains: on hover, focus or a long press."
+  }
+}

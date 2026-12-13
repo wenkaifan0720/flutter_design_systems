@@ -1,0 +1,9 @@
+{
+  "widget": "PolariscopeNavigationBar",
+  "parameters": {
+    "destinations": "The places, each a glyph and a label.",
+    "selectedIndex": "The place shown.",
+    "onDestinationSelected": "Receives the chosen place's index."
+  },
+  "keyboardNote": "The selected place is printed on the bar's plate, and the print slides to the next place."
+}
