@@ -285,8 +285,10 @@ class PolariscopeOtpField extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         for (var i = 0; i < slots.length; i++) ...[
+                          // The rules say how many characters the code
+                          // takes: faint ink, not the hairline rule.
                           if (i > 0)
-                            _CellRule(height: cell * 0.7, color: c.rule),
+                            _CellRule(height: cell * 0.7, color: c.inkFaint),
                           slots[i],
                         ],
                       ],

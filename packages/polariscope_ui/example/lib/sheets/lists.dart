@@ -206,6 +206,22 @@ class _ListsSheetState extends State<ListsSheet> {
                 child: const Text('See all'),
               ),
             ),
+            PolariscopeListGroup(
+              children: [
+                PolariscopeListTile(
+                  leading: const PolariscopeIcon(PolariscopeIcons.clock),
+                  title: const Text('Proof the studio map'),
+                  subtitle: const Text('Open studio · 1 h 40 min'),
+                  onTap: () {},
+                ),
+                PolariscopeListTile(
+                  leading: const PolariscopeIcon(PolariscopeIcons.clock),
+                  title: const Text('Edit the walking route'),
+                  subtitle: const Text('Field guide · 50 min'),
+                  onTap: () {},
+                ),
+              ],
+            ),
           ]),
           _group(context, 'Disclosure and accordion', [
             const PolariscopeDisclosure(
