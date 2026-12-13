@@ -267,7 +267,7 @@ void main() {
       float tri = max(abs(q.x) * 1.2 + (q.y * dir) * 0.5 - s * 0.6, -(q.y * dir));
       inside = max(inside, -tri);
       vec2 rr = q - vec2(0.0, dir * s * 1.2);
-      vec2 dq = lame(rr, uNotch.w * 9.0 / (dot(rr, rr) + 9.0) * (1.0 - smoothstep(5.0, 10.0, length(rr))));
+      vec2 dq = lame(rr, uNotch.w * 9.0 / (dot(rr, rr) + 9.0) * (1.0 - smoothstep(3.0, 6.0, length(rr))));
       D += side ? vec2(-dq.x, dq.y) : dq;
     }
     D += pin(p, uHole0) + pin(p, uHole1);

@@ -22,21 +22,26 @@ class SelectionPrint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
-    // Under the focus tint the ink pulls back, so the tint shows round it.
-    final at = inset + kTintPull * Moulding.focusOf(context);
-    final r = math.max(0.0, radius - at);
-    return Padding(
-      padding: EdgeInsets.all(at),
-      child: PolariscopeSurface(
-        optics: opticsOf(context),
-        mould: Mould(
-          ground: theme.colors.key,
-          radius: r,
-          residual: 0,
-          print: MouldPrint(color: theme.colors.key, radius: r),
-        ),
-        child: const SizedBox.expand(),
-      ),
+    // Under the focus tint, over the whole part or over this item's box, the
+    // ink pulls back, so the tint shows round it.
+    return MouldPrintTint(
+      builder: (context, tint) {
+        final at = inset + kTintPull * tint;
+        final r = math.max(0.0, radius - at);
+        return Padding(
+          padding: EdgeInsets.all(at),
+          child: PolariscopeSurface(
+            optics: opticsOf(context),
+            mould: Mould(
+              ground: theme.colors.key,
+              radius: r,
+              residual: 0,
+              print: MouldPrint(color: theme.colors.key, radius: r),
+            ),
+            child: const SizedBox.expand(),
+          ),
+        );
+      },
     );
   }
 }

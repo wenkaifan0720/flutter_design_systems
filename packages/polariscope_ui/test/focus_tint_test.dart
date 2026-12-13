@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 import 'package:polariscope_ui/src/material/relief.dart';
+import 'package:polariscope_ui/src/material/selection.dart';
 import 'package:polariscope_ui/src/material/surface.dart';
 
 import 'support.dart';
@@ -109,5 +110,85 @@ void main() {
         if (e.value != rest[e.key]) e.key,
     ];
     expect(tinted, hasLength(1));
+  });
+  // A chosen item focused by itself (its box under the tint, not the whole
+  // part) pulls its ink back, so the tint shows round it; the part's box
+  // then takes a small part's share, the words being on the ink.
+  testWidgets('a chosen segment focused alone pulls its ink back', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        PolariscopeSegmented<String>(
+          value: 'a',
+          options: const [
+            PolariscopeToggleOption(value: 'a', label: 'Day'),
+            PolariscopeToggleOption(value: 'b', label: 'Week'),
+          ],
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    EdgeInsetsGeometry inset() => tester
+        .widget<Padding>(
+          find
+              .descendant(
+                of: find.byType(SelectionPrint),
+                matching: find.byType(Padding),
+              )
+              .first,
+        )
+        .padding;
+    expect(inset(), const EdgeInsets.all(3));
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(inset(), const EdgeInsets.all(5));
+    final stress = tester
+        .renderObject<RenderPolariscopeSurface>(
+          find
+              .descendant(
+                of: find.byType(PolariscopeSegmented<String>),
+                matching: find.byType(PolariscopeSurface),
+              )
+              .first,
+        )
+        .stress!;
+    expect(stress.focusInked, isTrue);
+    // Focus moves to the other segment: the chosen one's ink comes back.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(inset(), const EdgeInsets.all(3));
+    expect(stress.focusInked, isFalse);
+  });
+
+  // A field on a plate is a window: the tint lies over its pane too, and
+  // its words keep a halo of the tinted pane.
+  testWidgets('a field on a plate takes the tint over its pane', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        const PolariscopeCard(
+          child: SizedBox(
+            width: 300,
+            child: PolariscopeTextField(label: 'Break', hintText: 'Minutes'),
+          ),
+        ),
+      ),
+    );
+    Color pane() => tester
+        .widget<Relief>(
+          find
+              .ancestor(
+                of: find.byType(EditableText),
+                matching: find.byType(Relief),
+              )
+              .first,
+        )
+        .ground;
+    final rest = pane();
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(pane(), isNot(rest));
   });
 }

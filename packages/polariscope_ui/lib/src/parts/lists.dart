@@ -125,12 +125,23 @@ class PolariscopeListTile extends StatelessWidget {
       );
       if (printed) row = PrintedFace(radius: 12, child: row);
       if (tint == null) return row;
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          color: tint,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: row,
+      // The tint keeps inside the row as a print does, clear of the rims of
+      // a list group round it.
+      return Stack(
+        children: [
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.all(3),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: tint,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+              ),
+            ),
+          ),
+          row,
+        ],
       );
     }
 
@@ -222,7 +233,17 @@ class _RenderTileRow extends RenderBox
     ?_value,
   ];
 
-  bool _isUnder(double width) => _value != null && width < _under;
+  /// A value no wider than this (a chevron, an icon) keeps to the row's end
+  /// on any row; only words go under the title.
+  static const double _kMark = 48;
+
+  bool _isMark(RenderBox value) =>
+      value.getMaxIntrinsicWidth(double.infinity) <= _kMark;
+
+  bool _isUnder(double width) {
+    final value = _value;
+    return value != null && width < _under && !_isMark(value);
+  }
 
   double _leadExtent(double Function(RenderBox) width) {
     final lead = _lead;
@@ -235,6 +256,7 @@ class _RenderTileRow extends RenderBox
     final main = _main.getMinIntrinsicWidth(height);
     final value = _value?.getMinIntrinsicWidth(height);
     if (value == null) return lead + main;
+    if (_isMark(_value!)) return lead + main + _sideGap + value;
     // Under [under] the value goes under the words; from there on it stands
     // beside them, in at most two fifths of the row.
     final stacked = lead + math.max(main, value);

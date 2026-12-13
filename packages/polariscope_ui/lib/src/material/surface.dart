@@ -597,8 +597,12 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     final focus = m.annealed ? 0.0 : (s?.focus ?? 0);
     u[20] = focus;
     final face = o.lightField ? _kTintFaceLight : _kTintFaceDark;
-    u[21] =
-        face + (_kTintFaceSmall - face) * (1 - _sst(24, 40, math.min(gw, gh)));
+    // A printed part's words are on its ink: the clear plastic round the ink
+    // carries none, so it takes a small part's share.
+    u[21] = m.print != null || (s?.focusInked ?? false)
+        ? _kTintFaceSmall
+        : face +
+              (_kTintFaceSmall - face) * (1 - _sst(24, 40, math.min(gw, gh)));
     u[22] = m.ringInner;
     u[23] = o.lightField ? _kTintLight : _kTintDark;
     // uJig
@@ -639,7 +643,9 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     if (m.notch && m.shape != MouldShape.ring) {
       u[48] = rtl ? gw : 0;
       u[49] = gh / 2;
-      u[50] = (gh * 0.3).clamp(5.0, 8.0);
+      // Small enough that its root and the field round it keep within the
+      // 14 px before a field's text.
+      u[50] = (gh * 0.3).clamp(4.0, 6.0);
       // A small part (a check box) is mostly notch: fewer orders keep it
       // calm while it still reads as cut.
       final small = (math.min(gw, gh) / 36).clamp(0.6, 1.0);

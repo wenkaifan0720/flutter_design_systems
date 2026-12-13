@@ -125,19 +125,26 @@ class PolariscopeMenuBar extends StatelessWidget {
               pressedIn(states) ||
               focusedIn(states) ||
               states.contains(WidgetState.selected);
+          final face = lit && !disabledIn(states)
+              ? polariscopeTintedFace(c.plate, opticsOf(context), 1)
+              : null;
           return DecoratedBox(
             decoration: BoxDecoration(
-              color: lit
-                  ? c.selection.withValues(alpha: c.selection.a * 2.4)
-                  : null,
+              color: face,
               borderRadius: BorderRadius.circular(9),
             ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: ReliefText(
-                entry.label,
-                style: theme.textTheme.label.copyWith(
-                  color: disabledIn(states) ? c.inkFaint : c.ink,
+            child: Relief(
+              ground: face ?? c.plate,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                child: ReliefText(
+                  entry.label,
+                  style: theme.textTheme.label.copyWith(
+                    color: disabledIn(states) ? c.inkFaint : c.ink,
+                  ),
                 ),
               ),
             ),

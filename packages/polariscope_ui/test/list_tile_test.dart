@@ -125,7 +125,45 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
     expect(tints(), hasLength(1));
-    expect(tints().single.borderRadius, BorderRadius.circular(12));
+    expect(tints().single.borderRadius, BorderRadius.circular(9));
+    // Inside the row by a print's inset, clear of a group's rims.
+    final row = tester.getRect(find.byType(PolariscopeListTile));
+    final plate = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(PolariscopeListTile),
+            matching: find.byWidgetPredicate(
+              (w) => w is DecoratedBox && w.decoration is BoxDecoration,
+            ),
+          )
+          .first,
+    );
+    expect(plate, row.deflate(3));
+  });
+
+  testWidgets('a chevron keeps to the row end at large text on a phone', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+        child: _app(
+          PolariscopeListTile(
+            leading: const PolariscopeIcon(PolariscopeIcons.bell),
+            title: const Text('Plan'),
+            subtitle: const Text('Renews on 1 January'),
+            trailing: const PolariscopeIcon(PolariscopeIcons.chevronEnd),
+            onTap: () {},
+          ),
+        ),
+      ),
+    );
+    final row = tester.getRect(find.byType(PolariscopeListTile));
+    final title = tester.getRect(find.text('Plan'));
+    final mark = tester.getRect(find.byType(PolariscopeIcon).last);
+    expect(mark.right, closeTo(row.right - 16, 0.5));
+    expect(mark.left, greaterThan(title.left));
+    expect(mark.center.dy, closeTo(row.center.dy, 1));
   });
 
   testWidgets('a tile measures dry, by baseline and at an unbounded width', (
