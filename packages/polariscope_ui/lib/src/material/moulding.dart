@@ -241,7 +241,10 @@ class _MouldingState extends State<Moulding>
       child: MouseRegion(
         onHover: _onHover,
         onExit: _onExit,
-        opaque: false,
+        // A part is solid: a press on it is never a press on what lies
+        // behind (an overlay's barrier, a page). An opaque: false region
+        // reports its subtree as missed, so a tap inside a popover read as
+        // outside it.
         child: PolariscopeSurface(
           mould: widget.mould,
           optics: optics,
