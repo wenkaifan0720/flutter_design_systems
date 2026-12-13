@@ -1015,38 +1015,35 @@ class PolariscopeSwipeActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
-    final scaler = MediaQuery.textScalerOf(context);
+    final words = theme.textTheme.small.copyWith(
+      fontVariations: const [FontVariation.weight(600)],
+    );
     return RawSwipeActions(
       startActions: startActions,
       endActions: endActions,
       fullSwipe: fullSwipe,
       controller: controller,
       onOpenChanged: onOpenChanged,
-      // Room for a short word at any text size.
-      actionExtent: math.max(84, scaler.scale(14) * 5),
+      // As wide as the widest action's words, at any text size, within a
+      // floor and a ceiling; past the ceiling the words take two lines.
+      actionExtent: _extent(context, words),
       actionBuilder: (context, action, details) {
         final danger = action.isDestructiveAction;
         final ink = danger ? c.onDanger : c.ink;
         final ground = danger ? c.danger : c.raised;
         final lead = action.leading;
-        final style = theme.textTheme.small.copyWith(
-          color: ink,
-          fontVariations: const [FontVariation.weight(600)],
-        );
+        final style = words.copyWith(color: ink);
         // While the row is part way open the key is narrower than its
         // words: they show once they fit, the glyph alone before that, and
         // nothing on a sliver, never squeezed a letter to a line.
         final face = LayoutBuilder(
           builder: (context, box) {
             final room = box.maxWidth - 12;
-            final words = TextPainter(
-              text: TextSpan(text: action.label, style: style),
-              textDirection: Directionality.of(context),
-              textScaler: MediaQuery.textScalerOf(context),
-              maxLines: 1,
-            )..layout();
-            final wordsFit = action.labelWidget != null || words.width <= room;
-            words.dispose();
+            final open = details.reveal >= 1;
+            final wordsFit =
+                open ||
+                action.labelWidget != null ||
+                _width(context, action.label, style) <= room;
             final glyphFits = lead != null && room >= 20;
             return Relief(
               ground: ground,
@@ -1063,8 +1060,9 @@ class PolariscopeSwipeActions extends StatelessWidget {
                     action.labelWidget ??
                         Text(
                           action.label,
-                          maxLines: 1,
-                          softWrap: false,
+                          maxLines: open ? 2 : 1,
+                          softWrap: open,
+                          overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
                           style: style,
                         ),
@@ -1094,6 +1092,30 @@ class PolariscopeSwipeActions extends StatelessWidget {
       },
       child: child,
     );
+  }
+
+  static double _width(BuildContext context, String text, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final w = painter.width;
+    painter.dispose();
+    return w;
+  }
+
+  double _extent(BuildContext context, TextStyle style) {
+    final scaler = MediaQuery.textScalerOf(context);
+    var widest = 0.0;
+    for (final a in [...startActions, ...endActions]) {
+      if (a.labelWidget == null) {
+        widest = math.max(widest, _width(context, a.label, style));
+      }
+    }
+    final floor = math.max(84.0, scaler.scale(14) * 5);
+    return (widest + 28).clamp(floor, math.max(floor, scaler.scale(14) * 11));
   }
 }
 
