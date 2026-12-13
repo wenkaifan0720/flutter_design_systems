@@ -45,30 +45,119 @@ class _GalleryState extends State<Gallery> {
     return q < 0 ? '' : f.substring(q + 1);
   }
 
-  String get _sheet {
+  late String _sheet = () {
     final f = Uri.base.fragment;
     final q = f.indexOf('?');
-    return (q < 0 ? f : f.substring(0, q)).replaceAll('/', '');
-  }
+    final s = (q < 0 ? f : f.substring(0, q)).replaceAll('/', '');
+    return s.isEmpty ? 'parts' : s;
+  }();
+
+  late PolariscopeEffects _effects = switch (_query.split('&')) {
+    final q when q.contains('vivid') => PolariscopeEffects.vivid,
+    final q when q.contains('quiet') => PolariscopeEffects.quiet,
+    final q when q.contains('plain') => PolariscopeEffects.plain,
+    _ => PolariscopeEffects.standard,
+  };
+  late bool _big = _query.split('&').contains('big');
+  late bool _rtl = _query.split('&').contains('rtl');
+
+  static const _sheets = {
+    'parts': 'Parts',
+    'forms': 'Forms',
+    'pickers': 'Pickers',
+    'lists': 'Lists and data',
+    'navigation': 'Navigation',
+    'overlays': 'Overlays',
+    'feedback': 'Feedback',
+    'charts': 'Charts',
+    'material': 'The material',
+    'langs': 'Languages',
+    'today': 'Stint: today',
+  };
+
+  Widget _bar() => Padding(
+    padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+    child: Wrap(
+      spacing: 20,
+      runSpacing: 12,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        const Text('Polariscope'),
+        SizedBox(
+          width: 220,
+          child: PolariscopeSelect<String>(
+            label: 'Sheet',
+            value: _sheets.containsKey(_sheet) ? _sheet : 'parts',
+            onChanged: (v) => setState(() => _sheet = v),
+            items: [
+              for (final e in _sheets.entries)
+                PolariscopeSelectItem(value: e.key, label: e.value),
+            ],
+          ),
+        ),
+        PolariscopeSegmented<PolariscopeEffects>(
+          semanticLabel: 'Effects',
+          options: const [
+            PolariscopeToggleOption(
+              value: PolariscopeEffects.vivid,
+              label: 'Vivid',
+            ),
+            PolariscopeToggleOption(
+              value: PolariscopeEffects.standard,
+              label: 'Standard',
+            ),
+            PolariscopeToggleOption(
+              value: PolariscopeEffects.quiet,
+              label: 'Quiet',
+            ),
+            PolariscopeToggleOption(
+              value: PolariscopeEffects.plain,
+              label: 'Plain',
+            ),
+          ],
+          value: _effects,
+          onChanged: (v) => setState(() => _effects = v),
+        ),
+        PolariscopeSwitch(
+          label: const Text('Night'),
+          value: _brightness == Brightness.dark,
+          onChanged: (v) => setState(
+            () => _brightness = v ? Brightness.dark : Brightness.light,
+          ),
+        ),
+        PolariscopeSwitch(
+          label: const Text('200% text'),
+          value: _big,
+          onChanged: (v) => setState(() => _big = v),
+        ),
+        PolariscopeSwitch(
+          label: const Text('Right to left'),
+          value: _rtl,
+          onChanged: (v) => setState(() => _rtl = v),
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => PolariscopeApp(
     title: 'Polariscope',
     brightness: _brightness,
+    effects: _effects,
     debugShowCheckedModeBanner: false,
     // `rtl`, `big` (200% text) and `still` (Reduce Motion) in the query
     // walk the gallery in those settings.
     builder: (context, child) {
       final q = _query.split('&');
       Widget c = child!;
-      if (q.contains('rtl')) {
+      if (_rtl) {
         c = Directionality(textDirection: TextDirection.rtl, child: c);
       }
-      if (q.contains('big') || q.contains('still')) {
+      if (_big || q.contains('still')) {
         final m = MediaQuery.of(context);
         c = MediaQuery(
           data: m.copyWith(
-            textScaler: q.contains('big') ? const TextScaler.linear(2) : null,
+            textScaler: _big ? const TextScaler.linear(2) : null,
             disableAnimations: q.contains('still') ? true : null,
           ),
           child: c,
@@ -77,9 +166,7 @@ class _GalleryState extends State<Gallery> {
       return c;
     },
     home: Builder(
-      builder: (context) => _sheet == 'today'
-          ? const StintToday()
-          : _sheet == 'gate'
+      builder: (context) => _sheet == 'gate'
           ? const GateSheet()
           : _sheet == 'gate-more'
           ? const GateMoreSheet()
@@ -87,29 +174,7 @@ class _GalleryState extends State<Gallery> {
           ? const GateM2Sheet()
           : Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-                  child: Row(
-                    children: [
-                      const Expanded(child: Text('Polariscope')),
-                      PolariscopeIconButton(
-                        icon: PolariscopeIcon(
-                          _brightness == Brightness.dark
-                              ? PolariscopeIcons.sun
-                              : PolariscopeIcons.moon,
-                        ),
-                        semanticLabel: _brightness == Brightness.dark
-                            ? 'Day'
-                            : 'Night',
-                        onPressed: () => setState(
-                          () => _brightness = _brightness == Brightness.dark
-                              ? Brightness.light
-                              : Brightness.dark,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                _bar(),
                 Expanded(
                   child: switch (_sheet) {
                     'forms' => const FormsSheet(),
@@ -121,6 +186,7 @@ class _GalleryState extends State<Gallery> {
                     'feedback' => const FeedbackSheet(),
                     'charts' => const ChartsSheet(),
                     'langs' => const LangsSheet(),
+                    'today' => const StintToday(),
                     _ => const PartsSheet(),
                   },
                 ),
