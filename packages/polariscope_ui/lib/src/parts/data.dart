@@ -8,6 +8,7 @@ import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import 'charts.dart';
 import 'common.dart';
 import 'groups.dart';
 import 'kit.dart';
@@ -1193,11 +1194,14 @@ class PolariscopeStat extends StatelessWidget {
           ],
           if (s.history.length > 1) ...[
             const SizedBox(height: 10),
-            SizedBox(
-              height: 28,
-              width: double.infinity,
-              child: CustomPaint(
-                painter: _Spark(values: s.history, color: c.inkSoft),
+            // The figure already says it; the line is for the eye.
+            ExcludeSemantics(
+              child: LayoutBuilder(
+                builder: (context, box) => PolariscopeSparkline(
+                  values: s.history,
+                  semanticLabel: '',
+                  width: box.maxWidth.isFinite ? box.maxWidth : 160,
+                ),
               ),
             ),
           ],
@@ -1209,38 +1213,6 @@ class PolariscopeStat extends StatelessWidget {
       );
     },
   );
-}
-
-class _Spark extends CustomPainter {
-  _Spark({required this.values, required this.color});
-
-  final List<double> values;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final lo = values.reduce(math.min);
-    final hi = values.reduce(math.max);
-    final span = hi - lo == 0 ? 1 : hi - lo;
-    final path = Path();
-    for (final (i, v) in values.indexed) {
-      final x = size.width * i / (values.length - 1);
-      final y = size.height - 2 - (size.height - 4) * (v - lo) / span;
-      i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
-    }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
-        ..strokeJoin = StrokeJoin.round
-        ..strokeCap = StrokeCap.round
-        ..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Spark old) => old.values != values || old.color != color;
 }
 
 /// Which side of a thread a [PolariscopeChatBubble] is on.
