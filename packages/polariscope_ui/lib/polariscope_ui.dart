@@ -38,6 +38,7 @@ export 'src/parts/groups.dart';
 export 'src/parts/inputs.dart';
 export 'src/parts/lists.dart';
 export 'src/parts/slider.dart';
+export 'src/parts/navigation.dart';
 export 'src/parts/toast.dart';
 export 'src/theme/colors.dart';
 export 'src/theme/effects.dart';

@@ -1,0 +1,267 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:polariscope_ui/polariscope_ui.dart';
+
+import 'support.dart';
+
+const _places = [
+  PolariscopeDestination(
+    icon: PolariscopeIcon(PolariscopeIcons.home),
+    label: 'Today',
+  ),
+  PolariscopeDestination(
+    icon: PolariscopeIcon(PolariscopeIcons.list),
+    label: 'Tasks',
+  ),
+  PolariscopeDestination(
+    icon: PolariscopeIcon(PolariscopeIcons.clock),
+    label: 'Time',
+  ),
+];
+
+void _size(WidgetTester tester, Size size) {
+  tester.view
+    ..physicalSize = size
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+void main() {
+  testWidgets('a rail chooses its place, narrow and extended', (tester) async {
+    _size(tester, const Size(1280, 800));
+    for (final extended in [false, true]) {
+      var place = 0;
+      await tester.pumpWidget(
+        host(
+          StatefulBuilder(
+            builder: (context, set) => PolariscopeNavigationRail(
+              extended: extended,
+              header: const Text('Stint'),
+              destinations: _places,
+              selectedIndex: place,
+              onDestinationSelected: (i) => set(() => place = i),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Tasks'));
+      await tester.pumpAndSettle();
+      expect(place, 1);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Tasks')),
+        isSemantics(isSelected: true, isButton: true),
+      );
+      expect(find.text('Stint'), findsOneWidget);
+    }
+  });
+
+  testWidgets('the scaffold is a bar on a phone and a sidebar on a desktop', (
+    tester,
+  ) async {
+    for (final (size, wide) in [
+      (const Size(390, 844), false),
+      (const Size(1280, 800), true),
+    ]) {
+      _size(tester, size);
+      var place = 0;
+      await tester.pumpWidget(
+        host(
+          StatefulBuilder(
+            builder: (context, set) => PolariscopeScaffold(
+              header: const Text('Stint'),
+              destinations: _places,
+              selectedIndex: place,
+              onDestinationSelected: (i) => set(() => place = i),
+              body: Center(child: Text('Page $place')),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Stint'), wide ? findsOneWidget : findsNothing);
+      await tester.tap(find.text('Time'));
+      await tester.pumpAndSettle();
+      expect(place, 2);
+      expect(find.text('Page 2'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('an app bar goes back on a pushed page', (tester) async {
+    _size(tester, const Size(390, 844));
+    await tester.pumpWidget(
+      host(
+        Builder(
+          builder: (context) => PolariscopeButton(
+            onPressed: () => Navigator.of(context).push(
+              PolariscopePageRoute<void>(
+                builder: (context) => const Column(
+                  children: [PolariscopeAppBar(title: Text('Details'))],
+                ),
+              ),
+            ),
+            child: const Text('Open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Details'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Details'), findsNothing);
+  });
+
+  testWidgets('breadcrumbs link back; the last is the current page', (
+    tester,
+  ) async {
+    var back = 0;
+    await tester.pumpWidget(
+      host(
+        PolariscopeBreadcrumb(
+          crumbs: [
+            PolariscopeCrumb(label: 'Projects', onPressed: () => back++),
+            const PolariscopeCrumb(label: 'Field guide'),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.text('Projects'));
+    expect(back, 1);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Projects')),
+      isSemantics(isLink: true),
+    );
+    expect(
+      tester.getSemantics(find.text('Field guide')),
+      isSemantics(value: 'current page'),
+    );
+  });
+
+  testWidgets('pagination moves by page and by step', (tester) async {
+    var page = 1;
+    await tester.pumpWidget(
+      host(
+        StatefulBuilder(
+          builder: (context, set) => PolariscopePagination(
+            page: page,
+            count: 12,
+            onChanged: (p) => set(() => page = p),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('3'));
+    await tester.pumpAndSettle();
+    expect(page, 3);
+    await tester.tap(find.byType(PolariscopeIcon).last);
+    await tester.pumpAndSettle();
+    expect(page, 4);
+  });
+
+  testWidgets('a menu bar opens its menu and runs an item', (tester) async {
+    _size(tester, const Size(1280, 800));
+    var made = 0;
+    await tester.pumpWidget(
+      host(
+        PolariscopeMenuBar(
+          menus: [
+            PolariscopeMenuBarItem(
+              label: 'File',
+              children: [
+                PolariscopeMenuBarItem(
+                  label: 'New task',
+                  shortcut: 'Ctrl+N',
+                  onPressed: () => made++,
+                ),
+                const PolariscopeMenuBarItem.divider(),
+                const PolariscopeMenuBarItem(label: 'Close'),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.text('File'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ctrl+N'), findsOneWidget);
+    await tester.tap(find.text('New task'));
+    await tester.pumpAndSettle();
+    expect(made, 1);
+    expect(find.text('New task'), findsNothing);
+  });
+
+  testWidgets('the command palette finds a command and runs it', (
+    tester,
+  ) async {
+    _size(tester, const Size(1280, 800));
+    var ran = '';
+    await tester.pumpWidget(
+      host(
+        Builder(
+          builder: (context) => PolariscopeButton(
+            onPressed: () => showPolariscopeCommandPalette(
+              context,
+              commands: [
+                PolariscopeCommand(
+                  label: 'Start timer',
+                  group: 'Time',
+                  onPressed: () => ran = 'start',
+                ),
+                PolariscopeCommand(
+                  label: 'New task',
+                  group: 'Tasks',
+                  onPressed: () => ran = 'new',
+                ),
+              ],
+            ),
+            child: const Text('Commands'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Commands'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), 'new');
+    await tester.pumpAndSettle();
+    expect(find.text('Start timer'), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(ran, 'new');
+    expect(find.byType(EditableText), findsNothing);
+  });
+
+  testWidgets('steps, rail and bar at 200% text on a phone', (tester) async {
+    _size(tester, const Size(390, 844));
+    await tester.pumpWidget(
+      host(
+        const Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PolariscopeStepProgress(
+              steps: ['Details', 'Team', 'Review'],
+              current: 1,
+            ),
+            SizedBox(height: 300, child: _Rail()),
+          ],
+        ),
+        textScale: 2,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+}
+
+class _Rail extends StatelessWidget {
+  const _Rail();
+
+  @override
+  Widget build(BuildContext context) => PolariscopeNavigationRail(
+    destinations: _places,
+    selectedIndex: 0,
+    onDestinationSelected: (_) {},
+  );
+}

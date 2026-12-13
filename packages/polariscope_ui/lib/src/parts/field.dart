@@ -557,6 +557,9 @@ class PolariscopeMenuItem extends StatelessWidget {
     required this.states,
     this.chosen = false,
     this.icon,
+    this.shortcut,
+    this.submenu = false,
+    this.destructive = false,
   });
 
   /// Its words.
@@ -571,6 +574,15 @@ class PolariscopeMenuItem extends StatelessWidget {
   /// An icon before the words.
   final Widget? icon;
 
+  /// The keys that do it too, as words (`Ctrl+S`), at the end.
+  final String? shortcut;
+
+  /// Whether it opens a submenu: a chevron at the end.
+  final bool submenu;
+
+  /// Whether it destroys something: its words in the danger ink.
+  final bool destructive;
+
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
@@ -579,7 +591,8 @@ class PolariscopeMenuItem extends StatelessWidget {
     final lit =
         states.contains(WidgetState.hovered) ||
         states.contains(WidgetState.focused);
-    final ink = off ? c.inkFaint : c.ink;
+    final ink = off ? c.inkFaint : (destructive ? c.danger : c.ink);
+    final keys = shortcut;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 40),
       child: DecoratedBox(
@@ -604,6 +617,19 @@ class PolariscopeMenuItem extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                if (keys != null) ...[
+                  const Gap(16),
+                  ReliefText(
+                    keys,
+                    style: theme.textTheme.small.copyWith(
+                      color: off ? c.inkFaint : c.inkSoft,
+                    ),
+                  ),
+                ],
+                if (submenu) ...[
+                  const Gap(8),
+                  const PolariscopeIcon(PolariscopeIcons.chevronEnd, size: 16),
+                ],
                 if (chosen) theme.glyphs.build(context, RawGlyph.check),
               ],
             ),

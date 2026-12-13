@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -35,13 +34,6 @@ class PolariscopeToggleOption<T> {
 
   /// Whether it can be chosen.
   final bool enabled;
-}
-
-/// Calls [then] after this frame when [value] differs from [last].
-void _afterFrame(State state, bool Function() changed, VoidCallback then) {
-  SchedulerBinding.instance.addPostFrameCallback((_) {
-    if (state.mounted && changed()) then();
-  });
 }
 
 /// One choice of a few, moulded as one piece: grooves between the
@@ -186,7 +178,7 @@ class _SegmentedState<T> extends State<PolariscopeSegmented<T>> {
                       if (i == 0) _seen = null;
                       if (focusedIn(states)) _seen = i;
                       if (i == n - 1) {
-                        _afterFrame(this, () => _seen != _focused, () {
+                        afterFrame(this, () => _seen != _focused, () {
                           setState(() => _focused = _seen);
                         });
                       }
@@ -489,7 +481,7 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
                                   if (i == 0) _seen = null;
                                   if (focusedIn(states)) _seen = i;
                                   if (i == n - 1) {
-                                    _afterFrame(
+                                    afterFrame(
                                       this,
                                       () => _seen != _focused,
                                       () {

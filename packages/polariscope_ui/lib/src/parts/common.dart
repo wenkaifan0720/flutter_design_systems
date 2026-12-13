@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../material/relief.dart';
@@ -124,4 +125,12 @@ double widestLabel(
     p.dispose();
   }
   return w + extra;
+}
+
+/// Calls [then] after this frame, when [state] is still mounted and
+/// [changed] says something moved on (a part tracking which item has focus).
+void afterFrame(State state, bool Function() changed, VoidCallback then) {
+  SchedulerBinding.instance.addPostFrameCallback((_) {
+    if (state.mounted && changed()) then();
+  });
 }
