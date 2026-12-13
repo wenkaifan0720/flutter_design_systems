@@ -255,15 +255,14 @@ class _HologramSurfaceState extends State<HologramSurface>
           // nothing), so its content is never rebuilt when the build ends.
           // The words are projected once the plane is all but whole (the
           // last ~65 ms of the build), so its edge never cuts through them.
+          // A clip, not a fade: a fading layer would need a program of its
+          // own on the first open.
           child: build == null || child == null
               ? child
-              : Opacity(
-                  opacity: ((b - 0.97) / 0.03).clamp(0.0, 1.0),
-                  child: ClipRect(
-                    clipper: b >= 0.999 ? null : _Reveal(b, widget.buildDown),
-                    clipBehavior: b >= 0.999 ? Clip.none : Clip.hardEdge,
-                    child: child,
-                  ),
+              : ClipRect(
+                  clipper: b >= 0.97 ? null : const _Unbuilt(),
+                  clipBehavior: b >= 0.97 ? Clip.none : Clip.hardEdge,
+                  child: child,
                 ),
         );
       },
@@ -271,32 +270,14 @@ class _HologramSurfaceState extends State<HologramSurface>
   }
 }
 
-class _Reveal extends CustomClipper<Rect> {
-  _Reveal(this.t, this.down);
-
-  final double t;
-  final bool down;
-
-  // Only the scan front cuts: the content's own light reaches past the
-  // panel's sides and its emitter line untouched.
-  static const double _reach = 48;
+class _Unbuilt extends CustomClipper<Rect> {
+  const _Unbuilt();
 
   @override
-  Rect getClip(Size size) {
-    // The same front the shader draws, so no word shows past it.
-    final h = size.height * t.clamp(0.0, 1.0);
-    return down
-        ? Rect.fromLTRB(-_reach, -_reach, size.width + _reach, h)
-        : Rect.fromLTRB(
-            -_reach,
-            size.height - h,
-            size.width + _reach,
-            size.height + _reach,
-          );
-  }
+  Rect getClip(Size size) => Rect.zero;
 
   @override
-  bool shouldReclip(_Reveal old) => old.t != t || old.down != down;
+  bool shouldReclip(_Unbuilt old) => false;
 }
 
 class _SurfacePaint extends SingleChildRenderObjectWidget {
