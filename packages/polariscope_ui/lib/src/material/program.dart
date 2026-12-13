@@ -133,7 +133,9 @@ abstract final class PolariscopeMaterial {
           text: true,
         );
         final picture = recorder.endRecording();
-        final image = picture.toImageSync(16, 16);
+        // Larger than every warm-up draw: the renderer turns an opaque draw
+        // over a whole target into a clear and drops the draws before it.
+        final image = picture.toImageSync(64, 64);
         // Skwasm rasterises an image only when something reads it; this runs
         // once, before the first frame, never on an interaction.
         await image.toByteData();
@@ -195,20 +197,21 @@ List<ui.Paragraph> _warmPlainDraws(
         ..drawRect(const Rect.fromLTWH(0, 0, 8, 8), fill)
         ..drawOval(const Rect.fromLTWH(0.5, 1.5, 7, 4), stroke);
     }
-    canvas.restore();
+    // A fill under a clip with four round corners (a carousel's window, a
+    // printed face), which the renderer cuts with a program of its own.
+    canvas
+      ..save()
+      ..clipRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(0, 0, 8, 8),
+          const Radius.circular(3),
+        ),
+      )
+      ..drawRect(const Rect.fromLTWH(0, 0, 8, 8), fill)
+      ..drawRect(const Rect.fromLTWH(0.5, 0.5, 7, 7), fill)
+      ..restore()
+      ..restore();
   }
-  // A fill under a clip with four round corners (a carousel's window, a
-  // printed face), which the renderer cuts with a program of its own.
-  canvas
-    ..save()
-    ..clipRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(0, 0, 8, 8),
-        const Radius.circular(3),
-      ),
-    )
-    ..drawRect(const Rect.fromLTWH(0, 0, 8, 8), fill)
-    ..restore();
   canvas
     ..drawPath(icon, fill)
     ..drawPath(
