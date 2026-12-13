@@ -148,6 +148,12 @@ class HologramThemeData with Diagnosticable {
     this.dialogStyle,
     this.toastStyle,
     this.progressStyle,
+    // Row B parts (HG3).
+    this.chartStyle,
+    this.donutChartStyle,
+    this.gaugeStyle,
+    this.heatmapStyle,
+    this.statStyle,
   });
 
   /// The projection in a dark room: light of [hue] at [chroma] (cyan by
@@ -308,6 +314,23 @@ class HologramThemeData with Diagnosticable {
   /// `HologramProgress`.
   final RawStyle? progressStyle;
 
+  // Row B parts (HG3).
+
+  /// `HologramLineChart`, `HologramAreaChart`, `HologramBarChart` and `HologramScatterChart`.
+  final RawStyle? chartStyle;
+
+  /// `HologramDonutChart`.
+  final RawStyle? donutChartStyle;
+
+  /// `HologramGauge`.
+  final RawStyle? gaugeStyle;
+
+  /// `HologramHeatmap`.
+  final RawStyle? heatmapStyle;
+
+  /// `HologramStat`.
+  final RawStyle? statStyle;
+
   /// Whether this is the night theme.
   bool get isNight => colors.isNight;
 
@@ -341,6 +364,12 @@ class HologramThemeData with Diagnosticable {
     RawStyle? dialogStyle,
     RawStyle? toastStyle,
     RawStyle? progressStyle,
+    // Row B parts (HG3).
+    RawStyle? chartStyle,
+    RawStyle? donutChartStyle,
+    RawStyle? gaugeStyle,
+    RawStyle? heatmapStyle,
+    RawStyle? statStyle,
   }) => HologramThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -370,6 +399,12 @@ class HologramThemeData with Diagnosticable {
     dialogStyle: dialogStyle ?? this.dialogStyle,
     toastStyle: toastStyle ?? this.toastStyle,
     progressStyle: progressStyle ?? this.progressStyle,
+    // Row B parts (HG3).
+    chartStyle: chartStyle ?? this.chartStyle,
+    donutChartStyle: donutChartStyle ?? this.donutChartStyle,
+    gaugeStyle: gaugeStyle ?? this.gaugeStyle,
+    heatmapStyle: heatmapStyle ?? this.heatmapStyle,
+    statStyle: statStyle ?? this.statStyle,
   );
 
   /// Between [a] and [b]: colours, effects, type and sizes blend; the rest
@@ -412,6 +447,12 @@ class HologramThemeData with Diagnosticable {
       dialogStyle: s(a.dialogStyle, b.dialogStyle),
       toastStyle: s(a.toastStyle, b.toastStyle),
       progressStyle: s(a.progressStyle, b.progressStyle),
+      // Row B parts (HG3).
+      chartStyle: s(a.chartStyle, b.chartStyle),
+      donutChartStyle: s(a.donutChartStyle, b.donutChartStyle),
+      gaugeStyle: s(a.gaugeStyle, b.gaugeStyle),
+      heatmapStyle: s(a.heatmapStyle, b.heatmapStyle),
+      statStyle: s(a.statStyle, b.statStyle),
     );
   }
 
@@ -445,7 +486,13 @@ class HologramThemeData with Diagnosticable {
       other.listRowStyle == listRowStyle &&
       other.dialogStyle == dialogStyle &&
       other.toastStyle == toastStyle &&
-      other.progressStyle == progressStyle;
+      other.progressStyle == progressStyle &&
+      // Row B parts (HG3).
+      other.chartStyle == chartStyle &&
+      other.donutChartStyle == donutChartStyle &&
+      other.gaugeStyle == gaugeStyle &&
+      other.heatmapStyle == heatmapStyle &&
+      other.statStyle == statStyle;
 
   @override
   int get hashCode => Object.hashAll([
@@ -477,6 +524,12 @@ class HologramThemeData with Diagnosticable {
     dialogStyle,
     toastStyle,
     progressStyle,
+    // Row B parts (HG3).
+    chartStyle,
+    donutChartStyle,
+    gaugeStyle,
+    heatmapStyle,
+    statStyle,
   ]);
 
   @override

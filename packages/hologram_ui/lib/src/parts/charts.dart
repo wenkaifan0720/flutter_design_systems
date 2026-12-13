@@ -96,11 +96,18 @@ TextStyle _axisStyle(HologramThemeData theme, RawStyleOf look) {
   );
 }
 
-Size _measure(BuildContext context, String text, TextStyle style) {
+Size _measure(
+  BuildContext context,
+  String text,
+  TextStyle style, {
+  bool scaled = true,
+}) {
   final painter = TextPainter(
     text: TextSpan(text: text, style: style),
     textDirection: Directionality.of(context),
-    textScaler: MediaQuery.textScalerOf(context),
+    textScaler: scaled
+        ? MediaQuery.textScalerOf(context)
+        : TextScaler.noScaling,
     maxLines: 1,
   )..layout();
   final size = painter.size;
@@ -242,7 +249,9 @@ HologramLight _barLight(
     effects: theme.effects,
     radius: radius,
   );
-  final core = hologramCoreOf(color, night: theme.isNight);
+  final core = color == theme.colors.light
+      ? theme.colors.core
+      : hologramCoreOf(color, night: theme.isNight);
   if (strength >= 1) return light.copyWith(light: color, core: core);
   return light.copyWith(
     light: color,
@@ -251,6 +260,38 @@ HologramLight _barLight(
     ink: light.ink * strength,
     edge: light.edge * (0.45 + 0.55 * strength),
     bloom: light.bloom * strength,
+  );
+}
+
+// A heatmap cell of [step] 1 to 4: the bars' light, from a faint plane to
+// the densest light (by day, the vivid body).
+HologramLight _heatLight(
+  HologramThemeData theme,
+  Color color, {
+  required int step,
+  bool picked = false,
+  bool keyboard = false,
+}) {
+  final i = step.clamp(1, 4) - 1;
+  final light = _barLight(
+    theme,
+    color,
+    picked: picked,
+    keyboard: keyboard,
+    radius: 3,
+  );
+  final edge = const [0.6, 0.75, 0.9, 1.0][i];
+  if (theme.isNight) {
+    return light.copyWith(
+      fill: light.fill * const [0.45, 0.95, 1.6, 2.4][i],
+      edge: light.edge * edge,
+      bloom: light.bloom * const [0.5, 0.8, 1.1, 1.5][i],
+    );
+  }
+  return light.copyWith(
+    ink: math.max(light.ink, const [0.1, 0.35, 0.65, 1.0][i]),
+    edge: light.edge * edge,
+    bloom: light.bloom * const [0.5, 0.8, 1.1, 1.4][i],
   );
 }
 
@@ -265,7 +306,9 @@ HologramLight _emptyCell(HologramThemeData theme, Color color) {
   );
   return track.copyWith(
     light: color,
-    core: hologramCoreOf(color, night: theme.isNight),
+    core: color == theme.colors.light
+        ? theme.colors.core
+        : hologramCoreOf(color, night: theme.isNight),
     fill: track.fill * 0.45,
     ink: track.ink * 0.45,
     edge: track.edge * 0.8,
@@ -314,7 +357,7 @@ class _Plot extends StatelessWidget {
     final theme = HologramTheme.of(context);
     final c = theme.colors;
     final l = RawWidgetsLocalizations.of(context);
-    final look = RawStyleOf([style], const {});
+    final look = RawStyleOf([style, theme.chartStyle], const {});
     final axis = _axisStyle(theme, look);
     final defaults = hologramSeriesColors(c);
     final inks = [
@@ -382,7 +425,10 @@ class _Plot extends StatelessWidget {
     // words.
     final tall = horizontal && names != null
         ? math.max(height, count * (line + 8) + 6 + line + 10)
-        : height;
+        // Larger text takes its labels' room from the plot: the chart grows
+        // by it instead, so the plot keeps its height.
+        : height +
+              2 * (line - _measure(context, '0', axis, scaled: false).height);
 
     final chart = RawChart(
       semanticLabel: semanticLabel,
@@ -619,7 +665,8 @@ class _Plot extends StatelessWidget {
               ink,
               emitterY: z,
               farY: math.min(top, z - 1),
-              fill: theme.isNight ? 0.16 : 0.62,
+              fill: theme.isNight ? 0.16 : 0.6,
+              body: 0.35,
             );
           }
         }
@@ -1201,6 +1248,7 @@ class HologramSparkline extends StatelessWidget {
               emitterY: rect.bottom,
               farY: r.top,
               fill: theme.isNight ? 0.16 : 0.6,
+              body: 0.35,
             );
           }
           if (values.length > 1) pen.line(canvas, path, ink, width: 1.5);
@@ -1316,7 +1364,7 @@ class HologramDonutChart extends StatelessWidget {
     final c = theme.colors;
     final t = theme.textTheme;
     final l = RawWidgetsLocalizations.of(context);
-    final look = RawStyleOf([style], const {});
+    final look = RawStyleOf([style, theme.donutChartStyle], const {});
     final axis = _axisStyle(theme, look);
     final defaults = hologramSeriesColors(c);
     final inks = [
@@ -1437,9 +1485,10 @@ class HologramDonutChart extends StatelessWidget {
                       emitterY: centre.dy + outer,
                       farY: centre.dy - outer,
                       fill: theme.isNight
-                          ? (lit ? 0.34 : 0.2)
-                          : (lit ? 0.85 : 0.68),
-                      edge: lit ? (keyboard ? 1 : 0.95) : 0.7,
+                          ? (lit ? 0.46 : 0.3)
+                          : (lit ? 0.5 : 0.7),
+                      body: lit ? 0.9 : 0.55,
+                      edge: lit ? 1 : 0.85,
                       bloom: lit ? 1.4 : 0.6,
                     );
                     if (lit && keyboard) {
@@ -1580,7 +1629,7 @@ class HologramGauge extends StatelessWidget {
     final theme = HologramTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
-    final look = RawStyleOf([style], const {});
+    final look = RawStyleOf([style, theme.gaugeStyle], const {});
     final axis = _axisStyle(theme, look);
     final zoned = low != null || high != null;
     return RawGauge(
@@ -1602,6 +1651,24 @@ class HologramGauge extends StatelessWidget {
                 RawMeterZone.critical => HologramTone.danger,
               };
         final run = look.sideColor ?? c.toneLight(tone);
+        final figure = t.title.copyWith(
+          color: look.foregroundColor ?? c.ink,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        );
+        // The words stand in the ring's middle; larger text grows the gauge,
+        // so their corners stay inside the ring's hole.
+        final value = _measure(context, d.valueLabel, figure);
+        final name = label == null
+            ? Size.zero
+            : _measure(context, label!, axis);
+        final words = Size(
+          math.max(value.width, name.width) + 8,
+          value.height + name.height,
+        );
+        final size = math.max(
+          this.size,
+          2 * (words.center(Offset.zero).distance + thickness + 3),
+        );
         // A 270° arc is about 0.85 of its width tall.
         return SizedBox(
           width: size,
@@ -1613,17 +1680,22 @@ class HologramGauge extends StatelessWidget {
                   painter: (canvas, rect, pen) {
                     final r = size / 2 - thickness / 2 - 3;
                     final centre = Offset(rect.center.dx, rect.top + size / 2);
-                    final band = Rect.fromCircle(center: centre, radius: r);
-                    final track = Path()
-                      ..addArc(band, d.startAngle, d.sweepAngle);
-                    // The track: a faint band with a dim edge of light.
-                    pen.line(
+                    // The track: a faint band of light with a dim edge, as a
+                    // slider's.
+                    pen.plane(
                       canvas,
-                      track,
+                      _sector(
+                        centre,
+                        r - thickness / 2,
+                        r + thickness / 2,
+                        d.startAngle,
+                        d.sweepAngle,
+                      ),
                       run,
-                      width: thickness,
-                      strength: theme.isNight ? 0.14 : 0.16,
-                      cap: StrokeCap.butt,
+                      emitterY: centre.dy + r,
+                      farY: centre.dy - r,
+                      fill: theme.isNight ? 0.08 : 0.5,
+                      edge: theme.isNight ? 0.36 : 0.45,
                     );
                     final sweep = d.valueAngle - d.startAngle;
                     if (sweep.abs() > 0.002) {
@@ -1639,7 +1711,8 @@ class HologramGauge extends StatelessWidget {
                         run,
                         emitterY: centre.dy + r,
                         farY: centre.dy - r,
-                        fill: theme.isNight ? 0.3 : 0.75,
+                        fill: theme.isNight ? 0.3 : 0.3,
+                        body: 1,
                         edge: 0.95,
                         bloom: 1,
                       );
@@ -1673,22 +1746,13 @@ class HologramGauge extends StatelessWidget {
               Positioned(
                 left: thickness + 8,
                 right: thickness + 8,
-                top: size * 0.3,
-                bottom: 0,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.topCenter,
+                top: 0,
+                height: size,
+                child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        d.valueLabel,
-                        maxLines: 1,
-                        style: t.title.copyWith(
-                          color: look.foregroundColor ?? c.ink,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
+                      Text(d.valueLabel, maxLines: 1, style: figure),
                       if (label != null) Text(label!, maxLines: 1, style: axis),
                     ],
                   ),
@@ -1790,7 +1854,7 @@ class HologramHeatmap extends StatelessWidget {
     final theme = HologramTheme.of(context);
     final c = theme.colors;
     final l = RawWidgetsLocalizations.of(context);
-    final look = RawStyleOf([style], const {});
+    final look = RawStyleOf([style, theme.heatmapStyle], const {});
     final axis = _axisStyle(theme, look);
     final ink = color ?? c.light;
     final line = _measure(context, '0', axis).height;
@@ -1809,9 +1873,14 @@ class HologramHeatmap extends StatelessWidget {
         final room = box.maxWidth.isFinite
             ? box.maxWidth - start - 4
             : columns * cell;
-        final each = columns == 0 ? cell : math.min(cell, room / columns);
+        // Cells grow with the reader's text, as their names do.
+        final want = MediaQuery.textScalerOf(context).scale(cell);
+        final each = columns == 0 ? want : math.min(want, room / columns);
         final width = start + each * columns + 4;
-        final gridHeight = each * values.length;
+        // A row is never thinner than its name, so larger text spaces the
+        // rows out; a cell stays square in it.
+        final row = math.max(each, line + 2);
+        final gridHeight = row * values.length;
         final rtl = Directionality.of(context) == TextDirection.rtl;
         return RawHeatmap(
           values: values,
@@ -1852,7 +1921,12 @@ class HologramHeatmap extends StatelessWidget {
                 final v = d.values[r][col];
                 if (v == null) continue;
                 final at = RawHeatmapCell(r, col);
-                final rect = d.cellRect(at).deflate(gap / 2);
+                final box = d.cellRect(at);
+                final rect = Rect.fromCenter(
+                  center: box.center,
+                  width: box.width - gap,
+                  height: math.min(box.width, box.height) - gap,
+                );
                 final f = d.fractionOf(v);
                 // Steps: the empty track, three steps of light, the full
                 // light.
@@ -1866,13 +1940,12 @@ class HologramHeatmap extends StatelessWidget {
                     child: HologramSurface(
                       light: step == 0 && !lit
                           ? _emptyCell(theme, ink)
-                          : _barLight(
+                          : _heatLight(
                               theme,
                               ink,
+                              step: math.max(1, step),
                               picked: lit,
                               keyboard: keyboard,
-                              radius: 3,
-                              strength: const [0.4, 0.4, 0.62, 0.82, 1.0][step],
                             ),
                     ),
                   ),
@@ -2045,7 +2118,7 @@ class HologramStat extends StatelessWidget {
       historySummary: historySummary,
       builder: (context, d) {
         Widget face(Set<WidgetState> states) {
-          final look = RawStyleOf([style], states);
+          final look = RawStyleOf([style, theme.statStyle], states);
           final tone = switch (d.sentiment) {
             RawStatSentiment.positive => HologramTone.success,
             RawStatSentiment.negative => HologramTone.danger,

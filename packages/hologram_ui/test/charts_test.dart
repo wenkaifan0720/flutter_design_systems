@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hologram_ui/hologram_ui.dart';
 import 'package:hologram_ui/src/parts/light_paint.dart';
+import 'package:ui_core/ui_core.dart' show RawStyle;
 import 'package:ui_core_test/guidelines.dart';
 
 import 'support.dart';
@@ -288,6 +289,72 @@ void main() {
     expect(find.text('3 h 5 m'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Overtime')), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets("the theme's slots style every chart", (tester) async {
+    const mark = Color(0xFFFF00FF);
+    const style = RawStyle(foregroundColor: WidgetStatePropertyAll(mark));
+    bool marked() =>
+        tester.widgetList<RichText>(find.byType(RichText)).any((r) {
+          var hit = false;
+          r.text.visitChildren((span) {
+            hit = hit || span.style?.color == mark;
+            return !hit;
+          });
+          return hit;
+        });
+    for (final (slot, part) in <(String, Widget)>[
+      (
+        'chartStyle',
+        const HologramBarChart(
+          semanticLabel: 'Hours',
+          labels: ['Mon', 'Tue'],
+          series: [
+            HologramChartSeries('Hours', [2, 4]),
+          ],
+        ),
+      ),
+      (
+        'donutChartStyle',
+        const HologramDonutChart(
+          semanticLabel: 'Week',
+          slices: [HologramChartSlice('Studio', 3)],
+        ),
+      ),
+      ('gaugeStyle', const HologramGauge(value: 0.5, semanticLabel: 'Goal')),
+      (
+        'heatmapStyle',
+        const HologramHeatmap(
+          semanticLabel: 'Focus',
+          rowLabels: ['Mon'],
+          columnLabels: ['8'],
+          values: [
+            [1],
+          ],
+        ),
+      ),
+      ('statStyle', const HologramStat(label: 'Focus', value: '31 h')),
+    ]) {
+      await pumpHost(
+        tester,
+        Builder(
+          builder: (context) {
+            final t = HologramTheme.of(context);
+            return HologramTheme(
+              data: switch (slot) {
+                'chartStyle' => t.copyWith(chartStyle: style),
+                'donutChartStyle' => t.copyWith(donutChartStyle: style),
+                'gaugeStyle' => t.copyWith(gaugeStyle: style),
+                'heatmapStyle' => t.copyWith(heatmapStyle: style),
+                _ => t.copyWith(statStyle: style),
+              },
+              child: SizedBox(width: 320, child: part),
+            );
+          },
+        ),
+      );
+      expect(marked(), isTrue, reason: slot);
+    }
   });
 
   for (final (name, scale, direction) in const [

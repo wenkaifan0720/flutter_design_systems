@@ -52,14 +52,16 @@ List<Color> hologramSeriesColors(HologramColors colors) {
 Color _atHue(bool night, double l, double c, double h) =>
     hologramOklch(night ? hologramNightLightness(h, c) : l, c, h);
 
-/// The core of light of [color]: its hot white by night, its pale film by
-/// day, as the palette's core is for its light.
+/// The core of light of [color]: its hot white by night; by day its vivid
+/// body, as the palette's core is for its light.
 Color hologramCoreOf(Color color, {required bool night}) {
   final (_, c, h) = hologramOklchOf(color);
   return night
       ? hologramOklch(0.97, math.min(c * 0.3, 0.03), h)
-      : hologramOklch(0.84, math.max(c * 0.75, 0.02), h);
+      : hologramOklch(0.84, (c - 0.005).clamp(0.02, 0.13), h);
 }
+
+const Color _white = Color(0xFFFFFFFF);
 
 /// Plain-paint light in a theme: lines, planes and dots that read as the
 /// material does.
@@ -93,9 +95,13 @@ class HologramPen {
     ..strokeCap = cap ?? StrokeCap.round
     ..strokeJoin = StrokeJoin.round;
 
-  /// A line of light along [path] in [color]: a bright core with a soft
-  /// bloom by night, an ink line on a pale halo by day. [strength] dims it
-  /// (a track at rest), [hot] whitens its core (a picked line).
+  static Color _alpha(Color c, double a) =>
+      c.withValues(alpha: a.clamp(0.0, 1.0));
+
+  /// A line of light along [path] in [color]: by night a bright core in a
+  /// soft bloom; by day a deep core with a bright rim of its vivid body and
+  /// a haze round it, as a lit tube shows on a lit table. [strength] dims
+  /// it (a track at rest), [hot] burns it (a picked line).
   void line(
     Canvas canvas,
     Path path,
@@ -112,66 +118,62 @@ class HologramPen {
           ..drawPath(
             path,
             _stroke(
-              color.withValues(alpha: (0.07 * b * strength).clamp(0.0, 1.0)),
+              _alpha(color, 0.07 * b * strength),
               width + 5.5 * math.min(b, 1.5),
               cap: cap,
             ),
           )
           ..drawPath(
             path,
-            _stroke(
-              color.withValues(alpha: (0.2 * b * strength).clamp(0.0, 1.0)),
-              width + 2.2,
-              cap: cap,
-            ),
+            _stroke(_alpha(color, 0.2 * b * strength), width + 2.2, cap: cap),
           );
       }
-      canvas.drawPath(
-        path,
-        _stroke(
-          color.withValues(alpha: strength.clamp(0.0, 1.0)),
-          width,
-          cap: cap,
-        ),
-      );
+      canvas.drawPath(path, _stroke(_alpha(color, strength), width, cap: cap));
       if (hot) {
         canvas.drawPath(
           path,
           _stroke(
-            hologramCoreOf(color, night: true).withValues(alpha: 0.85),
+            _alpha(hologramCoreOf(color, night: true), 0.85),
             math.max(0.75, width * 0.45),
             cap: cap,
           ),
         );
       }
-    } else {
-      if (b > 0) {
-        canvas.drawPath(
-          path,
-          _stroke(
-            hologramCoreOf(color, night: false).withValues(
-              alpha: (0.55 * math.min(b, 1.3) * strength).clamp(0.0, 1.0),
-            ),
-            width + (hot ? 5 : 3.5),
-            cap: cap,
-          ),
-        );
-      }
+      return;
+    }
+    final vivid = hologramCoreOf(color, night: false);
+    if (b > 0) {
       canvas.drawPath(
         path,
         _stroke(
-          color.withValues(alpha: strength.clamp(0.0, 1.0)),
-          hot ? width + 0.5 : width,
+          _alpha(
+            Color.lerp(_white, vivid, 0.42)!,
+            0.55 * math.min(b, 1.3) * strength,
+          ),
+          width + (hot ? 7 : 5.5) * math.min(b, 1.3),
           cap: cap,
         ),
       );
     }
+    canvas
+      ..drawPath(
+        path,
+        _stroke(
+          _alpha(Color.lerp(_white, vivid, 0.6)!, (hot ? 1 : 0.85) * strength),
+          width + (hot ? 3.4 : 2.4),
+          cap: cap,
+        ),
+      )
+      ..drawPath(path, _stroke(_alpha(color, strength), width, cap: cap));
   }
 
   /// A plane of light filling [path] in [color], rising from an emitter at
   /// [emitterY] (brightest there, about 40 % dimmer at [farY]) and crossed by
-  /// the scan raster on the page's rows. [fill] is the plane's density, as a
-  /// surface's; [edge] strokes its outline as a lit edge.
+  /// the scan raster on the page's rows: by night added light, by day a
+  /// luminous film of the light's vivid body. [fill] is the plane's density,
+  /// as a surface's (by day, the film's); [body] by day lays the vivid body
+  /// over the film (0.5 and over: dense light). [edge] strokes its outline as
+  /// a lit edge, [bloom] haloes it.
   void plane(
     Canvas canvas,
     Path path,
@@ -179,101 +181,110 @@ class HologramPen {
     required double emitterY,
     required double farY,
     double fill = 0.12,
+    double body = 0,
     double edge = 0,
     double bloom = 0,
   }) {
     final night = _night;
-    final r = _raster;
-    final base = night
-        ? color
-        : Color.lerp(
-            const Color(0xFFFFFFFF),
-            hologramCoreOf(color, night: false),
-            0.16,
-          )!;
-    final dense = night ? fill * theme.effects.density : fill;
-    final near = (dense * (1 - 0.35 * math.min(r, 1))).clamp(0.0, 1.0);
-    final far = near * 0.6;
-    // The rise: a five-stop gradient from the emitter to the far side.
-    canvas.drawPath(
-      path,
-      Paint()
-        ..shader = _five(
-          Offset(0, emitterY),
-          Offset(0, farY),
-          [
-            base.withValues(alpha: near),
-            base.withValues(alpha: near * 0.9),
-            base.withValues(alpha: (near + far) / 2),
-            base.withValues(alpha: far * 1.05),
-            base.withValues(alpha: far),
-          ],
-          const [0, 0.25, 0.5, 0.75, 1],
-        ),
-    );
-    if (!night) {
-      // By day the film carries a faint wash of the light's ink.
-      final ink = (fill * 0.18).clamp(0.0, 0.2);
+    final r = math.min(_raster, 1.6);
+    final rise = [0.0, 0.25, 0.5, 0.75, 1.0];
+    if (night) {
+      final dense = fill * theme.effects.density;
+      final near = (dense * (1 - 0.35 * math.min(r, 1))).clamp(0.0, 1.0);
+      final far = near * 0.6;
       canvas.drawPath(
         path,
         Paint()
-          ..shader = _five(
-            Offset(0, emitterY),
-            Offset(0, farY),
-            [
-              color.withValues(alpha: ink),
-              color.withValues(alpha: ink * 0.92),
-              color.withValues(alpha: ink * 0.8),
-              color.withValues(alpha: ink * 0.7),
-              color.withValues(alpha: ink * 0.65),
-            ],
-            const [0, 0.25, 0.5, 0.75, 1],
-          ),
+          ..shader = _five(Offset(0, emitterY), Offset(0, farY), [
+            for (final t in rise) _alpha(color, near + (far - near) * t),
+          ], rise),
       );
-    }
-    if (r > 0) {
-      // The raster: by night its lit rows add light; by day its dark rows
-      // are a faint ink. On the page's grid of whole device pixels.
-      final row = night
-          ? color.withValues(
-              alpha: (dense * 0.42 * math.min(r, 1.6)).clamp(0.0, 1.0),
-            )
-          : color.withValues(alpha: (0.07 * math.min(r, 1.6)).clamp(0.0, 1.0));
-      final none = row.withValues(alpha: 0);
-      final p = pitch;
+      if (r > 0) {
+        // The raster's lit rows add light, on the page's grid of whole
+        // device pixels.
+        final row = _alpha(color, dense * 0.42 * r);
+        final none = row.withValues(alpha: 0);
+        canvas.drawPath(
+          path,
+          Paint()
+            ..shader = _five(
+              Offset.zero,
+              Offset(0, pitch),
+              [none, row, row, none, none],
+              const [0, 0.18, 0.52, 0.7, 1],
+            ),
+        );
+      }
+    } else {
+      final vivid = hologramCoreOf(color, night: false);
+      // The film: more vivid toward its emitter.
+      final a = fill.clamp(0.0, 1.0);
       canvas.drawPath(
         path,
         Paint()
-          ..shader = _five(
-            Offset.zero,
-            Offset(0, p),
-            night ? [none, row, row, none, none] : [row, none, none, row, row],
-            const [0, 0.18, 0.52, 0.7, 1],
-          ),
+          ..shader = _five(Offset(0, emitterY), Offset(0, farY), [
+            for (final t in rise)
+              _alpha(Color.lerp(_white, vivid, 0.24 - 0.1 * t)!, a),
+          ], rise),
       );
+      if (body > 0) {
+        // The vivid body, paler toward its far side.
+        canvas.drawPath(
+          path,
+          Paint()
+            ..shader = _five(Offset(0, emitterY), Offset(0, farY), [
+              for (final t in rise)
+                _alpha(Color.lerp(vivid, _white, 0.22 * t)!, body),
+            ], rise),
+        );
+      }
+      if (r > 0) {
+        // Its scan rows, faintly more vivid.
+        final row = _alpha(vivid, 0.16 * r * a + 0.09 * r * body);
+        final none = row.withValues(alpha: 0);
+        canvas.drawPath(
+          path,
+          Paint()
+            ..shader = _five(
+              Offset.zero,
+              Offset(0, pitch),
+              [row, none, none, row, row],
+              const [0, 0.18, 0.52, 0.7, 1],
+            ),
+        );
+      }
     }
     if (bloom > 0 && _bloom > 0) {
-      final halo = night ? color : hologramCoreOf(color, night: false);
+      final halo = night
+          ? color
+          : Color.lerp(_white, hologramCoreOf(color, night: false), 0.42)!;
       canvas.drawPath(
         path,
         _stroke(
-          halo.withValues(
-            alpha: ((night ? 0.12 : 0.5) * bloom * _bloom).clamp(0.0, 1.0),
-          ),
-          night ? 5.5 : 4,
+          _alpha(halo, (night ? 0.12 : 0.7) * bloom * _bloom),
+          night ? 5.5 : 5,
         ),
       );
     }
     if (edge > 0) {
-      canvas.drawPath(
-        path,
-        _stroke(color.withValues(alpha: edge.clamp(0.0, 1.0)), 1),
-      );
+      if (!night) {
+        canvas.drawPath(
+          path,
+          _stroke(
+            _alpha(
+              Color.lerp(_white, hologramCoreOf(color, night: false), 0.6)!,
+              0.8 * edge,
+            ),
+            3,
+          ),
+        );
+      }
+      canvas.drawPath(path, _stroke(_alpha(color, edge), 1));
     }
   }
 
   /// A dot of light at [centre]: a marker on a line, a scatter's point. Hot
-  /// when picked: larger, its core white by night, solid ink by day.
+  /// when picked: larger, its core white by night, its vivid body by day.
   void dot(
     Canvas canvas,
     Offset centre,
@@ -288,7 +299,7 @@ class HologramPen {
         canvas.drawCircle(
           centre,
           r + 3.5 * math.min(b, 1.5),
-          Paint()..color = color.withValues(alpha: (0.1 * b).clamp(0.0, 1.0)),
+          Paint()..color = _alpha(color, 0.1 * b),
         );
       }
       canvas
@@ -305,26 +316,23 @@ class HologramPen {
           Paint()..color = hologramCoreOf(color, night: true),
         );
       }
-    } else {
-      final film = hologramCoreOf(color, night: false);
-      if (b > 0) {
-        canvas.drawCircle(
-          centre,
-          r + 2.5,
-          Paint()..color = film.withValues(alpha: 0.55),
-        );
-      }
-      canvas
-        ..drawCircle(
-          centre,
-          r,
-          Paint()
-            ..color = hot
-                ? color
-                : Color.lerp(const Color(0xFFFFFFFF), film, 0.5)!,
-        )
-        ..drawCircle(centre, r - 0.6, _stroke(color, 1.2));
+      return;
     }
+    final vivid = hologramCoreOf(color, night: false);
+    if (b > 0) {
+      canvas.drawCircle(
+        centre,
+        r + 3 * math.min(b, 1.3),
+        Paint()..color = _alpha(Color.lerp(_white, vivid, 0.42)!, 0.6),
+      );
+    }
+    canvas
+      ..drawCircle(
+        centre,
+        r,
+        Paint()..color = hot ? vivid : Color.lerp(_white, vivid, 0.3)!,
+      )
+      ..drawCircle(centre, r - 0.6, _stroke(color, 1.2));
   }
 
   /// An emitter line from [a] to [b]: the line light is projected from, as a
@@ -345,7 +353,7 @@ class HologramPen {
       path,
       color,
       width: 1,
-      strength: lit ? 1 : (_night ? 0.62 : 0.55),
+      strength: lit ? 1 : (_night ? 0.62 : 0.6),
       cap: StrokeCap.butt,
     );
   }
