@@ -42,7 +42,7 @@ void main() => runApp(
 
 `HologramEffects` has five dials, each 1 at the default (Calm): `raster`, `bloom`, `rise`, `instability` and `depth`.
 `HologramEffects.fullProjection` turns them up (denser raster bands, a wider bloom, a cone of light under raised panels,
-a jitter on error and a dropout on press, more parallax); `HologramEffects.plain` turns them down to a flat panel with a
+a faint ghost of each edge, a jitter on error and a dimmed raster row on press, more parallax); `HologramEffects.plain` turns them down to a flat panel with a
 lit edge. Reduce Motion stops every motion, and at rest nothing draws a frame.
 
 ```dart

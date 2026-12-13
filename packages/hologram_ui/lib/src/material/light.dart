@@ -157,7 +157,7 @@ class HologramLight with Diagnosticable {
   /// The cone of light from the emitter to the surface.
   final double cone;
 
-  /// The edges' chromatic split, in logical pixels.
+  /// How far above each edge its ghost lies, in logical pixels.
   final double fringe;
 
   /// The corner radius, in logical pixels.

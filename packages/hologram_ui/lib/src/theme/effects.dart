@@ -12,10 +12,12 @@ import 'package:flutter/foundation.dart';
 /// * [raster]: the scan raster's depth and the slow interference banding;
 /// * [bloom]: the glow round edges, and how dense the planes are;
 /// * [rise]: how strongly light rises from the emitter, and above 1 the
-///   cone of light under each surface;
-/// * [instability]: the error's jitter, and above 1 the chromatic split of
-///   the edges and a raster row that drops out for a moment on a press;
-/// * [depth]: how far raised surfaces move with the pointer (parallax).
+///   cone of light under cards, panels and overlays;
+/// * [instability]: the error's jitter, and above 1 a faint ghost of each
+///   edge, as a projector out of register shows, and a raster row that dims
+///   for a moment on a press;
+/// * [depth]: how far a dialog, free in the room, moves with the pointer
+///   (parallax).
 ///
 /// Each knob is 1 in the [calm] preset, the package default. [fullProjection]
 /// turns everything up; [plain] keeps the identity alone. Nothing loops at
@@ -77,11 +79,11 @@ class HologramEffects with Diagnosticable {
   /// to its emitter.
   final double rise;
 
-  /// The error's jitter; above 1 the edges split into a chromatic fringe and
-  /// a press drops one raster row for a moment.
+  /// The error's jitter; above 1 each edge gets a faint ghost a little above
+  /// it, and a press dims one raster row for a moment.
   final double instability;
 
-  /// How far raised surfaces move with the pointer, times the calm 1 to 4 px.
+  /// How far a dialog moves with the pointer, times the calm 1 to 4 px.
   final double depth;
 
   /// The banding's depth multiplier the [raster] knob gives.
@@ -90,10 +92,11 @@ class HologramEffects with Diagnosticable {
   /// The cone's strength the [rise] knob gives (none up to 1).
   double get cone => rise <= 1 ? 0 : (rise - 1) * 3;
 
-  /// The edges' chromatic split in logical pixels (none up to 1).
+  /// How far above each edge its ghost lies, in logical pixels (none up to
+  /// 1).
   double get fringe => instability <= 1 ? 0 : (instability - 1).clamp(0, 2);
 
-  /// Whether a press drops one raster row for a moment.
+  /// Whether a press dims one raster row for a moment.
   bool get dropsOnPress => instability > 1;
 
   /// How much denser planes are than the calm projection's.
