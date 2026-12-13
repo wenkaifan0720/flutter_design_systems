@@ -33,12 +33,12 @@ Widget _fit(BoxConstraints box, double w, Widget group) =>
     ? group
     : AtLeastWide(minWidth: w, overhang: 1, child: group);
 
-/// A key's words and icon, centred, in [ink].
 /// The room a key's icon takes before its words: the icon, which grows with
 /// the text as the words do, and the gap after it.
 double iconRoom(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(20) + 8;
 
+/// A key's words and icon, centred, in [ink].
 Widget _keyFace(
   BuildContext context, {
   required String label,
