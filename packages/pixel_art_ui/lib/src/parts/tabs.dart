@@ -305,12 +305,17 @@ class _PixelTabBarState extends State<PixelTabBar> {
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
             padding: room,
+            // Whole art pixels wide, so the tabs that share it stand on the
+            // grid; what is left of a pixel lies past the row's end.
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                minWidth: math.max(0, least - room.horizontal),
+                minWidth: math.max(
+                  0,
+                  grid.floorExtent(least - room.horizontal),
+                ),
               ),
               child: _TabRow(
-                gap: grid.art(1),
+                grid: grid,
                 children: [for (var i = 0; i < tabs.length; i++) tab(i)],
               ),
             ),
@@ -336,22 +341,22 @@ class _PixelTabBarState extends State<PixelTabBar> {
   }
 }
 
-/// Tabs side by side, [gap] apart. Given a least width they share it: evenly,
-/// but a tab wider than its even share keeps its own width and the others
-/// share what it leaves.
+/// Tabs side by side, an art pixel apart. Given a least width they share it
+/// in whole art pixels: evenly, but a tab wider than its even share keeps its
+/// own width and the others share what it leaves.
 class _TabRow extends MultiChildRenderObjectWidget {
-  const _TabRow({required this.gap, required super.children});
+  const _TabRow({required this.grid, required super.children});
 
-  final double gap;
+  final PixelGrid grid;
 
   @override
   _RenderTabRow createRenderObject(BuildContext context) =>
-      _RenderTabRow(gap, Directionality.of(context));
+      _RenderTabRow(grid, Directionality.of(context));
 
   @override
   void updateRenderObject(BuildContext context, _RenderTabRow renderObject) {
     renderObject
-      ..gap = gap
+      ..grid = grid
       ..direction = Directionality.of(context);
   }
 }
@@ -362,12 +367,12 @@ class _RenderTabRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _TabRowData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _TabRowData> {
-  _RenderTabRow(this._gap, this._direction);
+  _RenderTabRow(this._grid, this._direction);
 
-  double _gap;
-  set gap(double value) {
-    if (value == _gap) return;
-    _gap = value;
+  PixelGrid _grid;
+  set grid(PixelGrid value) {
+    if (value == _grid) return;
+    _grid = value;
     markNeedsLayout();
   }
 
@@ -378,6 +383,8 @@ class _RenderTabRow extends RenderBox
     markNeedsLayout();
   }
 
+  double get _gap => _grid.art(1);
+
   double get _gaps => _gap * math.max(0, childCount - 1);
 
   @override
@@ -385,29 +392,32 @@ class _RenderTabRow extends RenderBox
     if (child.parentData is! _TabRowData) child.parentData = _TabRowData();
   }
 
-  // Each tab's width in a row at least [least] wide, its gaps left out.
+  // Each tab's width in a row at least [least] wide, its gaps left out: whole
+  // art pixels, an even share's odd ones spread along the row, so every edge
+  // lands on the grid and a tab draws no wider than it lies.
   List<double> _widths(double least) {
-    final widths = [
+    final cells = [
       for (final tab in getChildrenAsList())
-        tab.getMaxIntrinsicWidth(double.infinity),
+        _grid.ceil(tab.getMaxIntrinsicWidth(double.infinity)),
     ];
-    final open = [for (var i = 0; i < widths.length; i++) i];
-    var left = least;
+    final open = [for (var i = 0; i < cells.length; i++) i];
+    var left = _grid.floor(least);
     while (open.isNotEmpty) {
-      final even = left / open.length;
-      final wide = open.where((i) => widths[i] > even).toSet();
+      final count = open.length;
+      final wide = open.where((i) => cells[i] * count > left).toSet();
       if (wide.isEmpty) {
-        for (final i in open) {
-          widths[i] = even;
+        for (final (k, i) in open.indexed) {
+          cells[i] =
+              (left * (k + 1) / count).round() - (left * k / count).round();
         }
         break;
       }
       for (final i in wide) {
-        left -= widths[i];
+        left -= cells[i];
       }
       open.removeWhere(wide.contains);
     }
-    return widths;
+    return [for (final c in cells) _grid.art(c)];
   }
 
   // The tabs' sizes by [measure], and the row's.
