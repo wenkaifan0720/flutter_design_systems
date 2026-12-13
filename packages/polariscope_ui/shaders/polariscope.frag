@@ -1,0 +1,339 @@
+#version 460 core
+#include <flutter/runtime_effect.glsl>
+
+// polariscope_ui: clear moulded plastic seen between two polarisers.
+//
+// A part's colour is the interference colour of its retardation: the
+// principal-stress difference (a 2-vector field D, so stresses add and
+// interfere) times the material's birefringence and thickness (uOpt.x),
+// looked up in a Michel-Levy table computed from the CIE 1931 observer and a
+// 6504 K lamp. Crossed polarisers give the dark field (night), parallel ones
+// the light field (day).
+//
+// Stress comes from: the moulding (a skin along every edge, pockets in sharp
+// corners), pressed-in pins, a slot, moulded grooves, engraved ticks, an error
+// notch, the inspection jig (keyboard focus), and up to four contact loads.
+// A load near a free edge follows Flamant and fades by depth, so every fringe
+// closes inside the plastic; a window cut into a plate is a hole its loads
+// fade toward.
+//
+// One program for every part: coverage (the anti-aliased shape) and opacity
+// are computed here, never by a canvas clip, an Opacity layer or paint alpha,
+// each of which would make the renderer build another copy of the program.
+//
+// SkSL rules, so one source compiles for Impeller and Skia: constant loop
+// bounds, no uniform arrays, no derivatives, no sampler parameters, every
+// uniform referenced. At most 28 uniform declarations (Metal gives each one
+// its own buffer slot).
+
+precision highp float;
+
+uniform vec4 uGeo;      // part size (logical px) xy, corner radius, shape: 0 part, 1 window, 2 protractor, 3 ring
+uniform vec4 uOpt;      // orders at unit stress, field (0 dark, 1 light), device px per logical px, opacity
+uniform vec4 uOrigin;   // the part's top-left in the canvas (logical px) xy, canvas margin, light from: 1 left, -1 right
+uniform vec4 uGround;   // the zero-order colour (rgb, sRGB) and the silhouette strength
+uniform vec4 uEdge;     // residual: edge amplitude, skin width, corner boost, a boss's extra thickness
+uniform vec4 uAna;      // analyser turn (0 circular .. 1 plane), its angle, a ring's inner radius, jig load
+uniform vec4 uJig;      // the jig box inside a one-piece part: centre xy, half size zw (z = 0: the whole part)
+uniform vec4 uHole0;    // a pressed-in pin: x, y, radius, interference (0 = none)
+uniform vec4 uHole1;
+uniform vec4 uSlot;     // a slot: x0, x1, y, half width (0 = none)
+uniform vec4 uGroove;   // up to four moulded grooves across the part: x each (< 0 = none)
+uniform vec4 uGrooveP;  // groove amplitude, inset, skin width; a cut window's corner radius
+uniform vec4 uNotch;    // an error notch on an edge: x, y, size, amplitude (0 = none)
+uniform vec4 uTicks;    // engraved ticks on the top edge: spacing, length, amplitude, major every n
+uniform vec4 uLoad0;    // contact loads: x, y, force, core radius
+uniform vec4 uLoad1;
+uniform vec4 uLoad2;
+uniform vec4 uLoad3;
+uniform vec4 uLoadN0;   // per load: inward normal of the nearest free edge xy, Flamant weight, distance to it
+uniform vec4 uLoadN1;
+uniform vec4 uLoadN2;
+uniform vec4 uLoadN3;
+uniform vec4 uLoadB;    // per load: the depth band over which its field fades toward the outline
+uniform vec4 uCutW;     // a window cut into this plate: centre xy, half size zw (zero when none)
+uniform vec4 uLoadW;    // per load: the band over which its field fades toward that window
+uniform vec4 uBoss;     // a thicker region moulded on the part (a selected segment): x0, y0, x1, y1
+
+uniform sampler2D uLut; // dark-field colour by retardation 0..3300 nm (x), prefilter level (y), sRGB
+
+out vec4 fragColor;
+
+const float GMAX = 3300.0;
+const float LAMBDA = 550.0;
+
+float sdBox(vec2 p, vec2 b, float r) {
+  vec2 q = abs(p) - b + r;
+  return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+}
+
+float smaxk(float a, float b, float k) {
+  if (k <= 0.0) return max(a, b);
+  float h = max(k - abs(a - b), 0.0) / k;
+  return max(a, b) + h * h * k * 0.25;
+}
+
+// The depth field of a rounded box: exact out to the corner radius, then the
+// iso-lines round off in proportion to their depth.
+float sdBoxS(vec2 p, vec2 b, float r) {
+  vec2 q = abs(p) - b + r;
+  float m = max(q.x, q.y);
+  if (m < 0.0) return smaxk(q.x, q.y, -1.5 * m) - r;
+  return length(max(q, 0.0)) - r;
+}
+
+float sdCapsule(vec2 p, vec2 a, vec2 b, float r) {
+  vec2 pa = p - a;
+  vec2 ba = b - a;
+  float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-4), 0.0, 1.0);
+  return length(pa - ba * h) - r;
+}
+
+// The outward normal of a rounded box's outline nearest p.
+vec2 gradBox(vec2 p, vec2 b, float r) {
+  vec2 q = abs(p) - b + r;
+  vec2 s = vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
+  if (q.x > 0.0 && q.y > 0.0) return normalize(q) * s;
+  return q.x > q.y ? vec2(s.x, 0.0) : vec2(0.0, s.y);
+}
+
+vec2 gradCapsule(vec2 p, vec2 a, vec2 b) {
+  vec2 pa = p - a;
+  vec2 ba = b - a;
+  float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-4), 0.0, 1.0);
+  vec2 v = pa - ba * h;
+  float l = length(v);
+  return l > 1e-4 ? v / l : vec2(0.0, 1.0);
+}
+
+// Tangential skin stress along an edge with normal n, amplitude m.
+vec2 skin(vec2 n, float m) {
+  return m * vec2(n.x * n.x - n.y * n.y, 2.0 * n.x * n.y);
+}
+
+// The Lame field of a pressed pin or a point contact.
+vec2 lame(vec2 r, float m) {
+  float rr = dot(r, r);
+  return -m * vec2(r.x * r.x - r.y * r.y, 2.0 * r.x * r.y) / max(rr, 1e-3);
+}
+
+vec2 contact(vec2 p, vec4 L, vec4 E, float band, float wBand, float dep) {
+  if (L.z <= 0.0) return vec2(0.0);
+  vec2 r = p - L.xy;
+  float rr = dot(r, r);
+  float c2 = L.w * L.w;
+  float m = L.z * c2 / (rr + c2);
+  float R = L.w * 6.0;
+  m *= 1.0 - smoothstep(R * 0.5, R, sqrt(rr));
+  // A free edge inside the field's reach: the field fades over the
+  // ligament, so every fringe closes inside the plastic.
+  if (band > 0.0) m *= smoothstep(0.0, band, dep);
+  if (wBand > 0.0) {
+    vec2 q = abs(p - uCutW.xy) - uCutW.zw + uGrooveP.w;
+    m *= smoothstep(0.0, wBand, length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uGrooveP.w);
+  }
+  if (E.z > 0.0) {
+    // Measured from the load's foot on the edge: cos(theta) falls to zero
+    // only along the edge itself; and the fringes meet the edge only under
+    // the contact.
+    vec2 rE = r + E.xy * E.w;
+    m *= mix(1.0, 1.5 * max(dot(rE, E.xy) / max(length(rE), 1e-3), 0.0), E.z);
+    float lat = abs(rE.x * E.y - rE.y * E.x);
+    m *= mix(1.0, mix(1.0, smoothstep(0.0, 1.2 * L.w, dep), smoothstep(0.25 * L.w, 0.9 * L.w, lat)), E.z);
+  }
+  return lame(r, m) * (rr / (rr + 0.3));
+}
+
+vec2 pin(vec2 p, vec4 H) {
+  if (H.w <= 0.0) return vec2(0.0);
+  vec2 r = p - H.xy;
+  float rr = max(dot(r, r), H.z * H.z);
+  float t = (sqrt(rr) - H.z) / (H.z * 0.9);
+  return lame(r, H.w * H.z * H.z / rr * exp(-t * t));
+}
+
+vec2 groove(vec2 p, float gx) {
+  if (gx < 0.0 || uGrooveP.x <= 0.0) return vec2(0.0);
+  float dy = max(max(uGrooveP.y - p.y, p.y - (uGeo.y - uGrooveP.y)), 0.0);
+  float eg = length(vec2(p.x - gx, dy)) / uGrooveP.z;
+  return skin(vec2(1.0, 0.0), uGrooveP.x * exp(-eg * eg));
+}
+
+void main() {
+  vec2 p = FlutterFragCoord().xy - uOrigin.xy;
+  vec2 size = uGeo.xy;
+  vec2 b = size * 0.5;
+  vec2 pc = p - b;
+  float shape = uGeo.w;
+  float px = uOpt.z;
+  float pad = uOrigin.z;
+  float r = min(uGeo.z, min(b.x, b.y));
+
+  float d;
+  vec2 n;
+  float corner = 0.0;
+  float lobe = 0.0;
+  float dS = 0.0;
+  float e0 = uEdge.y * 1.2;
+  if (shape > 1.5 && shape < 2.5) {
+    // Protractor: a half disc, flat side down, with a half-disc window.
+    vec2 q = p - vec2(b.x, size.y);
+    float R = b.x;
+    float ri = R * 0.42;
+    float lq = length(q);
+    d = max(max(lq - R, q.y), ri - lq);
+    float ks = 3.0 * uEdge.y;
+    dS = smaxk(smaxk(lq - R, q.y, ks), ri - lq, ks);
+    // The stress direction turns smoothly from the arc's to the flat edge's.
+    float er = min(R - lq, lq - ri);
+    float aR = atan(q.y, q.x + 1e-4);
+    float aD = mod(3.1415927 - aR, 3.1415927) - 1.5707963;
+    float tB = 1.0 / (1.0 + exp((-q.y - er) / (1.0 + 0.5 * max(min(er, -q.y), 0.0))));
+    float aN = aR + tB * aD;
+    n = vec2(cos(aN), sin(aN));
+    float sA = R * 0.055;
+    float sC = R * 0.04;
+    vec2 o1 = vec2(0.7071, -0.7071) * e0 * 1.4;
+    vec2 qa = vec2(abs(q.x), q.y);
+    vec2 dA = qa - (vec2(R, 0.0) + vec2(-o1.x, o1.y));
+    vec2 dC = qa - (vec2(ri, 0.0) + o1);
+    lobe = max(exp(-dot(dA, dA) / (sA * sA)), exp(-dot(dC, dC) / (sC * sC)));
+  } else if (shape > 2.5) {
+    // A ring (progress ring): the annulus between uAna.z and the outer radius.
+    float R = min(b.x, b.y);
+    float l = length(pc);
+    float dO = l - R;
+    float dI = uAna.z - l;
+    d = max(dO, dI);
+    n = (-dO < -dI) ? pc / max(l, 1e-4) : -pc / max(l, 1e-4);
+    dS = d;
+  } else {
+    d = sdBox(pc, b, r);
+    float rS = min(max(r, 2.5 * uEdge.y), min(b.x, b.y));
+    dS = sdBoxS(pc, b, rS);
+    // The stress direction follows the depth field's gradient: no crease on
+    // the medial axis, no notch where a cap meets a straight edge.
+    vec2 gD = vec2(
+      sdBoxS(pc + vec2(0.5, 0.0), b, rS) - sdBoxS(pc - vec2(0.5, 0.0), b, rS),
+      sdBoxS(pc + vec2(0.0, 0.5), b, rS) - sdBoxS(pc - vec2(0.0, 0.5), b, rS));
+    n = dot(gD, gD) > 1e-10 ? normalize(gD) : vec2(0.0, 1.0);
+    // A corner pocket: a crescent on the corner's bisector, fading out where
+    // the arc meets the straight edge and toward the corner's centre.
+    vec2 w = abs(pc) - (b - rS);
+    corner = (w.x > 0.0 && w.y > 0.0)
+        ? smoothstep(0.0, 1.0, 2.0 * min(w.x, w.y) / max(w.x + w.y, 1e-3)) * smoothstep(0.1 * rS, 0.45 * rS, length(w))
+        : 0.0;
+    // Pills and discs have no corners: an even skin all round.
+    corner *= 1.0 - step(min(b.x, b.y) - 0.5, r);
+  }
+
+  bool cut = shape > 0.5 && shape < 1.5;
+  float inside = cut ? -d : d;
+  float e = cut ? dS : -dS;
+  vec2 D = vec2(0.0);
+  float boss = 1.0;
+  if (inside < 0.5) {
+    float wE = uEdge.y * (1.0 + 0.2 * corner);
+    float ee = max(e, 0.0) / wE;
+    float bump = smoothstep(0.0, e0, e);
+    float m = uEdge.x * ((1.0 + uEdge.z * corner) * exp(-ee * ee) + 1.9 * uEdge.z * lobe * bump);
+    // Keyboard focus: the part sits in the inspection jig; four pins load it
+    // at the corners.
+    if (uAna.x > 0.0 && shape < 1.5) {
+      bool sub = uJig.z > 0.0;
+      vec2 jb = sub ? uJig.zw : b;
+      vec2 jp = sub ? pc - uJig.xy : pc;
+      float jr = min(r, min(jb.x, jb.y));
+      vec2 q = abs(jp) - (max(jb - jr, 0.0) + jr * 0.7071);
+      float rq = dot(q, q);
+      float cf = max(4.0, min(jb.x, jb.y) * 0.42);
+      float mf = uAna.x * uAna.w * cf * cf / (rq + cf * cf) * (1.0 - smoothstep(cf * 2.5, cf * 4.5, sqrt(rq)));
+      vec2 dq = lame(q, mf);
+      D += vec2(dq.x, dq.y * sign(jp.x + 1e-5) * sign(jp.y + 1e-5));
+    }
+    if (cut) {
+      m *= 1.0 - smoothstep(pad * 0.45, pad * 0.9, e);
+    }
+    D += skin(n, m);
+    if (uTicks.x > 0.0) {
+      float s = uTicks.x;
+      float k = floor((p.x - uGeo.z) / s + 0.5);
+      float tx = uGeo.z + k * s;
+      float major = (mod(k, uTicks.w) < 0.5) ? 1.7 : 1.0;
+      float dt = length(vec2(p.x - tx, max(p.y - uTicks.y * major, 0.0)));
+      if (tx > uGeo.z * 0.5 && tx < size.x - uGeo.z * 0.5) D += skin(vec2(1.0, 0.0), uTicks.z * major * exp(-dt / 1.6));
+    }
+    if (uSlot.w > 0.0) {
+      vec2 sa = vec2(uSlot.x, uSlot.z);
+      vec2 sc = vec2(uSlot.y, uSlot.z);
+      float ds = sdCapsule(p, sa, sc, uSlot.w);
+      inside = max(inside, -ds);
+      float es = max(ds, 0.0) / (uEdge.y * 0.8);
+      D += skin(gradCapsule(p, sa, sc), uEdge.x * 0.32 * exp(-es * es));
+    }
+    D += groove(p, uGroove.x) + groove(p, uGroove.y) + groove(p, uGroove.z) + groove(p, uGroove.w);
+    if (uNotch.w > 0.0) {
+      // A V notch cut into the edge; the field concentrates at its root.
+      vec2 q = p - uNotch.xy;
+      float s = uNotch.z;
+      bool side = uNotch.x < 0.5 || uNotch.x > size.x - 0.5;
+      float outward = side ? (uNotch.x < b.x ? -1.0 : 1.0) : (uNotch.y > b.y ? 1.0 : -1.0);
+      if (side) q = q.yx;
+      float dir = -outward * (cut ? -1.0 : 1.0);
+      float tri = max(abs(q.x) * 0.9 + (q.y * dir) * 0.55 - s * 0.62, -(q.y * dir));
+      inside = max(inside, -tri);
+      vec2 rr = q - vec2(0.0, dir * s * 1.1);
+      vec2 dq = lame(rr, uNotch.w * 36.0 / (dot(rr, rr) + 36.0) * (1.0 - smoothstep(12.0, 22.0, length(rr))));
+      D += side ? vec2(-dq.x, dq.y) : dq;
+    }
+    if (uEdge.w > 0.0 && shape < 0.5) {
+      // A boss: the step in thickness at its outline holds moulding stress,
+      // and its plastic is thicker, so a load on it shows higher orders.
+      vec2 bh = max((uBoss.zw - uBoss.xy) * 0.5, vec2(1.0));
+      vec2 bp = p - (uBoss.xy + uBoss.zw) * 0.5;
+      float br = min(max(r - 3.0, 2.0), min(bh.x, bh.y));
+      float db = sdBox(bp, bh, br);
+      float eb = db / max(uEdge.y, 0.5);
+      D += skin(gradBox(bp, bh, br), uEdge.x * (0.6 + uEdge.w) * exp(-eb * eb));
+      boss = 1.0 + uEdge.w * (1.0 - smoothstep(-0.5, 0.5, db * px));
+    }
+    D += pin(p, uHole0) + pin(p, uHole1);
+    if (uHole0.w > 0.0) inside = max(inside, uHole0.z - length(p - uHole0.xy));
+    if (uHole1.w > 0.0) inside = max(inside, uHole1.z - length(p - uHole1.xy));
+    D += contact(p, uLoad0, uLoadN0, uLoadB.x, uLoadW.x, -d)
+       + contact(p, uLoad1, uLoadN1, uLoadB.y, uLoadW.y, -d)
+       + contact(p, uLoad2, uLoadN2, uLoadB.z, uLoadW.z, -d)
+       + contact(p, uLoad3, uLoadN3, uLoadB.w, uLoadW.w, -d);
+    // A window's plate is drawn only inside the canvas margin: every field
+    // dies out before it.
+    if (cut) D *= 1.0 - smoothstep(pad * 0.55, pad * 0.95, e);
+  }
+
+  float plastic = 1.0 - smoothstep(-0.5, 0.5, inside * px);
+  // The edge rounds over: retardation falls to zero at every boundary.
+  float tau = max(max(1.25, 1.5 / px), 0.45 * uEdge.y);
+  float xr = clamp(-inside / tau, 0.0, 1.0);
+  float th = sqrt(max(1.0 - (1.0 - xr) * (1.0 - xr), 0.0));
+  float sD = length(D);
+  float G = clamp(uOpt.x * sD * plastic * th * boss * LAMBDA, 0.0, GMAX - 1.0);
+  // The table level that averages the orders one device pixel spans.
+  float dth = xr < 1.0 ? (1.0 - xr) / max(th, 0.05) / tau : 0.0;
+  float wG = uOpt.x * sD * plastic * boss * LAMBDA * dth / px;
+  float lod = clamp(log2(max(wG * 1024.0 / GMAX, 1.0)), 0.0, 7.0);
+  vec2 uv = vec2(G / GMAX, (lod + 0.5) / 8.0);
+#ifdef IMPELLER_TARGET_OPENGLES
+  uv.y = 1.0 - uv.y;
+#endif
+  vec3 df = pow(texture(uLut, uv).rgb, vec3(2.2));
+  // The analyser: a circular polariscope; a plane one (keyboard focus) adds
+  // the isoclinics.
+  float iso = sin(atan(D.y, D.x + 1e-6) - 2.0 * uAna.y);
+  float f = mix(1.0, iso * iso, uAna.x * 0.6);
+  vec3 g = pow(uGround.rgb, vec3(2.2));
+  vec3 col = uOpt.y < 0.5 ? 1.0 - (1.0 - g) * (1.0 - f * df) : g * (1.0 - f * df);
+  // The moulded edge refracts a thin line in both fields, inside the outline.
+  float sil = plastic * (1.0 - smoothstep(0.0, tau + 0.3, max(cut ? d : -d, 0.0))) * uGround.a;
+  col = uOpt.y < 0.5 ? col + vec3(sil * 0.16) : col * (1.0 - sil * 0.22);
+  float cover = plastic * (cut ? 1.0 - smoothstep(pad * 0.55, pad * 0.95, e) : 1.0) * uOpt.w;
+  fragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)) * cover, cover);
+}

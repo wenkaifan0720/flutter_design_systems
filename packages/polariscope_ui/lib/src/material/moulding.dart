@@ -1,0 +1,222 @@
+import 'dart:math' as math;
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/widgets.dart';
+
+import '../theme/theme.dart';
+import 'relief.dart';
+import 'stress.dart';
+import 'surface.dart';
+
+/// A full press, and a hover's light touch, in units of a full press.
+const double kPolariscopePress = 1.0;
+
+/// See [kPolariscopePress].
+const double kPolariscopeHover = 0.15;
+
+/// The pointers a part has taken, so a press loads only the innermost part
+/// under it (a button, not also the card it rests on).
+final Map<int, Object> _taken = <int, Object>{};
+
+/// A part's plastic: its outline and moulding, loaded where it is touched,
+/// with the analyser turned when it has keyboard focus.
+///
+/// [pressed] null: any pointer that lands on the part loads it (a plate).
+/// Otherwise a load shows while [pressed] is true, where the pointer went
+/// down, or at the centre for a key (ui_core's pressable decides when a touch
+/// in a scroll view becomes a press).
+class Moulding extends StatefulWidget {
+  /// A part moulded as [mould].
+  const Moulding({
+    super.key,
+    required this.mould,
+    this.pressed,
+    this.focused = false,
+    this.focusBox,
+    this.hover = true,
+    this.enabled = true,
+    this.relieve = true,
+    this.core,
+    this.child,
+  });
+
+  /// The outline and moulding.
+  final Mould mould;
+
+  /// Whether the part is pressed, or null for a plate a pointer loads.
+  final bool? pressed;
+
+  /// Whether keyboard focus shows on the part.
+  final bool focused;
+
+  /// The box focus holds inside a one-piece part, or null for the whole part.
+  final Rect? focusBox;
+
+  /// Whether a mouse over the part rests a light load on it.
+  final bool hover;
+
+  /// Whether touches load the part (a disabled part takes none).
+  final bool enabled;
+
+  /// Whether labels and icons inside are relieved.
+  final bool relieve;
+
+  /// A touch's core radius; from the part's size when null.
+  final double? core;
+
+  /// The part's content.
+  final Widget? child;
+
+  @override
+  State<Moulding> createState() => _MouldingState();
+}
+
+class _MouldingState extends State<Moulding>
+    with SingleTickerProviderStateMixin {
+  late final PolariscopeStress _stress = PolariscopeStress(vsync: this);
+  final Object _id = Object();
+  int? _pointer;
+  Offset? _down;
+  static const Object _key = #key;
+  static const Object _hoverId = #hover;
+  static const Object _press = #press;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _stress.reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _stress.setFocus(widget.focused, box: widget.focusBox);
+  }
+
+  @override
+  void didUpdateWidget(Moulding old) {
+    super.didUpdateWidget(old);
+    if (widget.focused != old.focused || widget.focusBox != old.focusBox) {
+      _stress.setFocus(widget.focused, box: widget.focusBox);
+    }
+    if (widget.pressed != old.pressed) _syncPress();
+    if (!widget.enabled && old.enabled) _stress.releaseAll();
+  }
+
+  @override
+  void dispose() {
+    _taken.removeWhere((_, owner) => owner == _id);
+    _stress.dispose();
+    super.dispose();
+  }
+
+  Size get _size =>
+      (context.findRenderObject() as RenderBox?)?.size ?? Size.zero;
+
+  double get _core {
+    final given = widget.core;
+    if (given != null) return given;
+    final s = _size;
+    final m = math.min(s.width, s.height);
+    final c = math.max(9.0, math.min(20.0, m * 0.42));
+    return s.width * s.height > 60000 ? c * 1.25 : c;
+  }
+
+  void _syncPress() {
+    final pressed = widget.pressed;
+    if (pressed == null) return;
+    if (pressed && widget.enabled) {
+      final at = _down ?? _size.center(Offset.zero);
+      _stress.press(
+        _down != null ? _press : _key,
+        at,
+        force: kPolariscopePress,
+        core: _core,
+      );
+      _stress.release(_hoverId);
+    } else {
+      _stress
+        ..release(_press)
+        ..release(_key);
+    }
+  }
+
+  void _onDown(PointerDownEvent e) {
+    if (!widget.enabled || _taken.containsKey(e.pointer)) return;
+    _taken[e.pointer] = _id;
+    _pointer = e.pointer;
+    _down = e.localPosition;
+    if (widget.pressed == null) {
+      _stress
+        ..press(_press, e.localPosition, force: kPolariscopePress, core: _core)
+        ..release(_hoverId);
+    } else if (widget.pressed!) {
+      _syncPress();
+    }
+  }
+
+  void _onMove(PointerMoveEvent e) {
+    if (e.pointer != _pointer) return;
+    _down = e.localPosition;
+    _stress.move(_press, e.localPosition);
+  }
+
+  void _onUp(PointerEvent e) {
+    if (e.pointer != _pointer) return;
+    _taken.remove(e.pointer);
+    _pointer = null;
+    _down = null;
+    if (widget.pressed == null || !widget.pressed!) _stress.release(_press);
+  }
+
+  void _onHover(PointerHoverEvent e) {
+    if (!widget.hover || !widget.enabled || e.kind != PointerDeviceKind.mouse)
+      return;
+    if (_stress.holds(_press) || _stress.holds(_key)) return;
+    _stress.press(
+      _hoverId,
+      e.localPosition,
+      force: kPolariscopeHover,
+      core: _core * 0.85,
+    );
+  }
+
+  void _onExit(PointerExitEvent e) => _stress.release(_hoverId);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PolariscopeTheme.of(context);
+    final e = theme.effects;
+    final optics = MouldOptics(
+      lightField: theme.colors.isDay,
+      orders: e.orders,
+      residual: e.residual,
+      press: e.press,
+      silhouette: e.silhouette,
+      devicePixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+    );
+    Widget? child = widget.child;
+    if (child != null && widget.relieve) {
+      child = Relief(ground: widget.mould.ground, child: child);
+    }
+    return Listener(
+      onPointerDown: _onDown,
+      onPointerMove: _onMove,
+      onPointerUp: _onUp,
+      onPointerCancel: _onUp,
+      behavior: HitTestBehavior.translucent,
+      child: MouseRegion(
+        onHover: _onHover,
+        onExit: _onExit,
+        opaque: false,
+        child: PolariscopeSurface(
+          mould: widget.mould,
+          optics: optics,
+          stress: _stress,
+          child: child,
+        ),
+      ),
+    );
+  }
+}

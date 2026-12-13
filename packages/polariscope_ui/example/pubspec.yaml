@@ -1,0 +1,21 @@
+name: polariscope_ui_example
+description: Polariscope examples, a gallery of every component in every state by day and by night, and Stint's Today screen.
+publish_to: none
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  polariscope_ui:
+    path: ../
+  # An example imports the foundation itself too.
+  ui_core: ^3.5.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter

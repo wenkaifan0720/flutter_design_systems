@@ -1,0 +1,147 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
+import 'lut.dart';
+
+/// The material's one shader program and its colour table.
+///
+/// Every Polariscope part draws through this program, with the same paint, so
+/// the renderer compiles it once. Flutter tests cannot load a package's
+/// shader asset: [load] then completes with null, and every part lays out
+/// and paints its content without the material.
+abstract final class PolariscopeMaterial {
+  static ui.FragmentProgram? _program;
+  static ui.Image? _lut;
+  static Future<bool>? _loading;
+  static Future<void>? _warming;
+  static bool _warm = false;
+
+  /// The program, once loaded.
+  static ui.FragmentProgram? get programOrNull => _program;
+
+  /// The colour table, once uploaded.
+  static ui.Image? get colorTableOrNull => _lut;
+
+  /// Whether the program and the table are loaded.
+  static bool get isLoaded => _program != null && _lut != null;
+
+  /// Whether [warmUp] has finished, successfully or not.
+  static bool get isWarm => _warm;
+
+  /// Floats the program takes: 26 vec4 uniform declarations.
+  static const int uniformFloats = 26 * 4;
+
+  static final ValueNotifier<bool> _ready = ValueNotifier<bool>(false);
+
+  /// True once the program and the table are loaded; parts listen to it so the
+  /// material appears in the first frame after loading.
+  static ValueListenable<bool> get ready => _ready;
+
+  /// Loads the program and uploads the colour table; completes with whether
+  /// both are available.
+  static Future<bool> load() {
+    if (isLoaded) return Future<bool>.value(true);
+    return _loading ??= _load();
+  }
+
+  static Future<bool> _load() async {
+    try {
+      final results = await Future.wait<Object>([
+        ui.FragmentProgram.fromAsset(
+          'packages/polariscope_ui/shaders/polariscope.frag',
+        ),
+        _upload(),
+      ]);
+      _program = results[0] as ui.FragmentProgram;
+      _lut = results[1] as ui.Image;
+      _ready.value = true;
+      return true;
+    } catch (_) {
+      // Tests, or an asset that failed to load: the next part to mount asks
+      // again on the web, where a load can fail transiently.
+      if (kIsWeb) _loading = null;
+      return false;
+    }
+  }
+
+  static Future<ui.Image> _upload() {
+    final done = Completer<ui.Image>();
+    ui.decodeImageFromPixels(
+      PolariscopeColors.instance.rgba(),
+      kPolariscopeLutWidth,
+      kPolariscopeLutRows,
+      ui.PixelFormat.rgba8888,
+      done.complete,
+    );
+    return done.future;
+  }
+
+  /// Loads the program and runs it once off screen, so the renderer builds its
+  /// pipeline before the first part paints.
+  ///
+  /// Call it before `runApp` to keep the first touch of every part free of a
+  /// compile; [PolariscopeApp] holds its first frame for it on its own.
+  ///
+  /// ```dart
+  /// Future<void> main() async {
+  ///   WidgetsFlutterBinding.ensureInitialized();
+  ///   await warmUpPolariscope();
+  ///   runApp(const MyApp());
+  /// }
+  /// ```
+  static Future<void> warmUp() => _warming ??= _warmUp();
+
+  static Future<void> _warmUp() async {
+    if (await load()) {
+      try {
+        final shader = _program!.fragmentShader();
+        for (var i = 0; i < uniformFloats; i++) {
+          shader.setFloat(i, 0);
+        }
+        // A real execution with every feature off: the cheapest run, but a run,
+        // which is what makes the backend build the pipeline. The paint is
+        // the parts' own paint.
+        shader
+          ..setFloat(0, 8)
+          ..setFloat(1, 8)
+          ..setFloat(6, 1)
+          ..setFloat(7, 1)
+          ..setImageSampler(0, _lut!, filterQuality: FilterQuality.low);
+        final recorder = ui.PictureRecorder();
+        Canvas(recorder).drawRect(
+          const Rect.fromLTWH(0, 0, 8, 8),
+          PolariscopePaint.forShader(shader),
+        );
+        final picture = recorder.endRecording();
+        final image = picture.toImageSync(8, 8);
+        // Skwasm rasterises an image only when something reads it; this runs
+        // once, before the first frame, never on an interaction.
+        await image.toByteData();
+        image.dispose();
+        picture.dispose();
+        shader.dispose();
+      } catch (_) {
+        // A backend that refuses the off-screen draw builds the pipeline on the
+        // first real frame instead.
+      }
+    }
+    _warm = true;
+  }
+}
+
+/// The one paint every part draws its material with.
+abstract final class PolariscopePaint {
+  /// A paint for [shader]: not anti-aliased (the shader computes coverage),
+  /// source-over, fully opaque (opacity is a uniform).
+  static Paint forShader(ui.FragmentShader shader) => Paint()
+    ..shader = shader
+    ..isAntiAlias = false;
+}
+
+/// Loads the Polariscope material and runs it once before the first frame.
+///
+/// See [PolariscopeMaterial.warmUp].
+Future<void> warmUpPolariscope() => PolariscopeMaterial.warmUp();
