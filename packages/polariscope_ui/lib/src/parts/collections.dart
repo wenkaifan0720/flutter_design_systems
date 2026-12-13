@@ -1282,7 +1282,7 @@ class PolariscopeTree<T extends Object> extends StatelessWidget {
                   const Gap(8),
                 ],
                 Expanded(
-                  child: Text(
+                  child: ReliefText(
                     labelOf(item.row.node),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
