@@ -13,6 +13,10 @@ import 'common.dart';
 /// edge: clear of the stress gathered at the notch's root.
 const double kFieldNotchRoom = 30;
 
+/// How far the plastic round a window cut through a plate shows its
+/// stress, outside the window's box.
+const double kFieldWindowRim = 12;
+
 /// A field's frame: its label above, the window, and its message below.
 class FieldFrame extends StatelessWidget {
   /// A frame of [window] under [label], over [errorText] or [helperText].
@@ -129,6 +133,33 @@ class FieldWindow extends StatelessWidget {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final r = theme.shapes.field;
+    final pane = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: minHeight),
+      child: child,
+    );
+    final plate = Relief.maybeOf(context);
+    if (plate != null && enabled) {
+      // On a plate the window is a hole cut through it: its stress lives in
+      // the plate's plastic round the hole, and the page shows through.
+      return Moulding(
+        mould: Mould(
+          ground: plate,
+          shape: MouldShape.window,
+          rim: kFieldWindowRim,
+          radius: r,
+          notch: error,
+        ),
+        focused: focused,
+        relieve: false,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: c.stage,
+            borderRadius: BorderRadius.circular(r),
+          ),
+          child: Relief(ground: c.stage, child: pane),
+        ),
+      );
+    }
     return Moulding(
       mould: Mould(
         ground: enabled ? c.stage : c.annealed,
@@ -139,13 +170,7 @@ class FieldWindow extends StatelessWidget {
       focused: focused,
       enabled: enabled,
       relieve: false,
-      child: Relief(
-        ground: enabled ? c.stage : c.annealed,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: minHeight),
-          child: child,
-        ),
-      ),
+      child: Relief(ground: enabled ? c.stage : c.annealed, child: pane),
     );
   }
 }

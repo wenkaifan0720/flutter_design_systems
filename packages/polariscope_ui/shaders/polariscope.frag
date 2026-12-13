@@ -32,7 +32,7 @@ uniform vec4 uGeo;      // part size (logical px) xy, corner radius, shape: 0 pa
 uniform vec4 uOpt;      // orders at unit stress, field (0 dark, 1 light), device px per logical px, opacity
 uniform vec4 uOrigin;   // the part's top-left in the canvas (logical px) xy, canvas margin, light from: 1 left, -1 right
 uniform vec4 uGround;   // the zero-order colour (rgb, sRGB) and the silhouette strength
-uniform vec4 uEdge;     // residual: edge amplitude, skin width, corner boost, a boss's extra thickness
+uniform vec4 uEdge;     // residual: edge amplitude, skin width, corner boost, rise of a printed rim under load
 uniform vec4 uAna;      // analyser turn (0 circular .. 1 plane), its angle, a ring's inner radius, jig load
 uniform vec4 uJig;      // the jig box inside a one-piece part: centre xy, half size zw (z = 0: the whole part)
 uniform vec4 uHole0;    // a pressed-in pin: x, y, radius, interference (0 = none)
@@ -53,7 +53,6 @@ uniform vec4 uLoadN3;
 uniform vec4 uLoadB;    // per load: the depth band over which its field fades toward the outline
 uniform vec4 uPrint;    // a printed face: centre xy, half size zw (zero when none)
 uniform vec4 uPrintC;   // its ink: rgb, and its corner radius
-uniform vec4 uBoss;     // a thicker region moulded on the part (a selected segment): x0, y0, x1, y1
 
 uniform sampler2D uLut; // dark-field colour by retardation 0..3300 nm (x), prefilter level (y), sRGB
 
@@ -227,12 +226,14 @@ void main() {
   float inside = cut ? -d : d;
   float e = cut ? dS : -dS;
   vec2 D = vec2(0.0);
-  float boss = 1.0;
   if (inside < 0.5) {
     float wE = uEdge.y * (1.0 + 0.2 * corner);
     float ee = max(e, 0.0) / wE;
     float bump = smoothstep(0.0, e0, e);
     float m = uEdge.x * ((1.0 + uEdge.z * corner) * exp(-ee * ee) + 1.9 * uEdge.z * lobe * bump);
+    // A printed part hides its loads under the ink; pressed, the moulding
+    // stress in the clear plastic round the ink rises with the load.
+    m *= 1.0 + uEdge.w * min(uLoad0.z + uLoad1.z + uLoad2.z + uLoad3.z, 1.0);
     // Keyboard focus: the part sits in the inspection jig; four pins load it
     // at the corners.
     if (uAna.x > 0.0 && shape < 1.5) {
@@ -282,17 +283,6 @@ void main() {
       vec2 dq = lame(rr, uNotch.w * 36.0 / (dot(rr, rr) + 36.0) * (1.0 - smoothstep(12.0, 22.0, length(rr))));
       D += side ? vec2(-dq.x, dq.y) : dq;
     }
-    if (uEdge.w > 0.0 && shape < 0.5) {
-      // A boss: the step in thickness at its outline holds moulding stress,
-      // and its plastic is thicker, so a load on it shows higher orders.
-      vec2 bh = max((uBoss.zw - uBoss.xy) * 0.5, vec2(1.0));
-      vec2 bp = p - (uBoss.xy + uBoss.zw) * 0.5;
-      float br = min(max(r - 3.0, 2.0), min(bh.x, bh.y));
-      float db = sdBox(bp, bh, br);
-      float eb = db / max(uEdge.y, 0.5);
-      D += skin(gradBox(bp, bh, br), uEdge.x * (0.6 + uEdge.w) * exp(-eb * eb));
-      boss = 1.0 + uEdge.w * (1.0 - smoothstep(-0.5, 0.5, db * px));
-    }
     D += pin(p, uHole0) + pin(p, uHole1);
     if (uHole0.w > 0.0) inside = max(inside, uHole0.z - length(p - uHole0.xy));
     if (uHole1.w > 0.0) inside = max(inside, uHole1.z - length(p - uHole1.xy));
@@ -311,10 +301,10 @@ void main() {
   float xr = clamp(-inside / tau, 0.0, 1.0);
   float th = sqrt(max(1.0 - (1.0 - xr) * (1.0 - xr), 0.0));
   float sD = length(D);
-  float G = clamp(uOpt.x * sD * plastic * th * boss * LAMBDA, 0.0, GMAX - 1.0);
+  float G = clamp(uOpt.x * sD * plastic * th * LAMBDA, 0.0, GMAX - 1.0);
   // The table level that averages the orders one device pixel spans.
   float dth = xr < 1.0 ? (1.0 - xr) / max(th, 0.05) / tau : 0.0;
-  float wG = uOpt.x * sD * plastic * boss * LAMBDA * dth / px;
+  float wG = uOpt.x * sD * plastic * LAMBDA * dth / px;
   float lod = clamp(log2(max(wG * 1024.0 / GMAX, 1.0)), 0.0, 7.0);
   vec2 uv = vec2(G / GMAX, (lod + 0.5) / 8.0);
 #ifdef IMPELLER_TARGET_OPENGLES
@@ -331,17 +321,25 @@ void main() {
   float sil = plastic * (1.0 - smoothstep(0.0, tau + 0.3, max(cut ? d : -d, 0.0))) * uGround.a;
   col = uOpt.y < 0.5 ? col + vec3(sil * 0.16) : col * (1.0 - sil * 0.22);
   if (uPrint.z > 0.0) {
-    // A face printed in ink on the plastic. The ink is thin: the stress
-    // under it shows through as the other field would show it, dark rings
-    // on a light print and light rings on a dark one, at a third of its
-    // strength, so the print stays solid under a press.
+    // A face printed in ink on the plastic: the ink is opaque, so the stress
+    // shows only in the clear plastic round it.
     float dp = sdBox(p - uPrint.xy, uPrint.zw, uPrintC.a);
     float onPrint = (1.0 - smoothstep(-0.5, 0.5, dp * px)) * plastic;
-    vec3 k = pow(uPrintC.rgb, vec3(2.2));
-    vec3 L = 0.35 * f * df;
-    vec3 inked = dot(k, vec3(0.2126, 0.7152, 0.0722)) > 0.18 ? k * (1.0 - L) : 1.0 - (1.0 - k) * (1.0 - L);
-    col = mix(col, inked, onPrint);
+    col = mix(col, pow(uPrintC.rgb, vec3(2.2)), onPrint);
   }
   float cover = plastic * (cut ? 1.0 - smoothstep(pad * 0.55, pad * 0.95, e) : 1.0) * uOpt.w;
-  fragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)) * cover, cover);
+  vec3 c = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+  float a = 1.0;
+  if (cut) {
+    // A window's ring lies on its own plate, so it is drawn only where it
+    // differs from the plate: clear where the plastic holds no stress, and
+    // the field's words beside it show.
+    vec3 gs = clamp(uGround.rgb, 0.0, 1.0);
+    vec3 lift = uOpt.y < 0.5 ? (c - gs) / max(1.0 - gs, 1e-3) : (gs - c) / max(gs, 1e-3);
+    a = clamp(max(max(lift.r, lift.g), lift.b), 0.0, 1.0);
+    c = max(c - (1.0 - a) * gs, vec3(0.0));
+    fragColor = vec4(c * cover, a * cover);
+    return;
+  }
+  fragColor = vec4(c * cover, cover);
 }
