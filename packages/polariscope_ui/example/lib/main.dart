@@ -2,8 +2,12 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
+import 'sheets/charts.dart';
+import 'sheets/feedback.dart';
 import 'sheets/gate.dart';
 import 'sheets/material.dart';
+import 'sheets/navigation.dart';
+import 'sheets/overlays.dart';
 import 'sheets/parts.dart';
 import 'stint/today.dart';
 
@@ -100,6 +104,10 @@ class _GalleryState extends State<Gallery> {
                 Expanded(
                   child: switch (_sheet) {
                     'material' => const MaterialSheet(),
+                    'navigation' => const NavigationSheet(),
+                    'overlays' => const OverlaysSheet(),
+                    'feedback' => const FeedbackSheet(),
+                    'charts' => const ChartsSheet(),
                     _ => const PartsSheet(),
                   },
                 ),
