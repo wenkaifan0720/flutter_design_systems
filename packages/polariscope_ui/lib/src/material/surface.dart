@@ -103,7 +103,8 @@ class MouldOptics {
 }
 
 /// A face printed in ink on a part: a primary button's, a checked box's, a
-/// selected item's. The ink is thin, so a load under it still shows.
+/// selected item's. The stress shows over the ink as over clear plastic:
+/// the print's own moulded rim at rest, a load across its face.
 @immutable
 class MouldPrint {
   /// Ink of [color] over the part less [inset] on every side, its corners
@@ -196,8 +197,8 @@ class Mould {
   /// An error notch on the starting edge.
   final bool notch;
 
-  /// A face printed in ink on the part: opaque, so the part's stress shows
-  /// only in the clear plastic round it, rising there under a press.
+  /// A face printed in ink on the part. Its fringes run over the ink, its
+  /// words keep their contrast.
   final MouldPrint? print;
 
   /// Loads that stay (a specimen's, a selected state's).
@@ -265,6 +266,11 @@ const double _kSkin = 2.1;
 
 /// How much a printed part's rim stress rises under a full press.
 const double _kPrintRise = 1.0;
+
+// A print's own moulded rim: its stress relative to a part's edge, and its
+// width (logical px), wider than a part's skin so it reads inside the face.
+const double _kPrintRim = 1.6;
+const double _kPrintSkin = 4.5;
 const double _kCorner = 0.72;
 const double _kPin = 0.42;
 const double _kGroove = 0.12;
@@ -705,6 +711,9 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       u[97] = ink.color.g;
       u[98] = ink.color.b;
       u[99] = math.max(0.0, ink.radius - pull);
+      // uPrintR: the print's own moulded rim.
+      u[100] = _kEdge * o.residual * _kPrintRim;
+      u[101] = _kPrintSkin;
     }
   }
 

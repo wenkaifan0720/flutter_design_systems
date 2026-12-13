@@ -6,6 +6,10 @@ import '../theme/theme.dart';
 import 'moulding.dart';
 import 'surface.dart';
 
+/// How strong a printed face's softer words are (a selected row's second
+/// line, its icons and value): over the fringes they keep 5.5:1.
+const double kPrintedSoft = 0.9;
+
 /// The selected item's face printed in the key ink, over its whole box and
 /// inside it. The print has no stress of its own: the part's loads under it
 /// show through the ink.
