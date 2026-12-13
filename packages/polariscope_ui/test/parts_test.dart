@@ -521,6 +521,18 @@ void main() {
                   subtitle: Text('Open studio'),
                 ),
               ),
+              // A trailing value on a phone-wide plate wraps, not overflows.
+              const SizedBox(
+                width: 327,
+                child: PolariscopeCard(
+                  padding: EdgeInsets.zero,
+                  child: PolariscopeListTile(
+                    leading: PolariscopeIcon(PolariscopeIcons.user),
+                    title: Text('Name'),
+                    trailing: Text('Ada Lovelace'),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
