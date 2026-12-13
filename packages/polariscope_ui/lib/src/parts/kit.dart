@@ -1,8 +1,10 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
+import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
@@ -176,4 +178,74 @@ class Fieldset extends StatelessWidget {
     },
     child: child,
   );
+}
+
+/// Reports [child]'s box in the coordinates of the plastic it rests on
+/// while [active] (null once it is not), so a one-piece part (an accordion,
+/// a table) can turn its analyser over the row that has focus.
+class SurfaceRect extends SingleChildRenderObjectWidget {
+  /// Reports [child]'s box to [onRect] while [active].
+  const SurfaceRect({
+    super.key,
+    required this.active,
+    required this.onRect,
+    super.child,
+  });
+
+  /// Whether to report the box.
+  final bool active;
+
+  /// Gets the box, or null once [active] turns false.
+  final ValueChanged<Rect?> onRect;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderSurfaceRect(active, onRect);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderSurfaceRect renderObject,
+  ) {
+    renderObject
+      ..active = active
+      ..onRect = onRect;
+  }
+}
+
+class _RenderSurfaceRect extends RenderProxyBox {
+  _RenderSurfaceRect(this._active, this.onRect);
+
+  bool _active;
+  set active(bool value) {
+    if (value == _active) return;
+    _active = value;
+    markNeedsPaint();
+  }
+
+  ValueChanged<Rect?> onRect;
+  Rect? _sent;
+
+  void _send(Rect? rect) {
+    if (rect == _sent) return;
+    _sent = rect;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (attached && _sent == rect) onRect(rect);
+    });
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    super.paint(context, offset);
+    if (!_active) {
+      _send(null);
+      return;
+    }
+    var node = parent;
+    while (node != null && node is! RenderPolariscopeSurface) {
+      node = node.parent;
+    }
+    if (node is! RenderPolariscopeSurface) return;
+    _send(MatrixUtils.transformRect(getTransformTo(node), Offset.zero & size));
+  }
 }
