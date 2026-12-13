@@ -69,6 +69,128 @@ class _RowGround extends StatelessWidget {
   }
 }
 
+/// [table] at no less than [minWidth]: where its box is narrower (a phone,
+/// large text) it scrolls sideways, with its thumb shown so the columns
+/// out of sight are known to be there, rather than break words a letter to
+/// a line.
+class _AtLeast extends StatefulWidget {
+  const _AtLeast({required this.minWidth, required this.child});
+
+  final double minWidth;
+  final Widget child;
+
+  @override
+  State<_AtLeast> createState() => _AtLeastState();
+}
+
+class _AtLeastState extends State<_AtLeast> {
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      if (box.maxWidth >= widget.minWidth) return widget.child;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SingleChildScrollView(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(width: widget.minWidth, child: widget.child),
+          ),
+          const Gap(4),
+          _SideThumb(
+            controller: _scroll,
+            fraction: box.maxWidth / widget.minWidth,
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// A sideways thumb under a table wider than its box: a small key that
+/// drags the table along, as a scroll area's thumb does.
+class _SideThumb extends StatelessWidget {
+  const _SideThumb({required this.controller, required this.fraction});
+
+  final ScrollController controller;
+
+  /// How much of the table shows.
+  final double fraction;
+
+  static const _thick = 12.0;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      height: _thick,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final length = math.max(36.0, box.maxWidth * fraction);
+          final travel = box.maxWidth - length;
+          return ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) {
+              final max =
+                  controller.hasClients &&
+                      controller.position.hasContentDimensions
+                  ? controller.position.maxScrollExtent
+                  : 0.0;
+              final t = max == 0
+                  ? 0.0
+                  : (controller.offset / max).clamp(0.0, 1.0);
+              final rtl = Directionality.of(context) == TextDirection.rtl;
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onHorizontalDragUpdate: (d) {
+                  if (max == 0 || travel <= 0) return;
+                  final by = d.delta.dx / travel * max;
+                  controller.jumpTo(
+                    (controller.offset + (rtl ? -by : by)).clamp(0.0, max),
+                  );
+                },
+                child: Stack(
+                  children: [
+                    PositionedDirectional(
+                      start: travel * t,
+                      top: 0,
+                      bottom: 0,
+                      width: length,
+                      child: Padding(
+                        padding: const EdgeInsets.all(3),
+                        child: Moulding(
+                          mould: Mould(
+                            ground: groundOf(context),
+                            radius: _thick / 2,
+                          ),
+                          core: 6,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          );
+        },
+      ),
+    ),
+  );
+}
+
+/// The least a column keeps for each share of the width it takes: five
+/// ems of body text.
+double _columnFloor(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(14) * 5;
+
 /// A column of a [PolariscopeTable]: its heading, its share of the width,
 /// and whether its figures line up at the end.
 @immutable
@@ -148,53 +270,57 @@ class PolariscopeTable extends StatelessWidget {
         ),
       ),
     );
-    return Semantics(
-      role: SemanticsRole.table,
-      label: semanticLabel,
-      explicitChildNodes: true,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            role: SemanticsRole.row,
-            explicitChildNodes: true,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(color: c.inkSoft.withValues(alpha: 0.5)),
-                ),
-              ),
-              child: Row(
-                children: [
-                  for (final (i, col) in columns.indexed)
-                    cell(i, Text(col.label), header: true),
-                ],
-              ),
-            ),
-          ),
-          for (final (r, row) in rows.indexed)
+    return _AtLeast(
+      minWidth:
+          columns.fold<int>(0, (n, c) => n + c.flex) * _columnFloor(context),
+      child: Semantics(
+        role: SemanticsRole.table,
+        label: semanticLabel,
+        explicitChildNodes: true,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             Semantics(
               role: SemanticsRole.row,
               explicitChildNodes: true,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: striped && r.isOdd
-                      ? c.selection.withValues(alpha: c.selection.a * 0.8)
-                      : null,
-                  border: r < rows.length - 1
-                      ? Border(bottom: BorderSide(color: c.rule))
-                      : null,
+                  border: Border(
+                    bottom: BorderSide(color: c.inkSoft.withValues(alpha: 0.5)),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    for (final (i, child) in row.indexed)
-                      cell(i, child, header: false),
+                    for (final (i, col) in columns.indexed)
+                      cell(i, Text(col.label), header: true),
                   ],
                 ),
               ),
             ),
-        ],
+            for (final (r, row) in rows.indexed)
+              Semantics(
+                role: SemanticsRole.row,
+                explicitChildNodes: true,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: striped && r.isOdd
+                        ? c.selection.withValues(alpha: c.selection.a * 0.8)
+                        : null,
+                    border: r < rows.length - 1
+                        ? Border(bottom: BorderSide(color: c.rule))
+                        : null,
+                  ),
+                  child: Row(
+                    children: [
+                      for (final (i, child) in row.indexed)
+                        cell(i, child, header: false),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -261,150 +387,188 @@ class PolariscopeDataTable<R> extends StatelessWidget {
     const boxRoom = EdgeInsetsDirectional.only(start: 6, end: 2);
     // Tab runs through the box and the headings, then the rows, in the
     // order they are built: reading order could take the rows first.
-    return FocusTraversalGroup(
-      policy: WidgetOrderTraversalPolicy(),
-      child: ListenableBuilder(
-        listenable: controller,
-        builder: (context, _) => RawDataTable<R>(
-          controller: controller,
-          selectable: selectable,
-          onActivate: onActivate,
-          headerRowBuilder: (context, cells) => DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(color: c.inkSoft.withValues(alpha: 0.5)),
+    // Each column keeps its share of the floor, and room for its heading
+    // on one line.
+    final floor = _columnFloor(context);
+    double heading(PolariscopeDataColumn<R> column) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: column.label,
+          style: theme.textTheme.caption.copyWith(
+            fontVariations: const [FontVariation.weight(640)],
+          ),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final w = painter.width;
+      painter.dispose();
+      return w + (column.sortable ? 20 : 0) + 26;
+    }
+
+    return _AtLeast(
+      // The least width at which the flex split still gives every column
+      // its floor: the column that needs most for its share sets it.
+      minWidth:
+          controller.columns.fold<double>(0, (most, c) {
+            final shares = controller.columns.fold<int>(
+              0,
+              (n, d) => n + flex(d),
+            );
+            return math.max(
+              most,
+              math.max(flex(c) * floor, heading(c)) * shares / flex(c),
+            );
+          }) +
+          (selectable ? 40 : 0),
+      child: FocusTraversalGroup(
+        policy: WidgetOrderTraversalPolicy(),
+        child: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) => RawDataTable<R>(
+            controller: controller,
+            selectable: selectable,
+            onActivate: onActivate,
+            headerRowBuilder: (context, cells) => DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: c.inkSoft.withValues(alpha: 0.5)),
+                ),
+              ),
+              child: Row(
+                children: [
+                  if (selectable)
+                    Padding(
+                      padding: boxRoom,
+                      child: PolariscopeCheckbox(
+                        value: switch (controller.pageSelection) {
+                          RawDataTableSelection.all => true,
+                          RawDataTableSelection.some => null,
+                          RawDataTableSelection.none => false,
+                        },
+                        tristate: true,
+                        semanticLabel: selectAllLabel,
+                        onChanged: (_) => controller.togglePage(),
+                      ),
+                    ),
+                  Expanded(child: flexRow(cells)),
+                ],
               ),
             ),
-            child: Row(
-              children: [
-                if (selectable)
-                  Padding(
-                    padding: boxRoom,
-                    child: PolariscopeCheckbox(
-                      value: switch (controller.pageSelection) {
-                        RawDataTableSelection.all => true,
-                        RawDataTableSelection.some => null,
-                        RawDataTableSelection.none => false,
-                      },
-                      tristate: true,
-                      semanticLabel: selectAllLabel,
-                      onChanged: (_) => controller.togglePage(),
+            headerBuilder: (context, column, sort, states) {
+              final lit =
+                  states.contains(WidgetState.hovered) || pressedIn(states);
+              // A heading that sorts is a small key round its words, in line
+              // with the cells' words under it.
+              return Padding(
+                padding: const EdgeInsets.all(6),
+                child: Align(
+                  alignment: column.numeric
+                      ? AlignmentDirectional.centerEnd
+                      : AlignmentDirectional.centerStart,
+                  child: _RowGround(
+                    states: states,
+                    selected: false,
+                    child: Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child:
+                                column.labelWidget ??
+                                Text(
+                                  column.label,
+                                  style: theme.textTheme.caption.copyWith(
+                                    color: sort != null || lit
+                                        ? c.ink
+                                        : c.inkSoft,
+                                    fontVariations: [
+                                      FontVariation.weight(
+                                        sort != null ? 640 : 560,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                          ),
+                          if (column.sortable) ...[
+                            const Gap(4),
+                            IconTheme.merge(
+                              data: IconThemeData(
+                                size: 16,
+                                color: sort == null ? c.inkFaint : c.ink,
+                              ),
+                              child: theme.glyphs.build(context, switch (sort) {
+                                RawSortDirection.ascending =>
+                                  RawGlyph.sortAscending,
+                                RawSortDirection.descending =>
+                                  RawGlyph.sortDescending,
+                                null => RawGlyph.sortable,
+                              }),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
-                Expanded(child: flexRow(cells)),
-              ],
-            ),
-          ),
-          headerBuilder: (context, column, sort, states) {
-            final lit =
-                states.contains(WidgetState.hovered) || pressedIn(states);
-            // A heading that sorts is a small key round its words, in line
-            // with the cells' words under it.
-            return Padding(
-              padding: const EdgeInsets.all(6),
+                ),
+              );
+            },
+            cellBuilder: (context, row, column) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               child: Align(
                 alignment: column.numeric
                     ? AlignmentDirectional.centerEnd
                     : AlignmentDirectional.centerStart,
-                child: _RowGround(
-                  states: states,
-                  selected: false,
-                  child: Padding(
-                    padding: const EdgeInsets.all(6),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child:
-                              column.labelWidget ??
-                              Text(
-                                column.label,
-                                style: theme.textTheme.caption.copyWith(
-                                  color: sort != null || lit
-                                      ? c.ink
-                                      : c.inkSoft,
-                                  fontVariations: [
-                                    FontVariation.weight(
-                                      sort != null ? 640 : 560,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                        ),
-                        if (column.sortable) ...[
-                          const Gap(4),
-                          IconTheme.merge(
-                            data: IconThemeData(
-                              size: 16,
-                              color: sort == null ? c.inkFaint : c.ink,
-                            ),
-                            child: theme.glyphs.build(context, switch (sort) {
-                              RawSortDirection.ascending =>
-                                RawGlyph.sortAscending,
-                              RawSortDirection.descending =>
-                                RawGlyph.sortDescending,
-                              null => RawGlyph.sortable,
-                            }),
-                          ),
-                        ],
-                      ],
-                    ),
+                child: DefaultTextStyle.merge(
+                  style: theme.textTheme.body.copyWith(
+                    color: c.ink,
+                    fontFeatures: column.numeric
+                        ? const [FontFeature.tabularFigures()]
+                        : null,
                   ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  child: cellBuilder(context, row, column),
                 ),
-              ),
-            );
-          },
-          cellBuilder: (context, row, column) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            child: Align(
-              alignment: column.numeric
-                  ? AlignmentDirectional.centerEnd
-                  : AlignmentDirectional.centerStart,
-              child: DefaultTextStyle.merge(
-                style: theme.textTheme.body.copyWith(
-                  color: c.ink,
-                  fontFeatures: column.numeric
-                      ? const [FontFeature.tabularFigures()]
-                      : null,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                child: cellBuilder(context, row, column),
               ),
             ),
-          ),
-          rowBuilder: (context, row, cells) {
-            final last = row.index == controller.pageRows.length - 1;
-            return DecoratedBox(
-              decoration: BoxDecoration(
-                border: last ? null : Border(bottom: BorderSide(color: c.rule)),
-              ),
-              child: _RowGround(
-                states: row.states,
-                selected: row.selected,
-                child: Row(
-                  children: [
-                    if (selectable)
-                      Padding(
-                        padding: boxRoom,
-                        // The row says it is chosen; its box is for the eye.
-                        child: ExcludeFocus(
-                          child: ExcludeSemantics(
-                            child: IgnorePointer(
-                              child: PolariscopeCheckbox(
-                                value: row.selected,
-                                onChanged: (_) {},
+            rowBuilder: (context, row, cells) {
+              final last = row.index == controller.pageRows.length - 1;
+              return DecoratedBox(
+                decoration: BoxDecoration(
+                  border: last
+                      ? null
+                      : Border(bottom: BorderSide(color: c.rule)),
+                ),
+                child: _RowGround(
+                  states: row.states,
+                  selected: row.selected,
+                  child: Row(
+                    children: [
+                      if (selectable)
+                        Padding(
+                          padding: boxRoom,
+                          // The row says it is chosen; its box is for the eye.
+                          child: ExcludeFocus(
+                            child: ExcludeSemantics(
+                              child: IgnorePointer(
+                                child: PolariscopeCheckbox(
+                                  value: row.selected,
+                                  onChanged: (_) {},
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    Expanded(child: flexRow(cells)),
-                  ],
+                      Expanded(child: flexRow(cells)),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

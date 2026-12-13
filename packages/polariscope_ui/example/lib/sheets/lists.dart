@@ -469,7 +469,7 @@ class _ListsSheetState extends State<ListsSheet> {
                   child: PolariscopeSplitView(
                     fraction: _split,
                     onChanged: (f) => setState(() => _split = f),
-                    minFirst: 120,
+                    minFirst: 160,
                     minSecond: 160,
                     semanticLabel: 'Resize panes',
                     first: Padding(
