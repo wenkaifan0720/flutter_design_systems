@@ -63,6 +63,8 @@ class _RowGround extends StatelessWidget {
               ),
             ),
           ),
+        // A printed row's print goes on the key while it is focused, so it
+        // pulls back under the focus tint and the tint shows round it.
         if (focused || pressed)
           Positioned.fill(
             child: Moulding(
@@ -70,9 +72,10 @@ class _RowGround extends StatelessWidget {
               pressed: pressed,
               focused: focused,
               core: 12,
+              child: inked ? const SelectionPrint(radius: 8, inset: 1) : null,
             ),
-          ),
-        if (inked)
+          )
+        else if (inked)
           const Positioned.fill(child: SelectionPrint(radius: 8, inset: 1)),
         child,
       ],

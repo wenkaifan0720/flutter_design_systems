@@ -388,25 +388,30 @@ class _Day extends StatelessWidget {
                 border: Border.all(color: c.inkSoft, width: 1.5),
               ),
             ),
-          if (printed)
+          if (printed && !(focused || pressed))
             SizedBox.square(
               dimension: d,
               child: SelectionPrint(radius: d / 2, inset: 0),
             ),
           // The day under the keys or the finger: a clear key that holds
-          // the stress, drawn only while it is focused or pressed.
+          // the stress, drawn only while it is focused or pressed. A chosen
+          // day's print goes on the key, so it pulls back under the focus
+          // tint and the tint shows round it.
           if (focused || pressed)
             SizedBox.square(
               dimension: d,
               child: Moulding(
                 mould: Mould(
-                  ground: printed ? c.key : groundOf(context),
+                  ground: groundOf(context),
                   radius: d / 2,
                   residual: 0,
                 ),
                 pressed: pressed,
                 focused: focused,
                 core: 10,
+                child: printed
+                    ? SelectionPrint(radius: d / 2, inset: 0)
+                    : null,
               ),
             ),
           Text(
