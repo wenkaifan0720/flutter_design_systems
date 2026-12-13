@@ -286,7 +286,8 @@ class PolariscopeIconButton extends StatelessWidget {
             ground: disabled && !flat ? c.annealed : groundOf(context),
             radius: size / 2,
             residual: flat ? 0 : 1,
-            annealed: disabled,
+            // Annealed plastic shows its edge; a flat key has none to show.
+            annealed: disabled && !flat,
             print: printed
                 ? MouldPrint(color: c.key, inset: 3, radius: size / 2 - 3)
                 : null,

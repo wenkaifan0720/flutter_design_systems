@@ -1,11 +1,56 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
+import 'package:polariscope_ui/src/material/moulding.dart';
+import 'package:polariscope_ui/src/material/surface.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'support.dart';
 
 void main() {
+  testWidgets('a flat key turned off stays as bare as it was on', (
+    tester,
+  ) async {
+    Mould mouldOf(bool on) {
+      return tester
+          .widget<Moulding>(
+            find
+                .descendant(
+                  of: find.byKey(ValueKey(on)),
+                  matching: find.byType(Moulding),
+                )
+                .first,
+          )
+          .mould;
+    }
+
+    await tester.pumpWidget(
+      host(
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PolariscopeIconButton(
+              key: const ValueKey(true),
+              flat: true,
+              onPressed: () {},
+              semanticLabel: 'Next month',
+              icon: const PolariscopeIcon(PolariscopeIcons.chevronEnd),
+            ),
+            const PolariscopeIconButton(
+              key: ValueKey(false),
+              flat: true,
+              onPressed: null,
+              semanticLabel: 'Previous month',
+              icon: PolariscopeIcon(PolariscopeIcons.chevronStart),
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(mouldOf(false).annealed, isFalse);
+    expect(mouldOf(false).ground, mouldOf(true).ground);
+  });
+
   group('buttons', () {
     testWidgets('press, keyboard and disabled', (tester) async {
       var n = 0;
