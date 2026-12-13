@@ -134,7 +134,8 @@ extension _TimeAndSettings on _WorkspaceState {
       label: w.weekTotal,
       valueFormat: w.hoursFormat,
       semanticValue: w.ofTarget(total, target),
-      size: 160 * scale.clamp(1, 1.6),
+      // The gauge grows with the text itself.
+      size: 160,
     );
     final goal = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
