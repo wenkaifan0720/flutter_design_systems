@@ -27,8 +27,20 @@ extension _Tasks on _WorkspaceState {
                     if (id == null) c.openTask(null);
                   },
                   listWidth: 462,
-                  listBuilder: (_) =>
-                      notices.list(sideBySide: sideBySide, child: taskList()),
+                  // Side by side, a rule runs the window's height between
+                  // the panes.
+                  listBuilder: (_) => notices.list(
+                    sideBySide: sideBySide,
+                    child: sideBySide
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(child: taskList()),
+                              const HologramDivider.vertical(space: 1),
+                            ],
+                          )
+                        : taskList(),
+                  ),
                   detailRouteBuilder: (builder) =>
                       HologramPageRoute<void>(builder: builder),
                   detailBuilder: (_, id) => notices.detail(

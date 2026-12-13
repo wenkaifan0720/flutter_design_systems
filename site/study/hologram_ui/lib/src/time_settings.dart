@@ -9,6 +9,8 @@ extension _TimeAndSettings on _WorkspaceState {
     final view = c.timeView;
     final tabs = HologramTabs(
       semanticLabel: w.time,
+      // Large text scrolls the tabs rather than cut their words.
+      isScrollable: MediaQuery.textScalerOf(context).scale(1) > 1.4,
       selectedIndex: view.index,
       onChanged: (i) => c.showTime(TimeView.values[i]),
       tabs: [for (final v in TimeView.values) Text(w.timeView(v))],

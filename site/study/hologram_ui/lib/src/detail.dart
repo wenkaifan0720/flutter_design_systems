@@ -114,7 +114,6 @@ class _EditorState extends State<_Editor> {
                   // Under the thumb on a phone; at the form's end wider.
                   : Align(
                       alignment: AlignmentDirectional.centerEnd,
-                      widthFactor: phone ? null : 1,
                       child: SizedBox(
                         width: phone ? double.infinity : null,
                         child: HologramTooltip(
@@ -135,6 +134,9 @@ class _EditorState extends State<_Editor> {
                 children: [
                   HologramTabs(
                     semanticLabel: w.taskDetail,
+                    // Large text scrolls the tabs rather than cut the count.
+                    isScrollable:
+                        MediaQuery.textScalerOf(context).scale(1) > 1.4,
                     selectedIndex: c.taskView.index,
                     onChanged: (i) => c.showTask(TaskView.values[i]),
                     tabs: [Text(w.details), Text(w.commentsTab(thread.length))],
