@@ -436,3 +436,68 @@ class RenderHologramLightPaint extends RenderBox {
     _painter(context.canvas, offset & size, _pen);
   }
 }
+
+/// Draws, once, the kinds of draw the parts' light makes on a touch and not
+/// always at rest, in [ink] at the canvas's scale: a browser compiles a
+/// program for each kind the first time it meets it, and a first touch that
+/// meets one waits for it. [hologramPrimeShapes] calls it. Not exported.
+void hologramPrimeParts(Canvas canvas, Color ink) {
+  // A plane's film and scan rows: five stops, repeated, on every shape a
+  // part lays light on (a mark checked, a dot lit, a share picked).
+  final step = ink.withValues(alpha: math.min(1, ink.a + 1 / 255));
+  final rows = Paint()
+    ..shader = ui.Gradient.linear(
+      Offset.zero,
+      const Offset(0, 3),
+      [ink, step, step, ink, ink],
+      const [0, 0.18, 0.52, 0.7, 1],
+      TileMode.repeated,
+    );
+  const box = Rect.fromLTWH(0, 0, 24, 16);
+  canvas
+    ..drawRect(box, rows)
+    ..drawRRect(RRect.fromRectAndRadius(box, const Radius.circular(4)), rows)
+    ..drawRRect(
+      RRect.fromRectAndRadius(box, const Radius.elliptical(6, 4)),
+      rows,
+    )
+    ..drawCircle(const Offset(8, 8), 6, rows)
+    ..drawOval(box, rows)
+    ..drawPath(
+      Path()
+        ..moveTo(0, 0)
+        ..lineTo(24, 0)
+        ..lineTo(12, 8)
+        ..lineTo(24, 16)
+        ..lineTo(0, 16)
+        ..close(),
+      rows,
+    );
+  // A ring drawn round an oval that is not a circle (a thumb as it moves).
+  final ring = Paint()
+    ..color = ink
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.5;
+  canvas
+    ..drawOval(box, ring)
+    ..drawRRect(
+      RRect.fromRectAndRadius(box, const Radius.elliptical(6, 4)),
+      ring,
+    );
+  // A dial's lit arc, the size it is drawn, round-capped, short and long,
+  // at its widths at rest and held: a long one goes through a larger atlas.
+  const dial = Rect.fromLTWH(0, 0, 144, 144);
+  for (final width in const [1.35, 3.0, 5.2, 6.4, 8.5, 10.0]) {
+    for (final sweep in const [0.6, 1.6, 2.6, 3.6, 4.7]) {
+      canvas.drawPath(
+        Path()..addArc(dial, 2.36, sweep),
+        Paint()
+          ..color = ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = width
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
+  }
+}

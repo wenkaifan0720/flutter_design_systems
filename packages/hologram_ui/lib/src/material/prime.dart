@@ -2,6 +2,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 
+import '../parts/light_paint.dart' show hologramPrimeParts;
+
 /// The check box's tick, [t] of its length drawn, in a box [s] wide. Not
 /// exported.
 Path hologramTickPath(double s, double t) {
@@ -186,8 +188,10 @@ void hologramPrimeShapes(
     ..drawPaint(Paint()..color = ink)
     ..saveLayer(null, Paint()..color = const Color(0x80000000))
     ..drawRect(const Rect.fromLTWH(0, 0, 400, 400), Paint()..color = ink)
-    ..restore()
     ..restore();
+  // And the parts' own light as a touch first draws it.
+  hologramPrimeParts(canvas, ink);
+  canvas.restore();
 }
 
 /// Paints [hologramPrimeShapes] at the canvas's own scale, in [color]. A
