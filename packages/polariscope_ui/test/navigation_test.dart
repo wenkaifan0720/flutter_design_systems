@@ -168,16 +168,16 @@ void main() {
       host(
         PolariscopeMenuBar(
           menus: [
-            PolariscopeMenuBarItem(
+            PolariscopeMenuEntry(
               label: 'File',
               children: [
-                PolariscopeMenuBarItem(
+                PolariscopeMenuEntry(
                   label: 'New task',
                   shortcut: 'Ctrl+N',
                   onPressed: () => made++,
                 ),
-                const PolariscopeMenuBarItem.divider(),
-                const PolariscopeMenuBarItem(label: 'Close'),
+                const PolariscopeMenuEntry.divider(),
+                const PolariscopeMenuEntry(label: 'Close'),
               ],
             ),
           ],
