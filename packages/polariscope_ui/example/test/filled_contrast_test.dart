@@ -12,7 +12,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
+import 'package:polariscope_ui_example/sheets/forms.dart';
+import 'package:polariscope_ui_example/sheets/lists.dart';
 import 'package:polariscope_ui_example/sheets/parts.dart';
+import 'package:polariscope_ui_example/sheets/pickers.dart';
 
 /// Words keep 4.5:1 (WCAG AA); icons 3:1.
 const double _words = 4.5;
@@ -22,9 +25,18 @@ const double _icons = 3;
 const double _dpr = 2;
 
 class _Target {
-  const _Target(this.name, this.part, this.words, {this.icons = const []});
+  const _Target(
+    this.name,
+    this.part,
+    this.words, {
+    this.icons = const [],
+    this.sheet = const PartsSheet(),
+  });
 
   final String name;
+
+  /// The sheet it is on.
+  final Widget sheet;
 
   /// The part pressed for the held state.
   final Finder Function() part;
@@ -105,7 +117,53 @@ final _targets = <_Target>[
       ),
     ],
   ),
+  // The forms, lists and pickers sheets' filled parts.
+  _Target('chosen toggle', () => find.text('Bold'), [
+    () => find.text('Bold'),
+  ], sheet: const FormsSheet()),
+  _Target('primary split button', () => find.text('Save'), [
+    () => find.text('Save'),
+  ], sheet: const FormsSheet()),
+  _Target('selected table row', () => _inTable(find.text('Contoso')), [
+    () => _inTable(find.text('Contoso')),
+    () => _inTable(find.text('£760')),
+    () => _inTable(find.text('Due')),
+  ], sheet: const ListsSheet()),
+  _Target(
+    'current page',
+    () => find.descendant(
+      of: find.byType(PolariscopePagination),
+      matching: find.text('1'),
+    ),
+    [
+      () => find.descendant(
+        of: find.byType(PolariscopePagination),
+        matching: find.text('1'),
+      ),
+    ],
+    sheet: const ListsSheet(),
+  ),
+  _Target('sent bubble', () => find.text('Sending them now.'), [
+    () => find.text('Sending them now.'),
+  ], sheet: const ListsSheet()),
+  _Target('chosen day', () => _inCalendar(0, '18'), [
+    () => _inCalendar(0, '18'),
+  ], sheet: const PickersSheet()),
+  _Target('range ends', () => _inCalendar(1, '8'), [
+    () => _inCalendar(1, '8'),
+    () => _inCalendar(1, '12'),
+  ], sheet: const PickersSheet()),
 ];
+
+Finder _inTable(Finder f) => find.descendant(
+  of: find.byWidgetPredicate((w) => w is PolariscopeDataTable),
+  matching: f,
+);
+
+Finder _inCalendar(int i, String day) => find.descendant(
+  of: find.byType(PolariscopeCalendar).at(i),
+  matching: find.text(day),
+);
 
 /// A capture's relative luminance, row by row.
 class _Shot {
@@ -221,7 +279,7 @@ class _Reading {
 
   @override
   String toString() =>
-      '$word: ${near.toStringAsFixed(2)} near, ${wide.toStringAsFixed(2)} '
+      '${near.toStringAsFixed(2)} near, ${wide.toStringAsFixed(2)} '
       'past the halo (needs $bar)';
 }
 
@@ -321,6 +379,7 @@ List<_Reading> _measure(
 
 Future<void> _pumpSheet(
   WidgetTester tester,
+  Widget sheet,
   Brightness brightness,
   PolariscopeEffects effects,
 ) async {
@@ -334,7 +393,7 @@ Future<void> _pumpSheet(
       child: PolariscopeApp(
         brightness: brightness,
         effects: effects,
-        home: const PartsSheet(),
+        home: sheet,
       ),
     ),
   );
@@ -348,55 +407,78 @@ void main() {
       tester,
     ) async {
       expect(await tester.runAsync(PolariscopeMaterial.load), isTrue);
-      final windows = <_Target, Rect>{};
-      final refs = <_Target, _Shot>{};
-      await _pumpSheet(
-        tester,
-        brightness,
-        const PolariscopeEffects(orders: 0, residual: 0, press: 0),
-      );
-      final view = Offset.zero & tester.view.physicalSize;
-      for (final t in _targets) {
-        final part = tester.getRect(t.part().first);
-        windows[t] = part.inflate(16).intersect(view);
-        refs[t] = await _grab(tester, windows[t]!);
-      }
-      await _pumpSheet(tester, brightness, PolariscopeEffects.standard);
       final readings = <String, _Reading>{};
+      // Each sheet's targets, measured on that sheet.
+      final sheets = <Type, List<_Target>>{};
       for (final t in _targets) {
-        for (final r in _measure(
+        (sheets[t.sheet.runtimeType] ??= []).add(t);
+      }
+      for (final targets in sheets.values) {
+        final sheet = targets.first.sheet;
+        final windows = <_Target, Rect>{};
+        final refs = <_Target, _Shot>{};
+        await _pumpSheet(
           tester,
-          t,
-          windows[t]!,
-          refs[t]!,
-          await _grab(tester, windows[t]!),
-        )) {
-          readings['${r.word} at rest'] = r;
-        }
-        final press = await tester.startGesture(
-          tester.getCenter(t.part().first),
+          sheet,
+          brightness,
+          const PolariscopeEffects(orders: 0, residual: 0, press: 0),
         );
-        for (var i = 0; i < 8; i++) {
-          await tester.pump(const Duration(milliseconds: 100));
+        final view = Offset.zero & tester.view.physicalSize;
+        for (final t in targets) {
+          expect(t.part(), findsWidgets, reason: t.name);
+          for (final w in [...t.words, ...t.icons]) {
+            expect(w(), findsWidgets, reason: t.name);
+          }
+          final part = tester.getRect(t.part().first);
+          windows[t] = part.inflate(16).intersect(view);
+          refs[t] = await _grab(tester, windows[t]!);
         }
-        for (final r in _measure(
+        await _pumpSheet(
           tester,
-          t,
-          windows[t]!,
-          refs[t]!,
-          await _grab(tester, windows[t]!),
-        )) {
-          readings['${r.word} held'] = r;
+          sheet,
+          brightness,
+          PolariscopeEffects.standard,
+        );
+        for (final t in targets) {
+          for (final r in _measure(
+            tester,
+            t,
+            windows[t]!,
+            refs[t]!,
+            await _grab(tester, windows[t]!),
+          )) {
+            readings['${r.word} at rest'] = r;
+          }
+          final press = await tester.startGesture(
+            tester.getCenter(t.part().first),
+          );
+          for (var i = 0; i < 8; i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          for (final r in _measure(
+            tester,
+            t,
+            windows[t]!,
+            refs[t]!,
+            await _grab(tester, windows[t]!),
+          )) {
+            readings['${r.word} held'] = r;
+          }
+          await press.cancel();
+          await tester.pump(const Duration(seconds: 1));
         }
-        await press.cancel();
-        await tester.pump(const Duration(seconds: 1));
       }
       expect(readings.length, greaterThanOrEqualTo(_targets.length * 2));
       final low = [
         for (final e in readings.entries)
           if (!e.value.ok) '${e.key}: ${e.value}',
       ];
-      expect(low, isEmpty, reason: readings.values.join('\n'));
+      expect(
+        low,
+        isEmpty,
+        reason: [for (final e in readings.entries) '${e.key}: ${e.value}']
+            .join('\n'),
+      );
       // A selected row's second line, the softest words on a print, keeps
       // 5.5:1 under a press.
       final soft = readings["selected row '8 tasks · 3h 05m' held"]!;
