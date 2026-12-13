@@ -72,20 +72,24 @@ void hologramPrimeShapes(
     // Dots.
     ..drawCircle(const Offset(36, 20), 4, Paint()..color = ink)
     ..drawCircle(const Offset(36, 30), 2.5, Paint()..color = ink);
-  // The tick as it checks and unchecks, and the dash.
-  for (final t in const [0.2, 0.45, 0.7, 1.0]) {
+  // The tick as it checks and unchecks, and the dash. The last frames of an
+  // uncheck draw a stub of a tick: a short convex stroke, which takes
+  // another program than the long one.
+  for (final t in const [0.005, 0.03, 0.08, 0.2, 0.45, 0.7, 1.0]) {
     canvas
       ..save()
       ..translate(0, 26 + t * 4)
       ..drawPath(hologramTickPath(20, t), hologramTickPaint(20, ink))
       ..restore();
   }
-  canvas
-    ..drawLine(
-      const Offset(4, 38),
-      const Offset(14, 38),
+  for (final w in const [0.05, 1.0, 5.6]) {
+    canvas.drawLine(
+      Offset(10 - w, 38),
+      Offset(10 + w, 38),
       hologramTickPaint(20, ink),
-    )
+    );
+  }
+  canvas
     // Larger rounded boxes, round and elliptical, filled and stroked.
     ..drawRRect(
       RRect.fromRectAndRadius(
