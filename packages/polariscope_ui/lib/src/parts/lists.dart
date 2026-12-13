@@ -3,6 +3,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/moulding.dart';
 import '../material/relief.dart';
+import '../material/selection.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -10,6 +11,7 @@ import 'common.dart';
 /// A row of a list on a plate: leading, a title over a subtitle, trailing.
 /// With [onTap] it presses, loading the plate where it is touched; the rows
 /// are not moulded on their own, so the stress runs on across the plate.
+/// The [selected] row is printed, as every chosen item is.
 ///
 /// {@category Containers}
 class PolariscopeListTile extends StatelessWidget {
@@ -51,73 +53,79 @@ class PolariscopeListTile extends StatelessWidget {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final ground = groundOf(context);
-    final lit = selected ? Color.alphaBlend(c.selection, ground) : ground;
     Widget body(Set<WidgetState> states) {
       final off = !enabled;
-      final ink = off ? c.inkFaint : c.ink;
+      final printed = selected && !off;
+      final ink = off ? c.inkFaint : (printed ? c.onKey : c.ink);
+      final soft = printed ? c.onKey.withValues(alpha: 0.78) : c.inkSoft;
       final sub = subtitle;
       final end = trailing;
-      return DecoratedBox(
-        decoration: BoxDecoration(color: selected ? c.selection : null),
-        child: Relief(
-          ground: lit,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: sub == null ? 52 : 64),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: IconTheme.merge(
-                data: IconThemeData(
-                  color: off ? c.inkFaint : c.inkSoft,
-                  size: 20,
-                ),
-                // A trailing value takes what it needs up to two fifths of
-                // the row, then wraps: at large text the row grows rather
-                // than overflow.
-                child: LayoutBuilder(
-                  builder: (context, box) => Row(
-                    children: [
-                      if (leading != null) ...[leading!, const Gap(14)],
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
+      final row = Relief(
+        ground: printed ? c.key : ground,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: sub == null ? 52 : 64),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: IconTheme.merge(
+              data: IconThemeData(color: off ? c.inkFaint : soft, size: 20),
+              // A trailing value takes what it needs up to two fifths of
+              // the row, then wraps: at large text the row grows rather
+              // than overflow.
+              child: LayoutBuilder(
+                builder: (context, box) => Row(
+                  children: [
+                    if (leading != null) ...[leading!, const Gap(14)],
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          relieved(
+                            title,
+                            theme.textTheme.body.copyWith(
+                              color: ink,
+                              fontVariations: const [FontVariation.weight(520)],
+                            ),
+                            maxLines: 2,
+                          ),
+                          if (sub != null)
                             relieved(
-                              title,
-                              theme.textTheme.body.copyWith(
-                                color: ink,
-                                fontVariations: const [
-                                  FontVariation.weight(520),
-                                ],
+                              sub,
+                              theme.textTheme.small.copyWith(
+                                color: off ? c.inkFaint : soft,
                               ),
                               maxLines: 2,
                             ),
-                            if (sub != null)
-                              relieved(sub, theme.textTheme.small, maxLines: 2),
-                          ],
+                        ],
+                      ),
+                    ),
+                    if (end != null) ...[
+                      const Gap(12),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: box.maxWidth * 0.4,
+                        ),
+                        child: relieved(
+                          end,
+                          theme.textTheme.body.copyWith(color: soft),
+                          maxLines: 2,
+                          textAlign: TextAlign.end,
                         ),
                       ),
-                      if (end != null) ...[
-                        const Gap(12),
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: box.maxWidth * 0.4,
-                          ),
-                          child: relieved(
-                            end,
-                            theme.textTheme.body.copyWith(color: c.inkSoft),
-                            maxLines: 2,
-                            textAlign: TextAlign.end,
-                          ),
-                        ),
-                      ],
                     ],
-                  ),
+                  ],
                 ),
               ),
             ),
           ),
         ),
+      );
+      if (!printed) return row;
+      return Stack(
+        children: [
+          const Positioned.fill(child: SelectionPrint(radius: 12)),
+          row,
+        ],
       );
     }
 
