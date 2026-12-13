@@ -40,7 +40,11 @@ return RawButton(
         states.contains(WidgetState.pressed) &&
         !states.contains(WidgetState.disabled);
 // ...
-    final minimum = layered.minimumSize ?? Size(0, theme.controlHeight);
+    final least = layered.minimumSize ?? Size(0, theme.controlHeight);
+    final minimum = Size(
+      least.width,
+      brutalGrownHeight(context, least.height),
+    );
     final words = DefaultTextStyle.merge(
       // The face's words: the label's own colour is ink, which on
       // signal by night would be light words on orange.
@@ -75,7 +79,9 @@ return RawButton(
   and draws it. Nothing in it remembers anything.
 - A label in words is centred by its capitals (`RawCapCenter`), and the
   control stands at the theme's one control height unless the style asks for
-  another.
+  another, grown by as much as the reader's text grows the body line
+  (`brutalGrownHeight`, on ui_core's `RawControlBox.grownHeight`), so a
+  button, a field and a select side by side stay one height.
 - `brutalTapTarget` puts a `RawTapTargetPadding` round the `ConstrainedBox`:
   it lays the whole part out at the floor, so the hit area and the screen
   reader's box agree.
