@@ -141,7 +141,7 @@ void main() {
   });
 
   testWidgets('pagination moves by page and by step', (tester) async {
-    var page = 1;
+    var page = 0;
     await tester.pumpWidget(
       host(
         StatefulBuilder(
@@ -155,10 +155,10 @@ void main() {
     );
     await tester.tap(find.text('3'));
     await tester.pumpAndSettle();
-    expect(page, 3);
+    expect(page, 2);
     await tester.tap(find.byType(PolariscopeIcon).last);
     await tester.pumpAndSettle();
-    expect(page, 4);
+    expect(page, 3);
   });
 
   testWidgets('a menu bar opens its menu and runs an item', (tester) async {
