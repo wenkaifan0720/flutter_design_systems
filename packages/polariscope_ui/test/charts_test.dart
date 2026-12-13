@@ -1,0 +1,183 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:polariscope_ui/polariscope_ui.dart';
+
+import 'support.dart';
+
+const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+
+const _focus = PolariscopeChartSeries(
+  label: 'Focus',
+  points: [
+    PolariscopeChartPoint(0, 3),
+    PolariscopeChartPoint(1, 4.5),
+    PolariscopeChartPoint(2, 0),
+    PolariscopeChartPoint(3, null),
+    PolariscopeChartPoint(4, 3.5),
+  ],
+);
+
+const _meetings = PolariscopeChartSeries(
+  label: 'Meetings',
+  points: [
+    PolariscopeChartPoint(0, 1),
+    PolariscopeChartPoint(1, 2),
+    PolariscopeChartPoint(2, 2.5),
+    PolariscopeChartPoint(3, 1),
+    PolariscopeChartPoint(4, 0.5),
+  ],
+);
+
+void _size(WidgetTester tester) {
+  tester.view
+    ..physicalSize = const Size(900, 1400)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+void main() {
+  testWidgets('every chart lays out, at 100% and 200% text, both ways', (
+    tester,
+  ) async {
+    _size(tester);
+    for (final (scale, rtl) in [(1.0, false), (2.0, true)]) {
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 520,
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  const PolariscopeLineChart(
+                    semanticLabel: 'Hours',
+                    categories: _days,
+                    series: [_focus, _meetings],
+                  ),
+                  const PolariscopeAreaChart(
+                    semanticLabel: 'Hours',
+                    categories: _days,
+                    series: [_focus],
+                  ),
+                  const PolariscopeBarChart(
+                    semanticLabel: 'Hours',
+                    categories: _days,
+                    series: [_focus, _meetings],
+                  ),
+                  const PolariscopeScatterChart(
+                    semanticLabel: 'Sessions',
+                    series: [_meetings],
+                  ),
+                  const PolariscopeSparkline(
+                    values: [3, 4, null, 5, 4, 6],
+                    semanticLabel: 'Focus, rising',
+                  ),
+                  const PolariscopeDonutChart(
+                    semanticLabel: 'Time by kind',
+                    slices: [
+                      PolariscopePieSlice(label: 'Focus', value: 14),
+                      PolariscopePieSlice(label: 'Meetings', value: 7),
+                      PolariscopePieSlice(label: 'Admin', value: 3),
+                    ],
+                    center: Text('24 h'),
+                  ),
+                  const PolariscopeGauge(
+                    value: 0.72,
+                    high: 0.8,
+                    semanticLabel: 'Weekly goal',
+                    label: Text('of goal'),
+                  ),
+                  PolariscopeHeatmap(
+                    semanticLabel: 'Focus by hour',
+                    rowLabels: _days,
+                    columnLabels: [for (var h = 8; h < 18; h++) '$h'],
+                    values: [
+                      for (var d = 0; d < 5; d++)
+                        [
+                          for (var h = 0; h < 10; h++)
+                            h == 3 ? null : (d + h) % 6,
+                        ],
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          textScale: scale,
+          rtl: rtl,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('a hover picks a value: readout and a load on the plate', (
+    tester,
+  ) async {
+    _size(tester);
+    PolariscopeChartPointRef? picked;
+    await tester.pumpWidget(
+      host(
+        SizedBox(
+          width: 520,
+          child: PolariscopeBarChart(
+            semanticLabel: 'Hours',
+            categories: _days,
+            series: const [_focus],
+            onActivePointChanged: (p) => picked = p,
+          ),
+        ),
+      ),
+    );
+    final box = tester.getRect(find.byType(PolariscopeBarChart));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(Offset(box.left + box.width * 0.36, box.center.dy));
+    await tester.pumpAndSettle();
+    expect(picked, isNotNull);
+    expect(find.text('Focus'), findsOneWidget);
+  });
+
+  testWidgets('arrow keys move through a line chart', (tester) async {
+    _size(tester);
+    final seen = <int?>[];
+    await tester.pumpWidget(
+      host(
+        SizedBox(
+          width: 520,
+          child: PolariscopeLineChart(
+            semanticLabel: 'Hours',
+            categories: _days,
+            series: const [_focus],
+            onActivePointChanged: (p) => seen.add(p?.index),
+          ),
+        ),
+      ),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(seen.whereType<int>(), isNotEmpty);
+  });
+
+  testWidgets('an empty chart says so in its plot', (tester) async {
+    _size(tester);
+    await tester.pumpWidget(
+      host(
+        const SizedBox(
+          width: 520,
+          child: PolariscopeLineChart(
+            semanticLabel: 'Hours',
+            series: [PolariscopeChartSeries(label: 'Focus', points: [])],
+            emptyLabel: 'No sessions yet',
+          ),
+        ),
+      ),
+    );
+    expect(find.text('No sessions yet'), findsOneWidget);
+  });
+}
