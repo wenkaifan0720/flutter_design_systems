@@ -2,11 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../material/moulding.dart';
-import '../material/surface.dart';
 import '../theme/theme.dart';
-import 'common.dart';
 import 'field.dart';
+import 'kit.dart';
 
 /// A small round key inside a field's pane: clear, show the password, step
 /// a number. It keeps to the height of the pane's text line, so the field
@@ -42,47 +40,8 @@ class PolariscopeFieldButton extends StatelessWidget {
     semanticLabel: semanticLabel,
     semanticSelected: selected,
     selected: selected ?? false,
-    builder: (context, states, _) {
-      final theme = PolariscopeTheme.of(context);
-      final c = theme.colors;
-      final off = disabledIn(states);
-      const d = 30.0;
-      // The pane's line is 22 high: the key overhangs it into the pane's
-      // own padding, never past the pane.
-      return SizedBox(
-        width: d,
-        height: 22,
-        child: OverflowBox(
-          maxHeight: d,
-          minHeight: d,
-          child: Moulding(
-            mould: Mould(
-              ground: groundOf(context),
-              radius: d / 2,
-              residual: 0,
-              annealed: off,
-            ),
-            pressed: pressedIn(states),
-            focused: focusedIn(states),
-            enabled: !off,
-            core: 8,
-            child: Center(
-              child: IconTheme.merge(
-                data: IconThemeData(
-                  color: off
-                      ? c.annealedInk
-                      : (selected ?? false)
-                      ? c.ink
-                      : c.inkSoft,
-                  size: 18,
-                ),
-                child: icon,
-              ),
-            ),
-          ),
-        ),
-      );
-    },
+    builder: (context, states, _) =>
+        FieldKey(icon: icon, states: states, selected: selected ?? false),
   );
 }
 

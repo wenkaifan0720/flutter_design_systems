@@ -1,9 +1,11 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
+import '../material/moulding.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -252,5 +254,144 @@ class RenderSurfaceRect extends RenderProxyBox {
     }
     if (node is! RenderPolariscopeSurface) return;
     _send(MatrixUtils.transformRect(getTransformTo(node), Offset.zero & size));
+  }
+}
+
+/// The face of a small round key inside a field's pane (clear, show, step).
+/// It keeps to the 22-px height of the pane's text line and overhangs it
+/// into the pane's padding, so the field does not grow when it appears.
+class FieldKey extends StatelessWidget {
+  /// A key showing [icon] in [states]; [selected] inks it fully.
+  const FieldKey({
+    super.key,
+    required this.icon,
+    required this.states,
+    this.selected = false,
+  });
+
+  /// What it shows.
+  final Widget icon;
+
+  /// Its states.
+  final Set<WidgetState> states;
+
+  /// Whether it stands for a state that is on.
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = PolariscopeTheme.of(context).colors;
+    final off = disabledIn(states);
+    const d = 30.0;
+    return SizedBox(
+      width: d,
+      height: 22,
+      child: OverflowBox(
+        maxHeight: d,
+        minHeight: d,
+        child: Moulding(
+          // No annealed outline when off: a key that is clear at rest
+          // stays clear when it cannot be pressed; its glyph fades.
+          mould: Mould(ground: groundOf(context), radius: d / 2, residual: 0),
+          pressed: pressedIn(states),
+          focused: focusedIn(states),
+          enabled: !off,
+          core: 8,
+          child: Center(
+            child: IconTheme.merge(
+              data: IconThemeData(
+                color: off
+                    ? c.annealedInk
+                    : selected
+                    ? c.ink
+                    : c.inkSoft,
+                size: 18,
+              ),
+              child: icon,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A bare line of text entry for a part that draws its own window round it
+/// (a number field, a tag input): the pane's type, cursor and hint.
+class PaneText extends StatelessWidget {
+  /// Entry into [controller], focused through [focusNode].
+  const PaneText({
+    super.key,
+    required this.controller,
+    required this.focusNode,
+    this.hintText,
+    this.enabled = true,
+    this.keyboardType = TextInputType.text,
+    this.inputFormatters,
+    this.onEditingComplete,
+    this.onSubmitted,
+    this.textAlign = TextAlign.start,
+    this.semanticLabel,
+  });
+
+  /// The text.
+  final TextEditingController controller;
+
+  /// Its focus.
+  final FocusNode focusNode;
+
+  /// Shown while it is empty.
+  final String? hintText;
+
+  /// Whether it takes text.
+  final bool enabled;
+
+  /// The keyboard it asks for.
+  final TextInputType keyboardType;
+
+  /// What it lets in.
+  final List<TextInputFormatter>? inputFormatters;
+
+  /// Called when the entry is done.
+  final VoidCallback? onEditingComplete;
+
+  /// Called with the text when it is submitted.
+  final ValueChanged<String>? onSubmitted;
+
+  /// How the text lines up.
+  final TextAlign textAlign;
+
+  /// What a screen reader calls it.
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PolariscopeTheme.of(context);
+    final c = theme.colors;
+    Widget field = RawTextField(
+      controller: controller,
+      focusNode: focusNode,
+      hintText: hintText,
+      enabled: enabled,
+      keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
+      onEditingComplete: onEditingComplete,
+      onSubmitted: onSubmitted,
+      textAlign: textAlign,
+      style: theme.textTheme.body.copyWith(
+        color: enabled ? c.ink : c.annealedInk,
+      ),
+      cursorColor: c.ink,
+      cursorErrorColor: c.danger,
+      selectionColor: c.ink.withValues(alpha: 0.22),
+      builder: (context, f) => RawTextFieldHint(
+        field: f,
+        hint: Text(f.hintText ?? '', style: TextStyle(color: c.inkSoft)),
+      ),
+    );
+    if (semanticLabel != null) {
+      field = Semantics(label: semanticLabel, child: field);
+    }
+    return field;
   }
 }

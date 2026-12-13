@@ -296,6 +296,192 @@ void main() {
     });
   });
 
+  group('more inputs', () {
+    testWidgets('a number field steps by keys, arrows and typing', (
+      tester,
+    ) async {
+      double? v = 2;
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 320,
+            child: StatefulBuilder(
+              builder: (context, set) => PolariscopeNumberField(
+                label: 'Hours',
+                value: v,
+                min: 0,
+                max: 3,
+                onChanged: (x) => set(() => v = x),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is PolariscopeIcon && w.icon == PolariscopeIcons.plus,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(v, 3);
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is PolariscopeIcon && w.icon == PolariscopeIcons.plus,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(v, 3);
+      await tester.tap(find.byType(EditableText));
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(v, 2);
+      await tester.enterText(find.byType(EditableText), '1');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(v, 1);
+    });
+
+    testWidgets('a code field fills and completes', (tester) async {
+      String? done;
+      await tester.pumpWidget(
+        host(
+          PolariscopeOtpField(
+            label: 'Code',
+            length: 4,
+            onCompleted: (c) => done = c,
+          ),
+        ),
+      );
+      await tester.enterText(find.byType(EditableText), '4821');
+      await tester.pumpAndSettle();
+      expect(done, '4821');
+      expect(find.text('8'), findsOneWidget);
+    });
+
+    testWidgets('a tag input takes typed and chosen tags, and drops one', (
+      tester,
+    ) async {
+      var tags = <String>['design'];
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 340,
+            child: StatefulBuilder(
+              builder: (context, set) => PolariscopeTagInput<String>(
+                label: 'Tags',
+                values: tags,
+                options: const ['billing', 'research'],
+                onCreate: (t) => t.trim().isEmpty ? null : t.trim(),
+                onChanged: (v) => set(() => tags = v),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(EditableText));
+      await tester.enterText(find.byType(EditableText), 'urgent,');
+      await tester.pumpAndSettle();
+      expect(tags, ['design', 'urgent']);
+      await tester.enterText(find.byType(EditableText), 'bil');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('billing'));
+      await tester.pumpAndSettle();
+      expect(tags, ['design', 'urgent', 'billing']);
+      await tester.tap(
+        find.descendant(
+          of: find
+              .ancestor(of: find.text('design'), matching: find.byType(Row))
+              .first,
+          matching: find.byWidgetPredicate(
+            (w) => w is PolariscopeIcon && w.icon == PolariscopeIcons.close,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tags, ['urgent', 'billing']);
+    });
+
+    testWidgets('a file box adds and removes files', (tester) async {
+      var files = <String>['brief.pdf'];
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 340,
+            child: StatefulBuilder(
+              builder: (context, set) => PolariscopeFileUpload(
+                label: 'Attachments',
+                buttonLabel: 'Add files',
+                files: files,
+                onPressed: () => set(() => files = [...files, 'b.png']),
+                onRemoved: (i) => set(() => files = [...files]..removeAt(i)),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Add files'));
+      await tester.pumpAndSettle();
+      expect(files, ['brief.pdf', 'b.png']);
+      await tester.tap(find.bySemanticsLabel(RegExp('brief.pdf')).last);
+      await tester.pumpAndSettle();
+      expect(files, ['b.png']);
+    });
+
+    testWidgets('a rating takes a tap and the arrows', (tester) async {
+      var v = 2.0;
+      await tester.pumpWidget(
+        host(
+          StatefulBuilder(
+            builder: (context, set) => PolariscopeRating(
+              value: v,
+              semanticLabel: 'Rating',
+              onChanged: (x) => set(() => v = x),
+            ),
+          ),
+        ),
+      );
+      final box = tester.getRect(find.byType(PolariscopeRating));
+      await tester.tapAt(Offset(box.right - 20, box.center.dy));
+      await tester.pumpAndSettle();
+      expect(v, 5);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
+      expect(v, 4);
+    });
+
+    testWidgets('a range slider moves the nearer pin and keys the focused', (
+      tester,
+    ) async {
+      var r = const PolariscopeRangeValues(0.2, 0.8);
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 300,
+            child: StatefulBuilder(
+              builder: (context, set) => PolariscopeRangeSlider(
+                values: r,
+                divisions: 10,
+                onChanged: (x) => set(() => r = x),
+              ),
+            ),
+          ),
+        ),
+      );
+      final box = tester.getRect(find.byType(PolariscopeRangeSlider));
+      await tester.tapAt(
+        Offset(box.left + 16 + (box.width - 32) * 0.9, box.center.dy),
+      );
+      await tester.pumpAndSettle();
+      expect(r.end, closeTo(0.9, 1e-9));
+      expect(r.start, closeTo(0.2, 1e-9));
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
+      expect(r.end, closeTo(0.8, 1e-9));
+    });
+  });
+
   for (final (name, scale, rtl) in [
     ('200% text', 2.0, false),
     ('right to left', 1.0, true),
@@ -356,6 +542,31 @@ void main() {
                   options: const ['Northwind'],
                   displayStringForOption: (c) => c,
                   onSelected: (_) {},
+                ),
+                PolariscopeNumberField(
+                  label: 'Hours',
+                  value: 7.5,
+                  errorText: 'Too many',
+                  onChanged: (_) {},
+                ),
+                const PolariscopeOtpField(label: 'Code', errorText: 'Expired'),
+                PolariscopeTagInput<String>(
+                  label: 'Tags',
+                  values: const ['design', 'research and review'],
+                  onChanged: (_) {},
+                ),
+                PolariscopeFileUpload(
+                  label: 'Files',
+                  message: 'PDF or PNG, up to 10 MB',
+                  buttonLabel: 'Add files',
+                  files: const ['a-very-long-file-name-for-the-receipt.pdf'],
+                  onPressed: () {},
+                  onRemoved: (_) {},
+                ),
+                PolariscopeRating(value: 3, onChanged: (_) {}),
+                PolariscopeRangeSlider(
+                  values: const PolariscopeRangeValues(0.2, 0.6),
+                  onChanged: (_) {},
                 ),
               ],
             ),

@@ -33,6 +33,7 @@ export 'src/parts/data.dart';
 export 'src/parts/dialog.dart';
 export 'src/parts/entries.dart';
 export 'src/parts/field.dart';
+export 'src/parts/fields.dart';
 export 'src/parts/groups.dart';
 export 'src/parts/inputs.dart';
 export 'src/parts/lists.dart';
