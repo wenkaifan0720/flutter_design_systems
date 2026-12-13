@@ -215,6 +215,29 @@ class _WorkspaceState extends State<_Workspace> {
     },
   );
 
+  /// [child] at the end of the column [scrolled] sets a body of [measure]
+  /// in: a foot's key lines up with the form above it.
+  Widget atBodyEnd(Widget child, {double measure = _measure}) => LayoutBuilder(
+    builder: (context, box) {
+      final room = math
+          .max(0.0, math.min(box.maxWidth - 2 * margin, measure))
+          .floorToDouble();
+      return Padding(
+        padding: EdgeInsetsDirectional.only(start: margin),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: SizedBox(
+            width: room,
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: child,
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
   Widget dataBody(Widget Function() ready) => switch (c.state) {
     DataState.ready => ready(),
     DataState.error => PolariscopeStatusView(

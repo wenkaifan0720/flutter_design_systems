@@ -312,18 +312,23 @@ class _EditorState extends State<_Editor> {
                 // The page's primary key at its foot: Save, or the field for a
                 // comment and its Send.
                 _Foot(
-                  child: commenting
-                      ? _writeComment()
-                      : PolariscopeTooltip(
-                          message: widget.studio.shortcut(
-                            LogicalKeyboardKey.keyS,
+                  child: widget.studio.atBodyEnd(
+                    measure: _reading,
+                    commenting
+                        ? _writeComment()
+                        : PolariscopeTooltip(
+                            message: widget.studio.shortcut(
+                              LogicalKeyboardKey.keyS,
+                            ),
+                            child: PolariscopeButton.primary(
+                              icon: const PolariscopeIcon(
+                                PolariscopeIcons.save,
+                              ),
+                              onPressed: d.dirty ? widget.studio.save : null,
+                              child: Text(w.save),
+                            ),
                           ),
-                          child: PolariscopeButton.primary(
-                            icon: const PolariscopeIcon(PolariscopeIcons.save),
-                            onPressed: d.dirty ? widget.studio.save : null,
-                            child: Text(w.save),
-                          ),
-                        ),
+                  ),
                 ),
               ],
             ),
@@ -334,7 +339,7 @@ class _EditorState extends State<_Editor> {
   );
 }
 
-/// A page's foot: a bar like the top one, its key at the end.
+/// A page's foot: a bar like the top one; [child] places its key.
 class _Foot extends StatelessWidget {
   const _Foot({required this.child});
   final Widget child;
@@ -351,12 +356,12 @@ class _Foot extends StatelessWidget {
         ),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
+            0,
             8.0,
-            8.0,
-            8.0,
+            0,
             8.0 + MediaQuery.paddingOf(context).bottom.ceilToDouble(),
           ),
-          child: Align(alignment: AlignmentDirectional.centerEnd, child: child),
+          child: child,
         ),
       ),
     );
