@@ -624,14 +624,19 @@ class PolariscopeChip extends StatelessWidget {
                 ),
                 const Gap(6),
               ],
-              ReliefText(
-                label,
-                style: theme.textTheme.label.copyWith(
-                  color: ink,
-                  fontSize: 14,
-                  fontVariations: [FontVariation.weight(on ? 600 : 540)],
+              // A chip narrower than its words (a narrow column at large
+              // text) ends them in an ellipsis; it is heard whole.
+              Flexible(
+                child: ReliefText(
+                  label,
+                  style: theme.textTheme.label.copyWith(
+                    color: ink,
+                    fontSize: 14,
+                    fontVariations: [FontVariation.weight(on ? 600 : 540)],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                maxLines: 1,
               ),
               if (onDeleted != null) ...[
                 const Gap(2),
