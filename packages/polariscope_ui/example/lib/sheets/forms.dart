@@ -15,6 +15,8 @@ class _FormsSheetState extends State<FormsSheet> {
   Set<String> _align = {'start'};
   Set<String> _remind = {'Mail'};
   Set<String> _days = {'Mon', 'Tue'};
+  String _round = '15 min';
+  String? _client;
   final TextEditingController _query = TextEditingController(text: 'invoice');
   final TextEditingController _secret = TextEditingController(text: 'hunter22');
 
@@ -217,6 +219,38 @@ class _FormsSheetState extends State<FormsSheet> {
               label: 'Confirm',
               hintText: 'Type it again',
               errorText: 'The passwords differ.',
+            ),
+          ]),
+          _group(context, 'Radio group and combobox', [
+            PolariscopeRadioGroup<String>(
+              legendText: 'Round time to',
+              options: const ['5 min', '15 min', '30 min'],
+              labelOf: (v) => v,
+              isEnabled: (v) => v != '30 min',
+              groupValue: _round,
+              onChanged: (v) => setState(() => _round = v),
+            ),
+            PolariscopeRadioGroup<String>(
+              legendText: 'Week starts',
+              direction: Axis.horizontal,
+              options: const ['Mon', 'Sun'],
+              labelOf: (v) => v,
+              groupValue: null,
+              errorText: 'Choose a day.',
+              onChanged: (_) {},
+            ),
+            PolariscopeCombobox<String>(
+              label: 'Client',
+              hintText: 'Type to filter',
+              options: const [
+                'Open studio',
+                'Northwind',
+                'Harbour & Co',
+                'Lumen labs',
+              ],
+              value: _client,
+              displayStringForOption: (c) => c,
+              onSelected: (c) => setState(() => _client = c),
             ),
           ]),
           _group(context, 'Checkbox group', [

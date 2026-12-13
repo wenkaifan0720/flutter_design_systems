@@ -161,22 +161,19 @@ class PolariscopeCheckbox extends StatelessWidget {
 /// A radio button: a round key; chosen, a pin is pressed into its centre and
 /// the stress rings round it.
 ///
-/// Inside a Flutter [RadioGroup] (with ui_core's [RawRadioGroupTraversal]
-/// round the radios), the group holds the choice: arrows move it and Tab
-/// stops once. Alone, give it [groupValue] and [onChanged].
+/// Most radios stand in a `PolariscopeRadioGroup`, which holds the choice
+/// under a legend: arrows move it and Tab stops once. Inside a Flutter
+/// [RadioGroup] of your own (with ui_core's [RawRadioGroupTraversal] round
+/// the radios) it does the same. Alone, give it [groupValue] and
+/// [onChanged].
 ///
 /// ```dart
-/// RadioGroup<String>(
+/// PolariscopeRadioGroup<String>(
+///   legendText: 'Show',
+///   options: const ['day', 'week'],
+///   labelOf: (v) => v == 'day' ? 'Day' : 'Week',
 ///   groupValue: span,
-///   onChanged: (v) => setState(() => span = v!),
-///   child: RawRadioGroupTraversal<String>(
-///     child: Column(
-///       children: [
-///         PolariscopeRadio(value: 'day', label: Text('Day')),
-///         PolariscopeRadio(value: 'week', label: Text('Week')),
-///       ],
-///     ),
-///   ),
+///   onChanged: (v) => setState(() => span = v),
 /// )
 /// ```
 ///

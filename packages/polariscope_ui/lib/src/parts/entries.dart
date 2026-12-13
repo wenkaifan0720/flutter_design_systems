@@ -326,3 +326,131 @@ class _PasswordFieldState extends State<PolariscopePasswordField> {
     );
   }
 }
+
+/// A combobox: a text field whose words filter a plate of options under
+/// it; choosing one fills the field. With [requireSelection], the field
+/// keeps only an option's words.
+///
+/// ```dart
+/// PolariscopeCombobox<String>(
+///   label: 'Client',
+///   options: clients,
+///   displayStringForOption: (c) => c,
+///   onSelected: (c) => setState(() => client = c),
+/// )
+/// ```
+///
+/// {@category Inputs}
+class PolariscopeCombobox<T extends Object> extends StatelessWidget {
+  /// A combobox over [options].
+  const PolariscopeCombobox({
+    super.key,
+    required this.options,
+    required this.displayStringForOption,
+    required this.onSelected,
+    this.value,
+    this.label,
+    this.hintText,
+    this.helperText,
+    this.errorText,
+    this.enabled = true,
+    this.requireSelection = false,
+    this.isOptionEnabled,
+    this.controller,
+    this.focusNode,
+  });
+
+  /// The options, filtered by what is typed.
+  final Iterable<T> options;
+
+  /// An option's words.
+  final String Function(T option) displayStringForOption;
+
+  /// Called with the option chosen.
+  final ValueChanged<T>? onSelected;
+
+  /// The option chosen, marked in the list.
+  final T? value;
+
+  /// Its name, above it.
+  final String? label;
+
+  /// What shows while it is empty.
+  final String? hintText;
+
+  /// A line of help under it.
+  final String? helperText;
+
+  /// What is wrong, under it.
+  final String? errorText;
+
+  /// Whether it takes input.
+  final bool enabled;
+
+  /// Whether the field keeps only an option's words when focus leaves.
+  final bool requireSelection;
+
+  /// Whether an option can be chosen.
+  final bool Function(T option)? isOptionEnabled;
+
+  /// The field's text; the combobox keeps its own when null.
+  final TextEditingController? controller;
+
+  /// The field's focus node.
+  final FocusNode? focusNode;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PolariscopeTheme.of(context);
+    final c = theme.colors;
+    return RawCombobox<T>(
+      options: options,
+      value: value,
+      onSelected: onSelected,
+      displayStringForOption: displayStringForOption,
+      requireSelection: requireSelection,
+      isOptionEnabled: isOptionEnabled,
+      controller: controller,
+      focusNode: focusNode,
+      semanticLabel: label,
+      fieldBuilder: (context, field) => PolariscopeTextField(
+        controller: field.controller,
+        focusNode: field.focusNode,
+        label: label,
+        hintText: hintText,
+        helperText: helperText,
+        errorText: errorText,
+        enabled: enabled,
+        onSubmitted: (_) => field.submit(),
+        trailing: IconTheme.merge(
+          data: IconThemeData(
+            color: enabled ? c.inkSoft : c.annealedInk,
+            size: 20,
+          ),
+          child: theme.glyphs.build(
+            context,
+            field.isOpen ? RawGlyph.collapse : RawGlyph.expand,
+          ),
+        ),
+      ),
+      optionBuilder: (context, option, states) => PolariscopeMenuItem(
+        label: displayStringForOption(option),
+        states: states,
+        chosen: option == value,
+      ),
+      surfaceBuilder: (context, list) => Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: PolariscopeMenuSurface(
+          child: Padding(padding: const EdgeInsets.all(6), child: list),
+        ),
+      ),
+      emptyBuilder: (context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+        child: Text(
+          RawWidgetsLocalizations.of(context).noResultsLabel,
+          style: theme.textTheme.small.copyWith(color: c.inkSoft),
+        ),
+      ),
+    );
+  }
+}

@@ -29,6 +29,7 @@ export 'src/material/stress.dart' show PolariscopeLoad;
 export 'src/parts/button.dart';
 export 'src/parts/card.dart';
 export 'src/parts/choices.dart';
+export 'src/parts/data.dart';
 export 'src/parts/dialog.dart';
 export 'src/parts/entries.dart';
 export 'src/parts/field.dart';

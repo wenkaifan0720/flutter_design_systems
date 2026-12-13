@@ -4,6 +4,7 @@ import 'package:polariscope_ui/polariscope_ui.dart';
 
 import 'sheets/forms.dart';
 import 'sheets/gate.dart';
+import 'sheets/lists.dart';
 import 'sheets/parts.dart';
 import 'stint/today.dart';
 
@@ -100,6 +101,7 @@ class _GalleryState extends State<Gallery> {
                 Expanded(
                   child: switch (_sheet) {
                     'forms' => const FormsSheet(),
+                    'lists' => const ListsSheet(),
                     _ => const PartsSheet(),
                   },
                 ),

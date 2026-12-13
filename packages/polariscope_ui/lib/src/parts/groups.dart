@@ -784,3 +784,107 @@ class PolariscopeCheckboxGroup<T> extends StatelessWidget {
     ),
   );
 }
+
+/// Radios that answer one question, under a legend: one choice of a few.
+/// Tab stops once in the group; the arrows move the choice, in the reading
+/// direction.
+///
+/// ```dart
+/// PolariscopeRadioGroup<String>(
+///   legendText: 'Round to',
+///   options: const ['5 min', '15 min', '30 min'],
+///   labelOf: (v) => v,
+///   groupValue: rounding,
+///   onChanged: (v) => setState(() => rounding = v),
+/// )
+/// ```
+///
+/// {@category Inputs}
+class PolariscopeRadioGroup<T> extends StatelessWidget {
+  /// A group of a radio per option, [groupValue] chosen.
+  const PolariscopeRadioGroup({
+    super.key,
+    required this.options,
+    required this.labelOf,
+    required this.groupValue,
+    required this.onChanged,
+    this.isEnabled,
+    this.legendText,
+    this.helperText,
+    this.errorText,
+    this.required = false,
+    this.direction = Axis.vertical,
+    this.semanticLabel,
+  });
+
+  /// The options, in order.
+  final List<T> options;
+
+  /// An option's words.
+  final String Function(T value) labelOf;
+
+  /// The option chosen.
+  final T? groupValue;
+
+  /// Called with the option chosen; null turns the group off.
+  final ValueChanged<T>? onChanged;
+
+  /// Whether an option can be chosen.
+  final bool Function(T value)? isEnabled;
+
+  /// The question, above the radios.
+  final String? legendText;
+
+  /// A line of help under them.
+  final String? helperText;
+
+  /// What is wrong, under them.
+  final String? errorText;
+
+  /// Whether a choice must be made (the legend says so to a screen reader).
+  final bool required;
+
+  /// Whether the radios stand in a column or wrap along a row.
+  final Axis direction;
+
+  /// What a screen reader calls the group when there is no [legendText].
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final change = onChanged;
+    final radios = [
+      for (final o in options)
+        PolariscopeRadio<T>(
+          key: ObjectKey(o),
+          value: o,
+          enabled: change != null && (isEnabled?.call(o) ?? true),
+          label: Text(labelOf(o)),
+        ),
+    ];
+    final laid = direction == Axis.vertical
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: radios,
+          )
+        : Wrap(spacing: 16, children: radios);
+    final name = legendText == null ? semanticLabel : null;
+    return Fieldset(
+      legendText: legendText,
+      helperText: helperText,
+      errorText: errorText,
+      required: required,
+      enabled: change != null,
+      child: RadioGroup<T>(
+        groupValue: groupValue,
+        onChanged: (v) {
+          if (v != null && v != groupValue) change?.call(v);
+        },
+        child: RawRadioGroupTraversal<T>(
+          child: name == null ? laid : Semantics(label: name, child: laid),
+        ),
+      ),
+    );
+  }
+}

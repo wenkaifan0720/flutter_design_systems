@@ -200,12 +200,12 @@ class SurfaceRect extends SingleChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderSurfaceRect(active, onRect);
+      RenderSurfaceRect(active, onRect);
 
   @override
   void updateRenderObject(
     BuildContext context,
-    _RenderSurfaceRect renderObject,
+    RenderSurfaceRect renderObject,
   ) {
     renderObject
       ..active = active
@@ -213,16 +213,21 @@ class SurfaceRect extends SingleChildRenderObjectWidget {
   }
 }
 
-class _RenderSurfaceRect extends RenderProxyBox {
-  _RenderSurfaceRect(this._active, this.onRect);
+/// The render object of [SurfaceRect].
+class RenderSurfaceRect extends RenderProxyBox {
+  /// Reports its box while [active].
+  RenderSurfaceRect(this._active, this.onRect);
 
   bool _active;
+
+  /// Whether it reports its box.
   set active(bool value) {
     if (value == _active) return;
     _active = value;
     markNeedsPaint();
   }
 
+  /// Gets the box.
   ValueChanged<Rect?> onRect;
   Rect? _sent;
 

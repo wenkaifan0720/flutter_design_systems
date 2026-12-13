@@ -285,8 +285,8 @@ class _DisclosureBody extends StatelessWidget {
       heading: true,
       maintainState: d.maintainState,
       motion: reduce
-          ? null
-          : const RawMotion(
+          ? RawMotion.none
+          : const RawMotion.timed(
               duration: Duration(milliseconds: 220),
               curve: Cubic(0.2, 0.7, 0.25, 1),
             ),
@@ -819,7 +819,6 @@ class PolariscopeTimeline extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
-    final words = RawWidgetsLocalizations.of(context);
     const d = 16.0;
     // The marker sits on the title's first line.
     final line = MediaQuery.textScalerOf(context).scale(20);
@@ -861,12 +860,6 @@ class PolariscopeTimeline extends StatelessWidget {
                     ),
                     child: MergeSemantics(
                       child: Semantics(
-                        value: switch (e.status) {
-                          PolariscopeTimelineStatus.done => null,
-                          PolariscopeTimelineStatus.current =>
-                            words.currentStepLabel,
-                          PolariscopeTimelineStatus.upcoming => null,
-                        },
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -897,10 +890,7 @@ class PolariscopeTimeline extends StatelessWidget {
                                 ),
                                 if (e.time != null) ...[
                                   const Gap(12),
-                                  Text(
-                                    e.time!,
-                                    style: theme.textTheme.caption,
-                                  ),
+                                  Text(e.time!, style: theme.textTheme.caption),
                                 ],
                               ],
                             ),
@@ -1373,23 +1363,13 @@ class PolariscopeChatBubble extends StatelessWidget {
                 children: [
                   if (!out && d.opensRun && who != null)
                     Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        6,
-                        0,
-                        6,
-                        4,
-                      ),
+                      padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 6, 4),
                       child: Text(who, style: theme.textTheme.caption),
                     ),
                   bubble,
                   if (d.closesRun && (meta.isNotEmpty || retry != null))
                     Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        6,
-                        4,
-                        6,
-                        0,
-                      ),
+                      padding: const EdgeInsetsDirectional.fromSTEB(6, 4, 6, 0),
                       child: Wrap(
                         crossAxisAlignment: WrapCrossAlignment.center,
                         spacing: 6,
@@ -1489,7 +1469,7 @@ class _ScrollAreaState extends State<PolariscopeScrollArea> {
 
   @override
   Widget build(BuildContext context) {
-    const thick = 10.0;
+    const thick = 12.0;
     return FocusWithin(
       builder: (context, keyboard) => RawScrollArea(
         controller: widget.controller,
@@ -1509,8 +1489,10 @@ class _ScrollAreaState extends State<PolariscopeScrollArea> {
           final held =
               thumb.states.contains(WidgetState.pressed) ||
               thumb.states.contains(WidgetState.dragged);
+          // Clear of the edge it runs along, so it never lies on the
+          // moulded rim of a plate the area fills.
           return Padding(
-            padding: const EdgeInsets.all(2),
+            padding: const EdgeInsets.all(3),
             child: Moulding(
               mould: Mould(ground: groundOf(context), radius: thick / 2),
               pressed: held,
