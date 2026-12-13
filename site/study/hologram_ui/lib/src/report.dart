@@ -64,11 +64,14 @@ extension _Report on _WorkspaceState {
     ),
   };
 
-  Widget _chartCard(String title, Widget chart) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
+  // The card reaches down to its row's height, so the cards of one row end
+  // level; the chart keeps its own height at its top.
+  Widget _chartCard(String title, Widget chart) => _FillDown(
     children: [
       HologramSectionHeader(Text(title), ruled: false),
-      HologramCard(child: chart),
+      HologramCard(
+        child: Align(alignment: Alignment.topCenter, child: chart),
+      ),
     ],
   );
 
@@ -99,6 +102,7 @@ extension _Report on _WorkspaceState {
           Text(w.noMeasuredTasks, style: theme.textTheme.secondary)
         else ...[
           Text(w.estimateAndActualHelp, style: theme.textTheme.secondary),
+          // In hours, so the scale steps by a half hour or an hour.
           HologramScatterChart(
             semanticLabel: w.estimateAndActual,
             height: height,
@@ -106,15 +110,101 @@ extension _Report on _WorkspaceState {
               for (final s in c.estimateSeries)
                 HologramScatterSeries(s.label, [
                   for (final p in s.points)
-                    if (p.y case final y?) (p.x, y),
+                    if (p.y case final y?) (p.x / 60, y / 60),
                 ]),
             ],
-            formatX: (minutes) => w.duration(minutes.round()),
-            valueFormat: w.minutesFormat,
+            formatX: (hours) => w.duration((hours * 60).round()),
+            valueFormat: w.hoursFormat,
             semanticSummary: c.estimateSpoken,
           ),
         ],
       ],
     ),
   );
+}
+
+/// [children] one under another, the last reaching down so that together
+/// they are as tall as they are asked to be at least: a chart's card in a
+/// row of panes as tall as the tallest. A [Column] can't: its height is
+/// unbounded there, so it has no room to share out.
+class _FillDown extends MultiChildRenderObjectWidget {
+  const _FillDown({required super.children});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderFillDown();
+}
+
+class _FillDownData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderFillDown extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _FillDownData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _FillDownData> {
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _FillDownData) child.parentData = _FillDownData();
+  }
+
+  double _sum(double Function(RenderBox child) height) =>
+      getChildrenAsList().fold(0, (sum, child) => sum + height(child));
+
+  @override
+  double computeMinIntrinsicWidth(double height) => getChildrenAsList().fold(
+    0,
+    (widest, child) => max(widest, child.getMinIntrinsicWidth(height)),
+  );
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => getChildrenAsList().fold(
+    0,
+    (widest, child) => max(widest, child.getMaxIntrinsicWidth(height)),
+  );
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _sum((child) => child.getMinIntrinsicHeight(width));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _sum((child) => child.getMaxIntrinsicHeight(width));
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final each = BoxConstraints.tightFor(width: constraints.maxWidth);
+    return constraints.constrain(
+      Size(
+        constraints.maxWidth,
+        _sum((child) => child.getDryLayout(each).height),
+      ),
+    );
+  }
+
+  @override
+  void performLayout() {
+    final width = constraints.maxWidth;
+    final children = getChildrenAsList();
+    var y = 0.0;
+    for (final (i, child) in children.indexed) {
+      final last = i == children.length - 1;
+      child.layout(
+        BoxConstraints(
+          minWidth: width,
+          maxWidth: width,
+          minHeight: last ? max(0, constraints.minHeight - y) : 0,
+        ),
+        parentUsesSize: true,
+      );
+      (child.parentData! as _FillDownData).offset = Offset(0, y);
+      y += child.size.height;
+    }
+    size = constraints.constrain(Size(width, y));
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 }

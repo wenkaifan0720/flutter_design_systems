@@ -26,6 +26,8 @@ class _CompareBudgetsState extends State<CompareBudgets> {
           const SizedBox(height: 12),
           HologramDonutChart(
             size: 170,
+            centerLabel: 'total',
+            valueFormat: const HologramChartValueFormat(prefix: r'$'),
             slices: [
               HologramChartSlice('Supplies', amounts[0]),
               HologramChartSlice('Travel', amounts[1]),

@@ -9,7 +9,7 @@ class ComparePets extends StatelessWidget {
     child: HologramScatterChart(
       semanticLabel: 'Age and weight',
       valueFormat: const HologramChartValueFormat(suffix: ' kg'),
-      formatX: (years) => '${years.toStringAsFixed(1)} years',
+      formatX: (years) => '${years.round()} years',
       // Age in years across, weight in kilograms up; each series in order
       // of age.
       series: const [

@@ -12,7 +12,7 @@ class _TrackParcelState extends State<TrackParcel> {
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 440),
+    constraints: const BoxConstraints(maxWidth: 320),
     child: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,

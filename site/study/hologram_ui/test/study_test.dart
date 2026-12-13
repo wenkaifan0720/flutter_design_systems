@@ -368,6 +368,29 @@ void main() {
     },
   );
 
+  testWidgets("a desk's Report ends its two chart cards level", (
+    tester,
+  ) async {
+    window(tester, 1440);
+    await launch(
+      tester,
+      StintLaunch.fromUri(Uri.parse('https://stint.example/?page=report')),
+    );
+    final heat = find.ancestor(
+      of: find.byType(HologramHeatmap),
+      matching: find.byType(HologramCard),
+    );
+    final words = StintWords(StintLanguage.en);
+    final estimate = find.ancestor(
+      of: find.text(words.estimateAndActualHelp),
+      matching: find.byType(HologramCard),
+    );
+    final a = tester.getRect(heat), b = tester.getRect(estimate);
+    // Side by side, and level at their feet.
+    expect(a.top, b.top);
+    expect(a.bottom, closeTo(b.bottom, 0.5));
+  });
+
   testWidgets("an entry's start is picked, and its end follows an hour on", (
     tester,
   ) async {

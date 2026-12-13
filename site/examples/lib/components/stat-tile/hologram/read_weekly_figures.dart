@@ -45,14 +45,17 @@ class ReadWeeklyFigures extends StatelessWidget {
                 ],
               ),
             )
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final (i, tile) in _tiles.indexed) ...[
-                  if (i > 0) const SizedBox(width: 12),
-                  Expanded(child: tile),
+          // One row's tiles as tall as its tallest.
+          : IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, tile) in _tiles.indexed) ...[
+                    if (i > 0) const SizedBox(width: 12),
+                    Expanded(child: tile),
+                  ],
                 ],
-              ],
+              ),
             ),
     ),
   );

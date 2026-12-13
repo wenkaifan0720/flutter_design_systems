@@ -353,13 +353,21 @@ class _ScreenState extends State<_Screen> {
         children: [
           ?widget.topBar,
           Expanded(child: body),
-          if (widget.footer case final footer?) ...[
-            const HologramDivider(space: 1),
-            Padding(
-              padding: EdgeInsets.fromLTRB(margin, 12, margin, 12),
-              child: measured(footer),
+          // The foot, a rule along its top. A toast stands above it, as a
+          // Scaffold keeps a snackbar above its footer buttons.
+          if (widget.footer case final footer?)
+            RawToasterKeepClear(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const HologramDivider(space: 1),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(margin, 12, margin, 12),
+                    child: measured(footer),
+                  ),
+                ],
+              ),
             ),
-          ],
         ],
       ),
     );

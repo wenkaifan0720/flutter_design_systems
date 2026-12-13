@@ -10,8 +10,13 @@ class BrowseFolders extends StatefulWidget {
 class _BrowseFoldersState extends State<BrowseFolders> {
   final folders = HologramTreeController<String>(
     roots: const ['Files'],
-    childrenOf: (folder) =>
-        folder == 'Files' ? const ['Notes', 'Maps'] : const [],
+    childrenOf: (folder) => switch (folder) {
+      'Files' => const ['Notes', 'Maps'],
+      'Notes' => const ['Ideas', 'Drafts'],
+      _ => const [],
+    },
+    // Open at its first level, so the tree reads as one.
+    expanded: const ['Files'],
   );
 
   @override

@@ -1,4 +1,5 @@
 import 'package:hologram_ui/hologram_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class SetReminder extends StatefulWidget {
   const SetReminder({super.key});
@@ -25,8 +26,9 @@ class _SetReminderState extends State<SetReminder> {
             },
           ),
           const SizedBox(height: 12),
+          // On the same clock as the field.
           Text(
-            "Reminder: ${reminder.hour.toString().padLeft(2, '0')}:${reminder.minute.toString().padLeft(2, '0')}",
+            'Reminder: ${RawWidgetsLocalizations.of(context).formatTimeOfDay(reminder, alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context))}',
           ),
         ],
       ),
