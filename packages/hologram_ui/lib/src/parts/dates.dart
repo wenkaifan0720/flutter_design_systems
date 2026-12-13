@@ -9,6 +9,7 @@ import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import 'light_paint.dart';
 import 'menu.dart' show HologramPanel;
 import 'text_field.dart' show HologramField;
 
@@ -287,17 +288,21 @@ class _CalendarView extends StatelessWidget {
                   ),
                 ),
               ),
-              HologramIconButton(
-                onPressed: header.previous,
-                semanticLabel: words.previousMonthTooltip,
-                icon: HologramTheme.glyph(context, RawGlyph.chevronStart),
-              ),
-              const SizedBox(width: 4),
-              HologramIconButton(
-                onPressed: header.next,
-                semanticLabel: words.nextMonthTooltip,
-                icon: HologramTheme.glyph(context, RawGlyph.chevronEnd),
-              ),
+              // Months side by side turn from their outer keys: a key that
+              // does nothing there is left out, not shown off.
+              if (months == 1 || header.previous != null)
+                HologramIconButton(
+                  onPressed: header.previous,
+                  semanticLabel: words.previousMonthTooltip,
+                  icon: HologramTheme.glyph(context, RawGlyph.chevronStart),
+                ),
+              if (months == 1) const SizedBox(width: 4),
+              if (months == 1 || header.next != null)
+                HologramIconButton(
+                  onPressed: header.next,
+                  semanticLabel: words.nextMonthTooltip,
+                  icon: HologramTheme.glyph(context, RawGlyph.chevronEnd),
+                ),
             ],
           ),
         ),
@@ -389,42 +394,49 @@ class _Day extends StatelessWidget {
             : chosen
             ? (c.isNight ? c.ink : c.onSolid)
             : !day.inMonth
-            ? c.inkMuted
+            ? c.inkFaint
             : c.ink);
-    // The band of a span: a faint plane, its edges lit along its top and its
-    // foot only, so day after day it reads as one band.
-    final band =
-        HologramLight.of(
-          HologramSurfaceKind.segment,
-          const {WidgetState.selected},
-          colors: c,
-          effects: theme.effects,
-        ).copyWith(
-          radius: 0,
-          sides: (top: 1, right: 0, bottom: 1, left: 0),
-          fill: c.isNight ? 0.09 : 0.45,
-          ink: 0,
-          bloom: 0,
-          base: 0,
-          beam: 0,
+    // The band of a span: a faint plane lit along its top and its foot, in
+    // plain paint cut square at each day's sides, so day after day it joins
+    // into one band.
+    final night = theme.isNight;
+    Widget band() => HologramLightPaint(
+      painter: (canvas, rect, pen) {
+        pen.plane(
+          canvas,
+          Path()..addRect(rect),
+          c.light,
+          emitterY: rect.bottom,
+          farY: rect.top,
+          fill: night ? 0.08 : 0.4,
         );
+        for (final y in [rect.top + 0.5, rect.bottom - 0.5]) {
+          pen.line(
+            canvas,
+            Path()
+              ..moveTo(rect.left, y)
+              ..lineTo(rect.right, y),
+            c.light,
+            width: 1,
+            strength: night ? 0.55 : 0.7,
+            cap: StrokeCap.butt,
+          );
+        }
+      },
+    );
     Widget piece({required bool start}) => PositionedDirectional(
       start: start ? cell / 2 : 0,
       end: start ? 0 : cell / 2,
       top: 2,
       bottom: 2,
-      child: HologramSurface(light: band),
+      child: band(),
     );
     return SizedBox(
       height: cell,
       child: Stack(
         children: [
           if (within)
-            Positioned.fill(
-              top: 2,
-              bottom: 2,
-              child: HologramSurface(light: band),
-            )
+            Positioned.fill(top: 2, bottom: 2, child: band())
           else if (bandFrom != bandTo)
             piece(start: bandFrom),
           Center(
@@ -1013,10 +1025,13 @@ Widget _timeSegment(
 
 Widget _timeLiteral(BuildContext context, String literal, bool enabled) {
   final theme = HologramTheme.of(context);
-  return Text(
-    literal,
-    style: theme.textTheme.body.copyWith(
-      color: enabled ? theme.colors.inkMuted : theme.colors.inkFaint,
+  return Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 2),
+    child: Text(
+      literal,
+      style: theme.textTheme.body.copyWith(
+        color: enabled ? theme.colors.inkMuted : theme.colors.inkFaint,
+      ),
     ),
   );
 }

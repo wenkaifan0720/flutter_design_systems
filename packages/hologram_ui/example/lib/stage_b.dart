@@ -149,6 +149,103 @@ List<Widget> rowBStage(String part) {
           height: 160,
         ),
     ],
+    // A month: a day pressed lights and is chosen; the keys to the next
+    // month turn it.
+    'calendar' => [at(260, const _Calendar(), height: 420)],
+    // A date field opening its calendar under it, and a time field low on
+    // the page.
+    'date-picker' => [
+      at(120, const SizedBox(width: 300, child: _DateField()), height: 90),
+      at(700, const SizedBox(width: 300, child: _TimeField()), height: 90),
+    ],
+    // A date-time field: its window, a day, OK.
+    'date-time-picker' => [
+      at(120, const SizedBox(width: 300, child: _DateTimeField()), height: 90),
+    ],
     _ => const [],
   };
+}
+
+final _first = DateTime(2026);
+final _last = DateTime(2027, 12, 31);
+final _today = DateTime(2026, 12, 9);
+
+class _Calendar extends StatefulWidget {
+  const _Calendar();
+
+  @override
+  State<_Calendar> createState() => _CalendarState();
+}
+
+class _CalendarState extends State<_Calendar> {
+  DateTime _day = DateTime(2026, 12, 11);
+
+  @override
+  Widget build(BuildContext context) => HologramCalendar(
+    firstDate: _first,
+    lastDate: _last,
+    currentDate: _today,
+    selectedDate: _day,
+    onDateChanged: (d) => setState(() => _day = d),
+  );
+}
+
+class _DateField extends StatefulWidget {
+  const _DateField();
+
+  @override
+  State<_DateField> createState() => _DateFieldState();
+}
+
+class _DateFieldState extends State<_DateField> {
+  DateTime? _day = DateTime(2026, 12, 18);
+
+  @override
+  Widget build(BuildContext context) => HologramDatePicker(
+    labelText: 'Due',
+    value: _day,
+    firstDate: _first,
+    lastDate: _last,
+    currentDate: _today,
+    onChanged: (d) => setState(() => _day = d),
+  );
+}
+
+class _TimeField extends StatefulWidget {
+  const _TimeField();
+
+  @override
+  State<_TimeField> createState() => _TimeFieldState();
+}
+
+class _TimeFieldState extends State<_TimeField> {
+  HologramTime? _at = const HologramTime(hour: 9, minute: 30);
+
+  @override
+  Widget build(BuildContext context) => HologramTimeField(
+    labelText: 'Remind me at',
+    value: _at,
+    onChanged: (t) => setState(() => _at = t),
+  );
+}
+
+class _DateTimeField extends StatefulWidget {
+  const _DateTimeField();
+
+  @override
+  State<_DateTimeField> createState() => _DateTimeFieldState();
+}
+
+class _DateTimeFieldState extends State<_DateTimeField> {
+  DateTime? _at = DateTime(2026, 12, 10, 14);
+
+  @override
+  Widget build(BuildContext context) => HologramDateTimePicker(
+    labelText: 'Starts',
+    value: _at,
+    firstDate: _first,
+    lastDate: _last,
+    currentDate: _today,
+    onChanged: (t) => setState(() => _at = t),
+  );
 }

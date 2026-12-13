@@ -4,6 +4,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hologram_ui/hologram_ui.dart';
+import 'package:hologram_ui/src/parts/light_paint.dart';
 import 'package:ui_core/ui_core.dart' show RawStyle;
 import 'package:ui_core_test/guidelines.dart';
 
@@ -169,18 +170,15 @@ void main() {
       );
       expect(_dayFace(tester, '14').kind, HologramSurfaceKind.primary);
       expect(_dayFace(tester, '17').kind, HologramSurfaceKind.primary);
-      // A day inside stands on the band: a light of no corners, its edges
-      // along its top and foot only.
-      final inside = find.ancestor(
-        of: find.text('15'),
-        matching: find.byType(Stack),
+      // A day inside stands on the band; a day outside the span does not.
+      Finder bandOf(String day) => find.descendant(
+        of: find
+            .ancestor(of: find.text(day), matching: find.byType(Stack))
+            .first,
+        matching: find.byType(HologramLightPaint),
       );
-      final band = _surfaces(
-        tester,
-        inside.first,
-      ).map((s) => s.light).whereType<HologramLight>().single;
-      expect(band.radius, 0);
-      expect(band.sides, (top: 1.0, right: 0.0, bottom: 1.0, left: 0.0));
+      expect(bandOf('15'), findsOneWidget);
+      expect(bandOf('20'), findsNothing);
     });
 
     testWidgets('a day the app rules out stays unchosen', (tester) async {
