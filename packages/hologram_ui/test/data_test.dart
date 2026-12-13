@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hologram_ui/hologram_ui.dart';
 import 'package:ui_core_test/guidelines.dart';
-import 'package:ui_core_test/ui_core_test.dart' show DesignTapTargetCheck;
 
 import 'support.dart';
 
@@ -517,12 +516,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // A finger reaches every key; the floor is HologramPagination's own
-      // 36 dp page keys, which are its design's call.
-      const DesignTapTargetCheck(
-        label: 'Screen',
-        floor: Size(36, 36),
-      ).check(tester.element(find.byType(_All))).verify();
+      await expectLater(tester, meetsGuideline(tapTargetReachGuideline));
       await expectLater(tester, meetsGuideline(overflowGuideline));
       expect(tester.takeException(), isNull);
       // At rest nothing is scheduled: no frame of work.
