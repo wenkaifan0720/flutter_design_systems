@@ -295,8 +295,10 @@ class _PolariscopeAppState extends State<PolariscopeApp> {
   }
 }
 
-/// A Polariscope page: it slides a little in from the end as it fades in;
-/// with Reduce Motion it is simply there.
+/// A Polariscope page: on its own stage, it slides in from the end over the
+/// page below, which gives way a little toward the start; going back, the
+/// reverse. Nothing fades: the material is never drawn through an opacity
+/// layer. With Reduce Motion it is simply there.
 ///
 /// {@category Navigation}
 class PolariscopePageRoute<T> extends PageRoute<T> {
@@ -323,7 +325,7 @@ class PolariscopePageRoute<T> extends PageRoute<T> {
   bool get opaque => true;
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 260);
+  Duration get transitionDuration => const Duration(milliseconds: 320);
 
   @override
   Widget buildPage(
@@ -339,19 +341,26 @@ class PolariscopePageRoute<T> extends PageRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return child;
-    final curve = animation.drive(
-      CurveTween(curve: const Cubic(0.2, 0.7, 0.25, 1)),
+    final page = ColoredBox(
+      color: PolariscopeTheme.of(context).colors.stage,
+      child: child,
     );
-    return FadeTransition(
-      opacity: curve,
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return page;
+    const ease = Cubic(0.2, 0.7, 0.25, 1);
+    final direction = Directionality.of(context);
+    return SlideTransition(
+      position: Tween<Offset>(
+        begin: const Offset(1, 0),
+        end: Offset.zero,
+      ).animate(animation.drive(CurveTween(curve: ease))),
+      textDirection: direction,
       child: SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(0.04, 0),
-          end: Offset.zero,
-        ).animate(curve),
-        textDirection: Directionality.of(context),
-        child: child,
+          begin: Offset.zero,
+          end: const Offset(-0.25, 0),
+        ).animate(secondaryAnimation.drive(CurveTween(curve: ease))),
+        textDirection: direction,
+        child: page,
       ),
     );
   }
