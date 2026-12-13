@@ -147,8 +147,6 @@ class Mould {
     this.slot,
     this.pins = const <MouldPin>[],
     this.notch = false,
-    this.boss,
-    this.bossThickness = 0,
     this.print,
     this.loads = const <PolariscopeLoad>[],
     this.inherit = true,
@@ -196,13 +194,8 @@ class Mould {
   /// An error notch on the starting edge.
   final bool notch;
 
-  /// A thicker region moulded on the part, or null.
-  final Rect? boss;
-
-  /// How much thicker [boss] is (0.6 a sixth more retardation...).
-  final double bossThickness;
-
-  /// A face printed in ink on the part; the stress under it shows through.
+  /// A face printed in ink on the part: opaque, so the part's stress shows
+  /// only in the clear plastic round it, rising there under a press.
   final MouldPrint? print;
 
   /// Loads that stay (a specimen's, a selected state's).
@@ -230,8 +223,6 @@ class Mould {
       other.slot == slot &&
       listEquals(other.pins, pins) &&
       other.notch == notch &&
-      other.boss == boss &&
-      other.bossThickness == bossThickness &&
       other.print == print &&
       listEquals(other.loads, loads) &&
       other.inherit == inherit &&
@@ -252,8 +243,6 @@ class Mould {
     slot,
     Object.hashAll(pins),
     notch,
-    boss,
-    bossThickness,
     print,
     Object.hashAll(loads),
     inherit,
@@ -264,6 +253,9 @@ class Mould {
 // The material's constants, in units of a full press's stress.
 const double _kEdge = 0.25;
 const double _kSkin = 2.1;
+
+/// How much a printed part's rim stress rises under a full press.
+const double _kPrintRise = 1.0;
 const double _kCorner = 0.72;
 const double _kPin = 0.42;
 const double _kGroove = 0.12;
@@ -559,7 +551,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     u[16] = _kEdge * m.residual * o.residual * thin;
     u[17] = _kSkin;
     u[18] = _kCorner;
-    u[19] = m.boss != null ? m.bossThickness : 0;
+    u[19] = m.print != null ? _kPrintRise : 0;
     // uAna
     final s = _stress;
     final focus = m.annealed ? 0.0 : (s?.focus ?? 0);
@@ -653,14 +645,6 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       u[97] = ink.color.g;
       u[98] = ink.color.b;
       u[99] = ink.radius;
-    }
-    // uBoss
-    final boss = m.boss;
-    if (boss != null) {
-      u[100] = boss.left;
-      u[101] = boss.top;
-      u[102] = boss.right;
-      u[103] = boss.bottom;
     }
   }
 
