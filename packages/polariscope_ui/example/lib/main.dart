@@ -5,6 +5,7 @@ import 'sheets/charts.dart';
 import 'sheets/feedback.dart';
 import 'sheets/forms.dart';
 import 'sheets/gate.dart';
+import 'sheets/gate_more.dart';
 import 'sheets/lists.dart';
 import 'sheets/material.dart';
 import 'sheets/navigation.dart';
@@ -78,6 +79,8 @@ class _GalleryState extends State<Gallery> {
           ? const StintToday()
           : _sheet == 'gate'
           ? const GateSheet()
+          : _sheet == 'gate-more'
+          ? const GateMoreSheet()
           : Column(
               children: [
                 Padding(
