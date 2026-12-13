@@ -379,21 +379,27 @@ class _ScreenWarmUp extends SingleChildRenderObjectWidget {
 
   final Color ground;
 
+  static double _ratio(BuildContext context) =>
+      MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
+
   @override
   _RenderScreenWarmUp createRenderObject(BuildContext context) =>
-      _RenderScreenWarmUp(ground);
+      _RenderScreenWarmUp(ground, _ratio(context));
 
   @override
   void updateRenderObject(
     BuildContext context,
     _RenderScreenWarmUp renderObject,
-  ) => renderObject.ground = ground;
+  ) => renderObject
+    ..ground = ground
+    ..devicePixelRatio = _ratio(context);
 }
 
 class _RenderScreenWarmUp extends RenderProxyBox {
-  _RenderScreenWarmUp(this.ground);
+  _RenderScreenWarmUp(this.ground, this.devicePixelRatio);
 
   Color ground;
+  double devicePixelRatio;
 
   // Once for the app's run: the pipelines last as long as the page.
   static bool _done = !kIsWeb;
@@ -405,7 +411,11 @@ class _RenderScreenWarmUp extends RenderProxyBox {
       final canvas = context.canvas
         ..save()
         ..translate(offset.dx, offset.dy);
-      warmPlainDrawsOnScreen(canvas, ground);
+      warmPlainDrawsOnScreen(
+        canvas,
+        ground,
+        devicePixelRatio: devicePixelRatio,
+      );
       canvas.restore();
     }
     super.paint(context, offset);
