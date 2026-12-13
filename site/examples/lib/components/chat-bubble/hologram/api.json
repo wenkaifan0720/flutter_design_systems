@@ -1,0 +1,14 @@
+{
+  "widget": "HologramChatBubble",
+  "parameters": {
+    "side": "Whose it is: `HologramChatSide.incoming` or `outgoing`.",
+    "text": "Its words.",
+    "position": "Where it stands in its sender's run; `RawChatMessage.runPositionsOf` works them out.",
+    "sender": "Who sent it, over the first of their run.",
+    "time": "When it was sent, under the last of the run.",
+    "status": "How far it got: sent, delivered, read or failed.",
+    "onRetry": "Called by a failed message's try-again key.",
+    "style": "Overrides, over `HologramThemeData.chatBubbleStyle`."
+  },
+  "keyboardNote": "A long press, a right click or the menu key opens a message's `HologramContextMenu`."
+}

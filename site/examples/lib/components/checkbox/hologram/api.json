@@ -1,0 +1,11 @@
+{
+  "widget": "HologramCheckbox",
+  "parameters": {
+    "value": "Checked, unchecked, or (when `tristate`) null for mixed.",
+    "onChanged": "Called with the next value; null turns it off.",
+    "label": "Words beside it; a tap on them toggles it too.",
+    "tristate": "Whether null (mixed) is one of its values.",
+    "isError": "Whether it is in error: the danger light.",
+    "semanticLabel": "What a screen reader says when there are no label words."
+  }
+}

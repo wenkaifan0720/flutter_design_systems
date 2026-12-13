@@ -1,0 +1,12 @@
+{
+  "widget": "HologramRadioGroup",
+  "parameters": {
+    "options": "The options: `HologramRadioOption`s, each a value and its words.",
+    "groupValue": "The chosen value.",
+    "onChanged": "Called with the value chosen; null turns them all off.",
+    "semanticLabel": "The question, for a screen reader.",
+    "direction": "Down a column or along a row.",
+    "isError": "Whether the group is in error."
+  },
+  "keyboardNote": "The group is one tab stop: the arrow keys move the choice, wrapping at the ends."
+}

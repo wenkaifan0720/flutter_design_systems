@@ -27,6 +27,7 @@ dependencies:
   fluent2_design_ui: ^5.2.0
   frosted_ui: ^5.2.0
   gloss_ui: ^5.2.0
+  hologram_ui: ^0.1.0
   keycap_ui: ^5.2.0
   lacquer_ui: ^5.2.0
   ledger_ui: ^5.2.0
@@ -63,6 +64,8 @@ dependencies:
     path: ../study/frosted_ui
   stint_gloss:
     path: ../study/gloss_ui
+  stint_hologram:
+    path: ../study/hologram_ui
   stint_keycap:
     path: ../study/keycap_ui
   stint_lacquer:

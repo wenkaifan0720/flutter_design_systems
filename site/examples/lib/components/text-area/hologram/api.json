@@ -1,0 +1,10 @@
+{
+  "widget": "HologramTextField",
+  "parameters": {
+    "labelText": "The label over the field.",
+    "minLines": "The least lines it shows.",
+    "maxLines": "The most lines it shows before it scrolls; null to grow.",
+    "maxLength": "The most characters it takes, counted under it.",
+    "onChanged": "Called on every change."
+  }
+}

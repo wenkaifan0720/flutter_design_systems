@@ -1,0 +1,9 @@
+{
+  "widget": "HologramListGroup",
+  "parameters": {
+    "children": "The rows; rules run between them.",
+    "header": "Words over the group.",
+    "footer": "A note under it.",
+    "style": "Overrides, over `HologramThemeData.listGroupStyle`."
+  }
+}

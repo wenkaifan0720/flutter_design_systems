@@ -1,0 +1,13 @@
+{
+  "widget": "HologramButton",
+  "parameters": {
+    "onPressed": "Called on a tap or Enter; null turns the button off.",
+    "child": "The words: usually a `Text`.",
+    "icon": "A glyph before the words.",
+    "isDestructiveAction": "Whether the action destroys something: the danger light.",
+    "onLongPress": "Called on a long press.",
+    "semanticLabel": "What a screen reader says in place of the words.",
+    "style": "Overrides, over `HologramThemeData.buttonStyle`."
+  },
+  "keyboardNote": "`HologramButton.primary` is the dense projection for a screen's main action; `HologramButton.text` is words of light with no plane."
+}

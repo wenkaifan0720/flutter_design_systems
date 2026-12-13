@@ -1,0 +1,11 @@
+{
+  "widget": "HologramBadge",
+  "parameters": {
+    "label": "Its words or count; null for a dot.",
+    "child": "What it is pinned to, at its top end corner.",
+    "tone": "Its light; null for the palette's own.",
+    "icon": "A glyph before the words.",
+    "semanticLabel": "What a screen reader hears; the label when null.",
+    "style": "Overrides, over `HologramThemeData.badgeStyle`."
+  }
+}

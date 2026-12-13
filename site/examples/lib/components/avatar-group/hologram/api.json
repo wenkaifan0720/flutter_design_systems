@@ -1,0 +1,10 @@
+{
+  "widget": "HologramAvatarGroup",
+  "parameters": {
+    "children": "The avatars.",
+    "max": "The most shown; the rest are counted.",
+    "overlap": "How far each overlaps the one before.",
+    "size": "Each avatar's diameter.",
+    "semanticLabel": "What a screen reader hears for the group; null reads each avatar."
+  }
+}

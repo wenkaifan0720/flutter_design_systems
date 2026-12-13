@@ -1,0 +1,7 @@
+{
+  "widget": "HologramBreadcrumb",
+  "parameters": {
+    "crumbs": "The trail from the top: `HologramCrumb`s, each a name and a way back; the page shown has none.",
+    "style": "Overrides, over `HologramThemeData.breadcrumbStyle`."
+  }
+}

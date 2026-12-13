@@ -1,0 +1,12 @@
+{
+  "widget": "HologramDisclosure",
+  "parameters": {
+    "title": "The heading's words.",
+    "child": "What it opens to.",
+    "leading": "A glyph before the title.",
+    "initiallyExpanded": "Whether it starts open, when it keeps its own state.",
+    "expanded": "Whether it is open, when the app keeps it; null keeps it here.",
+    "onExpansionChanged": "Called with whether it is opening.",
+    "style": "Overrides, over `HologramThemeData.disclosureStyle`."
+  }
+}

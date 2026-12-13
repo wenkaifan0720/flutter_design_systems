@@ -10,6 +10,29 @@
 library;
 
 export 'package:flutter/widgets.dart';
+// The ui_core types Hologram's parts take, so that an app builds on this
+// one import.
+export 'package:ui_core/ui_core.dart'
+    show
+        RawBranchBackBehavior,
+        RawChatMessage,
+        RawGlyph,
+        RawGlyphs,
+        RawMenuEntry,
+        RawMotion,
+        RawNavigationDetails,
+        RawNavigationMode,
+        RawNavigationModeForWidth,
+        RawOtpController,
+        RawOverlayAnchor,
+        RawPopoverSide,
+        RawSheetEdge,
+        RawStyle,
+        RawTapTargets,
+        RawTextSelectionMenuDetails,
+        RawThemeExtensions,
+        RawToolbarOverflowBuilder,
+        RawTypeface;
 
 export 'src/app.dart';
 export 'src/material/light.dart';

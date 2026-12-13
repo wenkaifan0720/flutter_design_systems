@@ -1,0 +1,10 @@
+{
+  "widget": "HologramRefreshIndicator",
+  "parameters": {
+    "onRefresh": "Called on a full pull; the ring runs until it completes.",
+    "child": "The scroll view.",
+    "refreshLabel": "The name of a screen reader's refresh action; Refresh when null.",
+    "style": "Overrides, over `HologramThemeData.refreshStyle`."
+  },
+  "keyboardNote": "A screen reader offers the refresh as an action of the list."
+}

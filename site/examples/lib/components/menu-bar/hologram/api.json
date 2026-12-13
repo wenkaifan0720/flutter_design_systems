@@ -1,0 +1,9 @@
+{
+  "widget": "HologramMenuBar",
+  "parameters": {
+    "menus": "The menus: `HologramMenuBarMenu`s, each a name and its `HologramMenuBarItem`s.",
+    "semanticLabel": "What a screen reader calls the bar.",
+    "style": "Overrides, over `HologramThemeData.menuBarStyle`."
+  },
+  "keyboardNote": "The bar is one tab stop: the arrow keys move along it and Down opens a menu; Escape or a choice closes it."
+}

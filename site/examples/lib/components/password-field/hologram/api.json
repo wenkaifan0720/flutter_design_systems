@@ -1,0 +1,11 @@
+{
+  "widget": "HologramPasswordField",
+  "parameters": {
+    "labelText": "Its label, over it.",
+    "helperText": "Help under it.",
+    "errorText": "What is wrong, under it in the danger light.",
+    "onChanged": "Called as the words change.",
+    "validator": "Checks the words in a form."
+  },
+  "keyboardNote": "The eye key at its end shows and hides the words; a screen reader hears which."
+}

@@ -1,0 +1,12 @@
+{
+  "widget": "HologramSplitButton",
+  "parameters": {
+    "label": "The main key's words.",
+    "onPressed": "The main key's press; null turns it off.",
+    "actions": "The menu's commands: `HologramSplitAction`s, each with a label and a press.",
+    "icon": "The main key's glyph.",
+    "menuLabel": "What a screen reader calls the menu key.",
+    "style": "Overrides, over `HologramThemeData.splitButtonStyle`."
+  },
+  "keyboardNote": "`HologramSplitButton.primary` is the dense projection for a screen's main action."
+}

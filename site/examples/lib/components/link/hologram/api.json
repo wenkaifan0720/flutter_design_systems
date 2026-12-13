@@ -1,0 +1,9 @@
+{
+  "widget": "HologramLink",
+  "parameters": {
+    "child": "The words.",
+    "onPressed": "Called on a tap or Enter; null turns the link off.",
+    "semanticLabel": "What a screen reader says in place of the words.",
+    "style": "Overrides, over `HologramThemeData.linkStyle`."
+  }
+}

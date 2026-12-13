@@ -1,0 +1,11 @@
+{
+  "widget": "showHologramDialog",
+  "parameters": {
+    "context": "Where it opens.",
+    "builder": "Builds the dialog: usually a `HologramDialog` with a title, content and actions, the main one last.",
+    "isAlert": "Whether it asks for a decision: no dismissal by a tap outside, and a screen reader hears it as an alert.",
+    "barrierDismissible": "Whether a tap outside closes it.",
+    "semanticLabel": "What a screen reader calls it."
+  },
+  "keyboardNote": "Focus moves into the dialog and stays there; Escape closes it and returns focus to the key that opened it."
+}

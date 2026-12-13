@@ -1,0 +1,10 @@
+{
+  "widget": "HologramNavigationBar",
+  "parameters": {
+    "destinations": "The places: `HologramDestination`s, each a glyph and a name.",
+    "selectedIndex": "The current place.",
+    "onDestinationSelected": "Called with the place chosen.",
+    "style": "Overrides, over `HologramThemeData.navigationStyle`."
+  },
+  "keyboardNote": "`HologramScaffold` shows its places as this bar on a phone, a rail on a tablet and a sidebar on a desktop."
+}

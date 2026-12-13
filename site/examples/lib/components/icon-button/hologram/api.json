@@ -1,0 +1,11 @@
+{
+  "widget": "HologramIconButton",
+  "parameters": {
+    "icon": "The glyph.",
+    "semanticLabel": "What the button does, for a screen reader.",
+    "onPressed": "Called on a tap; null turns it off.",
+    "selected": "Whether a toggle is on; null when it is not a toggle.",
+    "outlined": "Whether it shows a control's edge at rest.",
+    "style": "Overrides, over `HologramThemeData.iconButtonStyle`."
+  }
+}
