@@ -163,6 +163,41 @@ void main() {
       expect(sizes, hasLength(1));
       expect(sizes.single, greaterThan(10));
     });
+
+    testWidgets('on a wide window the places stand together, centred', (
+      tester,
+    ) async {
+      await pumpHost(
+        tester,
+        _wide(
+          width: 780,
+          HologramNavigationBar(
+            destinations: _places,
+            selectedIndex: 0,
+            onDestinationSelected: (_) {},
+          ),
+        ),
+      );
+      final rects = [
+        for (final d in _places)
+          tester.getRect(
+            find
+                .ancestor(
+                  of: find.text(d.label),
+                  matching: find.byType(Expanded),
+                )
+                .first,
+          ),
+      ];
+      for (final r in rects) {
+        expect(r.width, lessThanOrEqualTo(168));
+      }
+      final bar = tester.getRect(find.byType(HologramNavigationBar));
+      expect(
+        (rects.first.left - bar.left) - (bar.right - rects.last.right),
+        moreOrLessEquals(0, epsilon: 1),
+      );
+    });
   });
 
   testWidgets('the rail stacks; extended, it is rows under a header', (
@@ -359,6 +394,14 @@ void main() {
         expect(find.text(shown), findsOneWidget);
       }
       expect(find.text('3'), findsNothing);
+      // A key stands as tall as the controls beside it.
+      final key = find
+          .ancestor(of: find.text('7'), matching: find.byType(HologramSurface))
+          .first;
+      expect(
+        tester.getSize(key).height,
+        HologramThemeData.night().controlHeight,
+      );
       await tester.tap(find.text('7'));
       expect(page, 6);
       await tester.tap(find.bySemanticsLabel('Next page'));
@@ -385,6 +428,25 @@ void main() {
       expect(find.text('6'), findsOneWidget);
       expect(find.text('5'), findsNothing);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('narrower, at large text, the steps and the page alone', (
+      tester,
+    ) async {
+      await pumpHost(
+        tester,
+        _wide(
+          width: 342,
+          HologramPagination(page: 0, pageCount: 3, onPageChanged: (_) {}),
+        ),
+        textScale: 2,
+      );
+      expect(find.text('1'), findsOneWidget);
+      expect(find.text('2'), findsNothing);
+      // One line: the steps stand level with the page.
+      final back = tester.getCenter(find.bySemanticsLabel('Previous page'));
+      final on = tester.getCenter(find.bySemanticsLabel('Next page'));
+      expect(back.dy, moreOrLessEquals(on.dy));
     });
 
     testWidgets('no way back from the first page; off without a callback', (

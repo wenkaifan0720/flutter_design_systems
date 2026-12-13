@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -134,7 +136,11 @@ class _PageKey extends StatelessWidget {
     final ink = off
         ? c.inkFaint
         : (look.foregroundColor ?? (current ? c.ink : c.inkMuted));
-    final side = MediaQuery.textScalerOf(context).scale(36);
+    // A key as tall as the controls beside it; larger text, larger.
+    final side = math.max(
+      theme.controlHeight,
+      MediaQuery.textScalerOf(context).scale(36),
+    );
     return HologramSurface(
       kind: HologramSurfaceKind.segment,
       states: lit,
@@ -192,7 +198,12 @@ class HologramPagination extends StatelessWidget {
     final words = theme.textTheme.label.merge(
       RawStyleOf(layers, const {}).textStyle,
     );
-    final key = MediaQuery.textScalerOf(context).scale(36) + 4;
+    final key =
+        math.max(
+          theme.controlHeight,
+          MediaQuery.textScalerOf(context).scale(36),
+        ) +
+        4;
     return LayoutBuilder(
       builder: (context, box) => RawPagination(
         page: page,
@@ -200,9 +211,18 @@ class HologramPagination extends StatelessWidget {
         onChanged: onPageChanged,
         semanticLabel: semanticLabel,
         mouseCursor: hologramCursor(layers),
-        // Nine keys where they fit; else the current page alone between the
-        // ends.
-        window: RawPageWindow(siblings: box.maxWidth >= 9 * key ? 1 : 0),
+        // Nine keys where they fit; else seven, the current page alone
+        // between the first and the last; else three, the current page
+        // alone between the steps. Never a second line.
+        window: box.maxWidth >= 9 * key
+            ? const RawPageWindow()
+            : box.maxWidth >= 7 * key
+            ? const RawPageWindow(siblings: 0)
+            : const RawPageWindow(
+                siblings: 0,
+                boundaries: 0,
+                shape: RawPageWindowShape.compact,
+              ),
         itemBuilder: (context, d) => d.item.isGap
             ? SizedBox(
                 width: 24,
@@ -449,6 +469,8 @@ class HologramPageDots extends StatelessWidget {
             height: 6,
             // A point of light, lit through: the shown page's at full
             // strength, the others dim, a hover or press bringing one up.
+            // By day a dim plane is the room's own colour, so the others
+            // keep their rim.
             child: HologramSurface(
               kind: HologramSurfaceKind.knob,
               color: look.sideColor,
@@ -466,7 +488,7 @@ class HologramPageDots extends StatelessWidget {
                           : states.contains(WidgetState.hovered)
                           ? 0.5
                           : 0.28,
-                      edge: 0.0,
+                      edge: theme.colors.isNight ? 0.0 : 0.6,
                       bloom: 0.0,
                     ),
               states: {...states, if (on) WidgetState.selected},
