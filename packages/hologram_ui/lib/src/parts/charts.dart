@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/colors.dart';
+import '../theme/oklch.dart';
 import '../theme/theme.dart';
 import 'light_paint.dart';
 
@@ -131,49 +132,78 @@ Widget _words(
 /// A light swatch: a short line of a series' light, as the legend shows
 /// it.
 class _Swatch extends StatelessWidget {
-  const _Swatch(this.color);
+  const _Swatch(this.color, {this.dot = false});
 
   final Color color;
+
+  /// A dot, for a series of points, in place of the line.
+  final bool dot;
 
   @override
   Widget build(BuildContext context) => SizedBox(
     width: 16,
     height: 10,
     child: HologramLightPaint(
-      painter: (canvas, rect, pen) => pen.line(
-        canvas,
-        Path()
-          ..moveTo(rect.left + 2, rect.center.dy)
-          ..lineTo(rect.right - 2, rect.center.dy),
-        color,
-        width: 2.5,
-      ),
+      painter: (canvas, rect, pen) => dot
+          ? pen.dot(canvas, rect.center, color, radius: 3.5)
+          : pen.line(
+              canvas,
+              Path()
+                ..moveTo(rect.left + 2, rect.center.dy)
+                ..lineTo(rect.right - 2, rect.center.dy),
+              color,
+              width: 2.5,
+            ),
     ),
   );
 }
 
 class _Legend extends StatelessWidget {
-  const _Legend(this.entries, this.style);
+  const _Legend(
+    this.entries,
+    this.style, {
+    this.dots = false,
+    this.column = false,
+  });
 
   final List<(String label, Color color)> entries;
   final TextStyle style;
+  final bool dots;
+
+  /// One entry under another, in place of a flowing line.
+  final bool column;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: math.max(16, 1.4 * MediaQuery.textScalerOf(context).scale(12)),
-    runSpacing: 6,
-    children: [
+  Widget build(BuildContext context) {
+    final items = [
       for (final (label, color) in entries)
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _Swatch(color),
+            _Swatch(color, dot: dots),
             const SizedBox(width: 6),
             Flexible(child: Text(label, style: style)),
           ],
         ),
-    ],
-  );
+    ];
+    if (column) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (i, item) in items.indexed) ...[
+            if (i > 0) const SizedBox(height: 8),
+            item,
+          ],
+        ],
+      );
+    }
+    return Wrap(
+      spacing: math.max(16, 1.4 * MediaQuery.textScalerOf(context).scale(12)),
+      runSpacing: 6,
+      children: items,
+    );
+  }
 }
 
 /// The picked point's words on a small raised pane of light over the plot.
@@ -288,9 +318,17 @@ HologramLight _heatLight(
       bloom: light.bloom * const [0.5, 0.8, 1.1, 1.5][i],
     );
   }
+  // By day the steps deepen from a pale film to a deep body of the light,
+  // so the least and the most stand apart from the page (3:1 and more).
+  final (_, chroma, hue) = hologramOklchOf(color);
   return light.copyWith(
-    ink: math.max(light.ink, const [0.1, 0.35, 0.65, 1.0][i]),
-    edge: light.edge * edge,
+    core: hologramOklch(
+      const [0.93, 0.85, 0.75, 0.64][i],
+      (chroma - 0.005).clamp(0.02, 0.13),
+      hue,
+    ),
+    ink: math.max(light.ink, const [0.55, 0.8, 1.0, 1.0][i]),
+    edge: math.max(light.edge, 0.8) * edge,
     bloom: light.bloom * const [0.5, 0.8, 1.1, 1.4][i],
   );
 }
@@ -375,20 +413,8 @@ class _Plot extends StatelessWidget {
         child: ExcludeSemantics(
           child: SizedBox(
             height: height,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: HologramLightPaint(
-                    painter: (canvas, rect, pen) => pen.emitter(
-                      canvas,
-                      Offset(rect.left, rect.bottom - 18),
-                      Offset(rect.right, rect.bottom - 18),
-                      c.light,
-                    ),
-                  ),
-                ),
-                Center(child: Text(words, style: axis)),
-              ],
+            child: Center(
+              child: Text(words, textAlign: TextAlign.center, style: axis),
             ),
           ),
         ),
@@ -479,9 +505,11 @@ class _Plot extends StatelessWidget {
           ),
           if (series.length > 1) ...[
             const SizedBox(height: 10),
-            _Legend([
-              for (final (i, s) in series.indexed) (s.label, inks[i]),
-            ], axis),
+            _Legend(
+              [for (final (i, s) in series.indexed) (s.label, inks[i])],
+              axis,
+              dots: mark == _Mark.scatter,
+            ),
           ],
         ],
       ),
@@ -518,6 +546,8 @@ class _Plot extends StatelessWidget {
 
     final children = <Widget>[];
     final stubs = <(Rect, Color)>[];
+    // Where the marks stand, for the readout to keep off them.
+    final bars = <(Rect, bool)>[];
 
     // Bars: each a column of the indicator's light, risen from the axis (a
     // negative one hangs from it, projected downward).
@@ -555,6 +585,7 @@ class _Plot extends StatelessWidget {
             rect = Rect.fromLTWH(at, math.min(end, zero), each, length);
           }
           final lit = picked(si, i);
+          bars.add((rect, lit));
           children.add(
             Positioned.fromRect(
               rect: rect,
@@ -631,6 +662,7 @@ class _Plot extends StatelessWidget {
           cap: StrokeCap.butt,
         );
       }
+      final dots = <(Offset, Color, bool, int)>[];
       final spaced =
           d.series.isEmpty ||
           d.series.first.points.length < 2 ||
@@ -689,15 +721,23 @@ class _Plot extends StatelessWidget {
               (i == 0 || s.points[i - 1].y == null) &&
               (i == s.points.length - 1 || s.points[i + 1].y == null);
           if (hot || mark == _Mark.scatter || spaced || lone) {
-            pen.dot(
-              canvas,
-              at,
-              ink,
-              radius: mark == _Mark.scatter ? 3.5 : 2.6,
-              hot: hot,
-            );
+            dots.add((at, ink, hot, si));
           }
         }
+      }
+      // The dots over every line, the picked ones over the rest and the
+      // picked series' over the others', so no line hides a reading.
+      int rank((Offset, Color, bool, int) e) =>
+          !e.$3 ? 0 : (e.$4 == active?.series ? 2 : 1);
+      dots.sort((a, b) => rank(a).compareTo(rank(b)));
+      for (final (at, ink, hot, _) in dots) {
+        pen.dot(
+          canvas,
+          at,
+          ink,
+          radius: mark == _Mark.scatter ? 3.5 : 2.6,
+          hot: hot,
+        );
       }
     }
 
@@ -811,7 +851,7 @@ class _Plot extends StatelessWidget {
       }
     }
 
-    // The picked reading on a pane at the far side of the plot from it.
+    // The picked reading on a pane beside it, off the other marks.
     final where =
         d.activePosition ?? (active == null ? null : d.positionOf(active));
     if (active != null && where != null) {
@@ -848,12 +888,66 @@ class _Plot extends StatelessWidget {
         ];
       }
       if (lines.isNotEmpty || title.isNotEmpty) {
-        final onLeft = where.dx < plot.center.dx;
+        final t = theme.textTheme;
+        final caption = t.caption.copyWith(
+          fontFeatures: const [FontFeature.tabularFigures()],
+        );
+        final head = title.isEmpty
+            ? Size.zero
+            : _measure(context, title, t.labelSmall);
+        var width = head.width;
+        var height = head.height;
+        for (final (label, color) in lines) {
+          final m = _measure(context, label, caption);
+          width = math.max(width, m.width + (color == null ? 0 : 20));
+          height += m.height;
+        }
+        final box = Size(width + 22, height + 14);
+        // The marks it should not cover, as points along them; the picked
+        // ones it must not.
+        final marks = <Offset>[];
+        final held = <Offset>[];
+        for (final (r, lit) in bars) {
+          for (var y = r.top; y <= r.bottom; y += 6) {
+            for (var x = r.left; x <= r.right; x += 6) {
+              (lit ? held : marks).add(Offset(x, y));
+            }
+          }
+        }
+        if (mark != _Mark.bar) {
+          for (final (si, s) in d.series.indexed) {
+            Offset? last;
+            for (final (i, pt) in s.points.indexed) {
+              final y = pt.y;
+              if (y == null) {
+                last = null;
+                continue;
+              }
+              final q = Offset(d.x.map(pt.x), d.y.map(y));
+              (picked(si, i) ? held : marks).add(q);
+              if (last != null && mark != _Mark.scatter) {
+                final n = ((q - last).distance / 4).ceil();
+                for (var k = 1; k < n; k++) {
+                  marks.add(Offset.lerp(last, q, k / n)!);
+                }
+              }
+              last = q;
+            }
+          }
+        }
+        final spot = _readoutSpot(
+          box: box,
+          pick: where,
+          plot: plot,
+          chart: d.size,
+          alongY: horizontal,
+          marks: marks,
+          held: held,
+        );
         children.add(
           Positioned(
-            top: plot.top,
-            left: onLeft ? null : plot.left + 6,
-            right: onLeft ? d.size.width - plot.right + 6 : null,
+            left: spot.dx,
+            top: spot.dy,
             child: _Readout(title, lines),
           ),
         );
@@ -861,6 +955,88 @@ class _Plot extends StatelessWidget {
     }
     return Stack(clipBehavior: Clip.none, children: children);
   }
+}
+
+// Where a readout of [box] stands: beside the picked reading at [pick], on
+// the side and at the height where it covers the fewest [marks] (points
+// along every line and over every bar) and none of [held] (the picked
+// marks), the nearest such place to the pick. Beside it means across the
+// reading's beam: left or right of it, over or under it, or over the plot;
+// above or below a bar laid as a row ([alongY]).
+Offset _readoutSpot({
+  required Size box,
+  required Offset pick,
+  required Rect plot,
+  required Size chart,
+  required bool alongY,
+  required List<Offset> marks,
+  required List<Offset> held,
+}) {
+  const near = 10.0;
+  double fit(double v, double lo, double hi) =>
+      hi < lo ? lo : v.clamp(lo, hi).toDouble();
+  // Each place it may stand, with what standing there costs before the
+  // marks it covers.
+  final spots = <(Offset, double)>[];
+  if (alongY) {
+    for (final y in [pick.dy + near, pick.dy - near - box.height]) {
+      final top = fit(y, 0, chart.height - box.height);
+      for (var x = plot.left; x <= plot.right - box.width + 0.5; x += 4) {
+        spots.add((Offset(x, top), 0));
+      }
+      spots.add((
+        Offset(fit(pick.dx - box.width / 2, 0, chart.width - box.width), top),
+        0,
+      ));
+    }
+  } else {
+    // Off the scale's figures: inside the plot's width where it fits.
+    final within = box.width <= plot.width;
+    final lo = within ? plot.left : 0.0;
+    final hi = within ? plot.right - box.width : chart.width - box.width;
+    for (final x in [pick.dx + near, pick.dx - near - box.width]) {
+      final left = fit(x, lo, hi);
+      for (var y = plot.top; y <= plot.bottom - box.height + 0.5; y += 4) {
+        spots.add((Offset(left, y), 0));
+      }
+      spots.add((Offset(left, fit(plot.top, 0, chart.height - box.height)), 0));
+    }
+    // Over the reading, or under it.
+    final left = fit(pick.dx - box.width / 2, lo, hi);
+    spots
+      ..add((
+        Offset(
+          left,
+          fit(pick.dy - near - box.height, 0, chart.height - box.height),
+        ),
+        0,
+      ))
+      ..add((Offset(left, fit(pick.dy + near, 0, plot.bottom - box.height)), 0))
+      // Over the plot, clear of every mark: where bars stand close, the
+      // one place that covers none, at a small cost so a free place inside
+      // comes first.
+      ..add((Offset(left, plot.top - box.height - 4), 3));
+  }
+  Offset? best;
+  var bestCost = double.infinity;
+  var bestDistance = double.infinity;
+  for (final (at, base) in spots) {
+    final r = (at & box).inflate(3);
+    var cost = base;
+    for (final q in held) {
+      if (r.contains(q)) cost += 1000;
+    }
+    for (final q in marks) {
+      if (r.contains(q)) cost += 1;
+    }
+    final distance = (r.center - pick).distance;
+    if (cost < bestCost || (cost == bestCost && distance < bestDistance)) {
+      best = at;
+      bestCost = cost;
+      bestDistance = distance;
+    }
+  }
+  return best ?? plot.topLeft;
 }
 
 abstract class _SeriesChart extends StatelessWidget {
@@ -1195,7 +1371,8 @@ class HologramSparkline extends StatelessWidget {
   /// Its width.
   final double width;
 
-  /// Its height.
+  /// Its height at the reader's usual text size; larger text grows it, as
+  /// it grows the words beside it.
   final double height;
 
   /// Its light; the theme's when null.
@@ -1214,7 +1391,7 @@ class HologramSparkline extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final picture = SizedBox(
       width: width,
-      height: height,
+      height: height * _grown(context),
       child: HologramLightPaint(
         painter: (canvas, rect, pen) {
           if (values.isEmpty) return;
@@ -1275,6 +1452,11 @@ class HologramSparkline extends StatelessWidget {
   }
 }
 
+// How much larger the reader's text is than its usual size, up to twice: a
+// ring and a sparkline grow by it with the words they stand among.
+double _grown(BuildContext context) =>
+    (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 2.0);
+
 // An annular sector of a ring centred on [c], from radius [inner] to
 // [outer], over [sweep] radians from [start].
 Path _sector(Offset c, double inner, double outer, double start, double sweep) {
@@ -1288,8 +1470,9 @@ Path _sector(Offset c, double inner, double outer, double start, double sweep) {
 
 /// A donut chart: a ring of planes of light, one for each share in its
 /// colour, parted by thin gaps, the total (or the picked share) in its
-/// middle, the shares listed under it. The picked share lights as a hovered
-/// control does; picked by the keys, its edge burns.
+/// middle, the shares listed beside it (under it where the room is
+/// narrow). The picked share lights as a hovered control does; picked by the
+/// keys, its edge burns.
 ///
 /// ```dart
 /// HologramDonutChart(semanticLabel: 'Hours by project', slices: const [HologramChartSlice('Studio', 14), HologramChartSlice('Website', 9)])
@@ -1322,7 +1505,8 @@ class HologramDonutChart extends StatelessWidget {
   /// What it shows, said first by a screen reader.
   final String semanticLabel;
 
-  /// The ring's width and height.
+  /// The ring's width and height at the reader's usual text size; larger
+  /// text grows it, as it grows the words in its middle.
   final double size;
 
   /// The ring's thickness.
@@ -1343,7 +1527,8 @@ class HologramDonutChart extends StatelessWidget {
   /// What its middle says with nothing to show.
   final String? emptyLabel;
 
-  /// Whether the shares are listed under the ring.
+  /// Whether the shares are listed: beside the ring where the room holds
+  /// them, under it where it does not.
   final bool legend;
 
   /// Called when the picked share changes; null, none.
@@ -1373,6 +1558,7 @@ class HologramDonutChart extends StatelessWidget {
     ];
     String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
     final total = slices.fold<double>(0, (a, s) => a + math.max(0, s.value));
+    final size = this.size * _grown(context);
     final hole = ((size / 2 - thickness) / (size / 2)).clamp(0.0, 0.95);
 
     Widget middle(String figure, String? words, {Color? color}) => Column(
@@ -1486,8 +1672,10 @@ class HologramDonutChart extends StatelessWidget {
                       farY: centre.dy - outer,
                       fill: theme.isNight
                           ? (lit ? 0.46 : 0.3)
-                          : (lit ? 0.5 : 0.7),
-                      body: lit ? 0.9 : 0.55,
+                          : (lit ? 0.5 : 0.55),
+                      body: theme.isNight
+                          ? (lit ? 0.9 : 0.55)
+                          : (lit ? 1 : 0.3),
                       edge: lit ? 1 : 0.85,
                       bloom: lit ? 1.4 : 0.6,
                     );
@@ -1509,9 +1697,11 @@ class HologramDonutChart extends StatelessWidget {
                 },
               ),
             ),
+            // The words keep to the square inside the hole, a little in
+            // from the ring.
             Padding(
               padding: EdgeInsets.all(
-                math.max(0, d.size.shortestSide / 2 - d.holeRadius + 6),
+                math.max(0, d.size.shortestSide / 2 - d.holeRadius * 0.68),
               ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -1528,21 +1718,40 @@ class HologramDonutChart extends StatelessWidget {
       },
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox.square(dimension: size, child: ring),
-        if (legend) ...[
-          const SizedBox(height: 12),
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: math.max(size * 1.6, 240)),
-            child: _Legend([
-              for (final (i, s) in slices.indexed) (s.label, inks[i]),
-            ], axis),
-          ),
-        ],
-      ],
+    final ringBox = SizedBox.square(dimension: size, child: ring);
+    if (!legend) return ringBox;
+    final entries = [for (final (i, s) in slices.indexed) (s.label, inks[i])];
+    // The shares listed beside the ring where the room holds them, under it
+    // where it does not.
+    final widest = slices.fold<double>(
+      0,
+      (w, s) => math.max(w, _measure(context, s.label, axis).width),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth >= size + 24 + 22 + widest) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ringBox,
+              const SizedBox(width: 24),
+              Flexible(child: _Legend(entries, axis, column: true)),
+            ],
+          );
+        }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ringBox,
+            const SizedBox(height: 12),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: math.max(size * 1.6, 240)),
+              child: _Legend(entries, axis),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -1602,7 +1811,8 @@ class HologramGauge extends StatelessWidget {
   /// The best value: its band is the good one.
   final double? optimum;
 
-  /// Its width.
+  /// Its width at the reader's usual text size; larger text grows it, as it
+  /// grows the words in its middle.
   final double size;
 
   /// The arc's thickness.
@@ -1666,8 +1876,8 @@ class HologramGauge extends StatelessWidget {
           value.height + name.height,
         );
         final size = math.max(
-          this.size,
-          2 * (words.center(Offset.zero).distance + thickness + 3),
+          this.size * _grown(context),
+          2 * (words.center(Offset.zero).distance + thickness + 10),
         );
         // A 270° arc is about 0.85 of its width tall.
         return SizedBox(
@@ -1734,9 +1944,8 @@ class HologramGauge extends StatelessWidget {
                         Path()
                           ..moveTo(from.dx, from.dy)
                           ..lineTo(to.dx, to.dy),
-                        c.inkMuted,
-                        width: 1.25,
-                        strength: 0.9,
+                        c.light,
+                        width: 1.5,
                         cap: StrokeCap.butt,
                       );
                     }
@@ -2124,7 +2333,9 @@ class HologramStat extends StatelessWidget {
             RawStatSentiment.negative => HologramTone.danger,
             RawStatSentiment.neutral => null,
           };
-          final moved = d.signedChange;
+          // The arrow says which way; the change stays whole in its own
+          // direction, whatever the words round it.
+          final moved = d.change == null ? null : '\u2068${d.change}\u2069';
           final arrow = switch (d.trend) {
             RawStatTrend.up => '↑',
             RawStatTrend.down => '↓',
