@@ -614,8 +614,8 @@ class PolariscopeChip extends StatelessWidget {
         final ink = off ? c.annealedInk : (printed ? c.onKey : c.ink);
         // The space above and below the words grows with them, so large
         // text keeps clear of the moulded rim (at 200%, descenders met it).
-        final v =
-            4 * (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 2.0);
+        final grow = MediaQuery.textScalerOf(context).scale(14) / 14;
+        final v = 4 * grow.clamp(1.0, 2.0);
         Widget face = Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             12,
