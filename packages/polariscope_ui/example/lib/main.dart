@@ -4,6 +4,7 @@ import 'package:polariscope_ui/polariscope_ui.dart';
 import 'sheets/charts.dart';
 import 'sheets/feedback.dart';
 import 'sheets/gate.dart';
+import 'sheets/gate_m2.dart';
 import 'sheets/langs.dart';
 import 'sheets/material.dart';
 import 'sheets/navigation.dart';
@@ -76,6 +77,8 @@ class _GalleryState extends State<Gallery> {
           ? const StintToday()
           : _sheet == 'gate'
           ? const GateSheet()
+          : _sheet == 'gate-m2'
+          ? const GateM2Sheet()
           : Column(
               children: [
                 Padding(
