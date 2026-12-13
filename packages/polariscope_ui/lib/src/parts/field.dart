@@ -484,11 +484,12 @@ class PolariscopeMenuSurface extends StatelessWidget {
     );
     final a = animation;
     if (a != null) {
-      plate = ScaleTransition(
-        scale: a.drive(Tween(begin: 0.96, end: 1)),
-        alignment: Directionality.of(context) == TextDirection.rtl
-            ? Alignment.topRight
-            : Alignment.topLeft,
+      // It drops from its anchor rather than growing: text under a changing
+      // scale is drawn at a new size every frame.
+      plate = SlideTransition(
+        position: a.drive(
+          Tween(begin: const Offset(0, -0.03), end: Offset.zero),
+        ),
         child: plate,
       );
     }

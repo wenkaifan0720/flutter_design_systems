@@ -126,7 +126,11 @@ abstract final class PolariscopeMaterial {
             const Rect.fromLTWH(0, 0, 8, 8),
             PolariscopePaint.forShader(shader)..color = const Color(0x80000000),
           );
-        final paragraphs = _warmPlainDraws(canvas);
+        final paragraphs = _warmPlainDraws(
+          canvas,
+          const Color(0xFF808080),
+          text: true,
+        );
         final picture = recorder.endRecording();
         final image = picture.toImageSync(16, 16);
         // Skwasm rasterises an image only when something reads it; this runs
@@ -153,8 +157,12 @@ abstract final class PolariscopeMaterial {
 /// (icons and their halos) and filled and stroked text (labels, halos). On the
 /// web each is a program that otherwise compiles on the first frame that
 /// needs it, half a second on a cold phone, which may be under a touch.
-List<ui.Paragraph> _warmPlainDraws(Canvas canvas) {
-  final fill = Paint()..color = const Color(0x80808080);
+List<ui.Paragraph> _warmPlainDraws(
+  Canvas canvas,
+  Color color, {
+  required bool text,
+}) {
+  final fill = Paint()..color = color;
   final stroke = Paint()
     ..color = const Color(0x80808080)
     ..style = PaintingStyle.stroke
@@ -171,7 +179,7 @@ List<ui.Paragraph> _warmPlainDraws(Canvas canvas) {
       ..save()
       ..scale(scale);
     for (final alpha in const [0x80, 0xFF]) {
-      fill.color = Color.fromARGB(alpha, 128, 128, 128);
+      fill.color = color.withAlpha(alpha);
       stroke.color = fill.color;
       canvas
         ..drawRect(const Rect.fromLTWH(0, 0, 4, 4), fill)
@@ -188,13 +196,14 @@ List<ui.Paragraph> _warmPlainDraws(Canvas canvas) {
     ..drawPath(
       icon,
       Paint()
-        ..color = const Color(0x80808080)
+        ..color = color.withAlpha(0x80)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.75
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
   final paragraphs = <ui.Paragraph>[];
+  if (!text) return paragraphs;
   for (final foreground in [fill, stroke..strokeJoin = StrokeJoin.round]) {
     final builder = ui.ParagraphBuilder(ui.ParagraphStyle(fontSize: 12))
       ..pushStyle(ui.TextStyle(foreground: foreground))
@@ -206,6 +215,16 @@ List<ui.Paragraph> _warmPlainDraws(Canvas canvas) {
   }
   return paragraphs;
 }
+
+/// Draws, once, the renderer's plain programs on the screen itself, in
+/// [ground] over [ground], so nothing shows.
+///
+/// The off-screen warm-up builds the programs; on the web the screen needs a
+/// pipeline of its own for each as well, which a cold phone otherwise builds
+/// under the first touch that needs it (a switch's moving pin, a barrier).
+/// [PolariscopeHost] calls it on its first paint.
+void warmPlainDrawsOnScreen(Canvas canvas, Color ground) =>
+    _warmPlainDraws(canvas, ground, text: false);
 
 /// The one paint every part draws its material with.
 abstract final class PolariscopePaint {

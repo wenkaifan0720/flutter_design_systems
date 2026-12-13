@@ -56,11 +56,14 @@ class PolariscopeHost extends StatelessWidget {
       data: data,
       child: ColoredBox(
         color: data.colors.stage,
-        child: DefaultTextStyle(
-          style: data.textTheme.body,
-          child: IconTheme(
-            data: IconThemeData(color: data.colors.ink, size: 20),
-            child: PolariscopeToaster(child: child),
+        child: _ScreenWarmUp(
+          ground: data.colors.stage,
+          child: DefaultTextStyle(
+            style: data.textTheme.body,
+            child: IconTheme(
+              data: IconThemeData(color: data.colors.ink, size: 20),
+              child: PolariscopeToaster(child: child),
+            ),
           ),
         ),
       ),
@@ -351,6 +354,46 @@ class PolariscopePageRoute<T> extends PageRoute<T> {
         child: child,
       ),
     );
+  }
+}
+
+/// Draws the renderer's plain programs on the screen once, on the web, in
+/// the stage colour over the stage: see [warmPlainDrawsOnScreen].
+class _ScreenWarmUp extends SingleChildRenderObjectWidget {
+  const _ScreenWarmUp({required this.ground, super.child});
+
+  final Color ground;
+
+  @override
+  _RenderScreenWarmUp createRenderObject(BuildContext context) =>
+      _RenderScreenWarmUp(ground);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderScreenWarmUp renderObject,
+  ) => renderObject.ground = ground;
+}
+
+class _RenderScreenWarmUp extends RenderProxyBox {
+  _RenderScreenWarmUp(this.ground);
+
+  Color ground;
+
+  // Once for the app's run: the pipelines last as long as the page.
+  static bool _done = !kIsWeb;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (!_done) {
+      _done = true;
+      final canvas = context.canvas
+        ..save()
+        ..translate(offset.dx, offset.dy);
+      warmPlainDrawsOnScreen(canvas, ground);
+      canvas.restore();
+    }
+    super.paint(context, offset);
   }
 }
 

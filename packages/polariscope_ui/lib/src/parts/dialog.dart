@@ -130,9 +130,11 @@ Future<T?> showPolariscopeDialog<T>({
               padding: const EdgeInsets.all(24),
               child: reduce
                   ? Builder(builder: builder)
-                  : ScaleTransition(
-                      scale: details.animation.drive(
-                        Tween(begin: 0.96, end: 1),
+                  // It rises into place rather than growing: text under a
+                  // changing scale is drawn at a new size every frame.
+                  : SlideTransition(
+                      position: details.animation.drive(
+                        Tween(begin: const Offset(0, 0.04), end: Offset.zero),
                       ),
                       child: Builder(builder: builder),
                     ),
