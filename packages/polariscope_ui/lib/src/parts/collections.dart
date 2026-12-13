@@ -15,22 +15,20 @@ import 'inputs.dart';
 import 'kit.dart';
 
 /// A row's ground in a list the keyboard and the pointer move through: a
-/// tint while hovered or chosen, and a clear key across the row that takes
-/// the focus and the press, drawn only while one of them is on.
+/// tint while hovered, a print while chosen, and a clear key across the row
+/// that takes the focus and the press, drawn only while one of them is on.
 class _RowGround extends StatelessWidget {
   const _RowGround({
     required this.states,
     required this.selected,
     required this.child,
-    this.printed = false,
   });
 
   final Set<WidgetState> states;
-  final bool selected;
 
-  /// Whether a selected row is printed in the key ink, as a chosen list row
-  /// is, rather than tinted (a table's rows, chosen by their boxes).
-  final bool printed;
+  /// Whether the row is chosen: printed in the key ink, as every chosen
+  /// item is.
+  final bool selected;
   final Widget child;
 
   @override
@@ -42,11 +40,9 @@ class _RowGround extends StatelessWidget {
     final a = c.selection.a;
     // As a menu's rows: the keyboard's row is lit, more than a hovered one;
     // the plastic's stress at its corners marks it too.
-    final inked = selected && printed;
+    final inked = selected;
     final tint = inked
         ? null
-        : selected
-        ? c.selection.withValues(alpha: math.min(1, a * (focused ? 4 : 3)))
         : focused
         ? c.selection.withValues(alpha: a * 2.4)
         : hovered
@@ -420,7 +416,7 @@ class PolariscopeDataTable<R> extends StatelessWidget {
                     : AlignmentDirectional.centerStart,
                 child: DefaultTextStyle.merge(
                   style: theme.textTheme.body.copyWith(
-                    color: c.ink,
+                    color: controller.isSelected(row) ? c.onKey : c.ink,
                     fontFeatures: column.numeric
                         ? const [FontFeature.tabularFigures()]
                         : null,
@@ -439,6 +435,8 @@ class PolariscopeDataTable<R> extends StatelessWidget {
                       ? null
                       : Border(bottom: BorderSide(color: c.rule)),
                 ),
+                // A chosen row is printed, as every chosen item is; its
+                // box says so too.
                 child: _RowGround(
                   states: row.states,
                   selected: row.selected,
@@ -459,7 +457,11 @@ class PolariscopeDataTable<R> extends StatelessWidget {
                             ),
                           ),
                         ),
-                      Expanded(child: flexRow(cells)),
+                      Expanded(
+                        child: row.selected
+                            ? Relief(ground: c.key, child: flexRow(cells))
+                            : flexRow(cells),
+                      ),
                     ],
                   ),
                 ),
@@ -1299,7 +1301,6 @@ class PolariscopeTree<T extends Object> extends StatelessWidget {
         return _RowGround(
           states: item.states,
           selected: item.selected,
-          printed: true,
           child: printed ? Relief(ground: c.key, child: row) : row,
         );
       },

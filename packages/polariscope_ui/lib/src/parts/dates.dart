@@ -409,9 +409,7 @@ class _Day extends StatelessWidget {
                 pressed: pressed,
                 focused: focused,
                 core: 10,
-                child: printed
-                    ? SelectionPrint(radius: d / 2, inset: 0)
-                    : null,
+                child: printed ? SelectionPrint(radius: d / 2, inset: 0) : null,
               ),
             ),
           Text(
