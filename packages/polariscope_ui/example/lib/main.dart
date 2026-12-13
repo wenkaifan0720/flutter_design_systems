@@ -1,3 +1,4 @@
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
@@ -17,6 +18,14 @@ class Gallery extends StatefulWidget {
 }
 
 class _GalleryState extends State<Gallery> {
+  @override
+  void initState() {
+    super.initState();
+    // `slow` in the query runs every animation ten times slower, to shoot
+    // motion frame by frame.
+    if (_query.split('&').contains('slow')) timeDilation = 10;
+  }
+
   late Brightness _brightness = _query.contains('day')
       ? Brightness.light
       : Brightness.dark;

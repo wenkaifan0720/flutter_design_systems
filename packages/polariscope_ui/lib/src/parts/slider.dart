@@ -122,7 +122,13 @@ class _Track extends StatelessWidget {
                 pin: pin,
                 rtl: rtl,
                 fill: off ? c.annealedInk : c.key,
-                groove: off ? c.annealed : c.rule,
+                // By day the light field alone leaves the slot too faint:
+                // it is printed in soft ink.
+                groove: off
+                    ? c.annealed
+                    : c.isDay
+                    ? c.inkSoft.withValues(alpha: 0.7)
+                    : c.rule,
               ),
             ),
           ),

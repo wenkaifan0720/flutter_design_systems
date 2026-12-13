@@ -495,6 +495,12 @@ Path svgPath(String d) {
         path.close();
         x = sx;
         y = sy;
+        // A close takes no numbers: one after it would never be consumed.
+        if (i < tokens.length && !isCmd(tokens[i])) {
+          throw FormatException('A number after a close', d);
+        }
+      default:
+        throw FormatException('Not a path command: $cmd', d);
     }
     last = cmd.toUpperCase();
   }
