@@ -501,6 +501,7 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
                                         data: IconThemeData(
                                           color: ink,
                                           size: 22,
+                                          applyTextScaling: false,
                                         ),
                                         child: widget.destinations[i].icon,
                                       ),
@@ -594,9 +595,9 @@ class PolariscopeChip extends StatelessWidget {
         Widget face = Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             12,
-            0,
+            4,
             onDeleted == null ? 12 : 4,
-            0,
+            4,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -625,8 +626,9 @@ class PolariscopeChip extends StatelessWidget {
           ),
         );
         if (printed) face = Relief(ground: c.key, child: face);
-        return SizedBox(
-          height: 32,
+        // At least 32 tall; it grows with its label at large text.
+        return ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 32),
           child: Moulding(
             mould: Mould(
               ground: off ? c.annealed : groundOf(context),
@@ -636,13 +638,7 @@ class PolariscopeChip extends StatelessWidget {
             pressed: pressedIn(states),
             focused: focusedIn(states),
             enabled: !off,
-            child: Stack(
-              children: [
-                if (on && !off)
-                  const Positioned.fill(child: SelectionPrint(radius: 16)),
-                Center(widthFactor: 1, child: face),
-              ],
-            ),
+            child: on && !off ? PrintedFace(radius: 16, child: face) : face,
           ),
         );
       },
@@ -672,7 +668,11 @@ class _ChipDelete extends StatelessWidget {
         dimension: 24,
         child: Center(
           child: IconTheme.merge(
-            data: IconThemeData(color: color, size: 16),
+            data: IconThemeData(
+              color: color,
+              size: 16,
+              applyTextScaling: false,
+            ),
             child: theme.glyphs.build(context, RawGlyph.close),
           ),
         ),

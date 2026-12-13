@@ -198,7 +198,7 @@ class PolariscopeFloatingActionButton extends StatelessWidget {
       final words = label;
       final ink = off ? c.annealedInk : c.onKey;
       Widget face = IconTheme.merge(
-        data: IconThemeData(color: ink, size: 24),
+        data: IconThemeData(color: ink, size: 24, applyTextScaling: false),
         child: words == null
             ? Center(child: icon)
             : Padding(

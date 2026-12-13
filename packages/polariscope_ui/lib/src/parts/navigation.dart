@@ -261,7 +261,11 @@ Widget _placeFace(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             IconTheme.merge(
-              data: IconThemeData(color: ink, size: 22),
+              data: IconThemeData(
+                color: ink,
+                size: 22,
+                applyTextScaling: false,
+              ),
               child: d.icon,
             ),
             const SizedBox(height: 3),
@@ -921,6 +925,7 @@ class PolariscopePagination extends StatelessWidget {
                       : PolariscopeIcons.chevronStart,
                   size: 18,
                   color: off ? c.inkFaint : c.ink,
+                  applyTextScaling: false,
                 ),
               ),
             ),
@@ -995,7 +1000,12 @@ class PolariscopeStepProgress extends StatelessWidget {
       hover: false,
       child: Center(
         child: i < current
-            ? PolariscopeIcon(PolariscopeIcons.check, size: 15, color: c.onKey)
+            ? PolariscopeIcon(
+                PolariscopeIcons.check,
+                size: 15,
+                color: c.onKey,
+                applyTextScaling: false,
+              )
             : i == current
             ? null
             : ReliefText(

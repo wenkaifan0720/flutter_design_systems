@@ -121,12 +121,7 @@ class PolariscopeListTile extends StatelessWidget {
         ),
       );
       if (!printed) return row;
-      return Stack(
-        children: [
-          const Positioned.fill(child: SelectionPrint(radius: 12)),
-          row,
-        ],
-      );
+      return PrintedFace(radius: 12, child: row);
     }
 
     final tap = onTap;

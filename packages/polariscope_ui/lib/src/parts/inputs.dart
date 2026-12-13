@@ -165,7 +165,11 @@ class PolariscopeCheckbox extends StatelessWidget {
           ),
         );
         return IconTheme.merge(
-          data: IconThemeData(color: off ? c.annealed : c.onKey, size: 14),
+          data: IconThemeData(
+            color: off ? c.annealed : c.onKey,
+            size: 14,
+            applyTextScaling: false,
+          ),
           child: _Labelled(
             control: box,
             label: label,

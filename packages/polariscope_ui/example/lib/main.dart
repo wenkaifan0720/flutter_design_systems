@@ -6,6 +6,7 @@ import 'sheets/feedback.dart';
 import 'sheets/forms.dart';
 import 'sheets/gate.dart';
 import 'sheets/gate_more.dart';
+import 'sheets/langs.dart';
 import 'sheets/lists.dart';
 import 'sheets/material.dart';
 import 'sheets/navigation.dart';
@@ -116,6 +117,7 @@ class _GalleryState extends State<Gallery> {
                     'overlays' => const OverlaysSheet(),
                     'feedback' => const FeedbackSheet(),
                     'charts' => const ChartsSheet(),
+                    'langs' => const LangsSheet(),
                     _ => const PartsSheet(),
                   },
                 ),

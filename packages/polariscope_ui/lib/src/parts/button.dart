@@ -266,7 +266,11 @@ class PolariscopeIconButton extends StatelessWidget {
       final ink = disabled ? c.annealedInk : (on ? c.onKey : c.ink);
       Widget glyph = Center(
         child: IconTheme.merge(
-          data: IconThemeData(color: ink, size: small ? 18 : 20),
+          data: IconThemeData(
+            color: ink,
+            size: small ? 18 : 20,
+            applyTextScaling: false,
+          ),
           child: icon,
         ),
       );
