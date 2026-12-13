@@ -21,7 +21,7 @@ enum HologramSurfaceKind {
   /// lit edge.
   control,
 
-  /// The screen's main action: the densest light, solid by day.
+  /// The screen's main action: the densest light, a vivid body by day.
   primary,
 
   /// No light at rest: a text button, a row, a menu item; light comes with
@@ -118,7 +118,8 @@ class HologramLight with Diagnosticable {
   /// The plane's light, 0 to 1.
   final double fill;
 
-  /// By day, the plane's solid ink, 0 to 1.
+  /// By day, the plane's vivid body over its film, 0 to 1: 0.5 and over is
+  /// dense light, with dark words on it.
   final double ink;
 
   /// The edge line's strength.
@@ -194,7 +195,7 @@ class HologramLight with Diagnosticable {
       u.merge(day ? role.selectedDay! : role.selected!);
     } else if (selected) {
       if (day) {
-        u.ink += isPrimary ? 0 : 0.12;
+        u.ink += isPrimary ? 0 : 0.3;
         u.fill += 0.08;
       } else {
         u.fill += isPrimary ? 0.02 : 0.11;
@@ -206,7 +207,7 @@ class HologramLight with Diagnosticable {
       // By day thin light washes out, so a hover lifts the film and the
       // edge further than by night.
       u.fill += day ? 0.14 : (isPrimary ? 0.025 : 0.035);
-      u.ink += day ? 0.1 : 0;
+      u.ink += day ? 0.12 : 0;
       u.edge = math.min(1.25, u.edge * (day ? 1.45 : 1.3) + (day ? 0.2 : 0.12));
       u.bloom = u.bloom * 1.6 + 0.12;
       u.bloomRadius *= 1.25;
@@ -214,7 +215,7 @@ class HologramLight with Diagnosticable {
     }
     if (pressed && !disabled) {
       if (day) {
-        u.ink += isPrimary ? 0.05 : 0.15;
+        u.ink += isPrimary ? 0.05 : 0.22;
       } else {
         u.fill += isPrimary ? 0.09 : 0.12;
       }
@@ -509,11 +510,11 @@ const Map<HologramSurfaceKind, _Role> _roles = {
       #rise: 1.0,
       #base: 0.5,
     },
-    {#fill: 0.78, #edge: 0.42, #bloom: 0.3},
+    {#fill: 0.8, #edge: 0.45, #bloom: 0.45},
   ),
   HologramSurfaceKind.control: _Role(
     {#fill: 0.065, #edge: 0.72, #bloom: 0.2, #radius: 10.0},
-    {#fill: 0.86, #edge: 0.95, #bloom: 0.25},
+    {#fill: 0.86, #edge: 0.95, #bloom: 0.4},
   ),
   HologramSurfaceKind.primary: _Role(
     {
@@ -525,7 +526,7 @@ const Map<HologramSurfaceKind, _Role> _roles = {
       #radius: 10.0,
       #rise: 0.9,
     },
-    {#fill: 0.0, #ink: 0.93, #edge: 0.4, #bloom: 0.55, #raster: 0.25},
+    {#fill: 0.0, #ink: 1.0, #edge: 0.75, #bloom: 0.8, #raster: 0.4},
   ),
   HologramSurfaceKind.quiet: _Role({
     #fill: 0.0,
@@ -537,7 +538,7 @@ const Map<HologramSurfaceKind, _Role> _roles = {
     {#fill: 0.0, #edge: 0.0, #bloom: 0.0, #radius: 8.0},
     {},
     {#fill: 0.15, #edge: 0.7, #bloom: 0.28},
-    {#fill: 0.75, #ink: 0.13, #edge: 0.6, #bloom: 0.2},
+    {#fill: 0.75, #ink: 0.35, #edge: 0.7, #bloom: 0.35},
   ),
   HologramSurfaceKind.tab: _Role(
     {
@@ -550,7 +551,7 @@ const Map<HologramSurfaceKind, _Role> _roles = {
     },
     {},
     {#fill: 0.11, #edge: 0.6, #bloom: 0.26},
-    {#fill: 0.7, #ink: 0.1, #edge: 0.7},
+    {#fill: 0.7, #ink: 0.3, #edge: 0.75, #bloom: 0.3},
   ),
   HologramSurfaceKind.chip: _Role(
     {
@@ -561,17 +562,17 @@ const Map<HologramSurfaceKind, _Role> _roles = {
       #radius: 999.0,
       #raster: 0.35,
     },
-    {#fill: 0.7, #ink: 0.08, #edge: 0.6, #bloom: 0.15},
+    {#fill: 0.75, #ink: 0.0, #edge: 0.65, #bloom: 0.3},
   ),
   HologramSurfaceKind.box: _Role(
     {#fill: 0.065, #edge: 0.72, #bloom: 0.3, #radius: 5.0},
-    {#fill: 0.86, #edge: 0.95, #bloom: 0.25},
+    {#fill: 0.86, #edge: 0.95, #bloom: 0.3},
     {#fill: 0.3, #edge: 1.0, #bloom: 0.5},
-    {#fill: 0.0, #ink: 0.93, #edge: 0.5, #bloom: 0.35},
+    {#fill: 0.0, #ink: 1.0, #edge: 0.9, #bloom: 0.7},
   ),
   HologramSurfaceKind.indicator: _Role(
     {#fill: 0.16, #edge: 0.7, #bloom: 0.3, #radius: 8.0, #raster: 0.35},
-    {#fill: 0.7, #ink: 0.13, #edge: 0.6, #bloom: 0.2},
+    {#fill: 0.7, #ink: 0.35, #edge: 0.7, #bloom: 0.35},
   ),
   HologramSurfaceKind.track: _Role(
     {
@@ -582,9 +583,9 @@ const Map<HologramSurfaceKind, _Role> _roles = {
       #radius: 999.0,
       #raster: 0.0,
     },
-    {#fill: 0.3, #ink: 0.12, #edge: 0.3},
+    {#fill: 0.5, #ink: 0.0, #edge: 0.55, #bloom: 0.15},
     {#fill: 0.2, #edge: 0.75, #bloom: 0.25, #bloomRadius: 4.0},
-    {#fill: 0.3, #ink: 0.55, #edge: 0.45},
+    {#fill: 0.3, #ink: 1.0, #edge: 0.7, #bloom: 0.55},
   ),
   HologramSurfaceKind.knob: _Role(
     {
@@ -597,9 +598,9 @@ const Map<HologramSurfaceKind, _Role> _roles = {
       #banding: 0.0,
       #rise: 0.0,
     },
-    {#fill: 0.0, #ink: 0.55, #edge: 0.5, #bloom: 0.2},
+    {#fill: 0.95, #ink: 0.0, #edge: 0.85, #bloom: 0.3},
     {#fill: 0.66, #edge: 1.0, #bloom: 0.8},
-    {#fill: 0.0, #ink: 1.0, #edge: 0.4, #bloom: 0.6},
+    {#fill: 1.0, #ink: 0.0, #edge: 0.95, #bloom: 0.75},
   ),
   HologramSurfaceKind.float: _Role(
     {
@@ -611,7 +612,7 @@ const Map<HologramSurfaceKind, _Role> _roles = {
       #rise: 0.9,
       #base: 0.55,
     },
-    {#fill: 0.92, #edge: 0.6, #bloom: 0.45},
+    {#fill: 0.92, #edge: 0.65, #bloom: 0.6},
   ),
   HologramSurfaceKind.sheet: _Role(
     {
@@ -623,7 +624,7 @@ const Map<HologramSurfaceKind, _Role> _roles = {
       #rise: 0.8,
       #sides: (top: 1.0, right: 0.55, bottom: 0.0, left: 0.55),
     },
-    {#fill: 0.94, #edge: 0.6, #bloom: 0.45},
+    {#fill: 0.94, #edge: 0.65, #bloom: 0.6},
   ),
   HologramSurfaceKind.bar: _Role(
     {
@@ -633,7 +634,7 @@ const Map<HologramSurfaceKind, _Role> _roles = {
       #radius: 0.0,
       #sides: (top: 1.0, right: 0.0, bottom: 0.0, left: 0.0),
     },
-    {#fill: 0.6, #edge: 0.4, #bloom: 0.15},
+    {#fill: 0.6, #edge: 0.45, #bloom: 0.3},
   ),
   HologramSurfaceKind.rail: _Role(
     {
@@ -644,6 +645,6 @@ const Map<HologramSurfaceKind, _Role> _roles = {
       #rise: 0.3,
       #sides: (top: 0.0, right: 1.0, bottom: 0.0, left: 0.0),
     },
-    {#fill: 0.5, #edge: 0.35, #bloom: 0.15},
+    {#fill: 0.5, #edge: 0.4, #bloom: 0.3},
   ),
 };
