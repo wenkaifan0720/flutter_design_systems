@@ -223,4 +223,63 @@ void main() {
     );
     expect(frame.width, lessThan(240));
   });
+
+  testWidgets(
+    'joined keys too wide for their row share it and wrap, never overflow',
+    (tester) async {
+      Size key(String label) => tester.getSize(
+        find
+            .ancestor(
+              of: find.text(label),
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is HologramSurface &&
+                    w.kind == HologramSurfaceKind.segment,
+              ),
+            )
+            .first,
+      );
+      await pumpHost(
+        tester,
+        SizedBox(
+          width: 300,
+          child: HologramSegmented<String>(
+            options: const [
+              HologramToggleOption(value: 'a', label: 'Low'),
+              HologramToggleOption(
+                value: 'b',
+                label: 'Ask the whole studio before it goes out',
+              ),
+              HologramToggleOption(value: 'c', label: 'High'),
+            ],
+            value: 'a',
+            semanticLabel: 'Priority',
+            onChanged: (_) {},
+          ),
+        ),
+        textScale: 2,
+      );
+      expect(tester.takeException(), isNull);
+      final frame = tester.getSize(
+        find
+            .byWidgetPredicate(
+              (w) =>
+                  w is HologramSurface && w.kind == HologramSurfaceKind.control,
+            )
+            .first,
+      );
+      expect(frame.width, lessThanOrEqualTo(300));
+      // The short keys keep their own width; the long one wraps its words.
+      expect(key('Low').width, lessThan(key('High').width + 1));
+      expect(key('Low').width, lessThan(100));
+      final long = key('Ask the whole studio before it goes out');
+      expect(long.height, greaterThan(key('Low').height - 1));
+      expect(
+        tester
+            .getSize(find.text('Ask the whole studio before it goes out'))
+            .height,
+        greaterThan(60),
+      );
+    },
+  );
 }
