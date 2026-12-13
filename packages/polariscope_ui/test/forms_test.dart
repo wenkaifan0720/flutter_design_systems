@@ -110,6 +110,34 @@ void main() {
       );
     });
 
+    testWidgets('a split button with an icon keeps its words at 200%', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          textScale: 2,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: PolariscopeSplitButton(
+              label: 'Export',
+              icon: const PolariscopeIcon(PolariscopeIcons.upload),
+              onPressed: () {},
+              actions: const [],
+            ),
+          ),
+        ),
+      );
+      final words = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.byType(PolariscopeSplitButton),
+          matching: find.byWidgetPredicate(
+            (w) => w is RichText && w.text.toPlainText() == 'Export',
+          ),
+        ),
+      );
+      expect(words.didExceedMaxLines, isFalse);
+    });
+
     testWidgets('a toggle group too wide for its box scrolls, words whole', (
       tester,
     ) async {

@@ -48,10 +48,12 @@ class _RowGround extends StatelessWidget {
     // does not mould the row on its own, as a list's rows: on a plate, the
     // plate takes the touch, and the words under the finger stay readable.
     final inked = selected;
+    // A heading that sorts is a key: its focus is the key's own tint plate,
+    // not a row's lit band laid under it as well.
     final tint = inked
         ? null
         : focused
-        ? c.selection.withValues(alpha: a * 2.4)
+        ? (isKey ? null : c.selection.withValues(alpha: a * 2.4))
         : hovered || (pressed && !isKey)
         ? c.selection.withValues(alpha: a * 1.4)
         : null;

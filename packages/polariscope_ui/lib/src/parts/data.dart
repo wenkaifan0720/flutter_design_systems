@@ -522,9 +522,14 @@ class PolariscopeAvatar extends StatelessWidget {
     } else if (letters != null) {
       // The letters are sized to the disc, as a picture would be: larger
       // text does not grow them past its rim (the label carries the name).
+      // They keep a fifth of the disc clear each side, so a group's disc
+      // lying over this one's edge leaves them whole.
       face = MediaQuery.withNoTextScaling(
         child: Padding(
-          padding: EdgeInsets.all(size * 0.12),
+          padding: EdgeInsets.symmetric(
+            horizontal: size * 0.21,
+            vertical: size * 0.12,
+          ),
           child: Center(
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -572,7 +577,7 @@ class PolariscopeAvatarGroup extends StatelessWidget {
     required this.children,
     this.max,
     this.size = 40,
-    this.overlap = 10,
+    this.overlap = 7,
     this.semanticLabel,
   });
 
@@ -585,7 +590,8 @@ class PolariscopeAvatarGroup extends StatelessWidget {
   /// Each disc's diameter.
   final double size;
 
-  /// How far each disc covers the next.
+  /// How far each disc covers the next: up to about a sixth of [size]
+  /// leaves the next disc's initials whole.
   final double overlap;
 
   /// What a screen reader hears for the group ("4 people").
