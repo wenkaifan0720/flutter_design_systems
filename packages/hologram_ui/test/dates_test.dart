@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hologram_ui/hologram_ui.dart';
 import 'package:hologram_ui/src/parts/light_paint.dart';
-import 'package:ui_core/ui_core.dart' show RawStyle;
 import 'package:ui_core_test/guidelines.dart';
 
 import 'support.dart';

@@ -60,9 +60,12 @@ class _PickersSheetState extends State<PickersSheet> {
     );
     String two(int n) => n.toString().padLeft(2, '0');
     final slides = [
-      (w('Focus this week', 'التركيز هذا الأسبوع'), ltr('14 h 20 m')),
+      (
+        w('Focus this week', 'التركيز هذا الأسبوع'),
+        w('14 h 20 m', '١٤ س ٢٠ د'),
+      ),
       (w('Longest streak', 'أطول سلسلة'), w('9 days', '٩ أيام')),
-      (w('Cards reviewed', 'البطاقات المراجعة'), ltr('312')),
+      (w('Cards reviewed', 'البطاقات المراجعة'), w('312', '٣١٢')),
     ];
     return SheetPage(
       children: [
@@ -308,7 +311,7 @@ class _PickersSheetState extends State<PickersSheet> {
                     max: 30,
                     step: 0.5,
                     semanticLabel: w('Room heat', 'حرارة الغرفة'),
-                    format: (v, words) => '${words.formatDecimal(v)}°',
+                    format: (v, words) => ltr('${words.formatDecimal(v)}°'),
                     onChanged: (v) => setState(() => _heat = v),
                   ),
                   const SizedBox(width: 12),

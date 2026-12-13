@@ -213,7 +213,7 @@ List<Widget> rowBStage(String part) {
         height: 300,
       ),
     ],
-    // A wheel: a press on a row turns it to the band.
+    // A wheel: a press on a row turns it to the band; a drag turns it.
     'wheel-picker' => [
       at(
         185,
@@ -257,7 +257,7 @@ List<Widget> rowBStage(String part) {
         height: 340,
       ),
     ],
-    // A ruler: a press on the scale moves the value there.
+    // A ruler: a drag moves the scale under the beam.
     'ruler-picker' => [
       at(
         185,

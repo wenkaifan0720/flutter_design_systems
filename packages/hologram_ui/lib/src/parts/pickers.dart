@@ -648,26 +648,17 @@ class HologramRulerPicker extends StatelessWidget {
                           child: IgnorePointer(
                             child: HologramLightPaint(
                               painter: (canvas, rect, pen) {
-                                // The beam: a hot line over the value, from
-                                // a small emitter mark at the top.
+                                // The beam: a hot line over the value, down
+                                // from under the field's rim to past the
+                                // long ticks.
                                 final x = rect.center.dx;
                                 pen.line(
                                   canvas,
                                   Path()
-                                    ..moveTo(x - 5, rect.top + 1)
-                                    ..lineTo(x + 5, rect.top + 1),
-                                  beam,
-                                  width: 2,
-                                  hot: true,
-                                  cap: StrokeCap.round,
-                                );
-                                pen.line(
-                                  canvas,
-                                  Path()
-                                    ..moveTo(x, rect.top + 1)
+                                    ..moveTo(x, rect.top + 4)
                                     ..lineTo(x, rect.top + 6 + 22),
                                   beam,
-                                  width: 2,
+                                  width: 2.5,
                                   hot: true,
                                   cap: StrokeCap.round,
                                 );
@@ -809,7 +800,7 @@ class HologramDialPicker extends StatelessWidget {
                         Path()..addArc(ring, dial.startAngle, dial.sweepAngle),
                         enabled ? c.light : c.inkFaint,
                         width: 3,
-                        strength: theme.isNight ? 0.3 : 0.45,
+                        strength: 0.3,
                         cap: StrokeCap.round,
                       );
                       final run = dial.valueAngle - dial.startAngle;
