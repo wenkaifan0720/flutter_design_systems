@@ -205,7 +205,7 @@ Future<void> _warmLens() async {
 
   final ground = record(
     (c) => c.drawRect(
-      const Rect.fromLTWH(0, 0, 512, 256),
+      const Rect.fromLTWH(0, 0, 1216, 528),
       Paint()..color = const Color(0xFF808080),
     ),
   );
@@ -223,49 +223,73 @@ Future<void> _warmLens() async {
   final ratio =
       ui.PlatformDispatcher.instance.implicitView?.devicePixelRatio ?? 1;
   final builder = ui.SceneBuilder()..addPicture(Offset.zero, ground);
-  var x = 8.0;
+  // The lens as RawMagnifier composes it, at [at], cut by [cut] (in the
+  // lens's own space) when given.
+  void lensAt(Offset at, double scale, int alpha, Rect? cut) {
+    // A lens follows the finger: its backdrop moves by fractions of a pixel.
+    final matrix = Matrix4.identity()
+      ..translateByDouble(2.5, 2.25, 0, 1)
+      ..scaleByDouble(apple ? 1 : 1.25, apple ? 1 : 1.25, 1, 1);
+    builder.pushTransform(
+      (Matrix4.identity()
+            ..translateByDouble(at.dx, at.dy, 0, 1)
+            ..scaleByDouble(scale, scale, 1, 1))
+          .storage,
+    );
+    if (cut != null) builder.pushClipRect(cut);
+    builder.pushClipPath(shape.getOuterPath(lens));
+    if (alpha < 255) builder.pushOpacity(alpha);
+    builder
+      ..pushBackdropFilter(
+        ui.ImageFilter.matrix(
+          matrix.storage,
+          filterQuality: FilterQuality.high,
+        ),
+      )
+      ..addPicture(Offset.zero, glass)
+      ..pop();
+    if (alpha < 255) builder.pop();
+    builder.pop();
+    if (alpha < 255) builder.pushOpacity(alpha);
+    builder
+      ..pushClipPath(
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(const Rect.fromLTWH(-64, -64, 256, 192))
+          ..addPath(shape.getInnerPath(lens), Offset.zero),
+      )
+      ..addPicture(Offset.zero, style)
+      ..pop();
+    if (alpha < 255) builder.pop();
+    if (cut != null) builder.pop();
+    builder.pop();
+  }
+
+  // Whole, and cut by the edge of a field or the screen on a side and on
+  // the top: a clip of four corners alike, and of corners that differ.
+  final cuts = <Rect?>[
+    null,
+    Rect.fromLTRB(size.width / 3, -64, 256, 192),
+    Rect.fromLTRB(-64, size.height / 3, 256, 192),
+  ];
+  // Each lens in a cell of its own, large enough for one at the device's
+  // ratio (a lens off the image would be culled, and build nothing).
+  var i = 0;
   for (final scale in {1.0, ratio}) {
     for (final alpha in const [255, 128]) {
-      final matrix = Matrix4.identity()
-        ..translateByDouble(2, 2, 0, 1)
-        ..scaleByDouble(apple ? 1 : 1.25, apple ? 1 : 1.25, 1, 1);
-      builder
-        ..pushTransform(
-          (Matrix4.identity()
-                ..translateByDouble(x, 8, 0, 1)
-                ..scaleByDouble(scale, scale, 1, 1))
-              .storage,
-        )
-        ..pushClipPath(shape.getOuterPath(lens));
-      if (alpha < 255) builder.pushOpacity(alpha);
-      builder
-        ..pushBackdropFilter(
-          ui.ImageFilter.matrix(
-            matrix.storage,
-            filterQuality: FilterQuality.high,
-          ),
-        )
-        ..addPicture(Offset.zero, glass)
-        ..pop();
-      if (alpha < 255) builder.pop();
-      builder.pop();
-      if (alpha < 255) builder.pushOpacity(alpha);
-      builder
-        ..pushClipPath(
-          Path()
-            ..fillType = PathFillType.evenOdd
-            ..addRect(const Rect.fromLTWH(-64, -64, 256, 192))
-            ..addPath(shape.getInnerPath(lens), Offset.zero),
-        )
-        ..addPicture(Offset.zero, style)
-        ..pop();
-      if (alpha < 255) builder.pop();
-      builder.pop();
-      x += 96 * scale;
+      for (final cut in cuts) {
+        lensAt(
+          Offset(8 + 300.0 * (i % 4), 8 + 170.0 * (i ~/ 4)),
+          scale,
+          alpha,
+          cut,
+        );
+        i++;
+      }
     }
   }
   final scene = builder.build();
-  final image = await scene.toImage(512, 256);
+  final image = await scene.toImage(1216, 528);
   await image.toByteData();
   image.dispose();
   scene.dispose();
