@@ -234,6 +234,18 @@ List<ui.Paragraph> _warmPlainDraws(
     canvas.drawParagraph(paragraph, Offset.zero);
     paragraphs.add(paragraph);
   }
+  // Words under a clip with four round corners (a printed chip's label):
+  // the renderer cuts glyphs with a program of its own.
+  canvas
+    ..save()
+    ..clipRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(0, 0, 8, 8),
+        const Radius.circular(3),
+      ),
+    )
+    ..drawParagraph(paragraphs.first, Offset.zero)
+    ..restore();
   return paragraphs;
 }
 

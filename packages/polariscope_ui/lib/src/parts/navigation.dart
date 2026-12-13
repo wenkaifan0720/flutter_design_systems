@@ -786,7 +786,9 @@ class PolariscopeBreadcrumb extends StatelessWidget {
                 builder: (context, states, _) => _Underlined(
                   label: crumb.label,
                   lit:
-                      states.contains(WidgetState.hovered) || focusedIn(states),
+                      states.contains(WidgetState.hovered) ||
+                      pressedIn(states) ||
+                      focusedIn(states),
                   style: theme.textTheme.body.copyWith(color: c.inkSoft),
                 ),
               ),
@@ -797,7 +799,8 @@ class PolariscopeBreadcrumb extends StatelessWidget {
   }
 }
 
-/// A link's words, underlined while the pointer or the keyboard is on it.
+/// A link's words, underlined while the pointer, a finger or the keyboard is
+/// on it.
 class _Underlined extends StatelessWidget {
   const _Underlined({
     required this.label,
