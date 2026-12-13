@@ -457,6 +457,30 @@ void main() {
       expect(find.text('30'), findsOneWidget);
     });
 
+    testWidgets('in a row beside a label it is as wide as its figures', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          Row(
+            children: [
+              const Expanded(child: Text('Reminder')),
+              HologramTimeField(
+                value: const HologramTime(hour: 9, minute: 5),
+                alwaysUse24HourFormat: true,
+                semanticLabel: 'Reminder',
+                onChanged: (_) {},
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final field = tester.getSize(find.byType(HologramTimeField));
+      expect(field.width, lessThan(200));
+      expect(find.text('09'), findsOneWidget);
+    });
+
     testWidgets('Up steps the segment the keys are on, which is lit', (
       tester,
     ) async {

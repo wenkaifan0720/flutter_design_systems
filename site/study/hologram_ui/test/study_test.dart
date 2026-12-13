@@ -368,6 +368,27 @@ void main() {
     },
   );
 
+  testWidgets("an entry's start is picked, and its end follows an hour on", (
+    tester,
+  ) async {
+    window(tester, 390);
+    final repo = StintRepository();
+    await launch(tester, const StintLaunch(place: Place.time), repo: repo);
+    const w = StintWords();
+    await press(tester, key(w.addEntry).first);
+    tester
+        .widget<HologramDateTimePicker>(find.byType(HologramDateTimePicker))
+        .onChanged!(DateTime(2026, 11, 17, 16));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText).last, 'Sort the plates');
+    await tester.pumpAndSettle();
+    await press(tester, key(w.addEntry).last);
+    final entry = repo.snapshot.entries.last;
+    expect(entry.date, DateTime(2026, 11, 17));
+    expect((entry.start, entry.end), (16 * 60, 17 * 60));
+    expect(say('Sort the plates'), findsWidgets);
+  });
+
   testWidgets(
     'calendar, assignee search, reminder time and title validation save together',
     (tester) async {
@@ -398,9 +419,9 @@ void main() {
       await tester.enterText(assignee, 'Noor');
       await tester.pumpAndSettle();
       await press(tester, say('Noor Haddad').hitTestable().last);
-      tester.widget<RawDateField>(find.byType(RawDateField)).onChanged!(
-        DateTime(2026, 11, 24),
-      );
+      tester
+          .widget<HologramDatePicker>(find.byType(HologramDatePicker))
+          .onChanged!(DateTime(2026, 11, 24));
       await tester.pumpAndSettle();
       expect(find.bySemanticsLabel('Reminder time'), findsOneWidget);
       await press(tester, key('Save changes'));

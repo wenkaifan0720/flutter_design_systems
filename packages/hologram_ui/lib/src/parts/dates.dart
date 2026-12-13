@@ -1097,7 +1097,7 @@ class HologramTimeField extends StatelessWidget {
     final theme = HologramTheme.of(context);
     final enabled = onChanged != null;
     final layers = [style, theme.timeFieldStyle];
-    return HologramField(
+    final field = HologramField(
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
@@ -1124,6 +1124,12 @@ class HologramTimeField extends StatelessWidget {
               _timeSegment(context, segment, layers: layers, enabled: enabled),
         ),
       ),
+    );
+    // Beside other widgets in a row, with no width to fill, it is as wide as
+    // its figures.
+    return LayoutBuilder(
+      builder: (context, box) =>
+          box.hasBoundedWidth ? field : IntrinsicWidth(child: field),
     );
   }
 

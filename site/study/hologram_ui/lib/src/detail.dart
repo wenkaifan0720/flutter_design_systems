@@ -207,18 +207,13 @@ class _EditorState extends State<_Editor> {
                         );
                       },
                     ),
-                    HologramField(
+                    HologramDatePicker(
                       labelText: w.due,
+                      value: t.due,
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime(2040, 12, 31),
                       errorText: errors['due'],
-                      child: RawDateField(
-                        value: t.due,
-                        firstDate: DateTime(2020),
-                        lastDate: DateTime(2040, 12, 31),
-                        semanticLabel: w.due,
-                        segmentBuilder: _segment,
-                        frameBuilder: _segmentFrame,
-                        onChanged: d.setDue,
-                      ),
+                      onChanged: d.setDue,
                     ),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
@@ -351,12 +346,10 @@ class _ClockField extends StatelessWidget {
             ),
           ),
         ),
-        RawTimeField(
+        HologramTimeField(
           value: RawTimeOfDay(hour: minute ~/ 60, minute: minute % 60),
           alwaysUse24HourFormat: true,
           semanticLabel: label,
-          segmentBuilder: _segment,
-          frameBuilder: _segmentFrame,
           onChanged: (v) {
             if (v != null) onChanged(v.hour * 60 + v.minute);
           },
@@ -364,51 +357,4 @@ class _ClockField extends StatelessWidget {
       ],
     );
   }
-}
-
-/// A date or time field's segment: its figures, lit while it has the focus.
-Widget _segment(BuildContext context, RawDateSegmentDetails details) {
-  final theme = HologramTheme.of(context);
-  final c = theme.colors;
-  final focused = details.states.contains(WidgetState.focused);
-  return HologramSurface(
-    kind: HologramSurfaceKind.quiet,
-    states: focused ? const {WidgetState.selected} : const {},
-    radius: 4,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-      child: Text(
-        details.text,
-        style: theme.textTheme.body.copyWith(
-          color: details.isPlaceholder ? c.inkFaint : c.ink,
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
-      ),
-    ),
-  );
-}
-
-/// A date or time field's frame: a control's light round its segments.
-Widget _segmentFrame(
-  BuildContext context,
-  Set<WidgetState> states,
-  Widget segments,
-) {
-  final theme = HologramTheme.of(context);
-  return HologramSurface(
-    kind: HologramSurfaceKind.control,
-    states: states,
-    radius: theme.controlRadius,
-    child: ConstrainedBox(
-      constraints: BoxConstraints(minHeight: theme.controlHeight),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          widthFactor: 1,
-          child: segments,
-        ),
-      ),
-    ),
-  );
 }

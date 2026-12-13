@@ -1,4 +1,5 @@
 import 'package:hologram_ui/hologram_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 import 'kit.dart';
 import 'rows.dart';
@@ -109,6 +110,8 @@ class _DataSheetState extends State<DataSheet> {
     final t = theme.textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     String w(String en, String a) => say(context, en, a);
+    // Numbers in the language's own digits.
+    final words = RawWidgetsLocalizations.of(context);
     Widget card(String name, Widget child) => HologramCard(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -149,22 +152,22 @@ class _DataSheetState extends State<DataSheet> {
                     (
                       w('Lab report', 'تقرير المختبر'),
                       w('Biology', 'الأحياء'),
-                      '6.5',
+                      words.formatDecimal(6.5, fractionDigits: 1),
                     ),
                     (
                       w('Essay outline', 'مخطط المقال'),
                       w('History', 'التاريخ'),
-                      '3.0',
+                      words.formatDecimal(3.0, fractionDigits: 1),
                     ),
                     (
                       w('Problem set 7', 'مسائل ٧'),
                       w('Maths', 'الرياضيات'),
-                      '4.25',
+                      words.formatDecimal(4.25, fractionDigits: 2),
                     ),
                     (
                       w('Flashcards', 'بطاقات'),
                       w('Chemistry', 'الكيمياء'),
-                      '1.5',
+                      words.formatDecimal(1.5, fractionDigits: 1),
                     ),
                   ])
                     [Text(task), Text(project), Text(hours)],
@@ -178,8 +181,11 @@ class _DataSheetState extends State<DataSheet> {
                 selectable: true,
                 cellBuilder: (context, s, column) => Text(switch (column.id) {
                   'subject' => subject(s.subject),
-                  'day' => w('Dec ${s.day}', '${s.day} ديسمبر'),
-                  _ => '${s.minutes}',
+                  'day' => w(
+                    'Dec ${words.formatDecimal(s.day)}',
+                    '${words.formatDecimal(s.day)} ديسمبر',
+                  ),
+                  _ => words.formatDecimal(s.minutes),
                 }),
               ),
             ),

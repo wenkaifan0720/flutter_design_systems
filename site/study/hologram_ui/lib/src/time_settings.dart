@@ -388,29 +388,16 @@ extension _TimeAndSettings on _WorkspaceState {
       header: Text(w.weekTarget),
       children: [
         _Padded(
-          Row(
-            spacing: 12,
-            children: [
-              Expanded(
-                child: HologramSlider(
-                  value: p.weekTarget / 60,
-                  min: 5,
-                  max: 60,
-                  divisions: 55,
-                  semanticLabel: w.weekTarget,
-                  onChanged: (hours) =>
-                      p.update(() => p.weekTarget = (hours * 60).round()),
-                ),
-              ),
-              ExcludeSemantics(
-                child: Text(
-                  w.duration(p.weekTarget),
-                  style: theme.textTheme.bodyStrong.copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-            ],
+          Center(
+            child: HologramDialPicker(
+              value: p.weekTarget / 60,
+              min: 5,
+              max: 60,
+              format: (hours, _) => w.duration((hours * 60).round()),
+              semanticLabel: w.weekTarget,
+              onChanged: (hours) =>
+                  p.update(() => p.weekTarget = (hours * 60).round()),
+            ),
           ),
         ),
       ],
@@ -556,28 +543,23 @@ class _EntrySheetState extends State<_EntrySheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
-          HologramField(
+          HologramDateTimePicker(
             labelText: w.starts,
+            value: d.startsAt,
+            firstDate: DateTime(2020),
+            lastDate: DateTime(2040, 12, 31),
+            alwaysUse24HourFormat: true,
             errorText: errors['start'],
-            child: RawDateTimeField(
-              value: d.startsAt,
-              firstDate: DateTime(2020),
-              lastDate: DateTime(2040, 12, 31),
-              alwaysUse24HourFormat: true,
-              semanticLabel: w.starts,
-              runSpacing: 8,
-              segmentBuilder: _segment,
-              frameBuilder: _segmentFrame,
-              onChanged: d.setStart,
-            ),
+            onChanged: d.setStart,
           ),
-          HologramField(
+          HologramTimeField(
+            labelText: w.ends,
+            value: RawTimeOfDay(hour: d.end ~/ 60, minute: d.end % 60),
+            alwaysUse24HourFormat: true,
             errorText: errors['end'],
-            child: _ClockField(
-              label: w.ends,
-              minute: d.end,
-              onChanged: (v) => d.update(() => d.end = v),
-            ),
+            onChanged: (v) {
+              if (v != null) d.update(() => d.end = v.hour * 60 + v.minute);
+            },
           ),
           HologramSelect<String>(
             labelText: w.project,

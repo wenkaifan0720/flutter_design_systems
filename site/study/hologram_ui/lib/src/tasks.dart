@@ -298,13 +298,27 @@ extension _Tasks on _WorkspaceState {
         child: Semantics(checked: selected, child: tile),
       );
     }
+    final swipe = HologramSwipeActions(
+      endActions: [
+        HologramSwipeAction(
+          label: t.done ? w.reopen : w.complete,
+          onPressed: () => act(ids, () => c.changeTasks(ids, done: !t.done)),
+        ),
+        HologramSwipeAction(
+          label: w.delete,
+          isDestructiveAction: true,
+          onPressed: () => remove(ids),
+        ),
+      ],
+      child: tile,
+    );
     // A row with onTap is one button and takes in what it holds, so the
     // actions key stands beside it, its own node, at the column's end.
     final row = c.selecting
-        ? tile
+        ? swipe
         : Row(
             children: [
-              Expanded(child: tile),
+              Expanded(child: swipe),
               const SizedBox(width: 4),
               actions(ids, t.id),
             ],
