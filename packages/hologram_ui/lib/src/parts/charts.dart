@@ -2270,8 +2270,10 @@ class HologramHeatmap extends StatelessWidget {
                         const SizedBox(width: 3),
                         for (var step = 0; step <= 4; step++)
                           SizedBox(
-                            width: 14,
-                            height: math.min(10, line),
+                            // As tall as about two thirds of a line of its
+                            // words, so it grows with them.
+                            width: (line * 0.62).roundToDouble() * 1.4,
+                            height: (line * 0.62).roundToDouble(),
                             child: HologramSurface(
                               light: step == 0
                                   ? _emptyCell(theme, ink)
