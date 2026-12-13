@@ -304,7 +304,8 @@ void main() {
     // the stress's as a vector, so labels keep their contrast and a press
     // still shows through. In the edge's own fringe band the moulding stress
     // works against it: the rim reads the order just below, a deeper shade of
-    // the same hue, no wider than the rim was.
+    // the same hue, no wider than the rim was. A window has no face of its
+    // own: only its cut edge takes the tint, never the plate round it.
     float mk = 1.0;
     if (uJig.z > 0.0) {
       mk = 1.0 - smoothstep(-0.5, 0.5, sdBox(pc - uJig.xy, uJig.zw, min(r, min(uJig.z, uJig.w))) * px);
@@ -314,7 +315,7 @@ void main() {
     vec2 Dt = D * (uOpt.x * plastic * th * LAMBDA) + vec2(0.0, uAna.w * plastic);
     float Gt = clamp(mix(length(Dt), 0.0, rim), 0.0, GMAX - 1.0);
     vec3 dt = pow(texture(uLut, vec2(Gt / GMAX, uv.y)).rgb, vec3(2.2));
-    df = mix(df, dt, uAna.x * mk * mix(uAna.y, 1.0, rim));
+    df = mix(df, dt, uAna.x * mk * mix(cut ? 0.0 : uAna.y, 1.0, rim));
   }
   vec3 g = pow(uGround.rgb, vec3(2.2));
   vec3 col = uOpt.y < 0.5 ? 1.0 - (1.0 - g) * (1.0 - df) : g * (1.0 - df);
