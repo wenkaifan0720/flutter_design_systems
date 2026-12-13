@@ -154,8 +154,11 @@ class PolariscopeTable extends StatelessWidget {
             alignment: columns[i].numeric
                 ? AlignmentDirectional.centerEnd
                 : AlignmentDirectional.centerStart,
-            child: DefaultTextStyle.merge(
-              style: header
+            // Plain words keep a halo of the plastic, readable under a
+            // touch on the plate the table sits on.
+            child: relieved(
+              child,
+              header
                   ? theme.textTheme.caption.copyWith(color: c.inkSoft)
                   : theme.textTheme.body.copyWith(
                       color: c.ink,
@@ -164,7 +167,6 @@ class PolariscopeTable extends StatelessWidget {
                           : null,
                     ),
               textAlign: columns[i].numeric ? TextAlign.end : TextAlign.start,
-              child: child,
             ),
           ),
         ),
@@ -422,16 +424,20 @@ class PolariscopeDataTable<R> extends StatelessWidget {
                 alignment: column.numeric
                     ? AlignmentDirectional.centerEnd
                     : AlignmentDirectional.centerStart,
+                // A cell's plain words keep a halo of the plastic (or of
+                // the print, on a chosen row): readable under a touch.
                 child: DefaultTextStyle.merge(
-                  style: theme.textTheme.body.copyWith(
-                    color: controller.isSelected(row) ? c.onKey : c.ink,
-                    fontFeatures: column.numeric
-                        ? const [FontFeature.tabularFigures()]
-                        : null,
-                  ),
-                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  child: cellBuilder(context, row, column),
+                  child: relieved(
+                    cellBuilder(context, row, column),
+                    theme.textTheme.body.copyWith(
+                      color: controller.isSelected(row) ? c.onKey : c.ink,
+                      fontFeatures: column.numeric
+                          ? const [FontFeature.tabularFigures()]
+                          : null,
+                    ),
+                    maxLines: 2,
+                  ),
                 ),
               ),
             ),
