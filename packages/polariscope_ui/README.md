@@ -54,7 +54,7 @@ The pictures are Stint's Today screen in the example, `example/lib/stint/today.d
 Every part is one draw of one fragment program: the plastic's stress field, read through a Michel-Lévy table of
 interference colours. A touch loads the part where it lands; a keyboard focus turns the analyser; an error cuts a notch
 into the part's starting edge, where the stress gathers. A primary action and a selection are printed in ink on the
-plastic; the ink is thin, so a press still shows through it. Parts resting on a plate share its stress.
+plastic, and the fringes run over the ink as over clear plastic. Parts resting on a plate share its stress.
 
 On the web the first frame waits, up to three seconds, until the program is compiled and drawn once, so a first touch
 never stalls on a compile.

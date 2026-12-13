@@ -1262,7 +1262,9 @@ class PolariscopeTree<T extends Object> extends StatelessWidget {
         final icon = iconOf?.call(item.row.node, expanded: item.expanded);
         final printed = item.selected;
         final ink = printed ? c.onKey : c.ink;
-        final soft = printed ? c.onKey.withValues(alpha: 0.78) : c.inkSoft;
+        final soft = printed
+            ? c.onKey.withValues(alpha: kPrintedSoft)
+            : c.inkSoft;
         final row = ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 40),
           child: Padding(

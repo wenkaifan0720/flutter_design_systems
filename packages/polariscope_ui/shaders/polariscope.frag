@@ -54,6 +54,7 @@ uniform vec4 uLoadN3;
 uniform vec4 uLoadB;    // per load: the depth band over which its field fades toward the outline
 uniform vec4 uPrint;    // a printed face: centre xy, half size zw (zero when none)
 uniform vec4 uPrintC;   // its ink: rgb, and its corner radius
+uniform vec4 uPrintR;   // its own moulded rim: stress, width
 
 uniform sampler2D uLut; // dark-field colour by retardation 0..3300 nm (x), prefilter level (y), sRGB
 
@@ -104,6 +105,24 @@ vec2 gradCapsule(vec2 p, vec2 a, vec2 b) {
   vec2 v = pa - ba * h;
   float l = length(v);
   return l > 1e-4 ? v / l : vec2(0.0, 1.0);
+}
+
+// A printed face at the fringe light df: the fringes run over the ink as over
+// clear plastic. A light ink darkens with them (as in the light field), a
+// dark one lights (as in the dark field). The face's luminance stays on the
+// far side of its words, so they keep 5.5:1 (the softer ones too): at or
+// over 0.34 under dark words, at or under the ink's own or 0.08 under light
+// ones.
+vec3 printFace(vec3 ink, vec3 df) {
+  vec3 W = vec3(0.2126, 0.7152, 0.0722);
+  float Li = dot(ink, W);
+  bool light = Li > 0.18;
+  vec3 face = light ? ink * (1.0 - df) : 1.0 - (1.0 - ink) * (1.0 - df);
+  float L = dot(face, W);
+  if (light && L < 0.34) face = mix(face, vec3(1.0), (0.34 - L) / (1.0 - L));
+  float cap = max(Li, 0.08);
+  if (!light && L > cap) face *= cap / L;
+  return face;
 }
 
 // Tangential skin stress along an edge with normal n, amplitude m.
@@ -232,8 +251,7 @@ void main() {
     float ee = max(e, 0.0) / wE;
     float bump = smoothstep(0.0, e0, e);
     float m = uEdge.x * ((1.0 + uEdge.z * corner) * exp(-ee * ee) + 1.9 * uEdge.z * lobe * bump);
-    // A printed part hides its loads under the ink; pressed, the moulding
-    // stress in the clear plastic round the ink rises with the load.
+    // Pressed, the moulding stress round a printed face rises with the load.
     m *= 1.0 + uEdge.w * min(uLoad0.z + uLoad1.z + uLoad2.z + uLoad3.z, 1.0);
     if (cut) {
       m *= 1.0 - smoothstep(pad * 0.45, pad * 0.9, e);
@@ -277,6 +295,13 @@ void main() {
        + contact(p, uLoad1, uLoadN1, uLoadB.y, -d)
        + contact(p, uLoad2, uLoadN2, uLoadB.z, -d)
        + contact(p, uLoad3, uLoadN3, uLoadB.w, -d);
+    if (uPrint.z > 0.0) {
+      // A printed face is moulded with its own rim: a skin inside its outline.
+      vec2 qp = p - uPrint.xy;
+      float dpi = sdBox(qp, uPrint.zw, uPrintC.a);
+      float ep = max(-dpi, 0.0) / uPrintR.y;
+      D += skin(gradBox(qp, uPrint.zw, uPrintC.a), uPrintR.x * exp(-ep * ep) * step(dpi, 0.0));
+    }
     // A window's plate is drawn only inside the canvas margin: every field
     // dies out before it.
     if (cut) D *= 1.0 - smoothstep(pad * 0.55, pad * 0.95, e);
@@ -324,11 +349,10 @@ void main() {
   float sil = plastic * (1.0 - smoothstep(0.0, tau + 0.3, max(cut ? d : -d, 0.0))) * uGround.a;
   col = uOpt.y < 0.5 ? col + vec3(sil * 0.16) : col * (1.0 - sil * 0.22);
   if (uPrint.z > 0.0) {
-    // A face printed in ink on the plastic: the ink is opaque, so the stress
-    // shows only in the clear plastic round it.
+    // A face printed in ink on the plastic, its fringes over the ink.
     float dp = sdBox(p - uPrint.xy, uPrint.zw, uPrintC.a);
     float onPrint = (1.0 - smoothstep(-0.5, 0.5, dp * px)) * plastic;
-    col = mix(col, pow(uPrintC.rgb, vec3(2.2)), onPrint);
+    col = mix(col, printFace(pow(uPrintC.rgb, vec3(2.2)), df), onPrint);
   }
   float cover = plastic * (cut ? 1.0 - smoothstep(pad * 0.55, pad * 0.95, e) : 1.0) * uOpt.w;
   vec3 c = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));

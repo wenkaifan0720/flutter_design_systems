@@ -65,7 +65,9 @@ class PolariscopeListTile extends StatelessWidget {
           ? polariscopeTintedFace(ground, opticsOf(context), 1)
           : null;
       final ink = off ? c.inkFaint : (printed ? c.onKey : c.ink);
-      final soft = printed ? c.onKey.withValues(alpha: 0.78) : c.inkSoft;
+      final soft = printed
+          ? c.onKey.withValues(alpha: kPrintedSoft)
+          : c.inkSoft;
       final sub = subtitle;
       final end = trailing;
       Widget row = Relief(
