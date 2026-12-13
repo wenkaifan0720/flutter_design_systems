@@ -149,6 +149,19 @@ void main() {
       // They overlap: closer than an avatar is wide.
       final size = tester.getSize(find.byType(HologramAvatar).first).width;
       expect((second - first).abs(), lessThan(size));
+      // Each is cut from the one it covers by a ring of the room.
+      final room = HologramTheme.of(tester.element(find.text('MR')))
+          .colors
+          .room;
+      expect(
+        find
+            .ancestor(
+              of: find.widgetWithText(HologramAvatar, 'MR'),
+              matching: find.byType(CustomPaint),
+            )
+            .first,
+        paints..circle(radius: size / 2 + 2, color: room),
+      );
     }
   });
 
@@ -171,6 +184,17 @@ void main() {
       );
       expect(find.bySemanticsLabel('New'), findsOneWidget);
       expect(find.bySemanticsLabel('3 unread'), findsOneWidget);
+      // On a glyph it stands over it; alone it is light on the page.
+      bool raised(String words) => tester
+          .widget<HologramSurface>(
+            find.ancestor(
+              of: find.text(words),
+              matching: find.byType(HologramSurface),
+            ),
+          )
+          .raised;
+      expect(raised('3'), isTrue);
+      expect(raised('New'), isFalse);
     });
 
     testWidgets('pins to the top reading end', (tester) async {
@@ -341,6 +365,27 @@ void main() {
       final size = tester.getSize(find.byType(HologramFloatingButton));
       expect(size.height, greaterThan(56));
       expect(size.width, greaterThan(size.height));
+    });
+
+    testWidgets('it stands over the page: nothing under it shows through', (
+      tester,
+    ) async {
+      await pumpHost(
+        tester,
+        HologramFloatingButton(
+          icon: const ExcludeSemantics(child: Text('+')),
+          semanticLabel: 'New task',
+          onPressed: () {},
+        ),
+      );
+      final key = find.descendant(
+        of: find.byType(HologramFloatingButton),
+        matching: find.byType(HologramSurface),
+      );
+      expect(tester.widget<HologramSurface>(key).raised, isTrue);
+      final panel = HologramTheme.of(tester.element(key)).colors.panel
+          .withValues(alpha: 1);
+      expect(key, paints..rrect(color: panel));
     });
   });
 

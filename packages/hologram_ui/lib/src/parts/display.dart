@@ -59,6 +59,8 @@ class HologramBadge extends StatelessWidget {
     final look = RawStyleOf([style, theme.badgeStyle], const {});
     final words = label;
     final scale = MediaQuery.textScalerOf(context);
+    // On a glyph it stands over it: the glyph's strokes stop at its edge.
+    final over = child != null;
     final Widget tag;
     if (words == null) {
       tag = SizedBox.square(
@@ -69,6 +71,7 @@ class HologramBadge extends StatelessWidget {
           tone: tone,
           color: look.sideColor,
           radius: 4,
+          raised: over,
         ),
       );
     } else {
@@ -78,6 +81,7 @@ class HologramBadge extends StatelessWidget {
         tone: tone,
         color: look.sideColor,
         radius: 999,
+        raised: over,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minWidth: scale.scale(18),
@@ -298,6 +302,7 @@ class HologramAvatarGroup extends StatelessWidget {
         ),
     ];
     final step = size - overlap;
+    final room = HologramTheme.of(context).colors.room;
     return Semantics(
       label: semanticLabel,
       container: true,
@@ -315,7 +320,9 @@ class HologramAvatarGroup extends StatelessWidget {
                   top: 0,
                   width: size,
                   height: size,
-                  child: item,
+                  // A ring of the room round each cuts it from the one it
+                  // covers, so their discs and letters never touch.
+                  child: CustomPaint(painter: _Cutout(room), child: item),
                 ),
             ],
           ),
@@ -331,6 +338,22 @@ class HologramAvatarGroup extends StatelessWidget {
       ..add(IntProperty('children', children.length))
       ..add(IntProperty('max', max, defaultValue: null));
   }
+}
+
+class _Cutout extends CustomPainter {
+  const _Cutout(this.room);
+
+  final Color room;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawCircle(
+    size.center(Offset.zero),
+    size.shortestSide / 2 + 2,
+    Paint()..color = room,
+  );
+
+  @override
+  bool shouldRepaint(_Cutout old) => old.room != room;
 }
 
 /// A picture in a frame of light, cut to its corners, with a caption under
@@ -786,11 +809,13 @@ class HologramFloatingButton extends StatelessWidget {
           data: IconThemeData(color: ink, size: hologramGlyphSize(context, 22)),
           child: icon,
         );
+        // It floats over the page: nothing under it shows through.
         return HologramSurface(
           kind: HologramSurfaceKind.primary,
           states: states,
           color: look.sideColor,
           radius: words == null ? side / 2 : 18,
+          raised: true,
           child: SizedBox(
             height: side,
             width: words == null ? side : null,

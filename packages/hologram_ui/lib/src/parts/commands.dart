@@ -176,10 +176,9 @@ class HologramMenuBar extends StatelessWidget {
                 maxLines: 1,
                 style: theme.textTheme.label
                     .copyWith(
-                      color: off
-                          ? c.inkFaint
-                          : (look.foregroundColor ??
-                                (open ? c.ink : c.inkMuted)),
+                      // A title waits in full ink, as a command does; the
+                      // open one is lit, an off one faint.
+                      color: off ? c.inkFaint : (look.foregroundColor ?? c.ink),
                     )
                     .merge(look.textStyle),
               ),

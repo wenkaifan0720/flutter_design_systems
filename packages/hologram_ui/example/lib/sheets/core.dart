@@ -139,28 +139,35 @@ class _CoreSheetState extends State<CoreSheet> {
             ),
           ]),
         ]),
+        // Each column's rows stand at their own height, as a radio group's
+        // do, so the three columns' rows line up.
         SheetSection(w('Choices', 'الخيارات'), [
           SheetColumn([
-            HologramCheckbox(
-              value: _all,
-              tristate: true,
-              label: Text(w('All tasks', 'كل المهام')),
-              onChanged: (v) => setState(() => _all = v),
-            ),
-            HologramCheckbox(
-              value: _a,
-              label: Text(w('Billable', 'قابلة للفوترة')),
-              onChanged: (v) => setState(() => _a = v!),
-            ),
-            HologramCheckbox(
-              value: _b,
-              label: Text(w('Overtime', 'عمل إضافي')),
-              onChanged: (v) => setState(() => _b = v!),
-            ),
-            HologramCheckbox(
-              value: true,
-              label: Text(w('Locked', 'مقفلة')),
-              onChanged: null,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                HologramCheckbox(
+                  value: _all,
+                  tristate: true,
+                  label: Text(w('All tasks', 'كل المهام')),
+                  onChanged: (v) => setState(() => _all = v),
+                ),
+                HologramCheckbox(
+                  value: _a,
+                  label: Text(w('Billable', 'قابلة للفوترة')),
+                  onChanged: (v) => setState(() => _a = v!),
+                ),
+                HologramCheckbox(
+                  value: _b,
+                  label: Text(w('Overtime', 'عمل إضافي')),
+                  onChanged: (v) => setState(() => _b = v!),
+                ),
+                HologramCheckbox(
+                  value: true,
+                  label: Text(w('Locked', 'مقفلة')),
+                  onChanged: null,
+                ),
+              ],
             ),
           ], width: 220),
           SheetColumn([
@@ -186,20 +193,25 @@ class _CoreSheetState extends State<CoreSheet> {
             ),
           ], width: 220),
           SheetColumn([
-            HologramSwitch(
-              value: _reminders,
-              label: Text(w('Reminders', 'التذكيرات')),
-              onChanged: (v) => setState(() => _reminders = v),
-            ),
-            HologramSwitch(
-              value: _sounds,
-              label: Text(w('Sounds', 'الأصوات')),
-              onChanged: (v) => setState(() => _sounds = v),
-            ),
-            HologramSwitch(
-              value: true,
-              label: Text(w('Managed', 'مُدار')),
-              onChanged: null,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                HologramSwitch(
+                  value: _reminders,
+                  label: Text(w('Reminders', 'التذكيرات')),
+                  onChanged: (v) => setState(() => _reminders = v),
+                ),
+                HologramSwitch(
+                  value: _sounds,
+                  label: Text(w('Sounds', 'الأصوات')),
+                  onChanged: (v) => setState(() => _sounds = v),
+                ),
+                HologramSwitch(
+                  value: true,
+                  label: Text(w('Managed', 'مُدار')),
+                  onChanged: null,
+                ),
+              ],
             ),
           ], width: 220),
         ]),
