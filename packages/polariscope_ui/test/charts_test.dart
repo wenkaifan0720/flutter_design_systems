@@ -37,6 +37,42 @@ void _size(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets('a donut draws its slices right to left too', (tester) async {
+    for (final rtl in [false, true]) {
+      await tester.pumpWidget(
+        host(
+          const Center(
+            child: PolariscopeDonutChart(
+              semanticLabel: 'Hours',
+              slices: [
+                PolariscopePieSlice(label: 'Focus', value: 12),
+                PolariscopePieSlice(label: 'Meetings', value: 8),
+                PolariscopePieSlice(label: 'Admin', value: 4),
+              ],
+            ),
+          ),
+          rtl: rtl,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final arcs = find.descendant(
+        of: find.byType(PolariscopeDonutChart),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is CustomPaint && w.painter.runtimeType.toString() == '_Arcs',
+        ),
+      );
+      expect(
+        arcs,
+        paints
+          ..arc()
+          ..arc()
+          ..arc(),
+        reason: rtl ? 'right to left' : 'left to right',
+      );
+    }
+  });
+
   testWidgets('every chart lays out, at 100% and 200% text, both ways', (
     tester,
   ) async {

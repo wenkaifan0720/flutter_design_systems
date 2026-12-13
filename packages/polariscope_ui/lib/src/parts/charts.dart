@@ -1316,11 +1316,13 @@ class _Arcs extends CustomPainter {
     final rect = Rect.fromCircle(center: d.centre, radius: r);
     final gap = d.slices.length > 1 ? 3 / r : 0.0;
     for (final (i, s) in d.slices.indexed) {
-      if (s.sweepAngle <= gap) continue;
+      // Counter-clockwise (negative) right to left.
+      final turn = s.sweepAngle.sign;
+      if (s.sweepAngle.abs() <= gap) continue;
       canvas.drawArc(
         rect,
-        s.startAngle + gap / 2,
-        s.sweepAngle - gap,
+        s.startAngle + turn * gap / 2,
+        s.sweepAngle - turn * gap,
         false,
         Paint()
           ..style = PaintingStyle.stroke

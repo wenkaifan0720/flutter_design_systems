@@ -10,6 +10,34 @@ final _last = DateTime(2027, 12, 31);
 final _today = DateTime(2026, 12, 13);
 
 void main() {
+  testWidgets('a colour area keeps saturation rightward right to left', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        Center(
+          child: SizedBox(
+            width: 320,
+            child: PolariscopeColorPicker(
+              value: const Color(0xFF2F6FDE),
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+        rtl: true,
+      ),
+    );
+    final across = tester
+        .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+        .map((b) => b.decoration)
+        .whereType<BoxDecoration>()
+        .map((d) => d.gradient)
+        .whereType<LinearGradient>()
+        .firstWhere((g) => g.colors.first == const Color(0xFFFFFFFF));
+    // As ui_core places the thumb: white at the left, the pure hue right.
+    expect(across.begin, Alignment.centerLeft);
+  });
+
   group('calendars', () {
     testWidgets('a calendar takes a tap and the keys, not a closed day', (
       tester,

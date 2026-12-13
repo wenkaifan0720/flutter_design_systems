@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
+import 'package:polariscope_ui/src/material/relief.dart';
 
 import 'support.dart';
 
@@ -27,6 +28,26 @@ void _size(WidgetTester tester, Size size) {
 }
 
 void main() {
+  testWidgets("a done step's check is relieved to its print", (tester) async {
+    for (final day in [false, true]) {
+      await tester.pumpWidget(
+        host(
+          const PolariscopeStepProgress(
+            steps: ['Details', 'Team', 'Review'],
+            current: 1,
+          ),
+          day: day,
+        ),
+      );
+      final check = find.byType(PolariscopeIcon).first;
+      final key = PolariscopeTheme.of(tester.element(check)).colors.key;
+      final relief = tester.widget<Relief>(
+        find.ancestor(of: check, matching: find.byType(Relief)).first,
+      );
+      expect(relief.ground, key, reason: day ? 'day' : 'night');
+    }
+  });
+
   testWidgets('a rail chooses its place, narrow and extended', (tester) async {
     _size(tester, const Size(1280, 800));
     for (final extended in [false, true]) {
