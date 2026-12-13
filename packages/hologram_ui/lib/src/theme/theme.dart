@@ -176,6 +176,25 @@ class HologramThemeData with Diagnosticable {
     this.checkboxGroupStyle,
     this.multiSelectStyle,
     this.inputGroupStyle,
+    this.bannerStyle,
+    this.skeletonStyle,
+    this.statusViewStyle,
+    this.spinnerStyle,
+    this.refreshStyle,
+    this.badgeStyle,
+    this.avatarStyle,
+    this.mediaStyle,
+    this.dividerStyle,
+    this.descriptionListStyle,
+    this.sectionHeaderStyle,
+    this.chatBubbleStyle,
+    this.fabStyle,
+    this.disclosureStyle,
+    this.accordionStyle,
+    this.listGroupStyle,
+    this.scrollAreaStyle,
+    this.splitViewStyle,
+    this.textContextMenuStyle,
     // Row B parts (HG3).
     this.chartStyle,
     this.donutChartStyle,
@@ -204,8 +223,9 @@ class HologramThemeData with Diagnosticable {
     );
   }
 
-  /// The projection drawn on a lit table: [hue]'s deep ink, planes a pale
-  /// film.
+  /// The projection drawn on a lit table: lines in [hue]'s deep ink, planes
+  /// a pale film, and dense light (the main action, a checked box, a
+  /// switch's track) a vivid body with dark words on it.
   factory HologramThemeData.day({
     HologramColors? colors,
     double hue = HologramColors.defaultHue,
@@ -429,6 +449,62 @@ class HologramThemeData with Diagnosticable {
   /// `HologramInputGroup`.
   final RawStyle? inputGroupStyle;
 
+  /// The banner's: `sideColor`, `padding`.
+  final RawStyle? bannerStyle;
+
+  /// The skeleton's: `backgroundColor` (its plane), `foregroundColor` (the scan).
+  final RawStyle? skeletonStyle;
+
+  /// The status view's: `foregroundColor`, `iconColor`, `padding`, `textStyle`.
+  final RawStyle? statusViewStyle;
+
+  /// The spinner's: `sideColor` (its light), `minimumSize` (its size).
+  final RawStyle? spinnerStyle;
+
+  /// The pull-to-refresh disc's: `sideColor`.
+  final RawStyle? refreshStyle;
+
+  /// The badge's: `sideColor`, `foregroundColor`.
+  final RawStyle? badgeStyle;
+
+  /// The avatar's: `sideColor`, `foregroundColor`.
+  final RawStyle? avatarStyle;
+
+  /// The media frame's: `sideColor`, `padding`.
+  final RawStyle? mediaStyle;
+
+  /// The divider's: `sideColor`.
+  final RawStyle? dividerStyle;
+
+  /// The description list's: `sideColor` (its rules), `textStyle`.
+  final RawStyle? descriptionListStyle;
+
+  /// The section header's: `foregroundColor`, `sideColor`, `textStyle`.
+  final RawStyle? sectionHeaderStyle;
+
+  /// The chat bubble's: `sideColor`, `foregroundColor`, `padding`.
+  final RawStyle? chatBubbleStyle;
+
+  /// The floating button's: `sideColor`, `minimumSize`.
+  final RawStyle? fabStyle;
+
+  /// The disclosure's heading: `foregroundColor`, `padding`, `textStyle`.
+  final RawStyle? disclosureStyle;
+
+  /// The accordion's frame: `sideColor`.
+  final RawStyle? accordionStyle;
+
+  /// The list group's frame: `sideColor`.
+  final RawStyle? listGroupStyle;
+
+  /// The scroll area's thumb: `sideColor`.
+  final RawStyle? scrollAreaStyle;
+
+  /// The split view's divider: `sideColor`.
+  final RawStyle? splitViewStyle;
+
+  /// The text selection menu's panel and rows.
+  final RawStyle? textContextMenuStyle;
   // Row B parts (HG3).
 
   /// `HologramLineChart`, `HologramAreaChart`, `HologramBarChart` and
@@ -518,6 +594,25 @@ class HologramThemeData with Diagnosticable {
     RawStyle? checkboxGroupStyle,
     RawStyle? multiSelectStyle,
     RawStyle? inputGroupStyle,
+    RawStyle? bannerStyle,
+    RawStyle? skeletonStyle,
+    RawStyle? statusViewStyle,
+    RawStyle? spinnerStyle,
+    RawStyle? refreshStyle,
+    RawStyle? badgeStyle,
+    RawStyle? avatarStyle,
+    RawStyle? mediaStyle,
+    RawStyle? dividerStyle,
+    RawStyle? descriptionListStyle,
+    RawStyle? sectionHeaderStyle,
+    RawStyle? chatBubbleStyle,
+    RawStyle? fabStyle,
+    RawStyle? disclosureStyle,
+    RawStyle? accordionStyle,
+    RawStyle? listGroupStyle,
+    RawStyle? scrollAreaStyle,
+    RawStyle? splitViewStyle,
+    RawStyle? textContextMenuStyle,
     // Row B parts (HG3).
     RawStyle? chartStyle,
     RawStyle? donutChartStyle,
@@ -584,6 +679,25 @@ class HologramThemeData with Diagnosticable {
     checkboxGroupStyle: checkboxGroupStyle ?? this.checkboxGroupStyle,
     multiSelectStyle: multiSelectStyle ?? this.multiSelectStyle,
     inputGroupStyle: inputGroupStyle ?? this.inputGroupStyle,
+    bannerStyle: bannerStyle ?? this.bannerStyle,
+    skeletonStyle: skeletonStyle ?? this.skeletonStyle,
+    statusViewStyle: statusViewStyle ?? this.statusViewStyle,
+    spinnerStyle: spinnerStyle ?? this.spinnerStyle,
+    refreshStyle: refreshStyle ?? this.refreshStyle,
+    badgeStyle: badgeStyle ?? this.badgeStyle,
+    avatarStyle: avatarStyle ?? this.avatarStyle,
+    mediaStyle: mediaStyle ?? this.mediaStyle,
+    dividerStyle: dividerStyle ?? this.dividerStyle,
+    descriptionListStyle: descriptionListStyle ?? this.descriptionListStyle,
+    sectionHeaderStyle: sectionHeaderStyle ?? this.sectionHeaderStyle,
+    chatBubbleStyle: chatBubbleStyle ?? this.chatBubbleStyle,
+    fabStyle: fabStyle ?? this.fabStyle,
+    disclosureStyle: disclosureStyle ?? this.disclosureStyle,
+    accordionStyle: accordionStyle ?? this.accordionStyle,
+    listGroupStyle: listGroupStyle ?? this.listGroupStyle,
+    scrollAreaStyle: scrollAreaStyle ?? this.scrollAreaStyle,
+    splitViewStyle: splitViewStyle ?? this.splitViewStyle,
+    textContextMenuStyle: textContextMenuStyle ?? this.textContextMenuStyle,
     // Row B parts (HG3).
     chartStyle: chartStyle ?? this.chartStyle,
     donutChartStyle: donutChartStyle ?? this.donutChartStyle,
@@ -663,6 +777,25 @@ class HologramThemeData with Diagnosticable {
       checkboxGroupStyle: s(a.checkboxGroupStyle, b.checkboxGroupStyle),
       multiSelectStyle: s(a.multiSelectStyle, b.multiSelectStyle),
       inputGroupStyle: s(a.inputGroupStyle, b.inputGroupStyle),
+      bannerStyle: s(a.bannerStyle, b.bannerStyle),
+      skeletonStyle: s(a.skeletonStyle, b.skeletonStyle),
+      statusViewStyle: s(a.statusViewStyle, b.statusViewStyle),
+      spinnerStyle: s(a.spinnerStyle, b.spinnerStyle),
+      refreshStyle: s(a.refreshStyle, b.refreshStyle),
+      badgeStyle: s(a.badgeStyle, b.badgeStyle),
+      avatarStyle: s(a.avatarStyle, b.avatarStyle),
+      mediaStyle: s(a.mediaStyle, b.mediaStyle),
+      dividerStyle: s(a.dividerStyle, b.dividerStyle),
+      descriptionListStyle: s(a.descriptionListStyle, b.descriptionListStyle),
+      sectionHeaderStyle: s(a.sectionHeaderStyle, b.sectionHeaderStyle),
+      chatBubbleStyle: s(a.chatBubbleStyle, b.chatBubbleStyle),
+      fabStyle: s(a.fabStyle, b.fabStyle),
+      disclosureStyle: s(a.disclosureStyle, b.disclosureStyle),
+      accordionStyle: s(a.accordionStyle, b.accordionStyle),
+      listGroupStyle: s(a.listGroupStyle, b.listGroupStyle),
+      scrollAreaStyle: s(a.scrollAreaStyle, b.scrollAreaStyle),
+      splitViewStyle: s(a.splitViewStyle, b.splitViewStyle),
+      textContextMenuStyle: s(a.textContextMenuStyle, b.textContextMenuStyle),
       // Row B parts (HG3).
       chartStyle: s(a.chartStyle, b.chartStyle),
       donutChartStyle: s(a.donutChartStyle, b.donutChartStyle),
@@ -734,6 +867,25 @@ class HologramThemeData with Diagnosticable {
       other.checkboxGroupStyle == checkboxGroupStyle &&
       other.multiSelectStyle == multiSelectStyle &&
       other.inputGroupStyle == inputGroupStyle &&
+      other.bannerStyle == bannerStyle &&
+      other.skeletonStyle == skeletonStyle &&
+      other.statusViewStyle == statusViewStyle &&
+      other.spinnerStyle == spinnerStyle &&
+      other.refreshStyle == refreshStyle &&
+      other.badgeStyle == badgeStyle &&
+      other.avatarStyle == avatarStyle &&
+      other.mediaStyle == mediaStyle &&
+      other.dividerStyle == dividerStyle &&
+      other.descriptionListStyle == descriptionListStyle &&
+      other.sectionHeaderStyle == sectionHeaderStyle &&
+      other.chatBubbleStyle == chatBubbleStyle &&
+      other.fabStyle == fabStyle &&
+      other.disclosureStyle == disclosureStyle &&
+      other.accordionStyle == accordionStyle &&
+      other.listGroupStyle == listGroupStyle &&
+      other.scrollAreaStyle == scrollAreaStyle &&
+      other.splitViewStyle == splitViewStyle &&
+      other.textContextMenuStyle == textContextMenuStyle &&
       // Row B parts (HG3).
       other.chartStyle == chartStyle &&
       other.donutChartStyle == donutChartStyle &&
@@ -802,6 +954,25 @@ class HologramThemeData with Diagnosticable {
     checkboxGroupStyle,
     multiSelectStyle,
     inputGroupStyle,
+    bannerStyle,
+    skeletonStyle,
+    statusViewStyle,
+    spinnerStyle,
+    refreshStyle,
+    badgeStyle,
+    avatarStyle,
+    mediaStyle,
+    dividerStyle,
+    descriptionListStyle,
+    sectionHeaderStyle,
+    chatBubbleStyle,
+    fabStyle,
+    disclosureStyle,
+    accordionStyle,
+    listGroupStyle,
+    scrollAreaStyle,
+    splitViewStyle,
+    textContextMenuStyle,
     // Row B parts (HG3).
     chartStyle,
     donutChartStyle,

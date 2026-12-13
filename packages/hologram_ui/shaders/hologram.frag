@@ -222,10 +222,16 @@ void main() {
     float solid = step(0.5, ink0);
     // Dense light: paler toward its emitter, its scan rows deeper.
     vec3 body = mix(vivid, vec3(1.0), 0.22 * rise * yN) * (1.0 - 0.09 * rows);
-    float lines = clamp(edge * built * (1.0 + 0.6 * pulse) + emit + base + frontLine, 0.0, 1.0);
+    // The focus beam by day is a lit tube: a vivid body with a deep core,
+    // its haze rising into the part, so it reads as light, not a shadow.
+    float span = beam * (1.0 - smoothstep(hw - 3.0, hw, ax));
+    float ty = abs(p.y - ey);
+    float tube = clamp(span * (1.0 - smoothstep(1.5, 2.5, ty)), 0.0, 1.0);
+    float core = span * 0.85 * exp(-ty / 0.4);
+    float lines = clamp(edge * built * (1.0 + 0.6 * pulse) + core + base + frontLine, 0.0, 1.0);
     float rim = clamp(edgeK * sw * built * 0.75 * exp(-max(d, 0.0) / 1.3)
         * smoothstep(-0.5 * px, 0.5 * px, d), 0.0, 0.8);
-    float glow = clamp((emitHalo + 0.6 * cone) * 0.9, 0.0, 0.75);
+    float glow = clamp((1.8 * emitHalo + 0.6 * cone) * 0.9, 0.0, 0.75);
     float hot = clamp(bloomI * built * (0.25 + 0.45 * solid), 0.0, 0.6);
     float pl = clamp(0.3 * pulse * built, 0.0, 0.4);
     o = vec4(film * L, L);
@@ -239,6 +245,7 @@ void main() {
     // A press washes the pane with its light; dense light, with white.
     vec3 pc = mix(vivid, vec3(1.0), solid);
     o = over(vec4(pc * pl, pl), o);
+    o = over(vec4(vivid * tube, tube), o);
     o = over(vec4(light * lines, lines), o);
     float blank = uG.a * inside * built;
     o = over(o, vec4(uG.rgb * blank, blank));

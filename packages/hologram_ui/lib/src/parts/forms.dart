@@ -6,6 +6,7 @@ import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'editing.dart';
 import 'menu.dart';
 import 'text_field.dart';
 
@@ -110,6 +111,7 @@ class _BareField extends StatelessWidget {
       keyboardType: keyboardType,
       onEditingComplete: onEditingComplete,
       onChanged: onChanged,
+      contextMenuBuilder: HologramTextContextMenu.editable,
       style: text,
       cursorColor: c.light,
       cursorErrorColor: c.danger,

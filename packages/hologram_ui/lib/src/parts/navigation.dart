@@ -709,7 +709,8 @@ class HologramScaffold extends StatelessWidget {
   /// The sidebar's header (from 1024): the app's name, one line.
   final Widget? header;
 
-  /// A key over the rail's places: the main action.
+  /// The main action: a key over the rail's places, and on a phone (the
+  /// bar) a [HologramFloatingButton] at the page's bottom end.
   final Widget? action;
 
   /// The same action as a key with words, in the sidebar.
@@ -804,6 +805,24 @@ class HologramScaffold extends StatelessWidget {
       theme.scaffoldStyle,
       theme.navigationStyle,
     ]);
+    final main = action;
+    // On a phone the main action floats over the page, at its bottom end.
+    Widget floated(Widget page) => main == null
+        ? page
+        : Builder(
+            builder: (context) {
+              final phone =
+                  modeForWidth(MediaQuery.sizeOf(context).width) ==
+                  RawNavigationMode.bar;
+              if (!phone) return page;
+              return Stack(
+                children: [
+                  Positioned.fill(child: page),
+                  PositionedDirectional(end: 16, bottom: 16, child: main),
+                ],
+              );
+            },
+          );
     final pages = branches;
     final Widget shell = pages != null
         ? RawAdaptiveShell.branches(
@@ -819,7 +838,9 @@ class HologramScaffold extends StatelessWidget {
             destinationBuilder: _destination,
             navigationBuilder: _navigation,
             mouseCursor: cursor,
-            branches: pages,
+            branches: [
+              for (final page in pages) (context) => floated(page(context)),
+            ],
           )
         : RawAdaptiveShell(
             navigationMotion: theme.motion.travel,
@@ -835,7 +856,7 @@ class HologramScaffold extends StatelessWidget {
             body: Semantics(
               container: true,
               explicitChildNodes: true,
-              child: body,
+              child: floated(body!),
             ),
           );
     return ColoredBox(
