@@ -169,6 +169,13 @@ class HologramThemeData with Diagnosticable {
     this.sheetStyle,
     this.actionSheetStyle,
     this.tourStyle,
+    this.otpFieldStyle,
+    this.numberFieldStyle,
+    this.fileUploadStyle,
+    this.tagInputStyle,
+    this.checkboxGroupStyle,
+    this.multiSelectStyle,
+    this.inputGroupStyle,
   });
 
   /// The projection in a dark room: light of [hue] at [chroma] (cyan by
@@ -392,6 +399,27 @@ class HologramThemeData with Diagnosticable {
   /// `HologramTour`.
   final RawStyle? tourStyle;
 
+  /// `HologramOtpField`'s cells, over [textFieldStyle].
+  final RawStyle? otpFieldStyle;
+
+  /// `HologramNumberField`'s step keys.
+  final RawStyle? numberFieldStyle;
+
+  /// `HologramFileUpload`.
+  final RawStyle? fileUploadStyle;
+
+  /// `HologramTagInput`.
+  final RawStyle? tagInputStyle;
+
+  /// `HologramCheckboxGroup`.
+  final RawStyle? checkboxGroupStyle;
+
+  /// `HologramMultiSelect`.
+  final RawStyle? multiSelectStyle;
+
+  /// `HologramInputGroup`.
+  final RawStyle? inputGroupStyle;
+
   /// Whether this is the night theme.
   bool get isNight => colors.isNight;
 
@@ -446,6 +474,13 @@ class HologramThemeData with Diagnosticable {
     RawStyle? sheetStyle,
     RawStyle? actionSheetStyle,
     RawStyle? tourStyle,
+    RawStyle? otpFieldStyle,
+    RawStyle? numberFieldStyle,
+    RawStyle? fileUploadStyle,
+    RawStyle? tagInputStyle,
+    RawStyle? checkboxGroupStyle,
+    RawStyle? multiSelectStyle,
+    RawStyle? inputGroupStyle,
   }) => HologramThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -496,6 +531,13 @@ class HologramThemeData with Diagnosticable {
     sheetStyle: sheetStyle ?? this.sheetStyle,
     actionSheetStyle: actionSheetStyle ?? this.actionSheetStyle,
     tourStyle: tourStyle ?? this.tourStyle,
+    otpFieldStyle: otpFieldStyle ?? this.otpFieldStyle,
+    numberFieldStyle: numberFieldStyle ?? this.numberFieldStyle,
+    fileUploadStyle: fileUploadStyle ?? this.fileUploadStyle,
+    tagInputStyle: tagInputStyle ?? this.tagInputStyle,
+    checkboxGroupStyle: checkboxGroupStyle ?? this.checkboxGroupStyle,
+    multiSelectStyle: multiSelectStyle ?? this.multiSelectStyle,
+    inputGroupStyle: inputGroupStyle ?? this.inputGroupStyle,
   );
 
   /// Between [a] and [b]: colours, effects, type and sizes blend; the rest
@@ -559,6 +601,13 @@ class HologramThemeData with Diagnosticable {
       sheetStyle: s(a.sheetStyle, b.sheetStyle),
       actionSheetStyle: s(a.actionSheetStyle, b.actionSheetStyle),
       tourStyle: s(a.tourStyle, b.tourStyle),
+      otpFieldStyle: s(a.otpFieldStyle, b.otpFieldStyle),
+      numberFieldStyle: s(a.numberFieldStyle, b.numberFieldStyle),
+      fileUploadStyle: s(a.fileUploadStyle, b.fileUploadStyle),
+      tagInputStyle: s(a.tagInputStyle, b.tagInputStyle),
+      checkboxGroupStyle: s(a.checkboxGroupStyle, b.checkboxGroupStyle),
+      multiSelectStyle: s(a.multiSelectStyle, b.multiSelectStyle),
+      inputGroupStyle: s(a.inputGroupStyle, b.inputGroupStyle),
     );
   }
 
@@ -613,7 +662,14 @@ class HologramThemeData with Diagnosticable {
       other.popoverStyle == popoverStyle &&
       other.sheetStyle == sheetStyle &&
       other.actionSheetStyle == actionSheetStyle &&
-      other.tourStyle == tourStyle;
+      other.tourStyle == tourStyle &&
+      other.otpFieldStyle == otpFieldStyle &&
+      other.numberFieldStyle == numberFieldStyle &&
+      other.fileUploadStyle == fileUploadStyle &&
+      other.tagInputStyle == tagInputStyle &&
+      other.checkboxGroupStyle == checkboxGroupStyle &&
+      other.multiSelectStyle == multiSelectStyle &&
+      other.inputGroupStyle == inputGroupStyle;
 
   @override
   int get hashCode => Object.hashAll([
@@ -666,6 +722,13 @@ class HologramThemeData with Diagnosticable {
     sheetStyle,
     actionSheetStyle,
     tourStyle,
+    otpFieldStyle,
+    numberFieldStyle,
+    fileUploadStyle,
+    tagInputStyle,
+    checkboxGroupStyle,
+    multiSelectStyle,
+    inputGroupStyle,
   ]);
 
   @override

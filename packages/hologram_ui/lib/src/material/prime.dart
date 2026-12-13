@@ -89,6 +89,25 @@ void hologramPrimeShapes(
       hologramTickPaint(20, ink),
     );
   }
+  // An upload's dashed frame: short round-capped strokes along a rounded
+  // box, straight and round its corners.
+  final dash = Paint()
+    ..color = ink
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.5
+    ..strokeCap = StrokeCap.round;
+  final frame = Path()
+    ..addRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(2, 2, 36, 24),
+        const Radius.circular(7),
+      ),
+    );
+  for (final metric in frame.computeMetrics()) {
+    for (var d = 0.0; d < metric.length; d += 9) {
+      canvas.drawPath(metric.extractPath(d, d + 4.5), dash);
+    }
+  }
   canvas
     // Larger rounded boxes, round and elliptical, filled and stroked.
     ..drawRRect(
@@ -114,6 +133,19 @@ void hologramPrimeShapes(
         ..color = ink
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1,
+    )
+    // A tour's scrim: the page with a rounded hole, filled even-odd.
+    ..drawPath(
+      Path()
+        ..addRect(const Rect.fromLTWH(0, 0, 60, 40))
+        ..addRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(10, 10, 30, 16),
+            const Radius.circular(6),
+          ),
+        )
+        ..fillType = PathFillType.evenOdd,
+      Paint()..color = ink,
     )
     // A scrim: the whole canvas, directly and in a translucent layer.
     ..drawPaint(Paint()..color = ink)

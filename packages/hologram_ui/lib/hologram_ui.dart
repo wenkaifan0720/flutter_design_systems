@@ -22,6 +22,8 @@ export 'src/parts/commands.dart';
 export 'src/parts/common.dart' show HologramLabel;
 export 'src/parts/containers.dart';
 export 'src/parts/dialog.dart';
+export 'src/parts/forms.dart';
+export 'src/parts/inputs.dart';
 export 'src/parts/menu.dart';
 export 'src/parts/navigation.dart';
 export 'src/parts/overlays.dart';
