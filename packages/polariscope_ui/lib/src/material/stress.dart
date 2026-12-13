@@ -52,10 +52,10 @@ class _Live {
   double target;
 }
 
-/// The loads on one part and how far its analyser has turned (keyboard
-/// focus), easing toward their targets.
+/// The loads on one part and how far the focus tint has slid in, easing
+/// toward their targets.
 ///
-/// A load rises in about 100 ms and relaxes in about 250 ms; the focus turns
+/// A load rises in about 100 ms and relaxes in about 250 ms; the focus tint slides
 /// in about 150 ms. A ticker runs only while something moves: a part at
 /// rest costs no frames. With [reduceMotion] every change is immediate and
 /// the load still shows.
@@ -78,7 +78,7 @@ class PolariscopeStress extends ChangeNotifier {
   /// See [riseMs].
   static const double relaxMs = 85;
 
-  /// The analyser's time constant, in milliseconds.
+  /// The focus tint's time constant, in milliseconds.
   static const double focusMs = 60;
 
   /// Whether changes skip their animation.
@@ -99,7 +99,7 @@ class PolariscopeStress extends ChangeNotifier {
     return out;
   }
 
-  /// How far the analyser has turned: 0 at rest, 1 with keyboard focus.
+  /// How far the focus tint has slid in: 0 at rest, 1 with focus shown.
   double get focus => _focus;
 
   /// The box the focus jig holds inside a one-piece part (a segment, a tab),
@@ -172,7 +172,8 @@ class PolariscopeStress extends ChangeNotifier {
   /// Whether load [id] is held (its target is above zero).
   bool holds(Object id) => (_loads[id]?.target ?? 0) > 0;
 
-  /// Turns the analyser in ([on]) or back, round [box] (null: the whole part).
+  /// Slides the focus tint in ([on]) or out, over [box] (null: the whole
+  /// part).
   void setFocus(bool on, {Rect? box}) {
     final target = on ? 1.0 : 0.0;
     final boxChanged = on && box != _focusBox;

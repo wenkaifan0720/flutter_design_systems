@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../icons.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
@@ -13,30 +14,45 @@ class _Labelled extends StatelessWidget {
     required this.control,
     required this.label,
     required this.disabled,
+    this.error = false,
   });
 
   final Widget control;
   final Widget? label;
   final bool disabled;
 
+  /// Whether the error mark stands after the label, as a field's message
+  /// does: a box this small has no room for a notch of its own.
+  final bool error;
+
   @override
   Widget build(BuildContext context) {
     final l = label;
-    if (l == null) return control;
+    if (l == null && !error) return control;
     final theme = PolariscopeTheme.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         control,
-        const Gap(10),
-        Flexible(
-          child: DefaultTextStyle.merge(
-            style: theme.textTheme.body.copyWith(
-              color: disabled ? theme.colors.inkFaint : theme.colors.ink,
+        if (l != null) ...[
+          const Gap(10),
+          Flexible(
+            child: DefaultTextStyle.merge(
+              style: theme.textTheme.body.copyWith(
+                color: disabled ? theme.colors.inkFaint : theme.colors.ink,
+              ),
+              child: l,
             ),
-            child: l,
           ),
-        ),
+        ],
+        if (error) ...[
+          Gap(l == null ? 2 : 8),
+          PolariscopeIcon(
+            PolariscopeIcons.error,
+            size: 16,
+            color: theme.colors.danger,
+          ),
+        ],
       ],
     );
   }
@@ -119,7 +135,6 @@ class PolariscopeCheckbox extends StatelessWidget {
                   ground: off ? c.annealed : groundOf(context),
                   radius: 5,
                   annealed: off,
-                  notch: isError && !on,
                   print: on
                       ? MouldPrint(
                           color: off ? c.annealedInk : c.key,
@@ -151,7 +166,12 @@ class PolariscopeCheckbox extends StatelessWidget {
         );
         return IconTheme.merge(
           data: IconThemeData(color: off ? c.annealed : c.onKey, size: 14),
-          child: _Labelled(control: box, label: label, disabled: off),
+          child: _Labelled(
+            control: box,
+            label: label,
+            disabled: off,
+            error: isError && !off,
+          ),
         );
       },
     );
