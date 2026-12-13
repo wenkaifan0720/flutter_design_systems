@@ -206,7 +206,7 @@ class HologramLight with Diagnosticable {
       // By day thin light washes out, so a hover lifts the film and the
       // edge further than by night.
       u.fill += day ? 0.14 : (isPrimary ? 0.025 : 0.035);
-      u.ink += day ? (isPrimary ? 0.08 : 0.05) : 0;
+      u.ink += day ? 0.1 : 0;
       u.edge = math.min(1.25, u.edge * (day ? 1.45 : 1.3) + (day ? 0.2 : 0.12));
       u.bloom = u.bloom * 1.6 + 0.12;
       u.bloomRadius *= 1.25;

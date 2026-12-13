@@ -253,14 +253,12 @@ class _HologramSurfaceState extends State<HologramSurface>
           textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
           // A surface that builds keeps its clip once built (clipping
           // nothing), so its content is never rebuilt when the build ends.
-          // The words come onto the plane as it completes, so the front
-          // never shows them cut in half.
+          // The words are projected once the plane is all but whole (the
+          // last ~65 ms of the build), so its edge never cuts through them.
           child: build == null || child == null
               ? child
               : Opacity(
-                  opacity: Curves.easeIn.transform(
-                    ((b - 0.78) / 0.22).clamp(0.0, 1.0),
-                  ),
+                  opacity: ((b - 0.97) / 0.03).clamp(0.0, 1.0),
                   child: ClipRect(
                     clipper: b >= 0.999 ? null : _Reveal(b, widget.buildDown),
                     clipBehavior: b >= 0.999 ? Clip.none : Clip.hardEdge,

@@ -167,7 +167,9 @@ void main() {
       * (1.0 + 0.3 * rise * above - 0.4 * rise * below);
   float bi = exp(min(d, 0.0) / (0.6 * bloomR)) * inside;
   float bloomO = bloomK * sw * 0.55 * bo;
-  float bloomI = bloomK * sw * 0.45 * bi * rastB;
+  // The raster stays off the last pixels inside the edge, so the side
+  // edges read as one line, not a dashed one.
+  float bloomI = bloomK * sw * 0.45 * bi * mix(1.0, rastB, smoothstep(1.0, 4.0, -d));
 
   float pulse = 0.0;
   if (pulseAt >= 0.0) {
@@ -221,7 +223,7 @@ void main() {
     o = over(vec4(light * inkF, inkF), o);
     o = over(vec4(light * rInk, rInk), o);
     // Solid light shows its raster as paler rows.
-    float sRows = inside * built * solid * lit * 0.11 * min(raster * 2.0, 1.0);
+    float sRows = inside * built * solid * lit * 0.13 * min(raster * 4.0, 1.0);
     o = over(vec4(vec3(sRows), sRows), o);
     // A press washes the pane with its light; on solid light, with white.
     vec3 pc = mix(light, vec3(1.0), solid);
