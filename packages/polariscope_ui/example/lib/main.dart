@@ -3,13 +3,17 @@ import 'package:polariscope_ui/polariscope_ui.dart';
 
 import 'sheets/charts.dart';
 import 'sheets/feedback.dart';
+import 'sheets/forms.dart';
 import 'sheets/gate.dart';
 import 'sheets/gate_m2.dart';
+import 'sheets/gate_more.dart';
 import 'sheets/langs.dart';
+import 'sheets/lists.dart';
 import 'sheets/material.dart';
 import 'sheets/navigation.dart';
 import 'sheets/overlays.dart';
 import 'sheets/parts.dart';
+import 'sheets/pickers.dart';
 import 'stint/today.dart';
 
 void main() => runApp(const Gallery());
@@ -77,6 +81,8 @@ class _GalleryState extends State<Gallery> {
           ? const StintToday()
           : _sheet == 'gate'
           ? const GateSheet()
+          : _sheet == 'gate-more'
+          ? const GateMoreSheet()
           : _sheet == 'gate-m2'
           ? const GateM2Sheet()
           : Column(
@@ -106,7 +112,10 @@ class _GalleryState extends State<Gallery> {
                 ),
                 Expanded(
                   child: switch (_sheet) {
+                    'forms' => const FormsSheet(),
+                    'lists' => const ListsSheet(),
                     'material' => const MaterialSheet(),
+                    'pickers' => const PickersSheet(),
                     'navigation' => const NavigationSheet(),
                     'overlays' => const OverlaysSheet(),
                     'feedback' => const FeedbackSheet(),
