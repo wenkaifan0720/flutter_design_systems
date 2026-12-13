@@ -298,14 +298,15 @@ void main() {
   uv.y = 1.0 - uv.y;
 #endif
   vec3 df = pow(texture(uLut, uv).rgb, vec3(2.2));
-  if (uAna.x > 0.0 && shape < 1.5) {
+  if (uAna.x > 0.0 && (shape < 1.5 || shape > 2.5)) {
     // Keyboard focus: a full-wave tint plate slides over the part, or over
     // the focused item's box. Over the face a share of it shows, adding to
     // the stress's as a vector, so labels keep their contrast and a press
     // still shows through. In the edge's own fringe band the moulding stress
     // works against it: the rim reads the order just below, a deeper shade of
     // the same hue, no wider than the rim was. A window has no face of its
-    // own: only its cut edge takes the tint, never the plate round it.
+    // own: only its cut edge takes the tint, never the plate round it. A
+    // ring (a dial's bezel) takes it over its band, both rims included.
     float mk = 1.0;
     if (uJig.z > 0.0) {
       mk = 1.0 - smoothstep(-0.5, 0.5, sdBox(pc - uJig.xy, uJig.zw, min(r, min(uJig.z, uJig.w))) * px);

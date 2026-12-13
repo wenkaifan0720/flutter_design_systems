@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
@@ -95,5 +96,35 @@ void main() {
     await tester.tap(find.text('Reminders'));
     await tester.pumpAndSettle();
     expect(pressed, 2);
+  });
+
+  testWidgets('a tile reached by Tab shows the focus tint over its row', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        PolariscopeCard(
+          child: PolariscopeListTile(
+            title: const Text('Brand refresh'),
+            onTap: () {},
+          ),
+        ),
+      ),
+    );
+    Iterable<BoxDecoration> tints() => tester
+        .widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byType(PolariscopeListTile),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .map((b) => b.decoration)
+        .whereType<BoxDecoration>()
+        .where((d) => d.color != null);
+    expect(tints(), isEmpty);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(tints(), hasLength(1));
+    expect(tints().single.borderRadius, BorderRadius.circular(12));
   });
 }

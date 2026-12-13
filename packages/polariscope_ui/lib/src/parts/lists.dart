@@ -59,12 +59,17 @@ class PolariscopeListTile extends StatelessWidget {
     Widget body(Set<WidgetState> states) {
       final off = !enabled;
       final printed = selected && !off;
+      // Keyboard focus: the row's box takes the tint plate's colour, as a
+      // focused item on a plate does; a printed row keeps its print over it.
+      final tint = focusedIn(states) && !off
+          ? polariscopeTintedFace(ground, opticsOf(context), 1)
+          : null;
       final ink = off ? c.inkFaint : (printed ? c.onKey : c.ink);
       final soft = printed ? c.onKey.withValues(alpha: 0.78) : c.inkSoft;
       final sub = subtitle;
       final end = trailing;
-      final row = Relief(
-        ground: printed ? c.key : ground,
+      Widget row = Relief(
+        ground: printed ? c.key : (tint ?? ground),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: sub == null ? 52 : 64),
           child: Padding(
@@ -118,8 +123,15 @@ class PolariscopeListTile extends StatelessWidget {
           ),
         ),
       );
-      if (!printed) return row;
-      return PrintedFace(radius: 12, child: row);
+      if (printed) row = PrintedFace(radius: 12, child: row);
+      if (tint == null) return row;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: tint,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: row,
+      );
     }
 
     final tap = onTap;
