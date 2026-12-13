@@ -24,6 +24,7 @@ export 'src/parts/containers.dart';
 export 'src/parts/dialog.dart';
 export 'src/parts/menu.dart';
 export 'src/parts/navigation.dart';
+export 'src/parts/overlays.dart';
 export 'src/parts/progress.dart';
 export 'src/parts/slider.dart';
 export 'src/parts/tabs.dart';

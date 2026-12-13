@@ -2,6 +2,7 @@ import 'package:hologram_ui/hologram_ui.dart';
 
 import 'sheets/core.dart';
 import 'sheets/navigation.dart';
+import 'sheets/overlays.dart';
 import 'stage.dart';
 import 'stint/today.dart';
 
@@ -56,6 +57,7 @@ class _HologramGalleryAppState extends State<HologramGalleryApp> {
               'today' => TodayScreen(desktop: _q['form'] == 'desktop'),
               // One line per sheet, in the order of the component table.
               'navigation' => const NavigationSheet(),
+              'overlays' => const OverlaysSheet(),
               _ => CoreSheet(
                 night: _night,
                 effects: _effects,

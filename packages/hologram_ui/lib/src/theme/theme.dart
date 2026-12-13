@@ -164,6 +164,11 @@ class HologramThemeData with Diagnosticable {
     this.segmentedStyle,
     this.splitButtonStyle,
     this.toolbarStyle,
+    this.tooltipStyle,
+    this.popoverStyle,
+    this.sheetStyle,
+    this.actionSheetStyle,
+    this.tourStyle,
   });
 
   /// The projection in a dark room: light of [hue] at [chroma] (cyan by
@@ -372,6 +377,21 @@ class HologramThemeData with Diagnosticable {
   /// `HologramToolbar`.
   final RawStyle? toolbarStyle;
 
+  /// `HologramTooltip`.
+  final RawStyle? tooltipStyle;
+
+  /// `HologramPopover` and `HologramHoverCard`.
+  final RawStyle? popoverStyle;
+
+  /// `HologramSheet` and `HologramSideSheet`.
+  final RawStyle? sheetStyle;
+
+  /// `HologramActionSheet`.
+  final RawStyle? actionSheetStyle;
+
+  /// `HologramTour`.
+  final RawStyle? tourStyle;
+
   /// Whether this is the night theme.
   bool get isNight => colors.isNight;
 
@@ -421,6 +441,11 @@ class HologramThemeData with Diagnosticable {
     RawStyle? segmentedStyle,
     RawStyle? splitButtonStyle,
     RawStyle? toolbarStyle,
+    RawStyle? tooltipStyle,
+    RawStyle? popoverStyle,
+    RawStyle? sheetStyle,
+    RawStyle? actionSheetStyle,
+    RawStyle? tourStyle,
   }) => HologramThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -466,6 +491,11 @@ class HologramThemeData with Diagnosticable {
     segmentedStyle: segmentedStyle ?? this.segmentedStyle,
     splitButtonStyle: splitButtonStyle ?? this.splitButtonStyle,
     toolbarStyle: toolbarStyle ?? this.toolbarStyle,
+    tooltipStyle: tooltipStyle ?? this.tooltipStyle,
+    popoverStyle: popoverStyle ?? this.popoverStyle,
+    sheetStyle: sheetStyle ?? this.sheetStyle,
+    actionSheetStyle: actionSheetStyle ?? this.actionSheetStyle,
+    tourStyle: tourStyle ?? this.tourStyle,
   );
 
   /// Between [a] and [b]: colours, effects, type and sizes blend; the rest
@@ -524,6 +554,11 @@ class HologramThemeData with Diagnosticable {
       segmentedStyle: s(a.segmentedStyle, b.segmentedStyle),
       splitButtonStyle: s(a.splitButtonStyle, b.splitButtonStyle),
       toolbarStyle: s(a.toolbarStyle, b.toolbarStyle),
+      tooltipStyle: s(a.tooltipStyle, b.tooltipStyle),
+      popoverStyle: s(a.popoverStyle, b.popoverStyle),
+      sheetStyle: s(a.sheetStyle, b.sheetStyle),
+      actionSheetStyle: s(a.actionSheetStyle, b.actionSheetStyle),
+      tourStyle: s(a.tourStyle, b.tourStyle),
     );
   }
 
@@ -573,7 +608,12 @@ class HologramThemeData with Diagnosticable {
       other.toggleGroupStyle == toggleGroupStyle &&
       other.segmentedStyle == segmentedStyle &&
       other.splitButtonStyle == splitButtonStyle &&
-      other.toolbarStyle == toolbarStyle;
+      other.toolbarStyle == toolbarStyle &&
+      other.tooltipStyle == tooltipStyle &&
+      other.popoverStyle == popoverStyle &&
+      other.sheetStyle == sheetStyle &&
+      other.actionSheetStyle == actionSheetStyle &&
+      other.tourStyle == tourStyle;
 
   @override
   int get hashCode => Object.hashAll([
@@ -621,6 +661,11 @@ class HologramThemeData with Diagnosticable {
     segmentedStyle,
     splitButtonStyle,
     toolbarStyle,
+    tooltipStyle,
+    popoverStyle,
+    sheetStyle,
+    actionSheetStyle,
+    tourStyle,
   ]);
 
   @override
