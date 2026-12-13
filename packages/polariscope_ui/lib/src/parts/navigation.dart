@@ -75,7 +75,7 @@ class PolariscopeAppBar extends StatelessWidget {
             : null);
     final name = title;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         back == null ? 20 : 8,
         8 + MediaQuery.paddingOf(context).top,
         12,
@@ -615,6 +615,7 @@ class _ScaffoldState extends State<PolariscopeScaffold> {
       current: i == widget.selectedIndex,
       wide: details.mode == RawNavigationMode.sidebar,
       enabled: !disabledIn(details.states),
+      focused: has,
     );
   }
 
