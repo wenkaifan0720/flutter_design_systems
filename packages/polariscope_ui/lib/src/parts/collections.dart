@@ -259,145 +259,153 @@ class PolariscopeDataTable<R> extends StatelessWidget {
       ],
     );
     const boxRoom = EdgeInsetsDirectional.only(start: 6, end: 2);
-    return ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) => RawDataTable<R>(
-        controller: controller,
-        selectable: selectable,
-        onActivate: onActivate,
-        headerRowBuilder: (context, cells) => DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(color: c.inkSoft.withValues(alpha: 0.5)),
+    // Tab runs through the box and the headings, then the rows, in the
+    // order they are built: reading order could take the rows first.
+    return FocusTraversalGroup(
+      policy: WidgetOrderTraversalPolicy(),
+      child: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => RawDataTable<R>(
+          controller: controller,
+          selectable: selectable,
+          onActivate: onActivate,
+          headerRowBuilder: (context, cells) => DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: c.inkSoft.withValues(alpha: 0.5)),
+              ),
+            ),
+            child: Row(
+              children: [
+                if (selectable)
+                  Padding(
+                    padding: boxRoom,
+                    child: PolariscopeCheckbox(
+                      value: switch (controller.pageSelection) {
+                        RawDataTableSelection.all => true,
+                        RawDataTableSelection.some => null,
+                        RawDataTableSelection.none => false,
+                      },
+                      tristate: true,
+                      semanticLabel: selectAllLabel,
+                      onChanged: (_) => controller.togglePage(),
+                    ),
+                  ),
+                Expanded(child: flexRow(cells)),
+              ],
             ),
           ),
-          child: Row(
-            children: [
-              if (selectable)
-                Padding(
-                  padding: boxRoom,
-                  child: PolariscopeCheckbox(
-                    value: switch (controller.pageSelection) {
-                      RawDataTableSelection.all => true,
-                      RawDataTableSelection.some => null,
-                      RawDataTableSelection.none => false,
-                    },
-                    tristate: true,
-                    semanticLabel: selectAllLabel,
-                    onChanged: (_) => controller.togglePage(),
+          headerBuilder: (context, column, sort, states) {
+            final lit =
+                states.contains(WidgetState.hovered) || pressedIn(states);
+            // A heading that sorts is a small key round its words, in line
+            // with the cells' words under it.
+            return Padding(
+              padding: const EdgeInsets.all(6),
+              child: Align(
+                alignment: column.numeric
+                    ? AlignmentDirectional.centerEnd
+                    : AlignmentDirectional.centerStart,
+                child: _RowGround(
+                  states: states,
+                  selected: false,
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child:
+                              column.labelWidget ??
+                              Text(
+                                column.label,
+                                style: theme.textTheme.caption.copyWith(
+                                  color: sort != null || lit
+                                      ? c.ink
+                                      : c.inkSoft,
+                                  fontVariations: [
+                                    FontVariation.weight(
+                                      sort != null ? 640 : 560,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                        ),
+                        if (column.sortable) ...[
+                          const Gap(4),
+                          IconTheme.merge(
+                            data: IconThemeData(
+                              size: 16,
+                              color: sort == null ? c.inkFaint : c.ink,
+                            ),
+                            child: theme.glyphs.build(context, switch (sort) {
+                              RawSortDirection.ascending =>
+                                RawGlyph.sortAscending,
+                              RawSortDirection.descending =>
+                                RawGlyph.sortDescending,
+                              null => RawGlyph.sortable,
+                            }),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
-              Expanded(child: flexRow(cells)),
-            ],
-          ),
-        ),
-        headerBuilder: (context, column, sort, states) {
-          final lit = states.contains(WidgetState.hovered) || pressedIn(states);
-          // A heading that sorts is a small key round its words, in line
-          // with the cells' words under it.
-          return Padding(
-            padding: const EdgeInsets.all(6),
+              ),
+            );
+          },
+          cellBuilder: (context, row, column) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             child: Align(
               alignment: column.numeric
                   ? AlignmentDirectional.centerEnd
                   : AlignmentDirectional.centerStart,
-              child: _RowGround(
-                states: states,
-                selected: false,
-                child: Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child:
-                            column.labelWidget ??
-                            Text(
-                              column.label,
-                              style: theme.textTheme.caption.copyWith(
-                                color: sort != null || lit ? c.ink : c.inkSoft,
-                                fontVariations: [
-                                  FontVariation.weight(
-                                    sort != null ? 640 : 560,
-                                  ),
-                                ],
-                              ),
-                            ),
-                      ),
-                      if (column.sortable) ...[
-                        const Gap(4),
-                        IconTheme.merge(
-                          data: IconThemeData(
-                            size: 16,
-                            color: sort == null ? c.inkFaint : c.ink,
-                          ),
-                          child: theme.glyphs.build(context, switch (sort) {
-                            RawSortDirection.ascending =>
-                              RawGlyph.sortAscending,
-                            RawSortDirection.descending =>
-                              RawGlyph.sortDescending,
-                            null => RawGlyph.sortable,
-                          }),
-                        ),
-                      ],
-                    ],
-                  ),
+              child: DefaultTextStyle.merge(
+                style: theme.textTheme.body.copyWith(
+                  color: c.ink,
+                  fontFeatures: column.numeric
+                      ? const [FontFeature.tabularFigures()]
+                      : null,
                 ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                child: cellBuilder(context, row, column),
               ),
-            ),
-          );
-        },
-        cellBuilder: (context, row, column) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          child: Align(
-            alignment: column.numeric
-                ? AlignmentDirectional.centerEnd
-                : AlignmentDirectional.centerStart,
-            child: DefaultTextStyle.merge(
-              style: theme.textTheme.body.copyWith(
-                color: c.ink,
-                fontFeatures: column.numeric
-                    ? const [FontFeature.tabularFigures()]
-                    : null,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              child: cellBuilder(context, row, column),
             ),
           ),
-        ),
-        rowBuilder: (context, row, cells) {
-          final last = row.index == controller.pageRows.length - 1;
-          return DecoratedBox(
-            decoration: BoxDecoration(
-              border: last ? null : Border(bottom: BorderSide(color: c.rule)),
-            ),
-            child: _RowGround(
-              states: row.states,
-              selected: row.selected,
-              child: Row(
-                children: [
-                  if (selectable)
-                    Padding(
-                      padding: boxRoom,
-                      // The row says it is chosen; its box is for the eye.
-                      child: ExcludeFocus(
-                        child: ExcludeSemantics(
-                          child: IgnorePointer(
-                            child: PolariscopeCheckbox(
-                              value: row.selected,
-                              onChanged: (_) {},
+          rowBuilder: (context, row, cells) {
+            final last = row.index == controller.pageRows.length - 1;
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                border: last ? null : Border(bottom: BorderSide(color: c.rule)),
+              ),
+              child: _RowGround(
+                states: row.states,
+                selected: row.selected,
+                child: Row(
+                  children: [
+                    if (selectable)
+                      Padding(
+                        padding: boxRoom,
+                        // The row says it is chosen; its box is for the eye.
+                        child: ExcludeFocus(
+                          child: ExcludeSemantics(
+                            child: IgnorePointer(
+                              child: PolariscopeCheckbox(
+                                value: row.selected,
+                                onChanged: (_) {},
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  Expanded(child: flexRow(cells)),
-                ],
+                    Expanded(child: flexRow(cells)),
+                  ],
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
