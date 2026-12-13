@@ -148,6 +148,34 @@ class HologramThemeData with Diagnosticable {
     this.dialogStyle,
     this.toastStyle,
     this.progressStyle,
+    this.appBarStyle,
+    this.scaffoldStyle,
+    this.navigationStyle,
+    this.breadcrumbStyle,
+    this.paginationStyle,
+    this.stepProgressStyle,
+    this.pageDotsStyle,
+    this.menuBarStyle,
+    this.commandPaletteStyle,
+    this.linkStyle,
+    this.kbdStyle,
+    this.buttonGroupStyle,
+    this.toggleGroupStyle,
+    this.segmentedStyle,
+    this.splitButtonStyle,
+    this.toolbarStyle,
+    this.tooltipStyle,
+    this.popoverStyle,
+    this.sheetStyle,
+    this.actionSheetStyle,
+    this.tourStyle,
+    this.otpFieldStyle,
+    this.numberFieldStyle,
+    this.fileUploadStyle,
+    this.tagInputStyle,
+    this.checkboxGroupStyle,
+    this.multiSelectStyle,
+    this.inputGroupStyle,
     // Row B parts (HG3).
     this.chartStyle,
     this.donutChartStyle,
@@ -314,9 +342,94 @@ class HologramThemeData with Diagnosticable {
   /// `HologramProgress`.
   final RawStyle? progressStyle;
 
+  /// `HologramAppBar`.
+  final RawStyle? appBarStyle;
+
+  /// `HologramScaffold`, over [navigationStyle].
+  final RawStyle? scaffoldStyle;
+
+  /// `HologramNavigationBar` and `HologramNavigationRail`.
+  final RawStyle? navigationStyle;
+
+  /// `HologramBreadcrumb`.
+  final RawStyle? breadcrumbStyle;
+
+  /// `HologramPagination`.
+  final RawStyle? paginationStyle;
+
+  /// `HologramStepProgress`.
+  final RawStyle? stepProgressStyle;
+
+  /// `HologramPageDots`.
+  final RawStyle? pageDotsStyle;
+
+  /// `HologramMenuBar`.
+  final RawStyle? menuBarStyle;
+
+  /// `HologramCommandPalette`.
+  final RawStyle? commandPaletteStyle;
+
+  /// `HologramLink`.
+  final RawStyle? linkStyle;
+
+  /// `HologramKbd`.
+  final RawStyle? kbdStyle;
+
+  /// `HologramButtonGroup`.
+  final RawStyle? buttonGroupStyle;
+
+  /// `HologramToggleGroup`.
+  final RawStyle? toggleGroupStyle;
+
+  /// `HologramSegmented`.
+  final RawStyle? segmentedStyle;
+
+  /// `HologramSplitButton`.
+  final RawStyle? splitButtonStyle;
+
+  /// `HologramToolbar`.
+  final RawStyle? toolbarStyle;
+
+  /// `HologramTooltip`.
+  final RawStyle? tooltipStyle;
+
+  /// `HologramPopover` and `HologramHoverCard`.
+  final RawStyle? popoverStyle;
+
+  /// `HologramSheet` and `HologramSideSheet`.
+  final RawStyle? sheetStyle;
+
+  /// `HologramActionSheet`.
+  final RawStyle? actionSheetStyle;
+
+  /// `HologramTour`.
+  final RawStyle? tourStyle;
+
+  /// `HologramOtpField`'s cells, over [textFieldStyle].
+  final RawStyle? otpFieldStyle;
+
+  /// `HologramNumberField`'s step keys.
+  final RawStyle? numberFieldStyle;
+
+  /// `HologramFileUpload`.
+  final RawStyle? fileUploadStyle;
+
+  /// `HologramTagInput`.
+  final RawStyle? tagInputStyle;
+
+  /// `HologramCheckboxGroup`.
+  final RawStyle? checkboxGroupStyle;
+
+  /// `HologramMultiSelect`.
+  final RawStyle? multiSelectStyle;
+
+  /// `HologramInputGroup`.
+  final RawStyle? inputGroupStyle;
+
   // Row B parts (HG3).
 
-  /// `HologramLineChart`, `HologramAreaChart`, `HologramBarChart` and `HologramScatterChart`.
+  /// `HologramLineChart`, `HologramAreaChart`, `HologramBarChart` and
+  /// `HologramScatterChart`.
   final RawStyle? chartStyle;
 
   /// `HologramDonutChart`.
@@ -364,6 +477,34 @@ class HologramThemeData with Diagnosticable {
     RawStyle? dialogStyle,
     RawStyle? toastStyle,
     RawStyle? progressStyle,
+    RawStyle? appBarStyle,
+    RawStyle? scaffoldStyle,
+    RawStyle? navigationStyle,
+    RawStyle? breadcrumbStyle,
+    RawStyle? paginationStyle,
+    RawStyle? stepProgressStyle,
+    RawStyle? pageDotsStyle,
+    RawStyle? menuBarStyle,
+    RawStyle? commandPaletteStyle,
+    RawStyle? linkStyle,
+    RawStyle? kbdStyle,
+    RawStyle? buttonGroupStyle,
+    RawStyle? toggleGroupStyle,
+    RawStyle? segmentedStyle,
+    RawStyle? splitButtonStyle,
+    RawStyle? toolbarStyle,
+    RawStyle? tooltipStyle,
+    RawStyle? popoverStyle,
+    RawStyle? sheetStyle,
+    RawStyle? actionSheetStyle,
+    RawStyle? tourStyle,
+    RawStyle? otpFieldStyle,
+    RawStyle? numberFieldStyle,
+    RawStyle? fileUploadStyle,
+    RawStyle? tagInputStyle,
+    RawStyle? checkboxGroupStyle,
+    RawStyle? multiSelectStyle,
+    RawStyle? inputGroupStyle,
     // Row B parts (HG3).
     RawStyle? chartStyle,
     RawStyle? donutChartStyle,
@@ -399,6 +540,34 @@ class HologramThemeData with Diagnosticable {
     dialogStyle: dialogStyle ?? this.dialogStyle,
     toastStyle: toastStyle ?? this.toastStyle,
     progressStyle: progressStyle ?? this.progressStyle,
+    appBarStyle: appBarStyle ?? this.appBarStyle,
+    scaffoldStyle: scaffoldStyle ?? this.scaffoldStyle,
+    navigationStyle: navigationStyle ?? this.navigationStyle,
+    breadcrumbStyle: breadcrumbStyle ?? this.breadcrumbStyle,
+    paginationStyle: paginationStyle ?? this.paginationStyle,
+    stepProgressStyle: stepProgressStyle ?? this.stepProgressStyle,
+    pageDotsStyle: pageDotsStyle ?? this.pageDotsStyle,
+    menuBarStyle: menuBarStyle ?? this.menuBarStyle,
+    commandPaletteStyle: commandPaletteStyle ?? this.commandPaletteStyle,
+    linkStyle: linkStyle ?? this.linkStyle,
+    kbdStyle: kbdStyle ?? this.kbdStyle,
+    buttonGroupStyle: buttonGroupStyle ?? this.buttonGroupStyle,
+    toggleGroupStyle: toggleGroupStyle ?? this.toggleGroupStyle,
+    segmentedStyle: segmentedStyle ?? this.segmentedStyle,
+    splitButtonStyle: splitButtonStyle ?? this.splitButtonStyle,
+    toolbarStyle: toolbarStyle ?? this.toolbarStyle,
+    tooltipStyle: tooltipStyle ?? this.tooltipStyle,
+    popoverStyle: popoverStyle ?? this.popoverStyle,
+    sheetStyle: sheetStyle ?? this.sheetStyle,
+    actionSheetStyle: actionSheetStyle ?? this.actionSheetStyle,
+    tourStyle: tourStyle ?? this.tourStyle,
+    otpFieldStyle: otpFieldStyle ?? this.otpFieldStyle,
+    numberFieldStyle: numberFieldStyle ?? this.numberFieldStyle,
+    fileUploadStyle: fileUploadStyle ?? this.fileUploadStyle,
+    tagInputStyle: tagInputStyle ?? this.tagInputStyle,
+    checkboxGroupStyle: checkboxGroupStyle ?? this.checkboxGroupStyle,
+    multiSelectStyle: multiSelectStyle ?? this.multiSelectStyle,
+    inputGroupStyle: inputGroupStyle ?? this.inputGroupStyle,
     // Row B parts (HG3).
     chartStyle: chartStyle ?? this.chartStyle,
     donutChartStyle: donutChartStyle ?? this.donutChartStyle,
@@ -447,6 +616,34 @@ class HologramThemeData with Diagnosticable {
       dialogStyle: s(a.dialogStyle, b.dialogStyle),
       toastStyle: s(a.toastStyle, b.toastStyle),
       progressStyle: s(a.progressStyle, b.progressStyle),
+      appBarStyle: s(a.appBarStyle, b.appBarStyle),
+      scaffoldStyle: s(a.scaffoldStyle, b.scaffoldStyle),
+      navigationStyle: s(a.navigationStyle, b.navigationStyle),
+      breadcrumbStyle: s(a.breadcrumbStyle, b.breadcrumbStyle),
+      paginationStyle: s(a.paginationStyle, b.paginationStyle),
+      stepProgressStyle: s(a.stepProgressStyle, b.stepProgressStyle),
+      pageDotsStyle: s(a.pageDotsStyle, b.pageDotsStyle),
+      menuBarStyle: s(a.menuBarStyle, b.menuBarStyle),
+      commandPaletteStyle: s(a.commandPaletteStyle, b.commandPaletteStyle),
+      linkStyle: s(a.linkStyle, b.linkStyle),
+      kbdStyle: s(a.kbdStyle, b.kbdStyle),
+      buttonGroupStyle: s(a.buttonGroupStyle, b.buttonGroupStyle),
+      toggleGroupStyle: s(a.toggleGroupStyle, b.toggleGroupStyle),
+      segmentedStyle: s(a.segmentedStyle, b.segmentedStyle),
+      splitButtonStyle: s(a.splitButtonStyle, b.splitButtonStyle),
+      toolbarStyle: s(a.toolbarStyle, b.toolbarStyle),
+      tooltipStyle: s(a.tooltipStyle, b.tooltipStyle),
+      popoverStyle: s(a.popoverStyle, b.popoverStyle),
+      sheetStyle: s(a.sheetStyle, b.sheetStyle),
+      actionSheetStyle: s(a.actionSheetStyle, b.actionSheetStyle),
+      tourStyle: s(a.tourStyle, b.tourStyle),
+      otpFieldStyle: s(a.otpFieldStyle, b.otpFieldStyle),
+      numberFieldStyle: s(a.numberFieldStyle, b.numberFieldStyle),
+      fileUploadStyle: s(a.fileUploadStyle, b.fileUploadStyle),
+      tagInputStyle: s(a.tagInputStyle, b.tagInputStyle),
+      checkboxGroupStyle: s(a.checkboxGroupStyle, b.checkboxGroupStyle),
+      multiSelectStyle: s(a.multiSelectStyle, b.multiSelectStyle),
+      inputGroupStyle: s(a.inputGroupStyle, b.inputGroupStyle),
       // Row B parts (HG3).
       chartStyle: s(a.chartStyle, b.chartStyle),
       donutChartStyle: s(a.donutChartStyle, b.donutChartStyle),
@@ -487,6 +684,34 @@ class HologramThemeData with Diagnosticable {
       other.dialogStyle == dialogStyle &&
       other.toastStyle == toastStyle &&
       other.progressStyle == progressStyle &&
+      other.appBarStyle == appBarStyle &&
+      other.scaffoldStyle == scaffoldStyle &&
+      other.navigationStyle == navigationStyle &&
+      other.breadcrumbStyle == breadcrumbStyle &&
+      other.paginationStyle == paginationStyle &&
+      other.stepProgressStyle == stepProgressStyle &&
+      other.pageDotsStyle == pageDotsStyle &&
+      other.menuBarStyle == menuBarStyle &&
+      other.commandPaletteStyle == commandPaletteStyle &&
+      other.linkStyle == linkStyle &&
+      other.kbdStyle == kbdStyle &&
+      other.buttonGroupStyle == buttonGroupStyle &&
+      other.toggleGroupStyle == toggleGroupStyle &&
+      other.segmentedStyle == segmentedStyle &&
+      other.splitButtonStyle == splitButtonStyle &&
+      other.toolbarStyle == toolbarStyle &&
+      other.tooltipStyle == tooltipStyle &&
+      other.popoverStyle == popoverStyle &&
+      other.sheetStyle == sheetStyle &&
+      other.actionSheetStyle == actionSheetStyle &&
+      other.tourStyle == tourStyle &&
+      other.otpFieldStyle == otpFieldStyle &&
+      other.numberFieldStyle == numberFieldStyle &&
+      other.fileUploadStyle == fileUploadStyle &&
+      other.tagInputStyle == tagInputStyle &&
+      other.checkboxGroupStyle == checkboxGroupStyle &&
+      other.multiSelectStyle == multiSelectStyle &&
+      other.inputGroupStyle == inputGroupStyle &&
       // Row B parts (HG3).
       other.chartStyle == chartStyle &&
       other.donutChartStyle == donutChartStyle &&
@@ -524,6 +749,34 @@ class HologramThemeData with Diagnosticable {
     dialogStyle,
     toastStyle,
     progressStyle,
+    appBarStyle,
+    scaffoldStyle,
+    navigationStyle,
+    breadcrumbStyle,
+    paginationStyle,
+    stepProgressStyle,
+    pageDotsStyle,
+    menuBarStyle,
+    commandPaletteStyle,
+    linkStyle,
+    kbdStyle,
+    buttonGroupStyle,
+    toggleGroupStyle,
+    segmentedStyle,
+    splitButtonStyle,
+    toolbarStyle,
+    tooltipStyle,
+    popoverStyle,
+    sheetStyle,
+    actionSheetStyle,
+    tourStyle,
+    otpFieldStyle,
+    numberFieldStyle,
+    fileUploadStyle,
+    tagInputStyle,
+    checkboxGroupStyle,
+    multiSelectStyle,
+    inputGroupStyle,
     // Row B parts (HG3).
     chartStyle,
     donutChartStyle,

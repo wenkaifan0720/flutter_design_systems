@@ -25,6 +25,8 @@ class HologramField extends StatelessWidget {
     this.required = false,
     this.enabled = true,
     this.focusNode,
+    this.mergeSemantics,
+    this.counter,
   });
 
   /// The control.
@@ -49,8 +51,17 @@ class HologramField extends StatelessWidget {
   /// The control's focus node, for the label's tap.
   final FocusNode? focusNode;
 
+  /// Whether the label and [child] are one node to a screen reader: by
+  /// default when [child] is one control. A field of several controls
+  /// (a list of files, each with its key) passes false.
+  final bool? mergeSemantics;
+
+  /// What stands at the end of the line under it: a count of characters.
+  final Widget? counter;
+
   @override
   Widget build(BuildContext context) => RawInputDecorator(
+    mergeSemantics: mergeSemantics,
     labelText: labelText,
     helperText: helperText,
     errorText: errorText == '' ? null : errorText,
@@ -65,6 +76,55 @@ class HologramField extends StatelessWidget {
       final error = parts.errorText;
       final helper = parts.helperText;
       final caption = theme.textTheme.caption;
+      final count = counter;
+      Widget? under;
+      if (error != null) {
+        under = ExcludeSemantics(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: IconTheme.merge(
+                  data: IconThemeData(
+                    color: c.danger,
+                    size: hologramGlyphSize(context, 14),
+                  ),
+                  child: HologramTheme.glyph(context, RawGlyph.error),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(error, style: caption.copyWith(color: c.danger)),
+              ),
+            ],
+          ),
+        );
+      } else if (helper != null && !parts.isError) {
+        under = ExcludeSemantics(
+          child: Text(
+            helper,
+            style: caption.copyWith(
+              color: parts.enabled ? c.inkMuted : c.inkFaint,
+            ),
+          ),
+        );
+      }
+      if (count != null) {
+        under = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: under ?? const SizedBox()),
+            const SizedBox(width: 12),
+            DefaultTextStyle(
+              style: caption.copyWith(
+                color: parts.enabled ? c.inkMuted : c.inkFaint,
+              ),
+              child: count,
+            ),
+          ],
+        );
+      }
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -87,43 +147,7 @@ class HologramField extends StatelessWidget {
             const SizedBox(height: 6),
           ],
           parts.control,
-          if (error != null) ...[
-            const SizedBox(height: 6),
-            ExcludeSemantics(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 1),
-                    child: IconTheme.merge(
-                      data: IconThemeData(
-                        color: c.danger,
-                        size: hologramGlyphSize(context, 14),
-                      ),
-                      child: HologramTheme.glyph(context, RawGlyph.error),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      error,
-                      style: caption.copyWith(color: c.danger),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ] else if (helper != null && !parts.isError) ...[
-            const SizedBox(height: 6),
-            ExcludeSemantics(
-              child: Text(
-                helper,
-                style: caption.copyWith(
-                  color: parts.enabled ? c.inkMuted : c.inkFaint,
-                ),
-              ),
-            ),
-          ],
+          if (under != null) ...[const SizedBox(height: 6), under],
         ],
       );
     },
@@ -442,6 +466,7 @@ class _HologramTextFieldState extends State<HologramTextField> {
       },
     );
     final name = widget.semanticLabel;
+    final max = widget.maxLength;
     return HologramField(
       labelText: widget.labelText,
       helperText: widget.helperText,
@@ -449,6 +474,29 @@ class _HologramTextFieldState extends State<HologramTextField> {
       required: widget.required,
       enabled: widget.enabled,
       focusNode: _focus,
+      // Typed of most, as `TextField`'s counter: heard as what remains.
+      counter: max == null || max <= 0
+          ? null
+          : ListenableBuilder(
+              listenable: _controller,
+              builder: (context, _) {
+                final typed = _controller.text.characters.length;
+                final words = RawWidgetsLocalizations.of(context);
+                return Semantics(
+                  container: true,
+                  liveRegion: _focus.hasFocus,
+                  label: words.remainingTextFieldCharacterCount(
+                    (max - typed).clamp(0, max),
+                  ),
+                  child: ExcludeSemantics(
+                    child: Text(
+                      '${words.formatDecimal(typed)}/'
+                      '${words.formatDecimal(max)}',
+                    ),
+                  ),
+                );
+              },
+            ),
       child: widget.labelText == null && name != null
           ? Semantics(container: true, label: name, child: raw)
           : raw,
