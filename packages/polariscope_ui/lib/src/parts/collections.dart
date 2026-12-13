@@ -524,7 +524,7 @@ class _PageDotsState extends State<PolariscopePageDots>
     trimKeys(widget.pageCount);
     String label(int i) =>
         widget.pageLabel?.call(i, widget.pageCount) ??
-        words.carouselSlideLabel(i + 1, widget.pageCount);
+        words.carouselSlideLabel(i, widget.pageCount);
     final tap = widget.onPageChanged;
     // Each dot sits in a cell as wide as the gap round it, so a finger
     // finds it.
@@ -620,9 +620,12 @@ class _DotFace extends StatelessWidget {
 /// What turns a [PolariscopeCarousel]'s slides from outside it.
 typedef PolariscopeCarouselController = RawCarouselController;
 
-/// Slides that swipe, with a key either side and dots under them; the
-/// arrow keys turn them once it has focus. Each slide draws its own shape
-/// (a [PolariscopeMedia], a [PolariscopeCard]).
+/// Slides seen through one moulded frame, as in a slide viewer: they swipe
+/// under its window, with a key either side and dots below; the arrow keys
+/// turn them once it has focus.
+///
+/// Slides are pictures and words. The window's round corners cut them as
+/// they pass, so a moulded part inside a slide is cut there too.
 ///
 /// {@category Data}
 class PolariscopeCarousel extends StatelessWidget {
@@ -639,6 +642,7 @@ class PolariscopeCarousel extends StatelessWidget {
     this.onPageChanged,
     this.semanticLabel,
     this.showControls = true,
+    this.height,
   });
 
   /// How many slides.
@@ -672,6 +676,13 @@ class PolariscopeCarousel extends StatelessWidget {
   /// Whether the keys and dots show under it.
   final bool showControls;
 
+  /// The frame's height; null fills the height it is given, or takes 240
+  /// where that is unbounded.
+  final double? height;
+
+  // The plastic round the window.
+  static const _bezel = 8.0;
+
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
@@ -686,38 +697,70 @@ class PolariscopeCarousel extends StatelessWidget {
       onPageChanged: onPageChanged,
       semanticLabel: semanticLabel,
       slidePadding: EdgeInsets.symmetric(
-        horizontal: viewportFraction < 1 ? 6 : 0,
+        horizontal: viewportFraction < 1 ? _bezel / 2 : 0,
       ),
-      layoutBuilder: (context, viewport, controls) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(child: viewport),
-          if (showControls) ...[
-            const Gap(12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                PolariscopeIconButtonSmall(
-                  onPressed: controls.previous,
-                  semanticLabel: words.previousPageTooltip,
-                  icon: PolariscopeIcons.chevronStart,
-                ),
-                const Gap(12),
-                PolariscopePageDots(
-                  pageCount: controls.count,
-                  page: controls.page,
-                  onPageChanged: controls.goToPage,
-                ),
-                const Gap(12),
-                PolariscopeIconButtonSmall(
-                  onPressed: controls.next,
-                  semanticLabel: words.nextPageTooltip,
-                  icon: PolariscopeIcons.chevronEnd,
-                ),
-              ],
+      // The frame's window cuts the slides, with its own round corners.
+      clipBehavior: Clip.none,
+      layoutBuilder: (context, viewport, controls) => LayoutBuilder(
+        builder: (context, box) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height:
+                  height ??
+                  (box.hasBoundedHeight
+                      ? math.max(0, box.maxHeight - (showControls ? 48 : 0))
+                      : 240),
+              child: _frame(context, viewport, focused: controls.focused),
             ),
+            if (showControls) ...[
+              const Gap(12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  PolariscopeIconButtonSmall(
+                    onPressed: controls.previous,
+                    semanticLabel: words.previousPageTooltip,
+                    icon: PolariscopeIcons.chevronStart,
+                  ),
+                  const Gap(12),
+                  PolariscopePageDots(
+                    pageCount: controls.count,
+                    page: controls.page,
+                    onPageChanged: controls.goToPage,
+                  ),
+                  const Gap(12),
+                  PolariscopeIconButtonSmall(
+                    onPressed: controls.next,
+                    semanticLabel: words.nextPageTooltip,
+                    icon: PolariscopeIcons.chevronEnd,
+                  ),
+                ],
+              ),
+            ],
           ],
-        ],
+        ),
+      ),
+    );
+  }
+
+  Widget _frame(
+    BuildContext context,
+    Widget viewport, {
+    required bool focused,
+  }) {
+    final theme = PolariscopeTheme.of(context);
+    final r = theme.shapes.plate;
+    // A swipe loads the frame where the finger is, so pressed stays null.
+    return Moulding(
+      mould: Mould(ground: groundOf(context), radius: r),
+      focused: focused,
+      child: Padding(
+        padding: const EdgeInsets.all(_bezel),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(math.max(0, r - _bezel)),
+          child: viewport,
+        ),
       ),
     );
   }
@@ -843,54 +886,59 @@ class PolariscopeReorderableList<T extends Object> extends StatelessWidget {
         hover: false,
         child: child,
       ),
-      itemBuilder: (context, item, reorder) => DecoratedBox(
-        decoration: BoxDecoration(
-          border: reorder.index < reorder.count - 1
-              ? Border(bottom: BorderSide(color: c.rule))
-              : null,
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 52),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child:
-                      itemBuilder?.call(context, item) ??
-                      Text(
-                        labelOf(item),
-                        style: theme.textTheme.body.copyWith(color: c.ink),
-                      ),
-                ),
-                const Gap(8),
-                reorder.buildHandle(
-                  (context, states, _) => SizedBox.square(
-                    dimension: 36,
-                    child: Moulding(
-                      mould: Mould(
-                        ground: groundOf(context),
-                        radius: 10,
-                        residual: 0,
-                      ),
-                      pressed:
-                          pressedIn(states) ||
-                          states.contains(WidgetState.dragged),
-                      focused: focusedIn(states),
-                      core: 8,
-                      child: Center(
-                        child: PolariscopeIcon(
-                          PolariscopeIcons.dragHandle,
-                          size: 20,
-                          color: states.contains(WidgetState.hovered)
-                              ? c.ink
-                              : c.inkSoft,
+      // The rules between rows stop short of the edges, inside whatever
+      // holds the list.
+      itemBuilder: (context, item, reorder) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: reorder.index < reorder.count - 1
+                ? Border(bottom: BorderSide(color: c.rule))
+                : null,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child:
+                        itemBuilder?.call(context, item) ??
+                        Text(
+                          labelOf(item),
+                          style: theme.textTheme.body.copyWith(color: c.ink),
+                        ),
+                  ),
+                  const Gap(8),
+                  reorder.buildHandle(
+                    (context, states, _) => SizedBox.square(
+                      dimension: 36,
+                      child: Moulding(
+                        mould: Mould(
+                          ground: groundOf(context),
+                          radius: 10,
+                          residual: 0,
+                        ),
+                        pressed:
+                            pressedIn(states) ||
+                            states.contains(WidgetState.dragged),
+                        focused: focusedIn(states),
+                        core: 8,
+                        child: Center(
+                          child: PolariscopeIcon(
+                            PolariscopeIcons.dragHandle,
+                            size: 20,
+                            color: states.contains(WidgetState.hovered)
+                                ? c.ink
+                                : c.inkSoft,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -1072,26 +1120,22 @@ class PolariscopeTree<T extends Object> extends StatelessWidget {
                             excludeFromSemantics: true,
                             onTap: item.toggle,
                             child: AnimatedRotation(
-                              turns: item.expanded ? 0.25 : 0,
+                              // The chevron points to the end, and turns
+                              // down to open, either way round.
+                              turns: item.expanded
+                                  ? (Directionality.of(context) ==
+                                            TextDirection.rtl
+                                        ? -0.25
+                                        : 0.25)
+                                  : 0,
                               duration: reduce
                                   ? Duration.zero
                                   : const Duration(milliseconds: 180),
-                              child:
-                                  Directionality.of(context) ==
-                                      TextDirection.rtl
-                                  ? Transform.flip(
-                                      flipX: true,
-                                      child: PolariscopeIcon(
-                                        PolariscopeIcons.forward,
-                                        size: 16,
-                                        color: c.inkSoft,
-                                      ),
-                                    )
-                                  : PolariscopeIcon(
-                                      PolariscopeIcons.forward,
-                                      size: 16,
-                                      color: c.inkSoft,
-                                    ),
+                              child: PolariscopeIcon(
+                                PolariscopeIcons.chevronEnd,
+                                size: 16,
+                                color: c.inkSoft,
+                              ),
                             ),
                           )
                         : null,
