@@ -1038,6 +1038,7 @@ class PolariscopeMedia extends StatelessWidget {
                   placeholderIcon,
                   size: 28,
                   color: c.inkFaint,
+                  applyTextScaling: false,
                 ),
               )
             : ClipRRect(

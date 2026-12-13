@@ -308,6 +308,8 @@ class FieldKey extends StatelessWidget {
                     ? c.ink
                     : c.inkSoft,
                 size: 18,
+                // A mark in a key of fixed size, as an icon button's.
+                applyTextScaling: false,
               ),
               child: icon,
             ),

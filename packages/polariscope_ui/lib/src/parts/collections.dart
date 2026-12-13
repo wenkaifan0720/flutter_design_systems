@@ -887,6 +887,7 @@ class PolariscopeIconButtonSmall extends StatelessWidget {
               icon,
               size: 18,
               color: off ? c.inkFaint : c.ink,
+              applyTextScaling: false,
             ),
           ),
         ),
@@ -1010,6 +1011,7 @@ class PolariscopeReorderableList<T extends Object> extends StatelessWidget {
                           child: PolariscopeIcon(
                             PolariscopeIcons.dragHandle,
                             size: 20,
+                            applyTextScaling: false,
                             color: states.contains(WidgetState.hovered)
                                 ? c.ink
                                 : c.inkSoft,
@@ -1102,7 +1104,9 @@ class PolariscopeSwipeActions extends StatelessWidget {
                 open ||
                 action.labelWidget != null ||
                 _width(context, action.label, style) <= room;
-            final glyphFits = lead != null && room >= 20;
+            final glyphFits =
+                lead != null &&
+                room >= MediaQuery.textScalerOf(context).scale(20);
             return Relief(
               ground: ground,
               child: Column(
@@ -1259,6 +1263,7 @@ class PolariscopeTree<T extends Object> extends StatelessWidget {
                               PolariscopeIcons.chevronEnd,
                               size: 16,
                               color: soft,
+                              applyTextScaling: false,
                             ),
                           ),
                         )
