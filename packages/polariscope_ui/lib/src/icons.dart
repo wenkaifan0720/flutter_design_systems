@@ -309,6 +309,7 @@ class PolariscopeIcon extends StatelessWidget {
     this.size,
     this.color,
     this.semanticLabel,
+    this.applyTextScaling,
   });
 
   /// The icon.
@@ -323,10 +324,17 @@ class PolariscopeIcon extends StatelessWidget {
   /// What a screen reader hears.
   final String? semanticLabel;
 
+  /// Whether it grows with the reader's text size; the [IconTheme]'s when
+  /// null (in a [PolariscopeApp], it does).
+  final bool? applyTextScaling;
+
   @override
   Widget build(BuildContext context) {
     final theme = IconTheme.of(context);
-    final s = size ?? theme.size ?? 20;
+    final base = size ?? theme.size ?? 20;
+    final s = (applyTextScaling ?? theme.applyTextScaling ?? false)
+        ? MediaQuery.textScalerOf(context).scale(base)
+        : base;
     final c = color ?? theme.color ?? const Color(0xFF888888);
     final relief = Relief.maybeOf(context);
     final mirror =

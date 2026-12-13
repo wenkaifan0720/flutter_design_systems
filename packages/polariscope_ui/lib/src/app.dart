@@ -61,7 +61,13 @@ class PolariscopeHost extends StatelessWidget {
           child: DefaultTextStyle(
             style: data.textTheme.body,
             child: IconTheme(
-              data: IconThemeData(color: data.colors.ink, size: 20),
+              // A mark beside words grows with the reader's text, as
+              // they do.
+              data: IconThemeData(
+                color: data.colors.ink,
+                size: 20,
+                applyTextScaling: true,
+              ),
               child: PolariscopeToaster(child: child),
             ),
           ),

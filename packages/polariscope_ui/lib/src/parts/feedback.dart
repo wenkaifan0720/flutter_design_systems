@@ -466,6 +466,7 @@ class PolariscopeStatusView extends StatelessWidget {
                       data: IconThemeData(
                         color: t == null ? c.inkSoft : _toneInk(c, t),
                         size: compact ? 24 : 32,
+                        applyTextScaling: false,
                       ),
                       child: shown,
                     ),
@@ -845,12 +846,14 @@ class PolariscopeRefreshIndicator extends StatelessWidget {
                         PolariscopeIcons.check,
                         size: 18,
                         color: c.success,
+                        applyTextScaling: false,
                       ),
                       _ => Transform.rotate(
                         angle: details.progress.clamp(0.0, 1.0) * math.pi,
                         child: PolariscopeIcon(
                           PolariscopeIcons.arrowDown,
                           size: 18,
+                          applyTextScaling: false,
                           color: details.mode == RawRefreshIndicatorMode.armed
                               ? c.key
                               : c.inkSoft,
