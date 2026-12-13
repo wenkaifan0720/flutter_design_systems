@@ -127,4 +127,39 @@ void main() {
     expect(tints(), hasLength(1));
     expect(tints().single.borderRadius, BorderRadius.circular(12));
   });
+
+  testWidgets('a tile measures dry, by baseline and at an unbounded width', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        const Row(
+          key: Key('row'),
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text('9'),
+            Expanded(
+              child: PolariscopeListTile(
+                title: Text('Hours this week'),
+                subtitle: Text('Studio'),
+                trailing: Text('31h'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    final row = tester.renderObject<RenderBox>(find.byKey(const Key('row')));
+    // A baseline row's dry layout asks each child for its dry baseline.
+    expect(row.getDryLayout(const BoxConstraints(maxWidth: 360)), row.size);
+    final tile = tester.renderObject<RenderBox>(
+      find.byType(PolariscopeListTile),
+    );
+    expect(tile.getMaxIntrinsicHeight(double.infinity), greaterThan(0));
+    expect(
+      tile.getMinIntrinsicWidth(double.infinity),
+      lessThanOrEqualTo(tile.getMaxIntrinsicWidth(double.infinity)),
+    );
+  });
 }

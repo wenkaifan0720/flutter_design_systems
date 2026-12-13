@@ -135,7 +135,7 @@ void main() {
     );
     expect(
       tester.getSemantics(find.text('Field guide')),
-      isSemantics(value: 'current page'),
+      isSemantics(isSelected: true, hasSelectedState: true),
     );
   });
 

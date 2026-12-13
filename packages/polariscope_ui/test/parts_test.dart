@@ -348,6 +348,38 @@ void main() {
       expect(v, greaterThan(before));
     });
 
+    testWidgets('an empty field with a hint stands as tall as one with text', (
+      tester,
+    ) async {
+      final value = TextEditingController(text: 'Maya Reed');
+      addTearDown(value.dispose);
+      await tester.pumpWidget(
+        host(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Expanded(
+                child: PolariscopeTextField(
+                  key: Key('hint'),
+                  hintText: 'Choose someone',
+                ),
+              ),
+              Expanded(
+                child: PolariscopeTextField(
+                  key: const Key('value'),
+                  controller: value,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(
+        tester.getSize(find.byKey(const Key('hint'))).height,
+        tester.getSize(find.byKey(const Key('value'))).height,
+      );
+    });
+
     testWidgets('a text field takes text and shows its error', (tester) async {
       final controller = TextEditingController();
       addTearDown(controller.dispose);

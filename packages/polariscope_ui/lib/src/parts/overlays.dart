@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -291,6 +293,93 @@ class _RenderOverhang extends RenderShiftedBox {
     markNeedsLayout();
   }
 
+  // The child's constraints: the box's, grown by the overhang.
+  BoxConstraints _inner(BoxConstraints c) {
+    final o = _overhang;
+    return BoxConstraints(
+      minWidth: c.minWidth + o.horizontal,
+      maxWidth: c.maxWidth + o.horizontal,
+      minHeight: c.minHeight + o.vertical,
+      maxHeight: c.maxHeight + o.vertical,
+    );
+  }
+
+  // The box's size round a child of [inner] size.
+  Size _outer(BoxConstraints c, Size inner) => c.constrain(
+    Size(
+      math.max(0.0, inner.width - _overhang.horizontal),
+      math.max(0.0, inner.height - _overhang.vertical),
+    ),
+  );
+
+  // The box's extent along one axis, from the child's at [extent] plus the
+  // overhang across.
+  double _less(
+    double extent,
+    double across,
+    double overhang,
+    double Function(double) child,
+  ) => math.max(0.0, child(extent + across) - overhang);
+
+  @override
+  double computeMinIntrinsicWidth(double height) {
+    final box = child;
+    return box == null
+        ? 0
+        : _less(
+            height,
+            _overhang.vertical,
+            _overhang.horizontal,
+            box.getMinIntrinsicWidth,
+          );
+  }
+
+  @override
+  double computeMaxIntrinsicWidth(double height) {
+    final box = child;
+    return box == null
+        ? 0
+        : _less(
+            height,
+            _overhang.vertical,
+            _overhang.horizontal,
+            box.getMaxIntrinsicWidth,
+          );
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) {
+    final box = child;
+    return box == null
+        ? 0
+        : _less(
+            width,
+            _overhang.horizontal,
+            _overhang.vertical,
+            box.getMinIntrinsicHeight,
+          );
+  }
+
+  @override
+  double computeMaxIntrinsicHeight(double width) {
+    final box = child;
+    return box == null
+        ? 0
+        : _less(
+            width,
+            _overhang.horizontal,
+            _overhang.vertical,
+            box.getMaxIntrinsicHeight,
+          );
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final box = child;
+    if (box == null) return constraints.smallest;
+    return _outer(constraints, box.getDryLayout(_inner(constraints)));
+  }
+
   @override
   void performLayout() {
     final box = child;
@@ -298,18 +387,12 @@ class _RenderOverhang extends RenderShiftedBox {
       size = constraints.smallest;
       return;
     }
-    final o = _overhang;
-    final inner = BoxConstraints(
-      minWidth: constraints.minWidth + o.horizontal,
-      maxWidth: constraints.maxWidth + o.horizontal,
-      minHeight: constraints.minHeight + o.vertical,
-      maxHeight: constraints.maxHeight + o.vertical,
+    box.layout(_inner(constraints), parentUsesSize: true);
+    size = _outer(constraints, box.size);
+    (box.parentData! as BoxParentData).offset = Offset(
+      -_overhang.left,
+      -_overhang.top,
     );
-    box.layout(inner, parentUsesSize: true);
-    size = constraints.constrain(
-      Size(box.size.width - o.horizontal, box.size.height - o.vertical),
-    );
-    (box.parentData! as BoxParentData).offset = Offset(-o.left, -o.top);
   }
 
   @override

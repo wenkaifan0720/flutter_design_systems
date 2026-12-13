@@ -122,6 +122,7 @@ class PolariscopeMenuBar extends StatelessWidget {
         if (level == RawMenuLevel.bar) {
           final lit =
               states.contains(WidgetState.hovered) ||
+              pressedIn(states) ||
               focusedIn(states) ||
               states.contains(WidgetState.selected);
           return DecoratedBox(

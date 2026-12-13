@@ -342,9 +342,15 @@ class PolariscopeTextField extends StatelessWidget {
                   Expanded(
                     child: RawTextFieldHint(
                       field: field,
+                      // The hint stands on the editable line's own strut, so an
+                      // empty field with a hint is as tall as one with a value.
                       hint: Text(
                         field.hintText ?? '',
                         style: TextStyle(color: c.inkSoft),
+                        strutStyle: StrutStyle.fromTextStyle(
+                          field.style ?? style,
+                          forceStrutHeight: true,
+                        ),
                       ),
                     ),
                   ),

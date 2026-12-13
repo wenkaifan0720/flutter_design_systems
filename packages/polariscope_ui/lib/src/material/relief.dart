@@ -97,6 +97,7 @@ class ReliefText extends StatelessWidget {
       textDirection: Directionality.of(context),
       maxLines: maxLines ?? base.maxLines,
       ellipsis: (overflow ?? base.overflow) == TextOverflow.ellipsis,
+      softWrap: softWrap ?? base.softWrap,
       textScaler: MediaQuery.textScalerOf(context),
       textWidthBasis: base.textWidthBasis,
       textHeightBehavior:
@@ -107,9 +108,13 @@ class ReliefText extends StatelessWidget {
   }
 }
 
-/// Paints [Relief.haloFor] its ground of [text] behind its [Text]: one render object that
-/// lays its strokes out to the text's own box, so the halo follows every
-/// line break and ellipsis of the text above it.
+/// Paints [Relief.haloFor] its ground of [text] behind its [Text]: one render
+/// object that lays its strokes out as the text itself was laid out (the same
+/// width constraints, the same wrapping), so the halo follows every line
+/// break and ellipsis of the text above it. Laid out again at the text's
+/// measured width instead, a line of Arabic with Arabic digits measures a
+/// hair under what its own line breaker needs, and the halo's last word
+/// wrapped to a line below the text.
 class _Halo extends SingleChildRenderObjectWidget {
   const _Halo({
     required this.text,
@@ -118,6 +123,7 @@ class _Halo extends SingleChildRenderObjectWidget {
     required this.textDirection,
     required this.maxLines,
     required this.ellipsis,
+    required this.softWrap,
     required this.textScaler,
     required this.textWidthBasis,
     required this.textHeightBehavior,
@@ -131,6 +137,7 @@ class _Halo extends SingleChildRenderObjectWidget {
   final TextDirection textDirection;
   final int? maxLines;
   final bool ellipsis;
+  final bool softWrap;
   final TextScaler textScaler;
   final TextWidthBasis textWidthBasis;
   final TextHeightBehavior? textHeightBehavior;
@@ -148,7 +155,7 @@ class _Halo extends SingleChildRenderObjectWidget {
 class _RenderHalo extends RenderProxyBox {
   _Halo? _config;
   List<TextPainter> _painters = const [];
-  double? _laidAt;
+  BoxConstraints? _laidFor;
 
   void configure(_Halo w) {
     final old = _config;
@@ -160,6 +167,7 @@ class _RenderHalo extends RenderProxyBox {
         old.textDirection == w.textDirection &&
         old.maxLines == w.maxLines &&
         old.ellipsis == w.ellipsis &&
+        old.softWrap == w.softWrap &&
         old.textScaler == w.textScaler &&
         old.textWidthBasis == w.textWidthBasis &&
         old.textHeightBehavior == w.textHeightBehavior &&
@@ -175,10 +183,10 @@ class _RenderHalo extends RenderProxyBox {
       p.dispose();
     }
     _painters = const [];
-    _laidAt = null;
+    _laidFor = null;
   }
 
-  void _layout(double width) {
+  void _layout(BoxConstraints box) {
     final w = _config!;
     if (_painters.isEmpty) {
       final style = w.text.style ?? const TextStyle();
@@ -207,17 +215,23 @@ class _RenderHalo extends RenderProxyBox {
           ),
       ];
     }
-    if (_laidAt == width) return;
+    if (_laidFor == box) return;
+    // As RenderParagraph lays its text out: the width matters only when the
+    // text wraps or ends in an ellipsis.
+    final wraps = w.softWrap || w.ellipsis;
     for (final p in _painters) {
-      p.layout(minWidth: width, maxWidth: width + 0.01);
+      p.layout(
+        minWidth: box.minWidth,
+        maxWidth: wraps ? box.maxWidth : double.infinity,
+      );
     }
-    _laidAt = width;
+    _laidFor = box;
   }
 
   @override
   void paint(PaintingContext context, Offset offset) {
     if (child != null && _config != null) {
-      _layout(size.width);
+      _layout(constraints);
       for (final p in _painters) {
         p.paint(context.canvas, offset);
       }
