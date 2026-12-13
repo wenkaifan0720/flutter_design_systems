@@ -545,7 +545,7 @@ class _ColorPickerState extends State<PolariscopeColorPicker> {
       controller: _controller,
       showAlpha: widget.showAlpha,
       areaHeight: 160,
-      areaBuilder: (context, area) => _ColorArea(hue: area.color.hue, rtl: rtl),
+      areaBuilder: (context, area) => _ColorArea(hue: area.color.hue),
       areaThumbBuilder: (context, area) =>
           _Handle(states: area.states, color: area.color.toColor()),
       trackBuilder: (context, channel, color) => SizedBox(
@@ -598,11 +598,12 @@ class _ColorPickerState extends State<PolariscopeColorPicker> {
   }
 }
 
+/// Saturation grows rightward in either direction: ui_core's area is not
+/// mirrored right to left, and places its thumb so.
 class _ColorArea extends StatelessWidget {
-  const _ColorArea({required this.hue, required this.rtl});
+  const _ColorArea({required this.hue});
 
   final double hue;
-  final bool rtl;
 
   @override
   Widget build(BuildContext context) {
@@ -612,11 +613,7 @@ class _ColorArea extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        gradient: LinearGradient(
-          begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
-          end: rtl ? Alignment.centerLeft : Alignment.centerRight,
-          colors: [white, pure],
-        ),
+        gradient: LinearGradient(colors: [white, pure]),
       ),
       child: DecoratedBox(
         decoration: BoxDecoration(
