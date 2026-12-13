@@ -1435,33 +1435,38 @@ class PolariscopeGauge extends StatelessWidget {
               Positioned.fill(
                 child: Padding(
                   padding: EdgeInsets.only(top: size * 0.1),
+                  // A readout too large for the dial (a small gauge at
+                  // large text) is set smaller rather than spill out of it.
                   child: Center(
                     child: ExcludeSemantics(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            // Unformatted, it reads as a screen reader hears it.
-                            valueFormat == null
-                                ? RawWidgetsLocalizations.of(context)
-                                      .formatPercent(d.fraction)
-                                : d.valueLabel,
-                            style: theme.textTheme.heading.copyWith(
-                              color: c.ink,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                          if (words != null)
-                            DefaultTextStyle.merge(
-                              style: theme.textTheme.small.copyWith(
-                                color: c.inkSoft,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              // Unformatted, it reads as a screen reader hears it.
+                              valueFormat == null
+                                  ? RawWidgetsLocalizations.of(context)
+                                        .formatPercent(d.fraction)
+                                  : d.valueLabel,
+                              style: theme.textTheme.heading.copyWith(
+                                color: c.ink,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
-                              textAlign: TextAlign.center,
-                              child: words,
                             ),
-                        ],
+                            if (words != null)
+                              DefaultTextStyle.merge(
+                                style: theme.textTheme.small.copyWith(
+                                  color: c.inkSoft,
+                                ),
+                                textAlign: TextAlign.center,
+                                child: words,
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
