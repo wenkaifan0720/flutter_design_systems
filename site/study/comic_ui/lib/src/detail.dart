@@ -227,6 +227,9 @@ class _EditorState extends State<_Editor> {
                               ),
                               ComicFormField(
                                 Text(w.labels),
+                                // Each chip keeps its own node: the label
+                                // names the group.
+                                group: true,
                                 child: RawChipGroup(
                                   spacing: 8,
                                   runSpacing: 8,
