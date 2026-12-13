@@ -361,8 +361,12 @@ class PolariscopeDataTable<R> extends StatelessWidget {
               ),
             ),
             headerBuilder: (context, column, sort, states) {
+              // Hovered, pressed or focused, the heading's words take the full
+              // ink: they sit on the key's tint then, not on the table.
               final lit =
-                  states.contains(WidgetState.hovered) || pressedIn(states);
+                  states.contains(WidgetState.hovered) ||
+                  pressedIn(states) ||
+                  focusedIn(states);
               // A heading that sorts is a small key round its words, in line
               // with the cells' words under it.
               return Padding(
@@ -402,7 +406,9 @@ class PolariscopeDataTable<R> extends StatelessWidget {
                             IconTheme.merge(
                               data: IconThemeData(
                                 size: 16,
-                                color: sort == null ? c.inkFaint : c.ink,
+                                color: sort == null && !lit
+                                    ? c.inkFaint
+                                    : c.ink,
                               ),
                               child: theme.glyphs.build(context, switch (sort) {
                                 RawSortDirection.ascending =>
