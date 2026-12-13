@@ -37,6 +37,9 @@ import 'package:design_system_examples/components/toggle-group/frosted/choose_la
 import 'package:design_system_examples/gloss/theme.dart' as gloss_look;
 import 'package:design_system_examples/components/toggle-group/gloss/choose_layout.dart'
     as gloss;
+import 'package:design_system_examples/hologram/theme.dart' as hologram_look;
+import 'package:design_system_examples/components/toggle-group/hologram/choose_layout.dart'
+    as hologram;
 import 'package:design_system_examples/keycap/theme.dart' as keycap_look;
 import 'package:design_system_examples/components/toggle-group/keycap/choose_layout.dart'
     as keycap;
@@ -94,6 +97,7 @@ final _examples = <String, (_Wrap, Widget Function())>{
   'fluent2': (fluent2_look.wrapLook, () => const fluent2.ChooseLayout()),
   'frosted': (frosted_look.wrapLook, () => const frosted.ChooseLayout()),
   'gloss': (gloss_look.wrapLook, () => const gloss.ChooseLayout()),
+  'hologram': (hologram_look.wrapLook, () => const hologram.ChooseLayout()),
   'keycap': (keycap_look.wrapLook, () => const keycap.ChooseLayout()),
   'lacquer': (lacquer_look.wrapLook, () => const lacquer.ChooseLayout()),
   'ledger': (ledger_look.wrapLook, () => const ledger.ChooseLayout()),
