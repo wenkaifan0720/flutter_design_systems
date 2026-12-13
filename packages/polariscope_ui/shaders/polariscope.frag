@@ -338,8 +338,6 @@ void main() {
     vec3 lift = uOpt.y < 0.5 ? (c - gs) / max(1.0 - gs, 1e-3) : (gs - c) / max(gs, 1e-3);
     a = clamp(max(max(lift.r, lift.g), lift.b), 0.0, 1.0);
     c = max(c - (1.0 - a) * gs, vec3(0.0));
-    fragColor = vec4(c * cover, a * cover);
-    return;
   }
-  fragColor = vec4(c * cover, cover);
+  fragColor = vec4(c * cover, a * cover);
 }

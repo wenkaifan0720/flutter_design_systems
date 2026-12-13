@@ -70,36 +70,49 @@ class PolariscopeListTile extends StatelessWidget {
                   color: off ? c.inkFaint : c.inkSoft,
                   size: 20,
                 ),
-                child: Row(
-                  children: [
-                    if (leading != null) ...[leading!, const Gap(14)],
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          relieved(
-                            title,
-                            theme.textTheme.body.copyWith(
-                              color: ink,
-                              fontVariations: const [FontVariation.weight(520)],
+                // A trailing value takes what it needs up to two fifths of
+                // the row, then wraps: at large text the row grows rather
+                // than overflow.
+                child: LayoutBuilder(
+                  builder: (context, box) => Row(
+                    children: [
+                      if (leading != null) ...[leading!, const Gap(14)],
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            relieved(
+                              title,
+                              theme.textTheme.body.copyWith(
+                                color: ink,
+                                fontVariations: const [
+                                  FontVariation.weight(520),
+                                ],
+                              ),
+                              maxLines: 2,
                             ),
-                            maxLines: 2,
+                            if (sub != null)
+                              relieved(sub, theme.textTheme.small, maxLines: 2),
+                          ],
+                        ),
+                      ),
+                      if (end != null) ...[
+                        const Gap(12),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: box.maxWidth * 0.4,
                           ),
-                          if (sub != null)
-                            relieved(sub, theme.textTheme.small, maxLines: 2),
-                        ],
-                      ),
-                    ),
-                    if (end != null) ...[
-                      const Gap(12),
-                      relieved(
-                        end,
-                        theme.textTheme.body.copyWith(color: c.inkSoft),
-                        maxLines: 1,
-                      ),
+                          child: relieved(
+                            end,
+                            theme.textTheme.body.copyWith(color: c.inkSoft),
+                            maxLines: 2,
+                            textAlign: TextAlign.end,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
