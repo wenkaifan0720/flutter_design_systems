@@ -111,26 +111,30 @@ class _GalleryState extends State<_Gallery> {
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
     final t = theme.textTheme;
-    Widget section(String name, List<Widget> children, {bool wrap = true}) =>
-        Padding(
-          padding: const EdgeInsets.only(bottom: 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(name, style: t.heading),
-              const SizedBox(height: 14),
-              if (wrap)
-                Wrap(
-                  spacing: 14,
-                  runSpacing: 14,
-                  crossAxisAlignment: WrapCrossAlignment.start,
-                  children: children,
-                )
-              else
-                ...children,
-            ],
-          ),
-        );
+    Widget section(
+      String name,
+      List<Widget> children, {
+      bool wrap = true,
+      WrapCrossAlignment cross = WrapCrossAlignment.start,
+    }) => Padding(
+      padding: const EdgeInsets.only(bottom: 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(name, style: t.heading),
+          const SizedBox(height: 14),
+          if (wrap)
+            Wrap(
+              spacing: 14,
+              runSpacing: 14,
+              crossAxisAlignment: cross,
+              children: children,
+            )
+          else
+            ...children,
+        ],
+      ),
+    );
     // A column grows with the reader's text, up to the page's width.
     Widget column(List<Widget> children, {double width = 320}) => SizedBox(
       width: math.min(
@@ -169,7 +173,7 @@ class _GalleryState extends State<_Gallery> {
                 selected: widget.effects == preset,
                 onSelected: (_) => widget.onEffects(preset),
               ),
-          ]),
+          ], cross: WrapCrossAlignment.center),
           section('Buttons', [
             HologramButton.primary(
               onPressed: () => showHologramToast(
@@ -381,7 +385,7 @@ class _GalleryState extends State<_Gallery> {
                   children: [
                     Text('This week', style: t.secondary),
                     const SizedBox(height: 4),
-                    Text('31 h 20 m', style: t.figure),
+                    Text(_ltr('31 h 20 m'), style: t.figure),
                     const SizedBox(height: 12),
                     const HologramProgress(value: 0.78),
                   ],
@@ -393,9 +397,9 @@ class _GalleryState extends State<_Gallery> {
               child: Column(
                 children: [
                   for (final (i, (name, sub, time)) in [
-                    ('Design review', 'Studio', '1 h 30 m'),
-                    ('Client call', 'Website', '45 m'),
-                    ('Write proposal', 'Mobile app', '2 h'),
+                    ('Design review', 'Studio', _ltr('1 h 30 m')),
+                    ('Client call', 'Website', _ltr('45 m')),
+                    ('Write proposal', 'Mobile app', _ltr('2 h')),
                   ].indexed)
                     HologramListRow(
                       leading: const Icon(LucideIcons.clock),
@@ -448,3 +452,6 @@ class _GalleryState extends State<_Gallery> {
     );
   }
 }
+
+/// A duration kept in reading order inside right-to-left text.
+String _ltr(String s) => '\u2066$s\u2069';

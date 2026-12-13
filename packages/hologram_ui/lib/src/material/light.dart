@@ -203,9 +203,11 @@ class HologramLight with Diagnosticable {
       u.bloom += 0.08;
     }
     if (hovered && !disabled) {
-      u.fill += day ? 0.08 : (isPrimary ? 0.025 : 0.035);
-      u.ink += day && isPrimary ? 0.04 : 0;
-      u.edge = math.min(1.2, u.edge * 1.3 + 0.12);
+      // By day thin light washes out, so a hover lifts the film and the
+      // edge further than by night.
+      u.fill += day ? 0.14 : (isPrimary ? 0.025 : 0.035);
+      u.ink += day ? (isPrimary ? 0.08 : 0.05) : 0;
+      u.edge = math.min(1.25, u.edge * (day ? 1.45 : 1.3) + (day ? 0.2 : 0.12));
       u.bloom = u.bloom * 1.6 + 0.12;
       u.bloomRadius *= 1.25;
       u.raster *= 1.1;
@@ -252,12 +254,11 @@ class HologramLight with Diagnosticable {
     u.rise *= e.rise;
     u.base *= math.min(1, e.rise);
     u.fringe = e.fringe;
-    if (_coneKinds.contains(kind) && e.cone > 0) {
-      u.cone = e.cone * (disabled ? 0.3 : 1);
-      u.base = math.max(
-        u.base,
-        disabled ? 0.25 : 0.75 * math.min(1, e.cone / 1.5),
-      );
+    // Raised planes stand on a cone of light; a control that is off
+    // projects nothing.
+    if (_coneKinds.contains(kind) && e.cone > 0 && !disabled) {
+      u.cone = e.cone;
+      u.base = math.max(u.base, 0.75 * math.min(1, e.cone / 1.5));
     }
     final t = error ? HologramTone.danger : tone;
     return HologramLight(
@@ -487,11 +488,12 @@ const Set<HologramSurfaceKind> _raised = {
   HologramSurfaceKind.sheet,
 };
 
+// Planes and overlays, not controls: a cone under a key would read as its
+// focus beam.
 const Set<HologramSurfaceKind> _coneKinds = {
   HologramSurfaceKind.plane,
   HologramSurfaceKind.float,
   HologramSurfaceKind.sheet,
-  HologramSurfaceKind.primary,
 };
 
 // Night amounts, then day's changes; lit-when-chosen kinds carry their

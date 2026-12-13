@@ -304,7 +304,7 @@ class HologramChip extends StatelessWidget {
           child: Padding(
             padding:
                 look.padding(Directionality.of(context)) ??
-                const EdgeInsets.symmetric(horizontal: 12),
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             child: Center(
               widthFactor: 1,
               child: HologramLabel(

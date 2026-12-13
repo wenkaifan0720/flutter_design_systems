@@ -143,7 +143,12 @@ class HologramButton extends StatelessWidget {
         final dir = Directionality.of(context);
         final padding =
             look.padding(dir) ??
-            EdgeInsets.symmetric(horizontal: _kind == _Kind.text ? 12 : 18);
+            // The vertical room lets a key grow with large text, so its
+            // words never touch its edge.
+            EdgeInsets.symmetric(
+              horizontal: _kind == _Kind.text ? 12 : 18,
+              vertical: 6,
+            );
         final min = look.minimumSize;
         return RawTapTargetPadding(
           child: HologramSurface(

@@ -247,17 +247,25 @@ class _HologramSurfaceState extends State<HologramSurface>
           buildDown: widget.buildDown,
           jitter: jitter,
           seed: _seed,
-          drop: _drop.isAnimating ? 0.75 : 0,
+          // A dimmer row, not a dark tear.
+          drop: _drop.isAnimating ? 0.3 : 0,
           dropRow: _dropRow,
           textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
           // A surface that builds keeps its clip once built (clipping
           // nothing), so its content is never rebuilt when the build ends.
+          // The words come onto the plane as it completes, so the front
+          // never shows them cut in half.
           child: build == null || child == null
               ? child
-              : ClipRect(
-                  clipper: b >= 0.999 ? null : _Reveal(b, widget.buildDown),
-                  clipBehavior: b >= 0.999 ? Clip.none : Clip.hardEdge,
-                  child: child,
+              : Opacity(
+                  opacity: Curves.easeIn.transform(
+                    ((b - 0.78) / 0.22).clamp(0.0, 1.0),
+                  ),
+                  child: ClipRect(
+                    clipper: b >= 0.999 ? null : _Reveal(b, widget.buildDown),
+                    clipBehavior: b >= 0.999 ? Clip.none : Clip.hardEdge,
+                    child: child,
+                  ),
                 ),
         );
       },

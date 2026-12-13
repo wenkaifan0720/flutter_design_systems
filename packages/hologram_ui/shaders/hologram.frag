@@ -61,6 +61,12 @@ vec4 over(vec4 a, vec4 b) { return a + b * (1.0 - a.a); }
 
 void main() {
   vec2 p = FlutterFragCoord().xy;
+  // The raster rows stay on the page's grid whichever way a surface faces.
+  float row = floor((p.y + uE.z) / max(uB.z, 1.0));
+  float fr = fract((p.y + uE.z) / max(uB.z, 1.0));
+  // A surface projected from its top (a menu below its anchor) is drawn
+  // upside down: its emitter, rise, lean and build all face the anchor.
+  if (uD.z < 0.0) p.y = 2.0 * uRect.y + uRect.w - p.y;
   float radius = uShape.x;
   float margin = uShape.y;
   float px = 1.0 / max(uShape.z, 1.0);
@@ -84,45 +90,39 @@ void main() {
   float jitter = uD.w;
   float coneK = uE.x;
   float fringe = uE.y;
-  float phase = uE.z;
   float bandPh = uE.w;
   float dropK = uF.x;
   float dropRow = uF.y;
   float day = uLight.a;
   float opacity = uTint.a;
 
-  float row = floor((p.y + phase) / pitch);
   if (jitter > 0.0) {
     // A few bands of rows slip sideways, once.
     float h = hash(floor(row / 3.0) + seed * 17.0);
     p.x += step(0.5, h) * (h > 0.75 ? 1.0 : -1.0) * jitter;
   }
-  vec2 hb = 0.5 * uRect.zw;
-  vec2 c = uRect.xy + hb;
+  // Materialise: while it builds, the pane is as tall as it has risen from
+  // its emitter, rounded and bloomed like a whole one, so nothing is cut.
+  float b01 = clamp(build, 0.0, 1.0);
+  float hgt = build >= 0.999 ? uRect.w : max(uRect.w * b01, 0.5);
+  float bot = uRect.y + uRect.w;
+  float top = bot - hgt;
+  vec2 hb = vec2(0.5 * uRect.z, 0.5 * hgt);
+  vec2 c = vec2(uRect.x + hb.x, top + hb.y);
   float r = min(radius, min(hb.x, hb.y));
   float d = sdRR(p - c, hb, r);
-  float top = uRect.y;
-  float bot = uRect.y + uRect.w;
-  float yN = clamp((p.y - top) / max(uRect.w, 1.0), 0.0, 1.0);
+  float yN = clamp((p.y - top) / max(hgt, 1.0), 0.0, 1.0);
   float inside = 1.0 - smoothstep(-0.5 * px, 0.5 * px, d);
   float ax = abs(p.x - c.x);
-  float hx = 1.0 - smoothstep(hb.x - 1.0, hb.x + 0.5, ax);
 
-  // Materialise: the plane exists between its emitter line and the scan front.
-  float front = buildDir > 0.0 ? bot - build * uRect.w : top + build * uRect.w;
-  float built = buildDir > 0.0 ? smoothstep(front - 1.0, front + 1.0, p.y)
-                               : 1.0 - smoothstep(front - 1.0, front + 1.0, p.y);
-  if (build >= 0.999) built = 1.0;
-  // The front is as wide as the shape is at its height, rounded corners and
-  // all, so near the end it never pokes past them.
-  float dF = sdRR(vec2(p.x, clamp(front, top, bot)) - c, hb, r);
+  // It comes up out of nothing, and its leading edge burns brighter.
+  float built = build >= 0.999 ? 1.0 : smoothstep(0.0, 0.14, b01);
   float frontLine = build < 0.999
-      ? (1.0 - smoothstep(-1.0, 0.5, dF)) * exp(-abs(p.y - front) / 0.9) * (0.6 + 0.4 * build)
+      ? 0.9 * (1.0 - b01 * 0.6) * edgeLine(d) * clamp((c.y - p.y) / max(hb.y, 1.0), 0.0, 1.0)
       : 0.0;
 
   // Scan raster, interference banding, a rare dropped row, and the rise: light
   // brightest at the base, about 40% dimmer at the top.
-  float fr = fract((p.y + phase) / pitch);
   float lit = smoothstep(0.0, 0.18, fr) * (1.0 - smoothstep(0.52, 0.70, fr));
   float band = 1.0 + bandK * sin(6.28318 * (p.y + bandPh) / bandP);
   float drop = 1.0 - dropK * (1.0 - step(0.5, abs(row - dropRow)));
@@ -133,9 +133,9 @@ void main() {
   float hw = max(hb.x * 0.42, min(hb.x, 10.0));
   float ey = bot + 4.0;
   float emit = beam * (1.0 - smoothstep(hw - 3.0, hw, ax)) * exp(-abs(p.y - ey) / 0.75);
-  emit += beam * 0.3 * (1.0 - smoothstep(hw, hw + 12.0, ax)) * exp(-abs(p.y - ey) / 4.0);
+  float emitHalo = beam * 0.3 * (1.0 - smoothstep(hw, hw + 12.0, ax)) * exp(-abs(p.y - ey) / 4.0);
   float gapY = step(bot, p.y) * step(p.y, ey);
-  emit += beam * 0.22 * gapY * (1.0 - smoothstep(hw, hw + (ey - p.y) * 1.5 + 1.0, ax));
+  emitHalo += beam * 0.22 * gapY * (1.0 - smoothstep(hw, hw + (ey - p.y) * 1.5 + 1.0, ax));
   float beamFill = beam * inside * pow(yN, 1.5) * 0.10
       * (1.0 - 0.5 * smoothstep(hw, hb.x, ax)) * (1.0 - clamp(fill0 * 2.2, 0.0, 0.8));
 
@@ -145,12 +145,9 @@ void main() {
   float by = bot + (coneK > 0.0 ? 9.0 : 3.0);
   float base = baseK * (1.0 - smoothstep(sx - 2.0, sx + 1.0, ax)) * exp(-abs(p.y - by) / 0.6);
   base += baseK * 0.25 * (1.0 - smoothstep(sx, sx + 8.0, ax)) * exp(-abs(p.y - by) / 3.0);
-  // A surface building down from its top line has its emitter there: the
-  // base under it shows only once it is whole.
-  if (buildDir < 0.0) base *= smoothstep(0.85, 1.0, build);
   float gap2 = step(bot, p.y) * step(p.y, by);
   float cone = coneK * 0.16 * gap2 * (1.0 - smoothstep(sx, sx + (by - p.y) * 0.8 + 1.0, ax))
-      * ((p.y - bot) / max(by - bot, 1.0)) * (buildDir < 0.0 ? smoothstep(0.85, 1.0, build) : 1.0);
+      * ((p.y - bot) / max(by - bot, 1.0));
 
   float sw = sideW(p);
   float rastB = 1.0 - min(raster * (1.0 + 0.35 * beam), 0.95) * (1.0 - lit);
@@ -174,9 +171,12 @@ void main() {
 
   float pulse = 0.0;
   if (pulseAt >= 0.0) {
-    // One bright scan line rising from the emitter.
-    float py = bot - pulseAt * uRect.w;
-    pulse = inside * (exp(-abs(p.y - py)) + 0.22 * step(py, p.y) * exp(-(p.y - py) / 12.0));
+    // A wash of light rising from the emitter through the pane: broad and
+    // soft, so it never reads as a line through the words.
+    float py = bot - pulseAt * hgt * 1.2;
+    float s = max(hgt * 0.45, 6.0);
+    float w = (p.y - py) / s;
+    pulse = inside * exp(-w * w) * (1.0 - 0.6 * pulseAt) * rastB;
   }
 
   vec3 light = uLight.rgb;
@@ -184,17 +184,17 @@ void main() {
   vec4 o;
   if (day < 0.5) {
     // Night: emitted light, added over the room.
-    float I = (fill + bloomI + bloomO + 0.7 * pulse) * built + emit + cone + base + 0.9 * frontLine;
-    vec3 col = light * I;
+    float I = (fill + bloomI + bloomO + 0.32 * pulse) * built + emit + emitHalo + cone + base
+        + frontLine;
+    float eP = edge * (1.0 + 0.8 * pulse);
+    vec3 col = light * I + light * eP * built;
     if (fringe > 0.0) {
-      // The full projection splits the edge: red and blue slip sideways.
-      float eR = edgeK * edgeLine(sdRR(p + vec2(fringe, 0.0) - c, hb, r)) * sw;
-      float eB = edgeK * edgeLine(sdRR(p - vec2(fringe, 0.0) - c, hb, r)) * sw;
-      col += vec3(light.r * eR, light.g * edge, light.b * eB) * built;
-    } else {
-      col += light * edge * built;
+      // The full projection's ghost: a faint second edge a little above, as
+      // a projector out of register shows (one colour, never an RGB split).
+      float g = edgeK * edgeLine(sdRR(p - vec2(0.0, -1.4 * fringe) - c, hb, r)) * sw * 0.22;
+      col += light * g * (1.0 - inside) * built;
     }
-    float It = I + edge * built;
+    float It = I + eP * built;
     col = mix(col, tint * It, clamp((It - 0.75) * 1.2, 0.0, 0.5));   // only hot cores go white
     col = min(col, vec3(1.0));
     o = vec4(col, max(col.r, max(col.g, col.b)));
@@ -210,13 +210,21 @@ void main() {
     float inkF = clamp(ink0 * inside * built * (1.0 - 0.18 * raster * (1.0 - lit)) * band
         * (0.72 + 0.28 * grad), 0.0, 1.0);
     float rInk = inside * built * raster * (1.0 - lit) * 0.07 * step(0.001, fill0 + ink0);
-    float lines = clamp(edge * built + emit + cone + base + frontLine, 0.0, 1.0);
-    float pl = clamp(0.8 * pulse * built, 0.0, 1.0);
+    float lines = clamp(edge * built * (1.0 + 0.6 * pulse) + emit + cone + base + frontLine, 0.0, 1.0);
+    // The light's own glow by day is a pale film of its colour, never a shade.
+    float glow = clamp((emitHalo + 0.5 * cone) * 0.5, 0.0, 0.5);
+    float solid = step(0.5, ink0);
+    float pl = clamp(0.22 * pulse * built, 0.0, 0.3);
     o = vec4(mix(vec3(1.0), tint, 0.16) * L, L);
     o = over(vec4(tint * halo * 0.6, halo * 0.6), o);
+    o = over(vec4(mix(tint, light, 0.25) * glow, glow), o);
     o = over(vec4(light * inkF, inkF), o);
     o = over(vec4(light * rInk, rInk), o);
-    vec3 pc = mix(light, vec3(1.0), step(0.5, ink0));   // an ink line, or a light line on solid ink
+    // Solid light shows its raster as paler rows.
+    float sRows = inside * built * solid * lit * 0.11 * min(raster * 2.0, 1.0);
+    o = over(vec4(vec3(sRows), sRows), o);
+    // A press washes the pane with its light; on solid light, with white.
+    vec3 pc = mix(light, vec3(1.0), solid);
     o = over(vec4(pc * pl, pl), o);
     o = over(vec4(light * lines, lines), o);
     float blank = uG.a * inside * built;

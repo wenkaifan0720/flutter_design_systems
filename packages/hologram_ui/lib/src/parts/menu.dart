@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../app.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
@@ -45,16 +44,15 @@ class HologramPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
     final look = RawStyleOf([style, theme.menuStyle], const {});
-    return HologramParallax(
-      lift: 3,
-      child: HologramSurface(
-        kind: HologramSurfaceKind.float,
-        color: look.sideColor,
-        radius: radius ?? hologramRadiusOf(look, theme.panelRadius - 2),
-        build: animation,
-        buildDown: buildDown,
-        child: child,
-      ),
+    // Anchored to its control, so it does not lean with the pointer (a
+    // dialog, free in the room, does).
+    return HologramSurface(
+      kind: HologramSurfaceKind.float,
+      color: look.sideColor,
+      radius: radius ?? hologramRadiusOf(look, theme.panelRadius - 2),
+      build: animation,
+      buildDown: buildDown,
+      child: child,
     );
   }
 }

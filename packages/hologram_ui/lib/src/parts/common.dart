@@ -105,3 +105,9 @@ class HologramLabel extends StatelessWidget {
     );
   }
 }
+
+/// [size] grown with the reader's text, up to twice: a glyph beside words
+/// keeps its proportion to them. Not exported.
+double hologramGlyphSize(BuildContext context, double size) =>
+    size *
+    (MediaQuery.textScalerOf(context).scale(size) / size).clamp(1.0, 2.0);

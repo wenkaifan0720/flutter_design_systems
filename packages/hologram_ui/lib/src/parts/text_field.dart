@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import 'common.dart' show hologramGlyphSize;
 
 /// A form field's frame: the label over the control, the help or the error
 /// under it, and a tap on the label focusing the control (ui_core's
@@ -95,7 +96,10 @@ class HologramField extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 1),
                     child: IconTheme.merge(
-                      data: IconThemeData(color: c.danger, size: 14),
+                      data: IconThemeData(
+                        color: c.danger,
+                        size: hologramGlyphSize(context, 14),
+                      ),
                       child: HologramTheme.glyph(context, RawGlyph.error),
                     ),
                   ),
@@ -411,7 +415,10 @@ class _HologramTextFieldState extends State<HologramTextField> {
                 children: [
                   if (widget.leading case final lead?) ...[
                     IconTheme.merge(
-                      data: IconThemeData(color: glyph, size: 18),
+                      data: IconThemeData(
+                        color: glyph,
+                        size: hologramGlyphSize(context, 18),
+                      ),
                       child: lead,
                     ),
                     const SizedBox(width: 8),
@@ -422,7 +429,7 @@ class _HologramTextFieldState extends State<HologramTextField> {
                     IconTheme.merge(
                       data: IconThemeData(
                         color: details.isError ? c.danger : glyph,
-                        size: 18,
+                        size: hologramGlyphSize(context, 18),
                       ),
                       child: end,
                     ),
