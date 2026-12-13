@@ -8,8 +8,9 @@ import 'oklch.dart';
 /// Hologram's colours: one hue of light in a room.
 ///
 /// By night the room is near black and every surface is light of one hue,
-/// added over it. By day the room is a pale table and the projection is drawn
-/// in that hue's deep ink, its planes a pale film of light. Status keeps fixed
+/// added over it. By day the room is a pale table and light is what is
+/// brighter or more vivid than it: planes a luminous film, dense light a
+/// vivid body with dark words on it, lines with a deep core. Status keeps fixed
 /// meanings (success green, warning amber, danger red), and a status hue that
 /// would sit on the light's own steps away from it.
 ///
@@ -78,9 +79,10 @@ class HologramColors with Diagnosticable {
     );
   }
 
-  /// The palette by day: [hue]'s deep ink on a pale table, planes a pale
-  /// film of light. Not the night inverted: thin light would wash out in a
-  /// lit room, so edges and the emitter become ink.
+  /// The palette by day: a pale table, planes a luminous film of [hue],
+  /// dense light its vivid body with dark words on it. Not the night
+  /// inverted: thin light would wash out in a lit room, so edges and the
+  /// emitter keep a deep core.
   factory HologramColors.day({
     double hue = defaultHue,
     double chroma = defaultChroma,
@@ -88,25 +90,25 @@ class HologramColors with Diagnosticable {
     final h = hue;
     final s = _statusHues(h);
     final inkC = _min(chroma + 0.02, 0.15);
-    final film = chroma * 0.75 < 0.02 ? 0.02 : chroma * 0.75;
+    final vivid = _min(chroma + 0.015, 0.13);
     return HologramColors(
       brightness: Brightness.light,
       room: hologramOklch(0.925, 0.013, h),
       panel: hologramOklch(0.965, 0.010, h),
       light: hologramOklch(0.47, inkC, h),
-      core: hologramOklch(0.84, film, h),
+      core: hologramOklch(0.84, vivid, h),
       ink: hologramOklch(0.23, 0.03, h),
       inkMuted: hologramOklch(0.43, 0.035, h),
       inkFaint: hologramOklch(0.50, 0.025, h),
-      onSolid: hologramOklch(0.985, 0.01, h),
+      onSolid: hologramOklch(0.23, 0.03, h),
       info: hologramOklch(0.45, inkC, h),
       success: hologramOklch(0.45, 0.12, s.success),
       warning: hologramOklch(0.47, 0.11, s.warning - 14),
       danger: hologramOklch(0.48, 0.17, s.danger),
-      infoCore: hologramOklch(0.84, film, h),
-      successCore: hologramOklch(0.86, 0.08, s.success),
-      warningCore: hologramOklch(0.88, 0.08, s.warning),
-      dangerCore: hologramOklch(0.86, 0.07, s.danger),
+      infoCore: hologramOklch(0.84, vivid, h),
+      successCore: hologramOklch(0.84, 0.13, s.success),
+      warningCore: hologramOklch(0.87, 0.12, s.warning),
+      dangerCore: hologramOklch(0.80, 0.11, s.danger),
     );
   }
 
@@ -130,8 +132,9 @@ class HologramColors with Diagnosticable {
   /// ink of its lines and the solid primary.
   final Color light;
 
-  /// By night the light's hot core, where light piles up; by day the tint of
-  /// a plane's film and its halo.
+  /// By night the light's hot core, where light piles up; by day its vivid
+  /// body: dense light (the primary, a checked box, a switch's track), and
+  /// the tint of a plane's film and its halo.
   final Color core;
 
   /// Words and glyphs.
@@ -143,7 +146,8 @@ class HologramColors with Diagnosticable {
   /// The least words: a hint, a caption, a turned-off label.
   final Color inkFaint;
 
-  /// Words on the solid primary by day (by night, [ink]).
+  /// Words and marks on dense light by day, dark on its vivid body (by
+  /// night, [ink]).
   final Color onSolid;
 
   /// Information: the palette's own light.

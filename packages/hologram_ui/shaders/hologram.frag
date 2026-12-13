@@ -25,7 +25,7 @@ uniform vec4 uRect;   // the shape: left, top, width, height
 uniform vec4 uShape;  // radius, margin, device pixels per logical pixel, seed
 uniform vec4 uSides;  // edge weight per side: top, right, bottom, left
 uniform vec4 uLight;  // night: the light; day: the ink of lines. a: day (0 or 1)
-uniform vec4 uTint;   // night: the hot core; day: the film's tint. a: opacity
+uniform vec4 uTint;   // night: the hot core; day: the light's vivid body. a: opacity
 uniform vec4 uA;      // fill, ink (day), edge, bloom
 uniform vec4 uB;      // bloom radius, raster depth, raster pitch, banding depth
 uniform vec4 uC;      // banding period, rise, base emitter, focus beam
@@ -205,28 +205,39 @@ void main() {
     float blank = uG.a * inside * built;
     o = over(o, vec4(uG.rgb * blank, blank));
   } else {
-    // Day: a projection table in a lit room. Planes add a pale tinted film,
-    // lines are drawn in saturated ink because thin light washes out.
+    // Day: a projection table in a lit room. Light is whatever is brighter
+    // or more vivid than the table, never a shade: planes are a luminous
+    // film, dense light a vivid body with dark words on it, and a haze of
+    // the light's colour lies round what is lit. Lines keep a deep core so a
+    // boundary still reads against the table, with a bright rim outside it
+    // as a lit tube has.
+    vec3 vivid = tint;
+    vec3 haze = mix(vec3(1.0), vivid, 0.42);
+    float rows = raster * (1.0 - lit);
     float L = clamp(fill * built, 0.0, 1.0);
-    float halo = clamp(bloomO * 0.9 * built, 0.0, 1.0);
-    float inkF = clamp(ink0 * inside * built * (1.0 - 0.18 * raster * (1.0 - lit)) * band
-        * (0.72 + 0.28 * grad), 0.0, 1.0);
-    float rInk = inside * built * raster * (1.0 - lit) * 0.07 * step(0.001, fill0 + ink0);
-    float lines = clamp(edge * built * (1.0 + 0.6 * pulse) + emit + cone + base + frontLine, 0.0, 1.0);
-    // The light's own glow by day is a pale film of its colour, never a shade.
-    float glow = clamp((emitHalo + 0.5 * cone) * 0.5, 0.0, 0.5);
+    // The film: more vivid toward its emitter, its scan rows faintly so.
+    vec3 film = mix(vec3(1.0), vivid, 0.14 + 0.10 * rise * yN + 0.16 * rows);
+    float halo = clamp(bloomO * 1.15 * built, 0.0, 0.9);
+    float inkF = clamp(ink0 * inside * built * band, 0.0, 1.0);
     float solid = step(0.5, ink0);
-    float pl = clamp(0.22 * pulse * built, 0.0, 0.3);
-    o = vec4(mix(vec3(1.0), tint, 0.16) * L, L);
-    o = over(vec4(tint * halo * 0.6, halo * 0.6), o);
-    o = over(vec4(mix(tint, light, 0.25) * glow, glow), o);
-    o = over(vec4(light * inkF, inkF), o);
-    o = over(vec4(light * rInk, rInk), o);
-    // Solid light shows its raster as paler rows.
-    float sRows = inside * built * solid * lit * 0.13 * min(raster * 4.0, 1.0);
-    o = over(vec4(vec3(sRows), sRows), o);
-    // A press washes the pane with its light; on solid light, with white.
-    vec3 pc = mix(light, vec3(1.0), solid);
+    // Dense light: paler toward its emitter, its scan rows deeper.
+    vec3 body = mix(vivid, vec3(1.0), 0.22 * rise * yN) * (1.0 - 0.09 * rows);
+    float lines = clamp(edge * built * (1.0 + 0.6 * pulse) + emit + base + frontLine, 0.0, 1.0);
+    float rim = clamp(edgeK * sw * built * 0.75 * exp(-max(d, 0.0) / 1.3)
+        * smoothstep(-0.5 * px, 0.5 * px, d), 0.0, 0.8);
+    float glow = clamp((emitHalo + 0.6 * cone) * 0.9, 0.0, 0.75);
+    float hot = clamp(bloomI * built * (0.25 + 0.45 * solid), 0.0, 0.6);
+    float pl = clamp(0.3 * pulse * built, 0.0, 0.4);
+    o = vec4(film * L, L);
+    o = over(vec4(haze * halo, halo), o);
+    o = over(vec4(haze * glow, glow), o);
+    o = over(vec4(mix(vec3(1.0), vivid, 0.6) * rim, rim), o);
+    o = over(vec4(body * inkF, inkF), o);
+    // Light piles up just inside the edge: a whiter rim, strongest on dense
+    // light.
+    o = over(vec4(vec3(hot), hot), o);
+    // A press washes the pane with its light; dense light, with white.
+    vec3 pc = mix(vivid, vec3(1.0), solid);
     o = over(vec4(pc * pl, pl), o);
     o = over(vec4(light * lines, lines), o);
     float blank = uG.a * inside * built;

@@ -38,6 +38,26 @@ void main() {
     });
   }
 
+  test('day: dense light is brighter than ink and carries dark words', () {
+    for (final hue in [0.0, 60, 140, 212, 290]) {
+      final c = HologramColors.day(hue: hue.toDouble());
+      for (final tone in [null, ...HologramTone.values]) {
+        final body = c.toneCore(tone);
+        // Light, not a shade: the body is far lighter than the lines' ink.
+        expect(
+          _luminance(body),
+          greaterThan(4 * _luminance(c.toneLight(tone))),
+          reason: '$hue ${tone?.name}',
+        );
+        expect(
+          _contrast(c.onSolid, body),
+          greaterThanOrEqualTo(4.5),
+          reason: '$hue ${tone?.name}',
+        );
+      }
+    }
+  });
+
   test('a hue and chroma of their own still fit and still read', () {
     for (final hue in [0.0, 60, 140, 212, 290]) {
       final c = HologramColors.night(hue: hue.toDouble(), chroma: 0.14);
