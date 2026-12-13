@@ -97,17 +97,37 @@ class Moulding extends StatefulWidget {
   static double focusOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_FocusTint>()?.amount ?? 0;
 
+  /// The face of [ground] under the focus tint of one item's box, for the
+  /// focused item of a part focused that way (a segment, a place on a bar)
+  /// to relieve its words to: [ground] itself where the tint covers the
+  /// whole part or none.
+  static Color focusedItemGround(BuildContext context, Color ground) =>
+      polariscopeTintedFace(
+        ground,
+        opticsOf(context),
+        context.dependOnInheritedWidgetOfExactType<_FocusTint>()?.item ?? 0,
+      );
+
   @override
   State<Moulding> createState() => _MouldingState();
 }
 
 class _FocusTint extends InheritedWidget {
-  const _FocusTint({required this.amount, required super.child});
+  const _FocusTint({
+    required this.amount,
+    required this.item,
+    required super.child,
+  });
 
+  /// The tint over the whole part.
   final double amount;
 
+  /// The tint over one item's box.
+  final double item;
+
   @override
-  bool updateShouldNotify(_FocusTint oldWidget) => amount != oldWidget.amount;
+  bool updateShouldNotify(_FocusTint oldWidget) =>
+      amount != oldWidget.amount || item != oldWidget.item;
 }
 
 class _MouldingState extends State<Moulding>
@@ -253,20 +273,25 @@ class _MouldingState extends State<Moulding>
     Widget? child = widget.child;
     if (child != null) {
       final content = child;
-      // Labels keep a halo of the plastic behind them: under the focus tint,
-      // the tinted face. A selection print inside pulls back by the tint.
+      // Labels keep a halo of the plastic behind them: under the focus tint
+      // of the whole part, the tinted face. A tint over one item's box
+      // leaves the other items' halos alone; the focused item relieves its
+      // own words to its box (focusedItemGround). A selection print inside
+      // pulls back by the whole part's tint.
       child = ListenableBuilder(
         listenable: _stress,
         builder: (context, _) {
           final focus = widget.mould.annealed ? 0.0 : _stress.focus;
+          final whole = widget.focusBox == null ? focus : 0.0;
           return _FocusTint(
-            amount: widget.focusBox == null ? focus : 0,
+            amount: whole,
+            item: focus - whole,
             child: widget.relieve
                 ? Relief(
                     ground: polariscopeTintedFace(
                       widget.mould.ground,
                       optics,
-                      focus,
+                      whole,
                     ),
                     child: content,
                   )
