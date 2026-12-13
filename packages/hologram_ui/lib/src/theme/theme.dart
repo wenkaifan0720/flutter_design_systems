@@ -182,6 +182,9 @@ class HologramThemeData with Diagnosticable {
     this.gaugeStyle,
     this.heatmapStyle,
     this.statStyle,
+    this.calendarStyle,
+    this.datePickerStyle,
+    this.timeFieldStyle,
   });
 
   /// The projection in a dark room: light of [hue] at [chroma] (cyan by
@@ -444,6 +447,16 @@ class HologramThemeData with Diagnosticable {
   /// `HologramStat`.
   final RawStyle? statStyle;
 
+  /// `HologramCalendar`, and the calendars the date pickers open.
+  final RawStyle? calendarStyle;
+
+  /// `HologramDatePicker`, `HologramDateRangePicker` and
+  /// `HologramDateTimePicker`.
+  final RawStyle? datePickerStyle;
+
+  /// `HologramTimeField`, and the time in a date-time picker.
+  final RawStyle? timeFieldStyle;
+
   /// Whether this is the night theme.
   bool get isNight => colors.isNight;
 
@@ -511,6 +524,9 @@ class HologramThemeData with Diagnosticable {
     RawStyle? gaugeStyle,
     RawStyle? heatmapStyle,
     RawStyle? statStyle,
+    RawStyle? calendarStyle,
+    RawStyle? datePickerStyle,
+    RawStyle? timeFieldStyle,
   }) => HologramThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -574,6 +590,9 @@ class HologramThemeData with Diagnosticable {
     gaugeStyle: gaugeStyle ?? this.gaugeStyle,
     heatmapStyle: heatmapStyle ?? this.heatmapStyle,
     statStyle: statStyle ?? this.statStyle,
+    calendarStyle: calendarStyle ?? this.calendarStyle,
+    datePickerStyle: datePickerStyle ?? this.datePickerStyle,
+    timeFieldStyle: timeFieldStyle ?? this.timeFieldStyle,
   );
 
   /// Between [a] and [b]: colours, effects, type and sizes blend; the rest
@@ -650,6 +669,9 @@ class HologramThemeData with Diagnosticable {
       gaugeStyle: s(a.gaugeStyle, b.gaugeStyle),
       heatmapStyle: s(a.heatmapStyle, b.heatmapStyle),
       statStyle: s(a.statStyle, b.statStyle),
+      calendarStyle: s(a.calendarStyle, b.calendarStyle),
+      datePickerStyle: s(a.datePickerStyle, b.datePickerStyle),
+      timeFieldStyle: s(a.timeFieldStyle, b.timeFieldStyle),
     );
   }
 
@@ -717,7 +739,10 @@ class HologramThemeData with Diagnosticable {
       other.donutChartStyle == donutChartStyle &&
       other.gaugeStyle == gaugeStyle &&
       other.heatmapStyle == heatmapStyle &&
-      other.statStyle == statStyle;
+      other.statStyle == statStyle &&
+      other.calendarStyle == calendarStyle &&
+      other.datePickerStyle == datePickerStyle &&
+      other.timeFieldStyle == timeFieldStyle;
 
   @override
   int get hashCode => Object.hashAll([
@@ -783,6 +808,9 @@ class HologramThemeData with Diagnosticable {
     gaugeStyle,
     heatmapStyle,
     statStyle,
+    calendarStyle,
+    datePickerStyle,
+    timeFieldStyle,
   ]);
 
   @override

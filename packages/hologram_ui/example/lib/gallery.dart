@@ -2,6 +2,7 @@ import 'package:hologram_ui/hologram_ui.dart';
 
 import 'sheets/charts.dart';
 import 'sheets/core.dart';
+import 'sheets/dates.dart';
 import 'sheets/navigation.dart';
 import 'sheets/forms.dart';
 import 'sheets/overlays.dart';
@@ -62,6 +63,7 @@ class _HologramGalleryAppState extends State<HologramGalleryApp> {
               'overlays' => const OverlaysSheet(),
               'forms' => const FormsSheet(),
               'charts' => const ChartsSheet(),
+              'dates' => const DatesSheet(),
               _ => CoreSheet(
                 night: _night,
                 effects: _effects,
