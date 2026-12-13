@@ -162,7 +162,7 @@ class _MouldingState extends State<Moulding>
     final pressed = widget.pressed;
     if (pressed == null) return;
     if (pressed && widget.enabled) {
-      final at = _down ?? _size.center(Offset.zero);
+      final at = _down ?? widget.focusBox?.center ?? _size.center(Offset.zero);
       _stress.press(
         _down != null ? _press : _key,
         at,

@@ -161,14 +161,35 @@ class PolariscopeCheckbox extends StatelessWidget {
 /// A radio button: a round key; chosen, a pin is pressed into its centre and
 /// the stress rings round it.
 ///
+/// Inside a Flutter [RadioGroup] (with ui_core's [RawRadioGroupTraversal]
+/// round the radios), the group holds the choice: arrows move it and Tab
+/// stops once. Alone, give it [groupValue] and [onChanged].
+///
+/// ```dart
+/// RadioGroup<String>(
+///   groupValue: span,
+///   onChanged: (v) => setState(() => span = v!),
+///   child: RawRadioGroupTraversal<String>(
+///     child: Column(
+///       children: [
+///         PolariscopeRadio(value: 'day', label: Text('Day')),
+///         PolariscopeRadio(value: 'week', label: Text('Week')),
+///       ],
+///     ),
+///   ),
+/// )
+/// ```
+///
 /// {@category Inputs}
-class PolariscopeRadio<T> extends StatelessWidget {
-  /// The radio of [value] in a group showing [groupValue].
+class PolariscopeRadio<T> extends StatefulWidget {
+  /// The radio of [value]: in the [RadioGroup] round it, else in a group
+  /// showing [groupValue].
   const PolariscopeRadio({
     super.key,
     required this.value,
-    required this.groupValue,
-    required this.onChanged,
+    this.groupValue,
+    this.onChanged,
+    this.enabled,
     this.label,
     this.semanticLabel,
     this.focusNode,
@@ -178,11 +199,16 @@ class PolariscopeRadio<T> extends StatelessWidget {
   /// Its value.
   final T value;
 
-  /// The group's chosen value.
+  /// The group's chosen value, when it is not in a [RadioGroup].
   final T? groupValue;
 
-  /// Called with [value] when chosen; null disables it.
+  /// Called with [value] when chosen, when it is not in a [RadioGroup]; null
+  /// disables it.
   final ValueChanged<T>? onChanged;
+
+  /// Whether it can be chosen; by default, in a [RadioGroup] it can, alone
+  /// it can when [onChanged] is given.
+  final bool? enabled;
 
   /// Its words, beside it.
   final Widget? label;
@@ -197,59 +223,115 @@ class PolariscopeRadio<T> extends StatelessWidget {
   final bool autofocus;
 
   @override
+  State<PolariscopeRadio<T>> createState() => _RadioState<T>();
+}
+
+class _RadioState<T> extends State<PolariscopeRadio<T>> {
+  FocusNode? _own;
+
+  FocusNode get _node => widget.focusNode ?? (_own ??= FocusNode());
+
+  @override
+  void dispose() {
+    _own?.dispose();
+    super.dispose();
+  }
+
+  String? get _words {
+    final label = widget.label;
+    return widget.semanticLabel ?? (label is Text ? label.data : null);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final change = onChanged;
-    final on = value == groupValue;
-    return RawButton(
-      role: RawButtonRole.radio,
-      checked: on,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      semanticLabel:
-          semanticLabel ?? (label is Text ? (label! as Text).data : null),
-      onPressed: change == null ? null : () => change(value),
-      builder: (context, states, _) {
-        final theme = PolariscopeTheme.of(context);
-        final c = theme.colors;
-        final off = disabledIn(states);
-        const d = 22.0;
-        final box = SizedBox(
-          width: 40,
-          height: 40,
-          child: Center(
-            child: SizedBox.square(
-              dimension: d,
-              child: Moulding(
-                mould: Mould(
-                  ground: off ? c.annealed : groundOf(context),
-                  radius: d / 2,
-                  annealed: off,
-                  pins: [if (on) const MouldPin(Offset(d / 2, d / 2), 4.5)],
-                ),
-                pressed: pressedIn(states),
-                focused: focusedIn(states),
-                enabled: !off,
-                core: 9,
-                child: on
-                    ? Center(
-                        child: SizedBox.square(
-                          dimension: 9,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: off ? c.annealedInk : c.key,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ),
-                      )
-                    : null,
-              ),
-            ),
-          ),
-        );
-        return _Labelled(control: box, label: label, disabled: off);
-      },
+    final group = RadioGroup.maybeOf<T>(context);
+    if (group == null) {
+      final change = widget.onChanged;
+      final on = widget.value == widget.groupValue;
+      return RawButton(
+        role: RawButtonRole.radio,
+        checked: on,
+        focusNode: widget.focusNode,
+        autofocus: widget.autofocus,
+        semanticLabel: _words,
+        onPressed: change == null || widget.enabled == false
+            ? null
+            : () => change(widget.value),
+        builder: (context, states, _) => _face(context, states, on),
+      );
+    }
+    final words = _words;
+    return MergeSemantics(
+      child: RawRadio<T>(
+        value: widget.value,
+        mouseCursor: WidgetStateMouseCursor.clickable,
+        toggleable: false,
+        focusNode: _node,
+        autofocus: widget.autofocus,
+        groupRegistry: group,
+        enabled: widget.enabled ?? true,
+        builder: (context, radio) {
+          Widget face = Listener(
+            // Hit all over, between the key and its label too: the radio
+            // takes a press only where its face is hit.
+            behavior: HitTestBehavior.opaque,
+            child: _face(context, {
+              ...radio.states,
+              if (radio.downPosition != null) WidgetState.pressed,
+            }, radio.value ?? false),
+          );
+          if (words != null) {
+            face = Semantics(
+              label: words,
+              child: ExcludeSemantics(child: face),
+            );
+          }
+          return face;
+        },
+      ),
     );
+  }
+
+  Widget _face(BuildContext context, Set<WidgetState> states, bool on) {
+    final theme = PolariscopeTheme.of(context);
+    final c = theme.colors;
+    final off = disabledIn(states);
+    const d = 22.0;
+    final box = SizedBox(
+      width: 40,
+      height: 40,
+      child: Center(
+        child: SizedBox.square(
+          dimension: d,
+          child: Moulding(
+            mould: Mould(
+              ground: off ? c.annealed : groundOf(context),
+              radius: d / 2,
+              annealed: off,
+              pins: [if (on) const MouldPin(Offset(d / 2, d / 2), 4.5)],
+            ),
+            pressed: pressedIn(states),
+            focused: focusedIn(states),
+            enabled: !off,
+            core: 9,
+            child: on
+                ? Center(
+                    child: SizedBox.square(
+                      dimension: 9,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: off ? c.annealedInk : c.key,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                  )
+                : null,
+          ),
+        ),
+      ),
+    );
+    return _Labelled(control: box, label: widget.label, disabled: off);
   }
 }
 
