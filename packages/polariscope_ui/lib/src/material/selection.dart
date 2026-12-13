@@ -66,11 +66,17 @@ class SelectionMarkBox extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.all(inset),
       child: switch (mark) {
-        SelectionMark.print => DecoratedBox(
-          decoration: BoxDecoration(
-            color: theme.colors.key,
-            borderRadius: BorderRadius.circular(r),
+        // A print of its own over the item: no stress of its own, so only
+        // the part's loads under it show through the ink.
+        SelectionMark.print => PolariscopeSurface(
+          optics: opticsOf(context),
+          mould: Mould(
+            ground: theme.colors.key,
+            radius: r,
+            residual: 0,
+            print: MouldPrint(color: theme.colors.key, radius: r),
           ),
+          child: const SizedBox.expand(),
         ),
         SelectionMark.load || SelectionMark.boss => LayoutBuilder(
           builder: (context, constraints) {

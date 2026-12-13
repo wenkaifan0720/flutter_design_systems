@@ -120,29 +120,27 @@ class PolariscopeCheckbox extends StatelessWidget {
                   radius: 5,
                   annealed: off,
                   notch: isError && !on,
+                  print: on
+                      ? MouldPrint(
+                          color: off ? c.annealedInk : c.key,
+                          inset: 2,
+                          radius: 3,
+                        )
+                      : null,
                 ),
                 pressed: pressedIn(states),
                 focused: focusedIn(states),
                 enabled: !off,
                 core: 9,
                 child: on
-                    ? Padding(
-                        padding: const EdgeInsets.all(2),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: off ? c.annealedInk : c.key,
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                          child: Relief(
-                            ground: c.key,
-                            child: Center(
-                              child: theme.glyphs.build(
-                                context,
-                                value == null
-                                    ? RawGlyph.indeterminate
-                                    : RawGlyph.check,
-                              ),
-                            ),
+                    ? Relief(
+                        ground: off ? c.annealedInk : c.key,
+                        child: Center(
+                          child: theme.glyphs.build(
+                            context,
+                            value == null
+                                ? RawGlyph.indeterminate
+                                : RawGlyph.check,
                           ),
                         ),
                       )

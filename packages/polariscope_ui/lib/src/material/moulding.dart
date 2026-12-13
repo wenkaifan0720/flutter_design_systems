@@ -11,6 +11,10 @@ import 'surface.dart';
 /// A full press, and a hover's light touch, in units of a full press.
 const double kPolariscopePress = 1.0;
 
+/// A touch on a plate (a card, a list's rows): lighter, so the rings stay
+/// round the finger on a large part.
+const double kPolariscopePlatePress = 0.7;
+
 /// See [kPolariscopePress].
 const double kPolariscopeHover = 0.15;
 
@@ -180,7 +184,12 @@ class _MouldingState extends State<Moulding>
     _down = e.localPosition;
     if (widget.pressed == null) {
       _stress
-        ..press(_press, e.localPosition, force: kPolariscopePress, core: _core)
+        ..press(
+          _press,
+          e.localPosition,
+          force: kPolariscopePlatePress,
+          core: _core,
+        )
         ..release(_hoverId);
     } else if (widget.pressed!) {
       _syncPress();

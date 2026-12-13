@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../material/moulding.dart';
+import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -49,55 +50,57 @@ class PolariscopeListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
+    final ground = groundOf(context);
+    final lit = selected ? Color.alphaBlend(c.selection, ground) : ground;
     Widget body(Set<WidgetState> states) {
       final off = !enabled;
       final ink = off ? c.inkFaint : c.ink;
+      final sub = subtitle;
+      final end = trailing;
       return DecoratedBox(
         decoration: BoxDecoration(color: selected ? c.selection : null),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: subtitle == null ? 52 : 64),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: IconTheme.merge(
-              data: IconThemeData(
-                color: off ? c.inkFaint : c.inkSoft,
-                size: 20,
-              ),
-              child: Row(
-                children: [
-                  if (leading != null) ...[leading!, const Gap(14)],
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        DefaultTextStyle.merge(
-                          style: theme.textTheme.body.copyWith(
-                            color: ink,
-                            fontVariations: const [FontVariation.weight(520)],
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          child: title,
-                        ),
-                        if (subtitle != null)
-                          DefaultTextStyle.merge(
-                            style: theme.textTheme.small,
+        child: Relief(
+          ground: lit,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: sub == null ? 52 : 64),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: IconTheme.merge(
+                data: IconThemeData(
+                  color: off ? c.inkFaint : c.inkSoft,
+                  size: 20,
+                ),
+                child: Row(
+                  children: [
+                    if (leading != null) ...[leading!, const Gap(14)],
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          relieved(
+                            title,
+                            theme.textTheme.body.copyWith(
+                              color: ink,
+                              fontVariations: const [FontVariation.weight(520)],
+                            ),
                             maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            child: subtitle!,
                           ),
-                      ],
+                          if (sub != null)
+                            relieved(sub, theme.textTheme.small, maxLines: 2),
+                        ],
+                      ),
                     ),
-                  ),
-                  if (trailing != null) ...[
-                    const Gap(12),
-                    DefaultTextStyle.merge(
-                      style: theme.textTheme.body.copyWith(color: c.inkSoft),
-                      child: trailing!,
-                    ),
+                    if (end != null) ...[
+                      const Gap(12),
+                      relieved(
+                        end,
+                        theme.textTheme.body.copyWith(color: c.inkSoft),
+                        maxLines: 1,
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

@@ -51,8 +51,8 @@ uniform vec4 uLoadN1;
 uniform vec4 uLoadN2;
 uniform vec4 uLoadN3;
 uniform vec4 uLoadB;    // per load: the depth band over which its field fades toward the outline
-uniform vec4 uCutW;     // a window cut into this plate: centre xy, half size zw (zero when none)
-uniform vec4 uLoadW;    // per load: the band over which its field fades toward that window
+uniform vec4 uPrint;    // a printed face: centre xy, half size zw (zero when none)
+uniform vec4 uPrintC;   // its ink: rgb, and its corner radius
 uniform vec4 uBoss;     // a thicker region moulded on the part (a selected segment): x0, y0, x1, y1
 
 uniform sampler2D uLut; // dark-field colour by retardation 0..3300 nm (x), prefilter level (y), sRGB
@@ -117,7 +117,7 @@ vec2 lame(vec2 r, float m) {
   return -m * vec2(r.x * r.x - r.y * r.y, 2.0 * r.x * r.y) / max(rr, 1e-3);
 }
 
-vec2 contact(vec2 p, vec4 L, vec4 E, float band, float wBand, float dep) {
+vec2 contact(vec2 p, vec4 L, vec4 E, float band, float dep) {
   if (L.z <= 0.0) return vec2(0.0);
   vec2 r = p - L.xy;
   float rr = dot(r, r);
@@ -128,10 +128,6 @@ vec2 contact(vec2 p, vec4 L, vec4 E, float band, float wBand, float dep) {
   // A free edge inside the field's reach: the field fades over the
   // ligament, so every fringe closes inside the plastic.
   if (band > 0.0) m *= smoothstep(0.0, band, dep);
-  if (wBand > 0.0) {
-    vec2 q = abs(p - uCutW.xy) - uCutW.zw + uGrooveP.w;
-    m *= smoothstep(0.0, wBand, length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uGrooveP.w);
-  }
   if (E.z > 0.0) {
     // Measured from the load's foot on the edge: cos(theta) falls to zero
     // only along the edge itself; and the fringes meet the edge only under
@@ -247,7 +243,7 @@ void main() {
       vec2 q = abs(jp) - (max(jb - jr, 0.0) + jr * 0.7071);
       float rq = dot(q, q);
       float cf = max(4.0, min(jb.x, jb.y) * 0.42);
-      float mf = uAna.x * uAna.w * cf * cf / (rq + cf * cf) * (1.0 - smoothstep(cf * 2.5, cf * 4.5, sqrt(rq)));
+      float mf = uAna.x * uAna.w * cf * cf / (rq + cf * cf) * (1.0 - smoothstep(cf * 1.5, cf * 3.0, sqrt(rq)));
       vec2 dq = lame(q, mf);
       D += vec2(dq.x, dq.y * sign(jp.x + 1e-5) * sign(jp.y + 1e-5));
     }
@@ -300,10 +296,10 @@ void main() {
     D += pin(p, uHole0) + pin(p, uHole1);
     if (uHole0.w > 0.0) inside = max(inside, uHole0.z - length(p - uHole0.xy));
     if (uHole1.w > 0.0) inside = max(inside, uHole1.z - length(p - uHole1.xy));
-    D += contact(p, uLoad0, uLoadN0, uLoadB.x, uLoadW.x, -d)
-       + contact(p, uLoad1, uLoadN1, uLoadB.y, uLoadW.y, -d)
-       + contact(p, uLoad2, uLoadN2, uLoadB.z, uLoadW.z, -d)
-       + contact(p, uLoad3, uLoadN3, uLoadB.w, uLoadW.w, -d);
+    D += contact(p, uLoad0, uLoadN0, uLoadB.x, -d)
+       + contact(p, uLoad1, uLoadN1, uLoadB.y, -d)
+       + contact(p, uLoad2, uLoadN2, uLoadB.z, -d)
+       + contact(p, uLoad3, uLoadN3, uLoadB.w, -d);
     // A window's plate is drawn only inside the canvas margin: every field
     // dies out before it.
     if (cut) D *= 1.0 - smoothstep(pad * 0.55, pad * 0.95, e);
@@ -334,6 +330,17 @@ void main() {
   // The moulded edge refracts a thin line in both fields, inside the outline.
   float sil = plastic * (1.0 - smoothstep(0.0, tau + 0.3, max(cut ? d : -d, 0.0))) * uGround.a;
   col = uOpt.y < 0.5 ? col + vec3(sil * 0.16) : col * (1.0 - sil * 0.22);
+  if (uPrint.z > 0.0) {
+    // A face printed in ink on the plastic. The ink is thin: the stress
+    // under it shows through as the other field would show it, dark rings
+    // on a light print and light rings on a dark one, at half strength.
+    float dp = sdBox(p - uPrint.xy, uPrint.zw, uPrintC.a);
+    float onPrint = (1.0 - smoothstep(-0.5, 0.5, dp * px)) * plastic;
+    vec3 k = pow(uPrintC.rgb, vec3(2.2));
+    vec3 L = 0.5 * f * df;
+    vec3 inked = dot(k, vec3(0.2126, 0.7152, 0.0722)) > 0.18 ? k * (1.0 - L) : 1.0 - (1.0 - k) * (1.0 - L);
+    col = mix(col, inked, onPrint);
+  }
   float cover = plastic * (cut ? 1.0 - smoothstep(pad * 0.55, pad * 0.95, e) : 1.0) * uOpt.w;
   fragColor = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)) * cover, cover);
 }

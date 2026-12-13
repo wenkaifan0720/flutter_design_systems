@@ -101,6 +101,34 @@ class MouldOptics {
   );
 }
 
+/// A face printed in ink on a part: a primary button's, a checked box's, a
+/// selected item's. The ink is thin, so a load under it still shows.
+@immutable
+class MouldPrint {
+  /// Ink of [color] over the part less [inset] on every side, its corners
+  /// of [radius].
+  const MouldPrint({required this.color, this.inset = 0, this.radius = 0});
+
+  /// The ink.
+  final Color color;
+
+  /// How far inside the part's outline the print keeps.
+  final double inset;
+
+  /// The print's corner radius.
+  final double radius;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MouldPrint &&
+      other.color == color &&
+      other.inset == inset &&
+      other.radius == radius;
+
+  @override
+  int get hashCode => Object.hash(color, inset, radius);
+}
+
 /// One part's moulding: its outline and what is moulded into it.
 @immutable
 class Mould {
@@ -121,6 +149,7 @@ class Mould {
     this.notch = false,
     this.boss,
     this.bossThickness = 0,
+    this.print,
     this.loads = const <PolariscopeLoad>[],
     this.inherit = true,
     this.opacity = 1,
@@ -173,6 +202,9 @@ class Mould {
   /// How much thicker [boss] is (0.6 a sixth more retardation...).
   final double bossThickness;
 
+  /// A face printed in ink on the part; the stress under it shows through.
+  final MouldPrint? print;
+
   /// Loads that stay (a specimen's, a selected state's).
   final List<PolariscopeLoad> loads;
 
@@ -200,6 +232,7 @@ class Mould {
       other.notch == notch &&
       other.boss == boss &&
       other.bossThickness == bossThickness &&
+      other.print == print &&
       listEquals(other.loads, loads) &&
       other.inherit == inherit &&
       other.opacity == opacity;
@@ -221,6 +254,7 @@ class Mould {
     notch,
     boss,
     bossThickness,
+    print,
     Object.hashAll(loads),
     inherit,
     opacity,
@@ -450,6 +484,16 @@ class RenderPolariscopeSurface extends RenderProxyBox {
           rr,
           Paint()..color = m.ground.withValues(alpha: m.ground.a * a),
         );
+        final ink = m.print;
+        if (ink != null) {
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              (offset & size).deflate(ink.inset),
+              Radius.circular(ink.radius),
+            ),
+            Paint()..color = ink.color.withValues(alpha: ink.color.a * a),
+          );
+        }
       case MouldShape.window:
         final rr = RRect.fromRectAndRadius(
           offset & size,
@@ -598,7 +642,18 @@ class RenderPolariscopeSurface extends RenderProxyBox {
         u[88 + i] = _edgeBand(p, l.core, gw, gh, radius, e.$3);
       }
     }
-    // uCutW, uLoadW: no window in a plate yet (92..99)
+    // uPrint, uPrintC
+    final ink = m.print;
+    if (ink != null && m.shape == MouldShape.part) {
+      u[92] = gw / 2;
+      u[93] = gh / 2;
+      u[94] = math.max(0.5, gw / 2 - ink.inset);
+      u[95] = math.max(0.5, gh / 2 - ink.inset);
+      u[96] = ink.color.r;
+      u[97] = ink.color.g;
+      u[98] = ink.color.b;
+      u[99] = ink.radius;
+    }
     // uBoss
     final boss = m.boss;
     if (boss != null) {

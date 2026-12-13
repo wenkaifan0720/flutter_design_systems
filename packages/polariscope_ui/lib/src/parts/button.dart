@@ -187,30 +187,16 @@ class _ButtonBody extends StatelessWidget {
         child: Center(widthFactor: 1, heightFactor: 1, child: content),
       ),
     );
-    if (printed != null) {
-      content = Stack(
-        children: [
-          Positioned.fill(
-            child: Padding(
-              padding: const EdgeInsets.all(3),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: printed,
-                  borderRadius: BorderRadius.circular(radius - 3),
-                ),
-              ),
-            ),
-          ),
-          Relief(ground: printed, child: content),
-        ],
-      );
-    }
+    if (printed != null) content = Relief(ground: printed, child: content);
     return Moulding(
       mould: Mould(
         ground: ground,
         radius: radius,
         residual: kind == _Kind.text ? 0 : 1,
         annealed: disabled,
+        print: printed == null
+            ? null
+            : MouldPrint(color: printed, inset: 3, radius: radius - 3),
       ),
       pressed: pressedIn(states),
       focused: focusedIn(states),
@@ -284,24 +270,8 @@ class PolariscopeIconButton extends StatelessWidget {
           child: icon,
         ),
       );
-      if (on && !disabled) {
-        glyph = Stack(
-          children: [
-            Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.all(3),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: c.key,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-            ),
-            Relief(ground: c.key, child: glyph),
-          ],
-        );
-      }
+      final printed = on && !disabled;
+      if (printed) glyph = Relief(ground: c.key, child: glyph);
       return SizedBox.square(
         dimension: size,
         child: Moulding(
@@ -310,6 +280,9 @@ class PolariscopeIconButton extends StatelessWidget {
             radius: size / 2,
             residual: flat ? 0 : 1,
             annealed: disabled,
+            print: printed
+                ? MouldPrint(color: c.key, inset: 3, radius: size / 2 - 3)
+                : null,
           ),
           pressed: pressedIn(states),
           focused: focusedIn(states),
