@@ -2,6 +2,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
+import 'sheets/forms.dart';
 import 'sheets/gate.dart';
 import 'sheets/parts.dart';
 import 'stint/today.dart';
@@ -98,6 +99,7 @@ class _GalleryState extends State<Gallery> {
                 ),
                 Expanded(
                   child: switch (_sheet) {
+                    'forms' => const FormsSheet(),
                     _ => const PartsSheet(),
                   },
                 ),
