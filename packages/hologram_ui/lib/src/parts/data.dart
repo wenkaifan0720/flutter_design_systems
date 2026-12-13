@@ -1077,7 +1077,8 @@ class HologramReorderableList<T extends Object> extends StatelessWidget {
   /// The items, in order.
   final List<T> items;
 
-  /// Called when an item moves from [from] to [to] (indices before the move).
+  /// Called when an item moves from index `from` to index `to` (both counted
+  /// before the move).
   final void Function(int from, int to) onReorder;
 
   /// An item's words, and what a screen reader hears of it.
