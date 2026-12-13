@@ -171,6 +171,42 @@ void main() {
     expect(seen.whereType<int>(), isNotEmpty);
   });
 
+  testWidgets('a short plot at large text names fewer of its rules', (
+    tester,
+  ) async {
+    _size(tester);
+    final plot = find.byWidgetPredicate(
+      (w) => w is CustomPaint && '${w.painter.runtimeType}' == '_Painter',
+    );
+    Future<int> words(double height) async {
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 520,
+            child: PolariscopeLineChart(
+              semanticLabel: 'Hours',
+              categories: _days,
+              series: const [_focus],
+              height: height,
+            ),
+          ),
+          textScale: 2,
+        ),
+      );
+      var n = 0;
+      expect(
+        plot,
+        paints..everything((method, _) {
+          if (method == #drawParagraph) n++;
+          return true;
+        }),
+      );
+      return n;
+    }
+
+    expect(await words(140), lessThan(await words(420)));
+  });
+
   testWidgets('an empty chart says so in its plot', (tester) async {
     _size(tester);
     await tester.pumpWidget(

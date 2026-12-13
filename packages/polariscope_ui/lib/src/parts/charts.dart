@@ -342,12 +342,28 @@ class _Painter extends CustomPainter {
     final grid = Paint()
       ..color = colors.rule
       ..strokeWidth = 1;
-    for (final t in d.yTicks) {
+    // Value labels closer than a line apart (a short plot at large text) name
+    // every other rule, or every third; the rules all stay.
+    final values = d.yTicks;
+    var every = 1;
+    if (values.length > 1) {
+      final line = TextPainter(
+        text: TextSpan(text: values.first.label, style: labels),
+        textDirection: direction,
+        maxLines: 1,
+      )..layout();
+      final apart = (values[1].position - values[0].position).abs();
+      if (apart > 0) every = math.max(1, ((line.height + 2) / apart).ceil());
+      line.dispose();
+    }
+    for (var i = 0; i < values.length; i++) {
+      final t = values[i];
       canvas.drawLine(
         Offset(plot.left, t.position),
         Offset(plot.right, t.position),
         grid,
       );
+      if (i % every != 0) continue;
       _text(
         canvas,
         t.label,

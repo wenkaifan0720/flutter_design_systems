@@ -63,6 +63,7 @@ class _OverlaysSheetState extends State<OverlaysSheet> {
               key: _first,
               spacing: 10,
               runSpacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 PolariscopeTooltip(
                   message: 'Start a timer',
