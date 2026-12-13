@@ -4,59 +4,19 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
 import 'moulding.dart';
-import 'relief.dart';
-import 'stress.dart';
 import 'surface.dart';
 
-/// How a selected segment, tab, destination or chip shows in the plastic.
-///
-/// Three candidates for M1's study; the one chosen stays and this enum goes.
-enum SelectionMark {
-  /// A steady gentle load under the selected item: soft rings round its
-  /// label.
-  load,
-
-  /// The selected item's face printed in the key ink.
-  print,
-
-  /// The selected item moulded thicker: a raised boss whose step holds
-  /// moulding stress, a bright outline inside the part.
-  boss,
-}
-
-/// The mark the parts use when none is given. Not exported: the M1 sheets
-/// set it to compare.
-SelectionMark polariscopeSelectionMark = SelectionMark.print;
-
-/// The steady load of [SelectionMark.load] for an item of [size].
-PolariscopeLoad selectionLoad(Size size) => PolariscopeLoad(
-  size.center(Offset.zero),
-  0.34,
-  (size.shortestSide * 0.42).clamp(8.0, 18.0),
-);
-
-/// How much thicker a boss is than its part.
-const double kSelectionBossThickness = 0.8;
-
-/// Draws [mark] over a selected item's whole box: a printed face, a steady
-/// load or a boss. It rests on the part (its stress carries in) and keeps
-/// inside the item.
-class SelectionMarkBox extends StatelessWidget {
-  /// The mark for an item of corner [radius].
-  const SelectionMarkBox({
-    super.key,
-    required this.mark,
-    required this.radius,
-    this.inset = 3,
-  });
-
-  /// Which mark.
-  final SelectionMark mark;
+/// The selected item's face printed in the key ink, over its whole box and
+/// inside it. The print has no stress of its own: the part's loads under it
+/// show through the ink.
+class SelectionPrint extends StatelessWidget {
+  /// The print for an item of corner [radius].
+  const SelectionPrint({super.key, required this.radius, this.inset = 3});
 
   /// The item's corner radius.
   final double radius;
 
-  /// How far inside the item's box the mark keeps.
+  /// How far inside the item's box the print keeps.
   final double inset;
 
   @override
@@ -65,37 +25,16 @@ class SelectionMarkBox extends StatelessWidget {
     final r = math.max(0.0, radius - inset);
     return Padding(
       padding: EdgeInsets.all(inset),
-      child: switch (mark) {
-        // A print of its own over the item: no stress of its own, so only
-        // the part's loads under it show through the ink.
-        SelectionMark.print => PolariscopeSurface(
-          optics: opticsOf(context),
-          mould: Mould(
-            ground: theme.colors.key,
-            radius: r,
-            residual: 0,
-            print: MouldPrint(color: theme.colors.key, radius: r),
-          ),
-          child: const SizedBox.expand(),
+      child: PolariscopeSurface(
+        optics: opticsOf(context),
+        mould: Mould(
+          ground: theme.colors.key,
+          radius: r,
+          residual: 0,
+          print: MouldPrint(color: theme.colors.key, radius: r),
         ),
-        SelectionMark.load || SelectionMark.boss => LayoutBuilder(
-          builder: (context, constraints) {
-            final size = constraints.biggest;
-            final boss = mark == SelectionMark.boss;
-            return PolariscopeSurface(
-              optics: opticsOf(context),
-              mould: Mould(
-                ground: Relief.maybeOf(context) ?? theme.colors.stage,
-                radius: r,
-                residual: boss ? 1.3 : 0,
-                thickness: boss ? 1 + kSelectionBossThickness : 1,
-                loads: boss ? const [] : [selectionLoad(size)],
-              ),
-              child: SizedBox.fromSize(size: size),
-            );
-          },
-        ),
-      },
+        child: const SizedBox.expand(),
+      ),
     );
   }
 }

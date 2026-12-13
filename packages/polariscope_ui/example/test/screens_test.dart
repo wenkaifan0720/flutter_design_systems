@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 import 'package:polariscope_ui_example/sheets/gate.dart';
 import 'package:polariscope_ui_example/sheets/parts.dart';
-import 'package:polariscope_ui_example/sheets/selection.dart';
 import 'package:polariscope_ui_example/stint/today.dart';
 
 Future<void> _pump(
@@ -60,10 +59,8 @@ void main() {
     }
   });
 
-  testWidgets('the parts, selection and gate sheets', (tester) async {
+  testWidgets('the parts and gate sheets', (tester) async {
     await _pump(tester, const PartsSheet(), size: desktop);
-    expect(tester.takeException(), isNull);
-    await _pump(tester, const SelectionSheet(), size: desktop);
     expect(tester.takeException(), isNull);
     await _pump(tester, const GateSheet(), size: const Size(440, 796));
     expect(tester.takeException(), isNull);

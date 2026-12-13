@@ -4,12 +4,11 @@ import 'package:polariscope_ui/polariscope_ui.dart';
 
 import 'sheets/gate.dart';
 import 'sheets/parts.dart';
-import 'sheets/selection.dart';
 import 'stint/today.dart';
 
 void main() => runApp(const Gallery());
 
-/// The gallery: `#/selection?night` style links choose the sheet and field.
+/// The gallery: `#/parts?night` style links choose the sheet and field.
 class Gallery extends StatefulWidget {
   const Gallery({super.key});
 
@@ -99,7 +98,6 @@ class _GalleryState extends State<Gallery> {
                 ),
                 Expanded(
                   child: switch (_sheet) {
-                    'selection' => const SelectionSheet(),
                     _ => const PartsSheet(),
                   },
                 ),

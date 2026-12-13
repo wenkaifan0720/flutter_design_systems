@@ -37,70 +37,6 @@ class PolariscopeToggleOption<T> {
   final bool enabled;
 }
 
-/// Whether keyboard focus is inside [child]: [builder] gets it.
-class _FocusWithin extends StatefulWidget {
-  const _FocusWithin({required this.builder});
-
-  final Widget Function(BuildContext context, bool focused) builder;
-
-  @override
-  State<_FocusWithin> createState() => _FocusWithinState();
-}
-
-class _FocusWithinState extends State<_FocusWithin> {
-  bool _has = false;
-  bool _keys =
-      FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
-
-  @override
-  void initState() {
-    super.initState();
-    FocusManager.instance.addHighlightModeListener(_mode);
-  }
-
-  @override
-  void dispose() {
-    FocusManager.instance.removeHighlightModeListener(_mode);
-    super.dispose();
-  }
-
-  void _mode(FocusHighlightMode mode) {
-    final keys = mode == FocusHighlightMode.traditional;
-    if (keys != _keys) setState(() => _keys = keys);
-  }
-
-  @override
-  Widget build(BuildContext context) => Focus(
-    canRequestFocus: false,
-    skipTraversal: true,
-    includeSemantics: false,
-    onFocusChange: (has) => setState(() => _has = has),
-    child: widget.builder(context, _has && _keys),
-  );
-}
-
-/// The width a row of [labels] needs, each in [style], plus [extra] a label.
-double _widest(
-  BuildContext context,
-  Iterable<String> labels,
-  TextStyle style,
-  double extra,
-) {
-  final scaler = MediaQuery.textScalerOf(context);
-  var w = 0.0;
-  for (final l in labels) {
-    final p = TextPainter(
-      text: TextSpan(text: l, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: scaler,
-      maxLines: 1,
-    )..layout();
-    w = math.max(w, p.width);
-    p.dispose();
-  }
-  return w + extra;
-}
-
 /// Calls [then] after this frame when [value] differs from [last].
 void _afterFrame(State state, bool Function() changed, VoidCallback then) {
   SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -133,7 +69,6 @@ class PolariscopeSegmented<T> extends StatefulWidget {
     required this.onChanged,
     this.expanded = false,
     this.semanticLabel,
-    this.mark,
   });
 
   /// The choices, in order.
@@ -151,9 +86,6 @@ class PolariscopeSegmented<T> extends StatefulWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
-  /// How the chosen one shows; the look's own when null.
-  final SelectionMark? mark;
-
   @override
   State<PolariscopeSegmented<T>> createState() => _SegmentedState<T>();
 }
@@ -169,10 +101,9 @@ class _SegmentedState<T> extends State<PolariscopeSegmented<T>> {
     final n = widget.options.length;
     final enabled = widget.onChanged != null;
     final radius = theme.shapes.control;
-    final mark = widget.mark ?? polariscopeSelectionMark;
     final label = theme.textTheme.label;
     final hasIcon = widget.options.any((o) => o.icon != null);
-    final segment = _widest(
+    final segment = widestLabel(
       context,
       widget.options.map((o) => o.label),
       label,
@@ -196,7 +127,7 @@ class _SegmentedState<T> extends State<PolariscopeSegmented<T>> {
         final visual = Directionality.of(context) == TextDirection.rtl
             ? n - 1 - index
             : index;
-        return _FocusWithin(
+        return FocusWithin(
           builder: (context, keyboard) => SizedBox(
             width: w,
             height: h,
@@ -228,10 +159,7 @@ class _SegmentedState<T> extends State<PolariscopeSegmented<T>> {
                           ? const SizedBox.shrink()
                           : Positioned.fromRect(
                               rect: rect,
-                              child: SelectionMarkBox(
-                                mark: mark,
-                                radius: radius,
-                              ),
+                              child: SelectionPrint(radius: radius),
                             ),
                     ),
                   RawSegmentedButton<T>(
@@ -264,8 +192,7 @@ class _SegmentedState<T> extends State<PolariscopeSegmented<T>> {
                       }
                       final selected = states.contains(WidgetState.selected);
                       final off = disabledIn(states) || !o.enabled;
-                      final printed =
-                          selected && mark == SelectionMark.print && !off;
+                      final printed = selected && !off;
                       final ink = off
                           ? c.annealedInk
                           : printed
@@ -347,7 +274,6 @@ class PolariscopeTabBar extends StatefulWidget {
     required this.selectedIndex,
     required this.onChanged,
     this.semanticLabel,
-    this.mark,
   });
 
   /// The tabs.
@@ -361,9 +287,6 @@ class PolariscopeTabBar extends StatefulWidget {
 
   /// What a screen reader calls it.
   final String? semanticLabel;
-
-  /// How the chosen tab shows; the look's own when null.
-  final SelectionMark? mark;
 
   @override
   State<PolariscopeTabBar> createState() => _TabBarState();
@@ -408,9 +331,8 @@ class _TabBarState extends State<PolariscopeTabBar>
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
-    final mark = widget.mark ?? polariscopeSelectionMark;
     final radius = theme.shapes.control;
-    return _FocusWithin(
+    return FocusWithin(
       builder: (context, keyboard) => SizedBox(
         height: 44,
         child: Moulding(
@@ -424,10 +346,10 @@ class _TabBarState extends State<PolariscopeTabBar>
                 RawTab(label: t.label, icon: t.icon, enabled: t.enabled),
             ],
             indicatorBuilder: (context, details) =>
-                SelectionMarkBox(mark: mark, radius: radius),
+                SelectionPrint(radius: radius),
             tabBuilder: (context, tab, details) {
               final on = details.selection;
-              final printed = mark == SelectionMark.print && on > 0.5;
+              final printed = on > 0.5;
               final ink = !tab.enabled
                   ? c.inkFaint
                   : printed
@@ -485,7 +407,6 @@ class PolariscopeNavigationBar extends StatefulWidget {
     required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
-    this.mark,
   });
 
   /// The places.
@@ -496,9 +417,6 @@ class PolariscopeNavigationBar extends StatefulWidget {
 
   /// Called with the place chosen.
   final ValueChanged<int> onDestinationSelected;
-
-  /// How the current place shows; the look's own when null.
-  final SelectionMark? mark;
 
   @override
   State<PolariscopeNavigationBar> createState() => _NavigationBarState();
@@ -512,7 +430,6 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
-    final mark = widget.mark ?? polariscopeSelectionMark;
     final n = widget.destinations.length;
     const radius = 22.0;
     const pad = 6.0;
@@ -534,7 +451,7 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
             return Rect.fromLTWH(x, pad, iw, h - 2 * pad);
           }
 
-          return _FocusWithin(
+          return FocusWithin(
             builder: (context, keyboard) => SizedBox(
               height: h,
               child: Moulding(
@@ -549,8 +466,7 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
                           ? const SizedBox.shrink()
                           : Positioned.fromRect(
                               rect: rect,
-                              child: SelectionMarkBox(
-                                mark: mark,
+                              child: const SelectionPrint(
                                 radius: radius - pad,
                                 inset: 0,
                               ),
@@ -582,8 +498,7 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
                                     );
                                   }
                                   final on = i == widget.selectedIndex;
-                                  final printed =
-                                      on && mark == SelectionMark.print;
+                                  final printed = on;
                                   final ink = printed
                                       ? c.onKey
                                       : (on ? c.ink : c.inkSoft);
@@ -652,7 +567,6 @@ class PolariscopeChip extends StatelessWidget {
     this.onSelected,
     this.onDeleted,
     this.icon,
-    this.mark,
   });
 
   /// Its words.
@@ -670,9 +584,6 @@ class PolariscopeChip extends StatelessWidget {
   /// An icon before the words.
   final Widget? icon;
 
-  /// How a selected chip shows; the look's own when null.
-  final SelectionMark? mark;
-
   @override
   Widget build(BuildContext context) {
     final on = selected ?? false;
@@ -685,9 +596,8 @@ class PolariscopeChip extends StatelessWidget {
       builder: (context, states, _) {
         final theme = PolariscopeTheme.of(context);
         final c = theme.colors;
-        final m = mark ?? polariscopeSelectionMark;
         final off = disabledIn(states) && onDeleted == null;
-        final printed = on && m == SelectionMark.print && !off;
+        final printed = on && !off;
         final ink = off ? c.annealedInk : (printed ? c.onKey : c.ink);
         Widget face = Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
@@ -737,7 +647,7 @@ class PolariscopeChip extends StatelessWidget {
             child: Stack(
               children: [
                 if (on && !off)
-                  Positioned.fill(child: SelectionMarkBox(mark: m, radius: 16)),
+                  const Positioned.fill(child: SelectionPrint(radius: 16)),
                 Center(widthFactor: 1, child: face),
               ],
             ),
