@@ -351,6 +351,9 @@ TextScaler _fitAll(
   return TextScaler.linear(lo);
 }
 
+/// The widest a bar's place stands, at 100 % text.
+const double _placeWidth = 168;
+
 /// A phone's places: a bar of light along the foot of the window, the
 /// current place a lit segment.
 ///
@@ -425,22 +428,39 @@ class HologramNavigationBar extends StatelessWidget {
             6 + MediaQuery.paddingOf(context).bottom,
           ),
           child: LayoutBuilder(
-            builder: (context, box) => MediaQuery(
-              // The names step down together, as one size, before one is
-              // cut: never below the theme's own.
-              data: MediaQuery.of(context).copyWith(
-                textScaler: _fitAll(
-                  context,
-                  _labels ?? [for (final d in destinations) d.label],
-                  theme.textTheme.labelSmall.merge(look.textStyle),
-                  box.maxWidth / math.max(items.length, 1) - 8,
+            builder: (context, box) {
+              // On a wide window the places stand together in the middle,
+              // none wider than a place on a large phone.
+              final count = math.max(items.length, 1);
+              final width = math.min(
+                box.maxWidth,
+                count * _placeWidth * MediaQuery.textScalerOf(context).scale(1),
+              );
+              return MediaQuery(
+                // The names step down together, as one size, before one is
+                // cut: never below the theme's own.
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: _fitAll(
+                    context,
+                    _labels ?? [for (final d in destinations) d.label],
+                    theme.textTheme.labelSmall.merge(look.textStyle),
+                    width / count - 8,
+                  ),
                 ),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [for (final item in items) Expanded(child: item)],
-              ),
-            ),
+                child: Center(
+                  heightFactor: 1,
+                  child: SizedBox(
+                    width: width,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final item in items) Expanded(child: item),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),
