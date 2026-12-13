@@ -34,8 +34,12 @@ class _RowGround extends StatelessWidget {
     final focused = focusedIn(states);
     final pressed = pressedIn(states);
     final a = c.selection.a;
+    // As a menu's rows: the keyboard's row is lit, more than a hovered one;
+    // the plastic's stress at its corners marks it too.
     final tint = selected
-        ? c.selection.withValues(alpha: math.min(1, a * 3))
+        ? c.selection.withValues(alpha: math.min(1, a * (focused ? 4 : 3)))
+        : focused
+        ? c.selection.withValues(alpha: a * 2.4)
         : hovered
         ? c.selection.withValues(alpha: a * 1.4)
         : null;
@@ -289,47 +293,56 @@ class PolariscopeDataTable<R> extends StatelessWidget {
         ),
         headerBuilder: (context, column, sort, states) {
           final lit = states.contains(WidgetState.hovered) || pressedIn(states);
-          return _RowGround(
-            states: {
-              if (focusedIn(states)) WidgetState.focused,
-              if (pressedIn(states)) WidgetState.pressed,
-            },
-            selected: false,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              child: Row(
-                mainAxisAlignment: column.numeric
-                    ? MainAxisAlignment.end
-                    : MainAxisAlignment.start,
-                children: [
-                  Flexible(
-                    child:
-                        column.labelWidget ??
-                        Text(
-                          column.label,
-                          style: theme.textTheme.caption.copyWith(
-                            color: sort != null || lit ? c.ink : c.inkSoft,
-                            fontVariations: [
-                              FontVariation.weight(sort != null ? 640 : 560),
-                            ],
-                          ),
-                        ),
-                  ),
-                  if (column.sortable) ...[
-                    const Gap(4),
-                    IconTheme.merge(
-                      data: IconThemeData(
-                        size: 16,
-                        color: sort == null ? c.inkFaint : c.ink,
+          // A heading that sorts is a small key round its words, in line
+          // with the cells' words under it.
+          return Padding(
+            padding: const EdgeInsets.all(6),
+            child: Align(
+              alignment: column.numeric
+                  ? AlignmentDirectional.centerEnd
+                  : AlignmentDirectional.centerStart,
+              child: _RowGround(
+                states: states,
+                selected: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child:
+                            column.labelWidget ??
+                            Text(
+                              column.label,
+                              style: theme.textTheme.caption.copyWith(
+                                color: sort != null || lit ? c.ink : c.inkSoft,
+                                fontVariations: [
+                                  FontVariation.weight(
+                                    sort != null ? 640 : 560,
+                                  ),
+                                ],
+                              ),
+                            ),
                       ),
-                      child: theme.glyphs.build(context, switch (sort) {
-                        RawSortDirection.ascending => RawGlyph.sortAscending,
-                        RawSortDirection.descending => RawGlyph.sortDescending,
-                        null => RawGlyph.sortable,
-                      }),
-                    ),
-                  ],
-                ],
+                      if (column.sortable) ...[
+                        const Gap(4),
+                        IconTheme.merge(
+                          data: IconThemeData(
+                            size: 16,
+                            color: sort == null ? c.inkFaint : c.ink,
+                          ),
+                          child: theme.glyphs.build(context, switch (sort) {
+                            RawSortDirection.ascending =>
+                              RawGlyph.sortAscending,
+                            RawSortDirection.descending =>
+                              RawGlyph.sortDescending,
+                            null => RawGlyph.sortable,
+                          }),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
           );
@@ -368,11 +381,13 @@ class PolariscopeDataTable<R> extends StatelessWidget {
                     Padding(
                       padding: boxRoom,
                       // The row says it is chosen; its box is for the eye.
-                      child: ExcludeSemantics(
-                        child: IgnorePointer(
-                          child: PolariscopeCheckbox(
-                            value: row.selected,
-                            onChanged: (_) {},
+                      child: ExcludeFocus(
+                        child: ExcludeSemantics(
+                          child: IgnorePointer(
+                            child: PolariscopeCheckbox(
+                              value: row.selected,
+                              onChanged: (_) {},
+                            ),
                           ),
                         ),
                       ),
