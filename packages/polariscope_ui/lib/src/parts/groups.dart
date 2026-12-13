@@ -206,13 +206,17 @@ class _ButtonGroupState extends State<PolariscopeButtonGroup>
                                   padding: EdgeInsets.symmetric(
                                     horizontal: icons ? 4 : 12,
                                   ),
-                                  child: _keyFace(
+                                  child: focusedItemFace(
                                     context,
-                                    label: item.label,
-                                    icon: item.icon,
-                                    ink: off ? c.annealedInk : c.ink,
-                                    iconOnly: icons,
-                                    weight: 560,
+                                    focusedIn(states),
+                                    _keyFace(
+                                      context,
+                                      label: item.label,
+                                      icon: item.icon,
+                                      ink: off ? c.annealedInk : c.ink,
+                                      iconOnly: icons,
+                                      weight: 560,
+                                    ),
                                   ),
                                 ),
                               );
@@ -395,7 +399,15 @@ class _ToggleGroupState<T> extends State<PolariscopeToggleGroup<T>>
                           iconOnly: icons,
                           weight: selected ? 600 : 520,
                         );
-                        if (printed) face = Relief(ground: c.key, child: face);
+                        if (printed) {
+                          face = Relief(ground: c.key, child: face);
+                        } else {
+                          face = focusedItemFace(
+                            context,
+                            focusedIn(states),
+                            face,
+                          );
+                        }
                         return SizedBox.expand(
                           child: Padding(
                             padding: EdgeInsets.symmetric(
@@ -588,7 +600,11 @@ class _SplitButtonState extends State<PolariscopeSplitButton>
                   ),
                 ),
               );
-        if (printed) face = Relief(ground: c.key, child: face);
+        if (printed) {
+          face = Relief(ground: c.key, child: face);
+        } else {
+          face = focusedItemFace(context, focusedIn(details.states), face);
+        }
         return SizedBox.expand(child: face);
       },
       itemBuilder: (context, action, states) => PolariscopeMenuItem(

@@ -8,6 +8,7 @@ import '../material/moulding.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'kit.dart';
 
 /// A strip of plastic marked like a ruler that slides under a fixed
 /// pointer: dragged, flung, or stepped with the arrow keys. It reads its
@@ -790,45 +791,49 @@ class PolariscopeWheelPicker extends StatelessWidget {
           ),
         ),
       ),
-      columnBuilder: (context, details, wheel) => Stack(
-        alignment: Alignment.center,
-        children: [
-          // The lens: a clear key across the drum's middle that takes the
-          // column's focus and the finger's load.
-          SizedBox(
-            height: extent,
-            width: double.infinity,
-            child: Moulding(
-              mould: Mould(
-                ground: enabled ? groundOf(context) : c.annealed,
-                radius: 10,
-                residual: 0.6,
-                annealed: !enabled,
+      columnBuilder: (context, details, wheel) => PointerHeld(
+        enabled: enabled,
+        builder: (context, held) => Stack(
+          alignment: Alignment.center,
+          children: [
+            // The lens: a clear key across the drum's middle that takes the
+            // column's focus and the finger's load.
+            SizedBox(
+              height: extent,
+              width: double.infinity,
+              child: Moulding(
+                mould: Mould(
+                  ground: enabled ? groundOf(context) : c.annealed,
+                  radius: 10,
+                  residual: 0.6,
+                  annealed: !enabled,
+                ),
+                pressed:
+                    held ||
+                    details.states.contains(WidgetState.dragged) ||
+                    pressedIn(details.states),
+                focused: focusedIn(details.states),
+                enabled: enabled,
               ),
-              pressed:
-                  details.states.contains(WidgetState.dragged) ||
-                  pressedIn(details.states),
-              focused: focusedIn(details.states),
-              enabled: enabled,
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: wheel,
-          ),
-          // The drum turns away into the ground: rows fade out as they
-          // fold over its top and bottom, never sliced at its edge.
-          Positioned.fill(
-            child: IgnorePointer(
-              child: CustomPaint(
-                painter: _DrumFadePainter(
-                  color: enabled ? groundOf(context) : c.annealed,
-                  lens: extent,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: wheel,
+            ),
+            // The drum turns away into the ground: rows fade out as they
+            // fold over its top and bottom, never sliced at its edge.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _DrumFadePainter(
+                    color: enabled ? groundOf(context) : c.annealed,
+                    lens: extent,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       layoutBuilder: (context, list) => Row(
         children: [

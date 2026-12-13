@@ -15,22 +15,25 @@ import 'inputs.dart';
 import 'kit.dart';
 
 /// A row's ground in a list the keyboard and the pointer move through: a
-/// tint while hovered or chosen, and a clear key across the row that takes
-/// the focus and the press, drawn only while one of them is on.
+/// tint while hovered, a print while chosen, and a clear key across the row
+/// that takes the focus and the press, drawn only while one of them is on.
 class _RowGround extends StatelessWidget {
   const _RowGround({
     required this.states,
     required this.selected,
     required this.child,
-    this.printed = false,
+    this.isKey = false,
   });
 
   final Set<WidgetState> states;
-  final bool selected;
 
-  /// Whether a selected row is printed in the key ink, as a chosen list row
-  /// is, rather than tinted (a table's rows, chosen by their boxes).
-  final bool printed;
+  /// Whether it is a small key (a heading that sorts), pressed in as a key
+  /// is, rather than a row a plate takes the touch of.
+  final bool isKey;
+
+  /// Whether the row is chosen: printed in the key ink, as every chosen
+  /// item is.
+  final bool selected;
   final Widget child;
 
   @override
@@ -40,16 +43,16 @@ class _RowGround extends StatelessWidget {
     final focused = focusedIn(states);
     final pressed = pressedIn(states);
     final a = c.selection.a;
-    // As a menu's rows: the keyboard's row is lit, more than a hovered one;
-    // the plastic's stress at its corners marks it too.
-    final inked = selected && printed;
+    // As a menu's rows: the keyboard's row is lit, more than a hovered or
+    // pressed one; the plastic's stress at its corners marks it too. A press
+    // does not mould the row on its own, as a list's rows: on a plate, the
+    // plate takes the touch, and the words under the finger stay readable.
+    final inked = selected;
     final tint = inked
         ? null
-        : selected
-        ? c.selection.withValues(alpha: math.min(1, a * (focused ? 4 : 3)))
         : focused
         ? c.selection.withValues(alpha: a * 2.4)
-        : hovered
+        : hovered || (pressed && !isKey)
         ? c.selection.withValues(alpha: a * 1.4)
         : null;
     return Stack(
@@ -63,16 +66,19 @@ class _RowGround extends StatelessWidget {
               ),
             ),
           ),
-        if (focused || pressed)
+        // A printed row's print goes on the key while it is focused, so it
+        // pulls back under the focus tint and the tint shows round it.
+        if (focused || (pressed && isKey))
           Positioned.fill(
             child: Moulding(
               mould: Mould(ground: groundOf(context), radius: 8, residual: 0),
-              pressed: pressed,
+              pressed: isKey ? pressed : null,
               focused: focused,
               core: 12,
+              child: inked ? const SelectionPrint(radius: 8, inset: 1) : null,
             ),
-          ),
-        if (inked)
+          )
+        else if (inked)
           const Positioned.fill(child: SelectionPrint(radius: 8, inset: 1)),
         child,
       ],
@@ -364,6 +370,7 @@ class PolariscopeDataTable<R> extends StatelessWidget {
                   child: _RowGround(
                     states: states,
                     selected: false,
+                    isKey: true,
                     child: Padding(
                       padding: const EdgeInsets.all(6),
                       child: Row(
@@ -417,7 +424,7 @@ class PolariscopeDataTable<R> extends StatelessWidget {
                     : AlignmentDirectional.centerStart,
                 child: DefaultTextStyle.merge(
                   style: theme.textTheme.body.copyWith(
-                    color: c.ink,
+                    color: controller.isSelected(row) ? c.onKey : c.ink,
                     fontFeatures: column.numeric
                         ? const [FontFeature.tabularFigures()]
                         : null,
@@ -436,6 +443,8 @@ class PolariscopeDataTable<R> extends StatelessWidget {
                       ? null
                       : Border(bottom: BorderSide(color: c.rule)),
                 ),
+                // A chosen row is printed, as every chosen item is; its
+                // box says so too.
                 child: _RowGround(
                   states: row.states,
                   selected: row.selected,
@@ -456,7 +465,11 @@ class PolariscopeDataTable<R> extends StatelessWidget {
                             ),
                           ),
                         ),
-                      Expanded(child: flexRow(cells)),
+                      Expanded(
+                        child: row.selected
+                            ? Relief(ground: c.key, child: flexRow(cells))
+                            : flexRow(cells),
+                      ),
                     ],
                   ),
                 ),
@@ -887,6 +900,7 @@ class PolariscopeIconButtonSmall extends StatelessWidget {
               icon,
               size: 18,
               color: off ? c.inkFaint : c.ink,
+              applyTextScaling: false,
             ),
           ),
         ),
@@ -1010,6 +1024,7 @@ class PolariscopeReorderableList<T extends Object> extends StatelessWidget {
                           child: PolariscopeIcon(
                             PolariscopeIcons.dragHandle,
                             size: 20,
+                            applyTextScaling: false,
                             color: states.contains(WidgetState.hovered)
                                 ? c.ink
                                 : c.inkSoft,
@@ -1102,7 +1117,9 @@ class PolariscopeSwipeActions extends StatelessWidget {
                 open ||
                 action.labelWidget != null ||
                 _width(context, action.label, style) <= room;
-            final glyphFits = lead != null && room >= 20;
+            final glyphFits =
+                lead != null &&
+                room >= MediaQuery.textScalerOf(context).scale(20);
             return Relief(
               ground: ground,
               child: Column(
@@ -1259,6 +1276,7 @@ class PolariscopeTree<T extends Object> extends StatelessWidget {
                               PolariscopeIcons.chevronEnd,
                               size: 16,
                               color: soft,
+                              applyTextScaling: false,
                             ),
                           ),
                         )
@@ -1272,7 +1290,7 @@ class PolariscopeTree<T extends Object> extends StatelessWidget {
                   const Gap(8),
                 ],
                 Expanded(
-                  child: Text(
+                  child: ReliefText(
                     labelOf(item.row.node),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1291,7 +1309,6 @@ class PolariscopeTree<T extends Object> extends StatelessWidget {
         return _RowGround(
           states: item.states,
           selected: item.selected,
-          printed: true,
           child: printed ? Relief(ground: c.key, child: row) : row,
         );
       },

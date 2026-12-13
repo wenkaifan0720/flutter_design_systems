@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
+import 'package:polariscope_ui/src/material/moulding.dart';
 
 import 'support.dart';
 
@@ -521,6 +522,44 @@ void main() {
       await tester.pumpAndSettle();
       expect(r.end, closeTo(0.8, 1e-9));
     });
+
+    testWidgets(
+      'a range slider shows the press on the down, at the nearer pin',
+      (tester) async {
+        await tester.pumpWidget(
+          host(
+            SizedBox(
+              width: 300,
+              child: PolariscopeRangeSlider(
+                values: const PolariscopeRangeValues(0.2, 0.8),
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        );
+        Moulding mould() => tester.widget<Moulding>(
+          find.descendant(
+            of: find.byType(PolariscopeRangeSlider),
+            matching: find.byType(Moulding),
+          ),
+        );
+        expect(mould().pressed, isFalse);
+        final box = tester.getRect(find.byType(PolariscopeRangeSlider));
+        final end = Offset(
+          box.left + 16 + (box.width - 32) * 0.8,
+          box.center.dy,
+        );
+        // Down on the end pin, not yet past the touch slop: no drag has begun.
+        final g = await tester.startGesture(end + const Offset(4, 0));
+        await tester.pump();
+        expect(mould().pressed, isTrue);
+        final at = mould().focusBox!.center;
+        expect(at.dx, greaterThan(150), reason: 'the end pin, not the start');
+        await g.up();
+        await tester.pump();
+        expect(mould().pressed, isFalse);
+      },
+    );
   });
 
   for (final (name, scale, rtl) in [

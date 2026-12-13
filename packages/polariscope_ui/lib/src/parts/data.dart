@@ -306,49 +306,53 @@ class _DisclosureBody extends StatelessWidget {
           return SurfaceRect(
             active: focusedIn(states),
             onRect: onFocusRect,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 52),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
-                child: IconTheme.merge(
-                  data: IconThemeData(
-                    color: off ? c.inkFaint : c.inkSoft,
-                    size: 20,
+            child: focusedItemFace(
+              context,
+              focusedIn(states),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 52),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
                   ),
-                  child: Row(
-                    children: [
-                      if (lead != null) ...[lead, const Gap(12)],
-                      Expanded(
-                        child: relieved(
-                          d.title,
-                          theme.textTheme.label.copyWith(
-                            color: ink,
-                            fontVariations: const [FontVariation.weight(560)],
+                  child: IconTheme.merge(
+                    data: IconThemeData(
+                      color: off ? c.inkFaint : c.inkSoft,
+                      size: 20,
+                    ),
+                    child: Row(
+                      children: [
+                        if (lead != null) ...[lead, const Gap(12)],
+                        Expanded(
+                          child: relieved(
+                            d.title,
+                            theme.textTheme.label.copyWith(
+                              color: ink,
+                              fontVariations: const [FontVariation.weight(560)],
+                            ),
+                            maxLines: 2,
                           ),
-                          maxLines: 2,
                         ),
-                      ),
-                      if (trail != null) ...[
-                        const Gap(12),
-                        relieved(
-                          trail,
-                          theme.textTheme.small.copyWith(color: c.inkSoft),
-                          maxLines: 1,
+                        if (trail != null) ...[
+                          const Gap(12),
+                          relieved(
+                            trail,
+                            theme.textTheme.small.copyWith(color: c.inkSoft),
+                            maxLines: 1,
+                          ),
+                        ],
+                        const Gap(8),
+                        AnimatedBuilder(
+                          animation: details.animation,
+                          builder: (context, glyph) => Transform.rotate(
+                            angle: math.pi * details.animation.value,
+                            child: glyph,
+                          ),
+                          child: theme.glyphs.build(context, RawGlyph.expand),
                         ),
                       ],
-                      const Gap(8),
-                      AnimatedBuilder(
-                        animation: details.animation,
-                        builder: (context, glyph) => Transform.rotate(
-                          angle: math.pi * details.animation.value,
-                          child: glyph,
-                        ),
-                        child: theme.glyphs.build(context, RawGlyph.expand),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -1038,6 +1042,7 @@ class PolariscopeMedia extends StatelessWidget {
                   placeholderIcon,
                   size: 28,
                   color: c.inkFaint,
+                  applyTextScaling: false,
                 ),
               )
             : ClipRRect(
