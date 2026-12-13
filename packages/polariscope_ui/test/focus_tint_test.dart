@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
+import 'package:polariscope_ui/src/material/moulding.dart';
 import 'package:polariscope_ui/src/material/relief.dart';
 import 'package:polariscope_ui/src/material/selection.dart';
 import 'package:polariscope_ui/src/material/surface.dart';
@@ -158,6 +159,40 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pumpAndSettle();
     expect(inset(), const EdgeInsets.all(3));
+    expect(stress.focusInked, isFalse);
+  });
+
+  testWidgets('a print can leave a part that stays', (tester) async {
+    Widget part({required bool printed}) => host(
+      Center(
+        child: Moulding(
+          mould: const Mould(ground: Color(0xFF101418), radius: 8),
+          child: SizedBox(
+            width: 160,
+            height: 40,
+            child: printed ? const SelectionPrint(radius: 8) : null,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(part(printed: true));
+    await tester.pumpAndSettle();
+    final stress = tester
+        .renderObject<RenderPolariscopeSurface>(
+          find
+              .descendant(
+                of: find.byType(Moulding),
+                matching: find.byType(PolariscopeSurface),
+              )
+              .first,
+        )
+        .stress!;
+    expect(stress.focusInked, isTrue);
+    // The print goes while the tree is locked; the part hears after the
+    // frame.
+    await tester.pumpWidget(part(printed: false));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     expect(stress.focusInked, isFalse);
   });
 

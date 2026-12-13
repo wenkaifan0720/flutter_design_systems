@@ -205,7 +205,7 @@ class _MouldPrintTintState extends State<MouldPrintTint> {
   @override
   void dispose() {
     final part = _part;
-    if (part != null && part.mounted) part._inked(this, false);
+    if (part != null && part.mounted) part._inked(this, false, later: true);
     super.dispose();
   }
 }
@@ -221,14 +221,24 @@ class _MouldingState extends State<Moulding>
   Offset? _down;
   final Set<Object> _inkedPrints = <Object>{};
 
-  /// A print inside reports whether it lies in the focused item's box.
-  void _inked(Object print, bool inBox) {
+  /// A print inside reports whether it lies in the focused item's box;
+  /// [later] when it goes away, as the tree is locked then, so the part
+  /// hears after the frame.
+  void _inked(Object print, bool inBox, {bool later = false}) {
     if (inBox) {
       _inkedPrints.add(print);
     } else {
       _inkedPrints.remove(print);
     }
-    _stress.focusInked = _inkedPrints.isNotEmpty;
+    if (!later) {
+      _stress.focusInked = _inkedPrints.isNotEmpty;
+    } else if (_stress.focusInked != _inkedPrints.isNotEmpty) {
+      WidgetsBinding.instance
+        ..addPostFrameCallback((_) {
+          if (mounted) _stress.focusInked = _inkedPrints.isNotEmpty;
+        })
+        ..ensureVisualUpdate();
+    }
   }
 
   static const Object _key = #key;
