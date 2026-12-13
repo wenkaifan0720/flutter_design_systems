@@ -214,8 +214,9 @@ class HologramThemeData with Diagnosticable {
     );
   }
 
-  /// The projection drawn on a lit table: [hue]'s deep ink, planes a pale
-  /// film.
+  /// The projection drawn on a lit table: lines in [hue]'s deep ink, planes
+  /// a pale film, and dense light (the main action, a checked box, a
+  /// switch's track) a vivid body with dark words on it.
   factory HologramThemeData.day({
     HologramColors? colors,
     double hue = HologramColors.defaultHue,

@@ -15,7 +15,8 @@ enum _Kind { standard, primary, text }
 /// A button: a lit edge over a faint plane, its words solid above the light.
 ///
 /// [HologramButton.primary] is the screen's main action, the densest light
-/// (solid ink by day); [HologramButton.text] has no light at rest, only on
+/// (by day a vivid body with dark words); [HologramButton.text] has no light
+/// at rest, only on
 /// hover, press and focus. A destructive action ([isDestructiveAction])
 /// speaks in danger. A press sends one scan pulse up from the emitter; the
 /// keyboard's focus lights an emitter bar under the button.
