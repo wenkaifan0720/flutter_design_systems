@@ -1029,29 +1029,50 @@ class PolariscopeSwipeActions extends StatelessWidget {
         final ink = danger ? c.onDanger : c.ink;
         final ground = danger ? c.danger : c.raised;
         final lead = action.leading;
-        Widget face = Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (lead != null) ...[
-              IconTheme.merge(
-                data: IconThemeData(color: ink, size: 20),
-                child: lead,
-              ),
-              const Gap(4),
-            ],
-            action.labelWidget ??
-                Text(
-                  action.label,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.small.copyWith(
-                    color: ink,
-                    fontVariations: const [FontVariation.weight(600)],
-                  ),
-                ),
-          ],
+        final style = theme.textTheme.small.copyWith(
+          color: ink,
+          fontVariations: const [FontVariation.weight(600)],
         );
-        face = Relief(ground: ground, child: face);
+        // While the row is part way open the key is narrower than its
+        // words: they show once they fit, the glyph alone before that, and
+        // nothing on a sliver, never squeezed a letter to a line.
+        final face = LayoutBuilder(
+          builder: (context, box) {
+            final room = box.maxWidth - 12;
+            final words = TextPainter(
+              text: TextSpan(text: action.label, style: style),
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+              maxLines: 1,
+            )..layout();
+            final wordsFit = action.labelWidget != null || words.width <= room;
+            words.dispose();
+            final glyphFits = lead != null && room >= 20;
+            return Relief(
+              ground: ground,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (glyphFits)
+                    IconTheme.merge(
+                      data: IconThemeData(color: ink, size: 20),
+                      child: lead,
+                    ),
+                  if (glyphFits && wordsFit) const Gap(4),
+                  if (wordsFit)
+                    action.labelWidget ??
+                        Text(
+                          action.label,
+                          maxLines: 1,
+                          softWrap: false,
+                          textAlign: TextAlign.center,
+                          style: style,
+                        ),
+                ],
+              ),
+            );
+          },
+        );
         return Padding(
           padding: const EdgeInsets.all(3),
           child: Moulding(

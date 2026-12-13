@@ -419,7 +419,7 @@ class _ListsSheetState extends State<ListsSheet> {
               ),
             ),
             PolariscopeCard(
-              padding: EdgeInsets.zero,
+              padding: const EdgeInsets.all(4),
               child: PolariscopeSwipeActions(
                 startActions: [
                   PolariscopeSwipeAction(
