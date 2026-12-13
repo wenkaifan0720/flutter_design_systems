@@ -7,57 +7,61 @@ extension _Tasks on _WorkspaceState {
     // a container that merges, a route's node comes only when a list opens
     // over it, and on the web the field's input moves into it and loses the
     // focus the tap just gave it.
-    child: Semantics(
-      explicitChildNodes: true,
-      child: Navigator(
-        key: taskNavigator,
-        onGenerateRoute: (_) => PageRouteBuilder<void>(
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-          pageBuilder: (ctx, _, _) => ListenableBuilder(
-            listenable: c,
-            builder: (ctx, _) => LayoutBuilder(
-              builder: (_, panes) {
-                // Side by side, each pane has its own toaster: a notice
-                // stands in the pane it is about, never across the seam.
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
-                return RawListDetail<String>(
-                  selectedItem: c.draft?.task.id,
-                  onSelectedItemChanged: (id) {
-                    if (id == null) c.openTask(null);
-                  },
-                  listWidth: 464.0,
-                  listBuilder: (_) => notices.list(
-                    sideBySide: sideBySide,
-                    child: _Seam(shown: sideBySide, child: taskList()),
-                  ),
-                  detailRouteBuilder: (builder) =>
-                      PolariscopePageRoute<void>(builder: builder),
-                  detailBuilder: (_, id) => notices.detail(
-                    sideBySide: sideBySide,
-                    child: LayoutBuilder(
-                      builder: (ctx, box) => box.maxWidth < 96
-                          ? const SizedBox.shrink()
-                          : _Editor(key: ValueKey(id), studio: this, id: id),
+    // The panes split the room clear of the floating navigation.
+    child: SafeArea(
+      bottom: false,
+      child: Semantics(
+        explicitChildNodes: true,
+        child: Navigator(
+          key: taskNavigator,
+          onGenerateRoute: (_) => PageRouteBuilder<void>(
+            transitionDuration: Duration.zero,
+            reverseTransitionDuration: Duration.zero,
+            pageBuilder: (ctx, _, _) => ListenableBuilder(
+              listenable: c,
+              builder: (ctx, _) => LayoutBuilder(
+                builder: (_, panes) {
+                  // Side by side, each pane has its own toaster: a notice
+                  // stands in the pane it is about, never across the seam.
+                  final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
+                  return RawListDetail<String>(
+                    selectedItem: c.draft?.task.id,
+                    onSelectedItemChanged: (id) {
+                      if (id == null) c.openTask(null);
+                    },
+                    listWidth: 464.0,
+                    listBuilder: (_) => notices.list(
+                      sideBySide: sideBySide,
+                      child: _Seam(shown: sideBySide, child: taskList()),
                     ),
-                  ),
-                  // The pane keeps its bar with no task open, so the bar runs
-                  // the window's width.
-                  emptyDetailBuilder: (_) => screen(
-                    w.taskDetail,
-                    _centred(
-                      Visibility(
-                        visible: c.hasRowToOpen,
-                        child: PolariscopeStatusView(
-                          icon: const PolariscopeIcon(PolariscopeIcons.file),
-                          title: Text(w.chooseTask),
-                          message: Text(w.chooseTaskHelp),
+                    detailRouteBuilder: (builder) =>
+                        PolariscopePageRoute<void>(builder: builder),
+                    detailBuilder: (_, id) => notices.detail(
+                      sideBySide: sideBySide,
+                      child: LayoutBuilder(
+                        builder: (ctx, box) => box.maxWidth < 96
+                            ? const SizedBox.shrink()
+                            : _Editor(key: ValueKey(id), studio: this, id: id),
+                      ),
+                    ),
+                    // The pane keeps its bar with no task open, so the bar runs
+                    // the window's width.
+                    emptyDetailBuilder: (_) => screen(
+                      w.taskDetail,
+                      _centred(
+                        Visibility(
+                          visible: c.hasRowToOpen,
+                          child: PolariscopeStatusView(
+                            icon: const PolariscopeIcon(PolariscopeIcons.file),
+                            title: Text(w.chooseTask),
+                            message: Text(w.chooseTaskHelp),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
         ),
