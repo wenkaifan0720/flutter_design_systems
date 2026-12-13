@@ -7,6 +7,7 @@ import 'sheets/gate.dart';
 import 'sheets/lists.dart';
 import 'sheets/material.dart';
 import 'sheets/parts.dart';
+import 'sheets/pickers.dart';
 import 'stint/today.dart';
 
 void main() => runApp(const Gallery());
@@ -104,6 +105,7 @@ class _GalleryState extends State<Gallery> {
                     'forms' => const FormsSheet(),
                     'lists' => const ListsSheet(),
                     'material' => const MaterialSheet(),
+                    'pickers' => const PickersSheet(),
                     _ => const PartsSheet(),
                   },
                 ),
