@@ -508,12 +508,22 @@ class HologramMeter extends StatelessWidget {
           height: height,
           child: HologramLightPaint(
             painter: (canvas, rect, pen) {
-              // Cells about as wide as the meter is tall, 3 px apart.
+              // A cell for each place of a count of a few (8 seats: 8
+              // cells), else tenths; fewer where cells would be narrower
+              // than the meter is tall. 3 px apart.
               const gap = 3.0;
-              final n = math.max(
-                4,
-                ((rect.width + gap) / (rect.height + gap)).floor(),
-              );
+              final places = max - min;
+              final whole =
+                  places == places.roundToDouble() &&
+                  places >= 2 &&
+                  places <= 20;
+              int fits(int n) =>
+                  (rect.width - gap * (n - 1)) / n >= rect.height ? n : 0;
+              final n = [
+                if (whole) places.round(),
+                10,
+                5,
+              ].map(fits).firstWhere((n) => n > 0, orElse: () => 4);
               final each = (rect.width - gap * (n - 1)) / n;
               final lit = (n * fraction).round();
               for (var i = 0; i < n; i++) {

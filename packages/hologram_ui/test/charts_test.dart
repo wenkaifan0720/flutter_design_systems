@@ -305,11 +305,18 @@ void main() {
         ),
       ),
     );
-    // Five cells, then the scale's five steps under the grid at rest.
+    // Six cells, the one without a value too, then the scale's five steps
+    // under the grid at rest.
     final all = _surfaces(tester, find.byType(HologramHeatmap)).toList();
-    expect(all, hasLength(10));
-    final cells = all.take(5).toList();
-    final scale = [for (final c in all.skip(5)) c.light!.fill];
+    expect(all, hasLength(11));
+    final cells = all.take(6).toList();
+    // The cell without a value keeps its place as a rim with no light, apart
+    // from the 0's faint light.
+    final missing = cells[5].light!;
+    expect(missing.fill, 0);
+    expect(missing.edge, greaterThan(0));
+    expect(cells[0].light!.fill, greaterThan(0));
+    final scale = [for (final c in all.skip(6)) c.light!.fill];
     for (var i = 1; i < scale.length; i++) {
       expect(scale[i], greaterThan(scale[i - 1]));
     }

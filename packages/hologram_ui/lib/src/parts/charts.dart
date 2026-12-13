@@ -282,13 +282,20 @@ HologramLight _barLight(
   final core = color == theme.colors.light
       ? theme.colors.core
       : hologramCoreOf(color, night: theme.isNight);
-  if (strength >= 1) return light.copyWith(light: color, core: core);
+  final day = !theme.isNight;
+  // By day a bar is a mark to read on a lit page: a denser body, and a rim
+  // that holds 3:1 against it.
+  final body = day ? math.min(1.0, light.ink * 1.7) : light.ink;
+  final rim = day ? math.min(1.25, light.edge * 1.45) : light.edge;
+  if (strength >= 1) {
+    return light.copyWith(light: color, core: core, ink: body, edge: rim);
+  }
   return light.copyWith(
     light: color,
     core: core,
     fill: light.fill * strength,
-    ink: light.ink * strength,
-    edge: light.edge * (0.45 + 0.55 * strength),
+    ink: body * strength,
+    edge: rim * (0.45 + 0.55 * strength),
     bloom: light.bloom * strength,
   );
 }
@@ -351,6 +358,12 @@ HologramLight _emptyCell(HologramThemeData theme, Color color) {
     ink: track.ink * 0.45,
     edge: track.edge * 0.8,
   );
+}
+
+/// A heatmap's cell without a value: the track's rim, fainter, and no fill.
+HologramLight _missingCell(HologramThemeData theme, Color color) {
+  final empty = _emptyCell(theme, color);
+  return empty.copyWith(fill: 0, ink: 0, edge: empty.edge * 0.6);
 }
 
 class _Plot extends StatelessWidget {
@@ -698,7 +711,7 @@ class _Plot extends StatelessWidget {
               emitterY: z,
               farY: math.min(top, z - 1),
               fill: theme.isNight ? 0.16 : 0.6,
-              body: 0.35,
+              body: 0.5,
             );
           }
         }
@@ -1425,7 +1438,7 @@ class HologramSparkline extends StatelessWidget {
               emitterY: rect.bottom,
               farY: r.top,
               fill: theme.isNight ? 0.16 : 0.6,
-              body: 0.35,
+              body: 0.5,
             );
           }
           if (values.length > 1) pen.line(canvas, path, ink, width: 1.5);
@@ -1680,7 +1693,7 @@ class HologramDonutChart extends StatelessWidget {
                           : (lit ? 0.5 : 0.55),
                       body: theme.isNight
                           ? (lit ? 0.9 : 0.55)
-                          : (lit ? 1 : 0.3),
+                          : (lit ? 1 : 0.6),
                       edge: lit ? 1 : 0.85,
                       bloom: lit ? 1.4 : 0.6,
                     );
@@ -2151,9 +2164,8 @@ class HologramHeatmap extends StatelessWidget {
             final children = <Widget>[];
             const gap = 3.0;
             for (var r = 0; r < d.rows; r++) {
-              for (var col = 0; col < d.values[r].length; col++) {
-                final v = d.values[r][col];
-                if (v == null) continue;
+              for (var col = 0; col < d.columns; col++) {
+                final v = col < d.values[r].length ? d.values[r][col] : null;
                 final at = RawHeatmapCell(r, col);
                 final box = d.cellRect(at);
                 final rect = Rect.fromCenter(
@@ -2161,6 +2173,17 @@ class HologramHeatmap extends StatelessWidget {
                   width: box.width - gap,
                   height: math.min(box.width, box.height) - gap,
                 );
+                if (v == null) {
+                  // No data: its place kept, a faint rim and no light, so
+                  // it reads apart from a zero.
+                  children.add(
+                    Positioned.fromRect(
+                      rect: rect,
+                      child: HologramSurface(light: _missingCell(theme, ink)),
+                    ),
+                  );
+                  continue;
+                }
                 final f = d.fractionOf(v);
                 // Steps: the empty track, three steps of light, the full
                 // light.
