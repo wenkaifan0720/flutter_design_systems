@@ -31,6 +31,7 @@ export 'src/parts/button.dart';
 export 'src/parts/card.dart';
 export 'src/parts/choices.dart';
 export 'src/parts/dialog.dart';
+export 'src/parts/editing.dart';
 export 'src/parts/feedback.dart';
 export 'src/parts/field.dart';
 export 'src/parts/inputs.dart';

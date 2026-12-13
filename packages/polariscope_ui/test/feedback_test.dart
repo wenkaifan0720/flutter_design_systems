@@ -119,6 +119,25 @@ void main() {
     expect(refreshed, 1);
   });
 
+  testWidgets('a selection in a text field shows Polariscope\'s menu', (
+    tester,
+  ) async {
+    final text = TextEditingController(text: 'Quiet hours');
+    addTearDown(text.dispose);
+    await tester.pumpWidget(
+      host(
+        SizedBox(
+          width: 320,
+          child: PolariscopeTextField(controller: text, label: 'Title'),
+        ),
+      ),
+    );
+    await tester.longPress(find.byType(EditableText));
+    await tester.pumpAndSettle();
+    expect(find.byType(PolariscopeTextSelectionMenu), findsOneWidget);
+    expect(find.byType(PolariscopeMenuItem), findsWidgets);
+  });
+
   testWidgets('a toolbar and a floating key press', (tester) async {
     var pressed = 0;
     await tester.pumpWidget(

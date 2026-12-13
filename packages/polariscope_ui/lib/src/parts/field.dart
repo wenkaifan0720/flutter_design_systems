@@ -8,6 +8,7 @@ import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'editing.dart';
 
 /// Where a field's text starts while an error notch is cut into its start
 /// edge: clear of the stress gathered at the notch's root.
@@ -209,6 +210,7 @@ class PolariscopeTextField extends StatelessWidget {
     this.autofillHints = const <String>[],
     this.leading,
     this.trailing,
+    this.contextMenuBuilder = PolariscopeTextSelectionMenu.editable,
   });
 
   /// The text; the field keeps its own when null.
@@ -277,6 +279,10 @@ class PolariscopeTextField extends StatelessWidget {
   /// A control after the text (a clear button, a unit).
   final Widget? trailing;
 
+  /// The menu over a selection: [PolariscopeTextSelectionMenu] unless
+  /// given; null for none.
+  final EditableTextContextMenuBuilder? contextMenuBuilder;
+
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
@@ -312,6 +318,7 @@ class PolariscopeTextField extends StatelessWidget {
         cursorColor: c.ink,
         cursorErrorColor: c.danger,
         selectionColor: c.ink.withValues(alpha: 0.22),
+        contextMenuBuilder: contextMenuBuilder,
         builder: (context, field) => FieldWindow(
           focused: field.states.contains(WidgetState.focused),
           enabled: enabled,
