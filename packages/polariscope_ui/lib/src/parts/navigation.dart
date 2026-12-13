@@ -230,7 +230,11 @@ Widget _placeFace(
       : current
       ? c.onKey
       : (wide ? c.ink : c.inkSoft);
-  final weight = FontVariation.weight(current ? 620 : 520);
+  // A sidebar's names keep one weight: the print marks the current place,
+  // and a heavier name would need more room than its neighbours (German's
+  // 'Zeiterfassung' lost its end at 150% text). A rail's small names shrink
+  // to fit, so the current one may stand heavier on the key ink.
+  final weight = FontVariation.weight(current && !wide ? 620 : 520);
   Widget face = wide
       ? Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
