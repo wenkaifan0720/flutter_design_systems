@@ -180,6 +180,57 @@ void main() {
           ),
         );
         expect(tester.takeException(), isNull, reason: '$width at $scale');
+        if (width == 600) {
+          // Room enough: the end pages stay, at any of these sizes.
+          expect(find.text('1'), findsOneWidget, reason: '$scale');
+          expect(find.text('120'), findsOneWidget, reason: '$scale');
+        }
+      }
+    }
+  });
+
+  testWidgets('pagination keeps its end pages as soon as they fit', (
+    tester,
+  ) async {
+    // Widening the room a few pixels at a time, the end pages come in at the
+    // first width their row fits, so that row nearly fills it.
+    Future<void> check(int count, double scale) async {
+      for (var width = 200.0; width <= 800; width += 4) {
+        await tester.pumpWidget(
+          host(
+            Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: width,
+                child: PolariscopePagination(
+                  page: count ~/ 2,
+                  count: count,
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+            textScale: scale,
+          ),
+        );
+        if (find.text('$count').evaluate().isEmpty) continue;
+        final row = tester.getSize(
+          find
+              .descendant(
+                of: find.byType(PolariscopePagination),
+                matching: find.byType(Row),
+              )
+              .first,
+        );
+        expect(row.width, greaterThan(width - 4), reason: '$count at $scale');
+        expect(row.width, lessThanOrEqualTo(width), reason: '$count at $scale');
+        return;
+      }
+      fail('$count at $scale: the end pages never came in');
+    }
+
+    for (final count in const [12, 120]) {
+      for (final scale in const [1.0, 1.5, 2.0]) {
+        await check(count, scale);
       }
     }
   });

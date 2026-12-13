@@ -876,24 +876,31 @@ class PolariscopePagination extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
-    // A page key hugs its number: tabular figures about 0.62 em each, 10 px
-    // either side, 40 at least.
-    final em = MediaQuery.textScalerOf(context)
-        .scale(theme.textTheme.label.fontSize ?? 14);
-    final key = math.max(40.0, 20 + '$count'.length * 0.62 * em);
+    // A page key hugs its number, 10 px either side, 40 at least; figures
+    // are tabular, so the last page's number is the widest.
+    final figures = theme.textTheme.label.copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final widest = TextPainter(
+      text: TextSpan(text: '$count', style: figures),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final key = math.max(40.0, widest.width + 20);
+    widest.dispose();
     return LayoutBuilder(
       builder: (context, constraints) => RawPagination(
         page: page,
         count: count,
         onChanged: onChanged,
         semanticLabel: semanticLabel,
-        window: _windowFor(constraints.maxWidth, key),
+        window: _windowFor(constraints.maxWidth, key, page, count),
         itemBuilder: (context, details) {
           final on = details.current;
           final off = disabledIn(details.states);
           if (details.item.isGap) {
             return SizedBox(
-              width: 32,
+              width: _kFold,
               height: 40,
               child: Center(
                 child: ReliefText(
@@ -905,9 +912,8 @@ class PolariscopePagination extends StatelessWidget {
           }
           final label = Text(
             '${details.item.first + 1}',
-            style: theme.textTheme.label.copyWith(
+            style: figures.copyWith(
               color: off ? c.inkFaint : (on ? c.onKey : c.ink),
-              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           );
           return ConstrainedBox(
@@ -973,19 +979,43 @@ class PolariscopePagination extends StatelessWidget {
     );
   }
 
-  /// The widest window whose keys, [key] wide, fit in [width] on one row:
-  /// the arrows, both ends, the folds and their gaps take 7 keys' room.
-  static RawPageWindow _windowFor(double width, double key) {
-    if (!width.isFinite) return const RawPageWindow();
-    final slots = ((width + _kPageGap) / (key + _kPageGap)).floor();
-    return RawPageWindow(
-      siblings: ((slots - 7) ~/ 2).clamp(0, 1),
-      boundaries: slots >= 7 ? 1 : 0,
-    );
+  /// The roomiest window whose row fits in [width]: the two arrows, a key
+  /// [key] wide for each page shown, a fold for each gap, and the gaps
+  /// between them.
+  static RawPageWindow _windowFor(
+    double width,
+    double key,
+    int page,
+    int count,
+  ) {
+    const windows = [
+      RawPageWindow(),
+      RawPageWindow(siblings: 0),
+      RawPageWindow(siblings: 0, boundaries: 0),
+      // The arrows and the current page alone.
+      RawPageWindow.from(_currentOnly),
+    ];
+    if (!width.isFinite) return windows.first;
+    for (final window in windows) {
+      final items = window.itemsFor(page, count);
+      var row = 2 * 40 + (items.length + 1) * _kPageGap;
+      for (final item in items) {
+        row += item.isGap ? _kFold : key;
+      }
+      if (row <= width) return window;
+    }
+    return windows.last;
   }
 }
 
 const double _kPageGap = 6;
+
+/// A fold's width: the room for a gap's ellipsis.
+const double _kFold = 32;
+
+List<RawPageItem> _currentOnly(int page, int count) => [
+  if (count > 0) RawPageItem.page(page),
+];
 
 /// Progress through a task's steps: a disc for each step on a moulded bar,
 /// the steps done printed with a check, the current one pinned, the ones to
