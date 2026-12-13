@@ -1084,7 +1084,7 @@
     "name": "Hologram",
     "package": "hologram_ui",
     "swatch": "#61def6",
-    "fontLoader": "warmUpHologram",
+    "fontLoader": "loadHologramSite",
     "theme": "HologramThemeData",
     "stintDensity": false,
     "version": "0.1.0",

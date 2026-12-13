@@ -9,5 +9,5 @@
     "header": "The sidebar's header.",
     "footer": "The sidebar's foot."
   },
-  "keyboardNote": "Hologram's sidebar is its rail, extended: it stands beside the page rather than sliding over it."
+  "keyboardNote": "Hologram's sidebar is its rail, extended, for a wide window; it stands beside the page rather than sliding over it. `HologramScaffold` picks the sidebar, the rail or the bar for the window's width."
 }

@@ -16,10 +16,18 @@ part 'src/detail.dart';
 part 'src/time_settings.dart';
 part 'src/report.dart';
 
-/// Opens the standalone app and the documentation site's embed with
-/// Hologram's light already compiled, so both paint the same first frame.
+Future<void>? _site;
+
+/// Sora and the light's program, for a host whose font manifest leaves the
+/// look's fonts out to load them on demand, as the docs site does: once.
+Future<void> loadHologramSite() =>
+    _site ??= Future.wait([loadHologramFonts(), warmUpHologram()]);
+
+/// Opens the standalone app and the documentation site's embed with Sora
+/// loaded and Hologram's light already compiled, so both paint the same
+/// first frame.
 Future<Widget> openStintHologram(StintLaunch launch) async {
-  await warmUpHologram();
+  await loadHologramSite();
   return StintHologram(launch: launch);
 }
 
