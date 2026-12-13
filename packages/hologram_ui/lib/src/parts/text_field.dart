@@ -7,6 +7,7 @@ import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart' show hologramGlyphSize;
+import 'editing.dart';
 
 /// A form field's frame: the label over the control, the help or the error
 /// under it, and a tap on the label focusing the control (ui_core's
@@ -196,6 +197,7 @@ class HologramTextField extends StatefulWidget {
     this.onSaved,
     this.autovalidateMode,
     this.required = false,
+    this.contextMenuBuilder = HologramTextContextMenu.editable,
     this.style,
   });
 
@@ -282,6 +284,10 @@ class HologramTextField extends StatefulWidget {
 
   /// Whether a value is required.
   final bool required;
+
+  /// The menu over a selection: Hologram's ([HologramTextContextMenu])
+  /// unless given; null shows none.
+  final EditableTextContextMenuBuilder? contextMenuBuilder;
 
   /// Its style over the theme's: `sideColor`, `foregroundColor` (the text),
   /// `textStyle`, `padding`, `minimumSize`.
@@ -371,6 +377,7 @@ class _HologramTextFieldState extends State<HologramTextField> {
       maxLines: widget.maxLines,
       minLines: widget.minLines,
       maxLength: widget.maxLength,
+      contextMenuBuilder: widget.contextMenuBuilder,
       onChanged: onChanged,
       onSubmitted: widget.onSubmitted,
       onEditingComplete: widget.onEditingComplete,

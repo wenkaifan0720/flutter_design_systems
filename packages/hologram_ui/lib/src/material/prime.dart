@@ -108,6 +108,41 @@ void hologramPrimeShapes(
       canvas.drawPath(metric.extractPath(d, d + 4.5), dash);
     }
   }
+  // A spinner: its faint ring, and its arc's bloom and core, round-capped,
+  // short and long.
+  final ring = Paint()
+    ..color = ink
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2;
+  canvas.drawCircle(const Offset(20, 20), 9, ring);
+  for (final (width, sweep) in const [(4.4, 1.1), (2.0, 1.1), (2.0, 4.7)]) {
+    canvas.drawArc(
+      const Rect.fromLTWH(11, 11, 18, 18),
+      -1.57,
+      sweep,
+      false,
+      Paint()
+        ..color = ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+  // A skeleton's scan inside its rounded clip; an avatar's oval clip.
+  canvas
+    ..save()
+    ..clipRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(0, 0, 40, 16),
+        const Radius.circular(6),
+      ),
+    )
+    ..drawRect(const Rect.fromLTWH(10, 0, 12, 16), Paint()..color = ink)
+    ..restore()
+    ..save()
+    ..clipPath(Path()..addOval(const Rect.fromLTWH(0, 0, 24, 24)))
+    ..drawRect(const Rect.fromLTWH(0, 0, 24, 24), Paint()..color = ink)
+    ..restore();
   canvas
     // Larger rounded boxes, round and elliptical, filled and stroked.
     ..drawRRect(
