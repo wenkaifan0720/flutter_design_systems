@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -267,7 +269,12 @@ class HologramIconButton extends StatelessWidget {
             look.iconColor ??
             look.foregroundColor ??
             hologramWords(theme, states, (on ?? false) ? c.ink : c.inkMuted);
-        final side = look.minimumSize?.height ?? theme.controlHeight;
+        final size = look.iconSize ?? hologramGlyphSize(context, 20);
+        // The key grows with its glyph at large text.
+        final side = math.max(
+          look.minimumSize?.height ?? theme.controlHeight,
+          size + 16,
+        );
         return RawTapTargetPadding(
           child: HologramSurface(
             kind: outlined
@@ -280,7 +287,7 @@ class HologramIconButton extends StatelessWidget {
               dimension: side,
               child: Center(
                 child: IconTheme.merge(
-                  data: IconThemeData(color: glyph, size: look.iconSize ?? 20),
+                  data: IconThemeData(color: glyph, size: size),
                   child: icon,
                 ),
               ),

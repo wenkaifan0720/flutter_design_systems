@@ -61,6 +61,9 @@ enum HologramSurfaceKind {
 
   /// A rail or a sidebar along the start edge.
   rail,
+
+  /// A bar along the top of a page: its one edge along its foot.
+  header,
 }
 
 /// The light a surface emits at one moment: what Hologram's shader draws.
@@ -646,5 +649,17 @@ const Map<HologramSurfaceKind, _Role> _roles = {
       #sides: (top: 0.0, right: 1.0, bottom: 0.0, left: 0.0),
     },
     {#fill: 0.5, #edge: 0.4, #bloom: 0.3},
+  ),
+  HologramSurfaceKind.header: _Role(
+    {
+      #fill: 0.0,
+      #edge: 0.4,
+      #bloom: 0.15,
+      #radius: 0.0,
+      #rise: 0.0,
+      #raster: 0.0,
+      #sides: (top: 0.0, right: 0.0, bottom: 1.0, left: 0.0),
+    },
+    {#fill: 0.0, #edge: 0.42, #bloom: 0.25},
   ),
 };

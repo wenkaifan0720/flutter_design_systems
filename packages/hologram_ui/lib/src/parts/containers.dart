@@ -159,7 +159,7 @@ class HologramListRow extends StatelessWidget {
                   IconTheme.merge(
                     data: IconThemeData(
                       color: hologramWords(theme, states, c.light),
-                      size: 20,
+                      size: hologramGlyphSize(context, 20),
                     ),
                     child: lead,
                   ),

@@ -111,3 +111,49 @@ class HologramLabel extends StatelessWidget {
 double hologramGlyphSize(BuildContext context, double size) =>
     size *
     (MediaQuery.textScalerOf(context).scale(size) / size).clamp(1.0, 2.0);
+
+/// A rule between a menu's rows. Not exported.
+class MenuRule extends StatelessWidget {
+  /// A rule.
+  const MenuRule({super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+    child: SizedBox(
+      height: 1,
+      child: ColoredBox(color: HologramTheme.of(context).colors.rule),
+    ),
+  );
+}
+
+/// A menu's rows in a column that scrolls past [maxHeight]. Not exported.
+class MenuColumn extends StatelessWidget {
+  /// [items], scrolling past [maxHeight].
+  const MenuColumn({super.key, required this.maxHeight, required this.items});
+
+  /// The most it grows before it scrolls.
+  final double maxHeight;
+
+  /// The rows.
+  final List<Widget> items;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(
+      minWidth: 168,
+      maxWidth: 300,
+      maxHeight: maxHeight,
+    ),
+    child: IntrinsicWidth(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: items,
+        ),
+      ),
+    ),
+  );
+}

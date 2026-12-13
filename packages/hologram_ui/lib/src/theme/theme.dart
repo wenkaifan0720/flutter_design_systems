@@ -148,6 +148,22 @@ class HologramThemeData with Diagnosticable {
     this.dialogStyle,
     this.toastStyle,
     this.progressStyle,
+    this.appBarStyle,
+    this.scaffoldStyle,
+    this.navigationStyle,
+    this.breadcrumbStyle,
+    this.paginationStyle,
+    this.stepProgressStyle,
+    this.pageDotsStyle,
+    this.menuBarStyle,
+    this.commandPaletteStyle,
+    this.linkStyle,
+    this.kbdStyle,
+    this.buttonGroupStyle,
+    this.toggleGroupStyle,
+    this.segmentedStyle,
+    this.splitButtonStyle,
+    this.toolbarStyle,
   });
 
   /// The projection in a dark room: light of [hue] at [chroma] (cyan by
@@ -308,6 +324,54 @@ class HologramThemeData with Diagnosticable {
   /// `HologramProgress`.
   final RawStyle? progressStyle;
 
+  /// `HologramAppBar`.
+  final RawStyle? appBarStyle;
+
+  /// `HologramScaffold`, over [navigationStyle].
+  final RawStyle? scaffoldStyle;
+
+  /// `HologramNavigationBar` and `HologramNavigationRail`.
+  final RawStyle? navigationStyle;
+
+  /// `HologramBreadcrumb`.
+  final RawStyle? breadcrumbStyle;
+
+  /// `HologramPagination`.
+  final RawStyle? paginationStyle;
+
+  /// `HologramStepProgress`.
+  final RawStyle? stepProgressStyle;
+
+  /// `HologramPageDots`.
+  final RawStyle? pageDotsStyle;
+
+  /// `HologramMenuBar`.
+  final RawStyle? menuBarStyle;
+
+  /// `HologramCommandPalette`.
+  final RawStyle? commandPaletteStyle;
+
+  /// `HologramLink`.
+  final RawStyle? linkStyle;
+
+  /// `HologramKbd`.
+  final RawStyle? kbdStyle;
+
+  /// `HologramButtonGroup`.
+  final RawStyle? buttonGroupStyle;
+
+  /// `HologramToggleGroup`.
+  final RawStyle? toggleGroupStyle;
+
+  /// `HologramSegmented`.
+  final RawStyle? segmentedStyle;
+
+  /// `HologramSplitButton`.
+  final RawStyle? splitButtonStyle;
+
+  /// `HologramToolbar`.
+  final RawStyle? toolbarStyle;
+
   /// Whether this is the night theme.
   bool get isNight => colors.isNight;
 
@@ -341,6 +405,22 @@ class HologramThemeData with Diagnosticable {
     RawStyle? dialogStyle,
     RawStyle? toastStyle,
     RawStyle? progressStyle,
+    RawStyle? appBarStyle,
+    RawStyle? scaffoldStyle,
+    RawStyle? navigationStyle,
+    RawStyle? breadcrumbStyle,
+    RawStyle? paginationStyle,
+    RawStyle? stepProgressStyle,
+    RawStyle? pageDotsStyle,
+    RawStyle? menuBarStyle,
+    RawStyle? commandPaletteStyle,
+    RawStyle? linkStyle,
+    RawStyle? kbdStyle,
+    RawStyle? buttonGroupStyle,
+    RawStyle? toggleGroupStyle,
+    RawStyle? segmentedStyle,
+    RawStyle? splitButtonStyle,
+    RawStyle? toolbarStyle,
   }) => HologramThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -370,6 +450,22 @@ class HologramThemeData with Diagnosticable {
     dialogStyle: dialogStyle ?? this.dialogStyle,
     toastStyle: toastStyle ?? this.toastStyle,
     progressStyle: progressStyle ?? this.progressStyle,
+    appBarStyle: appBarStyle ?? this.appBarStyle,
+    scaffoldStyle: scaffoldStyle ?? this.scaffoldStyle,
+    navigationStyle: navigationStyle ?? this.navigationStyle,
+    breadcrumbStyle: breadcrumbStyle ?? this.breadcrumbStyle,
+    paginationStyle: paginationStyle ?? this.paginationStyle,
+    stepProgressStyle: stepProgressStyle ?? this.stepProgressStyle,
+    pageDotsStyle: pageDotsStyle ?? this.pageDotsStyle,
+    menuBarStyle: menuBarStyle ?? this.menuBarStyle,
+    commandPaletteStyle: commandPaletteStyle ?? this.commandPaletteStyle,
+    linkStyle: linkStyle ?? this.linkStyle,
+    kbdStyle: kbdStyle ?? this.kbdStyle,
+    buttonGroupStyle: buttonGroupStyle ?? this.buttonGroupStyle,
+    toggleGroupStyle: toggleGroupStyle ?? this.toggleGroupStyle,
+    segmentedStyle: segmentedStyle ?? this.segmentedStyle,
+    splitButtonStyle: splitButtonStyle ?? this.splitButtonStyle,
+    toolbarStyle: toolbarStyle ?? this.toolbarStyle,
   );
 
   /// Between [a] and [b]: colours, effects, type and sizes blend; the rest
@@ -412,6 +508,22 @@ class HologramThemeData with Diagnosticable {
       dialogStyle: s(a.dialogStyle, b.dialogStyle),
       toastStyle: s(a.toastStyle, b.toastStyle),
       progressStyle: s(a.progressStyle, b.progressStyle),
+      appBarStyle: s(a.appBarStyle, b.appBarStyle),
+      scaffoldStyle: s(a.scaffoldStyle, b.scaffoldStyle),
+      navigationStyle: s(a.navigationStyle, b.navigationStyle),
+      breadcrumbStyle: s(a.breadcrumbStyle, b.breadcrumbStyle),
+      paginationStyle: s(a.paginationStyle, b.paginationStyle),
+      stepProgressStyle: s(a.stepProgressStyle, b.stepProgressStyle),
+      pageDotsStyle: s(a.pageDotsStyle, b.pageDotsStyle),
+      menuBarStyle: s(a.menuBarStyle, b.menuBarStyle),
+      commandPaletteStyle: s(a.commandPaletteStyle, b.commandPaletteStyle),
+      linkStyle: s(a.linkStyle, b.linkStyle),
+      kbdStyle: s(a.kbdStyle, b.kbdStyle),
+      buttonGroupStyle: s(a.buttonGroupStyle, b.buttonGroupStyle),
+      toggleGroupStyle: s(a.toggleGroupStyle, b.toggleGroupStyle),
+      segmentedStyle: s(a.segmentedStyle, b.segmentedStyle),
+      splitButtonStyle: s(a.splitButtonStyle, b.splitButtonStyle),
+      toolbarStyle: s(a.toolbarStyle, b.toolbarStyle),
     );
   }
 
@@ -445,7 +557,23 @@ class HologramThemeData with Diagnosticable {
       other.listRowStyle == listRowStyle &&
       other.dialogStyle == dialogStyle &&
       other.toastStyle == toastStyle &&
-      other.progressStyle == progressStyle;
+      other.progressStyle == progressStyle &&
+      other.appBarStyle == appBarStyle &&
+      other.scaffoldStyle == scaffoldStyle &&
+      other.navigationStyle == navigationStyle &&
+      other.breadcrumbStyle == breadcrumbStyle &&
+      other.paginationStyle == paginationStyle &&
+      other.stepProgressStyle == stepProgressStyle &&
+      other.pageDotsStyle == pageDotsStyle &&
+      other.menuBarStyle == menuBarStyle &&
+      other.commandPaletteStyle == commandPaletteStyle &&
+      other.linkStyle == linkStyle &&
+      other.kbdStyle == kbdStyle &&
+      other.buttonGroupStyle == buttonGroupStyle &&
+      other.toggleGroupStyle == toggleGroupStyle &&
+      other.segmentedStyle == segmentedStyle &&
+      other.splitButtonStyle == splitButtonStyle &&
+      other.toolbarStyle == toolbarStyle;
 
   @override
   int get hashCode => Object.hashAll([
@@ -477,6 +605,22 @@ class HologramThemeData with Diagnosticable {
     dialogStyle,
     toastStyle,
     progressStyle,
+    appBarStyle,
+    scaffoldStyle,
+    navigationStyle,
+    breadcrumbStyle,
+    paginationStyle,
+    stepProgressStyle,
+    pageDotsStyle,
+    menuBarStyle,
+    commandPaletteStyle,
+    linkStyle,
+    kbdStyle,
+    buttonGroupStyle,
+    toggleGroupStyle,
+    segmentedStyle,
+    splitButtonStyle,
+    toolbarStyle,
   ]);
 
   @override

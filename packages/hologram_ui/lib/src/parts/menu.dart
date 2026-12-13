@@ -125,12 +125,17 @@ class HologramMenuRow extends StatelessWidget {
             child: Row(
               children: [
                 if (leading case final glyph?) ...[
-                  IconTheme.merge(
-                    data: IconThemeData(
-                      color: disabled ? c.inkFaint : c.inkMuted,
-                      size: 18,
+                  // The glyph's room is kept whatever it holds: an empty
+                  // one lines a row up with its neighbours' glyphs.
+                  SizedBox(
+                    width: hologramGlyphSize(context, 18),
+                    child: IconTheme.merge(
+                      data: IconThemeData(
+                        color: disabled ? c.inkFaint : c.inkMuted,
+                        size: hologramGlyphSize(context, 18),
+                      ),
+                      child: glyph,
                     ),
-                    child: glyph,
                   ),
                   const SizedBox(width: 10),
                 ],
@@ -218,12 +223,12 @@ class HologramMenu extends StatelessWidget {
         animation: info.animation,
         buildDown: info.side == RawPopoverSide.below,
         style: style,
-        child: _MenuColumn(
+        child: MenuColumn(
           maxHeight: info.maxSize.height,
           items: [
             for (final entry in entries)
               if (entry.divider)
-                const _Rule()
+                const MenuRule()
               else
                 RawButton(
                   onPressed: switch (entry.onPressed) {
@@ -240,9 +245,7 @@ class HologramMenu extends StatelessWidget {
                     label: entry.labelWidget ?? Text(entry.label),
                     states: states,
                     chosen: entry.checked ?? false,
-                    leading:
-                        entry.leading ??
-                        (lead ? const SizedBox(width: 18) : null),
+                    leading: entry.leading ?? (lead ? const SizedBox() : null),
                     trailing: entry.shortcut == null
                         ? null
                         : Text(entry.shortcut!),
@@ -261,45 +264,6 @@ class HologramMenu extends StatelessWidget {
     super.debugFillProperties(properties);
     properties.add(IntProperty('entries', entries.length));
   }
-}
-
-class _Rule extends StatelessWidget {
-  const _Rule();
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-    child: SizedBox(
-      height: 1,
-      child: ColoredBox(color: HologramTheme.of(context).colors.rule),
-    ),
-  );
-}
-
-class _MenuColumn extends StatelessWidget {
-  const _MenuColumn({required this.maxHeight, required this.items});
-
-  final double maxHeight;
-  final List<Widget> items;
-
-  @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: BoxConstraints(
-      minWidth: 168,
-      maxWidth: 300,
-      maxHeight: maxHeight,
-    ),
-    child: IntrinsicWidth(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: items,
-        ),
-      ),
-    ),
-  );
 }
 
 /// One option of a [HologramSelect].
@@ -468,7 +432,7 @@ class HologramSelect<T extends Object> extends StatelessWidget {
                         color: error != null
                             ? c.danger
                             : (disabled ? c.inkFaint : c.inkMuted),
-                        size: 18,
+                        size: hologramGlyphSize(context, 18),
                       ),
                       child: AnimatedRotation(
                         turns: field.isOpen ? 0.5 : 0,
