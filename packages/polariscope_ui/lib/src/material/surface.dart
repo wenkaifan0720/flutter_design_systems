@@ -486,12 +486,14 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       final lut = PolariscopeMaterial.colorTableOrNull;
       if (program != null && lut != null) {
         final shader = _shader ??= program.fragmentShader();
-        _paint ??= PolariscopePaint.forShader(shader);
         _write(offset);
         for (var i = 0; i < _u.length; i++) {
           shader.setFloat(i, _u[i]);
         }
         shader.setImageSampler(0, lut, filterQuality: FilterQuality.low);
+        // After the sampler: a debug build checks a shader's samplers as
+        // it is set on a paint.
+        _paint ??= PolariscopePaint.forShader(shader);
         context.canvas.drawRect(_drawRect(offset), _paint!);
       } else {
         _paintPlain(context.canvas, offset);
