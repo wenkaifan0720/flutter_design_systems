@@ -369,8 +369,9 @@ bool _heldFirstFrame = false;
 void holdFirstFrameUntilPolariscopeIsWarm() {
   if (!polariscopeHoldsFirstFrame ||
       _heldFirstFrame ||
-      PolariscopeMaterial.isWarm)
+      PolariscopeMaterial.isWarm) {
     return;
+  }
   _heldFirstFrame = true;
   final binding = RendererBinding.instance..deferFirstFrame();
   var held = true;

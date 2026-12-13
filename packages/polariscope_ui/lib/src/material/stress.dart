@@ -128,6 +128,19 @@ class PolariscopeStress extends ChangeNotifier {
     _changed();
   }
 
+  /// A load at [position] of [force] that relaxes at once: a plate set
+  /// down settling. Nothing with [reduceMotion].
+  void impulse(
+    Object id,
+    Offset position, {
+    required double force,
+    required double core,
+  }) {
+    if (_reduceMotion) return;
+    _loads[id] = _Live(position, core, 0)..force = force;
+    _changed();
+  }
+
   /// Moves load [id], if it is held.
   void move(Object id, Offset position) {
     final live = _loads[id];

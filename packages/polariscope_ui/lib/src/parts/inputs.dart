@@ -1,0 +1,415 @@
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../material/moulding.dart';
+import '../material/relief.dart';
+import '../material/surface.dart';
+import '../theme/theme.dart';
+import 'common.dart';
+
+/// A box and its words, the words pressing it too, as a `<label>` does.
+class _Labelled extends StatelessWidget {
+  const _Labelled({
+    required this.control,
+    required this.label,
+    required this.disabled,
+  });
+
+  final Widget control;
+  final Widget? label;
+  final bool disabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = label;
+    if (l == null) return control;
+    final theme = PolariscopeTheme.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        control,
+        const Gap(10),
+        Flexible(
+          child: DefaultTextStyle.merge(
+            style: theme.textTheme.body.copyWith(
+              color: disabled ? theme.colors.inkFaint : theme.colors.ink,
+            ),
+            child: l,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A check box moulded as a small square key; checked, its face is printed
+/// with a check.
+///
+/// {@category Inputs}
+class PolariscopeCheckbox extends StatelessWidget {
+  /// A check box showing [value] (null: mixed, with [tristate]).
+  const PolariscopeCheckbox({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.tristate = false,
+    this.isError = false,
+    this.label,
+    this.semanticLabel,
+    this.focusNode,
+    this.autofocus = false,
+  });
+
+  /// Checked, unchecked, or null for mixed.
+  final bool? value;
+
+  /// Called with the next value; null disables it.
+  final ValueChanged<bool?>? onChanged;
+
+  /// Whether it passes through mixed.
+  final bool tristate;
+
+  /// Whether it is in error (a required box left empty).
+  final bool isError;
+
+  /// Its words, beside it; pressing them presses it.
+  final Widget? label;
+
+  /// What a screen reader hears, when [label] is not words.
+  final String? semanticLabel;
+
+  /// Its focus node.
+  final FocusNode? focusNode;
+
+  /// Whether it takes focus when it appears.
+  final bool autofocus;
+
+  bool? get _next => switch (value) {
+    false => true,
+    true => tristate ? null : false,
+    null => false,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final change = onChanged;
+    return RawButton(
+      role: RawButtonRole.checkbox,
+      checked: value ?? false,
+      mixed: value == null,
+      isError: isError,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      semanticLabel:
+          semanticLabel ?? (label is Text ? (label! as Text).data : null),
+      onPressed: change == null ? null : () => change(_next),
+      builder: (context, states, _) {
+        final theme = PolariscopeTheme.of(context);
+        final c = theme.colors;
+        final off = disabledIn(states);
+        final on = value != false;
+        final box = SizedBox(
+          width: 40,
+          height: 40,
+          child: Center(
+            child: SizedBox.square(
+              dimension: 20,
+              child: Moulding(
+                mould: Mould(
+                  ground: off ? c.annealed : groundOf(context),
+                  radius: 5,
+                  annealed: off,
+                  notch: isError && !on,
+                ),
+                pressed: pressedIn(states),
+                focused: focusedIn(states),
+                enabled: !off,
+                core: 9,
+                child: on
+                    ? Padding(
+                        padding: const EdgeInsets.all(2),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: off ? c.annealedInk : c.key,
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                          child: Relief(
+                            ground: c.key,
+                            child: Center(
+                              child: theme.glyphs.build(
+                                context,
+                                value == null
+                                    ? RawGlyph.indeterminate
+                                    : RawGlyph.check,
+                              ),
+                            ),
+                          ),
+                        ),
+                      )
+                    : null,
+              ),
+            ),
+          ),
+        );
+        return IconTheme.merge(
+          data: IconThemeData(color: off ? c.annealed : c.onKey, size: 14),
+          child: _Labelled(control: box, label: label, disabled: off),
+        );
+      },
+    );
+  }
+}
+
+/// A radio button: a round key; chosen, a pin is pressed into its centre and
+/// the stress rings round it.
+///
+/// {@category Inputs}
+class PolariscopeRadio<T> extends StatelessWidget {
+  /// The radio of [value] in a group showing [groupValue].
+  const PolariscopeRadio({
+    super.key,
+    required this.value,
+    required this.groupValue,
+    required this.onChanged,
+    this.label,
+    this.semanticLabel,
+    this.focusNode,
+    this.autofocus = false,
+  });
+
+  /// Its value.
+  final T value;
+
+  /// The group's chosen value.
+  final T? groupValue;
+
+  /// Called with [value] when chosen; null disables it.
+  final ValueChanged<T>? onChanged;
+
+  /// Its words, beside it.
+  final Widget? label;
+
+  /// What a screen reader hears, when [label] is not words.
+  final String? semanticLabel;
+
+  /// Its focus node.
+  final FocusNode? focusNode;
+
+  /// Whether it takes focus when it appears.
+  final bool autofocus;
+
+  @override
+  Widget build(BuildContext context) {
+    final change = onChanged;
+    final on = value == groupValue;
+    return RawButton(
+      role: RawButtonRole.radio,
+      checked: on,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      semanticLabel:
+          semanticLabel ?? (label is Text ? (label! as Text).data : null),
+      onPressed: change == null ? null : () => change(value),
+      builder: (context, states, _) {
+        final theme = PolariscopeTheme.of(context);
+        final c = theme.colors;
+        final off = disabledIn(states);
+        const d = 22.0;
+        final box = SizedBox(
+          width: 40,
+          height: 40,
+          child: Center(
+            child: SizedBox.square(
+              dimension: d,
+              child: Moulding(
+                mould: Mould(
+                  ground: off ? c.annealed : groundOf(context),
+                  radius: d / 2,
+                  annealed: off,
+                  pins: [if (on) const MouldPin(Offset(d / 2, d / 2), 4.5)],
+                ),
+                pressed: pressedIn(states),
+                focused: focusedIn(states),
+                enabled: !off,
+                core: 9,
+                child: on
+                    ? Center(
+                        child: SizedBox.square(
+                          dimension: 9,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: off ? c.annealedInk : c.key,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                      )
+                    : null,
+              ),
+            ),
+          ),
+        );
+        return _Labelled(control: box, label: label, disabled: off);
+      },
+    );
+  }
+}
+
+/// A switch: a pin riding in a pill; on, it is pressed home at the end and
+/// printed in the key ink, the plastic stressed round it.
+///
+/// {@category Inputs}
+class PolariscopeSwitch extends StatelessWidget {
+  /// A switch showing [value].
+  const PolariscopeSwitch({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.label,
+    this.semanticLabel,
+    this.focusNode,
+    this.autofocus = false,
+  });
+
+  /// On or off.
+  final bool value;
+
+  /// Called with the next value; null disables it.
+  final ValueChanged<bool>? onChanged;
+
+  /// Its words, before it.
+  final Widget? label;
+
+  /// What a screen reader hears, when [label] is not words.
+  final String? semanticLabel;
+
+  /// Its focus node.
+  final FocusNode? focusNode;
+
+  /// Whether it takes focus when it appears.
+  final bool autofocus;
+
+  @override
+  Widget build(BuildContext context) {
+    final change = onChanged;
+    return RawButton(
+      role: RawButtonRole.toggleSwitch,
+      checked: value,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      semanticLabel:
+          semanticLabel ?? (label is Text ? (label! as Text).data : null),
+      onPressed: change == null ? null : () => change(!value),
+      builder: (context, states, _) {
+        final theme = PolariscopeTheme.of(context);
+        final c = theme.colors;
+        final off = disabledIn(states);
+        final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+        const w = 52.0;
+        const h = 30.0;
+        final rtl = Directionality.of(context) == TextDirection.rtl;
+        return TweenAnimationBuilder<double>(
+          tween: Tween(end: value ? 1 : 0),
+          duration: reduce ? Duration.zero : const Duration(milliseconds: 200),
+          curve: const Cubic(0.2, 0.7, 0.25, 1),
+          builder: (context, t, _) {
+            final at = rtl ? 1 - t : t;
+            final r = 9 + 2 * t;
+            final cx = 15 + (w - 30) * at;
+            final pin = Offset(cx, h / 2);
+            final sw = SizedBox(
+              width: w,
+              height: h,
+              child: Moulding(
+                mould: Mould(
+                  ground: off ? c.annealed : groundOf(context),
+                  radius: h / 2,
+                  annealed: off,
+                  pins: [MouldPin(pin, r, tight: t > 0.5)],
+                ),
+                pressed: pressedIn(states),
+                focused: focusedIn(states),
+                enabled: !off,
+                core: 10,
+                child: CustomPaint(
+                  painter: _PinPainter(
+                    center: pin,
+                    radius: r,
+                    fill: Color.lerp(
+                      const Color(0x00000000),
+                      off ? c.annealedInk : c.key,
+                      t,
+                    )!,
+                    ring: Color.lerp(
+                      off ? c.annealedInk : c.inkSoft,
+                      const Color(0x00000000),
+                      t,
+                    )!,
+                  ),
+                ),
+              ),
+            );
+            final l = label;
+            if (l == null) {
+              return Padding(padding: const EdgeInsets.all(5), child: sw);
+            }
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: DefaultTextStyle.merge(
+                    style: theme.textTheme.body.copyWith(
+                      color: off ? c.inkFaint : c.ink,
+                    ),
+                    child: l,
+                  ),
+                ),
+                const Gap(12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  child: sw,
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _PinPainter extends CustomPainter {
+  _PinPainter({
+    required this.center,
+    required this.radius,
+    required this.fill,
+    required this.ring,
+  });
+
+  final Offset center;
+  final double radius;
+  final Color fill;
+  final Color ring;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (fill.a > 0) canvas.drawCircle(center, radius, Paint()..color = fill);
+    if (ring.a > 0) {
+      canvas.drawCircle(
+        center,
+        radius - 1,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = ring,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PinPainter old) =>
+      old.center != center ||
+      old.radius != radius ||
+      old.fill != fill ||
+      old.ring != ring;
+}

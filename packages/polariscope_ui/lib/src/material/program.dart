@@ -110,11 +110,20 @@ abstract final class PolariscopeMaterial {
           ..setFloat(6, 1)
           ..setFloat(7, 1)
           ..setImageSampler(0, _lut!, filterQuality: FilterQuality.low);
+        // Twice: Skia folds an opacity layer round a single draw into that
+        // draw's paint alpha, which is another program. The parts never fade
+        // themselves; ui_core fades a dialog under Reduce Motion and the
+        // toasts as a modal opens, and those draws must not compile then.
         final recorder = ui.PictureRecorder();
-        Canvas(recorder).drawRect(
-          const Rect.fromLTWH(0, 0, 8, 8),
-          PolariscopePaint.forShader(shader),
-        );
+        Canvas(recorder)
+          ..drawRect(
+            const Rect.fromLTWH(0, 0, 8, 8),
+            PolariscopePaint.forShader(shader),
+          )
+          ..drawRect(
+            const Rect.fromLTWH(0, 0, 8, 8),
+            PolariscopePaint.forShader(shader)..color = const Color(0x80000000),
+          );
         final picture = recorder.endRecording();
         final image = picture.toImageSync(8, 8);
         // Skwasm rasterises an image only when something reads it; this runs

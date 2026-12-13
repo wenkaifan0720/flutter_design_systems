@@ -14,6 +14,20 @@ const double kPolariscopePress = 1.0;
 /// See [kPolariscopePress].
 const double kPolariscopeHover = 0.15;
 
+/// How the theme above [context] shows the material.
+MouldOptics opticsOf(BuildContext context) {
+  final theme = PolariscopeTheme.of(context);
+  final e = theme.effects;
+  return MouldOptics(
+    lightField: theme.colors.isDay,
+    orders: e.orders,
+    residual: e.residual,
+    press: e.press,
+    silhouette: e.silhouette,
+    devicePixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+  );
+}
+
 /// The pointers a part has taken, so a press loads only the innermost part
 /// under it (a button, not also the card it rests on).
 final Map<int, Object> _taken = <int, Object>{};
@@ -37,6 +51,7 @@ class Moulding extends StatefulWidget {
     this.enabled = true,
     this.relieve = true,
     this.core,
+    this.settle = false,
     this.child,
   });
 
@@ -63,6 +78,10 @@ class Moulding extends StatefulWidget {
 
   /// A touch's core radius; from the part's size when null.
   final double? core;
+
+  /// Whether the part settles as it appears: a load at its centre that
+  /// relaxes (an overlay set down).
+  final bool settle;
 
   /// The part's content.
   final Widget? child;
@@ -92,6 +111,18 @@ class _MouldingState extends State<Moulding>
   void initState() {
     super.initState();
     _stress.setFocus(widget.focused, box: widget.focusBox);
+    if (widget.settle) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final s = _size;
+        _stress.impulse(
+          #settle,
+          s.center(Offset.zero),
+          force: 0.7,
+          core: (s.shortestSide * 0.42).clamp(12.0, 28.0),
+        );
+      });
+    }
   }
 
   @override
@@ -171,8 +202,9 @@ class _MouldingState extends State<Moulding>
   }
 
   void _onHover(PointerHoverEvent e) {
-    if (!widget.hover || !widget.enabled || e.kind != PointerDeviceKind.mouse)
+    if (!widget.hover || !widget.enabled || e.kind != PointerDeviceKind.mouse) {
       return;
+    }
     if (_stress.holds(_press) || _stress.holds(_key)) return;
     _stress.press(
       _hoverId,
@@ -186,16 +218,7 @@ class _MouldingState extends State<Moulding>
 
   @override
   Widget build(BuildContext context) {
-    final theme = PolariscopeTheme.of(context);
-    final e = theme.effects;
-    final optics = MouldOptics(
-      lightField: theme.colors.isDay,
-      orders: e.orders,
-      residual: e.residual,
-      press: e.press,
-      silhouette: e.silhouette,
-      devicePixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
-    );
+    final optics = opticsOf(context);
     Widget? child = widget.child;
     if (child != null && widget.relieve) {
       child = Relief(ground: widget.mould.ground, child: child);

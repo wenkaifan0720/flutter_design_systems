@@ -13,8 +13,9 @@ enum MouldShape {
   /// A rounded box: a button, a card, a track.
   part,
 
-  /// A window cut through a plate: a text field. The plastic is the rim
-  /// round the window, inside the part's bounds.
+  /// A window cut through a plate: a text field. The part's box is the
+  /// window; the plastic is the rim round it, which fades out within
+  /// [Mould.rim] outside the box.
   window,
 
   /// A ring: a progress ring.
@@ -115,6 +116,7 @@ class Mould {
     this.thickness = 1,
     this.annealed = false,
     this.grooves = const <double>[],
+    this.slot,
     this.pins = const <MouldPin>[],
     this.notch = false,
     this.boss,
@@ -133,8 +135,8 @@ class Mould {
   /// The corner radius (of the window, for [MouldShape.window]).
   final double radius;
 
-  /// For [MouldShape.window]: the plastic round the window, inside the
-  /// part's bounds; the window is the bounds less [rim] on every side.
+  /// For [MouldShape.window]: how far the plastic round the window reaches
+  /// outside the part's box before it has faded out.
   final double rim;
 
   /// For [MouldShape.ring]: the inner radius.
@@ -152,8 +154,12 @@ class Mould {
   /// Annealed: no stress shows (a disabled part).
   final bool annealed;
 
-  /// Moulded grooves across the part, x positions (four at most).
+  /// Moulded grooves across the part, at these fractions of its width (four
+  /// at most).
   final List<double> grooves;
+
+  /// A slot through the part: the capsule inside this rect (a slider's).
+  final Rect? slot;
 
   /// Pins pressed into the part (two at most).
   final List<MouldPin> pins;
@@ -189,6 +195,7 @@ class Mould {
       other.thickness == thickness &&
       other.annealed == annealed &&
       listEquals(other.grooves, grooves) &&
+      other.slot == slot &&
       listEquals(other.pins, pins) &&
       other.notch == notch &&
       other.boss == boss &&
@@ -209,6 +216,7 @@ class Mould {
     thickness,
     annealed,
     Object.hashAll(grooves),
+    slot,
     Object.hashAll(pins),
     notch,
     boss,
@@ -400,7 +408,8 @@ class RenderPolariscopeSurface extends RenderProxyBox {
 
   Rect _drawRect(Offset offset) => switch (_mould.shape) {
     MouldShape.part => (offset & size).inflate(1),
-    MouldShape.window || MouldShape.ring => offset & size,
+    MouldShape.window => (offset & size).inflate(_mould.rim),
+    MouldShape.ring => offset & size,
   };
 
   @override
@@ -443,12 +452,14 @@ class RenderPolariscopeSurface extends RenderProxyBox {
         );
       case MouldShape.window:
         final rr = RRect.fromRectAndRadius(
-          (offset & size).deflate(m.rim),
+          offset & size,
           Radius.circular(m.radius),
         );
         canvas.drawRRect(
           rr,
-          Paint()..color = m.ground.withValues(alpha: m.ground.a * a),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..color = m.ground.withValues(alpha: m.ground.a * a),
         );
       case MouldShape.ring:
         break;
@@ -467,8 +478,8 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     final w = size.width;
     final h = size.height;
     final rim = m.shape == MouldShape.window ? m.rim : 0.0;
-    final gw = w - 2 * rim;
-    final gh = h - 2 * rim;
+    final gw = w;
+    final gh = h;
     final shapeId = switch (m.shape) {
       MouldShape.part => 0.0,
       MouldShape.window => 1.0,
@@ -488,8 +499,8 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     u[7] = m.opacity.clamp(0.0, 1.0);
     // uOrigin
     final rtl = _textDirection == TextDirection.rtl;
-    u[8] = offset.dx + rim;
-    u[9] = offset.dy + rim;
+    u[8] = offset.dx;
+    u[9] = offset.dy;
     u[10] = m.shape == MouldShape.window ? rim : 1;
     u[11] = rtl ? -1 : 1;
     // uGround
@@ -528,10 +539,18 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       u[30 + i * 4] = p.radius + 0.5;
       u[31 + i * 4] = p.tight ? _kPin : 0;
     }
-    // uSlot: none yet (36..39)
+    // uSlot
+    final slot = m.slot;
+    if (slot != null) {
+      final hw = slot.height / 2;
+      u[36] = slot.left + hw;
+      u[37] = slot.right - hw;
+      u[38] = slot.center.dy;
+      u[39] = hw;
+    }
     // uGroove
     for (var i = 0; i < 4; i++) {
-      u[40 + i] = i < m.grooves.length ? m.grooves[i] : -1;
+      u[40 + i] = i < m.grooves.length ? m.grooves[i] * gw : -1;
     }
     // uGrooveP
     u[44] = _kGroove;
@@ -562,7 +581,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
         continue;
       }
       final (l, mine) = loads[i];
-      final p = l.position - Offset(rim, rim);
+      final p = l.position;
       u[b] = p.dx;
       u[b + 1] = p.dy;
       u[b + 2] = l.force * o.press;
@@ -580,10 +599,10 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     // uBoss
     final boss = m.boss;
     if (boss != null) {
-      u[100] = boss.left - rim;
-      u[101] = boss.top - rim;
-      u[102] = boss.right - rim;
-      u[103] = boss.bottom - rim;
+      u[100] = boss.left;
+      u[101] = boss.top;
+      u[102] = boss.right;
+      u[103] = boss.bottom;
     }
   }
 

@@ -1,8 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
+import 'sheets/selection.dart';
+
 void main() => runApp(const Gallery());
 
+/// The gallery: `#/selection?night` style links choose the sheet and field.
 class Gallery extends StatefulWidget {
   const Gallery({super.key});
 
@@ -11,7 +14,15 @@ class Gallery extends StatefulWidget {
 }
 
 class _GalleryState extends State<Gallery> {
-  Brightness _brightness = Brightness.dark;
+  late Brightness _brightness = Uri.base.fragment.contains('day')
+      ? Brightness.light
+      : Brightness.dark;
+
+  String get _sheet {
+    final f = Uri.base.fragment;
+    final q = f.indexOf('?');
+    return (q < 0 ? f : f.substring(0, q)).replaceAll('/', '');
+  }
 
   @override
   Widget build(BuildContext context) => PolariscopeApp(
@@ -19,63 +30,35 @@ class _GalleryState extends State<Gallery> {
     brightness: _brightness,
     debugShowCheckedModeBanner: false,
     home: Builder(
-      builder: (context) => ListView(
-        padding: const EdgeInsets.all(24),
+      builder: (context) => Column(
         children: [
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              PolariscopeButton.primary(
-                onPressed: () {},
-                child: const Text('Save'),
-              ),
-              PolariscopeButton(onPressed: () {}, child: const Text('Cancel')),
-              PolariscopeButton.text(
-                onPressed: () {},
-                child: const Text('Skip'),
-              ),
-              const PolariscopeButton(onPressed: null, child: Text('Disabled')),
-              PolariscopeButton.primary(
-                onPressed: () {},
-                isDestructiveAction: true,
-                child: const Text('Delete'),
-              ),
-              PolariscopeIconButton(
-                icon: const PolariscopeIcon(PolariscopeIcons.moon),
-                semanticLabel: 'Night',
-                onPressed: () => setState(
-                  () => _brightness = _brightness == Brightness.dark
-                      ? Brightness.light
-                      : Brightness.dark,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          PolariscopeCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+            child: Row(
               children: [
-                const Text('Today'),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    PolariscopeButton(
-                      onPressed: () {},
-                      icon: const PolariscopeIcon(PolariscopeIcons.play),
-                      child: const Text('Start'),
-                    ),
-                    const SizedBox(width: 12),
-                    PolariscopeButton.primary(
-                      onPressed: () {},
-                      child: const Text('Log time'),
-                    ),
-                  ],
+                const Expanded(child: Text('Polariscope')),
+                PolariscopeIconButton(
+                  icon: PolariscopeIcon(
+                    _brightness == Brightness.dark
+                        ? PolariscopeIcons.sun
+                        : PolariscopeIcons.moon,
+                  ),
+                  semanticLabel: _brightness == Brightness.dark
+                      ? 'Day'
+                      : 'Night',
+                  onPressed: () => setState(
+                    () => _brightness = _brightness == Brightness.dark
+                        ? Brightness.light
+                        : Brightness.dark,
+                  ),
                 ),
-                const SizedBox(height: 60),
               ],
             ),
+          ),
+          Expanded(
+            child: switch (_sheet) {
+              _ => const SelectionSheet(),
+            },
           ),
         ],
       ),

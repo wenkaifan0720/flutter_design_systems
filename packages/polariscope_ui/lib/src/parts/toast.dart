@@ -46,8 +46,10 @@ class _Toast extends StatelessWidget {
     final action =
         t.actionWidget ?? (t.actionLabel == null ? null : Text(t.actionLabel!));
     final run = details.runAction;
-    return FadeTransition(
-      opacity: details.animation,
+    return SlideTransition(
+      position: details.animation.drive(
+        Tween(begin: const Offset(0, 0.35), end: Offset.zero),
+      ),
       child: Semantics(
         liveRegion: true,
         container: true,
@@ -59,6 +61,7 @@ class _Toast extends StatelessWidget {
           ),
           focused: details.focused,
           hover: false,
+          settle: true,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 52),
             child: Padding(
