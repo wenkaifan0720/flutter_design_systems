@@ -489,7 +489,8 @@ class PolariscopeAvatar extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// Up to two letters, shown when there is no [child].
+  /// Up to three characters (two letters, or a count such as `+12`), shown
+  /// when there is no [child].
   final String? initials;
 
   /// A picture, usually an [Image]: shown inside the disc's rim.
@@ -515,16 +516,26 @@ class PolariscopeAvatar extends StatelessWidget {
         child: ClipOval(child: SizedBox.expand(child: picture)),
       );
     } else if (letters != null) {
-      face = Center(
-        child: ReliefText(
-          letters.characters.take(2).toString().toUpperCase(),
-          style: theme.textTheme.label.copyWith(
-            color: c.ink,
-            fontSize: size * 0.38,
-            height: 1,
-            fontVariations: const [FontVariation.weight(620)],
+      // The letters are sized to the disc, as a picture would be: larger
+      // text does not grow them past its rim (the label carries the name).
+      face = MediaQuery.withNoTextScaling(
+        child: Padding(
+          padding: EdgeInsets.all(size * 0.12),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: ReliefText(
+                letters.characters.take(3).toString().toUpperCase(),
+                style: theme.textTheme.label.copyWith(
+                  color: c.ink,
+                  fontSize: size * 0.38,
+                  height: 1,
+                  fontVariations: const [FontVariation.weight(620)],
+                ),
+                maxLines: 1,
+              ),
+            ),
           ),
-          maxLines: 1,
         ),
       );
     }

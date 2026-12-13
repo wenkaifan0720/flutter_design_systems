@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
@@ -106,6 +107,47 @@ void main() {
         tester.getSemantics(find.text('Italic')),
         isSemantics(isSelected: true, isButton: true),
       );
+    });
+
+    testWidgets('a toggle group too wide for its box scrolls, words whole', (
+      tester,
+    ) async {
+      var days = {'Mon'};
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 240,
+            child: StatefulBuilder(
+              builder: (context, setState) => PolariscopeToggleGroup<String>(
+                semanticLabel: 'Days',
+                options: [
+                  for (final d in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'])
+                    PolariscopeToggleOption(value: d, label: d),
+                ],
+                selected: days,
+                onSelectionChanged: (s) => setState(() => days = s),
+              ),
+            ),
+          ),
+          textScale: 2,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(SingleChildScrollView), findsOneWidget);
+      for (final d in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']) {
+        final text = tester.renderObject<RenderParagraph>(
+          find.descendant(of: find.text(d), matching: find.byType(RichText)),
+        );
+        expect(text.didExceedMaxLines, isFalse, reason: d);
+      }
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(-400, 0),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Fri'));
+      await tester.pumpAndSettle();
+      expect(days, {'Mon', 'Fri'});
     });
 
     testWidgets('a split button runs its action and opens its menu', (

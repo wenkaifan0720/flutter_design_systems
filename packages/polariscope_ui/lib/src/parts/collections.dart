@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
 import '../material/moulding.dart';
+import '../material/selection.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
@@ -21,10 +22,15 @@ class _RowGround extends StatelessWidget {
     required this.states,
     required this.selected,
     required this.child,
+    this.printed = false,
   });
 
   final Set<WidgetState> states;
   final bool selected;
+
+  /// Whether a selected row is printed in the key ink, as a chosen list row
+  /// is, rather than tinted (a table's rows, chosen by their boxes).
+  final bool printed;
   final Widget child;
 
   @override
@@ -36,7 +42,10 @@ class _RowGround extends StatelessWidget {
     final a = c.selection.a;
     // As a menu's rows: the keyboard's row is lit, more than a hovered one;
     // the plastic's stress at its corners marks it too.
-    final tint = selected
+    final inked = selected && printed;
+    final tint = inked
+        ? null
+        : selected
         ? c.selection.withValues(alpha: math.min(1, a * (focused ? 4 : 3)))
         : focused
         ? c.selection.withValues(alpha: a * 2.4)
@@ -63,127 +72,12 @@ class _RowGround extends StatelessWidget {
               core: 12,
             ),
           ),
+        if (inked)
+          const Positioned.fill(child: SelectionPrint(radius: 8, inset: 1)),
         child,
       ],
     );
   }
-}
-
-/// [table] at no less than [minWidth]: where its box is narrower (a phone,
-/// large text) it scrolls sideways, with its thumb shown so the columns
-/// out of sight are known to be there, rather than break words a letter to
-/// a line.
-class _AtLeast extends StatefulWidget {
-  const _AtLeast({required this.minWidth, required this.child});
-
-  final double minWidth;
-  final Widget child;
-
-  @override
-  State<_AtLeast> createState() => _AtLeastState();
-}
-
-class _AtLeastState extends State<_AtLeast> {
-  final ScrollController _scroll = ScrollController();
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      if (box.maxWidth >= widget.minWidth) return widget.child;
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SingleChildScrollView(
-            controller: _scroll,
-            scrollDirection: Axis.horizontal,
-            child: SizedBox(width: widget.minWidth, child: widget.child),
-          ),
-          const Gap(4),
-          _SideThumb(
-            controller: _scroll,
-            fraction: box.maxWidth / widget.minWidth,
-          ),
-        ],
-      );
-    },
-  );
-}
-
-/// A sideways thumb under a table wider than its box: a small key that
-/// drags the table along, as a scroll area's thumb does.
-class _SideThumb extends StatelessWidget {
-  const _SideThumb({required this.controller, required this.fraction});
-
-  final ScrollController controller;
-
-  /// How much of the table shows.
-  final double fraction;
-
-  static const _thick = 12.0;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: SizedBox(
-      height: _thick,
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final length = math.max(36.0, box.maxWidth * fraction);
-          final travel = box.maxWidth - length;
-          return ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) {
-              final max =
-                  controller.hasClients &&
-                      controller.position.hasContentDimensions
-                  ? controller.position.maxScrollExtent
-                  : 0.0;
-              final t = max == 0
-                  ? 0.0
-                  : (controller.offset / max).clamp(0.0, 1.0);
-              final rtl = Directionality.of(context) == TextDirection.rtl;
-              return GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onHorizontalDragUpdate: (d) {
-                  if (max == 0 || travel <= 0) return;
-                  final by = d.delta.dx / travel * max;
-                  controller.jumpTo(
-                    (controller.offset + (rtl ? -by : by)).clamp(0.0, max),
-                  );
-                },
-                child: Stack(
-                  children: [
-                    PositionedDirectional(
-                      start: travel * t,
-                      top: 0,
-                      bottom: 0,
-                      width: length,
-                      child: Padding(
-                        padding: const EdgeInsets.all(3),
-                        child: Moulding(
-                          mould: Mould(
-                            ground: groundOf(context),
-                            radius: _thick / 2,
-                          ),
-                          core: 6,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
-        },
-      ),
-    ),
-  );
 }
 
 /// The least a column keeps for each share of the width it takes: five
@@ -270,7 +164,7 @@ class PolariscopeTable extends StatelessWidget {
         ),
       ),
     );
-    return _AtLeast(
+    return AtLeastWide(
       minWidth:
           columns.fold<int>(0, (n, c) => n + c.flex) * _columnFloor(context),
       child: Semantics(
@@ -407,7 +301,7 @@ class PolariscopeDataTable<R> extends StatelessWidget {
       return w + (column.sortable ? 20 : 0) + 26;
     }
 
-    return _AtLeast(
+    return AtLeastWide(
       // The least width at which the flex split still gives every column
       // its floor: the column that needs most for its share sets it.
       minWidth:
@@ -1330,70 +1224,75 @@ class PolariscopeTree<T extends Object> extends StatelessWidget {
       semanticLabel: semanticLabel,
       rowBuilder: (context, item) {
         final icon = iconOf?.call(item.row.node, expanded: item.expanded);
+        final printed = item.selected;
+        final ink = printed ? c.onKey : c.ink;
+        final soft = printed ? c.onKey.withValues(alpha: 0.78) : c.inkSoft;
+        final row = ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 40),
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: 4 + item.row.depth * 20.0,
+              end: 12,
+            ),
+            child: Row(
+              children: [
+                SizedBox.square(
+                  dimension: 28,
+                  child: item.hasChildren
+                      ? GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          excludeFromSemantics: true,
+                          onTap: item.toggle,
+                          child: AnimatedRotation(
+                            // The chevron points to the end, and turns
+                            // down to open, either way round.
+                            turns: item.expanded
+                                ? (Directionality.of(context) ==
+                                          TextDirection.rtl
+                                      ? -0.25
+                                      : 0.25)
+                                : 0,
+                            duration: reduce
+                                ? Duration.zero
+                                : const Duration(milliseconds: 180),
+                            child: PolariscopeIcon(
+                              PolariscopeIcons.chevronEnd,
+                              size: 16,
+                              color: soft,
+                            ),
+                          ),
+                        )
+                      : null,
+                ),
+                if (icon != null) ...[
+                  IconTheme.merge(
+                    data: IconThemeData(color: soft, size: 18),
+                    child: icon,
+                  ),
+                  const Gap(8),
+                ],
+                Expanded(
+                  child: Text(
+                    labelOf(item.row.node),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.body.copyWith(
+                      color: ink,
+                      fontVariations: [
+                        FontVariation.weight(item.selected ? 600 : 460),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
         return _RowGround(
           states: item.states,
           selected: item.selected,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 40),
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: 4 + item.row.depth * 20.0,
-                end: 12,
-              ),
-              child: Row(
-                children: [
-                  SizedBox.square(
-                    dimension: 28,
-                    child: item.hasChildren
-                        ? GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            excludeFromSemantics: true,
-                            onTap: item.toggle,
-                            child: AnimatedRotation(
-                              // The chevron points to the end, and turns
-                              // down to open, either way round.
-                              turns: item.expanded
-                                  ? (Directionality.of(context) ==
-                                            TextDirection.rtl
-                                        ? -0.25
-                                        : 0.25)
-                                  : 0,
-                              duration: reduce
-                                  ? Duration.zero
-                                  : const Duration(milliseconds: 180),
-                              child: PolariscopeIcon(
-                                PolariscopeIcons.chevronEnd,
-                                size: 16,
-                                color: c.inkSoft,
-                              ),
-                            ),
-                          )
-                        : null,
-                  ),
-                  if (icon != null) ...[
-                    IconTheme.merge(
-                      data: IconThemeData(color: c.inkSoft, size: 18),
-                      child: icon,
-                    ),
-                    const Gap(8),
-                  ],
-                  Expanded(
-                    child: Text(
-                      labelOf(item.row.node),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.body.copyWith(
-                        color: c.ink,
-                        fontVariations: [
-                          FontVariation.weight(item.selected ? 600 : 460),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          printed: true,
+          child: printed ? Relief(ground: c.key, child: row) : row,
         );
       },
     );

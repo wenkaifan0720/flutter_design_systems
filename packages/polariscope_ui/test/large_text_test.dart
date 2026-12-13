@@ -54,4 +54,40 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  // On a phone at 200% text a row's value goes under its title, rather than
+  // both breaking mid-word side by side; at 100% it stands beside it.
+  testWidgets("a list row's value goes under its title at large text", (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final scale in [1.0, 2.0]) {
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 358,
+            child: PolariscopeListTile(
+              leading: const PolariscopeIcon(PolariscopeIcons.bell),
+              title: const Text('Reminders'),
+              trailing: const Text('Weekdays'),
+              onTap: () {},
+            ),
+          ),
+          textScale: scale,
+        ),
+      );
+      final title = tester.getRect(find.text('Reminders'));
+      final value = tester.getRect(find.text('Weekdays'));
+      if (scale == 1) {
+        expect(value.left, greaterThan(title.right));
+      } else {
+        expect(value.top, greaterThanOrEqualTo(title.bottom));
+        expect(value.left, title.left);
+      }
+      expect(tester.takeException(), isNull);
+    }
+  });
 }
