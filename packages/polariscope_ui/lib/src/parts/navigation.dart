@@ -221,6 +221,7 @@ Widget _placeFace(
   required bool current,
   required bool wide,
   bool enabled = true,
+  bool focused = false,
 }) {
   final theme = PolariscopeTheme.of(context);
   final c = theme.colors;
@@ -284,7 +285,14 @@ Widget _placeFace(
             ),
           ],
         );
-  if (current) face = Relief(ground: c.key, child: face);
+  if (current) {
+    face = Relief(ground: c.key, child: face);
+  } else if (focused) {
+    face = Relief(
+      ground: Moulding.focusedItemGround(context, c.plate),
+      child: face,
+    );
+  }
   return SizedBox.expand(child: face);
 }
 
@@ -397,6 +405,7 @@ class _RailState extends State<PolariscopeNavigationRail> {
               context,
               widget.destinations[i],
               current: i == widget.selectedIndex,
+              focused: focusedIn(states),
               wide: widget.extended,
               enabled: choose != null,
             );
