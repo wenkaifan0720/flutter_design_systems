@@ -87,6 +87,14 @@ void main() {
                     semanticLabel: 'Weekly goal',
                     label: Text('of goal'),
                   ),
+                  // A small dial: its readout is set smaller to fit.
+                  const PolariscopeGauge(
+                    value: 31.5,
+                    max: 40,
+                    size: 64,
+                    semanticLabel: 'Week',
+                    label: Text('of 40 hours'),
+                  ),
                   PolariscopeHeatmap(
                     semanticLabel: 'Focus by hour',
                     rowLabels: _days,
