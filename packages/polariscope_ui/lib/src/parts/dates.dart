@@ -343,7 +343,9 @@ class _Day extends StatelessWidget {
         day.selected || day.isRangeStart || day.isRangeEnd || day.isPreviewEnd;
     final hovered = states.contains(WidgetState.hovered) && day.enabled;
     final pressed = pressedIn(states);
-    final focused = day.focused;
+    // Lit only while the grid holds the keyboard's focus (the calendar
+    // marks the day focused then); the roving day alone is not a focus.
+    final focused = focusedIn(states);
     final d = cell - 4;
     final band =
         (day.inRange || day.inPreview) && !(day.isRangeStart && !finished);

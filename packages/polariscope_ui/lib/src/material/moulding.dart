@@ -13,8 +13,9 @@ import 'surface.dart';
 const double kPolariscopePress = 1.0;
 
 /// A touch on a plate (a card, a list's rows): light, a soft glow in the
-/// first-order greys, so the words under the finger stay readable.
-const double kPolariscopePlatePress = 0.2;
+/// first-order greys that keeps to the row under the finger, so the words
+/// in the rows round it keep their plain halos.
+const double kPolariscopePlatePress = 0.1;
 
 /// See [kPolariscopePress].
 const double kPolariscopeHover = 0.15;
@@ -116,6 +117,8 @@ class _FocusTint extends InheritedWidget {
   const _FocusTint({
     required this.amount,
     required this.item,
+    required this.part,
+    required this.box,
     required super.child,
   });
 
@@ -125,9 +128,86 @@ class _FocusTint extends InheritedWidget {
   /// The tint over one item's box.
   final double item;
 
+  /// The part's state: its box, and the prints in the focused item's box.
+  final _MouldingState part;
+
+  /// The focused item's box, while the tint covers one.
+  final Rect? box;
+
   @override
   bool updateShouldNotify(_FocusTint oldWidget) =>
-      amount != oldWidget.amount || item != oldWidget.item;
+      amount != oldWidget.amount ||
+      item != oldWidget.item ||
+      box != oldWidget.box;
+}
+
+/// Builds a print inside a part with how far the focus tint has slid over
+/// it: the whole part's tint, or its item's when the print lies in the
+/// focused item's box. A print there tells the part, whose box then takes a
+/// small part's share of the tint: the item's words are on the ink.
+class MouldPrintTint extends StatefulWidget {
+  /// A print built by [builder] with the tint over it.
+  const MouldPrintTint({super.key, required this.builder});
+
+  /// Builds the print for the tint over it, 0 to 1.
+  final Widget Function(BuildContext context, double tint) builder;
+
+  @override
+  State<MouldPrintTint> createState() => _MouldPrintTintState();
+}
+
+class _MouldPrintTintState extends State<MouldPrintTint> {
+  bool _inBox = false;
+  _MouldingState? _part;
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<_FocusTint>();
+    _part = scope?.part;
+    if (scope == null) return widget.builder(context, 0);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+    return widget.builder(context, scope.amount + (_inBox ? scope.item : 0));
+  }
+
+  void _check() {
+    final part = _part;
+    if (!mounted || part == null || !part.mounted) return;
+    final scope = context.getInheritedWidgetOfExactType<_FocusTint>();
+    final box = scope?.box;
+    final mine = context.findRenderObject() as RenderBox?;
+    final whole = part.context.findRenderObject() as RenderBox?;
+    var inBox = false;
+    var inked = false;
+    if (mine != null &&
+        whole != null &&
+        mine.attached &&
+        whole.attached &&
+        mine.hasSize &&
+        whole.hasSize) {
+      final at = MatrixUtils.transformRect(
+        mine.getTransformTo(whole),
+        Offset.zero & mine.size,
+      );
+      if (box != null) {
+        inBox = box.contains(at.center);
+        inked = inBox;
+      } else {
+        // Under the whole part's tint: a print over most of the part (a
+        // chosen chip, a printed row) holds its words.
+        final area = whole.size.width * whole.size.height;
+        inked = area > 0 && at.width * at.height >= area / 2;
+      }
+    }
+    part._inked(this, inked);
+    if (inBox != _inBox) setState(() => _inBox = inBox);
+  }
+
+  @override
+  void dispose() {
+    final part = _part;
+    if (part != null && part.mounted) part._inked(this, false);
+    super.dispose();
+  }
 }
 
 class _MouldingState extends State<Moulding>
@@ -139,6 +219,18 @@ class _MouldingState extends State<Moulding>
   final Object _id = Object();
   int? _pointer;
   Offset? _down;
+  final Set<Object> _inkedPrints = <Object>{};
+
+  /// A print inside reports whether it lies in the focused item's box.
+  void _inked(Object print, bool inBox) {
+    if (inBox) {
+      _inkedPrints.add(print);
+    } else {
+      _inkedPrints.remove(print);
+    }
+    _stress.focusInked = _inkedPrints.isNotEmpty;
+  }
+
   static const Object _key = #key;
   static const Object _hoverId = #hover;
   static const Object _press = #press;
@@ -286,6 +378,8 @@ class _MouldingState extends State<Moulding>
           return _FocusTint(
             amount: whole,
             item: focus - whole,
+            part: this,
+            box: _stress.focusBox,
             child: widget.relieve
                 ? Relief(
                     ground: polariscopeTintedFace(

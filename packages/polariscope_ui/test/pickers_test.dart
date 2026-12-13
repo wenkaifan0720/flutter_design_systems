@@ -41,6 +41,34 @@ void main() {
       expect(chosen, DateTime(2026, 12, 23));
     });
 
+    testWidgets('a calendar lights its day only while the keys hold the grid', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          PolariscopeCalendar(
+            firstDate: _first,
+            lastDate: _last,
+            currentDate: _today,
+            selectedDate: DateTime(2026, 12, 18),
+            onDateChanged: (_) {},
+          ),
+        ),
+      );
+      Finder key() => find.descendant(
+        of: find
+            .ancestor(of: find.text('18'), matching: find.byType(Stack))
+            .first,
+        matching: find.byType(Moulding),
+      );
+      // The chosen day is the roving day, but nothing holds the focus.
+      expect(key(), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(key(), findsOneWidget);
+      expect(tester.widget<Moulding>(key()).focused, isTrue);
+    });
+
     testWidgets('a range calendar takes a start and an end', (tester) async {
       PolariscopeDateRange? span;
       await tester.pumpWidget(

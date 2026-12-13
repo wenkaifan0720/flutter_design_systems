@@ -33,6 +33,11 @@ Widget _fit(BoxConstraints box, double w, Widget group) =>
     ? group
     : AtLeastWide(minWidth: w, overhang: 1, child: group);
 
+/// The room a key's icon takes before its words: the icon, which grows with
+/// the text as the words do, and the gap after it.
+double iconRoom(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(20) + 8;
+
 /// A key's words and icon, centred, in [ink].
 Widget _keyFace(
   BuildContext context, {
@@ -154,7 +159,7 @@ class _ButtonGroupState extends State<PolariscopeButtonGroup>
             context,
             items.map((i) => i.label),
             theme.textTheme.label,
-            36 + (items.any((i) => i.icon != null) ? 28 : 0),
+            36 + (items.any((i) => i.icon != null) ? iconRoom(context) : 0),
           );
     return Semantics(
       container: true,
@@ -323,7 +328,7 @@ class _ToggleGroupState<T> extends State<PolariscopeToggleGroup<T>>
             theme.textTheme.label.copyWith(
               fontVariations: const [FontVariation.weight(600)],
             ),
-            36 + (options.any((o) => o.icon != null) ? 28 : 0),
+            36 + (options.any((o) => o.icon != null) ? iconRoom(context) : 0),
           );
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -503,7 +508,7 @@ class _SplitButtonState extends State<PolariscopeSplitButton>
       theme.textTheme.label.copyWith(
         fontVariations: const [FontVariation.weight(580)],
       ),
-      36 + (widget.icon != null ? 28 : 0),
+      36 + (widget.icon != null ? iconRoom(context) : 0),
     );
     final enabled =
         widget.onPressed != null ||

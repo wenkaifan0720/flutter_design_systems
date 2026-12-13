@@ -60,11 +60,14 @@ const EdgeInsets _kPlateOut = EdgeInsets.fromLTRB(10, 14, 10, 8);
 /// A picked value's load on the plot: the look's highlight is stress.
 const double _kPickForce = 0.85;
 
+/// The words a chart's painters draw themselves, at the reader's text size.
 TextStyle _labels(BuildContext context) {
   final theme = PolariscopeTheme.of(context);
-  return theme.textTheme.caption.copyWith(
+  final caption = theme.textTheme.caption;
+  return caption.copyWith(
     color: theme.colors.inkSoft,
     fontFeatures: const [FontFeature.tabularFigures()],
+    fontSize: MediaQuery.textScalerOf(context).scale(caption.fontSize ?? 12),
   );
 }
 
@@ -339,12 +342,28 @@ class _Painter extends CustomPainter {
     final grid = Paint()
       ..color = colors.rule
       ..strokeWidth = 1;
-    for (final t in d.yTicks) {
+    // Value labels closer than a line apart (a short plot at large text) name
+    // every other rule, or every third; the rules all stay.
+    final values = d.yTicks;
+    var every = 1;
+    if (values.length > 1) {
+      final line = TextPainter(
+        text: TextSpan(text: values.first.label, style: labels),
+        textDirection: direction,
+        maxLines: 1,
+      )..layout();
+      final apart = (values[1].position - values[0].position).abs();
+      if (apart > 0) every = math.max(1, ((line.height + 2) / apart).ceil());
+      line.dispose();
+    }
+    for (var i = 0; i < values.length; i++) {
+      final t = values[i];
       canvas.drawLine(
         Offset(plot.left, t.position),
         Offset(plot.right, t.position),
         grid,
       );
+      if (i % every != 0) continue;
       _text(
         canvas,
         t.label,
@@ -1435,37 +1454,42 @@ class PolariscopeGauge extends StatelessWidget {
               Positioned.fill(
                 child: Padding(
                   padding: EdgeInsets.only(top: size * 0.1),
-                  // A readout too large for the dial (a small gauge at
-                  // large text) is set smaller rather than spill out of it.
+                  // The readout keeps to the opening inside the ticks; one
+                  // too large for it (a small gauge, large text, a long
+                  // reading) is set smaller rather than run over them.
                   child: Center(
-                    child: ExcludeSemantics(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              // Unformatted, it reads as a screen reader hears it.
-                              valueFormat == null
-                                  ? RawWidgetsLocalizations.of(context)
-                                        .formatPercent(d.fraction)
-                                  : d.valueLabel,
-                              style: theme.textTheme.heading.copyWith(
-                                color: c.ink,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                            if (words != null)
-                              DefaultTextStyle.merge(
-                                style: theme.textTheme.small.copyWith(
-                                  color: c.inkSoft,
+                    child: SizedBox(
+                      width: _Dial.opening(size) * 1.5,
+                      height: _Dial.opening(size) * 1.2,
+                      child: ExcludeSemantics(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                // Unformatted, it reads as a screen reader hears it.
+                                valueFormat == null
+                                    ? RawWidgetsLocalizations.of(context)
+                                          .formatPercent(d.fraction)
+                                    : d.valueLabel,
+                                style: theme.textTheme.heading.copyWith(
+                                  color: c.ink,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
                                 ),
-                                textAlign: TextAlign.center,
-                                child: words,
                               ),
-                          ],
+                              if (words != null)
+                                DefaultTextStyle.merge(
+                                  style: theme.textTheme.small.copyWith(
+                                    color: c.inkSoft,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  child: words,
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -1502,13 +1526,21 @@ class _Dial extends CustomPainter {
   final Color track;
   final Color tickInk;
 
+  static double _radius(double side) => side / 2 - 16;
+
+  static double _stroke(double side) => math.max(6.0, side * 0.05);
+
+  /// The radius of the opening inside a [side]-wide dial's ticks.
+  static double opening(double side) =>
+      math.max(0, _radius(side) - _stroke(side) / 2 - 13);
+
   @override
   void paint(Canvas canvas, Size size) {
     final d = details;
     final centre = size.center(Offset.zero);
-    final r = size.width / 2 - 16;
+    final r = _radius(size.width);
     final rect = Rect.fromCircle(center: centre, radius: r);
-    final stroke = math.max(6.0, size.width * 0.05);
+    final stroke = _stroke(size.width);
     Paint arc(Color color) => Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
@@ -1595,12 +1627,10 @@ class PolariscopeHeatmap extends StatelessWidget {
     final l = RawWidgetsLocalizations.of(context);
     final labels = _labels(context);
     final direction = Directionality.of(context);
-    final scaler = MediaQuery.textScalerOf(context);
     double widest(List<String> words) => words.fold(0.0, (m, w) {
       final p = TextPainter(
         text: TextSpan(text: w, style: labels),
         textDirection: direction,
-        textScaler: scaler,
         maxLines: 1,
       )..layout();
       final width = p.width;
@@ -1608,7 +1638,7 @@ class PolariscopeHeatmap extends StatelessWidget {
       return math.max(m, width);
     });
     final start = widest(rowLabels) + 12;
-    final top = scaler.scale(labels.fontSize ?? 12) * 1.4 + 8;
+    final top = (labels.fontSize ?? 12) * 1.4 + 8;
     final rows = values.length;
     return LayoutBuilder(
       builder: (context, constraints) {

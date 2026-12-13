@@ -356,17 +356,22 @@ class _TabBarState extends State<PolariscopeTabBar>
                   : Color.lerp(c.inkSoft, c.ink, on)!;
               Widget face = Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
+                // A name wider than its tab (large text) shrinks to fit it
+                // rather than lose its end, as a navigation bar's do.
                 child: Center(
                   widthFactor: 1,
-                  child: ReliefText(
-                    tab.label,
-                    style: theme.textTheme.label.copyWith(
-                      color: ink,
-                      fontVariations: [
-                        FontVariation.weight(on > 0.5 ? 600 : 500),
-                      ],
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: ReliefText(
+                      tab.label,
+                      style: theme.textTheme.label.copyWith(
+                        color: ink,
+                        fontVariations: [
+                          FontVariation.weight(on > 0.5 ? 600 : 500),
+                        ],
+                      ),
+                      maxLines: 1,
                     ),
-                    maxLines: 1,
                   ),
                 ),
               );
@@ -607,12 +612,16 @@ class PolariscopeChip extends StatelessWidget {
         final off = disabledIn(states) && onDeleted == null;
         final printed = on && !off;
         final ink = off ? c.annealedInk : (printed ? c.onKey : c.ink);
+        // The space above and below the words grows with them, so large
+        // text keeps clear of the moulded rim (at 200%, descenders met it).
+        final grow = MediaQuery.textScalerOf(context).scale(14) / 14;
+        final v = 4 * grow.clamp(1.0, 2.0);
         Widget face = Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             12,
-            4,
+            v,
             onDeleted == null ? 12 : 4,
-            4,
+            v,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -654,6 +663,7 @@ class PolariscopeChip extends StatelessWidget {
               ground: off ? c.annealed : groundOf(context),
               radius: 16,
               annealed: off,
+              words: true,
             ),
             pressed: pressedIn(states),
             focused: focusedIn(states),

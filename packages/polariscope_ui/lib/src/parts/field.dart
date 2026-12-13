@@ -10,9 +10,10 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'editing.dart';
 
-/// Where a field's text starts while an error notch is cut into its start
-/// edge: clear of the stress gathered at the notch's root.
-const double kFieldNotchRoom = 30;
+/// Where a field's text starts, with or without an error notch cut into
+/// its start edge: the notch's stress gathers before it, so the text never
+/// moves when an error comes or goes.
+const double kFieldNotchRoom = 14;
 
 /// How far the plastic round a window cut through a plate shows its
 /// stress, outside the window's box.
@@ -103,8 +104,8 @@ class FieldFrame extends StatelessWidget {
 /// The pane a field's text shows through: clear plastic set into the page,
 /// its stress inside its outline (an error notch cuts in from the start).
 class FieldWindow extends StatelessWidget {
-  /// A pane round [child]; its text should start [kFieldNotchRoom] in when
-  /// [error] is set.
+  /// A pane round [child]; its text starts [kFieldNotchRoom] in, with or
+  /// without an error.
   const FieldWindow({
     super.key,
     required this.focused,
@@ -152,12 +153,23 @@ class FieldWindow extends StatelessWidget {
         ),
         focused: focused,
         relieve: false,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: c.stage,
-            borderRadius: BorderRadius.circular(r),
-          ),
-          child: Relief(ground: c.stage, child: pane),
+        // The tint plate lies over the hole as over a part's face: the pane
+        // takes its colour, and the words a halo of it.
+        child: Builder(
+          builder: (context) {
+            final face = polariscopeTintedFace(
+              c.stage,
+              opticsOf(context),
+              Moulding.focusOf(context),
+            );
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                color: face,
+                borderRadius: BorderRadius.circular(r),
+              ),
+              child: Relief(ground: face, child: pane),
+            );
+          },
         ),
       );
     }
@@ -171,7 +183,18 @@ class FieldWindow extends StatelessWidget {
       focused: focused,
       enabled: enabled,
       relieve: false,
-      child: Relief(ground: enabled ? c.stage : c.annealed, child: pane),
+      child: Builder(
+        builder: (context) => Relief(
+          ground: enabled
+              ? polariscopeTintedFace(
+                  c.stage,
+                  opticsOf(context),
+                  Moulding.focusOf(context),
+                )
+              : c.annealed,
+          child: pane,
+        ),
+      ),
     );
   }
 }
@@ -325,8 +348,8 @@ class PolariscopeTextField extends StatelessWidget {
           error: field.states.contains(WidgetState.error),
           minHeight: (maxLines ?? 2) > 1 ? 84 : 46,
           child: Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              field.states.contains(WidgetState.error) ? kFieldNotchRoom : 14,
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              kFieldNotchRoom,
               12,
               14,
               12,
@@ -342,9 +365,15 @@ class PolariscopeTextField extends StatelessWidget {
                   Expanded(
                     child: RawTextFieldHint(
                       field: field,
+                      // The hint stands on the editable line's own strut, so an
+                      // empty field with a hint is as tall as one with a value.
                       hint: Text(
                         field.hintText ?? '',
                         style: TextStyle(color: c.inkSoft),
+                        strutStyle: StrutStyle.fromTextStyle(
+                          field.style ?? style,
+                          forceStrutHeight: true,
+                        ),
                       ),
                     ),
                   ),
@@ -466,8 +495,8 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
             enabled: enabled,
             error: errorText != null,
             child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                errorText != null ? kFieldNotchRoom : 14,
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                kFieldNotchRoom,
                 0,
                 10,
                 0,
@@ -600,45 +629,55 @@ class PolariscopeMenuItem extends StatelessWidget {
         states.contains(WidgetState.focused);
     final ink = off ? c.inkFaint : (destructive ? c.danger : c.ink);
     final keys = shortcut;
+    // The active item takes the focus tint's colour over its box, as a
+    // focused row on a plate does; its words keep a halo of it.
+    final ground = groundOf(context);
+    final face = lit && !off
+        ? polariscopeTintedFace(ground, opticsOf(context), 1)
+        : ground;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 40),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: lit
-              ? c.selection.withValues(alpha: c.selection.a * 2.4)
-              : null,
+          color: face == ground ? null : face,
           borderRadius: BorderRadius.circular(9),
         ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: IconTheme.merge(
-            data: IconThemeData(color: ink, size: 18),
-            child: Row(
-              children: [
-                if (icon != null) ...[icon!, const Gap(10)],
-                Expanded(
-                  child: ReliefText(
-                    label,
-                    style: theme.textTheme.body.copyWith(color: ink),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (keys != null) ...[
-                  const Gap(16),
-                  ReliefText(
-                    keys,
-                    style: theme.textTheme.small.copyWith(
-                      color: off ? c.inkFaint : c.inkSoft,
+        child: Relief(
+          ground: face,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: IconTheme.merge(
+              data: IconThemeData(color: ink, size: 18),
+              child: Row(
+                children: [
+                  if (icon != null) ...[icon!, const Gap(10)],
+                  Expanded(
+                    child: ReliefText(
+                      label,
+                      style: theme.textTheme.body.copyWith(color: ink),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  if (keys != null) ...[
+                    const Gap(16),
+                    ReliefText(
+                      keys,
+                      style: theme.textTheme.small.copyWith(
+                        color: off ? c.inkFaint : c.inkSoft,
+                      ),
+                    ),
+                  ],
+                  if (submenu) ...[
+                    const Gap(8),
+                    const PolariscopeIcon(
+                      PolariscopeIcons.chevronEnd,
+                      size: 16,
+                    ),
+                  ],
+                  if (chosen) theme.glyphs.build(context, RawGlyph.check),
                 ],
-                if (submenu) ...[
-                  const Gap(8),
-                  const PolariscopeIcon(PolariscopeIcons.chevronEnd, size: 16),
-                ],
-                if (chosen) theme.glyphs.build(context, RawGlyph.check),
-              ],
+              ),
             ),
           ),
         ),

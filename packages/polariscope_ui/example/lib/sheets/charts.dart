@@ -101,9 +101,11 @@ class ChartsSheet extends StatelessWidget {
         width: 420,
         children: [
           PolariscopeCard(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              crossAxisAlignment: CrossAxisAlignment.start,
+            // A row with room; at large text the gauge goes under the donut.
+            child: Wrap(
+              alignment: WrapAlignment.spaceAround,
+              spacing: 16,
+              runSpacing: 16,
               children: [
                 const PolariscopeDonutChart(
                   semanticLabel: 'Time by kind',

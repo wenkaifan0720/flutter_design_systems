@@ -145,6 +145,7 @@ abstract final class PolariscopeMaterial {
           p.dispose();
         }
         shader.dispose();
+        await _warmLens();
       } catch (_) {
         // A backend that refuses the off-screen draw builds the pipeline on the
         // first real frame instead.
@@ -152,6 +153,149 @@ abstract final class PolariscopeMaterial {
     }
     _warm = true;
   }
+}
+
+/// Builds, off screen, the programs of the lens a text field shows over a
+/// drag on a phone (ui_core's RawTextMagnifier, drawn by Flutter's
+/// RawMagnifier): its smoothed backdrop, its shape's clip with elliptical or
+/// round corners, its faded layers and its blurred shadow. Each otherwise
+/// compiles as the lens first appears under a held finger: a dozen
+/// programs, a stall of half a second on a cold phone. The scene repeats
+/// RawMagnifier's own layers, with the platform's lens, at one and at the
+/// device's pixel ratio, faded and not.
+Future<void> _warmLens() async {
+  final apple = switch (defaultTargetPlatform) {
+    TargetPlatform.iOS => true,
+    TargetPlatform.android => false,
+    _ => null,
+  };
+  if (apple == null) return;
+  final size = apple ? const Size(80, 47.5) : const Size(77.37, 37.9);
+  final shape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(
+      apple ? const Radius.elliptical(60, 50) : const Radius.circular(40),
+    ),
+    side: apple
+        ? const BorderSide(color: Color(0xFF808080), width: 2)
+        : BorderSide.none,
+  );
+  final shadows = apple
+      ? const [
+          BoxShadow(
+            color: Color.fromARGB(25, 0, 0, 0),
+            blurRadius: 11,
+            spreadRadius: 0.2,
+            blurStyle: BlurStyle.outer,
+          ),
+        ]
+      : const [
+          BoxShadow(
+            blurRadius: 1.5,
+            offset: Offset(0, 2),
+            spreadRadius: 0.75,
+            color: Color.fromARGB(25, 0, 0, 0),
+          ),
+        ];
+  final lens = Offset.zero & size;
+  ui.Picture record(void Function(Canvas canvas) draw) {
+    final recorder = ui.PictureRecorder();
+    draw(Canvas(recorder));
+    return recorder.endRecording();
+  }
+
+  final ground = record(
+    (c) => c.drawRect(
+      const Rect.fromLTWH(0, 0, 1216, 528),
+      Paint()..color = const Color(0xFF808080),
+    ),
+  );
+  final glass = record(
+    (c) => c.drawRect(lens, Paint()..color = const Color(0x089E9E9E)),
+  );
+  final style = record((c) {
+    final painter = ShapeDecoration(
+      shape: shape,
+      shadows: shadows,
+    ).createBoxPainter(() {});
+    painter.paint(c, Offset.zero, ImageConfiguration(size: size));
+    painter.dispose();
+  });
+  final ratio =
+      ui.PlatformDispatcher.instance.implicitView?.devicePixelRatio ?? 1;
+  final builder = ui.SceneBuilder()..addPicture(Offset.zero, ground);
+  // The lens as RawMagnifier composes it, at [at], cut by [cut] (in the
+  // lens's own space) when given.
+  void lensAt(Offset at, double scale, int alpha, Rect? cut) {
+    // A lens follows the finger: its backdrop moves by fractions of a pixel.
+    final matrix = Matrix4.identity()
+      ..translateByDouble(2.5, 2.25, 0, 1)
+      ..scaleByDouble(apple ? 1 : 1.25, apple ? 1 : 1.25, 1, 1);
+    builder.pushTransform(
+      (Matrix4.identity()
+            ..translateByDouble(at.dx, at.dy, 0, 1)
+            ..scaleByDouble(scale, scale, 1, 1))
+          .storage,
+    );
+    if (cut != null) builder.pushClipRect(cut);
+    builder.pushClipPath(shape.getOuterPath(lens));
+    if (alpha < 255) builder.pushOpacity(alpha);
+    builder
+      ..pushBackdropFilter(
+        ui.ImageFilter.matrix(
+          matrix.storage,
+          filterQuality: FilterQuality.high,
+        ),
+      )
+      ..addPicture(Offset.zero, glass)
+      ..pop();
+    if (alpha < 255) builder.pop();
+    builder.pop();
+    if (alpha < 255) builder.pushOpacity(alpha);
+    builder
+      ..pushClipPath(
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(const Rect.fromLTWH(-64, -64, 256, 192))
+          ..addPath(shape.getInnerPath(lens), Offset.zero),
+      )
+      ..addPicture(Offset.zero, style)
+      ..pop();
+    if (alpha < 255) builder.pop();
+    if (cut != null) builder.pop();
+    builder.pop();
+  }
+
+  // Whole, and cut by the edge of a field or the screen on a side and on
+  // the top: a clip of four corners alike, and of corners that differ.
+  final cuts = <Rect?>[
+    null,
+    Rect.fromLTRB(size.width / 3, -64, 256, 192),
+    Rect.fromLTRB(-64, size.height / 3, 256, 192),
+  ];
+  // Each lens in a cell of its own, large enough for one at the device's
+  // ratio (a lens off the image would be culled, and build nothing).
+  var i = 0;
+  for (final scale in {1.0, ratio}) {
+    for (final alpha in const [255, 128]) {
+      for (final cut in cuts) {
+        lensAt(
+          Offset(8 + 300.0 * (i % 4), 8 + 170.0 * (i ~/ 4)),
+          scale,
+          alpha,
+          cut,
+        );
+        i++;
+      }
+    }
+  }
+  final scene = builder.build();
+  final image = await scene.toImage(1216, 528);
+  await image.toByteData();
+  image.dispose();
+  scene.dispose();
+  ground.dispose();
+  glass.dispose();
+  style.dispose();
 }
 
 /// The renderer's own programs that the parts use beside the material: a
@@ -234,6 +378,18 @@ List<ui.Paragraph> _warmPlainDraws(
     canvas.drawParagraph(paragraph, Offset.zero);
     paragraphs.add(paragraph);
   }
+  // Words under a clip with four round corners (a printed chip's label):
+  // the renderer cuts glyphs with a program of its own.
+  canvas
+    ..save()
+    ..clipRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(0, 0, 8, 8),
+        const Radius.circular(3),
+      ),
+    )
+    ..drawParagraph(paragraphs.first, Offset.zero)
+    ..restore();
   return paragraphs;
 }
 

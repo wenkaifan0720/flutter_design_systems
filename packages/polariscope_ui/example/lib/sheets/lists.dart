@@ -139,24 +139,28 @@ class _ListsSheetState extends State<ListsSheet> {
 
   Widget _group(BuildContext context, String title, List<Widget> children) {
     final t = PolariscopeTheme.of(context);
-    return SizedBox(
-      width: 360,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            title.toUpperCase(),
-            style: t.textTheme.caption.copyWith(
-              letterSpacing: 1.2,
-              color: t.colors.inkSoft,
+    // Each section is a traversal group: Tab walks a section's parts top
+    // to bottom before the next section, not across the sheet's columns.
+    return FocusTraversalGroup(
+      child: SizedBox(
+        width: 360,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              title.toUpperCase(),
+              style: t.textTheme.caption.copyWith(
+                letterSpacing: 1.2,
+                color: t.colors.inkSoft,
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          for (final (i, c) in children.indexed) ...[
-            if (i > 0) const SizedBox(height: 16),
-            c,
+            const SizedBox(height: 12),
+            for (final (i, c) in children.indexed) ...[
+              if (i > 0) const SizedBox(height: 16),
+              c,
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

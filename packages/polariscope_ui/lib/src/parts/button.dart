@@ -194,6 +194,7 @@ class _ButtonBody extends StatelessWidget {
         radius: radius,
         residual: kind == _Kind.text ? 0 : 1,
         annealed: disabled,
+        words: true,
         print: printed == null
             ? null
             : MouldPrint(color: printed, inset: 3, radius: radius - 3),
@@ -280,7 +281,9 @@ class PolariscopeIconButton extends StatelessWidget {
         dimension: size,
         child: Moulding(
           mould: Mould(
-            ground: disabled ? c.annealed : groundOf(context),
+            // A flat key turned off stays as bare as it was on: only its
+            // ink anneals (a calendar's first month, a toolbar's undo).
+            ground: disabled && !flat ? c.annealed : groundOf(context),
             radius: size / 2,
             residual: flat ? 0 : 1,
             annealed: disabled,

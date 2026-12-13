@@ -48,10 +48,12 @@ class _RowGround extends StatelessWidget {
     // does not mould the row on its own, as a list's rows: on a plate, the
     // plate takes the touch, and the words under the finger stay readable.
     final inked = selected;
+    // A heading that sorts is a key: its focus is the key's own tint plate,
+    // not a row's lit band laid under it as well.
     final tint = inked
         ? null
         : focused
-        ? c.selection.withValues(alpha: a * 2.4)
+        ? (isKey ? null : c.selection.withValues(alpha: a * 2.4))
         : hovered || (pressed && !isKey)
         ? c.selection.withValues(alpha: a * 1.4)
         : null;
@@ -71,7 +73,12 @@ class _RowGround extends StatelessWidget {
         if (focused || (pressed && isKey))
           Positioned.fill(
             child: Moulding(
-              mould: Mould(ground: groundOf(context), radius: 8, residual: 0),
+              mould: Mould(
+                ground: groundOf(context),
+                radius: 8,
+                residual: 0,
+                words: isKey,
+              ),
               pressed: isKey ? pressed : null,
               focused: focused,
               core: 12,
@@ -154,8 +161,11 @@ class PolariscopeTable extends StatelessWidget {
             alignment: columns[i].numeric
                 ? AlignmentDirectional.centerEnd
                 : AlignmentDirectional.centerStart,
-            child: DefaultTextStyle.merge(
-              style: header
+            // Plain words keep a halo of the plastic, readable under a
+            // touch on the plate the table sits on.
+            child: relieved(
+              child,
+              header
                   ? theme.textTheme.caption.copyWith(color: c.inkSoft)
                   : theme.textTheme.body.copyWith(
                       color: c.ink,
@@ -164,7 +174,6 @@ class PolariscopeTable extends StatelessWidget {
                           : null,
                     ),
               textAlign: columns[i].numeric ? TextAlign.end : TextAlign.start,
-              child: child,
             ),
           ),
         ),
@@ -357,8 +366,12 @@ class PolariscopeDataTable<R> extends StatelessWidget {
               ),
             ),
             headerBuilder: (context, column, sort, states) {
+              // Hovered, pressed or focused, the heading's words take the full
+              // ink: they sit on the key's tint then, not on the table.
               final lit =
-                  states.contains(WidgetState.hovered) || pressedIn(states);
+                  states.contains(WidgetState.hovered) ||
+                  pressedIn(states) ||
+                  focusedIn(states);
               // A heading that sorts is a small key round its words, in line
               // with the cells' words under it.
               return Padding(
@@ -398,7 +411,9 @@ class PolariscopeDataTable<R> extends StatelessWidget {
                             IconTheme.merge(
                               data: IconThemeData(
                                 size: 16,
-                                color: sort == null ? c.inkFaint : c.ink,
+                                color: sort == null && !lit
+                                    ? c.inkFaint
+                                    : c.ink,
                               ),
                               child: theme.glyphs.build(context, switch (sort) {
                                 RawSortDirection.ascending =>
@@ -422,16 +437,20 @@ class PolariscopeDataTable<R> extends StatelessWidget {
                 alignment: column.numeric
                     ? AlignmentDirectional.centerEnd
                     : AlignmentDirectional.centerStart,
+                // A cell's plain words keep a halo of the plastic (or of
+                // the print, on a chosen row): readable under a touch.
                 child: DefaultTextStyle.merge(
-                  style: theme.textTheme.body.copyWith(
-                    color: controller.isSelected(row) ? c.onKey : c.ink,
-                    fontFeatures: column.numeric
-                        ? const [FontFeature.tabularFigures()]
-                        : null,
-                  ),
-                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  child: cellBuilder(context, row, column),
+                  child: relieved(
+                    cellBuilder(context, row, column),
+                    theme.textTheme.body.copyWith(
+                      color: controller.isSelected(row) ? c.onKey : c.ink,
+                      fontFeatures: column.numeric
+                          ? const [FontFeature.tabularFigures()]
+                          : null,
+                    ),
+                    maxLines: 2,
+                  ),
                 ),
               ),
             ),

@@ -75,7 +75,7 @@ class PolariscopeAppBar extends StatelessWidget {
             : null);
     final name = title;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         back == null ? 20 : 8,
         8 + MediaQuery.paddingOf(context).top,
         12,
@@ -275,16 +275,20 @@ Widget _placeFace(
             ),
             const SizedBox(height: 3),
             // A name wider than its place shrinks to fit it rather than lose
-            // its end.
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: ReliefText(
-                d.label,
-                style: theme.textTheme.caption.copyWith(
-                  color: ink,
-                  fontVariations: [weight],
+            // its end, and keeps clear of the place's sides: its halo (the
+            // print's colour) would spill past the print onto the plate.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: ReliefText(
+                  d.label,
+                  style: theme.textTheme.caption.copyWith(
+                    color: ink,
+                    fontVariations: [weight],
+                  ),
+                  maxLines: 1,
                 ),
-                maxLines: 1,
               ),
             ),
           ],
@@ -457,8 +461,15 @@ class _RailColumn extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top;
     final bottom = MediaQuery.paddingOf(context).bottom;
     final head = header;
+    // A sidebar widens with the text, so a name and its footer keep their
+    // words on one line at large text (248 at 100%, 304 at 200%); a narrow
+    // rail's names shrink to fit instead.
+    final grow = (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(
+      1.0,
+      2.0,
+    );
     return SizedBox(
-      width: wide ? 248 : 92,
+      width: wide ? 248 + 56 * (grow - 1) : 92,
       child: Padding(
         padding: EdgeInsets.fromLTRB(12, 12 + top, 12, 12 + bottom),
         child: Column(
@@ -615,6 +626,7 @@ class _ScaffoldState extends State<PolariscopeScaffold> {
       current: i == widget.selectedIndex,
       wide: details.mode == RawNavigationMode.sidebar,
       enabled: !disabledIn(details.states),
+      focused: has,
     );
   }
 
@@ -730,14 +742,14 @@ class PolariscopeBreadcrumb extends StatelessWidget {
   const PolariscopeBreadcrumb({
     super.key,
     required this.crumbs,
-    this.semanticLabel = 'Breadcrumb',
+    this.semanticLabel,
   });
 
   /// The places, the current page last.
   final List<PolariscopeCrumb> crumbs;
 
   /// What a screen reader calls the trail.
-  final String semanticLabel;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -765,8 +777,8 @@ class PolariscopeBreadcrumb extends StatelessWidget {
               ),
             if (i == crumbs.length - 1 || crumb.onPressed == null)
               Semantics(
-                // The current page, as aria-current says it.
-                value: i == crumbs.length - 1 ? 'current page' : null,
+                // The current page, as aria-current marks it.
+                selected: i == crumbs.length - 1,
                 child: relieved(
                   Text(crumb.label),
                   theme.textTheme.body.copyWith(
@@ -785,7 +797,9 @@ class PolariscopeBreadcrumb extends StatelessWidget {
                 builder: (context, states, _) => _Underlined(
                   label: crumb.label,
                   lit:
-                      states.contains(WidgetState.hovered) || focusedIn(states),
+                      states.contains(WidgetState.hovered) ||
+                      pressedIn(states) ||
+                      focusedIn(states),
                   style: theme.textTheme.body.copyWith(color: c.inkSoft),
                 ),
               ),
@@ -796,7 +810,8 @@ class PolariscopeBreadcrumb extends StatelessWidget {
   }
 }
 
-/// A link's words, underlined while the pointer or the keyboard is on it.
+/// A link's words, underlined while the pointer, a finger or the keyboard is
+/// on it.
 class _Underlined extends StatelessWidget {
   const _Underlined({
     required this.label,
@@ -861,19 +876,31 @@ class PolariscopePagination extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
+    // A page key hugs its number, 10 px either side, 40 at least; figures
+    // are tabular, so the last page's number is the widest.
+    final figures = theme.textTheme.label.copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final widest = TextPainter(
+      text: TextSpan(text: '$count', style: figures),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final key = math.max(40.0, widest.width + 20);
+    widest.dispose();
     return LayoutBuilder(
       builder: (context, constraints) => RawPagination(
         page: page,
         count: count,
         onChanged: onChanged,
         semanticLabel: semanticLabel,
-        window: _windowFor(constraints.maxWidth),
+        window: _windowFor(constraints.maxWidth, key, page, count),
         itemBuilder: (context, details) {
           final on = details.current;
           final off = disabledIn(details.states);
           if (details.item.isGap) {
             return SizedBox(
-              width: 32,
+              width: _kFold,
               height: 40,
               child: Center(
                 child: ReliefText(
@@ -885,9 +912,8 @@ class PolariscopePagination extends StatelessWidget {
           }
           final label = Text(
             '${details.item.first + 1}',
-            style: theme.textTheme.label.copyWith(
+            style: figures.copyWith(
               color: off ? c.inkFaint : (on ? c.onKey : c.ink),
-              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           );
           return ConstrainedBox(
@@ -953,19 +979,43 @@ class PolariscopePagination extends StatelessWidget {
     );
   }
 
-  /// The widest window whose keys fit in [width] on one row: a key and its
-  /// gap take about 46 px; the arrows, both ends and their gaps take 7.
-  static RawPageWindow _windowFor(double width) {
-    if (!width.isFinite) return const RawPageWindow();
-    final slots = ((width + _kPageGap) / 46).floor();
-    return RawPageWindow(
-      siblings: ((slots - 7) ~/ 2).clamp(0, 1),
-      boundaries: slots >= 7 ? 1 : 0,
-    );
+  /// The roomiest window whose row fits in [width]: the two arrows, a key
+  /// [key] wide for each page shown, a fold for each gap, and the gaps
+  /// between them.
+  static RawPageWindow _windowFor(
+    double width,
+    double key,
+    int page,
+    int count,
+  ) {
+    const windows = [
+      RawPageWindow(),
+      RawPageWindow(siblings: 0),
+      RawPageWindow(siblings: 0, boundaries: 0),
+      // The arrows and the current page alone.
+      RawPageWindow.from(_currentOnly),
+    ];
+    if (!width.isFinite) return windows.first;
+    for (final window in windows) {
+      final items = window.itemsFor(page, count);
+      var row = 2 * 40 + (items.length + 1) * _kPageGap;
+      for (final item in items) {
+        row += item.isGap ? _kFold : key;
+      }
+      if (row <= width) return window;
+    }
+    return windows.last;
   }
 }
 
 const double _kPageGap = 6;
+
+/// A fold's width: the room for a gap's ellipsis.
+const double _kFold = 32;
+
+List<RawPageItem> _currentOnly(int page, int count) => [
+  if (count > 0) RawPageItem.page(page),
+];
 
 /// Progress through a task's steps: a disc for each step on a moulded bar,
 /// the steps done printed with a check, the current one pinned, the ones to
@@ -1074,12 +1124,9 @@ class PolariscopeStepProgress extends StatelessWidget {
               Expanded(
                 child: Semantics(
                   label: steps[i],
-                  value: i < current
-                      ? 'done'
-                      : i == current
-                      ? 'current step'
-                      : null,
-                  hint: l.tabLabel(tabIndex: i + 1, tabCount: n),
+                  value: i < current ? l.doneButtonLabel : null,
+                  selected: i == current,
+                  hint: l.positionLabel(i + 1, n),
                   excludeSemantics: true,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -1179,15 +1226,15 @@ class PolariscopeCommandPalette extends StatelessWidget {
   const PolariscopeCommandPalette({
     super.key,
     required this.commands,
-    this.hintText = 'Type a command',
+    this.hintText,
     this.onSelected,
   });
 
   /// The commands.
   final List<PolariscopeCommand> commands;
 
-  /// The field's hint.
-  final String hintText;
+  /// The field's hint; the platform's word for search when null.
+  final String? hintText;
 
   /// Takes the command chosen; when null, the command runs its own
   /// [PolariscopeCommand.onPressed].
@@ -1217,7 +1264,9 @@ class PolariscopeCommandPalette extends StatelessWidget {
             fieldBuilder: (context, field) => PolariscopeTextField(
               controller: field.controller,
               focusNode: field.focusNode,
-              hintText: hintText,
+              hintText:
+                  hintText ??
+                  RawWidgetsLocalizations.of(context).searchFieldLabel,
               leading: const PolariscopeIcon(PolariscopeIcons.search),
               onSubmitted: (_) => field.submit(),
             ),
@@ -1259,7 +1308,7 @@ class PolariscopeCommandPalette extends StatelessWidget {
 Future<void> showPolariscopeCommandPalette(
   BuildContext context, {
   required List<PolariscopeCommand> commands,
-  String hintText = 'Type a command',
+  String? hintText,
 }) async {
   final theme = PolariscopeTheme.of(context);
   final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;

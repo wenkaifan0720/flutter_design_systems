@@ -106,6 +106,16 @@ class PolariscopeStress extends ChangeNotifier {
   /// or null for the whole part.
   Rect? get focusBox => _focusBox;
 
+  /// Whether the focused item is printed: its words are on the ink, so the
+  /// clear plastic round it carries none.
+  bool get focusInked => _focusInked;
+  bool _focusInked = false;
+  set focusInked(bool value) {
+    if (value == _focusInked) return;
+    _focusInked = value;
+    notifyListeners();
+  }
+
   /// Whether anything is still easing.
   bool get isMoving => _ticker.isActive;
 

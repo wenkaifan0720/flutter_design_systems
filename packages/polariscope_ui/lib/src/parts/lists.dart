@@ -59,12 +59,17 @@ class PolariscopeListTile extends StatelessWidget {
     Widget body(Set<WidgetState> states) {
       final off = !enabled;
       final printed = selected && !off;
+      // Keyboard focus: the row's box takes the tint plate's colour, as a
+      // focused item on a plate does; a printed row keeps its print over it.
+      final tint = focusedIn(states) && !off
+          ? polariscopeTintedFace(ground, opticsOf(context), 1)
+          : null;
       final ink = off ? c.inkFaint : (printed ? c.onKey : c.ink);
       final soft = printed ? c.onKey.withValues(alpha: 0.78) : c.inkSoft;
       final sub = subtitle;
       final end = trailing;
-      final row = Relief(
-        ground: printed ? c.key : ground,
+      Widget row = Relief(
+        ground: printed ? c.key : (tint ?? ground),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: sub == null ? 52 : 64),
           child: Padding(
@@ -118,8 +123,26 @@ class PolariscopeListTile extends StatelessWidget {
           ),
         ),
       );
-      if (!printed) return row;
-      return PrintedFace(radius: 12, child: row);
+      if (printed) row = PrintedFace(radius: 12, child: row);
+      if (tint == null) return row;
+      // The tint keeps inside the row as a print does, clear of the rims of
+      // a list group round it.
+      return Stack(
+        children: [
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.all(3),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: tint,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+              ),
+            ),
+          ),
+          row,
+        ],
+      );
     }
 
     final tap = onTap;
@@ -210,7 +233,17 @@ class _RenderTileRow extends RenderBox
     ?_value,
   ];
 
-  bool _isUnder(double width) => _value != null && width < _under;
+  /// A value no wider than this (a chevron, an icon) keeps to the row's end
+  /// on any row; only words go under the title.
+  static const double _kMark = 48;
+
+  bool _isMark(RenderBox value) =>
+      value.getMaxIntrinsicWidth(double.infinity) <= _kMark;
+
+  bool _isUnder(double width) {
+    final value = _value;
+    return value != null && width < _under && !_isMark(value);
+  }
 
   double _leadExtent(double Function(RenderBox) width) {
     final lead = _lead;
@@ -219,12 +252,16 @@ class _RenderTileRow extends RenderBox
 
   @override
   double computeMinIntrinsicWidth(double height) {
-    final value = _value;
-    return _leadExtent((b) => b.getMinIntrinsicWidth(height)) +
-        math.max(
-          _main.getMinIntrinsicWidth(height),
-          value?.getMinIntrinsicWidth(height) ?? 0,
-        );
+    final lead = _leadExtent((b) => b.getMinIntrinsicWidth(height));
+    final main = _main.getMinIntrinsicWidth(height);
+    final value = _value?.getMinIntrinsicWidth(height);
+    if (value == null) return lead + main;
+    if (_isMark(_value!)) return lead + main + _sideGap + value;
+    // Under [under] the value goes under the words; from there on it stands
+    // beside them, in at most two fifths of the row.
+    final stacked = lead + math.max(main, value);
+    if (stacked < under) return stacked;
+    return math.max(lead + main + _sideGap + value, value / 0.4);
   }
 
   @override
@@ -295,18 +332,46 @@ class _RenderTileRow extends RenderBox
   Size _dry(RenderBox child, BoxConstraints constraints) =>
       child.getDryLayout(constraints);
 
+  // Asked at an unbounded width, a row stands at its widest.
+  double _finite(double width) =>
+      width.isFinite ? width : getMaxIntrinsicWidth(double.infinity);
+
   @override
   double computeMinIntrinsicHeight(double width) =>
-      _height(_sizes(width, _dry));
+      _height(_sizes(_finite(width), _dry));
 
   @override
   double computeMaxIntrinsicHeight(double width) =>
-      _height(_sizes(width, _dry));
+      _height(_sizes(_finite(width), _dry));
 
   @override
   Size computeDryLayout(BoxConstraints constraints) {
     final width = _width(constraints);
     return constraints.constrain(Size(width, _height(_sizes(width, _dry))));
+  }
+
+  // The words' top in a row [height] tall.
+  double _mainTop(
+    ({Size lead, Size main, Size value, bool isUnder}) s,
+    double height,
+  ) => s.isUnder
+      ? (height - (s.main.height + _underGap + s.value.height)) / 2
+      : (height - s.main.height) / 2;
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    final width = _width(constraints);
+    final s = _sizes(width, _dry);
+    final main = _main.getDryBaseline(
+      BoxConstraints.tightFor(width: s.main.width),
+      baseline,
+    );
+    if (main == null) return null;
+    final height = constraints.constrain(Size(width, _height(s))).height;
+    return main + _mainTop(s, height);
   }
 
   @override
@@ -339,12 +404,11 @@ class _RenderTileRow extends RenderBox
     final body = lead == null ? 0.0 : s.lead.width + _leadGap;
     final value = _value;
     if (s.isUnder && value != null) {
-      final words = s.main.height + _underGap + s.value.height;
-      final top = (size.height - words) / 2;
+      final top = _mainTop(s, size.height);
       place(_main, body, top);
       place(value, body, top + s.main.height + _underGap);
     } else {
-      place(_main, body, (size.height - s.main.height) / 2);
+      place(_main, body, _mainTop(s, size.height));
       if (value != null) {
         place(
           value,
