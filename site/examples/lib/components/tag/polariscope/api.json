@@ -1,0 +1,9 @@
+{
+  "widget": "PolariscopeTag",
+  "parameters": {
+    "label": "The tag's words.",
+    "tone": "A dot of status ink before the words: neutral shows none.",
+    "icon": "A glyph before the words.",
+    "onDeleted": "Shows a remove key; called when it is pressed."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "widget": "PolariscopeBadge",
+  "parameters": {
+    "label": "The count or word; null shows a dot.",
+    "child": "What the badge sits on, at its top end corner.",
+    "tone": "The ink: danger by default, or neutral, info, success or warning.",
+    "semanticLabel": "What the badge says to a screen reader."
+  }
+}

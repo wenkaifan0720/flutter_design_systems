@@ -1,0 +1,8 @@
+{
+  "widget": "PolariscopeRefreshIndicator",
+  "parameters": {
+    "onRefresh": "Called when a pull past the mark is let go; the disc spins until it completes.",
+    "child": "The scrollable to pull.",
+    "refreshLabel": "What a screen reader calls the refresh action."
+  }
+}

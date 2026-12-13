@@ -1,0 +1,11 @@
+{
+  "widget": "showPolariscopeSideSheet",
+  "parameters": {
+    "context": "A context under the app's navigator.",
+    "builder": "Builds the sheet's content.",
+    "title": "The sheet's heading, with a close key beside it.",
+    "footer": "Keys at the foot of the sheet.",
+    "edge": "The edge it slides from: the end of the reading direction by default.",
+    "width": "The sheet's width."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "widget": "PolariscopeSegmented",
+  "parameters": {
+    "options": "The choices: each a `PolariscopeToggleOption` with a value and a label.",
+    "value": "The chosen value.",
+    "onChanged": "Receives the chosen value; null turns it off.",
+    "expanded": "Whether the segments share the whole width.",
+    "semanticLabel": "Names the group for a screen reader."
+  },
+  "keyboardNote": "The chosen segment is printed, and the print slides to the next choice."
+}

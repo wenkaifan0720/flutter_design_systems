@@ -1,0 +1,7 @@
+{
+  "widget": "PolariscopeDivider",
+  "parameters": {
+    "indent": "Space before the rule.",
+    "endIndent": "Space after the rule."
+  }
+}

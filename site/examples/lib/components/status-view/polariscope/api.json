@@ -1,0 +1,11 @@
+{
+  "widget": "PolariscopeStatusView",
+  "parameters": {
+    "tone": "The ink of the glyph: info, success, warning or danger.",
+    "title": "What happened, in a few words.",
+    "message": "What to do about it.",
+    "actions": "Keys under the message.",
+    "icon": "A glyph in the moulded disc; null: the tone's own.",
+    "compact": "A smaller disc and heading, for a panel."
+  }
+}

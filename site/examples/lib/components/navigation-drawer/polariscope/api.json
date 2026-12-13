@@ -1,0 +1,12 @@
+{
+  "widget": "PolariscopeNavigationRail",
+  "parameters": {
+    "extended": "True: the rail as a sidebar, with labels beside the glyphs.",
+    "destinations": "The places, each a glyph and a label.",
+    "selectedIndex": "The place shown.",
+    "onDestinationSelected": "Receives the chosen place's index.",
+    "header": "Above the places: the app's name.",
+    "footer": "At the foot of the sidebar."
+  },
+  "keyboardNote": "Polariscope's drawer is its rail extended: `PolariscopeScaffold` shows it from 1024 px wide."
+}

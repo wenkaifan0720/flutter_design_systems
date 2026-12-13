@@ -1,0 +1,11 @@
+{
+  "widget": "PolariscopeBanner",
+  "parameters": {
+    "message": "What the banner says.",
+    "title": "A heading over the message.",
+    "tone": "The glyph's ink: info, success, warning or danger.",
+    "icon": "A glyph in place of the tone's own.",
+    "actions": "Keys under the message.",
+    "onDismiss": "Shows a close key; called when it is pressed."
+  }
+}

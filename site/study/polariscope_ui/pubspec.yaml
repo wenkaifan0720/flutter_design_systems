@@ -1,0 +1,19 @@
+name: stint_polariscope
+description: The Stint team planner, built with polariscope_ui.
+publish_to: none
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+resolution: workspace
+dependencies:
+  flutter:
+    sdk: flutter
+  polariscope_ui: ^0.1.0
+  ui_core: ^3.5.0
+  stint_core:
+    path: ../stint_core
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

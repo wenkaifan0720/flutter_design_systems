@@ -1,0 +1,10 @@
+{
+  "widget": "PolariscopeStatusView",
+  "parameters": {
+    "title": "What happened, in a few words.",
+    "message": "What to do about it.",
+    "icon": "A glyph in the moulded disc; null: the tone's own.",
+    "actions": "Keys under the message.",
+    "compact": "A smaller disc and heading, for a panel."
+  }
+}
