@@ -34,7 +34,9 @@ abstract final class PolariscopeMaterial {
   /// Floats the program takes: 26 vec4 uniform declarations.
   static const int uniformFloats = 26 * 4;
 
-  static final ValueNotifier<bool> _ready = ValueNotifier<bool>(false);
+  // Lives as long as the app: a listenable of its own, not a ChangeNotifier
+  // (which leak tracking would count as never disposed).
+  static final _Ready _ready = _Ready();
 
   /// True once the program and the table are loaded; parts listen to it so the
   /// material appears in the first frame after loading.
@@ -70,7 +72,7 @@ abstract final class PolariscopeMaterial {
   static Future<ui.Image> _upload() {
     final done = Completer<ui.Image>();
     ui.decodeImageFromPixels(
-      PolariscopeColors.instance.rgba(),
+      MichelLevyTable.instance.rgba(),
       kPolariscopeLutWidth,
       kPolariscopeLutRows,
       ui.PixelFormat.rgba8888,
@@ -154,3 +156,25 @@ abstract final class PolariscopePaint {
 ///
 /// See [PolariscopeMaterial.warmUp].
 Future<void> warmUpPolariscope() => PolariscopeMaterial.warmUp();
+
+class _Ready implements ValueListenable<bool> {
+  final List<VoidCallback> _listeners = [];
+  bool _value = false;
+
+  @override
+  bool get value => _value;
+
+  set value(bool v) {
+    if (v == _value) return;
+    _value = v;
+    for (final l in List<VoidCallback>.of(_listeners)) {
+      l();
+    }
+  }
+
+  @override
+  void addListener(VoidCallback listener) => _listeners.add(listener);
+
+  @override
+  void removeListener(VoidCallback listener) => _listeners.remove(listener);
+}

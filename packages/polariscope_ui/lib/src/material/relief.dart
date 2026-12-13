@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// Labels and icons on a Polariscope part sit on relieved plastic: round
@@ -67,36 +68,157 @@ class ReliefText extends StatelessWidget {
   Widget build(BuildContext context) {
     final ground = Relief.maybeOf(context);
     final base = DefaultTextStyle.of(context);
-    final s = base.style.merge(style);
-    Text text(TextStyle st) => Text(
+    final fill = Text(
       data,
-      style: st,
-      textAlign: textAlign ?? base.textAlign,
-      maxLines: maxLines ?? base.maxLines,
-      overflow: overflow ?? base.overflow,
-      softWrap: softWrap ?? base.softWrap,
+      style: style,
+      textAlign: textAlign,
+      maxLines: maxLines,
+      overflow: overflow,
+      softWrap: softWrap,
     );
-    final fill = text(s);
     if (ground == null) return fill;
-    return Stack(
-      alignment: AlignmentDirectional.topStart,
-      children: [
-        for (final (w, a) in Relief.halo)
-          Positioned.fill(
-            child: ExcludeSemantics(
-              child: text(
-                s.copyWith(
-                  foreground: Paint()
-                    ..style = PaintingStyle.stroke
-                    ..strokeWidth = w
-                    ..strokeJoin = StrokeJoin.round
-                    ..color = ground.withValues(alpha: a),
-                ),
+    var s = base.style.merge(style);
+    if (MediaQuery.boldTextOf(context)) {
+      s = s.merge(const TextStyle(fontWeight: FontWeight.bold));
+    }
+    return _Halo(
+      text: TextSpan(text: data, style: s),
+      ground: ground,
+      textAlign: textAlign ?? base.textAlign ?? TextAlign.start,
+      textDirection: Directionality.of(context),
+      maxLines: maxLines ?? base.maxLines,
+      ellipsis: (overflow ?? base.overflow) == TextOverflow.ellipsis,
+      textScaler: MediaQuery.textScalerOf(context),
+      textWidthBasis: base.textWidthBasis,
+      textHeightBehavior:
+          base.textHeightBehavior ?? DefaultTextHeightBehavior.maybeOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+      child: fill,
+    );
+  }
+}
+
+/// Paints [Relief.halo] of [text] behind its [Text]: one render object that
+/// lays its strokes out to the text's own box, so the halo follows every
+/// line break and ellipsis of the text above it.
+class _Halo extends SingleChildRenderObjectWidget {
+  const _Halo({
+    required this.text,
+    required this.ground,
+    required this.textAlign,
+    required this.textDirection,
+    required this.maxLines,
+    required this.ellipsis,
+    required this.textScaler,
+    required this.textWidthBasis,
+    required this.textHeightBehavior,
+    required this.locale,
+    required Widget super.child,
+  });
+
+  final TextSpan text;
+  final Color ground;
+  final TextAlign textAlign;
+  final TextDirection textDirection;
+  final int? maxLines;
+  final bool ellipsis;
+  final TextScaler textScaler;
+  final TextWidthBasis textWidthBasis;
+  final TextHeightBehavior? textHeightBehavior;
+  final Locale? locale;
+
+  @override
+  _RenderHalo createRenderObject(BuildContext context) =>
+      _RenderHalo()..configure(this);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderHalo renderObject) =>
+      renderObject.configure(this);
+}
+
+class _RenderHalo extends RenderProxyBox {
+  _Halo? _config;
+  List<TextPainter> _painters = const [];
+  double? _laidAt;
+
+  void configure(_Halo w) {
+    final old = _config;
+    _config = w;
+    if (old != null &&
+        old.text == w.text &&
+        old.ground == w.ground &&
+        old.textAlign == w.textAlign &&
+        old.textDirection == w.textDirection &&
+        old.maxLines == w.maxLines &&
+        old.ellipsis == w.ellipsis &&
+        old.textScaler == w.textScaler &&
+        old.textWidthBasis == w.textWidthBasis &&
+        old.textHeightBehavior == w.textHeightBehavior &&
+        old.locale == w.locale) {
+      return;
+    }
+    _clear();
+    markNeedsPaint();
+  }
+
+  void _clear() {
+    for (final p in _painters) {
+      p.dispose();
+    }
+    _painters = const [];
+    _laidAt = null;
+  }
+
+  void _layout(double width) {
+    final w = _config!;
+    if (_painters.isEmpty) {
+      final style = w.text.style ?? const TextStyle();
+      _painters = [
+        for (final (stroke, alpha) in Relief.halo)
+          TextPainter(
+            text: TextSpan(
+              text: w.text.text,
+              style: style.copyWith(
+                color: null,
+                foreground: Paint()
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = stroke
+                  ..strokeJoin = StrokeJoin.round
+                  ..color = w.ground.withValues(alpha: alpha),
               ),
             ),
+            textAlign: w.textAlign,
+            textDirection: w.textDirection,
+            maxLines: w.maxLines,
+            ellipsis: w.ellipsis ? '\u2026' : null,
+            textScaler: w.textScaler,
+            textWidthBasis: w.textWidthBasis,
+            textHeightBehavior: w.textHeightBehavior,
+            locale: w.locale,
           ),
-        fill,
-      ],
-    );
+      ];
+    }
+    if (_laidAt == width) return;
+    for (final p in _painters) {
+      p.layout(minWidth: width, maxWidth: width + 0.01);
+    }
+    _laidAt = width;
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (child != null && _config != null) {
+      _layout(size.width);
+      for (final p in _painters) {
+        p.paint(context.canvas, offset);
+      }
+    }
+    super.paint(context, offset);
+  }
+
+  @override
+  void dispose() {
+    _clear();
+    super.dispose();
   }
 }

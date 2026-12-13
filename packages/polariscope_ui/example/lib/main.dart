@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
+import 'sheets/gate.dart';
 import 'sheets/parts.dart';
 import 'sheets/selection.dart';
 import 'stint/today.dart';
@@ -60,6 +61,8 @@ class _GalleryState extends State<Gallery> {
     home: Builder(
       builder: (context) => _sheet == 'today'
           ? const StintToday()
+          : _sheet == 'gate'
+          ? const GateSheet()
           : Column(
               children: [
                 Padding(

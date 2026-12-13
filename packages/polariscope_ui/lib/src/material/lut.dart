@@ -18,11 +18,11 @@ const int kPolariscopeLutRows = 8;
 /// sin²(πG/λ); the colour is that spectrum through the CIE 1931 observer (a
 /// multi-lobe Gaussian fit), in linear sRGB, normalised to the lamp's white.
 /// The lamp is a 6504 K black body.
-class PolariscopeColors {
-  PolariscopeColors._(this._linear);
+class MichelLevyTable {
+  MichelLevyTable._(this._linear);
 
   /// The table, computed once.
-  static final PolariscopeColors instance = PolariscopeColors._(_build());
+  static final MichelLevyTable instance = MichelLevyTable._(_build());
 
   final Float32List _linear;
 

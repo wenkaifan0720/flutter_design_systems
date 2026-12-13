@@ -337,9 +337,8 @@ class PolariscopePageRoute<T> extends PageRoute<T> {
     Widget child,
   ) {
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return child;
-    final curve = CurvedAnimation(
-      parent: animation,
-      curve: const Cubic(0.2, 0.7, 0.25, 1),
+    final curve = animation.drive(
+      CurveTween(curve: const Cubic(0.2, 0.7, 0.25, 1)),
     );
     return FadeTransition(
       opacity: curve,
