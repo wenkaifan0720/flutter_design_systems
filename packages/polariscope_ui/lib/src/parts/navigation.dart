@@ -457,9 +457,11 @@ class _RailColumn extends StatelessWidget {
                   child: head,
                 ),
               ),
-            if (action != null) ...[action!, const SizedBox(height: 12)],
-            Flexible(child: SingleChildScrollView(child: plate)),
-            const Spacer(),
+            if (action != null) ...[
+              wide ? action! : Center(child: action),
+              const SizedBox(height: 12),
+            ],
+            Expanded(child: SingleChildScrollView(child: plate)),
             ?footer,
           ],
         ),
@@ -817,7 +819,7 @@ class _Underlined extends StatelessWidget {
 ///
 /// {@category Navigation}
 class PolariscopePagination extends StatelessWidget {
-  /// Page [page] (from 1) of [count].
+  /// Page [page] (from 0) of [count]; it reads from 1.
   const PolariscopePagination({
     super.key,
     required this.page,
@@ -826,7 +828,7 @@ class PolariscopePagination extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The current page, from 1.
+  /// The current page, from 0.
   final int page;
 
   /// How many pages there are.
@@ -863,7 +865,7 @@ class PolariscopePagination extends StatelessWidget {
           );
         }
         final label = Text(
-          '${details.item.first}',
+          '${details.item.first + 1}',
           style: theme.textTheme.label.copyWith(
             color: off ? c.inkFaint : (on ? c.onKey : c.ink),
             fontFeatures: const [FontFeature.tabularFigures()],
@@ -884,6 +886,8 @@ class PolariscopePagination extends StatelessWidget {
             child: Relief(
               ground: on ? c.key : groundOf(context),
               child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: relieved(label, label.style!),
@@ -956,87 +960,101 @@ class PolariscopeStepProgress extends StatelessWidget {
     final c = theme.colors;
     final n = steps.length;
     final l = RawWidgetsLocalizations.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < n; i++) ...[
-          Expanded(
-            child: Semantics(
-              label: steps[i],
-              value: i < current
-                  ? 'done'
-                  : i == current
-                  ? 'current step'
-                  : null,
-              hint: l.tabLabel(tabIndex: i + 1, tabCount: n),
-              excludeSemantics: true,
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: i == 0
-                            ? const SizedBox.shrink()
-                            : _Link(done: i <= current),
-                      ),
-                      SizedBox.square(
-                        dimension: 28,
-                        child: Moulding(
-                          mould: Mould(
-                            ground: groundOf(context),
-                            radius: 14,
-                            pins: [
-                              if (i == current)
-                                const MouldPin(Offset(14, 14), 4.5),
-                            ],
-                            print: i < current
-                                ? MouldPrint(color: c.key, inset: 2, radius: 12)
-                                : null,
-                          ),
-                          pressed: false,
-                          hover: false,
-                          child: Center(
-                            child: i < current
-                                ? PolariscopeIcon(
-                                    PolariscopeIcons.check,
-                                    size: 15,
-                                    color: c.onKey,
-                                  )
-                                : i == current
-                                ? null
-                                : ReliefText(
-                                    '${i + 1}',
-                                    style: theme.textTheme.caption.copyWith(
-                                      color: c.inkSoft,
-                                    ),
-                                  ),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: i == n - 1
-                            ? const SizedBox.shrink()
-                            : _Link(done: i < current),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  ReliefText(
-                    steps[i],
-                    style: theme.textTheme.small.copyWith(
-                      color: i <= current ? c.ink : c.inkSoft,
-                      fontVariations: [
-                        FontVariation.weight(i == current ? 620 : 500),
-                      ],
-                    ),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                  ),
-                ],
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    Widget disc(int i) => Moulding(
+      mould: Mould(
+        ground: groundOf(context),
+        radius: 14,
+        pins: [if (i == current) const MouldPin(Offset(14, 14), 4.5)],
+        print: i < current
+            ? MouldPrint(color: c.key, inset: 2, radius: 12)
+            : null,
+      ),
+      pressed: false,
+      hover: false,
+      child: Center(
+        child: i < current
+            ? PolariscopeIcon(PolariscopeIcons.check, size: 15, color: c.onKey)
+            : i == current
+            ? null
+            : ReliefText(
+                '${i + 1}',
+                style: theme.textTheme.caption.copyWith(color: c.inkSoft),
               ),
+      ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(
+          child: SizedBox(
+            height: 28,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final w = constraints.maxWidth;
+                // Each disc stands over the middle of its step's column.
+                double x(int i) {
+                  final a = (i + 0.5) * w / n;
+                  return rtl ? w - a : a;
+                }
+
+                return Stack(
+                  children: [
+                    for (var i = 0; i + 1 < n; i++)
+                      Positioned(
+                        left: (rtl ? x(i + 1) : x(i)) + 19,
+                        width: math.max(0, (x(i + 1) - x(i)).abs() - 38),
+                        top: 10,
+                        height: 8,
+                        child: _Link(done: i < current),
+                      ),
+                    for (var i = 0; i < n; i++)
+                      Positioned(
+                        left: x(i) - 14,
+                        top: 0,
+                        width: 28,
+                        height: 28,
+                        child: disc(i),
+                      ),
+                  ],
+                );
+              },
             ),
           ),
-        ],
+        ),
+        const SizedBox(height: 6),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < n; i++)
+              Expanded(
+                child: Semantics(
+                  label: steps[i],
+                  value: i < current
+                      ? 'done'
+                      : i == current
+                      ? 'current step'
+                      : null,
+                  hint: l.tabLabel(tabIndex: i + 1, tabCount: n),
+                  excludeSemantics: true,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: ReliefText(
+                      steps[i],
+                      style: theme.textTheme.small.copyWith(
+                        color: i <= current ? c.ink : c.inkSoft,
+                        fontVariations: [
+                          FontVariation.weight(i == current ? 620 : 500),
+                        ],
+                      ),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }
@@ -1051,20 +1069,14 @@ class _Link extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = PolariscopeTheme.of(context).colors;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: SizedBox(
-        height: 8,
-        child: Moulding(
-          mould: Mould(
-            ground: groundOf(context),
-            radius: 4,
-            print: done ? MouldPrint(color: c.key, inset: 2, radius: 2) : null,
-          ),
-          pressed: false,
-          hover: false,
-        ),
+    return Moulding(
+      mould: Mould(
+        ground: groundOf(context),
+        radius: 4,
+        print: done ? MouldPrint(color: c.key, inset: 2, radius: 2) : null,
       ),
+      pressed: false,
+      hover: false,
     );
   }
 }
