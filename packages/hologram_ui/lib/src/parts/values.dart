@@ -334,8 +334,16 @@ class HologramRating extends StatelessWidget {
               final star = _star(at.deflate(1));
               final farY = at.top;
               final emitterY = at.bottom;
-              // The unlit star: its outline, faint.
-              pen.line(canvas, star, rim, width: 1.25, strength: 0.7);
+              // The unlit star: its outline, faint; under a finger the
+              // light gathers on it at the touch, before the value moves.
+              pen.line(
+                canvas,
+                star,
+                held ? gold : rim,
+                width: held ? 1.5 : 1.25,
+                strength: held ? 1 : 0.7,
+                hot: held,
+              );
               final f = item.fill.clamp(0.0, 1.0);
               if (f > 0) {
                 canvas.save();

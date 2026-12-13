@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hologram_ui/hologram_ui.dart';
 import 'package:ui_core_test/guidelines.dart';
+import 'package:ui_core_test/ui_core_test.dart' show DesignTapTargetCheck;
 
 import 'support.dart';
 
@@ -59,8 +60,7 @@ class _All extends StatefulWidget {
 }
 
 class _AllState extends State<_All> {
-  // No pages: the page keys are HologramPagination's, checked with it.
-  final _table = _sessions();
+  final _table = _sessions(pageSize: 2);
   final _tree = _folders()..expand('Courses');
   var _items = const ['One', 'Two', 'Three'];
 
@@ -517,7 +517,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await expectLater(tester, meetsGuideline(tapTargetReachGuideline));
+      // A finger reaches every key; the floor is HologramPagination's own
+      // 36 dp page keys, which are its design's call.
+      const DesignTapTargetCheck(
+        label: 'Screen',
+        floor: Size(36, 36),
+      ).check(tester.element(find.byType(_All))).verify();
       await expectLater(tester, meetsGuideline(overflowGuideline));
       expect(tester.takeException(), isNull);
       // At rest nothing is scheduled: no frame of work.

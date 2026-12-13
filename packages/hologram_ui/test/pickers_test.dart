@@ -125,6 +125,35 @@ void main() {
   setUpAll(loadSora);
 
   group('range slider', () {
+    testWidgets('a touch lights the nearer knob at once', (tester) async {
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 300,
+            child: HologramRangeSlider(
+              values: const HologramRangeValues(0.2, 0.8),
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      final track = tester.getRect(find.byType(HologramRangeSlider));
+      final finger = await tester.startGesture(
+        Offset(track.left + track.width * 0.75, track.center.dy),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(
+        _showing(tester, HologramSurfaceKind.knob, WidgetState.pressed),
+        hasLength(1),
+      );
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(
+        _showing(tester, HologramSurfaceKind.knob, WidgetState.pressed),
+        isEmpty,
+      );
+    });
+
     testWidgets('the keys step the knob they hold; the knobs never cross', (
       tester,
     ) async {
@@ -313,6 +342,32 @@ void main() {
   });
 
   group('wheel', () {
+    testWidgets('a touch lights the band at once', (tester) async {
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 120,
+            child: HologramWheelPicker(
+              columns: [
+                HologramWheelColumn(itemCount: 12, itemLabel: (i) => '$i'),
+              ],
+              selection: const [3],
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      final wheel = tester.getCenter(find.byType(HologramWheelPicker));
+      final finger = await tester.startGesture(wheel);
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(
+        _showing(tester, HologramSurfaceKind.segment, WidgetState.pressed),
+        hasLength(1),
+      );
+      await finger.up();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('Down steps the column the keys hold, lit', (tester) async {
       List<int>? got;
       await tester.pumpWidget(
@@ -589,3 +644,12 @@ void main() {
     });
   }
 }
+
+// The surfaces of [kind] showing [state].
+Iterable<HologramSurface> _showing(
+  WidgetTester tester,
+  HologramSurfaceKind kind,
+  WidgetState state,
+) => tester
+    .widgetList<HologramSurface>(find.byType(HologramSurface))
+    .where((s) => s.kind == kind && s.states.contains(state));
