@@ -193,6 +193,9 @@ class _SegmentedState<T> extends State<PolariscopeSegmented<T>> {
         }
 
         final ground = enabled ? groundOf(context) : c.annealed;
+        final visual = Directionality.of(context) == TextDirection.rtl
+            ? n - 1 - index
+            : index;
         return _FocusWithin(
           builder: (context, keyboard) => SizedBox(
             width: w,
@@ -202,7 +205,15 @@ class _SegmentedState<T> extends State<PolariscopeSegmented<T>> {
                 ground: ground,
                 radius: radius,
                 annealed: !enabled,
-                grooves: [for (var i = 1; i < math.min(n, 5); i++) i / n],
+                // No groove beside the selected segment: the selection
+                // stands on its own, as a segmented control's does.
+                grooves: [
+                  for (var i = 1; i < math.min(n, 5); i++)
+                    if (!(index >= 0 &&
+                        enabled &&
+                        (i == visual || i == visual + 1)))
+                      i / n,
+                ],
               ),
               focused: keyboard && _focused != null,
               focusBox: _focused == null ? null : at(_focused!),
@@ -512,7 +523,11 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
         builder: (context, constraints) {
           final w = constraints.maxWidth;
           final iw = (w - 2 * pad) / n;
-          const h = 66.0;
+          // Taller as the labels grow with the text.
+          final size = theme.textTheme.caption.fontSize ?? 12;
+          final h =
+              66.0 +
+              (MediaQuery.textScalerOf(context).scale(size) - size) * 1.4;
           Rect at(int i) {
             final rtl = Directionality.of(context) == TextDirection.rtl;
             final x = pad + (rtl ? (n - 1 - i) : i) * iw;
@@ -583,18 +598,23 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
                                         child: widget.destinations[i].icon,
                                       ),
                                       const SizedBox(height: 3),
-                                      ReliefText(
-                                        widget.destinations[i].label,
-                                        style: theme.textTheme.caption.copyWith(
-                                          color: ink,
-                                          fontVariations: [
-                                            FontVariation.weight(
-                                              on ? 620 : 520,
-                                            ),
-                                          ],
+                                      // A label wider than its place shrinks to fit
+                                      // it rather than lose its end.
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: ReliefText(
+                                          widget.destinations[i].label,
+                                          style: theme.textTheme.caption
+                                              .copyWith(
+                                                color: ink,
+                                                fontVariations: [
+                                                  FontVariation.weight(
+                                                    on ? 620 : 520,
+                                                  ),
+                                                ],
+                                              ),
+                                          maxLines: 1,
                                         ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ],
                                   );

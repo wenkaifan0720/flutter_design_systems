@@ -5,7 +5,7 @@ stress along every edge, and rings round every touch that relax as it lifts. Nig
 field. Labels stay solid on annealed plastic under any load, and nothing draws a frame at rest.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_light.webp" width="72.7%" alt="Polariscope on a 1024 × 768 desktop by day: Stint's Today beside a sidebar of places, a running timer, a printed Stop key, the week's hours as bars and today's plan on clear plates whose edges glow in amber and blue.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_light.webp" width="72.7%" alt="Polariscope on a 1024 × 768 desktop by day: Stint's Today beside its navigation sidebar: a running timer, a printed Stop button, the week's hours as bars and today's plan on clear plates whose edges glow in amber and blue.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_light.webp" width="25.2%" alt="Polariscope on a 375 × 812 phone by day: the running timer and the week's bars above today's plan, with a navigation bar at the foot.">
 </p>
 <p>

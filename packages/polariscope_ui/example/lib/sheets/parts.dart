@@ -61,6 +61,7 @@ class _PartsSheetState extends State<PartsSheet> {
             Wrap(
               spacing: 10,
               runSpacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 PolariscopeButton.primary(
                   icon: const PolariscopeIcon(PolariscopeIcons.play),
@@ -80,6 +81,7 @@ class _PartsSheetState extends State<PartsSheet> {
             Wrap(
               spacing: 10,
               runSpacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 PolariscopeButton.primary(
                   isDestructiveAction: true,
@@ -342,7 +344,7 @@ class _PartsSheetState extends State<PartsSheet> {
                     ),
                     onTap: () {},
                   ),
-                  const PolariscopeDivider(indent: 50),
+                  const PolariscopeDivider(indent: 50, endIndent: 16),
                   PolariscopeListTile(
                     leading: const PolariscopeIcon(PolariscopeIcons.book),
                     title: const Text('Field guide'),
@@ -353,7 +355,7 @@ class _PartsSheetState extends State<PartsSheet> {
                     selected: true,
                     onTap: () {},
                   ),
-                  const PolariscopeDivider(indent: 50),
+                  const PolariscopeDivider(indent: 50, endIndent: 16),
                   const PolariscopeListTile(
                     leading: PolariscopeIcon(PolariscopeIcons.archive),
                     title: Text('Atlas'),

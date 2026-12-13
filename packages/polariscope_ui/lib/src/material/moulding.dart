@@ -13,7 +13,7 @@ const double kPolariscopePress = 1.0;
 
 /// A touch on a plate (a card, a list's rows): lighter, so the rings stay
 /// round the finger on a large part.
-const double kPolariscopePlatePress = 0.7;
+const double kPolariscopePlatePress = 0.5;
 
 /// See [kPolariscopePress].
 const double kPolariscopeHover = 0.15;

@@ -124,14 +124,17 @@ class PolariscopeListTile extends StatelessWidget {
 /// {@category Containers}
 class PolariscopeDivider extends StatelessWidget {
   /// A line [indent] in from the start.
-  const PolariscopeDivider({super.key, this.indent = 0});
+  const PolariscopeDivider({super.key, this.indent = 0, this.endIndent = 0});
 
   /// How far in from the start it begins.
   final double indent;
 
+  /// How far in from the end it stops.
+  final double endIndent;
+
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsetsDirectional.only(start: indent),
+    padding: EdgeInsetsDirectional.only(start: indent, end: endIndent),
     child: SizedBox(
       height: 1,
       width: double.infinity,
@@ -141,8 +144,8 @@ class PolariscopeDivider extends StatelessWidget {
 }
 
 /// A progress bar: a thin strip of plastic, the done part printed in the key
-/// ink with a pin at its head. With no [value] the pin sweeps along (still,
-/// with Reduce Motion).
+/// ink. With no [value] a short length sweeps along (still, with Reduce
+/// Motion).
 ///
 /// {@category Feedback}
 class PolariscopeProgressBar extends StatefulWidget {
@@ -229,7 +232,6 @@ class _ProgressBarState extends State<PolariscopeProgressBar>
                   ground: groundOf(context),
                   radius: h / 2,
                   residual: 0.8,
-                  pins: [MouldPin(Offset(x(head), h / 2), 4)],
                 ),
                 hover: false,
                 enabled: false,
@@ -261,12 +263,10 @@ class _BarPainter extends CustomPainter {
     final y = size.height / 2;
     final a = from < to ? from : to;
     final b = from < to ? to : from;
-    canvas
-      ..drawRRect(
-        RRect.fromLTRBR(a + 3, y - 1.5, b, y + 1.5, const Radius.circular(1.5)),
-        Paint()..color = color,
-      )
-      ..drawCircle(Offset(to, y), 4, Paint()..color = color);
+    canvas.drawRRect(
+      RRect.fromLTRBR(a + 3, y - 1.5, b, y + 1.5, const Radius.circular(1.5)),
+      Paint()..color = color,
+    );
   }
 
   @override

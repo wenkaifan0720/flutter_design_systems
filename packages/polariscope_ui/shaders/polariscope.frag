@@ -333,11 +333,12 @@ void main() {
   if (uPrint.z > 0.0) {
     // A face printed in ink on the plastic. The ink is thin: the stress
     // under it shows through as the other field would show it, dark rings
-    // on a light print and light rings on a dark one, at half strength.
+    // on a light print and light rings on a dark one, at a third of its
+    // strength, so the print stays solid under a press.
     float dp = sdBox(p - uPrint.xy, uPrint.zw, uPrintC.a);
     float onPrint = (1.0 - smoothstep(-0.5, 0.5, dp * px)) * plastic;
     vec3 k = pow(uPrintC.rgb, vec3(2.2));
-    vec3 L = 0.5 * f * df;
+    vec3 L = 0.35 * f * df;
     vec3 inked = dot(k, vec3(0.2126, 0.7152, 0.0722)) > 0.18 ? k * (1.0 - L) : 1.0 - (1.0 - k) * (1.0 - L);
     col = mix(col, inked, onPrint);
   }

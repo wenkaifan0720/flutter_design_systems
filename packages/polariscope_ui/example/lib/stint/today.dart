@@ -63,12 +63,18 @@ class _StintTodayState extends State<StintToday> {
           const SizedBox(height: 2),
           Text('Open studio · Since 08:18', style: t.textTheme.small),
           const SizedBox(height: 6),
-          Text(
-            '01:42:09',
-            style: t.textTheme.display.copyWith(
-              fontSize: 42,
-              height: 1.1,
-              letterSpacing: -1.2,
+          // The clock keeps to one line; at large text it shrinks to the
+          // card rather than break.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              '01:42:09',
+              style: t.textTheme.display.copyWith(
+                fontSize: 42,
+                height: 1.1,
+                letterSpacing: -1.2,
+              ),
             ),
           ),
         ],
@@ -76,25 +82,32 @@ class _StintTodayState extends State<StintToday> {
     );
   }
 
-  Widget _actions() => Row(
-    children: [
-      Expanded(
-        child: PolariscopeButton.primary(
-          icon: const PolariscopeIcon(PolariscopeIcons.stop),
-          onPressed: () {},
-          child: const Text('Stop'),
-        ),
-      ),
-      const SizedBox(width: 10),
-      Expanded(
-        child: PolariscopeButton(
-          icon: const PolariscopeIcon(PolariscopeIcons.repeat),
-          onPressed: () {},
-          child: const Text('Switch task'),
-        ),
-      ),
-    ],
-  );
+  Widget _actions(BuildContext context) {
+    final stop = PolariscopeButton.primary(
+      icon: const PolariscopeIcon(PolariscopeIcons.stop),
+      onPressed: () {},
+      child: const Text('Stop'),
+    );
+    final change = PolariscopeButton(
+      icon: const PolariscopeIcon(PolariscopeIcons.repeat),
+      onPressed: () {},
+      child: const Text('Switch task'),
+    );
+    // Side by side; one over the other when large text would cut a label.
+    if (MediaQuery.textScalerOf(context).scale(10) > 15) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [stop, const SizedBox(height: 10), change],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: stop),
+        const SizedBox(width: 10),
+        Expanded(child: change),
+      ],
+    );
+  }
 
   Widget _stats(BuildContext context) => const Row(
     children: [
@@ -138,7 +151,7 @@ class _StintTodayState extends State<StintToday> {
           child: Column(
             children: [
               for (final (i, task) in tasks.indexed) ...[
-                if (i > 0) const PolariscopeDivider(indent: 62),
+                if (i > 0) const PolariscopeDivider(indent: 62, endIndent: 16),
                 PolariscopeListTile(
                   leading: PolariscopeCheckbox(
                     value: _done.contains(i),
@@ -184,39 +197,54 @@ class _StintTodayState extends State<StintToday> {
     },
   );
 
+  // The page runs on under the navigation bar, which floats over it.
   Widget _phone(BuildContext context) => SafeArea(
+    bottom: false,
     child: Column(
       children: [
         _appBar(context),
         Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _greeting(context),
-                const SizedBox(height: 18),
-                _timer(context),
-                const SizedBox(height: 12),
-                _actions(),
-                const SizedBox(height: 12),
-                _stats(context),
-                const SizedBox(height: 12),
-                const _Week(),
-                const SizedBox(height: 18),
-                _plan(context),
-              ],
-            ),
+          child: Stack(
+            children: [
+              Positioned.fill(child: _phoneList(context)),
+              PositionedDirectional(
+                start: 0,
+                end: 0,
+                bottom: 0,
+                child: PolariscopeNavigationBar(
+                  destinations: _destinations,
+                  selectedIndex: _nav,
+                  onDestinationSelected: (i) => setState(() => _nav = i),
+                ),
+              ),
+            ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-          child: PolariscopeNavigationBar(
-            destinations: _destinations,
-            selectedIndex: _nav,
-            onDestinationSelected: (i) => setState(() => _nav = i),
-          ),
-        ),
+      ],
+    ),
+  );
+
+  Widget _phoneList(BuildContext context) => SingleChildScrollView(
+    padding: EdgeInsets.fromLTRB(
+      20,
+      4,
+      20,
+      MediaQuery.paddingOf(context).bottom + 120,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _greeting(context),
+        const SizedBox(height: 18),
+        _timer(context),
+        const SizedBox(height: 12),
+        _actions(context),
+        const SizedBox(height: 12),
+        _stats(context),
+        const SizedBox(height: 12),
+        const _Week(),
+        const SizedBox(height: 18),
+        _plan(context),
       ],
     ),
   );
@@ -229,13 +257,21 @@ class _StintTodayState extends State<StintToday> {
         SizedBox(
           width: 240,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 0, 16),
+            padding: const EdgeInsets.fromLTRB(16, 8, 0, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // As tall as the page's own bar, so the two titles line up.
                 Padding(
                   padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-                  child: Text('Stint', style: t.textTheme.title),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 40),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      heightFactor: 1,
+                      child: Text('Stint', style: t.textTheme.title),
+                    ),
+                  ),
                 ),
                 PolariscopeCard(
                   padding: const EdgeInsets.all(6),
@@ -279,7 +315,7 @@ class _StintTodayState extends State<StintToday> {
                               children: [
                                 _timer(context),
                                 const SizedBox(height: 12),
-                                _actions(),
+                                _actions(context),
                                 const SizedBox(height: 20),
                                 _plan(context),
                               ],
@@ -381,36 +417,45 @@ class _Week extends StatelessWidget {
             children: [
               Text('This week', style: t.textTheme.heading),
               const SizedBox(height: 14),
+              // The bars keep their height; the day labels under them grow
+              // with the text and shrink only to their column's width.
               SizedBox(
-                height: 120,
+                height: 90,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    for (final (i, h) in _hours.indexed)
+                    for (final h in _hours)
                       Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Container(
-                              width: 14,
-                              height: h <= 0 ? 3 : 90 * h / 4.4,
-                              decoration: BoxDecoration(
-                                color: h <= 0 ? t.colors.rule : t.colors.key,
-                                borderRadius: BorderRadius.circular(7),
-                              ),
+                        child: Center(
+                          child: Container(
+                            width: 14,
+                            height: h <= 0 ? 3 : 90 * h / 4.4,
+                            decoration: BoxDecoration(
+                              color: h <= 0 ? t.colors.rule : t.colors.key,
+                              borderRadius: BorderRadius.circular(7),
                             ),
-                            const SizedBox(height: 8),
-                            Text(
-                              _days[i],
-                              style: t.textTheme.caption.copyWith(
-                                color: i == 4 ? t.colors.ink : t.colors.inkSoft,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                   ],
                 ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  for (final (i, day) in _days.indexed)
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          day,
+                          style: t.textTheme.caption.copyWith(
+                            color: i == 4 ? t.colors.ink : t.colors.inkSoft,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ],
           ),
