@@ -17,6 +17,7 @@ export 'src/material/program.dart' show HologramProgram, warmUpHologram;
 export 'src/material/surface.dart' show HologramSurface, RenderHologramSurface;
 export 'src/parts/actions.dart';
 export 'src/parts/button.dart';
+export 'src/parts/charts.dart';
 export 'src/parts/choices.dart';
 export 'src/parts/collections.dart';
 export 'src/parts/commands.dart';

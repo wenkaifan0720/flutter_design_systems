@@ -2,6 +2,8 @@ import 'package:hologram_ui/hologram_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart' show RawMenuEntry;
 
+import 'stage_b.dart';
+
 /// One part alone at fixed points, for the first-touch measurements
 /// (`#/parts/<name>`): the first at page y 185, a second at y 487.
 class PartStage extends StatefulWidget {
@@ -257,6 +259,8 @@ class _PartStageState extends State<PartStage> {
         kids
           ..add(_wide(185, const HologramProgress(value: 0.6)))
           ..add(_wide(487, const HologramProgress()));
+      default:
+        kids.addAll(rowBStage(p));
     }
     return Stack(children: kids);
   }
