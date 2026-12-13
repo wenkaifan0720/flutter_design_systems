@@ -876,13 +876,18 @@ class PolariscopePagination extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
+    // A page key hugs its number: tabular figures about 0.62 em each, 10 px
+    // either side, 40 at least.
+    final em = MediaQuery.textScalerOf(context)
+        .scale(theme.textTheme.label.fontSize ?? 14);
+    final key = math.max(40.0, 20 + '$count'.length * 0.62 * em);
     return LayoutBuilder(
       builder: (context, constraints) => RawPagination(
         page: page,
         count: count,
         onChanged: onChanged,
         semanticLabel: semanticLabel,
-        window: _windowFor(constraints.maxWidth),
+        window: _windowFor(constraints.maxWidth, key),
         itemBuilder: (context, details) {
           final on = details.current;
           final off = disabledIn(details.states);
@@ -968,11 +973,11 @@ class PolariscopePagination extends StatelessWidget {
     );
   }
 
-  /// The widest window whose keys fit in [width] on one row: a key and its
-  /// gap take about 46 px; the arrows, both ends and their gaps take 7.
-  static RawPageWindow _windowFor(double width) {
+  /// The widest window whose keys, [key] wide, fit in [width] on one row:
+  /// the arrows, both ends, the folds and their gaps take 7 keys' room.
+  static RawPageWindow _windowFor(double width, double key) {
     if (!width.isFinite) return const RawPageWindow();
-    final slots = ((width + _kPageGap) / 46).floor();
+    final slots = ((width + _kPageGap) / (key + _kPageGap)).floor();
     return RawPageWindow(
       siblings: ((slots - 7) ~/ 2).clamp(0, 1),
       boundaries: slots >= 7 ? 1 : 0,

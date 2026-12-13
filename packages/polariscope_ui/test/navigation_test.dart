@@ -160,6 +160,30 @@ void main() {
     expect(page, 3);
   });
 
+  testWidgets('pagination fits its row at any text size', (tester) async {
+    for (final width in const [320.0, 390.0, 600.0]) {
+      for (final scale in const [1.0, 1.5, 2.0]) {
+        await tester.pumpWidget(
+          host(
+            Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: width,
+                child: PolariscopePagination(
+                  page: 47,
+                  count: 120,
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+            textScale: scale,
+          ),
+        );
+        expect(tester.takeException(), isNull, reason: '$width at $scale');
+      }
+    }
+  });
+
   testWidgets('a menu bar opens its menu and runs an item', (tester) async {
     _size(tester, const Size(1280, 800));
     var made = 0;
