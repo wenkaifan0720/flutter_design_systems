@@ -1,0 +1,2155 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../material/light.dart';
+import '../material/surface.dart';
+import '../theme/colors.dart';
+import '../theme/theme.dart';
+import 'light_paint.dart';
+
+/// How a chart takes touches and clicks: a tap that picks, a drag that
+/// scrubs, or neither (a chart in a list that scrolls, on a card that
+/// opens).
+///
+/// {@category Data display}
+typedef HologramChartInteraction = RawChartInteraction;
+
+/// How a chart writes its values: a prefix, a suffix, the decimals.
+///
+/// {@category Data display}
+typedef HologramChartValueFormat = RawChartValueFormat;
+
+/// A point of a chart, by its series and its place in it.
+///
+/// {@category Data display}
+typedef HologramChartPoint = RawChartPointRef;
+
+/// Which way a [HologramStat]'s figure moved.
+///
+/// {@category Data display}
+typedef HologramStatTrend = RawStatTrend;
+
+/// One series of a chart: its name and its values, one for each label (a
+/// null value is a gap).
+///
+/// {@category Data display}
+@immutable
+class HologramChartSeries {
+  /// A series named [label] of [values].
+  const HologramChartSeries(this.label, this.values, {this.color});
+
+  /// Its name, in the legend and the readout.
+  final String label;
+
+  /// Its values, in the labels' order; null, a gap.
+  final List<double?> values;
+
+  /// Its light; the theme's series colours in turn when null.
+  final Color? color;
+}
+
+/// One series of a [HologramScatterChart]: its name and its points.
+///
+/// {@category Data display}
+@immutable
+class HologramScatterSeries {
+  /// A series named [label] of [points].
+  const HologramScatterSeries(this.label, this.points, {this.color});
+
+  /// Its name, in the legend and the readout.
+  final String label;
+
+  /// Its points: an x and a y each.
+  final List<(double x, double y)> points;
+
+  /// Its light; the theme's series colours in turn when null.
+  final Color? color;
+}
+
+/// One share of a [HologramDonutChart].
+///
+/// {@category Data display}
+@immutable
+class HologramChartSlice {
+  /// A share named [label] of [value].
+  const HologramChartSlice(this.label, this.value, {this.color});
+
+  /// Its name.
+  final String label;
+
+  /// Its size; the chart draws it as a share of the total.
+  final double value;
+
+  /// Its light; the theme's series colours in turn when null.
+  final Color? color;
+}
+
+// The axis words: the caption in figures of one width.
+TextStyle _axisStyle(HologramThemeData theme, RawStyleOf look) {
+  final base = theme.textTheme.caption.merge(look.textStyle);
+  return base.copyWith(
+    color: look.foregroundColor ?? theme.colors.inkMuted,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+}
+
+Size _measure(BuildContext context, String text, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final size = painter.size;
+  painter.dispose();
+  return size;
+}
+
+Widget _words(
+  String text,
+  TextStyle style, {
+  TextAlign align = TextAlign.center,
+}) => Text(
+  text,
+  style: style,
+  maxLines: 1,
+  softWrap: false,
+  overflow: TextOverflow.visible,
+  textAlign: align,
+);
+
+/// A light swatch: a short line of a series' light, as the legend shows
+/// it.
+class _Swatch extends StatelessWidget {
+  const _Swatch(this.color);
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 16,
+    height: 10,
+    child: HologramLightPaint(
+      painter: (canvas, rect, pen) => pen.line(
+        canvas,
+        Path()
+          ..moveTo(rect.left + 2, rect.center.dy)
+          ..lineTo(rect.right - 2, rect.center.dy),
+        color,
+        width: 2.5,
+      ),
+    ),
+  );
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend(this.entries, this.style);
+
+  final List<(String label, Color color)> entries;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: math.max(16, 1.4 * MediaQuery.textScalerOf(context).scale(12)),
+    runSpacing: 6,
+    children: [
+      for (final (label, color) in entries)
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _Swatch(color),
+            const SizedBox(width: 6),
+            Flexible(child: Text(label, style: style)),
+          ],
+        ),
+    ],
+  );
+}
+
+/// The picked point's words on a small raised pane of light over the plot.
+class _Readout extends StatelessWidget {
+  const _Readout(this.title, this.lines);
+
+  final String title;
+  final List<(String label, Color? color)> lines;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = HologramTheme.of(context);
+    final t = theme.textTheme;
+    final c = theme.colors;
+    return IgnorePointer(
+      child: HologramSurface(
+        kind: HologramSurfaceKind.float,
+        radius: 8,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (title.isNotEmpty)
+                Text(title, style: t.labelSmall.copyWith(color: c.ink)),
+              for (final (label, color) in lines)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (color != null) ...[
+                      _Swatch(color),
+                      const SizedBox(width: 4),
+                    ],
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: t.caption.copyWith(
+                          color: c.ink,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum _Mark { line, area, bar, scatter }
+
+// The light of a bar or a cell: the indicator's, in [color], lit while
+// picked; the keyboard's pick locks the emitter on (the focus beam).
+HologramLight _barLight(
+  HologramThemeData theme,
+  Color color, {
+  bool picked = false,
+  bool keyboard = false,
+  double radius = 3,
+  double strength = 1,
+}) {
+  final light = HologramLight.of(
+    HologramSurfaceKind.indicator,
+    {
+      if (picked) ...{WidgetState.hovered, WidgetState.selected},
+      if (picked && keyboard) WidgetState.focused,
+    },
+    colors: theme.colors,
+    effects: theme.effects,
+    radius: radius,
+  );
+  final core = hologramCoreOf(color, night: theme.isNight);
+  if (strength >= 1) return light.copyWith(light: color, core: core);
+  return light.copyWith(
+    light: color,
+    core: core,
+    fill: light.fill * strength,
+    ink: light.ink * strength,
+    edge: light.edge * (0.45 + 0.55 * strength),
+    bloom: light.bloom * strength,
+  );
+}
+
+// An empty heatmap cell: the track's light, fainter than any step.
+HologramLight _emptyCell(HologramThemeData theme, Color color) {
+  final track = HologramLight.of(
+    HologramSurfaceKind.track,
+    const {},
+    colors: theme.colors,
+    effects: theme.effects,
+    radius: 3,
+  );
+  return track.copyWith(
+    light: color,
+    core: hologramCoreOf(color, night: theme.isNight),
+    fill: track.fill * 0.45,
+    ink: track.ink * 0.45,
+    edge: track.edge * 0.8,
+  );
+}
+
+class _Plot extends StatelessWidget {
+  const _Plot({
+    required this.mark,
+    required this.series,
+    required this.colors,
+    required this.semanticLabel,
+    required this.height,
+    this.labels,
+    this.horizontal = false,
+    this.interaction = RawChartInteraction.tapAndDrag,
+    this.valueFormat,
+    this.formatX,
+    this.semanticSummary,
+    this.emptyLabel,
+    this.onActivePointChanged,
+    this.focusNode,
+    this.autofocus = false,
+    this.style,
+  });
+
+  final _Mark mark;
+  final List<RawChartSeries> series;
+  final List<Color?> colors;
+  final String semanticLabel;
+  final double height;
+  final List<String>? labels;
+  final bool horizontal;
+  final RawChartInteraction interaction;
+  final RawChartValueFormat? valueFormat;
+  final String Function(double value)? formatX;
+  final String? semanticSummary;
+  final String? emptyLabel;
+  final ValueChanged<RawChartPointRef?>? onActivePointChanged;
+  final FocusNode? focusNode;
+  final bool autofocus;
+  final RawStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = HologramTheme.of(context);
+    final c = theme.colors;
+    final l = RawWidgetsLocalizations.of(context);
+    final look = RawStyleOf([style], const {});
+    final axis = _axisStyle(theme, look);
+    final defaults = hologramSeriesColors(c);
+    final inks = [
+      for (var i = 0; i < series.length; i++)
+        colors[i] ?? defaults[i % defaults.length],
+    ];
+    String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
+    final direction = Directionality.of(context);
+
+    if (series.every((s) => s.points.every((p) => p.y == null))) {
+      final words = emptyLabel ?? l.noResultsLabel;
+      return Semantics(
+        container: true,
+        label: [semanticLabel, words].join(l.listSeparator),
+        child: ExcludeSemantics(
+          child: SizedBox(
+            height: height,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: HologramLightPaint(
+                    painter: (canvas, rect, pen) => pen.emitter(
+                      canvas,
+                      Offset(rect.left, rect.bottom - 18),
+                      Offset(rect.right, rect.bottom - 18),
+                      c.light,
+                    ),
+                  ),
+                ),
+                Center(child: Text(words, style: axis)),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final names = labels;
+    final count = names?.length ?? 0;
+    final line = _measure(context, '0', axis).height;
+    // Bars as rows: their names stand in a column at the reading start,
+    // seven ems at most whatever the text size.
+    final nameWidth = horizontal && names != null
+        ? math.min(
+            7 * MediaQuery.textScalerOf(context).scale(axis.fontSize ?? 12),
+            names.fold<double>(
+              0,
+              (w, s) => math.max(w, _measure(context, s, axis).width),
+            ),
+          )
+        : 0.0;
+    final padding = horizontal
+        ? EdgeInsetsDirectional.only(
+            start: nameWidth + 10,
+            top: 6,
+            end: 14,
+            bottom: line + 10,
+          )
+        : EdgeInsetsDirectional.only(
+            top: line / 2 + 6,
+            end: 10,
+            bottom: line + 12,
+          );
+    // Bars as rows grow to keep every name: a row is never thinner than its
+    // words.
+    final tall = horizontal && names != null
+        ? math.max(height, count * (line + 8) + 6 + line + 10)
+        : height;
+
+    final chart = RawChart(
+      semanticLabel: semanticLabel,
+      semanticSummary: semanticSummary,
+      series: series,
+      xAxis: mark == _Mark.bar ? RawChartXAxis.band : RawChartXAxis.linear,
+      categories: mark == _Mark.bar ? names : null,
+      direction: horizontal ? Axis.vertical : Axis.horizontal,
+      picking: mark == _Mark.scatter
+          ? RawChartPicking.nearest
+          : RawChartPicking.alongX,
+      yIncludesZero: mark != _Mark.scatter,
+      interaction: interaction,
+      formatX: names == null
+          ? formatX
+          : (x) {
+              final i = x.round();
+              return i >= 0 && i < count ? names[i] : '';
+            },
+      valueFormat: valueFormat,
+      tickCount: 4,
+      yLabelGutter: horizontal
+          ? null
+          : (ticks) =>
+                RawScaleTick.widestLabel(
+                  ticks,
+                  style: axis,
+                  textScaler: MediaQuery.textScalerOf(context),
+                  textDirection: direction,
+                ) +
+                10,
+      padding: padding,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      onActivePointChanged: onActivePointChanged,
+      motion: theme.motion.travel,
+      builder: (context, d) => _body(context, d, theme, axis, inks, written),
+    );
+
+    return RawChartBounds(
+      plotHeight: tall,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Flexible(
+            child: SizedBox(height: tall, child: chart),
+          ),
+          if (series.length > 1) ...[
+            const SizedBox(height: 10),
+            _Legend([
+              for (final (i, s) in series.indexed) (s.label, inks[i]),
+            ], axis),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _body(
+    BuildContext context,
+    RawChartDetails d,
+    HologramThemeData theme,
+    TextStyle axis,
+    List<Color> inks,
+    String Function(double) written,
+  ) {
+    final c = theme.colors;
+    final l = RawWidgetsLocalizations.of(context);
+    final rtl = d.textDirection == TextDirection.rtl;
+    final plot = d.plotArea;
+    final focused = d.states.contains(WidgetState.focused);
+    // The keys' place before their first arrow is the first reading.
+    final active =
+        d.active ??
+        (focused && d.series.isNotEmpty && d.series.first.points.isNotEmpty
+            ? const RawChartPointRef(0, 0)
+            : null);
+    final keyboard = focused && d.activeBy == null;
+    final zero = d.y.map(0.0.clamp(d.y.min, d.y.max));
+    final names = labels;
+    final count = names?.length ?? 0;
+    bool picked(int si, int i) =>
+        active != null &&
+        active.index == i &&
+        (active.series == si || mark == _Mark.line || mark == _Mark.area);
+
+    final children = <Widget>[];
+    final stubs = <(Rect, Color)>[];
+
+    // Bars: each a column of the indicator's light, risen from the axis (a
+    // negative one hangs from it, projected downward).
+    if (mark == _Mark.bar) {
+      final band = d.x as RawBandScale;
+      final n = d.series.length;
+      const gap = 3.0;
+      final room = band.bandwidth.abs() * 0.74;
+      final each = ((room - gap * (n - 1)) / n).clamp(2.0, 30.0);
+      final group = each * n + gap * (n - 1);
+      for (final (si, s) in d.series.indexed) {
+        for (final (i, p) in s.points.indexed) {
+          final v = p.y;
+          if (v == null) continue;
+          final slot = rtl && !horizontal ? n - 1 - si : si;
+          final at = d.x.map(p.x) - group / 2 + slot * (each + gap);
+          final end = d.y.map(v);
+          final length = (end - zero).abs();
+          if (length < 2) {
+            // Nothing: a 2 px stub on the axis in the series' light.
+            stubs.add((
+              horizontal
+                  ? Rect.fromLTWH(rtl ? zero - 2 : zero, at, 2, each)
+                  : Rect.fromLTWH(at, zero - 2, each, 2),
+              inks[si],
+            ));
+            continue;
+          }
+          final negative = v < 0;
+          final Rect rect;
+          if (horizontal) {
+            final from = math.min(end, zero);
+            rect = Rect.fromLTWH(from, at, length, each);
+          } else {
+            rect = Rect.fromLTWH(at, math.min(end, zero), each, length);
+          }
+          final lit = picked(si, i);
+          children.add(
+            Positioned.fromRect(
+              rect: rect,
+              child: HologramSurface(
+                light: _barLight(
+                  theme,
+                  inks[si],
+                  picked: lit,
+                  keyboard: keyboard,
+                  radius: math.min(3, each / 2),
+                ),
+                buildDown: !horizontal && negative,
+              ),
+            ),
+          );
+        }
+      }
+    }
+
+    void paint(Canvas canvas, Rect rect, HologramPen pen) {
+      final o = rect.topLeft;
+      final p = plot.shift(o);
+      final z = zero + o.dy;
+      final zx = zero + o.dx;
+      final rule = Paint()
+        ..color = c.rule.withValues(alpha: c.rule.a * 0.55)
+        ..strokeWidth = 1;
+      // The scale's rules, faint; the axis an emitter line.
+      for (final tick in d.yTicks) {
+        if ((tick.position - zero).abs() < 0.5) continue;
+        if (horizontal) {
+          final x = tick.position + o.dx;
+          canvas.drawLine(Offset(x, p.top), Offset(x, p.bottom), rule);
+        } else {
+          final y = (tick.position + o.dy).roundToDouble() + 0.5;
+          canvas.drawLine(Offset(p.left, y), Offset(p.right, y), rule);
+        }
+      }
+      if (horizontal) {
+        pen.emitter(
+          canvas,
+          Offset(zx, p.top),
+          Offset(zx, p.bottom),
+          c.light,
+          lit: focused,
+        );
+      } else {
+        pen.emitter(
+          canvas,
+          Offset(p.left, z),
+          Offset(p.right, z),
+          c.light,
+          lit: focused,
+        );
+      }
+      for (final (r, color) in stubs) {
+        canvas.drawRect(r.shift(o), Paint()..color = color);
+      }
+      if (mark == _Mark.bar) return;
+
+      final cursor = active != null && mark != _Mark.scatter
+          ? d.positionOf(active)
+          : null;
+      if (cursor != null) {
+        // The picked reading's beam, down to the emitter.
+        pen.line(
+          canvas,
+          Path()
+            ..moveTo(cursor.dx + o.dx, p.top)
+            ..lineTo(cursor.dx + o.dx, z),
+          c.light,
+          width: 1,
+          strength: 0.38,
+          cap: StrokeCap.butt,
+        );
+      }
+      final spaced =
+          d.series.isEmpty ||
+          d.series.first.points.length < 2 ||
+          plot.width / (d.series.first.points.length - 1) >= 14;
+      for (final (si, s) in d.series.indexed) {
+        final ink = inks[si];
+        final runs = <List<Offset>>[];
+        var run = <Offset>[];
+        for (final pt in s.points) {
+          if (pt.y == null) {
+            if (run.isNotEmpty) runs.add(run);
+            run = <Offset>[];
+            continue;
+          }
+          run.add(Offset(d.x.map(pt.x), d.y.map(pt.y!)) + o);
+        }
+        if (run.isNotEmpty) runs.add(run);
+        if (mark == _Mark.area) {
+          for (final r in runs) {
+            if (r.length < 2) continue;
+            final shape = Path()..moveTo(r.first.dx, z);
+            for (final q in r) {
+              shape.lineTo(q.dx, q.dy);
+            }
+            shape
+              ..lineTo(r.last.dx, z)
+              ..close();
+            final top = r.fold<double>(z, (t, q) => math.min(t, q.dy));
+            pen.plane(
+              canvas,
+              shape,
+              ink,
+              emitterY: z,
+              farY: math.min(top, z - 1),
+              fill: theme.isNight ? 0.16 : 0.62,
+            );
+          }
+        }
+        if (mark != _Mark.scatter) {
+          for (final r in runs) {
+            if (r.length < 2) continue;
+            final path = Path()..moveTo(r.first.dx, r.first.dy);
+            for (final q in r.skip(1)) {
+              path.lineTo(q.dx, q.dy);
+            }
+            pen.line(canvas, path, ink);
+          }
+        }
+        for (final (i, pt) in s.points.indexed) {
+          final y = pt.y;
+          if (y == null) continue;
+          final at = Offset(d.x.map(pt.x), d.y.map(y)) + o;
+          final hot = picked(si, i);
+          final lone =
+              (i == 0 || s.points[i - 1].y == null) &&
+              (i == s.points.length - 1 || s.points[i + 1].y == null);
+          if (hot || mark == _Mark.scatter || spaced || lone) {
+            pen.dot(
+              canvas,
+              at,
+              ink,
+              radius: mark == _Mark.scatter ? 3.5 : 2.6,
+              hot: hot,
+            );
+          }
+        }
+      }
+    }
+
+    children.insert(
+      0,
+      Positioned.fill(child: HologramLightPaint(painter: paint)),
+    );
+
+    Widget at(
+      double left,
+      double top,
+      double width,
+      double height,
+      Widget child,
+    ) => Positioned(
+      left: left,
+      top: top,
+      width: width,
+      height: height,
+      child: child,
+    );
+    final lineH = _measure(context, '0', axis).height;
+    // The value scale's figures, every second or third where they would
+    // touch.
+    if (horizontal) {
+      final widths = [
+        for (final t in d.yTicks) _measure(context, t.label, axis).width,
+      ];
+      final step = RawScaleTick.labelStep([
+        for (final (i, t) in d.yTicks.indexed)
+          (t.position - widths[i] / 2, t.position + widths[i] / 2),
+      ], gap: 8);
+      for (var i = 0; i < d.yTicks.length; i += step) {
+        final t = d.yTicks[i];
+        final w = widths[i] + 2;
+        children.add(
+          at(
+            (t.position - w / 2).clamp(0.0, math.max(0.0, d.size.width - w)),
+            plot.bottom + 6,
+            w,
+            lineH,
+            _words(t.label, axis),
+          ),
+        );
+      }
+      if (names != null) {
+        final step = (d.x as RawBandScale).step.abs();
+        final every = math.max(1, ((lineH + 2) / math.max(1, step)).ceil());
+        final room = math.max(
+          0.0,
+          (rtl ? d.size.width - plot.right : plot.left) - 10,
+        );
+        for (var i = 0; i < count; i += every) {
+          children.add(
+            at(
+              rtl ? plot.right + 10 : 0,
+              d.x.map(i.toDouble()) - lineH / 2,
+              room,
+              lineH,
+              _words(names[i], axis, align: TextAlign.end),
+            ),
+          );
+        }
+      }
+    } else {
+      final gutter = math.max(
+        0.0,
+        (rtl ? d.size.width - plot.right : plot.left) - 10,
+      );
+      final gap = d.yTicks.length < 2
+          ? double.infinity
+          : (d.yTicks[1].position - d.yTicks[0].position).abs();
+      final every = math.max(1, (lineH / gap).ceil());
+      for (var i = 0; i < d.yTicks.length; i += every) {
+        final t = d.yTicks[i];
+        children.add(
+          at(
+            rtl ? plot.right + 10 : 0,
+            t.position - lineH / 2,
+            gutter,
+            lineH,
+            _words(t.label, axis, align: TextAlign.end),
+          ),
+        );
+      }
+      final entries = names != null
+          ? [for (var i = 0; i < count; i++) (names[i], d.x.map(i.toDouble()))]
+          : [for (final t in d.xTicks) (t.label, t.position)];
+      final widths = [
+        for (final e in entries) _measure(context, e.$1, axis).width + 2,
+      ];
+      final lefts = [
+        for (final (i, e) in entries.indexed)
+          (e.$2 - widths[i] / 2)
+              .clamp(0.0, math.max(0.0, d.size.width - widths[i]))
+              .toDouble(),
+      ];
+      final step = RawScaleTick.labelStep([
+        for (final (i, left) in lefts.indexed) (left, left + widths[i]),
+      ], gap: 8);
+      for (var i = 0; i < entries.length; i += step) {
+        children.add(
+          at(
+            lefts[i],
+            plot.bottom + 8,
+            widths[i],
+            lineH,
+            _words(entries[i].$1, axis),
+          ),
+        );
+      }
+    }
+
+    // The picked reading on a pane at the far side of the plot from it.
+    final where =
+        d.activePosition ?? (active == null ? null : d.positionOf(active));
+    if (active != null && where != null) {
+      final String title;
+      final List<(String, Color?)> lines;
+      if (mark == _Mark.scatter) {
+        final p = d.series[active.series].points[active.index];
+        title = d.series[active.series].label;
+        lines = [
+          (
+            [
+              formatX?.call(p.x) ?? l.formatDecimal(p.x),
+              written(p.y ?? 0),
+            ].join(l.listSeparator),
+            null,
+          ),
+        ];
+      } else {
+        final one = d.series.length == 1;
+        title = names != null && active.index < count
+            ? names[active.index]
+            : '';
+        lines = [
+          for (final (si, s) in d.series.indexed)
+            if (active.index < s.points.length &&
+                s.points[active.index].y != null &&
+                (mark != _Mark.bar || one || si == active.series))
+              (
+                one
+                    ? written(s.points[active.index].y!)
+                    : '${s.label} ${written(s.points[active.index].y!)}',
+                one ? null : inks[si],
+              ),
+        ];
+      }
+      if (lines.isNotEmpty || title.isNotEmpty) {
+        final onLeft = where.dx < plot.center.dx;
+        children.add(
+          Positioned(
+            top: plot.top,
+            left: onLeft ? null : plot.left + 6,
+            right: onLeft ? d.size.width - plot.right + 6 : null,
+            child: _Readout(title, lines),
+          ),
+        );
+      }
+    }
+    return Stack(clipBehavior: Clip.none, children: children);
+  }
+}
+
+abstract class _SeriesChart extends StatelessWidget {
+  const _SeriesChart({
+    super.key,
+    required this.labels,
+    required this.series,
+    required this.semanticLabel,
+    this.height = 200,
+    this.valueFormat,
+    this.semanticSummary,
+    this.interaction = HologramChartInteraction.tapAndDrag,
+    this.emptyLabel,
+    this.onActivePointChanged,
+    this.focusNode,
+    this.autofocus = false,
+    this.style,
+  });
+
+  /// The labels along the foot, one for each value.
+  final List<String> labels;
+
+  /// The series; with more than one, a legend stands under the plot.
+  final List<HologramChartSeries> series;
+
+  /// What it shows, said first by a screen reader ("Hours by day").
+  final String semanticLabel;
+
+  /// Its height, the labels included.
+  final double height;
+
+  /// How its values are written, with their unit; the reader's numbers
+  /// alone when null.
+  final HologramChartValueFormat? valueFormat;
+
+  /// The data in a sentence for a screen reader, in place of its own.
+  final String? semanticSummary;
+
+  /// What touches and clicks do: [HologramChartInteraction.tapOnly] in a
+  /// list that scrolls, [HologramChartInteraction.hoverOnly] on a card that
+  /// opens.
+  final HologramChartInteraction interaction;
+
+  /// What the plot says with nothing to show; "No results" in the reader's
+  /// language when null.
+  final String? emptyLabel;
+
+  /// Called when the picked point changes; null, none.
+  final ValueChanged<HologramChartPoint?>? onActivePointChanged;
+
+  /// Its focus, to move it from outside.
+  final FocusNode? focusNode;
+
+  /// Whether it takes the focus when it first shows.
+  final bool autofocus;
+
+  /// Its style: `foregroundColor` (the scale's words) and `textStyle`.
+  final RawStyle? style;
+
+  _Mark get _mark;
+
+  bool get _horizontal => false;
+
+  @override
+  Widget build(BuildContext context) => _Plot(
+    mark: _mark,
+    labels: labels,
+    horizontal: _horizontal,
+    series: [
+      for (final s in series)
+        RawChartSeries(
+          label: s.label,
+          points: [
+            for (final (i, v) in s.values.take(labels.length).indexed)
+              RawChartPoint(i.toDouble(), v),
+          ],
+        ),
+    ],
+    colors: [for (final s in series) s.color],
+    semanticLabel: semanticLabel,
+    semanticSummary: semanticSummary,
+    height: height,
+    valueFormat: valueFormat,
+    interaction: interaction,
+    emptyLabel: emptyLabel,
+    onActivePointChanged: onActivePointChanged,
+    focusNode: focusNode,
+    autofocus: autofocus,
+    style: style,
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(IntProperty('series', series.length))
+      ..add(DoubleProperty('height', height, defaultValue: 200));
+  }
+}
+
+/// A line chart: each series a line of light across the plot, a dot of
+/// light at each point while they are spaced apart, the axis an emitter
+/// line under them. A pointer, a finger or the arrow keys pick a reading:
+/// its dot burns hot, a faint beam drops from it to the axis, and its
+/// values show on a small raised pane.
+///
+/// ```dart
+/// HologramLineChart(semanticLabel: 'Hours by week', labels: const ['W1', 'W2', 'W3'], series: const [HologramChartSeries('Hours', [31, 36, 28])])
+/// ```
+///
+/// {@category Data display}
+class HologramLineChart extends _SeriesChart {
+  /// A line chart of [series] over [labels].
+  const HologramLineChart({
+    super.key,
+    required super.labels,
+    required super.series,
+    required super.semanticLabel,
+    super.height,
+    super.valueFormat,
+    super.semanticSummary,
+    super.interaction,
+    super.emptyLabel,
+    super.onActivePointChanged,
+    super.focusNode,
+    super.autofocus,
+    super.style,
+  });
+
+  @override
+  _Mark get _mark => _Mark.line;
+}
+
+/// An area chart: a [HologramLineChart] with a plane of light under each
+/// line, rising from the axis as every surface rises from its emitter and
+/// crossed by the scan raster.
+///
+/// ```dart
+/// HologramAreaChart(semanticLabel: 'Visits by day', labels: const ['Mon', 'Tue', 'Wed'], series: const [HologramChartSeries('Visits', [40, 65, 52])])
+/// ```
+///
+/// {@category Data display}
+class HologramAreaChart extends _SeriesChart {
+  /// An area chart of [series] over [labels].
+  const HologramAreaChart({
+    super.key,
+    required super.labels,
+    required super.series,
+    required super.semanticLabel,
+    super.height,
+    super.valueFormat,
+    super.semanticSummary,
+    super.interaction,
+    super.emptyLabel,
+    super.onActivePointChanged,
+    super.focusNode,
+    super.autofocus,
+    super.style,
+  });
+
+  @override
+  _Mark get _mark => _Mark.area;
+}
+
+/// A bar chart: each value a column of light projected up from the axis,
+/// its four corners alike; a negative one hangs from the axis. A zero is a
+/// 2 px stub on the axis, a missing value nothing. The picked bar lights as
+/// a hovered control does and, picked by the keys, its emitter locks on
+/// under it. [horizontal] lays the bars as rows, their names at the reading
+/// start.
+///
+/// ```dart
+/// HologramBarChart(semanticLabel: 'Hours by day', labels: const ['Mon', 'Tue', 'Wed'], series: const [HologramChartSeries('Hours', [4, 6.5, 0])])
+/// ```
+///
+/// {@category Data display}
+class HologramBarChart extends _SeriesChart {
+  /// A bar chart of [series] over [labels].
+  const HologramBarChart({
+    super.key,
+    required super.labels,
+    required super.series,
+    required super.semanticLabel,
+    this.horizontal = false,
+    super.height,
+    super.valueFormat,
+    super.semanticSummary,
+    super.interaction,
+    super.emptyLabel,
+    super.onActivePointChanged,
+    super.focusNode,
+    super.autofocus,
+    super.style,
+  });
+
+  /// Whether the bars lie as rows, the values running across from the
+  /// reading start: for long names, or many of them.
+  final bool horizontal;
+
+  @override
+  _Mark get _mark => _Mark.bar;
+
+  @override
+  bool get _horizontal => horizontal;
+}
+
+/// A scatter chart: each point a dot of light in its series' colour, both
+/// scales from the data. A pointer picks the nearest point; the arrow keys
+/// walk them.
+///
+/// ```dart
+/// HologramScatterChart(semanticLabel: 'Hours by tasks', series: const [HologramScatterSeries('Days', [(2, 1.5), (5, 4.2), (9, 6.8)])])
+/// ```
+///
+/// {@category Data display}
+class HologramScatterChart extends StatelessWidget {
+  /// A scatter chart of [series].
+  const HologramScatterChart({
+    super.key,
+    required this.series,
+    required this.semanticLabel,
+    this.height = 200,
+    this.valueFormat,
+    this.formatX,
+    this.semanticSummary,
+    this.interaction = HologramChartInteraction.tapAndDrag,
+    this.emptyLabel,
+    this.onActivePointChanged,
+    this.focusNode,
+    this.autofocus = false,
+    this.style,
+  });
+
+  /// The series; with more than one, a legend stands under the plot.
+  final List<HologramScatterSeries> series;
+
+  /// What it shows, said first by a screen reader.
+  final String semanticLabel;
+
+  /// Its height, the labels included.
+  final double height;
+
+  /// How its y values are written, with their unit.
+  final HologramChartValueFormat? valueFormat;
+
+  /// How its x values are written; the reader's numbers when null.
+  final String Function(double x)? formatX;
+
+  /// The data in a sentence for a screen reader, in place of its own.
+  final String? semanticSummary;
+
+  /// What touches and clicks do.
+  final HologramChartInteraction interaction;
+
+  /// What the plot says with nothing to show.
+  final String? emptyLabel;
+
+  /// Called when the picked point changes; null, none.
+  final ValueChanged<HologramChartPoint?>? onActivePointChanged;
+
+  /// Its focus, to move it from outside.
+  final FocusNode? focusNode;
+
+  /// Whether it takes the focus when it first shows.
+  final bool autofocus;
+
+  /// Its style: `foregroundColor` (the scale's words) and `textStyle`.
+  final RawStyle? style;
+
+  @override
+  Widget build(BuildContext context) => _Plot(
+    mark: _Mark.scatter,
+    series: [
+      for (final s in series)
+        RawChartSeries(
+          label: s.label,
+          points: [
+            for (final (x, y) in [
+              ...s.points,
+            ]..sort((a, b) => a.$1.compareTo(b.$1)))
+              RawChartPoint(x, y),
+          ],
+        ),
+    ],
+    colors: [for (final s in series) s.color],
+    semanticLabel: semanticLabel,
+    semanticSummary: semanticSummary,
+    height: height,
+    valueFormat: valueFormat,
+    formatX: formatX,
+    interaction: interaction,
+    emptyLabel: emptyLabel,
+    onActivePointChanged: onActivePointChanged,
+    focusNode: focusNode,
+    autofocus: autofocus,
+    style: style,
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(IntProperty('series', series.length));
+  }
+}
+
+/// A sparkline: a small line of light with no scale, for a trend beside a
+/// figure; its last point a dot. It says [semanticLabel], or nothing.
+///
+/// ```dart
+/// const HologramSparkline(values: [3, 5, 4, 8, 7], semanticLabel: 'Up over five days')
+/// ```
+///
+/// {@category Data display}
+class HologramSparkline extends StatelessWidget {
+  /// A sparkline of [values], [width] by [height].
+  const HologramSparkline({
+    super.key,
+    required this.values,
+    this.width = 80,
+    this.height = 24,
+    this.color,
+    this.area = false,
+    this.semanticLabel,
+  });
+
+  /// Its values, oldest first.
+  final List<double> values;
+
+  /// Its width.
+  final double width;
+
+  /// Its height.
+  final double height;
+
+  /// Its light; the theme's when null.
+  final Color? color;
+
+  /// Whether a plane of light fills under the line.
+  final bool area;
+
+  /// What a screen reader says for it; nothing when null.
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = HologramTheme.of(context);
+    final ink = color ?? theme.colors.light;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final picture = SizedBox(
+      width: width,
+      height: height,
+      child: HologramLightPaint(
+        painter: (canvas, rect, pen) {
+          if (values.isEmpty) return;
+          final lo = values.reduce(math.min);
+          final hi = values.reduce(math.max);
+          final span = hi - lo;
+          // Room for the dot and the line's bloom inside the box.
+          final r = rect.deflate(4);
+          Offset at(int i) {
+            final f = values.length == 1 ? 1.0 : i / (values.length - 1);
+            final x = rtl ? r.right - f * r.width : r.left + f * r.width;
+            final y = span == 0
+                ? r.center.dy
+                : r.bottom - (values[i] - lo) / span * r.height;
+            return Offset(x, y);
+          }
+
+          final path = Path()..moveTo(at(0).dx, at(0).dy);
+          for (var i = 1; i < values.length; i++) {
+            path.lineTo(at(i).dx, at(i).dy);
+          }
+          if (area && values.length > 1) {
+            final shape = Path.from(path)
+              ..lineTo(at(values.length - 1).dx, rect.bottom)
+              ..lineTo(at(0).dx, rect.bottom)
+              ..close();
+            pen.plane(
+              canvas,
+              shape,
+              ink,
+              emitterY: rect.bottom,
+              farY: r.top,
+              fill: theme.isNight ? 0.16 : 0.6,
+            );
+          }
+          if (values.length > 1) pen.line(canvas, path, ink, width: 1.5);
+          pen.dot(canvas, at(values.length - 1), ink, radius: 2.2);
+        },
+      ),
+    );
+    final label = semanticLabel;
+    if (label == null) return ExcludeSemantics(child: picture);
+    return Semantics(
+      container: true,
+      image: true,
+      label: label,
+      child: ExcludeSemantics(child: picture),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<double>('values', values))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+  }
+}
+
+// An annular sector of a ring centred on [c], from radius [inner] to
+// [outer], over [sweep] radians from [start].
+Path _sector(Offset c, double inner, double outer, double start, double sweep) {
+  final o = Rect.fromCircle(center: c, radius: outer);
+  final i = Rect.fromCircle(center: c, radius: inner);
+  return Path()
+    ..arcTo(o, start, sweep, true)
+    ..arcTo(i, start + sweep, -sweep, false)
+    ..close();
+}
+
+/// A donut chart: a ring of planes of light, one for each share in its
+/// colour, parted by thin gaps, the total (or the picked share) in its
+/// middle, the shares listed under it. The picked share lights as a hovered
+/// control does; picked by the keys, its edge burns.
+///
+/// ```dart
+/// HologramDonutChart(semanticLabel: 'Hours by project', slices: const [HologramChartSlice('Studio', 14), HologramChartSlice('Website', 9)])
+/// ```
+///
+/// {@category Data display}
+class HologramDonutChart extends StatelessWidget {
+  /// A donut of [slices], [size] across.
+  const HologramDonutChart({
+    super.key,
+    required this.slices,
+    required this.semanticLabel,
+    this.size = 168,
+    this.thickness = 18,
+    this.centerLabel,
+    this.valueFormat,
+    this.semanticSummary,
+    this.interaction = HologramChartInteraction.tapAndDrag,
+    this.emptyLabel,
+    this.legend = true,
+    this.onActiveSliceChanged,
+    this.focusNode,
+    this.autofocus = false,
+    this.style,
+  });
+
+  /// The shares.
+  final List<HologramChartSlice> slices;
+
+  /// What it shows, said first by a screen reader.
+  final String semanticLabel;
+
+  /// The ring's width and height.
+  final double size;
+
+  /// The ring's thickness.
+  final double thickness;
+
+  /// The words under the total in its middle ("Hours").
+  final String? centerLabel;
+
+  /// How its values are written, with their unit.
+  final HologramChartValueFormat? valueFormat;
+
+  /// The data in a sentence for a screen reader, in place of its own.
+  final String? semanticSummary;
+
+  /// What touches and clicks do.
+  final HologramChartInteraction interaction;
+
+  /// What its middle says with nothing to show.
+  final String? emptyLabel;
+
+  /// Whether the shares are listed under the ring.
+  final bool legend;
+
+  /// Called when the picked share changes; null, none.
+  final ValueChanged<int?>? onActiveSliceChanged;
+
+  /// Its focus, to move it from outside.
+  final FocusNode? focusNode;
+
+  /// Whether it takes the focus when it first shows.
+  final bool autofocus;
+
+  /// Its style: `foregroundColor` (its words) and `textStyle`.
+  final RawStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = HologramTheme.of(context);
+    final c = theme.colors;
+    final t = theme.textTheme;
+    final l = RawWidgetsLocalizations.of(context);
+    final look = RawStyleOf([style], const {});
+    final axis = _axisStyle(theme, look);
+    final defaults = hologramSeriesColors(c);
+    final inks = [
+      for (final (i, s) in slices.indexed)
+        s.color ?? defaults[i % defaults.length],
+    ];
+    String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
+    final total = slices.fold<double>(0, (a, s) => a + math.max(0, s.value));
+    final hole = ((size / 2 - thickness) / (size / 2)).clamp(0.0, 0.95);
+
+    Widget middle(String figure, String? words, {Color? color}) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          figure,
+          maxLines: 1,
+          style: t.title.copyWith(
+            color: color ?? c.ink,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        if (words != null)
+          Text(words, maxLines: 2, textAlign: TextAlign.center, style: axis),
+      ],
+    );
+
+    if (total <= 0) {
+      final words = emptyLabel ?? l.noResultsLabel;
+      return Semantics(
+        container: true,
+        label: [semanticLabel, words].join(l.listSeparator),
+        child: ExcludeSemantics(
+          child: SizedBox.square(
+            dimension: size,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned.fill(
+                  child: HologramLightPaint(
+                    painter: (canvas, rect, pen) {
+                      final r = rect.shortestSide / 2;
+                      pen.plane(
+                        canvas,
+                        _sector(
+                          rect.center,
+                          r - thickness,
+                          r - 1,
+                          0,
+                          2 * math.pi - 0.0001,
+                        ),
+                        c.light,
+                        emitterY: rect.bottom,
+                        farY: rect.top,
+                        fill: theme.isNight ? 0.05 : 0.3,
+                        edge: 0.3,
+                      );
+                    },
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.all(thickness + 6),
+                  child: Text(words, textAlign: TextAlign.center, style: axis),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final ring = RawPieChart(
+      semanticLabel: semanticLabel,
+      semanticSummary: semanticSummary,
+      slices: [
+        for (final s in slices)
+          RawPieSlice(label: s.label, value: math.max(0, s.value)),
+      ],
+      holeRadius: hole,
+      valueFormat: valueFormat,
+      interaction: interaction,
+      onActiveSliceChanged: onActiveSliceChanged,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      motion: theme.motion.travel,
+      builder: (context, d) {
+        final focused = d.states.contains(WidgetState.focused);
+        final active = d.active ?? (focused ? 0 : null);
+        final keyboard = focused && d.activeBy == null;
+        final picked = active == null ? null : d.slices[active];
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned.fill(
+              child: HologramLightPaint(
+                painter: (canvas, rect, pen) {
+                  final centre = d.centre + rect.topLeft;
+                  final outer = d.radius - 1;
+                  final inner = d.holeRadius;
+                  // A gap of about 2 px between shares, at the ring's middle.
+                  final mid = (outer + inner) / 2;
+                  final gap = 2.2 / math.max(mid, 1);
+                  for (final (i, s) in d.slices.indexed) {
+                    if (s.sweepAngle.abs() < 1e-4) continue;
+                    final lit = i == active;
+                    final sign = s.sweepAngle.sign;
+                    final room = s.sweepAngle.abs() > gap * 2 ? gap : 0.0;
+                    final shape = _sector(
+                      centre,
+                      inner + (lit ? 0 : 1),
+                      outer - (lit ? 0 : 1),
+                      s.startAngle + sign * room / 2,
+                      s.sweepAngle - sign * room,
+                    );
+                    pen.plane(
+                      canvas,
+                      shape,
+                      inks[i],
+                      emitterY: centre.dy + outer,
+                      farY: centre.dy - outer,
+                      fill: theme.isNight
+                          ? (lit ? 0.34 : 0.2)
+                          : (lit ? 0.85 : 0.68),
+                      edge: lit ? (keyboard ? 1 : 0.95) : 0.7,
+                      bloom: lit ? 1.4 : 0.6,
+                    );
+                    if (lit && keyboard) {
+                      // The keyboard's pick: the share's rim burns hot.
+                      pen.line(
+                        canvas,
+                        Path()..addArc(
+                          Rect.fromCircle(center: centre, radius: outer + 3),
+                          s.startAngle + sign * room / 2,
+                          s.sweepAngle - sign * room,
+                        ),
+                        inks[i],
+                        width: 1.5,
+                        hot: true,
+                      );
+                    }
+                  }
+                },
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.all(
+                math.max(0, d.size.shortestSide / 2 - d.holeRadius + 6),
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: picked == null
+                    ? middle(written(total), centerLabel)
+                    : middle(
+                        written(picked.value),
+                        '${picked.label} · ${l.formatDecimal(picked.share * 100, fractionDigits: 0)}%',
+                      ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox.square(dimension: size, child: ring),
+        if (legend) ...[
+          const SizedBox(height: 12),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: math.max(size * 1.6, 240)),
+            child: _Legend([
+              for (final (i, s) in slices.indexed) (s.label, inks[i]),
+            ], axis),
+          ),
+        ],
+      ],
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(IntProperty('slices', slices.length));
+  }
+}
+
+/// A gauge: a reading on an arc. The track is a faint band of light, the
+/// run up to [value] a lit band rising from the arc's start, the figure in
+/// its middle. With [low] and [high] the run speaks in the tone of how good
+/// the value is, as a meter's does. It mirrors right to left.
+///
+/// ```dart
+/// HologramGauge(value: 72, max: 100, label: 'Focus', semanticLabel: 'Focus score')
+/// ```
+///
+/// {@category Data display}
+class HologramGauge extends StatelessWidget {
+  /// A gauge at [value] between [min] and [max], [size] across.
+  const HologramGauge({
+    super.key,
+    required this.value,
+    this.min = 0,
+    this.max = 1,
+    this.low,
+    this.high,
+    this.optimum,
+    this.size = 148,
+    this.thickness = 10,
+    this.label,
+    this.valueFormat,
+    this.semanticLabel,
+    this.semanticValue,
+    this.style,
+  });
+
+  /// The reading.
+  final double value;
+
+  /// The least it can be.
+  final double min;
+
+  /// The most it can be.
+  final double max;
+
+  /// Below this the value is in the low band.
+  final double? low;
+
+  /// Above this the value is in the high band.
+  final double? high;
+
+  /// The best value: its band is the good one.
+  final double? optimum;
+
+  /// Its width.
+  final double size;
+
+  /// The arc's thickness.
+  final double thickness;
+
+  /// The words under its figure ("Focus").
+  final String? label;
+
+  /// How its value is written, with its unit.
+  final HologramChartValueFormat? valueFormat;
+
+  /// What it measures, for a screen reader.
+  final String? semanticLabel;
+
+  /// Its value as said, in place of the written one.
+  final String? semanticValue;
+
+  /// Its style: `sideColor` (the run's light), `foregroundColor` (its
+  /// words) and `textStyle`.
+  final RawStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = HologramTheme.of(context);
+    final c = theme.colors;
+    final t = theme.textTheme;
+    final look = RawStyleOf([style], const {});
+    final axis = _axisStyle(theme, look);
+    final zoned = low != null || high != null;
+    return RawGauge(
+      value: value,
+      min: min,
+      max: max,
+      low: low,
+      high: high,
+      optimum: optimum,
+      valueFormat: valueFormat,
+      semanticLabel: semanticLabel,
+      semanticValue: semanticValue,
+      builder: (context, d) {
+        final tone = !zoned
+            ? null
+            : switch (d.zone) {
+                RawMeterZone.optimum => HologramTone.success,
+                RawMeterZone.suboptimal => HologramTone.warning,
+                RawMeterZone.critical => HologramTone.danger,
+              };
+        final run = look.sideColor ?? c.toneLight(tone);
+        // A 270° arc is about 0.85 of its width tall.
+        return SizedBox(
+          width: size,
+          height: size * 0.86,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: HologramLightPaint(
+                  painter: (canvas, rect, pen) {
+                    final r = size / 2 - thickness / 2 - 3;
+                    final centre = Offset(rect.center.dx, rect.top + size / 2);
+                    final band = Rect.fromCircle(center: centre, radius: r);
+                    final track = Path()
+                      ..addArc(band, d.startAngle, d.sweepAngle);
+                    // The track: a faint band with a dim edge of light.
+                    pen.line(
+                      canvas,
+                      track,
+                      run,
+                      width: thickness,
+                      strength: theme.isNight ? 0.14 : 0.16,
+                      cap: StrokeCap.butt,
+                    );
+                    final sweep = d.valueAngle - d.startAngle;
+                    if (sweep.abs() > 0.002) {
+                      pen.plane(
+                        canvas,
+                        _sector(
+                          centre,
+                          r - thickness / 2,
+                          r + thickness / 2,
+                          d.startAngle,
+                          sweep,
+                        ),
+                        run,
+                        emitterY: centre.dy + r,
+                        farY: centre.dy - r,
+                        fill: theme.isNight ? 0.3 : 0.75,
+                        edge: 0.95,
+                        bloom: 1,
+                      );
+                    }
+                    // The low and high marks: short ticks across the arc.
+                    for (final f in [
+                      if (low != null) d.lowFraction,
+                      if (high != null) d.highFraction,
+                    ]) {
+                      final a = d.startAngle + d.sweepAngle * f;
+                      final from =
+                          centre +
+                          RawGaugeDetails.offsetOf(a, r - thickness / 2 - 3);
+                      final to =
+                          centre +
+                          RawGaugeDetails.offsetOf(a, r + thickness / 2 + 3);
+                      pen.line(
+                        canvas,
+                        Path()
+                          ..moveTo(from.dx, from.dy)
+                          ..lineTo(to.dx, to.dy),
+                        c.inkMuted,
+                        width: 1.25,
+                        strength: 0.9,
+                        cap: StrokeCap.butt,
+                      );
+                    }
+                  },
+                ),
+              ),
+              Positioned(
+                left: thickness + 8,
+                right: thickness + 8,
+                top: size * 0.3,
+                bottom: 0,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.topCenter,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        d.valueLabel,
+                        maxLines: 1,
+                        style: t.title.copyWith(
+                          color: look.foregroundColor ?? c.ink,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      if (label != null) Text(label!, maxLines: 1, style: axis),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('value', value))
+      ..add(DoubleProperty('min', min, defaultValue: 0))
+      ..add(DoubleProperty('max', max, defaultValue: 1));
+  }
+}
+
+/// A heatmap: a grid of cells of the bars' light, each a step of one
+/// colour by its value (an empty track, three steps, the full light), a
+/// missing value no cell at all. Rows and columns carry their labels; the
+/// picked cell lights as a hovered control does (the keys' pick locks its
+/// emitter on) and its value is written under the grid, so colour is never
+/// the only way to read it.
+///
+/// ```dart
+/// HologramHeatmap(semanticLabel: 'Focus hours', rowLabels: const ['Mon', 'Tue'], columnLabels: const ['9', '10', '11'], values: const [[1, 0, 4], [2, 6, null]])
+/// ```
+///
+/// {@category Data display}
+class HologramHeatmap extends StatelessWidget {
+  /// A heatmap of [values], a row for each of [rowLabels].
+  const HologramHeatmap({
+    super.key,
+    required this.values,
+    required this.rowLabels,
+    required this.columnLabels,
+    required this.semanticLabel,
+    this.min,
+    this.max,
+    this.cell = 22,
+    this.color,
+    this.valueFormat,
+    this.semanticSummary,
+    this.interaction = HologramChartInteraction.tapAndDrag,
+    this.focusNode,
+    this.autofocus = false,
+    this.style,
+  });
+
+  /// The values, row by row; null, no value.
+  final List<List<double?>> values;
+
+  /// The rows' names.
+  final List<String> rowLabels;
+
+  /// The columns' names.
+  final List<String> columnLabels;
+
+  /// What it shows, said first by a screen reader.
+  final String semanticLabel;
+
+  /// The value drawn as the empty track; the least value when null.
+  final double? min;
+
+  /// The value drawn in the full light; the greatest when null.
+  final double? max;
+
+  /// A cell's side, its gap included; smaller when the room is narrower.
+  final double cell;
+
+  /// Its light; the theme's when null.
+  final Color? color;
+
+  /// How its values are written, with their unit.
+  final HologramChartValueFormat? valueFormat;
+
+  /// The data in a sentence for a screen reader, in place of its own.
+  final String? semanticSummary;
+
+  /// What touches and clicks do.
+  final HologramChartInteraction interaction;
+
+  /// Its focus, to move it from outside.
+  final FocusNode? focusNode;
+
+  /// Whether it takes the focus when it first shows.
+  final bool autofocus;
+
+  /// Its style: `foregroundColor` (its words) and `textStyle`.
+  final RawStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = HologramTheme.of(context);
+    final c = theme.colors;
+    final l = RawWidgetsLocalizations.of(context);
+    final look = RawStyleOf([style], const {});
+    final axis = _axisStyle(theme, look);
+    final ink = color ?? c.light;
+    final line = _measure(context, '0', axis).height;
+    final rowsWidth = math.min(
+      6 * MediaQuery.textScalerOf(context).scale(axis.fontSize ?? 12),
+      rowLabels.fold<double>(
+        0,
+        (w, s) => math.max(w, _measure(context, s, axis).width),
+      ),
+    );
+    final columns = values.fold<int>(0, (n, r) => math.max(n, r.length));
+    String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final start = rowsWidth + 8;
+        final room = box.maxWidth.isFinite
+            ? box.maxWidth - start - 4
+            : columns * cell;
+        final each = columns == 0 ? cell : math.min(cell, room / columns);
+        final width = start + each * columns + 4;
+        final gridHeight = each * values.length;
+        final rtl = Directionality.of(context) == TextDirection.rtl;
+        return RawHeatmap(
+          values: values,
+          rowLabels: rowLabels,
+          columnLabels: columnLabels,
+          semanticLabel: semanticLabel,
+          semanticSummary: semanticSummary,
+          min: min,
+          max: max,
+          valueFormat: valueFormat,
+          interaction: interaction,
+          focusNode: focusNode,
+          autofocus: autofocus,
+          padding: EdgeInsetsDirectional.only(
+            start: start,
+            top: line + 6,
+            end: 4,
+            bottom: line + 10,
+          ),
+          builder: (context, d) {
+            final focused = d.states.contains(WidgetState.focused);
+            final keyboard = focused && d.activeBy == null;
+            // The keys' place before their first arrow is the first cell.
+            RawHeatmapCell? first() {
+              for (var r = 0; r < d.rows; r++) {
+                for (var col = 0; col < d.values[r].length; col++) {
+                  if (d.values[r][col] != null) return RawHeatmapCell(r, col);
+                }
+              }
+              return null;
+            }
+
+            final active = d.active ?? (focused ? first() : null);
+            final children = <Widget>[];
+            const gap = 3.0;
+            for (var r = 0; r < d.rows; r++) {
+              for (var col = 0; col < d.values[r].length; col++) {
+                final v = d.values[r][col];
+                if (v == null) continue;
+                final at = RawHeatmapCell(r, col);
+                final rect = d.cellRect(at).deflate(gap / 2);
+                final f = d.fractionOf(v);
+                // Steps: the empty track, three steps of light, the full
+                // light.
+                final step = f <= 0
+                    ? 0
+                    : (f >= 1 ? 4 : (f * 3).ceil().clamp(1, 3));
+                final lit = at == active;
+                children.add(
+                  Positioned.fromRect(
+                    rect: rect,
+                    child: HologramSurface(
+                      light: step == 0 && !lit
+                          ? _emptyCell(theme, ink)
+                          : _barLight(
+                              theme,
+                              ink,
+                              picked: lit,
+                              keyboard: keyboard,
+                              radius: 3,
+                              strength: const [0.4, 0.4, 0.62, 0.82, 1.0][step],
+                            ),
+                    ),
+                  ),
+                );
+              }
+            }
+            // The rows' and the columns' names, every column whose name fits.
+            for (var r = 0; r < d.rows && r < rowLabels.length; r++) {
+              final rect = d.cellRect(RawHeatmapCell(r, 0));
+              children.add(
+                Positioned(
+                  left: rtl ? null : 0,
+                  right: rtl ? 0 : null,
+                  width: rowsWidth,
+                  top: rect.center.dy - line / 2,
+                  height: line,
+                  child: _words(rowLabels[r], axis, align: TextAlign.end),
+                ),
+              );
+            }
+            final widths = [
+              for (final s in columnLabels)
+                _measure(context, s, axis).width + 2,
+            ];
+            final spans = [
+              for (
+                var col = 0;
+                col < columnLabels.length && col < d.columns;
+                col++
+              )
+                (
+                  d.cellRect(RawHeatmapCell(0, col)).center.dx -
+                      widths[col] / 2,
+                  d.cellRect(RawHeatmapCell(0, col)).center.dx +
+                      widths[col] / 2,
+                ),
+            ];
+            final step = spans.isEmpty
+                ? 1
+                : RawScaleTick.labelStep(spans, gap: 6);
+            for (var col = 0; col < spans.length; col += step) {
+              children.add(
+                Positioned(
+                  left: spans[col].$1,
+                  width: widths[col],
+                  top: 0,
+                  height: line,
+                  child: _words(columnLabels[col], axis),
+                ),
+              );
+            }
+            // The picked cell in words under the grid.
+            if (active != null) {
+              final v = d.valueAt(active);
+              final words = [
+                if (active.row < rowLabels.length) rowLabels[active.row],
+                if (active.column < columnLabels.length)
+                  columnLabels[active.column],
+              ].join(l.listSeparator);
+              children.add(
+                Positioned(
+                  left: rtl ? null : start,
+                  right: rtl ? start : null,
+                  top: d.grid.bottom + 6,
+                  height: line,
+                  child: Text(
+                    v == null ? words : '$words: ${written(v)}',
+                    maxLines: 1,
+                    style: axis.copyWith(color: c.ink),
+                  ),
+                ),
+              );
+            }
+            return Stack(clipBehavior: Clip.none, children: children);
+          },
+        ).sized(width, line + 6 + gridHeight + line + 10);
+      },
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(IntProperty('rows', values.length));
+  }
+}
+
+extension on Widget {
+  Widget sized(double width, double height) =>
+      SizedBox(width: width, height: height, child: this);
+}
+
+/// A stat tile: the figure a dashboard leads with, on a plane of light. Its
+/// label above, the figure large, then how it moved: an arrow and the
+/// change in the tone of good or bad news, what it is compared with, and a
+/// sparkline of its [history].
+///
+/// ```dart
+/// const HologramStat(label: 'Focus time', value: '31 h 20 m', change: '8%', trend: HologramStatTrend.up, comparison: 'vs last week')
+/// ```
+///
+/// {@category Data display}
+class HologramStat extends StatelessWidget {
+  /// A tile reading [value] under [label].
+  const HologramStat({
+    super.key,
+    required this.label,
+    required this.value,
+    this.change,
+    this.trend,
+    this.increaseIsPositive = true,
+    this.comparison,
+    this.footnote,
+    this.history,
+    this.historySummary,
+    this.onPressed,
+    this.style,
+  });
+
+  /// What the figure measures.
+  final String label;
+
+  /// The figure, as written.
+  final String value;
+
+  /// How far it moved ("8%"), with [trend].
+  final String? change;
+
+  /// Which way it moved; needed with [change].
+  final HologramStatTrend? trend;
+
+  /// Whether a rise is good news; false for costs and errors.
+  final bool increaseIsPositive;
+
+  /// What the change is against ("vs last week").
+  final String? comparison;
+
+  /// Small print under it.
+  final String? footnote;
+
+  /// Its past values, oldest first, drawn as a sparkline.
+  final List<double>? history;
+
+  /// The history in words, for a screen reader ("rising for five days").
+  final String? historySummary;
+
+  /// Called on a tap: the tile opens what it sums up. Null, not a target.
+  final VoidCallback? onPressed;
+
+  /// Its style: `sideColor` (its light), `foregroundColor` (the figure),
+  /// `textStyle` (the figure) and `padding`.
+  final RawStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = HologramTheme.of(context);
+    final c = theme.colors;
+    final t = theme.textTheme;
+    return RawStat(
+      label: label,
+      value: value,
+      change: change,
+      trend: trend,
+      increaseIsPositive: increaseIsPositive,
+      comparison: comparison,
+      footnote: footnote,
+      history: history,
+      historySummary: historySummary,
+      builder: (context, d) {
+        Widget face(Set<WidgetState> states) {
+          final look = RawStyleOf([style], states);
+          final tone = switch (d.sentiment) {
+            RawStatSentiment.positive => HologramTone.success,
+            RawStatSentiment.negative => HologramTone.danger,
+            RawStatSentiment.neutral => null,
+          };
+          final moved = d.signedChange;
+          final arrow = switch (d.trend) {
+            RawStatTrend.up => '↑',
+            RawStatTrend.down => '↓',
+            _ => '→',
+          };
+          return HologramSurface(
+            kind: HologramSurfaceKind.plane,
+            states: states,
+            color: look.sideColor,
+            radius: theme.panelRadius,
+            child: Padding(
+              padding:
+                  look.padding(Directionality.of(context)) ??
+                  const EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(d.label, style: t.secondary),
+                  const SizedBox(height: 4),
+                  RawStatValue(
+                    child: Text(
+                      d.value,
+                      style: t.figure
+                          .merge(look.textStyle)
+                          .copyWith(color: look.foregroundColor ?? c.ink),
+                    ),
+                  ),
+                  if (moved != null || d.comparison != null) ...[
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (moved != null)
+                          Text(
+                            '$arrow $moved',
+                            style: t.labelSmall.copyWith(
+                              color: tone == null
+                                  ? c.inkMuted
+                                  : c.toneLight(tone),
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        if (d.comparison != null)
+                          Text(d.comparison!, style: t.caption),
+                      ],
+                    ),
+                  ],
+                  if (d.history.length > 1) ...[
+                    const SizedBox(height: 10),
+                    LayoutBuilder(
+                      builder: (context, box) => HologramSparkline(
+                        values: d.history,
+                        width: box.maxWidth.isFinite ? box.maxWidth : 160,
+                        height: 28,
+                        area: true,
+                        color: look.sideColor,
+                      ),
+                    ),
+                  ],
+                  if (d.footnote != null) ...[
+                    const SizedBox(height: 8),
+                    Text(d.footnote!, style: t.caption),
+                  ],
+                ],
+              ),
+            ),
+          );
+        }
+
+        final press = onPressed;
+        if (press == null) {
+          return Semantics(
+            container: true,
+            label: d.label,
+            value: d.semanticsValue,
+            child: ExcludeSemantics(child: face(const {})),
+          );
+        }
+        return RawButton(
+          onPressed: press,
+          semanticLabel: '${d.label}, ${d.semanticsValue}',
+          mouseCursor: SystemMouseCursors.click,
+          builder: (context, states, _) =>
+              ExcludeSemantics(child: face(states)),
+        );
+      },
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('label', label))
+      ..add(StringProperty('value', value));
+  }
+}

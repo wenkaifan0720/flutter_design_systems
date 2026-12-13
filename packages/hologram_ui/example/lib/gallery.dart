@@ -4,6 +4,7 @@ import 'package:hologram_ui/hologram_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'sheets/charts.dart';
 import 'stage.dart';
 import 'stint/today.dart';
 
@@ -53,6 +54,8 @@ class _HologramGalleryAppState extends State<HologramGalleryApp> {
       ),
       home: _q['part'] != null
           ? PartStage(part: _q['part']!)
+          : _q['s'] == 'charts'
+          ? const ChartsSheet()
           : _q['s'] == 'today'
           ? TodayScreen(desktop: _q['form'] == 'desktop')
           : _Gallery(
