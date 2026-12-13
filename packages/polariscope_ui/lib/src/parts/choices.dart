@@ -638,14 +638,7 @@ class PolariscopeChip extends StatelessWidget {
             pressed: pressedIn(states),
             focused: focusedIn(states),
             enabled: !off,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                if (on && !off)
-                  const Positioned.fill(child: SelectionPrint(radius: 16)),
-                face,
-              ],
-            ),
+            child: on && !off ? PrintedFace(radius: 16, child: face) : face,
           ),
         );
       },

@@ -41,6 +41,56 @@ class SelectionPrint extends StatelessWidget {
   }
 }
 
+/// A selected face: [child] over its [SelectionPrint], kept inside the
+/// print, so the halos round its letters, in the print's ink, never spill
+/// onto the plastic round it (a descender at the print's edge would).
+class PrintedFace extends StatelessWidget {
+  /// [child] printed in an item of corner [radius].
+  const PrintedFace({
+    super.key,
+    required this.radius,
+    required this.child,
+    this.inset = 3,
+  });
+
+  /// The item's corner radius.
+  final double radius;
+
+  /// How far inside the item's box the print keeps.
+  final double inset;
+
+  /// The face.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    alignment: Alignment.center,
+    children: [
+      Positioned.fill(
+        child: SelectionPrint(radius: radius, inset: inset),
+      ),
+      ClipRRect(clipper: _PrintClip(radius, inset), child: child),
+    ],
+  );
+}
+
+class _PrintClip extends CustomClipper<RRect> {
+  const _PrintClip(this.radius, this.inset);
+
+  final double radius;
+  final double inset;
+
+  @override
+  RRect getClip(Size size) => RRect.fromRectAndRadius(
+    (Offset.zero & size).deflate(inset),
+    Radius.circular(math.max(0, radius - inset)),
+  );
+
+  @override
+  bool shouldReclip(_PrintClip oldClipper) =>
+      radius != oldClipper.radius || inset != oldClipper.inset;
+}
+
 /// Eases a selected item's rect from one place to the next.
 class SelectionSlide extends StatefulWidget {
   /// Slides to [rect] over [duration]; Reduce Motion jumps.
