@@ -1063,11 +1063,14 @@ class PolariscopeStepProgress extends StatelessWidget {
       hover: false,
       child: Center(
         child: i < current
-            ? PolariscopeIcon(
-                PolariscopeIcons.check,
-                size: 15,
-                color: c.onKey,
-                applyTextScaling: false,
+            ? Relief(
+                ground: c.key,
+                child: PolariscopeIcon(
+                  PolariscopeIcons.check,
+                  size: 15,
+                  color: c.onKey,
+                  applyTextScaling: false,
+                ),
               )
             : i == current
             ? null
