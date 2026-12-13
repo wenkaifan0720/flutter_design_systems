@@ -1,0 +1,100 @@
+# polariscope_ui
+
+Flutter controls moulded in clear plastic and seen between polarisers. Stress shows as interference colour: moulding
+stress along every edge, and rings round every touch that relax as it lifts. Night is the dark field, day the light
+field. Labels stay solid on annealed plastic under any load, and nothing draws a frame at rest.
+
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_light.webp" width="72.7%" alt="Polariscope on a 1024 × 768 desktop by day: Stint's Today beside a sidebar of places, a running timer, a printed Stop key, the week's hours as bars and today's plan on clear plates whose edges glow in amber and blue.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_light.webp" width="25.2%" alt="Polariscope on a 375 × 812 phone by day: the running timer and the week's bars above today's plan, with a navigation bar at the foot.">
+</p>
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Polariscope on a 1024 × 768 desktop by night: the same Today in the dark field, plate edges lit white with colour in the corners.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_dark.webp" width="25.2%" alt="Polariscope on a 375 × 812 phone by night: the timer and the week's bars in the dark field.">
+</p>
+
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/) · [Try it in
+Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=polariscope) · [API
+reference](https://pub.dev/documentation/polariscope_ui/latest/)
+
+## Install
+
+```sh
+flutter pub add polariscope_ui
+```
+
+The material's shader, its typeface (Archivo) and its icons come with the package.
+
+## A first app
+
+```dart
+import 'package:polariscope_ui/polariscope_ui.dart';
+
+void main() => runApp(
+  PolariscopeApp(
+    title: 'Hello',
+    theme: PolariscopeThemeData.day(),
+    darkTheme: PolariscopeThemeData.night(),
+    home: Builder(
+      builder: (context) => Center(
+        child: PolariscopeButton.primary(
+          onPressed: () => showPolariscopeToast(context, const Text('Saved')),
+          child: const Text('Save'),
+        ),
+      ),
+    ),
+  ),
+);
+```
+
+The pictures are Stint's Today screen in the example, `example/lib/stint/today.dart`.
+
+## The material
+
+Every part is one draw of one fragment program: the plastic's stress field, read through a Michel-Lévy table of
+interference colours. A touch loads the part where it lands; a keyboard focus turns the analyser; an error cuts a notch
+into the part's starting edge, where the stress gathers. A primary action and a selection are printed in ink on the
+plastic; the ink is thin, so a press still shows through it. Parts resting on a plate share its stress.
+
+On the web the first frame waits, up to three seconds, until the program is compiled and drawn once, so a first touch
+never stalls on a compile.
+
+`PolariscopeEffects` sets how much colour the plastic shows: `vivid`, `standard` (the default), `quiet` and `plain`,
+or your own `orders`, `residual`, `press` and `silhouette`. Text stays solid in every one, and Reduce Motion lands
+every load at once.
+
+## Your own palette
+
+Polariscope ships one palette by day and by night. Build your own from a few colours; the rest follow:
+
+```dart
+PolariscopeApp(
+  theme: PolariscopeThemeData.from(
+    brightness: Brightness.light,
+    key: const Color(0xFF1F4E79),
+  ),
+  darkTheme: PolariscopeThemeData.from(
+    brightness: Brightness.dark,
+    key: const Color(0xFF9CC3E6),
+  ),
+  home: const Home(),
+)
+```
+
+## What's inside
+
+| Group | Parts |
+|---|---|
+| Shell and navigation | app, page route, navigation bar, tab bar, segmented control |
+| Forms | button, icon button, text field, select, checkbox, radio, switch, slider, chip |
+| Lists and containers | card, list tile, divider, menu |
+| Overlays and feedback | dialog, toast, progress bar |
+
+## Platforms and requirements
+
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.5.0.
+
+## Licence
+
+BSD 3-Clause. The typeface (SIL Open Font License 1.1) carries its own licence; see
+[THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
