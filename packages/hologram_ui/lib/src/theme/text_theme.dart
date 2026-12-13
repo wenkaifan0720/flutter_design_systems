@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -9,6 +10,25 @@ const String hologramFontPackage = 'hologram_ui';
 
 /// Sora's family name.
 const String hologramFontFamily = 'Sora';
+
+/// Loads Sora, the typeface Hologram bundles, under the family the text
+/// theme names.
+///
+/// An app needs no call: Flutter registers a package's fonts as it starts.
+/// `flutter_test` doesn't, and draws text in its test font until a test loads
+/// them; nor does a host that leaves the package's fonts out of its font
+/// manifest to load them on demand.
+///
+/// ```dart
+/// setUpAll(loadHologramFonts);
+/// ```
+Future<void> loadHologramFonts() =>
+    (FontLoader('packages/$hologramFontPackage/$hologramFontFamily')..addFont(
+          rootBundle.load(
+            'packages/$hologramFontPackage/assets/fonts/Sora.ttf',
+          ),
+        ))
+        .load();
 
 /// Hologram's type: Sora, a geometric sans drawn for screens, solid and
 /// crisp above the light in every preset.
