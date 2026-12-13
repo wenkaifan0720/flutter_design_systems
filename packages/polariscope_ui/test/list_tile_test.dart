@@ -1,0 +1,100 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:polariscope_ui/polariscope_ui.dart';
+
+Widget _app(Widget child, {TextDirection direction = TextDirection.ltr}) =>
+    PolariscopeApp(
+      theme: PolariscopeThemeData.day(),
+      home: Directionality(
+        textDirection: direction,
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(width: 360, child: child),
+        ),
+      ),
+    );
+
+void main() {
+  testWidgets('a tile can be measured: rows of tiles stand as tall', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: PolariscopeListTile(
+                  title: const Text('Open tasks'),
+                  subtitle: const Text('12'),
+                  onTap: () {},
+                ),
+              ),
+              const Expanded(
+                child: PolariscopeListTile(
+                  title: Text('Hours this week, a label long enough to wrap'),
+                  trailing: Text('31h'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final tiles = find.byType(PolariscopeListTile);
+    expect(
+      tester.getSize(tiles.first).height,
+      tester.getSize(tiles.last).height,
+    );
+  });
+
+  testWidgets('the value stands at the row end, in either direction', (
+    tester,
+  ) async {
+    for (final direction in TextDirection.values) {
+      await tester.pumpWidget(
+        _app(
+          const PolariscopeListTile(
+            leading: PolariscopeIcon(PolariscopeIcons.bell),
+            title: Text('Reminders'),
+            trailing: Text('Weekdays'),
+          ),
+          direction: direction,
+        ),
+      );
+      final row = tester.getRect(find.byType(PolariscopeListTile));
+      final title = tester.getRect(find.text('Reminders'));
+      final value = tester.getRect(find.text('Weekdays'));
+      final icon = tester.getRect(find.byType(PolariscopeIcon));
+      if (direction == TextDirection.ltr) {
+        expect(icon.left, lessThan(title.left));
+        expect(value.right, closeTo(row.right - 16, 0.5));
+      } else {
+        expect(icon.right, greaterThan(title.right));
+        expect(value.left, closeTo(row.left + 16, 0.5));
+      }
+      expect(value.center.dy, closeTo(title.center.dy, 4));
+    }
+  });
+
+  testWidgets('a pressed tile takes the press anywhere on its row', (
+    tester,
+  ) async {
+    var pressed = 0;
+    await tester.pumpWidget(
+      _app(
+        PolariscopeListTile(
+          title: const Text('Reminders'),
+          trailing: const Text('Weekdays'),
+          onTap: () => pressed++,
+        ),
+      ),
+    );
+    await tester.tap(find.text('Weekdays'));
+    await tester.tap(find.text('Reminders'));
+    await tester.pumpAndSettle();
+    expect(pressed, 2);
+  });
+}
