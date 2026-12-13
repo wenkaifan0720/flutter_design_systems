@@ -1,0 +1,16 @@
+{
+  "widget": "HologramStat",
+  "parameters": {
+    "label": "What the figure measures.",
+    "value": "The figure, as written.",
+    "change": "How far it moved (\"8%\"), with `trend`.",
+    "trend": "Which way it moved; needed with `change`.",
+    "increaseIsPositive": "Whether a rise is good news; false for costs and errors.",
+    "comparison": "What the change is against (\"vs last week\").",
+    "footnote": "Small print under it.",
+    "history": "Its past values, oldest first, drawn as a sparkline.",
+    "historySummary": "The history in words, for a screen reader (\"rising for five days\").",
+    "onPressed": "Called on a tap: the tile opens what it sums up. Null, not a target.",
+    "style": "Overrides, over `HologramThemeData.statStyle`: its light (`sideColor`), the figure (`foregroundColor`, `textStyle`) and `padding`."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "widget": "HologramColorPicker",
+  "parameters": {
+    "value": "The colour.",
+    "onChanged": "Called with the new colour.",
+    "showAlpha": "Whether it offers the colour's alpha.",
+    "style": "Overrides, over `HologramThemeData.colorPickerStyle`: the rings' light (`sideColor`), the hex code (`foregroundColor`, `textStyle`) and the corners (`borderRadius`)."
+  },
+  "keyboardNote": "In the field of shades, Left and Right change the saturation and Up and Down the brightness, ten steps with Shift; on the hue strip the arrow keys step the hue."
+}

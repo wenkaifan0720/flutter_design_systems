@@ -1,0 +1,12 @@
+{
+  "widget": "HologramWheelPicker",
+  "parameters": {
+    "columns": "Its columns, each a `HologramWheelColumn`.",
+    "selection": "The chosen row of each column.",
+    "onChanged": "Called with the new rows; null turns it off.",
+    "semanticLabel": "What a screen reader calls it.",
+    "visibleItemCount": "How many rows show.",
+    "style": "Overrides, over `HologramThemeData.wheelPickerStyle`, for each state: the field's and the band's light (`sideColor`), the chosen row's words (`foregroundColor`, `textStyle`) and the corners (`borderRadius`)."
+  },
+  "keyboardNote": "Up and Down step the column the keys hold, Page Up and Page Down five rows, Home and End go to its first and last; with several columns, Left and Right move between them."
+}

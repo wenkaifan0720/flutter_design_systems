@@ -1,0 +1,17 @@
+{
+  "widget": "HologramRulerPicker",
+  "parameters": {
+    "value": "The picked value.",
+    "onChanged": "Called with the value as it moves; null turns it off.",
+    "min": "The least value.",
+    "max": "The greatest value.",
+    "step": "The step between ticks.",
+    "majorEvery": "How many steps between long ticks.",
+    "format": "How a value is written; null: the locale's decimal.",
+    "semanticLabel": "What a screen reader calls it.",
+    "onChangeStart": "Called when a drag starts.",
+    "onChangeEnd": "Called when a drag ends.",
+    "style": "Overrides, over `HologramThemeData.rulerPickerStyle`, for each state: the field's and the beam's light (`sideColor`), the ticks (`iconColor`), the value (`foregroundColor`, `textStyle`) and the corners (`borderRadius`)."
+  },
+  "keyboardNote": "The arrow keys step it (Right and Up raise it; Left raises it right to left), Page Up and Page Down move a long tick, Home and End go to its ends."
+}

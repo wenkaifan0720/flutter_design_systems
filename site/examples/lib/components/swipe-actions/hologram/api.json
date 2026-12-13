@@ -1,0 +1,14 @@
+{
+  "widget": "HologramSwipeActions",
+  "parameters": {
+    "child": "The row.",
+    "startActions": "Actions behind the reading start, each a `HologramSwipeAction`.",
+    "endActions": "Actions behind the reading end, each a `HologramSwipeAction`.",
+    "actionExtent": "Each action's width.",
+    "fullSwipe": "Whether a swipe past most of the row runs the outermost action.",
+    "onOpenChanged": "Called as the row opens and closes.",
+    "controller": "Opens and closes it from outside.",
+    "style": "Overrides, over `HologramThemeData.swipeActionsStyle`, for each state: the keys' light (`sideColor`), their words (`foregroundColor`, `textStyle`) and corners (`borderRadius`)."
+  },
+  "keyboardNote": "With the row focused, Left shows the end's actions and focuses the first, Right the start's (mirrored right to left); Escape closes them and puts focus back on the row."
+}

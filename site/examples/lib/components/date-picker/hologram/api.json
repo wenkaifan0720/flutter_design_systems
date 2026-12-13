@@ -1,0 +1,21 @@
+{
+  "widget": "HologramDatePicker",
+  "parameters": {
+    "value": "The chosen day; null shows `hintText`.",
+    "onChanged": "Called with the day chosen, or null when it is cleared; null turns the field off.",
+    "firstDate": "The first day it offers.",
+    "lastDate": "The last day it offers.",
+    "labelText": "What it asks for, over it.",
+    "hintText": "Words shown while no day is chosen.",
+    "helperText": "Help under it.",
+    "errorText": "What is wrong, under it, in place of `helperText`.",
+    "required": "Whether a day is required: a star after the label, and said.",
+    "currentDate": "Today; null: the clock's.",
+    "selectableDayPredicate": "Whether a day may be chosen; null: every day between the bounds.",
+    "clearable": "Whether a Clear key stands under the calendar while a day is chosen.",
+    "focusNode": "Its focus; null: its own.",
+    "style": "Overrides for the field, over `HologramThemeData.datePickerStyle`: the light (`sideColor`), the words (`foregroundColor`, `textStyle`), the glyph (`iconColor`, `iconSize`), the room and height (`padding`, `minimumSize`), the corners (`borderRadius`) and the cursor (`mouseCursor`).",
+    "calendarStyle": "Overrides for the calendar it opens, as `HologramCalendar.style` reads them."
+  },
+  "keyboardNote": "Enter or Space opens the calendar with the keys on its days: the arrows move the day, Page Up and Page Down the month, Enter chooses it. Escape closes it and gives focus back to the field."
+}

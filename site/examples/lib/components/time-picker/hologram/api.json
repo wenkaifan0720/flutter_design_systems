@@ -1,0 +1,15 @@
+{
+  "widget": "HologramTimeField",
+  "parameters": {
+    "value": "The time, a `HologramTime`; null is empty.",
+    "onChanged": "Called with the new time; null turns it off.",
+    "labelText": "What it asks for, over it.",
+    "helperText": "Help under it.",
+    "errorText": "What is wrong, under it, in place of `helperText`.",
+    "required": "Whether a time is required: a star after the label, and said.",
+    "alwaysUse24HourFormat": "Whether the clock runs to 24; null follows the platform.",
+    "semanticLabel": "What a screen reader calls it when there is no `labelText`.",
+    "style": "Overrides, over `HologramThemeData.timeFieldStyle`: the light (`sideColor`), the figures (`foregroundColor`, `textStyle`), the room and height (`padding`, `minimumSize`) and the corners (`borderRadius`)."
+  },
+  "keyboardNote": "Up and Down step the segment the keys are on, Left and Right move to the segment beside it, and typing figures fills it and moves on."
+}

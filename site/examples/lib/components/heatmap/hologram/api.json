@@ -1,0 +1,20 @@
+{
+  "widget": "HologramHeatmap",
+  "parameters": {
+    "values": "The values, row by row; null, no value.",
+    "rowLabels": "The rows' names.",
+    "columnLabels": "The columns' names.",
+    "semanticLabel": "What it shows, said first by a screen reader.",
+    "min": "The value drawn as the empty track; the least value when null.",
+    "max": "The value drawn in the full light; the greatest when null.",
+    "cell": "A cell's side, its gap included; smaller when the room is narrower.",
+    "color": "Its light; the theme's when null.",
+    "valueFormat": "How its values are written, with their unit.",
+    "semanticSummary": "The data in a sentence for a screen reader, in place of its own.",
+    "interaction": "What touches and clicks do.",
+    "focusNode": "Its focus, to move it from outside.",
+    "autofocus": "Whether it takes the focus when it first shows.",
+    "style": "Overrides, over `HologramThemeData.heatmapStyle`: its words (`foregroundColor`, `textStyle`)."
+  },
+  "keyboardNote": "With the grid focused, the arrow keys move from cell to cell (mirrored right to left), Home and End go to the row's ends, with Control or Command the grid's; Escape lets go."
+}

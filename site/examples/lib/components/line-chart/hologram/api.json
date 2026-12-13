@@ -1,0 +1,18 @@
+{
+  "widget": "HologramLineChart",
+  "parameters": {
+    "labels": "The labels along the foot, one for each value.",
+    "series": "The series, each a `HologramChartSeries`; with more than one, a legend stands under the plot.",
+    "semanticLabel": "What it shows, said first by a screen reader.",
+    "height": "Its height, the labels included.",
+    "valueFormat": "How its values are written, with their unit; the reader's numbers alone when null.",
+    "semanticSummary": "The data in a sentence for a screen reader, in place of its own.",
+    "interaction": "What touches and clicks do: `HologramChartInteraction.tapOnly` in a list that scrolls, `HologramChartInteraction.hoverOnly` on a card that opens.",
+    "emptyLabel": "What the plot says with nothing to show; \"No results\" in the reader's language when null.",
+    "onActivePointChanged": "Called when the picked point changes.",
+    "focusNode": "Its focus, to move it from outside.",
+    "autofocus": "Whether it takes the focus when it first shows.",
+    "style": "Overrides, over `HologramThemeData.chartStyle`: the scale's words (`foregroundColor`, `textStyle`)."
+  },
+  "keyboardNote": "With the chart focused, Left and Right step from point to point (mirrored right to left), Home and End go to the first and last; Escape lets go."
+}

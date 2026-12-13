@@ -1,0 +1,21 @@
+{
+  "widget": "HologramDateTimePicker",
+  "parameters": {
+    "value": "The chosen moment; null shows `hintText`.",
+    "onChanged": "Called with the moment committed; null turns the field off.",
+    "firstDate": "The first day it offers.",
+    "lastDate": "The last day it offers.",
+    "labelText": "What it asks for, over it.",
+    "hintText": "Words shown while nothing is chosen.",
+    "helperText": "Help under it.",
+    "errorText": "What is wrong, under it, in place of `helperText`.",
+    "required": "Whether a moment is required: a star after the label, and said.",
+    "currentDate": "Today; null: the clock's.",
+    "selectableDayPredicate": "Whether a day may be chosen; null: every day between the bounds.",
+    "alwaysUse24HourFormat": "Whether the clock runs to 24; null follows the platform.",
+    "focusNode": "Its focus; null: its own.",
+    "style": "Overrides for the field and the time, as `HologramDatePicker.style` reads them, over `HologramThemeData.datePickerStyle`.",
+    "calendarStyle": "Overrides for the calendar, as `HologramCalendar.style` reads them."
+  },
+  "keyboardNote": "Enter or Space opens it with the keys on the calendar's days; Tab goes on to the time, then Cancel and OK. Enter in the time field gives the day and the time together; Escape drops them and closes it."
+}

@@ -1,0 +1,20 @@
+{
+  "widget": "HologramDonutChart",
+  "parameters": {
+    "slices": "The shares, each a `HologramChartSlice`.",
+    "semanticLabel": "What it shows, said first by a screen reader.",
+    "size": "The ring's width and height at the reader's usual text size; larger text grows it, as it grows the words in its middle.",
+    "thickness": "The ring's thickness.",
+    "centerLabel": "The words under the total in its middle (\"Hours\").",
+    "valueFormat": "How its values are written, with their unit.",
+    "semanticSummary": "The data in a sentence for a screen reader, in place of its own.",
+    "interaction": "What touches and clicks do.",
+    "emptyLabel": "What its middle says with nothing to show.",
+    "legend": "Whether the shares are listed: beside the ring where the room holds them, under it where it does not.",
+    "onActiveSliceChanged": "Called when the picked share changes.",
+    "focusNode": "Its focus, to move it from outside.",
+    "autofocus": "Whether it takes the focus when it first shows.",
+    "style": "Overrides, over `HologramThemeData.donutChartStyle`: its words (`foregroundColor`, `textStyle`)."
+  },
+  "keyboardNote": "With the chart focused, the arrow keys step from share to share, Home and End go to the first and last; Escape lets go."
+}
