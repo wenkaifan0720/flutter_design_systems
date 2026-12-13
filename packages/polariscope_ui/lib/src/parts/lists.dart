@@ -70,51 +70,65 @@ class PolariscopeListTile extends StatelessWidget {
               data: IconThemeData(color: off ? c.inkFaint : soft, size: 20),
               // A trailing value takes what it needs up to two fifths of
               // the row, then wraps: at large text the row grows rather
-              // than overflow.
+              // than overflow. On a row too narrow for the text's size, it
+              // goes under the title instead, so neither breaks mid-word.
               child: LayoutBuilder(
-                builder: (context, box) => Row(
-                  children: [
-                    if (leading != null) ...[leading!, const Gap(14)],
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          relieved(
-                            title,
-                            theme.textTheme.body.copyWith(
-                              color: ink,
-                              fontVariations: const [FontVariation.weight(520)],
-                            ),
-                            maxLines: 2,
-                          ),
-                          if (sub != null)
-                            relieved(
-                              sub,
-                              theme.textTheme.small.copyWith(
-                                color: off ? c.inkFaint : soft,
-                              ),
-                              maxLines: 2,
-                            ),
-                        ],
-                      ),
-                    ),
-                    if (end != null) ...[
-                      const Gap(12),
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: box.maxWidth * 0.4,
-                        ),
-                        child: relieved(
+                builder: (context, box) {
+                  final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+                  final under = end != null && box.maxWidth < 220 * scale;
+                  final value = end == null
+                      ? null
+                      : relieved(
                           end,
                           theme.textTheme.body.copyWith(color: soft),
                           maxLines: 2,
-                          textAlign: TextAlign.end,
+                          textAlign: under ? TextAlign.start : TextAlign.end,
+                        );
+                  return Row(
+                    children: [
+                      if (leading != null) ...[leading!, const Gap(14)],
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            relieved(
+                              title,
+                              theme.textTheme.body.copyWith(
+                                color: ink,
+                                fontVariations: const [
+                                  FontVariation.weight(520),
+                                ],
+                              ),
+                              maxLines: 2,
+                            ),
+                            if (sub != null)
+                              relieved(
+                                sub,
+                                theme.textTheme.small.copyWith(
+                                  color: off ? c.inkFaint : soft,
+                                ),
+                                maxLines: 2,
+                              ),
+                            if (value != null && under) ...[
+                              const Gap(4),
+                              value,
+                            ],
+                          ],
                         ),
                       ),
+                      if (value != null && !under) ...[
+                        const Gap(12),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: box.maxWidth * 0.4,
+                          ),
+                          child: value,
+                        ),
+                      ],
                     ],
-                  ],
-                ),
+                  );
+                },
               ),
             ),
           ),
