@@ -114,7 +114,9 @@ class ReliefText extends StatelessWidget {
 /// break and ellipsis of the text above it. Laid out again at the text's
 /// measured width instead, a line of Arabic with Arabic digits measures a
 /// hair under what its own line breaker needs, and the halo's last word
-/// wrapped to a line below the text.
+/// wrapped to a line below the text. When the system's fonts change (a
+/// language's font arriving after the first frame), it lays out again, as
+/// the text does.
 class _Halo extends SingleChildRenderObjectWidget {
   const _Halo({
     required this.text,
@@ -152,7 +154,8 @@ class _Halo extends SingleChildRenderObjectWidget {
       renderObject.configure(this);
 }
 
-class _RenderHalo extends RenderProxyBox {
+class _RenderHalo extends RenderProxyBox
+    with RelayoutWhenSystemFontsChangeMixin {
   _Halo? _config;
   List<TextPainter> _painters = const [];
   BoxConstraints? _laidFor;
@@ -174,6 +177,13 @@ class _RenderHalo extends RenderProxyBox {
         old.locale == w.locale) {
       return;
     }
+    _clear();
+    markNeedsPaint();
+  }
+
+  @override
+  void systemFontsDidChange() {
+    super.systemFontsDidChange();
     _clear();
     markNeedsPaint();
   }
