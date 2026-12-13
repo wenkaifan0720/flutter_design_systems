@@ -1,0 +1,10 @@
+{
+  "widget": "HologramCheckboxGroup",
+  "parameters": {
+    "children": "Its checkboxes.",
+    "legendText": "What the group is, over it; a screen reader says it with each checkbox.",
+    "helperText": "Help under it.",
+    "errorText": "What is wrong, under it in place of the help.",
+    "required": "Whether a choice is required."
+  }
+}

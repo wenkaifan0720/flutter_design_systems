@@ -1,0 +1,10 @@
+{
+  "widget": "HologramChip",
+  "parameters": {
+    "label": "The words.",
+    "icon": "A glyph before the words.",
+    "tone": "A status the tag speaks in: info, success, warning or danger.",
+    "onSelected": "Null for a tag: it is a reading, not a control."
+  },
+  "keyboardNote": "A chip with no `onSelected` is a tag: no tab stop, read as its words."
+}

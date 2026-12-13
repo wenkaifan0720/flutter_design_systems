@@ -1,0 +1,12 @@
+{
+  "widget": "HologramCombobox",
+  "parameters": {
+    "options": "What it offers.",
+    "onSelected": "Called with the option taken.",
+    "value": "The option taken.",
+    "displayStringForOption": "An option's words.",
+    "labelText": "Its label, over it.",
+    "requireSelection": "Whether words that match no option go back to the option taken when the field loses focus.",
+    "menuStyle": "Overrides for the panel and its rows, as `HologramMenu.style`."
+  }
+}

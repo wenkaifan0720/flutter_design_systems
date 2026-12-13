@@ -1,0 +1,10 @@
+{
+  "widget": "HologramDescriptionList",
+  "parameters": {
+    "items": "The pairs: `HologramDescription`s, each a term and its details.",
+    "stacked": "Whether each term stands over its details; null decides by width.",
+    "termFlex": "The term's share of a line, beside its details.",
+    "detailsFlex": "The details' share of a line.",
+    "style": "Overrides, over `HologramThemeData.descriptionListStyle`."
+  }
+}

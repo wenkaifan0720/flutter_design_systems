@@ -1,0 +1,13 @@
+{
+  "widget": "HologramNumberField",
+  "parameters": {
+    "value": "The number; null when the field is empty.",
+    "onChanged": "Called with the new number; null turns the field off.",
+    "min": "The least it takes.",
+    "max": "The most it takes.",
+    "step": "One step of the arrow keys and the steppers.",
+    "semanticLabel": "What a screen reader calls it.",
+    "style": "Overrides, over `HologramThemeData.numberFieldStyle`."
+  },
+  "keyboardNote": "The up and down arrows step the number; Page Up and Page Down take bigger steps."
+}

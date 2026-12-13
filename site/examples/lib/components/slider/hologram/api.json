@@ -1,0 +1,13 @@
+{
+  "widget": "HologramSlider",
+  "parameters": {
+    "value": "The value.",
+    "onChanged": "Called as it moves; null turns it off.",
+    "min": "The least value.",
+    "max": "The most value.",
+    "divisions": "How many steps the range has; null for any value.",
+    "semanticLabel": "What a screen reader calls it.",
+    "style": "Overrides, over `HologramThemeData.sliderStyle`."
+  },
+  "keyboardNote": "The arrow keys move it a step."
+}

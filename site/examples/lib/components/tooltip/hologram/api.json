@@ -1,0 +1,10 @@
+{
+  "widget": "HologramTooltip",
+  "parameters": {
+    "message": "What it says; a screen reader hears it with the control.",
+    "richMessage": "What it shows in place of the message.",
+    "child": "The control it explains.",
+    "style": "Overrides, over `HologramThemeData.tooltipStyle`."
+  },
+  "keyboardNote": "It shows on hover, on keyboard focus and on a long press, and Escape hides it."
+}

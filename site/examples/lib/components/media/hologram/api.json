@@ -1,0 +1,11 @@
+{
+  "widget": "HologramMedia",
+  "parameters": {
+    "child": "The picture; a projected placeholder while it is null or loading.",
+    "aspectRatio": "Its width over its height; the child's own when null.",
+    "caption": "Words under it.",
+    "placeholderIcon": "The placeholder's glyph.",
+    "semanticLabel": "What a screen reader hears of the picture.",
+    "style": "Overrides, over `HologramThemeData.mediaStyle`."
+  }
+}

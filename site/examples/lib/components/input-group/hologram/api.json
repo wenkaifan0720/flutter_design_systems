@@ -1,0 +1,10 @@
+{
+  "widget": "HologramInputGroup",
+  "parameters": {
+    "leading": "What stands before the words: a glyph or a unit.",
+    "trailing": "What stands after them: a unit or a key.",
+    "labelText": "Its label, over it.",
+    "onChanged": "Called as the words change.",
+    "style": "Overrides, over `HologramThemeData.inputGroupStyle`."
+  }
+}

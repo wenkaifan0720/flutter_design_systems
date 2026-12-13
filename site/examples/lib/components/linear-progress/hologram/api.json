@@ -1,0 +1,10 @@
+{
+  "widget": "HologramProgress",
+  "parameters": {
+    "value": "The amount done, 0 to 1; null while it is not known.",
+    "tone": "A status its light speaks in.",
+    "semanticLabel": "What a screen reader calls it.",
+    "height": "The bar's thickness.",
+    "style": "Overrides, over `HologramThemeData.progressStyle`."
+  }
+}

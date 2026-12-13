@@ -1,0 +1,9 @@
+{
+  "widget": "HologramButtonGroup",
+  "parameters": {
+    "items": "The keys: `HologramButtonGroupItem`s, each with a label, a glyph and a press.",
+    "iconsOnly": "Whether the keys show their glyphs only; their labels go to a screen reader.",
+    "semanticLabel": "What a screen reader calls the group.",
+    "style": "Overrides, over `HologramThemeData.buttonGroupStyle`."
+  }
+}

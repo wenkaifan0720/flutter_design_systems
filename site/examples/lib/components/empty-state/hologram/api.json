@@ -1,0 +1,11 @@
+{
+  "widget": "HologramStatusView",
+  "parameters": {
+    "title": "What happened, in a few words.",
+    "message": "What to do about it.",
+    "icon": "Its glyph.",
+    "tone": "Colours the ring and glyph: a failure in danger, a success in success.",
+    "actions": "Buttons under the words.",
+    "compact": "Whether it sits in a small place: a card or a list."
+  }
+}

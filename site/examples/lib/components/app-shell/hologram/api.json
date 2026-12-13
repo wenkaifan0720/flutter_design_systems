@@ -1,0 +1,12 @@
+{
+  "widget": "HologramScaffold",
+  "parameters": {
+    "destinations": "The places: `HologramDestination`s, each a glyph and a name.",
+    "selectedIndex": "The current place.",
+    "onDestinationSelected": "Called with the place chosen.",
+    "branches": "Each place's first page, with `HologramScaffold.branches`: each place keeps its own navigator.",
+    "header": "The sidebar's header.",
+    "action": "The main action: floated on a phone, at the head of the rail wider.",
+    "modeForWidth": "How the places show for the shell's width: a bar, a rail or a sidebar."
+  }
+}

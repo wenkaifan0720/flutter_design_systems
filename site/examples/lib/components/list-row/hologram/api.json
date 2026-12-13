@@ -1,0 +1,11 @@
+{
+  "widget": "HologramListRow",
+  "parameters": {
+    "title": "The first line.",
+    "subtitle": "The second line.",
+    "leading": "A glyph or picture at the start.",
+    "trailing": "A value or control at the end.",
+    "onTap": "Called on a tap; null for a row that is not a target.",
+    "selected": "Whether it is the chosen row: lit from its emitter."
+  }
+}

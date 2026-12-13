@@ -1,0 +1,12 @@
+{
+  "widget": "showHologramBottomSheet",
+  "parameters": {
+    "context": "Where it opens.",
+    "builder": "Builds what the sheet holds.",
+    "title": "Its title, over what it holds.",
+    "footer": "Keys at its foot.",
+    "snapSizes": "The heights it rests at, as shares of the window.",
+    "maxWidth": "Its widest, centred on a wide window."
+  },
+  "keyboardNote": "Escape or a downward drag closes it; focus returns to the key that opened it."
+}

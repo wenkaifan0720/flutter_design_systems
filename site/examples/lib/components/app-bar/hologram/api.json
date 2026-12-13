@@ -1,0 +1,10 @@
+{
+  "widget": "HologramAppBar",
+  "parameters": {
+    "title": "The page's name, on one line.",
+    "leading": "What stands at the start, in place of the back key.",
+    "actions": "The page's keys, at the end.",
+    "automaticallyImplyLeading": "Whether a pushed page gets a back key when `leading` is null.",
+    "style": "Overrides, over `HologramThemeData.appBarStyle`."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "widget": "HologramField",
+  "parameters": {
+    "child": "The control.",
+    "labelText": "The label over it.",
+    "helperText": "Help under it.",
+    "errorText": "The error under it, in place of the help.",
+    "required": "Whether a value is required: a star after the label.",
+    "mergeSemantics": "Whether the label and the control are one node to a screen reader."
+  },
+  "keyboardNote": "A tap on the label focuses the control. `HologramTextField` takes the same label, help and error itself."
+}

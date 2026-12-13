@@ -1,0 +1,10 @@
+{
+  "widget": "HologramSearchField",
+  "parameters": {
+    "labelText": "Its label, over it.",
+    "hintText": "Its hint, in it while it is empty.",
+    "onChanged": "Called as the words change, and with '' when they are cleared.",
+    "onSubmitted": "Called with the words on the keyboard's Search.",
+    "semanticLabel": "What a screen reader calls it without a label."
+  }
+}

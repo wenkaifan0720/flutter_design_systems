@@ -1,0 +1,9 @@
+{
+  "widget": "HologramPageDots",
+  "parameters": {
+    "pageCount": "How many pages there are.",
+    "page": "The page shown, from 0.",
+    "onPageChanged": "Called with the page chosen; null makes the dots a reading only.",
+    "style": "Overrides, over `HologramThemeData.pageDotsStyle`."
+  }
+}

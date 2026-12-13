@@ -1,0 +1,10 @@
+{
+  "widget": "HologramDivider",
+  "parameters": {
+    "space": "The room it takes across its rule.",
+    "indent": "How far in from the start it begins.",
+    "endIndent": "How far in from the end it stops.",
+    "style": "Overrides, over `HologramThemeData.dividerStyle`."
+  },
+  "keyboardNote": "`HologramDivider.vertical` runs down, between panes or toolbar groups."
+}

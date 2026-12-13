@@ -1,0 +1,11 @@
+{
+  "widget": "HologramChip",
+  "parameters": {
+    "label": "The words.",
+    "icon": "A glyph before the words.",
+    "selected": "Whether a filter chip is on.",
+    "onSelected": "Called with the next value; null for a tag.",
+    "tone": "A status a tag speaks in.",
+    "style": "Overrides, over `HologramThemeData.chipStyle`."
+  }
+}

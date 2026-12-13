@@ -23,6 +23,7 @@ import 'package:stint_cyberdeck/design/theme.dart' as cyberdeck;
 import 'package:stint_fluent2_design/design/theme.dart' as fluent2;
 import 'package:stint_frosted/design/theme.dart' as frosted;
 import 'package:stint_gloss/design/theme.dart' as gloss;
+import 'package:stint_hologram/design/theme.dart' as hologram;
 import 'package:stint_keycap/design/theme.dart' as keycap;
 import 'package:stint_lacquer/design/theme.dart' as lacquer;
 import 'package:stint_ledger/design/theme.dart' as ledger;
@@ -108,6 +109,11 @@ final looks =
         swatches: gloss.siteSwatches,
         palettes: gloss.sitePalettes,
         styles: gloss.siteStyles,
+      ),
+      'hologram': (
+        swatches: hologram.siteSwatches,
+        palettes: hologram.sitePalettes,
+        styles: hologram.siteStyles,
       ),
       'keycap': (
         swatches: keycap.siteSwatches,

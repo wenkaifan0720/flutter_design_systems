@@ -1,0 +1,10 @@
+{
+  "widget": "HologramSwitch",
+  "parameters": {
+    "value": "On or off.",
+    "onChanged": "Called with the next value; null turns it off.",
+    "label": "Words beside it; a tap on them flips it too.",
+    "semanticLabel": "What a screen reader says when there are no label words.",
+    "style": "Overrides, over `HologramThemeData.switchStyle`."
+  }
+}

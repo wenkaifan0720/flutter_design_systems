@@ -1,0 +1,12 @@
+{
+  "widget": "HologramBanner",
+  "parameters": {
+    "message": "Its words.",
+    "title": "A line over the words.",
+    "tone": "What it is about: info, success, warning or danger.",
+    "icon": "Its glyph; the tone's when null.",
+    "actions": "Buttons at its end, under the words when the banner is narrow.",
+    "onDismiss": "Shows a close key that calls this.",
+    "style": "Overrides, over `HologramThemeData.bannerStyle`."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "widget": "showHologramActionSheet",
+  "parameters": {
+    "context": "Where it opens.",
+    "actions": "The choices: `HologramSheetAction`s, each with its words and a press; a loss marked `isDestructiveAction`.",
+    "title": "A line over the choices.",
+    "message": "Words under the title.",
+    "cancelLabel": "The cancel key's words; Cancel when null."
+  }
+}

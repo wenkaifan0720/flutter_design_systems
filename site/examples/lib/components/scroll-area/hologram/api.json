@@ -1,0 +1,11 @@
+{
+  "widget": "HologramScrollArea",
+  "parameters": {
+    "controller": "The controller its scroll view scrolls with.",
+    "child": "The scroll view.",
+    "axis": "Which way it scrolls.",
+    "alwaysShown": "Whether the bar shows at rest; otherwise while it scrolls and under a pointer.",
+    "semanticLabel": "What a screen reader calls the area.",
+    "style": "Overrides, over `HologramThemeData.scrollAreaStyle`."
+  }
+}

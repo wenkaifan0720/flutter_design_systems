@@ -1,0 +1,13 @@
+{
+  "widget": "HologramNavigationRail",
+  "parameters": {
+    "destinations": "The places: `HologramDestination`s, each a glyph and a name.",
+    "selectedIndex": "The current place.",
+    "onDestinationSelected": "Called with the place chosen.",
+    "style": "Overrides, over `HologramThemeData.navigationStyle`.",
+    "extended": "True for the sidebar: rows of glyph and name.",
+    "header": "The sidebar's header.",
+    "footer": "The sidebar's foot."
+  },
+  "keyboardNote": "Hologram's sidebar is its rail, extended: it stands beside the page rather than sliding over it."
+}

@@ -5,6 +5,7 @@ part of 'generate.dart';
 String presetSample(String id, Json look, String style, String palette) {
   if (id == 'carbon') return carbonSample(look, style, palette);
   if (id == 'pixel_art') return pixelArtSample(look, style, palette);
+  if (id == 'hologram') return hologramSample(look, style, palette);
   final theme = look['theme'] as String;
   final app = theme.replaceAll('ThemeData', 'App');
   final package = look['package'] as String;
@@ -200,6 +201,36 @@ PixelThemeData themeFor(Brightness brightness) =>
 
 void main() => runApp(
   PixelApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+// Hologram's styles are how much of the projection shows (its effects); a
+// palette gives the light its hue and chroma.
+String hologramSample(Json look, String style, String palette) {
+  final first = ((look['paletteOptions'] as List).first as Map)['id'];
+  final named = palette != 'preset' && palette != first;
+  final arguments = [
+    if (named) "colors: palettes.hologramPaletteColors('$palette', brightness)",
+    if (style == 'full_projection') 'effects: HologramEffects.fullProjection',
+    if (style == 'plain') 'effects: HologramEffects.plain',
+  ].join(', ');
+  final imports = [
+    "import 'package:hologram_ui/hologram_ui.dart';",
+    if (named) "import 'palettes.dart' as palettes;",
+  ].join('\n');
+  return '''$imports
+
+HologramThemeData themeFor(Brightness brightness) =>
+    brightness == Brightness.dark
+    ? HologramThemeData.night($arguments)
+    : HologramThemeData.day($arguments);
+
+void main() => runApp(
+  HologramApp(
     theme: themeFor(Brightness.light),
     darkTheme: themeFor(Brightness.dark),
     home: const Center(child: Text('Hello')),

@@ -1,0 +1,11 @@
+{
+  "widget": "HologramTabs",
+  "parameters": {
+    "tabs": "Each tab's words: a `Text`, whose words a screen reader says.",
+    "selectedIndex": "The chosen tab.",
+    "onChanged": "Called with the tab chosen; null turns them off.",
+    "isScrollable": "Whether the tabs take their own widths and scroll, rather than share the width.",
+    "semanticLabel": "What a screen reader calls the tabs."
+  },
+  "keyboardNote": "The tabs are one tab stop: the arrow keys move the choice, Home and End go to the first and last."
+}
