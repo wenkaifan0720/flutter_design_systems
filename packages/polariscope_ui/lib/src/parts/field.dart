@@ -114,11 +114,16 @@ class FieldWindow extends StatelessWidget {
     required this.enabled,
     required this.error,
     required this.child,
+    this.typing = false,
     this.minHeight = 46,
   });
 
-  /// Whether keyboard focus shows on it.
+  /// Whether it has the focus: shown when it came from a key, or always for
+  /// a field typed into ([typing]).
   final bool focused;
+
+  /// Whether text is typed into it: its focus shows however it came.
+  final bool typing;
 
   /// Whether it takes input; annealed when not.
   final bool enabled;
@@ -156,6 +161,7 @@ class FieldWindow extends StatelessWidget {
             notch: error,
           ),
           focused: focused,
+          typing: typing,
           relieve: false,
           // The tint plate lies over the hole as over a part's face: the pane
           // takes its colour, and the words a halo of it.
@@ -188,6 +194,7 @@ class FieldWindow extends StatelessWidget {
           notch: error,
         ),
         focused: focused,
+        typing: typing,
         enabled: enabled,
         relieve: false,
         child: Builder(
@@ -352,6 +359,7 @@ class PolariscopeTextField extends StatelessWidget {
         contextMenuBuilder: contextMenuBuilder,
         builder: (context, field) => FieldWindow(
           focused: field.states.contains(WidgetState.focused),
+          typing: true,
           enabled: enabled,
           error: field.states.contains(WidgetState.error),
           minHeight: (maxLines ?? 2) > 1 ? 84 : 46,

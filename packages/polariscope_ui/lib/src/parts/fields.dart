@@ -143,6 +143,7 @@ class PolariscopeNumberField extends StatelessWidget {
         layoutBuilder: (context, field, decrement, increment) => FocusWithin(
           builder: (context, focused) => FieldWindow(
             focused: focused,
+            typing: true,
             enabled: enabled,
             error: error,
             child: Padding(
@@ -260,6 +261,7 @@ class PolariscopeOtpField extends StatelessWidget {
             child: FocusWithin(
               builder: (context, focused) => FieldWindow(
                 focused: focused,
+                typing: true,
                 enabled: enabled,
                 error: error,
                 minHeight: math.max(52, scaler.scale(22) + 24),
@@ -459,6 +461,7 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
           layoutBuilder: (context, tags, field) => FocusWithin(
             builder: (context, focused) => FieldWindow(
               focused: focused,
+              typing: true,
               enabled: enabled,
               error: error,
               child: Padding(

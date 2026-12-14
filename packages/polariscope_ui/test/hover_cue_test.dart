@@ -229,4 +229,64 @@ void main() {
       clearOfRims(tester, dotIn(tester));
     });
   });
+
+  // The cue is the plastic's own rim, so a key with no stress at rest (a
+  // text key, a flat key) is clear at rest and draws its rim under the
+  // mouse; a printed flat key and a chosen row, whose ink would hide it,
+  // take the cue laid over them.
+  bool rim(RenderPolariscopeSurface s) => s.cue > 0 && s.debugUniforms[15] > 0;
+
+  for (final (name, key) in [
+    (
+      'a text key',
+      PolariscopeButton.text(onPressed: () {}, child: const Text('Skip')),
+    ),
+    (
+      'a flat key',
+      PolariscopeIconButton(
+        flat: true,
+        onPressed: () {},
+        semanticLabel: 'Next',
+        icon: const PolariscopeIcon(PolariscopeIcons.chevronEnd),
+      ),
+    ),
+    (
+      'a printed flat key',
+      PolariscopeIconButton(
+        flat: true,
+        selected: true,
+        onPressed: () {},
+        semanticLabel: 'Bold',
+        icon: const PolariscopeIcon(PolariscopeIcons.chevronEnd),
+      ),
+    ),
+  ]) {
+    testWidgets('$name shows the cue\'s rim under the mouse', (tester) async {
+      await tester.pumpWidget(host(Center(child: key)));
+      expect(_surfaces(tester).where(rim), isEmpty);
+      await _rest(tester, tester.getCenter(find.byWidget(key)));
+      expect(_surfaces(tester).where(rim), isNotEmpty);
+    });
+  }
+
+  testWidgets('a chosen row\'s cue lies over its print', (tester) async {
+    await tester.pumpWidget(
+      host(
+        SizedBox(
+          width: 320,
+          child: PolariscopeListTile(
+            selected: true,
+            onTap: () {},
+            title: const Text('Email'),
+          ),
+        ),
+      ),
+    );
+    await _rest(tester, tester.getCenter(find.text('Email')));
+    final all = _surfaces(tester);
+    final print = all.indexWhere((s) => s.mould.print != null);
+    final cue = all.indexWhere((s) => s.mould.overlay && rim(s));
+    expect(print, isNot(-1));
+    expect(cue, greaterThan(print), reason: 'the cue paints over the print');
+  });
 }
