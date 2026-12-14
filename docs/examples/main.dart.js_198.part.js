@@ -1,12 +1,24 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var B,C,A,D,E,F
+$__dart_deferred_initializers__.current=function(a,b,c,$){var B,C,A={
+B1(d){var x=y.b
+return new A.fAN(d,new B.ak("list pane notices",x),new B.ak("detail pane notices",x))},
+fAN:function fAN(d,e,f){this.a=d
+this.b=e
+this.c=f},
+bPj:function bPj(d,e){this.b=d
+this.a=e}}
 B=c[0]
-C=c[2]
-A=c[361]
-D=c[1076]
-E=c[304]
-F=c[355]
-var z=a.updateTypes([]);(function constants(){A.a04=new B.at(12,8,0,4)
-A.a5b=new B.fW(C.aG,0.5)
-A.Dj=new E.b2(null,null,null,null,null,null,null,null,null,null,D.a95,null,null,null,null,null,null,null,null,null,null,null,null,F.aI)})()};
-(a=>{a["d3UcpSMnGA/dOj7Nnqt0mFtGyuw="]=a.current})($__dart_deferred_initializers__);
+C=c[343]
+A=a.updateHolder(c[171],A)
+A.fAN.prototype={
+tz(d,e){var x=new C.cp(d,this.b)
+return e?this.a.$1(x):x},
+tm(d,e){return e?this.a.$1(new A.bPj(new C.cp(d,this.c),null)):d}}
+A.bPj.prototype={
+aV(d){return!1}}
+var z=a.updateTypes([]);(function inheritance(){var x=a.inherit
+x(A.fAN,B.a8)
+x(A.bPj,B.aG)})()
+B.cy(b.typeUniverse,JSON.parse('{"bPj":{"aG":[],"aN":[],"b":[]}}'))
+var y={b:B.L("ak<m<k>>")}};
+(a=>{a["JOMIodFdFub+pMwPlqfh/Am6ylA="]=a.current})($__dart_deferred_initializers__);

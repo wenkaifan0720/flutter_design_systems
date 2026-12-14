@@ -1,0 +1,161 @@
+<section class="example" id="read-conversation" data-example="read-conversation">
+  <div class="section-title"><h2>Read a conversation</h2><a class="permalink" href="#read-conversation" aria-label="Link to Read a conversation">#</a></div>
+  <p>Ana sends two messages, then you reply twice. Your first reply was read; the second was not sent and offers Try again. Long press or right click a message to open its menu: Copy, Reply, Delete, and Try again for the one that failed.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Read a conversation example">
+      <button type="button" role="tab" id="read-conversation-preview-tab" aria-selected="true" aria-controls="read-conversation-preview">Preview</button>
+      <button type="button" role="tab" id="read-conversation-code-tab" aria-selected="false" aria-controls="read-conversation-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="read-conversation-preview" aria-labelledby="read-conversation-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Gloss Chat bubble interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="read-conversation-code" aria-labelledby="read-conversation-code-tab" hidden>
+      <div class="source-head"><span class="filename">components&#47;chat-bubble&#47;gloss&#47;read_conversation.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/services.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:gloss_ui/gloss_ui.dart'</span>;
+
+<span class="hljs-keyword">typedef</span> _Message = ({
+  <span class="hljs-built_in">int</span> id,
+  <span class="hljs-built_in">String</span>? sender,
+  <span class="hljs-built_in">String</span> text,
+  <span class="hljs-built_in">DateTime</span> time,
+  RawChatStatus? status,
+});
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadConversation</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ReadConversation({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;ReadConversation&gt; createState() =&gt; _ReadConversationState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ReadConversationState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ReadConversation</span>&gt; </span>{
+  <span class="hljs-keyword">var</span> _thread = &lt;_Message&gt;[
+    (
+      id: <span class="hljs-number">1</span>,
+      sender: <span class="hljs-string">'Ana'</span>,
+      text: <span class="hljs-string">'Are we still on for tonight?'</span>,
+      time: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">12</span>, <span class="hljs-number">10</span>, <span class="hljs-number">17</span>, <span class="hljs-number">58</span>),
+      status: <span class="hljs-keyword">null</span>,
+    ),
+    (
+      id: <span class="hljs-number">2</span>,
+      sender: <span class="hljs-string">'Ana'</span>,
+      text: <span class="hljs-string">'I can bring the tent.'</span>,
+      time: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">12</span>, <span class="hljs-number">10</span>, <span class="hljs-number">17</span>, <span class="hljs-number">59</span>),
+      status: <span class="hljs-keyword">null</span>,
+    ),
+    (
+      id: <span class="hljs-number">3</span>,
+      sender: <span class="hljs-keyword">null</span>,
+      text: <span class="hljs-string">'Yes! See you at six.'</span>,
+      time: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">12</span>, <span class="hljs-number">10</span>, <span class="hljs-number">18</span>, <span class="hljs-number">2</span>),
+      status: RawChatStatus.read,
+    ),
+    (
+      id: <span class="hljs-number">4</span>,
+      sender: <span class="hljs-keyword">null</span>,
+      text: <span class="hljs-string">"I'll bring the snacks."</span>,
+      time: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">12</span>, <span class="hljs-number">10</span>, <span class="hljs-number">18</span>, <span class="hljs-number">3</span>),
+      status: RawChatStatus.failed,
+    ),
+  ];
+
+  <span class="hljs-keyword">void</span> _retry(_Message message) =&gt; setState(
+    () =&gt; _thread = [
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> m <span class="hljs-keyword">in</span> _thread)
+        m.id == message.id
+            ? (
+                id: m.id,
+                sender: m.sender,
+                text: m.text,
+                time: m.time,
+                status: RawChatStatus.sent,
+              )
+            : m,
+    ],
+  );
+
+  <span class="hljs-keyword">void</span> _delete(_Message message) =&gt; setState(
+    () =&gt; _thread = [
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> m <span class="hljs-keyword">in</span> _thread)
+        <span class="hljs-keyword">if</span> (m.id != message.id) m,
+    ],
+  );
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> positions = RawChatMessage.runPositionsOf(
+      _thread,
+      senderOf: (m) =&gt; m.sender,
+      timeOf: (m) =&gt; m.time,
+    );
+    <span class="hljs-keyword">return</span> ConstrainedBox(
+      constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">480</span>),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> (i, message) <span class="hljs-keyword">in</span> _thread.indexed)
+            GlossContextMenu(
+              key: ValueKey(message.id),
+              entries: [
+                RawMenuEntry(
+                  label: <span class="hljs-string">'Copy'</span>,
+                  onPressed: () =&gt;
+                      Clipboard.setData(ClipboardData(text: message.text)),
+                ),
+                RawMenuEntry(label: <span class="hljs-string">'Reply'</span>, onPressed: () {}),
+                <span class="hljs-keyword">if</span> (message.status == RawChatStatus.failed)
+                  RawMenuEntry(
+                    label: <span class="hljs-string">'Try again'</span>,
+                    onPressed: () =&gt; _retry(message),
+                  ),
+                RawMenuEntry(
+                  label: <span class="hljs-string">'Delete'</span>,
+                  onPressed: () =&gt; _delete(message),
+                  isDestructiveAction: <span class="hljs-keyword">true</span>,
+                ),
+              ],
+              child: GlossMessageBubble(
+                side: message.sender == <span class="hljs-keyword">null</span>
+                    ? RawChatSide.outgoing
+                    : RawChatSide.incoming,
+                text: message.text,
+                position: positions[i],
+                sender: message.sender,
+                time: message.time,
+                status: message.status,
+                onRetry: message.status == RawChatStatus.failed
+                    ? () =&gt; _retry(message)
+                    : <span class="hljs-keyword">null</span>,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlossApp(
+    home: Center(child: ReadConversation()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;gloss_ui&#47;5.2.0&#47;gloss_ui&#47;GlossMessageBubble-class.html">GlossMessageBubble API ↗</a></div>
+  <dl><div><dt><code>side</code></dt><dd>Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.</dd></div><div><dt><code>text</code></dt><dd>The words.</dd></div><div><dt><code>position</code></dt><dd>Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run&#39;s messages sit close together.</dd></div><div><dt><code>sender</code></dt><dd>Who sent an incoming message, over the first of a run.</dd></div><div><dt><code>time</code></dt><dd>When it was sent, under the last of a run, in the reader&#39;s clock.</dd></div><div><dt><code>status</code></dt><dd>For yours: sending, sent, delivered, read or failed, drawn in words.</dd></div><div><dt><code>onRetry</code></dt><dd>Called by Try again on a message that failed.</dd></div><div><dt><code>GlossContextMenu</code></dt><dd>Wraps a bubble: a long press, a right click, Shift+F10 or the Menu key opens its RawMenuEntry rows (Copy, Reply, Delete, Try again) on Gloss&#39;s porcelain menu panel.</dd></div></dl>
+</section>

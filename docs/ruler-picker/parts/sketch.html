@@ -1,0 +1,62 @@
+<section class="example" id="set-weight" data-example="set-weight">
+  <div class="section-title"><h2>Set your weight</h2><a class="permalink" href="#set-weight" aria-label="Link to Set your weight">#</a></div>
+  <p>The scale starts at 68 kg. Drag it, or fling it and let it settle on a whole kilogram. With the picker focused, arrow keys move one kilogram and Page Up and Page Down ten.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Set your weight example">
+      <button type="button" role="tab" id="set-weight-preview-tab" aria-selected="true" aria-controls="set-weight-preview">Preview</button>
+      <button type="button" role="tab" id="set-weight-code-tab" aria-selected="false" aria-controls="set-weight-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="set-weight-preview" aria-labelledby="set-weight-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Sketch Ruler picker interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="set-weight-code" aria-labelledby="set-weight-code-tab" hidden>
+      <div class="source-head"><span class="filename">components&#47;ruler-picker&#47;sketch&#47;set_weight.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SetWeight</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SetWeight({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;SetWeight&gt; createState() =&gt; _SetWeightState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_SetWeightState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">SetWeight</span>&gt; </span>{
+  <span class="hljs-built_in">double</span> kilograms = <span class="hljs-number">68</span>;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">420</span>),
+    child: SketchRulerPicker(
+      value: kilograms,
+      min: <span class="hljs-number">30</span>,
+      max: <span class="hljs-number">150</span>,
+      label: <span class="hljs-string">'Weight'</span>,
+      valueFormat: <span class="hljs-keyword">const</span> RawChartValueFormat(suffix: <span class="hljs-string">' kg'</span>),
+      onChanged: (next) =&gt; setState(() =&gt; kilograms = next),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: SetWeight()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;5.2.0&#47;sketch_ui&#47;SketchRulerPicker-class.html">SketchRulerPicker API ↗</a></div>
+  <dl><div><dt><code>value</code></dt><dd>The weight: 68.</dd></div><div><dt><code>onChanged</code></dt><dd>Called as the scale moves, with each step it reaches.</dd></div><div><dt><code>min, max</code></dt><dd>The scale&#39;s ends: 30 and 150 kg.</dd></div><div><dt><code>step</code></dt><dd>The step the scale settles on: 1 kg.</dd></div><div><dt><code>majorEvery</code></dt><dd>How many steps between numbered ticks: 10.</dd></div><div><dt><code>label</code></dt><dd>Its name, over the scale: Weight.</dd></div><div><dt><code>valueFormat</code></dt><dd>How the value is written: suffix &#39; kg&#39;.</dd></div><div><dt><code>ruler</code></dt><dd>A value picked on a ruler, short pencil strokes, the value over the scale and a heavy accent stroke over the middle.</dd></div></dl>
+</section>

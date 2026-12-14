@@ -18,6 +18,15 @@ This package carries work of others under their own licenses. Each license's ful
 
 This package carries work of others under their own licenses. Each license's full text is in THIRD_PARTY_NOTICES/:
 
+- example-Roboto-Apache-2.0.txt
+- fonts-FusionPixel-OFL-1.1.txt
+- fonts-Unifont-OFL-1.1.txt
+- icons-Pixelarticons-MIT.txt
+
+--------------------------------------------------------------------------------
+
+This package carries work of others under their own licenses. Each license's full text is in THIRD_PARTY_NOTICES/:
+
 - fluent-system-icons-MIT.txt
 - fluentui-react-components-9-MIT.txt
 - fluentui-tokens-1.0.0-alpha.25-MIT.txt

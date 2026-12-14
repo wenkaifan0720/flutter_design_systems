@@ -1,0 +1,127 @@
+<section class="example" id="format-note" data-example="format-note">
+  <div class="section-title"><h2>Format a note</h2><a class="permalink" href="#format-note" aria-label="Link to Format a note">#</a></div>
+  <p>Turn on Bold and Italic: the note below changes as you go. Clear formatting turns every style off.</p>
+
+  <p class="keyboard-note">The toolbar is one tab stop: the arrow keys move between its keys, Home and End go to the first and last.</p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Format a note example">
+      <button type="button" role="tab" id="format-note-preview-tab" aria-selected="true" aria-controls="format-note-preview">Preview</button>
+      <button type="button" role="tab" id="format-note-code-tab" aria-selected="false" aria-controls="format-note-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="format-note-preview" aria-labelledby="format-note-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Hologram Toolbar interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="format-note-code" aria-labelledby="format-note-code-tab" hidden>
+      <div class="source-head"><span class="filename">components&#47;toolbar&#47;hologram&#47;format_note.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:hologram_ui/hologram_ui.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lucide_icons_flutter/lucide_icons.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">FormatNote</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> FormatNote({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;FormatNote&gt; createState() =&gt; _FormatNoteState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_FormatNoteState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">FormatNote</span>&gt; </span>{
+  <span class="hljs-built_in">bool</span> bold = <span class="hljs-keyword">false</span>;
+  <span class="hljs-built_in">bool</span> italic = <span class="hljs-keyword">false</span>;
+  <span class="hljs-built_in">bool</span> underline = <span class="hljs-keyword">false</span>;
+
+  <span class="hljs-keyword">void</span> clear() =&gt; setState(() =&gt; bold = italic = underline = <span class="hljs-keyword">false</span>);
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-comment">// Each key, once as a key and once as a menu row for when it no longer</span>
+    <span class="hljs-comment">// fits on the line.</span>
+    <span class="hljs-keyword">final</span> toggles = [
+      (LucideIcons.bold, <span class="hljs-string">'Bold'</span>, bold, () =&gt; setState(() =&gt; bold = !bold)),
+      (
+        LucideIcons.italic,
+        <span class="hljs-string">'Italic'</span>,
+        italic,
+        () =&gt; setState(() =&gt; italic = !italic),
+      ),
+      (
+        LucideIcons.underline,
+        <span class="hljs-string">'Underline'</span>,
+        underline,
+        () =&gt; setState(() =&gt; underline = !underline),
+      ),
+    ];
+    <span class="hljs-keyword">return</span> Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        HologramToolbar(
+          semanticLabel: <span class="hljs-string">'Text formatting'</span>,
+          <span class="hljs-comment">// What does not fit folds into a More menu at the end.</span>
+          overflowBuilder: (context, hidden) =&gt; HologramMenu(
+            semanticLabel: <span class="hljs-string">'More formatting'</span>,
+            entries: [
+              <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> i <span class="hljs-keyword">in</span> hidden)
+                <span class="hljs-keyword">if</span> (i &lt; toggles.length)
+                  RawMenuEntry(
+                    label: toggles[i].$<span class="hljs-number">2</span>,
+                    checked: toggles[i].$<span class="hljs-number">3</span>,
+                    onPressed: toggles[i].$<span class="hljs-number">4</span>,
+                  )
+                <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (i == toggles.length + <span class="hljs-number">1</span>)
+                  RawMenuEntry(label: <span class="hljs-string">'Clear formatting'</span>, onPressed: clear),
+            ],
+            builder: (context, anchor) =&gt; HologramIconButton(
+              icon: <span class="hljs-keyword">const</span> Icon(LucideIcons.ellipsis),
+              semanticLabel: <span class="hljs-string">'More formatting'</span>,
+              onPressed: anchor.toggle,
+            ),
+          ),
+          children: [
+            <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> (icon, label, <span class="hljs-keyword">on</span>, toggle) <span class="hljs-keyword">in</span> toggles)
+              HologramIconButton(
+                icon: Icon(icon),
+                semanticLabel: label,
+                selected: <span class="hljs-keyword">on</span>,
+                onPressed: toggle,
+              ),
+            <span class="hljs-keyword">const</span> HologramToolbarDivider(),
+            HologramButton.text(
+              onPressed: clear,
+              child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Clear formatting'</span>),
+            ),
+          ],
+        ),
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">16</span>),
+        Text(
+          <span class="hljs-string">'Pack the tent before Friday.'</span>,
+          style: TextStyle(
+            fontWeight: bold ? FontWeight.w700 : <span class="hljs-keyword">null</span>,
+            fontStyle: italic ? FontStyle.italic : <span class="hljs-keyword">null</span>,
+            decoration: underline ? TextDecoration.underline : <span class="hljs-keyword">null</span>,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> HologramApp(
+    home: Center(child: FormatNote()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;hologram_ui&#47;0.1.0&#47;hologram_ui&#47;HologramToolbar-class.html">HologramToolbar API ↗</a></div>
+  <dl><div><dt><code>children</code></dt><dd>The keys, with <code>HologramToolbarDivider</code>s between their groups.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls the toolbar.</dd></div><div><dt><code>overflowBuilder</code></dt><dd>Builds the key that holds the keys that don&#39;t fit.</dd></div><div><dt><code>direction</code></dt><dd>Whether it runs across or down.</dd></div><div><dt><code>framed</code></dt><dd>Whether it stands in a frame; false inside a bar of its own.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>HologramThemeData.toolbarStyle</code>.</dd></div></dl>
+</section>

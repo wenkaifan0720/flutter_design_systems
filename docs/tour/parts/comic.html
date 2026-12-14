@@ -1,0 +1,96 @@
+<section class="example" id="take-tour" data-example="take-tour">
+  <div class="section-title"><h2>Take a quick tour</h2><a class="permalink" href="#take-tour" aria-label="Link to Take a quick tour">#</a></div>
+  <p>Start the tour. It points at Search, then at New task, and ends with a card of its own. Back returns a step, Skip or Escape ends the tour, and Done finishes it.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Take a quick tour example">
+      <button type="button" role="tab" id="take-tour-preview-tab" aria-selected="true" aria-controls="take-tour-preview">Preview</button>
+      <button type="button" role="tab" id="take-tour-code-tab" aria-selected="false" aria-controls="take-tour-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="take-tour-preview" aria-labelledby="take-tour-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="560"><div class="frame"><iframe loading="lazy" title="Comic Tour interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="take-tour-code" aria-labelledby="take-tour-code-tab" hidden>
+      <div class="source-head"><span class="filename">components&#47;tour&#47;comic&#47;take_tour.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:comic_ui/comic_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">TakeTour</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> TakeTour({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;TakeTour&gt; createState() =&gt; _TakeTourState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_TakeTourState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">TakeTour</span>&gt; </span>{
+  <span class="hljs-keyword">final</span> _search = GlobalKey();
+  <span class="hljs-keyword">final</span> _newTask = GlobalKey();
+  <span class="hljs-built_in">int</span>? _step;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ComicTour(
+    steps: [
+      ComicTourStep(
+        target: _search,
+        title: <span class="hljs-string">'Search'</span>,
+        body: <span class="hljs-string">'Find any task by the words in it.'</span>,
+      ),
+      ComicTourStep(
+        target: _newTask,
+        title: <span class="hljs-string">'New task'</span>,
+        body: <span class="hljs-string">'Add a task to today; it lands at the top of the list.'</span>,
+      ),
+      <span class="hljs-keyword">const</span> ComicTourStep(
+        title: <span class="hljs-string">'All set'</span>,
+        body: <span class="hljs-string">'Take the tour again from Help at any time.'</span>,
+      ),
+    ],
+    step: _step,
+    onStepChanged: (step) =&gt; setState(() =&gt; _step = step),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: <span class="hljs-number">24</span>,
+      children: [
+        Wrap(
+          spacing: <span class="hljs-number">12</span>,
+          runSpacing: <span class="hljs-number">12</span>,
+          children: [
+            ComicButton(key: _search, onPressed: () {}, child: Text(<span class="hljs-string">'Search'</span>)),
+            ComicButton(
+              key: _newTask,
+              onPressed: () {},
+              child: Text(<span class="hljs-string">'New task'</span>),
+            ),
+          ],
+        ),
+        ComicButton.filled(
+          onPressed: () =&gt; setState(() =&gt; _step = <span class="hljs-number">0</span>),
+          child: Text(<span class="hljs-string">'Take a quick tour'</span>),
+        ),
+      ],
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ComicApp(
+    home: Center(child: TakeTour()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;comic_ui&#47;5.2.0&#47;comic_ui&#47;ComicTour-class.html">ComicTour API ↗</a></div>
+  <dl><div><dt><code>steps</code></dt><dd>The steps in order, each a ComicTourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.</dd></div><div><dt><code>step, onStepChanged</code></dt><dd>The step shown, held by the page: null for no tour. Next, Back, Skip and Escape call onStepChanged with the step to show, null when the tour ends.</dd></div><div><dt><code>onFinish, onSkip</code></dt><dd>Called when Done ends the tour on its last step, and when Skip or Escape ends it early.</dd></div><div><dt><code>ComicTourStep.side</code></dt><dd>The side of the part the card stands on: below by default. It flips to the other side when that one lacks room.</dd></div><div><dt><code>ComicTourStep.targetInteractive</code></dt><dd>Whether the part takes taps through the spotlight: off here, so a tap on the dim does nothing.</dd></div><div><dt><code>(look)</code></dt><dd>The popover&#39;s raised panel, inked and dropped on its shadow, beside the part, the part lifted out of the screen in a spotlight inked round as a panel is: the step&#39;s place in the meta type, its title lettered, its words, and Skip as a text button, Back as a button and Next or Done as the filled button, which takes the first focus.</dd></div></dl>
+</section>

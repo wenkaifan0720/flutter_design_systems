@@ -1,0 +1,63 @@
+<section class="example" id="schedule-call" data-example="schedule-call">
+  <div class="section-title"><h2>Schedule a call</h2><a class="permalink" href="#schedule-call" aria-label="Link to Schedule a call">#</a></div>
+  <p>Type a day and a time into the field, or open the calendar: pick a day, set the time, then OK. Cancel or Escape leaves the call as it was.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Schedule a call example">
+      <button type="button" role="tab" id="schedule-call-preview-tab" aria-selected="true" aria-controls="schedule-call-preview">Preview</button>
+      <button type="button" role="tab" id="schedule-call-code-tab" aria-selected="false" aria-controls="schedule-call-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="schedule-call-preview" aria-labelledby="schedule-call-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="640"><div class="frame"><iframe loading="lazy" title="Pixel Date-time picker interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="schedule-call-code" aria-labelledby="schedule-call-code-tab" hidden>
+      <div class="source-head"><span class="filename">components&#47;date-time-picker&#47;pixel_art&#47;schedule_call.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:pixel_art_ui/pixel_art_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ScheduleCall</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ScheduleCall({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;ScheduleCall&gt; createState() =&gt; _ScheduleCallState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ScheduleCallState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ScheduleCall</span>&gt; </span>{
+  <span class="hljs-keyword">var</span> starts = <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>, <span class="hljs-number">9</span>);
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
+    child: PixelDateTimePicker(
+      labelText: <span class="hljs-string">'Call starts'</span>,
+      helperText: <span class="hljs-string">'Calls last 30 minutes.'</span>,
+      value: starts,
+      firstDate: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>),
+      lastDate: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">12</span>, <span class="hljs-number">31</span>),
+      currentDate: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">10</span>),
+      onChanged: (next) =&gt; setState(() =&gt; starts = next),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> PixelApp(
+    home: Center(child: ScheduleCall()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;pixel_art_ui&#47;0.1.0&#47;pixel_art_ui&#47;PixelDateTimePicker-class.html">PixelDateTimePicker API ↗</a></div>
+  <dl><div><dt><code>labelText</code></dt><dd>The field&#39;s name: Call starts.</dd></div><div><dt><code>helperText</code></dt><dd>Help under it: Calls last 30 minutes.</dd></div><div><dt><code>value</code></dt><dd>The day and time, or null while none is set.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with the day and time once OK, or Enter in the time, closes the window.</dd></div><div><dt><code>firstDate, lastDate</code></dt><dd>The first and last days that can be chosen.</dd></div><div><dt><code>currentDate</code></dt><dd>Today, marked in the calendar.</dd></div><div><dt><code>alwaysUse24HourFormat</code></dt><dd>Whether the time is written in 24 hours; as the platform says when null.</dd></div></dl>
+</section>

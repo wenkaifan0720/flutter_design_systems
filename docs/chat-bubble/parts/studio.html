@@ -1,0 +1,90 @@
+<section class="example" id="read-conversation" data-example="read-conversation">
+  <div class="section-title"><h2>Read a conversation</h2><a class="permalink" href="#read-conversation" aria-label="Link to Read a conversation">#</a></div>
+  <p>Ana sends two messages, then you reply twice. Your first reply was read; the second was not sent and offers Try again. Long press or right click a message to open its menu: Copy, Reply, Delete, and Try again for the one that failed.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Read a conversation example">
+      <button type="button" role="tab" id="read-conversation-preview-tab" aria-selected="true" aria-controls="read-conversation-preview">Preview</button>
+      <button type="button" role="tab" id="read-conversation-code-tab" aria-selected="false" aria-controls="read-conversation-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="read-conversation-preview" aria-labelledby="read-conversation-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Studio Chat bubble interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="read-conversation-code" aria-labelledby="read-conversation-code-tab" hidden>
+      <div class="source-head"><span class="filename">components&#47;chat-bubble&#47;studio&#47;read_conversation.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:studio_ui/studio_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadConversation</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ReadConversation({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;ReadConversation&gt; createState() =&gt; _ReadConversationState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ReadConversationState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ReadConversation</span>&gt; </span>{
+  <span class="hljs-comment">// Whether the message that was not sent went on a second try.</span>
+  <span class="hljs-keyword">var</span> sent = <span class="hljs-keyword">false</span>;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: <span class="hljs-number">4</span>,
+      children: [
+        StudioMessageBubble(
+          text: <span class="hljs-string">'Are we still on for tonight?'</span>,
+          position: RawChatRunPosition.first,
+          sender: <span class="hljs-string">'Ana'</span>,
+          time: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>, <span class="hljs-number">18</span>, <span class="hljs-number">1</span>),
+        ),
+        StudioMessageBubble(
+          text: <span class="hljs-string">'I booked the table for six.'</span>,
+          position: RawChatRunPosition.last,
+          sender: <span class="hljs-string">'Ana'</span>,
+          time: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>, <span class="hljs-number">18</span>, <span class="hljs-number">2</span>),
+        ),
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">8</span>),
+        StudioMessageBubble(
+          text: <span class="hljs-string">'Yes, see you at six'</span>,
+          outgoing: <span class="hljs-keyword">true</span>,
+          position: RawChatRunPosition.first,
+          time: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>, <span class="hljs-number">18</span>, <span class="hljs-number">4</span>),
+          status: RawChatStatus.read,
+        ),
+        StudioMessageBubble(
+          text: <span class="hljs-string">"I'll bring the tickets"</span>,
+          outgoing: <span class="hljs-keyword">true</span>,
+          position: RawChatRunPosition.last,
+          time: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>, <span class="hljs-number">18</span>, <span class="hljs-number">5</span>),
+          status: sent ? RawChatStatus.sent : RawChatStatus.failed,
+          onRetry: () =&gt; setState(() =&gt; sent = <span class="hljs-keyword">true</span>),
+        ),
+      ],
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> StudioApp(
+    home: Center(child: ReadConversation()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;studio_ui&#47;5.2.0&#47;studio_ui&#47;StudioMessageBubble-class.html">StudioMessageBubble API ↗</a></div>
+  <dl><div><dt><code>text</code></dt><dd>The message.</dd></div><div><dt><code>outgoing</code></dt><dd>Whether it is yours: at the end of the line, in your colour.</dd></div><div><dt><code>position</code></dt><dd>Its place in a run from one sender (RawChatRunPosition): single, first, middle or last.</dd></div><div><dt><code>sender</code></dt><dd>The sender&#39;s name, over the first incoming message of a run.</dd></div><div><dt><code>time</code></dt><dd>When it was sent, under the last of a run.</dd></div><div><dt><code>status</code></dt><dd>What became of yours (RawChatStatus): sending, sent, delivered, read or failed.</dd></div><div><dt><code>onRetry</code></dt><dd>Adds Try again to a message that was not sent.</dd></div></dl>
+</section>
