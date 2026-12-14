@@ -212,4 +212,28 @@ void main() {
     }
     handle.dispose();
   });
+
+  testWidgets('right to left, the clock keeps to the card\'s start', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1440, 960);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      StintPolariscope(
+        launch: const StintLaunch(language: StintLanguage.ar),
+        repository: StintRepository(clock: () => studyMorning),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final card = tester.getRect(find.byKey(const ValueKey('today-timer-card')));
+    final digits = tester.getRect(
+      find.byKey(const ValueKey('today-timer-digits')),
+    );
+    // The digits' own box, no wider than they are, at the card's start (the
+    // right), not a full-width line painted from the left.
+    expect(digits.width, lessThan(card.width / 2));
+    expect(card.right - digits.right, lessThan(48));
+  });
 }

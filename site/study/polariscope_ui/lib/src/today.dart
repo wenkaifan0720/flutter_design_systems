@@ -286,15 +286,20 @@ extension _Today on _WorkspaceState {
         identifier: 'stint-elapsed',
         label: w.elapsedLabel(value),
         excludeSemantics: true,
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: Text(
-            value,
-            key: const ValueKey('today-timer-digits'),
-            maxLines: 1,
-            style: type.display.copyWith(
-              color: active ? colors.ink : colors.inkSoft,
-              fontFeatures: const [FontFeature.tabularFigures()],
+        // The digits read left to right in every language; the clock keeps to
+        // the card's start.
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text(
+              value,
+              key: const ValueKey('today-timer-digits'),
+              maxLines: 1,
+              style: type.display.copyWith(
+                color: active ? colors.ink : colors.inkSoft,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ),
