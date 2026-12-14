@@ -145,6 +145,7 @@ class Moulding extends StatefulWidget {
         ground,
         opticsOf(context),
         context.dependOnInheritedWidgetOfExactType<_FocusTint>()?.item ?? 0,
+        item: true,
       );
 
   @override

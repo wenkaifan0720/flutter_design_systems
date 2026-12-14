@@ -2,13 +2,15 @@
 // centre that reads apart from the load round it. An error notch's ring
 // stands in the plastic ahead of the notch, clear of the cut's outline and
 // of the words. A focused field's face is faint: focus reads as the lit edge
-// band, never as a fill.
+// band, never as a fill. A focused item inside a part (an accordion's
+// heading) has no edge of its own: its box keeps a tint that shows.
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
@@ -197,6 +199,44 @@ void main() {
         ring.reduce(math.max),
         lessThanOrEqualTo(kFieldNotchRoom - 2),
         reason: '$field: clear of the words',
+      );
+    });
+
+    testWidgets('a focused item\'s box shows by $field', (tester) async {
+      await _host(
+        tester,
+        brightness,
+        const PolariscopeAccordion<String>(
+          children: [
+            PolariscopeDisclosure(
+              value: 'a',
+              title: Text('Tracking'),
+              child: Text('Start and stop the timer.'),
+            ),
+            PolariscopeDisclosure(
+              value: 'b',
+              title: Text('Reports'),
+              child: Text('Weekly totals per client.'),
+            ),
+          ],
+        ),
+      );
+      final heading = tester.getRect(find.text('Tracking'));
+      final whole = tester.getRect(find.byType(PolariscopeAccordion<String>));
+      // Past the heading's words, short of its chevron.
+      final at = Offset(whole.left + whole.width * 0.6, heading.center.dy);
+      final rest = (await _grab(tester, whole)).rgb(at);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await _frames(tester);
+      final focused = (await _grab(tester, whole)).rgb(at);
+      final delta = [for (var i = 0; i < 3; i++) (focused[i] - rest[i]).abs()]
+          .reduce(math.max);
+      // An item's share of the tint: by night about 100 levels, by day 25;
+      // a face's would leave about 50 and 7.
+      expect(
+        delta,
+        greaterThanOrEqualTo(brightness == Brightness.dark ? 80 : 16),
+        reason: '$field: the heading $rest focused $focused',
       );
     });
 
