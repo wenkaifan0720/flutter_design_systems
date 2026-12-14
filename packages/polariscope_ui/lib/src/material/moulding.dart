@@ -34,6 +34,8 @@ MouldOptics opticsOf(BuildContext context) {
     press: e.press,
     silhouette: e.silhouette,
     devicePixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+    dye: theme.dye.color,
+    key: theme.colors.key,
   );
 }
 
