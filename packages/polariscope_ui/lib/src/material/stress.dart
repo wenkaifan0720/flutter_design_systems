@@ -8,11 +8,17 @@ import 'package:flutter/widgets.dart';
 /// [force] is in units of a full press (1.0); the colours it shows depend on
 /// the theme's effects ([PolariscopeEffects.orders]). [core] is the radius,
 /// in logical pixels, over which the load spreads; the field reaches about
-/// six cores.
+/// six cores; a [tip]'s, a fingertip's, keeps to about two and ends crisply,
+/// so even a light one reads as rings of colour.
 @immutable
 class PolariscopeLoad {
   /// A load at [position] (the part's own coordinates).
-  const PolariscopeLoad(this.position, this.force, this.core);
+  const PolariscopeLoad(
+    this.position,
+    this.force,
+    this.core, {
+    this.tip = false,
+  });
 
   /// Where it presses, in the part's coordinates.
   final Offset position;
@@ -23,19 +29,24 @@ class PolariscopeLoad {
   /// The radius it spreads over, in logical pixels.
   final double core;
 
+  /// Whether it is a pointer's: compact, its field ending crisply about two
+  /// cores out rather than fading over six.
+  final bool tip;
+
   /// The same load at [offset] further.
   PolariscopeLoad shift(Offset offset) =>
-      PolariscopeLoad(position + offset, force, core);
+      PolariscopeLoad(position + offset, force, core, tip: tip);
 
   @override
   bool operator ==(Object other) =>
       other is PolariscopeLoad &&
       other.position == position &&
       other.force == force &&
-      other.core == core;
+      other.core == core &&
+      other.tip == tip;
 
   @override
-  int get hashCode => Object.hash(position, force, core);
+  int get hashCode => Object.hash(position, force, core, tip);
 
   @override
   String toString() =>
@@ -44,10 +55,11 @@ class PolariscopeLoad {
 }
 
 class _Live {
-  _Live(this.position, this.core, this.target);
+  _Live(this.position, this.core, this.target, this.tip);
 
   Offset position;
   double core;
+  bool tip;
   double force = 0;
   double target;
 }
@@ -94,7 +106,8 @@ class PolariscopeStress extends ChangeNotifier {
   List<PolariscopeLoad> get loads {
     final out = <PolariscopeLoad>[
       for (final l in _loads.values)
-        if (l.force > 0.004) PolariscopeLoad(l.position, l.force, l.core),
+        if (l.force > 0.004)
+          PolariscopeLoad(l.position, l.force, l.core, tip: l.tip),
     ]..sort((a, b) => b.force.compareTo(a.force));
     return out;
   }
@@ -119,20 +132,23 @@ class PolariscopeStress extends ChangeNotifier {
   /// Whether anything is still easing.
   bool get isMoving => _ticker.isActive;
 
-  /// Puts load [id] at [position] and eases its force to [force].
+  /// Puts load [id] at [position] and eases its force to [force]; a [tip]
+  /// is a pointer's ([PolariscopeLoad.tip]).
   void press(
     Object id,
     Offset position, {
     required double force,
     required double core,
+    bool tip = false,
   }) {
     final live = _loads[id];
     if (live == null) {
-      _loads[id] = _Live(position, core, force);
+      _loads[id] = _Live(position, core, force, tip);
     } else {
       live
         ..position = position
         ..core = core
+        ..tip = tip
         ..target = force;
     }
     _changed();

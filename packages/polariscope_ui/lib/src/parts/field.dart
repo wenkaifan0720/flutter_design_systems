@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../icons.dart';
 import '../material/selection.dart';
 import '../material/moulding.dart';
+import '../material/item.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
@@ -484,6 +485,7 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
           label: _label(option),
           states: states,
           chosen: option == value,
+          selected: option == value,
         ),
         fieldBuilder: (context, field) => RawButton(
           focusNode: field.focusNode,
@@ -591,6 +593,7 @@ class PolariscopeMenuItem extends StatelessWidget {
     required this.label,
     required this.states,
     this.chosen = false,
+    this.selected = false,
     this.icon,
     this.shortcut,
     this.submenu = false,
@@ -603,8 +606,12 @@ class PolariscopeMenuItem extends StatelessWidget {
   /// Its states from the menu.
   final Set<WidgetState> states;
 
-  /// Whether it is the chosen one.
+  /// Whether it is checked: a check mark at the end.
   final bool chosen;
+
+  /// Whether it is the selected option of a choice (a select's value):
+  /// printed in the key ink, as every selected item is.
+  final bool selected;
 
   /// An icon before the words.
   final Widget? icon;
@@ -623,22 +630,27 @@ class PolariscopeMenuItem extends StatelessWidget {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final off = disabledIn(states);
-    final lit =
-        states.contains(WidgetState.hovered) ||
-        states.contains(WidgetState.focused);
-    final ink = off ? c.inkFaint : (destructive ? c.danger : c.ink);
+    final printed = selected && !off;
+    final ink = off
+        ? c.inkFaint
+        : printed
+        ? c.onKey
+        : (destructive ? c.danger : c.ink);
     final keys = shortcut;
-    // The active item takes the focus tint's colour over its box, as a
-    // focused row on a plate does; its words keep a halo of it.
+    // The row is plastic of its own: the pointer loads it where it rests,
+    // the keyboard's row takes the tint plate, the selected one is printed.
     final ground = groundOf(context);
-    final face = lit && !off
+    final face = printed
+        ? c.key
+        : focusedIn(states) && !off
         ? polariscopeTintedFace(ground, opticsOf(context), 1)
         : ground;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 40),
-      child: NestedBox(
-        color: face == ground ? null : face,
-        radius: 9,
+      child: MouldedItem(
+        states: states,
+        selected: printed,
+        inset: 0,
         child: Relief(
           ground: face,
           child: Padding(
@@ -661,7 +673,11 @@ class PolariscopeMenuItem extends StatelessWidget {
                     ReliefText(
                       keys,
                       style: theme.textTheme.small.copyWith(
-                        color: off ? c.inkFaint : c.inkSoft,
+                        color: off
+                            ? c.inkFaint
+                            : printed
+                            ? c.onKey.withValues(alpha: kPrintedSoft)
+                            : c.inkSoft,
                       ),
                     ),
                   ],

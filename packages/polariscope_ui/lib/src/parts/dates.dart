@@ -4,8 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
+import '../material/item.dart';
 import '../material/moulding.dart';
-import '../material/selection.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'button.dart';
@@ -341,15 +341,9 @@ class _Day extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final printed =
         day.selected || day.isRangeStart || day.isRangeEnd || day.isPreviewEnd;
-    final hovered = states.contains(WidgetState.hovered) && day.enabled;
-    final pressed = pressedIn(states);
-    // Lit only while the grid holds the keyboard's focus (the calendar
-    // marks the day focused then); the roving day alone is not a focus.
-    final focused = focusedIn(states);
     final d = cell - 4;
     final band =
         (day.inRange || day.inPreview) && !(day.isRangeStart && !finished);
-    final tint = c.selection.withValues(alpha: c.selection.a * 2.4);
     final ink = !day.enabled
         ? c.inkFaint
         : printed
@@ -364,58 +358,44 @@ class _Day extends StatelessWidget {
         children: [
           if (band || ((day.isRangeStart || day.isRangeEnd) && finished))
             Positioned.fill(
-              child: CustomPaint(
-                painter: _BandPainter(
-                  color: tint,
-                  // A span's band runs between its ends' centres.
-                  from: day.isRangeStart ? 0.5 : 0,
-                  to: day.isRangeEnd || day.isPreviewEnd ? 0.5 : 1,
-                  rtl: rtl,
-                  inset: (cell - d) / 2,
-                ),
+              child: _Band(
+                // A span's band runs between its ends' centres.
+                from: day.isRangeStart ? 0.5 : 0,
+                to: day.isRangeEnd || day.isPreviewEnd ? 0.5 : 1,
+                rtl: rtl,
+                inset: (cell - d) / 2,
+                preview: day.inPreview && !day.inRange,
               ),
             ),
-          if (hovered && !printed)
-            Container(
-              width: d,
-              height: d,
-              decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
-            ),
+          // Today: a moulded ring, its stress frozen in.
           if (day.isToday && !printed)
-            Container(
-              width: d - 6,
-              height: d - 6,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: c.inkSoft, width: 1.5),
-              ),
-            ),
-          if (printed && !(focused || pressed))
             SizedBox.square(
-              dimension: d,
-              child: SelectionPrint(radius: d / 2, inset: 0, nested: false),
-            ),
-          // The day under the keys or the finger: a clear key that holds
-          // the stress, drawn only while it is focused or pressed. A chosen
-          // day's print goes on the key, so it pulls back under the focus
-          // tint and the tint shows round it.
-          if (focused || pressed)
-            SizedBox.square(
-              dimension: d,
-              child: Moulding(
+              dimension: d - 4,
+              child: PolariscopeSurface(
+                optics: opticsOf(context),
                 mould: Mould(
                   ground: groundOf(context),
-                  radius: d / 2,
-                  residual: 0,
+                  shape: MouldShape.ring,
+                  radius: (d - 4) / 2,
+                  ringInner: (d - 4) / 2 - 2,
+                  annealed: !day.enabled,
                 ),
-                pressed: pressed,
-                focused: focused,
-                core: 10,
-                child: printed
-                    ? SelectionPrint(radius: d / 2, inset: 0, nested: false)
-                    : null,
               ),
             ),
+          // The day is a round piece of the plastic: loaded under the
+          // pointer, harder under a press, tinted while the grid holds the
+          // keyboard's focus (the calendar marks the day focused then; the
+          // roving day alone is not a focus), printed when chosen.
+          SizedBox.square(
+            dimension: d,
+            child: MouldedItem(
+              states: {...states, if (!day.enabled) WidgetState.disabled},
+              selected: printed,
+              circle: true,
+              inset: 0,
+              child: const SizedBox.expand(),
+            ),
+          ),
           Text(
             '${day.date.day}',
             style: theme.textTheme.body.copyWith(
@@ -430,39 +410,58 @@ class _Day extends StatelessWidget {
   }
 }
 
-class _BandPainter extends CustomPainter {
-  _BandPainter({
-    required this.color,
+/// A day's share of a range's band: a moulded strip run through the days,
+/// its edges carrying the stress frozen in at moulding, its ends round under
+/// the range's printed ends. Each day draws its share of one strip, its own
+/// ends out of sight beyond the day, so the strip runs on unbroken. A
+/// preview (the end not yet picked) carries half the stress.
+class _Band extends StatelessWidget {
+  const _Band({
     required this.from,
     required this.to,
     required this.rtl,
     required this.inset,
+    required this.preview,
   });
 
-  final Color color;
+  /// Where the band starts and ends across the day, 0 to 1 in reading
+  /// order.
   final double from;
   final double to;
   final bool rtl;
   final double inset;
+  final bool preview;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    var a = size.width * from;
-    var b = size.width * to;
-    if (rtl) (a, b) = (size.width - b, size.width - a);
-    canvas.drawRect(
-      Rect.fromLTRB(a, inset, b, size.height - inset),
-      Paint()..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_BandPainter old) =>
-      old.color != color ||
-      old.from != from ||
-      old.to != to ||
-      old.rtl != rtl ||
-      old.inset != inset;
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final w = box.maxWidth;
+      final h = box.maxHeight - 2 * inset;
+      final a = rtl ? 1 - to : from;
+      final b = rtl ? 1 - from : to;
+      return ClipRect(
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: a > 0 ? a * w - h / 2 : -w,
+              right: b < 1 ? (1 - b) * w - h / 2 : -w,
+              top: inset,
+              bottom: inset,
+              child: PolariscopeSurface(
+                optics: opticsOf(context),
+                mould: Mould(
+                  ground: groundOf(context),
+                  radius: h / 2,
+                  residual: preview ? 0.5 : 1,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 /// A field's window that opens a picker: the value, or a hint, and a

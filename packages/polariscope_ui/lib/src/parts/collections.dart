@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
+import '../material/item.dart';
 import '../material/moulding.dart';
 import '../material/selection.dart';
 import '../material/relief.dart';
@@ -14,9 +15,10 @@ import 'common.dart';
 import 'inputs.dart';
 import 'kit.dart';
 
-/// A row's ground in a list the keyboard and the pointer move through: a
-/// tint while hovered, a print while chosen, and a clear key across the row
-/// that takes the focus and the press, drawn only while one of them is on.
+/// A row's ground in a list the keyboard and the pointer move through (a
+/// table's row, a tree's node), or a heading that sorts: a piece of the
+/// plastic of its own ([MouldedItem]), loaded under the pointer, tinted for
+/// the keyboard, printed while chosen.
 class _RowGround extends StatelessWidget {
   const _RowGround({
     required this.states,
@@ -27,8 +29,8 @@ class _RowGround extends StatelessWidget {
 
   final Set<WidgetState> states;
 
-  /// Whether it is a small key (a heading that sorts), pressed in as a key
-  /// is, rather than a row a plate takes the touch of.
+  /// Whether it is a small key (a heading that sorts) round its words,
+  /// rather than a row across the list.
   final bool isKey;
 
   /// Whether the row is chosen: printed in the key ink, as every chosen
@@ -37,53 +39,13 @@ class _RowGround extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final c = PolariscopeTheme.of(context).colors;
-    final hovered = states.contains(WidgetState.hovered);
-    final focused = focusedIn(states);
-    final pressed = pressedIn(states);
-    final a = c.selection.a;
-    // As a menu's rows: the keyboard's row is lit, more than a hovered or
-    // pressed one; the plastic's stress at its corners marks it too. A press
-    // does not mould the row on its own, as a list's rows: on a plate, the
-    // plate takes the touch, and the words under the finger stay readable.
-    final inked = selected;
-    // A heading that sorts is a key: its focus is the key's own tint plate,
-    // not a row's lit band laid under it as well.
-    final tint = inked
-        ? null
-        : focused
-        ? (isKey ? null : c.selection.withValues(alpha: a * 2.4))
-        : hovered || (pressed && !isKey)
-        ? c.selection.withValues(alpha: a * 1.4)
-        : null;
-    return Stack(
-      children: [
-        if (tint != null)
-          Positioned.fill(child: NestedBox(color: tint, radius: 8)),
-        // A printed row's print goes on the key while it is focused, so it
-        // pulls back under the focus tint and the tint shows round it.
-        if (focused || (pressed && isKey))
-          Positioned.fill(
-            child: Moulding(
-              mould: Mould(
-                ground: groundOf(context),
-                radius: 8,
-                residual: 0,
-                words: isKey,
-              ),
-              pressed: isKey ? pressed : null,
-              focused: focused,
-              core: 12,
-              child: inked ? const SelectionPrint(radius: 8, inset: 1) : null,
-            ),
-          )
-        else if (inked)
-          const Positioned.fill(child: SelectionPrint(radius: 8, inset: 1)),
-        child,
-      ],
-    );
-  }
+  Widget build(BuildContext context) => MouldedItem(
+    states: states,
+    selected: selected,
+    radius: 8,
+    inset: isKey ? 0 : 1,
+    child: child,
+  );
 }
 
 /// The least a column keeps for each share of the width it takes: five
@@ -989,7 +951,7 @@ class PolariscopeReorderableList<T extends Object> extends StatelessWidget {
           radius: theme.shapes.control,
           plate: true,
         ),
-        pressed: true,
+        followsPointer: true,
         child: child,
       ),
       // The rules between rows stop short of the edges, inside whatever

@@ -12,16 +12,21 @@ import 'surface.dart';
 /// A full press on a key, in units of a full press.
 const double kPolariscopePress = 1.0;
 
-/// A press on a plate (a card, a list's rows, a menu, a chart): lighter than
-/// a key's and at a fingertip, so the words round it keep their halos.
-const double kPolariscopePlatePress = 0.25;
+/// A press on a plate or an item in one (a card, a menu's row, a calendar's
+/// day, a chart): a fingertip's ([PolariscopeLoad.tip]), its rings round the
+/// finger and following it through a drag.
+const double kPolariscopePlatePress = 1.0;
 
-/// A mouse resting on any plastic, key or plate, in units of a full press.
-const double kPolariscopeHover = 0.15;
+/// A mouse resting on any plastic, key, plate or item, in units of a full
+/// press: a fingertip's load, light, yet past the first order, so it reads
+/// as rings of colour round the pointer, never a glow.
+const double kPolariscopeHover = 0.6;
 
-/// The radius a load on a plate spreads over, whatever the plate's size: a
-/// fingertip.
-const double kPolariscopeFingertip = 14;
+/// The core of a mouse's resting load.
+const double kPolariscopeHoverCore = 8;
+
+/// The core of a fingertip's press on a plate or an item.
+const double kPolariscopeFingertip = 10;
 
 /// How the theme above [context] shows the material.
 MouldOptics opticsOf(BuildContext context) {
@@ -67,8 +72,14 @@ class Moulding extends StatefulWidget {
     this.enabled = true,
     this.relieve = true,
     this.core,
+    this.followsPointer = false,
     this.child,
   });
+
+  /// Whether the part is held by a pointer that went down elsewhere (a row
+  /// lifted off a list and carried): while any pointer is down and moving,
+  /// it is pressed where that pointer is.
+  final bool followsPointer;
 
   /// The outline and moulding.
   final Mould mould;
@@ -254,10 +265,39 @@ class _MouldingState extends State<Moulding>
         MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
+  static const Object _carried = #carried;
+
   @override
   void initState() {
     super.initState();
     _shown.onFocusChange(widget.focused);
+    if (widget.followsPointer) {
+      GestureBinding.instance.pointerRouter.addGlobalRoute(_onCarried);
+    }
+  }
+
+  // A pointer that went down elsewhere and carries the part: the load goes
+  // where it is, every move, and relaxes when it lifts.
+  void _onCarried(PointerEvent e) {
+    if (!mounted) return;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached || !box.hasSize) return;
+    if (e is PointerMoveEvent || e is PointerDownEvent) {
+      final at = box.globalToLocal(e.position);
+      if (_stress.holds(_carried)) {
+        _stress.move(_carried, at);
+      } else {
+        _stress.press(
+          _carried,
+          at,
+          force: kPolariscopePlatePress,
+          core: widget.core ?? kPolariscopeFingertip,
+          tip: true,
+        );
+      }
+    } else if (e is PointerUpEvent || e is PointerCancelEvent) {
+      _stress.release(_carried);
+    }
   }
 
   @override
@@ -268,12 +308,22 @@ class _MouldingState extends State<Moulding>
     } else if (widget.focusBox != old.focusBox) {
       _stress.setFocus(_shown.value, box: widget.focusBox);
     }
-    if (widget.pressed != old.pressed) _syncPress();
+    if (widget.pressed != old.pressed) {
+      _syncPress();
+      // Turned plate mid-press (a ruler, a dial, once a drag is under way):
+      // the load goes where the pointer is, and follows it.
+      if (widget.pressed == null && _pointer != null && widget.enabled) {
+        _platePress(_down ?? _size.center(Offset.zero));
+      }
+    }
     if (!widget.enabled && old.enabled) _stress.releaseAll();
   }
 
   @override
   void dispose() {
+    if (widget.followsPointer) {
+      GestureBinding.instance.pointerRouter.removeGlobalRoute(_onCarried);
+    }
     _taken.removeWhere((_, owner) => owner == _id);
     _shown.dispose();
     _stress.dispose();
@@ -289,8 +339,19 @@ class _MouldingState extends State<Moulding>
     final s = _size;
     final m = math.min(s.width, s.height);
     final c = math.max(9.0, math.min(20.0, m * 0.42));
-    if (widget.pressed == null) return math.min(c, kPolariscopeFingertip);
     return s.width * s.height > 60000 ? c * 1.25 : c;
+  }
+
+  void _platePress(Offset at) {
+    _stress
+      ..press(
+        _press,
+        at,
+        force: kPolariscopePlatePress,
+        core: widget.core ?? kPolariscopeFingertip,
+        tip: true,
+      )
+      ..release(_hoverId);
   }
 
   void _syncPress() {
@@ -318,14 +379,7 @@ class _MouldingState extends State<Moulding>
     _pointer = e.pointer;
     _down = e.localPosition;
     if (widget.pressed == null) {
-      _stress
-        ..press(
-          _press,
-          e.localPosition,
-          force: kPolariscopePlatePress,
-          core: _core,
-        )
-        ..release(_hoverId);
+      _platePress(e.localPosition);
     } else if (widget.pressed!) {
       _syncPress();
     }
@@ -334,7 +388,11 @@ class _MouldingState extends State<Moulding>
   void _onMove(PointerMoveEvent e) {
     if (e.pointer != _pointer) return;
     _down = e.localPosition;
-    _stress.move(_press, e.localPosition);
+    // A drag carries the load with it, every frame: the press, or the mouse's
+    // resting load while a key is not pressed yet.
+    _stress
+      ..move(_press, e.localPosition)
+      ..move(_hoverId, e.localPosition);
   }
 
   void _onUp(PointerEvent e) {
@@ -360,7 +418,8 @@ class _MouldingState extends State<Moulding>
       _hoverId,
       e.localPosition,
       force: kPolariscopeHover,
-      core: _core * 0.85,
+      core: kPolariscopeHoverCore,
+      tip: true,
     );
   }
 

@@ -396,6 +396,7 @@ class PolariscopeCombobox<T extends Object> extends StatelessWidget {
         label: displayStringForOption(option),
         states: states,
         chosen: option == value,
+        selected: option == value,
       ),
       surfaceBuilder: (context, list) => Padding(
         padding: const EdgeInsets.only(top: 6),

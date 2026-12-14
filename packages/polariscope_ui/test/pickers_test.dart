@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
+import 'package:polariscope_ui/src/material/item.dart';
 import 'package:polariscope_ui/src/material/moulding.dart';
 
 import 'support.dart';
@@ -83,18 +84,23 @@ void main() {
           ),
         ),
       );
-      Finder key() => find.descendant(
-        of: find
-            .ancestor(of: find.text('18'), matching: find.byType(Stack))
-            .first,
-        matching: find.byType(Moulding),
+      // The day's own piece of plastic.
+      Moulding key() => tester.widget<Moulding>(
+        find.descendant(
+          of: find.descendant(
+            of: find
+                .ancestor(of: find.text('18'), matching: find.byType(Stack))
+                .first,
+            matching: find.byType(MouldedItem),
+          ),
+          matching: find.byType(Moulding),
+        ),
       );
       // The chosen day is the roving day, but nothing holds the focus.
-      expect(key(), findsNothing);
+      expect(key().focused, isFalse);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pumpAndSettle();
-      expect(key(), findsOneWidget);
-      expect(tester.widget<Moulding>(key()).focused, isTrue);
+      expect(key().focused, isTrue);
     });
 
     testWidgets('a range calendar takes a start and an end', (tester) async {

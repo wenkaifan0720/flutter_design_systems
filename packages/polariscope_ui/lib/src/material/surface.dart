@@ -548,6 +548,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
           MatrixUtils.transformPoint(toMe, l.position),
           l.force,
           l.core,
+          tip: l.tip,
         ),
     ];
   }
@@ -758,7 +759,8 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       u[b] = p.dx;
       u[b + 1] = p.dy;
       u[b + 2] = l.force * o.press;
-      u[b + 3] = l.core;
+      // A pointer's tip load goes as a negative core.
+      u[b + 3] = l.tip ? -l.core : l.core;
       if (mine && m.shape == MouldShape.part) {
         final e = _edgeLoad(p, l.core, gw, gh);
         u[72 + i * 4] = e.$1;

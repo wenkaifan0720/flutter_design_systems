@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
+import '../material/item.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/selection.dart';
@@ -794,13 +795,20 @@ class PolariscopeBreadcrumb extends StatelessWidget {
                 semanticLabel: crumb.label,
                 excludeSemantics: true,
                 role: RawButtonRole.link,
-                builder: (context, states, _) => _Underlined(
-                  label: crumb.label,
-                  lit:
-                      states.contains(WidgetState.hovered) ||
-                      pressedIn(states) ||
-                      focusedIn(states),
-                  style: theme.textTheme.body.copyWith(color: c.inkSoft),
+                // A crumb is a piece of the plastic round its words, as a
+                // link is: loaded under the pointer, and underlined.
+                builder: (context, states, _) => MouldedItem(
+                  states: states,
+                  radius: 6,
+                  inset: 0,
+                  child: _Underlined(
+                    label: crumb.label,
+                    lit:
+                        states.contains(WidgetState.hovered) ||
+                        pressedIn(states) ||
+                        focusedIn(states),
+                    style: theme.textTheme.body.copyWith(color: c.inkSoft),
+                  ),
                 ),
               ),
           ],
