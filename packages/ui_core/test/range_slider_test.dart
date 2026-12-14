@@ -479,6 +479,123 @@ void main() {
     expect(tester.getSize(find.byType(RawValueHandle)), const Size(40, 40));
   });
 
+  testWidgets('turned off while a finger rests on a thumb, before it moves: '
+      'nothing throws and no change ends', (tester) async {
+    var enabled = true;
+    var values = const RawRangeValues(20, 80);
+    var ended = 0;
+    late StateSetter host;
+    await tester.pumpWidget(
+      harness(
+        Center(
+          child: SizedBox(
+            width: 350,
+            child: StatefulBuilder(
+              builder: (_, setState) {
+                host = setState;
+                return RawRangeSlider(
+                  values: values,
+                  max: 100,
+                  onChanged: enabled
+                      ? (next) => setState(() => values = next)
+                      : null,
+                  onChangeEnd: (_) => ended++,
+                  trackBuilder: (_, _) => const SizedBox(height: 4),
+                  thumbBuilder: (_, index, _) => SizedBox.square(
+                    key: ValueKey('face $index'),
+                    dimension: 32,
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    final finger = await tester.startGesture(
+      tester.getCenter(find.byKey(const ValueKey('face 0'))),
+    );
+    await tester.pump();
+    host(() => enabled = false);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    await finger.up();
+    await tester.pump();
+    expect(ended, 0);
+    expect(values, const RawRangeValues(20, 80));
+  });
+
+  testWidgets('turned off, its thumbs resolve a WidgetStateMouseCursor as '
+      'disabled, as the track does', (tester) async {
+    await tester.pumpWidget(
+      harness(
+        Center(
+          child: SizedBox(
+            width: 350,
+            child: RawRangeSlider(
+              values: const RawRangeValues(20, 80),
+              max: 100,
+              onChanged: null,
+              mouseCursor: WidgetStateMouseCursor.resolveWith(
+                (states) => states.contains(WidgetState.disabled)
+                    ? SystemMouseCursors.forbidden
+                    : SystemMouseCursors.click,
+              ),
+              trackBuilder: (_, _) => const SizedBox(height: 4),
+              thumbBuilder: (_, index, _) =>
+                  SizedBox.square(key: ValueKey('face $index'), dimension: 32),
+            ),
+          ),
+        ),
+      ),
+    );
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    for (final at in [
+      tester.getCenter(find.byKey(const ValueKey('face 0'))),
+      tester.getCenter(find.byKey(const ValueKey('face 1'))),
+      tester.getCenter(find.byType(RawRangeSlider)),
+    ]) {
+      await mouse.moveTo(at);
+      await tester.pump();
+      expect(
+        RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
+        SystemMouseCursors.forbidden,
+        reason: '$at',
+      );
+    }
+  });
+
+  testWidgets('in a row taller than a thumb, the thumbs sit centred on the '
+      'track', (tester) async {
+    await tester.pumpWidget(
+      harness(
+        Center(
+          child: SizedBox(
+            width: 350,
+            height: 60,
+            child: RawRangeSlider(
+              values: const RawRangeValues(20, 80),
+              max: 100,
+              onChanged: (_) {},
+              trackBuilder: (_, _) =>
+                  const SizedBox(key: ValueKey('track'), height: 4),
+              thumbBuilder: (_, index, _) =>
+                  SizedBox.square(key: ValueKey('face $index'), dimension: 32),
+            ),
+          ),
+        ),
+      ),
+    );
+    final track = tester.getCenter(find.byKey(const ValueKey('track'))).dy;
+    for (final i in [0, 1]) {
+      expect(
+        tester.getCenter(find.byKey(ValueKey('face $i'))).dy,
+        closeTo(track, 0.01),
+      );
+    }
+  });
+
   for (final turnedOff in [false, true]) {
     testWidgets('a drag cancelled${turnedOff ? ' while turned off' : ''} '
         'lets the thumb go: not pressed, the click cursor', (tester) async {

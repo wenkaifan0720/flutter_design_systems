@@ -1,3 +1,10 @@
+## 2.2.1
+
+### Fixed
+
+- `DesignControlNodesCheck` reads each control where a pointer reaches it, not at its centre. A sheet's barrier,
+  its centre under the sheet's panel, was read through a control on the panel and reported as one node with it.
+
 ## 2.2.0
 
 A pre-release of 2.2.0, so design systems can move to its names first. A design that passed 2.1 passes it, but

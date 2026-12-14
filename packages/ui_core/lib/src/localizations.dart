@@ -306,9 +306,13 @@ abstract class RawWidgetsLocalizations {
   /// What a screen reader calls a carousel (`RawCarousel.semanticLabel`).
   String get carouselLabel;
 
-  /// What a screen reader calls slide [index] (from 0) of [count], and
-  /// what it hears when the reader turns to it
-  /// (`RawCarousel.slideLabel`).
+  /// What a screen reader calls a carousel's slide, and what it hears when
+  /// the reader turns to it (`RawCarousel.slideLabel`).
+  ///
+  /// [index] is the slide's index, counted from 0 as in a list; the words
+  /// count from 1. Pass the index itself, not `index + 1`:
+  /// `carouselSlideLabel(0, 3)` is "Slide 1 of 3". For a position counted
+  /// from 1, see [positionLabel].
   String carouselSlideLabel(int index, int count);
 
   /// What a screen reader calls a colour picker's area

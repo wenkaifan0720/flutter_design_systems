@@ -611,6 +611,112 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       expect(pressedIn(frames), isFalse);
     });
+
+    // Whether a finger's press shows 20 ms after the down (at once), or only
+    // once kPressTimeout has passed.
+    Future<bool> showsAtOnce(WidgetTester tester) async {
+      frames.clear();
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byType(RawButton)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+      final atOnce = pressedIn(frames);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(frames.last, contains(WidgetState.pressed));
+      await finger.up();
+      await tester.pump(const Duration(milliseconds: 200));
+      return atOnce;
+    }
+
+    Widget toolbar({required double width, ScrollPhysics? physics}) => SizedBox(
+      width: 400,
+      height: 48,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: physics,
+        child: Row(
+          children: [
+            RawButton(onPressed: () {}, builder: recording),
+            SizedBox(width: width),
+          ],
+        ),
+      ),
+    );
+
+    testWidgets('in a scroll view whose content fits, a finger press shows at '
+        'once, as InkWell: the view takes no drag', (tester) async {
+      await tester.pumpWidget(_app(toolbar(width: 100)));
+      expect(await showsAtOnce(tester), isTrue);
+    });
+
+    testWidgets('in a scroll view whose content overflows, a finger press '
+        'waits kPressTimeout', (tester) async {
+      await tester.pumpWidget(_app(toolbar(width: 400)));
+      expect(await showsAtOnce(tester), isFalse);
+    });
+
+    testWidgets('in a scroll view that always scrolls, a finger press waits '
+        'kPressTimeout, though its content fits', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          toolbar(width: 100, physics: const AlwaysScrollableScrollPhysics()),
+        ),
+      );
+      expect(await showsAtOnce(tester), isFalse);
+    });
+
+    testWidgets('in a scroll view that never scrolls, a finger press shows at '
+        'once', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          toolbar(width: 400, physics: const NeverScrollableScrollPhysics()),
+        ),
+      );
+      expect(await showsAtOnce(tester), isTrue);
+    });
+
+    testWidgets('in a row that fits, inside a page that scrolls, a finger '
+        'press waits kPressTimeout: the page can take the drag', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          SizedBox(
+            height: 300,
+            child: ListView(
+              children: [toolbar(width: 100), const SizedBox(height: 600)],
+            ),
+          ),
+        ),
+      );
+      expect(await showsAtOnce(tester), isFalse);
+    });
+
+    testWidgets('in a row that fits, inside a page that fits, a finger press '
+        'shows at once', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          SizedBox(
+            height: 300,
+            child: ListView(
+              physics: const ClampingScrollPhysics(),
+              children: [toolbar(width: 100), const SizedBox(height: 100)],
+            ),
+          ),
+        ),
+      );
+      expect(await showsAtOnce(tester), isTrue);
+    });
+
+    testWidgets('a scroll view whose content grows past it makes the next '
+        'press wait', (tester) async {
+      await tester.pumpWidget(_app(toolbar(width: 100)));
+      expect(await showsAtOnce(tester), isTrue);
+      await tester.pumpWidget(_app(toolbar(width: 400)));
+      expect(await showsAtOnce(tester), isFalse);
+      await tester.pumpWidget(_app(toolbar(width: 100)));
+      expect(await showsAtOnce(tester), isTrue);
+    });
   });
 
   testWidgets('turned off, it takes no tap and no long press, and says no '

@@ -189,6 +189,57 @@ void main() {
     expect(_nodes(tester), isEmpty);
   });
 
+  testWidgets('a barrier under a panel is read where a pointer reaches it, '
+      'not at its centre under the panel', (tester) async {
+    // A sheet's barrier, the panel over its centre: the panel's key, whose
+    // node spans the panel's middle, takes presses only at its leading end.
+    await tester.pumpWidget(
+      harness(
+        Stack(
+          children: [
+            Positioned.fill(
+              child: Semantics(
+                label: 'Dismiss',
+                onTap: () {},
+                child: GestureDetector(onTap: () {}),
+              ),
+            ),
+            Center(
+              child: ColoredBox(
+                color: const Color(0xFFEEEEEE),
+                child: SizedBox(
+                  width: 300,
+                  height: 300,
+                  child: Center(
+                    child: Semantics(
+                      container: true,
+                      button: true,
+                      label: 'Close',
+                      onTap: () {},
+                      child: SizedBox(
+                        width: 300,
+                        height: 40,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: GestureDetector(
+                            excludeFromSemantics: true,
+                            onTap: () {},
+                            child: const SizedBox.square(dimension: 40),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(_nodes(tester), isEmpty);
+  });
+
   testWidgets('a check row (a checkbox merged into its row) is one control', (
     tester,
   ) async {

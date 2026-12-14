@@ -14,6 +14,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show RenderBlockSemantics;
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart' show SemanticsRole;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -604,6 +606,7 @@ class RawPopover extends StatefulWidget {
     this.arrowKeyNavigation = false,
     this.semanticLabel,
     this.role,
+    this.blockSemantics,
     this.onOpenChanged,
     this.onOpenChangeRequested,
     this.hoverOpenDelay = const Duration(milliseconds: 700),
@@ -671,6 +674,23 @@ class RawPopover extends StatefulWidget {
   /// at least one node, and a [SemanticsRole.menuItem] the design system
   /// gives a row sits under a menu.
   final SemanticsRole? role;
+
+  /// Whether the page behind the open surface is hidden from a screen
+  /// reader, as the page behind a modal route is ([BlockSemantics]): the
+  /// reader reaches only the surface until it closes, as VoiceOver does in
+  /// an iOS menu or popover and TalkBack in a Material menu that opens as a
+  /// route. The anchor is hidden with the page.
+  ///
+  /// Null, the default: hidden for a menu ([arrowKeyNavigation]) and for a
+  /// surface that takes the focus as it opens ([focusOnOpen]); not for a
+  /// hover card ([RawPopoverTrigger.hover]), whose anchor keeps the focus,
+  /// nor for a surface opened from inside another one (a submenu), which
+  /// leaves that one in reach. False leaves the page in reach while it is
+  /// open; true hides it from inside another surface too, that surface with
+  /// it.
+  ///
+  /// The page is back as soon as the surface starts to close.
+  final bool? blockSemantics;
 
   /// Called when it opens (true) or closes (false).
   final ValueChanged<bool>? onOpenChanged;
@@ -821,6 +841,14 @@ class RawPopover extends StatefulWidget {
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(EnumProperty<SemanticsRole>('role', role, defaultValue: null))
       ..add(
+        FlagProperty(
+          'blockSemantics',
+          value: blockSemantics,
+          ifTrue: 'hides the page from a screen reader',
+          ifFalse: 'leaves the page in reach',
+        ),
+      )
+      ..add(
         ObjectFlagProperty<ValueChanged<bool>>.has(
           'onOpenChanged',
           onOpenChanged,
@@ -933,6 +961,82 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   // open it makes is the anchor's, though a tap leaves the focus where it
   // was.
   bool _anchorPressed = false;
+
+  // Whether the anchor stands in another surface (a submenu's row).
+  bool _inSurface = false;
+  // The overlay portal round the anchor hangs the surface's semantics from
+  // its own node, round the anchor (its Semantics.traversalParentIdentifier,
+  // read as the anchor builds): hidden with the page, that node would take
+  // the surface with it on Android and iOS. While the page is hidden, a node
+  // of this entry, over the page, holds that identifier in its place.
+  Object? _traversalParent;
+  OverlayEntry? _standIn;
+
+  bool get _blocks =>
+      widget.blockSemantics ??
+      (widget.trigger != RawPopoverTrigger.hover &&
+          (widget.arrowKeyNavigation || widget.focusOnOpen) &&
+          !_inSurface);
+
+  // Whether the surface hides the page now: once the stand-in holds the
+  // surface's place, so no frame drops both.
+  bool get _hidesPage =>
+      _blocks &&
+      _open &&
+      !_closing &&
+      (_traversalParent == null || _standIn != null);
+
+  // Puts the stand-in in while the page is to be hidden, and takes it out.
+  void _syncStandIn() {
+    final want =
+        mounted && _blocks && _open && !_closing && _traversalParent != null;
+    if (want == (_standIn != null)) return;
+    if (!want) {
+      _standIn!
+        ..remove()
+        ..dispose();
+      _standIn = null;
+      return;
+    }
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance
+        ..addPostFrameCallback((_) => _syncStandIn())
+        ..ensureVisualUpdate();
+      return;
+    }
+    final overlay = Overlay.maybeOf(
+      context,
+      rootOverlay: widget.useRootOverlay,
+    );
+    if (overlay == null) return;
+    final identifier = _traversalParent;
+    _standIn = OverlayEntry(
+      builder: (_) => IgnorePointer(
+        child: Semantics(
+          container: true,
+          traversalParentIdentifier: identifier,
+          child: const SizedBox.shrink(),
+        ),
+      ),
+    );
+    overlay.insert(_standIn!);
+    setState(() {});
+  }
+
+  // The identifier the overlay portal round [context] (the anchor) gives
+  // its node; null where none does.
+  static Object? _traversalParentOf(BuildContext context) {
+    Object? found;
+    context.visitAncestorElements((element) {
+      final widget = element.widget;
+      if (widget is Semantics) {
+        found = widget.properties.traversalParentIdentifier;
+      }
+      return found == null && widget is! RawMenuAnchor;
+    });
+    return found;
+  }
 
   void _anchorReleased() {
     WidgetsBinding.instance
@@ -1082,6 +1186,10 @@ class _RawAnchoredOverlayState extends State<RawPopover>
 
   @override
   void dispose() {
+    _standIn
+      ?..remove()
+      ..dispose();
+    _standIn = null;
     _hearing.release();
     _watchFocus(false);
     _holdBack(false);
@@ -1121,6 +1229,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     }
     _watchFocus(true);
     _holdBack(true);
+    _syncStandIn();
     if (widget.focusOnOpen) {
       // The surface mounts in this frame; focus it once it has.
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1173,8 +1282,9 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       setState(() => _open = false);
       widget.onOpenChanged?.call(false);
     }
-    // A back while it closes is the page's.
+    // A back while it closes is the page's, and so is a screen reader.
     _holdBack(false);
+    _syncStandIn();
     _restoreFocus();
     _intent?.closeNow();
     if (!_presence.isAnimating && _presence.value <= 0) {
@@ -1195,6 +1305,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       _open = false;
       widget.onOpenChanged?.call(false);
     }
+    _syncStandIn();
   }
 
   void _restoreFocus() {
@@ -1439,6 +1550,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       role: widget.role,
       child: widget.overlayBuilder(context, info),
     );
+    surface = _InSurface(child: surface);
     surface = RawSurfaceFocus(
       focusSurface: _focusSurface,
       byPointer: _byPointer,
@@ -1553,7 +1665,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
               ),
             ),
     );
-    return ConstrainedBox(
+    final placed = ConstrainedBox(
       constraints: BoxConstraints.loose(raw.overlaySize),
       child: RawOverlayPlace(
         layout: layout,
@@ -1565,6 +1677,17 @@ class _RawAnchoredOverlayState extends State<RawPopover>
             ? RawListWidth(child: RepaintBoundary(child: surface))
             : RepaintBoundary(child: surface),
       ),
+    );
+    // The page behind it hidden from a screen reader: the surface is painted
+    // after the page in the overlay, so blocking what was painted before it
+    // hides the page and every surface opened before this one.
+    return _PageBlock(
+      blocking: _hidesPage,
+      overlay: Overlay.maybeOf(
+        context,
+        rootOverlay: widget.useRootOverlay,
+      )?.context.findRenderObject(),
+      child: placed,
     );
   }
 
@@ -1580,6 +1703,9 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       onClose: _onClose,
       overlayBuilder: _surface,
       builder: (context, controller, _) {
+        _inSurface =
+            context.getInheritedWidgetOfExactType<_InSurface>() != null;
+        _traversalParent = _traversalParentOf(context);
         void toggle() => _open
             ? _closeFor(RawOpenChangeReason.anchor)
             : _openFor(RawOpenChangeReason.anchor);
@@ -1645,4 +1771,56 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       },
     );
   }
+}
+
+// BlockSemantics whose block, put on or taken off, reaches the overlay round
+// it. Flutter keeps, for each branch of the overlay, whether it blocks the
+// branches before it, and while a branch is blocked itself (by a surface
+// opened after it, still closing) a change inside it does not clear what was
+// kept: a menu opened again as the next one closes would leave the page in
+// reach. Each render object up to the overlay drops what it kept.
+class _PageBlock extends SingleChildRenderObjectWidget {
+  const _PageBlock({
+    required this.blocking,
+    required this.overlay,
+    required super.child,
+  });
+
+  final bool blocking;
+  final RenderObject? overlay;
+
+  @override
+  RenderBlockSemantics createRenderObject(BuildContext context) =>
+      _RenderPageBlock(blocking: blocking)..overlay = overlay;
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderPageBlock renderObject) {
+    renderObject
+      ..overlay = overlay
+      ..blocking = blocking;
+  }
+}
+
+class _RenderPageBlock extends RenderBlockSemantics {
+  _RenderPageBlock({required super.blocking});
+
+  RenderObject? overlay;
+
+  @override
+  set blocking(bool value) {
+    if (value == blocking) return;
+    super.blocking = value;
+    for (var node = parent; node != null; node = node.parent) {
+      node.markNeedsSemanticsUpdate();
+      if (identical(node, overlay)) break;
+    }
+  }
+}
+
+// Marks a surface's subtree: a popover opened from inside it is a submenu.
+class _InSurface extends InheritedWidget {
+  const _InSurface({required super.child});
+
+  @override
+  bool updateShouldNotify(_InSurface oldWidget) => false;
 }

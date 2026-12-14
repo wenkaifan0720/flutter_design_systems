@@ -853,11 +853,16 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Semantics(
-          header: true,
-          liveRegion: true,
-          child:
-              widget.headerBuilder?.call(context, header) ?? Text(header.label),
+        // Before the days, though the grid's focus spans the header too.
+        FocusTraversalOrder(
+          order: const NumericFocusOrder(0),
+          child: Semantics(
+            header: true,
+            liveRegion: true,
+            child:
+                widget.headerBuilder?.call(context, header) ??
+                Text(header.label),
+          ),
         ),
         ExcludeSemantics(
           child: Row(
@@ -902,19 +907,28 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [for (final m in months) Expanded(child: m)],
         );
-    return Focus(
-      focusNode: _node,
-      autofocus: widget.autofocus,
-      onKeyEvent: _key,
-      onFocusChange: (focused) {
-        _focus.onFocusChange(focused);
-        if (focused) {
-          rawAnnounce(context, _dayLabel(widget.controller.focusedDay));
-        }
-      },
-      child: MouseRegion(
-        onExit: (_) => widget.controller._hover(null),
-        child: body,
+    // Tab reaches a month's arrows, then the days, as in Material's date
+    // picker: by reading order alone the grid, whose focus spans the
+    // headers, would come first.
+    return FocusTraversalGroup(
+      policy: OrderedTraversalPolicy(),
+      child: FocusTraversalOrder(
+        order: const NumericFocusOrder(1),
+        child: Focus(
+          focusNode: _node,
+          autofocus: widget.autofocus,
+          onKeyEvent: _key,
+          onFocusChange: (focused) {
+            _focus.onFocusChange(focused);
+            if (focused) {
+              rawAnnounce(context, _dayLabel(widget.controller.focusedDay));
+            }
+          },
+          child: MouseRegion(
+            onExit: (_) => widget.controller._hover(null),
+            child: body,
+          ),
+        ),
       ),
     );
   }

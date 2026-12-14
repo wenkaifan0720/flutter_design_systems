@@ -266,8 +266,11 @@ class _RawRangeSliderState extends State<RawRangeSlider> {
     if (widget.onChanged == null) _dragging = null;
   }
 
-  // The drag ends, lifted or cancelled.
+  // The drag ends, lifted or cancelled. Turned off, there is none to end:
+  // the drag recognizer, dropped as the tree builds, cancels even a press
+  // that never moved.
   void _endDrag() {
+    if (widget.onChanged == null) return;
     setState(() => _dragging = null);
     widget.onChangeEnd?.call(widget.values);
   }
@@ -338,6 +341,8 @@ class _RawRangeSliderState extends State<RawRangeSlider> {
       builder: (context, box) {
         final width = box.maxWidth;
         final usable = width - thumb.width;
+        // A row made taller than a thumb: the thumbs on the track's middle.
+        final height = box.constrainHeight(thumb.height);
         double left(double v) {
           final f = _fraction(v);
           return (rtl ? 1 - f : f) * usable;
@@ -347,7 +352,7 @@ class _RawRangeSliderState extends State<RawRangeSlider> {
           // Keyed, so a thumb keeps its focus as the order changes.
           key: ValueKey(index),
           left: left(index == 0 ? r.start : r.end),
-          top: 0,
+          top: (height - thumb.height) / 2,
           width: thumb.width,
           height: thumb.height,
           child: RawValueHandle(
@@ -360,15 +365,13 @@ class _RawRangeSliderState extends State<RawRangeSlider> {
             step: widget.step,
             pageStep: widget.pageStep,
             dragging: _dragging == index,
-            // While the other thumb is dragged, the pointer holds it here too.
-            mouseCursor: _dragging != null && _dragging != index
-                ? (widget.mouseCursor == null
-                      ? SystemMouseCursors.grabbing
-                      : WidgetStateProperty.resolveAs<MouseCursor>(
-                          widget.mouseCursor!,
-                          const {WidgetState.dragged},
-                        ))
-                : widget.mouseCursor,
+            // While either thumb is dragged, the pointer holds it over both.
+            mouseCursor: rawSliderCursor(
+              given: widget.mouseCursor,
+              enabled: enabled,
+              dragging: _dragging != null,
+              thumb: true,
+            ),
             minimumSize: thumb,
             semanticLabel: index == 0
                 ? widget.startLabel ??

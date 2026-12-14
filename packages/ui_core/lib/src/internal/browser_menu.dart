@@ -30,6 +30,9 @@ abstract final class RawBrowserMenu {
   @visibleForTesting
   static bool onWeb = kIsWeb;
 
+  /// Whether the app runs in a browser: [onWeb], as a test left it.
+  static bool get inBrowser => onWeb;
+
   /// Turns the browser's menu off.
   @visibleForTesting
   static Future<void> Function() disable =

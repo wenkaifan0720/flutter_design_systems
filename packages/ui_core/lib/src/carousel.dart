@@ -315,7 +315,9 @@ class RawCarousel extends StatefulWidget {
   final String? semanticLabel;
 
   /// What a screen reader calls slide `index` of `count`; null:
-  /// [RawWidgetsLocalizations.carouselSlideLabel].
+  /// [RawWidgetsLocalizations.carouselSlideLabel]. `index` counts from 0,
+  /// as the carousel's pages do: the first slide is index 0, which reads
+  /// "Slide 1".
   final String Function(int index, int count)? slideLabel;
 
   /// How a turn moves (an arrow, a dot, a key, autoplay): a duration on a

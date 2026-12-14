@@ -5,8 +5,11 @@
 /// dividers, checks, typed letters, the highlight following the pointer.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -79,6 +82,7 @@ class RawContextMenu extends StatefulWidget {
     this.semanticLabel,
     this.regionLabel,
     this.mergeSemantics = false,
+    this.blockSemantics,
     this.highlightFollowsPointer = true,
     this.enableFeedback = true,
     this.useRootOverlay = false,
@@ -146,6 +150,13 @@ class RawContextMenu extends StatefulWidget {
   /// picture); a child of several controls keeps them apart without it.
   /// False by default.
   final bool mergeSemantics;
+
+  /// Whether the page behind the open menu is hidden from a screen reader,
+  /// as behind a modal route: the reader reaches only the menu until it
+  /// closes ([RawPopover.blockSemantics]). Null, the default: hidden, but
+  /// for a menu opened from inside another surface, which leaves that one in
+  /// reach. False leaves the page in reach.
+  final bool? blockSemantics;
 
   /// Whether a pointer over a row moves keyboard focus there; true by default,
   /// as [RawMenuBar.highlightFollowsPointer].
@@ -246,6 +257,14 @@ class RawContextMenu extends StatefulWidget {
       )
       ..add(
         FlagProperty(
+          'blockSemantics',
+          value: blockSemantics,
+          ifTrue: 'hides the page from a screen reader',
+          ifFalse: 'leaves the page in reach',
+        ),
+      )
+      ..add(
+        FlagProperty(
           'highlightFollowsPointer',
           value: highlightFollowsPointer,
           ifFalse: 'highlight stays with the keys',
@@ -289,6 +308,9 @@ class _RawContextMenuState extends State<RawContextMenu> {
   bool _pressed = false;
   bool _focusedIn = false;
   bool _open = false;
+  // The press that closed the menu, outside it: see [_holdThroughPress].
+  bool _closing = false;
+  int? _closingPointer;
 
   MenuController get _controller =>
       widget.controller ?? (_own ??= MenuController());
@@ -309,12 +331,50 @@ class _RawContextMenuState extends State<RawContextMenu> {
 
   @override
   void dispose() {
+    if (_closing) {
+      GestureBinding.instance.pointerRouter.removeGlobalRoute(_watchPress);
+    }
     _browser.dispose();
     super.dispose();
   }
 
-  void _holdBrowser() =>
-      _browser.hold(_enabled && (_hovered || _pressed || _focusedIn || _open));
+  void _holdBrowser() => _browser.hold(
+    _enabled && (_hovered || _pressed || _focusedIn || _open || _closing),
+  );
+
+  // Closed by a press outside the region (a right click too), the browser's
+  // menu stays shut till that press ends, and a frame after, where the
+  // browser opens its menu on the release: the right click that closes this
+  // menu never opens the browser's. Closed by no press (a key, an item, the
+  // app), it lets go once the event that closed it is through.
+  void _holdThroughPress() {
+    if (_closing) return;
+    _closing = true;
+    // Added while the press goes out, it hears that press too.
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_watchPress);
+    scheduleMicrotask(() {
+      if (_closingPointer == null) _letGo();
+    });
+  }
+
+  void _watchPress(PointerEvent event) {
+    if (event is PointerDownEvent) {
+      _closingPointer ??= event.pointer;
+    } else if ((event is PointerUpEvent || event is PointerCancelEvent) &&
+        event.pointer == _closingPointer) {
+      SchedulerBinding.instance
+        ..addPostFrameCallback((_) => _letGo())
+        ..scheduleFrame();
+    }
+  }
+
+  void _letGo() {
+    if (!_closing) return;
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_watchPress);
+    _closing = false;
+    _closingPointer = null;
+    if (mounted) _holdBrowser();
+  }
 
   // Whether [RawContextMenu.onOpenChangeRequested] lets it open ([open]) or
   // close, for [reason].
@@ -398,6 +458,7 @@ class _RawContextMenuState extends State<RawContextMenu> {
   }
 
   void _openChanged(bool open) {
+    if (_open && !open) _holdThroughPress();
     _open = open;
     _holdBrowser();
     widget.onOpenChanged?.call(open);
@@ -449,9 +510,32 @@ class _RawContextMenuState extends State<RawContextMenu> {
     );
     final words = RawWidgetsLocalizations.of(context);
     final merge = widget.mergeSemantics;
+    // A screen reader on the web has no long press and no custom actions:
+    // there "Show menu" is a button over the region or, merged with its
+    // child, the region's tap (a tap of the child's own wins).
+    final web = enabled && RawBrowserMenu.inBrowser;
+    if (web && !merge) {
+      region = Stack(
+        fit: StackFit.passthrough,
+        clipBehavior: Clip.none,
+        children: [
+          region,
+          Positioned.fill(
+            child: Semantics(
+              container: true,
+              button: true,
+              label: words.showMenuTooltip,
+              onTap: _fromReader,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ],
+      );
+    }
     region = Semantics(
       container: true,
       label: merge ? null : widget.regionLabel,
+      onTap: web && merge ? _fromReader : null,
       onLongPress: enabled ? _fromReader : null,
       onLongPressHint: enabled ? words.showMenuTooltip : null,
       customSemanticsActions: enabled
@@ -472,6 +556,7 @@ class _RawContextMenuState extends State<RawContextMenu> {
       trigger: RawPopoverTrigger.manual,
       arrowKeyNavigation: true,
       semanticLabel: widget.semanticLabel,
+      blockSemantics: widget.blockSemantics,
       // 2 px off the point, so a pointer resting there lights no row.
       placement: const RawPopoverPlacement(gap: 2, matchAnchorWidth: false),
       onOpenChanged: _openChanged,
