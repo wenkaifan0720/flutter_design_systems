@@ -564,12 +564,22 @@ class _ProjectMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = HologramTheme.of(context);
     final shape = projects.indexWhere((p) => p.id == project) % 3;
+    const lit = {WidgetState.selected};
     final mark = HologramSurface(
       kind: HologramSurfaceKind.indicator,
-      states: const {WidgetState.selected},
-      radius: shape == 0 ? 999 : 2,
-      child: SizedBox.square(dimension: shape == 2 ? 10 : 12),
+      states: lit,
+      // Its body filled with light, not a lit ring: a ring this size
+      // reads as a checkbox.
+      light: HologramLight.of(
+        HologramSurfaceKind.indicator,
+        lit,
+        colors: theme.colors,
+        effects: theme.effects,
+      ).copyWith(fill: 0.9, ink: 1),
+      radius: shape == 0 ? 999 : 1.5,
+      child: SizedBox.square(dimension: shape == 2 ? 8 : 10),
     );
     return SizedBox.square(
       dimension: 14,

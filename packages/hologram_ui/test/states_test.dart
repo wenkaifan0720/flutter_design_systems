@@ -113,14 +113,17 @@ void main() {
     final hot = tester.getSize(pip.at(1)).width;
     expect(hot, greaterThan(rest));
     expect(hot, lessThan(current));
-    // Held, it lights as the current one does, still at its own length.
+    // Held, it lights as the current one does and draws longer still,
+    // short of the current one.
     await mouse.down(tester.getCenter(pip.at(1)));
     await tester.pump(const Duration(milliseconds: 100));
     expect(
       tester.widget<HologramSurface>(pip.at(1)).states,
       contains(WidgetState.selected),
     );
-    expect(tester.getSize(pip.at(1)).width, lessThan(current));
+    final held = tester.getSize(pip.at(1)).width;
+    expect(held, greaterThan(hot));
+    expect(held, lessThan(current));
     await mouse.up();
   }, variant: _desktop);
 

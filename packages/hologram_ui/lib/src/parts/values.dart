@@ -742,28 +742,25 @@ class _Pip extends StatelessWidget {
     builder: (context, states, _) {
       // Too small to show a state by its light alone, a pip under a
       // pointer or the keyboard's focus draws out longer.
+      final held = states.contains(WidgetState.pressed);
       final hot =
+          held ||
           states.contains(WidgetState.hovered) ||
-          states.contains(WidgetState.focused) ||
-          states.contains(WidgetState.pressed);
+          states.contains(WidgetState.focused);
       return SizedBox(
         width: 40,
         height: 40,
         child: Center(
           child: HologramSurface(
             kind: HologramSurfaceKind.indicator,
-            // Held, a pip lights as the current one does, at its own
-            // shorter length: the slide moves on the release.
-            states: {
-              ...states,
-              if (on || states.contains(WidgetState.pressed))
-                WidgetState.selected,
-            },
+            // Held, a pip lights as the current one does, a little
+            // short of its length: the slide moves on the release.
+            states: {...states, if (on || held) WidgetState.selected},
             radius: 3,
             child: SizedBox(
-              // Hot, a pip draws longer, but well short of the current
+              // Hot, a pip draws longer, but short of the current
               // slide's: only one ever reads as current.
-              width: on ? 16 : (hot ? 11 : 8),
+              width: on ? 16 : (held ? 13 : (hot ? 11 : 8)),
               height: 6,
             ),
           ),
