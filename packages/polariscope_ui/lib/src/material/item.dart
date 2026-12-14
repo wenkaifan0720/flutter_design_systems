@@ -13,9 +13,9 @@ import 'surface.dart';
 /// own, its corners concentric with its holder's ([nestedRadius]) or round.
 ///
 /// At rest it is clear: only its holder shows. A mouse resting on it loads
-/// it lightly ([kPolariscopeHover]) and a press fully
-/// ([kPolariscopePlatePress]) at the pointer, rings that close inside the
-/// item's outline, and the load follows the pointer. Keyboard focus slides the tint plate over it. A [selected] item is printed in the
+/// it lightly ([kPolariscopeHover]) at the pointer, and a press raises the
+/// same load to a press's ([kPolariscopePress]), its fringes closing inside
+/// the item's outline; the load follows the pointer. Keyboard focus slides the tint plate over it. A [selected] item is printed in the
 /// key ink ([SelectionPrint]), the loads still showing through the ink.
 /// None of its states is a flat tint or a plain disc.
 class MouldedItem extends StatelessWidget {
@@ -68,16 +68,19 @@ class MouldedItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final off = states.contains(WidgetState.disabled);
     final r = circle ? 1e4 : (radius - inset).clamp(0.0, double.infinity);
-    // A chosen round item is small and all print: the fingertip's field
-    // spans it wherever the pointer rests, so its rings end at the print's
-    // own edge, never in a circle drawn inside it.
-    if (circle && selected) {
+    // A chosen round item is small and all print: the pointer's field spans
+    // it wherever the pointer rests, so its fringes end at the print's own
+    // edge, never in a circle drawn inside it. One tree either way, so a
+    // press that chooses the item eases back to the resting load.
+    if (circle) {
       return LayoutBuilder(
         builder: (context, box) => _build(
           context,
           off,
           r,
-          math.max(0.0, box.biggest.shortestSide - 2 * inset) / 1.6 * 1.2,
+          selected
+              ? math.max(0.0, box.biggest.shortestSide - 2 * inset) / 1.6 * 1.2
+              : null,
         ),
       );
     }

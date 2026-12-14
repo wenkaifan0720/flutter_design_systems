@@ -2,7 +2,7 @@
 // pointer, its core a little narrower than a press's, and the load follows
 // the pointer. Only the innermost part under it takes it (a key, a
 // segment's track, a menu's row, a calendar's day), never the plate behind
-// it; a press takes over from it. Today's mark is a dot under the number,
+// it; a press is the same load, risen. Today's mark is a dot under the number,
 // never a ring round the day.
 import 'dart:math' as math;
 
@@ -123,22 +123,104 @@ void main() {
     _expectResting(s, l, at, _plateCore(s.size));
   });
 
-  testWidgets('a press takes over from it, and it relaxes when the mouse '
-      'leaves', (tester) async {
+  testWidgets('a press is the resting load risen: it rises from it, and a '
+      'release eases back to it while the mouse stays', (tester) async {
     await tester.pumpWidget(host(_keyOnCard()));
     final at = tester.getCenter(find.text('Save'));
     final mouse = await _rest(tester, at);
-    final (key, _) = _loaded(tester);
+    final (key, resting) = _loaded(tester);
+    void same(String what, double low, double high) {
+      final loads = _loads(key);
+      expect(loads, hasLength(1), reason: '$what: $loads');
+      final l = loads.single;
+      expect(l.tip, isFalse, reason: '$what: a fingertip');
+      expect(l.core, closeTo(resting.core, 0.01), reason: '$what: core');
+      expect(l.position, resting.position, reason: '$what: where');
+      expect(l.force, inInclusiveRange(low, high), reason: '$what: force');
+    }
+
+    // Frame by frame: up from the resting load, never a jump, to a press's;
+    // then back down to the resting load, the field the same throughout.
+    Future<List<double>> forces(String what) async {
+      final out = <double>[];
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        same(what, 0.15, 1.25);
+        out.add(_loads(key).single.force);
+      }
+      return out;
+    }
+
+    await mouse.down(at);
+    final up = await forces('pressing');
+    final rising = up.where((f) => f > 0.16).toList();
+    expect(rising.first, lessThan(1.0), reason: 'a jump to the press');
+    for (var i = 1; i < up.length; i++) {
+      expect(up[i], greaterThanOrEqualTo(up[i - 1] - 1e-9));
+    }
+    expect(up.last, closeTo(1.25, 0.01));
+    await mouse.up();
+    final down = await forces('easing back');
+    expect(down.first, greaterThan(0.5), reason: 'a drop to the rest');
+    for (var i = 1; i < down.length; i++) {
+      expect(down[i], lessThanOrEqualTo(down[i - 1] + 1e-9));
+    }
+    expect(down.last, closeTo(0.15, 0.005));
+    await mouse.moveTo(const Offset(1, 1));
+    await tester.pumpAndSettle();
+    for (final s in _surfaces(tester)) {
+      expect(_loads(s), isEmpty);
+    }
+  });
+
+  testWidgets('a press that chooses a day eases back to the resting load', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        PolariscopeCalendar(
+          firstDate: DateTime(2026, 12, 1),
+          lastDate: DateTime(2027, 12, 31),
+          currentDate: DateTime(2026, 12, 13),
+          onDateChanged: (_) {},
+        ),
+      ),
+    );
+    final at = tester.getCenter(find.text('17')) + const Offset(0, 6);
+    final mouse = await _rest(tester, at);
     await mouse.down(at);
     await _frames(tester);
-    expect(
-      _loads(key).where((l) => !l.tip),
-      isEmpty,
-      reason: 'the resting load gives way to the press',
-    );
-    expect(_loads(key).where((l) => l.tip), hasLength(1));
     await mouse.up();
-    await mouse.moveTo(const Offset(1, 1));
+    await tester.pump(const Duration(milliseconds: 16));
+    // Chosen: the same plastic, the press still easing.
+    final (_, easing) = _loaded(tester);
+    expect(easing.force, greaterThan(0.5));
+    await _frames(tester);
+    final (_, l) = _loaded(tester);
+    expect(l.force, closeTo(0.15, 0.005));
+  });
+
+  testWidgets('a touch, with no resting load, rises from none and relaxes to '
+      'none', (tester) async {
+    await tester.pumpWidget(host(_keyOnCard()));
+    final at = tester.getCenter(find.text('Save'));
+    final touch = await tester.startGesture(at);
+    final seen = <double>[];
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      final held = [
+        for (final s in _surfaces(tester))
+          if (_loads(s).isNotEmpty) _loads(s).single,
+      ];
+      expect(held.length, lessThanOrEqualTo(1));
+      if (held.isNotEmpty) {
+        expect(held.single.tip, isFalse);
+        seen.add(held.single.force);
+      }
+    }
+    expect(seen.first, lessThan(1.0), reason: 'a jump to the press');
+    expect(seen.last, closeTo(1.25, 0.01));
+    await touch.up();
     await tester.pumpAndSettle();
     for (final s in _surfaces(tester)) {
       expect(_loads(s), isEmpty);

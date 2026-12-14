@@ -843,7 +843,18 @@ class RenderPolariscopeSurface extends RenderProxyBox {
         u[73 + i * 4] = e.$2;
         u[74 + i * 4] = e.$3;
         u[75 + i * 4] = e.$4;
-        u[88 + i] = _edgeBand(p, l.core, gw, gh, radius, e.$3);
+        var band = _edgeBand(p, l.core, gw, gh, radius, e.$3);
+        // By day the light field shows a soft load's first order faintly. A
+        // small round piece (a calendar's day, a page dot, an icon key) is
+        // shallower than the band, which would fade the load everywhere in
+        // it: there its field fades from the load's own depth to the outline.
+        if (o.lightField &&
+            (gw - gh).abs() < 1 &&
+            radius >= gw / 2 - 0.5 &&
+            gw / 2 < 1.5 * l.core) {
+          band = math.min(band, math.max(_depth(p, gw, gh, radius), 3));
+        }
+        u[88 + i] = band;
       }
     }
     // uPrint, uPrintC
@@ -904,14 +915,19 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     double flamant,
   ) {
     final rr = c * 6;
+    final dep = _depth(p, w, h, r);
+    return math.max(dep, 1.5 * c) * (1 - flamant) * _sst(0, 0.5 * rr, rr - dep);
+  }
+
+  // How deep [p] lies inside the rounded box w x h of corner radius r.
+  double _depth(Offset p, double w, double h, double r) {
     final qx = (p.dx - w / 2).abs() - w / 2 + r;
     final qy = (p.dy - h / 2).abs() - h / 2 + r;
-    final dep = math.max(
+    return math.max(
       0.0,
       -(math.sqrt(math.pow(math.max(qx, 0), 2) + math.pow(math.max(qy, 0), 2)) +
           math.min(math.max(qx, qy), 0) -
           r),
     );
-    return math.max(dep, 1.5 * c) * (1 - flamant) * _sst(0, 0.5 * rr, rr - dep);
   }
 }
