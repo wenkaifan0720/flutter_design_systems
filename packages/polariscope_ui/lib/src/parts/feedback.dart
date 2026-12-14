@@ -193,9 +193,6 @@ class PolariscopeTag extends StatelessWidget {
     final mark = icon;
     return Moulding(
       mould: Mould(ground: groundOf(context), radius: 9, residual: 0.8),
-      pressed: false,
-      hover: false,
-      enabled: false,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 28),
         child: Padding(
@@ -320,7 +317,6 @@ class PolariscopeBanner extends StatelessWidget {
           radius: theme.shapes.control,
           plate: true,
         ),
-        hover: false,
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             16,
@@ -458,9 +454,6 @@ class PolariscopeStatusView extends StatelessWidget {
                 dimension: disc,
                 child: Moulding(
                   mould: Mould(ground: groundOf(context), radius: disc / 2),
-                  pressed: false,
-                  hover: false,
-                  enabled: false,
                   child: Center(
                     child: IconTheme.merge(
                       data: IconThemeData(
@@ -595,9 +588,6 @@ class _SpinnerState extends State<PolariscopeSpinner>
                 ringInner: s / 2 - band,
                 loads: [PolariscopeLoad(at, 0.9, band * 0.9)],
               ),
-              pressed: false,
-              hover: false,
-              enabled: false,
             );
           },
         ),
@@ -652,9 +642,6 @@ class PolariscopeSkeleton extends StatelessWidget {
           radius: circle ? height / 2 : math.min(height / 2, 8),
           residual: 0.6,
         ),
-        pressed: false,
-        hover: false,
-        enabled: false,
       ),
     ),
   );
@@ -740,9 +727,6 @@ class PolariscopeMeter extends StatelessWidget {
           width: double.infinity,
           child: Moulding(
             mould: Mould(ground: groundOf(context), radius: 6, residual: 0.8),
-            pressed: false,
-            hover: false,
-            enabled: false,
             child: CustomPaint(
               painter: _Fill(
                 fraction: details.fraction,
@@ -835,9 +819,6 @@ class PolariscopeRefreshIndicator extends StatelessWidget {
                 dimension: 40,
                 child: Moulding(
                   mould: Mould(ground: c.raised, radius: 20, plate: true),
-                  pressed: false,
-                  hover: false,
-                  enabled: false,
                   child: Center(
                     child: switch (details.mode) {
                       RawRefreshIndicatorMode.refresh =>

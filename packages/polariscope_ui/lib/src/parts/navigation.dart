@@ -1059,8 +1059,6 @@ class PolariscopeStepProgress extends StatelessWidget {
             ? MouldPrint(color: c.key, inset: 2, radius: 12)
             : null,
       ),
-      pressed: false,
-      hover: false,
       child: Center(
         child: i < current
             ? Relief(
@@ -1169,8 +1167,6 @@ class _Link extends StatelessWidget {
         radius: 4,
         print: done ? MouldPrint(color: c.key, inset: 2, radius: 2) : null,
       ),
-      pressed: false,
-      hover: false,
     );
   }
 }
@@ -1251,8 +1247,6 @@ class PolariscopeCommandPalette extends StatelessWidget {
     final chosen = onSelected;
     return Moulding(
       mould: Mould(ground: c.raised, radius: theme.shapes.plate, plate: true),
-      hover: false,
-      settle: true,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: Padding(

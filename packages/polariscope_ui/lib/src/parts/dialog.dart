@@ -57,8 +57,6 @@ class PolariscopeDialog extends StatelessWidget {
           radius: theme.shapes.dialog,
           plate: true,
         ),
-        hover: false,
-        settle: true,
         child: Padding(
           padding: const EdgeInsets.all(22),
           child: Column(

@@ -32,7 +32,6 @@ class PolariscopeCard extends StatelessWidget {
     final c = theme.colors;
     return Moulding(
       mould: Mould(ground: c.plate, radius: theme.shapes.plate, plate: true),
-      hover: false,
       child: Padding(
         padding: padding,
         child: DefaultTextStyle.merge(

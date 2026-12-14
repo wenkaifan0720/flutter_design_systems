@@ -111,8 +111,6 @@ class PolariscopeMenuBar extends StatelessWidget {
       menus: [for (final m in menus) m._entry()],
       barBuilder: (context, items) => Moulding(
         mould: Mould(ground: c.plate, radius: theme.shapes.control),
-        hover: false,
-        pressed: false,
         child: Padding(
           padding: const EdgeInsets.all(4),
           child: Row(mainAxisSize: MainAxisSize.min, children: items),

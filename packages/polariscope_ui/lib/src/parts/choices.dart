@@ -140,7 +140,6 @@ class _SegmentedState<T> extends State<PolariscopeSegmented<T>> {
               ),
               focused: keyboard && _focused != null,
               focusBox: _focused == null ? null : at(_focused!),
-              hover: true,
               enabled: enabled,
               child: Stack(
                 children: [

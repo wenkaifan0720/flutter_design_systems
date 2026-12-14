@@ -115,7 +115,6 @@ class PolariscopeListGroup extends StatelessWidget {
             radius: theme.shapes.plate,
             plate: true,
           ),
-          hover: false,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(
@@ -254,7 +253,6 @@ class _DisclosurePlateState extends State<_DisclosurePlate> {
     final c = theme.colors;
     return Moulding(
       mould: Mould(ground: c.plate, radius: theme.shapes.plate, plate: true),
-      hover: false,
       focused: _focus != null,
       focusBox: _focus,
       child: _DisclosureBody(
@@ -454,7 +452,6 @@ class _AccordionState<T> extends State<PolariscopeAccordion<T>> {
       collapsible: widget.collapsible,
       child: Moulding(
         mould: Mould(ground: c.plate, radius: theme.shapes.plate, plate: true),
-        hover: false,
         focused: _focus != null,
         focusBox: _focus,
         child: _AccordionScope(
@@ -556,9 +553,6 @@ class PolariscopeAvatar extends StatelessWidget {
         dimension: size,
         child: Moulding(
           mould: Mould(ground: c.plate, radius: size / 2),
-          pressed: false,
-          hover: false,
-          enabled: false,
           child: face,
         ),
       ),
@@ -657,9 +651,6 @@ class PolariscopeKbd extends StatelessWidget {
       excludeSemantics: true,
       child: Moulding(
         mould: Mould(ground: c.plate, radius: 6, words: true),
-        pressed: false,
-        hover: false,
-        enabled: false,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
           child: Padding(
@@ -979,9 +970,6 @@ class _Marker extends StatelessWidget {
               ? MouldPrint(color: c.key, inset: 2, radius: d / 2 - 2)
               : null,
         ),
-        pressed: false,
-        hover: false,
-        enabled: false,
         child: now
             ? Center(
                 child: SizedBox.square(
@@ -1039,7 +1027,6 @@ class PolariscopeMedia extends StatelessWidget {
     final picture = child;
     Widget frame = Moulding(
       mould: Mould(ground: c.plate, radius: r, plate: true),
-      hover: false,
       child: Padding(
         padding: const EdgeInsets.all(inset),
         child: picture == null
@@ -1317,7 +1304,6 @@ class PolariscopeChatBubble extends StatelessWidget {
           notch: d.isFailed,
           print: out ? MouldPrint(color: c.key, inset: 3, radius: r - 3) : null,
         ),
-        hover: false,
         relieve: !out,
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(

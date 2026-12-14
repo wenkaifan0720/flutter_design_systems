@@ -560,8 +560,6 @@ class _ProgressBarState extends State<PolariscopeProgressBar>
                   radius: h / 2,
                   residual: 0.8,
                 ),
-                hover: false,
-                enabled: false,
                 child: CustomPaint(
                   painter: _BarPainter(
                     from: x(tail),

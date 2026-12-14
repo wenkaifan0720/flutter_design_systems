@@ -9,16 +9,19 @@ import 'relief.dart';
 import 'stress.dart';
 import 'surface.dart';
 
-/// A full press, and a hover's light touch, in units of a full press.
+/// A full press on a key, in units of a full press.
 const double kPolariscopePress = 1.0;
 
-/// A touch on a plate (a card, a list's rows): light, a soft glow in the
-/// first-order greys that keeps to the row under the finger, so the words
-/// in the rows round it keep their plain halos.
-const double kPolariscopePlatePress = 0.1;
+/// A press on a plate (a card, a list's rows, a menu, a chart): lighter than
+/// a key's and at a fingertip, so the words round it keep their halos.
+const double kPolariscopePlatePress = 0.25;
 
-/// See [kPolariscopePress].
+/// A mouse resting on any plastic, key or plate, in units of a full press.
 const double kPolariscopeHover = 0.15;
+
+/// The radius a load on a plate spreads over, whatever the plate's size: a
+/// fingertip.
+const double kPolariscopeFingertip = 14;
 
 /// How the theme above [context] shows the material.
 MouldOptics opticsOf(BuildContext context) {
@@ -38,13 +41,21 @@ MouldOptics opticsOf(BuildContext context) {
 /// under it (a button, not also the card it rests on).
 final Map<int, Object> _taken = <int, Object>{};
 
+/// The last mouse movement and the part it loaded: the innermost part under
+/// the mouse hears it first, and the plates it rests on leave it be.
+PointerEvent? _hoverEvent;
+Object? _hoverOwner;
+
 /// A part's plastic: its outline and moulding, loaded where it is touched,
 /// tinted while it shows keyboard focus.
 ///
-/// [pressed] null: any pointer that lands on the part loads it (a plate).
-/// Otherwise a load shows while [pressed] is true, where the pointer went
-/// down, or at the centre for a key (ui_core's pressable decides when a touch
-/// in a scroll view becomes a press).
+/// Wherever a mouse rests on plastic it loads it lightly, and the load follows
+/// it; only the innermost part under it takes it (a button, not also the card
+/// it rests on). [pressed] null: a plate, which a pointer that lands on it
+/// loads at a fingertip, lighter than a key. Otherwise a key, loaded while
+/// [pressed] is true, where the pointer went down, or at the centre (ui_core's
+/// pressable decides when a touch in a scroll view becomes a press). A
+/// disabled part ([enabled] false) takes no load.
 class Moulding extends StatefulWidget {
   /// A part moulded as [mould].
   const Moulding({
@@ -53,11 +64,9 @@ class Moulding extends StatefulWidget {
     this.pressed,
     this.focused = false,
     this.focusBox,
-    this.hover = true,
     this.enabled = true,
     this.relieve = true,
     this.core,
-    this.settle = false,
     this.child,
   });
 
@@ -74,9 +83,6 @@ class Moulding extends StatefulWidget {
   /// The box focus holds inside a one-piece part, or null for the whole part.
   final Rect? focusBox;
 
-  /// Whether a mouse over the part rests a light load on it.
-  final bool hover;
-
   /// Whether touches load the part (a disabled part takes none).
   final bool enabled;
 
@@ -85,10 +91,6 @@ class Moulding extends StatefulWidget {
 
   /// A touch's core radius; from the part's size when null.
   final double? core;
-
-  /// Whether the part settles as it appears: a load at its centre that
-  /// relaxes (an overlay set down).
-  final bool settle;
 
   /// The part's content.
   final Widget? child;
@@ -256,18 +258,6 @@ class _MouldingState extends State<Moulding>
   void initState() {
     super.initState();
     _shown.onFocusChange(widget.focused);
-    if (widget.settle) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final s = _size;
-        _stress.impulse(
-          #settle,
-          s.center(Offset.zero),
-          force: 0.7,
-          core: (s.shortestSide * 0.42).clamp(12.0, 28.0),
-        );
-      });
-    }
   }
 
   @override
@@ -299,6 +289,7 @@ class _MouldingState extends State<Moulding>
     final s = _size;
     final m = math.min(s.width, s.height);
     final c = math.max(9.0, math.min(20.0, m * 0.42));
+    if (widget.pressed == null) return math.min(c, kPolariscopeFingertip);
     return s.width * s.height > 60000 ? c * 1.25 : c;
   }
 
@@ -355,9 +346,15 @@ class _MouldingState extends State<Moulding>
   }
 
   void _onHover(PointerHoverEvent e) {
-    if (!widget.hover || !widget.enabled || e.kind != PointerDeviceKind.mouse) {
+    if (e.kind != PointerDeviceKind.mouse) return;
+    final event = e.original ?? e;
+    if (identical(event, _hoverEvent) && _hoverOwner != _id) {
+      _stress.release(_hoverId);
       return;
     }
+    _hoverEvent = event;
+    _hoverOwner = _id;
+    if (!widget.enabled) return;
     if (_stress.holds(_press) || _stress.holds(_key)) return;
     _stress.press(
       _hoverId,
