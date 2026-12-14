@@ -24,11 +24,12 @@ const double kPolariscopePlatePress = 1.0;
 /// as rings of colour round the pointer, never a glow.
 const double kPolariscopeHover = 0.6;
 
-/// The core of a mouse's resting load.
-const double kPolariscopeHoverCore = 8;
+/// The core of a mouse's resting load: its rings end 1.6 cores out, past
+/// the halo round a label's words.
+const double kPolariscopeHoverCore = 10;
 
-/// The core of a fingertip's press on a plate or an item.
-const double kPolariscopeFingertip = 10;
+/// The core of a fingertip's press on a plate, a key or an item.
+const double kPolariscopeFingertip = 12;
 
 /// How the theme above [context] shows the material.
 MouldOptics opticsOf(BuildContext context) {

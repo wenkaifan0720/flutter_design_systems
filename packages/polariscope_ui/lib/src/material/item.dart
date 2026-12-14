@@ -81,8 +81,17 @@ class MouldedItem extends StatelessWidget {
       inside: selected
           ? SelectionPrint(radius: r, inset: 0, nested: !circle)
           : const SizedBox.expand(),
+      // A chosen item's words keep a halo of the print's ink.
       child: selected
-          ? NestedBox(inset: inset, radius: r, clip: true, child: child)
+          ? NestedBox(
+              inset: inset,
+              radius: r,
+              clip: true,
+              child: Relief(
+                ground: PolariscopeTheme.of(context).colors.key,
+                child: child,
+              ),
+            )
           : child,
     );
   }
