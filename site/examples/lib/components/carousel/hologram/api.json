@@ -1,0 +1,19 @@
+{
+  "widget": "HologramCarousel",
+  "parameters": {
+    "itemCount": "How many slides.",
+    "itemBuilder": "Builds a slide.",
+    "controller": "Turns it from outside: a `HologramCarouselController`.",
+    "initialPage": "The slide it starts on.",
+    "aspectRatio": "The frame's width over its height.",
+    "loop": "Whether the last slide turns on to the first.",
+    "autoplayInterval": "How long each slide stays when it plays by itself; null: it does not.",
+    "onPageChanged": "Called with the slide shown.",
+    "semanticLabel": "What a screen reader calls it.",
+    "showControls": "Whether the keys and pips show under the frame.",
+    "playLabel": "What a screen reader calls the key that plays it.",
+    "pauseLabel": "What a screen reader calls the key that pauses it.",
+    "style": "Overrides, over `HologramThemeData.carouselStyle`: the frame's light (`sideColor`) and corners (`borderRadius`)."
+  },
+  "keyboardNote": "With the frame focused, Left and Right turn it a slide (mirrored right to left), Home and End go to the first and last."
+}

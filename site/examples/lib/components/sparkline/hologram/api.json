@@ -1,0 +1,11 @@
+{
+  "widget": "HologramSparkline",
+  "parameters": {
+    "values": "Its values, oldest first.",
+    "width": "Its width.",
+    "height": "Its height at the reader's usual text size; larger text grows it, as it grows the words beside it.",
+    "color": "Its light; the theme's when null.",
+    "area": "Whether a plane of light fills under the line.",
+    "semanticLabel": "What a screen reader says for it; nothing when null."
+  }
+}

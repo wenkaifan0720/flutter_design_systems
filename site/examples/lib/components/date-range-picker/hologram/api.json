@@ -1,0 +1,20 @@
+{
+  "widget": "HologramDateRangePicker",
+  "parameters": {
+    "value": "The chosen span, a `HologramDateRange`; null shows `hintText`.",
+    "onChanged": "Called with the span chosen, or null when it is cleared; null turns the field off.",
+    "firstDate": "The first day it offers.",
+    "lastDate": "The last day it offers.",
+    "labelText": "What it asks for, over it.",
+    "hintText": "Words shown while no span is chosen.",
+    "helperText": "Help under it.",
+    "errorText": "What is wrong, under it, in place of `helperText`.",
+    "required": "Whether a span is required: a star after the label, and said.",
+    "currentDate": "Today; null: the clock's.",
+    "clearable": "Whether a Clear key stands under the calendar while a span is chosen.",
+    "focusNode": "Its focus; null: its own.",
+    "style": "Overrides for the field, as `HologramDatePicker.style` reads them, over `HologramThemeData.datePickerStyle`.",
+    "calendarStyle": "Overrides for the calendar it opens, as `HologramCalendar.style` reads them."
+  },
+  "keyboardNote": "Enter or Space opens the calendar with the keys on its days: the arrows move the day, Page Up and Page Down the month, and Enter picks the first day, then the last. Escape closes it and gives focus back to the field."
+}

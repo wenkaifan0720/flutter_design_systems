@@ -1,0 +1,8 @@
+{
+  "widget": "HologramStepProgress",
+  "parameters": {
+    "steps": "The steps' names, in order.",
+    "currentStep": "The step under way, from 0; the steps' length when all are done.",
+    "style": "Overrides, over `HologramThemeData.stepProgressStyle`."
+  }
+}

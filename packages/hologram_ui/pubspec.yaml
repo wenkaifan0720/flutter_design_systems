@@ -1,0 +1,53 @@
+name: hologram_ui
+description: >-
+  Flutter controls drawn as projected light: one hue rising from emitter lines, lit edges over faint planes, a fine scan raster and crisp solid words, by night or by day.
+version: 0.1.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/hologram/
+documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram/
+repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/hologram_ui
+issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
+topics:
+  - design-system
+  - widgets
+  - ui
+  - theme
+  - shaders
+
+screenshots:
+  - description: "Hologram on a 1024 × 768 desktop by day: Stint's Today with the running timer, the week's hours as columns of light and today's plan."
+    path: screenshots/desktop_light.webp
+  - description: "Hologram on a 375 × 812 phone by day: the running timer card with its lit Stop key, the week's columns of light and the tab bar below."
+    path: screenshots/phone_light.webp
+  - description: "Hologram on a 1024 × 768 desktop by night, its native room: the same Today drawn in light, lit edges over faint planes and scan lines."
+    path: screenshots/desktop_dark.webp
+  - description: "Hologram on a 375 × 812 phone by night: the timer, the week's columns of light and today's plan, lit edges over the dark room."
+    path: screenshots/phone_dark.webp
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  lucide_icons_flutter: ">=3.1.25 <5.0.0"
+  ui_core: ^3.5.0
+
+dev_dependencies:
+  cupertino_ui: ^1.0.0
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  leak_tracker_flutter_testing: any
+  material_ui: ^1.9.0
+  ui_core_test: ^2.2.0
+
+flutter:
+  shaders:
+    - shaders/hologram.frag
+  fonts:
+    - family: Sora
+      fonts:
+        - asset: assets/fonts/Sora.ttf

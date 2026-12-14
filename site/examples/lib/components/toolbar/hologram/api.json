@@ -1,0 +1,12 @@
+{
+  "widget": "HologramToolbar",
+  "parameters": {
+    "children": "The keys, with `HologramToolbarDivider`s between their groups.",
+    "semanticLabel": "What a screen reader calls the toolbar.",
+    "overflowBuilder": "Builds the key that holds the keys that don't fit.",
+    "direction": "Whether it runs across or down.",
+    "framed": "Whether it stands in a frame; false inside a bar of its own.",
+    "style": "Overrides, over `HologramThemeData.toolbarStyle`."
+  },
+  "keyboardNote": "The toolbar is one tab stop: the arrow keys move between its keys, Home and End go to the first and last."
+}

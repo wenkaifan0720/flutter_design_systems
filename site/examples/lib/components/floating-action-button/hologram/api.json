@@ -1,0 +1,11 @@
+{
+  "widget": "HologramFloatingButton",
+  "parameters": {
+    "icon": "Its glyph.",
+    "semanticLabel": "What a screen reader hears for a glyph alone.",
+    "onPressed": "Called on a press; null turns it off.",
+    "label": "Its words beside the glyph, with `HologramFloatingButton.extended`.",
+    "style": "Overrides, over `HologramThemeData.fabStyle`."
+  },
+  "keyboardNote": "`HologramScaffold.action` floats it at the bottom end on a phone and moves it to the head of the rail on wider windows."
+}

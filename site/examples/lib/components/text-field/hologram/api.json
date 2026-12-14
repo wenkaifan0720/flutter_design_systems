@@ -1,0 +1,12 @@
+{
+  "widget": "HologramTextField",
+  "parameters": {
+    "labelText": "The label over the field.",
+    "hintText": "Words shown while it is empty.",
+    "helperText": "Help under it.",
+    "errorText": "The error under it, in the danger light.",
+    "onChanged": "Called on every change.",
+    "controller": "The text's controller; the field keeps its own when null.",
+    "style": "Overrides, over `HologramThemeData.textFieldStyle`."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "widget": "HologramRating",
+  "parameters": {
+    "value": "How many stars are lit: 0 to `count`.",
+    "onChanged": "Called with the new value; null turns it off.",
+    "count": "How many stars.",
+    "allowHalf": "Whether a star's first half sets a half.",
+    "readOnly": "Whether it only shows a value.",
+    "size": "A star's box; a target is never smaller than 40 square.",
+    "semanticLabel": "What a screen reader calls it.",
+    "focusNode": "Its focus node.",
+    "autofocus": "Whether it takes focus when it first appears.",
+    "style": "Overrides, over `HologramThemeData.ratingStyle`, for each state: the lit stars' light (`sideColor`) and the unlit stars' outline (`iconColor`)."
+  },
+  "keyboardNote": "The arrow keys add or take away a star (mirrored right to left), Home and End set none or all, and a figure key sets that many."
+}

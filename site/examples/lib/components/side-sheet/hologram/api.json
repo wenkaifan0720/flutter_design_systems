@@ -1,0 +1,11 @@
+{
+  "widget": "showHologramSideSheet",
+  "parameters": {
+    "context": "Where it opens.",
+    "builder": "Builds what the sheet holds.",
+    "title": "Its title, over what it holds.",
+    "footer": "Keys at its foot.",
+    "edge": "The edge it slides in from: the end by default, mirrored right to left.",
+    "width": "Its width."
+  }
+}

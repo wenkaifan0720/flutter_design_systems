@@ -1,0 +1,12 @@
+{
+  "widget": "HologramSegmented",
+  "parameters": {
+    "options": "The options: `HologramToggleOption`s, each a value with its words and glyph.",
+    "value": "The option chosen.",
+    "onChanged": "Called with the option chosen; null turns the control off.",
+    "expanded": "Whether the options share the width they are given.",
+    "semanticLabel": "What a screen reader calls the control.",
+    "style": "Overrides, over `HologramThemeData.segmentedStyle`."
+  },
+  "keyboardNote": "The control is one tab stop: the arrow keys move the choice. Options too wide for the row share it and wrap their words."
+}

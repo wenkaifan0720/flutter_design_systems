@@ -1,0 +1,14 @@
+{
+  "widget": "HologramToggleGroup",
+  "parameters": {
+    "options": "The options: `HologramToggleOption`s, each a value with its label and glyph.",
+    "selected": "The values that are on.",
+    "onSelectionChanged": "Called with the values on after a press; null turns the group off.",
+    "multiSelectionEnabled": "Whether more than one can be on.",
+    "emptySelectionAllowed": "Whether none may be on.",
+    "iconsOnly": "Whether the options show their glyphs only.",
+    "semanticLabel": "What a screen reader calls the group.",
+    "style": "Overrides, over `HologramThemeData.toggleGroupStyle`."
+  },
+  "keyboardNote": "The group is one tab stop: the arrow keys move the light between options and Space turns one on or off."
+}

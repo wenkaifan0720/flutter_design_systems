@@ -1,0 +1,11 @@
+{
+  "widget": "HologramNavigationRail",
+  "parameters": {
+    "destinations": "The places: `HologramDestination`s, each a glyph and a name.",
+    "selectedIndex": "The current place.",
+    "onDestinationSelected": "Called with the place chosen.",
+    "style": "Overrides, over `HologramThemeData.navigationStyle`.",
+    "extended": "Whether the places are rows of glyph and name, in a sidebar.",
+    "action": "A key over the places: the screen's main action."
+  }
+}

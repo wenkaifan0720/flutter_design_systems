@@ -1,0 +1,18 @@
+{
+  "widget": "HologramRangeSlider",
+  "parameters": {
+    "values": "Where the knobs are, a `HologramRangeValues`.",
+    "onChanged": "Called as a knob moves; null turns it off.",
+    "min": "The least value.",
+    "max": "The most value.",
+    "divisions": "How many steps; null for any value.",
+    "minGap": "The least distance between the knobs.",
+    "onChangeStart": "Called when a drag starts.",
+    "onChangeEnd": "Called when a drag ends.",
+    "startLabel": "What a screen reader calls the lower knob.",
+    "endLabel": "What a screen reader calls the upper knob.",
+    "semanticFormatterCallback": "A value's words for a screen reader.",
+    "style": "Overrides, over `HologramThemeData.rangeSliderStyle`, for each state: the light (`sideColor`)."
+  },
+  "keyboardNote": "Each knob is a Tab stop: the arrow keys step it, Page Up and Page Down move a tenth of the range, Home and End go to the ends. The knobs never cross."
+}

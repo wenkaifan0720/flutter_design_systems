@@ -1,0 +1,11 @@
+{
+  "widget": "HologramAvatar",
+  "parameters": {
+    "initials": "One or two letters.",
+    "child": "A picture, cut to the disc.",
+    "size": "Its diameter.",
+    "color": "Its light; the palette's when null.",
+    "semanticLabel": "What a screen reader hears: the person's name.",
+    "style": "Overrides, over `HologramThemeData.avatarStyle`."
+  }
+}

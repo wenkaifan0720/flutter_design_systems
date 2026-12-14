@@ -1,0 +1,12 @@
+{
+  "widget": "HologramTour",
+  "parameters": {
+    "steps": "The steps: `HologramTourStep`s, each with a target's key, a title and words; no target centres the card.",
+    "step": "The step shown; null when the tour is not on.",
+    "onStepChanged": "Called with the step to show, or null to end the tour.",
+    "child": "The page the tour walks.",
+    "onFinish": "Called when the last step's Done is pressed.",
+    "style": "Overrides, over `HologramThemeData.tourStyle`."
+  },
+  "keyboardNote": "Focus moves into the card: Tab reaches Back, Next and Skip, and Escape ends the tour."
+}

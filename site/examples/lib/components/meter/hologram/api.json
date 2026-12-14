@@ -1,0 +1,15 @@
+{
+  "widget": "HologramMeter",
+  "parameters": {
+    "value": "The reading.",
+    "min": "The least it can be.",
+    "max": "The most it can be.",
+    "low": "Under this the reading is low.",
+    "high": "Over this the reading is high.",
+    "optimum": "Where the reading is best; the middle of the range when null.",
+    "height": "Its height.",
+    "semanticLabel": "What a screen reader calls it.",
+    "semanticValue": "The reading's words for a screen reader; its percentage when null.",
+    "style": "Overrides, over `HologramThemeData.meterStyle`: the lit cells' light (`sideColor`, over the tone of how good the value is)."
+  }
+}

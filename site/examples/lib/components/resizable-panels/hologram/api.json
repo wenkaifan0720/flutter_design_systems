@@ -1,0 +1,14 @@
+{
+  "widget": "HologramSplitView",
+  "parameters": {
+    "first": "The first pane.",
+    "second": "The second pane.",
+    "axis": "Which way the panes lie.",
+    "initialFraction": "The first pane's share at first, when it keeps it.",
+    "minFirst": "The least the first pane is.",
+    "minSecond": "The least the second pane is.",
+    "semanticLabel": "What a screen reader calls the divider.",
+    "style": "Overrides, over `HologramThemeData.splitViewStyle`."
+  },
+  "keyboardNote": "The divider is a tab stop: the arrow keys move it."
+}

@@ -19,6 +19,7 @@ const designSystems = [
   'fluent2',
   'frosted',
   'gloss',
+  'hologram',
   'keycap',
   'lacquer',
   'ledger',

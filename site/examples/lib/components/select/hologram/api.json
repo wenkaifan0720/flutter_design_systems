@@ -1,0 +1,12 @@
+{
+  "widget": "HologramSelect",
+  "parameters": {
+    "items": "The options: `HologramSelectItem`s, each a value and its words.",
+    "value": "The chosen value.",
+    "onChanged": "Called with the value chosen; null turns it off.",
+    "labelText": "The label over it.",
+    "hintText": "Words shown while nothing is chosen.",
+    "style": "Overrides for the control, over `HologramThemeData.selectStyle`.",
+    "menuStyle": "Overrides for the list, over `HologramThemeData.menuStyle`."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "widget": "HologramCalendar",
+  "parameters": {
+    "firstDate": "The first day it offers.",
+    "lastDate": "The last day it offers.",
+    "onDateChanged": "Called with the day chosen; null turns it off.",
+    "selectedDate": "The chosen day.",
+    "currentDate": "Today; null: the clock's.",
+    "selectableDayPredicate": "Whether a day may be chosen; null: every day between the bounds.",
+    "autofocus": "Whether it takes focus when it first appears.",
+    "style": "Overrides, over `HologramThemeData.calendarStyle`, for each day's state (selected, hovered, pressed, focused, disabled): the light (`sideColor`), the figures (`foregroundColor`, `textStyle`) and the days' corners (`borderRadius`)."
+  },
+  "keyboardNote": "With the days focused, the arrows move the day, Home and End go to the week's ends, Page Up and Page Down turn the month (with Shift, the year), and Enter or Space chooses it."
+}

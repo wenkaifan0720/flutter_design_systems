@@ -1,0 +1,9 @@
+{
+  "widget": "HologramKbd",
+  "parameters": {
+    "label": "The key's words.",
+    "semanticLabel": "What a screen reader says in place of the label.",
+    "style": "Overrides, over `HologramThemeData.kbdStyle`."
+  },
+  "keyboardNote": "`HologramKbd.shortcut` sets a whole shortcut's keys in a row, said as one shortcut."
+}

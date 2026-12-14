@@ -15,6 +15,7 @@ import 'package:stint_cyberdeck/design/theme.dart' as cyberdeck;
 import 'package:stint_fluent2_design/design/theme.dart' as fluent2;
 import 'package:stint_frosted/design/theme.dart' as frosted;
 import 'package:stint_gloss/design/theme.dart' as gloss;
+import 'package:stint_hologram/design/theme.dart' as hologram;
 import 'package:stint_keycap/design/theme.dart' as keycap;
 import 'package:stint_lacquer/design/theme.dart' as lacquer;
 import 'package:stint_ledger/design/theme.dart' as ledger;
@@ -51,6 +52,10 @@ final editionDesigns =
       'fluent2': (palettes: fluent2.sitePalettes, styles: fluent2.siteStyles),
       'frosted': (palettes: frosted.sitePalettes, styles: frosted.siteStyles),
       'gloss': (palettes: gloss.sitePalettes, styles: gloss.siteStyles),
+      'hologram': (
+        palettes: hologram.sitePalettes,
+        styles: hologram.siteStyles,
+      ),
       'keycap': (palettes: keycap.sitePalettes, styles: keycap.siteStyles),
       'lacquer': (palettes: lacquer.sitePalettes, styles: lacquer.siteStyles),
       'ledger': (palettes: ledger.sitePalettes, styles: ledger.siteStyles),
@@ -85,7 +90,8 @@ final paletteIds = <String, List<String>>{
 };
 
 /// Every edition offers the Stint page's accent menu its look's six named
-/// palettes, the look's own first, and nothing else; and opens in each of
+/// palettes (Hologram seven: its first look, Classic, as well), the look's
+/// own first, and nothing else; and opens in each of
 /// them, by day and by night, at phone and desktop width, with nothing
 /// thrown (an assert included) and nothing overflowing.
 void main() {
@@ -118,7 +124,7 @@ void main() {
     },
   );
   for (final look in looks) {
-    testWidgets('$look offers its look\'s six palettes, its own first', (
+    testWidgets('$look offers its look\'s palettes, its own first', (
       tester,
     ) async {
       final settings = StintSettings(const StintLaunch());
@@ -130,8 +136,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       final offered = settings.palettes;
       expect(offered.map((p) => p.id), paletteIds[look]);
-      expect(offered, hasLength(6));
-      expect(offered.map((p) => p.name).toSet(), hasLength(6));
+      final count = look == 'hologram' ? 7 : 6;
+      expect(offered, hasLength(count));
+      expect(offered.map((p) => p.name).toSet(), hasLength(count));
       if (editionDesigns[look]?.palettes case final palettes?) {
         expect(offered.map((p) => p.name), [
           for (final p in palettes) p.label,

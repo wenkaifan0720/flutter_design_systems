@@ -1,0 +1,10 @@
+{
+  "widget": "HologramPagination",
+  "parameters": {
+    "page": "The page shown, from 0.",
+    "pageCount": "How many pages there are.",
+    "onPageChanged": "Called with the page chosen; null turns the keys off.",
+    "semanticLabel": "What a screen reader calls the pages.",
+    "style": "Overrides, over `HologramThemeData.paginationStyle`."
+  }
+}

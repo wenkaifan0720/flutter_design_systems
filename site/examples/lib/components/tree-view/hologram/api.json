@@ -1,0 +1,13 @@
+{
+  "widget": "HologramTreeView",
+  "parameters": {
+    "controller": "The nodes, the open branches and the choice: a `HologramTreeController`.",
+    "labelOf": "A node's words.",
+    "leading": "A glyph before a node's words; null for none.",
+    "onActivate": "Called when a node is chosen (Enter, or a press).",
+    "levelHint": "What a screen reader hears of a row's level and place.",
+    "semanticLabel": "What a screen reader calls it.",
+    "style": "Overrides, over `HologramThemeData.treeViewStyle`, for each state: the rows' and the guides' light (`sideColor`), the words (`foregroundColor`, `textStyle`) and the corners (`borderRadius`)."
+  },
+  "keyboardNote": "Up and Down move between rows, Home and End to the first and last. Right opens a branch and Left closes it (mirrored right to left); Enter opens or closes it, Space chooses it."
+}

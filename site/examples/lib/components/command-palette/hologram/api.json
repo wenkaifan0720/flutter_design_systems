@@ -1,0 +1,10 @@
+{
+  "widget": "showHologramCommandPalette",
+  "parameters": {
+    "context": "Where it opens.",
+    "commands": "The commands: `HologramCommand`s, each a name, a press, and keywords and a group to find it by.",
+    "hintText": "The search field's hint.",
+    "emptyText": "What it says when nothing matches."
+  },
+  "keyboardNote": "The search field takes focus: the arrow keys move between matches, Enter runs one, Escape closes the palette."
+}

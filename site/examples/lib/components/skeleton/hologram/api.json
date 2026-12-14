@@ -1,0 +1,11 @@
+{
+  "widget": "HologramSkeleton",
+  "parameters": {
+    "width": "Its width; null fills the room.",
+    "height": "Its height; null for a line of body text.",
+    "radius": "Its corners' radius; the theme's control radius when null.",
+    "semanticLabel": "What a screen reader says for it; null says nothing.",
+    "style": "Overrides, over `HologramThemeData.skeletonStyle`."
+  },
+  "keyboardNote": "`HologramSkeleton.text` stands for a line of words and `HologramSkeleton.circle` for an avatar."
+}

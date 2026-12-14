@@ -1,0 +1,23 @@
+name: hologram_ui_example
+description: Hologram examples, a gallery of every component in every state by night and by day, and Stint's Today screen.
+publish_to: none
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  hologram_ui:
+    path: ../
+  lucide_icons_flutter: ">=3.1.25 <5.0.0"
+  # An example imports the foundation itself too.
+  ui_core: ^3.5.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  ui_core_test: ^2.2.0

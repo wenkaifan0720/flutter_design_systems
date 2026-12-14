@@ -1,0 +1,7 @@
+{
+  "widget": "HologramTimeline",
+  "parameters": {
+    "entries": "The events, first to last, each a `HologramTimelineEntry`: a title, a subtitle, a time, a `HologramTimelineStatus` (done, current, upcoming), a tone and more under it.",
+    "style": "Overrides, over `HologramThemeData.timelineStyle`: the beam's and the nodes' light (`sideColor`) and the titles (`foregroundColor`, `textStyle`)."
+  }
+}

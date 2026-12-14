@@ -1,0 +1,12 @@
+{
+  "widget": "HologramAccordion",
+  "parameters": {
+    "children": "The disclosures, each with a `value`, in reading order.",
+    "multiple": "Whether several may be open at once.",
+    "collapsible": "Whether the last open one may close.",
+    "initiallyExpanded": "The values open at first, when it keeps them.",
+    "expanded": "The values open, when the app keeps them; null keeps them here.",
+    "framed": "Whether they stand in a plane.",
+    "style": "Overrides, over `HologramThemeData.accordionStyle`."
+  }
+}

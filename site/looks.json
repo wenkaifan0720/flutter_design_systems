@@ -1080,6 +1080,128 @@
       "matte": "porcelain.dart#porcelainEdition"
     }
   },
+  "hologram": {
+    "name": "Hologram",
+    "package": "hologram_ui",
+    "swatch": "#61def6",
+    "fontLoader": "loadHologramSite",
+    "theme": "HologramThemeData",
+    "stintDensity": false,
+    "version": "0.1.0",
+    "styles": {
+      "default": "Default",
+      "full_projection": "Full projection",
+      "plain": "Plain"
+    },
+    "paletteOptions": [
+      {
+        "id": "cyan",
+        "name": "Cyan",
+        "day": [
+          "#036675",
+          "#46e1fc",
+          "#dde9eb"
+        ],
+        "night": [
+          "#61def6",
+          "#e4faff",
+          "#030a0b"
+        ]
+      },
+      {
+        "id": "classic",
+        "name": "Classic",
+        "day": [
+          "#036675",
+          "#84daeb",
+          "#dde9eb"
+        ],
+        "night": [
+          "#61def6",
+          "#e4faff",
+          "#030a0b"
+        ]
+      },
+      {
+        "id": "jade",
+        "name": "Jade",
+        "day": [
+          "#086b55",
+          "#5fe6c1",
+          "#dee9e5"
+        ],
+        "night": [
+          "#6ce4c2",
+          "#e2fcf3",
+          "#040a08"
+        ]
+      },
+      {
+        "id": "violet",
+        "name": "Violet",
+        "day": [
+          "#6044a6",
+          "#ccc1fe",
+          "#e6e5ee"
+        ],
+        "night": [
+          "#baa8fe",
+          "#f5f3ff",
+          "#08070d"
+        ]
+      },
+      {
+        "id": "rose",
+        "name": "Rose",
+        "day": [
+          "#923163",
+          "#feb0d1",
+          "#eee3e7"
+        ],
+        "night": [
+          "#ffafd1",
+          "#fef1f6",
+          "#0d0609"
+        ]
+      },
+      {
+        "id": "amber",
+        "name": "Amber",
+        "day": [
+          "#7e4f02",
+          "#febc6b",
+          "#ece5dd"
+        ],
+        "night": [
+          "#fdbc6f",
+          "#fff3e6",
+          "#0c0704"
+        ]
+      },
+      {
+        "id": "ice",
+        "name": "Ice",
+        "day": [
+          "#2f617d",
+          "#a2d2ef",
+          "#dee8ee"
+        ],
+        "night": [
+          "#acd1e7",
+          "#ecf7fe",
+          "#04090d"
+        ]
+      }
+    ],
+    "parts": {
+      "HologramSurface": "hologram_ui/HologramSurface-class.html",
+      "HologramLight": "hologram_ui/HologramLight-class.html"
+    },
+    "recipeSources": {
+      "full_projection": "hologram_presets.dart",
+      "plain": "hologram_presets.dart"
+    }
+  },
   "keycap": {
     "name": "Keycap",
     "package": "keycap_ui",

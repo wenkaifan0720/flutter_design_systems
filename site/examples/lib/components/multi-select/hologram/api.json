@@ -1,0 +1,13 @@
+{
+  "widget": "HologramMultiSelect",
+  "parameters": {
+    "options": "The options.",
+    "values": "The options chosen.",
+    "labelOf": "An option's words.",
+    "onChanged": "Called with the options chosen after a change; null turns it off.",
+    "labelText": "Its label, over it.",
+    "hintText": "Its hint, while none is chosen.",
+    "style": "Overrides for the field, over `HologramThemeData.multiSelectStyle`."
+  },
+  "keyboardNote": "`HologramTagInput` takes typed tags, new ones too, where the options are open."
+}

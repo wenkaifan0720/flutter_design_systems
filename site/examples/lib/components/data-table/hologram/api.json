@@ -1,0 +1,12 @@
+{
+  "widget": "HologramDataTable",
+  "parameters": {
+    "controller": "The model, a `HologramDataTableController`: rows, columns, sort, filter, page and selection. The caller makes it, keeps it and disposes it.",
+    "cellBuilder": "Builds the cell for a row and a column.",
+    "selectable": "Whether a press and Space select rows, each with a tick at its start.",
+    "onActivate": "Called with a row on its Enter, or on its press when the table does not select.",
+    "sortedHint": "What a screen reader hears after a sorted header's name.",
+    "style": "Overrides, over `HologramThemeData.dataTableStyle`, for each state: the rows' and the rules' light (`sideColor`), the cells' words (`foregroundColor`, `textStyle`), the corners (`borderRadius`) and the cells' padding (`padding`)."
+  },
+  "keyboardNote": "A sortable header is a key: Enter or Space sorts by it. The rows are one Tab stop: Up and Down move between them, Home and End go to the first and last."
+}

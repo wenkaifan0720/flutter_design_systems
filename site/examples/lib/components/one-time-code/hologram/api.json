@@ -1,0 +1,12 @@
+{
+  "widget": "HologramOtpField",
+  "parameters": {
+    "length": "How many figures.",
+    "onChanged": "Called as the code changes.",
+    "onCompleted": "Called with the code when every cell is full.",
+    "semanticLabel": "What a screen reader calls it.",
+    "obscureText": "Whether the figures show as points.",
+    "style": "Overrides, over `HologramThemeData.otpFieldStyle`."
+  },
+  "keyboardNote": "One field under the cells: typing fills them in turn, Backspace steps back, and a pasted code fills them all."
+}

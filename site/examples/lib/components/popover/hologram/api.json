@@ -1,0 +1,11 @@
+{
+  "widget": "HologramPopover",
+  "parameters": {
+    "builder": "Builds the control that opens it, given its anchor: `anchor.toggle` opens and closes it.",
+    "content": "What it holds, given a way to close it.",
+    "semanticLabel": "What a screen reader calls it.",
+    "width": "Its widest; a narrow window takes it in.",
+    "style": "Overrides, over `HologramThemeData.popoverStyle`."
+  },
+  "keyboardNote": "Focus moves into the popover; Escape or a tap outside closes it and returns focus to its control."
+}
