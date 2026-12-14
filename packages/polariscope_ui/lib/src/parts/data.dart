@@ -1312,6 +1312,7 @@ class PolariscopeChatBubble extends StatelessWidget {
           ),
           child: Relief(
             ground: out ? c.key : c.plate,
+            printed: out,
             child: ReliefText(
               text,
               style: theme.textTheme.body.copyWith(color: ink),

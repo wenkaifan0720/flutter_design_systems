@@ -216,7 +216,7 @@ class PolariscopeFloatingActionButton extends StatelessWidget {
                 ),
               ),
       );
-      if (!off) face = Relief(ground: c.key, child: face);
+      if (!off) face = Relief(ground: c.key, printed: true, child: face);
       return ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 60, minHeight: 60),
         child: SizedBox(

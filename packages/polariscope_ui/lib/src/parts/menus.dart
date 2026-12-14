@@ -134,6 +134,7 @@ class PolariscopeMenuBar extends StatelessWidget {
             inset: 0,
             child: Relief(
               ground: face,
+              printed: open,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,

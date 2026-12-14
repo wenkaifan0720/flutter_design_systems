@@ -444,7 +444,11 @@ class PolariscopeDataTable<R> extends StatelessWidget {
                         ),
                       Expanded(
                         child: row.selected
-                            ? Relief(ground: c.key, child: flexRow(cells))
+                            ? Relief(
+                                ground: c.key,
+                                printed: true,
+                                child: flexRow(cells),
+                              )
                             : flexRow(cells),
                       ),
                     ],
@@ -1094,6 +1098,7 @@ class PolariscopeSwipeActions extends StatelessWidget {
                 room >= MediaQuery.textScalerOf(context).scale(20);
             return Relief(
               ground: ground,
+              printed: danger,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -1283,7 +1288,9 @@ class PolariscopeTree<T extends Object> extends StatelessWidget {
         return _RowGround(
           states: item.states,
           selected: item.selected,
-          child: printed ? Relief(ground: c.key, child: row) : row,
+          child: printed
+              ? Relief(ground: c.key, printed: true, child: row)
+              : row,
         );
       },
     );

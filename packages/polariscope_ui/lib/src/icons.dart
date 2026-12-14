@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -384,7 +385,12 @@ class PolariscopeIcon extends StatelessWidget {
         Directionality.maybeOf(context) == TextDirection.rtl;
     Widget glyph = CustomPaint(
       size: Size.square(s),
-      painter: _IconPainter(_parse(icon.path), c, relief),
+      painter: _IconPainter(
+        _parse(icon.path),
+        c,
+        relief,
+        Relief.strengthOf(context),
+      ),
     );
     if (mirror) {
       glyph = Transform.flip(flipX: true, child: glyph);
@@ -402,11 +408,13 @@ final Map<String, Path> _paths = <String, Path>{};
 Path _parse(String d) => _paths[d] ??= svgPath(d);
 
 class _IconPainter extends CustomPainter {
-  _IconPainter(this.path, this.color, this.relief);
+  _IconPainter(this.path, this.color, this.relief, this.strength)
+    : super(repaint: strength);
 
   final Path path;
   final Color color;
   final Color? relief;
+  final ValueListenable<double>? strength;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -420,13 +428,14 @@ class _IconPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final ground = relief;
-    if (ground != null) {
+    final shown = strength?.value ?? 1;
+    if (ground != null && shown > 0.004) {
       // The icon sits on relieved plastic: no stress where it is engraved.
       for (final (w, a) in Relief.haloFor(ground)) {
         canvas.drawPath(
           path,
           paint
-            ..color = ground.withValues(alpha: a)
+            ..color = ground.withValues(alpha: a * shown)
             ..strokeWidth = stroke + w / k,
         );
       }
@@ -443,7 +452,10 @@ class _IconPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_IconPainter old) =>
-      old.path != path || old.color != color || old.relief != relief;
+      old.path != path ||
+      old.color != color ||
+      old.relief != relief ||
+      old.strength != strength;
 }
 
 /// Parses SVG path data (all commands but none of the shorthands' errors).

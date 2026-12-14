@@ -399,9 +399,14 @@ class PaneText extends StatelessWidget {
       cursorColor: c.ink,
       cursorErrorColor: c.danger,
       selectionColor: c.ink.withValues(alpha: 0.22),
-      builder: (context, f) => RawTextFieldHint(
-        field: f,
-        hint: Text(f.hintText ?? '', style: TextStyle(color: c.inkSoft)),
+      builder: (context, f) => ReliefEditable(
+        child: RawTextFieldHint(
+          field: f,
+          hint: ReliefText(
+            f.hintText ?? '',
+            style: TextStyle(color: c.inkSoft),
+          ),
+        ),
       ),
     );
     if (semanticLabel != null) {

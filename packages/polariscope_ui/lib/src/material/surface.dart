@@ -296,18 +296,26 @@ const double _kCorner = 0.72;
 const double _kGroove = 0.12;
 const double _kNotch = 0.7;
 
+/// An error notch's ring stands this far past the notch's root (its tip, 1.2
+/// sizes into the edge), logical pixels.
+const double kNotchRingGap = 1.5;
+
+/// How far an error notch's ring reaches round its centre, logical pixels.
+const double kNotchRingReach = 2.75;
+
 /// Keyboard focus slides a tint plate over a part: its retardation in the
 /// dark field (second-order blue) and the light field (whose complement
 /// reads blue), in nanometres.
 const double _kTintDark = 640;
 const double _kTintLight = 350;
 
-/// The share of the tint over a part's face, by night and by day, so labels
-/// keep 4.5:1. The edge's own fringe band takes all of it: a small part (a
-/// box, a radio, a switch) shows its focus in its edge round a face that
-/// keeps its look, so an unchecked box never reads as checked.
-const double _kTintFaceDark = 0.15;
-const double _kTintFaceLight = 0.22;
+/// The share of the tint over a part's face, by night and by day: a faint
+/// face, so focus reads as the lit edge band and never as a fill. The edge's
+/// own fringe band takes all of it: a small part (a box, a radio, a switch)
+/// shows its focus in its edge round a face that keeps its look, so an
+/// unchecked box never reads as checked.
+const double _kTintFaceDark = 0.04;
+const double _kTintFaceLight = 0.06;
 
 /// The share over the clear margin round printed ink, which carries no
 /// words: the ink's own words never take the tint.
@@ -773,9 +781,9 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     if (m.notch && m.shape != MouldShape.ring) {
       u[40] = rtl ? gw : 0;
       u[41] = gh / 2;
-      // Small enough that its root and the field round it (6 px past the
-      // root) end clear of a field's text, 14 px in.
-      u[42] = (gh * 0.3).clamp(4.0, 5.0);
+      // Small enough that its root and the ring ahead of it end 2 px short
+      // of a field's text, 14 px in.
+      u[42] = (gh * 0.3).clamp(3.5, 4.0);
       // A small part (a check box) is mostly notch: fewer orders keep it
       // calm while it still reads as cut.
       final small = (math.min(gw, gh) / 36).clamp(0.6, 1.0);

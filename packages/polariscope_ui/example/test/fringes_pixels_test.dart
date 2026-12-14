@@ -39,7 +39,10 @@ class _Image {
   }
 }
 
-Future<_Image> _grab(WidgetTester tester, Rect r) async {
+/// The pixels in [r], each read as its light or, with [hue], as its place
+/// between magenta and green (0 for a grey): a dark print's bands by day
+/// differ in hue far more than in light.
+Future<_Image> _grab(WidgetTester tester, Rect r, {bool hue = false}) async {
   final layer =
       tester.renderObject<RenderRepaintBoundary>(find.byKey(_root)).debugLayer!
           as OffsetLayer;
@@ -53,10 +56,10 @@ Future<_Image> _grab(WidgetTester tester, Rect r) async {
   double lin(int c) => math.pow(c / 255, 2.2).toDouble();
   final l = Float64List(px.length ~/ 4);
   for (var i = 0; i < l.length; i++) {
-    l[i] =
-        0.2126 * lin(px[i * 4]) +
-        0.7152 * lin(px[i * 4 + 1]) +
-        0.0722 * lin(px[i * 4 + 2]);
+    final (r, g, b) = (px[i * 4], px[i * 4 + 1], px[i * 4 + 2]);
+    l[i] = hue
+        ? (g - (r + b) / 2) / 255
+        : 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
   }
   final out = _Image(r.topLeft, image.width, image.height, l);
   image.dispose();
@@ -238,11 +241,19 @@ void main() {
       for (var i = 0; i < 25; i++) {
         await tester.pump(const Duration(milliseconds: 16));
       }
-      final press = _profile(await _grab(tester, region), at, 40, print);
+      // By night the bands turn the light; by day, on the dark ink, their
+      // hue: counted from 2.5 px out, past the load's centre.
+      final day = brightness == Brightness.light;
+      final press = _profile(
+        await _grab(tester, region, hue: day),
+        at + const Offset(2.5, 0),
+        37.5,
+        day ? 0 : print,
+      );
       expect(
         press.$1,
-        greaterThanOrEqualTo(2),
-        reason: '$field: the light turns ${press.$1} times under the press',
+        greaterThanOrEqualTo(4),
+        reason: '$field: the bands turn ${press.$1} times under the press',
       );
       await mouse.up();
       await tester.pumpAndSettle();

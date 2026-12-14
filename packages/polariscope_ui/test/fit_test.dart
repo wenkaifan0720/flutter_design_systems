@@ -91,10 +91,14 @@ void main() {
         .toList();
     expect(notched, isNotEmpty);
     for (final s in notched) {
-      // Its root, and the field gathered round it (6 px), end at least 3 px
-      // short of the text's start: any less and the ring's light reaches
-      // the first letter.
-      expect(s.debugUniforms[42] + 6, lessThanOrEqualTo(kFieldNotchRoom - 3));
+      // Its root (1.2 sizes in) and the ring standing past it end at least
+      // 2 px short of the text's start: any less and the ring's light
+      // reaches the first letter.
+      final root = 1.2 * s.debugUniforms[42];
+      expect(
+        root + kNotchRingGap + 2 * kNotchRingReach,
+        lessThanOrEqualTo(kFieldNotchRoom - 2),
+      );
     }
   });
 

@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 import '../icons.dart';
 import '../material/item.dart';
 import '../material/moulding.dart';
+import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'button.dart';
@@ -546,7 +547,7 @@ class _PickerField extends StatelessWidget {
                 // A value is heard once, in full, as the button's value.
                 child: ExcludeSemantics(
                   excluding: text != null,
-                  child: Text(
+                  child: ReliefText(
                     text ?? hint ?? '',
                     maxLines: text == null ? 1 : null,
                     overflow: text == null ? TextOverflow.ellipsis : null,
@@ -827,34 +828,40 @@ Widget _segment(
   final theme = PolariscopeTheme.of(context);
   final c = theme.colors;
   final focused = focusedIn(segment.states);
-  return DecoratedBox(
-    decoration: BoxDecoration(
-      color: focused
-          ? c.selection.withValues(alpha: c.selection.a * 2.4)
-          : null,
-      borderRadius: BorderRadius.circular(6),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-      child: Text(
-        segment.text,
-        style: theme.textTheme.body.copyWith(
-          color: !enabled
-              ? c.annealedInk
-              : segment.isPlaceholder
-              ? c.inkSoft
-              : c.ink,
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
+  final highlight = focused
+      ? c.selection.withValues(alpha: c.selection.a * 2.4)
+      : null;
+  final pane = Relief.maybeOf(context);
+  Widget words = Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+    child: ReliefText(
+      segment.text,
+      style: theme.textTheme.body.copyWith(
+        color: !enabled
+            ? c.annealedInk
+            : segment.isPlaceholder
+            ? c.inkSoft
+            : c.ink,
+        fontFeatures: const [FontFeature.tabularFigures()],
       ),
     ),
+  );
+  if (highlight != null && pane != null) {
+    words = Relief(ground: Color.alphaBlend(highlight, pane), child: words);
+  }
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      color: highlight,
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: words,
   );
 }
 
 Widget _literal(BuildContext context, String literal, bool enabled) {
   final theme = PolariscopeTheme.of(context);
   final c = theme.colors;
-  return Text(
+  return ReliefText(
     literal,
     style: theme.textTheme.body.copyWith(
       color: enabled ? c.inkSoft : c.annealedInk,

@@ -148,6 +148,7 @@ class PolariscopeCheckbox extends StatelessWidget {
                 child: on
                     ? Relief(
                         ground: off ? c.annealedInk : c.key,
+                        printed: true,
                         child: Center(
                           child: theme.glyphs.build(
                             context,

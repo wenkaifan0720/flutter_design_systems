@@ -221,7 +221,11 @@ class _SegmentedState<T> extends State<PolariscopeSegmented<T>> {
                         ],
                       );
                       if (printed) {
-                        face = Relief(ground: c.key, child: face);
+                        face = Relief(
+                          ground: c.key,
+                          printed: true,
+                          child: face,
+                        );
                       } else if (focusedIn(states)) {
                         face = Relief(
                           ground: Moulding.focusedItemGround(context, ground),
@@ -378,7 +382,9 @@ class _TabBarState extends State<PolariscopeTabBar>
                   ),
                 ),
               );
-              if (printed) face = Relief(ground: c.key, child: face);
+              if (printed) {
+                face = Relief(ground: c.key, printed: true, child: face);
+              }
               return face;
             },
           ),
@@ -576,7 +582,11 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
                                     ],
                                   );
                                   if (printed) {
-                                    face = Relief(ground: c.key, child: face);
+                                    face = Relief(
+                                      ground: c.key,
+                                      printed: true,
+                                      child: face,
+                                    );
                                   } else if (focusedIn(states)) {
                                     face = Relief(
                                       ground: Moulding.focusedItemGround(
@@ -691,7 +701,7 @@ class PolariscopeChip extends StatelessWidget {
             ],
           ),
         );
-        if (printed) face = Relief(ground: c.key, child: face);
+        if (printed) face = Relief(ground: c.key, printed: true, child: face);
         // At least 32 tall; it grows with its label at large text.
         return ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 32),

@@ -187,7 +187,9 @@ class _ButtonBody extends StatelessWidget {
         child: Center(widthFactor: 1, heightFactor: 1, child: content),
       ),
     );
-    if (printed != null) content = Relief(ground: printed, child: content);
+    if (printed != null) {
+      content = Relief(ground: printed, printed: true, child: content);
+    }
     return Moulding(
       mould: Mould(
         ground: ground,
@@ -285,7 +287,7 @@ class PolariscopeIconButton extends StatelessWidget {
         ),
       );
       final printed = on && !disabled;
-      if (printed) glyph = Relief(ground: c.key, child: glyph);
+      if (printed) glyph = Relief(ground: c.key, printed: true, child: glyph);
       final key = SizedBox.square(
         dimension: size,
         child: Moulding(

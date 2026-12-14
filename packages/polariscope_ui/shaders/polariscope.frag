@@ -61,6 +61,10 @@ out vec4 fragColor;
 
 const float GMAX = 3300.0;
 const float LAMBDA = 550.0;
+// An error notch's ring: its gap past the root and its reach, logical pixels
+// (kNotchRingGap and kNotchRingReach in surface.dart).
+const float kNotchGap = 1.5;
+const float kNotchReach = 2.75;
 
 // An accent dye's transmission (linear), packed by the surface into one float
 // (eight bits a channel, plus one): + a part moulded of the dyed resin, - a
@@ -222,10 +226,9 @@ vec2 contact(vec2 p, vec4 L, vec4 E, float band, float dep) {
     float cw = abs(L.w);
     m *= mix(1.0, mix(1.0, smoothstep(0.0, 1.2 * cw, dep), smoothstep(0.25 * cw, 0.9 * cw, lat)), E.z);
   }
-  // The field's direction turns about its centre: a broad load leaves a
-  // dark point there; a tip none, its peak under the pointer.
-  if (L.w < 0.0) return rr < 1e-4 ? vec2(-m, 0.0) : lame(r, m);
-  return lame(r, m) * (rr / (rr + 0.3));
+  // The field's direction turns about its centre, its strength does not:
+  // no point there reads apart from the load round it.
+  return rr < 1e-4 ? vec2(-m, 0.0) : lame(r, m);
 }
 
 vec2 groove(vec2 p, float gx) {
@@ -346,8 +349,10 @@ void main() {
       float dir = -outward * (cut ? -1.0 : 1.0);
       float tri = max(abs(q.x) * 1.2 + (q.y * dir) * 0.5 - s * 0.6, -(q.y * dir));
       inside = max(inside, -tri);
-      vec2 rr = q - vec2(0.0, dir * s * 1.2);
-      vec2 dq = lame(rr, uNotch.w * 9.0 / (dot(rr, rr) + 9.0) * (1.0 - smoothstep(3.0, 6.0, length(rr))));
+      // Its ring stands in the plastic ahead of the root, clear of the cut's
+      // outline and of the words beyond.
+      vec2 rr = q - vec2(0.0, dir * (s * 1.2 + kNotchGap + kNotchReach));
+      vec2 dq = lame(rr, uNotch.w * 9.0 / (dot(rr, rr) + 9.0) * (1.0 - smoothstep(kNotchReach * 0.5, kNotchReach, length(rr))));
       D += side ? vec2(-dq.x, dq.y) : dq;
     }
     vec2 c0 = contact(p, uLoad0, uLoadN0, uLoadB.x, -d);
