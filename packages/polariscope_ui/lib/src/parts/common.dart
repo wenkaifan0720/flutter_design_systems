@@ -66,11 +66,15 @@ bool disabledIn(Set<WidgetState> states) =>
 /// bar): the group shows focus as a whole while one of its items has it.
 class FocusWithin extends StatefulWidget {
   /// Tells [builder] whether keyboard focus is inside what it builds.
-  const FocusWithin({super.key, required this.builder});
+  const FocusWithin({super.key, required this.builder, this.typing = false});
 
   /// Builds the child; `focused` is true while keyboard focus is
-  /// inside it and the keyboard is in use.
+  /// inside it and the keyboard is in use, or while any focus is inside a
+  /// field typed into ([typing]).
   final Widget Function(BuildContext context, bool focused) builder;
+
+  /// Whether it holds a field typed into: its focus shows however it came.
+  final bool typing;
 
   @override
   State<FocusWithin> createState() => _FocusWithinState();
@@ -104,7 +108,7 @@ class _FocusWithinState extends State<FocusWithin> {
     skipTraversal: true,
     includeSemantics: false,
     onFocusChange: (has) => setState(() => _has = has),
-    child: widget.builder(context, _has && _keys),
+    child: widget.builder(context, _has && (_keys || widget.typing)),
   );
 }
 
