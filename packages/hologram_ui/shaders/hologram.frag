@@ -209,7 +209,6 @@ void main() {
     // dense light are drawn in the hue's saturated ink, because thin light
     // washes out in a lit room.
     float L = clamp(fill * built, 0.0, 1.0);
-    float halo = clamp(bloomO * 0.9 * built, 0.0, 1.0);
     float inkF = clamp(ink0 * inside * built * (1.0 - 0.18 * raster * (1.0 - lit)) * band
         * (0.72 + 0.28 * grad), 0.0, 1.0);
     float rInk = inside * built * raster * (1.0 - lit) * 0.07 * step(0.001, fill0 + ink0);
@@ -219,7 +218,6 @@ void main() {
     float solid = step(0.5, ink0);
     float pl = clamp(0.22 * pulse * built, 0.0, 0.3);
     o = vec4(mix(vec3(1.0), tint, 0.16) * L, L);
-    o = over(vec4(tint * halo * 0.6, halo * 0.6), o);
     o = over(vec4(mix(tint, light, 0.25) * glow, glow), o);
     o = over(vec4(light * inkF, inkF), o);
     o = over(vec4(light * rInk, rInk), o);
@@ -235,17 +233,17 @@ void main() {
   } else {
     // Day: a projection table in a lit room. Light is whatever is brighter
     // or more vivid than the table, never a shade: planes are a luminous
-    // film, dense light a vivid body with dark words on it, and a haze of
-    // the light's colour lies round what is lit. Lines keep a deep core so a
-    // boundary still reads against the table, with a bright rim outside it
-    // as a lit tube has.
+    // film, dense light a vivid body with dark words on it. Lines keep a deep
+    // core so a boundary still reads against the table, with a bright rim
+    // outside it as a lit tube has. By day a part's light stays in its own
+    // shape but for that rim: a haze round it would lie over its label and
+    // its neighbours, and an ancestor's clip would cut it square.
     vec3 vivid = tint;
     vec3 haze = mix(vec3(1.0), vivid, 0.42);
     float rows = raster * (1.0 - lit);
     float L = clamp(fill * built, 0.0, 1.0);
     // The film: more vivid toward its emitter, its scan rows faintly so.
     vec3 film = mix(vec3(1.0), vivid, 0.14 + 0.10 * rise * yN + 0.16 * rows);
-    float halo = clamp(bloomO * 1.15 * built, 0.0, 0.9);
     float inkF = clamp(ink0 * inside * built * band, 0.0, 1.0);
     float solid = step(0.5, ink0);
     // Dense light: paler toward its emitter, its scan rows deeper.
@@ -266,7 +264,6 @@ void main() {
     float hot = clamp(bloomI * built * (0.25 + 0.45 * solid), 0.0, 0.6);
     float pl = clamp(0.3 * pulse * built, 0.0, 0.4);
     o = vec4(film * L, L);
-    o = over(vec4(haze * halo, halo), o);
     o = over(vec4(haze * glow, glow), o);
     o = over(vec4(mix(vec3(1.0), vivid, 0.6) * rim, rim), o);
     o = over(vec4(body * inkF, inkF), o);
