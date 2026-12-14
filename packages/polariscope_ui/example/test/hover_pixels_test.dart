@@ -73,7 +73,108 @@ const _then = <String, (double, double?, double?, double)>{
   'row day': (0.696, null, null, 30.2),
 };
 
+/// The largest luminance change a resting mouse at [where] makes on
+/// [widget], within 40 px.
+Future<double> _change(
+  WidgetTester tester,
+  Brightness brightness,
+  Widget widget,
+  Offset Function() where,
+) async {
+  tester.view
+    ..physicalSize = const Size(900, 600)
+    ..devicePixelRatio = _dpr;
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: _root,
+      child: PolariscopeApp(
+        brightness: brightness,
+        home: Center(child: widget),
+      ),
+    ),
+  );
+  final at = where();
+  final region = Rect.fromCircle(center: at, radius: 40);
+  final rest = await _grab(tester, region);
+  final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+  await mouse.addPointer(location: Offset.zero);
+  await mouse.moveTo(at);
+  for (var i = 0; i < 30; i++) {
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  final hover = await _grab(tester, region);
+  await mouse.removePointer();
+  await tester.pumpWidget(const SizedBox());
+  var maxD = 0.0;
+  for (var dy = -40.0; dy <= 40; dy += 0.5) {
+    for (var dx = -40.0; dx <= 40; dx += 0.5) {
+      final p = at + Offset(dx, dy);
+      maxD = math.max(maxD, (hover.at(p) - rest.at(p)).abs());
+    }
+  }
+  return maxD;
+}
+
 void main() {
+  // By day the light field shows a soft load faintly: a small round piece
+  // (an icon key, a calendar's day) must still read about as clearly as a
+  // row does. By night they keep their measure.
+  for (final brightness in Brightness.values) {
+    final day = brightness == Brightness.light;
+    testWidgets('a resting mouse on a small round piece, by '
+        '${day ? 'day' : 'night'}', (tester) async {
+      expect(await tester.runAsync(PolariscopeMaterial.load), isTrue);
+      addTearDown(tester.view.reset);
+      final row = await _change(
+        tester,
+        brightness,
+        SizedBox(
+          width: 400,
+          child: PolariscopeListGroup(
+            children: [
+              PolariscopeListTile(title: const Text('Inbox'), onTap: () {}),
+              PolariscopeListTile(title: const Text('Later'), onTap: () {}),
+            ],
+          ),
+        ),
+        () => Offset(
+          tester.getRect(find.text('Later')).right + 60,
+          tester.getCenter(find.text('Later')).dy,
+        ),
+      );
+      final key = await _change(
+        tester,
+        brightness,
+        PolariscopeIconButton(
+          onPressed: () {},
+          semanticLabel: 'Next',
+          icon: const PolariscopeIcon(PolariscopeIcons.chevronEnd),
+        ),
+        () =>
+            tester.getCenter(find.byType(PolariscopeIconButton)) +
+            const Offset(5, 5),
+      );
+      final date = await _change(
+        tester,
+        brightness,
+        PolariscopeCalendar(
+          firstDate: DateTime(2026, 12, 1),
+          lastDate: DateTime(2027, 12, 31),
+          currentDate: DateTime(2026, 12, 13),
+          onDateChanged: (_) {},
+        ),
+        () => tester.getCenter(find.text('17')) + const Offset(0, 11),
+      );
+      if (day) {
+        expect(key, greaterThan(0.75 * row), reason: 'icon key $key, row $row');
+        expect(date, greaterThan(0.55 * row), reason: 'day $date, row $row');
+      } else {
+        expect(key, closeTo(0.465, 0.05), reason: 'icon key by night');
+        expect(date, closeTo(0.816, 0.05), reason: 'day by night');
+      }
+    });
+  }
+
   final cases = <String, (Widget, Finder)>{
     'key': (
       PolariscopeButton(onPressed: () {}, child: const Text('Save entry')),
