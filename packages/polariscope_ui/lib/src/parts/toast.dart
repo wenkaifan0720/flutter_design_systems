@@ -60,8 +60,6 @@ class _Toast extends StatelessWidget {
             plate: true,
           ),
           focused: details.focused,
-          hover: false,
-          settle: true,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 52),
             child: Padding(

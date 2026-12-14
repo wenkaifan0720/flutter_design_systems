@@ -41,8 +41,6 @@ class _Plate extends StatelessWidget {
         radius: radius ?? theme.shapes.plate,
         plate: true,
       ),
-      hover: false,
-      settle: true,
       child: Padding(
         padding: padding,
         child: DefaultTextStyle.merge(
@@ -557,7 +555,6 @@ class PolariscopeSheet extends StatelessWidget {
       overhang: EdgeInsets.only(bottom: r),
       child: Moulding(
         mould: Mould(ground: theme.colors.raised, radius: r, plate: true),
-        hover: false,
         child: Padding(
           padding: EdgeInsets.fromLTRB(20, 0, 20, r),
           child: SafeArea(
@@ -666,7 +663,6 @@ class PolariscopeSideSheet extends StatelessWidget {
       ),
       child: Moulding(
         mould: Mould(ground: theme.colors.raised, radius: r, plate: true),
-        hover: false,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             atLeft ? r + 20 : 20,
@@ -793,7 +789,6 @@ class PolariscopeActionSheet extends StatelessWidget {
     final more = message;
     Widget plate(List<Widget> rows) => Moulding(
       mould: Mould(ground: c.raised, radius: theme.shapes.dialog, plate: true),
-      hover: false,
       child: Padding(
         padding: const EdgeInsets.all(6),
         child: Column(

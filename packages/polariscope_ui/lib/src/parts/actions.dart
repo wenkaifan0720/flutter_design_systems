@@ -96,7 +96,6 @@ class PolariscopeToolbar extends StatelessWidget {
                 radius: theme.shapes.control + 4,
                 plate: true,
               ),
-              hover: false,
               child: Padding(padding: const EdgeInsets.all(4), child: line),
             )
           : line,

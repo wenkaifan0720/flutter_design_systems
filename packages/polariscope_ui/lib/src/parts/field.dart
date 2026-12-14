@@ -538,9 +538,9 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
 ///
 /// {@category Inputs}
 class PolariscopeMenuSurface extends StatelessWidget {
-  /// A plate holding [child], set down with [animation]: it grows the last
-  /// few percent and its stress settles (no fade: the material keeps its
-  /// one program).
+  /// A plate holding [child], set down with [animation]: it drops the last
+  /// few percent from its anchor, unloaded until a pointer is on it (no
+  /// fade: the material keeps its one program).
   const PolariscopeMenuSurface({
     super.key,
     required this.child,
@@ -559,8 +559,6 @@ class PolariscopeMenuSurface extends StatelessWidget {
     final c = theme.colors;
     Widget plate = Moulding(
       mould: Mould(ground: c.raised, radius: theme.shapes.control, plate: true),
-      hover: false,
-      settle: true,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 200),
         child: child,

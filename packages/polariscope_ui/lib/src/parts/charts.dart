@@ -57,7 +57,8 @@ Color polariscopeSeriesInk(PolariscopeColors c, int index) {
 /// the scale's maximum would otherwise meet the rim.
 const EdgeInsets _kPlateOut = EdgeInsets.fromLTRB(10, 14, 10, 8);
 
-/// A picked value's load on the plot: the look's highlight is stress.
+/// A value picked by the keys presses the plot there: the look's highlight
+/// is stress. A pointer loads the plot itself, where it is.
 const double _kPickForce = 0.85;
 
 /// The words a chart's painters draw themselves, at the reader's text size.
@@ -118,8 +119,9 @@ void _text(
   painter.dispose();
 }
 
-/// The clear plastic a chart's marks are printed on; [load], when given,
-/// presses it there (the picked value).
+/// The clear plastic a chart's marks are printed on: a pointer loads it
+/// where it is, as any plate; [load], when given, presses it there (a value
+/// picked by the keys).
 class _PlotPlate extends StatelessWidget {
   const _PlotPlate({required this.rect, this.load, this.radius = 12});
 
@@ -142,9 +144,6 @@ class _PlotPlate extends StatelessWidget {
             if (at != null) PolariscopeLoad(at - rect.topLeft, _kPickForce, 9),
           ],
         ),
-        pressed: false,
-        hover: false,
-        enabled: false,
       ),
     );
   }
@@ -162,54 +161,54 @@ class _Readout extends StatelessWidget {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final text = theme.textTheme.small.copyWith(color: c.ink);
-    return ExcludeSemantics(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 240),
-        child: Moulding(
-          mould: Mould(
-            ground: c.raised,
-            radius: theme.shapes.small,
-            plate: true,
-          ),
-          pressed: false,
-          hover: false,
-          enabled: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: text.copyWith(
-                    fontVariations: const [FontVariation.weight(620)],
+    // It stands clear of the pointer and lets it through to the plot.
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 240),
+          child: Moulding(
+            mould: Mould(
+              ground: c.raised,
+              radius: theme.shapes.small,
+              plate: true,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: text.copyWith(
+                      fontVariations: const [FontVariation.weight(620)],
+                    ),
                   ),
-                ),
-                for (final (ink, label, value) in rows)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _Swatch(ink),
-                      const Gap(6),
-                      Flexible(
-                        child: Text(
-                          label,
-                          style: text.copyWith(color: c.inkSoft),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                  for (final (ink, label, value) in rows)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _Swatch(ink),
+                        const Gap(6),
+                        Flexible(
+                          child: Text(
+                            label,
+                            style: text.copyWith(color: c.inkSoft),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                      const Gap(8),
-                      Text(
-                        value,
-                        style: text.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                        const Gap(8),
+                        Text(
+                          value,
+                          style: text.copyWith(
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-              ],
+                      ],
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -574,6 +573,9 @@ class _Painter extends CustomPainter {
   }
 
   @override
+  bool hitTest(Offset position) => false;
+
+  @override
   bool shouldRepaint(_Painter old) =>
       old.details != details ||
       old.mark != mark ||
@@ -675,7 +677,10 @@ class _Cartesian extends StatelessWidget {
           return Stack(
             clipBehavior: Clip.none,
             children: [
-              _PlotPlate(rect: _kPlateOut.inflateRect(d.plotArea), load: load),
+              _PlotPlate(
+                rect: _kPlateOut.inflateRect(d.plotArea),
+                load: d.activeBy == null ? load : null,
+              ),
               CustomPaint(
                 size: d.size,
                 painter: _Painter(
@@ -690,10 +695,12 @@ class _Cartesian extends StatelessWidget {
               if (empty)
                 Positioned.fromRect(
                   rect: d.plotArea,
-                  child: Center(
-                    child: Text(
-                      emptyLabel ?? l.noResultsLabel,
-                      style: theme.textTheme.small.copyWith(color: c.inkSoft),
+                  child: IgnorePointer(
+                    child: Center(
+                      child: Text(
+                        emptyLabel ?? l.noResultsLabel,
+                        style: theme.textTheme.small.copyWith(color: c.inkSoft),
+                      ),
                     ),
                   ),
                 ),
@@ -748,8 +755,8 @@ class _Cartesian extends StatelessWidget {
 }
 
 /// Values over a continuous x: lines in the series' inks on a plate of
-/// clear plastic; the picked value presses the plate, so its fringes ring
-/// it.
+/// clear plastic, which a pointer loads where it is; a value picked by the
+/// keys presses the plate, so its fringes ring it.
 ///
 /// ```dart
 /// PolariscopeLineChart(
@@ -1198,7 +1205,7 @@ class PolariscopeDonutChart extends StatelessWidget {
           final a = d.active;
           final band = d.radius - d.holeRadius;
           final mid = d.radius - band / 2;
-          final load = a == null
+          final load = a == null || d.activeBy != null
               ? null
               : d.centre +
                     Offset(
@@ -1225,9 +1232,6 @@ class PolariscopeDonutChart extends StatelessWidget {
                         ),
                     ],
                   ),
-                  pressed: false,
-                  hover: false,
-                  enabled: false,
                 ),
               ),
               CustomPaint(
@@ -1347,6 +1351,9 @@ class _Arcs extends CustomPainter {
   }
 
   @override
+  bool hitTest(Offset position) => false;
+
+  @override
   bool shouldRepaint(_Arcs old) =>
       old.details != details ||
       !listEquals(old.inks, inks) ||
@@ -1439,9 +1446,6 @@ class PolariscopeGauge extends StatelessWidget {
               Positioned.fill(
                 child: Moulding(
                   mould: Mould(ground: groundOf(context), radius: size / 2),
-                  pressed: false,
-                  hover: false,
-                  enabled: false,
                 ),
               ),
               CustomPaint(
@@ -1454,43 +1458,45 @@ class PolariscopeGauge extends StatelessWidget {
                 ),
               ),
               Positioned.fill(
-                child: Padding(
-                  padding: EdgeInsets.only(top: size * 0.1),
-                  // The readout keeps to the opening inside the ticks; one
-                  // too large for it (a small gauge, large text, a long
-                  // reading) is set smaller rather than run over them.
-                  child: Center(
-                    child: SizedBox(
-                      width: _Dial.opening(size) * 1.5,
-                      height: _Dial.opening(size) * 1.2,
-                      child: ExcludeSemantics(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                // Unformatted, it reads as a screen reader hears it.
-                                valueFormat == null
-                                    ? RawWidgetsLocalizations.of(context)
-                                          .formatPercent(d.fraction)
-                                    : d.valueLabel,
-                                style: theme.textTheme.heading.copyWith(
-                                  color: c.ink,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                              if (words != null)
-                                DefaultTextStyle.merge(
-                                  style: theme.textTheme.small.copyWith(
-                                    color: c.inkSoft,
+                child: IgnorePointer(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: size * 0.1),
+                    // The readout keeps to the opening inside the ticks; one
+                    // too large for it (a small gauge, large text, a long
+                    // reading) is set smaller rather than run over them.
+                    child: Center(
+                      child: SizedBox(
+                        width: _Dial.opening(size) * 1.5,
+                        height: _Dial.opening(size) * 1.2,
+                        child: ExcludeSemantics(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  // Unformatted, it reads as a screen reader hears it.
+                                  valueFormat == null
+                                      ? RawWidgetsLocalizations.of(context)
+                                            .formatPercent(d.fraction)
+                                      : d.valueLabel,
+                                  style: theme.textTheme.heading.copyWith(
+                                    color: c.ink,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
                                   ),
-                                  textAlign: TextAlign.center,
-                                  child: words,
                                 ),
-                            ],
+                                if (words != null)
+                                  DefaultTextStyle.merge(
+                                    style: theme.textTheme.small.copyWith(
+                                      color: c.inkSoft,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    child: words,
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -1568,6 +1574,9 @@ class _Dial extends CustomPainter {
   }
 
   @override
+  bool hitTest(Offset position) => false;
+
+  @override
   bool shouldRepaint(_Dial old) =>
       old.details != details ||
       old.ink != ink ||
@@ -1576,8 +1585,8 @@ class _Dial extends CustomPainter {
 }
 
 /// Values on a grid of rows by columns: each cell printed in steps of the
-/// key's ink (an empty cell clear), on a plate of plastic; the picked cell
-/// presses the plate.
+/// key's ink (an empty cell clear), on a plate of plastic, which a pointer
+/// loads where it is; a cell picked by the keys presses the plate.
 ///
 /// {@category Charts}
 class PolariscopeHeatmap extends StatelessWidget {
@@ -1670,7 +1679,7 @@ class PolariscopeHeatmap extends StatelessWidget {
                 children: [
                   _PlotPlate(
                     rect: d.grid.inflate(6),
-                    load: picked?.center,
+                    load: d.activeBy == null ? picked?.center : null,
                     radius: 10,
                   ),
                   CustomPaint(
@@ -1822,6 +1831,9 @@ class _Cells extends CustomPainter {
       );
     }
   }
+
+  @override
+  bool hitTest(Offset position) => false;
 
   @override
   bool shouldRepaint(_Cells old) =>

@@ -997,7 +997,6 @@ class PolariscopeReorderableList<T extends Object> extends StatelessWidget {
           plate: true,
         ),
         pressed: true,
-        hover: false,
         child: child,
       ),
       // The rules between rows stop short of the edges, inside whatever

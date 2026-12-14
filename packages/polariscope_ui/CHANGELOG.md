@@ -4,7 +4,8 @@
   interference colour, night in the dark field and day in the light field.
 - One fragment program draws every part, opacity and coverage inside it, with a Michel-Lévy table of interference
   colours; on the web the first frame waits until it is compiled and drawn once.
-- Loads that rise under a touch and relax after it, shared by the parts on a plate; keyboard focus turns the analyser;
+- Loads that rise under a touch and relax after it, shared by the parts on a plate; a mouse loads whatever plastic it
+  rests on, charts included, and only the innermost part; popups open unloaded; keyboard focus turns the analyser;
   an error cuts a notch at the starting edge; primary actions and selections printed in ink, the fringes
   running over it (a destructive action's red ink filters them: bands of deeper red, red under any press). Labels and icons sit on annealed plastic, solid under any load.
 - `PolariscopeApp` on `WidgetsApp`, `PolariscopeTheme` with one palette by day and by night and
