@@ -9,7 +9,9 @@ import 'relief.dart';
 import 'stress.dart';
 import 'surface.dart';
 
-/// A full press on a key, in units of a full press.
+/// A full press on a key, in units of a full press: a fingertip's
+/// ([PolariscopeLoad.tip]) where the pointer went down, its rings following
+/// it through a drag.
 const double kPolariscopePress = 1.0;
 
 /// A press on a plate or an item in one (a card, a menu's row, a calendar's
@@ -404,11 +406,14 @@ class _MouldingState extends State<Moulding>
     if (pressed == null) return;
     if (pressed && widget.enabled) {
       final at = _down ?? widget.focusBox?.center ?? _centre;
+      // A finger's tip where the pointer went down; a press the part gives
+      // without a pointer loads the centre over a wider tip.
       _stress.press(
         _down != null ? _press : _key,
         at,
         force: kPolariscopePress,
-        core: _core,
+        core: _down != null ? (widget.core ?? kPolariscopeFingertip) : _core,
+        tip: true,
       );
       _stress.release(_hoverId);
     } else {

@@ -49,7 +49,8 @@ class MouldedItem extends StatelessWidget {
   /// not its holder's.
   final bool circle;
 
-  /// The plastic's colour; the face round it when null.
+  /// The plastic's colour; the face behind it when null (the part's, or
+  /// the stage).
   final Color? ground;
 
   /// The item's face, over its plastic.
@@ -67,7 +68,7 @@ class MouldedItem extends StatelessWidget {
         ground:
             ground ??
             Relief.maybeOf(context) ??
-            PolariscopeTheme.of(context).colors.plate,
+            PolariscopeTheme.of(context).colors.stage,
         radius: r,
         residual: 0,
         nested: !circle,

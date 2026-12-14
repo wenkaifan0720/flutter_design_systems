@@ -517,6 +517,22 @@ void main() {
       );
       await _hoverAndPress(tester, find.text('Week'), 'segment', own: false);
     });
+
+    testWidgets('a key takes a fingertip where it is pressed', (tester) async {
+      await tester.pumpWidget(
+        host(
+          PolariscopeButton(onPressed: () {}, child: const Text('Add entry')),
+        ),
+      );
+      final key = find.byType(PolariscopeButton);
+      await _hoverAndPress(
+        tester,
+        key,
+        'button',
+        nudge: const Offset(30, 2),
+        own: false,
+      );
+    });
   });
 
   group('a drag carries the load', () {
