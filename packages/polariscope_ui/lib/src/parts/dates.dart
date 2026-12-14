@@ -393,10 +393,12 @@ class _Day extends StatelessWidget {
               selected: printed,
               circle: true,
               inset: 0,
+              // The number keeps a halo of the day's plastic (of the print's
+              // ink when chosen), readable over the rings.
               child: Center(
-                child: Text(
-                  '${day.date.day}',
-                  style: theme.textTheme.body.copyWith(
+                child: relieved(
+                  Text('${day.date.day}'),
+                  theme.textTheme.body.copyWith(
                     color: ink,
                     fontFeatures: const [FontFeature.tabularFigures()],
                     fontVariations: [FontVariation.weight(printed ? 620 : 480)],

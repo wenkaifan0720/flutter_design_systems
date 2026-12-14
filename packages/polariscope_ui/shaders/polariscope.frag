@@ -107,6 +107,16 @@ vec2 gradCapsule(vec2 p, vec2 a, vec2 b) {
   return l > 1e-4 ? v / l : vec2(0.0, 1.0);
 }
 
+// [c] (luminance L) brought to luminance Ln keeping its hue; past white it
+// pales toward the grey of Ln.
+vec3 fitLight(vec3 c, float L, float Ln) {
+  if (L < 1e-4) return vec3(Ln);
+  vec3 s = c * (Ln / L);
+  float top = max(s.r, max(s.g, s.b));
+  if (top > 1.0) s = vec3(Ln) + (s - vec3(Ln)) * (1.0 - Ln) / max(top - Ln, 1e-4);
+  return s;
+}
+
 // A printed face at the fringe light df: the fringes run over the ink as over
 // clear plastic. A light ink darkens with them (as in the light field), a
 // dark one lights (as in the dark field). The face's luminance stays on the
@@ -127,10 +137,12 @@ vec3 printFace(vec3 ink, vec3 df, float keep) {
   }
   vec3 face = light ? ink * (1.0 - df) : 1.0 - (1.0 - ink) * (1.0 - df);
   float L = dot(face, W);
-  if (light && L < 0.34) face = mix(face, vec3(1.0), (0.34 - L) / (1.0 - L));
-  float cap = max(Li, 0.08);
-  if (!light && L > cap) face *= cap / L;
-  return face;
+  // The bands ease into the bound rather than stopping flat at it, so they
+  // keep their light and read as rings, not as one muddy disc.
+  float Ln = light
+      ? Li - (Li - 0.34) * (1.0 - exp(-2.5 * max(Li - L, 0.0) / max(Li, 1e-3))) / (1.0 - exp(-2.5))
+      : Li + (max(Li, 0.08) - Li) * (1.0 - exp(-3.0 * max(L - Li, 0.0) / max(1.0 - Li, 1e-3))) / (1.0 - exp(-3.0));
+  return fitLight(face, L, Ln);
 }
 
 // Tangential skin stress along an edge with normal n, amplitude m.
@@ -174,8 +186,9 @@ vec2 contact(vec2 p, vec4 L, vec4 E, float band, float dep) {
     m *= mix(1.0, mix(1.0, smoothstep(0.0, 1.2 * cw, dep), smoothstep(0.25 * cw, 0.9 * cw, lat)), E.z);
   }
   // The field's direction turns about its centre: a broad load leaves a
-  // dark point there, a tip none wider than a hair.
-  return lame(r, m) * (rr / (rr + (L.w < 0.0 ? 0.01 : 0.3)));
+  // dark point there; a tip none, its peak under the pointer.
+  if (L.w < 0.0) return rr < 1e-4 ? vec2(-m, 0.0) : lame(r, m);
+  return lame(r, m) * (rr / (rr + 0.3));
 }
 
 vec2 pin(vec2 p, vec4 H) {
