@@ -43,7 +43,7 @@ uniform vec4 uGroove;   // up to four moulded grooves across the part: x each (<
 uniform vec4 uGrooveP;  // groove amplitude, inset, skin width; a cut window's corner radius
 uniform vec4 uNotch;    // an error notch on an edge: x, y, size, amplitude (0 = none)
 uniform vec4 uTicks;    // engraved ticks on the top edge: spacing, length, amplitude, major every n
-uniform vec4 uLoad0;    // contact loads: x, y, force, core radius (< 0: a pointer's tip)
+uniform vec4 uLoad0;    // contact loads: x, y, force, core radius (< 0: a pointer's tip, ending at 1.6 cores)
 uniform vec4 uLoad1;
 uniform vec4 uLoad2;
 uniform vec4 uLoad3;
@@ -151,9 +151,10 @@ vec2 contact(vec2 p, vec4 L, vec4 E, float band, float dep) {
   float c2 = L.w * L.w;
   float m;
   if (L.w < 0.0) {
-    // A pointer's tip: a compact field that ends crisply, so its fringes
-    // stand as rings round the pointer, with no glow trailing off them.
-    m = L.z * exp(-rr / c2);
+    // A pointer's tip: its field ends 1.6 cores out, falling steeply at the
+    // end, so its fringes stand as rings round the pointer and its first
+    // order is a thin rim, with no glow trailing off them.
+    m = L.z * sqrt(max(1.0 - sqrt(rr) / (-1.6 * L.w), 0.0));
   } else {
     m = L.z * c2 / (rr + c2);
     float R = L.w * 6.0;
@@ -172,7 +173,9 @@ vec2 contact(vec2 p, vec4 L, vec4 E, float band, float dep) {
     float cw = abs(L.w);
     m *= mix(1.0, mix(1.0, smoothstep(0.0, 1.2 * cw, dep), smoothstep(0.25 * cw, 0.9 * cw, lat)), E.z);
   }
-  return lame(r, m) * (rr / (rr + 0.3));
+  // The field's direction turns about its centre: a broad load leaves a
+  // dark point there, a tip none wider than a hair.
+  return lame(r, m) * (rr / (rr + (L.w < 0.0 ? 0.01 : 0.3)));
 }
 
 vec2 pin(vec2 p, vec4 H) {

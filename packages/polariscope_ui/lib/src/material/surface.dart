@@ -777,8 +777,16 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       u[b + 1] = p.dy;
       u[b + 2] = l.force * o.press;
       // A pointer's tip load goes as a negative core.
-      u[b + 3] = l.tip ? -l.core : l.core;
-      if (mine && m.shape == MouldShape.part) {
+      u[b + 3] = l.tip ? -math.max(l.core, 0.6) : l.core;
+      if (mine && m.shape == MouldShape.part && l.tip) {
+        // A fingertip is no edge load: its rings close against the outline,
+        // fading only in the last third of a core.
+        u[72 + i * 4] = 0;
+        u[73 + i * 4] = 0;
+        u[74 + i * 4] = 0;
+        u[75 + i * 4] = 0;
+        u[88 + i] = l.core / 3;
+      } else if (mine && m.shape == MouldShape.part) {
         final e = _edgeLoad(p, l.core, gw, gh);
         u[72 + i * 4] = e.$1;
         u[73 + i * 4] = e.$2;

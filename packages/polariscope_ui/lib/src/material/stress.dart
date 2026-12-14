@@ -29,8 +29,9 @@ class PolariscopeLoad {
   /// The radius it spreads over, in logical pixels.
   final double core;
 
-  /// Whether it is a pointer's: compact, its field ending crisply about two
-  /// cores out rather than fading over six.
+  /// Whether it is a pointer's: compact, its field ending steeply 1.6 cores
+  /// out rather than fading over six. A tip relaxes by drawing its field
+  /// back into the pointer ([core] shrinks), never by weakening.
   final bool tip;
 
   /// The same load at [offset] further.
@@ -55,12 +56,18 @@ class PolariscopeLoad {
 }
 
 class _Live {
-  _Live(this.position, this.core, this.target, this.tip);
+  _Live(this.position, double core, this.target, this.tip)
+    : coreTarget = core,
+      core = tip ? 0.0 : core,
+      force = tip ? target : 0.0;
 
   Offset position;
+
+  /// The core now: a tip's grows from the pointer and draws back into it.
   double core;
+  double coreTarget;
   bool tip;
-  double force = 0;
+  double force;
   double target;
 }
 
@@ -106,7 +113,7 @@ class PolariscopeStress extends ChangeNotifier {
   List<PolariscopeLoad> get loads {
     final out = <PolariscopeLoad>[
       for (final l in _loads.values)
-        if (l.force > 0.004)
+        if (l.force > 0.004 && (!l.tip || l.core >= 0.6))
           PolariscopeLoad(l.position, l.force, l.core, tip: l.tip),
     ]..sort((a, b) => b.force.compareTo(a.force));
     return out;
@@ -145,9 +152,10 @@ class PolariscopeStress extends ChangeNotifier {
     if (live == null) {
       _loads[id] = _Live(position, core, force, tip);
     } else {
+      if (live.tip != tip || !tip) live.core = core;
       live
         ..position = position
-        ..core = core
+        ..coreTarget = core
         ..tip = tip
         ..target = force;
     }
@@ -222,6 +230,7 @@ class PolariscopeStress extends ChangeNotifier {
     _loads.removeWhere((_, l) => l.target == 0);
     for (final l in _loads.values) {
       l.force = l.target;
+      l.core = l.coreTarget;
     }
     _focus = _focusTarget;
     if (_focus == 0) _focusBox = null;
@@ -236,6 +245,34 @@ class PolariscopeStress extends ChangeNotifier {
     _last = elapsed;
     var moving = false;
     _loads.removeWhere((_, l) {
+      if (l.tip) {
+        // A fingertip's field reaches out from the pointer and draws back
+        // into it: it never weakens through the first order's glow. Held,
+        // its force eases between a hover and a press.
+        final held = l.target > 0;
+        final goal = held ? l.coreTarget : 0.0;
+        final nc =
+            l.core +
+            (goal - l.core) *
+                (1 - math.exp(-dt / (goal > l.core ? riseMs : relaxMs)));
+        if ((nc - goal).abs() > 0.05) {
+          moving = true;
+          l.core = nc;
+        } else {
+          l.core = goal;
+        }
+        if (held) {
+          final tf = l.target > l.force ? riseMs : relaxMs;
+          final nf = l.force + (l.target - l.force) * (1 - math.exp(-dt / tf));
+          if ((nf - l.target).abs() > 0.002) {
+            moving = true;
+            l.force = nf;
+          } else {
+            l.force = l.target;
+          }
+        }
+        return !held && l.core < 0.6;
+      }
       final tau = l.target > l.force ? riseMs : relaxMs;
       final next = l.force + (l.target - l.force) * (1 - math.exp(-dt / tau));
       if ((next - l.target).abs() > 0.002) {
