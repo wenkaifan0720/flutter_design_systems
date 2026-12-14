@@ -312,6 +312,13 @@ class Mould {
 
 // The material's constants, in units of a full press's stress.
 const double _kEdge = 0.25;
+
+/// The hairline rim's width, the first hover cue's.
+const double _kHairline = 1.1;
+
+/// TEMPORARY, for the user's pick (12-13): the hover cue's style, 1 a
+/// hairline rim, 2 the resting rim lifted. The unpicked one goes.
+int debugPolariscopeHoverCue = 1;
 const double _kSkin = 2.1;
 
 /// How much a printed part's rim stress rises under a full press: a third
@@ -374,11 +381,16 @@ class PolariscopeSurface extends SingleChildRenderObjectWidget {
     required this.mould,
     required this.optics,
     this.stress,
+    this.cue = 0,
     super.child,
   });
 
   /// The part's moulding.
   final Mould mould;
+
+  /// How far a mouse resting on it shows (0 to 1): a quiet cue in the
+  /// moulding, no interference colour, and no load.
+  final double cue;
 
   /// How the theme shows the material.
   final MouldOptics optics;
@@ -392,6 +404,7 @@ class PolariscopeSurface extends SingleChildRenderObjectWidget {
         mould: mould,
         optics: optics,
         stress: stress,
+        cue: cue,
         textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
       );
 
@@ -404,6 +417,7 @@ class PolariscopeSurface extends SingleChildRenderObjectWidget {
       ..mould = mould
       ..optics = optics
       ..stress = stress
+      ..cue = cue
       ..textDirection = Directionality.maybeOf(context) ?? TextDirection.ltr;
   }
 }
@@ -415,8 +429,18 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     required this._mould,
     required this._optics,
     this._stress,
+    this._cue = 0,
     required this._textDirection,
   });
+
+  /// How far the resting mouse's cue shows.
+  double get cue => _cue;
+  double _cue;
+  set cue(double value) {
+    if (value == _cue) return;
+    _cue = value;
+    _changed();
+  }
 
   /// The part's moulding.
   Mould get mould => _mould;
@@ -482,7 +506,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     if (size.isEmpty || _mould.opacity <= 0) return false;
     if (!_mould.clear) return true;
     final s = _stress;
-    return s != null && (s.loads.isNotEmpty || s.focus > 0);
+    return _cue > 0 || s != null && (s.loads.isNotEmpty || s.focus > 0);
   }
 
   /// The values the material's program is given for the part as it stands:
@@ -686,12 +710,22 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     u[12] = g.r;
     u[13] = g.g;
     u[14] = g.b;
-    u[15] = o.silhouette * (m.annealed ? 0.7 : (m.residual > 0 ? 1 : 0));
+    // A mouse resting on a key or an item: its moulding shows a cue, a
+    // hairline rim (1) or its resting rim lifted (2); a clear item takes it
+    // from nothing.
+    final c = _cue;
+    final hair = debugPolariscopeHoverCue == 1;
+    final residual = m.clear
+        ? c * (hair ? _kPrintRim : 1)
+        : m.residual * (1 + c * (hair ? 0.3 : 0.5));
+    u[15] =
+        o.silhouette *
+        (m.annealed ? 0.7 : (m.clear ? c : (m.residual > 0 ? 1 : 0)));
     // uEdge
     final mn = math.min(gw, gh);
     final thin = m.plate ? 0.7 : 0.6 + 0.4 * ((mn - 20) / 20).clamp(0.0, 1.0);
-    u[16] = _kEdge * m.residual * o.residual * thin;
-    u[17] = _kSkin;
+    u[16] = _kEdge * residual * o.residual * thin;
+    u[17] = hair ? _kSkin + (_kHairline - _kSkin) * c : _kSkin;
     u[18] = _kCorner;
     u[19] = m.print != null ? _kPrintRise : 0;
     // uAna

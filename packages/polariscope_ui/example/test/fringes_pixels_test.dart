@@ -1,8 +1,9 @@
-// The pointer's load reads as fringes, never a smudge: measured off the
-// pixels of a list row under the mouse, by night and by day. Along a ray out
-// from the pointer the light must rise and fall (bands of interference
-// colour), and the field must end within a few cores of the pointer instead
-// of trailing off as a glow.
+// Only a press loads the plastic, and it reads as fringes, never a smudge:
+// measured off the pixels of a list row under the mouse, by night and by day.
+// Resting, the mouse shows no fringes at all. Pressed, along a ray out from
+// the pointer the light must rise and fall (bands of interference colour),
+// and the field must end within a few cores of the pointer instead of
+// trailing off as a glow.
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -110,9 +111,8 @@ Future<_Image> _grab(WidgetTester tester, Rect r) async {
 void main() {
   for (final brightness in Brightness.values) {
     final field = brightness == Brightness.dark ? 'night' : 'day';
-    testWidgets('a row under the mouse shows fringes round it by $field', (
-      tester,
-    ) async {
+    testWidgets('a row shows fringes under a press, none under a resting '
+        'mouse, by $field', (tester) async {
       expect(await tester.runAsync(PolariscopeMaterial.load), isTrue);
       tester.view
         ..physicalSize = const Size(900, 500)
@@ -157,19 +157,11 @@ void main() {
       }
       final hover = _profile(await _grab(tester, region), at, 120, ground);
       expect(
-        hover.$1,
-        greaterThanOrEqualTo(2),
-        reason: '$field hover: the light turns ${hover.$1} times: a smudge',
-      );
-      expect(
-        hover.$2,
-        lessThan(24),
-        reason: '$field hover: the field trails ${hover.$2} px out',
-      );
-      expect(
-        hover.$3,
-        lessThan(3.5),
-        reason: '$field hover: a first-order tail ${hover.$3} px wide: a glow',
+        (hover.$1, hover.$2),
+        (0, 0.0),
+        reason:
+            '$field hover: fringes under a resting mouse (the light turns '
+            '${hover.$1} times, out to ${hover.$2} px)',
       );
       await mouse.down(at);
       for (var i = 0; i < 25; i++) {
@@ -178,8 +170,8 @@ void main() {
       final press = _profile(await _grab(tester, region), at, 120, ground);
       expect(
         press.$1,
-        greaterThan(hover.$1),
-        reason: '$field press: ${press.$1} turns, hover ${hover.$1}',
+        greaterThanOrEqualTo(2),
+        reason: '$field press: the light turns ${press.$1} times: a smudge',
       );
       expect(press.$2, lessThan(30), reason: '$field press reach');
       expect(
