@@ -303,7 +303,7 @@ class PolariscopeOtpField extends StatelessWidget {
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
-                          Text(
+                          ReliefText(
                             slot.obscured && slot.filled ? '•' : slot.character,
                             style: style,
                           ),
@@ -665,7 +665,7 @@ class PolariscopeFileUpload extends StatelessWidget {
                       color: enabled ? c.inkSoft : c.annealedInk,
                     ),
                     if (message != null)
-                      Text(
+                      ReliefText(
                         message!,
                         style: theme.textTheme.small.copyWith(
                           color: enabled ? c.inkSoft : c.annealedInk,
@@ -688,7 +688,7 @@ class PolariscopeFileUpload extends StatelessWidget {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: ReliefText(
                             files[i],
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

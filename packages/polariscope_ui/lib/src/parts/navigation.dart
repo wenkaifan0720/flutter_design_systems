@@ -301,7 +301,7 @@ Widget _placeFace(
           ],
         );
   if (current) {
-    face = Relief(ground: c.key, child: face);
+    face = Relief(ground: c.key, printed: true, child: face);
   } else if (focused) {
     face = Relief(
       ground: Moulding.focusedItemGround(context, c.plate),
@@ -953,6 +953,7 @@ class PolariscopePagination extends StatelessWidget {
               enabled: !off,
               child: Relief(
                 ground: on ? c.key : groundOf(context),
+                printed: on,
                 child: Center(
                   widthFactor: 1,
                   heightFactor: 1,
@@ -1081,6 +1082,7 @@ class PolariscopeStepProgress extends StatelessWidget {
         child: i < current
             ? Relief(
                 ground: c.key,
+                printed: true,
                 child: PolariscopeIcon(
                   PolariscopeIcons.check,
                   size: 15,

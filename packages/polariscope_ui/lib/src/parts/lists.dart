@@ -73,6 +73,7 @@ class PolariscopeListTile extends StatelessWidget {
       final end = trailing;
       Widget row = Relief(
         ground: printed ? c.key : (tint ?? ground),
+        printed: printed,
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: sub == null ? 52 : 64),
           child: Padding(

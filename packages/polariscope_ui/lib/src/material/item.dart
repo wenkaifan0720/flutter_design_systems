@@ -120,6 +120,7 @@ class MouldedItem extends StatelessWidget {
               clip: true,
               child: Relief(
                 ground: PolariscopeTheme.of(context).colors.key,
+                printed: true,
                 child: child,
               ),
             )

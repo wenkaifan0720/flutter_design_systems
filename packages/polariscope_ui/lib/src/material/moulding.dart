@@ -250,7 +250,21 @@ class _MouldPrintTintState extends State<MouldPrintTint> {
 
 class _MouldingState extends State<Moulding>
     with SingleTickerProviderStateMixin {
-  late final PolariscopeStress _stress = PolariscopeStress(vsync: this);
+  late final PolariscopeStress _stress = PolariscopeStress(vsync: this)
+    ..addListener(_pressed);
+
+  /// How hard the part is pressed, for its prints' halos: 0 up to a hover's
+  /// soft load, 1 at a press.
+  final ValueNotifier<double> _press = ValueNotifier<double>(0);
+
+  void _pressed() {
+    final loads = _stress.loads;
+    final force = loads.isEmpty ? 0.0 : loads.first.force;
+    _press.value =
+        ((force - kPolariscopeHover) / (kPolariscopePress - kPolariscopeHover))
+            .clamp(0.0, 1.0);
+  }
+
   late final RawFocusShown _shown = RawFocusShown(
     (_) => _stress.setFocus(_showsFocus, box: widget.focusBox),
   );
@@ -377,6 +391,7 @@ class _MouldingState extends State<Moulding>
     _taken.removeWhere((_, owner) => owner == _id);
     _shown.dispose();
     _stress.dispose();
+    _press.dispose();
     super.dispose();
   }
 
@@ -597,7 +612,7 @@ class _MouldingState extends State<Moulding>
         // behind (an overlay's barrier, a page). An opaque: false region
         // reports its subtree as missed, so a tap inside a popover read as
         // outside it.
-        child: body,
+        child: ReliefPress(level: _press, child: body),
       ),
     );
   }

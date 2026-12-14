@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -9,10 +12,23 @@ import 'package:flutter/widgets.dart';
 /// and draw a halo of it under their strokes.
 class Relief extends InheritedWidget {
   /// Relieves the labels in [child] to [ground].
-  const Relief({super.key, required this.ground, required super.child});
+  const Relief({
+    super.key,
+    required this.ground,
+    this.printed = false,
+    required super.child,
+  });
 
   /// The part's colour where it holds no stress.
   final Color ground;
+
+  /// Whether [ground] is printed ink. Round a dark print's words the halo
+  /// comes in with a press ([ReliefPress]): a hover's soft load lightens
+  /// the ink up to the letters, and a halo of the ink as it was would stand
+  /// round them as a dark band, a dash reading as three lines. A light
+  /// print keeps its halo: there the load darkens the ink, and the halo
+  /// reads as relief.
+  final bool printed;
 
   /// The halo: stroke widths (logical pixels, both sides) and their opacity,
   /// widest first; the last one solid.
@@ -30,14 +46,71 @@ class Relief extends InheritedWidget {
 
   /// The halo for labels relieved to [ground].
   static List<(double, double)> haloFor(Color ground) =>
-      ground.computeLuminance() < 0.2 ? haloNight : halo;
+      ground.computeLuminance() < _dark ? haloNight : halo;
 
   /// The ground the nearest part relieves its labels to, or null off a part.
   static Color? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<Relief>()?.ground;
 
+  /// How much of the halo shows round the labels in [context], as it
+  /// changes: null for all of it, always; for a dark print, its part's
+  /// [ReliefPress].
+  static ValueListenable<double>? strengthOf(BuildContext context) {
+    final relief = context.dependOnInheritedWidgetOfExactType<Relief>();
+    if (relief == null ||
+        !relief.printed ||
+        relief.ground.computeLuminance() >= _dark) {
+      return null;
+    }
+    return ReliefPress.maybeOf(context) ?? _none;
+  }
+
+  // Below it a ground is dark: its halo is the night's.
+  static const double _dark = 0.2;
+
+  static final ValueListenable<double> _none = ValueNotifier<double>(0);
+
   @override
-  bool updateShouldNotify(Relief oldWidget) => ground != oldWidget.ground;
+  bool updateShouldNotify(Relief oldWidget) =>
+      ground != oldWidget.ground || printed != oldWidget.printed;
+}
+
+/// How hard the part round [child] is pressed: 0 up to a hover's soft load,
+/// 1 at a press. A print's halo shows by it.
+class ReliefPress extends InheritedWidget {
+  /// Gives [child] its part's press [level].
+  const ReliefPress({super.key, required this.level, required super.child});
+
+  /// The press, 0 to 1, as it changes.
+  final ValueListenable<double> level;
+
+  /// The press of the part round [context], or null off a part.
+  static ValueListenable<double>? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ReliefPress>()?.level;
+
+  @override
+  bool updateShouldNotify(ReliefPress oldWidget) => level != oldWidget.level;
+}
+
+/// Paints [painters] under what follows, at [strength]'s share: all of them,
+/// none, or through a layer of that opacity.
+void _paintHalo(
+  Canvas canvas,
+  Rect bounds,
+  double strength,
+  void Function(Canvas canvas) painters,
+) {
+  if (strength <= 0.004) return;
+  if (strength >= 0.996) {
+    painters(canvas);
+    return;
+  }
+  canvas.saveLayer(
+    bounds,
+    Paint()..color = Color.from(alpha: strength, red: 0, green: 0, blue: 0),
+  );
+  painters(canvas);
+  canvas.restore();
 }
 
 /// Text on relieved plastic: a halo of the part's ground under the letters.
@@ -53,6 +126,7 @@ class ReliefText extends StatelessWidget {
     this.maxLines,
     this.overflow,
     this.softWrap,
+    this.strutStyle,
   });
 
   /// The text.
@@ -73,6 +147,9 @@ class ReliefText extends StatelessWidget {
   /// Whether it wraps.
   final bool? softWrap;
 
+  /// Its lines' strut.
+  final StrutStyle? strutStyle;
+
   @override
   Widget build(BuildContext context) {
     final ground = Relief.maybeOf(context);
@@ -80,6 +157,7 @@ class ReliefText extends StatelessWidget {
     final fill = Text(
       data,
       style: style,
+      strutStyle: strutStyle,
       textAlign: textAlign,
       maxLines: maxLines,
       overflow: overflow,
@@ -93,6 +171,8 @@ class ReliefText extends StatelessWidget {
     return _Halo(
       text: TextSpan(text: data, style: s),
       ground: ground,
+      strength: Relief.strengthOf(context),
+      strutStyle: strutStyle,
       textAlign: textAlign ?? base.textAlign ?? TextAlign.start,
       textDirection: Directionality.of(context),
       maxLines: maxLines ?? base.maxLines,
@@ -121,6 +201,8 @@ class _Halo extends SingleChildRenderObjectWidget {
   const _Halo({
     required this.text,
     required this.ground,
+    required this.strength,
+    required this.strutStyle,
     required this.textAlign,
     required this.textDirection,
     required this.maxLines,
@@ -135,6 +217,8 @@ class _Halo extends SingleChildRenderObjectWidget {
 
   final TextSpan text;
   final Color ground;
+  final ValueListenable<double>? strength;
+  final StrutStyle? strutStyle;
   final TextAlign textAlign;
   final TextDirection textDirection;
   final int? maxLines;
@@ -163,9 +247,17 @@ class _RenderHalo extends RenderProxyBox
   void configure(_Halo w) {
     final old = _config;
     _config = w;
+    if (old?.strength != w.strength) {
+      if (attached) {
+        old?.strength?.removeListener(markNeedsPaint);
+        w.strength?.addListener(markNeedsPaint);
+      }
+      markNeedsPaint();
+    }
     if (old != null &&
         old.text == w.text &&
         old.ground == w.ground &&
+        old.strutStyle == w.strutStyle &&
         old.textAlign == w.textAlign &&
         old.textDirection == w.textDirection &&
         old.maxLines == w.maxLines &&
@@ -179,6 +271,18 @@ class _RenderHalo extends RenderProxyBox
     }
     _clear();
     markNeedsPaint();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _config?.strength?.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    _config?.strength?.removeListener(markNeedsPaint);
+    super.detach();
   }
 
   @override
@@ -214,6 +318,7 @@ class _RenderHalo extends RenderProxyBox
                   ..color = w.ground.withValues(alpha: alpha),
               ),
             ),
+            strutStyle: w.strutStyle,
             textAlign: w.textAlign,
             textDirection: w.textDirection,
             maxLines: w.maxLines,
@@ -240,11 +345,19 @@ class _RenderHalo extends RenderProxyBox
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    if (child != null && _config != null) {
+    final w = _config;
+    if (child != null && w != null) {
       _layout(constraints);
-      for (final p in _painters) {
-        p.paint(context.canvas, offset);
-      }
+      _paintHalo(
+        context.canvas,
+        (offset & size).inflate(Relief.halo.first.$1),
+        w.strength?.value ?? 1,
+        (canvas) {
+          for (final p in _painters) {
+            p.paint(canvas, offset);
+          }
+        },
+      );
     }
     super.paint(context, offset);
   }
@@ -252,6 +365,184 @@ class _RenderHalo extends RenderProxyBox
   @override
   void dispose() {
     _clear();
+    super.dispose();
+  }
+}
+
+/// Typed words on relieved plastic: under each [EditableText] in [child] a
+/// halo of the [Relief] ground, laid out as the editable lays out its text
+/// and painted beneath it, so its selection and caret show over the halo as
+/// over the plastic. Build it again as the text changes (a text field's
+/// builder does); it follows the text's scrolling itself.
+class ReliefEditable extends SingleChildRenderObjectWidget {
+  /// Relieves the typed words in [child].
+  const ReliefEditable({super.key, required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderEditableHalo()..ground = Relief.maybeOf(context);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderEditableHalo)
+      ..ground = Relief.maybeOf(context)
+      ..markNeedsPaint();
+  }
+}
+
+class _EditableHalo {
+  _EditableHalo(this.key, this.painters);
+
+  final Object key;
+  final List<TextPainter> painters;
+
+  void dispose() {
+    for (final p in painters) {
+      p.dispose();
+    }
+  }
+}
+
+class _RenderEditableHalo extends RenderProxyBox {
+  Color? ground;
+  final Map<RenderEditable, _EditableHalo> _halos = {};
+  final Map<RenderEditable, ViewportOffset> _scrolls = {};
+
+  // The editables in the subtree: a part inside (a tag's chip) relieves its
+  // own words.
+  List<RenderEditable> _editables() {
+    final out = <RenderEditable>[];
+    void visit(RenderObject r) {
+      if (r is RenderEditable) {
+        out.add(r);
+      } else {
+        r.visitChildren(visit);
+      }
+    }
+
+    final c = child;
+    if (c != null) visit(c);
+    return out;
+  }
+
+  void _follow(RenderEditable e) {
+    final scroll = _scrolls[e];
+    if (identical(scroll, e.offset)) return;
+    scroll?.removeListener(markNeedsPaint);
+    e.offset.addListener(markNeedsPaint);
+    _scrolls[e] = e.offset;
+  }
+
+  void _drop(bool Function(RenderEditable e) gone) {
+    for (final e in _halos.keys.where(gone).toList()) {
+      _halos.remove(e)!.dispose();
+    }
+    for (final e in _scrolls.keys.where(gone).toList()) {
+      _scrolls.remove(e)!.removeListener(markNeedsPaint);
+    }
+  }
+
+  // The halo's painters for [e]'s text, laid out as RenderEditable lays its
+  // own out: its width less the caret's margin, one line unbounded.
+  List<TextPainter>? _paintersFor(RenderEditable e, Color ground) {
+    final span = e.text;
+    if (span == null) return null;
+    var placeholder = false;
+    span.visitChildren((s) {
+      placeholder = s is PlaceholderSpan;
+      return !placeholder;
+    });
+    final style = span.style ?? const TextStyle();
+    final colour = style.foreground?.color ?? style.color;
+    // A clear style shows no words (a code field's hidden entry).
+    if (placeholder || (colour != null && colour.a == 0)) return null;
+    final text = span.toPlainText(includeSemanticsLabels: false);
+    if (text.isEmpty) return null;
+    final room = math.max(0.0, e.constraints.maxWidth - (1 + e.cursorWidth));
+    final minWidth = e.forceLine
+        ? room
+        : math.min(e.constraints.minWidth, room);
+    final maxWidth = e.maxLines != 1 ? room : double.infinity;
+    final key = (
+      text,
+      style,
+      ground,
+      minWidth,
+      maxWidth,
+      e.textAlign,
+      e.textDirection,
+      e.textScaler,
+      e.maxLines,
+      e.strutStyle,
+      e.locale,
+    );
+    final cached = _halos[e];
+    if (cached != null && cached.key == key) return cached.painters;
+    cached?.dispose();
+    final painters = [
+      for (final (stroke, alpha) in Relief.haloFor(ground))
+        TextPainter(
+          text: TextSpan(
+            text: text,
+            style: style.copyWith(
+              foreground: Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = stroke
+                ..strokeJoin = StrokeJoin.round
+                ..color = ground.withValues(alpha: alpha),
+            ),
+          ),
+          strutStyle: e.strutStyle,
+          textAlign: e.textAlign,
+          textDirection: e.textDirection,
+          textScaler: e.textScaler,
+          maxLines: e.maxLines,
+          textWidthBasis: e.textWidthBasis,
+          textHeightBehavior: e.textHeightBehavior,
+          locale: e.locale,
+        )..layout(minWidth: minWidth, maxWidth: maxWidth),
+    ];
+    _halos[e] = _EditableHalo(key, painters);
+    return painters;
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final g = ground;
+    final found = g == null ? const <RenderEditable>[] : _editables();
+    _drop((e) => !found.contains(e));
+    for (final e in found) {
+      if (!e.hasSize) continue;
+      _follow(e);
+      final painters = _paintersFor(e, g!);
+      if (painters == null) continue;
+      final at =
+          offset +
+          MatrixUtils.transformPoint(e.getTransformTo(this), Offset.zero);
+      final scrolled = e.offset.hasPixels ? e.offset.pixels : 0.0;
+      final shift = e.maxLines != 1
+          ? Offset(0, -scrolled)
+          : Offset(-scrolled, 0);
+      final canvas = context.canvas
+        ..save()
+        ..clipRect((at & e.size).inflate(Relief.halo.first.$1 / 2));
+      for (final p in painters) {
+        p.paint(canvas, at + shift);
+      }
+      canvas.restore();
+    }
+    super.paint(context, offset);
+  }
+
+  @override
+  void detach() {
+    _drop((_) => true);
+    super.detach();
+  }
+
+  @override
+  void dispose() {
+    _drop((_) => true);
     super.dispose();
   }
 }

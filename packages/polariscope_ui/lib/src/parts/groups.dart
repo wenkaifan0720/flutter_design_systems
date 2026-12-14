@@ -405,7 +405,11 @@ class _ToggleGroupState<T> extends State<PolariscopeToggleGroup<T>>
                           weight: selected ? 600 : 520,
                         );
                         if (printed) {
-                          face = Relief(ground: c.key, child: face);
+                          face = Relief(
+                            ground: c.key,
+                            printed: true,
+                            child: face,
+                          );
                         } else {
                           face = focusedItemFace(
                             context,
@@ -606,7 +610,7 @@ class _SplitButtonState extends State<PolariscopeSplitButton>
                 ),
               );
         if (printed) {
-          face = Relief(ground: c.key, child: face);
+          face = Relief(ground: c.key, printed: true, child: face);
         } else {
           face = focusedItemFace(context, focusedIn(details.states), face);
         }

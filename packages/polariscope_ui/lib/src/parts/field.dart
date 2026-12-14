@@ -373,16 +373,22 @@ class PolariscopeTextField extends StatelessWidget {
                 children: [
                   if (leading != null) ...[leading!, const Gap(10)],
                   Expanded(
-                    child: RawTextFieldHint(
-                      field: field,
-                      // The hint stands on the editable line's own strut, so an
-                      // empty field with a hint is as tall as one with a value.
-                      hint: Text(
-                        field.hintText ?? '',
-                        style: TextStyle(color: c.inkSoft),
-                        strutStyle: StrutStyle.fromTextStyle(
-                          field.style ?? style,
-                          forceStrutHeight: true,
+                    // Its words, typed or hinted, are relieved to the pane
+                    // like a key's: a press at them never runs through
+                    // them.
+                    child: ReliefEditable(
+                      child: RawTextFieldHint(
+                        field: field,
+                        // The hint stands on the editable line's own strut,
+                        // so an empty field with a hint is as tall as one
+                        // with a value.
+                        hint: ReliefText(
+                          field.hintText ?? '',
+                          style: TextStyle(color: c.inkSoft),
+                          strutStyle: StrutStyle.fromTextStyle(
+                            field.style ?? style,
+                            forceStrutHeight: true,
+                          ),
                         ),
                       ),
                     ),
@@ -515,7 +521,7 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: ReliefText(
                       field.label ?? hintText ?? '',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -661,6 +667,7 @@ class PolariscopeMenuItem extends StatelessWidget {
         inset: 0,
         child: Relief(
           ground: face,
+          printed: printed,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: IconTheme.merge(

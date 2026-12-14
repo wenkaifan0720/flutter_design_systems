@@ -12,7 +12,7 @@ import 'package:polariscope_ui/polariscope_ui.dart';
 final _root = GlobalKey();
 const _dpr = 2.0;
 
-Future<double Function(Offset)> _grab(WidgetTester tester, Rect r) async {
+Future<List<int> Function(Offset)> _grab(WidgetTester tester, Rect r) async {
   final layer =
       tester.renderObject<RenderRepaintBoundary>(find.byKey(_root)).debugLayer!
           as OffsetLayer;
@@ -26,17 +26,19 @@ Future<double Function(Offset)> _grab(WidgetTester tester, Rect r) async {
   final h = image.height;
   final rgba = Uint8List.fromList(data.buffer.asUint8List());
   image.dispose();
-  // Relative luminance at a logical point.
+  // The sRGB channels at a logical point.
   return (p) {
     final x = ((p.dx - r.left) * _dpr).floor().clamp(0, w - 1);
     final y = ((p.dy - r.top) * _dpr).floor().clamp(0, h - 1);
     final i = (y * w + x) * 4;
-    double lin(int c) => math.pow(c / 255, 2.2).toDouble();
-    return 0.2126 * lin(rgba[i]) +
-        0.7152 * lin(rgba[i + 1]) +
-        0.0722 * lin(rgba[i + 2]);
+    return [rgba[i], rgba[i + 1], rgba[i + 2]];
   };
 }
+
+/// The largest change of a channel between [a] and [b], 0 to 255: the face's
+/// share of the tint is faint, a shift of hue more than of light.
+int _change(List<int> a, List<int> b) =>
+    [for (var i = 0; i < 3; i++) (a[i] - b[i]).abs()].reduce(math.max);
 
 void main() {
   for (final brightness in Brightness.values) {
@@ -78,10 +80,10 @@ void main() {
       // A key's corner of 14 would leave that corner clear.
       final middle = Offset(groove - 2, g.center.dy);
       final corner = Offset(groove - 2, g.top + 4);
-      final tint = (lit(middle) - rest(middle)).abs();
-      expect(tint, greaterThan(0.03), reason: '$field: the key takes the tint');
+      final tint = _change(lit(middle), rest(middle));
+      expect(tint, greaterThan(4), reason: '$field: the key takes the tint');
       expect(
-        (lit(corner) - rest(corner)).abs(),
+        _change(lit(corner), rest(corner)),
         greaterThan(tint / 2),
         reason: '$field: the tint reaches the groove\'s corner',
       );
