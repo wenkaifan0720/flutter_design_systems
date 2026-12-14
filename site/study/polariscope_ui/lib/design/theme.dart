@@ -1,8 +1,4 @@
 import 'package:polariscope_ui/polariscope_ui.dart';
-// TEMPORARY, for the pick of the hover cue's style (`cue=2` in the query).
-// ignore: implementation_imports
-import 'package:polariscope_ui/src/material/surface.dart'
-    show debugPolariscopeCueStyle;
 import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart' as colors;
@@ -30,9 +26,6 @@ PolariscopeThemeData siteTheme(
       .theme(brightness);
   final p = siteStyles.containsKey(style) ? _styles[style] : null;
   final theme = p == null ? base : p.style(base);
-  debugPolariscopeCueStyle = Uri.base.query.split('&').contains('cue=2')
-      ? 2
-      : 1;
   return _dye.isClear ? theme : theme.copyWith(dye: _dye);
 }
 
