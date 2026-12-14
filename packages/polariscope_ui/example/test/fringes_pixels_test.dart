@@ -1,8 +1,9 @@
-// A press reads as fringes, never a smudge: measured off the pixels of a list
-// row under the mouse, by night and by day. Along a ray out from the pointer
-// the light must rise and fall (bands of interference colour), and the field
-// must end within a few cores of the pointer instead of trailing off as a
-// glow. (A resting mouse's soft load: hover_pixels_test.dart.)
+// A press is the resting mouse's load risen: measured off the pixels of a
+// list row under the mouse, by night and by day. Along a ray out from the
+// pointer the light must rise and fall (bands of interference colour), reach
+// at least as far as the resting load's glow, and fall away softly past the
+// last band: no steep end that would draw a disc round the pointer. (The
+// resting load itself: hover_pixels_test.dart.)
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -153,22 +154,38 @@ void main() {
       for (var i = 0; i < 25; i++) {
         await tester.pump(const Duration(milliseconds: 16));
       }
+      final hover = _profile(await _grab(tester, region), at, 120, ground);
       await mouse.down(at);
       for (var i = 0; i < 25; i++) {
         await tester.pump(const Duration(milliseconds: 16));
       }
-      final press = _profile(await _grab(tester, region), at, 120, ground);
+      final img = await _grab(tester, region);
+      final press = _profile(img, at, 120, ground);
       expect(
         press.$1,
         greaterThanOrEqualTo(2),
         reason: '$field press: the light turns ${press.$1} times: a smudge',
       );
-      expect(press.$2, lessThan(30), reason: '$field press reach');
+      expect(
+        press.$2,
+        greaterThanOrEqualTo(hover.$2),
+        reason: '$field press reach ${press.$2}, resting ${hover.$2}',
+      );
       expect(
         press.$3,
-        lessThan(3.5),
-        reason: '$field press: a first-order tail ${press.$3} px wide: a glow',
+        greaterThan(10),
+        reason:
+            '$field press: the light ends ${press.$3} px past its last '
+            'band: a disc',
       );
+      // The steepest change, per half a pixel, from the last band out.
+      var steep = 0.0;
+      for (var s = press.$2 - press.$3; s <= press.$2 + 2; s += 0.5) {
+        final d = (img.at(at + Offset(s + 0.5, 0)) - img.at(at + Offset(s, 0)))
+            .abs();
+        steep = math.max(steep, d);
+      }
+      expect(steep, lessThan(0.1), reason: '$field press: a steep end');
       await mouse.up();
       await tester.pumpAndSettle();
     });

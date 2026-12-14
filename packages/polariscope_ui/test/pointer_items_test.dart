@@ -97,29 +97,34 @@ Future<TestGesture> _mouse(WidgetTester tester) async {
   return mouse;
 }
 
-/// The pointer's load on [s] at [at]: a fingertip's, of [force].
-void _expectTip(
+/// The pointer's one load on [s] at [at], of [force] and [core]: the
+/// resting load's soft field, never a fingertip's.
+void _expectLoad(
   RenderPolariscopeSurface s,
   Offset at,
   double force,
+  double core,
   String what,
 ) {
   final local = s.globalToLocal(at);
-  final loads = s.stress!.loads.where((l) => l.tip).toList();
-  expect(loads, isNotEmpty, reason: '$what: no fingertip load');
-  final l = loads.first;
+  final loads = s.stress!.loads;
+  expect(loads, hasLength(1), reason: '$what: loads $loads');
+  final l = loads.single;
+  expect(l.tip, isFalse, reason: '$what: a fingertip');
   expect(
     (l.position - local).distance,
     lessThan(0.5),
     reason: '$what: the load at ${l.position}, the pointer at $local',
   );
   expect(l.force, closeTo(force, 0.03), reason: '$what: force');
+  expect(l.core, closeTo(core, 0.01), reason: '$what: core');
 }
 
 /// Hovers [item]'s centre (moved off it by [nudge]) and presses it with the
 /// mouse. Resting, the mouse loads the item's own plastic lightly where it
-/// is, and nothing else; pressed, a fingertip's load takes over there. No
-/// flat fill shows up for either state.
+/// is, and nothing else; pressed, the same load rises to a press's there,
+/// and released it eases back to the resting load. No flat fill shows up for
+/// any state.
 Future<void> _hoverAndPress(
   WidgetTester tester,
   Finder item,
@@ -155,12 +160,17 @@ Future<void> _hoverAndPress(
     );
   }
   expect(_fills(tester).difference(rest), isEmpty, reason: '$what hovered');
+  final core = s.stress!.loads.single.core;
   await mouse.down(at);
   await _frames(tester);
-  _expectTip(_under(tester, at), at, kPolariscopePlatePress, '$what pressed');
+  _expectLoad(_under(tester, at), at, kPolariscopePress, core, '$what pressed');
   expect(_fills(tester).difference(rest), isEmpty, reason: '$what pressed');
   await mouse.up();
-  await _frames(tester, 4);
+  await _frames(tester, 40);
+  // Back to the resting load, unless the press closed the part (a menu).
+  if (s.attached && s.stress!.loads.isNotEmpty) {
+    _expectLoad(s, at, kPolariscopeHover, core, '$what released');
+  }
   await mouse.removePointer();
   await _frames(tester);
 }
@@ -205,32 +215,33 @@ Future<void> _drag(
     );
   }
   // Lift the pointer off the part first: a mouse resting on it loads it.
+  final core = held!.stress!.loads.isEmpty
+      ? null
+      : held.stress!.loads.first.core;
   await g.up();
   if (kind == PointerDeviceKind.mouse) await g.moveTo(Offset.zero);
   await _frames(tester, 4);
-  final s = held!;
+  final s = held;
   if (s.attached) {
-    // A fingertip relaxes by drawing its field back into the pointer, at
-    // its full force: never weakening through the first order's glow.
-    final tips = s.stress!.loads.where((l) => l.tip).toList();
-    expect(tips, isNotEmpty, reason: '$what: the load vanished, not relaxing');
+    // The load relaxes in place: the same field, easing out.
+    final loads = s.stress!.loads;
+    expect(loads, isNotEmpty, reason: '$what: the load vanished, not relaxing');
     expect(
-      tips.first.force,
-      greaterThan(kPolariscopePlatePress * 0.5),
-      reason: '$what: the load weakened as it relaxed',
+      loads.first.force,
+      inExclusiveRange(0.05, kPolariscopePress * 0.75),
+      reason: '$what: not relaxing',
     );
-    expect(
-      tips.first.core,
-      inExclusiveRange(1, kPolariscopeFingertip * 0.75),
-      reason: '$what: the field did not draw in',
-    );
-    await _frames(tester, 13);
+    expect(loads.first.tip, isFalse, reason: '$what: a fingertip');
+    if (core != null) {
+      expect(loads.first.core, closeTo(core, 0.01), reason: '$what: core');
+    }
+    await _frames(tester, 17);
     // A lifted row lands and goes before that, its load with it.
     if (s.attached) {
       expect(
         s.stress!.loads,
         isEmpty,
-        reason: '$what: still loaded 270 ms after the release',
+        reason: '$what: still loaded 340 ms after the release',
       );
     }
   }
@@ -544,7 +555,7 @@ void main() {
       await _hoverAndPress(tester, find.text('Week'), 'segment', own: false);
     });
 
-    testWidgets('a key takes a fingertip where it is pressed', (tester) async {
+    testWidgets('a key takes the press where it is pressed', (tester) async {
       await tester.pumpWidget(
         host(
           PolariscopeButton(onPressed: () {}, child: const Text('Add entry')),

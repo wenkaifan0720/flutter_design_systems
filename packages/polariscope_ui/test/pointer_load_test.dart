@@ -244,46 +244,48 @@ void main() {
     expect(_stress(key).loads, isEmpty);
   });
 
-  testWidgets('a press loads a key fully and a plate lightly, at a fingertip', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      host(
-        PolariscopeCard(
-          child: SizedBox(
-            width: 300,
-            height: 120,
-            child: Align(
-              alignment: Alignment.bottomRight,
-              child: PolariscopeButton(
-                onPressed: () {},
-                child: const Text('Start'),
+  testWidgets(
+    'a press loads a key and a plate fully, with a resting mouse\'s field',
+    (tester) async {
+      await tester.pumpWidget(
+        host(
+          PolariscopeCard(
+            child: SizedBox(
+              width: 300,
+              height: 120,
+              child: Align(
+                alignment: Alignment.bottomRight,
+                child: PolariscopeButton(
+                  onPressed: () {},
+                  child: const Text('Start'),
+                ),
               ),
             ),
           ),
         ),
-      ),
-    );
-    final card = _surfaces(tester, find.byType(PolariscopeCard)).first;
-    final key = _surfaces(tester, find.byType(PolariscopeButton)).first;
-    final onCard = await tester.startGesture(
-      tester.getTopLeft(find.byType(PolariscopeCard)) + const Offset(40, 40),
-    );
-    await _frames(tester);
-    final plate = _stress(card).loads.single;
-    expect(plate.force, closeTo(kPolariscopePlatePress, 0.01));
-    expect(plate.core, lessThanOrEqualTo(kPolariscopeFingertip));
-    await onCard.up();
-    await tester.pumpAndSettle();
-    final onKey = await tester.startGesture(
-      tester.getCenter(find.text('Start')),
-    );
-    await _frames(tester);
-    expect(_stress(key).loads.single.force, closeTo(kPolariscopePress, 0.01));
-    expect(_stress(card).loads, isEmpty);
-    await onKey.cancel();
-    await tester.pumpAndSettle();
-  });
+      );
+      final card = _surfaces(tester, find.byType(PolariscopeCard)).first;
+      final key = _surfaces(tester, find.byType(PolariscopeButton)).first;
+      final onCard = await tester.startGesture(
+        tester.getTopLeft(find.byType(PolariscopeCard)) + const Offset(40, 40),
+      );
+      await _frames(tester);
+      final plate = _stress(card).loads.single;
+      expect(plate.force, closeTo(kPolariscopePress, 0.01));
+      expect(plate.tip, isFalse);
+      expect(plate.core, lessThanOrEqualTo(0.85 * 14 + 0.01));
+      await onCard.up();
+      await tester.pumpAndSettle();
+      final onKey = await tester.startGesture(
+        tester.getCenter(find.text('Start')),
+      );
+      await _frames(tester);
+      expect(_stress(key).loads.single.force, closeTo(kPolariscopePress, 0.01));
+      expect(_stress(card).loads, isEmpty);
+      await onKey.cancel();
+      await tester.pumpAndSettle();
+    },
+  );
 
   testWidgets('a chart loads where the pointer is, and a value picked by the '
       'keys where it stands', (tester) async {
@@ -319,8 +321,10 @@ void main() {
     );
     await mouse.down(at);
     await _frames(tester);
-    final loads = _stress(plot).loads.where((l) => l.tip).toList();
+    final loads = _stress(plot).loads;
     expect(loads, hasLength(1));
+    expect(loads.single.tip, isFalse);
+    expect(loads.single.force, closeTo(kPolariscopePress, 0.03));
     expect(
       (loads.single.position - plot.globalToLocal(at)).distance,
       lessThan(1),

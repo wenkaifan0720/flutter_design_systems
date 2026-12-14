@@ -178,6 +178,12 @@ vec3 printFace(vec3 ink, vec3 df, float keep, float soft) {
   return mix(vivid(fitLight(face, L, Ln), b), plain, soft);
 }
 
+// How much of a soft load is a resting mouse's (0.15 of a press) rather than
+// a press's: 1 at rest, 0 from most of a press on. A fingertip's is a press.
+float resting(vec4 L) {
+  return L.w > 0.0 ? 1.0 - smoothstep(0.25, 0.9, L.z) : 0.0;
+}
+
 // Tangential skin stress along an edge with normal n, amplitude m.
 vec2 skin(vec2 n, float m) {
   return m * vec2(n.x * n.x - n.y * n.y, 2.0 * n.x * n.y);
@@ -313,8 +319,8 @@ void main() {
   float inside = cut ? -d : d;
   float e = cut ? dS : -dS;
   vec2 D = vec2(0.0);
-  // The resting mouse's loads (a positive core) apart: a print shows their
-  // share plain.
+  // The pointer's loads at their resting level apart: a print shows their
+  // share plain, and as a load rises to a press its bands turn vivid.
   vec2 Ds = vec2(0.0);
   if (inside < 0.5) {
     float wE = uEdge.y * (1.0 + 0.2 * corner);
@@ -366,8 +372,8 @@ void main() {
     vec2 c2 = contact(p, uLoad2, uLoadN2, uLoadB.z, -d);
     vec2 c3 = contact(p, uLoad3, uLoadN3, uLoadB.w, -d);
     D += c0 + c1 + c2 + c3;
-    Ds = c0 * step(0.0, uLoad0.w) + c1 * step(0.0, uLoad1.w)
-       + c2 * step(0.0, uLoad2.w) + c3 * step(0.0, uLoad3.w);
+    Ds = c0 * resting(uLoad0) + c1 * resting(uLoad1)
+       + c2 * resting(uLoad2) + c3 * resting(uLoad3);
     if (uPrint.z > 0.0) {
       // A printed face is moulded with its own rim: a skin inside its outline.
       vec2 qp = p - uPrint.xy;

@@ -5,7 +5,8 @@
 - One fragment program draws every part, opacity and coverage inside it, with a Michel-Lévy table of interference
   colours; on the web the first frame waits until it is compiled and drawn once.
 - Loads that rise under a press or a drag, follow it and relax after it, shared by the parts on a plate; a mouse at
-  rest never loads the plastic, only a fine moulded rim marks the key or item under it; popups open unloaded; keyboard focus turns the analyser;
+  rest loads the plastic softly where it is, and a press raises that same load, easing back to it on release; popups
+  open unloaded; keyboard focus turns the analyser;
   an error cuts a notch at the starting edge; primary actions and selections printed in ink with a fine moulded rim,
   the fringes running over it (a destructive action's red ink filters them: bands of deeper red, red under any
   press); corners inside corners concentric (ink in its part, a selected row in its card, a segment in its track). Labels and icons sit on annealed plastic, solid under any load.

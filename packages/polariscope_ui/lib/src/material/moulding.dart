@@ -9,21 +9,14 @@ import 'relief.dart';
 import 'stress.dart';
 import 'surface.dart';
 
-/// A full press on a key, in units of a full press: a fingertip's
-/// ([PolariscopeLoad.tip]) where the pointer went down, its rings following
-/// it through a drag.
+/// A full press on a key, a plate or an item (a card, a menu's row, a
+/// calendar's day, a chart): the resting mouse's load ([kPolariscopeHover])
+/// risen to its full force, its field and core the same, where the pointer
+/// went down and following it through a drag.
 const double kPolariscopePress = 1.25;
 
-/// A press on a plate or an item in one (a card, a menu's row, a calendar's
-/// day, a chart): a fingertip's ([PolariscopeLoad.tip]), its rings round the
-/// finger and following it through a drag.
-const double kPolariscopePlatePress = 1.25;
-
-/// The core of a fingertip's press on a plate, a key or an item.
-const double kPolariscopeFingertip = 12;
-
 /// A mouse resting on any plastic, key, plate or item, in units of a full
-/// press: a light load at the pointer that follows it.
+/// press ([kPolariscopePress]): a light load at the pointer that follows it.
 const double kPolariscopeHover = 0.15;
 
 /// How the theme above [context] shows the material.
@@ -55,10 +48,12 @@ Object? _hoverOwner;
 /// tinted while it shows keyboard focus.
 ///
 /// Wherever a mouse rests on plastic it loads it lightly
-/// ([kPolariscopeHover]), and the load follows it; a press or a drag loads it
-/// fully. Only the innermost part under the pointer takes it (a button, not
-/// also the card it rests on). [pressed] null: a plate, which a pointer that lands on it
-/// loads at a fingertip, lighter than a key. Otherwise a key, loaded while
+/// ([kPolariscopeHover]), and the load follows it; a press or a drag raises
+/// the same load to a press's ([kPolariscopePress]), and a release eases it
+/// back. Only the innermost part under the pointer takes it (a button, not
+/// also the card it rests on). [pressed] null: a plate, which a pointer that
+/// lands on it presses, its field no wider than a fingertip's. Otherwise a
+/// key, pressed while
 /// [pressed] is true, where the pointer went down, or at the centre (ui_core's
 /// pressable decides when a touch in a scroll view becomes a press). A
 /// disabled part ([enabled] false) takes no load.
@@ -292,8 +287,10 @@ class _MouldingState extends State<Moulding>
   }
 
   static const Object _key = #key;
-  static const Object _hoverId = #hover;
-  static const Object _press = #press;
+
+  // The pointer's load: light while a mouse rests on the plastic, risen to a
+  // press's where it presses, and back.
+  static const Object _point = #point;
 
   @override
   void didChangeDependencies() {
@@ -341,14 +338,8 @@ class _MouldingState extends State<Moulding>
         _stress.move(_carried, at);
       } else {
         _stress
-          ..press(
-            _carried,
-            at,
-            force: kPolariscopePlatePress,
-            core: widget.core ?? kPolariscopeFingertip,
-            tip: true,
-          )
-          ..release(_hoverId);
+          ..press(_carried, at, force: kPolariscopePress, core: _pointCore)
+          ..release(_point);
       }
     } else if (e is PointerUpEvent || e is PointerCancelEvent) {
       _held = null;
@@ -365,14 +356,14 @@ class _MouldingState extends State<Moulding>
       _stress.setFocus(_showsFocus, box: widget.focusBox);
     }
     if (widget.hovered != old.hovered || widget.hoverAt != old.hoverAt) {
-      _syncHeard();
+      _rest();
     }
     if (widget.pressed != old.pressed) {
       _syncPress();
       // Turned plate mid-press (a ruler, a dial, once a drag is under way):
       // the load goes where the pointer is, and follows it.
       if (widget.pressed == null && _pointer != null && widget.enabled) {
-        _platePress(_down ?? _centre);
+        _pointPress(_down ?? _centre);
       }
     }
     if (!widget.enabled && old.enabled) _stress.releaseAll();
@@ -411,38 +402,32 @@ class _MouldingState extends State<Moulding>
     return s.width * s.height > 60000 ? c * 1.25 : c;
   }
 
-  void _platePress(Offset at) {
-    _stress
-      ..press(
-        _press,
-        at,
-        force: kPolariscopePlatePress,
-        core: widget.core ?? kPolariscopeFingertip,
-        tip: true,
-      )
-      ..release(_hoverId);
+  // The pointer's load at a press's force: the resting load's field, risen.
+  void _pointPress(Offset at) {
+    _stress.press(_point, at, force: kPolariscopePress, core: _pointCore);
   }
 
   void _syncPress() {
     final pressed = widget.pressed;
     if (pressed == null) return;
     if (pressed && widget.enabled) {
-      final at = _down ?? widget.focusBox?.center ?? _centre;
-      // A finger's tip where the pointer went down; a press the part gives
-      // without a pointer loads the centre over a wider tip.
-      _stress.press(
-        _down != null ? _press : _key,
-        at,
-        force: kPolariscopePress,
-        core: _down != null ? (widget.core ?? kPolariscopeFingertip) : _core,
-        tip: true,
-      );
-      _stress.release(_hoverId);
+      final down = _down;
+      if (down != null) {
+        _pointPress(down);
+      } else {
+        // A press the part gives without a pointer (the keys): the same
+        // field at the centre.
+        _stress.press(
+          _key,
+          widget.focusBox?.center ?? _centre,
+          force: kPolariscopePress,
+          core: _pointCore,
+        );
+        _stress.release(_point);
+      }
     } else {
-      _stress
-        ..release(_press)
-        ..release(_key);
-      _syncHeard();
+      _stress.release(_key);
+      _rest();
     }
   }
 
@@ -452,9 +437,9 @@ class _MouldingState extends State<Moulding>
     _pointer = e.pointer;
     _down = _local(e.localPosition);
     _held = e.position;
-    _heldId = _press;
+    _heldId = _point;
     if (widget.pressed == null) {
-      _platePress(_down!);
+      _pointPress(_down!);
     } else if (widget.pressed!) {
       _syncPress();
     }
@@ -473,8 +458,9 @@ class _MouldingState extends State<Moulding>
           : e.localPosition,
     );
     _down = at;
-    // A drag carries the press's load with it, every frame.
-    _stress.move(_press, at);
+    if (e.kind == PointerDeviceKind.mouse) _mouseAt = at;
+    // A drag carries the pointer's load with it, every frame.
+    _stress.move(_point, at);
   }
 
   void _onUp(PointerEvent e) {
@@ -483,69 +469,64 @@ class _MouldingState extends State<Moulding>
     _taken.remove(e.pointer);
     _pointer = null;
     _down = null;
-    if (widget.pressed == null || !widget.pressed!) _stress.release(_press);
+    // Back to the resting load while the mouse stays; a touch lets go.
+    if (widget.pressed == null || !widget.pressed!) _rest();
   }
 
-  // A resting mouse's load: a little narrower than a press's, and on a
-  // plate no wider than a fingertip's (14).
-  double get _hoverCore =>
+  // The pointer's load's core, resting or pressing: a little narrower than
+  // the part's own, and on a plate no wider than a fingertip's (14).
+  double get _pointCore =>
       0.85 *
       (widget.pressed == null && widget.core == null
           ? math.min(_core, 14.0)
           : _core);
 
-  // Whether the mouse is over the plastic itself, which then loads it where
-  // the mouse is.
-  bool _over = false;
+  // Whether a press holds the pointer's load: a plate under a pointer, a key
+  // pressed by one.
+  bool get _pressing =>
+      _pointer != null && (widget.pressed ?? true) && widget.enabled;
 
-  // The control hears the mouse where the plastic does not: the resting load
-  // at [Moulding.hoverAt], or the centre.
-  void _syncHeard() {
-    if (_over || !mounted) return;
-    if (widget.hovered &&
-        widget.enabled &&
-        !_stress.holds(_press) &&
-        !_stress.holds(_key)) {
-      _stress.press(
-        _hoverId,
-        widget.hoverAt ?? _centre,
-        force: kPolariscopeHover,
-        core: _hoverCore,
-      );
+  // Whether the mouse is over the plastic itself, and where.
+  bool _over = false;
+  Offset? _mouseAt;
+
+  // The pointer's load when no press holds it: light under a mouse on the
+  // plastic; where the control hears the mouse and the plastic does not, at
+  // [Moulding.hoverAt] or the centre; else none.
+  void _rest() {
+    if (!mounted || _pressing) return;
+    final at = _over
+        ? _mouseAt
+        : (widget.hovered ? (widget.hoverAt ?? _centre) : null);
+    if (at != null && widget.enabled && !_stress.holds(_carried)) {
+      _stress.press(_point, at, force: kPolariscopeHover, core: _pointCore);
     } else {
-      _stress.release(_hoverId);
+      _stress.release(_point);
     }
   }
 
   void _onHover(PointerHoverEvent e) {
     if (!mounted || e.kind != PointerDeviceKind.mouse) return;
-    _over = true;
     final event = e.original ?? e;
     if (identical(event, _hoverEvent) && _hoverOwner != _id) {
-      _stress.release(_hoverId);
+      // An inner part took it.
+      _over = false;
+      _mouseAt = null;
+      _rest();
       return;
     }
     _hoverEvent = event;
     _hoverOwner = _id;
-    if (!widget.enabled) return;
-    if (_stress.holds(_press) ||
-        _stress.holds(_key) ||
-        _stress.holds(_carried)) {
-      return;
-    }
-    _stress.press(
-      _hoverId,
-      _local(e.localPosition),
-      force: kPolariscopeHover,
-      core: _hoverCore,
-    );
+    _over = true;
+    _mouseAt = _local(e.localPosition);
+    _rest();
   }
 
   void _onExit(PointerExitEvent e) {
     if (!mounted) return;
     _over = false;
-    _stress.release(_hoverId);
-    _syncHeard();
+    _mouseAt = null;
+    _rest();
   }
 
   @override
