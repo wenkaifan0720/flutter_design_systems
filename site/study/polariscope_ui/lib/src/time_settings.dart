@@ -202,12 +202,13 @@ extension _TimeAndSettings on _WorkspaceState {
                     subtitle: Text(
                       '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}${large ? '\n${w.duration(e.end - e.start)}' : ''}',
                     ),
-                    // On the day's total, clear of its header's chevron
-                    // (a gap and the glyph), so the lengths read as a column.
+                    // On the day's total: the header's chevron (a gap and the
+                    // glyph) less the row's deeper inset, so the lengths read
+                    // as a column.
                     trailing: large
                         ? null
                         : Padding(
-                            padding: const EdgeInsetsDirectional.only(end: 28),
+                            padding: const EdgeInsetsDirectional.only(end: 12),
                             child: Text(w.duration(e.end - e.start)),
                           ),
                   ),
