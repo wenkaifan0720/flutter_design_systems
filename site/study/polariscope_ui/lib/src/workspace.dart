@@ -181,7 +181,12 @@ class _WorkspaceState extends State<_Workspace> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PolariscopeAppBar(title: Text(title), actions: actions),
+            // The page's name on its margin, as the page under it.
+            PolariscopeAppBar(
+              title: Text(title),
+              titleSpacing: margin,
+              actions: actions,
+            ),
             Expanded(child: body),
           ],
         ),
@@ -385,7 +390,7 @@ class _SectionHead extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+      padding: const EdgeInsetsDirectional.only(bottom: 8),
       child: Semantics(
         header: true,
         child: Text(

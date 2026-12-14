@@ -105,7 +105,8 @@ extension _TimeAndSettings on _WorkspaceState {
     final gauge = PolariscopeGauge(
       value: hours,
       max: scale,
-      size: large ? 128 : 96,
+      // Large enough for an hours reading to read inside its ticks.
+      size: 160,
       valueFormat: w.hoursFormat,
       semanticLabel: w.weekTotal,
       semanticValue: w.ofTarget(total, target),
@@ -201,7 +202,14 @@ extension _TimeAndSettings on _WorkspaceState {
                     subtitle: Text(
                       '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}${large ? '\n${w.duration(e.end - e.start)}' : ''}',
                     ),
-                    trailing: large ? null : Text(w.duration(e.end - e.start)),
+                    // On the day's total, clear of its header's chevron
+                    // (a gap and the glyph), so the lengths read as a column.
+                    trailing: large
+                        ? null
+                        : Padding(
+                            padding: const EdgeInsetsDirectional.only(end: 28),
+                            child: Text(w.duration(e.end - e.start)),
+                          ),
                   ),
               ],
             ),
