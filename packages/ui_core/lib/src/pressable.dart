@@ -887,6 +887,7 @@ class RawButtonState extends State<RawButton> {
           ? RowActionsTarget(child: node)
           : node,
     );
+    node = _SemanticsRefresher(child: node);
     return widget.excludeSemantics || !widget.mergeSemantics
         ? node
         : MergeSemantics(child: node);
@@ -972,5 +973,34 @@ class _RenderFaceSemantics extends RenderSemanticsProxy {
       }
     }
     return result.build();
+  }
+}
+
+/// Has the button's node laid out again each time it is built again, while a
+/// screen reader is on.
+///
+/// Flutter keeps, for each semantics node, the nearest node round it whose
+/// place on the screen is known, and works it out again only for what was laid
+/// out since. A button built again on a page a dialog covers can be read with
+/// that answer out of date, and `PipelineOwner.flushSemantics` throws a null
+/// check (https://github.com/flutter/flutter/issues/195316). Laid out, the node
+/// has Flutter work it out afresh, whatever nodes stand round the button. It is
+/// an element alone: no node and no render object is added.
+// TODO(wenkaifan0720): remove once the least Flutter ui_core takes has
+// https://github.com/flutter/flutter/pull/192724.
+class _SemanticsRefresher extends ProxyWidget {
+  const _SemanticsRefresher({required super.child});
+
+  @override
+  Element createElement() => _SemanticsRefresherElement(this);
+}
+
+class _SemanticsRefresherElement extends ProxyElement {
+  _SemanticsRefresherElement(_SemanticsRefresher super.widget);
+
+  @override
+  void notifyClients(_SemanticsRefresher oldWidget) {
+    final node = renderObject;
+    if (node?.owner?.semanticsOwner != null) node!.markNeedsLayout();
   }
 }
