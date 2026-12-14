@@ -186,7 +186,7 @@ void main() {
     expect(inset(), const EdgeInsets.all(3));
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
-    expect(inset(), const EdgeInsets.all(5));
+    expect(inset(), const EdgeInsets.all(6));
     final stress = tester
         .renderObject<RenderPolariscopeSurface>(
           find
@@ -375,5 +375,79 @@ void main() {
     nodes[3].requestFocus();
     await tester.pumpAndSettle();
     expect(tintOf(tester, find.byType(PolariscopeButton)), 0);
+  });
+
+  for (final day in [false, true]) {
+    testWidgets("a small part's face takes a field's share of the tint "
+        '(${day ? 'day' : 'night'})', (tester) async {
+      await tester.pumpWidget(
+        host(
+          Column(
+            children: [
+              const PolariscopeTextField(label: 'Name'),
+              PolariscopeCheckbox(value: false, onChanged: (_) {}),
+              PolariscopeSwitch(value: false, onChanged: (_) {}),
+            ],
+          ),
+          day: day,
+        ),
+      );
+      double share(Finder part) {
+        final s = tester.renderObject<RenderPolariscopeSurface>(
+          find
+              .descendant(of: part, matching: find.byType(PolariscopeSurface))
+              .first,
+        );
+        return s.debugUniforms[21];
+      }
+
+      final field = share(find.byType(PolariscopeTextField));
+      expect(share(find.byType(PolariscopeCheckbox)), field);
+      expect(share(find.byType(PolariscopeSwitch)), field);
+    });
+  }
+
+  testWidgets("a focused place's tint covers the whole place", (tester) async {
+    await tester.pumpWidget(
+      host(
+        PolariscopeNavigationRail(
+          destinations: const [
+            PolariscopeDestination(
+              icon: PolariscopeIcon(PolariscopeIcons.home),
+              label: 'Home',
+            ),
+            PolariscopeDestination(
+              icon: PolariscopeIcon(PolariscopeIcons.settings),
+              label: 'Settings',
+            ),
+          ],
+          selectedIndex: 0,
+          onDestinationSelected: (_) {},
+        ),
+      ),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    final plate = tester.renderObject<RenderPolariscopeSurface>(
+      find
+          .descendant(
+            of: find.byType(PolariscopeNavigationRail),
+            matching: find.byType(PolariscopeSurface),
+          )
+          .first,
+    );
+    final print = tester.getRect(
+      find.descendant(
+        of: find.byType(SelectionPrint),
+        matching: find.byType(PolariscopeSurface),
+      ),
+    );
+    final u = plate.debugUniforms;
+    // An even 3 px band of tint between the print and its place's edges, of
+    // the tint plate alone (< 0): the plate's own stress near its edges
+    // would show it on one side only.
+    expect(u[26], moreOrLessEquals(print.width / 2 + 3));
+    expect(u[27], moreOrLessEquals(print.height / 2 + 3));
+    expect(u[21], lessThan(0));
   });
 }

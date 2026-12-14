@@ -198,7 +198,6 @@ class _ButtonBody extends StatelessWidget {
         // A text key is clear at rest: drawn under a load, the focus tint or
         // the hover cue's rim.
         clear: kind == _Kind.text && !disabled,
-        words: true,
         print: printed == null
             ? null
             : MouldPrint(color: printed, inset: 3, keepsHue: destructive),

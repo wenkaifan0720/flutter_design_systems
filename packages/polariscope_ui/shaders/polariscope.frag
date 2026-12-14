@@ -35,7 +35,8 @@ uniform vec4 uOpt;      // orders at unit stress, field (0 dark, 1 light), devic
 uniform vec4 uOrigin;   // the part's top-left in the canvas (logical px) xy, canvas margin, light from: 1 left, -1 right
 uniform vec4 uGround;   // the zero-order colour (rgb, sRGB) and the silhouette strength
 uniform vec4 uEdge;     // residual: edge amplitude, skin width, corner boost, rise of a printed rim under load
-uniform vec4 uAna;      // focus: the tint plate in (0..1), its share over the face, a ring's inner radius, its retardation (nm)
+uniform vec4 uAna;      // focus: the tint plate in (0..1), its share over the face (< 0: round ink, the plate alone),
+                        // a ring's inner radius, its retardation (nm)
 uniform vec4 uJig;      // the focused box inside a one-piece part: centre xy, half size zw (z = 0: the whole part)
 uniform vec4 uHole0;    // a pressed-in pin: x, y, radius, interference (0 = none)
 uniform vec4 uHole1;
@@ -389,6 +390,9 @@ void main() {
   uv.y = 1.0 - uv.y;
 #endif
   vec3 df = pow(texture(uLut, uv).rgb, vec3(2.2));
+  // The ink is read without the tint plate: focus shows round a print,
+  // never recolours it.
+  vec3 dfInk = df;
   if (uAna.x > 0.0 && (shape < 1.5 || shape > 2.5)) {
     // Keyboard focus: a full-wave tint plate slides over the part, or over
     // the focused item's box. Over the face a share of it shows, adding to
@@ -404,12 +408,16 @@ void main() {
     }
     float band = max(e, 0.0) / uEdge.y;
     float rim = exp(-band * band);
-    vec2 Dt = D * (uOpt.x * plastic * th * LAMBDA) + vec2(0.0, uAna.w * plastic);
+    // Round ink the clear margin takes the tint plate alone: the moulding
+    // stress near the part's edges would add to it on one side of the ink
+    // and take from it on the other, and the band would show on one side.
+    bool inked = uAna.y < 0.0;
+    vec2 Dt = (inked ? vec2(0.0) : D * (uOpt.x * plastic * th * LAMBDA)) + vec2(0.0, uAna.w * plastic);
     float Gt = clamp(mix(length(Dt), 0.0, rim), 0.0, GMAX - 1.0);
     vec3 dt = pow(texture(uLut, vec2(Gt / GMAX, uv.y)).rgb, vec3(2.2));
     // With an accent, the focus glow comes through the dye.
     if (uPrintR.w != 0.0) dt = min(dt * dyeOf(uPrintR.w) * 1.5, vec3(1.0));
-    df = mix(df, dt, uAna.x * mk * mix(cut ? 0.0 : uAna.y, 1.0, rim));
+    df = mix(df, dt, uAna.x * mk * mix(cut ? 0.0 : abs(uAna.y), 1.0, rim));
   }
   vec3 g = pow(uGround.rgb, vec3(2.2));
   vec3 col = uOpt.y < 0.5 ? 1.0 - (1.0 - g) * (1.0 - df) : g * (1.0 - df);
@@ -430,7 +438,7 @@ void main() {
     // A face printed in ink on the plastic, its fringes over the ink.
     float dp = sdBox(p - uPrint.xy, uPrint.zw, uPrintC.a);
     float onPrint = (1.0 - smoothstep(-0.5, 0.5, dp * px)) * plastic;
-    col = mix(col, printFace(pow(uPrintC.rgb, vec3(2.2)), df, uPrintR.z), onPrint);
+    col = mix(col, printFace(pow(uPrintC.rgb, vec3(2.2)), dfInk, uPrintR.z), onPrint);
   }
   float cover = plastic * (cut ? 1.0 - smoothstep(pad * 0.55, pad * 0.95, e) : 1.0) * uOpt.w;
   vec3 c = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
