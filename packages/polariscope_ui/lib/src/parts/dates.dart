@@ -367,21 +367,6 @@ class _Day extends StatelessWidget {
                 preview: day.inPreview && !day.inRange,
               ),
             ),
-          // Today: a moulded ring, its stress frozen in.
-          if (day.isToday && !printed)
-            SizedBox.square(
-              dimension: d - 4,
-              child: PolariscopeSurface(
-                optics: opticsOf(context),
-                mould: Mould(
-                  ground: groundOf(context),
-                  shape: MouldShape.ring,
-                  radius: (d - 4) / 2,
-                  ringInner: (d - 4) / 2 - 2,
-                  annealed: !day.enabled,
-                ),
-              ),
-            ),
           // The day is a round piece of the plastic: loaded under the
           // pointer, harder under a press, tinted while the grid holds the
           // keyboard's focus (the calendar marks the day focused then; the
@@ -407,10 +392,52 @@ class _Day extends StatelessWidget {
               ),
             ),
           ),
+          // Today: a dot printed under the number, in the words' ink (on a
+          // chosen day, the print's), so a ring round a day is only ever the
+          // pointer's cue. It keeps inside the day's round piece and a
+          // range band's flat middle, clear of their stressed edges.
+          if (day.isToday)
+            IgnorePointer(
+              child: Transform.translate(
+                offset: Offset(0, d * 0.31),
+                child: _TodayDot(
+                  size: (d * 0.12).clamp(4.0, 7.0),
+                  color: printed ? c.onKey : (day.enabled ? c.ink : c.inkFaint),
+                ),
+              ),
+            ),
         ],
       ),
     );
   }
+}
+
+/// Today's mark: a printed dot.
+class _TodayDot extends StatelessWidget {
+  const _TodayDot({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _DotPainter(color));
+}
+
+class _DotPainter extends CustomPainter {
+  _DotPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawCircle(
+    size.center(Offset.zero),
+    size.shortestSide / 2,
+    Paint()..color = color,
+  );
+
+  @override
+  bool shouldRepaint(_DotPainter old) => old.color != color;
 }
 
 /// A day's share of a range's band: a moulded strip run through the days,

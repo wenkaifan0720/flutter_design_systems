@@ -145,56 +145,62 @@ class FieldWindow extends StatelessWidget {
     if (plate != null && enabled) {
       // On a plate the window is a hole cut through it: its stress lives in
       // the plate's plastic round the hole, and the page shows through.
-      return Moulding(
-        mould: Mould(
-          ground: plate,
-          shape: MouldShape.window,
-          rim: kFieldWindowRim,
-          radius: r,
-          notch: error,
-        ),
-        focused: focused,
-        relieve: false,
-        // The tint plate lies over the hole as over a part's face: the pane
-        // takes its colour, and the words a halo of it.
-        child: Builder(
-          builder: (context) {
-            final face = polariscopeTintedFace(
-              c.stage,
-              opticsOf(context),
-              Moulding.focusOf(context),
-            );
-            return DecoratedBox(
-              decoration: BoxDecoration(
-                color: face,
-                borderRadius: BorderRadius.circular(r),
-              ),
-              child: Relief(ground: face, child: pane),
-            );
-          },
+      return MouseOver(
+        builder: (context, hovered) => Moulding(
+          hovered: hovered,
+          mould: Mould(
+            ground: plate,
+            shape: MouldShape.window,
+            rim: kFieldWindowRim,
+            radius: r,
+            notch: error,
+          ),
+          focused: focused,
+          relieve: false,
+          // The tint plate lies over the hole as over a part's face: the pane
+          // takes its colour, and the words a halo of it.
+          child: Builder(
+            builder: (context) {
+              final face = polariscopeTintedFace(
+                c.stage,
+                opticsOf(context),
+                Moulding.focusOf(context),
+              );
+              return DecoratedBox(
+                decoration: BoxDecoration(
+                  color: face,
+                  borderRadius: BorderRadius.circular(r),
+                ),
+                child: Relief(ground: face, child: pane),
+              );
+            },
+          ),
         ),
       );
     }
-    return Moulding(
-      mould: Mould(
-        ground: enabled ? c.stage : c.annealed,
-        radius: r,
-        annealed: !enabled,
-        notch: error,
-      ),
-      focused: focused,
-      enabled: enabled,
-      relieve: false,
-      child: Builder(
-        builder: (context) => Relief(
-          ground: enabled
-              ? polariscopeTintedFace(
-                  c.stage,
-                  opticsOf(context),
-                  Moulding.focusOf(context),
-                )
-              : c.annealed,
-          child: pane,
+    return MouseOver(
+      builder: (context, hovered) => Moulding(
+        hovered: hovered,
+        mould: Mould(
+          ground: enabled ? c.stage : c.annealed,
+          radius: r,
+          annealed: !enabled,
+          notch: error,
+        ),
+        focused: focused,
+        enabled: enabled,
+        relieve: false,
+        child: Builder(
+          builder: (context) => Relief(
+            ground: enabled
+                ? polariscopeTintedFace(
+                    c.stage,
+                    opticsOf(context),
+                    Moulding.focusOf(context),
+                  )
+                : c.annealed,
+            child: pane,
+          ),
         ),
       ),
     );

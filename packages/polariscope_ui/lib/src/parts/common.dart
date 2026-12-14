@@ -52,6 +52,9 @@ class Gap extends StatelessWidget {
 /// Whether [states] shows keyboard focus.
 bool focusedIn(Set<WidgetState> states) => states.contains(WidgetState.focused);
 
+/// Whether a mouse rests on the control, as [states] report it.
+bool hoveredIn(Set<WidgetState> states) => states.contains(WidgetState.hovered);
+
 /// Whether [states] is pressed.
 bool pressedIn(Set<WidgetState> states) => states.contains(WidgetState.pressed);
 

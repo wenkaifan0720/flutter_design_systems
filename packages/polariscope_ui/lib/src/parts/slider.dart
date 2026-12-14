@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/item.dart';
 import '../material/moulding.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
@@ -116,20 +117,36 @@ class _Track extends StatelessWidget {
             focused: details.states.contains(WidgetState.focused),
             enabled: !off,
             core: 11,
-            child: CustomPaint(
-              painter: _TrackPainter(
-                slot: slot,
-                pin: pin,
-                rtl: rtl,
-                fill: off ? c.annealedInk : c.key,
-                // By day the light field alone leaves the slot too faint:
-                // it is printed in soft ink.
-                groove: off
-                    ? c.annealed
-                    : c.isDay
-                    ? c.inkSoft.withValues(alpha: 0.7)
-                    : c.rule,
-              ),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _TrackPainter(
+                      slot: slot,
+                      pin: pin,
+                      rtl: rtl,
+                      fill: off ? c.annealedInk : c.key,
+                      // By day the light field alone leaves the slot too
+                      // faint: it is printed in soft ink.
+                      groove: off
+                          ? c.annealed
+                          : c.isDay
+                          ? c.inkSoft.withValues(alpha: 0.7)
+                          : c.rule,
+                    ),
+                  ),
+                ),
+                Positioned.fromRect(
+                  rect: Rect.fromCircle(center: pin, radius: 10),
+                  child: ItemCue(
+                    hovered: hoveredIn(details.states),
+                    enabled: !off,
+                    circle: true,
+                    inset: 0,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ],
             ),
           ),
         );
