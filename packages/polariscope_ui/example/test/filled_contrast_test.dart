@@ -210,6 +210,16 @@ Future<_Shot> _grab(WidgetTester tester, Rect r) async {
   return shot;
 }
 
+/// The commonest luminance of [s] at the pixels [at], to 1/1024.
+double _commonest(_Shot s, List<int> at) {
+  final count = <int, int>{};
+  for (final i in at) {
+    final k = (s.l[i] * 1024).round();
+    count[k] = (count[k] ?? 0) + 1;
+  }
+  return count.entries.reduce((a, b) => b.value > a.value ? b : a).key / 1024;
+}
+
 /// Chebyshev distance (device px) from [mask], up to [limit].
 Int32List _distance(int w, int h, List<bool> mask, int limit) {
   final d = Int32List(w * h)..fillRange(0, w * h, limit + 1);
@@ -275,12 +285,16 @@ class _Reading {
   final double wide;
   final double bar;
 
-  bool get ok => near >= bar && wide >= bar;
+  /// Both rings were measured.
+  bool get measured => near.isFinite && wide.isFinite;
+
+  bool get ok => measured && near >= bar && wide >= bar;
 
   @override
-  String toString() =>
-      '${near.toStringAsFixed(2)} near, ${wide.toStringAsFixed(2)} '
-      'past the halo (needs $bar)';
+  String toString() => measured
+      ? '${near.toStringAsFixed(2)} near, ${wide.toStringAsFixed(2)} '
+            'past the halo (needs $bar)'
+      : 'not measured: no word or face round it found (needs $bar)';
 }
 
 /// Every word and icon of [t]: in [window] (logical, in the view), [ref] the
@@ -304,43 +318,59 @@ List<_Reading> _measure(
     for (final f in t.words) (f(), _words),
     for (final f in t.icons) (f(), _icons),
   ];
-  // The face: the ink beside the first word, flooded, its holes (the words)
-  // filled, then kept 2 px clear of its edge.
-  final first = dev(tester.getRect(items.first.$1.first));
-  final sx = (first.left - 2 * _dpr).round().clamp(0, w - 1);
-  final sy = first.center.dy.round().clamp(0, h - 1);
-  final ink = ref.at(sx, sy);
-  final inkLike = [for (var i = 0; i < w * h; i++) _ratio(ref.l[i], ink) < 1.1];
-  final face0 = _flood(w, h, inkLike, [sy * w + sx]);
   final border = [
     for (var x = 0; x < w; x++) ...[x, (h - 1) * w + x],
     for (var y = 0; y < h; y++) ...[y * w, y * w + w - 1],
   ];
-  final outside = _flood(w, h, [for (final f in face0) !f], border);
-  final area = [for (final o in outside) !o];
-  final edge = _distance(w, h, outside, 2);
-  final marks = [
-    for (var i = 0; i < w * h; i++) area[i] && _ratio(ref.l[i], ink) >= 2,
-  ];
-  final anyWord = _distance(w, h, marks, 2);
   final out = <_Reading>[];
   var icon = 0;
   for (final (finder, bar) in items) {
     for (final e in finder.evaluate()) {
       final box = e.renderObject! as RenderBox;
       final r = dev(box.localToGlobal(Offset.zero) & box.size).inflate(2);
+      final x0 = math.max(0, r.left.floor());
+      final x1 = math.min(w, r.right.ceil());
+      final y0 = math.max(0, r.top.floor());
+      final y1 = math.min(h, r.bottom.ceil());
+      // A match outside the part's window is not one of its words.
+      if (x0 >= x1 || y0 >= y1) continue;
+      final label = e.widget is Text
+          ? "'${(e.widget as Text).data}'"
+          : 'icon ${++icon}';
+      final name = '${t.name} $label';
+      // The face round this word: the commonest colour in a frame 3 px
+      // round its box (its ink), flooded from that frame, its holes (the
+      // words) filled, then kept 2 px clear of its edge. Each word finds its
+      // own, as a table cell or a range's far end is a print of its own.
+      final frame = [
+        for (
+          var y = math.max(0, y0 - 3 * _dpr.round());
+          y < math.min(h, y1 + 3 * _dpr.round());
+          y++
+        )
+          for (
+            var x = math.max(0, x0 - 3 * _dpr.round());
+            x < math.min(w, x1 + 3 * _dpr.round());
+            x++
+          )
+            if (x < x0 || x >= x1 || y < y0 || y >= y1) y * w + x,
+      ];
+      final ink = _commonest(ref, frame);
+      final inkLike = [
+        for (var i = 0; i < w * h; i++) _ratio(ref.l[i], ink) < 1.1,
+      ];
+      final face0 = _flood(w, h, inkLike, frame);
+      final outside = _flood(w, h, [for (final f in face0) !f], border);
+      final area = [for (final o in outside) !o];
+      final edge = _distance(w, h, outside, 2);
+      final marks = [
+        for (var i = 0; i < w * h; i++) area[i] && _ratio(ref.l[i], ink) >= 2,
+      ];
+      final anyWord = _distance(w, h, marks, 2);
       final mine = List<bool>.filled(w * h, false);
       final values = <double>[];
-      for (
-        var y = math.max(0, r.top.floor());
-        y < math.min(h, r.bottom.ceil());
-        y++
-      ) {
-        for (
-          var x = math.max(0, r.left.floor());
-          x < math.min(w, r.right.ceil());
-          x++
-        ) {
+      for (var y = y0; y < y1; y++) {
+        for (var x = x0; x < x1; x++) {
           final i = y * w + x;
           if (marks[i]) {
             mine[i] = true;
@@ -348,7 +378,11 @@ List<_Reading> _measure(
           }
         }
       }
-      if (values.length < 8) continue;
+      if (values.length < 8) {
+        // Not found on its face: it fails, so no word passes unmeasured.
+        out.add(_Reading(name, double.nan, double.nan, bar));
+        continue;
+      }
       values.sort();
       final dark = values[values.length ~/ 2] < ink;
       final n = math.max(1, values.length * 15 ~/ 100);
@@ -368,10 +402,7 @@ List<_Reading> _measure(
           wide = math.min(wide, c);
         }
       }
-      final label = e.widget is Text
-          ? "'${(e.widget as Text).data}'"
-          : 'icon ${++icon}';
-      out.add(_Reading('${t.name} $label', near, wide, bar));
+      out.add(_Reading(name, near, wide, bar));
     }
   }
   return out;
@@ -429,8 +460,16 @@ void main() {
           for (final w in [...t.words, ...t.icons]) {
             expect(w(), findsWidgets, reason: t.name);
           }
-          final part = tester.getRect(t.part().first);
-          windows[t] = part.inflate(16).intersect(view);
+          // The part and every word on it (a table row's cells, a range's two
+          // ends), 16 px round.
+          final span =
+              [
+                    t.part(),
+                    ...[...t.words, ...t.icons].map((w) => w()),
+                  ]
+                  .map((f) => tester.getRect(f.first))
+                  .reduce((a, b) => a.expandToInclude(b));
+          windows[t] = span.inflate(16).intersect(view);
           refs[t] = await _grab(tester, windows[t]!);
         }
         await _pumpSheet(
