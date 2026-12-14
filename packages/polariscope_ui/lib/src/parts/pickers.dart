@@ -413,8 +413,33 @@ class PolariscopeDialPicker extends StatelessWidget {
       color: enabled ? c.inkSoft : c.annealedInk,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    // Clear of the bezel by most of a figure's height, wherever it sits.
-    final at = inner - scaler.scale(style.fontSize ?? 12) * 1.15;
+    // Clear of the bezel by a gap, wherever it sits: the figure's box is
+    // placed so its farthest corner stays 4 px inside the bezel. For a box
+    // of w by h centred `at` out along the angle, that corner's squared
+    // distance from the middle is at² + 2·at·reach + (w² + h²)/4, reach
+    // being how far the box reaches out along the radius.
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final size = painter.size;
+    painter.dispose();
+    final reach =
+        (math.cos(angle) * size.width / 2).abs() +
+        (math.sin(angle) * size.height / 2).abs();
+    final edge = inner - scaler.scale(4);
+    final at =
+        -reach +
+        math.sqrt(
+          math.max(
+            0.0,
+            reach * reach -
+                (size.width * size.width + size.height * size.height) / 4 +
+                edge * edge,
+          ),
+        );
     final p = Offset(r + at * math.cos(angle), r + at * math.sin(angle));
     return Positioned(
       left: p.dx,
@@ -711,7 +736,13 @@ class _Handle extends StatelessWidget {
           mould: Mould(
             ground: c.raised,
             radius: d / 2,
-            print: MouldPrint(color: color.withValues(alpha: 1), inset: 6),
+            // The swatch is the colour picked: a press or the focus tint
+            // shows through it as lighter and deeper bands, never another hue.
+            print: MouldPrint(
+              color: color.withValues(alpha: 1),
+              inset: 6,
+              keepsHue: true,
+            ),
           ),
           pressed: pressedIn(states) || states.contains(WidgetState.dragged),
           hovered: hoveredIn(states),

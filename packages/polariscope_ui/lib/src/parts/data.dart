@@ -39,7 +39,8 @@ class PolariscopeSectionHeader extends StatelessWidget {
     final c = theme.colors;
     final end = trailing;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 4, 8),
+      // On the plate's own edges, as the rows' plate under it.
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -1465,7 +1466,8 @@ class _ScrollAreaState extends State<PolariscopeScrollArea> {
         axis: widget.axis,
         thickness: thick,
         minThumbLength: 36,
-        visibility: widget.alwaysShown
+        // The keys' focus shows on the thumb, so it shows while they hold it.
+        visibility: widget.alwaysShown || keyboard && _focused
             ? RawScrollbarVisibility.always
             : RawScrollbarVisibility.auto,
         focusable: widget.focusable,

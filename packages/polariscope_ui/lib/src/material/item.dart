@@ -165,7 +165,13 @@ class MouldedItem extends StatelessWidget {
     this.circle = false,
     this.ground,
     this.hovered,
+    this.words,
   });
+
+  /// Whether words sit on the item's own plastic, so its focus tint keeps
+  /// to the share their halo is relieved to; null decides by size, as
+  /// [Mould.words].
+  final bool? words;
 
   /// Whether a mouse rests on the item's whole cell, where the cell is
   /// wider than the item (a heading's cell round its small key); the item
@@ -234,6 +240,7 @@ class MouldedItem extends StatelessWidget {
         residual: 0,
         nested: !circle,
         clear: true,
+        words: words,
       ),
       focused: states.contains(WidgetState.focused) && !off,
       enabled: !off,

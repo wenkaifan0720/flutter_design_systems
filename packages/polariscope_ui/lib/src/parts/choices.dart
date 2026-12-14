@@ -414,6 +414,9 @@ class PolariscopeDestination {
   final String label;
 }
 
+/// How far a bar's label keeps from its place's edges.
+const double _kBarLabelRoom = 6;
+
 /// The bar of a phone's main places, moulded as one plate; the current
 /// place is marked in the plastic.
 ///
@@ -468,11 +471,33 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
         builder: (context, constraints) {
           final w = constraints.maxWidth;
           final iw = (w - 2 * pad) / n;
+          // Every label at one size: as large as the text asks, up to the
+          // size at which the longest still fits its place clear of the
+          // print's edges. One still too long at 1x shrinks on its own.
+          final caption = theme.textTheme.caption;
+          var widest = 0.0;
+          for (final dest in widget.destinations) {
+            final painter = TextPainter(
+              text: TextSpan(
+                text: dest.label,
+                style: caption.copyWith(
+                  fontVariations: const [FontVariation.weight(620)],
+                ),
+              ),
+              textDirection: Directionality.of(context),
+              maxLines: 1,
+            )..layout();
+            widest = math.max(widest, painter.width);
+            painter.dispose();
+          }
+          final fits = widest == 0
+              ? double.infinity
+              : (iw - 2 * _kBarLabelRoom) / widest;
+          final labels = MediaQuery.textScalerOf(context)
+              .clamp(maxScaleFactor: math.max(1.0, fits));
           // Taller as the labels grow with the text.
-          final size = theme.textTheme.caption.fontSize ?? 12;
-          final h =
-              66.0 +
-              (MediaQuery.textScalerOf(context).scale(size) - size) * 1.4;
+          final size = caption.fontSize ?? 12;
+          final h = 66.0 + (labels.scale(size) - size) * 1.4;
           Rect at(int i) {
             final rtl = Directionality.of(context) == TextDirection.rtl;
             final x = pad + (rtl ? (n - 1 - i) : i) * iw;
@@ -534,20 +559,29 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
                                       const SizedBox(height: 3),
                                       // A label wider than its place shrinks to fit
                                       // it rather than lose its end.
-                                      FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: ReliefText(
-                                          widget.destinations[i].label,
-                                          style: theme.textTheme.caption
-                                              .copyWith(
-                                                color: ink,
-                                                fontVariations: [
-                                                  FontVariation.weight(
-                                                    on ? 620 : 520,
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: _kBarLabelRoom,
+                                        ),
+                                        child: MediaQuery(
+                                          data: MediaQuery.of(context)
+                                              .copyWith(textScaler: labels),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: ReliefText(
+                                              widget.destinations[i].label,
+                                              style: theme.textTheme.caption
+                                                  .copyWith(
+                                                    color: ink,
+                                                    fontVariations: [
+                                                      FontVariation.weight(
+                                                        on ? 620 : 520,
+                                                      ),
+                                                    ],
                                                   ),
-                                                ],
-                                              ),
-                                          maxLines: 1,
+                                              maxLines: 1,
+                                            ),
+                                          ),
                                         ),
                                       ),
                                     ],

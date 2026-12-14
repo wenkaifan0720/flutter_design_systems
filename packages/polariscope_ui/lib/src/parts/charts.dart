@@ -1322,6 +1322,10 @@ class PolariscopeDonutChart extends StatelessWidget {
   }
 }
 
+/// How far a donut's ink pulls back from each rim while the chart has the
+/// keys' focus.
+const double _kArcPull = 3;
+
 class _Arcs extends CustomPainter {
   _Arcs({
     required this.details,
@@ -1338,9 +1342,12 @@ class _Arcs extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final d = details;
-    // The ink keeps 4 px inside the ring's plastic, both sides.
+    // The ink keeps 4 px inside the ring's plastic, both sides; under the
+    // keys' focus it pulls back further, as a print's ink does, so the
+    // tinted plastic shows on both sides of it.
+    final focused = d.states.contains(WidgetState.focused);
     final r = d.radius - band / 2;
-    final width = band - 8;
+    final width = band - 8 - (focused ? 2 * _kArcPull : 0);
     final rect = Rect.fromCircle(center: d.centre, radius: r);
     final gap = d.slices.length > 1 ? 3 / r : 0.0;
     for (final (i, s) in d.slices.indexed) {
@@ -1429,7 +1436,9 @@ class PolariscopeGauge extends StatelessWidget {
   /// What it measures, under the value.
   final Widget? label;
 
-  /// Its diameter.
+  /// Its diameter. The reading is set inside the ticks, smaller as the
+  /// gauge is: from about 160 it reads at body size or larger; a smaller
+  /// gauge suits a short reading (a percentage).
   final double size;
 
   /// What a screen reader calls it.
@@ -1713,6 +1722,7 @@ class PolariscopeHeatmap extends StatelessWidget {
                       details: d,
                       ink: c.key,
                       empty: c.rule,
+                      ground: groundOf(context),
                       labels: labels,
                       rowLabels: rowLabels,
                       columnLabels: columnLabels,
@@ -1771,6 +1781,7 @@ class _Cells extends CustomPainter {
     required this.rowLabels,
     required this.columnLabels,
     required this.focusInk,
+    required this.ground,
   });
 
   final RawHeatmapDetails details;
@@ -1780,6 +1791,11 @@ class _Cells extends CustomPainter {
   final List<String> rowLabels;
   final List<String> columnLabels;
   final Color focusInk;
+
+  /// The plate's face: while the chart has the keys' focus the cells are
+  /// drawn solid over it, so the tint over the plate never recolours the
+  /// values (it shows between the cells and round them).
+  final Color ground;
 
   /// Five steps of the ink, lightest first.
   static const List<double> _steps = [0.2, 0.38, 0.56, 0.78, 1];
@@ -1809,7 +1825,9 @@ class _Cells extends CustomPainter {
           r,
           Radius.circular(math.min(4, r.shortestSide / 4)),
         );
+        final solid = d.states.contains(WidgetState.focused);
         if (v == null) {
+          if (solid) canvas.drawRRect(rr, Paint()..color = ground);
           canvas.drawRRect(
             rr,
             Paint()
@@ -1821,7 +1839,11 @@ class _Cells extends CustomPainter {
         }
         final f = d.fractionOf(v).clamp(0.0, 1.0);
         final step = _steps[(f * (_steps.length - 1)).round()];
-        canvas.drawRRect(rr, Paint()..color = ink.withValues(alpha: step));
+        final cellInk = ink.withValues(alpha: step);
+        canvas.drawRRect(
+          rr,
+          Paint()..color = solid ? Color.alphaBlend(cellInk, ground) : cellInk,
+        );
       }
     }
     final columns = d.columns;
@@ -1866,5 +1888,6 @@ class _Cells extends CustomPainter {
       old.ink != ink ||
       old.empty != empty ||
       old.labels != labels ||
-      old.focusInk != focusInk;
+      old.focusInk != focusInk ||
+      old.ground != ground;
 }
