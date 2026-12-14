@@ -979,14 +979,53 @@ class _RangeSliderState extends State<PolariscopeRangeSlider>
     final c = PolariscopeTheme.of(context).colors;
     final enabled = widget.onChanged != null;
     return LayoutBuilder(
-      builder: (context, box) => Listener(
-        onPointerDown: enabled ? (e) => _down(e, box.maxWidth) : null,
-        onPointerUp: _up,
-        onPointerCancel: _up,
-        child: _slider(c, enabled),
-      ),
+      builder: (context, box) {
+        // RawRangeSlider's own length when its width is unbounded.
+        final w = box.maxWidth.isFinite ? box.maxWidth : 144.0;
+        final rtl = Directionality.of(context) == TextDirection.rtl;
+        final span = widget.max - widget.min;
+        // The pins' centres: the track runs between them at the ends, the
+        // plastic half a pin past it each way.
+        Offset pin(double v) {
+          final f = span <= 0 ? 0.0 : ((v - widget.min) / span).clamp(0.0, 1.0);
+          return Offset(_h / 2 + (w - _h) * (rtl ? 1 - f : f), _h / 2);
+        }
+
+        final a = pin(widget.values.start);
+        final b = pin(widget.values.end);
+        final focus = focusedKey;
+        final pressed = enabled ? _touched ?? pressedKey : null;
+        final at = pressed ?? focus;
+        // The plastic holds the whole slider, its pins too: a press or a
+        // drag on a pin loads the plastic under it, and the load follows
+        // the pointer.
+        return Listener(
+          onPointerDown: enabled ? (e) => _down(e, w) : null,
+          onPointerUp: _up,
+          onPointerCancel: _up,
+          child: Moulding(
+            mould: Mould(
+              ground: enabled ? groundOf(context) : c.annealed,
+              radius: _h / 2,
+              annealed: !enabled,
+              slot: _slot(w),
+            ),
+            pressed: pressed != null,
+            focused: focus != null,
+            focusBox: at == null
+                ? null
+                : Rect.fromCircle(center: at == 0 ? a : b, radius: _h / 2),
+            enabled: enabled,
+            core: 11,
+            child: _slider(c, enabled),
+          ),
+        );
+      },
     );
   }
+
+  static Rect _slot(double w) =>
+      Rect.fromLTRB(12, _h / 2 - 2, w - 12, _h / 2 + 2);
 
   Widget _slider(PolariscopeColors c, bool enabled) {
     return RawRangeSlider(
@@ -1009,17 +1048,11 @@ class _RangeSliderState extends State<PolariscopeRangeSlider>
       trackBuilder: (context, track) => LayoutBuilder(
         builder: (context, box) {
           // The track's box runs between the pins' centres at the ends;
-          // the moulding reaches half a pin past it each way.
+          // the print reaches half a pin past it each way.
           final inner = box.maxWidth;
           final w = inner + _h;
           final rtl = Directionality.of(context) == TextDirection.rtl;
           double x(double f) => _h / 2 + inner * (rtl ? 1 - f : f);
-          final a = Offset(x(track.start), _h / 2);
-          final b = Offset(x(track.end), _h / 2);
-          final slot = Rect.fromLTRB(12, _h / 2 - 2, w - 12, _h / 2 + 2);
-          final focus = focusedKey;
-          final pressed = enabled ? _touched ?? pressedKey : null;
-          final at = pressed ?? focus;
           final off = !track.enabled;
           return SizedBox(
             width: inner,
@@ -1027,40 +1060,18 @@ class _RangeSliderState extends State<PolariscopeRangeSlider>
             child: OverflowBox(
               minWidth: w,
               maxWidth: w,
-              child: Moulding(
-                mould: Mould(
-                  ground: off ? c.annealed : groundOf(context),
-                  radius: _h / 2,
-                  annealed: off,
-                  slot: slot,
-                ),
-                pressed: pressed != null,
-                // A thumb lies over the track: the one a mouse rests on
-                // loads the track at its pin.
-                hovered: hoveredKey != null,
-                hoverAt: switch (hoveredKey) {
-                  0 => a,
-                  1 => b,
-                  _ => null,
-                },
-                focused: focus != null,
-                focusBox: at == null
-                    ? null
-                    : Rect.fromCircle(center: at == 0 ? a : b, radius: _h / 2),
-                enabled: enabled,
-                core: 11,
-                child: CustomPaint(
-                  painter: _RangePainter(
-                    slot: slot,
-                    a: a,
-                    b: b,
-                    fill: off ? c.annealedInk : c.key,
-                    groove: off
-                        ? c.annealed
-                        : c.isDay
-                        ? c.inkSoft.withValues(alpha: 0.7)
-                        : c.rule,
-                  ),
+              child: CustomPaint(
+                size: Size(w, _h),
+                painter: _RangePainter(
+                  slot: _slot(w),
+                  a: Offset(x(track.start), _h / 2),
+                  b: Offset(x(track.end), _h / 2),
+                  fill: off ? c.annealedInk : c.key,
+                  groove: off
+                      ? c.annealed
+                      : c.isDay
+                      ? c.inkSoft.withValues(alpha: 0.7)
+                      : c.rule,
                 ),
               ),
             ),

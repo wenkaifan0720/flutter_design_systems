@@ -332,22 +332,25 @@ class PolariscopeDialPicker extends StatelessWidget {
         double angleOf(double v) =>
             details.startAngle +
             details.sweepAngle * (span == 0 ? 0 : (v - details.min) / span);
+        // The bezel: a ring of plastic the marks are printed round. Its
+        // moulding holds the whole dial, the figures and the value too: a
+        // press or a drag anywhere on it loads the bezel, and the load
+        // follows the pointer.
         return SizedBox.square(
           dimension: size,
-          child: Stack(
-            children: [
-              // The bezel: a ring of plastic the marks are printed round.
-              Positioned.fill(
-                child: Moulding(
-                  mould: Mould(
-                    ground: enabled ? groundOf(context) : c.annealed,
-                    shape: MouldShape.ring,
-                    ringInner: r - band,
-                    annealed: !enabled,
-                  ),
-                  pressed: pressed ? null : false,
-                  focused: focusedIn(details.states),
-                  enabled: enabled,
+          child: Moulding(
+            mould: Mould(
+              ground: enabled ? groundOf(context) : c.annealed,
+              shape: MouldShape.ring,
+              ringInner: r - band,
+              annealed: !enabled,
+            ),
+            pressed: pressed ? null : false,
+            focused: focusedIn(details.states),
+            enabled: enabled,
+            child: Stack(
+              children: [
+                Positioned.fill(
                   child: CustomPaint(
                     painter: _DialPainter(
                       start: details.startAngle,
@@ -364,28 +367,28 @@ class PolariscopeDialPicker extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
-              // A small dial keeps its middle for the value alone.
-              if (size >= 150)
-                for (final t in details.ticks)
-                  _tickLabel(
-                    context,
-                    t.label,
-                    angleOf(t.value),
-                    r - band,
-                    r,
-                    enabled,
-                  ),
-              Center(
-                child: Text(
-                  details.label,
-                  style: theme.textTheme.title.copyWith(
-                    color: enabled ? c.ink : c.annealedInk,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                // A small dial keeps its middle for the value alone.
+                if (size >= 150)
+                  for (final t in details.ticks)
+                    _tickLabel(
+                      context,
+                      t.label,
+                      angleOf(t.value),
+                      r - band,
+                      r,
+                      enabled,
+                    ),
+                Center(
+                  child: Text(
+                    details.label,
+                    style: theme.textTheme.title.copyWith(
+                      color: enabled ? c.ink : c.annealedInk,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -817,48 +820,48 @@ class PolariscopeWheelPicker extends StatelessWidget {
       ),
       columnBuilder: (context, details, wheel) => PointerHeld(
         enabled: enabled,
-        builder: (context, held) => Stack(
-          alignment: Alignment.center,
-          children: [
-            // The lens: a clear key across the drum's middle that takes the
-            // column's focus and the finger's load.
-            SizedBox(
-              height: extent,
-              width: double.infinity,
-              child: Moulding(
-                mould: Mould(
-                  ground: enabled ? groundOf(context) : c.annealed,
-                  radius: 10,
-                  residual: 0.6,
-                  annealed: !enabled,
-                ),
-                pressed:
-                    held ||
-                    details.states.contains(WidgetState.dragged) ||
-                    pressedIn(details.states),
-                // The drum lies over the lens: a mouse on it loads the lens.
-                hovered: hoveredIn(details.states),
-                focused: focusedIn(details.states),
-                enabled: enabled,
+        // The lens: a clear key across the drum's middle row that takes the
+        // column's focus and the finger's load. It hears the pointer over
+        // the whole drum: a mouse or a finger on the drum loads the lens
+        // where it is, kept to the lens.
+        builder: (context, held) => Moulding(
+          mould: Mould(
+            ground: enabled ? groundOf(context) : c.annealed,
+            radius: 10,
+            residual: 0.6,
+            annealed: !enabled,
+          ),
+          insets: EdgeInsets.symmetric(
+            vertical: extent * (visibleItemCount - 1) / 2,
+          ),
+          pressed:
+              held ||
+              details.states.contains(WidgetState.dragged) ||
+              pressedIn(details.states),
+          focused: focusedIn(details.states),
+          enabled: enabled,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: wheel,
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: wheel,
-            ),
-            // The drum turns away into the ground: rows fade out as they
-            // fold over its top and bottom, never sliced at its edge.
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CustomPaint(
-                  painter: _DrumFadePainter(
-                    color: enabled ? groundOf(context) : c.annealed,
-                    lens: extent,
+              // The drum turns away into the ground: rows fade out as
+              // they fold over its top and bottom, never sliced at its
+              // edge.
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: _DrumFadePainter(
+                      color: enabled ? groundOf(context) : c.annealed,
+                      lens: extent,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
       layoutBuilder: (context, list) => Row(
