@@ -583,6 +583,15 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     _host = null;
   }
 
+  // A surface with no child (a hover cue, a plate behind marks) has no
+  // baseline. Flutter 3.47's proxy asks its base class when the child gives
+  // none, and the base class asserts that dry layout is unsupported.
+  @override
+  double? computeDryBaseline(
+    covariant BoxConstraints constraints,
+    TextBaseline baseline,
+  ) => child?.getDryBaseline(constraints, baseline);
+
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
