@@ -107,10 +107,16 @@ PolariscopeApp(
 
 | Group | Parts |
 |---|---|
-| Shell and navigation | app, page route, navigation bar, tab bar, segmented control |
-| Forms | button, icon button, text field, select, checkbox, radio, switch, slider, chip |
-| Lists and containers | card, list tile, divider, menu |
-| Overlays and feedback | dialog, toast, progress bar |
+| App and navigation | app, scaffold, app bar, navigation bar, navigation rail, tab bar, breadcrumb, pagination, page dots, menu bar, toolbar, split view, page route |
+| Actions | button, icon button, floating action button, button group, split button, toggle group, segmented control, link, chip, keyboard key |
+| Text and value input | text field, password field, search field, number field, one-time code field, tag input, combobox, select, slider, range slider, rating, colour picker, file upload |
+| Choices | checkbox, checkbox group, radio group, switch |
+| Dates and times | calendar, date field, date picker, date range picker, date and time picker, time field, dial picker, wheel picker, ruler picker |
+| Lists and data | list tile, list group, section header, reorderable list, swipe actions, table, data table, tree, timeline, description list, accordion, disclosure |
+| Containers | card, media, carousel, scroll area, divider, avatar, avatar group, badge, tag, stat |
+| Overlays | dialog, sheet, side sheet, action sheet, menu, context menu, popover, hover card, tooltip, command palette, tour, text selection menu |
+| Feedback | toast, banner, progress bar, step progress, spinner, skeleton, meter, gauge, refresh indicator, status view, chat bubble |
+| Charts | line, area, bar, scatter and donut charts, heatmap, sparkline |
 
 ## Platforms and requirements
 
