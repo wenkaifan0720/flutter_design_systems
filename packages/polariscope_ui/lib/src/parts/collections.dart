@@ -347,7 +347,7 @@ class PolariscopeDataTable<R> extends StatelessWidget {
                           Flexible(
                             child:
                                 column.labelWidget ??
-                                Text(
+                                ReliefText(
                                   column.label,
                                   style: theme.textTheme.caption.copyWith(
                                     color: sort != null || lit

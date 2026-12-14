@@ -1,8 +1,8 @@
 // A pin's fringes and a print's fringes, measured off the pixels. A pin
 // seated in the plastic (a slider's or a switch's) stands in rings that end
-// in a thin first-order rim, never a glow. A dark print under the pointer by
-// day keeps its bands' hue though they stay deep enough for its words: deep
-// blues, violets and greens, not greys and olives.
+// in a thin first-order rim, never a glow. A dark print pressed by day
+// keeps its bands' hue though they stay deep enough for its words: the day
+// field's blues and greens brought dark, not greys and olives.
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -119,21 +119,23 @@ void main() {
           pivotAt = s;
         }
       }
-      // The old Gaussian trailed 11.5 px out, its first order 7.75 px wide.
+      // It ends 5.5 px out, its first order 2.75 px wide; the old Gaussian
+      // trailed 11.5 px out, its first order 7.75 px wide.
       expect(
         extent,
-        lessThan(10),
+        lessThan(7.5),
         reason: '$field: the field trails $extent px',
       );
       expect(
         extent - lastTurn,
-        lessThan(6.5),
+        lessThan(4.5),
         reason: '$field: a first-order tail ${extent - lastTurn} px wide',
       );
     });
 
-    testWidgets('a dark print keeps its bands\' hue under the pointer by '
-        '$field', (tester) async {
+    testWidgets('a dark print keeps its bands\' hue under a press by $field', (
+      tester,
+    ) async {
       expect(await tester.runAsync(PolariscopeMaterial.load), isTrue);
       tester.view
         ..physicalSize = const Size(900, 400)
@@ -167,6 +169,7 @@ void main() {
       await mouse.addPointer(location: Offset.zero);
       addTearDown(mouse.removePointer);
       await mouse.moveTo(at);
+      await mouse.down(at);
       for (var i = 0; i < 25; i++) {
         await tester.pump(const Duration(milliseconds: 16));
       }
@@ -186,10 +189,11 @@ void main() {
       }
       if (brightness == Brightness.light) {
         // Deep enough for its words (5.5:1, its softer ones too), and still
-        // a colour: brought down to that light as it was, its bands peaked
-        // at a chroma of 108.
+        // a colour: the day field's bands brought dark peak at a chroma of
+        // 173; the dark field's, 158; either without their hue brought up,
+        // about 109.
         expect(light, lessThan(0.085), reason: 'day: the print lit to $light');
-        expect(most, greaterThanOrEqualTo(128), reason: 'day: chroma $most');
+        expect(most, greaterThanOrEqualTo(165), reason: 'day: chroma $most');
       } else {
         expect(most, greaterThanOrEqualTo(200), reason: 'night: chroma $most');
       }

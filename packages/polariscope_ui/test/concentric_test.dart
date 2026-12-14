@@ -246,9 +246,10 @@ void main() {
     addTearDown(mouse.removePointer);
     await mouse.addPointer(location: Offset.zero);
     await mouse.moveTo(tester.getCenter(find.text('Archive')));
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     // The hovered row is a piece of plastic of its own, nested in the
-    // menu's plate.
+    // menu's plate, its cue showing.
     final lit = tester
         .renderObjectList<RenderPolariscopeSurface>(
           find.descendant(

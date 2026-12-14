@@ -135,7 +135,9 @@ vec3 vivid(vec3 s, vec3 b) {
 
 // A printed face at the fringe light df: the fringes run over the ink as over
 // clear plastic. A light ink darkens with them (as in the light field), a
-// dark one lights (as in the dark field). The face's luminance stays on the
+// dark one lights (as in the dark field), in the light field's colours: the
+// bands the plastic round it shows by day, brought dark. The face's luminance
+// stays on the
 // far side of its words, so they keep 5.5:1 (the softer ones too): at or
 // over 0.34 under dark words, at or under the ink's own or 0.08 under light
 // ones.
@@ -159,7 +161,10 @@ vec3 printFace(vec3 ink, vec3 df, float keep) {
       ? Li - (Li - 0.34) * (1.0 - exp(-2.5 * max(Li - L, 0.0) / max(Li, 1e-3))) / (1.0 - exp(-2.5))
       : Li + (max(Li, 0.08) - Li) * (1.0 - exp(-3.0 * max(L - Li, 0.0) / max(1.0 - Li, 1e-3))) / (1.0 - exp(-3.0));
   vec3 b = min(ink * (Ln / max(Li, 1e-4)), vec3(1.0));
-  return vivid(fitLight(face, L, Ln), b);
+  if (light) return vivid(fitLight(face, L, Ln), b);
+  vec3 hue = 1.0 - df;
+  vec3 s = mix(b, fitLight(hue, dot(hue, W), Ln), smoothstep(0.0, 0.06, dot(df, W)));
+  return vivid(s, b);
 }
 
 // Tangential skin stress along an edge with normal n, amplitude m.
@@ -214,7 +219,7 @@ vec2 pin(vec2 p, vec4 H) {
   float rr = max(dot(r, r), H.z * H.z);
   // A pin's fringes stand as rings round it and end steeply, as a
   // fingertip's do: its first order a thin rim, no glow trailing off.
-  float t = (sqrt(rr) - H.z) / max(H.z * 0.8, 4.0);
+  float t = (sqrt(rr) - H.z) / max(H.z * 0.5, 3.0);
   return lame(r, H.w * H.z * H.z / rr * sqrt(max(1.0 - t, 0.0)));
 }
 

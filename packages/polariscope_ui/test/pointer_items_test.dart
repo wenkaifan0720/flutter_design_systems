@@ -117,8 +117,9 @@ void _expectTip(
 }
 
 /// Hovers [item]'s centre (moved off it by [nudge]) and presses it with the
-/// mouse: each time its own plastic takes a fingertip's load there, and no
-/// flat fill shows up for either state.
+/// mouse. Resting, the mouse loads nothing anywhere and the item shows its
+/// cue; pressed, its own plastic takes a fingertip's load there. No flat
+/// fill shows up for either state.
 Future<void> _hoverAndPress(
   WidgetTester tester,
   Finder item,
@@ -137,7 +138,10 @@ Future<void> _hoverAndPress(
   if (own) {
     expect(_items(tester), contains(s), reason: '$what: not its own plastic');
   }
-  _expectTip(s, at, kPolariscopeHover, '$what hovered');
+  for (final o in _surfaces(tester)) {
+    expect(o.stress?.loads ?? [], isEmpty, reason: '$what hovered: a load');
+  }
+  if (own) expect(s.cue, 1, reason: '$what hovered: no cue');
   expect(_fills(tester).difference(rest), isEmpty, reason: '$what hovered');
   await mouse.down(at);
   await _frames(tester);
@@ -200,7 +204,7 @@ Future<void> _drag(
     expect(tips, isNotEmpty, reason: '$what: the load vanished, not relaxing');
     expect(
       tips.first.force,
-      greaterThan(kPolariscopeHover),
+      greaterThan(kPolariscopePlatePress * 0.5),
       reason: '$what: the load weakened as it relaxed',
     );
     expect(

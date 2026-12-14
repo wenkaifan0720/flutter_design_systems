@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
@@ -10,10 +12,10 @@ import 'surface.dart';
 /// swatch, a list's row, a bar's entry): a piece of the part's plastic of its
 /// own, its corners concentric with its holder's ([nestedRadius]) or round.
 ///
-/// At rest it is clear: only its holder shows. The pointer over it loads it
-/// where the pointer is, a fingertip's rings that follow the pointer and
-/// close inside the item's outline ([kPolariscopeHover]); a press loads it
-/// harder ([kPolariscopePlatePress]) and a drag carries the load. Keyboard
+/// At rest it is clear: only its holder shows. A mouse resting on it shows
+/// its cue in the moulding, no interference colour; a press loads it at the
+/// pointer ([kPolariscopePlatePress]), rings that close inside the item's
+/// outline, and a drag carries the load. Keyboard
 /// focus slides the tint plate over it. A [selected] item is printed in the
 /// key ink ([SelectionPrint]), the loads still showing through the ink.
 /// None of its states is a flat tint or a plain disc.
@@ -60,10 +62,28 @@ class MouldedItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final off = states.contains(WidgetState.disabled);
     final r = circle ? 1e4 : (radius - inset).clamp(0.0, double.infinity);
+    // A chosen round item is small and all print: the fingertip's field
+    // spans it wherever the pointer rests, so its rings end at the print's
+    // own edge, never in a circle drawn inside it.
+    if (circle && selected) {
+      return LayoutBuilder(
+        builder: (context, box) => _build(
+          context,
+          off,
+          r,
+          math.max(0.0, box.biggest.shortestSide - 2 * inset) / 1.6 * 1.2,
+        ),
+      );
+    }
+    return _build(context, off, r, null);
+  }
+
+  Widget _build(BuildContext context, bool off, double r, double? span) {
     // Clear until loaded: only the holder shows at rest, and the load
     // relaxes before the item goes clear again. The pointer is heard over
     // the whole item, its plastic kept inside it by the inset.
     return Moulding(
+      core: span,
       mould: Mould(
         ground:
             ground ??
