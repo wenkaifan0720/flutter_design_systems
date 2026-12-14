@@ -277,7 +277,14 @@ class PolariscopeIconButton extends StatelessWidget {
             size: small ? 18 : 20,
             applyTextScaling: false,
           ),
-          child: icon,
+          // A letter for a glyph (a toolbar's B) keeps a halo of the
+          // plastic, as words do, readable over a press's rings.
+          child: icon is Text
+              ? relieved(
+                  icon,
+                  DefaultTextStyle.of(context).style.copyWith(color: ink),
+                )
+              : icon,
         ),
       );
       final printed = on && !disabled;

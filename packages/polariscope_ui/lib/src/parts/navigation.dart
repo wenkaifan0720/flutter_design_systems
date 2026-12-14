@@ -45,6 +45,7 @@ class PolariscopeAppBar extends StatelessWidget {
     this.leading,
     this.actions = const [],
     this.automaticallyImplyLeading = true,
+    this.titleSpacing = 20,
   });
 
   /// The page's name, one line.
@@ -58,6 +59,10 @@ class PolariscopeAppBar extends StatelessWidget {
 
   /// Whether a pushed page gets a back key when [leading] is null.
   final bool automaticallyImplyLeading;
+
+  /// The space before the title when nothing stands at the start: a page's
+  /// own margin, so its name lines up with the page under it.
+  final double titleSpacing;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +82,7 @@ class PolariscopeAppBar extends StatelessWidget {
     final name = title;
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
-        back == null ? 20 : 8,
+        back == null ? titleSpacing : 8,
         8 + MediaQuery.paddingOf(context).top,
         12,
         8,
@@ -119,7 +124,8 @@ class PolariscopeAppBar extends StatelessWidget {
           value: automaticallyImplyLeading,
           ifFalse: 'no implied back key',
         ),
-      );
+      )
+      ..add(DoubleProperty('titleSpacing', titleSpacing, defaultValue: 20));
   }
 }
 
@@ -793,13 +799,17 @@ class PolariscopeBreadcrumb extends StatelessWidget {
               Semantics(
                 // The current page, as aria-current marks it.
                 selected: i == crumbs.length - 1,
-                child: relieved(
-                  Text(crumb.label),
-                  theme.textTheme.body.copyWith(
-                    color: c.ink,
-                    fontVariations: const [FontVariation.weight(600)],
+                // As far from the chevrons as a crumb's words.
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  child: relieved(
+                    Text(crumb.label),
+                    theme.textTheme.body.copyWith(
+                      color: c.ink,
+                      fontVariations: const [FontVariation.weight(600)],
+                    ),
+                    maxLines: 1,
                   ),
-                  maxLines: 1,
                 ),
               )
             else
@@ -814,6 +824,7 @@ class PolariscopeBreadcrumb extends StatelessWidget {
                   states: states,
                   radius: 6,
                   inset: 0,
+                  words: true,
                   child: _Underlined(
                     label: crumb.label,
                     lit:
@@ -846,7 +857,8 @@ class _Underlined extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
+    // The crumb's plastic keeps clear of its words.
+    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
     child: relieved(
       Text(label),
       style.copyWith(

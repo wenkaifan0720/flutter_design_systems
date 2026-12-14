@@ -834,9 +834,9 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     if (m.notch && m.shape != MouldShape.ring) {
       u[48] = rtl ? gw : 0;
       u[49] = gh / 2;
-      // Small enough that its root and the field round it keep within the
-      // 14 px before a field's text.
-      u[50] = (gh * 0.3).clamp(4.0, 6.0);
+      // Small enough that its root and the field round it (6 px past the
+      // root) end clear of a field's text, 14 px in.
+      u[50] = (gh * 0.3).clamp(4.0, 5.0);
       // A small part (a check box) is mostly notch: fewer orders keep it
       // calm while it still reads as cut.
       final small = (math.min(gw, gh) / 36).clamp(0.6, 1.0);
