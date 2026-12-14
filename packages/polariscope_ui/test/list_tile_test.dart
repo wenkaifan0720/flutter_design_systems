@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
+import 'package:polariscope_ui/src/material/selection.dart';
 
 Widget _app(Widget child, {TextDirection direction = TextDirection.ltr}) =>
     PolariscopeApp(
@@ -111,34 +112,27 @@ void main() {
         ),
       ),
     );
-    Iterable<BoxDecoration> tints() => tester
-        .widgetList<DecoratedBox>(
+    Iterable<RenderNestedBox> tints() => tester
+        .elementList(
           find.descendant(
             of: find.byType(PolariscopeListTile),
-            matching: find.byType(DecoratedBox),
+            matching: find.byType(NestedBox),
           ),
         )
-        .map((b) => b.decoration)
-        .whereType<BoxDecoration>()
-        .where((d) => d.color != null);
+        .where((e) => (e.widget as NestedBox).color != null)
+        .map((e) => e.renderObject! as RenderNestedBox);
     expect(tints(), isEmpty);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
     expect(tints(), hasLength(1));
-    expect(tints().single.borderRadius, BorderRadius.circular(9));
-    // Inside the row by a print's inset, clear of a group's rims.
+    // Inside the row by a print's inset, clear of a group's rims; this deep
+    // in a card, it keeps its own corners.
     final row = tester.getRect(find.byType(PolariscopeListTile));
-    final plate = tester.getRect(
-      find
-          .descendant(
-            of: find.byType(PolariscopeListTile),
-            matching: find.byWidgetPredicate(
-              (w) => w is DecoratedBox && w.decoration is BoxDecoration,
-            ),
-          )
-          .first,
-    );
-    expect(plate, row.deflate(3));
+    final tint = tints().single;
+    final rr = tint.nestedRRect;
+    final at = tint.localToGlobal(rr.outerRect.topLeft);
+    expect(at & rr.outerRect.size, row.deflate(3));
+    expect(rr.tlRadiusX, 9);
   });
 
   testWidgets('a chevron keeps to the row end at large text on a phone', (

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/selection.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
@@ -126,11 +127,9 @@ class PolariscopeMenuBar extends StatelessWidget {
           final face = lit && !disabledIn(states)
               ? polariscopeTintedFace(c.plate, opticsOf(context), 1)
               : null;
-          return DecoratedBox(
-            decoration: BoxDecoration(
-              color: face,
-              borderRadius: BorderRadius.circular(9),
-            ),
+          return NestedBox(
+            color: face,
+            radius: 9,
             child: Relief(
               ground: face ?? c.plate,
               child: Padding(

@@ -60,14 +60,7 @@ class _RowGround extends StatelessWidget {
     return Stack(
       children: [
         if (tint != null)
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: tint,
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-          ),
+          Positioned.fill(child: NestedBox(color: tint, radius: 8)),
         // A printed row's print goes on the key while it is focused, so it
         // pulls back under the focus tint and the tint shows round it.
         if (focused || (pressed && isKey))
@@ -1173,12 +1166,7 @@ class PolariscopeSwipeActions extends StatelessWidget {
               // A destructive action is printed in the warning ink; the
               // plastic round the print takes the stress.
               print: danger
-                  ? MouldPrint(
-                      color: c.danger,
-                      inset: 2,
-                      radius: 8,
-                      keepsHue: true,
-                    )
+                  ? MouldPrint(color: c.danger, inset: 2, keepsHue: true)
                   : null,
             ),
             pressed: pressedIn(details.states) || details.armed,

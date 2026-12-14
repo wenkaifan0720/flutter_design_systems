@@ -104,15 +104,15 @@ class MouldOptics {
 
 /// A face printed in ink on a part: a primary button's, a checked box's, a
 /// selected item's. The stress shows over the ink as over clear plastic:
-/// the print's own moulded rim at rest, a load across its face.
+/// the print's own fine moulded rim at rest, a load across its face.
 @immutable
 class MouldPrint {
-  /// Ink of [color] over the part less [inset] on every side, its corners
-  /// of [radius].
+  /// Ink of [color] over the part less [inset] on every side. Its corners
+  /// are the part's less the inset ([concentric]), so the ink, its rim and
+  /// the clear margin round it all share the part's centres.
   const MouldPrint({
     required this.color,
     this.inset = 0,
-    this.radius = 0,
     this.keepsHue = false,
   });
 
@@ -121,9 +121,6 @@ class MouldPrint {
 
   /// How far inside the part's outline the print keeps.
   final double inset;
-
-  /// The print's corner radius.
-  final double radius;
 
   /// Whether the ink's colour is its meaning (danger): the ink filters the
   /// fringes, which show through it as bands of lighter and deeper ink and
@@ -135,11 +132,38 @@ class MouldPrint {
       other is MouldPrint &&
       other.color == color &&
       other.inset == inset &&
-      other.radius == radius &&
       other.keepsHue == keepsHue;
 
   @override
-  int get hashCode => Object.hash(color, inset, radius, keepsHue);
+  int get hashCode => Object.hash(color, inset, keepsHue);
+}
+
+/// The one rule for corners inside corners: a box [gap] inside an outline of
+/// corner radius [outer] has corners of [outer] less [gap], so both curves
+/// share their centres. A print in its part, a selected row in its card and
+/// a segment in its track all take their corners from it.
+double concentric(double outer, double gap) => math.max(0.0, outer - gap);
+
+/// The corner radius for [rect] (in [box]'s coordinates) nested in the
+/// nearest part [box] sits in: that part's drawn radius less the gap from
+/// its outline to the rect's nearest side ([concentric]). Null when no part
+/// holds it, or when the gap is as wide as the holder's corners: a box that
+/// far in has no corner to follow and keeps its own.
+double? nestedRadius(RenderBox box, Rect rect) {
+  var node = box.parent;
+  while (node != null && node is! RenderPolariscopeSurface) {
+    node = node.parent;
+  }
+  if (node is! RenderPolariscopeSurface || !node.hasSize) return null;
+  final r = MatrixUtils.transformRect(box.getTransformTo(node), rect);
+  final s = node.size;
+  final gap = math.min(
+    math.min(r.left, r.top),
+    math.min(s.width - r.right, s.height - r.bottom),
+  );
+  final outer = node.drawnRadius;
+  if (gap >= outer) return null;
+  return concentric(outer, math.max(0.0, gap));
 }
 
 /// One part's moulding: its outline and what is moulded into it.
@@ -165,7 +189,14 @@ class Mould {
     this.inherit = true,
     this.opacity = 1,
     this.words,
+    this.nested = false,
   });
+
+  /// Whether the part sits inside another (a selected row in its card, a
+  /// segment in its track): its corners are then the outer part's less the
+  /// gap between them ([nestedRadius]), and [radius] only stands in when no
+  /// part holds it.
+  final bool nested;
 
   /// The body's colour where it holds no stress.
   final Color ground;
@@ -246,7 +277,8 @@ class Mould {
       listEquals(other.loads, loads) &&
       other.inherit == inherit &&
       other.opacity == opacity &&
-      other.words == words;
+      other.words == words &&
+      other.nested == nested;
 
   @override
   int get hashCode => Object.hash(
@@ -275,13 +307,15 @@ class Mould {
 const double _kEdge = 0.25;
 const double _kSkin = 2.1;
 
-/// How much a printed part's rim stress rises under a full press.
-const double _kPrintRise = 1.0;
+/// How much a printed part's rim stress rises under a full press: a third
+/// of a press, so the fine rim brightens toward the pointer without
+/// spreading into a band.
+const double _kPrintRise = 0.35;
 
-// A print's own moulded rim: its stress relative to a part's edge, and its
-// width (logical px), wider than a part's skin so it reads inside the face.
-const double _kPrintRim = 1.6;
-const double _kPrintSkin = 4.5;
+// A print's own moulded rim: a fine line (logical px) traced along the ink's
+// edge and round its corners, its stress relative to a part's edge.
+const double _kPrintRim = 1.12;
+const double _kPrintSkin = 1.4;
 const double _kCorner = 0.72;
 const double _kPin = 0.42;
 const double _kGroove = 0.12;
@@ -435,6 +469,29 @@ class RenderPolariscopeSurface extends RenderProxyBox {
 
   void _onReady() => markNeedsPaint();
 
+  /// The values the material's program is given for the part as it stands:
+  /// tests read the outline's and the ink's corners from them.
+  @visibleForTesting
+  Float32List get debugUniforms {
+    _write(Offset.zero);
+    return Float32List.fromList(_u);
+  }
+
+  /// The corner radius the part is drawn with: its own, or for a nested part
+  /// the one its holder's outline gives ([nestedRadius]); never more than
+  /// half its shorter side.
+  double get drawnRadius {
+    final own = _mould.nested
+        ? nestedRadius(this, Offset.zero & size) ?? _mould.radius
+        : _mould.radius;
+    return math.min(own, size.shortestSide / 2);
+  }
+
+  /// The corner radius of the ink of [print], [pull] further in under the
+  /// focus tint: the part's less the inset ([concentric]).
+  double printRadius(MouldPrint print, {double pull = 0}) =>
+      concentric(drawnRadius, print.inset + pull);
+
   void _findHost() {
     if (!_mould.inherit) return;
     var node = parent;
@@ -535,7 +592,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       case MouldShape.part:
         final rr = RRect.fromRectAndRadius(
           offset & size,
-          Radius.circular(m.radius),
+          Radius.circular(drawnRadius),
         );
         canvas.drawRRect(
           rr,
@@ -546,7 +603,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
           canvas.drawRRect(
             RRect.fromRectAndRadius(
               (offset & size).deflate(ink.inset),
-              Radius.circular(ink.radius),
+              Radius.circular(printRadius(ink)),
             ),
             Paint()..color = ink.color.withValues(alpha: ink.color.a * a),
           );
@@ -586,7 +643,9 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       MouldShape.window => 1.0,
       MouldShape.ring => 3.0,
     };
-    final radius = math.min(m.radius, math.min(gw, gh) / 2);
+    final radius = m.shape == MouldShape.part
+        ? drawnRadius
+        : math.min(m.radius, math.min(gw, gh) / 2);
     // uGeo
     u[0] = gw;
     u[1] = gh;
@@ -721,7 +780,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       u[96] = ink.color.r;
       u[97] = ink.color.g;
       u[98] = ink.color.b;
-      u[99] = math.max(0.0, ink.radius - pull);
+      u[99] = concentric(radius, ink.inset + pull);
       // uPrintR: the print's own moulded rim, and whether its ink keeps its
       // hue.
       u[100] = _kEdge * o.residual * _kPrintRim;

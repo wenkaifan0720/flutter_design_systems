@@ -197,12 +197,7 @@ class _ButtonBody extends StatelessWidget {
         words: true,
         print: printed == null
             ? null
-            : MouldPrint(
-                color: printed,
-                inset: 3,
-                radius: radius - 3,
-                keepsHue: destructive,
-              ),
+            : MouldPrint(color: printed, inset: 3, keepsHue: destructive),
       ),
       pressed: pressedIn(states),
       focused: focusedIn(states),
@@ -293,9 +288,7 @@ class PolariscopeIconButton extends StatelessWidget {
             residual: flat ? 0 : 1,
             // Annealed plastic shows its edge; a flat key has none to show.
             annealed: disabled && !flat,
-            print: printed
-                ? MouldPrint(color: c.key, inset: 3, radius: size / 2 - 3)
-                : null,
+            print: printed ? MouldPrint(color: c.key, inset: 3) : null,
           ),
           pressed: pressedIn(states),
           focused: focusedIn(states),

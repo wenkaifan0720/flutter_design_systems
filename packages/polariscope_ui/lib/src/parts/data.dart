@@ -966,9 +966,7 @@ class _Marker extends StatelessWidget {
           ground: groundOf(context),
           radius: d / 2,
           pins: [if (now) MouldPin(Offset(d / 2, d / 2), 3.5)],
-          print: done
-              ? MouldPrint(color: c.key, inset: 2, radius: d / 2 - 2)
-              : null,
+          print: done ? MouldPrint(color: c.key, inset: 2) : null,
         ),
         child: now
             ? Center(
@@ -1302,7 +1300,7 @@ class PolariscopeChatBubble extends StatelessWidget {
           radius: r,
           plate: true,
           notch: d.isFailed,
-          print: out ? MouldPrint(color: c.key, inset: 3, radius: r - 3) : null,
+          print: out ? MouldPrint(color: c.key, inset: 3) : null,
         ),
         relieve: !out,
         child: Padding(

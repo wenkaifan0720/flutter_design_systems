@@ -393,7 +393,7 @@ class _Day extends StatelessWidget {
           if (printed && !(focused || pressed))
             SizedBox.square(
               dimension: d,
-              child: SelectionPrint(radius: d / 2, inset: 0),
+              child: SelectionPrint(radius: d / 2, inset: 0, nested: false),
             ),
           // The day under the keys or the finger: a clear key that holds
           // the stress, drawn only while it is focused or pressed. A chosen
@@ -411,7 +411,9 @@ class _Day extends StatelessWidget {
                 pressed: pressed,
                 focused: focused,
                 core: 10,
-                child: printed ? SelectionPrint(radius: d / 2, inset: 0) : null,
+                child: printed
+                    ? SelectionPrint(radius: d / 2, inset: 0, nested: false)
+                    : null,
               ),
             ),
           Text(

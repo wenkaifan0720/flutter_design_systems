@@ -709,11 +709,7 @@ class _Handle extends StatelessWidget {
           mould: Mould(
             ground: c.raised,
             radius: d / 2,
-            print: MouldPrint(
-              color: color.withValues(alpha: 1),
-              inset: 6,
-              radius: d / 2 - 6,
-            ),
+            print: MouldPrint(color: color.withValues(alpha: 1), inset: 6),
           ),
           pressed: pressedIn(states) || states.contains(WidgetState.dragged),
           focused: focusedIn(states),

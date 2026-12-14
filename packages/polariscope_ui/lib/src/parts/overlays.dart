@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
+import '../material/selection.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
@@ -891,13 +892,11 @@ class _SheetRow extends StatelessWidget {
             pressedIn(states);
         return ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 52),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: lit
-                  ? c.selection.withValues(alpha: c.selection.a * 2.4)
-                  : null,
-              borderRadius: BorderRadius.circular(theme.shapes.control),
-            ),
+          child: NestedBox(
+            color: lit
+                ? c.selection.withValues(alpha: c.selection.a * 2.4)
+                : null,
+            radius: theme.shapes.control,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: IconTheme.merge(
