@@ -20,7 +20,9 @@ import 'package:polariscope_ui_example/sheets/pickers.dart';
 
 const _view = Size(1280, 3200);
 
-/// The controls a tap or a drag works, with their boxes on the screen.
+/// The controls a tap or a drag works, as the platform gets them (a node
+/// merged into its parent is part of that control, not one of its own),
+/// with their boxes on the screen.
 List<(String, Rect)> _controls(SemanticsNode root) {
   final out = <(String, Rect)>[];
   void visit(SemanticsNode n, Matrix4 m) {
@@ -34,6 +36,7 @@ List<(String, Rect)> _controls(SemanticsNode root) {
             !d.hasFlag(SemanticsFlag.isEnabled)) ||
         n.isInvisible;
     if (!off &&
+        !n.isMergedIntoParent &&
         (d.hasAction(SemanticsAction.tap) ||
             d.hasAction(SemanticsAction.increase)) &&
         r.width >= 4 &&
@@ -67,15 +70,17 @@ List<Rect> _loaded(WidgetTester tester) => [
 ];
 
 void main() {
+  // Each sheet with the number of controls it holds: a control the platform
+  // hears twice, or one the walk misses, changes the count.
   const sheets = {
-    'parts': PartsSheet(),
-    'forms': FormsSheet(),
-    'pickers': PickersSheet(),
-    'lists': ListsSheet(),
-    'navigation': NavigationSheet(),
-    'feedback': FeedbackSheet(),
+    'parts': (PartsSheet(), 42),
+    'forms': (FormsSheet(), 51),
+    'pickers': (PickersSheet(), 81),
+    'lists': (ListsSheet(), 31),
+    'navigation': (NavigationSheet(), 29),
+    'feedback': (FeedbackSheet(), 5),
   };
-  for (final MapEntry(key: name, value: sheet) in sheets.entries) {
+  for (final MapEntry(key: name, value: (sheet, count)) in sheets.entries) {
     testWidgets('the plastic under every control on the $name sheet takes '
         'a resting mouse', (tester) async {
       final semantics = tester.ensureSemantics();
@@ -94,7 +99,7 @@ void main() {
             .semanticsOwner!
             .rootSemanticsNode!,
       );
-      expect(controls.length, greaterThan(9));
+      expect(controls, hasLength(count));
       final away = _view.bottomRight(Offset.zero) - const Offset(1, 1);
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: away);
