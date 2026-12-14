@@ -30,14 +30,12 @@ Iterable<RenderPolariscopeSurface> _surfaces(WidgetTester tester) => tester
 
 Rect _rectOf(RenderBox b) => b.localToGlobal(Offset.zero) & b.size;
 
-/// The innermost surface under [at] that takes loads (a hover cue lies over
-/// its part and takes none).
+/// The innermost surface under [at] that takes loads.
 RenderPolariscopeSurface _under(WidgetTester tester, Offset at) {
   final hits =
       [
         for (final s in _surfaces(tester))
-          if (s.stress != null && !s.mould.overlay && _rectOf(s).contains(at))
-            s,
+          if (s.stress != null && _rectOf(s).contains(at)) s,
       ]..sort(
         (a, b) => (a.size.width * a.size.height).compareTo(
           b.size.width * b.size.height,
@@ -119,9 +117,9 @@ void _expectTip(
 }
 
 /// Hovers [item]'s centre (moved off it by [nudge]) and presses it with the
-/// mouse. Resting, the mouse loads nothing anywhere and the item shows its
-/// cue; pressed, its own plastic takes a fingertip's load there. No flat
-/// fill shows up for either state.
+/// mouse. Resting, the mouse loads the item's own plastic lightly where it
+/// is, and nothing else; pressed, a fingertip's load takes over there. No
+/// flat fill shows up for either state.
 Future<void> _hoverAndPress(
   WidgetTester tester,
   Finder item,
@@ -141,9 +139,21 @@ Future<void> _hoverAndPress(
     expect(_items(tester), contains(s), reason: '$what: not its own plastic');
   }
   for (final o in _surfaces(tester)) {
-    expect(o.stress?.loads ?? [], isEmpty, reason: '$what hovered: a load');
+    final loads = o.stress?.loads ?? const <PolariscopeLoad>[];
+    if (!identical(o, s)) {
+      expect(loads, isEmpty, reason: '$what hovered: a load on another part');
+      continue;
+    }
+    expect(loads, hasLength(1), reason: '$what hovered: no resting load');
+    final l = loads.single;
+    expect(l.tip, isFalse, reason: '$what hovered: a fingertip');
+    expect(l.force, closeTo(0.15, 0.002), reason: '$what hovered: force');
+    expect(
+      (l.position - s.globalToLocal(at)).distance,
+      lessThan(0.5),
+      reason: '$what hovered: where',
+    );
   }
-  if (own) expect(s.cue, 1, reason: '$what hovered: no cue');
   expect(_fills(tester).difference(rest), isEmpty, reason: '$what hovered');
   await mouse.down(at);
   await _frames(tester);
@@ -458,8 +468,8 @@ void main() {
           'day 17',
           nudge: const Offset(3, 3),
         );
-        // Today is a dot under the number (hover_cue_test.dart), never a
-        // ring: a ring round a day is the pointer's cue alone.
+        // Today is a dot under the number (hover_load_test.dart), never a
+        // ring round the day.
         final today = tester.getCenter(find.text('13'));
         expect(
           _surfaces(tester).where(

@@ -136,7 +136,6 @@ class PolariscopeRulerPicker extends StatelessWidget {
                 pressed: pressed ? null : false,
                 focused: focusedIn(details.states),
                 enabled: enabled,
-                hovered: hoveredIn(details.states),
                 child: Padding(
                   // The marks keep to the strip's straight run, clear of
                   // its rounded ends.
@@ -349,7 +348,6 @@ class PolariscopeDialPicker extends StatelessWidget {
                   pressed: pressed ? null : false,
                   focused: focusedIn(details.states),
                   enabled: enabled,
-                  hovered: hoveredIn(details.states),
                   child: CustomPaint(
                     painter: _DialPainter(
                       start: details.startAngle,
@@ -745,7 +743,6 @@ class _Handle extends StatelessWidget {
             ),
           ),
           pressed: pressedIn(states) || states.contains(WidgetState.dragged),
-          hovered: hoveredIn(states),
           focused: focusedIn(states),
           core: 8,
         ),
@@ -839,9 +836,10 @@ class PolariscopeWheelPicker extends StatelessWidget {
                     held ||
                     details.states.contains(WidgetState.dragged) ||
                     pressedIn(details.states),
+                // The drum lies over the lens: a mouse on it loads the lens.
+                hovered: hoveredIn(details.states),
                 focused: focusedIn(details.states),
                 enabled: enabled,
-                hovered: hoveredIn(details.states),
               ),
             ),
             Padding(

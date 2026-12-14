@@ -393,8 +393,7 @@ class _Day extends StatelessWidget {
             ),
           ),
           // Today: a dot printed under the number, in the words' ink (on a
-          // chosen day, the print's), so a ring round a day is only ever the
-          // pointer's cue. It keeps inside the day's round piece and a
+          // chosen day, the print's), never a ring round the day. It keeps inside the day's round piece and a
           // range band's flat middle, clear of their stressed edges.
           if (day.isToday)
             IgnorePointer(

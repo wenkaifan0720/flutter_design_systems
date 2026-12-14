@@ -29,8 +29,7 @@
 
 precision highp float;
 
-uniform vec4 uGeo;      // part size (logical px) xy, corner radius, shape: 0 part, 1 window, 2 protractor, 3 ring,
-                        // -1 a part over another's plastic (drawn only where it differs from its ground)
+uniform vec4 uGeo;      // part size (logical px) xy, corner radius, shape: 0 part, 1 window, 2 protractor, 3 ring
 uniform vec4 uOpt;      // orders at unit stress, field (0 dark, 1 light), device px per logical px, opacity
 uniform vec4 uOrigin;   // the part's top-left in the canvas (logical px) xy, canvas margin, light from: 1 left, -1 right
 uniform vec4 uGround;   // the zero-order colour (rgb, sRGB) and the silhouette strength
@@ -57,7 +56,6 @@ uniform vec4 uLoadB;    // per load: the depth band over which its field fades t
 uniform vec4 uPrint;    // a printed face: centre xy, half size zw (zero when none)
 uniform vec4 uPrintC;   // its ink: rgb, and its corner radius
 uniform vec4 uPrintR;   // its own moulded rim: stress, width; 1 when its ink keeps its hue (z); an accent dye (w)
-uniform vec4 uCue;      // a resting mouse: how far it shows, its rim's and its face's retardation (nm), rim width
 
 uniform sampler2D uLut; // dark-field colour by retardation 0..3300 nm (x), prefilter level (y), sRGB
 
@@ -155,7 +153,10 @@ vec3 vivid(vec3 s, vec3 b) {
 // fringe light, which shows through it as bands of lighter and deeper ink, a
 // light ink no darker than the floor, a dark one no deeper than 0.45 of
 // itself.
-vec3 printFace(vec3 ink, vec3 df, float keep) {
+// The share [soft] of the stress a resting mouse puts there shows plain: the
+// bands held at the bound, no deeper colour, so a mouse that rests on a
+// printed key loads it as softly as a plain one.
+vec3 printFace(vec3 ink, vec3 df, float keep, float soft) {
   vec3 W = vec3(0.2126, 0.7152, 0.0722);
   float Li = dot(ink, W);
   bool light = Li > 0.18;
@@ -165,13 +166,16 @@ vec3 printFace(vec3 ink, vec3 df, float keep) {
   }
   vec3 face = light ? ink * (1.0 - df) : 1.0 - (1.0 - ink) * (1.0 - df);
   float L = dot(face, W);
+  vec3 plain = face;
+  if (light && L < 0.34) plain = mix(face, vec3(1.0), (0.34 - L) / (1.0 - L));
+  if (!light && L > max(Li, 0.08)) plain *= max(Li, 0.08) / L;
   // The bands ease into the bound rather than stopping flat at it, so they
   // keep their light and read as rings, not as one muddy disc.
   float Ln = light
       ? Li - (Li - 0.34) * (1.0 - exp(-2.5 * max(Li - L, 0.0) / max(Li, 1e-3))) / (1.0 - exp(-2.5))
       : Li + (max(Li, 0.08) - Li) * (1.0 - exp(-3.0 * max(L - Li, 0.0) / max(1.0 - Li, 1e-3))) / (1.0 - exp(-3.0));
   vec3 b = min(ink * (Ln / max(Li, 1e-4)), vec3(1.0));
-  return vivid(fitLight(face, L, Ln), b);
+  return mix(vivid(fitLight(face, L, Ln), b), plain, soft);
 }
 
 // Tangential skin stress along an edge with normal n, amplitude m.
@@ -309,6 +313,9 @@ void main() {
   float inside = cut ? -d : d;
   float e = cut ? dS : -dS;
   vec2 D = vec2(0.0);
+  // The resting mouse's loads (a positive core) apart: a print shows their
+  // share plain.
+  vec2 Ds = vec2(0.0);
   if (inside < 0.5) {
     float wE = uEdge.y * (1.0 + 0.2 * corner);
     float ee = max(e, 0.0) / wE;
@@ -354,10 +361,13 @@ void main() {
     D += pin(p, uHole0) + pin(p, uHole1);
     if (uHole0.w > 0.0) inside = max(inside, uHole0.z - length(p - uHole0.xy));
     if (uHole1.w > 0.0) inside = max(inside, uHole1.z - length(p - uHole1.xy));
-    D += contact(p, uLoad0, uLoadN0, uLoadB.x, -d)
-       + contact(p, uLoad1, uLoadN1, uLoadB.y, -d)
-       + contact(p, uLoad2, uLoadN2, uLoadB.z, -d)
-       + contact(p, uLoad3, uLoadN3, uLoadB.w, -d);
+    vec2 c0 = contact(p, uLoad0, uLoadN0, uLoadB.x, -d);
+    vec2 c1 = contact(p, uLoad1, uLoadN1, uLoadB.y, -d);
+    vec2 c2 = contact(p, uLoad2, uLoadN2, uLoadB.z, -d);
+    vec2 c3 = contact(p, uLoad3, uLoadN3, uLoadB.w, -d);
+    D += c0 + c1 + c2 + c3;
+    Ds = c0 * step(0.0, uLoad0.w) + c1 * step(0.0, uLoad1.w)
+       + c2 * step(0.0, uLoad2.w) + c3 * step(0.0, uLoad3.w);
     if (uPrint.z > 0.0) {
       // A printed face is moulded with its own rim: a skin inside its outline.
       vec2 qp = p - uPrint.xy;
@@ -377,14 +387,6 @@ void main() {
   float th = sqrt(max(1.0 - (1.0 - xr) * (1.0 - xr), 0.0));
   float sD = length(D);
   float G = clamp(uOpt.x * sD * plastic * th * LAMBDA, 0.0, GMAX - 1.0);
-  if (uCue.x > 0.0) {
-    // A resting mouse: the moulded edge (and in the second style the face)
-    // brought up to a first-order grey, never past it: white by night, dark
-    // by day, no interference colour. Stress already past it stays.
-    float ec = max(e, 0.0) / uCue.w;
-    float Gc = max(uCue.y * th * exp(-ec * ec), uCue.z) * plastic;
-    G = mix(G, max(G, Gc), uCue.x);
-  }
   // The table level that averages the orders one device pixel spans.
   float dth = xr < 1.0 ? (1.0 - xr) / max(th, 0.05) / tau : 0.0;
   float wG = uOpt.x * sD * plastic * LAMBDA * dth / px;
@@ -442,15 +444,17 @@ void main() {
     // A face printed in ink on the plastic, its fringes over the ink.
     float dp = sdBox(p - uPrint.xy, uPrint.zw, uPrintC.a);
     float onPrint = (1.0 - smoothstep(-0.5, 0.5, dp * px)) * plastic;
-    col = mix(col, printFace(pow(uPrintC.rgb, vec3(2.2)), dfInk, uPrintR.z), onPrint);
+    float sh = length(Ds);
+    float soft = sh / max(sh + length(D - Ds), 1e-6);
+    col = mix(col, printFace(pow(uPrintC.rgb, vec3(2.2)), dfInk, uPrintR.z, soft), onPrint);
   }
   float cover = plastic * (cut ? 1.0 - smoothstep(pad * 0.55, pad * 0.95, e) : 1.0) * uOpt.w;
   vec3 c = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
   float a = 1.0;
-  if (cut || shape < -0.5) {
-    // A window's ring lies on its own plate, and a cue lies over its part's
-    // plastic, so each is drawn only where it differs from its ground: clear
-    // where the plastic holds no stress, and what lies under it shows.
+  if (cut) {
+    // A window's ring lies on its own plate, so it is drawn only where it
+    // differs from the plate: clear where the plastic holds no stress, and
+    // the field's words beside it show.
     vec3 gs = clamp(uGround.rgb, 0.0, 1.0);
     vec3 lift = uOpt.y < 0.5 ? (c - gs) / max(1.0 - gs, 1e-3) : (gs - c) / max(gs, 1e-3);
     a = clamp(max(max(lift.r, lift.g), lift.b), 0.0, 1.0);

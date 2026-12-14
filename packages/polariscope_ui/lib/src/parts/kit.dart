@@ -28,6 +28,9 @@ mixin KeyStates<T extends StatefulWidget> on State<T> {
   /// The key held down, as last shown.
   int? get pressedKey => _first(WidgetState.pressed);
 
+  /// The key a mouse rests on, as last shown.
+  int? get hoveredKey => _first(WidgetState.hovered);
+
   /// The key that has its menu open (reported as selected), as last shown.
   int? get openKey => _first(WidgetState.selected);
 
@@ -45,6 +48,7 @@ mixin KeyStates<T extends StatefulWidget> on State<T> {
     _seen[index] = {
       for (final s in states)
         if (s == WidgetState.focused ||
+            s == WidgetState.hovered ||
             s == WidgetState.pressed ||
             s == WidgetState.selected ||
             s == WidgetState.disabled)
@@ -299,12 +303,10 @@ class FieldKey extends StatelessWidget {
             ground: groundOf(context),
             radius: d / 2,
             residual: 0,
-            // Clear at rest: drawn under a load, the focus tint or the
-            // hover cue's rim.
+            // Clear at rest: drawn under a load or the focus tint.
             clear: true,
           ),
           pressed: pressedIn(states),
-          hovered: hoveredIn(states),
           focused: focusedIn(states),
           enabled: !off,
           core: 8,

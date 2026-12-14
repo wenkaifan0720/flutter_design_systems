@@ -1,9 +1,12 @@
-// Every piece a pointer works shows the hover cue under a resting mouse: on
-// every sheet of the gallery, the mouse rests on each control a tap or a drag
-// works, and a moulded surface in that control's box must show the cue (its
-// fine rim). A piece of a one-piece part (a segment, a tab, a bar's place)
-// shows it on its own box, not the whole part's. Charts are plates: a mouse
-// resting on one shows nothing, and they are left out.
+// A resting mouse loads the plastic under it: on every sheet of the gallery,
+// the mouse rests on each control a tap or a drag works, and the plastic
+// under the pointer must hold a load there (a key, a segment's track, a
+// row, a day), or, where the control hears the mouse and its plastic does
+// not (a checkbox's label, a thumb or a drum over the plastic), the
+// control's own plastic must. A dial is a ring: it is probed on its bezel,
+// not over the hole. A colour pad is printed colour, no plastic: its handle
+// takes the load, and the pad is left out. When the mouse leaves, every
+// load relaxes.
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,15 +51,17 @@ List<(String, Rect)> _controls(SemanticsNode root) {
   return out;
 }
 
-/// The boxes of the moulded surfaces showing the cue now.
-List<Rect> _cued(WidgetTester tester) => [
+/// The boxes of the moulded surfaces holding a load now.
+List<Rect> _loaded(WidgetTester tester) => [
   for (final r in tester.allRenderObjects)
     if (r is RenderBox &&
         r.attached &&
         r.hasSize &&
         r.runtimeType.toString() == 'RenderPolariscopeSurface' &&
         r.toDiagnosticsNode().getProperties().any(
-          (p) => p.name == 'cue' && ((p.value as double?) ?? 0) > 0,
+          (p) =>
+              p.name == 'loads' &&
+              ((p.value as Iterable<Object?>?)?.isNotEmpty ?? false),
         ))
       r.localToGlobal(Offset.zero) & r.size,
 ];
@@ -71,8 +76,8 @@ void main() {
     'feedback': FeedbackSheet(),
   };
   for (final MapEntry(key: name, value: sheet) in sheets.entries) {
-    testWidgets('every control on the $name sheet shows the cue under a '
-        'resting mouse, on its own box', (tester) async {
+    testWidgets('the plastic under every control on the $name sheet takes '
+        'a resting mouse', (tester) async {
       final semantics = tester.ensureSemantics();
       tester.view
         ..physicalSize = _view
@@ -95,18 +100,30 @@ void main() {
       await mouse.addPointer(location: away);
       final missed = <String>[];
       for (final (label, box) in controls) {
-        await mouse.moveTo(box.center);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 200));
-        final cued = _cued(tester).where((c) => c.overlaps(box));
-        if (cued.isEmpty) missed.add('"$label" at $box');
-        await mouse.moveTo(away);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 200));
+        if (label == 'Saturation and brightness') continue;
+        var took = false;
+        // The centre, and for a ring its bezel.
+        for (final at in [box.center, box.centerLeft + const Offset(8, 0)]) {
+          await mouse.moveTo(at);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 50));
+          took = _loaded(tester).any(
+            (c) =>
+                c.contains(at) ||
+                (c.overlaps(box) &&
+                    c.width * c.height <= 1.5 * box.width * box.height),
+          );
+          if (took) break;
+        }
+        if (!took) missed.add('"$label" at $box');
       }
-      expect(missed, isEmpty, reason: 'no cue under a resting mouse');
-      expect(_cued(tester), isEmpty, reason: 'a cue left after the mouse');
+      expect(missed, isEmpty, reason: 'no load under a resting mouse');
       await mouse.removePointer();
+      // A second: the sheets hold spinners that never settle.
+      for (var i = 0; i < 60; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(_loaded(tester), isEmpty, reason: 'a load left after the mouse');
       semantics.dispose();
     });
   }

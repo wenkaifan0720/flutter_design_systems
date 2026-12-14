@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../material/item.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/selection.dart';
@@ -207,28 +206,21 @@ class _ButtonGroupState extends State<PolariscopeButtonGroup>
                             builder: (context, states, _) {
                               reportKey(i, states);
                               final off = disabledIn(states);
-                              return ItemCue(
-                                hovered: hoveredIn(states),
-                                enabled: !off,
-                                radius: PolariscopeTheme.of(context)
-                                    .shapes
-                                    .control,
-                                child: SizedBox.expand(
-                                  child: Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: icons ? 4 : 12,
-                                    ),
-                                    child: focusedItemFace(
+                              return SizedBox.expand(
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: icons ? 4 : 12,
+                                  ),
+                                  child: focusedItemFace(
+                                    context,
+                                    focusedIn(states),
+                                    _keyFace(
                                       context,
-                                      focusedIn(states),
-                                      _keyFace(
-                                        context,
-                                        label: item.label,
-                                        icon: item.icon,
-                                        ink: off ? c.annealedInk : c.ink,
-                                        iconOnly: icons,
-                                        weight: 560,
-                                      ),
+                                      label: item.label,
+                                      icon: item.icon,
+                                      ink: off ? c.annealedInk : c.ink,
+                                      iconOnly: icons,
+                                      weight: 560,
                                     ),
                                   ),
                                 ),
@@ -421,17 +413,12 @@ class _ToggleGroupState<T> extends State<PolariscopeToggleGroup<T>>
                             face,
                           );
                         }
-                        return ItemCue(
-                          hovered: hoveredIn(states),
-                          enabled: !off,
-                          radius: radius,
-                          child: SizedBox.expand(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: icons ? 4 : 12,
-                              ),
-                              child: face,
+                        return SizedBox.expand(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: icons ? 4 : 12,
                             ),
+                            child: face,
                           ),
                         );
                       },
@@ -623,12 +610,7 @@ class _SplitButtonState extends State<PolariscopeSplitButton>
         } else {
           face = focusedItemFace(context, focusedIn(details.states), face);
         }
-        return ItemCue(
-          hovered: hoveredIn(details.states),
-          enabled: !off,
-          radius: PolariscopeTheme.of(context).shapes.control,
-          child: SizedBox.expand(child: face),
-        );
+        return SizedBox.expand(child: face);
       },
       itemBuilder: (context, action, states) => PolariscopeMenuItem(
         label: action.label,
@@ -718,7 +700,6 @@ class PolariscopeLink extends StatelessWidget {
         // Off, it takes no load and shows nothing of the plastic.
         mould: Mould(ground: groundOf(context), radius: 6, residual: 0),
         pressed: pressedIn(states),
-        hovered: hoveredIn(states),
         focused: focusedIn(states),
         enabled: !off,
         core: 9,
