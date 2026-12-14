@@ -768,9 +768,14 @@ void main() {
             Tristate.isTrue)
           item,
     ].singleOrNull;
+    // A row holds the keys, not a control inside one: the row's own node
+    // reads a focused control in it as focused too.
+    bool onRow() => items.any(
+      (item) => Focus.of(tester.element(find.text(item))).hasPrimaryFocus,
+    );
     before.requestFocus();
     await tester.pump();
-    for (var i = 0; i < 8 && focused() == null; i++) {
+    for (var i = 0; i < 8 && !onRow(); i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
     }

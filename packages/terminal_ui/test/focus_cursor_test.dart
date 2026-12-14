@@ -294,7 +294,8 @@ List<_Part> _parts(List<VoidCallback> disposers) {
         ),
       );
       return TermCalendar(controller: calendar);
-    }, tabs: 3),
+      // The month's arrows, then the days: the next month's arrow.
+    }, tabs: 2),
     part('color-picker', () {
       final colour = own(RawColorController());
       return TermColorPicker(controller: colour);
