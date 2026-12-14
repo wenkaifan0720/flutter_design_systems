@@ -15,7 +15,7 @@ class _StintTodayState extends State<StintToday> {
 
   static const _destinations = [
     PolariscopeDestination(
-      icon: PolariscopeIcon(PolariscopeIcons.sun),
+      icon: PolariscopeIcon(PolariscopeIcons.home),
       label: 'Today',
     ),
     PolariscopeDestination(
@@ -425,7 +425,9 @@ class _Week extends StatelessWidget {
                   children: [
                     for (final h in _hours)
                       Expanded(
-                        child: Center(
+                        // Each bar stands on the base line.
+                        child: Align(
+                          alignment: Alignment.bottomCenter,
                           child: Container(
                             width: 14,
                             height: h <= 0 ? 3 : 90 * h / 4.4,
