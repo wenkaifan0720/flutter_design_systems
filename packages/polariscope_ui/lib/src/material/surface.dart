@@ -191,7 +191,13 @@ class Mould {
     this.words,
     this.nested = false,
     this.clear = false,
+    this.overlay = false,
   });
+
+  /// Whether the part lies over another's plastic (a hover cue on a piece of
+  /// a one-piece part): drawn only where it differs from its [ground], so
+  /// the plastic under it, its loads and its print, still shows.
+  final bool overlay;
 
   /// Whether the part is clear at rest (an item in a part: a menu's row, a
   /// calendar's day): drawn only while it holds a load or the focus tint, so
@@ -285,7 +291,8 @@ class Mould {
       other.opacity == opacity &&
       other.words == words &&
       other.nested == nested &&
-      other.clear == clear;
+      other.clear == clear &&
+      other.overlay == overlay;
 
   @override
   int get hashCode => Object.hash(
@@ -313,12 +320,9 @@ class Mould {
 // The material's constants, in units of a full press's stress.
 const double _kEdge = 0.25;
 
-/// The hairline rim's width, the first hover cue's.
+/// The hover cue's rim width: a hairline.
 const double _kHairline = 1.1;
 
-/// TEMPORARY, for the user's pick (12-13): the hover cue's style, 1 a fine
-/// rim of moulding stress, 2 the clear edge alone. The unpicked one goes.
-int debugPolariscopeHoverCue = 1;
 const double _kSkin = 2.1;
 
 /// How much a printed part's rim stress rises under a full press: a third
@@ -440,6 +444,14 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     if (value == _cue) return;
     _cue = value;
     _changed();
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('cue', _cue, defaultValue: 0.0))
+      ..add(FlagProperty('overlay', value: _mould.overlay, ifTrue: 'overlay'));
   }
 
   /// The part's moulding.
@@ -638,7 +650,9 @@ class RenderPolariscopeSurface extends RenderProxyBox {
         );
         canvas.drawRRect(
           rr,
-          Paint()..color = m.ground.withValues(alpha: m.ground.a * a),
+          Paint()
+            ..style = m.overlay ? PaintingStyle.stroke : PaintingStyle.fill
+            ..color = m.ground.withValues(alpha: m.ground.a * a),
         );
         final ink = m.print;
         if (ink != null) {
@@ -681,7 +695,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     final gw = w;
     final gh = h;
     final shapeId = switch (m.shape) {
-      MouldShape.part => 0.0,
+      MouldShape.part => m.overlay ? -1.0 : 0.0,
       MouldShape.window => 1.0,
       MouldShape.ring => 3.0,
     };
@@ -711,21 +725,17 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     u[13] = g.g;
     u[14] = g.b;
     // A mouse resting on a key or an item: a quiet cue, no interference
-    // colour. (1) a fine rim of moulding stress at its outline, a hairline in
-    // the first order; (2) no stress, its clear edge catching the light. A
-    // clear item takes either from nothing.
+    // colour, its fine moulded rim at the outline narrowed to a hairline in
+    // the first order. A clear item takes it from nothing.
     final c = _cue;
-    final hair = debugPolariscopeHoverCue == 1;
-    final residual = m.clear
-        ? (hair ? c * _kPrintRim : 0.0)
-        : m.residual * (1 + (hair ? 0.3 * c : 0));
-    final edge = m.clear ? c : (m.residual > 0 ? 1 + (hair ? 0 : 0.8 * c) : 0);
+    final residual = m.clear ? c * _kPrintRim : m.residual * (1 + 0.3 * c);
+    final edge = m.clear ? c : (m.residual > 0 ? 1.0 : 0.0);
     u[15] = o.silhouette * (m.annealed ? 0.7 : edge);
     // uEdge
     final mn = math.min(gw, gh);
     final thin = m.plate ? 0.7 : 0.6 + 0.4 * ((mn - 20) / 20).clamp(0.0, 1.0);
     u[16] = _kEdge * residual * o.residual * thin;
-    u[17] = hair ? _kSkin + (_kHairline - _kSkin) * c : _kSkin;
+    u[17] = _kSkin + (_kHairline - _kSkin) * c;
     u[18] = _kCorner;
     u[19] = m.print != null ? _kPrintRise : 0;
     // uAna

@@ -30,12 +30,14 @@ Iterable<RenderPolariscopeSurface> _surfaces(WidgetTester tester) => tester
 
 Rect _rectOf(RenderBox b) => b.localToGlobal(Offset.zero) & b.size;
 
-/// The innermost surface under [at] that takes loads.
+/// The innermost surface under [at] that takes loads (a hover cue lies over
+/// its part and takes none).
 RenderPolariscopeSurface _under(WidgetTester tester, Offset at) {
   final hits =
       [
         for (final s in _surfaces(tester))
-          if (s.stress != null && _rectOf(s).contains(at)) s,
+          if (s.stress != null && !s.mould.overlay && _rectOf(s).contains(at))
+            s,
       ]..sort(
         (a, b) => (a.size.width * a.size.height).compareTo(
           b.size.width * b.size.height,
@@ -456,14 +458,15 @@ void main() {
           'day 17',
           nudge: const Offset(3, 3),
         );
-        // Today is a moulded ring, not a drawn circle.
+        // Today is a dot under the number (hover_cue_test.dart), never a
+        // ring: a ring round a day is the pointer's cue alone.
         final today = tester.getCenter(find.text('13'));
         expect(
           _surfaces(tester).where(
             (s) =>
                 s.mould.shape == MouldShape.ring && _rectOf(s).contains(today),
           ),
-          hasLength(1),
+          isEmpty,
         );
         expect(_fills(tester).where((f) => f.contains('circle')), isEmpty);
       }

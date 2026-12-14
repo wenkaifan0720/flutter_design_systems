@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
+import '../material/item.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
@@ -140,6 +141,7 @@ class PolariscopeCheckbox extends StatelessWidget {
                       : null,
                 ),
                 pressed: pressedIn(states),
+                hovered: hoveredIn(states),
                 focused: focusedIn(states),
                 enabled: !off,
                 core: 9,
@@ -288,14 +290,17 @@ class _RadioState<T> extends State<PolariscopeRadio<T>> {
         groupRegistry: group,
         enabled: widget.enabled ?? true,
         builder: (context, radio) {
-          Widget face = Listener(
-            // Hit all over, between the key and its label too: the radio
-            // takes a press only where its face is hit.
-            behavior: HitTestBehavior.opaque,
-            child: _face(context, {
-              ...radio.states,
-              if (radio.downPosition != null) WidgetState.pressed,
-            }, radio.value ?? false),
+          Widget face = MouseOver(
+            builder: (context, over) => Listener(
+              // Hit all over, between the key and its label too: the radio
+              // takes a press only where its face is hit.
+              behavior: HitTestBehavior.opaque,
+              child: _face(context, {
+                ...radio.states,
+                if (radio.downPosition != null) WidgetState.pressed,
+                if (over) WidgetState.hovered,
+              }, radio.value ?? false),
+            ),
           );
           if (words != null) {
             face = Semantics(
@@ -328,6 +333,7 @@ class _RadioState<T> extends State<PolariscopeRadio<T>> {
               pins: [if (on) const MouldPin(Offset(d / 2, d / 2), 4.5)],
             ),
             pressed: pressedIn(states),
+            hovered: hoveredIn(states),
             focused: focusedIn(states),
             enabled: !off,
             core: 9,
@@ -425,6 +431,7 @@ class PolariscopeSwitch extends StatelessWidget {
                   pins: [MouldPin(pin, r, tight: t > 0.5)],
                 ),
                 pressed: pressedIn(states),
+                hovered: hoveredIn(states),
                 focused: focusedIn(states),
                 enabled: !off,
                 core: 10,
