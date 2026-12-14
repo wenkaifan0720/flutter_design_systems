@@ -61,7 +61,15 @@ class MouldOptics {
     required this.press,
     required this.silhouette,
     required this.devicePixelRatio,
+    this.dye,
+    this.key,
   });
+
+  /// The accent dye's tint, or null for clear plastic.
+  final Color? dye;
+
+  /// The key ink: with a [dye], a print in it is dyed and keeps its hue.
+  final Color? key;
 
   /// Parallel polarisers (day) rather than crossed (night).
   final bool lightField;
@@ -89,7 +97,9 @@ class MouldOptics {
       other.residual == residual &&
       other.press == press &&
       other.silhouette == silhouette &&
-      other.devicePixelRatio == devicePixelRatio;
+      other.devicePixelRatio == devicePixelRatio &&
+      other.dye == dye &&
+      other.key == key;
 
   @override
   int get hashCode => Object.hash(
@@ -191,12 +201,17 @@ class Mould {
     this.words,
     this.nested = false,
     this.clear = false,
+    this.dyed = false,
   });
 
   /// Whether the part is clear at rest (an item in a part: a menu's row, a
   /// calendar's day): drawn only while it holds a load or the focus tint, so
   /// only its holder shows until the pointer or the keys come to it.
   final bool clear;
+
+  /// Moulded of the accent's dyed resin (a switch that is on, a chosen
+  /// radio): its fringes come through the dye. Clear when the theme has none.
+  final bool dyed;
 
   /// Whether the part sits inside another (a selected row in its card, a
   /// segment in its track): its corners are then the outer part's less the
@@ -285,7 +300,8 @@ class Mould {
       other.opacity == opacity &&
       other.words == words &&
       other.nested == nested &&
-      other.clear == clear;
+      other.clear == clear &&
+      other.dyed == dyed;
 
   @override
   int get hashCode => Object.hash(
@@ -355,9 +371,17 @@ Color polariscopeTintedFace(Color ground, MouldOptics optics, double focus) {
   if (focus <= 0 || optics.orders <= 0) return ground;
   final light = optics.lightField;
   final share = focus * (light ? _kTintFaceLight : _kTintFaceDark);
-  final (r, g, b) = MichelLevyTable.instance.darkField(
+  var (r, g, b) = MichelLevyTable.instance.darkField(
     light ? _kTintLight : _kTintDark,
   );
+  final dye = optics.dye;
+  if (dye != null) {
+    // Seen through the dye, as the shader does.
+    final top = math.max(dye.r, math.max(dye.g, dye.b));
+    double t(double c, double v) =>
+        math.min(1.0, v * math.pow(c / top, 2.2) * 1.5);
+    (r, g, b) = (t(dye.r, r), t(dye.g, g), t(dye.b, b));
+  }
   double lin(double c) => math.pow(c, 2.2).toDouble();
   double srgb(double c) => math.pow(c.clamp(0.0, 1.0), 1 / 2.2).toDouble();
   double mixed(double c, double d) =>
@@ -671,6 +695,16 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     return t * t * (3 - 2 * t);
   }
 
+  // The dye's transmission (its tint, brightest channel full) in eight bits
+  // a channel, packed whole in one float: + for a part of dyed resin, - for
+  // a part whose focus glow alone passes the dye.
+  static double _packDye(Color dye, {required bool body}) {
+    final top = math.max(dye.r, math.max(dye.g, dye.b));
+    int ch(double c) => (c / top * 255).round().clamp(0, 255);
+    final v = 1 + ch(dye.r) * 65536 + ch(dye.g) * 256 + ch(dye.b);
+    return body ? v.toDouble() : -v.toDouble();
+  }
+
   void _write(Offset offset) {
     final u = _u..fillRange(0, _u.length, 0);
     final m = _mould;
@@ -846,7 +880,13 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       // hue.
       u[100] = _kEdge * o.residual * _kPrintRim;
       u[101] = _kPrintSkin;
-      u[102] = ink.keepsHue ? 1 : 0;
+      // A danger ink, and a print in a dyed key ink, keep their hue.
+      final dyedInk = o.dye != null && ink.color == o.key;
+      u[102] = ink.keepsHue || dyedInk ? 1 : 0;
+    }
+    final dye = o.dye;
+    if (dye != null && (m.dyed || focus > 0)) {
+      u[103] = _packDye(dye, body: m.dyed && !m.annealed);
     }
   }
 
