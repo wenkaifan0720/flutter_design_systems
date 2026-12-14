@@ -108,8 +108,20 @@ void main() {
       (w) => w is HologramSurface && w.kind == HologramSurfaceKind.indicator,
     );
     final rest = tester.getSize(pip.at(1)).width;
-    await _mouseAt(tester, tester.getCenter(pip.at(1)));
-    expect(tester.getSize(pip.at(1)).width, greaterThan(rest));
+    final current = tester.getSize(pip.at(0)).width;
+    final mouse = await _mouseAt(tester, tester.getCenter(pip.at(1)));
+    final hot = tester.getSize(pip.at(1)).width;
+    expect(hot, greaterThan(rest));
+    expect(hot, lessThan(current));
+    // Held, it lights as the current one does, still at its own length.
+    await mouse.down(tester.getCenter(pip.at(1)));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      tester.widget<HologramSurface>(pip.at(1)).states,
+      contains(WidgetState.selected),
+    );
+    expect(tester.getSize(pip.at(1)).width, lessThan(current));
+    await mouse.up();
   }, variant: _desktop);
 
   testWidgets('a press drives a link harder than a hover', (tester) async {

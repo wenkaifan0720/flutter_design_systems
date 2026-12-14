@@ -752,7 +752,13 @@ class _Pip extends StatelessWidget {
         child: Center(
           child: HologramSurface(
             kind: HologramSurfaceKind.indicator,
-            states: {...states, if (on) WidgetState.selected},
+            // Held, a pip lights as the current one does, at its own
+            // shorter length: the slide moves on the release.
+            states: {
+              ...states,
+              if (on || states.contains(WidgetState.pressed))
+                WidgetState.selected,
+            },
             radius: 3,
             child: SizedBox(
               // Hot, a pip draws longer, but well short of the current
