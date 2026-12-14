@@ -179,8 +179,8 @@ class _Plate extends StatelessWidget {
                         ? const SizedBox.shrink()
                         : Positioned.fromRect(
                             rect: rect,
-                            child: SelectionPrint(
-                              radius: vertical ? 14 : radius - pad,
+                            child: const SelectionPrint(
+                              radius: radius - pad,
                               inset: 0,
                             ),
                           ),
@@ -923,9 +923,7 @@ class PolariscopePagination extends StatelessWidget {
                 ground: groundOf(context),
                 radius: 12,
                 annealed: off,
-                print: on
-                    ? MouldPrint(color: c.key, inset: 3, radius: 9)
-                    : null,
+                print: on ? MouldPrint(color: c.key, inset: 3) : null,
               ),
               pressed: pressedIn(details.states),
               focused: focusedIn(details.states),
@@ -1055,9 +1053,7 @@ class PolariscopeStepProgress extends StatelessWidget {
         ground: groundOf(context),
         radius: 14,
         pins: [if (i == current) const MouldPin(Offset(14, 14), 4.5)],
-        print: i < current
-            ? MouldPrint(color: c.key, inset: 2, radius: 12)
-            : null,
+        print: i < current ? MouldPrint(color: c.key, inset: 2) : null,
       ),
       child: Center(
         child: i < current
@@ -1165,7 +1161,7 @@ class _Link extends StatelessWidget {
       mould: Mould(
         ground: groundOf(context),
         radius: 4,
-        print: done ? MouldPrint(color: c.key, inset: 2, radius: 2) : null,
+        print: done ? MouldPrint(color: c.key, inset: 2) : null,
       ),
     );
   }

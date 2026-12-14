@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
+import '../material/selection.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
@@ -635,11 +636,9 @@ class PolariscopeMenuItem extends StatelessWidget {
         : ground;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 40),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: face == ground ? null : face,
-          borderRadius: BorderRadius.circular(9),
-        ),
+      child: NestedBox(
+        color: face == ground ? null : face,
+        radius: 9,
         child: Relief(
           ground: face,
           child: Padding(

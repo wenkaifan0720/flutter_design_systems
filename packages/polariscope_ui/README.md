@@ -55,9 +55,10 @@ Every part is one draw of one fragment program: the plastic's stress field, read
 interference colours. A mouse resting on any plastic loads it lightly, and the load follows it; a touch loads the part
 where it lands, a key fully and a plate (a card, a menu, a chart) lightly; a popup opens unloaded. A keyboard focus
 turns the analyser; an error cuts a notch into the part's starting edge, where the stress gathers. A primary action and
-a selection are printed in ink on the plastic, and the fringes run over the ink as over clear plastic; a destructive
-action's red ink filters them, so they show as bands of deeper red and it stays red under a press. Parts resting on a
-plate share its stress.
+a selection are printed in ink on the plastic, a fine moulded rim tracing the ink's edge, and the fringes run over the
+ink as over clear plastic; a destructive action's red ink filters them, so they show as bands of deeper red and it stays
+red under a press. Corners inside corners share their centres: the ink in its part, a selected row in its card, a
+segment in its track. Parts resting on a plate share its stress.
 
 On the web the first frame waits, up to three seconds, until the program is compiled and drawn once, so a first touch
 never stalls on a compile.

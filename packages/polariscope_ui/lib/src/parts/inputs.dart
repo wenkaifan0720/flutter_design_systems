@@ -136,11 +136,7 @@ class PolariscopeCheckbox extends StatelessWidget {
                   radius: 5,
                   annealed: off,
                   print: on
-                      ? MouldPrint(
-                          color: off ? c.annealedInk : c.key,
-                          inset: 2,
-                          radius: 3,
-                        )
+                      ? MouldPrint(color: off ? c.annealedInk : c.key, inset: 2)
                       : null,
                 ),
                 pressed: pressedIn(states),

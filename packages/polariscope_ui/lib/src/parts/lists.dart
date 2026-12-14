@@ -131,17 +131,7 @@ class PolariscopeListTile extends StatelessWidget {
       // a list group round it.
       return Stack(
         children: [
-          Positioned.fill(
-            child: Padding(
-              padding: const EdgeInsets.all(3),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: tint,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-              ),
-            ),
-          ),
+          Positioned.fill(child: NestedBox(inset: 3, color: tint, radius: 9)),
           row,
         ],
       );

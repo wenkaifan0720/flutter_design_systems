@@ -228,9 +228,7 @@ class PolariscopeFloatingActionButton extends StatelessWidget {
               radius: 30,
               thickness: 1.35,
               annealed: off,
-              print: off
-                  ? null
-                  : MouldPrint(color: c.key, inset: 4, radius: 26),
+              print: off ? null : MouldPrint(color: c.key, inset: 4),
             ),
             pressed: pressedIn(states),
             focused: focusedIn(states),
