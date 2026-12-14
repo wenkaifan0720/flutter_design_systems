@@ -1,7 +1,7 @@
 name: polariscope_ui
 description: >-
-  Flutter controls moulded in clear plastic and seen between polarisers: stress shows as interference colours that
-  answer every touch, by night on a dark field and by day on a light one.
+  Flutter controls moulded in clear plastic and seen between polarisers: stress shows as interference colours under
+  each press, by night on a dark field, by day on a light one.
 version: 0.1.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/polariscope/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/

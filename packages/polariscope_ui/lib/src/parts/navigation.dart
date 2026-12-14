@@ -395,7 +395,17 @@ class PolariscopeNavigationRail extends StatefulWidget {
 
 class _RailState extends State<PolariscopeNavigationRail> {
   int? _focused;
-  int? _seen;
+  final Set<int> _seen = {};
+
+  // Each place reports its own focus as it changes: only a place whose state
+  // changed rebuilds, so no one place sees them all.
+  void _focus(int i, bool has) {
+    if (has == _seen.contains(i)) return;
+    has ? _seen.add(i) : _seen.remove(i);
+    afterFrame(this, () => _seen.firstOrNull != _focused, () {
+      setState(() => _focused = _seen.firstOrNull);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -410,13 +420,7 @@ class _RailState extends State<PolariscopeNavigationRail> {
           semanticLabel: widget.destinations[i].label,
           excludeSemantics: true,
           builder: (context, states, _) {
-            if (i == 0) _seen = null;
-            if (focusedIn(states)) _seen = i;
-            if (i == n - 1) {
-              afterFrame(this, () => _seen != _focused, () {
-                setState(() => _focused = _seen);
-              });
-            }
+            _focus(i, focusedIn(states));
             return _placeFace(
               context,
               widget.destinations[i],

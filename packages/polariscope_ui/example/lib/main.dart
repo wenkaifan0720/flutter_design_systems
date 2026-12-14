@@ -199,7 +199,8 @@ class _GalleryState extends State<Gallery> {
           ? const GateM2Sheet()
           : Column(
               children: [
-                _bar(),
+                // `bare` in the query shows the sheet alone, without the bar.
+                if (!_query.split('&').contains('bare')) _bar(),
                 Expanded(
                   child: switch (_sheet) {
                     'forms' => const FormsSheet(),

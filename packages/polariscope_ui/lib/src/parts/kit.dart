@@ -295,7 +295,14 @@ class FieldKey extends StatelessWidget {
         child: Moulding(
           // No annealed outline when off: a key that is clear at rest
           // stays clear when it cannot be pressed; its glyph fades.
-          mould: Mould(ground: groundOf(context), radius: d / 2, residual: 0),
+          mould: Mould(
+            ground: groundOf(context),
+            radius: d / 2,
+            residual: 0,
+            // Clear at rest: drawn under a load, the focus tint or the
+            // hover cue's rim.
+            clear: true,
+          ),
           pressed: pressedIn(states),
           hovered: hoveredIn(states),
           focused: focusedIn(states),

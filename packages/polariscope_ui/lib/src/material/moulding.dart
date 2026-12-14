@@ -61,6 +61,7 @@ class Moulding extends StatefulWidget {
     required this.mould,
     this.pressed,
     this.focused = false,
+    this.typing = false,
     this.focusBox,
     this.enabled = true,
     this.relieve = true,
@@ -99,8 +100,13 @@ class Moulding extends StatefulWidget {
   final bool? pressed;
 
   /// Whether the part has the focus. The tint plate slides in only while
-  /// focus is shown (it came from a key, not a touch or a click).
+  /// focus is shown (it came from a key, not a touch or a click), or while
+  /// a part that takes typing has it ([typing]).
   final bool focused;
+
+  /// Whether the part takes typed text (a field): its focus shows however it
+  /// came, a click or a touch too, as its caret does.
+  final bool typing;
 
   /// The box focus holds inside a one-piece part, or null for the whole part.
   final Rect? focusBox;
@@ -238,8 +244,10 @@ class _MouldingState extends State<Moulding>
     with SingleTickerProviderStateMixin {
   late final PolariscopeStress _stress = PolariscopeStress(vsync: this);
   late final RawFocusShown _shown = RawFocusShown(
-    (shown) => _stress.setFocus(shown, box: widget.focusBox),
+    (_) => _stress.setFocus(_showsFocus, box: widget.focusBox),
   );
+
+  bool get _showsFocus => widget.typing ? widget.focused : _shown.value;
   final Object _id = Object();
   int? _pointer;
   Offset? _down;
@@ -337,8 +345,8 @@ class _MouldingState extends State<Moulding>
     super.didUpdateWidget(old);
     if (widget.focused != old.focused) {
       _shown.onFocusChange(widget.focused);
-    } else if (widget.focusBox != old.focusBox) {
-      _stress.setFocus(_shown.value, box: widget.focusBox);
+    } else if (widget.focusBox != old.focusBox || widget.typing != old.typing) {
+      _stress.setFocus(_showsFocus, box: widget.focusBox);
     }
     if (widget.pressed != old.pressed) {
       _syncPress();

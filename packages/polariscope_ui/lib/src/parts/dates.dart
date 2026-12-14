@@ -874,6 +874,7 @@ Widget _segmentWindow(
   final c = PolariscopeTheme.of(context).colors;
   return FieldWindow(
     focused: focusedIn(states),
+    typing: true,
     enabled: enabled,
     error: error,
     child: Padding(
