@@ -130,13 +130,21 @@ void _text(
 
 /// The clear plastic a chart's marks are printed on: a pointer loads it
 /// where it is, as any plate; [load], when given, presses it there (a value
-/// picked by the keys).
+/// picked by the keys). While the chart has the keyboard's focus
+/// ([focused]) the plate takes the focus tint, before the keys pick a value
+/// and while they do.
 class _PlotPlate extends StatelessWidget {
-  const _PlotPlate({required this.rect, this.load, this.radius = 12});
+  const _PlotPlate({
+    required this.rect,
+    this.load,
+    this.radius = 12,
+    this.focused = false,
+  });
 
   final Rect rect;
   final Offset? load;
   final double radius;
+  final bool focused;
 
   @override
   Widget build(BuildContext context) {
@@ -154,6 +162,7 @@ class _PlotPlate extends StatelessWidget {
               PolariscopeLoad(at - rect.topLeft, _kPickForce, 9, tip: true),
           ],
         ),
+        focused: focused,
       ),
     );
   }
@@ -690,6 +699,7 @@ class _Cartesian extends StatelessWidget {
               _PlotPlate(
                 rect: _kPlateOut.inflateRect(d.plotArea),
                 load: d.activeBy == null ? load : null,
+                focused: d.states.contains(WidgetState.focused),
               ),
               CustomPaint(
                 size: d.size,
@@ -1243,6 +1253,9 @@ class PolariscopeDonutChart extends StatelessWidget {
                         ),
                     ],
                   ),
+                  // The keyboard's focus turns the analyser over the ring,
+                  // before the keys pick a slice and while they do.
+                  focused: d.states.contains(WidgetState.focused),
                 ),
               ),
               CustomPaint(
@@ -1692,6 +1705,7 @@ class PolariscopeHeatmap extends StatelessWidget {
                     rect: d.grid.inflate(6),
                     load: d.activeBy == null ? picked?.center : null,
                     radius: 10,
+                    focused: d.states.contains(WidgetState.focused),
                   ),
                   CustomPaint(
                     size: d.size,

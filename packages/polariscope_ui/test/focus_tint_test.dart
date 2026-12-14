@@ -315,4 +315,65 @@ void main() {
       expect(box.contains(home.center), isTrue);
     });
   }
+
+  // On the web a Tab into an input reaches the app as the browser's focus,
+  // which puts Flutter's highlight mode in touch: a field typed into shows its
+  // focus all the same, a key shows none.
+  testWidgets('in touch mode a field still shows its focus, a key none', (
+    tester,
+  ) async {
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTouch;
+    addTearDown(
+      () => FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.automatic,
+    );
+    final nodes = [for (var i = 0; i < 4; i++) FocusNode()];
+    addTearDown(() {
+      for (final n in nodes) {
+        n.dispose();
+      }
+    });
+    await tester.pumpWidget(
+      host(
+        SizedBox(
+          width: 320,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PolariscopeTextField(label: 'Title', focusNode: nodes[0]),
+              PolariscopeNumberField(
+                label: 'Copies',
+                value: 2,
+                onChanged: (_) {},
+                focusNode: nodes[1],
+              ),
+              PolariscopeOtpField(
+                label: 'Code',
+                length: 4,
+                focusNode: nodes[2],
+              ),
+              PolariscopeButton(
+                focusNode: nodes[3],
+                onPressed: () {},
+                child: const Text('Save'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    for (final (i, part) in [
+      (0, find.byType(PolariscopeTextField)),
+      (1, find.byType(PolariscopeNumberField)),
+      (2, find.byType(PolariscopeOtpField)),
+    ]) {
+      nodes[i].requestFocus();
+      await tester.pumpAndSettle();
+      expect(tintOf(tester, part), 1, reason: '$part');
+    }
+    nodes[3].requestFocus();
+    await tester.pumpAndSettle();
+    expect(tintOf(tester, find.byType(PolariscopeButton)), 0);
+  });
 }
