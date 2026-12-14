@@ -290,6 +290,8 @@ extension _Tasks on _WorkspaceState {
       subtitle: Text(
         '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
       ),
+      // Room for the actions key, laid over the row's end below.
+      trailing: c.selecting ? null : const SizedBox(width: 28),
       selected: selected,
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
@@ -310,19 +312,23 @@ extension _Tasks on _WorkspaceState {
           onPressed: () => remove(ids),
         ),
       ],
-      child: tile,
+      // A row with onTap is one button and takes in what it holds, so the
+      // actions key is laid over the row's end, its own node: inside the
+      // row's light when it is chosen, and it slides with the row.
+      child: c.selecting
+          ? tile
+          : Stack(
+              alignment: AlignmentDirectional.centerEnd,
+              children: [
+                tile,
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 4),
+                  child: actions(ids, t.id),
+                ),
+              ],
+            ),
     );
-    // A row with onTap is one button and takes in what it holds, so the
-    // actions key stands beside it, its own node, at the column's end.
-    final row = c.selecting
-        ? swipe
-        : Row(
-            children: [
-              Expanded(child: swipe),
-              const SizedBox(width: 4),
-              actions(ids, t.id),
-            ],
-          );
+    final row = swipe;
     if (!rule) return row;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

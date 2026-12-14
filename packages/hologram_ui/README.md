@@ -4,6 +4,15 @@ Flutter controls drawn as projected light: every surface is a pane of light rais
 lit edge, a soft bloom that fades past its shape, faint raster lines and, at full projection, a cone of light under it
 and a little instability. Words stay crisp on top. Night is the native room; day is a lit studio with the same light.
 
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/desktop_light.webp" width="72.7%" alt="Hologram on a 1024 × 768 desktop by day: Stint's Today with the running timer, the week's hours as columns of light and today's plan.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/phone_light.webp" width="25.2%" alt="Hologram on a 375 × 812 phone by day: the running timer card with its lit Stop key, the week's columns of light and the tab bar below.">
+</p>
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Hologram on a 1024 × 768 desktop by night, its native room: the same Today drawn in light, lit edges over faint planes and scan lines.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/phone_dark.webp" width="25.2%" alt="Hologram on a 375 × 812 phone by night: the timer, the week's columns of light and today's plan, lit edges over the dark room.">
+</p>
+
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram/) · [Try it in
 Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hologram) · [API
 reference](https://pub.dev/documentation/hologram_ui/latest/)

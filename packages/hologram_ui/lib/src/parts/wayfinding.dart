@@ -460,6 +460,10 @@ class HologramPageDots extends StatelessWidget {
     final layers = [style, theme.pageDotsStyle];
     Widget dot(int i, Set<WidgetState> states) {
       final on = i == page;
+      final hot =
+          states.contains(WidgetState.hovered) ||
+          states.contains(WidgetState.focused) ||
+          states.contains(WidgetState.pressed);
       final look = RawStyleOf(layers, {
         ...states,
         if (on) WidgetState.selected,
@@ -473,12 +477,14 @@ class HologramPageDots extends StatelessWidget {
               theme.motion.state,
               mode: RawMotionScope.of(context),
             ),
-            width: on ? 18 : 6,
+            // A pointer or the keyboard's focus draws a point out longer,
+            // inside its own room, so nothing beside it moves.
+            width: on ? 18 : (hot ? 12 : 6),
             height: 6,
             // A point of light, lit through: the shown page's at full
             // strength, the others a dim plane in a rim (by night and by
             // day alike, at 3:1 or more against the room), a hover or
-            // press bringing one up.
+            // press bringing one up, the keyboard's focus its beam.
             child: HologramSurface(
               kind: HologramSurfaceKind.knob,
               color: look.sideColor,
@@ -487,13 +493,18 @@ class HologramPageDots extends StatelessWidget {
                   ? null
                   : HologramLight.of(
                       HologramSurfaceKind.knob,
-                      const {WidgetState.selected},
+                      {
+                        WidgetState.selected,
+                        if (states.contains(WidgetState.focused))
+                          WidgetState.focused,
+                      },
                       colors: theme.colors,
                       effects: theme.effects,
                     ).copyWith(
+                      light: look.sideColor,
                       fill: states.contains(WidgetState.pressed)
                           ? 0.7
-                          : states.contains(WidgetState.hovered)
+                          : hot
                           ? 0.5
                           : 0.28,
                       edge: 0.6,

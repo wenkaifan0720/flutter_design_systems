@@ -941,10 +941,26 @@ class HologramChatBubble extends StatelessWidget {
         final who = sender;
         final meta = [?d.timeLabel, ?d.statusLabel].join(l.listSeparator);
         final retry = d.retry;
+        // By night a sent bubble is denser light than a received one, as by
+        // day it is the vivid body: the two sides tell apart at a glance.
+        final sent = out && c.isNight
+            ? HologramLight.of(
+                HologramSurfaceKind.segment,
+                states,
+                colors: c,
+                effects: theme.effects,
+                radius: 16,
+              )
+            : null;
         final bubble = HologramSurface(
           kind: out ? HologramSurfaceKind.segment : HologramSurfaceKind.control,
           states: states,
           color: look.sideColor,
+          light: sent?.copyWith(
+            light: d.isFailed ? null : look.sideColor,
+            fill: sent.fill * 2.2,
+            bloom: sent.bloom + 0.08,
+          ),
           radius: 16,
           child: Padding(
             padding:
@@ -1013,8 +1029,18 @@ class HologramChatBubble extends StatelessWidget {
                             ),
                           if (meta.isNotEmpty) Text(meta, style: small),
                           if (retry != null)
+                            // An action, not more of the note: the link's
+                            // light, heavier, underlined.
                             HologramLink(
-                              Text(l.retryButtonLabel, style: small),
+                              Text(
+                                l.retryButtonLabel,
+                                style: TextStyle(
+                                  fontSize: small.fontSize,
+                                  height: small.height,
+                                  fontWeight: FontWeight.w600,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
                               onPressed: retry,
                             ),
                         ],

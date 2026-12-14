@@ -188,15 +188,16 @@ void main() {
       await _key(tester, LogicalKeyboardKey.arrowRight);
       expect(got!.start, 8);
       expect(got!.end, 9);
-      // The lit run: a selected track surface.
-      final lit = tester
-          .widgetList<HologramSurface>(find.byType(HologramSurface))
-          .where(
-            (s) =>
-                s.kind == HologramSurfaceKind.track &&
-                s.states.contains(WidgetState.selected),
-          );
-      expect(lit, hasLength(1));
+      // The lit run, selected track, stands between the knobs; at 8 to 9
+      // of 24 they stand closer than a knob, the track parted round both,
+      // so none shows.
+      final lit = find.byWidgetPredicate(
+        (s) =>
+            s is HologramSurface &&
+            s.kind == HologramSurfaceKind.track &&
+            s.states.contains(WidgetState.selected),
+      );
+      expect(lit, findsNothing);
     });
 
     testWidgets('off, nothing moves and the knobs are dim', (tester) async {
@@ -338,6 +339,26 @@ void main() {
         pips.where((s) => s.states.contains(WidgetState.selected)),
         hasLength(1),
       );
+    });
+
+    testWidgets('its pips are named from the first slide to the last', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            width: 320,
+            child: HologramCarousel(
+              itemCount: 3,
+              itemBuilder: (context, i) => Center(child: Text('Slide $i')),
+            ),
+          ),
+        ),
+      );
+      for (final name in ['Slide 1 of 3', 'Slide 2 of 3', 'Slide 3 of 3']) {
+        expect(find.bySemanticsLabel(name), findsOneWidget, reason: name);
+      }
+      expect(find.bySemanticsLabel('Slide 4 of 3'), findsNothing);
     });
   });
 

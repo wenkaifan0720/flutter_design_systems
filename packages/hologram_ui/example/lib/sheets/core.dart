@@ -55,10 +55,11 @@ class _CoreSheetState extends State<CoreSheet> {
         Text(w('Hologram', 'هولوغرام'), style: t.headline),
         const SizedBox(height: 20),
         SheetSection(w('View', 'العرض'), [
-          HologramButton(
-            onPressed: () => widget.onNight(!widget.night),
-            icon: Icon(widget.night ? LucideIcons.sun : LucideIcons.moon),
-            child: Text(widget.night ? w('Day', 'نهار') : w('Night', 'ليل')),
+          HologramChip(
+            icon: const Icon(LucideIcons.moon),
+            label: Text(w('Night', 'ليل')),
+            selected: widget.night,
+            onSelected: widget.onNight,
           ),
           for (final (name, preset) in [
             (

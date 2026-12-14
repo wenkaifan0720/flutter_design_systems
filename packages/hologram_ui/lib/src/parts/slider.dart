@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -7,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import 'common.dart';
 
 /// A slider: a thin track of light, lit up to the value, and a knob of
 /// light that brightens under the pointer and while dragged.
@@ -90,39 +89,17 @@ class HologramSlider extends StatelessWidget {
           final rtl = Directionality.of(context) == TextDirection.rtl;
           final quiet = {if (!details.enabled) WidgetState.disabled};
           return LayoutBuilder(
-            builder: (context, box) {
-              final span = math.max(0.0, box.maxWidth - 2 * details.inset);
-              final lit = span * details.fraction;
-              return Stack(
-                alignment: Alignment.center,
-                children: [
-                  Positioned(
-                    left: details.inset - 3,
-                    right: details.inset - 3,
-                    child: HologramSurface(
-                      kind: HologramSurfaceKind.track,
-                      states: quiet,
-                      color: look.sideColor,
-                      radius: 3,
-                      child: const SizedBox(height: 6),
-                    ),
-                  ),
-                  if (lit > 0.5)
-                    Positioned(
-                      left: rtl ? null : details.inset - 3,
-                      right: rtl ? details.inset - 3 : null,
-                      width: lit + 6,
-                      child: HologramSurface(
-                        kind: HologramSurfaceKind.track,
-                        states: {...quiet, WidgetState.selected},
-                        color: look.sideColor,
-                        radius: 3,
-                        child: const SizedBox(height: 6),
-                      ),
-                    ),
-                ],
-              );
-            },
+            builder: (context, box) => hologramTrack(
+              width: box.maxWidth,
+              inset: details.inset,
+              knobs: [details.fraction],
+              litFrom: 0,
+              litTo: details.fraction,
+              states: quiet,
+              rtl: rtl,
+              color: look.sideColor,
+              knob: knob,
+            ),
           );
         },
         thumbBuilder: (context, details) {

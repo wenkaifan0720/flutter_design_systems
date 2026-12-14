@@ -409,20 +409,25 @@ class HologramOtpField extends StatelessWidget {
       // The cells sit at the start, as a field's words do.
       child: Align(
         alignment: AlignmentDirectional.centerStart,
-        child: RawOtpField(
-          length: length,
-          controller: controller,
-          focusNode: focusNode,
-          onChanged: onChanged,
-          onCompleted: onCompleted,
-          isError: enabled && errorText != null,
-          obscureText: obscureText,
-          enabled: enabled,
-          autofocus: autofocus,
-          semanticLabel: semanticLabel,
-          layoutBuilder: (context, slots) =>
-              Wrap(spacing: 8, runSpacing: 8, children: slots),
-          slotBuilder: (context, slot) => _OtpCell(slot: slot, layers: layers),
+        // A pointer over the cells lights them all, as it lights a field:
+        // a press anywhere on them takes the code.
+        child: _Pointed(
+          builder: (context, pointed) => RawOtpField(
+            length: length,
+            controller: controller,
+            focusNode: focusNode,
+            onChanged: onChanged,
+            onCompleted: onCompleted,
+            isError: enabled && errorText != null,
+            obscureText: obscureText,
+            enabled: enabled,
+            autofocus: autofocus,
+            semanticLabel: semanticLabel,
+            layoutBuilder: (context, slots) =>
+                Wrap(spacing: 8, runSpacing: 8, children: slots),
+            slotBuilder: (context, slot) =>
+                _OtpCell(slot: slot, layers: layers, pointed: pointed),
+          ),
         ),
       ),
     );
@@ -438,10 +443,15 @@ class HologramOtpField extends StatelessWidget {
 }
 
 class _OtpCell extends StatelessWidget {
-  const _OtpCell({required this.slot, required this.layers});
+  const _OtpCell({
+    required this.slot,
+    required this.layers,
+    required this.pointed,
+  });
 
   final RawOtpSlot slot;
   final List<RawStyle?> layers;
+  final bool pointed;
 
   @override
   Widget build(BuildContext context) {
@@ -450,6 +460,7 @@ class _OtpCell extends StatelessWidget {
     final here = slot.active && slot.focused;
     final states = {
       if (!slot.enabled) WidgetState.disabled,
+      if (pointed && slot.enabled) WidgetState.hovered,
       if (here) WidgetState.focused,
       if (slot.isError) WidgetState.error,
     };
@@ -895,15 +906,41 @@ class HologramFileUpload extends StatelessWidget {
                   ? c.inkFaint
                   : (look.foregroundColor ?? c.light);
               final min = look.minimumSize;
+              final plane = HologramLight.of(
+                HologramSurfaceKind.plane,
+                all,
+                colors: c,
+                effects: theme.effects,
+                radius: theme.panelRadius - 4,
+              );
               return HologramSurface(
-                kind: HologramSurfaceKind.plane,
+                // The dashes are the zone's one outline: the plane's own
+                // edge would draw a second line round them.
+                light: plane.copyWith(
+                  light: wrong ? null : look.sideColor,
+                  edge: 0,
+                ),
                 states: all,
-                color: look.sideColor,
                 radius: theme.panelRadius - 4,
                 child: CustomPaint(
+                  // The dashes are the zone's edge: a pointer or a press
+                  // brings them up, as it does a field's edge.
                   foregroundPainter: _Dashes(
                     color: (wrong ? c.danger : (look.sideColor ?? c.light))
-                        .withValues(alpha: enabled ? 0.7 : 0.3),
+                        .withValues(
+                          alpha: !enabled
+                              ? 0.3
+                              : all.contains(WidgetState.hovered) ||
+                                    all.contains(WidgetState.pressed) ||
+                                    all.contains(WidgetState.focused)
+                              ? 1
+                              : 0.7,
+                        ),
+                    width:
+                        all.contains(WidgetState.hovered) ||
+                            all.contains(WidgetState.pressed)
+                        ? 2
+                        : 1.5,
                     radius: theme.panelRadius - 4,
                   ),
                   child: ConstrainedBox(
@@ -995,17 +1032,18 @@ class HologramFileUpload extends StatelessWidget {
 
 // A dashed line round a rounded box: the frame of a place to drop.
 class _Dashes extends CustomPainter {
-  const _Dashes({required this.color, required this.radius});
+  const _Dashes({required this.color, required this.radius, this.width = 1.5});
 
   final Color color;
   final double radius;
+  final double width;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
+      ..strokeWidth = width
       ..strokeCap = StrokeCap.round;
     final outline = Path()
       ..addRRect(
@@ -1022,5 +1060,29 @@ class _Dashes extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Dashes old) => old.color != color || old.radius != radius;
+  bool shouldRepaint(_Dashes old) =>
+      old.color != color || old.radius != radius || old.width != width;
+}
+
+/// Tells [builder] whether a pointer rests on what it builds; the parts
+/// inside keep their own cursors and pointers.
+class _Pointed extends StatefulWidget {
+  const _Pointed({required this.builder});
+
+  final Widget Function(BuildContext context, bool pointed) builder;
+
+  @override
+  State<_Pointed> createState() => _PointedState();
+}
+
+class _PointedState extends State<_Pointed> {
+  bool _on = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    opaque: false,
+    onEnter: (_) => setState(() => _on = true),
+    onExit: (_) => setState(() => _on = false),
+    child: widget.builder(context, _on),
+  );
 }

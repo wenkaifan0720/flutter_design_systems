@@ -10,7 +10,8 @@ import 'common.dart';
 import 'menu.dart';
 
 /// A link: words in the light's colour that underline on hover, with no
-/// plane of their own. Keyboard focus lights an emitter bar under them.
+/// plane of their own; a press drives them harder (the light's core by
+/// night, the ink by day). Keyboard focus lights an emitter bar under them.
 ///
 /// ```dart
 /// HologramLink(const Text('Open the timesheet'), onPressed: openTimesheet)
@@ -69,7 +70,13 @@ class HologramLink extends StatelessWidget {
           final hot =
               states.contains(WidgetState.hovered) ||
               states.contains(WidgetState.pressed);
-          final ink = off ? c.inkFaint : (look.foregroundColor ?? c.light);
+          // A press drives the light harder: by night to its white core,
+          // by day to the deepest ink.
+          final pressed = states.contains(WidgetState.pressed);
+          final ink = off
+              ? c.inkFaint
+              : (look.foregroundColor ??
+                    (pressed ? (c.isNight ? c.core : c.ink) : c.light));
           return HologramSurface(
             kind: HologramSurfaceKind.quiet,
             // The keyboard's focus only: a link has no plane to light.

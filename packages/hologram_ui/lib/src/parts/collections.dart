@@ -358,7 +358,8 @@ class HologramListGroup extends StatelessWidget {
         if (head != null) ...[
           Padding(
             // In line with the rows' words.
-            padding: const EdgeInsetsDirectional.only(start: 12),
+            // In line with the rows' words, the rows 4 in from the edge.
+            padding: const EdgeInsetsDirectional.only(start: 16),
             child: Semantics(
               header: true,
               child: DefaultTextStyle(
@@ -373,8 +374,10 @@ class HologramListGroup extends StatelessWidget {
           kind: HologramSurfaceKind.plane,
           color: look.sideColor,
           radius: theme.panelRadius,
+          // A lit row stands inside the group's edge, a gap all round, as
+          // a menu's items do, never on it.
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsets.all(4),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -382,7 +385,7 @@ class HologramListGroup extends StatelessWidget {
                 for (final (i, row) in children.indexed) ...[
                   if (i > 0)
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: SizedBox(
                         height: 1,
                         child: ColoredBox(color: rule),
@@ -397,7 +400,7 @@ class HologramListGroup extends StatelessWidget {
         if (foot != null) ...[
           const SizedBox(height: 8),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: DefaultTextStyle(
               style: theme.textTheme.caption.copyWith(color: c.inkMuted),
               child: foot,
@@ -635,7 +638,13 @@ class _HologramSplitViewState extends State<HologramSplitView> {
               height: across ? 32 : 6,
               child: HologramSurface(
                 kind: HologramSurfaceKind.track,
-                states: {if (lit) WidgetState.selected},
+                // Held, the grip burns harder than under a pointer.
+                states: {
+                  if (lit) WidgetState.selected,
+                  if (states.contains(WidgetState.pressed) ||
+                      states.contains(WidgetState.dragged))
+                    WidgetState.pressed,
+                },
                 color: look.sideColor,
                 radius: 999,
               ),

@@ -1,0 +1,359 @@
+// What a pointer, a press and the keyboard draw on the parts the state audit
+// found too quiet: each shows its state in its own light.
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hologram_ui/hologram_ui.dart';
+
+import 'support.dart';
+
+final _desktop = TargetPlatformVariant.only(TargetPlatform.macOS);
+
+Iterable<HologramSurface> _surfaces(
+  WidgetTester tester,
+  HologramSurfaceKind kind, {
+  Finder? within,
+}) => tester
+    .widgetList<HologramSurface>(
+      within == null
+          ? find.byType(HologramSurface)
+          : find.descendant(of: within, matching: find.byType(HologramSurface)),
+    )
+    .where((s) => s.kind == kind);
+
+Future<TestGesture> _mouseAt(WidgetTester tester, Offset at) async {
+  final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+  addTearDown(mouse.removePointer);
+  await mouse.addPointer(location: Offset.zero);
+  await mouse.moveTo(at);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+  return mouse;
+}
+
+void main() {
+  testWidgets('a pointer over a code lights all its cells', (tester) async {
+    await tester.pumpWidget(
+      host(const HologramOtpField(length: 4, semanticLabel: 'Code')),
+    );
+    final cells = find.byType(HologramOtpField);
+    final first = find.descendant(
+      of: cells,
+      matching: find.byType(HologramSurface),
+    );
+    expect(
+      _surfaces(
+        tester,
+        HologramSurfaceKind.control,
+        within: cells,
+      ).where((s) => s.states.contains(WidgetState.hovered)),
+      isEmpty,
+    );
+    await _mouseAt(tester, tester.getCenter(first.first));
+    final lit = _surfaces(tester, HologramSurfaceKind.control, within: cells);
+    expect(lit, hasLength(4));
+    expect(lit.every((s) => s.states.contains(WidgetState.hovered)), isTrue);
+  }, variant: _desktop);
+
+  testWidgets('a page point under a pointer or the keyboard draws longer', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(HologramPageDots(pageCount: 3, page: 0, onPageChanged: (_) {})),
+    );
+    double width(int i) => tester
+        .getSize(
+          find
+              .byWidgetPredicate(
+                (w) =>
+                    w is HologramSurface && w.kind == HologramSurfaceKind.knob,
+              )
+              .at(i),
+        )
+        .width;
+    final rest = width(1);
+    final row = tester.getRect(find.byType(HologramPageDots));
+    final mouse = await _mouseAt(
+      tester,
+      tester.getCenter(find.byType(HologramSurface).at(1)),
+    );
+    expect(width(1), greaterThan(rest));
+    // Nothing beside it moves.
+    expect(tester.getRect(find.byType(HologramPageDots)), row);
+    await mouse.moveTo(Offset.zero);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(width(1), rest);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(width(1), greaterThan(rest));
+  }, variant: _desktop);
+
+  testWidgets('a carousel pip under a pointer draws longer', (tester) async {
+    await tester.pumpWidget(
+      host(
+        SizedBox(
+          width: 320,
+          child: HologramCarousel(
+            itemCount: 3,
+            itemBuilder: (context, i) => Center(child: Text('Slide $i')),
+          ),
+        ),
+      ),
+    );
+    final pip = find.byWidgetPredicate(
+      (w) => w is HologramSurface && w.kind == HologramSurfaceKind.indicator,
+    );
+    final rest = tester.getSize(pip.at(1)).width;
+    await _mouseAt(tester, tester.getCenter(pip.at(1)));
+    expect(tester.getSize(pip.at(1)).width, greaterThan(rest));
+  }, variant: _desktop);
+
+  testWidgets('a press drives a link harder than a hover', (tester) async {
+    await tester.pumpWidget(
+      host(HologramLink(const Text('Reading guide'), onPressed: () {})),
+    );
+    Color? ink() => tester
+        .widget<RichText>(
+          find.descendant(
+            of: find.byType(HologramLink),
+            matching: find.byType(RichText),
+          ),
+        )
+        .text
+        .style
+        ?.color;
+    final mouse = await _mouseAt(
+      tester,
+      tester.getCenter(find.text('Reading guide')),
+    );
+    final hover = ink();
+    await mouse.down(tester.getCenter(find.text('Reading guide')));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(ink(), isNot(hover));
+    final night = HologramColors.night();
+    expect(ink(), night.core);
+    await mouse.up();
+  }, variant: _desktop);
+
+  test('by day a press on dense ink burns it paler', () {
+    for (final kind in [
+      HologramSurfaceKind.box,
+      HologramSurfaceKind.segment,
+      HologramSurfaceKind.tab,
+    ]) {
+      HologramLight at(Set<WidgetState> states) => HologramLight.of(
+        kind,
+        states,
+        colors: HologramColors.day(),
+        effects: HologramEffects.calm,
+      );
+      final on = at({WidgetState.selected});
+      final held = at({WidgetState.selected, WidgetState.pressed});
+      if (on.ink < 0.6) continue;
+      expect(held.ink, lessThan(on.ink - 0.15), reason: kind.name);
+      expect(held.fill, greaterThan(on.fill), reason: kind.name);
+    }
+  });
+
+  testWidgets('a slider track parts round its knob', (tester) async {
+    await tester.pumpWidget(
+      host(
+        SizedBox(
+          width: 300,
+          child: HologramSlider(value: 0.4, onChanged: (_) {}),
+        ),
+      ),
+    );
+    final knob = tester.getRect(
+      find.byWidgetPredicate(
+        (w) => w is HologramSurface && w.kind == HologramSurfaceKind.knob,
+      ),
+    );
+    final pieces = find.byWidgetPredicate(
+      (w) => w is HologramSurface && w.kind == HologramSurfaceKind.track,
+    );
+    // The unlit line on both sides of the knob, the lit run before it.
+    expect(pieces, findsNWidgets(3));
+    for (final e in pieces.evaluate()) {
+      final r = tester.getRect(find.byWidget(e.widget));
+      expect(
+        r.right <= knob.left || r.left >= knob.right,
+        isTrue,
+        reason: 'piece $r, knob $knob',
+      );
+    }
+  });
+
+  testWidgets('a range slider track parts round both knobs', (tester) async {
+    await tester.pumpWidget(
+      host(
+        SizedBox(
+          width: 300,
+          child: HologramRangeSlider(
+            values: const HologramRangeValues(0.2, 0.8),
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    final knobs = find
+        .byWidgetPredicate(
+          (w) => w is HologramSurface && w.kind == HologramSurfaceKind.knob,
+        )
+        .evaluate()
+        .map((e) => tester.getRect(find.byWidget(e.widget)))
+        .toList();
+    expect(knobs, hasLength(2));
+    final pieces = find.byWidgetPredicate(
+      (w) => w is HologramSurface && w.kind == HologramSurfaceKind.track,
+    );
+    for (final e in pieces.evaluate()) {
+      final r = tester.getRect(find.byWidget(e.widget));
+      for (final k in knobs) {
+        expect(
+          r.right <= k.left || r.left >= k.right,
+          isTrue,
+          reason: 'piece $r, knob $k',
+        );
+      }
+    }
+  });
+
+  testWidgets('a drop zone has one outline: its dashes', (tester) async {
+    await tester.pumpWidget(
+      host(
+        SizedBox(
+          width: 300,
+          child: HologramFileUpload(
+            onPressed: () {},
+            buttonLabel: const Text('Choose file'),
+          ),
+        ),
+      ),
+    );
+    final zone = tester
+        .widgetList<HologramSurface>(
+          find.descendant(
+            of: find.byType(HologramFileUpload),
+            matching: find.byType(HologramSurface),
+          ),
+        )
+        .first;
+    expect(zone.light, isNotNull);
+    expect(zone.light!.edge, 0);
+  });
+
+  testWidgets('a list group keeps its rows off its edge', (tester) async {
+    await tester.pumpWidget(
+      host(
+        SizedBox(
+          width: 300,
+          child: HologramListGroup(
+            children: [
+              HologramListRow(
+                title: const Text('Email'),
+                selected: true,
+                onTap: () {},
+              ),
+              HologramListRow(title: const Text('Post'), onTap: () {}),
+            ],
+          ),
+        ),
+      ),
+    );
+    final group = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(HologramListGroup),
+            matching: find.byType(HologramSurface),
+          )
+          .first,
+    );
+    final row = tester.getRect(find.byType(HologramListRow).first);
+    expect(row.top - group.top, greaterThanOrEqualTo(4));
+    expect(row.left - group.left, greaterThanOrEqualTo(4));
+    expect(group.right - row.right, greaterThanOrEqualTo(4));
+  });
+
+  testWidgets('a split view grip held burns harder than hovered', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        const SizedBox(
+          width: 400,
+          height: 200,
+          child: HologramSplitView(
+            first: Text('One'),
+            second: Text('Two'),
+            semanticLabel: 'Panes',
+          ),
+        ),
+      ),
+    );
+    final grip = find.byWidgetPredicate(
+      (w) => w is HologramSurface && w.kind == HologramSurfaceKind.track,
+    );
+    final mouse = await _mouseAt(tester, tester.getCenter(grip));
+    expect(
+      tester.widget<HologramSurface>(grip).states,
+      isNot(contains(WidgetState.pressed)),
+    );
+    await mouse.down(tester.getCenter(grip));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(
+      tester.widget<HologramSurface>(grip).states,
+      contains(WidgetState.pressed),
+    );
+    await mouse.up();
+  }, variant: _desktop);
+
+  testWidgets('by night a sent bubble is denser light than a received one', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        const SizedBox(
+          width: 320,
+          child: Column(
+            children: [
+              HologramChatBubble(
+                side: HologramChatSide.incoming,
+                text: 'Are you in?',
+              ),
+              HologramChatBubble(
+                side: HologramChatSide.outgoing,
+                text: 'On my way',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    HologramLight lightOf(String words) {
+      final s = tester.widget<HologramSurface>(
+        find
+            .ancestor(
+              of: find.text(words),
+              matching: find.byType(HologramSurface),
+            )
+            .first,
+      );
+      return s.light ??
+          HologramLight.of(
+            s.kind,
+            s.states,
+            colors: HologramColors.night(),
+            effects: HologramEffects.calm,
+          );
+    }
+
+    expect(
+      lightOf('On my way').fill,
+      greaterThan(lightOf('Are you in?').fill * 3),
+    );
+  });
+}

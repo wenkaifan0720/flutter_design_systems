@@ -218,14 +218,30 @@ class HologramLight with Diagnosticable {
       // edge further than by night.
       u.fill += day ? 0.14 : (isPrimary ? 0.025 : 0.035);
       u.ink += day ? (ink ? 0.1 : 0.12) : 0;
-      u.edge = math.min(1.25, u.edge * (day ? 1.45 : 1.3) + (day ? 0.2 : 0.12));
+      // By day the edge already carries a field's 3:1, so a hover takes it
+      // further than by night to show.
+      u.edge = math.min(
+        day ? 1.5 : 1.25,
+        u.edge * (day ? 1.45 : 1.3) + (day ? 0.2 : 0.12),
+      );
       u.bloom = u.bloom * 1.6 + 0.12;
       u.bloomRadius *= 1.25;
       u.raster *= 1.1;
     }
     if (pressed && !disabled) {
-      if (day) {
-        u.ink += isPrimary ? 0.05 : (ink ? 0.15 : 0.22);
+      if (day && !isPrimary && u.ink >= 0.6) {
+        // Dense ink by day (a selected tab, a checked box) has no deeper
+        // ink to go to: a press burns it paler, light pushed harder.
+        u.ink -= 0.22;
+        u.fill += 0.12;
+      } else if (day) {
+        // A chosen part's film is already lit, so a hover has taken most of
+        // a press's change: held, it goes on into the vivid body.
+        u.ink += isPrimary
+            ? 0.05
+            : ink
+            ? 0.15
+            : (selected ? 0.38 : 0.22);
       } else {
         u.fill += isPrimary ? 0.09 : 0.12;
       }
@@ -531,7 +547,8 @@ const Map<HologramSurfaceKind, _Role> _roles = {
   ),
   HologramSurfaceKind.control: _Role(
     {#fill: 0.065, #edge: 0.72, #bloom: 0.2, #radius: 10.0},
-    {#fill: 0.86, #edge: 0.95, #bloom: 0.4},
+    // By day the edge is what finds a field on the page: 3:1 against it.
+    {#fill: 0.86, #edge: 1.05, #bloom: 0.4},
   ),
   HologramSurfaceKind.primary: _Role(
     {
@@ -583,7 +600,7 @@ const Map<HologramSurfaceKind, _Role> _roles = {
   ),
   HologramSurfaceKind.box: _Role(
     {#fill: 0.065, #edge: 0.72, #bloom: 0.3, #radius: 5.0},
-    {#fill: 0.86, #edge: 0.95, #bloom: 0.3},
+    {#fill: 0.86, #edge: 1.05, #bloom: 0.3},
     {#fill: 0.3, #edge: 1.0, #bloom: 0.5},
     {#fill: 0.0, #ink: 1.0, #edge: 0.9, #bloom: 0.7},
   ),

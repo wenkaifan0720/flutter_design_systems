@@ -13,6 +13,16 @@ topics:
   - theme
   - shaders
 
+screenshots:
+  - description: "Hologram on a 1024 × 768 desktop by day: Stint's Today with the running timer, the week's hours as columns of light and today's plan."
+    path: screenshots/desktop_light.webp
+  - description: "Hologram on a 375 × 812 phone by day: the running timer card with its lit Stop key, the week's columns of light and the tab bar below."
+    path: screenshots/phone_light.webp
+  - description: "Hologram on a 1024 × 768 desktop by night, its native room: the same Today drawn in light, lit edges over faint planes and scan lines."
+    path: screenshots/desktop_dark.webp
+  - description: "Hologram on a 375 × 812 phone by night: the timer, the week's columns of light and today's plan, lit edges over the dark room."
+    path: screenshots/phone_dark.webp
+
 environment:
   sdk: ">=3.13.0 <4.0.0"
   flutter: ">=3.47.0"

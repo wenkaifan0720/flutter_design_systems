@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/light.dart';
+import '../material/surface.dart';
 import '../theme/theme.dart';
 
 /// A part's corner radius from its style layers: the style's
@@ -155,5 +157,72 @@ class MenuColumn extends StatelessWidget {
         ),
       ),
     ),
+  );
+}
+
+/// A slider's track of light, [width] wide with its ends [inset] in: the
+/// unlit line, and over it the lit run from [litFrom] to [litTo] (fractions
+/// of the span between the insets). Both part round each knob at [knobs]
+/// (fractions too), [gap] clear of its [knob] diameter, so a knob of light
+/// never shows the track through it.
+Widget hologramTrack({
+  required double width,
+  required double inset,
+  required List<double> knobs,
+  required double litFrom,
+  required double litTo,
+  required Set<WidgetState> states,
+  required bool rtl,
+  Color? color,
+  double knob = 20,
+  double gap = 3,
+}) {
+  const half = 3.0;
+  final span = width - 2 * inset < 0 ? 0.0 : width - 2 * inset;
+  double at(double f) => inset + span * f;
+  final holes = [
+    for (final k in knobs) (at(k) - knob / 2 - gap, at(k) + knob / 2 + gap),
+  ];
+  List<(double, double)> cut(double from, double to) {
+    var pieces = [(from, to)];
+    for (final (a, b) in holes) {
+      pieces = [
+        for (final (s, e) in pieces) ...[
+          if (a > s) (s, a < e ? a : e),
+          if (b < e) (b > s ? b : s, e),
+        ],
+      ];
+    }
+    return [
+      for (final p in pieces)
+        if (p.$2 - p.$1 > 1) p,
+    ];
+  }
+
+  Widget piece((double, double) p, Set<WidgetState> on) {
+    final (s, e) = p;
+    return Positioned(
+      left: rtl ? width - e : s,
+      width: e - s,
+      child: HologramSurface(
+        kind: HologramSurfaceKind.track,
+        states: on,
+        color: color,
+        radius: half,
+        child: const SizedBox(height: 2 * half),
+      ),
+    );
+  }
+
+  return Stack(
+    alignment: Alignment.center,
+    // Its rounded ends stand past the knobs' ends of travel.
+    clipBehavior: Clip.none,
+    children: [
+      for (final p in cut(inset - half, width - inset + half)) piece(p, states),
+      if (span * (litTo - litFrom) > 0.5)
+        for (final p in cut(at(litFrom) - half, at(litTo) + half))
+          piece(p, {...states, WidgetState.selected}),
+    ],
   );
 }
