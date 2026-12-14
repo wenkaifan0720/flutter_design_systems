@@ -6,8 +6,8 @@ import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A slider: a pill of plastic with a slot along it and a pin pressed in at
-/// the value. The stress rides with the pin as it slides.
+/// A slider: a pill of plastic with a slot along it and a knob printed at
+/// the value.
 ///
 /// ```dart
 /// PolariscopeSlider(value: v, onChanged: (x) => setState(() => v = x))
@@ -111,7 +111,6 @@ class _Track extends StatelessWidget {
               radius: h / 2,
               annealed: off,
               slot: slot,
-              pins: [MouldPin(pin, 10)],
             ),
             focused: details.states.contains(WidgetState.focused),
             enabled: !off,

@@ -11,7 +11,7 @@
 // the light field (day).
 //
 // Stress comes from: the moulding (a skin along every edge, pockets in sharp
-// corners), pressed-in pins, a slot, moulded grooves, engraved ticks, an error
+// corners), a slot, moulded grooves, engraved ticks, an error
 // notch, and up to four contact loads. Keyboard focus slides a tint plate
 // over the part.
 // A load near a free edge follows Flamant and fades by depth, so every fringe
@@ -37,8 +37,6 @@ uniform vec4 uEdge;     // residual: edge amplitude, skin width, corner boost
 uniform vec4 uAna;      // focus: the tint plate in (0..1), its share over the face (< 0: round ink, the plate alone),
                         // a ring's inner radius, its retardation (nm)
 uniform vec4 uJig;      // the focused box inside a one-piece part: centre xy, half size zw (z = 0: the whole part)
-uniform vec4 uHole0;    // a pressed-in pin: x, y, radius, interference (0 = none)
-uniform vec4 uHole1;
 uniform vec4 uSlot;     // a slot: x0, x1, y, half width (0 = none)
 uniform vec4 uGroove;   // up to four moulded grooves across the part: x each (< 0 = none)
 uniform vec4 uGrooveP;  // groove amplitude, inset, skin width; a cut window's corner radius
@@ -189,7 +187,7 @@ vec2 skin(vec2 n, float m) {
   return m * vec2(n.x * n.x - n.y * n.y, 2.0 * n.x * n.y);
 }
 
-// The Lame field of a pressed pin or a point contact.
+// The Lame field of a point contact.
 vec2 lame(vec2 r, float m) {
   float rr = dot(r, r);
   return -m * vec2(r.x * r.x - r.y * r.y, 2.0 * r.x * r.y) / max(rr, 1e-3);
@@ -228,16 +226,6 @@ vec2 contact(vec2 p, vec4 L, vec4 E, float band, float dep) {
   // dark point there; a tip none, its peak under the pointer.
   if (L.w < 0.0) return rr < 1e-4 ? vec2(-m, 0.0) : lame(r, m);
   return lame(r, m) * (rr / (rr + 0.3));
-}
-
-vec2 pin(vec2 p, vec4 H) {
-  if (H.w <= 0.0) return vec2(0.0);
-  vec2 r = p - H.xy;
-  float rr = max(dot(r, r), H.z * H.z);
-  // A pin's fringes stand as rings round it and end steeply, as a
-  // fingertip's do: its first order a thin rim, no glow trailing off.
-  float t = (sqrt(rr) - H.z) / max(H.z * 0.8, 4.0);
-  return lame(r, H.w * H.z * H.z / rr * sqrt(max(1.0 - t, 0.0)));
 }
 
 vec2 groove(vec2 p, float gx) {
@@ -362,9 +350,6 @@ void main() {
       vec2 dq = lame(rr, uNotch.w * 9.0 / (dot(rr, rr) + 9.0) * (1.0 - smoothstep(3.0, 6.0, length(rr))));
       D += side ? vec2(-dq.x, dq.y) : dq;
     }
-    D += pin(p, uHole0) + pin(p, uHole1);
-    if (uHole0.w > 0.0) inside = max(inside, uHole0.z - length(p - uHole0.xy));
-    if (uHole1.w > 0.0) inside = max(inside, uHole1.z - length(p - uHole1.xy));
     vec2 c0 = contact(p, uLoad0, uLoadN0, uLoadB.x, -d);
     vec2 c1 = contact(p, uLoad1, uLoadN1, uLoadB.y, -d);
     vec2 c2 = contact(p, uLoad2, uLoadN2, uLoadB.z, -d);

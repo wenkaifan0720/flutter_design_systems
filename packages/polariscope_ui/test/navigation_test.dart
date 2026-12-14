@@ -48,6 +48,34 @@ void main() {
     }
   });
 
+  testWidgets('the step under way is marked by a dot of ink', (tester) async {
+    await tester.pumpWidget(
+      host(
+        const PolariscopeStepProgress(
+          steps: ['Details', 'Team', 'Review'],
+          current: 1,
+        ),
+      ),
+    );
+    final key = PolariscopeTheme.of(
+      tester.element(find.byType(PolariscopeStepProgress)),
+    ).colors.key;
+    final dots = tester
+        .widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byType(PolariscopeStepProgress),
+            matching: find.byType(DecoratedBox),
+          ),
+        )
+        .where((d) {
+          final b = d.decoration;
+          return b is BoxDecoration &&
+              b.shape == BoxShape.circle &&
+              b.color == key;
+        });
+    expect(dots, hasLength(1));
+  });
+
   testWidgets('a rail chooses its place, narrow and extended', (tester) async {
     _size(tester, const Size(1280, 800));
     for (final extended in [false, true]) {

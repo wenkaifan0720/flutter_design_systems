@@ -148,13 +148,13 @@ int _check(WidgetTester tester, String at) {
     // The ink: its corners are the part's less the measured gap between
     // the part's outline and the ink's box.
     if (s.mould.print != null && s.mould.shape == MouldShape.part) {
-      final gx = u[0] / 2 - u[94];
-      final gy = u[1] / 2 - u[95];
+      final gx = u[0] / 2 - u[86];
+      final gy = u[1] / 2 - u[87];
       expect(gx, closeTo(gy, 1e-3), reason: '$at: ink inset even');
       expect(
-        u[99],
+        u[91],
         closeTo(math.max(0, r - gx), 1e-3),
-        reason: '$at: ink radius ${u[99]} in a part of $r at $gx',
+        reason: '$at: ink radius ${u[91]} in a part of $r at $gx',
       );
     }
     if (!s.mould.nested) continue;

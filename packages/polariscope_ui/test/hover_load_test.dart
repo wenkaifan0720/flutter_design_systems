@@ -334,7 +334,11 @@ void main() {
       ),
     );
     final track = _surfaces(tester).single;
-    final pins = track.mould.pins.map((p) => p.center).toList();
+    // The thumbs' centres: the track reaches half a thumb (16) past each end.
+    final w = track.size.width;
+    final pins = [
+      for (final f in [0.2, 0.8]) Offset(16 + (w - 32) * f, 16),
+    ];
     for (final (i, pin) in pins.indexed) {
       final mouse = await _rest(tester, track.localToGlobal(pin));
       final (s, l) = _loaded(tester);

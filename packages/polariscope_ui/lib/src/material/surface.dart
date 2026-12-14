@@ -23,32 +23,6 @@ enum MouldShape {
   ring,
 }
 
-/// A pin pressed into a part (a switch's pivot, a slider's pin).
-@immutable
-class MouldPin {
-  /// A pin at [center] of [radius]; [tight] pins hold interference stress.
-  const MouldPin(this.center, this.radius, {this.tight = true});
-
-  /// Its centre, in the part's coordinates.
-  final Offset center;
-
-  /// Its radius.
-  final double radius;
-
-  /// Whether it is a press fit (stress round it) or loose.
-  final bool tight;
-
-  @override
-  bool operator ==(Object other) =>
-      other is MouldPin &&
-      other.center == center &&
-      other.radius == radius &&
-      other.tight == tight;
-
-  @override
-  int get hashCode => Object.hash(center, radius, tight);
-}
-
 /// How the material shows in a theme: the field, the plastic's orders, the
 /// moulding stress, the device's pixels.
 @immutable
@@ -193,7 +167,6 @@ class Mould {
     this.annealed = false,
     this.grooves = const <double>[],
     this.slot,
-    this.pins = const <MouldPin>[],
     this.notch = false,
     this.print,
     this.loads = const <PolariscopeLoad>[],
@@ -254,9 +227,6 @@ class Mould {
   /// A slot through the part: the capsule inside this rect (a slider's).
   final Rect? slot;
 
-  /// Pins pressed into the part (two at most).
-  final List<MouldPin> pins;
-
   /// An error notch on the starting edge.
   final bool notch;
 
@@ -287,7 +257,6 @@ class Mould {
       other.annealed == annealed &&
       listEquals(other.grooves, grooves) &&
       other.slot == slot &&
-      listEquals(other.pins, pins) &&
       other.notch == notch &&
       other.print == print &&
       listEquals(other.loads, loads) &&
@@ -310,7 +279,6 @@ class Mould {
     annealed,
     Object.hashAll(grooves),
     slot,
-    Object.hashAll(pins),
     notch,
     print,
     Object.hashAll(loads),
@@ -325,7 +293,6 @@ const double _kEdge = 0.25;
 const double _kSkin = 2.1;
 
 const double _kCorner = 0.72;
-const double _kPin = 0.42;
 const double _kGroove = 0.12;
 const double _kNotch = 0.7;
 
@@ -754,50 +721,67 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     // uJig
     final box = s?.focusBox;
     if (focus > 0 && box != null) {
-      u[24] = box.center.dx - gw / 2;
-      u[25] = box.center.dy - gh / 2;
-      u[26] = math.max(4, box.width / 2);
-      u[27] = math.max(4, math.min(gh / 2, box.height / 2));
-    }
-    // uHole0, uHole1
-    for (var i = 0; i < math.min(2, m.pins.length); i++) {
-      final p = m.pins[i];
-      u[28 + i * 4] = p.center.dx;
-      u[29 + i * 4] = p.center.dy;
-      u[30 + i * 4] = p.radius + 0.5;
-      u[31 + i * 4] = p.tight ? _kPin : 0;
+      // A plain item that reaches the part's edge is a slice of it (a
+      // group's key, a split button's half): its tint runs out past that
+      // edge, its corners outside the part: the part's own outline rounds
+      // it there, and it cuts square at its neighbours. A print's band keeps
+      // its rounded box.
+      const e = 0.5;
+      final slice =
+          u[21] >= 0 &&
+          (box.left <= e ||
+              box.top <= e ||
+              box.right >= gw - e ||
+              box.bottom >= gh - e);
+      if (slice) {
+        final j = Rect.fromLTRB(
+          box.left <= e ? -gw : box.left,
+          box.top <= e ? -gh : box.top,
+          box.right >= gw - e ? 2 * gw : box.right,
+          box.bottom >= gh - e ? 2 * gh : box.bottom,
+        );
+        u[24] = j.center.dx - gw / 2;
+        u[25] = j.center.dy - gh / 2;
+        u[26] = math.max(4, j.width / 2);
+        u[27] = math.max(4, j.height / 2);
+      } else {
+        u[24] = box.center.dx - gw / 2;
+        u[25] = box.center.dy - gh / 2;
+        u[26] = math.max(4, box.width / 2);
+        u[27] = math.max(4, math.min(gh / 2, box.height / 2));
+      }
     }
     // uSlot
     final slot = m.slot;
     if (slot != null) {
       final hw = slot.height / 2;
-      u[36] = slot.left + hw;
-      u[37] = slot.right - hw;
-      u[38] = slot.center.dy;
-      u[39] = hw;
+      u[28] = slot.left + hw;
+      u[29] = slot.right - hw;
+      u[30] = slot.center.dy;
+      u[31] = hw;
     }
     // uGroove
     for (var i = 0; i < 4; i++) {
-      u[40 + i] = i < m.grooves.length ? m.grooves[i] * gw : -1;
+      u[32 + i] = i < m.grooves.length ? m.grooves[i] * gw : -1;
     }
     // uGrooveP
-    u[44] = _kGroove;
-    u[45] = 7;
-    u[46] = 1.3;
-    u[47] = 0;
+    u[36] = _kGroove;
+    u[37] = 7;
+    u[38] = 1.3;
+    u[39] = 0;
     // uNotch
     if (m.notch && m.shape != MouldShape.ring) {
-      u[48] = rtl ? gw : 0;
-      u[49] = gh / 2;
+      u[40] = rtl ? gw : 0;
+      u[41] = gh / 2;
       // Small enough that its root and the field round it (6 px past the
       // root) end clear of a field's text, 14 px in.
-      u[50] = (gh * 0.3).clamp(4.0, 5.0);
+      u[42] = (gh * 0.3).clamp(4.0, 5.0);
       // A small part (a check box) is mostly notch: fewer orders keep it
       // calm while it still reads as cut.
       final small = (math.min(gw, gh) / 36).clamp(0.6, 1.0);
-      u[51] = k > 0 ? math.max(_kNotch, 1.0 / math.max(k, 0.01)) * small : 0;
+      u[43] = k > 0 ? math.max(_kNotch, 1.0 / math.max(k, 0.01)) * small : 0;
     }
-    // uTicks: none (52..55)
+    // uTicks: none (44..47)
     // Loads: own (with their edges) first, then carried ones.
     final own = <PolariscopeLoad>[...?s?.loads, ...m.loads]
       ..sort((a, b) => b.force.compareTo(a.force));
@@ -808,7 +792,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       for (final l in all.skip(own.length).take(4 - ownCount)) (l, false),
     ];
     for (var i = 0; i < 4; i++) {
-      final b = 56 + i * 4;
+      final b = 48 + i * 4;
       if (i >= loads.length || m.annealed) {
         u[b + 3] = 1;
         continue;
@@ -823,17 +807,17 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       if (mine && m.shape == MouldShape.part && l.tip) {
         // A fingertip is no edge load: its rings close against the outline,
         // fading only in the last third of a core.
-        u[72 + i * 4] = 0;
-        u[73 + i * 4] = 0;
-        u[74 + i * 4] = 0;
-        u[75 + i * 4] = 0;
-        u[88 + i] = l.core / 3;
+        u[64 + i * 4] = 0;
+        u[65 + i * 4] = 0;
+        u[66 + i * 4] = 0;
+        u[67 + i * 4] = 0;
+        u[80 + i] = l.core / 3;
       } else if (mine && m.shape == MouldShape.part) {
         final e = _edgeLoad(p, l.core, gw, gh);
-        u[72 + i * 4] = e.$1;
-        u[73 + i * 4] = e.$2;
-        u[74 + i * 4] = e.$3;
-        u[75 + i * 4] = e.$4;
+        u[64 + i * 4] = e.$1;
+        u[65 + i * 4] = e.$2;
+        u[66 + i * 4] = e.$3;
+        u[67 + i * 4] = e.$4;
         var band = _edgeBand(p, l.core, gw, gh, radius, e.$3);
         // By day the light field shows a soft load's first order faintly. A
         // small round piece (a calendar's day, a page dot, an icon key) is
@@ -845,30 +829,30 @@ class RenderPolariscopeSurface extends RenderProxyBox {
             gw / 2 < 1.5 * l.core) {
           band = math.min(band, math.max(_depth(p, gw, gh, radius), 3));
         }
-        u[88 + i] = band;
+        u[80 + i] = band;
       }
     }
     // uPrint, uPrintC
     final ink = m.print;
     if (ink != null && m.shape == MouldShape.part) {
-      u[92] = gw / 2;
-      u[93] = gh / 2;
+      u[84] = gw / 2;
+      u[85] = gh / 2;
       // Focused, the ink pulls back: the tint shows round it, never under it.
       final pull = kTintPull * focus;
-      u[94] = math.max(0.5, gw / 2 - ink.inset - pull);
-      u[95] = math.max(0.5, gh / 2 - ink.inset - pull);
-      u[96] = ink.color.r;
-      u[97] = ink.color.g;
-      u[98] = ink.color.b;
-      u[99] = concentric(radius, ink.inset + pull);
+      u[86] = math.max(0.5, gw / 2 - ink.inset - pull);
+      u[87] = math.max(0.5, gh / 2 - ink.inset - pull);
+      u[88] = ink.color.r;
+      u[89] = ink.color.g;
+      u[90] = ink.color.b;
+      u[91] = concentric(radius, ink.inset + pull);
       // uPrintR: whether its ink keeps its hue: a danger ink, and a print in
       // a dyed key ink, do.
       final dyedInk = o.dye != null && ink.color == o.key;
-      u[102] = ink.keepsHue || dyedInk ? 1 : 0;
+      u[94] = ink.keepsHue || dyedInk ? 1 : 0;
     }
     final dye = o.dye;
     if (dye != null && (m.dyed || focus > 0)) {
-      u[103] = _packDye(dye, body: m.dyed && !m.annealed);
+      u[95] = _packDye(dye, body: m.dyed && !m.annealed);
     }
   }
 
