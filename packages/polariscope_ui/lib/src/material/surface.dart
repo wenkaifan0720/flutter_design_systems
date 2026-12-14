@@ -316,8 +316,8 @@ const double _kEdge = 0.25;
 /// The hairline rim's width, the first hover cue's.
 const double _kHairline = 1.1;
 
-/// TEMPORARY, for the user's pick (12-13): the hover cue's style, 1 a
-/// hairline rim, 2 the resting rim lifted. The unpicked one goes.
+/// TEMPORARY, for the user's pick (12-13): the hover cue's style, 1 a fine
+/// rim of moulding stress, 2 the clear edge alone. The unpicked one goes.
 int debugPolariscopeHoverCue = 1;
 const double _kSkin = 2.1;
 
@@ -710,17 +710,17 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     u[12] = g.r;
     u[13] = g.g;
     u[14] = g.b;
-    // A mouse resting on a key or an item: its moulding shows a cue, a
-    // hairline rim (1) or its resting rim lifted (2); a clear item takes it
-    // from nothing.
+    // A mouse resting on a key or an item: a quiet cue, no interference
+    // colour. (1) a fine rim of moulding stress at its outline, a hairline in
+    // the first order; (2) no stress, its clear edge catching the light. A
+    // clear item takes either from nothing.
     final c = _cue;
     final hair = debugPolariscopeHoverCue == 1;
     final residual = m.clear
-        ? c * (hair ? _kPrintRim : 1)
-        : m.residual * (1 + c * (hair ? 0.3 : 0.5));
-    u[15] =
-        o.silhouette *
-        (m.annealed ? 0.7 : (m.clear ? c : (m.residual > 0 ? 1 : 0)));
+        ? (hair ? c * _kPrintRim : 0.0)
+        : m.residual * (1 + (hair ? 0.3 * c : 0));
+    final edge = m.clear ? c : (m.residual > 0 ? 1 + (hair ? 0 : 0.8 * c) : 0);
+    u[15] = o.silhouette * (m.annealed ? 0.7 : edge);
     // uEdge
     final mn = math.min(gw, gh);
     final thin = m.plate ? 0.7 : 0.6 + 0.4 * ((mn - 20) / 20).clamp(0.0, 1.0);
