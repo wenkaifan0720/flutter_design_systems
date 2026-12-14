@@ -414,12 +414,14 @@ void main() {
   vec3 g = pow(uGround.rgb, vec3(2.2));
   vec3 col = uOpt.y < 0.5 ? 1.0 - (1.0 - g) * (1.0 - df) : g * (1.0 - df);
   if (uPrintR.w > 0.0) {
-    // Moulded of dyed resin: its fringes come through the dye; by night a
-    // faint body of it, by day the lamp's light through it.
+    // Moulded of dyed resin: all light through it passes the dye, so its
+    // fringes come in the dye's own colours, never a light it stops. By
+    // night a faint body of it; by day the lamp's light through it, the
+    // body in the dye's colour.
     vec3 T = dyeOf(uPrintR.w);
     col = uOpt.y < 0.5
         ? 1.0 - (1.0 - g) * (1.0 - df * T) + T * 0.05
-        : g * mix(vec3(1.0), T, 0.4) * (1.0 - df);
+        : g * T * (1.0 - df);
   }
   // The moulded edge refracts a thin line in both fields, inside the outline.
   float sil = plastic * (1.0 - smoothstep(0.0, tau + 0.3, max(cut ? d : -d, 0.0))) * uGround.a;

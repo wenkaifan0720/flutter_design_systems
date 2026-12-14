@@ -704,7 +704,13 @@ class PolariscopeLink extends StatelessWidget {
         color: ink,
         fontVariations: const [FontVariation.weight(540)],
         decoration: TextDecoration.underline,
-        decorationColor: off ? c.inkFaint : (hovered ? c.ink : c.inkSoft),
+        // With an accent, the underline is printed in its ink; the words
+        // keep the page's, for their contrast.
+        decorationColor: off
+            ? c.inkFaint
+            : !theme.dye.isClear
+            ? c.key
+            : (hovered ? c.ink : c.inkSoft),
         decorationThickness: hovered ? 2 : 1.4,
       );
       return Moulding(

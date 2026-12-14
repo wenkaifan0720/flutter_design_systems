@@ -331,6 +331,8 @@ class _RadioState<T> extends State<PolariscopeRadio<T>> {
               radius: d / 2,
               annealed: off,
               pins: [if (on) const MouldPin(Offset(d / 2, d / 2), 4.5)],
+              // Chosen, it is moulded of the accent's dyed resin.
+              dyed: on,
             ),
             pressed: pressedIn(states),
             hovered: hoveredIn(states),
@@ -429,6 +431,8 @@ class PolariscopeSwitch extends StatelessWidget {
                   radius: h / 2,
                   annealed: off,
                   pins: [MouldPin(pin, r, tight: t > 0.5)],
+                  // On, it is moulded of the accent's dyed resin.
+                  dyed: t > 0.5,
                 ),
                 pressed: pressedIn(states),
                 hovered: hoveredIn(states),

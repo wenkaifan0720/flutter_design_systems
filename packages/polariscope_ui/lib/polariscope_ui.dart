@@ -60,7 +60,7 @@ export 'src/parts/pickers.dart';
 export 'src/parts/slider.dart';
 export 'src/parts/toast.dart';
 export 'src/theme/colors.dart';
-export 'src/theme/dye.dart' show PolariscopeDye, PolariscopeRowSelection;
+export 'src/theme/dye.dart' show PolariscopeDye;
 export 'src/theme/effects.dart';
 export 'src/theme/fonts.dart';
 export 'src/theme/theme.dart';

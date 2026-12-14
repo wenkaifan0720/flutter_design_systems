@@ -161,8 +161,8 @@ class PolariscopeShapes with Diagnosticable {
 }
 
 /// Polariscope's theme: its [colors], [textTheme], [shapes], how strongly the
-/// material shows ([effects]), the accent [dye], how a selected row shows
-/// ([rowSelection]) and the glyphs ui_core's parts draw ([glyphs]).
+/// material shows ([effects]), the accent [dye] and the glyphs ui_core's
+/// parts draw ([glyphs]).
 ///
 /// ```dart
 /// PolariscopeApp(
@@ -182,7 +182,6 @@ class PolariscopeThemeData with Diagnosticable {
     this.shapes = const PolariscopeShapes(),
     this.effects = PolariscopeEffects.standard,
     this.dye = PolariscopeDye.clear,
-    this.rowSelection = PolariscopeRowSelection.solid,
     RawGlyphs? glyphs,
   }) : colors = colors ?? const PolariscopeColors.night(),
        textTheme =
@@ -195,12 +194,10 @@ class PolariscopeThemeData with Diagnosticable {
   factory PolariscopeThemeData.night({
     PolariscopeEffects effects = PolariscopeEffects.standard,
     PolariscopeDye dye = PolariscopeDye.clear,
-    PolariscopeRowSelection rowSelection = PolariscopeRowSelection.solid,
   }) => PolariscopeThemeData(
     colors: _dyed(const PolariscopeColors.night(), dye),
     effects: effects,
     dye: dye,
-    rowSelection: rowSelection,
   );
 
   /// The light field: white plastic coloured by its stress; with a [dye], its
@@ -208,12 +205,10 @@ class PolariscopeThemeData with Diagnosticable {
   factory PolariscopeThemeData.day({
     PolariscopeEffects effects = PolariscopeEffects.standard,
     PolariscopeDye dye = PolariscopeDye.clear,
-    PolariscopeRowSelection rowSelection = PolariscopeRowSelection.solid,
   }) => PolariscopeThemeData(
     colors: _dyed(const PolariscopeColors.day(), dye),
     effects: effects,
     dye: dye,
-    rowSelection: rowSelection,
   );
 
   /// A theme from a few colours, as [PolariscopeColors.from] makes them. With
@@ -228,7 +223,6 @@ class PolariscopeThemeData with Diagnosticable {
     Color? danger,
     PolariscopeEffects effects = PolariscopeEffects.standard,
     PolariscopeDye dye = PolariscopeDye.clear,
-    PolariscopeRowSelection rowSelection = PolariscopeRowSelection.solid,
   }) {
     final dyed = key == null ? dye.inkFor(brightness) : null;
     return PolariscopeThemeData(
@@ -243,7 +237,6 @@ class PolariscopeThemeData with Diagnosticable {
       ),
       effects: effects,
       dye: dye,
-      rowSelection: rowSelection,
     );
   }
 
@@ -274,9 +267,6 @@ class PolariscopeThemeData with Diagnosticable {
   /// The accent dyed into the plastic; [PolariscopeDye.clear] for none.
   final PolariscopeDye dye;
 
-  /// How a selected row of a list shows.
-  final PolariscopeRowSelection rowSelection;
-
   /// The glyphs ui_core's parts draw.
   final RawGlyphs glyphs;
 
@@ -291,7 +281,6 @@ class PolariscopeThemeData with Diagnosticable {
     PolariscopeShapes? shapes,
     PolariscopeEffects? effects,
     PolariscopeDye? dye,
-    PolariscopeRowSelection? rowSelection,
     RawGlyphs? glyphs,
   }) {
     final palette =
@@ -307,7 +296,6 @@ class PolariscopeThemeData with Diagnosticable {
       shapes: shapes ?? this.shapes,
       effects: effects ?? this.effects,
       dye: dye ?? this.dye,
-      rowSelection: rowSelection ?? this.rowSelection,
       glyphs: glyphs ?? this.glyphs,
     );
   }
@@ -320,19 +308,11 @@ class PolariscopeThemeData with Diagnosticable {
       other.shapes == shapes &&
       other.effects == effects &&
       other.dye == dye &&
-      other.rowSelection == rowSelection &&
       other.glyphs == glyphs;
 
   @override
-  int get hashCode => Object.hash(
-    colors,
-    textTheme,
-    shapes,
-    effects,
-    dye,
-    rowSelection,
-    glyphs,
-  );
+  int get hashCode =>
+      Object.hash(colors, textTheme, shapes, effects, dye, glyphs);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -340,10 +320,7 @@ class PolariscopeThemeData with Diagnosticable {
     properties
       ..add(DiagnosticsProperty<PolariscopeColors>('colors', colors))
       ..add(DiagnosticsProperty<PolariscopeEffects>('effects', effects))
-      ..add(DiagnosticsProperty<PolariscopeDye>('dye', dye))
-      ..add(
-        EnumProperty<PolariscopeRowSelection>('rowSelection', rowSelection),
-      );
+      ..add(DiagnosticsProperty<PolariscopeDye>('dye', dye));
   }
 }
 

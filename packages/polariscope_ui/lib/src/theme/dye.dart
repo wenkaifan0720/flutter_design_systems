@@ -10,10 +10,11 @@ import 'package:flutter/widgets.dart';
 /// the states that carry meaning: the ink of primary actions and selections
 /// (derived from the dye by night and by day, its words held at 4.5:1 or
 /// better), a switch that is on and a chosen radio (moulded of the dyed
-/// resin), the focus glow (seen through the dye), links and a chart's first
-/// series. On a dyed face the fringes show as bands deeper or paler in the
-/// dye's own colour, never another hue. Neutral parts stay clear, and danger
-/// keeps its red.
+/// resin), the focus glow (seen through the dye), a link's underline and a
+/// chart's first series. All light through dyed resin passes the dye, so a
+/// press's fringes come in the dye's own colours, never a light it stops.
+/// Neutral parts stay clear, a selected row stays printed solid in the key
+/// ink, and danger keeps its red.
 ///
 /// [amber] and [blue] are ready; any colour makes one:
 ///
@@ -103,18 +104,6 @@ class PolariscopeDye with Diagnosticable {
     super.debugFillProperties(properties);
     properties.add(ColorProperty('color', color, defaultValue: null));
   }
-}
-
-/// How a selected row of a list shows.
-///
-/// {@category Theme}
-enum PolariscopeRowSelection {
-  /// The whole row printed in the key ink, its words on it.
-  solid,
-
-  /// Only a short bar of the key ink at the row's starting edge; the row
-  /// stays clear and its words keep the plastic's ink.
-  edge,
 }
 
 /// The hue of [c] in degrees, and whether it has one (enough chroma).

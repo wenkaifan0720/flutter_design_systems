@@ -59,6 +59,13 @@ class _GalleryState extends State<Gallery> {
     _ => PolariscopeEffects.standard,
   };
   late bool _big = _query.split('&').contains('big');
+
+  // `accent=amber` or `accent=blue` in the query dyes the plastic.
+  late PolariscopeDye _dye = switch (_query.split('&')) {
+    final q when q.contains('accent=amber') => PolariscopeDye.amber,
+    final q when q.contains('accent=blue') => PolariscopeDye.blue,
+    _ => PolariscopeDye.clear,
+  };
   late bool _rtl = _query.split('&').contains('rtl');
 
   static const _sheets = {
@@ -118,6 +125,22 @@ class _GalleryState extends State<Gallery> {
           value: _effects,
           onChanged: (v) => setState(() => _effects = v),
         ),
+        PolariscopeSegmented<PolariscopeDye>(
+          semanticLabel: 'Accent',
+          options: const [
+            PolariscopeToggleOption(
+              value: PolariscopeDye.clear,
+              label: 'Clear',
+            ),
+            PolariscopeToggleOption(
+              value: PolariscopeDye.amber,
+              label: 'Amber',
+            ),
+            PolariscopeToggleOption(value: PolariscopeDye.blue, label: 'Blue'),
+          ],
+          value: _dye,
+          onChanged: (v) => setState(() => _dye = v),
+        ),
         PolariscopeSwitch(
           label: const Text('Night'),
           value: _brightness == Brightness.dark,
@@ -143,6 +166,8 @@ class _GalleryState extends State<Gallery> {
   Widget build(BuildContext context) => PolariscopeApp(
     title: 'Polariscope',
     brightness: _brightness,
+    theme: PolariscopeThemeData.day(dye: _dye),
+    darkTheme: PolariscopeThemeData.night(dye: _dye),
     effects: _effects,
     debugShowCheckedModeBanner: false,
     // `rtl`, `big` (200% text) and `still` (Reduce Motion) in the query
