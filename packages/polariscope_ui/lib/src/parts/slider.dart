@@ -65,22 +65,77 @@ class PolariscopeSlider extends StatelessWidget {
   final bool autofocus;
 
   @override
-  Widget build(BuildContext context) => RawSlider(
-    value: value,
-    onChanged: onChanged,
-    min: min,
-    max: max,
-    divisions: divisions,
-    onChangeStart: onChangeStart,
-    onChangeEnd: onChangeEnd,
-    semanticLabel: semanticLabel,
-    semanticFormatterCallback: semanticFormatterCallback,
-    focusNode: focusNode,
-    autofocus: autofocus,
-    thumbSize: const Size(32, 32),
-    trackBuilder: (context, details) => _Track(details),
-  );
+  Widget build(BuildContext context) => _Slider(this);
 }
+
+// The plastic holds the whole slider, its knob too: a press or a drag on
+// the knob loads the plastic under it, and the load follows the pointer.
+class _Slider extends StatefulWidget {
+  const _Slider(this.slider);
+
+  final PolariscopeSlider slider;
+
+  @override
+  State<_Slider> createState() => _SliderState();
+}
+
+class _SliderState extends State<_Slider> {
+  final WidgetStatesController _states = WidgetStatesController();
+
+  @override
+  void dispose() {
+    _states.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.slider;
+    final c = PolariscopeTheme.of(context).colors;
+    final off = s.onChanged == null;
+    const h = 32.0;
+    return LayoutBuilder(
+      builder: (context, box) {
+        // RawSlider's own length when its width is unbounded.
+        final w = box.maxWidth.isFinite ? box.maxWidth : 144.0;
+        return ValueListenableBuilder<Set<WidgetState>>(
+          valueListenable: _states,
+          builder: (context, states, slider) => Moulding(
+            mould: Mould(
+              ground: off ? c.annealed : groundOf(context),
+              radius: h / 2,
+              annealed: off,
+              slot: _slot(w, h),
+            ),
+            focused: states.contains(WidgetState.focused),
+            enabled: !off,
+            core: 11,
+            child: slider,
+          ),
+          child: RawSlider(
+            value: s.value,
+            onChanged: s.onChanged,
+            min: s.min,
+            max: s.max,
+            divisions: s.divisions,
+            onChangeStart: s.onChangeStart,
+            onChangeEnd: s.onChangeEnd,
+            semanticLabel: s.semanticLabel,
+            semanticFormatterCallback: s.semanticFormatterCallback,
+            focusNode: s.focusNode,
+            autofocus: s.autofocus,
+            statesController: _states,
+            thumbSize: const Size(h, h),
+            trackBuilder: (context, details) => _Track(details),
+          ),
+        );
+      },
+    );
+  }
+}
+
+Rect _slot(double w, double h) =>
+    Rect.fromLTRB(12, h / 2 - 2, w - 12, h / 2 + 2);
 
 class _Track extends StatelessWidget {
   const _Track(this.details);
@@ -100,35 +155,22 @@ class _Track extends StatelessWidget {
         final inset = details.inset;
         final along = inset + (w - 2 * inset) * details.fraction;
         final x = rtl ? w - along : along;
-        final slot = Rect.fromLTRB(12, h / 2 - 2, w - 12, h / 2 + 2);
-        final pin = Offset(x, h / 2);
         return SizedBox(
           width: w,
           height: h,
-          child: Moulding(
-            mould: Mould(
-              ground: off ? c.annealed : groundOf(context),
-              radius: h / 2,
-              annealed: off,
-              slot: slot,
-            ),
-            focused: details.states.contains(WidgetState.focused),
-            enabled: !off,
-            core: 11,
-            child: CustomPaint(
-              painter: _TrackPainter(
-                slot: slot,
-                pin: pin,
-                rtl: rtl,
-                fill: off ? c.annealedInk : c.key,
-                // By day the light field alone leaves the slot too
-                // faint: it is printed in soft ink.
-                groove: off
-                    ? c.annealed
-                    : c.isDay
-                    ? c.inkSoft.withValues(alpha: 0.7)
-                    : c.rule,
-              ),
+          child: CustomPaint(
+            painter: _TrackPainter(
+              slot: _slot(w, h),
+              pin: Offset(x, h / 2),
+              rtl: rtl,
+              fill: off ? c.annealedInk : c.key,
+              // By day the light field alone leaves the slot too faint: it
+              // is printed in soft ink.
+              groove: off
+                  ? c.annealed
+                  : c.isDay
+                  ? c.inkSoft.withValues(alpha: 0.7)
+                  : c.rule,
             ),
           ),
         );

@@ -71,6 +71,7 @@ class Moulding extends StatefulWidget {
     this.core,
     this.followsPointer = false,
     this.inset = 0,
+    this.insets,
     this.inside,
     this.hovered = false,
     this.hoverAt,
@@ -91,6 +92,11 @@ class Moulding extends StatefulWidget {
   /// over the whole box: an item in a part, its face over it ([child]) and
   /// round it.
   final double inset;
+
+  /// How far inside its box the plastic keeps on each side, where the sides
+  /// differ (a wheel's lens across the middle of its drum), while the
+  /// pointer is heard over the whole box. [inset] on every side when null.
+  final EdgeInsets? insets;
 
   /// What is printed on the plastic itself, inside [inset] (a selection's
   /// print), under [child].
@@ -396,18 +402,28 @@ class _MouldingState extends State<Moulding>
     super.dispose();
   }
 
+  EdgeInsets get _insets => widget.insets ?? EdgeInsets.all(widget.inset);
+
   Size get _size {
     final s = (context.findRenderObject() as RenderBox?)?.size ?? Size.zero;
+    final i = _insets;
     return Size(
-      math.max(0, s.width - 2 * widget.inset),
-      math.max(0, s.height - 2 * widget.inset),
+      math.max(0, s.width - i.horizontal),
+      math.max(0, s.height - i.vertical),
     );
   }
 
   Offset get _centre => _size.center(Offset.zero);
 
-  /// A point in the box, in the plastic's own coordinates.
-  Offset _local(Offset inBox) => inBox - Offset(widget.inset, widget.inset);
+  /// A pointer's place in the box, in the plastic's own coordinates, kept to
+  /// the plastic: a drag that leaves the part sideways (off a slider's
+  /// track, a wheel's drum past its lens) keeps its load on the plastic
+  /// nearest the pointer.
+  Offset _local(Offset inBox) {
+    final s = _size;
+    final p = inBox - _insets.topLeft;
+    return Offset(p.dx.clamp(0.0, s.width), p.dy.clamp(0.0, s.height));
+  }
 
   double get _core {
     final given = widget.core;
@@ -581,7 +597,8 @@ class _MouldingState extends State<Moulding>
     }
 
     final child = scoped(widget.child, relieve: widget.relieve);
-    final apart = widget.inset > 0 || widget.inside != null;
+    final apart =
+        widget.inset > 0 || widget.insets != null || widget.inside != null;
     final inside = apart ? scoped(widget.inside, relieve: false) : child;
     Widget body = PolariscopeSurface(
       mould: widget.mould,
@@ -594,7 +611,7 @@ class _MouldingState extends State<Moulding>
         alignment: Alignment.center,
         children: [
           Positioned.fill(
-            child: Padding(padding: EdgeInsets.all(widget.inset), child: body),
+            child: Padding(padding: _insets, child: body),
           ),
           ?child,
         ],
