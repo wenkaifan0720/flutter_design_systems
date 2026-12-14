@@ -1,8 +1,8 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
-import '../material/item.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
@@ -250,6 +250,14 @@ class _RadioState<T> extends State<PolariscopeRadio<T>> {
 
   FocusNode get _node => widget.focusNode ?? (_own ??= FocusNode());
 
+  // Whether a mouse rests on the radio or its label: its control does not
+  // report it.
+  bool _heard = false;
+
+  void _hear(bool heard) {
+    if (mounted && heard != _heard) setState(() => _heard = heard);
+  }
+
   @override
   void dispose() {
     _own?.dispose();
@@ -290,15 +298,17 @@ class _RadioState<T> extends State<PolariscopeRadio<T>> {
         groupRegistry: group,
         enabled: widget.enabled ?? true,
         builder: (context, radio) {
-          Widget face = MouseOver(
-            builder: (context, over) => Listener(
+          Widget face = MouseRegion(
+            onEnter: (e) => _hear(e.kind == PointerDeviceKind.mouse),
+            onExit: (_) => _hear(false),
+            child: Listener(
               // Hit all over, between the key and its label too: the radio
               // takes a press only where its face is hit.
               behavior: HitTestBehavior.opaque,
               child: _face(context, {
                 ...radio.states,
                 if (radio.downPosition != null) WidgetState.pressed,
-                if (over) WidgetState.hovered,
+                if (_heard) WidgetState.hovered,
               }, radio.value ?? false),
             ),
           );

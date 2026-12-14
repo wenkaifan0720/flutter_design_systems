@@ -45,8 +45,8 @@ class _RowGround extends StatelessWidget {
     radius: 8,
     inset: isKey ? 0 : 1,
     // A heading's key is smaller than its cell: the mouse anywhere in the
-    // cell shows its cue.
-    hovered: isKey ? hoveredIn(states) : null,
+    // cell loads it.
+    hovered: isKey && hoveredIn(states),
     child: child,
   );
 }
@@ -647,14 +647,9 @@ class _PageDotsState extends State<PolariscopePageDots>
                           semanticSelected: i == widget.page,
                           builder: (context, states, _) {
                             reportKey(i, states);
-                            return ItemCue(
-                              hovered: hoveredIn(states),
-                              radius: _h / 2,
-                              inset: 2,
-                              child: _DotFace(
-                                current: i == widget.page,
-                                color: i == widget.page ? c.key : c.inkFaint,
-                              ),
+                            return _DotFace(
+                              current: i == widget.page,
+                              color: i == widget.page ? c.key : c.inkFaint,
                             );
                           },
                         ),
@@ -870,7 +865,6 @@ class PolariscopeIconButtonSmall extends StatelessWidget {
         child: Moulding(
           mould: Mould(ground: groundOf(context), radius: 18, residual: 0.5),
           pressed: pressedIn(states),
-          hovered: hoveredIn(states),
           focused: focusedIn(states),
           enabled: !off,
           core: 8,
@@ -1137,7 +1131,6 @@ class PolariscopeSwipeActions extends StatelessWidget {
                   : null,
             ),
             pressed: pressedIn(details.states) || details.armed,
-            hovered: hoveredIn(details.states),
             focused: focusedIn(details.states),
             relieve: false,
             child: Center(child: face),

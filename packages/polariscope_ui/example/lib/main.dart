@@ -1,9 +1,5 @@
 import 'package:flutter/scheduler.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
-// TEMPORARY, for the pick of the hover cue's style (`cue=2` in the query).
-// ignore: implementation_imports
-import 'package:polariscope_ui/src/material/surface.dart'
-    show debugPolariscopeCueStyle;
 
 import 'sheets/charts.dart';
 import 'sheets/feedback.dart';
@@ -17,10 +13,7 @@ import 'sheets/parts.dart';
 import 'sheets/pickers.dart';
 import 'stint/today.dart';
 
-void main() {
-  debugPolariscopeCueStyle = Uri.base.fragment.contains('cue=2') ? 2 : 1;
-  runApp(const Gallery());
-}
+void main() => runApp(const Gallery());
 
 /// The gallery: `#/parts?night` style links choose the sheet and field.
 class Gallery extends StatefulWidget {

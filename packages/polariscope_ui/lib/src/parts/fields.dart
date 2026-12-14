@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
-import '../material/item.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
@@ -786,19 +785,16 @@ class PolariscopeRating extends StatelessWidget {
           if (readOnly) return row;
           // A rating that can change is a strip of plastic the stars are
           // printed on: it takes the press and the focus.
-          return MouseOver(
-            builder: (context, hovered) => Moulding(
-              mould: Mould(
-                ground: onChanged == null ? c.annealed : groundOf(context),
-                radius: size / 2 + 6,
-                residual: 0.5,
-                annealed: onChanged == null,
-              ),
-              focused: focused,
-              enabled: enabled,
-              hovered: hovered,
-              child: Padding(padding: const EdgeInsets.all(6), child: row),
+          return Moulding(
+            mould: Mould(
+              ground: onChanged == null ? c.annealed : groundOf(context),
+              radius: size / 2 + 6,
+              residual: 0.5,
+              annealed: onChanged == null,
             ),
+            focused: focused,
+            enabled: enabled,
+            child: Padding(padding: const EdgeInsets.all(6), child: row),
           );
         },
         itemBuilder: (context, item) => Padding(
@@ -1008,14 +1004,7 @@ class _RangeSliderState extends State<PolariscopeRangeSlider>
       thumbSize: const Size(_h, _h),
       thumbBuilder: (context, index, states) {
         reportKey(index, states);
-        return ItemCue(
-          hovered: hoveredIn(states),
-          enabled: !disabledIn(states),
-          circle: true,
-          inset: _h / 2 - 10,
-          ground: groundOf(context),
-          child: const SizedBox.square(dimension: _h),
-        );
+        return const SizedBox.square(dimension: _h);
       },
       trackBuilder: (context, track) => LayoutBuilder(
         builder: (context, box) {
@@ -1047,6 +1036,14 @@ class _RangeSliderState extends State<PolariscopeRangeSlider>
                   pins: [MouldPin(a, 10), MouldPin(b, 10)],
                 ),
                 pressed: pressed != null,
+                // A thumb lies over the track: the one a mouse rests on
+                // loads the track at its pin.
+                hovered: hoveredKey != null,
+                hoverAt: switch (hoveredKey) {
+                  0 => a,
+                  1 => b,
+                  _ => null,
+                },
                 focused: focus != null,
                 focusBox: at == null
                     ? null

@@ -1,9 +1,8 @@
-// Only a press loads the plastic, and it reads as fringes, never a smudge:
-// measured off the pixels of a list row under the mouse, by night and by day.
-// Resting, the mouse shows no fringes at all. Pressed, along a ray out from
-// the pointer the light must rise and fall (bands of interference colour),
-// and the field must end within a few cores of the pointer instead of
-// trailing off as a glow.
+// A press reads as fringes, never a smudge: measured off the pixels of a list
+// row under the mouse, by night and by day. Along a ray out from the pointer
+// the light must rise and fall (bands of interference colour), and the field
+// must end within a few cores of the pointer instead of trailing off as a
+// glow. (A resting mouse's soft load: hover_pixels_test.dart.)
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -111,8 +110,7 @@ Future<_Image> _grab(WidgetTester tester, Rect r) async {
 void main() {
   for (final brightness in Brightness.values) {
     final field = brightness == Brightness.dark ? 'night' : 'day';
-    testWidgets('a row shows fringes under a press, none under a resting '
-        'mouse, by $field', (tester) async {
+    testWidgets('a row shows fringes under a press, by $field', (tester) async {
       expect(await tester.runAsync(PolariscopeMaterial.load), isTrue);
       tester.view
         ..physicalSize = const Size(900, 500)
@@ -155,14 +153,6 @@ void main() {
       for (var i = 0; i < 25; i++) {
         await tester.pump(const Duration(milliseconds: 16));
       }
-      final hover = _profile(await _grab(tester, region), at, 120, ground);
-      expect(
-        (hover.$1, hover.$2),
-        (0, 0.0),
-        reason:
-            '$field hover: fringes under a resting mouse (the light turns '
-            '${hover.$1} times, out to ${hover.$2} px)',
-      );
       await mouse.down(at);
       for (var i = 0; i < 25; i++) {
         await tester.pump(const Duration(milliseconds: 16));
@@ -183,8 +173,8 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('a hover cue lies over its track: the chosen print and a '
-        "press's fringes show through it, by $field", (tester) async {
+    testWidgets("a press's fringes show over a chosen segment's print, by "
+        '$field', (tester) async {
       expect(await tester.runAsync(PolariscopeMaterial.load), isTrue);
       tester.view
         ..physicalSize = const Size(1800, 1000)
@@ -226,14 +216,6 @@ void main() {
       await mouse.moveTo(at);
       for (var i = 0; i < 25; i++) {
         await tester.pump(const Duration(milliseconds: 16));
-      }
-      final hover = await _grab(tester, region);
-      for (final dx in [0.0, 10.0, 20.0, 30.0]) {
-        expect(
-          hover.at(at + Offset(dx, 0)),
-          moreOrLessEquals(rest.at(at + Offset(dx, 0)), epsilon: 0.03),
-          reason: '$field: the cue covers the print $dx px in',
-        );
       }
       await mouse.down(at);
       for (var i = 0; i < 25; i++) {

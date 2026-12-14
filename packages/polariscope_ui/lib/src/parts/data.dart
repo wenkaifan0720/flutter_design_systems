@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
-import '../material/item.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
@@ -303,65 +302,55 @@ class _DisclosureBody extends StatelessWidget {
           final ink = off ? c.inkFaint : c.ink;
           final lead = d.leading;
           final trail = d.trailing;
-          return ItemCue(
-            hovered: hoveredIn(states),
-            enabled: !off,
-            radius: theme.shapes.plate,
-            // Well inside the plate's own rim, as a menu's row keeps inside
-            // its menu: a piece, never a second outline.
-            inset: 6,
-            child: SurfaceRect(
-              active: focusedIn(states),
-              onRect: onFocusRect,
-              child: focusedItemFace(
-                context,
-                focusedIn(states),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 52),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
+          return SurfaceRect(
+            active: focusedIn(states),
+            onRect: onFocusRect,
+            child: focusedItemFace(
+              context,
+              focusedIn(states),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 52),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  child: IconTheme.merge(
+                    data: IconThemeData(
+                      color: off ? c.inkFaint : c.inkSoft,
+                      size: 20,
                     ),
-                    child: IconTheme.merge(
-                      data: IconThemeData(
-                        color: off ? c.inkFaint : c.inkSoft,
-                        size: 20,
-                      ),
-                      child: Row(
-                        children: [
-                          if (lead != null) ...[lead, const Gap(12)],
-                          Expanded(
-                            child: relieved(
-                              d.title,
-                              theme.textTheme.label.copyWith(
-                                color: ink,
-                                fontVariations: const [
-                                  FontVariation.weight(560),
-                                ],
-                              ),
-                              maxLines: 2,
+                    child: Row(
+                      children: [
+                        if (lead != null) ...[lead, const Gap(12)],
+                        Expanded(
+                          child: relieved(
+                            d.title,
+                            theme.textTheme.label.copyWith(
+                              color: ink,
+                              fontVariations: const [FontVariation.weight(560)],
                             ),
+                            maxLines: 2,
                           ),
-                          if (trail != null) ...[
-                            const Gap(12),
-                            relieved(
-                              trail,
-                              theme.textTheme.small.copyWith(color: c.inkSoft),
-                              maxLines: 1,
-                            ),
-                          ],
-                          const Gap(8),
-                          AnimatedBuilder(
-                            animation: details.animation,
-                            builder: (context, glyph) => Transform.rotate(
-                              angle: math.pi * details.animation.value,
-                              child: glyph,
-                            ),
-                            child: theme.glyphs.build(context, RawGlyph.expand),
+                        ),
+                        if (trail != null) ...[
+                          const Gap(12),
+                          relieved(
+                            trail,
+                            theme.textTheme.small.copyWith(color: c.inkSoft),
+                            maxLines: 1,
                           ),
                         ],
-                      ),
+                        const Gap(8),
+                        AnimatedBuilder(
+                          animation: details.animation,
+                          builder: (context, glyph) => Transform.rotate(
+                            angle: math.pi * details.animation.value,
+                            child: glyph,
+                          ),
+                          child: theme.glyphs.build(context, RawGlyph.expand),
+                        ),
+                      ],
                     ),
                   ),
                 ),

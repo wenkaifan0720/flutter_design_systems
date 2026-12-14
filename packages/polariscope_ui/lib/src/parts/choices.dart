@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../material/item.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/selection.dart';
@@ -229,15 +228,10 @@ class _SegmentedState<T> extends State<PolariscopeSegmented<T>> {
                           child: face,
                         );
                       }
-                      return ItemCue(
-                        hovered: hoveredIn(states),
-                        enabled: !off,
-                        radius: radius,
-                        child: SizedBox.expand(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: face,
-                          ),
+                      return SizedBox.expand(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: face,
                         ),
                       );
                     },
@@ -385,12 +379,7 @@ class _TabBarState extends State<PolariscopeTabBar>
                 ),
               );
               if (printed) face = Relief(ground: c.key, child: face);
-              return ItemCue(
-                hovered: hoveredIn(details.states),
-                enabled: tab.enabled,
-                radius: radius,
-                child: face,
-              );
+              return face;
             },
           ),
         ),
@@ -597,12 +586,7 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
                                       child: face,
                                     );
                                   }
-                                  return ItemCue(
-                                    hovered: hoveredIn(states),
-                                    radius: radius - pad,
-                                    inset: 0,
-                                    child: SizedBox.expand(child: face),
-                                  );
+                                  return SizedBox.expand(child: face);
                                 },
                               ),
                             ),
@@ -718,7 +702,6 @@ class PolariscopeChip extends StatelessWidget {
               annealed: off,
             ),
             pressed: pressedIn(states),
-            hovered: hoveredIn(states),
             focused: focusedIn(states),
             enabled: !off,
             child: on && !off ? PrintedFace(radius: 16, child: face) : face,

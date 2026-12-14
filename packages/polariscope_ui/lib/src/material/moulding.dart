@@ -22,6 +22,10 @@ const double kPolariscopePlatePress = 1.25;
 /// The core of a fingertip's press on a plate, a key or an item.
 const double kPolariscopeFingertip = 12;
 
+/// A mouse resting on any plastic, key, plate or item, in units of a full
+/// press: a light load at the pointer that follows it.
+const double kPolariscopeHover = 0.15;
+
 /// How the theme above [context] shows the material.
 MouldOptics opticsOf(BuildContext context) {
   final theme = PolariscopeTheme.of(context);
@@ -42,14 +46,18 @@ MouldOptics opticsOf(BuildContext context) {
 /// under it (a button, not also the card it rests on).
 final Map<int, Object> _taken = <int, Object>{};
 
+/// The last mouse movement and the part it loaded: the innermost part under
+/// the mouse hears it first, and the parts it rests on leave it be.
+PointerEvent? _hoverEvent;
+Object? _hoverOwner;
+
 /// A part's plastic: its outline and moulding, loaded where it is touched,
 /// tinted while it shows keyboard focus.
 ///
-/// Only a press or a drag loads it; a mouse resting on it never does. A key
-/// or an item the mouse rests on shows a quiet cue in its moulding instead,
-/// no interference colour ([PolariscopeSurface.cue]); a plate shows none.
-/// Only the innermost part under a press takes it (a button, not also the
-/// card it rests on). [pressed] null: a plate, which a pointer that lands on it
+/// Wherever a mouse rests on plastic it loads it lightly
+/// ([kPolariscopeHover]), and the load follows it; a press or a drag loads it
+/// fully. Only the innermost part under the pointer takes it (a button, not
+/// also the card it rests on). [pressed] null: a plate, which a pointer that lands on it
 /// loads at a fingertip, lighter than a key. Otherwise a key, loaded while
 /// [pressed] is true, where the pointer went down, or at the centre (ui_core's
 /// pressable decides when a touch in a scroll view becomes a press). A
@@ -69,9 +77,20 @@ class Moulding extends StatefulWidget {
     this.followsPointer = false,
     this.inset = 0,
     this.inside,
-    this.hovered,
+    this.hovered = false,
+    this.hoverAt,
     this.child,
   });
+
+  /// Whether the part's control hears a mouse resting where the plastic
+  /// does not (on a checkbox's label beside it, or on a thumb or a drum
+  /// lying over it): the resting load goes to [hoverAt], or the plastic's
+  /// centre. A mouse over the plastic itself loads it where it is.
+  final bool hovered;
+
+  /// Where a mouse the control hears ([hovered]) loads the plastic, in its
+  /// own coordinates: a range slider's hovered thumb. The centre when null.
+  final Offset? hoverAt;
 
   /// How far inside its box the plastic keeps, while the pointer is heard
   /// over the whole box: an item in a part, its face over it ([child]) and
@@ -86,12 +105,6 @@ class Moulding extends StatefulWidget {
   /// lifted off a list and carried): while any pointer is down and moving,
   /// it is pressed where that pointer is.
   final bool followsPointer;
-
-  /// Whether a mouse rests on the part, as the part's control hears it over
-  /// its whole hit area (a checkbox's label, a field's box): the part then
-  /// shows the hover cue, as it does for a mouse over its own box. Null: a
-  /// key or an item shows the cue, a plate none.
-  final bool? hovered;
 
   /// The outline and moulding.
   final Mould mould;
@@ -279,6 +292,7 @@ class _MouldingState extends State<Moulding>
   }
 
   static const Object _key = #key;
+  static const Object _hoverId = #hover;
   static const Object _press = #press;
 
   @override
@@ -326,13 +340,15 @@ class _MouldingState extends State<Moulding>
       if (_stress.holds(_carried)) {
         _stress.move(_carried, at);
       } else {
-        _stress.press(
-          _carried,
-          at,
-          force: kPolariscopePlatePress,
-          core: widget.core ?? kPolariscopeFingertip,
-          tip: true,
-        );
+        _stress
+          ..press(
+            _carried,
+            at,
+            force: kPolariscopePlatePress,
+            core: widget.core ?? kPolariscopeFingertip,
+            tip: true,
+          )
+          ..release(_hoverId);
       }
     } else if (e is PointerUpEvent || e is PointerCancelEvent) {
       _held = null;
@@ -347,6 +363,9 @@ class _MouldingState extends State<Moulding>
       _shown.onFocusChange(widget.focused);
     } else if (widget.focusBox != old.focusBox || widget.typing != old.typing) {
       _stress.setFocus(_showsFocus, box: widget.focusBox);
+    }
+    if (widget.hovered != old.hovered || widget.hoverAt != old.hoverAt) {
+      _syncHeard();
     }
     if (widget.pressed != old.pressed) {
       _syncPress();
@@ -393,13 +412,15 @@ class _MouldingState extends State<Moulding>
   }
 
   void _platePress(Offset at) {
-    _stress.press(
-      _press,
-      at,
-      force: kPolariscopePlatePress,
-      core: widget.core ?? kPolariscopeFingertip,
-      tip: true,
-    );
+    _stress
+      ..press(
+        _press,
+        at,
+        force: kPolariscopePlatePress,
+        core: widget.core ?? kPolariscopeFingertip,
+        tip: true,
+      )
+      ..release(_hoverId);
   }
 
   void _syncPress() {
@@ -416,10 +437,12 @@ class _MouldingState extends State<Moulding>
         core: _down != null ? (widget.core ?? kPolariscopeFingertip) : _core,
         tip: true,
       );
+      _stress.release(_hoverId);
     } else {
       _stress
         ..release(_press)
         ..release(_key);
+      _syncHeard();
     }
   }
 
@@ -463,17 +486,66 @@ class _MouldingState extends State<Moulding>
     if (widget.pressed == null || !widget.pressed!) _stress.release(_press);
   }
 
-  // A mouse resting on the part: no load, a cue.
-  bool _hovered = false;
+  // A resting mouse's load: a little narrower than a press's, and on a
+  // plate no wider than a fingertip's (14).
+  double get _hoverCore =>
+      0.85 *
+      (widget.pressed == null && widget.core == null
+          ? math.min(_core, 14.0)
+          : _core);
 
-  void _onEnter(PointerEnterEvent e) {
-    if (mounted && e.kind == PointerDeviceKind.mouse && !_hovered) {
-      setState(() => _hovered = true);
+  // Whether the mouse is over the plastic itself, which then loads it where
+  // the mouse is.
+  bool _over = false;
+
+  // The control hears the mouse where the plastic does not: the resting load
+  // at [Moulding.hoverAt], or the centre.
+  void _syncHeard() {
+    if (_over || !mounted) return;
+    if (widget.hovered &&
+        widget.enabled &&
+        !_stress.holds(_press) &&
+        !_stress.holds(_key)) {
+      _stress.press(
+        _hoverId,
+        widget.hoverAt ?? _centre,
+        force: kPolariscopeHover,
+        core: _hoverCore,
+      );
+    } else {
+      _stress.release(_hoverId);
     }
   }
 
+  void _onHover(PointerHoverEvent e) {
+    if (!mounted || e.kind != PointerDeviceKind.mouse) return;
+    _over = true;
+    final event = e.original ?? e;
+    if (identical(event, _hoverEvent) && _hoverOwner != _id) {
+      _stress.release(_hoverId);
+      return;
+    }
+    _hoverEvent = event;
+    _hoverOwner = _id;
+    if (!widget.enabled) return;
+    if (_stress.holds(_press) ||
+        _stress.holds(_key) ||
+        _stress.holds(_carried)) {
+      return;
+    }
+    _stress.press(
+      _hoverId,
+      _local(e.localPosition),
+      force: kPolariscopeHover,
+      core: _hoverCore,
+    );
+  }
+
   void _onExit(PointerExitEvent e) {
-    if (mounted && _hovered) setState(() => _hovered = false);
+    if (!mounted) return;
+    _over = false;
+    _stress.release(_hoverId);
+    _syncHeard();
   }
 
   @override
@@ -514,27 +586,10 @@ class _MouldingState extends State<Moulding>
     final child = scoped(widget.child, relieve: widget.relieve);
     final apart = widget.inset > 0 || widget.inside != null;
     final inside = apart ? scoped(widget.inside, relieve: false) : child;
-    // The cue shows on what a pointer works (a key, an item, a part whose
-    // control reports the mouse), not on a plate.
-    final cued =
-        (_hovered || (widget.hovered ?? false)) &&
-        widget.enabled &&
-        !widget.mould.annealed &&
-        (widget.hovered != null ||
-            widget.pressed != null ||
-            widget.mould.clear);
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    Widget body = TweenAnimationBuilder<double>(
-      tween: Tween(end: cued ? 1 : 0),
-      duration: reduce ? Duration.zero : const Duration(milliseconds: 120),
-      curve: Curves.easeOut,
-      builder: (context, cue, inside) => PolariscopeSurface(
-        mould: widget.mould,
-        optics: optics,
-        stress: _stress,
-        cue: cue,
-        child: inside,
-      ),
+    Widget body = PolariscopeSurface(
+      mould: widget.mould,
+      optics: optics,
+      stress: _stress,
       child: inside,
     );
     if (apart) {
@@ -555,7 +610,7 @@ class _MouldingState extends State<Moulding>
       onPointerCancel: _onUp,
       behavior: HitTestBehavior.translucent,
       child: MouseRegion(
-        onEnter: _onEnter,
+        onHover: _onHover,
         onExit: _onExit,
         // A part is solid: a press on it is never a press on what lies
         // behind (an overlay's barrier, a page). An opaque: false region

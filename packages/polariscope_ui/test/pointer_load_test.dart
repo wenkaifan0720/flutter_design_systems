@@ -167,8 +167,8 @@ final _cases = <String, (Widget, Alignment)>{
 
 void main() {
   for (final MapEntry(key: name, value: (widget, where)) in _cases.entries) {
-    testWidgets('a mouse resting on the $name never loads it; only an item '
-        'in it shows a cue', (tester) async {
+    testWidgets('a mouse loads the $name where it rests, and the load follows '
+        'it', (tester) async {
       await tester.pumpWidget(host(widget));
       await tester.pumpAndSettle();
       final whole = tester.getRect(find.byWidget(widget));
@@ -179,26 +179,37 @@ void main() {
       await mouse.addPointer(location: Offset.zero);
       await mouse.moveTo(at);
       await _frames(tester);
-      await tester.pump(const Duration(milliseconds: 200));
-      // A plate is no key nor item: no cue on it; a row in it shows one.
-      expect(
-        surface.cue,
-        surface.mould.clear ? 1 : 0,
-        reason:
-            '$name: the cue on ${surface.mould.clear ? 'an item' : 'a plate'}',
-      );
-      for (var i = 0; i < 3; i++) {
-        for (final s in _surfaces(tester)) {
-          expect(_stress(s).loads, isEmpty, reason: '$name: a resting mouse');
+      final local = surface.globalToLocal(at);
+      expect(_stress(surface).loads, isNotEmpty, reason: name);
+      final load = _stress(surface).loads.first;
+      expect((load.position - local).distance, lessThan(1), reason: name);
+      expect(load.force, closeTo(0.15, 0.002), reason: name);
+      expect(load.tip, isFalse, reason: name);
+      // Every other surface under the mouse leaves it be.
+      for (final s in _surfaces(tester)) {
+        if (!identical(s, surface)) {
+          expect(_stress(s).loads, isEmpty, reason: '$name: an outer surface');
         }
-        await mouse.moveBy(const Offset(-6, 2));
-        await tester.pump(const Duration(milliseconds: 50));
       }
+      // It follows the mouse.
+      await mouse.moveBy(const Offset(-6, 2));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(
+        (_stress(surface).loads.first.position - (local + const Offset(-6, 2)))
+            .distance,
+        lessThan(1),
+        reason: name,
+      );
+      // It relaxes when the mouse leaves.
+      await mouse.moveTo(const Offset(1, 1));
+      await tester.pumpAndSettle();
+      expect(_stress(surface).loads, isEmpty, reason: name);
     });
   }
 
-  testWidgets('a mouse resting on a key shows its cue, never a load, and '
-      'the plate under it shows neither', (tester) async {
+  testWidgets('a key on a plate takes the mouse, not the plate under it', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       host(
         PolariscopeCard(
@@ -221,19 +232,16 @@ void main() {
     addTearDown(mouse.removePointer);
     await mouse.addPointer(location: Offset.zero);
     await mouse.moveTo(tester.getCenter(find.text('Start')));
-    await tester.pumpAndSettle();
-    expect(_stress(key).loads, isEmpty);
-    expect(key.cue, 1);
+    await _frames(tester);
+    expect(_stress(key).loads, isNotEmpty);
     expect(_stress(card).loads, isEmpty);
-    expect(card.cue, 0);
-    // Off the key, on the plate: the key's cue goes, the plate takes nothing.
+    // Off the key, on the plate: the plate takes it and the key lets go.
     await mouse.moveTo(
       tester.getTopLeft(find.byType(PolariscopeCard)) + const Offset(30, 30),
     );
     await tester.pumpAndSettle();
-    expect(_stress(card).loads, isEmpty);
-    expect(card.cue, 0);
-    expect(key.cue, 0);
+    expect(_stress(card).loads, isNotEmpty);
+    expect(_stress(key).loads, isEmpty);
   });
 
   testWidgets('a press loads a key fully and a plate lightly, at a fingertip', (
@@ -277,8 +285,8 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('a chart loads only where it is pressed, and a value picked by '
-      'the keys where it stands', (tester) async {
+  testWidgets('a chart loads where the pointer is, and a value picked by the '
+      'keys where it stands', (tester) async {
     await tester.pumpWidget(
       host(
         const SizedBox(
@@ -302,10 +310,16 @@ void main() {
     await mouse.addPointer(location: Offset.zero);
     await mouse.moveTo(at);
     await _frames(tester);
-    expect(_stress(plot).loads, isEmpty, reason: 'a resting mouse');
+    final resting = _stress(plot).loads;
+    expect(resting, hasLength(1), reason: 'a resting mouse');
+    expect(resting.single.force, closeTo(0.15, 0.002));
+    expect(
+      (resting.single.position - plot.globalToLocal(at)).distance,
+      lessThan(1),
+    );
     await mouse.down(at);
     await _frames(tester);
-    final loads = _stress(plot).loads;
+    final loads = _stress(plot).loads.where((l) => l.tip).toList();
     expect(loads, hasLength(1));
     expect(
       (loads.single.position - plot.globalToLocal(at)).distance,

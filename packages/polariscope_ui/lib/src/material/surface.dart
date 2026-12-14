@@ -201,13 +201,7 @@ class Mould {
     this.nested = false,
     this.clear = false,
     this.dyed = false,
-    this.overlay = false,
   });
-
-  /// Whether the part lies over another's plastic (a hover cue on a piece of
-  /// a one-piece part): drawn only where it differs from its [ground], so
-  /// the plastic under it, its loads and its print, still shows.
-  final bool overlay;
 
   /// Whether the part is clear at rest (an item in a part: a menu's row, a
   /// calendar's day): drawn only while it holds a load or the focus tint, so
@@ -300,8 +294,7 @@ class Mould {
       other.opacity == opacity &&
       other.nested == nested &&
       other.clear == clear &&
-      other.dyed == dyed &&
-      other.overlay == overlay;
+      other.dyed == dyed;
 
   @override
   int get hashCode => Object.hash(
@@ -327,17 +320,6 @@ class Mould {
 
 // The material's constants, in units of a full press's stress.
 const double _kEdge = 0.25;
-
-/// The hover cue: its rim's retardation (nm), at the top of the first
-/// order's greys (white by night, dark by day) and short of its yellow; its
-/// width (px); and, in the second style, the face's (a faint grey).
-const double _kCueRim = 230;
-const double _kCueWidth = 2.2;
-const double _kCueFace = 110;
-
-/// TEMPORARY, for the pick (12-14): the hover cue's style, 1 the moulded
-/// rim, 2 the rim and a lifted face. The unpicked one goes.
-int debugPolariscopeCueStyle = 1;
 
 const double _kSkin = 2.1;
 
@@ -414,16 +396,11 @@ class PolariscopeSurface extends SingleChildRenderObjectWidget {
     required this.mould,
     required this.optics,
     this.stress,
-    this.cue = 0,
     super.child,
   });
 
   /// The part's moulding.
   final Mould mould;
-
-  /// How far a mouse resting on it shows (0 to 1): a quiet cue in the
-  /// moulding, no interference colour, and no load.
-  final double cue;
 
   /// How the theme shows the material.
   final MouldOptics optics;
@@ -437,7 +414,6 @@ class PolariscopeSurface extends SingleChildRenderObjectWidget {
         mould: mould,
         optics: optics,
         stress: stress,
-        cue: cue,
         textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
       );
 
@@ -450,7 +426,6 @@ class PolariscopeSurface extends SingleChildRenderObjectWidget {
       ..mould = mould
       ..optics = optics
       ..stress = stress
-      ..cue = cue
       ..textDirection = Directionality.maybeOf(context) ?? TextDirection.ltr;
   }
 }
@@ -462,25 +437,20 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     required this._mould,
     required this._optics,
     this._stress,
-    this._cue = 0,
     required this._textDirection,
   });
-
-  /// How far the resting mouse's cue shows.
-  double get cue => _cue;
-  double _cue;
-  set cue(double value) {
-    if (value == _cue) return;
-    _cue = value;
-    _changed();
-  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties
-      ..add(DoubleProperty('cue', _cue, defaultValue: 0.0))
-      ..add(FlagProperty('overlay', value: _mould.overlay, ifTrue: 'overlay'));
+    properties.add(
+      IterableProperty<PolariscopeLoad>(
+        'loads',
+        _stress?.loads,
+        defaultValue: null,
+        ifEmpty: 'none',
+      ),
+    );
   }
 
   /// The part's moulding.
@@ -547,7 +517,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     if (size.isEmpty || _mould.opacity <= 0) return false;
     if (!_mould.clear) return true;
     final s = _stress;
-    return _cue > 0 || s != null && (s.loads.isNotEmpty || s.focus > 0);
+    return s != null && (s.loads.isNotEmpty || s.focus > 0);
   }
 
   /// The values the material's program is given for the part as it stands:
@@ -588,7 +558,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     _host = null;
   }
 
-  // A surface with no child (a hover cue, a plate behind marks) has no
+  // A surface with no child (a plate behind marks) has no
   // baseline. Flutter 3.47's proxy asks its base class when the child gives
   // none, and the base class asserts that dry layout is unsupported.
   @override
@@ -688,9 +658,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
         );
         canvas.drawRRect(
           rr,
-          Paint()
-            ..style = m.overlay ? PaintingStyle.stroke : PaintingStyle.fill
-            ..color = m.ground.withValues(alpha: m.ground.a * a),
+          Paint()..color = m.ground.withValues(alpha: m.ground.a * a),
         );
         final ink = m.print;
         if (ink != null) {
@@ -743,7 +711,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     final gw = w;
     final gh = h;
     final shapeId = switch (m.shape) {
-      MouldShape.part => m.overlay ? -1.0 : 0.0,
+      MouldShape.part => 0.0,
       MouldShape.window => 1.0,
       MouldShape.ring => 3.0,
     };
@@ -772,17 +740,11 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     u[12] = g.r;
     u[13] = g.g;
     u[14] = g.b;
-    // A mouse resting on a key or an item: its cue (uCue) in the first
-    // order's greys. A clear item holds no stress of its own under it: its
-    // outline shows with the cue.
-    final c = _cue;
-    final residual = m.clear ? 0.0 : m.residual;
-    final edge = m.clear ? c : (m.residual > 0 ? 1.0 : 0.0);
-    u[15] = o.silhouette * (m.annealed ? 0.7 : edge);
+    u[15] = o.silhouette * (m.annealed ? 0.7 : (m.residual > 0 ? 1 : 0));
     // uEdge
     final mn = math.min(gw, gh);
     final thin = m.plate ? 0.7 : 0.6 + 0.4 * ((mn - 20) / 20).clamp(0.0, 1.0);
-    u[16] = _kEdge * residual * o.residual * thin;
+    u[16] = _kEdge * m.residual * o.residual * thin;
     u[17] = _kSkin;
     u[18] = _kCorner;
     u[19] = m.print != null ? _kPrintRise : 0;
@@ -908,13 +870,6 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     final dye = o.dye;
     if (dye != null && (m.dyed || focus > 0)) {
       u[103] = _packDye(dye, body: m.dyed && !m.annealed);
-    }
-    // uCue
-    if (c > 0) {
-      u[104] = c;
-      u[105] = _kCueRim;
-      u[106] = debugPolariscopeCueStyle == 2 ? _kCueFace : 0;
-      u[107] = _kCueWidth;
     }
   }
 

@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../material/item.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
@@ -195,15 +194,14 @@ class _ButtonBody extends StatelessWidget {
         radius: radius,
         residual: kind == _Kind.text ? 0 : 1,
         annealed: disabled,
-        // A text key is clear at rest: drawn under a load, the focus tint or
-        // the hover cue's rim.
+        // A text key is clear at rest: drawn under a load (a resting mouse's
+        // too) or the focus tint.
         clear: kind == _Kind.text && !disabled,
         print: printed == null
             ? null
             : MouldPrint(color: printed, inset: 3, keepsHue: destructive),
       ),
       pressed: pressedIn(states),
-      hovered: hoveredIn(states),
       focused: focusedIn(states),
       enabled: !disabled,
       child: content,
@@ -299,30 +297,18 @@ class PolariscopeIconButton extends StatelessWidget {
             residual: flat ? 0 : 1,
             // Annealed plastic shows its edge; a flat key has none to show.
             annealed: disabled && !flat,
-            // A flat key is clear at rest: drawn under a load, the focus
-            // tint or the hover cue's rim. Printed, its ink shows always.
+            // A flat key is clear at rest: drawn under a load or the focus
+            // tint. Printed, its ink shows always.
             clear: flat && !printed,
             print: printed ? MouldPrint(color: c.key, inset: 3) : null,
           ),
           pressed: pressedIn(states),
-          hovered: hoveredIn(states),
           focused: focusedIn(states),
           enabled: !disabled,
           child: glyph,
         ),
       );
-      if (!flat || !printed) return key;
-      // A flat key's plastic has no rim to show the cue by: printed, the cue
-      // lies over it.
-      return ItemCue(
-        hovered: hoveredIn(states),
-        enabled: !disabled,
-        radius: size / 2,
-        inset: 0,
-        circle: true,
-        over: true,
-        child: key,
-      );
+      return key;
     },
   );
 }
