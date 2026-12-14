@@ -57,6 +57,7 @@ uniform vec4 uLoadB;    // per load: the depth band over which its field fades t
 uniform vec4 uPrint;    // a printed face: centre xy, half size zw (zero when none)
 uniform vec4 uPrintC;   // its ink: rgb, and its corner radius
 uniform vec4 uPrintR;   // its own moulded rim: stress, width; 1 when its ink keeps its hue (z); an accent dye (w)
+uniform vec4 uCue;      // a resting mouse: how far it shows, its rim's and its face's retardation (nm), rim width
 
 uniform sampler2D uLut; // dark-field colour by retardation 0..3300 nm (x), prefilter level (y), sRGB
 
@@ -146,9 +147,7 @@ vec3 vivid(vec3 s, vec3 b) {
 
 // A printed face at the fringe light df: the fringes run over the ink as over
 // clear plastic. A light ink darkens with them (as in the light field), a
-// dark one lights (as in the dark field), in the light field's colours: the
-// bands the plastic round it shows by day, brought dark. The face's luminance
-// stays on the
+// dark one lights (as in the dark field). The face's luminance stays on the
 // far side of its words, so they keep 5.5:1 (the softer ones too): at or
 // over 0.34 under dark words, at or under the ink's own or 0.08 under light
 // ones.
@@ -172,10 +171,7 @@ vec3 printFace(vec3 ink, vec3 df, float keep) {
       ? Li - (Li - 0.34) * (1.0 - exp(-2.5 * max(Li - L, 0.0) / max(Li, 1e-3))) / (1.0 - exp(-2.5))
       : Li + (max(Li, 0.08) - Li) * (1.0 - exp(-3.0 * max(L - Li, 0.0) / max(1.0 - Li, 1e-3))) / (1.0 - exp(-3.0));
   vec3 b = min(ink * (Ln / max(Li, 1e-4)), vec3(1.0));
-  if (light) return vivid(fitLight(face, L, Ln), b);
-  vec3 hue = 1.0 - df;
-  vec3 s = mix(b, fitLight(hue, dot(hue, W), Ln), smoothstep(0.0, 0.06, dot(df, W)));
-  return vivid(s, b);
+  return vivid(fitLight(face, L, Ln), b);
 }
 
 // Tangential skin stress along an edge with normal n, amplitude m.
@@ -230,7 +226,7 @@ vec2 pin(vec2 p, vec4 H) {
   float rr = max(dot(r, r), H.z * H.z);
   // A pin's fringes stand as rings round it and end steeply, as a
   // fingertip's do: its first order a thin rim, no glow trailing off.
-  float t = (sqrt(rr) - H.z) / max(H.z * 0.5, 3.0);
+  float t = (sqrt(rr) - H.z) / max(H.z * 0.8, 4.0);
   return lame(r, H.w * H.z * H.z / rr * sqrt(max(1.0 - t, 0.0)));
 }
 
@@ -381,6 +377,14 @@ void main() {
   float th = sqrt(max(1.0 - (1.0 - xr) * (1.0 - xr), 0.0));
   float sD = length(D);
   float G = clamp(uOpt.x * sD * plastic * th * LAMBDA, 0.0, GMAX - 1.0);
+  if (uCue.x > 0.0) {
+    // A resting mouse: the moulded edge (and in the second style the face)
+    // brought up to a first-order grey, never past it: white by night, dark
+    // by day, no interference colour. Stress already past it stays.
+    float ec = max(e, 0.0) / uCue.w;
+    float Gc = max(uCue.y * th * exp(-ec * ec), uCue.z) * plastic;
+    G = mix(G, max(G, Gc), uCue.x);
+  }
   // The table level that averages the orders one device pixel spans.
   float dth = xr < 1.0 ? (1.0 - xr) / max(th, 0.05) / tau : 0.0;
   float wG = uOpt.x * sD * plastic * LAMBDA * dth / px;

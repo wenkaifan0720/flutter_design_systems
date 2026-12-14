@@ -328,8 +328,16 @@ class Mould {
 // The material's constants, in units of a full press's stress.
 const double _kEdge = 0.25;
 
-/// The hover cue's rim width: a hairline.
-const double _kHairline = 1.1;
+/// The hover cue: its rim's retardation (nm), at the top of the first
+/// order's greys (white by night, dark by day) and short of its yellow; its
+/// width (px); and, in the second style, the face's (a faint grey).
+const double _kCueRim = 230;
+const double _kCueWidth = 2.2;
+const double _kCueFace = 110;
+
+/// TEMPORARY, for the pick (12-14): the hover cue's style, 1 the moulded
+/// rim, 2 the rim and a lifted face. The unpicked one goes.
+int debugPolariscopeCueStyle = 1;
 
 const double _kSkin = 2.1;
 
@@ -764,18 +772,18 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     u[12] = g.r;
     u[13] = g.g;
     u[14] = g.b;
-    // A mouse resting on a key or an item: a quiet cue, no interference
-    // colour, its fine moulded rim at the outline narrowed to a hairline in
-    // the first order. A clear item takes it from nothing.
+    // A mouse resting on a key or an item: its cue (uCue) in the first
+    // order's greys. A clear item holds no stress of its own under it: its
+    // outline shows with the cue.
     final c = _cue;
-    final residual = m.clear ? c * _kPrintRim : m.residual * (1 + 0.3 * c);
+    final residual = m.clear ? 0.0 : m.residual;
     final edge = m.clear ? c : (m.residual > 0 ? 1.0 : 0.0);
     u[15] = o.silhouette * (m.annealed ? 0.7 : edge);
     // uEdge
     final mn = math.min(gw, gh);
     final thin = m.plate ? 0.7 : 0.6 + 0.4 * ((mn - 20) / 20).clamp(0.0, 1.0);
     u[16] = _kEdge * residual * o.residual * thin;
-    u[17] = _kSkin + (_kHairline - _kSkin) * c;
+    u[17] = _kSkin;
     u[18] = _kCorner;
     u[19] = m.print != null ? _kPrintRise : 0;
     // uAna
@@ -900,6 +908,13 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     final dye = o.dye;
     if (dye != null && (m.dyed || focus > 0)) {
       u[103] = _packDye(dye, body: m.dyed && !m.annealed);
+    }
+    // uCue
+    if (c > 0) {
+      u[104] = c;
+      u[105] = _kCueRim;
+      u[106] = debugPolariscopeCueStyle == 2 ? _kCueFace : 0;
+      u[107] = _kCueWidth;
     }
   }
 

@@ -1,8 +1,8 @@
 // A pin's fringes and a print's fringes, measured off the pixels. A pin
 // seated in the plastic (a slider's or a switch's) stands in rings that end
 // in a thin first-order rim, never a glow. A dark print pressed by day
-// keeps its bands' hue though they stay deep enough for its words: the day
-// field's blues and greens brought dark, not greys and olives.
+// keeps its bands' hue though they stay deep enough for its words: the
+// fringes lit on the ink in their own colours, not greys and olives.
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -119,16 +119,17 @@ void main() {
           pivotAt = s;
         }
       }
-      // It ends 5.5 px out, its first order 2.75 px wide; the old Gaussian
-      // trailed 11.5 px out, its first order 7.75 px wide.
+      // It ends 9 px out, its rings reaching 0.8 of the pin's radius, its
+      // first order 5.75 px wide; the old Gaussian trailed 11.5 px out, its
+      // first order 7.75 px wide.
       expect(
         extent,
-        lessThan(7.5),
+        lessThan(10),
         reason: '$field: the field trails $extent px',
       );
       expect(
         extent - lastTurn,
-        lessThan(4.5),
+        lessThan(6.5),
         reason: '$field: a first-order tail ${extent - lastTurn} px wide',
       );
     });
@@ -189,11 +190,10 @@ void main() {
       }
       if (brightness == Brightness.light) {
         // Deep enough for its words (5.5:1, its softer ones too), and still
-        // a colour: the day field's bands brought dark peak at a chroma of
-        // 173; the dark field's, 158; either without their hue brought up,
-        // about 109.
+        // a colour: the fringes lit on the ink peak at a chroma of 158;
+        // without their hue brought up, about 109.
         expect(light, lessThan(0.085), reason: 'day: the print lit to $light');
-        expect(most, greaterThanOrEqualTo(165), reason: 'day: chroma $most');
+        expect(most, greaterThanOrEqualTo(150), reason: 'day: chroma $most');
       } else {
         expect(most, greaterThanOrEqualTo(200), reason: 'night: chroma $most');
       }
