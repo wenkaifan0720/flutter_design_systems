@@ -29,7 +29,8 @@
 
 precision highp float;
 
-uniform vec4 uGeo;      // part size (logical px) xy, corner radius, shape: 0 part, 1 window, 2 protractor, 3 ring
+uniform vec4 uGeo;      // part size (logical px) xy, corner radius, shape: 0 part, 1 window, 2 protractor, 3 ring,
+                        // -1 a part over another's plastic (drawn only where it differs from its ground)
 uniform vec4 uOpt;      // orders at unit stress, field (0 dark, 1 light), device px per logical px, opacity
 uniform vec4 uOrigin;   // the part's top-left in the canvas (logical px) xy, canvas margin, light from: 1 left, -1 right
 uniform vec4 uGround;   // the zero-order colour (rgb, sRGB) and the silhouette strength
@@ -432,10 +433,10 @@ void main() {
   float cover = plastic * (cut ? 1.0 - smoothstep(pad * 0.55, pad * 0.95, e) : 1.0) * uOpt.w;
   vec3 c = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
   float a = 1.0;
-  if (cut) {
-    // A window's ring lies on its own plate, so it is drawn only where it
-    // differs from the plate: clear where the plastic holds no stress, and
-    // the field's words beside it show.
+  if (cut || shape < -0.5) {
+    // A window's ring lies on its own plate, and a cue lies over its part's
+    // plastic, so each is drawn only where it differs from its ground: clear
+    // where the plastic holds no stress, and what lies under it shows.
     vec3 gs = clamp(uGround.rgb, 0.0, 1.0);
     vec3 lift = uOpt.y < 0.5 ? (c - gs) / max(1.0 - gs, 1e-3) : (gs - c) / max(gs, 1e-3);
     a = clamp(max(max(lift.r, lift.g), lift.b), 0.0, 1.0);

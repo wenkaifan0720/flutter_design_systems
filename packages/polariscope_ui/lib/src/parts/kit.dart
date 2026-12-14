@@ -297,6 +297,7 @@ class FieldKey extends StatelessWidget {
           // stays clear when it cannot be pressed; its glyph fades.
           mould: Mould(ground: groundOf(context), radius: d / 2, residual: 0),
           pressed: pressedIn(states),
+          hovered: hoveredIn(states),
           focused: focusedIn(states),
           enabled: !off,
           core: 8,

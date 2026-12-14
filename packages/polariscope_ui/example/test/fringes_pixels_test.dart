@@ -182,5 +182,71 @@ void main() {
       await mouse.up();
       await tester.pumpAndSettle();
     });
+
+    testWidgets('a hover cue lies over its track: the chosen print and a '
+        "press's fringes show through it, by $field", (tester) async {
+      expect(await tester.runAsync(PolariscopeMaterial.load), isTrue);
+      tester.view
+        ..physicalSize = const Size(1800, 1000)
+        ..devicePixelRatio = _dpr;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: _root,
+          child: PolariscopeApp(
+            brightness: brightness,
+            home: Center(
+              child: SizedBox(
+                width: 840,
+                child: PolariscopeSegmented<String>(
+                  expanded: true,
+                  options: const [
+                    PolariscopeToggleOption(value: 'a', label: 'Daily'),
+                    PolariscopeToggleOption(value: 'b', label: 'Weekdays'),
+                    PolariscopeToggleOption(value: 'c', label: 'Custom'),
+                  ],
+                  value: 'a',
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      // The chosen segment's print past its words (blocks without the
+      // fonts), well short of its rim.
+      final words = tester.getRect(find.text('Daily'));
+      final at = Offset(words.right + 16, words.center.dy);
+      final region = Rect.fromLTWH(at.dx - 10, at.dy - 20, 80, 40);
+      final rest = await _grab(tester, region);
+      final print = rest.at(at);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(at);
+      for (var i = 0; i < 25; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      final hover = await _grab(tester, region);
+      for (final dx in [0.0, 10.0, 20.0, 30.0]) {
+        expect(
+          hover.at(at + Offset(dx, 0)),
+          moreOrLessEquals(rest.at(at + Offset(dx, 0)), epsilon: 0.03),
+          reason: '$field: the cue covers the print $dx px in',
+        );
+      }
+      await mouse.down(at);
+      for (var i = 0; i < 25; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      final press = _profile(await _grab(tester, region), at, 40, print);
+      expect(
+        press.$1,
+        greaterThanOrEqualTo(2),
+        reason: '$field: the light turns ${press.$1} times under the press',
+      );
+      await mouse.up();
+      await tester.pumpAndSettle();
+    });
   }
 }

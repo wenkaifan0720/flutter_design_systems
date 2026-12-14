@@ -223,6 +223,7 @@ Widget _placeFace(
   required bool wide,
   bool enabled = true,
   bool focused = false,
+  bool hovered = false,
 }) {
   final theme = PolariscopeTheme.of(context);
   final c = theme.colors;
@@ -302,7 +303,13 @@ Widget _placeFace(
       child: face,
     );
   }
-  return SizedBox.expand(child: face);
+  return ItemCue(
+    hovered: hovered,
+    enabled: enabled,
+    radius: _Plate.radius - _Plate.pad,
+    inset: 0,
+    child: SizedBox.expand(child: face),
+  );
 }
 
 /// A place's height in a rail: icon over name when narrow, one line when
@@ -417,6 +424,7 @@ class _RailState extends State<PolariscopeNavigationRail> {
               focused: focusedIn(states),
               wide: widget.extended,
               enabled: choose != null,
+              hovered: hoveredIn(states),
             );
           },
         ),
@@ -628,6 +636,7 @@ class _ScaffoldState extends State<PolariscopeScaffold> {
       wide: details.mode == RawNavigationMode.sidebar,
       enabled: !disabledIn(details.states),
       focused: has,
+      hovered: hoveredIn(details.states),
     );
   }
 
@@ -934,6 +943,7 @@ class PolariscopePagination extends StatelessWidget {
                 print: on ? MouldPrint(color: c.key, inset: 3) : null,
               ),
               pressed: pressedIn(details.states),
+              hovered: hoveredIn(details.states),
               focused: focusedIn(details.states),
               enabled: !off,
               child: Relief(
@@ -961,6 +971,7 @@ class PolariscopePagination extends StatelessWidget {
                 annealed: off,
               ),
               pressed: pressedIn(details.states),
+              hovered: hoveredIn(details.states),
               focused: focusedIn(details.states),
               enabled: !off,
               child: Center(

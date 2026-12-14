@@ -68,6 +68,7 @@ class Moulding extends StatefulWidget {
     this.followsPointer = false,
     this.inset = 0,
     this.inside,
+    this.hovered,
     this.child,
   });
 
@@ -84,6 +85,12 @@ class Moulding extends StatefulWidget {
   /// lifted off a list and carried): while any pointer is down and moving,
   /// it is pressed where that pointer is.
   final bool followsPointer;
+
+  /// Whether a mouse rests on the part, as the part's control hears it over
+  /// its whole hit area (a checkbox's label, a field's box): the part then
+  /// shows the hover cue, as it does for a mouse over its own box. Null: a
+  /// key or an item shows the cue, a plate none.
+  final bool? hovered;
 
   /// The outline and moulding.
   final Mould mould;
@@ -499,12 +506,15 @@ class _MouldingState extends State<Moulding>
     final child = scoped(widget.child, relieve: widget.relieve);
     final apart = widget.inset > 0 || widget.inside != null;
     final inside = apart ? scoped(widget.inside, relieve: false) : child;
-    // The cue shows on what a pointer works (a key, an item), not on a plate.
+    // The cue shows on what a pointer works (a key, an item, a part whose
+    // control reports the mouse), not on a plate.
     final cued =
-        _hovered &&
+        (_hovered || (widget.hovered ?? false)) &&
         widget.enabled &&
         !widget.mould.annealed &&
-        (widget.pressed != null || widget.mould.clear);
+        (widget.hovered != null ||
+            widget.pressed != null ||
+            widget.mould.clear);
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     Widget body = TweenAnimationBuilder<double>(
       tween: Tween(end: cued ? 1 : 0),
