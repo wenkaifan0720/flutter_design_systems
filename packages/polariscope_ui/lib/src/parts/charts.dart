@@ -9,6 +9,7 @@ import '../material/moulding.dart';
 import '../material/stress.dart';
 import '../material/surface.dart';
 import '../theme/colors.dart';
+import '../theme/dye.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
@@ -47,9 +48,17 @@ typedef PolariscopeHeatmapCell = RawHeatmapCell;
 /// {@category Charts}
 typedef PolariscopeChartValueFormat = RawChartValueFormat;
 
-/// The ink of series [index]: the key's ink, then the status inks.
+/// The ink of series [index]: the key's ink, then the status inks. A key ink
+/// with a hue (an accent's dye) takes the first series, and a status ink of
+/// nearly its hue steps aside, so no two series read alike.
 Color polariscopeSeriesInk(PolariscopeColors c, int index) {
-  final inks = [c.key, c.info, c.success, c.warning, c.danger, c.inkSoft];
+  final (hue, hued) = polariscopeHueOf(c.key);
+  final inks = [
+    c.key,
+    for (final s in [c.info, c.success, c.warning, c.danger])
+      if (!hued || !polariscopeHuesNear(hue, polariscopeHueOf(s).$1)) s,
+    c.inkSoft,
+  ];
   return inks[index % inks.length];
 }
 

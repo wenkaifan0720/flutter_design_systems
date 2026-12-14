@@ -55,7 +55,7 @@ uniform vec4 uLoadN3;
 uniform vec4 uLoadB;    // per load: the depth band over which its field fades toward the outline
 uniform vec4 uPrint;    // a printed face: centre xy, half size zw (zero when none)
 uniform vec4 uPrintC;   // its ink: rgb, and its corner radius
-uniform vec4 uPrintR;   // its own moulded rim: stress, width; 1 when its ink keeps its hue (z)
+uniform vec4 uPrintR;   // its own moulded rim: stress, width; 1 when its ink keeps its hue (z); an accent dye (w)
 
 uniform sampler2D uLut; // dark-field colour by retardation 0..3300 nm (x), prefilter level (y), sRGB
 
@@ -63,6 +63,15 @@ out vec4 fragColor;
 
 const float GMAX = 3300.0;
 const float LAMBDA = 550.0;
+
+// An accent dye's transmission (linear), packed by the surface into one float
+// (eight bits a channel, plus one): + a part moulded of the dyed resin, - a
+// part whose focus glow alone passes the dye, 0 none.
+vec3 dyeOf(float v) {
+  float p = abs(v) - 1.0;
+  vec3 c = vec3(floor(p / 65536.0), mod(floor(p / 256.0), 256.0), mod(p, 256.0));
+  return pow(c / 255.0, vec3(2.2));
+}
 
 float sdBox(vec2 p, vec2 b, float r) {
   vec2 q = abs(p) - b + r;
@@ -398,10 +407,22 @@ void main() {
     vec2 Dt = D * (uOpt.x * plastic * th * LAMBDA) + vec2(0.0, uAna.w * plastic);
     float Gt = clamp(mix(length(Dt), 0.0, rim), 0.0, GMAX - 1.0);
     vec3 dt = pow(texture(uLut, vec2(Gt / GMAX, uv.y)).rgb, vec3(2.2));
+    // With an accent, the focus glow comes through the dye.
+    if (uPrintR.w != 0.0) dt = min(dt * dyeOf(uPrintR.w) * 1.5, vec3(1.0));
     df = mix(df, dt, uAna.x * mk * mix(cut ? 0.0 : uAna.y, 1.0, rim));
   }
   vec3 g = pow(uGround.rgb, vec3(2.2));
   vec3 col = uOpt.y < 0.5 ? 1.0 - (1.0 - g) * (1.0 - df) : g * (1.0 - df);
+  if (uPrintR.w > 0.0) {
+    // Moulded of dyed resin: all light through it passes the dye, so its
+    // fringes come in the dye's own colours, never a light it stops. By
+    // night a faint body of it; by day the lamp's light through it, the
+    // body in the dye's colour.
+    vec3 T = dyeOf(uPrintR.w);
+    col = uOpt.y < 0.5
+        ? 1.0 - (1.0 - g) * (1.0 - df * T) + T * 0.05
+        : g * T * (1.0 - df);
+  }
   // The moulded edge refracts a thin line in both fields, inside the outline.
   float sil = plastic * (1.0 - smoothstep(0.0, tau + 0.3, max(cut ? d : -d, 0.0))) * uGround.a;
   col = uOpt.y < 0.5 ? col + vec3(sil * 0.16) : col * (1.0 - sil * 0.22);

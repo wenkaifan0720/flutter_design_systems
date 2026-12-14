@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
 import 'colors.dart';
+import 'dye.dart';
 import 'effects.dart';
 
 /// The typeface Polariscope sets its words in, Archivo, bundled with the
@@ -160,7 +161,8 @@ class PolariscopeShapes with Diagnosticable {
 }
 
 /// Polariscope's theme: its [colors], [textTheme], [shapes], how strongly the
-/// material shows ([effects]) and the glyphs ui_core's parts draw ([glyphs]).
+/// material shows ([effects]), the accent [dye] and the glyphs ui_core's
+/// parts draw ([glyphs]).
 ///
 /// ```dart
 /// PolariscopeApp(
@@ -179,6 +181,7 @@ class PolariscopeThemeData with Diagnosticable {
     PolariscopeTextTheme? textTheme,
     this.shapes = const PolariscopeShapes(),
     this.effects = PolariscopeEffects.standard,
+    this.dye = PolariscopeDye.clear,
     RawGlyphs? glyphs,
   }) : colors = colors ?? const PolariscopeColors.night(),
        textTheme =
@@ -186,23 +189,30 @@ class PolariscopeThemeData with Diagnosticable {
            PolariscopeTextTheme.from(colors ?? const PolariscopeColors.night()),
        glyphs = glyphs ?? polariscopeGlyphs;
 
-  /// The dark field: black plastic lit by its stress.
+  /// The dark field: black plastic lit by its stress; with a [dye], its key
+  /// ink is the dye's.
   factory PolariscopeThemeData.night({
     PolariscopeEffects effects = PolariscopeEffects.standard,
+    PolariscopeDye dye = PolariscopeDye.clear,
   }) => PolariscopeThemeData(
-    colors: const PolariscopeColors.night(),
+    colors: _dyed(const PolariscopeColors.night(), dye),
     effects: effects,
+    dye: dye,
   );
 
-  /// The light field: white plastic coloured by its stress.
+  /// The light field: white plastic coloured by its stress; with a [dye], its
+  /// key ink is the dye's.
   factory PolariscopeThemeData.day({
     PolariscopeEffects effects = PolariscopeEffects.standard,
+    PolariscopeDye dye = PolariscopeDye.clear,
   }) => PolariscopeThemeData(
-    colors: const PolariscopeColors.day(),
+    colors: _dyed(const PolariscopeColors.day(), dye),
     effects: effects,
+    dye: dye,
   );
 
-  /// A theme from a few colours, as [PolariscopeColors.from] makes them.
+  /// A theme from a few colours, as [PolariscopeColors.from] makes them. With
+  /// a [dye] and no [key], the key ink is the dye's.
   factory PolariscopeThemeData.from({
     required Brightness brightness,
     Color? key,
@@ -212,18 +222,35 @@ class PolariscopeThemeData with Diagnosticable {
     Color? ink,
     Color? danger,
     PolariscopeEffects effects = PolariscopeEffects.standard,
-  }) => PolariscopeThemeData(
-    colors: PolariscopeColors.from(
-      brightness: brightness,
-      key: key,
-      onKey: onKey,
-      stage: stage,
-      plate: plate,
-      ink: ink,
-      danger: danger,
-    ),
-    effects: effects,
-  );
+    PolariscopeDye dye = PolariscopeDye.clear,
+  }) {
+    final dyed = key == null ? dye.inkFor(brightness) : null;
+    return PolariscopeThemeData(
+      colors: PolariscopeColors.from(
+        brightness: brightness,
+        key: key ?? dyed?.$1,
+        onKey: onKey ?? dyed?.$2,
+        stage: stage,
+        plate: plate,
+        ink: ink,
+        danger: danger,
+      ),
+      effects: effects,
+      dye: dye,
+    );
+  }
+
+  // [colors] with the key ink of [dye]; clear gives back the field's own.
+  static PolariscopeColors _dyed(PolariscopeColors colors, PolariscopeDye dye) {
+    final dyed = dye.inkFor(colors.brightness);
+    final own = colors.isDay
+        ? const PolariscopeColors.day()
+        : const PolariscopeColors.night();
+    return colors.copyWith(
+      key: dyed?.$1 ?? own.key,
+      onKey: dyed?.$2 ?? own.onKey,
+    );
+  }
 
   /// The palette.
   final PolariscopeColors colors;
@@ -237,30 +264,41 @@ class PolariscopeThemeData with Diagnosticable {
   /// How strongly the material shows.
   final PolariscopeEffects effects;
 
+  /// The accent dyed into the plastic; [PolariscopeDye.clear] for none.
+  final PolariscopeDye dye;
+
   /// The glyphs ui_core's parts draw.
   final RawGlyphs glyphs;
 
   /// Night or day.
   Brightness get brightness => colors.brightness;
 
-  /// A copy with the given parts replaced.
+  /// A copy with the given parts replaced. A new [dye] brings its key ink
+  /// unless [colors] are given too.
   PolariscopeThemeData copyWith({
     PolariscopeColors? colors,
     PolariscopeTextTheme? textTheme,
     PolariscopeShapes? shapes,
     PolariscopeEffects? effects,
+    PolariscopeDye? dye,
     RawGlyphs? glyphs,
-  }) => PolariscopeThemeData(
-    colors: colors ?? this.colors,
-    textTheme:
-        textTheme ??
-        (colors != null && colors != this.colors
-            ? PolariscopeTextTheme.from(colors)
-            : this.textTheme),
-    shapes: shapes ?? this.shapes,
-    effects: effects ?? this.effects,
-    glyphs: glyphs ?? this.glyphs,
-  );
+  }) {
+    final palette =
+        colors ??
+        (dye != null && dye != this.dye ? _dyed(this.colors, dye) : null);
+    return PolariscopeThemeData(
+      colors: palette ?? this.colors,
+      textTheme:
+          textTheme ??
+          (palette != null && palette != this.colors
+              ? PolariscopeTextTheme.from(palette)
+              : this.textTheme),
+      shapes: shapes ?? this.shapes,
+      effects: effects ?? this.effects,
+      dye: dye ?? this.dye,
+      glyphs: glyphs ?? this.glyphs,
+    );
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -269,17 +307,20 @@ class PolariscopeThemeData with Diagnosticable {
       other.textTheme == textTheme &&
       other.shapes == shapes &&
       other.effects == effects &&
+      other.dye == dye &&
       other.glyphs == glyphs;
 
   @override
-  int get hashCode => Object.hash(colors, textTheme, shapes, effects, glyphs);
+  int get hashCode =>
+      Object.hash(colors, textTheme, shapes, effects, dye, glyphs);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<PolariscopeColors>('colors', colors))
-      ..add(DiagnosticsProperty<PolariscopeEffects>('effects', effects));
+      ..add(DiagnosticsProperty<PolariscopeEffects>('effects', effects))
+      ..add(DiagnosticsProperty<PolariscopeDye>('dye', dye));
   }
 }
 
