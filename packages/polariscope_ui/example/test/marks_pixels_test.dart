@@ -5,7 +5,6 @@
 // band, never as a fill. A focused item inside a part (an accordion's
 // heading) has no edge of its own: its box keeps a tint that shows.
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
