@@ -33,7 +33,7 @@ abstract final class PolariscopeMaterial {
   static bool get isWarm => _warm;
 
   /// Floats the program takes: 25 vec4 uniform declarations.
-  static const int uniformFloats = 26 * 4;
+  static const int uniformFloats = 27 * 4;
 
   // Lives as long as the app: a listenable of its own, not a ChangeNotifier
   // (which leak tracking would count as never disposed).
