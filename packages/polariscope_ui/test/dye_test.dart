@@ -32,7 +32,7 @@ List<RenderPolariscopeSurface> _in(WidgetTester tester, Finder of) => tester
 
 /// The dye a surface draws: + moulded of the dyed resin, - its focus glow
 /// alone, 0 none.
-double _dyeOf(RenderPolariscopeSurface s) => s.debugUniforms[103];
+double _dyeOf(RenderPolariscopeSurface s) => s.debugUniforms[95];
 
 Widget _dyed(Widget child, {bool day = false, PolariscopeDye? dye}) => Builder(
   builder: (context) => PolariscopeApp(

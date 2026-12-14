@@ -180,8 +180,7 @@ class PolariscopeCheckbox extends StatelessWidget {
   }
 }
 
-/// A radio button: a round key; chosen, a pin is pressed into its centre and
-/// the stress rings round it.
+/// A radio button: a round key; chosen, a dot is printed at its centre.
 ///
 /// Most radios stand in a `PolariscopeRadioGroup`, which holds the choice
 /// under a legend: arrows move it and Tab stops once. Inside a Flutter
@@ -340,7 +339,6 @@ class _RadioState<T> extends State<PolariscopeRadio<T>> {
               ground: off ? c.annealed : groundOf(context),
               radius: d / 2,
               annealed: off,
-              pins: [if (on) const MouldPin(Offset(d / 2, d / 2), 4.5)],
               // Chosen, it is moulded of the accent's dyed resin.
               dyed: on,
             ),
@@ -370,8 +368,8 @@ class _RadioState<T> extends State<PolariscopeRadio<T>> {
   }
 }
 
-/// A switch: a pin riding in a pill; on, it is pressed home at the end and
-/// printed in the key ink, the plastic stressed round it.
+/// A switch: a knob riding in a pill; on, it sits at the end printed in the
+/// key ink.
 ///
 /// {@category Inputs}
 class PolariscopeSwitch extends StatelessWidget {
@@ -440,7 +438,6 @@ class PolariscopeSwitch extends StatelessWidget {
                   ground: off ? c.annealed : groundOf(context),
                   radius: h / 2,
                   annealed: off,
-                  pins: [MouldPin(pin, r, tight: t > 0.5)],
                   // On, it is moulded of the accent's dyed resin.
                   dyed: t > 0.5,
                 ),

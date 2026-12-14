@@ -781,7 +781,7 @@ enum PolariscopeTimelineStatus {
   /// Done: its marker is printed.
   done,
 
-  /// Under way: a pin is pressed into its marker.
+  /// Under way: a dot is printed in its marker.
   current,
 
   /// Still to come: a clear marker.
@@ -966,7 +966,6 @@ class _Marker extends StatelessWidget {
         mould: Mould(
           ground: groundOf(context),
           radius: d / 2,
-          pins: [if (now) MouldPin(Offset(d / 2, d / 2), 3.5)],
           print: done ? MouldPrint(color: c.key, inset: 2) : null,
         ),
         child: now

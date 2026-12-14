@@ -87,14 +87,14 @@ void main() {
         .renderObjectList<RenderPolariscopeSurface>(
           find.byType(PolariscopeSurface),
         )
-        .where((s) => s.debugUniforms[51] > 0)
+        .where((s) => s.debugUniforms[43] > 0)
         .toList();
     expect(notched, isNotEmpty);
     for (final s in notched) {
       // Its root, and the field gathered round it (6 px), end at least 3 px
       // short of the text's start: any less and the ring's light reaches
       // the first letter.
-      expect(s.debugUniforms[50] + 6, lessThanOrEqualTo(kFieldNotchRoom - 3));
+      expect(s.debugUniforms[42] + 6, lessThanOrEqualTo(kFieldNotchRoom - 3));
     }
   });
 

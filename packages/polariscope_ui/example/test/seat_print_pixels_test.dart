@@ -1,8 +1,8 @@
-// A pin's fringes and a print's fringes, measured off the pixels. A pin
-// seated in the plastic (a slider's or a switch's) stands in rings that end
-// in a thin first-order rim, never a glow. A dark print pressed by day
-// keeps its bands' hue though they stay deep enough for its words: the
-// fringes lit on the ink in their own colours, not greys and olives.
+// A knob's ink and a print's fringes, measured off the pixels. A knob (a
+// switch's, a radio's dot) is ink on the plastic like any print: no rings
+// round it, the part's edge its one stressed boundary. A dark print pressed
+// by day keeps its bands' hue though they stay deep enough for its words:
+// the fringes lit on the ink in their own colours, not greys and olives.
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -68,7 +68,7 @@ Future<_Shot> _grab(WidgetTester tester, Rect r) async {
 void main() {
   for (final brightness in Brightness.values) {
     final field = brightness == Brightness.dark ? 'night' : 'day';
-    testWidgets('a seated pin ends in a thin rim by $field', (tester) async {
+    testWidgets('a knob has no rim of its own by $field', (tester) async {
       expect(await tester.runAsync(PolariscopeMaterial.load), isTrue);
       tester.view
         ..physicalSize = const Size(600, 300)
@@ -80,58 +80,52 @@ void main() {
           child: PolariscopeApp(
             brightness: brightness,
             home: Center(
-              child: PolariscopeSwitch(value: true, onChanged: (_) {}),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  PolariscopeSwitch(value: true, onChanged: (_) {}),
+                  const SizedBox(width: 40),
+                  PolariscopeRadio<int>(
+                    value: 1,
+                    groupValue: 1,
+                    onChanged: (_) {},
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
-      // The switch's thumb is a pin of 11 seated at 15 from its end (52 by
-      // 30): out from the pin's edge toward the far end, along the middle.
-      final box = tester.getRect(find.byType(PolariscopeSwitch));
-      final track = Rect.fromCenter(center: box.center, width: 52, height: 30);
-      final pin = Offset(track.right - 15, track.center.dy);
-      final shot = await _grab(tester, track);
-      final ground = shot.l(Offset(track.left + 12, track.center.dy));
-      // Where the light last turns (its first order's peak) and where it
-      // meets the ground.
-      var extent = 0.0;
-      var lastTurn = 0.0;
-      var dir = 0;
-      var pivot = shot.l(pin - const Offset(11.5, 0));
-      var pivotAt = 0.0;
-      const step = 0.03;
-      for (var s = 0.25; s <= 12; s += 0.25) {
-        final v = shot.l(pin - Offset(11.5 + s, 0));
-        if ((v - ground).abs() > step) extent = s;
-        if (dir >= 0 && v < pivot - step) {
-          if (dir > 0) lastTurn = pivotAt;
-          dir = -1;
-          pivot = v;
-          pivotAt = s;
-        } else if (dir <= 0 && v > pivot + step) {
-          if (dir < 0) lastTurn = pivotAt;
-          dir = 1;
-          pivot = v;
-          pivotAt = s;
-        } else if ((dir > 0 && v > pivot) || (dir < 0 && v < pivot)) {
-          pivot = v;
-          pivotAt = s;
+      final shot = await _grab(tester, Offset.zero & const Size(300, 150));
+      // Out from the ink's edge across its clear plastic, each step as plain
+      // as the plastic further out.
+      void plain(String what, Offset c, double from, double to) {
+        final far = c + Offset(to, 0);
+        final step = to > from ? 0.25 : -0.25;
+        for (var x = from; (to - x) * step > 0; x += step) {
+          final p = c + Offset(x, 0);
+          expect(
+            (shot.l(p) - shot.l(far)).abs(),
+            lessThan(0.03),
+            reason: '$field: $what, light $x px out',
+          );
+          expect(
+            shot.chroma(p) - shot.chroma(far),
+            lessThan(20),
+            reason: '$field: $what, colour $x px out',
+          );
         }
       }
-      // It ends 9 px out, its rings reaching 0.8 of the pin's radius, its
-      // first order 5.75 px wide; the old Gaussian trailed 11.5 px out, its
-      // first order 7.75 px wide.
-      expect(
-        extent,
-        lessThan(10),
-        reason: '$field: the field trails $extent px',
-      );
-      expect(
-        extent - lastTurn,
-        lessThan(6.5),
-        reason: '$field: a first-order tail ${extent - lastTurn} px wide',
-      );
+
+      // The switch's knob: 11 across, its centre 15 from the end of a track
+      // of 52 by 30; out along the middle toward the far end.
+      final box = tester.getRect(find.byType(PolariscopeSwitch));
+      final track = Rect.fromCenter(center: box.center, width: 52, height: 30);
+      plain('switch', Offset(track.right - 15, track.center.dy), -11.75, -20);
+      // The radio's dot: 4.5 across in a disc of 11.
+      final dot = tester.getCenter(find.byType(PolariscopeRadio<int>));
+      plain('radio', dot, 5.25, 6.5);
     });
 
     testWidgets('a dark print keeps its bands\' hue under a press by $field', (

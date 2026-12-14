@@ -1075,7 +1075,6 @@ class PolariscopeStepProgress extends StatelessWidget {
       mould: Mould(
         ground: groundOf(context),
         radius: 14,
-        pins: [if (i == current) const MouldPin(Offset(14, 14), 4.5)],
         print: i < current ? MouldPrint(color: c.key, inset: 2) : null,
       ),
       child: Center(
@@ -1090,7 +1089,16 @@ class PolariscopeStepProgress extends StatelessWidget {
                 ),
               )
             : i == current
-            ? null
+            // Under way: a dot printed in the key ink.
+            ? SizedBox.square(
+                dimension: 9,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: c.key,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              )
             : ReliefText(
                 '${i + 1}',
                 style: theme.textTheme.caption.copyWith(color: c.inkSoft),

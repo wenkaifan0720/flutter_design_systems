@@ -1033,7 +1033,6 @@ class _RangeSliderState extends State<PolariscopeRangeSlider>
                   radius: _h / 2,
                   annealed: off,
                   slot: slot,
-                  pins: [MouldPin(a, 10), MouldPin(b, 10)],
                 ),
                 pressed: pressed != null,
                 // A thumb lies over the track: the one a mouse rests on
