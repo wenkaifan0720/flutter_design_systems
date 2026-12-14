@@ -54,7 +54,7 @@ uniform vec4 uLoadN3;
 uniform vec4 uLoadB;    // per load: the depth band over which its field fades toward the outline
 uniform vec4 uPrint;    // a printed face: centre xy, half size zw (zero when none)
 uniform vec4 uPrintC;   // its ink: rgb, and its corner radius
-uniform vec4 uPrintR;   // its own moulded rim: stress, width
+uniform vec4 uPrintR;   // its own moulded rim: stress, width; 1 when its ink keeps its hue (z)
 
 uniform sampler2D uLut; // dark-field colour by retardation 0..3300 nm (x), prefilter level (y), sRGB
 
@@ -113,10 +113,18 @@ vec2 gradCapsule(vec2 p, vec2 a, vec2 b) {
 // far side of its words, so they keep 5.5:1 (the softer ones too): at or
 // over 0.34 under dark words, at or under the ink's own or 0.08 under light
 // ones.
-vec3 printFace(vec3 ink, vec3 df) {
+// An ink whose colour is its meaning (danger) keeps its hue: it filters the
+// fringe light, which shows through it as bands of lighter and deeper ink, a
+// light ink no darker than the floor, a dark one no deeper than 0.45 of
+// itself.
+vec3 printFace(vec3 ink, vec3 df, float keep) {
   vec3 W = vec3(0.2126, 0.7152, 0.0722);
   float Li = dot(ink, W);
   bool light = Li > 0.18;
+  if (keep > 0.5) {
+    float m = dot(df, ink) / max(ink.r + ink.g + ink.b, 1e-3);
+    return ink * (light ? max(1.0 - m, min(0.34 / Li, 1.0)) : mix(1.0, 0.45, m));
+  }
   vec3 face = light ? ink * (1.0 - df) : 1.0 - (1.0 - ink) * (1.0 - df);
   float L = dot(face, W);
   if (light && L < 0.34) face = mix(face, vec3(1.0), (0.34 - L) / (1.0 - L));
@@ -352,7 +360,7 @@ void main() {
     // A face printed in ink on the plastic, its fringes over the ink.
     float dp = sdBox(p - uPrint.xy, uPrint.zw, uPrintC.a);
     float onPrint = (1.0 - smoothstep(-0.5, 0.5, dp * px)) * plastic;
-    col = mix(col, printFace(pow(uPrintC.rgb, vec3(2.2)), df), onPrint);
+    col = mix(col, printFace(pow(uPrintC.rgb, vec3(2.2)), df, uPrintR.z), onPrint);
   }
   float cover = plastic * (cut ? 1.0 - smoothstep(pad * 0.55, pad * 0.95, e) : 1.0) * uOpt.w;
   vec3 c = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));

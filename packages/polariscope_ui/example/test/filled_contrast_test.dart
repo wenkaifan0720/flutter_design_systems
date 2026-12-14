@@ -188,7 +188,9 @@ double _ratio(double a, double b) =>
 
 final _root = GlobalKey();
 
-Future<_Shot> _grab(WidgetTester tester, Rect r) async {
+/// A capture of [r] (logical, in the view): its width, height and sRGB
+/// bytes, four to a pixel.
+Future<(int, int, Uint8List)> _pixels(WidgetTester tester, Rect r) async {
   final ro = tester.renderObject<RenderRepaintBoundary>(find.byKey(_root));
   final layer = ro.debugLayer! as OffsetLayer;
   final image = (await tester.runAsync(
@@ -197,17 +199,34 @@ Future<_Shot> _grab(WidgetTester tester, Rect r) async {
   final data = (await tester.runAsync(
     () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
   ))!;
-  final px = data.buffer.asUint8List();
-  final l = Float64List(image.width * image.height);
+  final out = (image.width, image.height, data.buffer.asUint8List());
+  image.dispose();
+  return out;
+}
+
+Future<_Shot> _grab(WidgetTester tester, Rect r) async {
+  final (w, h, px) = await _pixels(tester, r);
+  final l = Float64List(w * h);
   for (var i = 0; i < l.length; i++) {
     l[i] =
         0.2126 * _lin(px[i * 4]) +
         0.7152 * _lin(px[i * 4 + 1]) +
         0.0722 * _lin(px[i * 4 + 2]);
   }
-  final shot = _Shot(image.width, image.height, l);
-  image.dispose();
-  return shot;
+  return _Shot(w, h, l);
+}
+
+/// The hue (degrees) and saturation (HSV) of an sRGB colour, 0 to 1 each.
+(double, double) _hueSat(double r, double g, double b) {
+  final mx = math.max(r, math.max(g, b));
+  final d = mx - math.min(r, math.min(g, b));
+  if (d == 0) return (0, 0);
+  final h = mx == r
+      ? ((g - b) / d) % 6
+      : mx == g
+      ? (b - r) / d + 2
+      : (r - g) / d + 4;
+  return ((h * 60) % 360, d / mx);
 }
 
 /// The commonest luminance of [s] at the pixels [at], to 1/1024.
@@ -526,6 +545,96 @@ void main() {
         greaterThanOrEqualTo(5.5),
         reason: '$soft',
       );
+    });
+
+    // A danger face is red whatever holds it: its fringes show as bands of
+    // lighter and deeper red, never another hue. Its face is found at zero
+    // orders, where it is flat ink, and kept 2 px clear of its edge and words.
+    testWidgets('a held danger face stays red by $field', (tester) async {
+      expect(await tester.runAsync(PolariscopeMaterial.load), isTrue);
+      final ink =
+          (brightness == Brightness.dark
+                  ? const PolariscopeColors.night()
+                  : const PolariscopeColors.day())
+              .danger;
+      final (h0, s0) = _hueSat(ink.r, ink.g, ink.b);
+      final parts = {
+        'Delete': () => find.widgetWithText(PolariscopeButton, 'Delete'),
+        'Discard': () => find.widgetWithText(PolariscopeButton, 'Discard'),
+      };
+      final rects = <String, Rect>{};
+      final faces = <String, List<int>>{};
+      await _pumpSheet(
+        tester,
+        const PartsSheet(),
+        brightness,
+        const PolariscopeEffects(orders: 0, residual: 0, press: 0),
+      );
+      for (final MapEntry(key: name, value: part) in parts.entries) {
+        expect(part(), findsWidgets, reason: name);
+        final r = rects[name] = tester.getRect(part().first);
+        final (w, h, px) = await _pixels(tester, r);
+        final edge = List<bool>.generate(w * h, (i) {
+          final dr = px[i * 4] - (ink.r * 255).round();
+          final dg = px[i * 4 + 1] - (ink.g * 255).round();
+          final db = px[i * 4 + 2] - (ink.b * 255).round();
+          return dr.abs() > 2 || dg.abs() > 2 || db.abs() > 2;
+        });
+        final clear = _distance(w, h, edge, 2 * _dpr.round());
+        faces[name] = [
+          for (var i = 0; i < w * h; i++)
+            if (clear[i] >= 2 * _dpr.round()) i,
+        ];
+        expect(faces[name]!.length, greaterThan(400), reason: name);
+      }
+      await _pumpSheet(
+        tester,
+        const PartsSheet(),
+        brightness,
+        PolariscopeEffects.standard,
+      );
+      for (final MapEntry(key: name, value: part) in parts.entries) {
+        final press = await tester.startGesture(tester.getCenter(part().first));
+        for (var i = 0; i < 8; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        final (_, _, px) = await _pixels(tester, rects[name]!);
+        await press.cancel();
+        await tester.pump(const Duration(seconds: 1));
+        final face = faces[name]!;
+        final off = <String>[];
+        var fringed = 0;
+        for (final i in face) {
+          final (r, g, b) = (px[i * 4], px[i * 4 + 1], px[i * 4 + 2]);
+          final (hue, sat) = _hueSat(r / 255, g / 255, b / 255);
+          final dh = ((hue - h0 + 540) % 360 - 180).abs();
+          if (dh > 20 || sat < s0 / 2) {
+            off.add(
+              'rgb($r, $g, $b) ${hue.round()}° ${sat.toStringAsFixed(2)}',
+            );
+          }
+          final dr = r - (ink.r * 255).round();
+          final dg = g - (ink.g * 255).round();
+          final db = b - (ink.b * 255).round();
+          if (math.max(dr.abs(), math.max(dg.abs(), db.abs())) > 6) fringed++;
+        }
+        expect(
+          off,
+          isEmpty,
+          reason:
+              '$name held: ${off.length} of ${face.length} face pixels off '
+              'the ink\'s hue (${h0.round()}°, saturation '
+              '${s0.toStringAsFixed(2)}), e.g. ${off.take(5).join('; ')}',
+        );
+        // The press still shows over it.
+        expect(
+          fringed,
+          greaterThan(face.length ~/ 20),
+          reason:
+              '$name held: only $fringed of ${face.length} face pixels '
+              'differ from the flat ink',
+        );
+      }
     });
   }
 }

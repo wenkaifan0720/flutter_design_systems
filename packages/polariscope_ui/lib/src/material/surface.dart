@@ -109,7 +109,12 @@ class MouldOptics {
 class MouldPrint {
   /// Ink of [color] over the part less [inset] on every side, its corners
   /// of [radius].
-  const MouldPrint({required this.color, this.inset = 0, this.radius = 0});
+  const MouldPrint({
+    required this.color,
+    this.inset = 0,
+    this.radius = 0,
+    this.keepsHue = false,
+  });
 
   /// The ink.
   final Color color;
@@ -120,15 +125,21 @@ class MouldPrint {
   /// The print's corner radius.
   final double radius;
 
+  /// Whether the ink's colour is its meaning (danger): the ink filters the
+  /// fringes, which show through it as bands of lighter and deeper ink and
+  /// never turn it another hue.
+  final bool keepsHue;
+
   @override
   bool operator ==(Object other) =>
       other is MouldPrint &&
       other.color == color &&
       other.inset == inset &&
-      other.radius == radius;
+      other.radius == radius &&
+      other.keepsHue == keepsHue;
 
   @override
-  int get hashCode => Object.hash(color, inset, radius);
+  int get hashCode => Object.hash(color, inset, radius, keepsHue);
 }
 
 /// One part's moulding: its outline and what is moulded into it.
@@ -711,9 +722,11 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       u[97] = ink.color.g;
       u[98] = ink.color.b;
       u[99] = math.max(0.0, ink.radius - pull);
-      // uPrintR: the print's own moulded rim.
+      // uPrintR: the print's own moulded rim, and whether its ink keeps its
+      // hue.
       u[100] = _kEdge * o.residual * _kPrintRim;
       u[101] = _kPrintSkin;
+      u[102] = ink.keepsHue ? 1 : 0;
     }
   }
 

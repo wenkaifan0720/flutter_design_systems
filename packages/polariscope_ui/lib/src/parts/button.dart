@@ -197,7 +197,12 @@ class _ButtonBody extends StatelessWidget {
         words: true,
         print: printed == null
             ? null
-            : MouldPrint(color: printed, inset: 3, radius: radius - 3),
+            : MouldPrint(
+                color: printed,
+                inset: 3,
+                radius: radius - 3,
+                keepsHue: destructive,
+              ),
       ),
       pressed: pressedIn(states),
       focused: focusedIn(states),

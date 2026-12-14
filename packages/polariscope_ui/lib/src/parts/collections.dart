@@ -1174,7 +1174,12 @@ class PolariscopeSwipeActions extends StatelessWidget {
               // A destructive action is printed in the warning ink; the
               // plastic round the print takes the stress.
               print: danger
-                  ? MouldPrint(color: c.danger, inset: 2, radius: 8)
+                  ? MouldPrint(
+                      color: c.danger,
+                      inset: 2,
+                      radius: 8,
+                      keepsHue: true,
+                    )
                   : null,
             ),
             pressed: pressedIn(details.states) || details.armed,
