@@ -533,7 +533,8 @@ class _RawContextMenuState extends State<RawContextMenu> {
       );
     }
     region = Semantics(
-      container: true,
+      // Merged, the MergeSemantics below is the region's one node.
+      container: !merge,
       label: merge ? null : widget.regionLabel,
       onTap: web && merge ? _fromReader : null,
       onLongPress: enabled ? _fromReader : null,

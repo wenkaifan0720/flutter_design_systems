@@ -22,6 +22,10 @@ Fixes from building design systems on 3.5, with the two small additions they nee
   view round it could take the drag, so a fling through a list lights no row.
 - `RawTagInput`: each tag is one node for a screen reader. Before, a blank focusable node round each tag made
   VoiceOver stop on nothing before every tag.
+- `RawButton` and `RawContextMenu`, merging what they hold (the default), now form one semantics node. Before, a
+  second node merged into it never took Flutter's hidden flag, so a row scrolled out of a list (a combobox's options,
+  a menu, a command palette) still read as on screen to anything that walks the whole semantics tree, such as
+  `find.semantics` or an accessibility check in a test. What Flutter sends to the platform was right and is the same.
 - `RawBottomSheetDragHandle`: a drag that starts on the handle moves the sheet from the first move. Before, the
   sheet waited for the touch slop and then jumped about 20 points. A short press with a little movement is still a
   press. On the web a screen reader hears the sheet's size ("50%") rather than a bare counter.

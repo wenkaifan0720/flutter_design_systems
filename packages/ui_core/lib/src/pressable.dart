@@ -853,8 +853,12 @@ class RawButtonState extends State<RawButton> {
       );
     }
     final role = _role;
+    final merges = !widget.excludeSemantics && widget.mergeSemantics;
     node = Semantics(
-      container: true,
+      // Merging, the MergeSemantics below makes the button's one node: a node
+      // of its own inside it would be a second one, merged in, that never
+      // takes the hidden flag of a button scrolled out of a list.
+      container: !merges,
       label: widget.semanticLabel,
       value: widget.semanticValue,
       hint: widget.semanticHint,
@@ -901,9 +905,7 @@ class RawButtonState extends State<RawButton> {
           : node,
     );
     node = _SemanticsRefresher(child: node);
-    return widget.excludeSemantics || !widget.mergeSemantics
-        ? node
-        : MergeSemantics(child: node);
+    return merges ? MergeSemantics(child: node) : node;
   }
 }
 
