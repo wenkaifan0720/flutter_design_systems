@@ -22,7 +22,7 @@ const double kPolariscopePlatePress = 1.0;
 /// A mouse resting on any plastic, key, plate or item, in units of a full
 /// press: a fingertip's load, light, yet past the first order, so it reads
 /// as rings of colour round the pointer, never a glow.
-const double kPolariscopeHover = 0.6;
+const double kPolariscopeHover = 0.75;
 
 /// The core of a mouse's resting load: its rings end 1.6 cores out, past
 /// the halo round a label's words.

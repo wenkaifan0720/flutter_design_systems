@@ -117,6 +117,22 @@ vec3 fitLight(vec3 c, float L, float Ln) {
   return s;
 }
 
+// [s] departs from [b] (the ink at the same luminance) by up to twice as
+// much, as far as the light allows: a band brought dark or pale stays a
+// colour (a deep blue, a rust, a violet), not a grey or an olive. Its
+// luminance stays, and where the plastic holds no stress it is the ink.
+vec3 vivid(vec3 s, vec3 b) {
+  vec3 h = s - b;
+  float k = 2.0;
+  if (h.r > 1e-5) k = min(k, (1.0 - b.r) / h.r);
+  if (h.g > 1e-5) k = min(k, (1.0 - b.g) / h.g);
+  if (h.b > 1e-5) k = min(k, (1.0 - b.b) / h.b);
+  if (h.r < -1e-5) k = min(k, b.r / -h.r);
+  if (h.g < -1e-5) k = min(k, b.g / -h.g);
+  if (h.b < -1e-5) k = min(k, b.b / -h.b);
+  return b + h * max(k, 1.0);
+}
+
 // A printed face at the fringe light df: the fringes run over the ink as over
 // clear plastic. A light ink darkens with them (as in the light field), a
 // dark one lights (as in the dark field). The face's luminance stays on the
@@ -142,7 +158,8 @@ vec3 printFace(vec3 ink, vec3 df, float keep) {
   float Ln = light
       ? Li - (Li - 0.34) * (1.0 - exp(-2.5 * max(Li - L, 0.0) / max(Li, 1e-3))) / (1.0 - exp(-2.5))
       : Li + (max(Li, 0.08) - Li) * (1.0 - exp(-3.0 * max(L - Li, 0.0) / max(1.0 - Li, 1e-3))) / (1.0 - exp(-3.0));
-  return fitLight(face, L, Ln);
+  vec3 b = min(ink * (Ln / max(Li, 1e-4)), vec3(1.0));
+  return vivid(fitLight(face, L, Ln), b);
 }
 
 // Tangential skin stress along an edge with normal n, amplitude m.
@@ -195,8 +212,10 @@ vec2 pin(vec2 p, vec4 H) {
   if (H.w <= 0.0) return vec2(0.0);
   vec2 r = p - H.xy;
   float rr = max(dot(r, r), H.z * H.z);
-  float t = (sqrt(rr) - H.z) / (H.z * 0.9);
-  return lame(r, H.w * H.z * H.z / rr * exp(-t * t));
+  // A pin's fringes stand as rings round it and end steeply, as a
+  // fingertip's do: its first order a thin rim, no glow trailing off.
+  float t = (sqrt(rr) - H.z) / max(H.z * 0.8, 4.0);
+  return lame(r, H.w * H.z * H.z / rr * sqrt(max(1.0 - t, 0.0)));
 }
 
 vec2 groove(vec2 p, float gx) {

@@ -76,7 +76,8 @@ class MouldedItem extends StatelessWidget {
       ),
       focused: states.contains(WidgetState.focused) && !off,
       enabled: !off,
-      relieve: false,
+      // Its words keep a halo of its plastic (the tinted face while it has
+      // the keyboard's focus), readable over the rings.
       inset: inset,
       inside: selected
           ? SelectionPrint(radius: r, inset: 0, nested: !circle)
