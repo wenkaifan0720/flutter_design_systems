@@ -213,7 +213,10 @@ class HologramLight with Diagnosticable {
       u.edge = math.min(1.2, u.edge * 1.15 + 0.1);
       u.bloom += 0.08;
     }
-    if (hovered && !disabled) {
+    // A press is a pointer on the part: a finger's, with no hover before
+    // it, gets the same lift a mouse's hover gave, so a touch reads as
+    // strongly as a click.
+    if ((hovered || pressed) && !disabled) {
       // By day thin light washes out, so a hover lifts the film and the
       // edge further than by night.
       u.fill += day ? 0.14 : (isPrimary ? 0.025 : 0.035);

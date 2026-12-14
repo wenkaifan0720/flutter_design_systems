@@ -368,45 +368,51 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
     final registry = RadioGroup.maybeOf<T>(context);
     final wrong = widget.isError || RawInputDecorator.isErrorOf(context);
     final layers = [widget.style, theme.radioStyle];
-    return MergeSemantics(
-      child: RawRadio<T>(
-        value: widget.option.value,
-        mouseCursor: hologramCursor(layers),
-        toggleable: false,
-        focusNode: _node,
-        autofocus: false,
-        groupRegistry: registry,
-        enabled: widget.enabled && registry != null,
-        builder: (context, radio) {
-          final states = {
-            ...radio.states,
-            if (radio.downPosition != null) WidgetState.pressed,
-            if (wrong) WidgetState.error,
-          };
-          final look = RawStyleOf(layers, states);
-          return Semantics(
-            label: widget.option.label,
-            validationResult: wrong
-                ? SemanticsValidationResult.invalid
-                : SemanticsValidationResult.none,
-            child: ExcludeSemantics(
-              child: MetaData(
-                behavior: HitTestBehavior.opaque,
-                child: _beside(
-                  context,
-                  states,
-                  HologramRadioIndicator(
-                    states: states,
-                    color: look.sideColor,
-                    markColor: look.iconColor,
+    // Flutter's radio takes hover from its highlight mode, which a click
+    // through the web's semantics leaves off: the pointer is read here.
+    return HologramPointed(
+      builder: (context, pointed) => MergeSemantics(
+        child: RawRadio<T>(
+          value: widget.option.value,
+          mouseCursor: hologramCursor(layers),
+          toggleable: false,
+          focusNode: _node,
+          autofocus: false,
+          groupRegistry: registry,
+          enabled: widget.enabled && registry != null,
+          builder: (context, radio) {
+            final states = {
+              ...radio.states,
+              if (pointed && widget.enabled && registry != null)
+                WidgetState.hovered,
+              if (radio.downPosition != null) WidgetState.pressed,
+              if (wrong) WidgetState.error,
+            };
+            final look = RawStyleOf(layers, states);
+            return Semantics(
+              label: widget.option.label,
+              validationResult: wrong
+                  ? SemanticsValidationResult.invalid
+                  : SemanticsValidationResult.none,
+              child: ExcludeSemantics(
+                child: MetaData(
+                  behavior: HitTestBehavior.opaque,
+                  child: _beside(
+                    context,
+                    states,
+                    HologramRadioIndicator(
+                      states: states,
+                      color: look.sideColor,
+                      markColor: look.iconColor,
+                    ),
+                    Text(widget.option.label),
+                    look.textStyle,
                   ),
-                  Text(widget.option.label),
-                  look.textStyle,
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

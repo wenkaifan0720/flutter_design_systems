@@ -479,7 +479,7 @@ class HologramPageDots extends StatelessWidget {
             ),
             // A pointer or the keyboard's focus draws a point out longer,
             // inside its own room, so nothing beside it moves.
-            width: on ? 18 : (hot ? 12 : 6),
+            width: on ? 18 : (hot ? 10 : 6),
             height: 6,
             // A point of light, lit through: the shown page's at full
             // strength, the others a dim plane in a rim (by night and by
@@ -507,7 +507,9 @@ class HologramPageDots extends StatelessWidget {
                           : hot
                           ? 0.5
                           : 0.28,
-                      edge: 0.6,
+                      // By day an unlit point's ring still finds it on the
+                      // page at 3:1: each is a key to its page.
+                      edge: theme.colors.isNight ? 0.6 : 0.95,
                       bloom: 0.0,
                     ),
               states: {...states, if (on) WidgetState.selected},

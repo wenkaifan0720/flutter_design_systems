@@ -411,7 +411,7 @@ class HologramOtpField extends StatelessWidget {
         alignment: AlignmentDirectional.centerStart,
         // A pointer over the cells lights them all, as it lights a field:
         // a press anywhere on them takes the code.
-        child: _Pointed(
+        child: HologramPointed(
           builder: (context, pointed) => RawOtpField(
             length: length,
             controller: controller,
@@ -423,8 +423,18 @@ class HologramOtpField extends StatelessWidget {
             enabled: enabled,
             autofocus: autofocus,
             semanticLabel: semanticLabel,
-            layoutBuilder: (context, slots) =>
-                Wrap(spacing: 8, runSpacing: 8, children: slots),
+            // One code stands on one line: in a narrow room or at large
+            // text the cells shrink together rather than wrap into what
+            // reads as two codes.
+            layoutBuilder: (context, slots) => FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 8,
+                children: slots,
+              ),
+            ),
             slotBuilder: (context, slot) =>
                 _OtpCell(slot: slot, layers: layers, pointed: pointed),
           ),
@@ -1062,27 +1072,4 @@ class _Dashes extends CustomPainter {
   @override
   bool shouldRepaint(_Dashes old) =>
       old.color != color || old.radius != radius || old.width != width;
-}
-
-/// Tells [builder] whether a pointer rests on what it builds; the parts
-/// inside keep their own cursors and pointers.
-class _Pointed extends StatefulWidget {
-  const _Pointed({required this.builder});
-
-  final Widget Function(BuildContext context, bool pointed) builder;
-
-  @override
-  State<_Pointed> createState() => _PointedState();
-}
-
-class _PointedState extends State<_Pointed> {
-  bool _on = false;
-
-  @override
-  Widget build(BuildContext context) => MouseRegion(
-    opaque: false,
-    onEnter: (_) => setState(() => _on = true),
-    onExit: (_) => setState(() => _on = false),
-    child: widget.builder(context, _on),
-  );
 }

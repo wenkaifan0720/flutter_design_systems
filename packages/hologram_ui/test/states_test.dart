@@ -192,10 +192,34 @@ void main() {
         effects: HologramEffects.calm,
       );
       final on = at({WidgetState.selected});
+      final hover = at({WidgetState.selected, WidgetState.hovered});
       final held = at({WidgetState.selected, WidgetState.pressed});
       if (on.ink < 0.6) continue;
-      expect(held.ink, lessThan(on.ink - 0.15), reason: kind.name);
+      expect(held.ink, lessThan(hover.ink - 0.15), reason: kind.name);
+      expect(held.ink, lessThan(on.ink), reason: kind.name);
       expect(held.fill, greaterThan(on.fill), reason: kind.name);
+    }
+  });
+
+  test('a finger press is lit as a mouse press is', () {
+    for (final colors in [HologramColors.day(), HologramColors.night()]) {
+      for (final kind in [
+        HologramSurfaceKind.control,
+        HologramSurfaceKind.primary,
+        HologramSurfaceKind.tab,
+      ]) {
+        HologramLight at(Set<WidgetState> states) => HologramLight.of(
+          kind,
+          states,
+          colors: colors,
+          effects: HologramEffects.calm,
+        );
+        final finger = at({WidgetState.pressed});
+        final mouse = at({WidgetState.hovered, WidgetState.pressed});
+        expect(finger.fill, mouse.fill, reason: kind.name);
+        expect(finger.ink, mouse.ink, reason: kind.name);
+        expect(finger.edge, mouse.edge, reason: kind.name);
+      }
     }
   });
 
@@ -317,6 +341,96 @@ void main() {
     expect(row.top - group.top, greaterThanOrEqualTo(4));
     expect(row.left - group.left, greaterThanOrEqualTo(4));
     expect(group.right - row.right, greaterThanOrEqualTo(4));
+  });
+
+  testWidgets('a radio lights under a pointer whatever the highlight mode', (
+    tester,
+  ) async {
+    // A click through the web's semantics leaves Flutter's radio without its
+    // hover highlight; the part reads the pointer itself.
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTouch;
+    addTearDown(
+      () => FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.automatic,
+    );
+    await tester.pumpWidget(
+      host(
+        HologramRadioGroup<String>(
+          groupValue: 'day',
+          onChanged: (_) {},
+          options: const [
+            HologramRadioOption(value: 'day', label: 'By day'),
+            HologramRadioOption(value: 'week', label: 'By week'),
+          ],
+        ),
+      ),
+    );
+    final week = find.byWidgetPredicate(
+      (w) =>
+          w is HologramRadioIndicator &&
+          !w.states.contains(WidgetState.selected),
+    );
+    expect(
+      tester.widget<HologramRadioIndicator>(week).states,
+      isNot(contains(WidgetState.hovered)),
+    );
+    await _mouseAt(tester, tester.getCenter(find.text('By week')));
+    await tester.pump();
+    expect(
+      tester.widget<HologramRadioIndicator>(week).states,
+      contains(WidgetState.hovered),
+    );
+  }, variant: _desktop);
+
+  testWidgets('a desktop scroll view gets a bar in the look\'s light', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        ScrollConfiguration(
+          behavior: const HologramScrollBehavior(),
+          child: ListView(
+            children: [for (var i = 0; i < 40; i++) Text('Row $i')],
+          ),
+        ),
+      ),
+    );
+    final bar = tester.widget<RawScrollbar>(find.byType(RawScrollbar));
+    final light = HologramTheme.of(tester.element(find.text('Row 0')))
+        .colors
+        .light;
+    expect(bar.thumbColor?.r, light.r);
+    expect(bar.thumbColor?.g, light.g);
+    expect(bar.thumbColor?.b, light.b);
+  }, variant: _desktop);
+
+  testWidgets('a code stays on one line at 200 % text', (tester) async {
+    await tester.pumpWidget(
+      host(
+        const Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 300,
+            child: HologramOtpField(semanticLabel: 'Code'),
+          ),
+        ),
+        textScale: 2,
+      ),
+    );
+    final cells = find.descendant(
+      of: find.byType(HologramOtpField),
+      matching: find.byWidgetPredicate(
+        (w) => w is HologramSurface && w.kind == HologramSurfaceKind.control,
+      ),
+    );
+    expect(cells, findsNWidgets(6));
+    final tops = {
+      for (final e in cells.evaluate())
+        tester.getTopLeft(find.byWidget(e.widget)).dy.roundToDouble(),
+    };
+    expect(tops, hasLength(1));
+    expect(tester.getTopRight(cells.last).dx, lessThanOrEqualTo(300));
   });
 
   testWidgets('a split view grip held burns harder than hovered', (

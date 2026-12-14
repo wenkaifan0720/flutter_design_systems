@@ -556,7 +556,8 @@ class _Lead extends StatelessWidget {
 
 /// A project's mark: a small shape of light, one shape a project, so the
 /// marks tell the projects apart in one hue: the open studio a disc, the
-/// field guide a square, the workshops a diamond.
+/// field guide a square, the workshops a diamond. Each is lit solid, a
+/// swatch, so the square never reads as an empty checkbox beside a plan.
 class _ProjectMark extends StatelessWidget {
   const _ProjectMark({required this.project});
   final String project;
@@ -566,6 +567,7 @@ class _ProjectMark extends StatelessWidget {
     final shape = projects.indexWhere((p) => p.id == project) % 3;
     final mark = HologramSurface(
       kind: HologramSurfaceKind.indicator,
+      states: const {WidgetState.selected},
       radius: shape == 0 ? 999 : 2,
       child: SizedBox.square(dimension: shape == 2 ? 10 : 12),
     );

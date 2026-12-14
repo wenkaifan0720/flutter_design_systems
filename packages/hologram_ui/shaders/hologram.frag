@@ -252,10 +252,13 @@ void main() {
     vec3 body = mix(vivid, vec3(1.0), 0.22 * rise * yN) * (1.0 - 0.09 * rows);
     // The focus beam by day is a lit tube: a vivid body with a deep core,
     // its haze rising into the part, so it reads as light, not a shadow.
+    // The core is the lines' ink, about 3 px across: the vivid body alone
+    // is too pale on a day page to find the focus by (under 2:1), the core
+    // holds 3:1 against it.
     float span = beam * (1.0 - smoothstep(hw - 3.0, hw, ax));
     float ty = abs(p.y - ey);
-    float tube = clamp(span * (1.0 - smoothstep(2.0, 3.0, ty)), 0.0, 1.0);
-    float core = span * 0.85 * exp(-ty / 0.4);
+    float tube = clamp(span * (1.0 - smoothstep(2.25, 3.25, ty)), 0.0, 1.0);
+    float core = span * (1.0 - smoothstep(1.0, 1.75, ty));
     float lines = clamp(edge * built * (1.0 + 0.6 * pulse) + core + base + frontLine, 0.0, 1.0);
     float rim = clamp(edgeK * sw * built * 0.75 * exp(-max(d, 0.0) / 1.3)
         * smoothstep(-0.5 * px, 0.5 * px, d), 0.0, 0.8);

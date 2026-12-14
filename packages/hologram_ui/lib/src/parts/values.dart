@@ -755,9 +755,9 @@ class _Pip extends StatelessWidget {
             states: {...states, if (on) WidgetState.selected},
             radius: 3,
             child: SizedBox(
-              width: on || states.contains(WidgetState.pressed)
-                  ? 16
-                  : (hot ? 13 : 8),
+              // Hot, a pip draws longer, but well short of the current
+              // slide's: only one ever reads as current.
+              width: on ? 16 : (hot ? 11 : 8),
               height: 6,
             ),
           ),

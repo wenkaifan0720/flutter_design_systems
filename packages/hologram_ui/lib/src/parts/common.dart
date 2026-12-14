@@ -226,3 +226,30 @@ Widget hologramTrack({
     ],
   );
 }
+
+/// Tells [builder] whether a pointer rests on what it builds; the parts
+/// inside keep their own cursors and pointers. Not exported: for a part
+/// whose raw widget has no hovered state of its own, or loses it (Flutter's
+/// radio on the web with semantics on, after a click).
+class HologramPointed extends StatefulWidget {
+  /// Builds with whether a pointer rests on it.
+  const HologramPointed({super.key, required this.builder});
+
+  /// Builds the part, lit as hovered while [pointed].
+  final Widget Function(BuildContext context, bool pointed) builder;
+
+  @override
+  State<HologramPointed> createState() => _HologramPointedState();
+}
+
+class _HologramPointedState extends State<HologramPointed> {
+  bool _on = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    opaque: false,
+    onEnter: (_) => setState(() => _on = true),
+    onExit: (_) => setState(() => _on = false),
+    child: widget.builder(context, _on),
+  );
+}

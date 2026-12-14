@@ -1,6 +1,5 @@
 import 'package:hologram_ui/hologram_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:ui_core/ui_core.dart' show RawButton, RawMenuEntry;
 
 import 'words.dart';
 
@@ -51,9 +50,13 @@ class _TodayScreenState extends State<TodayScreen> {
               ),
             ),
           ),
-          _BottomBar(
-            selected: _nav,
-            onSelected: (i) => setState(() => _nav = i),
+          HologramNavigationBar(
+            destinations: [
+              for (final (icon, label) in _places(w))
+                HologramDestination(icon: Icon(icon), label: label),
+            ],
+            selectedIndex: _nav,
+            onDestinationSelected: (i) => setState(() => _nav = i),
           ),
         ],
       );
@@ -167,11 +170,13 @@ class _TodayScreenState extends State<TodayScreen> {
           Text(w.task1, style: theme.textTheme.heading),
           Text(w.p1 + w.sep + w.since, style: theme.textTheme.secondary),
           const SizedBox(height: 10),
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
+          // The digits keep their order in either direction; the readout
+          // stands at the reading start, with the words above it.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Directionality(
+              textDirection: TextDirection.ltr,
               child: Text(
                 w.clock,
                 style: theme.textTheme.display.copyWith(
@@ -191,10 +196,7 @@ class _TodayScreenState extends State<TodayScreen> {
                 child: Text(w.stop),
               ),
               HologramButton(
-                onPressed: () => showHologramToast(
-                  context,
-                  const Text('Switched to Edit the walking route'),
-                ),
+                onPressed: () => showHologramToast(context, Text(w.switched)),
                 icon: const Icon(LucideIcons.arrowLeftRight),
                 child: Text(w.switchTask),
               ),
@@ -324,7 +326,7 @@ class _TodayScreenState extends State<TodayScreen> {
   Widget _team(BuildContext context, StintWords w) {
     final theme = HologramTheme.of(context);
     final c = theme.colors;
-    final status = [w.task2, w.task5, w.notTracking, w.task3];
+    final status = [w.task1, w.task5, w.notTracking, w.task4];
     return _list(context, w.teamActivity, [
       for (final (i, (name, initials)) in w.people.indexed)
         HologramListRow(
@@ -334,10 +336,10 @@ class _TodayScreenState extends State<TodayScreen> {
             status[i],
             style: i == 2 ? TextStyle(color: c.inkFaint) : null,
           ),
-          trailing: i == 2
+          trailing: w.tracked[i] == null
               ? null
               : HologramChip(
-                  label: Text(i == 0 ? '1:42' : (i == 1 ? '0:38' : '2:05')),
+                  label: Text(w.tracked[i]!),
                   tone: i == 0 ? HologramTone.success : null,
                 ),
         ),
@@ -463,6 +465,7 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final w = StintWords.of(context);
     final theme = HologramTheme.of(context);
     return SafeArea(
       bottom: false,
@@ -484,19 +487,19 @@ class _TopBar extends StatelessWidget {
             ),
             HologramIconButton(
               icon: const Icon(LucideIcons.search),
-              semanticLabel: 'Search',
+              semanticLabel: w.search,
               onPressed: () {},
             ),
             HologramMenu(
-              semanticLabel: 'More',
+              semanticLabel: w.more,
               entries: [
-                _entry('New task', LucideIcons.plus),
-                _entry('Start timer', LucideIcons.play),
-                _entry('Settings', LucideIcons.settings),
+                _entry(w.newTask, LucideIcons.plus),
+                _entry(w.startTimer, LucideIcons.play),
+                _entry(w.settings, LucideIcons.settings),
               ],
               builder: (context, anchor) => HologramIconButton(
                 icon: const Icon(LucideIcons.ellipsis),
-                semanticLabel: 'More',
+                semanticLabel: w.more,
                 onPressed: anchor.toggle,
               ),
             ),
@@ -507,76 +510,12 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-const _places = [
-  (LucideIcons.house, 'Today'),
-  (LucideIcons.listChecks, 'Tasks'),
-  (LucideIcons.clock, 'Time'),
-  (LucideIcons.settings, 'Settings'),
+List<(IconData, String)> _places(StintWords w) => [
+  (LucideIcons.house, w.today),
+  (LucideIcons.listChecks, w.tasks),
+  (LucideIcons.clock, w.time),
+  (LucideIcons.settings, w.settings),
 ];
-
-class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.selected, required this.onSelected});
-
-  final int selected;
-  final ValueChanged<int> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = HologramTheme.of(context);
-    final c = theme.colors;
-    return HologramSurface(
-      kind: HologramSurfaceKind.bar,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-          child: Row(
-            children: [
-              for (final (i, (icon, label)) in _places.indexed)
-                Expanded(
-                  child: RawButton(
-                    onPressed: () => onSelected(i),
-                    selected: i == selected,
-                    semanticSelected: i == selected,
-                    semanticLabel: label,
-                    builder: (context, states, _) => HologramSurface(
-                      kind: HologramSurfaceKind.segment,
-                      states: states,
-                      radius: 12,
-                      // Grows with large text.
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 54),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              icon,
-                              size: 20,
-                              color: i == selected ? c.ink : c.inkMuted,
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              label,
-                              style: theme.textTheme.labelSmall.copyWith(
-                                color: i == selected ? c.ink : c.inkMuted,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class _Sidebar extends StatelessWidget {
   const _Sidebar({required this.selected, required this.onSelected});
@@ -603,13 +542,15 @@ class _Sidebar extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(LucideIcons.hourglass, color: c.light, size: 22),
+                    Icon(LucideIcons.timer, color: c.light, size: 22),
                     const SizedBox(width: 10),
                     Text('Stint', style: theme.textTheme.title),
                   ],
                 ),
               ),
-              for (final (i, (icon, label)) in _places.indexed) ...[
+              for (final (i, (icon, label)) in _places(
+                StintWords.of(context),
+              ).indexed) ...[
                 HologramListRow(
                   leading: Icon(icon),
                   title: Text(label),

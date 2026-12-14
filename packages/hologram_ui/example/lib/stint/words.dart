@@ -35,6 +35,14 @@ class StintWords {
   String get clock => _t('01:42:05', '٠١:٤٢:٠٥');
   String get stop => _t('Stop', 'إيقاف');
   String get switchTask => _t('Switch task', 'تبديل المهمة');
+  String get switched => _t(
+    'Switched to Edit the walking route',
+    'تم التبديل إلى تحرير مسار المشي',
+  );
+  String get newTask => _t('New task', 'مهمة جديدة');
+  String get startTimer => _t('Start timer', 'بدء المؤقّت');
+  String get search => _t('Search', 'بحث');
+  String get more => _t('More', 'المزيد');
   String get openTasks => _t('Open tasks', 'المهام المفتوحة');
   String get openCount => _t('30', '٣٠');
   String get hours => _t('Hours this week', 'ساعات هذا الأسبوع');
@@ -67,6 +75,11 @@ class StintWords {
           ('Noor Haddad', 'NH'),
           ('Inez Park', 'IP'),
         ];
+
+  /// Each teammate's time on their task today, none while not tracking.
+  List<String?> get tracked => ar
+      ? const ['١:٤٢', '٠:٣٨', null, '٢:٠٥']
+      : const ['1:42', '0:38', null, '2:05'];
   List<(IconData, String, String)> get feed => ar
       ? const [
           (LucideIcons.clock, 'إينيز سجّلت ٢ س', 'قبل ١٠ دقائق'),

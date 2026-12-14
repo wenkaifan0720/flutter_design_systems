@@ -408,7 +408,8 @@ class _HologramAppState extends State<HologramApp> {
 }
 
 /// Hologram's scrolling: the platform's physics, no overscroll glow (light
-/// does not pile up at an edge).
+/// does not pile up at an edge), and on a desktop a thin bar drawn in the
+/// look's light where a scroll view runs up and down.
 ///
 /// {@category App}
 class HologramScrollBehavior extends ScrollBehavior {
@@ -421,6 +422,31 @@ class HologramScrollBehavior extends ScrollBehavior {
     Widget child,
     ScrollableDetails details,
   ) => child;
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    final desktop = switch (getPlatform(context)) {
+      TargetPlatform.linux ||
+      TargetPlatform.macOS ||
+      TargetPlatform.windows => true,
+      _ => false,
+    };
+    if (!desktop || axisDirectionToAxis(details.direction) != Axis.vertical) {
+      return child;
+    }
+    final c = HologramTheme.of(context).colors;
+    return RawScrollbar(
+      controller: details.controller,
+      thickness: 4,
+      radius: const Radius.circular(2),
+      thumbColor: c.light.withValues(alpha: c.isNight ? 0.5 : 0.6),
+      child: child,
+    );
+  }
 }
 
 /// A page that comes in as a projection switches: the old page dims away,
