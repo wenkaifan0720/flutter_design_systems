@@ -5,10 +5,10 @@
 //
 // It paints a surface's light and nothing else: a faint fill crossed by a
 // horizontal scan raster, a 1 px edge with an analytic bloom (no blur pass),
-// slow interference banding, light that rises from the emitter line under the
-// surface, and the moments a state change plays (the press pulse, the focus
-// beam, the scan front an overlay builds behind, the error's jitter, a rare
-// dropped raster row). Words, glyphs and chart lines are drawn above it by the
+// slow interference banding, light that rises from the emitter (the
+// surface's own bottom edge), and the moments a state change plays (the press
+// pulse, the focus bar, the scan front an overlay builds behind, the error's
+// jitter, a rare dropped raster row). Words, glyphs and chart lines are drawn above it by the
 // parts themselves, so they stay solid and crisp.
 //
 // Coordinates are the canvas's local logical pixels on every backend
@@ -30,8 +30,8 @@ uniform vec4 uA;      // fill, ink (day), edge, bloom
 uniform vec4 uB;      // bloom radius, raster depth, raster pitch, banding depth
 uniform vec4 uC;      // banding period, rise, base emitter, focus beam
 uniform vec4 uD;      // pulse (< 0 off), build (1 whole), build direction, jitter
-uniform vec4 uE;      // cone, fringe, raster phase, banding phase
-uniform vec4 uF;      // dropout depth, dropout row, ink by day (0 or 1), unused
+uniform vec4 uE;      // pool (the cone dial), fringe, raster phase, banding phase
+uniform vec4 uF;      // dropout depth, dropout row, ink by day (0 or 1), emitter half width
 uniform vec4 uG;      // the panel under a raised surface: rgb, and how much it blanks
 
 out vec4 fragColor;
@@ -128,26 +128,26 @@ void main() {
   float drop = 1.0 - dropK * (1.0 - step(0.5, abs(row - dropRow)));
   float grad = 1.0 - rise * 0.42 * (1.0 - yN) + rise * 0.08 * yN;
 
-  // Keyboard focus: the projector locks on, an emitter bar under the part and
-  // light rising into it.
-  float hw = max(hb.x * 0.6, min(hb.x, 10.0));
-  float ey = bot + 4.0;
-  float emit = beam * (1.0 - smoothstep(hw - 3.0, hw, ax)) * exp(-abs(p.y - ey) / 0.75);
-  float emitHalo = beam * 0.3 * (1.0 - smoothstep(hw, hw + 12.0, ax)) * exp(-abs(p.y - ey) / 4.0);
-  float gapY = step(bot, p.y) * step(p.y, ey);
-  emitHalo += beam * 0.22 * gapY * (1.0 - smoothstep(hw, hw + (ey - p.y) * 1.5 + 1.0, ax));
+  // The emitter is the surface's own bottom edge, across its straight part
+  // (half width uF.w, from the shape it was laid out at): nothing stands
+  // apart under a surface, so it never reads as a divider. At rest a base
+  // burns that edge a little brighter, with light pooled just under it;
+  // keyboard focus burns it into a bar, light rising into the part.
+  float sx = uF.w > 0.0 ? min(uF.w, hb.x) : max(hb.x - r, 0.5 * hb.x);
+  float ey = bot - 1.25;
+  float emit = beam * (1.0 - smoothstep(sx - 3.0, sx, ax)) * exp(-abs(p.y - ey) / 0.75);
+  float emitHalo = beam * 0.3 * (1.0 - smoothstep(sx, sx + 12.0, ax)) * exp(-abs(p.y - ey) / 4.0);
   float beamFill = beam * inside * pow(yN, 1.5) * 0.10
-      * (1.0 - 0.5 * smoothstep(hw, hb.x, ax)) * (1.0 - clamp(fill0 * 2.2, 0.0, 0.8));
+      * (1.0 - 0.5 * smoothstep(sx, hb.x, ax)) * (1.0 - clamp(fill0 * 2.2, 0.0, 0.8));
 
-  // The base emitter: the line a surface is projected from, as wide as its
-  // straight bottom edge; in the full projection a cone joins it to the base.
-  float sx = max(hb.x - r, 0.5 * hb.x);
-  float by = bot + (coneK > 0.0 ? 9.0 : 3.0);
+  float by = bot - 1.0;
   float base = baseK * (1.0 - smoothstep(sx - 2.0, sx + 1.0, ax)) * exp(-abs(p.y - by) / 0.6);
   base += baseK * 0.25 * (1.0 - smoothstep(sx, sx + 8.0, ax)) * exp(-abs(p.y - by) / 3.0);
-  float gap2 = step(bot, p.y) * step(p.y, by);
-  float cone = coneK * 0.16 * gap2 * (1.0 - smoothstep(sx, sx + (by - p.y) * 0.8 + 1.0, ax))
-      * ((p.y - bot) / max(by - bot, 1.0));
+  // The pool: light under the edge, a few pixels deep, deeper on a raised
+  // plane in the full projection (the cone dial).
+  float under = step(bot, p.y) * exp(-max(p.y - bot, 0.0) / (2.5 + coneK))
+      * (1.0 - smoothstep(sx - 2.0, sx + 2.0, ax));
+  float cone = max(baseK * (0.5 + 0.15 * min(coneK, 3.0)), beam * 0.6) * under;
 
   float sw = sideW(p);
   float rastB = 1.0 - min(raster * (1.0 + 0.35 * beam), 0.95) * (1.0 - lit);
@@ -212,9 +212,9 @@ void main() {
     float inkF = clamp(ink0 * inside * built * (1.0 - 0.18 * raster * (1.0 - lit)) * band
         * (0.72 + 0.28 * grad), 0.0, 1.0);
     float rInk = inside * built * raster * (1.0 - lit) * 0.07 * step(0.001, fill0 + ink0);
-    float lines = clamp(edge * built * (1.0 + 0.6 * pulse) + emit + cone + base + frontLine, 0.0, 1.0);
+    float lines = clamp(edge * built * (1.0 + 0.6 * pulse) + emit + base + frontLine, 0.0, 1.0);
     // The light's own glow by day is a pale film of its colour, never a shade.
-    float glow = clamp((emitHalo + 0.5 * cone) * 0.5, 0.0, 0.5);
+    float glow = clamp((emitHalo + cone) * 0.5, 0.0, 0.5);
     float solid = step(0.5, ink0);
     float pl = clamp(0.22 * pulse * built, 0.0, 0.3);
     o = vec4(mix(vec3(1.0), tint, 0.16) * L, L);
@@ -248,19 +248,19 @@ void main() {
     float solid = step(0.5, ink0);
     // Dense light: paler toward its emitter, its scan rows deeper.
     vec3 body = mix(vivid, vec3(1.0), 0.22 * rise * yN) * (1.0 - 0.09 * rows);
-    // The focus beam by day is a lit tube: a vivid body with a deep core,
-    // its haze rising into the part, so it reads as light, not a shadow.
-    // The core is the lines' ink, about 3 px across: the vivid body alone
-    // is too pale on a day page to find the focus by (under 2:1), the core
-    // holds 3:1 against it.
-    float span = beam * (1.0 - smoothstep(hw - 3.0, hw, ax));
+    // The focus bar by day burns the bottom edge into a lit tube: a vivid
+    // body with a deep core, its haze rising into the part, so it reads as
+    // light, not a shadow. The core is the lines' ink, about 3 px across:
+    // the vivid body alone is too pale on a day page to find the focus by
+    // (under 2:1), the core holds 3:1 against it.
+    float span = beam * (1.0 - smoothstep(sx - 3.0, sx, ax));
     float ty = abs(p.y - ey);
     float tube = clamp(span * (1.0 - smoothstep(2.25, 3.25, ty)), 0.0, 1.0);
     float core = span * (1.0 - smoothstep(1.0, 1.75, ty));
     float lines = clamp(edge * built * (1.0 + 0.6 * pulse) + core + base + frontLine, 0.0, 1.0);
     float rim = clamp(edgeK * sw * built * 0.75 * exp(-max(d, 0.0) / 1.3)
         * smoothstep(-0.5 * px, 0.5 * px, d), 0.0, 0.8);
-    float glow = clamp((1.8 * emitHalo + 0.6 * cone) * 0.9, 0.0, 0.75);
+    float glow = clamp((1.8 * emitHalo + 1.2 * cone) * 0.9, 0.0, 0.75);
     float hot = clamp(bloomI * built * (0.25 + 0.45 * solid), 0.0, 0.6);
     float pl = clamp(0.3 * pulse * built, 0.0, 0.4);
     o = vec4(film * L, L);

@@ -4,15 +4,15 @@ import 'package:flutter/foundation.dart';
 
 /// How much of the projection shows: Hologram's effects dial.
 ///
-/// The identity is fixed: every surface is light of one hue standing on an
-/// emitter line, with bright edges over a faint fill, and words solid and
+/// The identity is fixed: every surface is light of one hue rising from its
+/// emitter, its own bottom edge, with bright edges over a faint fill, and words solid and
 /// crisp above it. The dial turns down what decorates that light, knob by
 /// knob, for an app that wants a quieter projection:
 ///
 /// * [raster]: the scan raster's depth and the slow interference banding;
 /// * [bloom]: the glow round edges, and how dense the planes are;
 /// * [rise]: how strongly light rises from the emitter, and above 1 the
-///   cone of light under cards, panels and overlays;
+///   light pooled under cards, panels and overlays;
 /// * [instability]: the error's jitter, and above 1 a faint ghost of each
 ///   edge, as a projector out of register shows, and a raster row that dims
 ///   for a moment on a press;
@@ -47,8 +47,8 @@ class HologramEffects with Diagnosticable {
   /// from a base emitter, a soft bloom, one jitter on an error.
   static const HologramEffects calm = HologramEffects();
 
-  /// The full projection: a deep raster and strong banding, a cone of light
-  /// under every surface, split edges, a stronger bloom and deeper parallax.
+  /// The full projection: a deep raster and strong banding, light pooled
+  /// under every raised surface, split edges, a stronger bloom and deeper parallax.
   /// For a launcher, a showcase or a game's menus.
   static const HologramEffects fullProjection = HologramEffects(
     raster: 2,
@@ -58,8 +58,8 @@ class HologramEffects with Diagnosticable {
     depth: 1.5,
   );
 
-  /// The identity alone: light edges on faint planes over their emitter
-  /// lines, no raster, a trace of bloom, no jitter and no parallax.
+  /// The identity alone: light edges on faint planes rising from their
+  /// emitters, no raster, a trace of bloom, no jitter and no parallax.
   static const HologramEffects plain = HologramEffects(
     raster: 0,
     bloom: 0.4,
@@ -75,8 +75,8 @@ class HologramEffects with Diagnosticable {
   /// The bloom round edges and the planes' density, times the calm amount.
   final double bloom;
 
-  /// The rise of light from the emitter; above 1 a cone joins each surface
-  /// to its emitter.
+  /// The rise of light from the emitter; above 1 light pools a little deeper
+  /// under each raised surface's base.
   final double rise;
 
   /// The error's jitter; above 1 each edge gets a faint ghost a little above
@@ -89,7 +89,8 @@ class HologramEffects with Diagnosticable {
   /// The banding's depth multiplier the [raster] knob gives.
   double get banding => raster <= 1 ? raster : 1 + (raster - 1) * 2.6;
 
-  /// The cone's strength the [rise] knob gives (none up to 1).
+  /// How deep the light pools under a raised surface, as the [rise] knob
+  /// gives it (none up to 1).
   double get cone => rise <= 1 ? 0 : (rise - 1) * 3;
 
   /// How far above each edge its ghost lies, in logical pixels (none up to

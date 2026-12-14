@@ -8,8 +8,8 @@ import '../theme/colors.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A card: a plane of light standing on its emitter line, the light rising
-/// from its base. With [onPressed] the whole card is one target that lights
+/// A card: a plane of light rising from its emitter, its own bottom edge,
+/// which burns a little brighter than its other edges. With [onPressed] the whole card is one target that lights
 /// on hover and press.
 ///
 /// ```dart

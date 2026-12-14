@@ -1,3 +1,12 @@
+## 0.1.1
+
+- A part's emitter is its own bottom edge. Nothing is drawn under a card, a field or a key but a few pixels of light
+  pooled there, so cards stacked on cards show no line between them, and keyboard focus burns the bottom edge into a
+  bar across its straight width (it was a shorter bar a few pixels under the part).
+- By day a part's light stays in its shape but for its lit rim: an error's red haze no longer lies over the field's
+  label, nor shows square corners where a scroll view clips it.
+- Before the shader has loaded (and in widget tests) the plain stand-in paint draws the focus bar too.
+
 ## 0.1.0
 
 - First release: Hologram, controls drawn as projected light from one fragment shader (Impeller, Skwasm and CanvasKit),

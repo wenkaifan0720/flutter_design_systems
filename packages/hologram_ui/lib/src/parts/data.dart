@@ -244,8 +244,8 @@ typedef HologramDataTableController<R> = RawDataTableController<R>;
 
 /// A table of rows to sort, select and open: a header whose sortable names
 /// are keys (a press sorts by that column, again turns it), each row a
-/// segment of light that lights when chosen, its emitter beam under it
-/// while the keys hold it. The rows are one tab stop: Up and Down move,
+/// segment of light that lights when chosen, its bottom edge burning into a
+/// bar while the keys hold it. The rows are one tab stop: Up and Down move,
 /// Space selects, Enter opens. With a page size, the page keys sit under
 /// it. Where the columns do not fit, each row stands as a block: its first
 /// cell, then each column's name and its cell.
@@ -605,7 +605,7 @@ typedef HologramTreeController<T extends Object> = RawTreeController<T>;
 /// the start along faint guides of light. A branch's chevron turns down as
 /// it opens; the chosen row lights; the keys move (Up, Down), open and
 /// close (Right, Left in the reading direction) and choose (Enter), the
-/// emitter beam under the row they hold. A screen reader hears each row's
+/// bottom edge of the row they hold burning into a bar. A screen reader hears each row's
 /// level and place.
 ///
 /// ```dart

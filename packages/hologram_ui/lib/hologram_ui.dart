@@ -1,5 +1,5 @@
-/// Flutter controls drawn as projected light: one hue rising from emitter
-/// lines, lit edges over faint planes, a fine scan raster, and words solid
+/// Flutter controls drawn as projected light: one hue rising from each
+/// part's emitter (its own bottom edge), lit edges over faint planes, a fine scan raster, and words solid
 /// and crisp above it, by night or by day.
 ///
 /// ```dart

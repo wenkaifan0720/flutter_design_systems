@@ -14,7 +14,7 @@ import '../theme/effects.dart';
 /// {@category Material}
 enum HologramSurfaceKind {
   /// A card or a panel on the page: a faint plane with light rising from the
-  /// emitter line under it.
+  /// emitter, its bottom edge.
   plane,
 
   /// A control that waits: a button, a field, a select. A faint plane and a
@@ -157,13 +157,16 @@ class HologramLight with Diagnosticable {
   /// How much the light rises from the emitter.
   final double rise;
 
-  /// The base emitter line under the surface.
+  /// How much brighter the emitter, the surface's bottom edge, burns at
+  /// rest, with light pooled just under it.
   final double base;
 
-  /// The focus beam: an emitter bar under the part, light rising into it.
+  /// The focus bar: the bottom edge burnt into a bar across its straight
+  /// width, light rising into the part.
   final double beam;
 
-  /// The cone of light from the emitter to the surface.
+  /// How deep the light pools under a raised plane's base (the full
+  /// projection's cone dial).
   final double cone;
 
   /// How far above each edge its ghost lies, in logical pixels.
@@ -286,7 +289,7 @@ class HologramLight with Diagnosticable {
     u.rise *= e.rise;
     u.base *= math.min(1, e.rise);
     u.fringe = e.fringe;
-    // Raised planes stand on a cone of light; a control that is off
+    // Raised planes stand on a pool of light; a control that is off
     // projects nothing.
     if (_coneKinds.contains(kind) && e.cone > 0 && !disabled) {
       u.cone = e.cone;
@@ -527,8 +530,8 @@ const Set<HologramSurfaceKind> _raised = {
   HologramSurfaceKind.sheet,
 };
 
-// Planes and overlays, not controls: a cone under a key would read as its
-// focus beam.
+// Planes and overlays, not controls: a key's burning base would read as
+// its focus bar.
 const Set<HologramSurfaceKind> _coneKinds = {
   HologramSurfaceKind.plane,
   HologramSurfaceKind.float,

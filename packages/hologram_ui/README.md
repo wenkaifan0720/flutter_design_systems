@@ -1,8 +1,8 @@
 # hologram_ui
 
-Flutter controls drawn as projected light: every surface is a pane of light raised from an emitter line, with a thin
-lit edge, a soft bloom that fades past its shape, faint raster lines and, at full projection, a cone of light under it
-and a little instability. Words stay crisp on top. Night is the native room; day is a lit studio with the same light.
+Flutter controls drawn as projected light: every surface is a pane of light rising from its own bottom edge, the
+emitter, with a thin lit edge, a soft bloom that fades past its shape, faint raster lines and, at full projection, light
+pooled under it and a little instability. Words stay crisp on top. Night is the native room; day is a lit studio with the same light.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/desktop_light.webp" width="72.7%" alt="Hologram on a 1024 × 768 desktop by day: Stint's Today with the running timer, the week's hours as columns of light and today's plan.">
@@ -50,7 +50,7 @@ void main() => runApp(
 ## Effects
 
 `HologramEffects` has five dials, each 1 at the default (Calm): `raster`, `bloom`, `rise`, `instability` and `depth`.
-`HologramEffects.fullProjection` turns them up (denser raster bands, a wider bloom, a cone of light under raised panels,
+`HologramEffects.fullProjection` turns them up (denser raster bands, a wider bloom, light pooled under raised panels,
 a faint ghost of each edge, a jitter on error and a dimmed raster row on press, more parallax); `HologramEffects.plain` turns them down to a flat panel with a
 lit edge. Reduce Motion stops every motion, and at rest nothing draws a frame.
 

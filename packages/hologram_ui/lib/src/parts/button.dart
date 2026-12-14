@@ -19,7 +19,7 @@ enum _Kind { standard, primary, text }
 /// at rest, only on
 /// hover, press and focus. A destructive action ([isDestructiveAction])
 /// speaks in danger. A press sends one scan pulse up from the emitter; the
-/// keyboard's focus lights an emitter bar under the button.
+/// keyboard's focus burns the button's bottom edge into a bar.
 ///
 /// ```dart
 /// HologramButton.primary(onPressed: save, child: const Text('Save'))
