@@ -1,5 +1,9 @@
 import 'package:flutter/scheduler.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
+// TEMPORARY, for the user's trial of the resting load by day (`dayhover=2`).
+// ignore: implementation_imports
+import 'package:polariscope_ui/src/material/surface.dart'
+    show debugPolariscopeDayHover;
 
 import 'sheets/charts.dart';
 import 'sheets/feedback.dart';
@@ -13,7 +17,10 @@ import 'sheets/parts.dart';
 import 'sheets/pickers.dart';
 import 'stint/today.dart';
 
-void main() => runApp(const Gallery());
+void main() {
+  if (Uri.base.fragment.contains('dayhover=2')) debugPolariscopeDayHover = 2;
+  runApp(const Gallery());
+}
 
 /// The gallery: `#/parts?night` style links choose the sheet and field.
 class Gallery extends StatefulWidget {

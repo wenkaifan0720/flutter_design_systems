@@ -319,6 +319,11 @@ class Mould {
   );
 }
 
+/// TEMPORARY, for the user's trial (12-14, `dayhover=2` in the page's
+/// query): by day a resting load at this many times its strength, easing to
+/// an unchanged press. The unpicked one goes.
+double debugPolariscopeDayHover = 1;
+
 // The material's constants, in units of a full press's stress.
 const double _kEdge = 0.25;
 
@@ -817,7 +822,16 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       final p = l.position;
       u[b] = p.dx;
       u[b + 1] = p.dy;
-      u[b + 2] = l.force * o.press;
+      var f = l.force;
+      if (o.lightField && !l.tip && debugPolariscopeDayHover != 1) {
+        final t = ((f - 0.15) / 1.1).clamp(0.0, 1.0);
+        f +=
+            (debugPolariscopeDayHover - 1) *
+            0.15 *
+            math.min(f / 0.15, 1.0) *
+            (1 - t * t * (3 - 2 * t));
+      }
+      u[b + 2] = f * o.press;
       // A pointer's tip load goes as a negative core.
       u[b + 3] = l.tip ? -math.max(l.core, 0.6) : l.core;
       if (mine && m.shape == MouldShape.part && l.tip) {
