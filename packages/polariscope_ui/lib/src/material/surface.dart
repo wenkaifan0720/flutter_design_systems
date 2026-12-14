@@ -190,7 +190,13 @@ class Mould {
     this.opacity = 1,
     this.words,
     this.nested = false,
+    this.clear = false,
   });
+
+  /// Whether the part is clear at rest (an item in a part: a menu's row, a
+  /// calendar's day): drawn only while it holds a load or the focus tint, so
+  /// only its holder shows until the pointer or the keys come to it.
+  final bool clear;
 
   /// Whether the part sits inside another (a selected row in its card, a
   /// segment in its track): its corners are then the outer part's less the
@@ -278,7 +284,8 @@ class Mould {
       other.inherit == inherit &&
       other.opacity == opacity &&
       other.words == words &&
-      other.nested == nested;
+      other.nested == nested &&
+      other.clear == clear;
 
   @override
   int get hashCode => Object.hash(
@@ -469,6 +476,15 @@ class RenderPolariscopeSurface extends RenderProxyBox {
 
   void _onReady() => markNeedsPaint();
 
+  /// Whether it is drawn now: a [Mould.clear] part only while it holds a
+  /// load or the focus tint.
+  bool get drawn {
+    if (size.isEmpty || _mould.opacity <= 0) return false;
+    if (!_mould.clear) return true;
+    final s = _stress;
+    return s != null && (s.loads.isNotEmpty || s.focus > 0);
+  }
+
   /// The values the material's program is given for the part as it stands:
   /// tests read the outline's and the ink's corners from them.
   @visibleForTesting
@@ -548,6 +564,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
           MatrixUtils.transformPoint(toMe, l.position),
           l.force,
           l.core,
+          tip: l.tip,
         ),
     ];
   }
@@ -563,7 +580,8 @@ class RenderPolariscopeSurface extends RenderProxyBox {
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    if (!size.isEmpty && _mould.opacity > 0) {
+    if (drawn) {
+      _stress?.beforePaint?.call();
       final program = PolariscopeMaterial.programOrNull;
       final lut = PolariscopeMaterial.colorTableOrNull;
       if (program != null && lut != null) {
@@ -758,7 +776,8 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       u[b] = p.dx;
       u[b + 1] = p.dy;
       u[b + 2] = l.force * o.press;
-      u[b + 3] = l.core;
+      // A pointer's tip load goes as a negative core.
+      u[b + 3] = l.tip ? -l.core : l.core;
       if (mine && m.shape == MouldShape.part) {
         final e = _edgeLoad(p, l.core, gw, gh);
         u[72 + i * 4] = e.$1;

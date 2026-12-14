@@ -6,8 +6,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
-import '../material/selection.dart';
 import '../material/moulding.dart';
+import '../material/item.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
@@ -882,21 +882,15 @@ class _SheetRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
-    final c = theme.colors;
     return RawButton(
       onPressed: onPressed,
       builder: (context, states, _) {
-        final lit =
-            states.contains(WidgetState.hovered) ||
-            focusedIn(states) ||
-            pressedIn(states);
         return ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 52),
-          child: NestedBox(
-            color: lit
-                ? c.selection.withValues(alpha: c.selection.a * 2.4)
-                : null,
+          child: MouldedItem(
+            states: states,
             radius: theme.shapes.control,
+            inset: 0,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: IconTheme.merge(

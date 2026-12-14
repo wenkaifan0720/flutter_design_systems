@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../material/moulding.dart';
+import '../material/item.dart';
 import '../material/relief.dart';
 import '../material/selection.dart';
 import '../material/surface.dart';
@@ -125,15 +126,14 @@ class PolariscopeListTile extends StatelessWidget {
           ),
         ),
       );
-      if (printed) row = PrintedFace(radius: 12, child: row);
-      if (tint == null) return row;
-      // The tint keeps inside the row as a print does, clear of the rims of
-      // a list group round it.
-      return Stack(
-        children: [
-          Positioned.fill(child: NestedBox(inset: 3, color: tint, radius: 9)),
-          row,
-        ],
+      // The row is plastic of its own, kept inside the rims of a list
+      // group round it: loaded under the pointer, tinted for the keyboard,
+      // printed when chosen.
+      return MouldedItem(
+        states: off ? {...states, WidgetState.disabled} : states,
+        selected: printed,
+        radius: 12,
+        child: row,
       );
     }
 

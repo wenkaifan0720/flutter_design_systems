@@ -1,7 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
-import 'package:polariscope_ui/src/material/selection.dart';
+import 'package:polariscope_ui/src/material/item.dart';
+import 'package:polariscope_ui/src/material/surface.dart';
 
 Widget _app(Widget child, {TextDirection direction = TextDirection.ltr}) =>
     PolariscopeApp(
@@ -112,27 +113,26 @@ void main() {
         ),
       ),
     );
-    Iterable<RenderNestedBox> tints() => tester
-        .elementList(
-          find.descendant(
-            of: find.byType(PolariscopeListTile),
-            matching: find.byType(NestedBox),
-          ),
-        )
-        .where((e) => (e.widget as NestedBox).color != null)
-        .map((e) => e.renderObject! as RenderNestedBox);
-    expect(tints(), isEmpty);
+    // The row's own piece of plastic, under the tint plate while the keys
+    // are on it.
+    RenderPolariscopeSurface row() => tester.renderObject(
+      find.descendant(
+        of: find.byType(MouldedItem),
+        matching: find.byType(PolariscopeSurface),
+      ),
+    );
+    expect(row().stress!.focus, 0);
+    expect(row().drawn, isFalse);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
-    expect(tints(), hasLength(1));
+    expect(row().stress!.focus, 1);
+    expect(row().drawn, isTrue);
     // Inside the row by a print's inset, clear of a group's rims; this deep
     // in a card, it keeps its own corners.
-    final row = tester.getRect(find.byType(PolariscopeListTile));
-    final tint = tints().single;
-    final rr = tint.nestedRRect;
-    final at = tint.localToGlobal(rr.outerRect.topLeft);
-    expect(at & rr.outerRect.size, row.deflate(3));
-    expect(rr.tlRadiusX, 9);
+    final tile = tester.getRect(find.byType(PolariscopeListTile));
+    final s = row();
+    expect(s.localToGlobal(Offset.zero) & s.size, tile.deflate(3));
+    expect(s.drawnRadius, 9);
   });
 
   testWidgets('a chevron keeps to the row end at large text on a phone', (

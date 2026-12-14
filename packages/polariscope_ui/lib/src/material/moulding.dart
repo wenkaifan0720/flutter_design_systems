@@ -9,19 +9,26 @@ import 'relief.dart';
 import 'stress.dart';
 import 'surface.dart';
 
-/// A full press on a key, in units of a full press.
+/// A full press on a key, in units of a full press: a fingertip's
+/// ([PolariscopeLoad.tip]) where the pointer went down, its rings following
+/// it through a drag.
 const double kPolariscopePress = 1.0;
 
-/// A press on a plate (a card, a list's rows, a menu, a chart): lighter than
-/// a key's and at a fingertip, so the words round it keep their halos.
-const double kPolariscopePlatePress = 0.25;
+/// A press on a plate or an item in one (a card, a menu's row, a calendar's
+/// day, a chart): a fingertip's ([PolariscopeLoad.tip]), its rings round the
+/// finger and following it through a drag.
+const double kPolariscopePlatePress = 1.0;
 
-/// A mouse resting on any plastic, key or plate, in units of a full press.
-const double kPolariscopeHover = 0.15;
+/// A mouse resting on any plastic, key, plate or item, in units of a full
+/// press: a fingertip's load, light, yet past the first order, so it reads
+/// as rings of colour round the pointer, never a glow.
+const double kPolariscopeHover = 0.6;
 
-/// The radius a load on a plate spreads over, whatever the plate's size: a
-/// fingertip.
-const double kPolariscopeFingertip = 14;
+/// The core of a mouse's resting load.
+const double kPolariscopeHoverCore = 8;
+
+/// The core of a fingertip's press on a plate or an item.
+const double kPolariscopeFingertip = 10;
 
 /// How the theme above [context] shows the material.
 MouldOptics opticsOf(BuildContext context) {
@@ -67,8 +74,25 @@ class Moulding extends StatefulWidget {
     this.enabled = true,
     this.relieve = true,
     this.core,
+    this.followsPointer = false,
+    this.inset = 0,
+    this.inside,
     this.child,
   });
+
+  /// How far inside its box the plastic keeps, while the pointer is heard
+  /// over the whole box: an item in a part, its face over it ([child]) and
+  /// round it.
+  final double inset;
+
+  /// What is printed on the plastic itself, inside [inset] (a selection's
+  /// print), under [child].
+  final Widget? inside;
+
+  /// Whether the part is held by a pointer that went down elsewhere (a row
+  /// lifted off a list and carried): while any pointer is down and moving,
+  /// it is pressed where that pointer is.
+  final bool followsPointer;
 
   /// The outline and moulding.
   final Mould mould;
@@ -221,6 +245,11 @@ class _MouldingState extends State<Moulding>
   final Object _id = Object();
   int? _pointer;
   Offset? _down;
+
+  /// Where the pointer holding the part is on screen, while it is down (or
+  /// carries the part): its load is placed from it as the part paints.
+  Offset? _held;
+  Object? _heldId;
   final Set<Object> _inkedPrints = <Object>{};
 
   /// A print inside reports whether it lies in the focused item's box;
@@ -254,10 +283,58 @@ class _MouldingState extends State<Moulding>
         MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
 
+  static const Object _carried = #carried;
+
   @override
   void initState() {
     super.initState();
+    _stress.beforePaint = _place;
     _shown.onFocusChange(widget.focused);
+    if (widget.followsPointer) {
+      GestureBinding.instance.pointerRouter.addGlobalRoute(_onCarried);
+    }
+  }
+
+  // Places the held pointer's load where the pointer is over the part as it
+  // paints: a list scrolled under the finger, a sheet or a lifted row carried
+  // by it, has moved since the pointer's event.
+  void _place() {
+    final at = _held;
+    final id = _heldId;
+    if (at == null || id == null || !mounted) return;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached || !box.hasSize) return;
+    final local = _local(box.globalToLocal(at));
+    _stress
+      ..place(id, local)
+      ..place(_hoverId, local);
+  }
+
+  // A pointer that went down elsewhere and carries the part: the load goes
+  // where it is, every move, and relaxes when it lifts.
+  void _onCarried(PointerEvent e) {
+    if (!mounted) return;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached || !box.hasSize) return;
+    if (e is PointerMoveEvent || e is PointerDownEvent) {
+      final at = _local(box.globalToLocal(e.position));
+      _held = e.position;
+      _heldId = _carried;
+      if (_stress.holds(_carried)) {
+        _stress.move(_carried, at);
+      } else {
+        _stress.press(
+          _carried,
+          at,
+          force: kPolariscopePlatePress,
+          core: widget.core ?? kPolariscopeFingertip,
+          tip: true,
+        );
+      }
+    } else if (e is PointerUpEvent || e is PointerCancelEvent) {
+      _held = null;
+      _stress.release(_carried);
+    }
   }
 
   @override
@@ -268,20 +345,40 @@ class _MouldingState extends State<Moulding>
     } else if (widget.focusBox != old.focusBox) {
       _stress.setFocus(_shown.value, box: widget.focusBox);
     }
-    if (widget.pressed != old.pressed) _syncPress();
+    if (widget.pressed != old.pressed) {
+      _syncPress();
+      // Turned plate mid-press (a ruler, a dial, once a drag is under way):
+      // the load goes where the pointer is, and follows it.
+      if (widget.pressed == null && _pointer != null && widget.enabled) {
+        _platePress(_down ?? _centre);
+      }
+    }
     if (!widget.enabled && old.enabled) _stress.releaseAll();
   }
 
   @override
   void dispose() {
+    if (widget.followsPointer) {
+      GestureBinding.instance.pointerRouter.removeGlobalRoute(_onCarried);
+    }
     _taken.removeWhere((_, owner) => owner == _id);
     _shown.dispose();
     _stress.dispose();
     super.dispose();
   }
 
-  Size get _size =>
-      (context.findRenderObject() as RenderBox?)?.size ?? Size.zero;
+  Size get _size {
+    final s = (context.findRenderObject() as RenderBox?)?.size ?? Size.zero;
+    return Size(
+      math.max(0, s.width - 2 * widget.inset),
+      math.max(0, s.height - 2 * widget.inset),
+    );
+  }
+
+  Offset get _centre => _size.center(Offset.zero);
+
+  /// A point in the box, in the plastic's own coordinates.
+  Offset _local(Offset inBox) => inBox - Offset(widget.inset, widget.inset);
 
   double get _core {
     final given = widget.core;
@@ -289,20 +386,34 @@ class _MouldingState extends State<Moulding>
     final s = _size;
     final m = math.min(s.width, s.height);
     final c = math.max(9.0, math.min(20.0, m * 0.42));
-    if (widget.pressed == null) return math.min(c, kPolariscopeFingertip);
     return s.width * s.height > 60000 ? c * 1.25 : c;
+  }
+
+  void _platePress(Offset at) {
+    _stress
+      ..press(
+        _press,
+        at,
+        force: kPolariscopePlatePress,
+        core: widget.core ?? kPolariscopeFingertip,
+        tip: true,
+      )
+      ..release(_hoverId);
   }
 
   void _syncPress() {
     final pressed = widget.pressed;
     if (pressed == null) return;
     if (pressed && widget.enabled) {
-      final at = _down ?? widget.focusBox?.center ?? _size.center(Offset.zero);
+      final at = _down ?? widget.focusBox?.center ?? _centre;
+      // A finger's tip where the pointer went down; a press the part gives
+      // without a pointer loads the centre over a wider tip.
       _stress.press(
         _down != null ? _press : _key,
         at,
         force: kPolariscopePress,
-        core: _core,
+        core: _down != null ? (widget.core ?? kPolariscopeFingertip) : _core,
+        tip: true,
       );
       _stress.release(_hoverId);
     } else {
@@ -313,32 +424,42 @@ class _MouldingState extends State<Moulding>
   }
 
   void _onDown(PointerDownEvent e) {
-    if (!widget.enabled || _taken.containsKey(e.pointer)) return;
+    if (!mounted || !widget.enabled || _taken.containsKey(e.pointer)) return;
     _taken[e.pointer] = _id;
     _pointer = e.pointer;
-    _down = e.localPosition;
+    _down = _local(e.localPosition);
+    _held = e.position;
+    _heldId = _press;
     if (widget.pressed == null) {
-      _stress
-        ..press(
-          _press,
-          e.localPosition,
-          force: kPolariscopePlatePress,
-          core: _core,
-        )
-        ..release(_hoverId);
+      _platePress(_down!);
     } else if (widget.pressed!) {
       _syncPress();
     }
   }
 
   void _onMove(PointerMoveEvent e) {
-    if (e.pointer != _pointer) return;
-    _down = e.localPosition;
-    _stress.move(_press, e.localPosition);
+    if (!mounted || e.pointer != _pointer) return;
+    _held = e.position;
+    // Where the box is now: a move's own local position keeps the box's
+    // place at the press, and a list scrolled under the finger, or a sheet
+    // carried by it, has moved since.
+    final box = context.findRenderObject() as RenderBox?;
+    final at = _local(
+      box != null && box.attached
+          ? box.globalToLocal(e.position)
+          : e.localPosition,
+    );
+    _down = at;
+    // A drag carries the load with it, every frame: the press, or the mouse's
+    // resting load while a key is not pressed yet.
+    _stress
+      ..move(_press, at)
+      ..move(_hoverId, at);
   }
 
   void _onUp(PointerEvent e) {
-    if (e.pointer != _pointer) return;
+    if (!mounted || e.pointer != _pointer) return;
+    _held = null;
     _taken.remove(e.pointer);
     _pointer = null;
     _down = null;
@@ -346,7 +467,7 @@ class _MouldingState extends State<Moulding>
   }
 
   void _onHover(PointerHoverEvent e) {
-    if (e.kind != PointerDeviceKind.mouse) return;
+    if (!mounted || e.kind != PointerDeviceKind.mouse) return;
     final event = e.original ?? e;
     if (identical(event, _hoverEvent) && _hoverOwner != _id) {
       _stress.release(_hoverId);
@@ -358,26 +479,28 @@ class _MouldingState extends State<Moulding>
     if (_stress.holds(_press) || _stress.holds(_key)) return;
     _stress.press(
       _hoverId,
-      e.localPosition,
+      _local(e.localPosition),
       force: kPolariscopeHover,
-      core: _core * 0.85,
+      core: kPolariscopeHoverCore,
+      tip: true,
     );
   }
 
-  void _onExit(PointerExitEvent e) => _stress.release(_hoverId);
+  void _onExit(PointerExitEvent e) {
+    if (mounted) _stress.release(_hoverId);
+  }
 
   @override
   Widget build(BuildContext context) {
     final optics = opticsOf(context);
-    Widget? child = widget.child;
-    if (child != null) {
-      final content = child;
-      // Labels keep a halo of the plastic behind them: under the focus tint
-      // of the whole part, the tinted face. A tint over one item's box
-      // leaves the other items' halos alone; the focused item relieves its
-      // own words to its box (focusedItemGround). A selection print inside
-      // pulls back by the whole part's tint.
-      child = ListenableBuilder(
+    // Labels keep a halo of the plastic behind them: under the focus tint
+    // of the whole part, the tinted face. A tint over one item's box
+    // leaves the other items' halos alone; the focused item relieves its
+    // own words to its box (focusedItemGround). A selection print inside
+    // pulls back by the whole part's tint.
+    Widget? scoped(Widget? content, {required bool relieve}) {
+      if (content == null) return null;
+      return ListenableBuilder(
         listenable: _stress,
         builder: (context, _) {
           final focus = widget.mould.annealed ? 0.0 : _stress.focus;
@@ -387,7 +510,7 @@ class _MouldingState extends State<Moulding>
             item: focus - whole,
             part: this,
             box: _stress.focusBox,
-            child: widget.relieve
+            child: relieve
                 ? Relief(
                     ground: polariscopeTintedFace(
                       widget.mould.ground,
@@ -399,6 +522,26 @@ class _MouldingState extends State<Moulding>
                 : content,
           );
         },
+      );
+    }
+
+    final child = scoped(widget.child, relieve: widget.relieve);
+    final apart = widget.inset > 0 || widget.inside != null;
+    Widget body = PolariscopeSurface(
+      mould: widget.mould,
+      optics: optics,
+      stress: _stress,
+      child: apart ? scoped(widget.inside, relieve: false) : child,
+    );
+    if (apart) {
+      body = Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: Padding(padding: EdgeInsets.all(widget.inset), child: body),
+          ),
+          ?child,
+        ],
       );
     }
     return Listener(
@@ -414,12 +557,7 @@ class _MouldingState extends State<Moulding>
         // behind (an overlay's barrier, a page). An opaque: false region
         // reports its subtree as missed, so a tap inside a popover read as
         // outside it.
-        child: PolariscopeSurface(
-          mould: widget.mould,
-          optics: optics,
-          stress: _stress,
-          child: child,
-        ),
+        child: body,
       ),
     );
   }

@@ -4,8 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../material/selection.dart';
 import '../material/moulding.dart';
+import '../material/item.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
@@ -119,19 +119,21 @@ class PolariscopeMenuBar extends StatelessWidget {
       ),
       itemBuilder: (context, entry, level, states) {
         if (level == RawMenuLevel.bar) {
-          final lit =
-              states.contains(WidgetState.hovered) ||
-              pressedIn(states) ||
-              focusedIn(states) ||
-              states.contains(WidgetState.selected);
-          final face = lit && !disabledIn(states)
+          // An entry is plastic of its own on the bar: loaded under the
+          // pointer, tinted for the keyboard, printed while its menu is open.
+          final off = disabledIn(states);
+          final open = states.contains(WidgetState.selected) && !off;
+          final face = open
+              ? c.key
+              : focusedIn(states) && !off
               ? polariscopeTintedFace(c.plate, opticsOf(context), 1)
-              : null;
-          return NestedBox(
-            color: face,
-            radius: 9,
+              : c.plate;
+          return MouldedItem(
+            states: states,
+            selected: open,
+            inset: 0,
             child: Relief(
-              ground: face ?? c.plate,
+              ground: face,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -140,7 +142,11 @@ class PolariscopeMenuBar extends StatelessWidget {
                 child: ReliefText(
                   entry.label,
                   style: theme.textTheme.label.copyWith(
-                    color: disabledIn(states) ? c.inkFaint : c.ink,
+                    color: off
+                        ? c.inkFaint
+                        : open
+                        ? c.onKey
+                        : c.ink,
                   ),
                 ),
               ),

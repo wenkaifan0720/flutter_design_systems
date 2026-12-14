@@ -83,18 +83,17 @@ void main() {
           ),
         ),
       );
-      Finder key() => find.descendant(
-        of: find
-            .ancestor(of: find.text('18'), matching: find.byType(Stack))
+      // The day's own piece of plastic.
+      Moulding key() => tester.widget<Moulding>(
+        find
+            .ancestor(of: find.text('18'), matching: find.byType(Moulding))
             .first,
-        matching: find.byType(Moulding),
       );
       // The chosen day is the roving day, but nothing holds the focus.
-      expect(key(), findsNothing);
+      expect(key().focused, isFalse);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pumpAndSettle();
-      expect(key(), findsOneWidget);
-      expect(tester.widget<Moulding>(key()).focused, isTrue);
+      expect(key().focused, isTrue);
     });
 
     testWidgets('a range calendar takes a start and an end', (tester) async {

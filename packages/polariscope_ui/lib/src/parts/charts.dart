@@ -141,7 +141,8 @@ class _PlotPlate extends StatelessWidget {
           plate: true,
           residual: 0.6,
           loads: [
-            if (at != null) PolariscopeLoad(at - rect.topLeft, _kPickForce, 9),
+            if (at != null)
+              PolariscopeLoad(at - rect.topLeft, _kPickForce, 9, tip: true),
           ],
         ),
       ),
@@ -1229,6 +1230,7 @@ class PolariscopeDonutChart extends StatelessWidget {
                           load - ring.topLeft,
                           _kPickForce,
                           band * 0.6,
+                          tip: true,
                         ),
                     ],
                   ),

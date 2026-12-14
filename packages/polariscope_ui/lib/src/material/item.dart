@@ -1,0 +1,89 @@
+import 'package:flutter/widgets.dart';
+
+import '../theme/theme.dart';
+import 'moulding.dart';
+import 'relief.dart';
+import 'selection.dart';
+import 'surface.dart';
+
+/// An item inside a composite part (a menu's row, a calendar's day, a
+/// swatch, a list's row, a bar's entry): a piece of the part's plastic of its
+/// own, its corners concentric with its holder's ([nestedRadius]) or round.
+///
+/// At rest it is clear: only its holder shows. The pointer over it loads it
+/// where the pointer is, a fingertip's rings that follow the pointer and
+/// close inside the item's outline ([kPolariscopeHover]); a press loads it
+/// harder ([kPolariscopePlatePress]) and a drag carries the load. Keyboard
+/// focus slides the tint plate over it. A [selected] item is printed in the
+/// key ink ([SelectionPrint]), the loads still showing through the ink.
+/// None of its states is a flat tint or a plain disc.
+class MouldedItem extends StatelessWidget {
+  /// The item [child] with its [states] from the part.
+  const MouldedItem({
+    super.key,
+    required this.states,
+    required this.child,
+    this.selected = false,
+    this.radius = 9,
+    this.inset = 3,
+    this.circle = false,
+    this.ground,
+  });
+
+  /// The item's states as the part reports them: focused (from the keys)
+  /// and disabled. The pointer the item hears itself, so a touch a scroll
+  /// view never reports as a press still loads it.
+  final Set<WidgetState> states;
+
+  /// Whether the item is the chosen one: printed in the key ink.
+  final bool selected;
+
+  /// The item box's corner radius when no part holds it: its plastic's, and
+  /// its print's, are this less [inset], or nested in the part it sits in.
+  final double radius;
+
+  /// How far inside the item's box its plastic keeps.
+  final double inset;
+
+  /// Whether the item is round (a calendar's day): its corners are its own,
+  /// not its holder's.
+  final bool circle;
+
+  /// The plastic's colour; the face behind it when null (the part's, or
+  /// the stage).
+  final Color? ground;
+
+  /// The item's face, over its plastic.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final off = states.contains(WidgetState.disabled);
+    final r = circle ? 1e4 : (radius - inset).clamp(0.0, double.infinity);
+    // Clear until loaded: only the holder shows at rest, and the load
+    // relaxes before the item goes clear again. The pointer is heard over
+    // the whole item, its plastic kept inside it by the inset.
+    return Moulding(
+      mould: Mould(
+        ground:
+            ground ??
+            Relief.maybeOf(context) ??
+            PolariscopeTheme.of(context).colors.stage,
+        radius: r,
+        residual: 0,
+        nested: !circle,
+        clear: true,
+      ),
+      focused: states.contains(WidgetState.focused) && !off,
+      enabled: !off,
+      relieve: false,
+      inset: inset,
+      inside: selected
+          ? SelectionPrint(radius: r, inset: 0, nested: !circle)
+          : const SizedBox.expand(),
+      child: selected
+          ? NestedBox(inset: inset, radius: r, clip: true, child: child)
+          : child,
+    );
+  }
+}

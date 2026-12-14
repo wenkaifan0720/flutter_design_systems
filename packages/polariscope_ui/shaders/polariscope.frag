@@ -43,7 +43,7 @@ uniform vec4 uGroove;   // up to four moulded grooves across the part: x each (<
 uniform vec4 uGrooveP;  // groove amplitude, inset, skin width; a cut window's corner radius
 uniform vec4 uNotch;    // an error notch on an edge: x, y, size, amplitude (0 = none)
 uniform vec4 uTicks;    // engraved ticks on the top edge: spacing, length, amplitude, major every n
-uniform vec4 uLoad0;    // contact loads: x, y, force, core radius
+uniform vec4 uLoad0;    // contact loads: x, y, force, core radius (< 0: a pointer's tip)
 uniform vec4 uLoad1;
 uniform vec4 uLoad2;
 uniform vec4 uLoad3;
@@ -149,9 +149,16 @@ vec2 contact(vec2 p, vec4 L, vec4 E, float band, float dep) {
   vec2 r = p - L.xy;
   float rr = dot(r, r);
   float c2 = L.w * L.w;
-  float m = L.z * c2 / (rr + c2);
-  float R = L.w * 6.0;
-  m *= 1.0 - smoothstep(R * 0.5, R, sqrt(rr));
+  float m;
+  if (L.w < 0.0) {
+    // A pointer's tip: a compact field that ends crisply, so its fringes
+    // stand as rings round the pointer, with no glow trailing off them.
+    m = L.z * exp(-rr / c2);
+  } else {
+    m = L.z * c2 / (rr + c2);
+    float R = L.w * 6.0;
+    m *= 1.0 - smoothstep(R * 0.5, R, sqrt(rr));
+  }
   // A free edge inside the field's reach: the field fades over the
   // ligament, so every fringe closes inside the plastic.
   if (band > 0.0) m *= smoothstep(0.0, band, dep);
@@ -162,7 +169,8 @@ vec2 contact(vec2 p, vec4 L, vec4 E, float band, float dep) {
     vec2 rE = r + E.xy * E.w;
     m *= mix(1.0, 1.5 * max(dot(rE, E.xy) / max(length(rE), 1e-3), 0.0), E.z);
     float lat = abs(rE.x * E.y - rE.y * E.x);
-    m *= mix(1.0, mix(1.0, smoothstep(0.0, 1.2 * L.w, dep), smoothstep(0.25 * L.w, 0.9 * L.w, lat)), E.z);
+    float cw = abs(L.w);
+    m *= mix(1.0, mix(1.0, smoothstep(0.0, 1.2 * cw, dep), smoothstep(0.25 * cw, 0.9 * cw, lat)), E.z);
   }
   return lame(r, m) * (rr / (rr + 0.3));
 }

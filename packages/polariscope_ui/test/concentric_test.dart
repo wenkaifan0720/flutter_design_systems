@@ -9,6 +9,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
+import 'package:polariscope_ui/src/material/item.dart';
 import 'package:polariscope_ui/src/material/selection.dart';
 import 'package:polariscope_ui/src/material/surface.dart';
 
@@ -246,10 +247,17 @@ void main() {
     await mouse.addPointer(location: Offset.zero);
     await mouse.moveTo(tester.getCenter(find.text('Archive')));
     await tester.pump(const Duration(milliseconds: 400));
+    // The hovered row is a piece of plastic of its own, nested in the
+    // menu's plate.
     final lit = tester
-        .renderObjectList<RenderNestedBox>(find.byType(NestedBox))
-        .where((b) => _holder(b) != null);
-    expect(lit, isNotEmpty);
+        .renderObjectList<RenderPolariscopeSurface>(
+          find.descendant(
+            of: find.byType(MouldedItem),
+            matching: find.byType(PolariscopeSurface),
+          ),
+        )
+        .where((s) => s.drawn && _holder(s) != null);
+    expect(lit, hasLength(1));
     expect(_check(tester, 'menu'), greaterThanOrEqualTo(1));
   });
 }

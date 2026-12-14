@@ -25,6 +25,10 @@ List<RenderPolariscopeSurface> _surfaces(WidgetTester tester, [Finder? of]) =>
         )
         .toList();
 
+/// A surface's loads: none on a print, which has no stress of its own.
+List<PolariscopeLoad> _loadsOf(RenderPolariscopeSurface s) =>
+    s.stress?.loads ?? const <PolariscopeLoad>[];
+
 PolariscopeStress _stress(RenderPolariscopeSurface s) => s.stress!;
 
 /// A load's rise, frame by frame.
@@ -332,7 +336,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 25));
         for (final s in _surfaces(tester)) {
           expect(
-            _stress(s).loads,
+            _loadsOf(s),
             isEmpty,
             reason: '$what, frame $i: a load nothing put there',
           );
