@@ -91,8 +91,12 @@ void main() {
       );
       // The chosen day is the roving day, but nothing holds the focus.
       expect(key().focused, isFalse);
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pumpAndSettle();
+      // The grid is the calendar's last stop: the month's keys come first
+      // where ui_core gives them stops of their own.
+      for (var i = 0; i < 4 && !key().focused; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+      }
       expect(key().focused, isTrue);
     });
 

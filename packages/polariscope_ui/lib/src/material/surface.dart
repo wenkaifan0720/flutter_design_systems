@@ -198,7 +198,6 @@ class Mould {
     this.loads = const <PolariscopeLoad>[],
     this.inherit = true,
     this.opacity = 1,
-    this.words,
     this.nested = false,
     this.clear = false,
     this.dyed = false,
@@ -279,11 +278,6 @@ class Mould {
   /// Opacity, applied inside the material's own coverage.
   final double opacity;
 
-  /// Whether words sit on the face, so the focus tint keeps to the share
-  /// that leaves them 4.5:1. Null decides by size: a part under 40 px across
-  /// is taken for a box, a radio or a switch, and takes most of the tint.
-  final bool? words;
-
   @override
   bool operator ==(Object other) =>
       other is Mould &&
@@ -304,7 +298,6 @@ class Mould {
       listEquals(other.loads, loads) &&
       other.inherit == inherit &&
       other.opacity == opacity &&
-      other.words == words &&
       other.nested == nested &&
       other.clear == clear &&
       other.dyed == dyed &&
@@ -329,7 +322,6 @@ class Mould {
     Object.hashAll(loads),
     inherit,
     opacity,
-    words,
   );
 }
 
@@ -362,11 +354,15 @@ const double _kTintDark = 640;
 const double _kTintLight = 350;
 
 /// The share of the tint over a part's face, by night and by day, so labels
-/// keep 4.5:1; a small part (a box, a radio, a switch) carries no text and
-/// takes most of it. The edge's own fringe band takes all of it.
+/// keep 4.5:1. The edge's own fringe band takes all of it: a small part (a
+/// box, a radio, a switch) shows its focus in its edge round a face that
+/// keeps its look, so an unchecked box never reads as checked.
 const double _kTintFaceDark = 0.15;
 const double _kTintFaceLight = 0.22;
-const double _kTintFaceSmall = 0.85;
+
+/// The share over the clear margin round printed ink, which carries no
+/// words: the ink's own words never take the tint.
+const double _kTintInkMargin = 0.85;
 
 /// The colour of a part's face of [ground] under the focus tint slid in by
 /// [focus], as the shader draws it: labels relieved to it keep a halo that
@@ -398,8 +394,9 @@ Color polariscopeTintedFace(Color ground, MouldOptics optics, double focus) {
   );
 }
 
-/// How far printed ink pulls back under focus, so the tint shows round it.
-const double kTintPull = 2;
+/// How far printed ink pulls back under focus, so the tint shows round it
+/// as an even band, never under it.
+const double kTintPull = 3;
 
 /// Paints a part's material under its child.
 class PolariscopeSurface extends SingleChildRenderObjectWidget {
@@ -787,13 +784,10 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     u[20] = focus;
     final face = o.lightField ? _kTintFaceLight : _kTintFaceDark;
     // A printed part's words are on its ink: the clear plastic round the ink
-    // carries none, so it takes a small part's share.
+    // carries none, so it takes most of the tint, the plate alone (< 0).
     u[21] = m.print != null || (s?.focusInked ?? false)
-        ? _kTintFaceSmall
-        : m.words ?? false
-        ? face
-        : face +
-              (_kTintFaceSmall - face) * (1 - _sst(24, 40, math.min(gw, gh)));
+        ? -_kTintInkMargin
+        : face;
     u[22] = m.ringInner;
     u[23] = o.lightField ? _kTintLight : _kTintDark;
     // uJig
@@ -801,8 +795,8 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     if (focus > 0 && box != null) {
       u[24] = box.center.dx - gw / 2;
       u[25] = box.center.dy - gh / 2;
-      u[26] = math.max(4, box.width / 2 - 1);
-      u[27] = math.max(4, math.min(gh / 2, box.height / 2) - 1);
+      u[26] = math.max(4, box.width / 2);
+      u[27] = math.max(4, math.min(gh / 2, box.height / 2));
     }
     // uHole0, uHole1
     for (var i = 0; i < math.min(2, m.pins.length); i++) {

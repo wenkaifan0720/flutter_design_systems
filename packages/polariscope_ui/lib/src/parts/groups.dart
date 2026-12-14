@@ -716,12 +716,7 @@ class PolariscopeLink extends StatelessWidget {
       return Moulding(
         // No moulding stress and no edge: words on the page until touched.
         // Off, it takes no load and shows nothing of the plastic.
-        mould: Mould(
-          ground: groundOf(context),
-          radius: 6,
-          residual: 0,
-          words: true,
-        ),
+        mould: Mould(ground: groundOf(context), radius: 6, residual: 0),
         pressed: pressedIn(states),
         hovered: hoveredIn(states),
         focused: focusedIn(states),

@@ -65,11 +65,9 @@ void main() {
         tester,
         find.byWidget(part),
       ).firstWhere((s) => (s.stress?.focus ?? 0) > 0);
-      // The face's share, the one its words' halo is relieved to; never a
-      // small part's (a box, a radio), which would leave a dark patch round
-      // the words.
-      expect(s.mould.words, isTrue);
-      expect(s.debugUniforms[21], lessThan(0.3));
+      // The face's share, the one its words' halo is relieved to: any more
+      // would leave a dark patch round the words.
+      expect(s.debugUniforms[21], inInclusiveRange(0.0, 0.3));
     });
   }
 

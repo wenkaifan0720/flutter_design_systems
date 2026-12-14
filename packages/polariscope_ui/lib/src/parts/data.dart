@@ -662,7 +662,7 @@ class PolariscopeKbd extends StatelessWidget {
       label: semanticLabel ?? label,
       excludeSemantics: true,
       child: Moulding(
-        mould: Mould(ground: c.plate, radius: 6, words: true),
+        mould: Mould(ground: c.plate, radius: 6),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
           child: Padding(

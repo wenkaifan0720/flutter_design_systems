@@ -824,7 +824,6 @@ class PolariscopeBreadcrumb extends StatelessWidget {
                   states: states,
                   radius: 6,
                   inset: 0,
-                  words: true,
                   child: _Underlined(
                     label: crumb.label,
                     lit:
