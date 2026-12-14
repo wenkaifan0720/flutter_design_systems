@@ -63,13 +63,15 @@ Future<_Image> _grab(WidgetTester tester, Rect r) async {
 /// mean change within 14 px (a row's is left out: its load now keeps inside
 /// the row's own plastic, where it spread over the whole list then), the
 /// colour a printed key may gain (52 then by night, 244 under a press's
-/// vivid bands), and the reach.
+/// vivid bands), and the reach. A printed key's reach is its load's alone
+/// now (31 by night, 36.5 by day; 44 then): the ink has no stressed edge of
+/// its own to rise round it.
 const _then = <String, (double, double?, double?, double)>{
   'key night': (0.976, 0.3054, null, 37.0),
-  'printed key night': (0.509, 0.1771, 90, 44.7),
+  'printed key night': (0.509, 0.1771, 90, 31.1),
   'row night': (0.718, null, null, 30.7),
   'key day': (0.807, 0.2415, null, 31.0),
-  'printed key day': (0.322, 0.0394, 90, 44.3),
+  'printed key day': (0.322, 0.0394, 90, 36.5),
   'row day': (0.696, null, null, 30.2),
 };
 

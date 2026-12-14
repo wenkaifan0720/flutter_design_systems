@@ -52,12 +52,11 @@ The pictures are Stint's Today screen in the example, `example/lib/stint/today.d
 ## The material
 
 Every part is one draw of one fragment program: the plastic's stress field, read through a Michel-Lévy table of
-interference colours. Only a press or a drag loads the plastic: the fringes rise where it lands, follow a drag and relax
-as it lifts, a key fully and a plate (a card, a menu, a chart) lightly; a popup opens unloaded. A mouse resting on a
-key or an item never colours it: the part's edge draws a fine moulded rim, nothing more. A keyboard focus
-turns the analyser; an error cuts a notch into the part's starting edge, where the stress gathers. A primary action and
-a selection are printed in ink on the plastic, a fine moulded rim tracing the ink's edge, and the fringes run over the
-ink as over clear plastic; a destructive action's red ink filters them, so they show as bands of deeper red and it stays
+interference colours. A mouse resting on the plastic loads it softly where it is; a press raises that same load until
+fringes show, a drag carries it, and a release eases it back; a popup opens unloaded. A keyboard focus turns the
+analyser; an error cuts a notch into the part's starting edge, where the stress gathers. A primary action and a
+selection are printed in ink on the plastic, inside a clear margin: the part's edge is the one stressed boundary, the
+ink has none of its own, and the fringes run over the ink as over clear plastic; a destructive action's red ink filters them, so they show as bands of deeper red and it stays
 red under a press. Corners inside corners share their centres: the ink in its part, a selected row in its card, a
 segment in its track. Parts resting on a plate share its stress.
 

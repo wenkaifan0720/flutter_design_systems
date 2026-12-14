@@ -1,5 +1,5 @@
 // Corners inside corners share their centres: the ink in its part (so the
-// clear margin and the ink's fine rim too), a selected place in its rail, a
+// clear margin too), a selected place in its rail, a
 // row in its card, a segment or tab in its track, a lit menu row in its
 // plate. Measured from the laid-out boxes and from what the material's
 // program is given, at several widths and text sizes; and from the pixels of

@@ -113,13 +113,14 @@ class MouldOptics {
 }
 
 /// A face printed in ink on a part: a primary button's, a checked box's, a
-/// selected item's. The stress shows over the ink as over clear plastic:
-/// the print's own fine moulded rim at rest, a load across its face.
+/// selected item's. Ink has no stressed edge of its own: the part's edge is
+/// the only coloured boundary, and a load shows across the ink as over clear
+/// plastic.
 @immutable
 class MouldPrint {
   /// Ink of [color] over the part less [inset] on every side. Its corners
-  /// are the part's less the inset ([concentric]), so the ink, its rim and
-  /// the clear margin round it all share the part's centres.
+  /// are the part's less the inset ([concentric]), so the ink and the clear
+  /// margin round it share the part's centres.
   const MouldPrint({
     required this.color,
     this.inset = 0,
@@ -323,15 +324,6 @@ const double _kEdge = 0.25;
 
 const double _kSkin = 2.1;
 
-/// How much a printed part's rim stress rises under a full press: a third
-/// of a press, so the fine rim brightens toward the pointer without
-/// spreading into a band.
-const double _kPrintRise = 0.35;
-
-// A print's own moulded rim: a fine line (logical px) traced along the ink's
-// edge and round its corners, its stress relative to a part's edge.
-const double _kPrintRim = 1.12;
-const double _kPrintSkin = 1.4;
 const double _kCorner = 0.72;
 const double _kPin = 0.42;
 const double _kGroove = 0.12;
@@ -747,7 +739,6 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     u[16] = _kEdge * m.residual * o.residual * thin;
     u[17] = _kSkin;
     u[18] = _kCorner;
-    u[19] = m.print != null ? _kPrintRise : 0;
     // uAna
     final s = _stress;
     final focus = m.annealed ? 0.0 : (s?.focus ?? 0);
@@ -870,11 +861,8 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       u[97] = ink.color.g;
       u[98] = ink.color.b;
       u[99] = concentric(radius, ink.inset + pull);
-      // uPrintR: the print's own moulded rim, and whether its ink keeps its
-      // hue.
-      u[100] = _kEdge * o.residual * _kPrintRim;
-      u[101] = _kPrintSkin;
-      // A danger ink, and a print in a dyed key ink, keep their hue.
+      // uPrintR: whether its ink keeps its hue: a danger ink, and a print in
+      // a dyed key ink, do.
       final dyedInk = o.dye != null && ink.color == o.key;
       u[102] = ink.keepsHue || dyedInk ? 1 : 0;
     }
