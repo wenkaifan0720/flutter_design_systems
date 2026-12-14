@@ -229,10 +229,11 @@ class HologramLight with Diagnosticable {
       u.raster *= 1.1;
     }
     if (pressed && !disabled) {
-      if (day && !isPrimary && u.ink >= 0.6) {
-        // Dense ink by day (a selected tab, a checked box) has no deeper
-        // ink to go to: a press burns it paler, light pushed harder.
-        u.ink -= 0.22;
+      if (day && u.ink >= 0.6) {
+        // Dense ink by day (a primary key, a selected tab, a checked box)
+        // has no deeper ink to go to: a press burns it paler, light pushed
+        // harder.
+        u.ink -= isPrimary ? 0.3 : 0.22;
         u.fill += 0.12;
       } else if (day) {
         // A chosen part's film is already lit, so a hover has taken most of
@@ -248,12 +249,13 @@ class HologramLight with Diagnosticable {
       u.raster *= 0.35;
       u.bloom *= 0.7;
       u.bloomRadius *= 0.8;
-      u.edge = math.min(1.25, u.edge * 1.15 + 0.1);
+      // A state adds to the edge it is given, never takes from a hover's.
+      u.edge = math.max(u.edge, math.min(1.25, u.edge * 1.15 + 0.1));
       u.banding *= 0.3;
     }
     if (focused) {
       u.beam = 1;
-      u.edge = math.min(1.2, u.edge * 1.15 + 0.08);
+      u.edge = math.max(u.edge, math.min(1.2, u.edge * 1.15 + 0.08));
       u.bloom = u.bloom * 1.25 + 0.05;
     }
     if (disabled) {
@@ -267,7 +269,7 @@ class HologramLight with Diagnosticable {
       u.beam *= 0.5;
     }
     if (error) {
-      u.edge = math.min(1.2, u.edge * 1.15 + 0.1);
+      u.edge = math.max(u.edge, math.min(1.2, u.edge * 1.15 + 0.1));
       u.fill += 0.02;
       u.ink += day ? 0.06 : 0;
     }

@@ -623,6 +623,9 @@ class _HologramSplitViewState extends State<HologramSplitView> {
             states.contains(WidgetState.pressed) ||
             states.contains(WidgetState.dragged) ||
             states.contains(WidgetState.focused);
+        final held =
+            states.contains(WidgetState.pressed) ||
+            states.contains(WidgetState.dragged);
         final across = axis == Axis.horizontal;
         final rule = look.sideColor ?? (lit ? c.light : c.rule);
         return Stack(
@@ -634,16 +637,15 @@ class _HologramSplitViewState extends State<HologramSplitView> {
               child: ColoredBox(color: rule),
             ),
             SizedBox(
-              width: across ? 6 : 32,
-              height: across ? 32 : 6,
+              width: across ? 6 : (held ? 44 : 32),
+              height: across ? (held ? 44 : 32) : 6,
               child: HologramSurface(
                 kind: HologramSurfaceKind.track,
-                // Held, the grip burns harder than under a pointer.
+                // Held, the grip burns harder and draws longer than under a
+                // pointer.
                 states: {
                   if (lit) WidgetState.selected,
-                  if (states.contains(WidgetState.pressed) ||
-                      states.contains(WidgetState.dragged))
-                    WidgetState.pressed,
+                  if (held) WidgetState.pressed,
                 },
                 color: look.sideColor,
                 radius: 999,

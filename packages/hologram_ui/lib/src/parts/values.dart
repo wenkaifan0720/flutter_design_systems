@@ -332,6 +332,9 @@ class HologramRating extends StatelessWidget {
                 hot: held,
               );
               final f = item.fill.clamp(0.0, 1.0);
+              // The star under a press burns at once, out of the pointer's
+              // paler preview: held is the value about to be set.
+              final preview = item.isPreview && !held;
               if (f > 0) {
                 canvas.save();
                 // The lit part of a star, from the reading start.
@@ -358,17 +361,17 @@ class HologramRating extends StatelessWidget {
                   emitterY: emitterY,
                   farY: farY,
                   fill: theme.isNight
-                      ? (item.isPreview ? 0.2 : 0.4)
-                      : (item.isPreview ? 0.4 : 0.6),
-                  body: item.isPreview ? 0.35 : (held ? 1 : 0.85),
-                  bloom: item.isPreview ? 0.4 : (held ? 1.3 : 0.9),
+                      ? (preview ? 0.2 : 0.4)
+                      : (preview ? 0.4 : 0.6),
+                  body: preview ? 0.35 : (held ? 1 : 0.85),
+                  bloom: preview ? 0.4 : (held ? 1.3 : 0.9),
                 );
                 pen.line(
                   canvas,
                   star,
                   gold,
                   width: 1.5,
-                  strength: item.isPreview ? 0.7 : 1,
+                  strength: preview ? 0.7 : 1,
                   hot: held,
                 );
                 canvas.restore();

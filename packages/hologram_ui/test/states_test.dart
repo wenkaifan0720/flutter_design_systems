@@ -138,6 +138,47 @@ void main() {
     await mouse.up();
   }, variant: _desktop);
 
+  test('by day a primary key held burns paler than under a pointer', () {
+    HologramLight at(Set<WidgetState> states) => HologramLight.of(
+      HologramSurfaceKind.primary,
+      states,
+      colors: HologramColors.day(),
+      effects: HologramEffects.calm,
+    );
+    final hover = at({WidgetState.hovered});
+    final held = at({WidgetState.hovered, WidgetState.pressed});
+    expect(held.ink, lessThan(hover.ink - 0.2));
+    expect(held.fill, greaterThan(hover.fill));
+  });
+
+  test('focus or a press never takes from a hover\'s edge', () {
+    for (final colors in [HologramColors.day(), HologramColors.night()]) {
+      for (final kind in [
+        HologramSurfaceKind.control,
+        HologramSurfaceKind.box,
+        HologramSurfaceKind.primary,
+      ]) {
+        HologramLight at(Set<WidgetState> states) => HologramLight.of(
+          kind,
+          states,
+          colors: colors,
+          effects: HologramEffects.calm,
+        );
+        final hover = at({WidgetState.hovered}).edge;
+        expect(
+          at({WidgetState.hovered, WidgetState.focused}).edge,
+          greaterThanOrEqualTo(hover),
+          reason: kind.name,
+        );
+        expect(
+          at({WidgetState.hovered, WidgetState.pressed}).edge,
+          greaterThanOrEqualTo(hover),
+          reason: kind.name,
+        );
+      }
+    }
+  });
+
   test('by day a press on dense ink burns it paler', () {
     for (final kind in [
       HologramSurfaceKind.box,
@@ -302,12 +343,14 @@ void main() {
       tester.widget<HologramSurface>(grip).states,
       isNot(contains(WidgetState.pressed)),
     );
+    final hovered = tester.getSize(grip);
     await mouse.down(tester.getCenter(grip));
     await tester.pump(const Duration(milliseconds: 100));
     expect(
       tester.widget<HologramSurface>(grip).states,
       contains(WidgetState.pressed),
     );
+    expect(tester.getSize(grip).height, greaterThan(hovered.height));
     await mouse.up();
   }, variant: _desktop);
 
