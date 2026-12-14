@@ -1,6 +1,7 @@
 // What a pointer, a press and the keyboard draw on the parts the state audit
 // found too quiet: each shows its state in its own light.
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hologram_ui/hologram_ui.dart';
@@ -431,6 +432,24 @@ void main() {
     };
     expect(tops, hasLength(1));
     expect(tester.getTopRight(cells.last).dx, lessThanOrEqualTo(300));
+  });
+
+  testWidgets('a long hint wraps in a field of several lines', (tester) async {
+    const hint = 'What did you work on today, and what is left for tomorrow?';
+    await tester.pumpWidget(
+      host(
+        const Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 200,
+            child: HologramTextField(hintText: hint, minLines: 3, maxLines: 6),
+          ),
+        ),
+      ),
+    );
+    final text = tester.renderObject<RenderParagraph>(find.text(hint));
+    expect(text.didExceedMaxLines, isFalse);
+    expect(tester.getSize(find.text(hint)).height, greaterThan(30));
   });
 
   testWidgets('a split view grip held burns harder than hovered', (

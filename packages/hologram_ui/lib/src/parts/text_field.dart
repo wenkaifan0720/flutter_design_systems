@@ -404,8 +404,13 @@ class _HologramTextFieldState extends State<HologramTextField> {
                     child: Text(
                       hint,
                       style: text.copyWith(color: c.inkFaint),
-                      maxLines: widget.maxLines == 1 ? 1 : null,
-                      overflow: TextOverflow.ellipsis,
+                      // As many lines as the text may take, as Material's
+                      // hintMaxLines: an ellipsis with no limit would cut
+                      // the hint to one line in a field with room for more.
+                      maxLines: widget.maxLines,
+                      overflow: widget.maxLines == null
+                          ? TextOverflow.clip
+                          : TextOverflow.ellipsis,
                     ),
                   ),
                 ),
