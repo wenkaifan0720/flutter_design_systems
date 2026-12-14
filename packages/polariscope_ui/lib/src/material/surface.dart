@@ -317,17 +317,33 @@ const double _kTintLight = 350;
 const double _kTintFaceDark = 0.04;
 const double _kTintFaceLight = 0.06;
 
+/// The share over a focused item's box inside a part (a place on a bar, a
+/// page's dot, a group's key, an accordion's heading), by night and by day:
+/// an item has no moulded edge of its own, so its box's tint is all that
+/// shows its focus.
+const double _kTintItemDark = 0.15;
+const double _kTintItemLight = 0.22;
+
 /// The share over the clear margin round printed ink, which carries no
 /// words: the ink's own words never take the tint.
 const double _kTintInkMargin = 0.85;
 
 /// The colour of a part's face of [ground] under the focus tint slid in by
 /// [focus], as the shader draws it: labels relieved to it keep a halo that
-/// matches the plastic behind them.
-Color polariscopeTintedFace(Color ground, MouldOptics optics, double focus) {
+/// matches the plastic behind them. An [item]'s box takes an item's share.
+Color polariscopeTintedFace(
+  Color ground,
+  MouldOptics optics,
+  double focus, {
+  bool item = false,
+}) {
   if (focus <= 0 || optics.orders <= 0) return ground;
   final light = optics.lightField;
-  final share = focus * (light ? _kTintFaceLight : _kTintFaceDark);
+  final share =
+      focus *
+      (item
+          ? (light ? _kTintItemLight : _kTintItemDark)
+          : (light ? _kTintFaceLight : _kTintFaceDark));
   var (r, g, b) = MichelLevyTable.instance.darkField(
     light ? _kTintLight : _kTintDark,
   );
@@ -729,6 +745,8 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     // uJig
     final box = s?.focusBox;
     if (focus > 0 && box != null) {
+      // An item's box carries its focus by its tint alone.
+      if (u[21] >= 0) u[21] = o.lightField ? _kTintItemLight : _kTintItemDark;
       // A plain item that reaches the part's edge is a slice of it (a
       // group's key, a split button's half): its tint runs out past that
       // edge, its corners outside the part: the part's own outline rounds
