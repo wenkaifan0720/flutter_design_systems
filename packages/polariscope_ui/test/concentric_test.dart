@@ -256,7 +256,7 @@ void main() {
             matching: find.byType(PolariscopeSurface),
           ),
         )
-        .where((s) => s.mould.opacity > 0 && _holder(s) != null);
+        .where((s) => s.drawn && _holder(s) != null);
     expect(lit, hasLength(1));
     expect(_check(tester, 'menu'), greaterThanOrEqualTo(1));
   });

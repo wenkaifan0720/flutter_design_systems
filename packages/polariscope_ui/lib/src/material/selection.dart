@@ -161,6 +161,8 @@ class RenderNestedBox extends RenderProxyBox {
     markNeedsPaint();
   }
 
+  /// The fill under the child, or null for none.
+  Color? get color => _color;
   Color? _color;
   set color(Color? v) {
     if (v == _color) return;

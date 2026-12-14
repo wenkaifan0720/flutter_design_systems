@@ -162,6 +162,16 @@ class PolariscopeStress extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Puts load [id] at [position] without telling the listeners: for a
+  /// surface placing a pointer's load as it paints ([beforePaint]).
+  void place(Object id, Offset position) {
+    _loads[id]?.position = position;
+  }
+
+  /// Called by a surface painting these loads, just before it reads them:
+  /// the part places a pointer's load there, after layout has moved it.
+  VoidCallback? beforePaint;
+
   /// Lets load [id] relax.
   void release(Object id) {
     final live = _loads[id];

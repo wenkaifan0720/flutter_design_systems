@@ -393,15 +393,16 @@ class _Day extends StatelessWidget {
               selected: printed,
               circle: true,
               inset: 0,
-              child: const SizedBox.expand(),
-            ),
-          ),
-          Text(
-            '${day.date.day}',
-            style: theme.textTheme.body.copyWith(
-              color: ink,
-              fontFeatures: const [FontFeature.tabularFigures()],
-              fontVariations: [FontVariation.weight(printed ? 620 : 480)],
+              child: Center(
+                child: Text(
+                  '${day.date.day}',
+                  style: theme.textTheme.body.copyWith(
+                    color: ink,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    fontVariations: [FontVariation.weight(printed ? 620 : 480)],
+                  ),
+                ),
+              ),
             ),
           ),
         ],

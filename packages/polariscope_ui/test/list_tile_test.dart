@@ -122,11 +122,11 @@ void main() {
       ),
     );
     expect(row().stress!.focus, 0);
-    expect(row().mould.opacity, 0);
+    expect(row().drawn, isFalse);
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
     expect(row().stress!.focus, 1);
-    expect(row().mould.opacity, 1);
+    expect(row().drawn, isTrue);
     // Inside the row by a print's inset, clear of a group's rims; this deep
     // in a card, it keeps its own corners.
     final tile = tester.getRect(find.byType(PolariscopeListTile));
