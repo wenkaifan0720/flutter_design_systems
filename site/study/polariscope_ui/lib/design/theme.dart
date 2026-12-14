@@ -25,17 +25,8 @@ PolariscopeThemeData siteTheme(
       )
       .theme(brightness);
   final p = siteStyles.containsKey(style) ? _styles[style] : null;
-  final theme = p == null ? base : p.style(base);
-  return _dye.isClear ? theme : theme.copyWith(dye: _dye);
+  return p == null ? base : p.style(base);
 }
-
-/// The accent dye the page's query names (`accent=amber` or `accent=blue`);
-/// clear plastic, Polariscope's own, otherwise.
-final PolariscopeDye _dye = switch (Uri.base.query.split('&')) {
-  final q when q.contains('accent=amber') => PolariscopeDye.amber,
-  final q when q.contains('accent=blue') => PolariscopeDye.blue,
-  _ => PolariscopeDye.clear,
-};
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the
 /// roles each palette's own swatches show, in their order.
