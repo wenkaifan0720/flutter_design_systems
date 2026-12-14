@@ -556,30 +556,23 @@ class _Lead extends StatelessWidget {
 
 /// A project's mark: a small shape of light, one shape a project, so the
 /// marks tell the projects apart in one hue: the open studio a disc, the
-/// field guide a square, the workshops a diamond. Each is lit solid, a
-/// swatch, so the square never reads as an empty checkbox beside a plan.
+/// field guide a square, the workshops a diamond. Each is a solid shape in
+/// the light's colour, a bullet: an outlined shape this small reads as a
+/// checkbox or a radio beside a plan.
 class _ProjectMark extends StatelessWidget {
   const _ProjectMark({required this.project});
   final String project;
 
   @override
   Widget build(BuildContext context) {
-    final theme = HologramTheme.of(context);
+    final colors = HologramTheme.of(context).colors;
     final shape = projects.indexWhere((p) => p.id == project) % 3;
-    const lit = {WidgetState.selected};
-    final mark = HologramSurface(
-      kind: HologramSurfaceKind.indicator,
-      states: lit,
-      // Its body filled with light, not a lit ring: a ring this size
-      // reads as a checkbox.
-      light: HologramLight.of(
-        HologramSurfaceKind.indicator,
-        lit,
-        colors: theme.colors,
-        effects: theme.effects,
-      ).copyWith(fill: 0.9, ink: 1),
-      radius: shape == 0 ? 999 : 1.5,
-      child: SizedBox.square(dimension: shape == 2 ? 8 : 10),
+    final mark = DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.light,
+        borderRadius: BorderRadius.circular(shape == 0 ? 999 : 1.5),
+      ),
+      child: SizedBox.square(dimension: shape == 2 ? 7 : 8),
     );
     return SizedBox.square(
       dimension: 14,
