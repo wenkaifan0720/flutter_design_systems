@@ -26,6 +26,7 @@ class ItemCue extends StatefulWidget {
     this.radius = 9,
     this.inset = 3,
     this.circle = false,
+    this.over = false,
     this.ground,
   });
 
@@ -46,6 +47,10 @@ class ItemCue extends StatefulWidget {
 
   /// Whether the piece is round: its corners are its own.
   final bool circle;
+
+  /// Whether the cue lies over [child] rather than under it: over a chosen
+  /// item's print, which would hide it.
+  final bool over;
 
   /// The piece's face.
   final Widget child;
@@ -81,30 +86,28 @@ class _ItemCueState extends State<ItemCue> with SingleTickerProviderStateMixin {
       clear: true,
       overlay: true,
     );
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: IgnorePointer(
-            child: Padding(
-              padding: EdgeInsets.all(widget.inset),
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(end: widget.hovered && widget.enabled ? 1 : 0),
-                duration: reduce
-                    ? Duration.zero
-                    : const Duration(milliseconds: 120),
-                curve: Curves.easeOut,
-                builder: (context, cue, _) => PolariscopeSurface(
-                  mould: mould,
-                  optics: optics,
-                  stress: _stress,
-                  cue: cue,
-                ),
-              ),
+    final cue = Positioned.fill(
+      child: IgnorePointer(
+        child: Padding(
+          padding: EdgeInsets.all(widget.inset),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: widget.hovered && widget.enabled ? 1 : 0),
+            duration: reduce
+                ? Duration.zero
+                : const Duration(milliseconds: 120),
+            curve: Curves.easeOut,
+            builder: (context, cue, _) => PolariscopeSurface(
+              mould: mould,
+              optics: optics,
+              stress: _stress,
+              cue: cue,
             ),
           ),
         ),
-        widget.child,
-      ],
+      ),
+    );
+    return Stack(
+      children: widget.over ? [widget.child, cue] : [cue, widget.child],
     );
   }
 }
@@ -220,7 +223,7 @@ class MouldedItem extends StatelessWidget {
     // Clear until loaded: only the holder shows at rest, and the load
     // relaxes before the item goes clear again. The pointer is heard over
     // the whole item, its plastic kept inside it by the inset.
-    return Moulding(
+    final item = Moulding(
       core: span,
       mould: Mould(
         ground:
@@ -253,6 +256,21 @@ class MouldedItem extends StatelessWidget {
               ),
             )
           : child,
+    );
+    if (!selected) return item;
+    // A chosen item is all print over its plastic, which would hide its own
+    // cue: the cue lies over the print, as a chosen segment's does.
+    return MouseOver(
+      builder: (context, over) => ItemCue(
+        hovered: (hovered ?? false) || over,
+        enabled: !off,
+        radius: radius,
+        inset: inset,
+        circle: circle,
+        over: true,
+        ground: ground,
+        child: item,
+      ),
     );
   }
 }

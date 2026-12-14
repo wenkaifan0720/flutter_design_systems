@@ -85,7 +85,17 @@ class PolariscopeSegmented<T> extends StatefulWidget {
 
 class _SegmentedState<T> extends State<PolariscopeSegmented<T>> {
   int? _focused;
-  int? _seen;
+  final Set<int> _seen = {};
+
+  // Each place reports its own focus as it changes: only a place whose state
+  // changed rebuilds, so no one place sees them all.
+  void _focus(int i, bool has) {
+    if (has == _seen.contains(i)) return;
+    has ? _seen.add(i) : _seen.remove(i);
+    afterFrame(this, () => _seen.firstOrNull != _focused, () {
+      setState(() => _focused = _seen.firstOrNull);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -175,13 +185,7 @@ class _SegmentedState<T> extends State<PolariscopeSegmented<T>> {
                         (o) => o.value == value,
                       );
                       final o = widget.options[i];
-                      if (i == 0) _seen = null;
-                      if (focusedIn(states)) _seen = i;
-                      if (i == n - 1) {
-                        afterFrame(this, () => _seen != _focused, () {
-                          setState(() => _focused = _seen);
-                        });
-                      }
+                      _focus(i, focusedIn(states));
                       final selected = states.contains(WidgetState.selected);
                       final off = disabledIn(states) || !o.enabled;
                       final printed = selected && !off;
@@ -438,7 +442,17 @@ class PolariscopeNavigationBar extends StatefulWidget {
 
 class _NavigationBarState extends State<PolariscopeNavigationBar> {
   int? _focused;
-  int? _seen;
+  final Set<int> _seen = {};
+
+  // Each place reports its own focus as it changes: only a place whose state
+  // changed rebuilds, so no one place sees them all.
+  void _focus(int i, bool has) {
+    if (has == _seen.contains(i)) return;
+    has ? _seen.add(i) : _seen.remove(i);
+    afterFrame(this, () => _seen.firstOrNull != _focused, () {
+      setState(() => _focused = _seen.firstOrNull);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -500,17 +514,7 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
                                 semanticLabel: widget.destinations[i].label,
                                 excludeSemantics: true,
                                 builder: (context, states, _) {
-                                  if (i == 0) _seen = null;
-                                  if (focusedIn(states)) _seen = i;
-                                  if (i == n - 1) {
-                                    afterFrame(
-                                      this,
-                                      () => _seen != _focused,
-                                      () {
-                                        setState(() => _focused = _seen);
-                                      },
-                                    );
-                                  }
+                                  _focus(i, focusedIn(states));
                                   final on = i == widget.selectedIndex;
                                   final printed = on;
                                   final ink = printed

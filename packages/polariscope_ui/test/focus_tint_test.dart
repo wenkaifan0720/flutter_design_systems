@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
@@ -20,8 +21,50 @@ double tintOf(WidgetTester tester, Finder finder) => tester
 
 void main() {
   // Keyboard focus slides the tint plate over a part; focus a click or a
-  // touch gives (a field takes the caret) shows none.
+  // touch gives shows none. A field typed into shows its focus however it
+  // came, as its caret does (the text-input convention).
   testWidgets('the focus tint follows a key, never a click', (tester) async {
+    await tester.pumpWidget(
+      host(
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PolariscopeButton(onPressed: () {}, child: const Text('Save')),
+            PolariscopeButton(onPressed: () {}, child: const Text('Later')),
+          ],
+        ),
+      ),
+    );
+    final save = find.widgetWithText(PolariscopeButton, 'Save');
+    final later = find.widgetWithText(PolariscopeButton, 'Later');
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await mouse.down(tester.getCenter(save));
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(tintOf(tester, save), 0);
+
+    // A click leaves a key's focus where it was; Tab moves it to the first.
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(tintOf(tester, save), 1);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(tintOf(tester, later), 1);
+    expect(tintOf(tester, save), 0);
+
+    // Focus a pointer gives a key shows no tint.
+    await mouse.down(tester.getCenter(save));
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(tintOf(tester, later), 0);
+  });
+
+  testWidgets('a field shows its focus however it came: a tap or a key', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       host(
         const SizedBox(
@@ -42,7 +85,7 @@ void main() {
     await tester.tap(find.byType(EditableText).first);
     await tester.pumpAndSettle();
     expect(tester.testTextInput.isVisible, isTrue);
-    expect(tintOf(tester, title), 0);
+    expect(tintOf(tester, title), 1);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
@@ -226,4 +269,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(pane(), isNot(rest));
   });
+
+  // Each place reports its own focus: only a place whose state changed
+  // rebuilds, so a Tab onto the first place of a rail (only it rebuilds)
+  // still reaches the plate's tint.
+  for (final extended in [false, true]) {
+    testWidgets('the first Tab tints a rail\'s current place '
+        '(${extended ? 'wide' : 'narrow'})', (tester) async {
+      await tester.pumpWidget(
+        host(
+          SizedBox(
+            height: 300,
+            child: PolariscopeNavigationRail(
+              extended: extended,
+              destinations: const [
+                PolariscopeDestination(
+                  icon: Icon(IconData(0xe318)),
+                  label: 'Home',
+                ),
+                PolariscopeDestination(
+                  icon: Icon(IconData(0xe318)),
+                  label: 'Files',
+                ),
+              ],
+              selectedIndex: 0,
+              onDestinationSelected: (_) {},
+            ),
+          ),
+        ),
+      );
+      final plate = tester
+          .renderObjectList<RenderPolariscopeSurface>(
+            find.byType(PolariscopeSurface),
+          )
+          .firstWhere((s) => s.mould.plate);
+      final home = tester.getRect(find.text('Home'));
+      expect(plate.stress!.focus, 0);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(plate.stress!.focus, 1);
+      final box = plate.stress!.focusBox!.shift(
+        plate.localToGlobal(Offset.zero),
+      );
+      expect(box.contains(home.center), isTrue);
+    });
+  }
 }
