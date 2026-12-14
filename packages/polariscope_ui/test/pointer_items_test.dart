@@ -194,18 +194,27 @@ Future<void> _drag(
   await _frames(tester, 4);
   final s = held!;
   if (s.attached) {
+    // A fingertip relaxes by drawing its field back into the pointer, at
+    // its full force: never weakening through the first order's glow.
+    final tips = s.stress!.loads.where((l) => l.tip).toList();
+    expect(tips, isNotEmpty, reason: '$what: the load vanished, not relaxing');
     expect(
-      s.stress!.loads.map((l) => l.force).fold(0.0, (a, b) => a > b ? a : b),
-      greaterThan(0.1),
-      reason: '$what: the load vanished instead of relaxing',
+      tips.first.force,
+      greaterThan(kPolariscopeHover),
+      reason: '$what: the load weakened as it relaxed',
     );
-    await _frames(tester, 16);
+    expect(
+      tips.first.core,
+      inExclusiveRange(1, kPolariscopeFingertip * 0.75),
+      reason: '$what: the field did not draw in',
+    );
+    await _frames(tester, 13);
     // A lifted row lands and goes before that, its load with it.
     if (s.attached) {
       expect(
-        s.stress!.loads.where((l) => l.force > 0.05),
+        s.stress!.loads,
         isEmpty,
-        reason: '$what: still loaded 320 ms after the release',
+        reason: '$what: still loaded 270 ms after the release',
       );
     }
   }

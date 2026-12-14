@@ -64,9 +64,10 @@ Future<_Image> _grab(WidgetTester tester, Rect r) async {
 
 /// The light along a ray from [from] to the right, every quarter pixel out
 /// to [reach]: how often it turns (rises then falls, or the reverse, by more
-/// than [step]), and how far out it still differs from [ground] by more
-/// than [step].
-(int turns, double extent) _profile(
+/// than [step]), how far out it still differs from [ground] by more than
+/// [step], and that less where it last turned: the first order's tail, a
+/// thin rim on a fingertip, a glow when it is wide.
+(int turns, double extent, double tail) _profile(
   _Image img,
   Offset from,
   double reach,
@@ -76,23 +77,34 @@ Future<_Image> _grab(WidgetTester tester, Rect r) async {
   var turns = 0;
   var dir = 0;
   var pivot = img.at(from);
+  var pivotAt = 0.0;
+  var lastTurn = 0.0;
   var extent = 0.0;
   for (var s = 0.25; s <= reach; s += 0.25) {
     final v = img.at(from + Offset(s, 0));
     if ((v - ground).abs() > step) extent = s;
     if (dir >= 0 && v < pivot - step) {
-      if (dir > 0) turns++;
+      if (dir > 0) {
+        turns++;
+        lastTurn = pivotAt;
+      }
       dir = -1;
       pivot = v;
+      pivotAt = s;
     } else if (dir <= 0 && v > pivot + step) {
-      if (dir < 0) turns++;
+      if (dir < 0) {
+        turns++;
+        lastTurn = pivotAt;
+      }
       dir = 1;
       pivot = v;
+      pivotAt = s;
     } else if ((dir > 0 && v > pivot) || (dir < 0 && v < pivot)) {
       pivot = v;
+      pivotAt = s;
     }
   }
-  return (turns, extent);
+  return (turns, extent, extent - lastTurn);
 }
 
 void main() {
@@ -154,6 +166,11 @@ void main() {
         lessThan(24),
         reason: '$field hover: the field trails ${hover.$2} px out',
       );
+      expect(
+        hover.$3,
+        lessThan(3.5),
+        reason: '$field hover: a first-order tail ${hover.$3} px wide: a glow',
+      );
       await mouse.down(at);
       for (var i = 0; i < 25; i++) {
         await tester.pump(const Duration(milliseconds: 16));
@@ -165,6 +182,11 @@ void main() {
         reason: '$field press: ${press.$1} turns, hover ${hover.$1}',
       );
       expect(press.$2, lessThan(30), reason: '$field press reach');
+      expect(
+        press.$3,
+        lessThan(3.5),
+        reason: '$field press: a first-order tail ${press.$3} px wide: a glow',
+      );
       await mouse.up();
       await tester.pumpAndSettle();
     });
