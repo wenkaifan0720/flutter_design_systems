@@ -1,8 +1,4 @@
 import 'package:polariscope_ui/polariscope_ui.dart';
-// TEMPORARY, for the user's trial of the resting load by day (`dayhover=2`).
-// ignore: implementation_imports
-import 'package:polariscope_ui/src/material/surface.dart'
-    show debugPolariscopeDayHover;
 import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart' as colors;
@@ -30,9 +26,6 @@ PolariscopeThemeData siteTheme(
       .theme(brightness);
   final p = siteStyles.containsKey(style) ? _styles[style] : null;
   final theme = p == null ? base : p.style(base);
-  if (Uri.base.query.split('&').contains('dayhover=2')) {
-    debugPolariscopeDayHover = 2;
-  }
   return _dye.isClear ? theme : theme.copyWith(dye: _dye);
 }
 
