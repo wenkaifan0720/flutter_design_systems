@@ -1,4 +1,8 @@
 import 'package:polariscope_ui/polariscope_ui.dart';
+// TEMPORARY, for the user's trial of one stressed edge (`edge=one`).
+// ignore: implementation_imports
+import 'package:polariscope_ui/src/material/surface.dart'
+    show debugPolariscopeOneEdge;
 import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart' as colors;
@@ -26,6 +30,7 @@ PolariscopeThemeData siteTheme(
       .theme(brightness);
   final p = siteStyles.containsKey(style) ? _styles[style] : null;
   final theme = p == null ? base : p.style(base);
+  debugPolariscopeOneEdge = Uri.base.query.split('&').contains('edge=one');
   return _dye.isClear ? theme : theme.copyWith(dye: _dye);
 }
 
