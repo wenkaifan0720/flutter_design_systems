@@ -332,12 +332,6 @@ const double _kPrintRise = 0.35;
 // edge and round its corners, its stress relative to a part's edge.
 const double _kPrintRim = 1.12;
 const double _kPrintSkin = 1.4;
-
-/// TEMPORARY, for the user's trial (12-14, `edge=one` in the page's query):
-/// ink printed on plastic has no fringed rim of its own, so a filled key and
-/// a chosen piece show one stressed edge, the plastic's. The unpicked one
-/// goes.
-bool debugPolariscopeOneEdge = false;
 const double _kCorner = 0.72;
 const double _kPin = 0.42;
 const double _kGroove = 0.12;
@@ -753,7 +747,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     u[16] = _kEdge * m.residual * o.residual * thin;
     u[17] = _kSkin;
     u[18] = _kCorner;
-    u[19] = m.print != null && !debugPolariscopeOneEdge ? _kPrintRise : 0;
+    u[19] = m.print != null ? _kPrintRise : 0;
     // uAna
     final s = _stress;
     final focus = m.annealed ? 0.0 : (s?.focus ?? 0);
@@ -878,7 +872,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       u[99] = concentric(radius, ink.inset + pull);
       // uPrintR: the print's own moulded rim, and whether its ink keeps its
       // hue.
-      u[100] = debugPolariscopeOneEdge ? 0 : _kEdge * o.residual * _kPrintRim;
+      u[100] = _kEdge * o.residual * _kPrintRim;
       u[101] = _kPrintSkin;
       // A danger ink, and a print in a dyed key ink, keep their hue.
       final dyedInk = o.dye != null && ink.color == o.key;
