@@ -141,6 +141,7 @@ class PolariscopeNumberField extends StatelessWidget {
           states: button.states,
         ),
         layoutBuilder: (context, field, decrement, increment) => FocusWithin(
+          typing: true,
           builder: (context, focused) => FieldWindow(
             focused: focused,
             typing: true,
@@ -259,6 +260,7 @@ class PolariscopeOtpField extends StatelessWidget {
           return Align(
             alignment: AlignmentDirectional.centerStart,
             child: FocusWithin(
+              typing: true,
               builder: (context, focused) => FieldWindow(
                 focused: focused,
                 typing: true,
@@ -459,6 +461,7 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
             ),
           ),
           layoutBuilder: (context, tags, field) => FocusWithin(
+            typing: true,
             builder: (context, focused) => FieldWindow(
               focused: focused,
               typing: true,

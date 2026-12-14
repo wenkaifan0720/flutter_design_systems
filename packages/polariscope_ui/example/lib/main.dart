@@ -4,9 +4,6 @@ import 'package:polariscope_ui/polariscope_ui.dart';
 import 'sheets/charts.dart';
 import 'sheets/feedback.dart';
 import 'sheets/forms.dart';
-import 'sheets/gate.dart';
-import 'sheets/gate_m2.dart';
-import 'sheets/gate_more.dart';
 import 'sheets/langs.dart';
 import 'sheets/lists.dart';
 import 'sheets/material.dart';
@@ -191,33 +188,27 @@ class _GalleryState extends State<Gallery> {
       return c;
     },
     home: Builder(
-      builder: (context) => _sheet == 'gate'
-          ? const GateSheet()
-          : _sheet == 'gate-more'
-          ? const GateMoreSheet()
-          : _sheet == 'gate-m2'
-          ? const GateM2Sheet()
-          : Column(
-              children: [
-                // `bare` in the query shows the sheet alone, without the bar.
-                if (!_query.split('&').contains('bare')) _bar(),
-                Expanded(
-                  child: switch (_sheet) {
-                    'forms' => const FormsSheet(),
-                    'lists' => const ListsSheet(),
-                    'material' => const MaterialSheet(),
-                    'pickers' => const PickersSheet(),
-                    'navigation' => const NavigationSheet(),
-                    'overlays' => const OverlaysSheet(),
-                    'feedback' => const FeedbackSheet(),
-                    'charts' => const ChartsSheet(),
-                    'langs' => const LangsSheet(),
-                    'today' => const StintToday(),
-                    _ => const PartsSheet(),
-                  },
-                ),
-              ],
-            ),
+      builder: (context) => Column(
+        children: [
+          // `bare` in the query shows the sheet alone, without the bar.
+          if (!_query.split('&').contains('bare')) _bar(),
+          Expanded(
+            child: switch (_sheet) {
+              'forms' => const FormsSheet(),
+              'lists' => const ListsSheet(),
+              'material' => const MaterialSheet(),
+              'pickers' => const PickersSheet(),
+              'navigation' => const NavigationSheet(),
+              'overlays' => const OverlaysSheet(),
+              'feedback' => const FeedbackSheet(),
+              'charts' => const ChartsSheet(),
+              'langs' => const LangsSheet(),
+              'today' => const StintToday(),
+              _ => const PartsSheet(),
+            },
+          ),
+        ],
+      ),
     ),
   );
 }

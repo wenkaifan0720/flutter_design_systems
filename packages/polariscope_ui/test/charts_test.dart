@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
+import 'package:polariscope_ui/src/material/surface.dart';
 
 import 'support.dart';
 
@@ -259,4 +260,58 @@ void main() {
     );
     expect(find.text('No sessions yet'), findsOneWidget);
   });
+
+  // A chart's focus shows from the first Tab, before the keys pick a value:
+  // the analyser turns over its plate (a donut's ring).
+  for (final (name, chart) in <(String, Widget)>[
+    (
+      'a line chart',
+      const PolariscopeLineChart(
+        semanticLabel: 'Hours',
+        categories: _days,
+        series: [_focus],
+      ),
+    ),
+    (
+      'a heatmap',
+      PolariscopeHeatmap(
+        semanticLabel: 'Focus by hour',
+        rowLabels: _days,
+        columnLabels: const ['8', '9', '10'],
+        values: [
+          for (var r = 0; r < _days.length; r++) [1.0, 2.0, 3.0],
+        ],
+      ),
+    ),
+    (
+      'a donut',
+      const PolariscopeDonutChart(
+        semanticLabel: 'Hours',
+        slices: [
+          PolariscopePieSlice(label: 'Focus', value: 12),
+          PolariscopePieSlice(label: 'Meetings', value: 8),
+        ],
+      ),
+    ),
+  ]) {
+    testWidgets('$name shows the keyboard\'s focus before a value is picked', (
+      tester,
+    ) async {
+      _size(tester);
+      await tester.pumpWidget(host(SizedBox(width: 520, child: chart)));
+      double tint() => tester
+          .renderObjectList<RenderPolariscopeSurface>(
+            find.descendant(
+              of: find.byWidget(chart),
+              matching: find.byType(PolariscopeSurface),
+            ),
+          )
+          .map((s) => s.stress?.focus ?? 0)
+          .fold(0.0, (a, b) => a > b ? a : b);
+      expect(tint(), 0);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(tint(), 1);
+    });
+  }
 }

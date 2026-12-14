@@ -2,7 +2,6 @@
 // phone and a desktop, by day and by night, at 200% text.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
-import 'package:polariscope_ui_example/sheets/gate.dart';
 import 'package:polariscope_ui_example/sheets/langs.dart';
 import 'package:polariscope_ui_example/sheets/material.dart';
 import 'package:polariscope_ui_example/sheets/parts.dart';
@@ -60,14 +59,12 @@ void main() {
     }
   });
 
-  testWidgets('the parts, material, languages and gate sheets', (tester) async {
+  testWidgets('the parts, material and languages sheets', (tester) async {
     await _pump(tester, const PartsSheet(), size: desktop);
     expect(tester.takeException(), isNull);
     await _pump(tester, const MaterialSheet(), size: desktop);
     expect(tester.takeException(), isNull);
     await _pump(tester, const LangsSheet(), size: desktop);
-    expect(tester.takeException(), isNull);
-    await _pump(tester, const GateSheet(), size: const Size(440, 796));
     expect(tester.takeException(), isNull);
   });
 }
