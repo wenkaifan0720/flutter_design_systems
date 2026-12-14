@@ -33,7 +33,7 @@ uniform vec4 uGeo;      // part size (logical px) xy, corner radius, shape: 0 pa
 uniform vec4 uOpt;      // orders at unit stress, field (0 dark, 1 light), device px per logical px, opacity
 uniform vec4 uOrigin;   // the part's top-left in the canvas (logical px) xy, canvas margin, light from: 1 left, -1 right
 uniform vec4 uGround;   // the zero-order colour (rgb, sRGB) and the silhouette strength
-uniform vec4 uEdge;     // residual: edge amplitude, skin width, corner boost, rise of a printed rim under load
+uniform vec4 uEdge;     // residual: edge amplitude, skin width, corner boost
 uniform vec4 uAna;      // focus: the tint plate in (0..1), its share over the face (< 0: round ink, the plate alone),
                         // a ring's inner radius, its retardation (nm)
 uniform vec4 uJig;      // the focused box inside a one-piece part: centre xy, half size zw (z = 0: the whole part)
@@ -55,7 +55,7 @@ uniform vec4 uLoadN3;
 uniform vec4 uLoadB;    // per load: the depth band over which its field fades toward the outline
 uniform vec4 uPrint;    // a printed face: centre xy, half size zw (zero when none)
 uniform vec4 uPrintC;   // its ink: rgb, and its corner radius
-uniform vec4 uPrintR;   // its own moulded rim: stress, width; 1 when its ink keeps its hue (z); an accent dye (w)
+uniform vec4 uPrintR;   // 1 when its ink keeps its hue (z); an accent dye (w)
 
 uniform sampler2D uLut; // dark-field colour by retardation 0..3300 nm (x), prefilter level (y), sRGB
 
@@ -327,8 +327,6 @@ void main() {
     float ee = max(e, 0.0) / wE;
     float bump = smoothstep(0.0, e0, e);
     float m = uEdge.x * ((1.0 + uEdge.z * corner) * exp(-ee * ee) + 1.9 * uEdge.z * lobe * bump);
-    // Pressed, the moulding stress round a printed face rises with the load.
-    m *= 1.0 + uEdge.w * min(uLoad0.z + uLoad1.z + uLoad2.z + uLoad3.z, 1.0);
     if (cut) {
       m *= 1.0 - smoothstep(pad * 0.45, pad * 0.9, e);
     }
@@ -374,13 +372,6 @@ void main() {
     D += c0 + c1 + c2 + c3;
     Ds = c0 * resting(uLoad0) + c1 * resting(uLoad1)
        + c2 * resting(uLoad2) + c3 * resting(uLoad3);
-    if (uPrint.z > 0.0) {
-      // A printed face is moulded with its own rim: a skin inside its outline.
-      vec2 qp = p - uPrint.xy;
-      float dpi = sdBox(qp, uPrint.zw, uPrintC.a);
-      float ep = max(-dpi, 0.0) / uPrintR.y;
-      D += skin(gradBox(qp, uPrint.zw, uPrintC.a), uPrintR.x * exp(-ep * ep) * step(dpi, 0.0));
-    }
     // A window's plate is drawn only inside the canvas margin: every field
     // dies out before it.
     if (cut) D *= 1.0 - smoothstep(pad * 0.55, pad * 0.95, e);
