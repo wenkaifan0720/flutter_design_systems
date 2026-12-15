@@ -749,9 +749,11 @@ class StudioTimeline extends StatelessWidget {
   }
 }
 
-String _initials(String name) {
+String _initials(String name, Locale? locale) {
   final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
-  final letters = [for (final p in parts) p.characters.first.toUpperCase()];
+  final letters = [
+    for (final p in parts) upperCaseFor(p.characters.first, locale),
+  ];
   if (letters.isEmpty) return '?';
   if (letters.length == 1) return letters.first;
   return letters.first + letters.last;
@@ -810,7 +812,7 @@ class StudioAvatar extends StatelessWidget {
       // The initials are sized to the disc, which grows with the reader's
       // text: the name is read whole by a screen reader.
       child: Text(
-        _initials(name),
+        _initials(name, Localizations.maybeLocaleOf(context)),
         textScaler: TextScaler.noScaling,
         style: theme.textTheme.label.copyWith(
           fontSize: size * 0.36,

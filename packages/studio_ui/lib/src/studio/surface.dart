@@ -2631,7 +2631,7 @@ class StudioLegend extends StatelessWidget {
     final Widget words = switch (text) {
       Text(:final data?, :final style, :final semanticsLabel) when capitals =>
         Text(
-          data.toUpperCase(),
+          upperCaseFor(data, Localizations.maybeLocaleOf(context)),
           style: style,
           semanticsLabel: semanticsLabel ?? data,
         ),

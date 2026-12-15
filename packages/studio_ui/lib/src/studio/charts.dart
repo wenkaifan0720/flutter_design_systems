@@ -1329,7 +1329,11 @@ class StudioPieChart extends StatelessWidget {
                         ),
                         if (pie.active != null)
                           Text(
-                            slices[pie.active!].label.toUpperCase(),
+                            upperCaseFor(
+                              slices[pie.active!].label,
+                              Localizations.maybeLocaleOf(context),
+                            ),
+                            semanticsLabel: slices[pie.active!].label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.caption.copyWith(
