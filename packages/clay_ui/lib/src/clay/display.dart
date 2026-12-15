@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'feedback.dart' show ClaySpinner;
 import 'fonts.dart';
+import 'localizations.dart';
 import 'shared/corners.dart';
 import 'shared/menu.dart' show ClayChevronPainter;
 import 'shared/spring.dart';
@@ -1336,7 +1337,7 @@ class ClayBadge extends StatelessWidget {
               ),
             ),
           );
-    final said = semanticLabel ?? '${digits.formatDecimal(count)} new';
+    final said = semanticLabel ?? ClayLocalizations.of(context).newCount(count);
     if (child == null) {
       return pill == null
           ? const SizedBox.shrink()

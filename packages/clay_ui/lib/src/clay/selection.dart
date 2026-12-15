@@ -817,7 +817,13 @@ class ClayFile {
   final double? progress;
 }
 
-String _size(int bytes) {
+// A file's size: 512 B, 48 KB, 1.4 MB; in another language in its units,
+// digits and decimal sign (1,4 MB, 1,4 Mo).
+String _size(BuildContext context, int bytes) {
+  if ((Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') != 'en') {
+    return RawWidgetsLocalizations.of(context)
+        .formatFileSize(bytes, binary: true);
+  }
   if (bytes < 1024) return '$bytes B';
   if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
   return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
@@ -1010,7 +1016,7 @@ class ClayFileDrop extends StatelessWidget {
                             ),
                             const SizedBox(width: ClaySpacing.small),
                             Text(
-                              _size(file.bytes),
+                              _size(context, file.bytes),
                               style: theme.textTheme.secondary,
                             ),
                           ],

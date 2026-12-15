@@ -2,6 +2,9 @@
 
 - An avatar's initials follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and Greek capitals drop
   their accents, each initial on its own. Asks for ui_core ^3.7.0.
+- A pagination, a step progress and a badge take their words from `ClayLocalizations` (`pageLabel`, `stepOf`,
+  `newCount`), so an app words them in its language. With no words of the app's, another language gets ui_core's where
+  it has them (3 von 12, Schritt 2 von 3), and a file drop writes sizes in the language's units (1,5 MB, 1,5 Mo).
 
 ## 5.2.0
 

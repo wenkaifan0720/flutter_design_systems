@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import 'actions.dart' show ClayLink;
 import 'button.dart';
 import 'fonts.dart';
+import 'localizations.dart';
 import 'shared/glyph_slot.dart';
 import 'shared/corners.dart';
 import 'shared/entry_parts.dart';
@@ -263,8 +264,9 @@ class ClayPagination extends StatelessWidget {
                                           : p == page
                                           ? () {}
                                           : () => onPageChanged!(p),
-                                      semanticLabel:
-                                          'Page ${words.formatDecimal(p)}',
+                                      semanticLabel: ClayLocalizations.of(
+                                        context,
+                                      ).pageLabel(p, pageCount),
                                       style: style,
                                       groove: groove,
                                     ),
@@ -436,8 +438,8 @@ class ClayStepProgress extends StatelessWidget {
         clayStyledDecoration(face, theme, layered, RawCorner.full);
     return Semantics(
       container: true,
-      label:
-          'Step ${math.min(currentStep + 1, steps.length)} of ${steps.length}',
+      label: ClayLocalizations.of(context)
+          .stepOf(math.min(currentStep + 1, steps.length), steps.length),
       child: ExcludeSemantics(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
