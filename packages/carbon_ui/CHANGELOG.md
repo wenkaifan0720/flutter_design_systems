@@ -2,6 +2,8 @@
 
 - An avatar's initials follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and Greek capitals drop
   their accents, each initial on its own. Asks for ui_core ^3.7.0.
+- A tag's close key, left at Dismiss, says ui_core's word for it in another language, with the tag's words after it
+  (Schließen, Design in German).
 
 ## 5.2.0
 

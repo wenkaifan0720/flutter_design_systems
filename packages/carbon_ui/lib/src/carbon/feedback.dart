@@ -235,7 +235,9 @@ class CarbonTag extends StatelessWidget {
   /// Called by the close key; null: no close key.
   final VoidCallback? onClose;
 
-  /// The close key's name to a screen reader.
+  /// The close key's name to a screen reader, before the tag's words
+  /// (Dismiss Design). Left at Dismiss, another language hears ui_core's word
+  /// for it, the tag's words after it (Schließen, Design in German).
   final String closeSemanticLabel;
 
   /// Whether it is on; off, it is `layer` with `text-disabled`.
@@ -266,6 +268,20 @@ class CarbonTag extends StatelessWidget {
     CarbonTone.warning => CarbonTagType.purple,
     CarbonTone.danger => CarbonTagType.red,
   };
+
+  // The close key's name: [closeSemanticLabel] and the tag's words; in another
+  // language, left at Dismiss, ui_core's word and the tag's words as a list.
+  String _closeLabel(BuildContext context, String? said) {
+    final language = Localizations.maybeLocaleOf(context)?.languageCode;
+    if (closeSemanticLabel != 'Dismiss' || (language ?? 'en') == 'en') {
+      return '$closeSemanticLabel $said';
+    }
+    final words = RawWidgetsLocalizations.of(context);
+    return [
+      words.modalBarrierDismissLabel,
+      if (said != null && said.isNotEmpty) said,
+    ].join(words.listSeparator);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -353,7 +369,7 @@ class CarbonTag extends StatelessWidget {
                     focus: type == CarbonTagType.highContrast
                         ? c.focusInverse
                         : c.focus,
-                    semanticLabel: '$closeSemanticLabel $said',
+                    semanticLabel: _closeLabel(context, said),
                     onPressed: off ? null : close,
                   ),
                 ],
