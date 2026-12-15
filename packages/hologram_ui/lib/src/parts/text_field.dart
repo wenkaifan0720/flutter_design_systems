@@ -156,8 +156,8 @@ class HologramField extends StatelessWidget {
   );
 }
 
-/// A text field: a control's plane of light that lights its emitter bar
-/// while it is being typed in, with a label over it and help or an error
+/// A text field: a control's plane of light whose bottom edge burns into a
+/// bar while it is being typed in, with a label over it and help or an error
 /// under it. Words typed stay solid and crisp.
 ///
 /// ```dart

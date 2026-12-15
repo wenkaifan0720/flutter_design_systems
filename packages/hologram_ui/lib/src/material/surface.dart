@@ -15,14 +15,37 @@ import '../theme/theme.dart';
 import 'light.dart';
 import 'program.dart';
 
+/// The emitter of a surface of [size] with corners of [radius]: its own
+/// bottom edge across the straight part (half the width at least, for a
+/// pill), the band keyboard focus burns into a bar. It lies inside the
+/// shape: the light under a surface goes no further than a few pixels of
+/// pool, never a line apart from it.
+Rect hologramEmitter(Size size, double radius) {
+  final r = math.min(radius, size.shortestSide / 2);
+  final half = math.max(size.width / 2 - r, size.width / 4);
+  return Rect.fromLTRB(
+    size.width / 2 - half,
+    size.height - hologramEmitterDepth,
+    size.width / 2 + half,
+    size.height,
+  );
+}
+
+/// How deep the focus bar burns into a surface's bottom edge, in logical
+/// pixels.
+const double hologramEmitterDepth = 2.5;
+
 /// A surface of light: Hologram's material, drawn behind [child].
 ///
 /// Every Hologram part stands on one. It takes the light of its [kind] in
 /// its [states] ([HologramLight.of]) and moves to each new light as the
-/// states change; a press plays one scan pulse rising from the emitter, an
-/// error one short jitter, keyboard focus lights an emitter bar under it.
-/// [build] materialises it: the plane exists between its emitter line and a
-/// scan front, and its [child] is revealed behind the front.
+/// states change; a press plays one scan pulse rising from the emitter (its
+/// own bottom edge), an error one short jitter, and keyboard focus burns
+/// that edge into a bar across its straight width. Nothing is drawn under a
+/// surface but a few pixels of light pooled there, so a surface stacked on
+/// another shows only its own edges. [build] materialises it: the plane
+/// exists between its emitter and a scan front, and its [child] is revealed
+/// behind the front.
 ///
 /// The light is drawn with Hologram's one shader over the shape and a margin
 /// round it that the bloom fades out in; the [child] (words, glyphs) is
@@ -519,7 +542,7 @@ class RenderHologramSurface extends RenderProxyBox {
     u[40] = m.drop;
     u[41] = m.dropRow + (rect.top / pitch).floorToDouble();
     u[42] = l.inkByDay && !l.night ? 1 : 0;
-    u[43] = 0;
+    u[43] = hologramEmitter(size, l.radius).width / 2;
     u[44] = l.panel.r;
     u[45] = l.panel.g;
     u[46] = l.panel.b;
@@ -559,6 +582,23 @@ class RenderHologramSurface extends RenderProxyBox {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1
           ..color = l.light.withValues(alpha: (l.edge * 0.8).clamp(0.0, 1.0)),
+      );
+    }
+    // The emitter, the bottom edge: burnt into a bar by focus, a little
+    // brighter at rest under a base.
+    final emitter = hologramEmitter(size, l.radius).shift(offset);
+    final burn = math.max(l.beam, l.base * 0.6);
+    if (burn > 0) {
+      canvas.drawRect(
+        l.beam > 0
+            ? emitter
+            : Rect.fromLTRB(
+                emitter.left,
+                emitter.bottom - 1.5,
+                emitter.right,
+                emitter.bottom,
+              ),
+        Paint()..color = l.light.withValues(alpha: burn.clamp(0.0, 1.0)),
       );
     }
   }

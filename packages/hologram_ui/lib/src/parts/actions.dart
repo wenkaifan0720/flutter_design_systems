@@ -11,7 +11,7 @@ import 'menu.dart';
 
 /// A link: words in the light's colour that underline on hover, with no
 /// plane of their own; a press drives them harder (the light's core by
-/// night, the ink by day). Keyboard focus lights an emitter bar under them.
+/// night, the ink by day). Keyboard focus burns a bar along their foot.
 ///
 /// ```dart
 /// HologramLink(const Text('Open the timesheet'), onPressed: openTimesheet)
