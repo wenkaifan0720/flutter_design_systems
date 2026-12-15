@@ -25,21 +25,16 @@ class LedgerLocalizations {
   /// language (a date picker's label, a busy action bar, a data table's page
   /// box, a pull to refresh's words, a range's From and To, a back key, a
   /// page's place, a file's remove key).
-  static LedgerLocalizations of(BuildContext context) =>
-      Localizations.of<LedgerLocalizations>(context, LedgerLocalizations) ??
-      _fallback(
-        Localizations.maybeLocaleOf(context),
-        () => RawWidgetsLocalizations.of(context),
-      );
-
-  // Ledger's text with none of the app's: English, or in another language
-  // English with ui_core's words where it has them.
-  static LedgerLocalizations _fallback(
-    Locale? locale,
-    RawWidgetsLocalizations Function() shared,
-  ) => (locale?.languageCode ?? 'en') == 'en'
-      ? const LedgerLocalizations()
-      : _LedgerLocalizationsShared(shared());
+  static LedgerLocalizations of(BuildContext context) {
+    final words = Localizations.of<LedgerLocalizations>(
+      context,
+      LedgerLocalizations,
+    );
+    if (words != null && words is! _LedgerNoWords) return words;
+    return (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
+        ? const LedgerLocalizations()
+        : _LedgerLocalizationsShared(RawWidgetsLocalizations.of(context));
+  }
 
   /// A delegate for an app's `localizationsDelegates` that loads [words] in
   /// the locales [isSupported] accepts (every locale when null) and Ledger's
@@ -334,6 +329,12 @@ class _LedgerLocalizationsShared extends LedgerLocalizations {
   String _digits(int n) => _shared.formatDecimal(n);
 }
 
+// What a delegate of the app's loads in a locale it leaves out: English,
+// which [LedgerLocalizations.of] reads as no words of the app's.
+class _LedgerNoWords extends LedgerLocalizations {
+  const _LedgerNoWords();
+}
+
 class _LedgerWordsDelegate extends LocalizationsDelegate<LedgerLocalizations> {
   const _LedgerWordsDelegate(this.words, this.supported);
 
@@ -346,12 +347,7 @@ class _LedgerWordsDelegate extends LocalizationsDelegate<LedgerLocalizations> {
   @override
   Future<LedgerLocalizations> load(Locale locale) =>
       SynchronousFuture<LedgerLocalizations>(
-        supported?.call(locale) ?? true
-            ? words
-            : LedgerLocalizations._fallback(
-                locale,
-                () => RawWidgetsLocalizations.forLocale(locale),
-              ),
+        supported?.call(locale) ?? true ? words : const _LedgerNoWords(),
       );
 
   @override

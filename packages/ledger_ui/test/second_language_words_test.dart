@@ -113,20 +113,22 @@ Widget _pie() => LedgerPieChart(
   shares: const [LedgerShare('Miete', 1150), LedgerShare('Essen', 486)],
 );
 
+Widget _week() => const LedgerWeekStrip(
+  days: [
+    LedgerDayMark.kept,
+    LedgerDayMark.missed,
+    LedgerDayMark.today,
+    LedgerDayMark.upcoming,
+    LedgerDayMark.upcoming,
+    LedgerDayMark.upcoming,
+    LedgerDayMark.upcoming,
+  ],
+);
+
 Widget _parts() => ListView(
   children: [
     _range(),
-    const LedgerWeekStrip(
-      days: [
-        LedgerDayMark.kept,
-        LedgerDayMark.missed,
-        LedgerDayMark.today,
-        LedgerDayMark.upcoming,
-        LedgerDayMark.upcoming,
-        LedgerDayMark.upcoming,
-        LedgerDayMark.upcoming,
-      ],
-    ),
+    _week(),
     const LedgerTimeline(
       entries: [
         LedgerTimelineEntry(when: '26. Okt.', title: 'Gesendet'),
@@ -179,13 +181,14 @@ Widget _parts() => ListView(
   ],
 );
 
-Widget _fitParts() => ListView(children: [_range(), _file(), _pie()]);
+Widget _fitParts() => ListView(children: [_range(), _week(), _file(), _pie()]);
 
 // A range's dates and month are set on one line and cut at 200 % text in
 // English too; what is checked here is that nothing overflows and that a
 // size and a pie's whole are not cut.
 void _fits(WidgetTester tester) {
   for (final part in [
+    find.byType(LedgerWeekStrip),
     find.byType(LedgerFileUpload),
     find.byType(LedgerPieChart),
   ]) {
@@ -307,7 +310,7 @@ void main() {
 
   for (final language in ['de', 'ar', 'hi']) {
     testWidgets(
-      '$language: a range\'s ends, a size and a pie\'s whole fit at 390 px and at 200 % text',
+      '$language: a range\'s ends, a week\'s days, a size and a pie\'s whole fit at 390 px and at 200 % text',
       (tester) async {
         await _show(
           tester,
@@ -358,6 +361,33 @@ void main() {
     expect(words, isA<_German>());
   });
 
+  testWidgets("a delegate of the app's that leaves German out: German gets "
+      "ui_core's words, not the app's or English", (tester) async {
+    late LedgerLocalizations words;
+    await tester.pumpWidget(
+      LedgerApp(
+        currency: 'EUR',
+        locale: const Locale('de'),
+        supportedLocales: RawWidgetsLocalizations.supportedLocales,
+        localizationsDelegates: [
+          LedgerLocalizations.delegateOf(
+            const _German(),
+            isSupported: (locale) => locale.languageCode == 'fr',
+          ),
+        ],
+        home: Builder(
+          builder: (context) {
+            words = LedgerLocalizations.of(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final de = RawWidgetsLocalizations.forLocale(const Locale('de'));
+    expect(words.rangeFrom, de.dateRangeStartLabel);
+    expect(words, isNot(isA<_German>()));
+  });
   for (final language in ['de', 'ar', 'hi']) {
     testWidgets('$language: a pull to refresh\'s word fits at 390 px and at '
         '200 % text', (tester) async {

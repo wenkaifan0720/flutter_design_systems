@@ -10,7 +10,6 @@ import '../../localizations.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-
 /// How one day of a [LedgerWeekStrip] stands.
 enum LedgerDayMark {
   /// Done: the green check pressed on it.
