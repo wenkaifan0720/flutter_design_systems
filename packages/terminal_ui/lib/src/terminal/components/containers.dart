@@ -1991,10 +1991,11 @@ const _avatarSlots = [
   TermAnsi.cyan,
 ];
 
-String _initials(String name) {
+String _initials(String name, Locale? locale) {
   final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
-  final letters = [for (final w in words.take(2)) w.characters.first];
-  return letters.join().toUpperCase();
+  return [
+    for (final w in words.take(2)) upperCaseFor(w.characters.first, locale),
+  ].join();
 }
 
 /// Someone, as their initials in bold on a block of colour picked from
@@ -2058,7 +2059,7 @@ class TermAvatar extends StatelessWidget {
           ).height,
           child: Center(
             child: Text(
-              _initials(name),
+              _initials(name, Localizations.maybeLocaleOf(context)),
               style: theme.boldStyle
                   .merge(own.textStyle)
                   .copyWith(color: words),
