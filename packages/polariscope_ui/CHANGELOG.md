@@ -7,6 +7,7 @@
 - `polariscopeLoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it
   before `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name;
   the rest load.
+- `PolariscopeAvatarGroup` with a `semanticLabel`: a screen reader hears that alone, without the avatars' names again.
 
 ## 0.1.0
 

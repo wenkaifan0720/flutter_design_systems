@@ -610,6 +610,7 @@ class PolariscopeAvatarGroup extends StatelessWidget {
     return Semantics(
       container: true,
       label: semanticLabel,
+      excludeSemantics: semanticLabel != null,
       child: SizedBox(
         height: size,
         width: size + step * (discs.length - 1),

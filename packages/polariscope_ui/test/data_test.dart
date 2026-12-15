@@ -119,6 +119,7 @@ void main() {
       ),
     );
     expect(find.bySemanticsLabel('Ada Lovelace'), findsOneWidget);
+    expect(find.bySemanticsLabel('4 people'), findsOneWidget);
     expect(find.text('+2'), findsOneWidget);
     expect(find.text('C'), findsNothing);
     expect(find.bySemanticsLabel('Control'), findsOneWidget);
