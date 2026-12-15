@@ -1,3 +1,27 @@
+## 5.3.0
+
+- Five optional frames, metal set into the lacquer of cards, dialogs, sheets and the band under an app bar. The frame
+  as drawn (ribbed, a double setback, brass) is unchanged.
+  - Two inlay bands: `LacquerFrame.diamondChain` and `LacquerFrame.cloudScroll`, laid in a band 12.5 deep from a
+    keystone at each edge's middle, open or dense (new `LacquerPitch`, on `LacquerOrnament.pitch`). Under an app bar
+    their band stands 14.
+  - Two corner mounts on new `LacquerOrnament.mount`: `LacquerMount.palmette` and `LacquerMount.mitredCap`, alike at
+    every corner and lit from the reading start, so they mirror right to left. A card and a dialog make room for one
+    inside; a card in a list, a card inside another and a surface too small for it go without.
+  - A split rail on new `LacquerOrnament.structure`: `LacquerStructure.splitRail` breaks the inner string at the
+    middle of each side, with a diamond at each end and two bars across the break; under an app bar it breaks the
+    lower string. A sheet's open foot keeps both lower rails.
+  - The mounts and the split rail compose with every frame, the older frets too.
+- New `LacquerFrameSlots`: a card, a panel, a dialog, a sheet or an app bar's band picks its own frame, pitch, mount
+  and structure on its style, over the theme's.
+- `LacquerOrnament.quiet` and `.plain` carry no mount and an unbroken string, as before.
+- For parts built on the package (`lacquer_parts.dart`): `LacquerFrameChoice`, `lacquerOutlineCut`,
+  `lacquerFrameBandHeight` and `LacquerFrameMetrics.mountRoom`, and `lacquerPaintFrame`, `lacquerPaintOutlineFrame`
+  and `lacquerPaintFrameBand` take the new options.
+- On Flutter 3.50, Escape closes a menu or a popover at once again when the pointer rests on the key that opened it:
+  the key's hidden tip no longer takes the Escape first.
+- The gallery has a Frames page: compose a band, a mount and a structure on the parts that wear a frame.
+
 ## 5.2.0
 
 - In dark mode the brass main key is inlaid flush: a flat polished field level with the lacquer inside the frames'
