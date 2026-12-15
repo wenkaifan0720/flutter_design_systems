@@ -167,31 +167,68 @@ class _CivicCalendarState extends State<CivicCalendar> {
     final words = RawWidgetsLocalizations.of(context);
     final widest = CivicCalendar.monthWidthOf(context);
     final so = RawStyleOf([style, t.calendarStyle], const {});
+    final months = widget.months;
+    final dayWidth = RawTapTargets.of(context).touch.width;
+    Widget laid(List<Widget> list, double width) => Wrap(
+      spacing: CivicCalendar.monthGap,
+      runSpacing: CivicSpacing.s24,
+      children: [
+        for (final month in list)
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: width),
+            child: month,
+          ),
+      ],
+    );
     final calendar = RawCalendarDatePicker(
       controller: controller,
       onChanged: widget.onChanged,
-      months: widget.months,
+      months: months,
       focusNode: _grid,
       autofocus: widget.autofocus,
       showOutsideDays: false,
       // A day is a finger's target at least, under a pointer too.
-      minDayWidth: RawTapTargets.of(context).touch.width,
-      monthsBuilder: (context, list) => Wrap(
-        spacing: CivicCalendar.monthGap,
-        runSpacing: CivicSpacing.s24,
-        children: [
-          for (final month in list)
-            ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: widest),
-              child: month,
+      minDayWidth: dayWidth,
+      // Several months stand side by side where each has room for its days,
+      // no wider than its share; else one under the other.
+      monthsBuilder: (context, list) => months == 1
+          ? laid(list, widest)
+          : LayoutBuilder(
+              builder: (context, box) {
+                final share =
+                    (box.maxWidth - (months - 1) * CivicCalendar.monthGap) /
+                    months;
+                return laid(
+                  list,
+                  share >= 7 * dayWidth ? math.min(widest, share) : widest,
+                );
+              },
             ),
-        ],
-      ),
       // The month's name centred between the ways to the month before (at
       // the start, over the first weekday) and after (at the end, over the
       // last): the header stands as even as the grid under it.
       headerBuilder: (context, header) {
-        final arrows = header.previous != null || header.next != null;
+        final first = controller.month;
+        final arrows = controller.canGoBack || controller.canGoForward(months);
+        // Several months turn from their outer arrows; an inner one is left
+        // out, its room kept, so the names and the weeks stand level.
+        Widget arrow({
+          required bool shown,
+          required RawGlyph glyph,
+          required String label,
+          required VoidCallback? onPressed,
+        }) => Visibility(
+          visible: shown,
+          maintainState: true,
+          maintainAnimation: true,
+          maintainSize: true,
+          child: CivicIconButton(
+            icon: CivicGlyph(glyph),
+            semanticLabel: label,
+            tooltip: label,
+            onPressed: onPressed,
+          ),
+        );
         return Padding(
           padding: const EdgeInsets.only(bottom: CivicSpacing.s8),
           child: IconTheme.merge(
@@ -199,10 +236,10 @@ class _CivicCalendarState extends State<CivicCalendar> {
             child: Row(
               children: [
                 if (arrows)
-                  CivicIconButton(
-                    icon: const CivicGlyph(RawGlyph.chevronStart),
-                    semanticLabel: words.previousMonthTooltip,
-                    tooltip: words.previousMonthTooltip,
+                  arrow(
+                    shown: header.month == first,
+                    glyph: RawGlyph.chevronStart,
+                    label: words.previousMonthTooltip,
                     onPressed: header.previous,
                   ),
                 Expanded(
@@ -219,10 +256,12 @@ class _CivicCalendarState extends State<CivicCalendar> {
                   ),
                 ),
                 if (arrows)
-                  CivicIconButton(
-                    icon: const CivicGlyph(RawGlyph.chevronEnd),
-                    semanticLabel: words.nextMonthTooltip,
-                    tooltip: words.nextMonthTooltip,
+                  arrow(
+                    shown:
+                        header.month ==
+                        DateTime(first.year, first.month + months - 1),
+                    glyph: RawGlyph.chevronEnd,
+                    label: words.nextMonthTooltip,
                     onPressed: header.next,
                   ),
               ],
