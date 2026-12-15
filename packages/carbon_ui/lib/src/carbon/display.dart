@@ -405,12 +405,12 @@ class _TimelinePainter extends CustomPainter {
       old.line != line;
 }
 
-String _initials(String name) {
+String _initials(String name, Locale? locale) {
   final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
   if (parts.isEmpty) return '';
   final first = parts.first.characters.first;
   final last = parts.length > 1 ? parts.last.characters.first : '';
-  return (first + last).toUpperCase();
+  return upperCaseFor(first, locale) + upperCaseFor(last, locale);
 }
 
 /// An avatar: a person's picture in a square, or their initials on the
@@ -491,7 +491,7 @@ class CarbonAvatar extends StatelessWidget {
                 )
               : Center(
                   child: Text(
-                    _initials(name),
+                    _initials(name, Localizations.maybeLocaleOf(context)),
                     maxLines: 1,
                     textScaler: TextScaler.noScaling,
                     style: theme.textTheme.headingCompact01
