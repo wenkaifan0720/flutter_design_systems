@@ -237,8 +237,18 @@ class PolariscopeDataTable<R> extends StatelessWidget {
   /// A column's share of the width; 1 when null.
   final int Function(PolariscopeDataColumn<R> column)? flexOf;
 
-  /// What a screen reader calls the box that chooses the page.
+  /// What a screen reader calls the box that chooses the page. Left at
+  /// "Select all", another language hears ui_core's word for it
+  /// ([RawWidgetsLocalizations.selectAllButtonLabel]).
   final String selectAllLabel;
+
+  // [selectAllLabel], or ui_core's word outside English when left at the
+  // default.
+  String _selectAll(BuildContext context) =>
+      selectAllLabel == 'Select all' &&
+          (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') != 'en'
+      ? RawWidgetsLocalizations.of(context).selectAllButtonLabel
+      : selectAllLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -315,7 +325,7 @@ class PolariscopeDataTable<R> extends StatelessWidget {
                           RawDataTableSelection.none => false,
                         },
                         tristate: true,
-                        semanticLabel: selectAllLabel,
+                        semanticLabel: _selectAll(context),
                         onChanged: (_) => controller.togglePage(),
                       ),
                     ),
