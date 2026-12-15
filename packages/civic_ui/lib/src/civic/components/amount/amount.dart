@@ -63,9 +63,19 @@ class CivicCurrency {
   final String minorMany;
 
   /// [minorUnits] as a screen reader should hear it, its counts in the
-  /// reader's digits: "62 euros 50 cents", "minus 5 euros" (a minus sign
-  /// before the text in another language).
+  /// reader's digits: "62 euros 50 cents", "minus 5 euros". In another
+  /// language the [euro], [pound] and [dollar] are read as the page shows
+  /// them ("€62,50"), which a screen reader says in its own language; a
+  /// currency the app names reads in its names, with a minus sign before.
   String read(BuildContext context, int minorUnits) {
+    if (!civicEnglish(context) &&
+        (this == euro || this == pound || this == dollar)) {
+      return CivicAmount.show(
+        minorUnits,
+        localizations: RawWidgetsLocalizations.of(context),
+        currency: this,
+      );
+    }
     final whole = minorUnits.abs() ~/ 100;
     final part = minorUnits.abs() % 100;
     final words = [

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../localizations.dart';
 import '../../parts/corners.dart';
 import '../../parts/glyph_slot.dart';
 import '../../parts/spring.dart';
@@ -64,7 +65,7 @@ class CivicStepIndicator extends StatelessWidget {
     final at = currentStep.clamp(0, steps.length - 1);
     final count =
         countLabel?.call(at + 1, steps.length) ??
-        'Step ${at + 1} of ${steps.length}';
+        CivicLocalizations.of(context).stepOf(at + 1, steps.length);
     final wide =
         (MediaQuery.maybeSizeOf(context)?.width ?? 1024) >= CivicLayout.medium;
     final line = wide ? count : '$count: ${steps[at]}';

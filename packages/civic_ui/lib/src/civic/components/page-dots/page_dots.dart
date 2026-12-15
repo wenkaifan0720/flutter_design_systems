@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../localizations.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
 import '../../parts/style_slots.dart';
@@ -88,7 +89,7 @@ class CivicPageDots extends StatelessWidget {
                   semanticSelected: i == at,
                   semanticLabel:
                       pageLabel?.call(i + 1, pageCount) ??
-                      'Page ${i + 1} of $pageCount',
+                      CivicLocalizations.of(context).pageOf(i + 1, pageCount),
                   excludeSemantics: true,
                   mouseCursor: change == null
                       ? SystemMouseCursors.basic

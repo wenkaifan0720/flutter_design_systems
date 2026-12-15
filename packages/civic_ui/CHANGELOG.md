@@ -3,6 +3,10 @@
 - An avatar's initials follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and Greek capitals drop
   their accents, each initial on its own. Asks for ui_core ^3.7.0. `CivicAvatar.initialsOf` takes an optional `locale`
   for it.
+- Page dots, a step indicator and an avatar group take their words from `CivicLocalizations` (`pageOf`, `stepOf`,
+  `avatarsLabel`), so an app words them in its language. With no words of the app's, another language gets ui_core's
+  where it has them (2 von 4, Schritt 2 von 5, the names as a list), and an amount in euros, pounds or dollars is read
+  as the page shows it (€62,50), which a screen reader says in its own language.
 
 ## 5.2.0
 

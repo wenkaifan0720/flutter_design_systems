@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../localizations.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
@@ -187,7 +188,9 @@ class CivicAvatarGroup extends StatelessWidget {
     final shown = names.take(max).toList();
     final count = total ?? names.length;
     final others = (count - shown.length).clamp(0, count);
-    final words = othersLabel?.call(shown, others) ?? _say(shown, others);
+    final words =
+        othersLabel?.call(shown, others) ??
+        CivicLocalizations.of(context).avatarsLabel(shown, others);
     const ring = 2.0;
     Widget ringed(Widget child) => DecoratedBox(
       decoration: BoxDecoration(
@@ -248,16 +251,6 @@ class CivicAvatarGroup extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  static String _say(List<String> shown, int others) {
-    if (others == 0) {
-      if (shown.length < 2) return shown.join();
-      return '${shown.sublist(0, shown.length - 1).join(', ')} and '
-          '${shown.last}';
-    }
-    final rest = others == 1 ? '1 other' : '$others others';
-    return '${shown.join(', ')} and $rest';
   }
 
   @override
