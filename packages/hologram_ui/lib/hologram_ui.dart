@@ -56,6 +56,7 @@ export 'src/parts/editing.dart';
 export 'src/parts/feedback.dart';
 export 'src/parts/forms.dart';
 export 'src/parts/inputs.dart';
+export 'src/parts/localizations.dart';
 export 'src/parts/menu.dart';
 export 'src/parts/navigation.dart';
 export 'src/parts/overlays.dart';

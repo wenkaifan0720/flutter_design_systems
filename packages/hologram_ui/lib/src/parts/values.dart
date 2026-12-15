@@ -11,6 +11,7 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'light_paint.dart';
+import 'localizations.dart';
 
 /// A range's two ends.
 ///
@@ -624,10 +625,12 @@ class HologramCarousel extends StatelessWidget {
   /// Whether the keys and pips show under the frame.
   final bool showControls;
 
-  /// What a screen reader calls the key that plays it.
+  /// What a screen reader calls the key that plays it. Left at Play, it is
+  /// [HologramLocalizations.playLabel], which an app words in its language.
   final String playLabel;
 
-  /// What a screen reader calls the key that pauses it.
+  /// What a screen reader calls the key that pauses it. Left at Pause, it is
+  /// [HologramLocalizations.pauseLabel].
   final String pauseLabel;
 
   /// Overrides, over [HologramThemeData.carouselStyle]: the frame's light
@@ -705,7 +708,13 @@ class HologramCarousel extends StatelessWidget {
                   const SizedBox(width: 4),
                   HologramIconButton(
                     icon: _PlayGlyph(playing: controls.playing, color: c.ink),
-                    semanticLabel: controls.playing ? pauseLabel : playLabel,
+                    semanticLabel: controls.playing
+                        ? (pauseLabel == 'Pause'
+                              ? HologramLocalizations.of(context).pauseLabel
+                              : pauseLabel)
+                        : (playLabel == 'Play'
+                              ? HologramLocalizations.of(context).playLabel
+                              : playLabel),
                     onPressed: toggle,
                   ),
                 ],
