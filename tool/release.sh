@@ -7,7 +7,8 @@
 #
 #   --no-push   every check, and every stage (each package beside the stages of the ones before it), on the current
 #               commit; nothing is published, tagged or pushed.
-#   <package>   release only these (in the order above); by default, every published package of the workspace.
+#   <package>   release only these (in the order above); by default, every published package of the workspace. One
+#               whose pubspec requires a newer Flutter than the one on PATH stops the run before anything is published.
 #
 # A package whose version pub.dev lists already, or whose tag exists, is skipped. Before a package is staged, pub must
 # resolve each package of this repository it depends on at the version this run published, three times in a row
@@ -95,6 +96,10 @@ fi
 # 2. What goes: each package whose version is new, untagged, and heads its CHANGELOG. (Lists are matched from a
 # here-string: under pipefail, `list | grep -q` fails when grep stops reading at its first match.)
 published_members="$(members)"
+# The Flutter this run has, from --version --machine (the plain --version can open with an upgrade banner or a wait for
+# another command's startup lock).
+have="$({ flutter --version --machine 2>/dev/null || true; } | sed -nE 's/.*"frameworkVersion": *"([0-9][0-9.]*)".*/\1/p')"
+[[ -n "$have" ]] || fail "cannot read this Flutter's version (flutter --version --machine)"
 named="$(printf '%s\n' "${only[@]+"${only[@]}"}")"
 release=()
 for package in $published_members; do
@@ -108,6 +113,11 @@ for package in $published_members; do
     continue
   fi
   [[ "$(head -n 1 "$dir/CHANGELOG.md")" == "## $version" ]] || fail "$package: CHANGELOG.md does not start with ## $version"
+  # A package whose Flutter floor is above this run's Flutter stops the run here, before anything is published.
+  floor="$(sed -nE 's/^  flutter: *"?>=([0-9][0-9.]*).*/\1/p' "$dir/pubspec.yaml")"
+  if [[ -n "$floor" ]] && ! printf '%s\n' "$floor" "$have" | sort -V -C; then
+    fail "$package needs Flutter $floor or later and this run has $have"
+  fi
   release+=("$package")
 done
 for package in "${only[@]+"${only[@]}"}"; do

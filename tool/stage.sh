@@ -18,7 +18,7 @@
 # publishes first) fails the stage, unless --coming is given: then the copy resolves it from that package's own stage,
 # through a pubspec_overrides.yaml, as it will resolve once the release has published it. The stage itself carries no
 # override. <dir> defaults to $TMPDIR/fds-stage, outside the repository, so no analysis_options.yaml of the repository's
-# reaches a stage.
+# reaches a stage. A package whose pubspec names a Flutter floor above the Flutter on PATH fails before its dry run.
 #
 # pub.dev counts as having a version once the package's listing (/api/packages/<package>) has it and pub resolves it
 # (tool/pub_resolves.sh: pub can be served a listing without a version minutes after pub.dev's listing names it), and
@@ -64,6 +64,21 @@ fail() {
 }
 
 version_of() { sed -n 's/^version: *//p' "$1/pubspec.yaml"; }
+# The Flutter a package's pubspec in $1 requires at least (`flutter: ">=x"`), the Flutter on PATH, and whether it meets
+# the floor. The version comes from --version --machine: the plain --version can open with an upgrade banner or a wait
+# for another command's startup lock.
+flutter_floor() { sed -nE 's/^  flutter: *"?>=([0-9][0-9.]*).*/\1/p' "$1/pubspec.yaml"; }
+flutter_have() {
+  { flutter --version --machine 2>/dev/null || true; } | sed -nE 's/.*"frameworkVersion": *"([0-9][0-9.]*)".*/\1/p'
+}
+flutter_floor_met() {
+  local floor have
+  floor="$(flutter_floor "$1")"
+  [[ -n "$floor" ]] || return 0
+  have="$(flutter_have)"
+  [[ -n "$have" ]] || fail "cannot read this Flutter's version (flutter --version --machine)"
+  printf '%s\n' "$floor" "$have" | sort -V -C
+}
 
 # Whether pub.dev lists version $2 of package $1: in the package's listing (/api/packages/$1), which pub get reads.
 # pub.dev serves /api/packages/$1/versions/$2 before the listing has the version, and this request can be served an
@@ -143,6 +158,8 @@ stage() {
   case "$staged" in *" $name "*) return 0 ;; esac
   in_repo "$name" || fail "no package $name under packages/"
   ! grep -q '^publish_to: none' "$dir/pubspec.yaml" || fail "$name is not published (publish_to: none)"
+  flutter_floor_met "$dir" ||
+    fail "$name needs Flutter $(flutter_floor "$dir") or later; this Flutter is $(flutter_have)"
   local version
   version="$(version_of "$dir")"
 
