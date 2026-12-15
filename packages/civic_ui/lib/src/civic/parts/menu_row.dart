@@ -36,6 +36,7 @@ class CivicMenuRow extends StatelessWidget {
     this.glyphColumn = false,
     this.trailing,
     this.destructive = false,
+    this.inset = CivicSpacing.s16,
     this.style,
   });
 
@@ -60,6 +61,9 @@ class CivicMenuRow extends StatelessWidget {
 
   /// Whether it destroys something: its text in the error colour.
   final bool destructive;
+
+  /// The room either side of its words, where no style sets a padding.
+  final double inset;
 
   /// The menu's style ([CivicThemeData.menuStyle] under it): foreground,
   /// padding and textStyle, by state.
@@ -123,8 +127,8 @@ class CivicMenuRow extends StatelessWidget {
               child: Padding(
                 padding:
                     so.padding(Directionality.of(context)) ??
-                    const EdgeInsets.symmetric(
-                      horizontal: CivicSpacing.s16,
+                    EdgeInsets.symmetric(
+                      horizontal: inset,
                       vertical: CivicSpacing.s8,
                     ),
                 child: Row(

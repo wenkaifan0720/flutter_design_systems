@@ -526,6 +526,25 @@ void main() {
     }
   });
 
+  for (final size in const [Size(390, 844), Size(1440, 900)]) {
+    testWidgets('an action sheet\'s words start in line with its title and '
+        'Cancel at ${size.width.round()}', (tester) async {
+      final page = await _app(tester, const Text('Your files'), size: size);
+      showCivicActionSheet<String>(
+        context: page,
+        title: const Text('File actions'),
+        actions: const [CivicActionSheetAction(value: 'pin', label: 'Pin')],
+      ).ignore();
+      await tester.pumpAndSettle();
+      final start = tester.getTopLeft(find.text('File actions')).dx;
+      expect(tester.getTopLeft(find.text('Pin')).dx, start);
+      expect(
+        tester.getTopLeft(find.widgetWithText(CivicButton, 'Cancel')).dx,
+        start,
+      );
+    });
+  }
+
   testWidgets('the command palette finds a command by its words and runs it '
       'once closed', (tester) async {
     final ran = <String>[];

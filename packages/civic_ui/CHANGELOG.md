@@ -10,6 +10,7 @@
 - `CivicDateRangePicker` on a wide window, and a `CivicCalendar` of several months: the months stand side by side where
   each has room for its days. They stood one under the other in a panel wide enough for both. Only the arrows at the
   outer ends show.
+- `showCivicActionSheet`: on a wide window the actions' words start in line with the title. They stood 7 to its left.
 - `civicLoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
   `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
   rest load.

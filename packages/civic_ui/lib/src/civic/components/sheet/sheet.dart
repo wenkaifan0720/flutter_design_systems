@@ -323,6 +323,8 @@ class _ActionList<T> extends StatelessWidget {
                     icon: a.icon,
                     glyphColumn: glyphs,
                     destructive: a.isDestructiveAction,
+                    // Its words start with the title's.
+                    inset: _margin(context) - _hairline,
                   ),
                 ),
             ],
