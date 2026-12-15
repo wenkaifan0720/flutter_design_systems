@@ -1319,7 +1319,7 @@ class _TimeColumnState extends State<_TimeColumn> {
           padding: const EdgeInsets.only(bottom: MinimalSpacing.s4),
           child: ExcludeSemantics(
             child: Text(
-              widget.label.toUpperCase(),
+              upperCaseFor(widget.label, Localizations.maybeLocaleOf(context)),
               style: t.label,
               textAlign: TextAlign.center,
             ),

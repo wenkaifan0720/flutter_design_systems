@@ -92,7 +92,8 @@ class MinimalFormSection extends StatelessWidget {
             child: Semantics(
               header: true,
               child: Text(
-                title.toUpperCase(),
+                upperCaseFor(title, Localizations.maybeLocaleOf(context)),
+                semanticsLabel: title,
                 style: so.textStyle == null && so.foregroundColor == null
                     ? t.label
                     : so.text(t.label, so.foregroundColor ?? t.label.color!),

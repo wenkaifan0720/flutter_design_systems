@@ -135,7 +135,8 @@ class MinimalSectionHeader extends StatelessWidget {
         Expanded(
           child: minimalCapLabel(
             Text(
-              label.toUpperCase(),
+              upperCaseFor(label, Localizations.maybeLocaleOf(context)),
+              semanticsLabel: label,
               style: so.textStyle == null && so.foregroundColor == null
                   ? t.label
                   : so.text(t.label, so.foregroundColor ?? t.label.color!),

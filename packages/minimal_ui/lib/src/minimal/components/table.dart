@@ -335,7 +335,10 @@ class MinimalTable extends StatelessWidget {
 
     MinimalPlanColumn plan(int i, MinimalColumn column) {
       var words =
-          measure(column.label.toUpperCase(), _headerType(t)) +
+          measure(
+            upperCaseFor(column.label, Localizations.maybeLocaleOf(context)),
+            _headerType(t),
+          ) +
           (column.sortable
               ? _TableMetrics.sortGap + (so.iconSize ?? _TableMetrics.sortGlyph)
               : 0);
@@ -776,7 +779,8 @@ class _HeaderCell extends StatelessWidget {
     final text = Flexible(
       child: minimalCapLabel(
         Text(
-          column.label.toUpperCase(),
+          upperCaseFor(column.label, Localizations.maybeLocaleOf(context)),
+          semanticsLabel: column.label,
           style: type.c(ink),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,

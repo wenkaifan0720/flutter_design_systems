@@ -261,7 +261,11 @@ class MinimalCodeBlock extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            label.toUpperCase(),
+                            upperCaseFor(
+                              label,
+                              Localizations.maybeLocaleOf(context),
+                            ),
+                            semanticsLabel: label,
                             style: t.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

@@ -468,7 +468,8 @@ class _GroupHeader extends StatelessWidget {
         MinimalSpacing.s4,
       ),
       child: Text(
-        label.toUpperCase(),
+        upperCaseFor(label, Localizations.maybeLocaleOf(context)),
+        semanticsLabel: label,
         style: t.label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,

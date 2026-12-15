@@ -325,7 +325,10 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
     }
 
     double widest(MinimalDataColumn<R> c, double Function(String) of) => [
-      measure(c.label.toUpperCase(), headerType) +
+      measure(
+            upperCaseFor(c.label, Localizations.maybeLocaleOf(context)),
+            headerType,
+          ) +
           (c.sortKey != null || c.sortable
               ? _sortGap + (so.iconSize ?? _sortGlyph)
               : 0),
@@ -496,7 +499,8 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
             children: [
               Flexible(
                 child: Text(
-                  c.label.toUpperCase(),
+                  upperCaseFor(c.label, Localizations.maybeLocaleOf(context)),
+                  semanticsLabel: c.label,
                   style: headerType.c(
                     sort == null ? t.mutedForeground : t.foreground,
                   ),

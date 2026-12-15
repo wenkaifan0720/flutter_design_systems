@@ -344,7 +344,8 @@ class MinimalStat extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  label.toUpperCase(),
+                  upperCaseFor(label, Localizations.maybeLocaleOf(context)),
+                  semanticsLabel: label,
                   style: t.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -429,7 +430,8 @@ class MinimalStat extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            label.toUpperCase(),
+            upperCaseFor(label, Localizations.maybeLocaleOf(context)),
+            semanticsLabel: label,
             style: selected ? t.label.medium.c(t.foreground) : t.label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

@@ -60,12 +60,13 @@ class MinimalAvatar extends StatelessWidget {
   /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final MinimalStyle? style;
 
-  /// The initials [name] prints: the first letter of its first two words.
-  static String initialsOf(String name) => name
+  /// The initials [name] prints: the first letter of its first two words,
+  /// in [locale]'s capitals ([upperCaseFor]).
+  static String initialsOf(String name, {Locale? locale}) => name
       .trim()
       .split(RegExp(r'\s+'))
       .take(2)
-      .map((w) => w.isEmpty ? '' : w[0].toUpperCase())
+      .map((w) => w.isEmpty ? '' : upperCaseFor(w[0], locale))
       .join();
 
   /// The fill and the text colour [name]'s initials wear under [t]. A name picks
@@ -132,7 +133,7 @@ class MinimalAvatar extends StatelessWidget {
         : minimalClip(plate, child: child);
     final Widget face;
     if (photo case final shot?) {
-      final initials = _initials(t, so, box);
+      final initials = _initials(context, t, so, box);
       face = clip(
         Image(
           image: shot,
@@ -149,7 +150,7 @@ class MinimalAvatar extends StatelessWidget {
         MinimalMedia(picture, width: box.width, height: box.height, radius: 0),
       );
     } else {
-      face = _initials(t, so, box);
+      face = _initials(context, t, so, box);
     }
     // In a row it only repeats (the title's own name), it says nothing: the
     // row's title already does.
@@ -175,7 +176,12 @@ class MinimalAvatar extends StatelessWidget {
           ? null
           : minimalCornersOutline(t, so.corners, RawCorner.full));
 
-  Widget _initials(MinimalThemeData t, RawStyleOf so, Size box) {
+  Widget _initials(
+    BuildContext context,
+    MinimalThemeData t,
+    RawStyleOf so,
+    Size box,
+  ) {
     final colors = colorsOf(name, t);
     final fill = so.backgroundColor ?? colors.fill;
     final ink = so.foregroundColor ?? colors.ink;
@@ -197,7 +203,7 @@ class MinimalAvatar extends StatelessWidget {
             )
           : minimalFrame(plate, fill: fill, side: ring),
       child: Text(
-        initialsOf(name),
+        initialsOf(name, locale: Localizations.maybeLocaleOf(context)),
         maxLines: 1,
         // The initials are sized to the disc, which has already grown with
         // the reader's text: scaling them again would overfill it.
