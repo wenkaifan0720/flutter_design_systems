@@ -8,6 +8,7 @@
   words name a row's box in its language even with no row label.
 - `keycapLoadFonts`: a font file that can't be loaded is reported to `FlutterError` by name and the family's other files
   still load; it was dropped in silence, the family's others with it.
+- A `KeycapSplitButton`'s menu is as wide as its widest row asks (200 to 320 px). It spread to the window's width.
 
 ## 5.2.0
 

@@ -500,7 +500,6 @@ class KeycapSplitButton extends StatelessWidget {
       placement: const RawPopoverPlacement(
         align: RawPopoverAlign.end,
         matchAnchorWidth: false,
-        maxWidth: 320,
       ),
       layoutBuilder: (context, main, menu) => Row(
         mainAxisSize: MainAxisSize.min,
@@ -584,12 +583,22 @@ class KeycapSplitButton extends StatelessWidget {
       surfaceBuilder: (context, info, items) => KeycapMenuReveal(
         animation: info.animation,
         below: info.side != RawPopoverSide.above,
-        child: KeycapMenuPanel(
-          maxHeight: info.maxSize.height,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: items,
+        child: ConstrainedBox(
+          // As wide as its widest row asks, as a key's menu is.
+          constraints: keycapConstraints(
+            RawStyleOf([theme.menuStyle], const {}),
+            minWidth: 200,
+            maxWidth: 320,
+          ),
+          child: KeycapMenuPanel(
+            maxHeight: info.maxSize.height,
+            child: IntrinsicWidth(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: items,
+              ),
+            ),
           ),
         ),
       ),
