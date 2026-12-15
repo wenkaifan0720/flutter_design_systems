@@ -59,7 +59,10 @@ class LacquerSectionHeader extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.sectionHeaderStyle], const {});
-    final words = lacquerTextOf(title)?.toUpperCase();
+    final words = switch (lacquerTextOf(title)) {
+      final title? => upperCaseFor(title, Localizations.maybeLocaleOf(context)),
+      null => null,
+    };
     final text = theme.textTheme.label
         .copyWith(color: layered.foregroundColor ?? c.accent)
         .merge(layered.textStyle);

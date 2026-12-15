@@ -1287,7 +1287,10 @@ class _Toast extends StatelessWidget {
                           children: [
                             if (t.title != null)
                               Text(
-                                t.title!.toUpperCase(),
+                                upperCaseFor(
+                                  t.title!,
+                                  Localizations.maybeLocaleOf(context),
+                                ),
                                 semanticsLabel: t.title,
                                 style: theme.textTheme.label.copyWith(
                                   color: c.accent,

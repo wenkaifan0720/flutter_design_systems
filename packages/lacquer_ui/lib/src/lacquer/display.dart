@@ -554,7 +554,13 @@ class LacquerTable extends StatelessWidget {
               math.max(
                     lacquerWidestWord(
                       context,
-                      [?lacquerTextOf(col.label)?.toUpperCase()],
+                      [
+                        if (lacquerTextOf(col.label) case final words?)
+                          upperCaseFor(
+                            words,
+                            Localizations.maybeLocaleOf(context),
+                          ),
+                      ],
                       head,
                       whole: true,
                     ),
@@ -969,7 +975,9 @@ class LacquerAvatar extends StatelessWidget {
   final LacquerStyle? style;
 
   /// Up to two initials of [name].
-  static String initialsOf(String name) {
+  ///
+  /// Capitals are [locale]'s ([upperCaseFor]), each initial on its own.
+  static String initialsOf(String name, {Locale? locale}) {
     final parts = name
         .trim()
         .split(RegExp(r'\s+'))
@@ -977,8 +985,9 @@ class LacquerAvatar extends StatelessWidget {
         .toList();
     if (parts.isEmpty) return '';
     final first = parts.first.characters.first;
-    if (parts.length == 1) return first.toUpperCase();
-    return (first + parts.last.characters.first).toUpperCase();
+    if (parts.length == 1) return upperCaseFor(first, locale);
+    return upperCaseFor(first, locale) +
+        upperCaseFor(parts.last.characters.first, locale);
   }
 
   @override
@@ -1046,7 +1055,7 @@ class LacquerAvatar extends StatelessWidget {
       color: face,
       child: Center(
         child: Text(
-          initialsOf(name),
+          initialsOf(name, locale: Localizations.maybeLocaleOf(context)),
           textScaler: TextScaler.noScaling,
           style: LacquerTheme.of(context).textTheme.label
               .copyWith(fontSize: size * 0.36, height: 1, color: ink)

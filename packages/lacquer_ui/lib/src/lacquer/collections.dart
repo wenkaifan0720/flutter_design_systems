@@ -249,7 +249,10 @@ class LacquerDataTable<R> extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      column.label.toUpperCase(),
+                      upperCaseFor(
+                        column.label,
+                        Localizations.maybeLocaleOf(context),
+                      ),
                       semanticsLabel: column.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -478,7 +481,7 @@ class LacquerDataTable<R> extends StatelessWidget {
       final head =
           lacquerWidestWord(
             context,
-            [col.label.toUpperCase()],
+            [upperCaseFor(col.label, Localizations.maybeLocaleOf(context))],
             headStyle(sorted),
             whole: true,
           ) +

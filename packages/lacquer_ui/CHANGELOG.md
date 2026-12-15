@@ -1,3 +1,10 @@
+## 5.3.1
+
+- Legends and initials printed in capitals follow the language in force: a Turkish or Azerbaijani i keeps its dot (İ),
+  and Greek capitals drop their accents. `lacquerCaps` reads it there (a Text's own locale first), and
+  `LacquerAvatar.initialsOf` takes an optional `locale`. A screen reader hears the words as written. Asks for ui_core
+  ^3.7.0.
+
 ## 5.3.0
 
 - Five optional frames, metal set into the lacquer of cards, dialogs, sheets and the band under an app bar. The frame

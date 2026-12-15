@@ -285,19 +285,25 @@ abstract interface class LacquerStateLike {
 }
 
 /// [child]'s text in tracked capitals, its own text kept for a screen
-/// reader; any other child as it is.
+/// reader; any other child as it is. The capitals are those of the language
+/// in force there, the text's own locale or else the app's ([upperCaseFor]).
 Widget lacquerCaps(Widget child) {
   if (child is Text && child.data != null) {
     final words = child.data!;
-    return Text(
-      words.toUpperCase(),
+    return Builder(
       key: child.key,
-      semanticsLabel: child.semanticsLabel ?? words,
-      style: child.style,
-      textAlign: child.textAlign,
-      maxLines: child.maxLines,
-      overflow: child.overflow,
-      softWrap: child.softWrap,
+      builder: (context) => Text(
+        upperCaseFor(
+          words,
+          child.locale ?? Localizations.maybeLocaleOf(context),
+        ),
+        semanticsLabel: child.semanticsLabel ?? words,
+        style: child.style,
+        textAlign: child.textAlign,
+        maxLines: child.maxLines,
+        overflow: child.overflow,
+        softWrap: child.softWrap,
+      ),
     );
   }
   return child;
