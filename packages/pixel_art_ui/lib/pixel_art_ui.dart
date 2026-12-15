@@ -42,6 +42,7 @@ export 'src/parts/feedback.dart';
 export 'src/parts/field.dart';
 export 'src/parts/focus.dart';
 export 'src/parts/inputs.dart';
+export 'src/parts/localizations.dart';
 export 'src/parts/navigation.dart';
 export 'src/parts/overlays.dart';
 export 'src/parts/pickers.dart';

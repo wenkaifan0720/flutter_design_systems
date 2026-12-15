@@ -1,3 +1,8 @@
+## 0.1.1
+
+- `PixelLocalizations`: Pixel's own words an app gives in its language: a carousel's play and pause keys and a data
+  table's select-all box. With no words of the app's, the select-all box says ui_core's word in another language.
+
 ## 0.1.0
 
 - First release: Pixel, controls drawn as pixel art on one grid snapped to the device's pixels, at every density.

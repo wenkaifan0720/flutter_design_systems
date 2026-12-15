@@ -18,6 +18,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'focus.dart';
 import 'kit.dart';
+import 'localizations.dart';
 import 'title_line.dart';
 
 MouseCursor _cursor(List<PixelStyle?> layers) =>
@@ -686,7 +687,8 @@ class PixelDataTable<R> extends StatelessWidget {
                     ),
                     child: RawButton(
                       onPressed: controller.togglePage,
-                      semanticLabel: 'Select all',
+                      semanticLabel: PixelLocalizations.of(context)
+                          .selectAllLabel,
                       role: RawButtonRole.checkbox,
                       checked:
                           controller.pageSelection == RawDataTableSelection.all,

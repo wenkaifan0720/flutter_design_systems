@@ -15,6 +15,7 @@ import 'common.dart';
 import 'containers.dart';
 import 'focus.dart';
 import 'kit.dart';
+import 'localizations.dart';
 
 /// A scroll view with Pixel's scroll bar: a sunken track and a raised
 /// thumb that a drag moves; a press on the track pages. The area is a tab
@@ -475,7 +476,9 @@ class PixelCarousel extends StatelessWidget {
                     icon: PixelIcon(
                       controls.playing ? PixelIcons.pause : PixelIcons.play,
                     ),
-                    semanticLabel: controls.playing ? 'Pause' : 'Play',
+                    semanticLabel: controls.playing
+                        ? PixelLocalizations.of(context).pauseLabel
+                        : PixelLocalizations.of(context).playLabel,
                     onPressed: toggle,
                   ),
                 ],
