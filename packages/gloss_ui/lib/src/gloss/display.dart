@@ -1058,12 +1058,12 @@ class GlossTimeline extends StatelessWidget {
   }
 }
 
-String _initials(String name) {
+String _initials(String name, Locale? locale) {
   final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
   if (parts.isEmpty) return '';
   final first = parts.first.characters.first;
   final last = parts.length > 1 ? parts.last.characters.first : '';
-  return (first + last).toUpperCase();
+  return upperCaseFor(first, locale) + upperCaseFor(last, locale);
 }
 
 /// An avatar: a round pearl bead with a person's initials, or their
@@ -1151,7 +1151,7 @@ class GlossAvatar extends StatelessWidget {
                 child: LayoutBuilder(
                   builder: (context, box) => Center(
                     child: Text(
-                      _initials(name),
+                      _initials(name, Localizations.maybeLocaleOf(context)),
                       textScaler: TextScaler.noScaling,
                       style: theme.textTheme.label.copyWith(
                         fontSize: math.min(box.maxWidth, box.maxHeight) * 0.38,

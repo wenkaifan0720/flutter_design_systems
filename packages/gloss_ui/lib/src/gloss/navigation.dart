@@ -1654,7 +1654,12 @@ class GlossBrand extends StatelessWidget {
                 ? Padding(
                     padding: const EdgeInsets.all(GlossSpacing.regular),
                     child: Text(
-                      name.isEmpty ? name : name.characters.first.toUpperCase(),
+                      name.isEmpty
+                          ? name
+                          : upperCaseFor(
+                              name.characters.first,
+                              Localizations.maybeLocaleOf(context),
+                            ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,

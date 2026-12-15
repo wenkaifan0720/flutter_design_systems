@@ -1,3 +1,8 @@
+## 5.2.1
+
+- An avatar's initials and a narrow `GlossBrand`'s letter follow the app's language: a Turkish or Azerbaijani i keeps
+  its dot (İ), and Greek capitals drop their accents, each initial on its own. Asks for ui_core ^3.7.0.
+
 ## 5.2.0
 
 - An error draws no ring: a field, select, date, date-and-time and time picker, stepper window, ruler, checkbox and
