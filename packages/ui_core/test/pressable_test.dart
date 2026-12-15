@@ -325,6 +325,45 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a name drawn in capitals, in a tap target of its own, is read '
+      'once', (tester) async {
+    final semantics = tester.ensureSemantics();
+    for (final (locale, name, drawn) in const [
+      (Locale('en'), 'Files', 'Files'),
+      (Locale('en'), 'Files', 'FILES'),
+      (Locale('tr'), 'Bilgi', 'BİLGİ'),
+      (Locale('el'), 'Κράτηση', 'ΚΡΑΤΗΣΗ'),
+    ]) {
+      for (final padded in [false, true]) {
+        final words = Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [Text(drawn), const Text('3 new')],
+        );
+        await tester.pumpWidget(
+          _app(
+            Localizations(
+              locale: locale,
+              delegates: const [DefaultWidgetsLocalizations.delegate],
+              child: RawButton(
+                semanticLabel: name,
+                onPressed: () {},
+                builder: (_, _, _) =>
+                    padded ? RawTapTargetPadding(child: words) : words,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        final data = tester
+            .getSemantics(find.byType(RawButton))
+            .getSemanticsData();
+        expect(data.label.split('\n'), [name, '3 new'], reason: drawn);
+        expect(data.hasAction(SemanticsAction.tap), isTrue);
+      }
+    }
+    semantics.dispose();
+  });
+
   testWidgets('a tab is read as a tab, chosen or not, not a button', (
     tester,
   ) async {

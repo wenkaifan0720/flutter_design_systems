@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/face_scope.dart';
 import 'platform.dart';
 
 /// What reaches a design system's controls: a finger, or a pointer (a
@@ -346,7 +347,7 @@ class RawTapTargetPadding extends SingleChildRenderObjectWidget {
         alignment: alignment,
         textDirection: Directionality.maybeOf(context),
         devicePixelRatio: _ratio(context),
-      );
+      ).._merged = FaceScope.isIn(context);
 
   static double _ratio(BuildContext context) =>
       MediaQuery.maybeDevicePixelRatioOf(context) ??
@@ -362,7 +363,8 @@ class RawTapTargetPadding extends SingleChildRenderObjectWidget {
       ..minSize = _floor(context)
       ..alignment = alignment
       ..textDirection = Directionality.maybeOf(context)
-      ..devicePixelRatio = _ratio(context);
+      ..devicePixelRatio = _ratio(context)
+      .._mergeInto(face: FaceScope.isIn(context));
     // Flutter keeps, for each semantics node, the place on the screen of the
     // nodes under it, and works it out again only for what was laid out
     // since. A target built again on a page a dialog covers can be read with
@@ -593,13 +595,21 @@ class RenderTapTargetPadding extends RenderShiftedBox {
     _visibleRect = at & child.size;
   }
 
+  // Whether it is in the visible box of a named button, which is the node.
+  bool _merged = false;
+  void _mergeInto({required bool face}) {
+    if (_merged == face) return;
+    _merged = face;
+    markNeedsSemanticsUpdate();
+  }
+
   // The control's one node spans the target, as a Material padded
   // control's does (its Semantics stands outside its padding): what the
   // child says merges into it.
   @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {
     super.describeSemanticsConfiguration(config);
-    if (child == null) return;
+    if (child == null || _merged) return;
     config
       ..isSemanticBoundary = true
       ..isMergingSemanticsOfDescendants = true;

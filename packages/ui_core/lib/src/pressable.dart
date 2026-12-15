@@ -26,9 +26,11 @@ import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
 import 'internal/chat_semantics.dart';
+import 'internal/face_scope.dart';
 import 'internal/focus_semantics.dart';
 import 'internal/row_actions.dart';
 import 'internal/semantics_proxy.dart';
+import 'upper_case.dart';
 
 // A design system's own pressable shows its focus as ui_core's parts do.
 
@@ -792,7 +794,7 @@ class RawButtonState extends State<RawButton> {
       face = _FaceSemantics(
         label: widget.semanticLabel,
         value: widget.semanticValue,
-        child: face,
+        child: widget.mergeSemantics ? FaceScope(child: face) : face,
       );
     }
     Widget node = GestureDetector(
@@ -931,7 +933,11 @@ class _FaceSemantics extends SingleChildRenderObjectWidget {
 
   @override
   _RenderFaceSemantics createRenderObject(BuildContext context) =>
-      _RenderFaceSemantics(label: label, value: value);
+      _RenderFaceSemantics(
+        label: label,
+        value: value,
+        locale: Localizations.maybeLocaleOf(context),
+      );
 
   @override
   void updateRenderObject(
@@ -940,18 +946,20 @@ class _FaceSemantics extends SingleChildRenderObjectWidget {
   ) {
     renderObject
       ..label = label
-      ..value = value;
+      ..value = value
+      ..locale = Localizations.maybeLocaleOf(context);
   }
 }
 
 // What a RawButton given its own words puts round its face. A word the face
 // shows that repeats the button's label or value is dropped from what a
-// screen reader hears, so the button's name is read once; the face's other
-// words (a subtitle) stay.
+// screen reader hears, so the button's name is read once, in capitals or not;
+// the face's other words (a subtitle) stay.
 class _RenderFaceSemantics extends RenderSemanticsProxy {
-  _RenderFaceSemantics({String? label, String? value}) {
+  _RenderFaceSemantics({String? label, String? value, Locale? locale}) {
     _label = label;
     _value = value;
+    _locale = locale;
   }
 
   String? get label => _label;
@@ -969,6 +977,19 @@ class _RenderFaceSemantics extends RenderSemanticsProxy {
     _value = value;
     markNeedsSemanticsUpdate();
   }
+
+  // The language its capitals are in.
+  Locale? get locale => _locale;
+  Locale? _locale;
+  set locale(Locale? value) {
+    if (_locale == value) return;
+    _locale = value;
+    markNeedsSemanticsUpdate();
+  }
+
+  // Whether [text] is [word], as written or in capitals.
+  bool _says(String text, String? word) =>
+      word != null && (text == word || text == upperCaseFor(word, _locale));
 
   @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {
@@ -990,7 +1011,7 @@ class _RenderFaceSemantics extends RenderSemanticsProxy {
     final result = ChildSemanticsConfigurationsResultBuilder();
     for (final child in children) {
       final text = child.label;
-      if (text.isNotEmpty && (text == _label || text == _value)) {
+      if (text.isNotEmpty && (_says(text, _label) || _says(text, _value))) {
         result.markAsMergeUp(child.copy()..label = '');
       } else {
         result.markAsMergeUp(child);

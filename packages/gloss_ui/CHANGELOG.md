@@ -6,6 +6,7 @@
   English: Choose files). A file drop writes its files' sizes in the language's units outside English (1,5 MB, 1,5 Mo).
 - `glossLoadFonts`: a font file that can't be loaded is reported to `FlutterError` by name and the family's other files
   still load; it was dropped in silence, the family's others with it.
+- `GlossBreadcrumb`: a screen reader says a link's name once, not twice.
 
 ## 5.2.0
 

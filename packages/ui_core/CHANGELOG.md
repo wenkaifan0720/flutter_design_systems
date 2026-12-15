@@ -39,6 +39,8 @@
 - On the web, `RawCalendarDatePicker`'s days are a group named by the month. They were the page's banner.
 - `RawNumberField`: its step buttons show a hand, as a `RawButton` does, where no `mouseCursor` is given. One at its
   limit or turned off shows what is under it, as before.
+- `RawButton` with a `semanticLabel`: words its visible box draws that are that label again are read once also when they
+  are drawn in capitals or stand in a `RawTapTargetPadding` inside the box. They were read twice.
 
 ## 3.6.0
 
