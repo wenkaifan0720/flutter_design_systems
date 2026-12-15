@@ -59,7 +59,7 @@ class KeycapSectionHeader extends StatelessWidget {
       label: words,
       excludeSemantics: words != null,
       child: keycapText(
-        keycapCaps(text),
+        keycapCaps(text, locale: Localizations.maybeLocaleOf(context)),
         // One line, two at a larger text size, as a list row's title.
         maxLines: MediaQuery.textScalerOf(context).scale(16) > 16 ? 2 : 1,
         overflow: TextOverflow.ellipsis,

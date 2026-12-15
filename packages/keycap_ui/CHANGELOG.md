@@ -1,3 +1,9 @@
+## 5.2.1
+
+- Legends and initials printed in capitals follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and
+  Greek capitals drop their accents. `keycapCaps` takes an optional `locale` for it (a Text's own locale first). A
+  screen reader hears the words as written. Asks for ui_core ^3.7.0.
+
 ## 5.2.0
 
 - Keyboard focus is the backlight on every part, with no ring or border: light spills from under a key's foot, faint all round and full

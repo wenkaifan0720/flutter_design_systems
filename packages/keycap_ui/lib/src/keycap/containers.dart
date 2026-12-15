@@ -441,7 +441,7 @@ class KeycapTableColumn {
 Widget _heading(BuildContext context, Widget label, {bool numeric = false}) {
   final theme = KeycapTheme.of(context);
   return keycapText(
-    keycapCaps(label),
+    keycapCaps(label, locale: Localizations.maybeLocaleOf(context)),
     textAlign: numeric ? TextAlign.end : TextAlign.start,
     maxLines: 1,
     overflow: TextOverflow.ellipsis,

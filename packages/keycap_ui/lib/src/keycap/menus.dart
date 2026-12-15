@@ -516,7 +516,8 @@ RawCommandPalette _palette({
         bottom: KeycapSpacing.tight,
       ),
       child: Text(
-        group.toUpperCase(),
+        upperCaseFor(group, Localizations.maybeLocaleOf(context)),
+        semanticsLabel: group,
         style: theme.textTheme.legend.copyWith(color: theme.colors.textMuted),
       ),
     );

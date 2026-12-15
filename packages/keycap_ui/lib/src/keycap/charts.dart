@@ -1565,7 +1565,10 @@ Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
         vertical: KeycapSpacing.medium,
       ),
       child: Text(
-        cell.isHeader ? cell.text.toUpperCase() : cell.text,
+        cell.isHeader
+            ? upperCaseFor(cell.text, Localizations.maybeLocaleOf(context))
+            : cell.text,
+        semanticsLabel: cell.text,
         textAlign: numeric ? TextAlign.end : TextAlign.start,
         style: cell.isHeader
             ? theme.textTheme.legend.copyWith(color: c.textMuted)

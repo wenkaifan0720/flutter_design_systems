@@ -24,10 +24,11 @@ double _faceSide(BuildContext context, double size, double? cap) =>
             : MediaQuery.textScalerOf(context).clamp(maxScaleFactor: cap))
         .scale(size);
 
-String _initials(String name) {
+String _initials(String name, Locale? locale) {
   final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
-  final letters = [for (final w in words.take(2)) w.characters.first];
-  return letters.join().toUpperCase();
+  return [
+    for (final w in words.take(2)) upperCaseFor(w.characters.first, locale),
+  ].join();
 }
 
 /// A person: a flat tile of modifier plastic, their initials printed on
@@ -88,7 +89,7 @@ class KeycapAvatar extends StatelessWidget {
         (edge == null ? null : RoundedRectangleBorder(borderRadius: r));
     final letters = Center(
       child: Text(
-        _initials(name),
+        _initials(name, Localizations.maybeLocaleOf(context)),
         maxLines: 1,
         // Printed on the tile at its side, which has grown with text.
         textScaler: TextScaler.noScaling,

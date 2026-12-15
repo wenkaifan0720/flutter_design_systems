@@ -1670,18 +1670,21 @@ String? keycapTextOf(Widget? slot) => slot is Text
     ? (slot.data ?? slot.textSpan?.toPlainText(includeSemanticsLabels: false))
     : null;
 
-/// [child] in capitals when it is a [Text] of a string; any other widget
-/// as given. A part that prints capitals names itself with the text as
-/// written.
+/// [child] in capitals when it is a [Text] of a string, in the capitals of
+/// its own locale or else [locale] ([upperCaseFor]); any other widget as
+/// given. A screen reader hears the text as written.
 ///
 /// ```dart
-/// keycapCaps(const Text('Editor'))
+/// keycapCaps(
+///   const Text('Editor'),
+///   locale: Localizations.maybeLocaleOf(context),
+/// )
 /// ```
-Widget keycapCaps(Widget child) {
+Widget keycapCaps(Widget child, {Locale? locale}) {
   if (child is! Text || child.data == null) return child;
   final words = child.data!;
   return Text(
-    words.toUpperCase(),
+    upperCaseFor(words, child.locale ?? locale),
     key: child.key,
     style: child.style,
     strutStyle: child.strutStyle,
@@ -1692,7 +1695,7 @@ Widget keycapCaps(Widget child) {
     overflow: child.overflow,
     textScaler: child.textScaler,
     maxLines: child.maxLines,
-    semanticsLabel: child.semanticsLabel,
+    semanticsLabel: child.semanticsLabel ?? words,
     textWidthBasis: child.textWidthBasis,
     textHeightBehavior: child.textHeightBehavior,
     selectionColor: child.selectionColor,

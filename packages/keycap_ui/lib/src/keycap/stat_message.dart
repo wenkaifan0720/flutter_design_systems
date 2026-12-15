@@ -139,7 +139,11 @@ class KeycapStat extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(d.label.toUpperCase(), style: type.legend),
+          Text(
+            upperCaseFor(d.label, Localizations.maybeLocaleOf(context)),
+            semanticsLabel: d.label,
+            style: type.legend,
+          ),
           const SizedBox(height: 4.0),
           RawStatValue(
             fit: true,
