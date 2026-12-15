@@ -3,6 +3,7 @@
 /// drop (a deep tray to put files in).
 library;
 
+import 'localizations.dart';
 import 'parts/part_style.dart';
 
 import 'dart:math' as math;
@@ -609,8 +610,13 @@ class GlossFile {
   final double? progress;
 }
 
-// A file's size in the reader's digits: 240 KB, 1.5 MB (1,5 MB in German).
-String _size(RawWidgetsLocalizations words, int bytes) {
+// A file's size in the reader's digits: 240 KB, 1.5 MB; in another language
+// in its units too (1,5 MB in German, 1,5 Mo in French).
+String _size(BuildContext context, int bytes) {
+  final words = RawWidgetsLocalizations.of(context);
+  if ((Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') != 'en') {
+    return words.formatFileSize(bytes, binary: true);
+  }
   if (bytes < 1024) return '${words.formatDecimal(bytes)} B';
   if (bytes < 1024 * 1024) {
     return '${words.formatDecimal((bytes / 1024).round())} KB';
@@ -667,7 +673,7 @@ class GlossFileDrop extends StatelessWidget {
   final String? hintText;
 
   /// The key's words: what it chooses (Add photos, Choose a recipe card);
-  /// null is "Choose files".
+  /// null is [GlossLocalizations.chooseFilesLabel] (English: Choose files).
   final String? chooseLabel;
 
   /// What is wrong with the files, said and drawn under it in the danger
@@ -759,7 +765,10 @@ class GlossFileDrop extends StatelessWidget {
                   child: GlossButton(
                     onPressed: onChoose,
                     icon: const GlossRoleIcon(LucideIcons.paperclip),
-                    child: Text(chooseLabel ?? 'Choose files'),
+                    child: Text(
+                      chooseLabel ??
+                          GlossLocalizations.of(context).chooseFilesLabel,
+                    ),
                   ),
                 ),
               ],
@@ -806,7 +815,7 @@ class GlossFileDrop extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              _size(words, file.bytes),
+                              _size(context, file.bytes),
                               style: theme.textTheme.secondary,
                             ),
                             if (file.progress != null) ...[

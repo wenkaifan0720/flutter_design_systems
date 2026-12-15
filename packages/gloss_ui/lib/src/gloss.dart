@@ -18,6 +18,7 @@ export 'gloss/fonts.dart' hide glossRegisteredFamily;
 export 'gloss/gauge.dart';
 export 'gloss/heatmap.dart';
 export 'gloss/lists.dart' hide GlossChevronPainter;
+export 'gloss/localizations.dart';
 export 'gloss/navigation.dart';
 export 'gloss/overlays.dart';
 export 'gloss/page_transitions.dart';
