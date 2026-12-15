@@ -6,6 +6,8 @@
 /// a card repeated in a list.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -93,7 +95,11 @@ class LacquerSectionHeader extends StatelessWidget {
                             direction: Directionality.of(context),
                             rule: rule,
                             colors: ruleColors,
-                            frame: theme.frame,
+                            frame: LacquerFrameChoice(
+                              frame: theme.ornament.frame,
+                              pitch: theme.ornament.pitch,
+                              structure: theme.ornament.structure,
+                            ),
                           )
                         : null,
                     child: head,
@@ -111,7 +117,11 @@ class LacquerSectionHeader extends StatelessWidget {
                       direction: Directionality.of(context),
                       rule: rule,
                       colors: ruleColors,
-                      frame: theme.frame,
+                      frame: LacquerFrameChoice(
+                        frame: theme.ornament.frame,
+                        pitch: theme.ornament.pitch,
+                        structure: theme.ornament.structure,
+                      ),
                     ),
                   ),
                 ),
@@ -156,7 +166,7 @@ class _LinesAfterWords extends CustomPainter {
   final TextDirection direction;
   final LacquerRule rule;
   final LacquerColors colors;
-  final LacquerFrame frame;
+  final LacquerFrameChoice frame;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -195,12 +205,15 @@ class _LinesAfterWords extends CustomPainter {
           ..drawRect(Rect.fromLTRB(from, centre - 2, to, centre - 1), brass)
           ..drawRect(Rect.fromLTRB(from, centre + 1, to, centre + 2), brass);
       case LacquerRule.fret:
+        final half = lacquerFrameBandHeight(frame.frame) / 2;
         lacquerPaintFrameBand(
           canvas,
-          Rect.fromLTRB(from, centre - 4.5, to, centre + 4.5),
+          Rect.fromLTRB(from, centre - half, to, centre + half),
           colors,
-          frame,
+          frame.frame,
           fill: colors.background,
+          pitch: frame.pitch,
+          structure: frame.structure,
         );
       case LacquerRule.none:
         break;
@@ -878,10 +891,14 @@ class LacquerCard extends StatelessWidget {
   /// stringing), `side` (a border round the outline, its own width), `shape`
   /// (any outline: the frame's two strings follow one that is not a
   /// [LacquerDecoBorder]), `borderRadius` or `corners` (each corner's cut,
-  /// cut as [LacquerOrnament.step] says; square leaves none) and `padding`.
+  /// cut as [LacquerOrnament.step] says; square leaves none), `padding` and
+  /// the frame's own slots ([LacquerFrameSlots]: its band, pitch, corner
+  /// mount and structure).
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `padding`.
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding` and the frame's slots. A card standing alone makes room for
+  /// a corner mount inside when its padding is its own; given less padding
+  /// than the mount needs, it goes without the mount.
   final LacquerStyle? style;
 
   /// How far above its edge a card keeps space: none, since the ornament
@@ -907,11 +924,26 @@ class LacquerCard extends StatelessWidget {
         shape: layered.shape,
         borderRadius: layered.borderRadius,
       );
+      final dir = Directionality.of(context);
+      var frame = LacquerFrameChoice.of(theme.ornament, layered);
+      final (cut, step) = lacquerOutlineCut(outline, dir);
+      final mountRoom = full
+          ? LacquerFrameMetrics.mountRoom(frame.mount, cut, step)
+          : 0.0;
+      final given = (padding ?? layered.padding(dir))?.resolve(dir);
+      if (given != null &&
+          mountRoom >
+              [
+                given.left,
+                given.top,
+                given.right,
+                given.bottom,
+              ].reduce(math.min)) {
+        // Too little room inside for the mount: the corners go bare.
+        frame = frame.unmounted;
+      }
       final room =
-          (padding ??
-                  layered.padding(Directionality.of(context)) ??
-                  EdgeInsets.all(hero ? 28 : 24))
-              .resolve(Directionality.of(context));
+          given ?? EdgeInsets.all(math.max(hero ? 28.0 : 24.0, mountRoom));
       final card = CustomPaint(
         isComplex: full,
         painter: _CardPainter(
@@ -920,7 +952,7 @@ class LacquerCard extends StatelessWidget {
           side: layered.side,
           full: full,
           inner: inner,
-          frame: theme.frame,
+          frame: frame,
           fill: layered.backgroundColor ?? c.surface,
           edge: layered.sideColor ?? c.metal,
           lift: v == null
@@ -987,7 +1019,7 @@ class _CardPainter extends CustomPainter {
   final BorderSide? side;
   final bool full;
   final bool inner;
-  final LacquerFrame frame;
+  final LacquerFrameChoice frame;
   final Color fill;
   final Color edge;
   final Color lift;
@@ -1018,7 +1050,7 @@ class _CardPainter extends CustomPainter {
       frame,
       outline,
       c,
-      this.frame,
+      this.frame.frame,
       fill: fill,
       edge: edge,
       quiet: !full,
@@ -1026,6 +1058,9 @@ class _CardPainter extends CustomPainter {
       stroke: stroke,
       side: side,
       direction: direction,
+      pitch: this.frame.pitch,
+      mount: this.frame.mount,
+      structure: this.frame.structure,
     );
     lacquerPaintEndLines(
       canvas,

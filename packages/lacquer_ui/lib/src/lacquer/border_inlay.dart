@@ -244,6 +244,20 @@ double _cornerDepth(_Cut cut, {required bool top, required bool left}) =>
 bool _mountFits(Size size, double d, bool foot) =>
     size.width > (d + 36) * 2 && size.height > (d + 31) * (foot ? 2 : 1);
 
+// Whether a surface of [size] wears [mount]: not a card in a list, not one
+// too small for it.
+bool _mounted(
+  Size size,
+  _Cut cut,
+  LacquerMount mount, {
+  required bool foot,
+  required bool quiet,
+}) => !quiet && mount != LacquerMount.none && _mountFits(size, cut.most, foot);
+
+// Whether [r] takes a split rail: one tall enough to break its sides.
+bool _splits(Rect r, LacquerStructure structure) =>
+    structure == LacquerStructure.splitRail && r.height > 105;
+
 // [mount] at the top-left corner, cut [d] deep by [step], the inner string
 // [i] in: in the corner's own space, x along the top edge and y down the
 // side. [litTop] lights its arm along the edge, [litSide] its arm down the
@@ -260,7 +274,7 @@ void _mount(
   required bool litSide,
 }) {
   final axis = i / 2 + 0.75;
-  if (mount == LacquerMount.mitre) {
+  if (mount == LacquerMount.mitredCap) {
     List<Offset> points(double j) => switch (step) {
       LacquerStep.notch => [Offset(d + j, d + j), Offset(d + j, j)],
       LacquerStep.clip => [
@@ -494,16 +508,71 @@ void _splitString(
 
 // The tips that stop a split rail at each side's break, centred on the
 // side's middle, x running in from the edge: a diamond at each end of the
-// inner string's break and two bars across the gap between the strings.
+// inner string's break and two bars across the gap between the strings
+// (at 5.5 and 8.5 for the wide bands' string at 12.5).
 void _splitEnds(_Ops ops, double inner, _Metal m) {
+  final a = inner * 0.44, b = inner * 0.68;
   ops
     ..drawPath(
       _lozenge(inner, 15, 2, 3.6)
         ..addPath(_lozenge(inner, -15, 2, 3.6), Offset.zero),
       m.solid,
     )
-    ..drawLine(const Offset(5.5, -9), const Offset(5.5, 9), m.stroke(1.4))
-    ..drawLine(const Offset(8.5, -5), const Offset(8.5, 5), m.stroke(0.9));
+    ..drawLine(Offset(a, -9), Offset(a, 9), m.stroke(1.4))
+    ..drawLine(Offset(b, -5), Offset(b, 5), m.stroke(0.9));
+}
+
+// The split rail's tips on both sides of [r], its inner string at [inner].
+void _splitSides(_Ops ops, Rect r, double inner, _Metal m) {
+  for (final (x, s) in [(0.0, 1.0), (r.width, -1.0)]) {
+    ops
+      ..save()
+      ..translate(x, r.height / 2)
+      ..scale(s, 1);
+    _splitEnds(ops, inner, m);
+    ops.restore();
+  }
+}
+
+// [mount] at each corner of [r] (the top two only without [foot]), the
+// inner string at [inner]; lit from the top and the reading start.
+void _mounts(
+  _Ops ops,
+  Rect r,
+  _Cut cut,
+  LacquerMount mount,
+  double inner,
+  _Metal m,
+  Color fill, {
+  required bool foot,
+  required TextDirection direction,
+}) {
+  final rtl = direction == TextDirection.rtl;
+  for (final (x, y, sx, sy, top, left) in [
+    (0.0, 0.0, 1.0, 1.0, true, true),
+    (r.width, 0.0, -1.0, 1.0, true, false),
+    if (foot) ...[
+      (r.width, r.height, -1.0, -1.0, false, false),
+      (0.0, r.height, 1.0, -1.0, false, true),
+    ],
+  ]) {
+    ops
+      ..save()
+      ..translate(x, y)
+      ..scale(sx, sy);
+    _mount(
+      ops,
+      mount,
+      cut.step,
+      _cornerDepth(cut, top: top, left: left),
+      inner,
+      m,
+      fill,
+      litTop: top,
+      litSide: left != rtl,
+    );
+    ops.restore();
+  }
 }
 
 // The wide frames: strings, the band's runs and keystones, the split rail
@@ -526,9 +595,7 @@ void _drawWideFrame(
 }) {
   final m = _Metal(line, c);
   final outer = 1.5 * stroke;
-  final split = structure == LacquerStructure.splitRail && r.height > 105
-      ? 15.0
-      : 0.0;
+  final split = _splits(r, structure) ? 15.0 : 0.0;
   const i = _bandInner;
   _strings(ops, r, cut, line, foot, [(outer / 2, outer)]);
   if (split > 0) {
@@ -537,8 +604,7 @@ void _drawWideFrame(
     _strings(ops, r, cut, line, foot, [(i, stroke)]);
   }
   final d = cut.most;
-  final mounted =
-      !quiet && mount != LacquerMount.none && _mountFits(r.size, d, foot);
+  final mounted = _mounted(r.size, cut, mount, foot: foot, quiet: quiet);
   if (frame == LacquerFrame.ribbed) {
     // The crosscuts, clear of a mount.
     final cuts = Paint()..color = line;
@@ -590,43 +656,9 @@ void _drawWideFrame(
       }
     }
   }
-  if (split > 0) {
-    for (final (x, s) in [(0.0, 1.0), (r.width, -1.0)]) {
-      ops
-        ..save()
-        ..translate(x, r.height / 2)
-        ..scale(s, 1);
-      _splitEnds(ops, i, m);
-      ops.restore();
-    }
-  }
+  if (split > 0) _splitSides(ops, r, i, m);
   if (mounted) {
-    final rtl = direction == TextDirection.rtl;
-    for (final (x, y, sx, sy, top, left) in [
-      (0.0, 0.0, 1.0, 1.0, true, true),
-      (r.width, 0.0, -1.0, 1.0, true, false),
-      if (foot) ...[
-        (r.width, r.height, -1.0, -1.0, false, false),
-        (0.0, r.height, 1.0, -1.0, false, true),
-      ],
-    ]) {
-      ops
-        ..save()
-        ..translate(x, y)
-        ..scale(sx, sy);
-      _mount(
-        ops,
-        mount,
-        cut.step,
-        _cornerDepth(cut, top: top, left: left),
-        i,
-        m,
-        fill,
-        litTop: top,
-        litSide: left != rtl,
-      );
-      ops.restore();
-    }
+    _mounts(ops, r, cut, mount, i, m, fill, foot: foot, direction: direction);
   }
 }
 

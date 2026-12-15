@@ -149,12 +149,120 @@ void _place(Canvas canvas, Offset at, _Laid laid) {
 
 /// The frame's own geometry, for a part that keeps text clear of it.
 abstract final class LacquerFrameMetrics {
-  /// How far in from the edge a frame's pattern reaches: text stands
-  /// further in than this.
-  static double reach(LacquerFrame frame) =>
-      frame == LacquerFrame.ribbed || frame == LacquerFrame.plain
-      ? lacquerStringingInset + 0.5
-      : _chevronInner + 0.5;
+  /// How far in from the edge a frame's pattern reaches along its sides:
+  /// text stands further in than this.
+  static double reach(
+    LacquerFrame frame, {
+    LacquerMount mount = LacquerMount.none,
+    LacquerStructure structure = LacquerStructure.standard,
+  }) {
+    final simple = frame == LacquerFrame.ribbed || frame == LacquerFrame.plain;
+    if (_wideBand(frame) ||
+        (simple &&
+            (mount != LacquerMount.none ||
+                structure != LacquerStructure.standard))) {
+      // Where the surface takes them; a reach is for any surface.
+      return _bandInner + 0.5;
+    }
+    return simple ? lacquerStringingInset + 0.5 : _chevronInner + 0.5;
+  }
+
+  /// The space a part leaves round its content for [mount] at corners cut
+  /// [cut] deep by [step]: the mount's reach in from the corner and 6
+  /// clear of it; 0 for none.
+  static double mountRoom(LacquerMount mount, double cut, LacquerStep step) =>
+      switch (mount) {
+        LacquerMount.palmette => 33,
+        LacquerMount.mitredCap => 18,
+        _ => 0,
+      } +
+      (mount == LacquerMount.none
+          ? 0
+          : step == LacquerStep.notch
+          ? cut
+          : cut / 2);
+}
+
+/// The frame a large part wears: the band, its pitch, the corner mount and
+/// the strings' structure, each from the part's style slots
+/// ([LacquerFrameSlots]) over the theme's [LacquerOrnament].
+@immutable
+class LacquerFrameChoice {
+  /// A choice of each.
+  const LacquerFrameChoice({
+    required this.frame,
+    this.pitch = LacquerPitch.open,
+    this.mount = LacquerMount.none,
+    this.structure = LacquerStructure.standard,
+  });
+
+  /// [layered]'s frame slots over [ornament]'s layers.
+  factory LacquerFrameChoice.of(LacquerOrnament ornament, RawStyleOf layered) =>
+      LacquerFrameChoice(
+        frame: layered.slot(LacquerFrameSlots.frame) ?? ornament.frame,
+        pitch: layered.slot(LacquerFrameSlots.pitch) ?? ornament.pitch,
+        mount: layered.slot(LacquerFrameSlots.mount) ?? ornament.mount,
+        structure:
+            layered.slot(LacquerFrameSlots.structure) ?? ornament.structure,
+      );
+
+  /// The band.
+  final LacquerFrame frame;
+
+  /// Its pitch.
+  final LacquerPitch pitch;
+
+  /// The corner mount.
+  final LacquerMount mount;
+
+  /// The strings' structure.
+  final LacquerStructure structure;
+
+  /// This without its mount: where the part keeps no room for one.
+  LacquerFrameChoice get unmounted => mount == LacquerMount.none
+      ? this
+      : LacquerFrameChoice(frame: frame, pitch: pitch, structure: structure);
+
+  /// The slots that set this on a part's style, for a part that hands its
+  /// frame to the panel it stands on.
+  Map<RawStyleSlot<Object?>, WidgetStateProperty<Object?>> get slots => {
+    LacquerFrameSlots.frame: WidgetStatePropertyAll<LacquerFrame>(frame),
+    LacquerFrameSlots.pitch: WidgetStatePropertyAll<LacquerPitch>(pitch),
+    LacquerFrameSlots.mount: WidgetStatePropertyAll<LacquerMount>(mount),
+    LacquerFrameSlots.structure: WidgetStatePropertyAll<LacquerStructure>(
+      structure,
+    ),
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is LacquerFrameChoice &&
+      other.frame == frame &&
+      other.pitch == pitch &&
+      other.mount == mount &&
+      other.structure == structure;
+
+  @override
+  int get hashCode => Object.hash(frame, pitch, mount, structure);
+}
+
+/// The deepest cut of [outline]'s corners and how it is cut: a
+/// [LacquerDecoBorder]'s, or none for any other outline.
+(double, LacquerStep) lacquerOutlineCut(
+  OutlinedBorder outline,
+  TextDirection direction,
+) {
+  if (outline is! LacquerDecoBorder) return (0, LacquerStep.setback);
+  final c = outline.corners?.resolve(direction);
+  final cut = c == null
+      ? outline.cut
+      : [
+          c.topLeft,
+          c.topRight,
+          c.bottomLeft,
+          c.bottomRight,
+        ].fold(0.0, (m, r) => math.max(m, math.max(r.x, r.y)));
+  return (cut, outline.step);
 }
 
 // Where each frame's inner string runs; the outer one is on the edge.
@@ -243,6 +351,9 @@ void lacquerPaintOutlineFrame(
   double stroke = 1,
   BorderSide? side,
   TextDirection direction = TextDirection.ltr,
+  LacquerPitch pitch = LacquerPitch.open,
+  LacquerMount mount = LacquerMount.none,
+  LacquerStructure structure = LacquerStructure.standard,
 }) {
   final deco = outline is LacquerDecoBorder ? outline : null;
   lacquerPaintFrame(
@@ -261,6 +372,9 @@ void lacquerPaintOutlineFrame(
     step: deco?.step ?? LacquerStep.setback,
     shape: deco == null ? outline : null,
     direction: direction,
+    pitch: pitch,
+    mount: mount,
+    structure: structure,
   );
   if (side != null && side.style != BorderStyle.none && side.width > 0) {
     outline.copyWith(side: side).paint(canvas, rect, textDirection: direction);
@@ -835,11 +949,12 @@ void _drawFrame(
 }) {
   final outer = 1.5 * stroke;
   final simple = frame == LacquerFrame.plain || frame == LacquerFrame.ribbed;
-  if (!single &&
-      (_wideBand(frame) ||
-          (simple &&
-              (mount != LacquerMount.none ||
-                  structure != LacquerStructure.standard)))) {
+  // The strings as drawn move out to the wide band only for a mount or a
+  // split rail the surface takes: a card in a list, a short or a small one
+  // keeps them where they are.
+  final mounted = _mounted(r.size, cut, mount, foot: foot, quiet: quiet);
+  final split = _splits(r, structure);
+  if (!single && (_wideBand(frame) || (simple && (mounted || split)))) {
     _drawWideFrame(
       canvas,
       r,
@@ -888,7 +1003,14 @@ void _drawFrame(
     }
   } else {
     final inner = frame == LacquerFrame.pearl ? _pearlInner : _chevronInner;
-    _strings(canvas, r, cut, line, foot, [(outer / 2, outer), (inner, stroke)]);
+    // A split rail breaks the inner string at each side's middle; a mount
+    // sits on the band at each corner, the runs stopping clear of it.
+    _strings(canvas, r, cut, line, foot, [(outer / 2, outer)]);
+    if (split) {
+      _splitString(canvas, r, cut, line, foot, inner, stroke);
+    } else {
+      _strings(canvas, r, cut, line, foot, [(inner, stroke)]);
+    }
     final top = outer, bottom = inner - stroke / 2;
     final brass = Paint()..color = line;
     final fret = Paint()
@@ -907,7 +1029,8 @@ void _drawFrame(
         // and only on a card that stands alone. Each half runs to the cut
         // at its own end.
         for (final s in [1.0, -1.0]) {
-          final end = length - (inner + (s > 0 ? far : near) + 4);
+          final end =
+              length - ((s > 0 ? far : near) + (mounted ? 41 : inner + 4));
           canvas.save();
           if (s < 0) {
             canvas
@@ -918,11 +1041,34 @@ void _drawFrame(
           canvas.restore();
         }
       }
-      _stone(canvas, frame, cx, top, bottom, line, fill, stroke);
+      if (flat || !split) {
+        _stone(canvas, frame, cx, top, bottom, line, fill, stroke);
+      }
       canvas.restore();
+    }
+    if (split || mounted) {
+      final m = _Metal(line, c);
+      if (split) _splitSides(canvas, r, inner, m);
+      if (mounted) {
+        _mounts(
+          canvas,
+          r,
+          cut,
+          mount,
+          inner,
+          m,
+          fill,
+          foot: foot,
+          direction: direction,
+        );
+      }
     }
   }
 }
+
+/// How tall [frame]'s band stands under an app bar: 14 for the wide bands,
+/// 9 for the rest.
+double lacquerFrameBandHeight(LacquerFrame frame) => _wideBand(frame) ? 14 : 9;
 
 /// Paints [frame]'s band across [band] (under an app bar): its strings and
 /// its pattern at the centre, running clean to both ends (the band spans
@@ -939,7 +1085,10 @@ void lacquerPaintFrameBand(
   final key = ('band', band.size, c, frame, fill, pitch, structure);
   final laid = _frames.of(
     key,
-    (canvas) => _wideBand(frame) || structure != LacquerStructure.standard
+    (canvas) =>
+        _wideBand(frame) ||
+            (structure != LacquerStructure.standard &&
+                (frame == LacquerFrame.plain || frame == LacquerFrame.ribbed))
         ? _drawWideBand(
             canvas,
             Offset.zero & band.size,
@@ -948,7 +1097,14 @@ void lacquerPaintFrameBand(
             pitch,
             structure,
           )
-        : _drawBand(canvas, Offset.zero & band.size, c, frame, fill),
+        : _drawBand(
+            canvas,
+            Offset.zero & band.size,
+            c,
+            frame,
+            fill,
+            split: structure == LacquerStructure.splitRail,
+          ),
   );
   // Laid out once, placed as it is.
   _place(canvas, band.topLeft, laid);
@@ -959,10 +1115,43 @@ void _drawBand(
   Rect b,
   LacquerColors c,
   LacquerFrame frame,
-  Color fill,
-) {
+  Color fill, {
+  bool split = false,
+}) {
   final line = Paint()..color = c.metal;
   final cx = b.center.dx.roundToDouble();
+  if (split) {
+    // A split rail: the lower string broken under the keystone, a diamond
+    // at each end of the break, the runs starting beyond it.
+    final top = b.top + 2.5, bottom = b.bottom - 2;
+    final m = _Metal(c.metal, c);
+    final fret = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..strokeJoin = StrokeJoin.miter
+      ..color = c.metal;
+    canvas
+      ..drawRect(Rect.fromLTRB(b.left, b.top + 1, b.right, top), line)
+      ..drawRect(Rect.fromLTRB(b.left, bottom, cx - 15, b.bottom - 1), line)
+      ..drawRect(Rect.fromLTRB(cx + 15, bottom, b.right, b.bottom - 1), line)
+      ..drawPath(
+        _lozenge(cx - 15, b.bottom - 1.5, 3.4, 1.9)
+          ..addPath(_lozenge(cx + 15, b.bottom - 1.5, 3.4, 1.9), Offset.zero),
+        m.solid,
+      );
+    for (final s in [1.0, -1.0]) {
+      canvas.save();
+      if (s < 0) {
+        canvas
+          ..translate(2 * cx, 0)
+          ..scale(-1, 1);
+      }
+      _run(canvas, frame, cx + 8, b.right, top, bottom, line, fret, inset: 1);
+      canvas.restore();
+    }
+    _stone(canvas, frame, cx, top, bottom, c.metal, fill, 1);
+    return;
+  }
   if (frame == LacquerFrame.plain) {
     // The two strings alone, end to end.
     canvas

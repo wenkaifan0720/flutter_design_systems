@@ -214,6 +214,14 @@ class _LacquerTourCard extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: width),
       child: LacquerPanel(
+        // A coach mark is no lead surface: no corner mount.
+        style: const LacquerStyle(
+          slots: {
+            LacquerFrameSlots.mount: WidgetStatePropertyAll<LacquerMount>(
+              LacquerMount.none,
+            ),
+          },
+        ),
         child: Padding(
           padding: const EdgeInsets.all(LacquerSpacing.large),
           child: Column(

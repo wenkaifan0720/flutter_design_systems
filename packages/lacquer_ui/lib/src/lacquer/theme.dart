@@ -1297,6 +1297,9 @@ abstract class LacquerFramePainter {
 ///
 /// Each frame is two brass strings with a pattern laid between them from a
 /// keystone at each edge's middle; [LacquerFrame.custom] lays an app's own.
+/// [LacquerOrnament.pitch], [LacquerOrnament.mount] and
+/// [LacquerOrnament.structure] add to it, and a part's style can pick its
+/// own ([LacquerFrameSlots]).
 ///
 /// ```dart
 /// LacquerOrnament.full.copyWith(frame: LacquerFrame.beading)
@@ -1429,7 +1432,7 @@ enum LacquerPitch {
 /// another and a small part never do.
 ///
 /// ```dart
-/// LacquerOrnament.full.copyWith(mount: LacquerMount.mitre)
+/// LacquerOrnament.full.copyWith(mount: LacquerMount.mitredCap)
 /// ```
 @immutable
 class LacquerMount {
@@ -1448,10 +1451,10 @@ class LacquerMount {
 
   /// A mitred cap: two fitted brass plates following the cut, a diagonal
   /// seam and a recessed pin in each, catching the light where they meet.
-  static const LacquerMount mitre = LacquerMount._('mitre');
+  static const LacquerMount mitredCap = LacquerMount._('mitredCap');
 
   /// The look's mounts, for a picker.
-  static const List<LacquerMount> all = [none, palmette, mitre];
+  static const List<LacquerMount> all = [none, palmette, mitredCap];
 
   @override
   bool operator ==(Object other) => other is LacquerMount && other.name == name;
@@ -1497,6 +1500,44 @@ class LacquerStructure {
 
   @override
   String toString() => 'LacquerStructure.$name';
+}
+
+/// The keys of a large part's own frame on its style ([RawStyle.slots]):
+/// a card's, a panel's, a dialog's, a sheet's and an app bar's band. Each
+/// is read from the part's `style` first, then from its style on the theme,
+/// then from [LacquerOrnament]; one left out follows the theme.
+///
+/// ```dart
+/// LacquerCard(style: const LacquerStyle(slots: {LacquerFrameSlots.mount: WidgetStatePropertyAll(LacquerMount.palmette)}), child: content)
+/// ```
+abstract final class LacquerFrameSlots {
+  /// The frame ([LacquerOrnament.frame]).
+  static const RawStyleSlot<LacquerFrame> frame = RawStyleSlot<LacquerFrame>(
+    'lacquer.frame',
+  );
+
+  /// The band's pitch ([LacquerOrnament.pitch]).
+  static const RawStyleSlot<LacquerPitch> pitch = RawStyleSlot<LacquerPitch>(
+    'lacquer.pitch',
+  );
+
+  /// The corner mount ([LacquerOrnament.mount]); an app bar's band has
+  /// none.
+  static const RawStyleSlot<LacquerMount> mount = RawStyleSlot<LacquerMount>(
+    'lacquer.mount',
+  );
+
+  /// The strings' structure ([LacquerOrnament.structure]).
+  static const RawStyleSlot<LacquerStructure> structure =
+      RawStyleSlot<LacquerStructure>('lacquer.structure');
+
+  /// The four keys.
+  static const List<RawStyleSlot<Object?>> all = [
+    frame,
+    pitch,
+    mount,
+    structure,
+  ];
 }
 
 /// The brass hardware a small part's trim carries: one family (corner
@@ -1718,6 +1759,9 @@ class LacquerOrnament with Diagnosticable {
     this.grain = LacquerGrain.ebonyGaluchat,
     this.inlay = LacquerInlay.brass,
     this.step = LacquerStep.setback,
+    this.pitch = LacquerPitch.open,
+    this.mount = LacquerMount.none,
+    this.structure = LacquerStructure.standard,
   });
 
   /// The look as drawn: ribbed stringing, restrained trim, speed lines
@@ -1726,16 +1770,18 @@ class LacquerOrnament with Diagnosticable {
   static const LacquerOrnament full = LacquerOrnament();
 
   /// The identity with the loud layers off: the frame's two strings alone,
-  /// the restrained trim and the section rules kept, half the polish, the
-  /// switch's ebony and shagreen flat.
+  /// unbroken and with no corner mount, the restrained trim and the section
+  /// rules kept, half the polish, the switch's ebony and shagreen flat.
+  /// A part's own frame slots ([LacquerFrameSlots]) still apply.
   static const LacquerOrnament quiet = LacquerOrnament(
     frame: LacquerFrame.plain,
     polish: 0.5,
     grain: LacquerGrain.none,
   );
 
-  /// The identity alone: the frame's two strings, no trim, no section
-  /// rules, a press that shades without polishing, flat materials.
+  /// The identity alone: the frame's two strings, unbroken and with no
+  /// corner mount, no trim, no section rules, a press that shades without
+  /// polishing, flat materials.
   static const LacquerOrnament plain = LacquerOrnament(
     frame: LacquerFrame.plain,
     trim: LacquerTrim.none,
@@ -1777,6 +1823,20 @@ class LacquerOrnament with Diagnosticable {
   /// or a clip. A style's `shape` wins, its lines drawn inside it.
   final LacquerStep step;
 
+  /// How close [frame]'s motifs lie, for the bands that have a pitch
+  /// ([LacquerFrame.diamondChain], [LacquerFrame.cloudScroll]).
+  final LacquerPitch pitch;
+
+  /// The metal mount at each corner of a card, a dialog and a sheet: none
+  /// as drawn. A card in a list, a card inside another and a surface too
+  /// small for it go without; a card makes room for it inside.
+  final LacquerMount mount;
+
+  /// How a card's, a dialog's and a sheet's strings are built: unbroken as
+  /// drawn, or a split rail; the band under an app bar breaks its lower
+  /// string at the middle for a split rail.
+  final LacquerStructure structure;
+
   /// A copy with the given layers.
   LacquerOrnament copyWith({
     LacquerFrame? frame,
@@ -1786,6 +1846,9 @@ class LacquerOrnament with Diagnosticable {
     LacquerGrain? grain,
     LacquerInlay? inlay,
     LacquerStep? step,
+    LacquerPitch? pitch,
+    LacquerMount? mount,
+    LacquerStructure? structure,
   }) => LacquerOrnament(
     frame: frame ?? this.frame,
     trim: trim ?? this.trim,
@@ -1794,6 +1857,9 @@ class LacquerOrnament with Diagnosticable {
     grain: grain ?? this.grain,
     inlay: inlay ?? this.inlay,
     step: step ?? this.step,
+    pitch: pitch ?? this.pitch,
+    mount: mount ?? this.mount,
+    structure: structure ?? this.structure,
   );
 
   /// Between [a] and [b] at [t]: the polish and the trim's inset move; the
@@ -1810,6 +1876,9 @@ class LacquerOrnament with Diagnosticable {
       grain: s.grain,
       inlay: s.inlay,
       step: s.step,
+      pitch: s.pitch,
+      mount: s.mount,
+      structure: s.structure,
     );
   }
 
@@ -1822,11 +1891,24 @@ class LacquerOrnament with Diagnosticable {
       other.polish == polish &&
       other.grain == grain &&
       other.inlay == inlay &&
-      other.step == step;
+      other.step == step &&
+      other.pitch == pitch &&
+      other.mount == mount &&
+      other.structure == structure;
 
   @override
-  int get hashCode =>
-      Object.hash(frame, trim, rule, polish, grain, inlay, step);
+  int get hashCode => Object.hash(
+    frame,
+    trim,
+    rule,
+    polish,
+    grain,
+    inlay,
+    step,
+    pitch,
+    mount,
+    structure,
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -1849,6 +1931,27 @@ class LacquerOrnament with Diagnosticable {
           'step',
           step,
           defaultValue: LacquerStep.setback,
+        ),
+      )
+      ..add(
+        EnumProperty<LacquerPitch>(
+          'pitch',
+          pitch,
+          defaultValue: LacquerPitch.open,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<LacquerMount>(
+          'mount',
+          mount,
+          defaultValue: LacquerMount.none,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<LacquerStructure>(
+          'structure',
+          structure,
+          defaultValue: LacquerStructure.standard,
         ),
       );
   }

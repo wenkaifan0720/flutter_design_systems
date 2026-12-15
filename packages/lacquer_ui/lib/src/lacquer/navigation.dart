@@ -68,7 +68,8 @@ class LacquerAppBar extends StatelessWidget {
   /// `maximumSize` its size.
   ///
   /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// `fixedSize`, `textStyle` and the band's frame slots
+  /// ([LacquerFrameSlots]: its band, pitch and structure).
   final LacquerStyle? style;
 
   /// Its height before its text grows, the band under it apart.
@@ -171,6 +172,9 @@ class LacquerAppBar extends StatelessWidget {
           color: layered.backgroundColor ?? c.background,
           child: LacquerFrameBand(
             fill: layered.backgroundColor ?? c.background,
+            style: LacquerStyle(
+              slots: LacquerFrameChoice.of(theme.ornament, layered).slots,
+            ),
           ),
         ),
       ],

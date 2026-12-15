@@ -9,6 +9,7 @@ import 'kit_gallery/demos/entry.dart';
 import 'kit_gallery/demos/choices.dart';
 import 'kit_gallery/demos/pickers.dart';
 import 'kit_gallery/demos/lists.dart';
+import 'kit_gallery/demos/frames.dart';
 import 'kit_gallery/demos/display.dart';
 import 'kit_gallery/demos/collections.dart';
 import 'kit_gallery/demos/charts.dart';
@@ -42,6 +43,7 @@ const List<GalleryPage> galleryPages = [
   ),
   (id: 'pickers', title: 'Dates, times and pickers', build: kitPickersDemo),
   (id: 'lists', title: 'Rows and Deco cards', build: kitListsDemo),
+  (id: 'frames', title: 'Frames', build: kitFramesDemo),
   (
     id: 'display',
     title: 'Disclosure, tables and status',

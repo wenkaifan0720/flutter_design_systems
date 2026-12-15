@@ -25,6 +25,7 @@ import '../example/lib/kit_gallery/demos/display.dart';
 import '../example/lib/kit_gallery/demos/entry.dart';
 import '../example/lib/kit_gallery/demos/fields.dart';
 import '../example/lib/kit_gallery/demos/foundations.dart';
+import '../example/lib/kit_gallery/demos/frames.dart';
 import '../example/lib/kit_gallery/demos/lists.dart';
 import '../example/lib/kit_gallery/demos/navigation.dart';
 import '../example/lib/kit_gallery/demos/overlays.dart';
@@ -48,6 +49,7 @@ final _pages = <String, Widget Function(Brightness)>{
   'entry': kitEntryDemo,
   'fields': kitFieldsDemo,
   'foundations': kitFoundationsDemo,
+  'frames': kitFramesDemo,
   'lists': kitListsDemo,
   'navigation': kitNavigationDemo,
   'overlays': kitOverlaysDemo,

@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'border.dart';
 import 'paint.dart';
@@ -328,15 +329,17 @@ class _ZigzagPainter extends CustomPainter {
 
 /// The band under an app bar in the theme's [LacquerFrame]: two strings
 /// with three crosscuts at the centre (ribbed), a chevron fret between two
-/// strings (chevron), or pearls and batons between them (pearl), running
-/// clean to both ends of its pane. Decorative.
+/// strings (chevron), pearls and batons between them (pearl), or a diamond
+/// chain or a cloud scroll at the theme's [LacquerPitch], running clean to
+/// both ends of its pane; a split rail breaks its lower string at the
+/// middle. Decorative.
 ///
 /// ```dart
 /// const LacquerFrameBand()
 /// ```
 class LacquerFrameBand extends StatelessWidget {
   /// A band.
-  const LacquerFrameBand({super.key, this.fill, this.color});
+  const LacquerFrameBand({super.key, this.fill, this.color, this.style});
 
   /// The lacquer it lies on, for the keystone's bezel; the background when
   /// null.
@@ -345,25 +348,50 @@ class LacquerFrameBand extends StatelessWidget {
   /// Its brass; the theme's when null.
   final Color? color;
 
-  /// Its height.
+  /// The frame's own slots ([LacquerFrameSlots]: its band, pitch and
+  /// structure) over the theme's [LacquerOrnament]; it has no corners, so
+  /// no mount. An app bar hands it its own.
+  final LacquerStyle? style;
+
+  /// Its height for the frames as drawn; the wide bands
+  /// ([LacquerFrame.diamondChain], [LacquerFrame.cloudScroll]) stand
+  /// [wideHeight].
   static const double height = 9;
+
+  /// The height of a wide band.
+  static const double wideHeight = 14;
 
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
+    final frame = LacquerFrameChoice.of(
+      theme.ornament,
+      RawStyleOf([style], const {}),
+    );
     return ExcludeSemantics(
       child: SizedBox(
-        height: height,
+        height: lacquerFrameBandHeight(frame.frame),
         width: double.infinity,
         child: CustomPaint(
           painter: _FrameBandPainter(
             color == null ? theme.colors : theme.colors.copyWith(metal: color),
-            theme.frame,
+            frame,
             fill ?? theme.colors.background,
           ),
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(ColorProperty('fill', fill, defaultValue: null))
+      ..add(ColorProperty('color', color, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -371,7 +399,7 @@ class _FrameBandPainter extends CustomPainter {
   const _FrameBandPainter(this.colors, this.frame, this.fill);
 
   final LacquerColors colors;
-  final LacquerFrame frame;
+  final LacquerFrameChoice frame;
   final Color fill;
 
   @override
@@ -379,8 +407,10 @@ class _FrameBandPainter extends CustomPainter {
     canvas,
     Offset.zero & size,
     colors,
-    frame,
+    frame.frame,
     fill: fill,
+    pitch: frame.pitch,
+    structure: frame.structure,
   );
 
   @override

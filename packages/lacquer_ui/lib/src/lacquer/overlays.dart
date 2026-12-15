@@ -52,10 +52,14 @@ class LacquerPanel extends StatelessWidget {
   /// corner's cut, cut as [LacquerOrnament.step] says) and `shadows` (its
   /// depth; an empty list, none).
   ///
-  /// Also `depth` its shadow (1 the design, 0 none).
+  /// Also `depth` its shadow (1 the design, 0 none), and the frame's own
+  /// slots ([LacquerFrameSlots]: its band, pitch, corner mount and
+  /// structure). A corner mount needs room inside: a dialog and a sheet
+  /// make it; content of an app's own keeps
+  /// clear of the corners (40 or so for a palmette).
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `depth` and `shadows`.
+  /// `depth`, `shadows` and the frame's slots.
   final LacquerStyle? style;
 
   @override
@@ -93,7 +97,7 @@ class LacquerPanel extends StatelessWidget {
           edge: layered.sideColor,
           side: layered.side,
           stroke: theme.stroke,
-          frame: theme.frame,
+          frame: LacquerFrameChoice.of(theme.ornament, layered),
           direction: dir,
         ),
         child: ClipPath(
@@ -116,8 +120,10 @@ class LacquerPanel extends StatelessWidget {
   }
 }
 
-// The panel's part of a dialog's or a sheet's style.
-LacquerStyle _panelOf(RawStyleOf layered) {
+// The panel's part of a dialog's or a sheet's style: its frame as
+// [frame] (the part's slots over the theme's, less a mount it has no room
+// for).
+LacquerStyle _panelOf(RawStyleOf layered, LacquerFrameChoice frame) {
   WidgetStateProperty<T>? all<T>(T? value) =>
       value == null ? null : WidgetStatePropertyAll<T>(value);
   return LacquerStyle(
@@ -128,6 +134,53 @@ LacquerStyle _panelOf(RawStyleOf layered) {
     borderRadius: all(layered.borderRadius),
     corners: all(layered.corners),
     shadows: all(layered.shadows),
+    slots: frame.slots,
+  );
+}
+
+// A panel's frame for [layered] and the room its content keeps by
+// [padding] (its own when null): the frame, and the padding grown to clear
+// a corner mount; with less padding given than the mount needs, no mount.
+(LacquerFrameChoice, EdgeInsets) _panelFrame(
+  BuildContext context,
+  RawStyleOf layered,
+  EdgeInsetsGeometry? given,
+  EdgeInsets own, {
+  bool foot = true,
+}) {
+  final theme = LacquerTheme.of(context);
+  final dir = Directionality.of(context);
+  final frame = LacquerFrameChoice.of(theme.ornament, layered);
+  final (cut, step) = lacquerOutlineCut(
+    lacquerOutline(
+      theme,
+      RawCorner.large,
+      corners: layered.corners,
+      shape: layered.shape,
+      borderRadius: layered.borderRadius,
+      foot: foot,
+    ),
+    dir,
+  );
+  final room = LacquerFrameMetrics.mountRoom(frame.mount, cut, step);
+  final pad = given?.resolve(dir);
+  if (pad != null) {
+    final least = [
+      pad.left,
+      pad.top,
+      pad.right,
+      if (foot) pad.bottom,
+    ].reduce((a, b) => a < b ? a : b);
+    return (least < room ? frame.unmounted : frame, pad);
+  }
+  return (
+    frame,
+    EdgeInsets.fromLTRB(
+      own.left < room ? room : own.left,
+      own.top < room ? room : own.top,
+      own.right < room ? room : own.right,
+      !foot || own.bottom >= room ? own.bottom : room,
+    ),
   );
 }
 
@@ -164,7 +217,7 @@ class _PanelPainter extends CustomPainter {
   final Color? edge;
   final BorderSide? side;
   final double stroke;
-  final LacquerFrame frame;
+  final LacquerFrameChoice frame;
   final TextDirection direction;
 
   @override
@@ -188,12 +241,15 @@ class _PanelPainter extends CustomPainter {
       rect,
       outline,
       c,
-      frame,
+      frame.frame,
       fill: fill,
       edge: edge,
       stroke: stroke,
       side: side,
       direction: direction,
+      pitch: frame.pitch,
+      mount: frame.mount,
+      structure: frame.structure,
     );
   }
 
@@ -270,6 +326,12 @@ class LacquerDialog extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
+    final (frame, room) = _panelFrame(
+      context,
+      layered,
+      layered.padding(Directionality.of(context)),
+      const EdgeInsets.fromLTRB(28, 32, 28, 24),
+    );
     final narrow = MediaQuery.widthOf(context) < 600;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // How far toward the end the words stand: -1 the start, 0 the middle.
@@ -294,11 +356,9 @@ class LacquerDialog extends StatelessWidget {
             ? RawWidgetsLocalizations.of(context).dialogLabel
             : null,
         child: LacquerPanel(
-          style: _panelOf(layered),
+          style: _panelOf(layered, frame),
           child: Padding(
-            padding:
-                layered.padding(Directionality.of(context)) ??
-                const EdgeInsets.fromLTRB(28, 32, 28, 24),
+            padding: room,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -556,7 +616,12 @@ class LacquerSheet extends StatelessWidget {
         explicitChildNodes: true,
         child: LacquerPanel(
           foot: false,
-          style: _panelOf(layered),
+          // Its top corners stand beside the grip, clear of the content
+          // under it: a mount needs no more room.
+          style: _panelOf(
+            layered,
+            LacquerFrameChoice.of(theme.ornament, layered),
+          ),
           child: Padding(
             padding: EdgeInsets.only(bottom: media.padding.bottom),
             child: Column(
@@ -1016,15 +1081,23 @@ class _ActionSheet<T> extends StatelessWidget {
     final c = theme.colors;
     final navigator = Navigator.of(context);
     final pad = MediaQuery.paddingOf(context);
+    final layered = RawStyleOf([theme.sheetStyle], const {});
+    final (frame, room) = _panelFrame(
+      context,
+      layered,
+      null,
+      const EdgeInsets.fromLTRB(24, 28, 24, 16),
+      foot: false,
+    );
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: LacquerSheet.maxWidth),
       child: Semantics(
         explicitChildNodes: true,
         child: LacquerPanel(
           foot: false,
-          style: _panelOf(RawStyleOf([theme.sheetStyle], const {})),
+          style: _panelOf(layered, frame),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(24, 28, 24, 16 + pad.bottom),
+            padding: room.copyWith(bottom: room.bottom + pad.bottom),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
