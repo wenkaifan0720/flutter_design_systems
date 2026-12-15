@@ -511,15 +511,15 @@ class _RawContextMenuState extends State<RawContextMenu> {
     final words = RawWidgetsLocalizations.of(context);
     final merge = widget.mergeSemantics;
     // A screen reader on the web has no long press and no custom actions:
-    // there "Show menu" is a button over the region or, merged with its
-    // child, the region's tap (a tap of the child's own wins).
+    // there "Show menu" is a button the size of the region, under the
+    // region's own controls so a touch on one still finds it, or, merged with
+    // its child, the region's tap (a tap of the child's own wins).
     final web = enabled && RawBrowserMenu.inBrowser;
     if (web && !merge) {
       region = Stack(
         fit: StackFit.passthrough,
         clipBehavior: Clip.none,
         children: [
-          region,
           Positioned.fill(
             child: Semantics(
               container: true,
@@ -529,6 +529,7 @@ class _RawContextMenuState extends State<RawContextMenu> {
               child: const SizedBox.expand(),
             ),
           ),
+          region,
         ],
       );
     }

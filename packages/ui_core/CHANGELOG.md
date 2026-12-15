@@ -29,9 +29,9 @@ Fixes from building design systems on 3.5, with the two small additions they nee
 - `RawBottomSheetDragHandle`: a drag that starts on the handle moves the sheet from the first move. Before, the
   sheet waited for the touch slop and then jumped about 20 points. A short press with a little movement is still a
   press. On the web a screen reader hears the sheet's size ("50%") rather than a bare counter.
-- `RawContextMenu` on the web: a screen reader can open the menu (a "Show menu" button over the region, or the
-  region's own tap when `mergeSemantics` is true). A right click outside an open menu closes it without also opening
-  the browser's own menu.
+- `RawContextMenu` on the web: a screen reader can open the menu (a "Show menu" button the size of the region, under
+  the region's own controls, or the region's own tap when `mergeSemantics` is true). A right click outside an open
+  menu closes it without also opening the browser's own menu.
 - `RawRangeSlider`: turning it off while a finger rests on a thumb no longer throws "setState() called during
   build". Turned off, its thumbs resolve a `WidgetStateMouseCursor` as disabled, as `RawSlider`'s do. In a row
   taller than a thumb, the thumbs sit centred on the track.

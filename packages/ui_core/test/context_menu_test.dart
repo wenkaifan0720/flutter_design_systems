@@ -563,6 +563,38 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('"Show menu" lies under the region\'s own controls: a touch '
+        'on one finds that control', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _app(
+          _menu(
+            inside: Align(
+              alignment: AlignmentDirectional.topStart,
+              child: Semantics(
+                container: true,
+                button: true,
+                label: 'Open Report.pdf',
+                onTap: () {},
+                child: const SizedBox(width: 120, height: 44),
+              ),
+            ),
+          ),
+        ),
+      );
+      final showMenu = tester.getSemantics(find.bySemanticsLabel('Show menu'));
+      final open = tester.getSemantics(
+        find.bySemanticsLabel('Open Report.pdf'),
+      );
+      expect(open.parent, same(showMenu.parent));
+      // Paint order, the last on top: what a pointer on the page reaches.
+      final painted = showMenu.parent!.debugListChildrenInOrder(
+        DebugSemanticsDumpOrder.inverseHitTest,
+      );
+      expect(painted.indexOf(showMenu), lessThan(painted.indexOf(open)));
+      semantics.dispose();
+    });
+
     testWidgets('a region gone lets go of it', (tester) async {
       await tester.pumpWidget(_app(_menu()));
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
