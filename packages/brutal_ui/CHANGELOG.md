@@ -9,6 +9,8 @@
   where it has them (Wird geladen, Schritt 2 von 4, 3 bis 9, erforderlich), and a file drop writes sizes in the
   language's units (1,5 MB, 1,5 Mo).
 - With no Brutal words of the app's, a data table's select-page box says ui_core's word for it in another language.
+- A calendar's month that is too long for its cell takes a second line, and the header grows with it. At 200% text on a
+  phone a date picker's "November 2026" lost its year, as a calendar's "September 2026" did.
 
 ## 5.2.0
 

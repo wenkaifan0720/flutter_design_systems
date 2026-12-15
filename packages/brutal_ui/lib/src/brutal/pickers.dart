@@ -166,12 +166,16 @@ class _Cell extends StatelessWidget {
     required this.child,
     required this.rule,
     required this.width,
+    this.grows = false,
     this.fill,
     this.focus,
     this.pointer,
   });
 
   final double height;
+
+  // Whether a [child] taller than [height] makes the cell taller.
+  final bool grows;
   final Widget child;
   final Color rule;
   final double width;
@@ -188,27 +192,30 @@ class _Cell extends StatelessWidget {
     final w = width;
     final direction = Directionality.of(context);
     final pixel = 1 / MediaQuery.devicePixelRatioOf(context);
-    return SizedBox(
-      height: height,
-      child: CustomPaint(
-        painter: fill == null ? null : _Fill(fill!, direction, w, pixel),
-        foregroundPainter: _TopStart(rule, direction, w, pixel),
-        child: Padding(
-          padding: EdgeInsetsDirectional.only(start: w, top: w),
-          child: CustomPaint(
-            foregroundPainter: focus != null
-                ? BrutalInsetFocusPainter(focus!)
-                : pointer != null
-                ? BrutalKeyedRowPainter(pointer!)
-                : null,
-            child: ColoredBox(
-              color: fill ?? c.foreground.withValues(alpha: 0),
-              child: Center(child: child),
-            ),
+    final cell = CustomPaint(
+      painter: fill == null ? null : _Fill(fill!, direction, w, pixel),
+      foregroundPainter: _TopStart(rule, direction, w, pixel),
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(start: w, top: w),
+        child: CustomPaint(
+          foregroundPainter: focus != null
+              ? BrutalInsetFocusPainter(focus!)
+              : pointer != null
+              ? BrutalKeyedRowPainter(pointer!)
+              : null,
+          child: ColoredBox(
+            color: fill ?? c.foreground.withValues(alpha: 0),
+            child: Center(child: child),
           ),
         ),
       ),
     );
+    return grows
+        ? ConstrainedBox(
+            constraints: BoxConstraints(minHeight: height),
+            child: cell,
+          )
+        : SizedBox(height: height, child: cell);
   }
 }
 
@@ -516,12 +523,19 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
                     flex: 5,
                     child: _Cell(
                       height: dayHeight + w,
+                      grows: true,
                       rule: rule,
                       width: w,
                       child: RawCapCenter(
                         capHeightFactor: BrutalTheme.of(context)
                             .capHeightFactor,
-                        child: Text(header.label, maxLines: 1, style: t.label),
+                        // At large text a long month takes a second line
+                        // rather than lose its year.
+                        child: Text(
+                          header.label,
+                          textAlign: TextAlign.center,
+                          style: t.label,
+                        ),
                       ),
                     ),
                   ),

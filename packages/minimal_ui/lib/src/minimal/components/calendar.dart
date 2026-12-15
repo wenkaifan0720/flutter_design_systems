@@ -242,18 +242,13 @@ class _Grid extends StatelessWidget {
         final chevrons = months == 1 || stacked
             ? index == 0
             : index == months - 1;
-        return SizedBox(
-          height: _slotOf(context),
+        // At large text a long month takes a second line rather than lose its
+        // year.
+        return ConstrainedBox(
+          constraints: BoxConstraints(minHeight: _slotOf(context)),
           child: Row(
             children: [
-              Expanded(
-                child: Text(
-                  h.label,
-                  style: t.body.semibold,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+              Expanded(child: Text(h.label, style: t.body.semibold)),
               if (chevrons) ...[
                 // The grid hands the month before to the first header and
                 // the month after to the last; the header that carries both

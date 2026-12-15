@@ -997,9 +997,10 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // A day slot's band, so the small month buttons keep their whole
-        // target and the row lines up with the weeks under it.
-        SizedBox(
-          height: _DateMetrics.dayOf(context),
+        // target and the row lines up with the weeks under it. At large text
+        // a long month takes a second line rather than lose its year.
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: _DateMetrics.dayOf(context)),
           child: Row(
             children: [
               Expanded(
@@ -1008,8 +1009,6 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
                   child: Text(
                     MinimalLocalizations.of(context).monthYear(_month),
                     style: t.body.semibold,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),

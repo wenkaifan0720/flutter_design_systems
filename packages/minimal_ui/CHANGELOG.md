@@ -8,6 +8,8 @@
   writes its size in the language's units, digits and decimal sign.
 - On the web a screen reader can open a bar chart's data table ("Show data table", a button after the chart) where its
   bars are pressed (`onBarPressed`).
+- A calendar's and a date picker's month that is too long for its line takes a second one. At 200% text on a phone
+  "September 2026" was cut to "September 20…".
 
 ## 5.2.0
 

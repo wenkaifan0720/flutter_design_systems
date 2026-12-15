@@ -4,6 +4,7 @@
 // Its cells stood a fixed width, off the grid's columns, and 1 below the
 // table's top (the arrows' tap target is taller than a cell).
 import 'package:brutal_ui/brutal_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -37,19 +38,60 @@ Future<void> _pump(
 }
 
 // A cell of the table: the nearest box round [inside] with a height of its
-// own.
+// own, or the month's, which grows.
 Rect _cell(WidgetTester tester, Finder inside) => tester.getRect(
   find
       .ancestor(
         of: inside,
         matching: find.byWidgetPredicate(
-          (w) => w is SizedBox && w.height != null && w.width == null,
+          (w) =>
+              (w is SizedBox && w.height != null && w.width == null) ||
+              (w is ConstrainedBox &&
+                  w.constraints.minHeight > 0 &&
+                  w.constraints.maxHeight == double.infinity &&
+                  !w.constraints.hasTightWidth),
         ),
       )
       .first,
 );
 
 void main() {
+  testWidgets('a month too long for its cell at large text takes a second '
+      'line, and the header grows with it', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await _pump(
+      tester,
+      Center(
+        child: SizedBox(
+          width: 358,
+          child: BrutalCalendar(
+            firstDate: DateTime(2026),
+            lastDate: DateTime(2027, 12, 31),
+            selectedDate: DateTime(2026, 9, 12),
+            onDateChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    final name = find.text('September 2026');
+    expect(tester.renderObject<RenderParagraph>(name).didExceedMaxLines, false);
+    final words = tester.getRect(name);
+    final cell = _cell(tester, name);
+    final weekdays = _cell(tester, find.text('SU'));
+    expect(words.top, greaterThanOrEqualTo(cell.top));
+    expect(words.bottom, lessThanOrEqualTo(cell.bottom));
+    expect(cell.bottom, moreOrLessEquals(weekdays.top, epsilon: .25));
+    // The arrows' cells are as tall: the rules still meet.
+    for (final icon in [LucideIcons.chevronLeft, LucideIcons.chevronRight]) {
+      expect(
+        _cell(tester, find.byIcon(icon)).height,
+        moreOrLessEquals(cell.height, epsilon: .25),
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   for (final width in [320.0, 358.0, 420.0]) {
     for (final direction in TextDirection.values) {
       testWidgets('the header stands on the day grid at ${width.round()}, '
