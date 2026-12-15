@@ -7242,9 +7242,12 @@ class _ExpressiveCalendarState extends State<ExpressiveCalendar> {
         children: months,
       ),
       // The month's width is its grid's: the arrows stand on the columns of
-      // the week's last two days.
-      headerBuilder: (context, header) => SizedBox(
-        height: ExpressiveDatePickerBehavior.monthYearHeight,
+      // the week's last two days. At large text a long month takes a second
+      // line, and the row grows with it.
+      headerBuilder: (context, header) => ConstrainedBox(
+        constraints: const BoxConstraints(
+          minHeight: ExpressiveDatePickerBehavior.monthYearHeight,
+        ),
         child: LayoutBuilder(
           builder: (context, constraints) => Row(
             children: <Widget>[

@@ -17,6 +17,8 @@
 - `expressiveLoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
   `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
   rest load.
+- An `ExpressiveCalendar`'s month that is too long for its line at large text grows the header: at 200% text on a phone
+  "septiembre de 2026" lost its year behind the weekdays.
 
 ## 5.2.0
 
