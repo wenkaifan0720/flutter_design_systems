@@ -2,6 +2,8 @@
   "order": 19,
   "group": "Inputs",
   "title": "Multi-select",
+  "opens": "click",
+  "previewHeight": 300,
   "examples": {
     "tag-draft": "Tag a draft"
   }

@@ -2,6 +2,8 @@
   "order": 49,
   "group": "Navigation",
   "title": "Menu bar",
+  "opens": "click",
+  "previewHeight": 288,
   "examples": {
     "edit-note": "Run an editing command"
   }

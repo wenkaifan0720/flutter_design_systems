@@ -2,7 +2,11 @@
   "order": 54,
   "group": "Containers",
   "title": "Grouped list",
-  "previewHeight": 370,
+  "lookPreviewHeights": {
+    "civic": {
+      "previewHeight": 370
+    }
+  },
   "examples": {
     "choose-channel": "Choose a delivery channel"
   }

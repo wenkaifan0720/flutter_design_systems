@@ -2,6 +2,7 @@
   "order": 82,
   "group": "Overlays",
   "title": "Hover card",
+  "opens": "hover",
   "examples": {
     "preview-owner": "Preview a file owner"
   }

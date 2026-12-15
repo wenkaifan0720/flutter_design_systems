@@ -2,8 +2,13 @@
   "order": 57,
   "group": "Containers",
   "title": "Accordion",
-  "previewHeight": 410,
-  "phonePreviewHeight": 430,
+  "phonePreviewHeight": 290,
+  "lookPreviewHeights": {
+    "civic": {
+      "previewHeight": 410,
+      "phonePreviewHeight": 430
+    }
+  },
   "examples": {
     "read-questions": "Read delivery questions"
   }

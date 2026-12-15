@@ -2,6 +2,8 @@
   "order": 85,
   "group": "Overlays",
   "title": "Menu",
+  "opens": "click",
+  "previewHeight": 288,
   "examples": {
     "sort-files": "Choose a sort order"
   }

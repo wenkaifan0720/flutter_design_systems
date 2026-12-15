@@ -2,6 +2,9 @@
   "order": 18,
   "group": "Inputs",
   "title": "Combobox",
+  "opens": "click",
+  "openText": "Li",
+  "previewHeight": 300,
   "examples": {
     "find-city": "Find a city"
   }

@@ -6,7 +6,8 @@ name: ci
 # (tool/skill_evals/samples, job ui_core_design_system) run whenever ui_core or ui_core_test does, and when the skill or
 # its samples change; the layout review runs whenever any package changes. Every week, and whenever ui_core changes,
 # the Raw-name canary runs on Flutter's beta and master. When site/ changes (and by hand, and every week) the
-# documentation site is built and every component example is checked against its preview frame.
+# documentation site is built, every component example is checked against its preview frame, and no page or
+# preview may log an error.
 on:
   push:
     branches: [main]
@@ -236,14 +237,16 @@ jobs:
         run: dart format --output=none --set-exit-if-changed packages tool
 
   previews:
-    # Every component example on the documentation site fits its preview frame (site/tool/preview_fit_test.mjs): an
-    # example taller than its frame is cut at the foot. Each page is checked at one width, the one whose frame is the
-    # shorter; both widths are checked by hand before the site is deployed.
-    name: Docs previews fit their frames
+    # Every component example on the documentation site fits its preview frame (site/tool/preview_fit_test.mjs), at
+    # rest and, for a part that opens, opened: an example taller than its frame is cut at the foot. Each page is
+    # checked at its tightest width (the shortest frame, then the narrowest); all four widths are checked by hand
+    # before the site is deployed. On the same build, no page and no preview in it logs an error
+    # (site/tool/preview_errors_test.mjs).
+    name: Docs previews fit their frames and log no errors
     needs: changes
     if: needs.changes.outputs.site == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -257,11 +260,18 @@ jobs:
         run: |
           npm --prefix site/tool install --no-audit --no-fund
           npx --prefix site/tool playwright-core install --with-deps chromium-headless-shell
-      - name: Every example fits its frame
+      - name: Serve the site
+        id: serve
         run: |
           python3 site/tool/serve.py --port 8000 &
           until curl -sf http://127.0.0.1:8000/docs/ > /dev/null; do sleep 1; done
-          node site/tool/preview_fit_test.mjs --widths one
+      - name: Every example fits its frame
+        run: node site/tool/preview_fit_test.mjs --widths one
+      - name: No page or preview logs an error
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: |
+          node site/tool/page_focus_test.mjs
+          node site/tool/preview_errors_test.mjs
 
   words:
     # Names from the repository's private working history stay out of what the core packages publish and the root

@@ -2,6 +2,8 @@
   "order": 17,
   "group": "Inputs",
   "title": "Select",
+  "opens": "click",
+  "previewHeight": 310,
   "examples": {
     "choose-paper": "Choose a paper size"
   }

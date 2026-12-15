@@ -2,6 +2,7 @@
   "order": 7,
   "group": "Actions",
   "title": "Split button",
+  "opens": "click",
   "examples": {
     "save-options": "Choose how to save"
   }

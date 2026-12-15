@@ -2,7 +2,11 @@
   "order": 58,
   "group": "Containers",
   "title": "Table",
-  "phonePreviewHeight": 350,
+  "lookPreviewHeights": {
+    "comic": {
+      "phonePreviewHeight": 350
+    }
+  },
   "examples": {
     "compare-costs": "Compare costs"
   }

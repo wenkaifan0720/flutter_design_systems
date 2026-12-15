@@ -114,7 +114,7 @@ h2 { font-size: 25px; letter-spacing: -.055em; font-weight: 600; }
 .type-icon { font: 13px/1 Georgia,serif; }
 .stage { overflow-x: auto; padding: 20px; background-color: #edefe7; background-image: radial-gradient(#b9c1af .8px, transparent .9px); background-size: 7px 7px; }
 .stage.night { background-color: #31372e; background-image: radial-gradient(#515c4c .8px, transparent .9px); }
-.viewport { width: 100%; margin-inline: auto; height: clamp(208px,20vw,295px); position: relative; background: #fff; box-shadow: 0 0 0 1px #aeb7a7; border-radius: 3px; overflow: hidden; }
+.viewport { width: 100%; margin-inline: auto; height: 288px; position: relative; background: #fff; box-shadow: 0 0 0 1px #aeb7a7; border-radius: 3px; overflow: hidden; }
 .viewport.phone-frame { width: 390px; }
 .viewport iframe { width: 100%; height: 100%; border: 0; position: absolute; top: 0; left: 0; }
 .frame { height: 100%; position: relative; overflow: hidden; }

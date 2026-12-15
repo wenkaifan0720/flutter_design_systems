@@ -2,6 +2,7 @@
   "order": 83,
   "group": "Overlays",
   "title": "Tooltip",
+  "opens": "hover",
   "examples": {
     "bookmark-hint": "Explain a bookmark"
   }
