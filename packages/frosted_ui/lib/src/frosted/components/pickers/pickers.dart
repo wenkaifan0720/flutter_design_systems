@@ -524,7 +524,11 @@ class FrostedTimePicker extends StatelessWidget {
           RawPickerColumn(
             itemCount: 2,
             itemLabel: (i) => halves[i],
-            semanticLabel: words.am == english.am && words.pm == english.pm
+            // ui_core's pair is named by ui_core's word for the column; an
+            // app's own pair by itself.
+            semanticLabel:
+                am == shared.anteMeridiemAbbreviation &&
+                    pm == shared.postMeridiemAbbreviation
                 ? shared.timeFieldDayPeriodLabel
                 : '$am / $pm',
           ),

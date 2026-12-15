@@ -89,8 +89,15 @@ TextStyle? _styleOf(WidgetTester t, String text) => t
 
 void main() {
   group('a picker card names itself in the reader\'s language', () {
-    for (final (name, open, stock)
-        in <(String, void Function(BuildContext), String)>[
+    for (final (name, open, stock, shared)
+        in <
+          (
+            String,
+            void Function(BuildContext),
+            String,
+            String Function(RawWidgetsLocalizations),
+          )
+        >[
           (
             'time',
             (context) => showFrostedTimePicker(
@@ -98,6 +105,7 @@ void main() {
               initialTime: const FrostedTime(hour: 9, minute: 30),
             ),
             'Select a time',
+            (words) => words.timePickerDialHelpText,
           ),
           (
             'date',
@@ -108,20 +116,19 @@ void main() {
               last: DateTime(2027, 12, 31),
             ),
             'Select a date',
+            (words) => words.datePickerHelpText,
           ),
         ]) {
-      testWidgets('the $name picker in German: no English title, named a '
-          'dialog', (t) async {
-        final semantics = t.ensureSemantics();
+      testWidgets("the $name picker in German: no English title, ui_core's "
+          'German one', (t) async {
         await _open(t, open, locale: const Locale('de'));
         expect(find.text(stock), findsNothing);
-        final dialog = RawWidgetsLocalizations.of(t.element(_slab)).dialogLabel;
+        final words = RawWidgetsLocalizations.of(t.element(_slab));
         expect(
-          find.bySemanticsLabel(dialog),
-          findsOneWidget,
-          reason: 'the card is named "$dialog"',
+          shared(words),
+          isNot(shared(const DefaultRawWidgetsLocalizations())),
         );
-        semantics.dispose();
+        expect(find.text(shared(words)), findsOneWidget);
       });
 
       testWidgets('the $name picker in English keeps its title', (t) async {
