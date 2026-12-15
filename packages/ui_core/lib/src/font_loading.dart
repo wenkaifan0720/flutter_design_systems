@@ -10,7 +10,7 @@ import 'package:flutter/services.dart';
 ///
 /// A file that can't be loaded never fails the future: an app that waits for
 /// its fonts before `runApp` still starts, and text in that file's weight is
-/// drawn in the family's other files or the fallback face. The file is tried
+/// drawn in the family's other files or the fallback font. The file is tried
 /// three times over three quarters of a second, then reported to
 /// [FlutterError.reportError] by name, and the others load all the same.
 ///

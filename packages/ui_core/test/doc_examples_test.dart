@@ -6,6 +6,7 @@
 //
 // An example may name `controller` or `focusNode`: the caller's own, which
 // its entry makes first, as the docs say the caller does.
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart' show LogicalKeyboardKey, rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -256,6 +257,27 @@ final Map<String, DocExample> _examples = {
       builder: (context, states, _) => Text(field.label ?? 'Size'),
     ),
     optionBuilder: (context, option, states) => Text(option),
+  ),
+  'RawWebSemanticsActions': (context) {
+    final actions = {const CustomSemanticsAction(label: 'Archive'): () {}};
+    return RawWebSemanticsActions(
+      actions: actions,
+      child: Semantics(
+        container: true,
+        customSemanticsActions: actions,
+        child: const Text('Route note'),
+      ),
+    );
+  },
+  'RawPressableHeading': (context) => RawPressableHeading(
+    level: 3,
+    child: Semantics(
+      expanded: true,
+      child: RawButton(
+        onPressed: () {},
+        builder: (context, states, _) => const Text('Returns'),
+      ),
+    ),
   ),
   'RawDisclosure': (context) => RawDisclosure(
     headerBuilder: (context, details) => RawButton(
@@ -1820,7 +1842,19 @@ Future<RawTypeface> _fromAsset() async {
   return face;
 }
 
+/// [rawLoadFonts]'s example: a design system's one call for its fonts.
+Future<void> acmeLoadFonts() => rawLoadFonts(const {
+  'packages/acme_ui/Acme Sans': [
+    'packages/acme_ui/assets/fonts/AcmeSans-Regular.ttf',
+    'packages/acme_ui/assets/fonts/AcmeSans-Bold.ttf',
+  ],
+});
+
 void main() {
+  test("the font loader's example compiles", () {
+    expect(acmeLoadFonts, isNotNull);
+  });
+
   test("the face reader's example compiles", () {
     expect(_fromAsset, isNotNull);
   });

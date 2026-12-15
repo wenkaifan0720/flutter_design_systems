@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/browser_menu.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart' show RawButton;
@@ -427,9 +428,7 @@ class _RawDisclosureState extends State<RawDisclosure>
     final kept = _inGroup && expanded && !_group!.canShut(widget.value);
     final control = Semantics(
       expanded: expanded,
-      // Once the region has opened: the web engine looks for it only when
-      // this changes, and one with no height yet isn't in the page.
-      controlsNodes: expanded && !_presence.isAnimating ? {_regionId} : null,
+      controlsNodes: expanded ? {_regionId} : null,
       onTapHint: widget.enabled && !kept
           ? (expanded ? words.expandedIconTapHint : words.collapsedIconTapHint)
           : null,
@@ -451,7 +450,14 @@ class _RawDisclosureState extends State<RawDisclosure>
         identifier: _regionId,
         role: label == null ? null : SemanticsRole.region,
         label: label,
-        child: widget.bodyBuilder(context, details),
+        // On the web the header's link to the region is made once, in the
+        // frame it opens, and a region with no height yet isn't in the page.
+        child: RawBrowserMenu.inBrowser
+            ? ConstrainedBox(
+                constraints: BoxConstraints(minHeight: expanded ? 0.01 : 0),
+                child: widget.bodyBuilder(context, details),
+              )
+            : widget.bodyBuilder(context, details),
       );
       body = ExcludeSemantics(excluding: !expanded, child: body);
       body = Focus(

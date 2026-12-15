@@ -19,16 +19,14 @@ import 'internal/browser_menu.dart';
 /// [before]), named by the action, with nothing to see and no stop for the
 /// Tab key. Anywhere else it is [child] alone.
 ///
-/// Put it round the `Semantics` that offers the actions, with the same ones.
+/// Put it round the `Semantics` that offers the actions, with the same ones:
+/// a map from a `CustomSemanticsAction(label: 'Archive')` to what it does.
 /// Leave out an action a control on the screen already does, so it is said
 /// once.
 ///
 /// ui_core's swipe rows, charts and pull to refresh hold one already.
 ///
 /// ```dart
-/// final actions = {
-///   const CustomSemanticsAction(label: 'Archive'): () {},
-/// };
 /// RawWebSemanticsActions(
 ///   actions: actions,
 ///   child: Semantics(

@@ -47,6 +47,23 @@ class _KeptState extends State<_Kept> {
   Widget build(BuildContext context) => const Text('Route note');
 }
 
+/// The identifiers of the nodes in the tree.
+Set<String> _identifiers(WidgetTester tester) {
+  final found = <String>{};
+  void visit(SemanticsNode node) {
+    found.add(node.identifier);
+    node.visitChildren((child) {
+      visit(child);
+      return true;
+    });
+  }
+
+  visit(
+    tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+  );
+  return found;
+}
+
 void main() {
   final ran = <String>[];
   setUp(ran.clear);
@@ -279,7 +296,16 @@ void main() {
               onPressed: details.toggle,
               builder: (context, states, _) => const Text('Returns'),
             ),
-            bodyBuilder: (context, details) => const Text('Thirty days'),
+            bodyBuilder: (context, details) => ClipRect(
+              child: AnimatedBuilder(
+                animation: details.animation,
+                builder: (context, child) => Align(
+                  heightFactor: details.animation.value.clamp(0, 1),
+                  child: child,
+                ),
+                child: const Text('Thirty days'),
+              ),
+            ),
           ),
         ),
       ),
@@ -298,9 +324,11 @@ void main() {
       expect(button.controlsNodes ?? const {}, hasLength(open ? 1 : 0));
       expect(find.text('Thirty days'), open ? findsOneWidget : findsNothing);
       _press(tester, 'Returns');
-      // The region has no height yet, so the web engine could not find it.
+      // The web engine looks for the region in the frame the link is made.
       await tester.pump();
-      expect(headed(tester, 'Returns').$2.controlsNodes ?? const {}, isEmpty);
+      final link = headed(tester, 'Returns').$2.controlsNodes ?? const {};
+      expect(link, hasLength(open ? 0 : 1));
+      expect(_identifiers(tester), containsAll(link));
       await tester.pumpAndSettle();
     }
   });
