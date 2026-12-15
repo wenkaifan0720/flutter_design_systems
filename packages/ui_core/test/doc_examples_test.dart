@@ -886,6 +886,13 @@ final Map<String, DocExample> _examples = {
     typefaces: const [RawTypeface(family: 'Mine', capHeight: 0.7)],
     child: const Text('Save'),
   ),
+  'upperCaseFor': (context) {
+    const label = 'Bilgi';
+    return Text(
+      upperCaseFor(label, Localizations.maybeLocaleOf(context)),
+      semanticsLabel: label,
+    );
+  },
   'RawHaptics': (context) {
     RawHaptics.of(context).selectionChanged?.call();
     return null;
