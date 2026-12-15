@@ -1,16 +1,36 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var J,C,A,B={EX:function EX(d,e){this.a=d
-this.b=e}}
-J=c[1]
+$__dart_deferred_initializers__.current=function(a,b,c,$){var C,A,B={hY:function hY(d,e,f,g){var _=this
+_.a=d
+_.b=e
+_.c=f
+_.d=g},dKw:function dKw(){}}
 C=c[0]
 A=c[2]
-B=a.updateHolder(c[329],B)
-B.EX.prototype={
-i(d,e){if(e==null)return!1
-if(J.d4(e)!==C.aY(this))return!1
-return e instanceof B.EX&&e.a===this.a&&e.b===this.b},
-ga9(d){return C.aI(this.a,this.b,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a)},
-N(d){return"FontFeature('"+this.a+"', "+this.b+")"}}
-var z=a.updateTypes([]);(function inheritance(){var y=a.inherit
-y(B.EX,C.a8)})()};
-(a=>{a["oV0JEOECiJPKdw5vlZlhUfa703Y="]=a.current})($__dart_deferred_initializers__);
+B=a.updateHolder(c[285],B)
+B.hY.prototype={
+go4(){var y,x,w=this.a,v=this.b
+A:{y=null
+x=!1
+x=v==null
+if(x){y=w
+break A}x=!1
+x=v!=null
+if(x){y="packages/"+(v==null?C.fL(v):v)+"/"+w
+break A}}return y},
+bfu(d){var y
+if(d!=this.go4())y=d!=null&&d===this.a
+else y=!0
+return y},
+i(d,e){var y,x=this
+if(e==null)return!1
+if(x!==e)y=e instanceof B.hY&&e.a===x.a&&e.b==x.b&&C.bx(e.c,x.c)&&e.d==x.d
+else y=!0
+return y},
+ga8(d){var y=this
+return C.aI(y.a,y.b,C.d0(y.c),y.d,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a,A.a)}}
+B.dKw.prototype={}
+var z=a.updateTypes([]);(function inheritance(){var y=a.mixin,x=a.inherit
+x(B.dKw,C.a8)
+x(B.hY,B.dKw)
+y(B.dKw,C.bw)})()};
+(a=>{a["hLZc4esM4RrsJB+7SvjEL9g7HAk="]=a.current})($__dart_deferred_initializers__);

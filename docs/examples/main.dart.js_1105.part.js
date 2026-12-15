@@ -1,12 +1,14 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var A,B,C,D,E
-A=c[0]
-B=c[999]
-C=c[1040]
-D=c[1043]
-E=c[725]
-var z=a.updateTypes([]);(function constants(){B.EW=new A.h(58179,"Lucide","lucide_icons_flutter",!1)
-B.EZ=new A.bZ(E.lc,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.F_=new A.bZ(C.JQ,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.F2=new A.bZ(D.JR,null,null,null,null,null,null,null,null,null,null,null,null,null)})()};
-(a=>{a["CswlA6aeVsNC4RVzsKLPzkFjOWQ="]=a.current})($__dart_deferred_initializers__);
+$__dart_deferred_initializers__.current=function(a,b,c,$){var B,A={mx:function mx(d,e,f){this.e=d
+this.c=e
+this.a=f}},C
+B=c[0]
+A=a.updateHolder(c[241],A)
+C=c[245]
+A.mx.prototype={
+aJ(d){return C.nW8(this.e)},
+aY(d,e){e.sb98(this.e)}}
+var z=a.updateTypes([]);(function inheritance(){var y=a.inherit
+y(A.mx,B.ba)})()
+B.ct(b.typeUniverse,JSON.parse('{"mx":{"ba":[],"aT":[],"b":[]}}'))};
+(a=>{a["lwxm9JLJ6jsPmS6NWWUZBsj1SEI="]=a.current})($__dart_deferred_initializers__);
