@@ -8,6 +8,9 @@
   `nextSlideLabel`, `doneLabel`, `newLabel`, `newActionLabel`, `cancelLabel`, `stepOf`). With none of the app's,
   another language gets ui_core's words where it has them (the carousel's keys, Cancel, the step's place), and a file
   drop writes a size in the language's units, digits and decimal sign.
+- With no Studio words of the app's (`StudioLocalizations.delegate` or none), another language hears ui_core's words
+  for Studio's own that ui_core has too: an empty search, a data table's select-all box, a split view's grip and the
+  date pickers' hints. An app's own words still win; English is unchanged.
 
 ## 5.2.0
 

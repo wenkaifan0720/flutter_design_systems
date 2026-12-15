@@ -28,8 +28,9 @@ abstract class StudioLocalizations {
   const StudioLocalizations();
 
   /// The labels in force at [context]: the app's installed delegate's, else
-  /// English, with ui_core's words in another language for the labels
-  /// below that it has (a carousel's keys, a sheet's cancel, a step's place).
+  /// English, with ui_core's words in another language for the labels that
+  /// it has (a carousel's keys, a sheet's cancel, a step's place, an empty
+  /// search, a select-all box, a split view's grip, the date pickers' hints).
   static StudioLocalizations of(BuildContext context) {
     final words = Localizations.of<StudioLocalizations>(
       context,
@@ -192,6 +193,24 @@ class _StudioLocalizationsShared extends DefaultStudioLocalizations {
   const _StudioLocalizationsShared(this._shared);
 
   final RawWidgetsLocalizations _shared;
+
+  @override
+  String get comboboxEmptyLabel => _shared.noResultsLabel;
+
+  @override
+  String get dataTableSelectPageLabel => _shared.selectAllButtonLabel;
+
+  @override
+  String get splitViewGripLabel => _shared.splitViewHandleLabel;
+
+  @override
+  String get datePickerHintText => _shared.datePickerHelpText;
+
+  @override
+  String get dateRangePickerHintText => _shared.dateRangePickerHelpText;
+
+  @override
+  String get commandPaletteEmptyLabel => _shared.noResultsLabel;
 
   @override
   String get previousSlideLabel => _shared.previousPageTooltip;

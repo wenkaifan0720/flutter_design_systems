@@ -193,4 +193,43 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets("Studio's own words that ui_core has: ui_core's in German, "
+      "Studio's in English, the app's when it gives them", (tester) async {
+    late StudioLocalizations words;
+    Widget read() => Builder(
+      builder: (context) {
+        words = StudioLocalizations.of(context);
+        return const SizedBox();
+      },
+    );
+    final de = RawWidgetsLocalizations.forLocale(const Locale('de'));
+    await _show(tester, read());
+    expect(words.comboboxEmptyLabel, de.noResultsLabel);
+    expect(words.dataTableSelectPageLabel, de.selectAllButtonLabel);
+    expect(words.splitViewGripLabel, de.splitViewHandleLabel);
+    expect(words.datePickerHintText, de.datePickerHelpText);
+    expect(words.dateRangePickerHintText, de.dateRangePickerHelpText);
+    expect(words.commandPaletteEmptyLabel, de.noResultsLabel);
+    expect(words.previousSlideLabel, de.previousPageTooltip);
+    expect(words.nextSlideLabel, de.nextPageTooltip);
+    expect(words.cancelLabel, de.cancelButtonLabel);
+    expect(words.stepOf(2, 4), de.tourStepLabel(2, 4));
+    // ui_core has no word for these: English.
+    expect(words.rowCount(3), '3 rows');
+    expect(words.paginationLabel, 'Page');
+    await _show(tester, read(), locale: const Locale('en'));
+    expect(words.comboboxEmptyLabel, 'Nothing matches');
+    expect(words.dataTableSelectPageLabel, 'Choose the page');
+    expect(words.splitViewGripLabel, 'Resize the panes');
+    expect(words.datePickerHintText, 'Choose a day');
+    expect(words.dateRangePickerHintText, 'Choose the days');
+    expect(words.commandPaletteEmptyLabel, 'No commands match');
+    expect(words.previousSlideLabel, 'Previous slide');
+    expect(words.nextSlideLabel, 'Next slide');
+    expect(words.cancelLabel, 'Cancel');
+    expect(words.stepOf(2, 4), 'Step 2 of 4');
+    await _show(tester, read(), appWords: true);
+    expect(words, isA<_German>());
+  });
 }
