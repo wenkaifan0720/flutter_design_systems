@@ -680,18 +680,31 @@ class RawButtonState extends State<RawButton> {
     }
   }
 
-  // Whether the scroll view round the pressable can still take this pointer
-  // for a drag: then the press waits kPressTimeout, as the tap recognizer's
-  // tap down does while a drag may win. A mouse is not a drag device
-  // (ScrollBehavior.dragDevices), so its press shows at once, as InkWell's
-  // splash does.
+  // Whether a scroll view round the pressable can take this pointer for a
+  // drag: then the press waits kPressTimeout, as the tap recognizer's tap down
+  // does while a drag may win. A scroll view drags only with its
+  // ScrollBehavior's dragDevices (a mouse is not one, so a mouse press shows at
+  // once, as InkWell's splash does) and only while its physics accepts the
+  // user's offset: content that fits a scroll view that does not always
+  // scroll gives it no drag recognizer (Scrollable.setCanDrag), and the press
+  // shows at once there too. Asked on each down, so a view whose content grew
+  // or shrank since is read as it is now.
   bool _scrollMayTake(PointerDeviceKind kind) {
-    final scrollable = context.findAncestorStateOfType<ScrollableState>();
-    if (scrollable == null) return false;
-    final behavior =
-        scrollable.widget.scrollBehavior ??
-        ScrollConfiguration.of(scrollable.context);
-    return behavior.dragDevices.contains(kind);
+    var scrollable = context.findAncestorStateOfType<ScrollableState>();
+    while (scrollable != null) {
+      final behavior =
+          scrollable.widget.scrollBehavior ??
+          ScrollConfiguration.of(scrollable.context);
+      final position = scrollable.position;
+      if (behavior.dragDevices.contains(kind) &&
+          (!position.hasContentDimensions ||
+              position.physics.shouldAcceptUserOffset(position))) {
+        return true;
+      }
+      scrollable = scrollable.context
+          .findAncestorStateOfType<ScrollableState>();
+    }
+    return false;
   }
 
   void _show() {
@@ -840,8 +853,12 @@ class RawButtonState extends State<RawButton> {
       );
     }
     final role = _role;
+    final merges = !widget.excludeSemantics && widget.mergeSemantics;
     node = Semantics(
-      container: true,
+      // Merging, the MergeSemantics below makes the button's one node: a node
+      // of its own inside it would be a second one, merged in, that never
+      // takes the hidden flag of a button scrolled out of a list.
+      container: !merges,
       label: widget.semanticLabel,
       value: widget.semanticValue,
       hint: widget.semanticHint,
@@ -887,9 +904,7 @@ class RawButtonState extends State<RawButton> {
           ? RowActionsTarget(child: node)
           : node,
     );
-    return widget.excludeSemantics || !widget.mergeSemantics
-        ? node
-        : MergeSemantics(child: node);
+    return merges ? MergeSemantics(child: node) : node;
   }
 }
 

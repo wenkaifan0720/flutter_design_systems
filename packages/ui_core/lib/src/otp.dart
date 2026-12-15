@@ -152,6 +152,7 @@ class RawOtpSlot {
     required this.enabled,
     required this.isError,
     required this.obscured,
+    this.hovered = false,
   });
 
   /// Its place, from 0.
@@ -175,6 +176,10 @@ class RawOtpSlot {
 
   /// Whether the characters are hidden.
   final bool obscured;
+
+  /// Whether a mouse pointer is over the field (over any of its boxes),
+  /// as [WidgetState.hovered]; whether or not it is [enabled].
+  final bool hovered;
 
   /// Whether it holds a character.
   bool get filled => character.isNotEmpty;
@@ -466,6 +471,7 @@ class _RawOtpFieldState extends State<RawOtpField> {
   RawOtpController? _own;
   FocusNode? _ownFocus;
   bool _wasComplete = false;
+  bool _hovered = false;
   final ContextMenuController _menu = ContextMenuController();
   final GlobalKey<EditableTextState> _editable = GlobalKey<EditableTextState>();
 
@@ -584,6 +590,7 @@ class _RawOtpFieldState extends State<RawOtpField> {
             enabled: widget.enabled,
             isError: wrong,
             obscured: widget.obscureText,
+            hovered: _hovered,
           ),
         ),
     ];
@@ -647,38 +654,42 @@ class _RawOtpFieldState extends State<RawOtpField> {
             ? SemanticsValidationResult.invalid
             : SemanticsValidationResult.none,
         enabled: widget.enabled,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            ExcludeSemantics(child: IgnorePointer(child: boxes)),
-            // The input covers the boxes, so a tap anywhere on them focuses
-            // it; it draws nothing.
-            // Disabled, it takes neither focus nor a tap.
-            Positioned.fill(
-              child: IgnorePointer(
-                ignoring: !widget.enabled,
-                child: ExcludeFocus(
-                  excluding: !widget.enabled,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    excludeFromSemantics: true,
-                    onTap: widget.enabled ? _tapped : null,
-                    onLongPressStart: widget.contextMenuBuilder == null
-                        ? null
-                        : (d) => _openMenu(d.globalPosition),
-                    onSecondaryTapUp: widget.contextMenuBuilder == null
-                        ? null
-                        : (d) => _openMenu(d.globalPosition),
-                    child: Opacity(
-                      opacity: 0,
-                      alwaysIncludeSemantics: true,
-                      child: input,
+        child: MouseRegion(
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              ExcludeSemantics(child: IgnorePointer(child: boxes)),
+              // The input covers the boxes, so a tap anywhere on them focuses
+              // it; it draws nothing.
+              // Disabled, it takes neither focus nor a tap.
+              Positioned.fill(
+                child: IgnorePointer(
+                  ignoring: !widget.enabled,
+                  child: ExcludeFocus(
+                    excluding: !widget.enabled,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
+                      onTap: widget.enabled ? _tapped : null,
+                      onLongPressStart: widget.contextMenuBuilder == null
+                          ? null
+                          : (d) => _openMenu(d.globalPosition),
+                      onSecondaryTapUp: widget.contextMenuBuilder == null
+                          ? null
+                          : (d) => _openMenu(d.globalPosition),
+                      child: Opacity(
+                        opacity: 0,
+                        alwaysIncludeSemantics: true,
+                        child: input,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

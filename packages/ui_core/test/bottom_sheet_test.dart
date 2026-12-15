@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -690,6 +691,10 @@ void main() {
       tester.getSemantics(handle),
       isSemantics(
         label: 'Drag handle',
+        // Its size, so the web's slider says it, not a bare counter.
+        value: '50%',
+        increasedValue: '100%',
+        decreasedValue: '',
         isButton: true,
         hasTapAction: true,
         hasIncreaseAction: true,
@@ -704,6 +709,9 @@ void main() {
       tester.getSemantics(handle),
       isSemantics(
         label: 'Drag handle',
+        value: '100%',
+        increasedValue: '',
+        decreasedValue: '50%',
         isButton: true,
         hasTapAction: true,
         hasIncreaseAction: false,
@@ -746,6 +754,59 @@ void main() {
     await tester.pumpAndSettle();
     expect(_rect(tester).top, 300, reason: 'nothing smaller; not closed');
     semantics.dispose();
+  });
+
+  testWidgets('a drag from the handle: the sheet follows the finger from its '
+      'first move, with no jump', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        () => RawBottomSheetRoute<void>(
+          snapSizes: const [0.5, 1],
+          builder: (context, d) => _panelOf(d),
+        ),
+      ),
+    );
+    await _open(tester);
+    final start = _rect(tester).top;
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byKey(const ValueKey('handle'))),
+    );
+    var last = start;
+    var largest = 0.0;
+    for (var i = 0; i < 20; i++) {
+      await gesture.moveBy(const Offset(0, -3));
+      await tester.pump(const Duration(milliseconds: 16));
+      final top = _rect(tester).top;
+      largest = math.max(largest, (last - top).abs());
+      last = top;
+    }
+    expect(start - last, greaterThan(30), reason: 'it moved up');
+    expect(largest, lessThan(3.01), reason: 'no frame jumps');
+    await gesture.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a press on the handle that moves a little is still a press', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        () => RawBottomSheetRoute<void>(
+          snapSizes: const [0.5, 1],
+          builder: (context, d) => _panelOf(d),
+        ),
+      ),
+    );
+    await _open(tester);
+    expect(_rect(tester).top, 300);
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byKey(const ValueKey('handle'))),
+    );
+    await gesture.moveBy(const Offset(1, -4));
+    await tester.pump(const Duration(milliseconds: 100));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(_rect(tester).top, 0, reason: 'to the next size');
   });
 
   testWidgets('a sheet of one size: its handle closes it; outside a sheet a '

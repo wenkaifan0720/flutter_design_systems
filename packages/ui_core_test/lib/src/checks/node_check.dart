@@ -111,11 +111,12 @@ class DesignControlNodesCheck implements DesignCheck {
       if (node != null) (byNode[node] ??= []).add(holder);
     }
     for (final control in controls) {
-      final center = _global(control).center;
-      // Covered where it stands (a list's row scrolled under a floating
-      // button): a tap there is the cover's, whatever the nodes.
-      if (_covered(control, center, all, view)) continue;
-      final node = _FieldSemanticsReader._takerAt(semantics, center * ratio);
+      // Read where a pointer reaches it. Covered where it stands (a list's
+      // row scrolled under a floating button, a barrier under a sheet's
+      // panel), a tap there is the cover's, whatever the nodes.
+      final point = _readAt(control, all, view);
+      if (point == null) continue;
+      final node = _FieldSemanticsReader._takerAt(semantics, point * ratio);
       if (node != null) (byNode[node] ??= []).add(control);
     }
     final found = <String>[];
@@ -151,6 +152,24 @@ class DesignControlNodesCheck implements DesignCheck {
     return DesignReport(label, found);
   }
 
+  // Where [control] is read: the first of its points (as [_clearOf] tries
+  // them) a pointer reaches it at. One a pointer reaches nowhere (a press
+  // the semantics tree has alone) is read at its centre, unless another
+  // control takes a pointer there; null: skipped.
+  static Offset? _readAt(
+    RenderBox control,
+    List<RenderBox> controls,
+    int view,
+  ) {
+    final rect = _global(control);
+    for (final p in _points(rect)) {
+      final result = HitTestResult();
+      RendererBinding.instance.hitTestInView(result, p, view);
+      if (result.path.any((entry) => entry.target == control)) return p;
+    }
+    return _covered(control, rect.center, controls, view) ? null : rect.center;
+  }
+
   // Whether a pointer at [center] reaches another of [controls], one
   // neither round [control] nor in it, and not [control].
   static bool _covered(
@@ -184,19 +203,23 @@ class DesignControlNodesCheck implements DesignCheck {
   // grid of quarters, else a point 4 px in from its leading or trailing
   // edge at half its height; null when they cover each one.
   static Offset? _clearOf(Rect rect, List<Rect> inside) {
-    final candidates = [
-      rect.center,
-      for (final y in const [0.5, 0.25, 0.75])
-        for (final x in const [0.25, 0.75, 0.5])
-          Offset(rect.left + rect.width * x, rect.top + rect.height * y),
-      Offset(rect.left + math.min(4, rect.width / 2), rect.center.dy),
-      Offset(rect.right - math.min(4, rect.width / 2), rect.center.dy),
-    ];
-    for (final p in candidates) {
+    for (final p in _points(rect)) {
       if (!inside.any((r) => r.contains(p))) return p;
     }
     return null;
   }
+
+  // The points of [rect] a control is read at, in order: its centre, a grid
+  // of quarters, then 4 px in from its leading and trailing edges at half
+  // its height.
+  static List<Offset> _points(Rect rect) => [
+    rect.center,
+    for (final y in const [0.5, 0.25, 0.75])
+      for (final x in const [0.25, 0.75, 0.5])
+        Offset(rect.left + rect.width * x, rect.top + rect.height * y),
+    Offset(rect.left + math.min(4, rect.width / 2), rect.center.dy),
+    Offset(rect.right - math.min(4, rect.width / 2), rect.center.dy),
+  ];
 
   // Whether [control] says a checked or toggled state, on the node round it.
   static bool _checkable(RenderBox control) {

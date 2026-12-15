@@ -10,7 +10,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart' show DragStartBehavior;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -136,6 +136,10 @@ abstract interface class _SheetHost {
   void close();
   Listenable get changes;
   ValueListenable<bool> get dragging;
+  bool get canDrag;
+  void dragStart();
+  void dragUpdate(double dy);
+  void dragEnd(double velocity);
 }
 
 /// A modal bottom sheet. Push it with `Navigator.push`; its panel is
@@ -1163,6 +1167,18 @@ class _RouteHost implements _SheetHost {
 
   @override
   ValueListenable<bool> get dragging => route._dragging;
+
+  @override
+  bool get canDrag => route.enableDrag;
+
+  @override
+  void dragStart() => route._dragStart();
+
+  @override
+  void dragUpdate(double dy) => route._dragUpdate(dy, stretch: true);
+
+  @override
+  void dragEnd(double velocity) => route._dragEnd(velocity);
 }
 
 // The sheet's own drag, for the content's scroll view to hand over.
@@ -1384,35 +1400,49 @@ class RawBottomSheetDragHandle extends StatelessWidget {
         final smaller = at > 0 ? stops[at - 1] : null;
         void grow() => host.animateToSize(larger!);
         void shrink() => host.animateToSize(smaller!);
+        // Its size, said as a share of the room: on the web a slider with no
+        // value says a bare counter.
+        String? share(double? size) => size == null || stops.length == 1
+            ? null
+            : words.formatPercent(size);
+        void press() => stops.length == 1
+            ? host.close()
+            : host.animateToSize(larger ?? stops.first);
         return MergeSemantics(
           child: Semantics(
+            value: share(host.stop),
+            increasedValue: share(larger),
+            decreasedValue: share(smaller),
             onIncrease: larger == null ? null : grow,
             onDecrease: smaller == null ? null : shrink,
-            child: RawButton(
-              onPressed: stops.length == 1
-                  ? host.close
-                  : () => host.animateToSize(larger ?? stops.first),
-              mouseCursor: mouseCursor,
-              semanticLabel: label,
-              excludeSemantics: true,
-              minimumSize: const Size(40, 40),
-              shortcuts: const {
-                SingleActivator(LogicalKeyboardKey.arrowUp): _GrowIntent(),
-                SingleActivator(LogicalKeyboardKey.arrowDown): _ShrinkIntent(),
-              },
-              actions: {
-                _GrowIntent: CallbackAction<_GrowIntent>(
-                  onInvoke: (_) => larger == null ? null : grow(),
+            child: _HandleDrag(
+              host: host,
+              onPressed: press,
+              child: RawButton(
+                onPressed: press,
+                mouseCursor: mouseCursor,
+                semanticLabel: label,
+                excludeSemantics: true,
+                minimumSize: const Size(40, 40),
+                shortcuts: const {
+                  SingleActivator(LogicalKeyboardKey.arrowUp): _GrowIntent(),
+                  SingleActivator(LogicalKeyboardKey.arrowDown):
+                      _ShrinkIntent(),
+                },
+                actions: {
+                  _GrowIntent: CallbackAction<_GrowIntent>(
+                    onInvoke: (_) => larger == null ? null : grow(),
+                  ),
+                  _ShrinkIntent: CallbackAction<_ShrinkIntent>(
+                    onInvoke: (_) => smaller == null ? null : shrink(),
+                  ),
+                },
+                builder: (context, states, _) => builder(
+                  context,
+                  dragged
+                      ? Set.unmodifiable({...states, WidgetState.dragged})
+                      : states,
                 ),
-                _ShrinkIntent: CallbackAction<_ShrinkIntent>(
-                  onInvoke: (_) => smaller == null ? null : shrink(),
-                ),
-              },
-              builder: (context, states, _) => builder(
-                context,
-                dragged
-                    ? Set.unmodifiable({...states, WidgetState.dragged})
-                    : states,
               ),
             ),
           ),
@@ -1420,4 +1450,76 @@ class RawBottomSheetDragHandle extends StatelessWidget {
       },
     );
   }
+}
+
+// The handle's own drag of its sheet, taken at the first move so the sheet
+// follows the finger from there: the sheet's drag, started on a button,
+// waits for the touch slop and then jumps to the finger. Let go within the
+// slop, slowly, it was a press.
+class _HandleDrag extends StatefulWidget {
+  const _HandleDrag({
+    required this.host,
+    required this.onPressed,
+    required this.child,
+  });
+
+  final _SheetHost host;
+  final VoidCallback onPressed;
+  final Widget child;
+
+  @override
+  State<_HandleDrag> createState() => _HandleDragState();
+}
+
+class _HandleDragState extends State<_HandleDrag> {
+  // Where the finger went down and where it is, down the screen.
+  double _from = 0;
+  double _at = 0;
+  PointerDeviceKind _kind = PointerDeviceKind.touch;
+
+  void _start(DragStartDetails details) {
+    _from = _at = details.globalPosition.dy;
+    _kind = details.kind ?? PointerDeviceKind.touch;
+    widget.host.dragStart();
+  }
+
+  void _update(DragUpdateDetails details) {
+    _at = details.globalPosition.dy;
+    widget.host.dragUpdate(details.primaryDelta ?? 0);
+  }
+
+  void _end(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0;
+    final slop = computeHitSlop(
+      _kind,
+      MediaQuery.maybeGestureSettingsOf(context),
+    );
+    final pressed =
+        (_at - _from).abs() < slop && velocity.abs() < kMinFlingVelocity;
+    widget.host.dragEnd(pressed ? 0 : velocity);
+    if (pressed) widget.onPressed();
+  }
+
+  @override
+  Widget build(BuildContext context) => RawGestureDetector(
+    // The handle says its sizes itself.
+    excludeFromSemantics: true,
+    gestures: widget.host.canDrag ? _gestures : const {},
+    child: widget.child,
+  );
+
+  Map<Type, GestureRecognizerFactory> get _gestures => {
+    VerticalDragGestureRecognizer:
+        GestureRecognizerFactoryWithHandlers<VerticalDragGestureRecognizer>(
+          () => VerticalDragGestureRecognizer(debugOwner: this),
+          (drag) => drag
+            // Any move down or up takes it.
+            ..gestureSettings = const DeviceGestureSettings(touchSlop: 0)
+            ..dragStartBehavior = DragStartBehavior.down
+            ..onStart = _start
+            ..onUpdate = _update
+            ..onEnd = _end
+            ..onCancel = () => widget.host.dragEnd(0),
+        ),
+  };
 }

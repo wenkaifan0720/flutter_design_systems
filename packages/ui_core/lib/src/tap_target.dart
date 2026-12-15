@@ -357,11 +357,27 @@ class RawTapTargetPadding extends SingleChildRenderObjectWidget {
   void updateRenderObject(
     BuildContext context,
     RenderTapTargetPadding renderObject,
-  ) => renderObject
-    ..minSize = _floor(context)
-    ..alignment = alignment
-    ..textDirection = Directionality.maybeOf(context)
-    ..devicePixelRatio = _ratio(context);
+  ) {
+    renderObject
+      ..minSize = _floor(context)
+      ..alignment = alignment
+      ..textDirection = Directionality.maybeOf(context)
+      ..devicePixelRatio = _ratio(context);
+    // Flutter keeps, for each semantics node, the place on the screen of the
+    // nodes under it, and works it out again only for what was laid out
+    // since. A target built again on a page a dialog covers can be read with
+    // that place out of date, and `PipelineOwner.flushSemantics` throws a
+    // null check (https://github.com/flutter/flutter/issues/195316). Laid out
+    // again, the target has Flutter work out its control's place afresh. A
+    // semantics update alone is not enough: it throws the same way in a
+    // merged row. Only while a screen reader is on, and only the target: its
+    // child keeps its layout.
+    // TODO(wenkaifan0720): remove once the least Flutter ui_core takes has
+    // https://github.com/flutter/flutter/pull/192724.
+    if (renderObject.owner?.semanticsOwner != null) {
+      renderObject.markNeedsLayout();
+    }
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

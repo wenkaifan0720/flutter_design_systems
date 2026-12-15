@@ -40,9 +40,11 @@ Widget _menu({
   bool enableFeedback = true,
   String label = 'outer',
   Widget? inside,
+  bool merge = false,
 }) => RawContextMenu(
   menuChildren: entries ?? _entries(),
   controller: controller,
+  mergeSemantics: merge,
   onOpenChanged: onOpenChanged,
   enableFeedback: enableFeedback,
   semanticLabel: 'Actions',
@@ -494,6 +496,71 @@ void main() {
       await tester.pump();
       expect(calls, ['off', 'on']);
       expect(appEnabled, isFalse);
+    });
+
+    testWidgets('a right click outside that closes its menu keeps it shut '
+        'till the press ends, so the browser opens no menu of its own', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_app(_menu()));
+      await _rightClick(tester, const Offset(100, 100));
+      expect(find.byKey(_surfaceKey), findsOneWidget);
+      expect(calls, ['off']);
+      final right = await tester.startGesture(
+        const Offset(700, 500),
+        kind: PointerDeviceKind.mouse,
+        buttons: kSecondaryMouseButton,
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(_surfaceKey), findsNothing, reason: 'closed');
+      expect(calls, ['off'], reason: 'the press goes on');
+      expect(RawBrowserMenu.holds, 1);
+      await right.up();
+      await tester.pump();
+      expect(calls, ['off', 'on']);
+      expect(RawBrowserMenu.holds, 0);
+      await right.removePointer();
+    });
+
+    testWidgets('a menu closed by a key lets go at once', (tester) async {
+      await tester.pumpWidget(_app(_menu()));
+      await _rightClick(tester, const Offset(100, 100));
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(calls, ['off', 'on']);
+      expect(RawBrowserMenu.holds, 0);
+    });
+
+    testWidgets('a screen reader opens it: "Show menu" is a button over the '
+        'region, or the tap of a region merged with its child', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(_app(_menu()));
+      final button = find.bySemanticsLabel('Show menu');
+      expect(
+        tester.getSemantics(button),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+      expect(tester.getRect(button), tester.getRect(find.byKey(_regionKey)));
+      tester.semantics.tap(find.semantics.byLabel('Show menu'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(_surfaceKey), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(_app(_menu(merge: true)));
+      expect(button, findsNothing, reason: 'none of its own');
+      final region = find.semantics.byLabel(RegExp('Report.pdf'));
+      expect(
+        region.evaluate().single.getSemanticsData().hasAction(
+          SemanticsAction.tap,
+        ),
+        isTrue,
+      );
+      tester.semantics.tap(region);
+      await tester.pumpAndSettle();
+      expect(find.byKey(_surfaceKey), findsOneWidget);
+      semantics.dispose();
     });
 
     testWidgets('a region gone lets go of it', (tester) async {

@@ -1,4 +1,4 @@
-import 'package:flutter/gestures.dart' show kSecondaryButton;
+import 'package:flutter/gestures.dart' show PointerDeviceKind, kSecondaryButton;
 import 'package:flutter/semantics.dart'
     show SemanticsAction, SemanticsValidationResult;
 import 'package:flutter/services.dart';
@@ -362,6 +362,37 @@ void main() {
     await tester.longPressAt(centre);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('paste')), findsNothing);
+  });
+
+  testWidgets('every box hears a mouse over the field, enabled or not', (
+    tester,
+  ) async {
+    for (final enabled in [true, false]) {
+      await tester.pumpWidget(
+        harness(
+          Center(
+            child: RawOtpField(length: 4, enabled: enabled, slotBuilder: _slot),
+          ),
+        ),
+      );
+      expect(_slots.map((s) => s.hovered), everyElement(isFalse));
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(
+        tester.getCenter(find.byKey(const ValueKey('slot-2'))),
+      );
+      await tester.pump();
+      expect(_slots, hasLength(4));
+      expect(
+        _slots.map((s) => s.hovered),
+        everyElement(isTrue),
+        reason: '$enabled',
+      );
+      await mouse.moveTo(Offset.zero);
+      await tester.pump();
+      expect(_slots.map((s) => s.hovered), everyElement(isFalse));
+      await mouse.removePointer();
+    }
   });
 
   testWidgets('right to left: the code still reads left to right', (

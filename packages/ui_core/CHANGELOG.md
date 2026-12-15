@@ -1,3 +1,50 @@
+## 3.6.0
+
+Fixes from building design systems on 3.5, with the two small additions they need. Nothing breaks.
+
+### Added
+
+- `RawPopover.blockSemantics` and `RawContextMenu.blockSemantics`: whether a screen reader can reach the page while
+  the popup is open. See the first fix below.
+- `RawOtpSlot.hovered`: whether a mouse pointer is over the code field, so a design system paints its hover without a
+  `MouseRegion` of its own.
+
+### Fixed
+
+- Screen readers: an open menu (a `RawMenu`, a `RawContextMenu`, a menu bar's menu, a select's list) and a popover
+  that takes the focus now hide the page behind them, as Material's menus and UIKit's popovers do, on Android, iOS,
+  desktop and the web. Before, VoiceOver and TalkBack could walk off the menu onto the page under it. The page comes
+  back as soon as the popup starts to close. Hover cards and popovers that leave the focus where it is still leave the
+  page in reach, and a submenu leaves its menu in reach. `blockSemantics: false` keeps the old behaviour; `true`
+  hides the page for any popover.
+- `RawButton`'s press now shows at once under a scroll view that cannot scroll: a toolbar whose items fit, a page
+  that fits the screen, `NeverScrollableScrollPhysics`. It still waits a moment (`kPressTimeout`) where a scroll
+  view round it could take the drag, so a fling through a list lights no row.
+- `RawTagInput`: each tag is one node for a screen reader. Before, a blank focusable node round each tag made
+  VoiceOver stop on nothing before every tag.
+- `RawButton` and `RawContextMenu`, merging what they hold (the default), now form one semantics node. Before, a
+  second node merged into it never took Flutter's hidden flag, so a row scrolled out of a list (a combobox's options,
+  a menu, a command palette) still read as on screen to anything that walks the whole semantics tree, such as
+  `find.semantics` or an accessibility check in a test. What Flutter sends to the platform was right and is the same.
+- `RawBottomSheetDragHandle`: a drag that starts on the handle moves the sheet from the first move. Before, the
+  sheet waited for the touch slop and then jumped about 20 points. A short press with a little movement is still a
+  press. On the web a screen reader hears the sheet's size ("50%") rather than a bare counter.
+- `RawContextMenu` on the web: a screen reader can open the menu (a "Show menu" button over the region, or the
+  region's own tap when `mergeSemantics` is true). A right click outside an open menu closes it without also opening
+  the browser's own menu.
+- `RawRangeSlider`: turning it off while a finger rests on a thumb no longer throws "setState() called during
+  build". Turned off, its thumbs resolve a `WidgetStateMouseCursor` as disabled, as `RawSlider`'s do. In a row
+  taller than a thumb, the thumbs sit centred on the track.
+- `RawCalendarDatePicker`: Tab reaches the month's arrows before the days, as in Material's date picker.
+- `RawWidgetsLocalizations.carouselSlideLabel` and `RawCarousel.slideLabel` now say plainly that the index counts
+  from 0: pass the index, not `index + 1`.
+- With a screen reader on, a list that changed while a dialog covered it could throw inside Flutter
+  (flutter/flutter#195316) when a button in a `RawTapTargetPadding` just past the list's end was built again. The
+  reader missed that frame's update: it read the open dialog as it was until something else changed. Each
+  `RawTapTargetPadding` now has Flutter work out its control's place again when it is built while a screen reader is
+  on; what the reader hears is the same, and nothing else is laid out again. Every release had this fault. The
+  work-round goes once the least Flutter has flutter/flutter#192724.
+
 ## 3.5.0
 
 New parts for a design system to build on: a checkbox group, a toolbar, a guided tour, a day and a time in one field

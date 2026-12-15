@@ -401,6 +401,33 @@ void main() {
     expect(field.focusNode.hasPrimaryFocus, isTrue, reason: 'back to typing');
   });
 
+  testWidgets('each tag is one node a screen reader stops on: it takes the '
+      'focus and says so, with no blank node round it', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(_page(const _Host(initial: ['one', 'two'])));
+    for (final value in ['one', 'two']) {
+      final tag = tester.getSemantics(find.text('tag $value'));
+      expect(
+        tag,
+        isSemantics(label: 'tag $value', isFocusable: true, isFocused: false),
+      );
+      expect(
+        tag.parent,
+        isNot(isSemantics(label: '', isFocusable: true)),
+        reason: 'no blank node round tag $value',
+      );
+    }
+    await tester.tap(find.byKey(_fieldKey));
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.pump();
+    expect(
+      tester.getSemantics(find.text('tag two')),
+      isSemantics(label: 'tag two', isFocusable: true, isFocused: true),
+    );
+    semantics.dispose();
+  });
+
   group('in a RawInputDecorator, the entry reads the field\'s words', () {
     // What a screen reader reads, node by node in its order: each node's
     // label, its hint, whether it is the text field or invalid, and its own

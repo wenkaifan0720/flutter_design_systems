@@ -6,6 +6,7 @@ import 'dart:io';
 import 'dart:ui' show CheckedState, Tristate;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:frosted_ui/frosted_ui.dart';
@@ -116,6 +117,12 @@ void main() {
       (tester) async {
         final handle = tester.ensureSemantics();
         await pumpGalleryPage(tester, page, 'opal', Brightness.light);
+        // A popover that takes the keys hides the page from a screen reader until it closes, and the popover page
+        // opens one as it arrives: read the page with it closed, as Escape leaves it.
+        if (page.id == 'popover') {
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await tester.pumpAndSettle();
+        }
         // The view's own tree, as the guidelines read it. The gallery runs at a pixel ratio of 1, so its rects are
         // the layout's.
         final root = tester

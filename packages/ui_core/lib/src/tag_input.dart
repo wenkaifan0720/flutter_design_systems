@@ -554,10 +554,14 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
 
   Widget _tag(BuildContext context, int index) {
     final value = widget.values[index];
+    final node = _tagNodes[index];
     return Focus(
       key: ValueKey<Object>(value),
-      focusNode: _tagNodes[index],
+      focusNode: node,
       skipTraversal: true,
+      // The tag's own node takes the focus: a screen reader stops once on
+      // each tag, never on a blank node round it.
+      includeSemantics: false,
       onFocusChange: (focused) => setState(
         () => _focusedTag = focused
             ? index
@@ -568,6 +572,14 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
       child: RawFieldWordsTag(
         child: Semantics(
           container: true,
+          focusable: node.canRequestFocus,
+          focused: _focusedTag == index,
+          // As Focus does for its own node (not on iOS: flutter/flutter#150030).
+          onFocus:
+              defaultTargetPlatform != TargetPlatform.iOS &&
+                  node.canRequestFocus
+              ? node.requestFocus
+              : null,
           customSemanticsActions: {
             CustomSemanticsAction(
               label:
