@@ -125,6 +125,47 @@ List<String> _words(WidgetTester tester) {
   return words.where((word) => word.isNotEmpty).toList();
 }
 
+// The words a dialog or a part prints, whole on a phone at 200 % text. A
+// dialog stands under the app's own text scale, not _show's. The month over a
+// calendar stays on one line and is cut at this size in English too.
+Future<void> _fitsPhone(
+  WidgetTester tester,
+  String language,
+  Widget home, {
+  required String word,
+  bool opens = false,
+}) async {
+  tester.view.devicePixelRatio = 2;
+  tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+  tester.platformDispatcher.textScaleFactorTestValue = 2;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearAllTestValues);
+  await tester.pumpWidget(
+    ExpressiveApp(
+      locale: Locale(language),
+      supportedLocales: RawWidgetsLocalizations.supportedLocales,
+      home: home,
+    ),
+  );
+  if (opens) await tester.tap(find.text('X'));
+  await tester.pumpAndSettle();
+  expect(tester.takeException(), isNull);
+  expect(find.text(word), findsOne);
+  final month = RawWidgetsLocalizations.forLocale(Locale(language))
+      .formatMonthYear(DateTime(2026, 9));
+  for (final text in tester.renderObjectList<RenderParagraph>(
+    find.byType(RichText),
+  )) {
+    final words = text.text.toPlainText();
+    if (words == month) continue;
+    expect(text.didExceedMaxLines, isFalse, reason: words);
+  }
+  if (opens) {
+    Navigator.of(tester.element(find.text(word))).pop();
+    await tester.pumpAndSettle();
+  }
+}
+
 void main() {
   testWidgets(
     'in German with the app\'s words for Expressive, nothing shows or '
@@ -172,6 +213,54 @@ void main() {
       semantics.dispose();
     },
   );
+
+  for (final language in ['de', 'ar', 'hi']) {
+    testWidgets('$language: the date and time pickers\' titles and an error\'s '
+        'key fit at 390 px and at 200 % text', (tester) async {
+      final words = RawWidgetsLocalizations.forLocale(Locale(language));
+      for (final (word, open) in <(String, void Function(BuildContext))>[
+        (
+          words.datePickerHelpText,
+          (context) => showExpressiveDatePicker(
+            context: context,
+            initialDate: DateTime(2026, 9, 16),
+            firstDate: DateTime(2026),
+            lastDate: DateTime(2027),
+          ),
+        ),
+        (
+          words.timePickerDialHelpText,
+          (context) =>
+              showExpressiveTimePicker(context: context, initialHour: 9),
+        ),
+      ]) {
+        await _fitsPhone(
+          tester,
+          language,
+          Builder(
+            builder: (context) => Center(
+              child: ExpressiveFilledButton(
+                onPressed: () => open(context),
+                child: const Text('X'),
+              ),
+            ),
+          ),
+          word: word,
+          opens: true,
+        );
+      }
+      await _fitsPhone(
+        tester,
+        language,
+        ListView(
+          children: [
+            ExpressiveErrorState(title: const Text('X'), onRetry: () {}),
+          ],
+        ),
+        word: words.retryButtonLabel,
+      );
+    });
+  }
 
   testWidgets("Expressive's own words that ui_core has: ui_core's in German, "
       "Expressive's in English, the app's when it gives them", (tester) async {
