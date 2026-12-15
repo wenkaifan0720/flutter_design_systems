@@ -88,7 +88,7 @@ void main() {
           String,
           String,
           Future<Object?> Function(BuildContext),
-          String Function(RawWidgetsLocalizations)?,
+          String Function(RawWidgetsLocalizations),
         )
       >[
         (
@@ -111,7 +111,7 @@ void main() {
             firstDate: DateTime(2026),
             lastDate: DateTime(2027),
           ),
-          null,
+          (w) => w.dateRangePickerHelpText,
         ),
       ]) {
     testWidgets('the $name picker is titled "$word" in English', (t) async {
@@ -123,7 +123,6 @@ void main() {
 
     testWidgets('in German the $name picker shows no English title, '
         "and ui_core's words where it has them", (t) async {
-      final semantics = t.ensureSemantics();
       await _pump(t, 'de', _opens(open));
       await t.tap(find.text('Open'));
       await t.pumpAndSettle();
@@ -131,18 +130,12 @@ void main() {
       final words = RawWidgetsLocalizations.of(
         t.element(find.byType(Fluent2Dialog)),
       );
-      if (shared != null) {
-        expect(find.text(shared(words)), findsOneWidget);
-        expect(
-          shared(words),
-          isNot(shared(const DefaultRawWidgetsLocalizations())),
-          reason: "ui_core's German word",
-        );
-      } else {
-        expect(words.dialogLabel, isNot('Dialog'), reason: "ui_core's German");
-        expect(find.bySemanticsLabel(words.dialogLabel), findsWidgets);
-      }
-      semantics.dispose();
+      expect(find.text(shared(words)), findsOneWidget);
+      expect(
+        shared(words),
+        isNot(shared(const DefaultRawWidgetsLocalizations())),
+        reason: "ui_core's German word",
+      );
     });
   }
 

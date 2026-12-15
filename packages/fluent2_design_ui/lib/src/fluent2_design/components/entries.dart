@@ -1261,8 +1261,8 @@ class _RangeDialogState extends State<_RangeDialog> {
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     return Fluent2Dialog(
-      // ui_core has no word for a range yet: in another language, with
-      // Fluent 2's English, no title, and the dialog is named by ui_core's
+      // In a language with neither the app's word nor ui_core's, no title
+      // rather than Fluent 2's English, and the dialog is named by ui_core's
       // word for one.
       title: Text(
         widget.title ??
