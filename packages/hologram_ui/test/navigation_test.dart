@@ -99,7 +99,8 @@ void main() {
         textScale: 2,
       );
       expect(tester.takeException(), isNull);
-      expect(find.bySemanticsLabel('Search'), findsOneWidget);
+      // Its name, and the glyph it draws as text.
+      expect(find.bySemanticsLabel('Search\n⌕'), findsOneWidget);
       final title = tester.renderObject<RenderParagraph>(
         find.text('Field guide to the birds of the north shore'),
       );
