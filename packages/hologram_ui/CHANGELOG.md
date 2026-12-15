@@ -5,6 +5,7 @@
 - `loadHologramFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
   `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
   rest load. Asks for ui_core ^3.7.0.
+- The weeks of two months side by side stand level when one of them has no key to turn by (the first and last months).
 
 ## 0.1.1
 

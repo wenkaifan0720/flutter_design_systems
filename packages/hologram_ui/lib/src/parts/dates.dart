@@ -291,19 +291,19 @@ class _CalendarView extends StatelessWidget {
               ),
               // Months side by side turn from their outer keys: a key that
               // does nothing there is left out, not shown off.
-              if (months == 1 || header.previous != null)
-                HologramIconButton(
-                  onPressed: header.previous,
-                  semanticLabel: words.previousMonthTooltip,
-                  icon: HologramTheme.glyph(context, RawGlyph.chevronStart),
-                ),
+              _MonthKey(
+                shown: months == 1 || header.previous != null,
+                onPressed: header.previous,
+                label: words.previousMonthTooltip,
+                glyph: RawGlyph.chevronStart,
+              ),
               if (months == 1) const SizedBox(width: 4),
-              if (months == 1 || header.next != null)
-                HologramIconButton(
-                  onPressed: header.next,
-                  semanticLabel: words.nextMonthTooltip,
-                  icon: HologramTheme.glyph(context, RawGlyph.chevronEnd),
-                ),
+              _MonthKey(
+                shown: months == 1 || header.next != null,
+                onPressed: header.next,
+                label: words.nextMonthTooltip,
+                glyph: RawGlyph.chevronEnd,
+              ),
             ],
           ),
         ),
@@ -338,6 +338,36 @@ class _CalendarView extends StatelessWidget {
           layers: layers,
         ),
       ),
+    );
+  }
+}
+
+/// A key that turns a calendar's month; not [shown], its height alone, so the
+/// weeks of months side by side stand level.
+class _MonthKey extends StatelessWidget {
+  const _MonthKey({
+    required this.shown,
+    required this.onPressed,
+    required this.label,
+    required this.glyph,
+  });
+
+  final bool shown;
+  final VoidCallback? onPressed;
+  final String label;
+  final RawGlyph glyph;
+
+  @override
+  Widget build(BuildContext context) {
+    final key = HologramIconButton(
+      onPressed: onPressed,
+      semanticLabel: label,
+      icon: HologramTheme.glyph(context, glyph),
+    );
+    if (shown) return key;
+    return Visibility.maintain(
+      visible: false,
+      child: Align(widthFactor: 0, heightFactor: 1, child: key),
     );
   }
 }
