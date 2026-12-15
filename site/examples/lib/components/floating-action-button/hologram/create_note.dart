@@ -24,13 +24,10 @@ class _CreateNoteState extends State<CreateNote> {
       PositionedDirectional(
         end: 16,
         bottom: 16,
-        child: HologramTooltip(
-          message: 'Create a note',
-          child: HologramFloatingButton(
-            icon: const Icon(LucideIcons.plus),
-            semanticLabel: 'Create a note',
-            onPressed: () => setState(() => notes++),
-          ),
+        child: HologramFloatingButton(
+          icon: const Icon(LucideIcons.plus),
+          semanticLabel: 'Create a note',
+          onPressed: () => setState(() => notes++),
         ),
       ),
     ],
