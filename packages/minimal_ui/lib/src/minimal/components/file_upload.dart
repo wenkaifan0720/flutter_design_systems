@@ -297,6 +297,13 @@ class _FileRow extends StatelessWidget {
   final MinimalUploadFile file;
   final ValueChanged<MinimalUploadFile>? onRemove;
 
+  // A file's size: 512 B, 820 KB, 2.4 MB; in another language in its units,
+  // digits and decimal sign (2,4 MB, 2,4 Mo).
+  static String _sizeIn(BuildContext context, int bytes) =>
+      (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
+      ? size(bytes)
+      : RawWidgetsLocalizations.of(context).formatFileSize(bytes, binary: true);
+
   static String size(int bytes) {
     if (bytes < 1024) return '$bytes B';
     if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
@@ -340,7 +347,10 @@ class _FileRow extends StatelessWidget {
               ),
               if (bytes != null) ...[
                 const SizedBox.square(dimension: MinimalSpacing.s8),
-                Text(size(bytes), style: t.mono.c(t.mutedForeground)),
+                Text(
+                  _sizeIn(context, bytes),
+                  style: t.mono.c(t.mutedForeground),
+                ),
               ],
               if (remove != null) ...[
                 const SizedBox.square(dimension: MinimalSpacing.s8),

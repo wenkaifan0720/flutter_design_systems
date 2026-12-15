@@ -381,8 +381,9 @@ class MinimalKbd extends StatelessWidget {
   /// key's colour and text style, and `iconColor` and `iconSize` a modifier's glyph.
   final MinimalStyle? style;
 
-  /// How a screen reader names [key]: the modifier symbols by their names
-  /// (`⌘` is `Command`), any other key as it prints.
+  /// How a screen reader names [key] in English: the modifier symbols by
+  /// their names (`⌘` is `Command`), any other key as it prints. Minimal's
+  /// parts say [MinimalLocalizations.keyName], in the app's language.
   static String spokenName(String key) => _modifiers[key]?.$2 ?? key;
 
   static const Map<String, (IconData, String)> _modifiers = {
@@ -404,7 +405,7 @@ class MinimalKbd extends StatelessWidget {
     );
     final edge = so.sideColor;
     return Semantics(
-      label: spokenName(keyLabel),
+      label: MinimalLocalizations.of(context).keyName(keyLabel),
       child: ExcludeSemantics(
         child: Container(
           constraints: so.boxConstraints(
@@ -473,8 +474,9 @@ class _Chord extends StatelessWidget {
   Widget build(BuildContext context) {
     final caps = keys.split(' ').where((k) => k.isNotEmpty).toList();
     return Semantics(
-      label: MinimalLocalizations.of(context)
-          .shortcut(caps.map(MinimalKbd.spokenName).join(' ')),
+      label: MinimalLocalizations.of(
+        context,
+      ).shortcut(caps.map(MinimalLocalizations.of(context).keyName).join(' ')),
       excludeSemantics: true,
       // A chord is a code: `⌘ K` reads left to right in every language.
       child: Row(

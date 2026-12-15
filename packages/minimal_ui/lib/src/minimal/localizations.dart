@@ -464,6 +464,21 @@ abstract class MinimalLocalizations {
   /// What a screen reader hears for a priority's glyph, [priority] its
   /// name: "High priority" ([priorityNone] is heard alone).
   String priorityNamed(String priority) => '$priority priority';
+
+  /// How a screen reader names a shortcut's [key]: the modifier symbols by
+  /// their names (`⌘` is "Command", `⇧` "Shift", `⌥` "Option", `⌃`
+  /// "Control"), any other key as it prints.
+  String keyName(String key) => switch (key) {
+    '⌘' => 'Command',
+    '⇧' => 'Shift',
+    '⌥' => 'Option',
+    '⌃' => 'Control',
+    _ => key,
+  };
+
+  /// What a screen reader hears for a property pill with no value, [label]
+  /// its name ("Due date, not set").
+  String notSet(String label) => '$label, not set';
 }
 
 /// Minimal's words: the [shared] ones from ui_core, Minimal's own in
@@ -768,8 +783,9 @@ class _MinimalWordsDelegate
 }
 
 /// Minimal's words outside English with no translation of the app's own:
-/// a page's and a step's place in the shared words' own form ("٦ من ١٢"),
-/// the rest as [MinimalLocalizationsEn] says them.
+/// a page's and a step's place in the shared words' own form ("٦ من ١٢") and
+/// a shortcut's modifier keys by the shared words' names, the rest as
+/// [MinimalLocalizationsEn] says them.
 class _MinimalLocalizationsShared extends MinimalLocalizationsEn {
   const _MinimalLocalizationsShared(super.shared);
 
@@ -778,6 +794,15 @@ class _MinimalLocalizationsShared extends MinimalLocalizationsEn {
 
   @override
   String stepOf(int step, int count) => shared.positionLabel(step, count);
+
+  @override
+  String keyName(String key) => switch (key) {
+    '⌘' => shared.keyboardKeyMetaMacOs,
+    '⇧' => shared.keyboardKeyShift,
+    '⌥' => shared.keyboardKeyOption,
+    '⌃' => shared.keyboardKeyControl,
+    _ => key,
+  };
 }
 
 /// What [MinimalLocalizations.delegate] loads: a mark that [MinimalLocalizations.of]

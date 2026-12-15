@@ -543,7 +543,7 @@ class MinimalPropertyPill extends StatelessWidget {
     final name = this.name;
     final announced = hasValue
         ? (name == null ? label : '$name, $label')
-        : '$label, not set';
+        : MinimalLocalizations.of(context).notSet(label);
     // Opening its menu, it is a menu button: Down opens it too.
     return minimalOpensOnDown(
       open: this.onPressed == null ? onPressed : null,

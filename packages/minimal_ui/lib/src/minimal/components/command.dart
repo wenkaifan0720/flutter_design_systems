@@ -511,7 +511,8 @@ class _ResultRow extends StatelessWidget {
     return Semantics(
       label: keys.isEmpty
           ? action.label
-          : '${action.label}, ${keys.map(MinimalKbd.spokenName).join(' ')}',
+          : '${action.label}, '
+                '${keys.map(MinimalLocalizations.of(context).keyName).join(' ')}',
       child: ExcludeSemantics(
         child: Opacity(
           opacity: action.enabled ? 1 : t.disabledOpacity,

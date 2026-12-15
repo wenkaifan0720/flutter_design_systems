@@ -3,6 +3,9 @@
 - Legends and initials printed in capitals follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and
   Greek capitals drop their accents. `MinimalAvatar.initialsOf` takes an optional `locale` for it. A screen reader hears
   the words as written. Asks for ui_core ^3.7.0.
+- `MinimalLocalizations.keyName` and `notSet`: a shortcut's modifier keys and a property pill with no value, read aloud
+  in the app's words. With none of the app's, another language hears ui_core's names for the keys, and a file row
+  writes its size in the language's units, digits and decimal sign.
 
 ## 5.2.0
 
