@@ -503,8 +503,8 @@ class BrutalStepProgress extends StatelessWidget {
     return layered.constrain(
       Semantics(
         container: true,
-        label:
-            'Step ${(currentStep + 1).clamp(1, steps.length)} of ${steps.length}',
+        label: BrutalLocalizations.of(context)
+            .stepOf((currentStep + 1).clamp(1, steps.length), steps.length),
         child: BrutalSurface(
           clipBehavior: Clip.antiAlias,
           decoration: layered.form(
@@ -611,13 +611,14 @@ class BrutalStepProgress extends StatelessWidget {
       name,
       style: _nameStyle(theme, layered, now).copyWith(color: ink),
     );
+    final words = BrutalLocalizations.of(context);
     return Semantics(
       label:
           '$name, ${done
-              ? 'done'
+              ? words.doneLabel
               : now
-              ? 'current'
-              : 'to come'}',
+              ? words.currentLabel
+              : words.toComeLabel}',
       excludeSemantics: true,
       child: ColoredBox(
         color: done ? c.foreground : c.foreground.withValues(alpha: 0),

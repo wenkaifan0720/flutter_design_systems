@@ -17,6 +17,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'feedback.dart';
 import 'lists.dart';
+import 'localizations.dart';
 import 'menu.dart';
 import 'shared/group_clip.dart';
 import 'shared/pointer_rule.dart';
@@ -2328,11 +2329,15 @@ class BrutalFormField extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Flexible(child: label),
-                      const Text(' (required)'),
+                      Text(' ${BrutalLocalizations.of(context).requiredLabel}'),
                     ],
                   ),
                   final label? => label,
-                  null => Text(required ? '$labelText (required)' : labelText!),
+                  null => Text(
+                    required
+                        ? '$labelText ${BrutalLocalizations.of(context).requiredLabel}'
+                        : labelText!,
+                  ),
                 },
                 enabled: enabled,
                 style: labelStyle,

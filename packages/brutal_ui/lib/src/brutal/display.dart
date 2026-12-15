@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'lists.dart';
+import 'localizations.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
@@ -936,7 +937,11 @@ class BrutalTimeline extends StatelessWidget {
                                 ),
                               ),
                             if (e.done)
-                              Semantics(label: 'done', child: const SizedBox()),
+                              Semantics(
+                                label: BrutalLocalizations.of(context)
+                                    .doneLabel,
+                                child: const SizedBox(),
+                              ),
                           ],
                         ),
                       ),
@@ -1134,7 +1139,7 @@ class BrutalAvatarGroup extends StatelessWidget {
     final count = shown.length + (more > 0 ? 1 : 0);
     final names = [for (final a in shown) a.name];
     final label = more > 0
-        ? '${names.join(', ')} and $more more'
+        ? BrutalLocalizations.of(context).andMore(names.join(', '), more)
         : names.join(', ');
     return Semantics(
       label: label,

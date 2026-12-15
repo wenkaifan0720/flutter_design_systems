@@ -22,6 +22,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'display.dart' show BrutalDisclosure;
 import 'options.dart' show BrutalFocusForm, BrutalFocusStyle;
+import 'localizations.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -1471,8 +1472,16 @@ class BrutalSparkline extends StatelessWidget {
       label: semanticLabel,
       value: values.isEmpty
           ? null
-          : 'from ${const RawChartValueFormat().format(values.first, RawWidgetsLocalizations.of(context))} '
-                'to ${const RawChartValueFormat().format(values.last, RawWidgetsLocalizations.of(context))}',
+          : BrutalLocalizations.of(context).rangeLabel(
+              const RawChartValueFormat().format(
+                values.first,
+                RawWidgetsLocalizations.of(context),
+              ),
+              const RawChartValueFormat().format(
+                values.last,
+                RawWidgetsLocalizations.of(context),
+              ),
+            ),
       excludeSemantics: true,
       // Its sizes hold it.
       child: layered.constrain(

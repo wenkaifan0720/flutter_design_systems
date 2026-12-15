@@ -3,6 +3,11 @@
 - Legends and initials printed in capitals follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and
   Greek capitals drop their accents. `BrutalThemeData.letters` and `BrutalAvatar.initialsOf` take an optional `locale`
   for it. A screen reader hears the words as written. Asks for ui_core ^3.7.0.
+- A busy button, a step progress, a timeline, a sparkline, an avatar group and a required field's mark take their words
+  from `BrutalLocalizations` (`busyLabel`, `stepOf`, `doneLabel`, `currentLabel`, `toComeLabel`, `rangeLabel`, `andMore`,
+  `requiredLabel`), so an app words them in its language. With no words of the app's, another language gets ui_core's
+  where it has them (Wird geladen, Schritt 2 von 4, 3 bis 9, erforderlich), and a file drop writes sizes in the
+  language's units (1,5 MB, 1,5 Mo).
 
 ## 5.2.0
 

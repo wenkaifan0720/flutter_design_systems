@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'feedback.dart' show BrutalSpinner;
+import 'localizations.dart';
 import 'menu.dart';
 import 'options.dart';
 import 'shared/state_rule.dart';
@@ -223,7 +224,7 @@ class BrutalButton extends StatelessWidget {
       onLongPress: busy ? null : onLongPress,
       focusNode: focusNode,
       autofocus: autofocus,
-      semanticValue: busy ? 'busy' : null,
+      semanticValue: busy ? BrutalLocalizations.of(context).busyLabel : null,
       builder: (context, states, _) {
         final layered = RawStyleOf(
           _buttonLayers(theme, _kind, isDestructiveAction, style),

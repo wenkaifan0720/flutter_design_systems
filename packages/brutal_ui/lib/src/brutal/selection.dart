@@ -905,8 +905,13 @@ class BrutalFileDrop extends StatelessWidget {
 
   static const String _dot = ' · ';
 
-  // A file's size in the reader's digits: "512 B", "48 KB", "1.4 MB".
-  static String _size(RawWidgetsLocalizations words, int bytes) {
+  // A file's size in the reader's digits: "512 B", "48 KB", "1.4 MB"; in
+  // another language in its units too (1,4 MB, 1,4 Mo).
+  static String _size(BuildContext context, int bytes) {
+    final words = RawWidgetsLocalizations.of(context);
+    if ((Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') != 'en') {
+      return words.formatFileSize(bytes, binary: true);
+    }
     if (bytes < 1024) return '${words.formatDecimal(bytes)} B';
     if (bytes < 1024 * 1024) {
       return '${words.formatDecimal((bytes / 1024).round())} KB';
@@ -1075,11 +1080,11 @@ class BrutalFileDrop extends StatelessWidget {
                         ),
                         Text(
                           file.progress == null
-                              ? _size(words, file.bytes)
+                              ? _size(context, file.bytes)
                               // How far, then how much: "42% · 1.4 MB".
                               : '${words.formatPercent(file.progress!)}'
                                     '${BrutalFileDrop._dot}'
-                                    '${_size(words, file.bytes)}',
+                                    '${_size(context, file.bytes)}',
                           style: t.secondary,
                         ),
                         if (file.progress != null) ...[
