@@ -98,6 +98,12 @@ class RawContextMenu extends StatefulWidget {
     this.mouseCursor,
   }) : assert(dampingRatio > 0 && stiffness > 0);
 
+  /// The semantics identifier of the web's "Show menu" button, the same in
+  /// every language: a test can find it by this, or tell it from the
+  /// region's own controls (it lies under them, the size of the region, so
+  /// a pointer reaches those and a screen reader reaches it in reading order).
+  static const readerButtonIdentifier = 'RawContextMenu.showMenu';
+
   /// The menu's rows: commands, submenus and dividers. Empty: no menu, no
   /// action for a screen reader, and the browser's own menu on the web.
   final List<RawMenuEntry> menuChildren;
@@ -523,6 +529,7 @@ class _RawContextMenuState extends State<RawContextMenu> {
           Positioned.fill(
             child: Semantics(
               container: true,
+              identifier: RawContextMenu.readerButtonIdentifier,
               button: true,
               label: words.showMenuTooltip,
               onTap: _fromReader,

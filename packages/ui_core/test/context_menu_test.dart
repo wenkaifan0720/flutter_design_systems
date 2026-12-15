@@ -541,6 +541,10 @@ void main() {
         tester.getSemantics(button),
         isSemantics(isButton: true, hasTapAction: true),
       );
+      expect(
+        tester.getSemantics(button).getSemanticsData().identifier,
+        RawContextMenu.readerButtonIdentifier,
+      );
       expect(tester.getRect(button), tester.getRect(find.byKey(_regionKey)));
       tester.semantics.tap(find.semantics.byLabel('Show menu'));
       await tester.pumpAndSettle();
