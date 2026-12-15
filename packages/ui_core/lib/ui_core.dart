@@ -92,5 +92,6 @@ export 'src/tooltip.dart';
 export 'src/tour.dart';
 export 'src/tree.dart';
 export 'src/typeface.dart';
+export 'src/upper_case.dart';
 export 'src/value_handle.dart';
 export 'src/wheel_picker.dart';

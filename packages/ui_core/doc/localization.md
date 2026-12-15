@@ -36,7 +36,10 @@ menu's and a scrim's names and the weekdays' narrow names (`formatNarrowWeekday`
 2026") is `formatMediumDate`. `RawWidgetsLocalizations` also says the day a week starts on (`firstDayOfWeek`), which a
 calendar follows unless told otherwise.
 
-For number and chart labels, use `formatDecimal`, `parseDecimal` and `formatPercent`. Date and time controls use the locale’s calendar order, digits, separators and first day of the week.
+For number and chart labels, use `formatDecimal`, `parseDecimal` and `formatPercent`. For words in capitals (a legend, an
+overline), use `upperCaseFor(words, Localizations.maybeLocaleOf(context))` rather than `toUpperCase()`: Turkish,
+Azerbaijani and Greek capitals follow their language. Give a screen reader the words as written. Date and time controls use the
+locale’s calendar order, digits, separators and first day of the week.
 
 Dates follow the app's locale as `MaterialLocalizations`' do. English writes the month first, as American English
 does ("Nov 9, 2026", a date field's M/d/y), with or without the delegate. The English of a region Material speaks

@@ -372,6 +372,11 @@ return PopScope<Object?>(
   its `formatHour` and `formatMinute` (the `RawTimeFormatting`
   extension). Never `n.toString().padLeft(2, '0')`, which stays ASCII in
   every language.
+- **Capitals.** Words printed in capitals (a legend, an overline) are
+  `upperCaseFor(words, Localizations.maybeLocaleOf(context))` (ui_core
+  3.7), and a screen reader gets the words as written
+  (`semanticsLabel`). Never `toUpperCase()`, which drops the dot from a
+  Turkish `i` and keeps Greek accents.
 - **Toasts.** Shown with the toaster the app's builder holds; a pane's
   toasts go to a `RawToaster` round the pane, centred on it. Each part
   along the bottom toasts must not cover (a page's foot with its Save, a

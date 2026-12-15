@@ -1,3 +1,11 @@
+## 3.7.0
+
+### Added
+
+- `upperCaseFor(text, locale)`: words in capitals, right for the language. Turkish and Azerbaijani `i` keeps its dot
+  (`İ`), and Greek capitals drop their accents and keep a diaeresis (`Κράτηση` is `ΚΡΑΤΗΣΗ`); anything else is as
+  `toUpperCase()` gives it. Design systems print their legends in capitals with it.
+
 ## 3.6.0
 
 Fixes from building design systems on 3.5, with the two small additions they need. Nothing breaks.
