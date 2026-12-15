@@ -533,6 +533,17 @@ class _FallbackLocalizations extends NeumorphicLocalizationsEn {
   @override
   String get chooseTime =>
       english ? super.chooseTime : design.timePickerDialHelpText;
+  @override
+  List<String> get months => english
+      ? super.months
+      : [
+          for (var month = 1; month <= 12; month++)
+            design.formatMonth(DateTime(2000, month)),
+        ];
+  @override
+  List<String> get weekdaysShort => english
+      ? super.weekdaysShort
+      : [for (var day = 1; day <= 7; day++) design.formatShortWeekday(day)];
   // The dates and numbers in the reader's language, ui_core's in force.
   @override
   RawWidgetsLocalizations get _shared => design;

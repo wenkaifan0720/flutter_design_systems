@@ -1,3 +1,8 @@
+## 5.2.1
+
+- A date picker's and a day strip's weekday heads follow the app's language where `NeumorphicLocalizations` has no words
+  of the app's, as the calendar's do ("Mo Di Mi"); they were English. Asks for ui_core ^3.7.0.
+
 ## 5.2.0
 
 - New `NeumorphicAccordion<T>`: disclosures as one set, several open at once or one at a time (`multiple: false`). Up
