@@ -21,7 +21,8 @@ missing pages included; `--port` picks another port.
 The looks' versions are the ones in `examples/pubspec.yaml` and `study/*/pubspec.yaml`. To see a change to a package
 before it is released, point the site at it in a `site/pubspec_overrides.yaml` of your own (git ignores it), for
 example `dependency_overrides: {minimal_ui: {path: ../packages/minimal_ui}}`, with every look it needs on the same
-`ui_core`.
+`ui_core`. `bash site/tool/build.sh --unreleased` does it for every package while any has a version pub.dev doesn't,
+and says which it built on: check a release's previews on that build, before it is published.
 
 ## What is where
 

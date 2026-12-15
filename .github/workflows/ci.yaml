@@ -241,7 +241,8 @@ jobs:
     # rest and, for a part that opens, opened: an example taller than its frame is cut at the foot. Each page is
     # checked at its tightest width (the shortest frame, then the narrowest); all four widths are checked by hand
     # before the site is deployed. On the same build, no page and no preview in it logs an error
-    # (site/tool/preview_errors_test.mjs).
+    # (site/tool/preview_errors_test.mjs). The site is built on the packages in this commit while any of them has a
+    # version pub.dev doesn't (a release on its way), and otherwise on the released ones, as it is deployed.
     name: Docs previews fit their frames and log no errors
     needs: changes
     if: needs.changes.outputs.site == 'true'
@@ -255,7 +256,7 @@ jobs:
           channel: stable
           cache: true
       - name: Build the site
-        run: bash site/tool/build.sh
+        run: bash site/tool/build.sh --unreleased
       - name: Install the browser
         run: |
           npm --prefix site/tool install --no-audit --no-fund
