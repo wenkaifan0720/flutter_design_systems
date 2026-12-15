@@ -691,14 +691,19 @@ class LacquerTooltip extends StatelessWidget {
         child: _LacquerTipGuard(
           builder: (context, hidden) => RawTooltip(
             semanticsTooltip: message,
-            hoverDelay: const Duration(milliseconds: 500),
+            // While the key's surface is open or a press is down, no hover
+            // brings the tip and one already up goes at once: an open tip,
+            // even an unseen one, takes the Escape meant for the surface.
+            hoverDelay: hidden ? _tipNever : const Duration(milliseconds: 500),
             dismissDelay: const Duration(milliseconds: 80),
             // The tip arrives and goes on a spring of its own (_TipPresence):
             // the tooltip's animation says only whether it shows, and keeps the
             // tip up while the spring takes it away.
-            animationStyle: const AnimationStyle(
+            animationStyle: AnimationStyle(
               duration: Duration.zero,
-              reverseDuration: Duration(milliseconds: 300),
+              reverseDuration: hidden
+                  ? Duration.zero
+                  : const Duration(milliseconds: 300),
             ),
             positionDelegate: positionDelegate,
             tooltipBuilder: (context, shown) => hidden
@@ -745,6 +750,9 @@ class LacquerTooltip extends StatelessWidget {
       );
   }
 }
+
+// A hover delay no pointer waits out.
+const Duration _tipNever = Duration(days: 1);
 
 // Whether the surface a menu's or a popover's key opened is open, for a
 // tooltip round the key: its tip stays hidden while it is.

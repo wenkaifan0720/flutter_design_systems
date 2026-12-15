@@ -121,6 +121,47 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(_tip), findsOneWidget, reason: 'closed, it comes back');
     });
+
+    testWidgets('Escape at once closes the $surface a key just opened', (
+      tester,
+    ) async {
+      await pumpLacquer(
+        tester,
+        Align(
+          alignment: Alignment.topCenter,
+          child: surface == 'menu'
+              ? LacquerMenu(
+                  items: [
+                    LacquerMenuItem(
+                      label: const Text('Delete'),
+                      onPressed: () {},
+                    ),
+                  ],
+                  builder: (context, toggle, open) => _keyWithTip(toggle),
+                )
+              : LacquerPopover(
+                  builder: (context, toggle, open) => _keyWithTip(toggle),
+                  content: (context, close) => const Text('Delete'),
+                ),
+        ),
+        width: 1440,
+        height: 900,
+      );
+      // The key reached from the keyboard: its tip shows.
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pumpAndSettle();
+      expect(find.text(_tip), findsOneWidget);
+      // Enter opens the surface, and Escape follows before the tip has had
+      // time to fade.
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text('Delete'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text('Delete'), findsNothing);
+    });
   }
 
   testWidgets('the palette lights one row, the keys\'; the pointer\'s row '
