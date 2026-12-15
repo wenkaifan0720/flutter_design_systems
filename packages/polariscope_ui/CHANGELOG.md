@@ -1,3 +1,9 @@
+## 0.1.1
+
+- A section header's and a command palette group's words and an avatar's initials, printed in capitals, follow the app's
+  language: a Turkish or Azerbaijani i keeps its dot (İ), and Greek capitals drop their accents. A screen reader hears
+  the words as written. Asks for ui_core ^3.7.0.
+
 ## 0.1.0
 
 - First release: Polariscope, controls moulded in clear plastic and seen between polarisers, the stress in

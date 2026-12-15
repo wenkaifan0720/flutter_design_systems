@@ -47,7 +47,8 @@ class PolariscopeSectionHeader extends StatelessWidget {
             child: Semantics(
               header: true,
               child: ReliefText(
-                text.toUpperCase(),
+                upperCaseFor(text, Localizations.maybeLocaleOf(context)),
+                semanticsLabel: text,
                 style: theme.textTheme.caption.copyWith(
                   color: c.inkSoft,
                   letterSpacing: 1.2,
@@ -532,7 +533,11 @@ class PolariscopeAvatar extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: ReliefText(
-                letters.characters.take(3).toString().toUpperCase(),
+                // Each letter on its own: initials are not a word.
+                [
+                  for (final letter in letters.characters.take(3))
+                    upperCaseFor(letter, Localizations.maybeLocaleOf(context)),
+                ].join(),
                 style: theme.textTheme.label.copyWith(
                   color: c.ink,
                   fontSize: size * 0.38,

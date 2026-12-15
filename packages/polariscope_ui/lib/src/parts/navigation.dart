@@ -1299,7 +1299,8 @@ class PolariscopeCommandPalette extends StatelessWidget {
             groupBuilder: (context, group) => Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(10, 12, 10, 4),
               child: ReliefText(
-                group.toUpperCase(),
+                upperCaseFor(group, Localizations.maybeLocaleOf(context)),
+                semanticsLabel: group,
                 style: theme.textTheme.caption.copyWith(
                   color: c.inkSoft,
                   letterSpacing: 0.8,

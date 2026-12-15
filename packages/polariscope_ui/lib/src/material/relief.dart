@@ -127,6 +127,7 @@ class ReliefText extends StatelessWidget {
     this.overflow,
     this.softWrap,
     this.strutStyle,
+    this.semanticsLabel,
   });
 
   /// The text.
@@ -150,6 +151,9 @@ class ReliefText extends StatelessWidget {
   /// Its lines' strut.
   final StrutStyle? strutStyle;
 
+  /// What a screen reader hears in place of [data], as [Text.semanticsLabel].
+  final String? semanticsLabel;
+
   @override
   Widget build(BuildContext context) {
     final ground = Relief.maybeOf(context);
@@ -162,6 +166,7 @@ class ReliefText extends StatelessWidget {
       maxLines: maxLines,
       overflow: overflow,
       softWrap: softWrap,
+      semanticsLabel: semanticsLabel,
     );
     if (ground == null) return fill;
     var s = base.style.merge(style);
