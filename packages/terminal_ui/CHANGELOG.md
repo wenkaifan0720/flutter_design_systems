@@ -5,6 +5,7 @@
 - `termLoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
   `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
   rest load.
+- `TermTag`: a screen reader says its words once, not twice.
 
 ## 5.2.0
 

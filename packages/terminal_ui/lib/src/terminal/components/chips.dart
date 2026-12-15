@@ -117,7 +117,14 @@ class TermTag extends StatelessWidget {
           : SizedBox(height: grid.lineHeight, child: body),
     );
     if (onDeleted == null) {
-      return Semantics(container: true, label: termTextOf(label), child: tag);
+      final name = termTextOf(label);
+      return Semantics(
+        container: true,
+        label: name,
+        // The name in place of the words drawn, not beside them.
+        excludeSemantics: name != null,
+        child: tag,
+      );
     }
     // The × is the tag's last two cells; what a tap reaches is the floor
     // (a pointer's line, a finger's two), grown past the tag's end and above
