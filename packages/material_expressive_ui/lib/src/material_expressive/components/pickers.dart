@@ -94,16 +94,16 @@ String _headlineDay(BuildContext context, DateTime d) {
 String _inputText(DateTime d) =>
     '${_two(d.month)}/${_two(d.day)}/${d.year.toString().padLeft(4, '0')}';
 
-/// [d] as a docked field prints it: the look's medium date with the year
-/// (the look's own English date: 3 Oct 2026), which reads as one day to every
-/// reader, where the app's language writes a short date as English does
-/// (month, day, year, in Western digits), else that language's short date
+/// [d] as a docked field prints it: in English, the look's medium date with
+/// the year (the look's own English date: 3 Oct 2026), which reads as one
+/// day to every reader; in another language, that language's short date
 /// ([RawWidgetsLocalizations.dateFieldPattern]) in its digits, as Material's
 /// date field prints `formatCompactDate`. The year is the bare figure,
 /// ungrouped: Japanese's 2026/9/18, not the year said on its own (2026年).
 String _fieldDate(BuildContext context, DateTime d) {
   final words = RawWidgetsLocalizations.of(context);
-  if (words.dateFieldPattern ==
+  if ((Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en' &&
+      words.dateFieldPattern ==
           const DefaultRawWidgetsLocalizations().dateFieldPattern &&
       words.formatDecimal(0) == '0') {
     return ExpressiveDisplayFormat.date(d);
@@ -1619,11 +1619,9 @@ class _WeekDays extends StatelessWidget {
                             DateTime.daysPerWeek,
                   );
                   // The letter in the app's words; the name read aloud is
-                  // Expressive's (the shared strings name a weekday only short).
-                  final name = ExpressiveDisplayFormat.weekday(
-                    day,
-                    short: false,
-                  );
+                  // Expressive's, or in another language the app's short one.
+                  final name = ExpressiveLocalizations.of(context)
+                      .weekdayName(day.weekday);
                   final letter = _weekdayLetter(context, day.weekday);
                   return Expanded(
                     child: Semantics(

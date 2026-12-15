@@ -2,6 +2,11 @@
 
 - An avatar's initials follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and Greek capitals drop
   their accents. `ExpressiveAvatar.initialsOf` takes an optional `locale` for it. Asks for ui_core ^3.7.0.
+- `ExpressiveLocalizations` carries the words Expressive's parts still said in English: a calendar's weekday heads
+  (`weekdayName`), a chart's band and paired series (`chartBand`, `chartSeries`, `chartSeriesEmpty`) and an amount
+  that was another (`amountWas`). With none of the app's, another language hears its short weekday names and a band's
+  range in ui_core's words. A docked date field in a language other than English prints that language's short date
+  even where it is written as English's (Filipino), not the English month.
 
 ## 5.2.0
 

@@ -142,6 +142,11 @@ class ExpressiveLocalizations {
     this.selectPage = 'Select every row on this page',
     this.selectRow = 'Select row',
     this.colorHex = 'Hex',
+    this.weekdayName = _weekdayName,
+    this.chartBand = _chartBand,
+    this.chartSeries = _chartSeries,
+    this.chartSeriesEmpty = _chartSeriesEmpty,
+    this.amountWas = _amountWas,
   }) : _shared = const DefaultRawWidgetsLocalizations(),
        _time = null,
        _material = null;
@@ -291,7 +296,20 @@ class ExpressiveLocalizations {
        removeFile = own.removeFile,
        selectPage = own.selectPage,
        selectRow = own.selectRow,
-       colorHex = own.colorHex;
+       colorHex = own.colorHex,
+       weekdayName = material == null || material.english
+           ? own.weekdayName
+           : material.words.formatShortWeekday,
+       chartBand = material == null
+           ? own.chartBand
+           : ((band, low, high) => _MaterialWords.say(
+               material,
+               (l) => '$band: ${l.chartRangeLabel(low, high)}',
+               own.chartBand(band, low, high),
+             )),
+       chartSeries = own.chartSeries,
+       chartSeriesEmpty = own.chartSeriesEmpty,
+       amountWas = own.amountWas;
 
   /// The defaults.
   static const ExpressiveLocalizations english = ExpressiveLocalizations();
@@ -361,7 +379,13 @@ class ExpressiveLocalizations {
       own,
       shared,
       time,
-      material == null ? null : _MaterialWords(material),
+      material == null
+          ? null
+          : _MaterialWords(
+              material,
+              english:
+                  Localizations.maybeLocaleOf(context)?.languageCode == 'en',
+            ),
     );
   }
 
@@ -743,6 +767,32 @@ class ExpressiveLocalizations {
 
   /// The colour picker's hex field.
   final String colorHex;
+
+  // Dates, charts and amounts read aloud.
+
+  /// A calendar's weekday head read aloud, for its `weekday`
+  /// ([DateTime.monday] is 1) (English: Monday). Over [english] in another
+  /// language, the app's short name for it
+  /// ([RawWidgetsLocalizations.formatShortWeekday]).
+  final String Function(int weekday) weekdayName;
+
+  /// A chart's band from `low` to `high`, both written already (English:
+  /// Goal: 40 to 60). Over [english] in another language, the band's name
+  /// with [RawWidgetsLocalizations.chartRangeLabel].
+  final String Function(String band, String low, String high) chartBand;
+
+  /// One of a paired chart's two series: its `count` points from `low` to
+  /// `high`, both written already (English: Sleep: 7 points, 5 to 9).
+  final String Function(String series, int count, String low, String high)
+  chartSeries;
+
+  /// One of a paired chart's two series that has no points (English: Sleep:
+  /// no points).
+  final String Function(String series) chartSeriesEmpty;
+
+  /// An amount that was another, both written already (English: $12.00, was
+  /// $15.00).
+  final String Function(String amount, String was) amountWas;
 }
 
 String _goToPage(int page) => 'Go to page $page';
@@ -764,6 +814,21 @@ String _goToYear(int year) => 'Go to $year';
 String _hours(int n) => n == 1 ? '1 hour' : '$n hours';
 String _oClock(int n) => "$n o'clock";
 String _minutes(int n) => n == 1 ? '1 minute' : '$n minutes';
+String _weekdayName(int weekday) => const <String>[
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+][weekday - 1];
+String _chartBand(String band, String low, String high) =>
+    '$band: $low to $high';
+String _chartSeries(String series, int count, String low, String high) =>
+    '$series: $count points, $low to $high';
+String _chartSeriesEmpty(String series) => '$series: no points';
+String _amountWas(String amount, String was) => '$amount, was $was';
 
 /// Gives its subtree [strings] in place of the ones above it (a host's
 /// translation, or a product's own wording).
@@ -813,9 +878,13 @@ class _ExpressiveLocalizationsDelegate
 /// The app's words for what Material's pickers say (ui_core's, under
 /// Material's names), read where the look's pickers say the same.
 class _MaterialWords {
-  const _MaterialWords(this.words);
+  const _MaterialWords(this.words, {required this.english});
 
   final RawWidgetsLocalizations words;
+
+  /// Whether the app's language is English, where the look's own words stand
+  /// even where they differ from ui_core's (a weekday read whole, not short).
+  final bool english;
 
   /// [material]'s [word] where it says other than ui_core's English, else
   /// [own]: the look's word in the app's language, where Material's pickers

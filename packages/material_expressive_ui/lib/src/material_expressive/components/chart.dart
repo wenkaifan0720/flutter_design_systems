@@ -1132,29 +1132,36 @@ class ExpressiveChart extends StatelessWidget {
       ? <List<ExpressiveChartPoint>>[first!.points, second!.points]
       : <List<ExpressiveChartPoint>>[points];
 
-  String _semantics(String Function(double value) say, {bool own = true}) {
+  String _semantics(
+    ExpressiveLocalizations words,
+    String Function(double value) say, {
+    bool own = true,
+  }) {
     if (semanticLabel case final label? when own) return label;
     if (kind != ExpressiveChartType.paired) {
       return <String>[
         points.map((p) => '${p.label} ${say(p.value)}').join(', '),
         if (band case final band?)
-          '${band.label}: ${say(band.low)} to ${say(band.high)}',
+          words.chartBand(band.label, say(band.low), say(band.high)),
         if (target case final target?) '${target.label}: ${say(target.value)}',
       ].join('; ');
     }
     String describe(ExpressiveChartSeries series) {
       final values = series.points.map((p) => p.value);
-      if (values.isEmpty) return '${series.label}: no points';
-      return '${series.label}: ${values.length} points, '
-          '${say(values.reduce(math.min))} to '
-          '${say(values.reduce(math.max))}';
+      if (values.isEmpty) return words.chartSeriesEmpty(series.label);
+      return words.chartSeries(
+        series.label,
+        values.length,
+        say(values.reduce(math.min)),
+        say(values.reduce(math.max)),
+      );
     }
 
     return <String>[
       describe(first!),
       describe(second!),
       if (band case final band?)
-        '${band.label}: ${say(band.low)} to ${say(band.high)}',
+        words.chartBand(band.label, say(band.low), say(band.high)),
       ?emptyLabel,
     ].join('; ');
   }
@@ -1287,7 +1294,11 @@ class ExpressiveChart extends StatelessWidget {
         ),
       );
     } else {
-      final summary = _semantics(say, own: false);
+      final summary = _semantics(
+        ExpressiveLocalizations.of(context),
+        say,
+        own: false,
+      );
       String words(int s, int i) {
         final point = series[s][i];
         final value = '${point.label} · ${say(point.value)}';

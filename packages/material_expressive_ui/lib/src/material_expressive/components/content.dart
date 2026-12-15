@@ -846,7 +846,11 @@ class ExpressiveAmount extends StatelessWidget {
     final was = this.was;
     return Semantics(
       container: true,
-      label: semanticLabel ?? (was == null ? text : '$text, was $was'),
+      label:
+          semanticLabel ??
+          (was == null
+              ? text
+              : ExpressiveLocalizations.of(context).amountWas(text, was)),
       child: ExcludeSemantics(
         child: Wrap(
           crossAxisAlignment: WrapCrossAlignment.end,
