@@ -126,7 +126,11 @@ class ApplianceMessageBubble extends StatelessWidget {
                   padding: const EdgeInsets.only(
                     bottom: ApplianceSpacing.tight,
                   ),
-                  child: Text(sender!.toUpperCase(), style: type.legend),
+                  child: Text(
+                    upperCaseFor(sender!, Localizations.maybeLocaleOf(context)),
+                    semanticsLabel: sender,
+                    style: type.legend,
+                  ),
                 ),
               Align(
                 alignment: d.alignment,

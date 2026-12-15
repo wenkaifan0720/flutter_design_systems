@@ -28,9 +28,11 @@ Widget _picture(ImageProvider image, Widget fallback) => Image(
 );
 
 /// A name's initials, at most two.
-String _initials(String name) {
+String _initials(String name, Locale? locale) {
   final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
-  final letters = [for (final w in words) w.characters.first.toUpperCase()];
+  final letters = [
+    for (final w in words) upperCaseFor(w.characters.first, locale),
+  ];
   if (letters.isEmpty) return '';
   if (letters.length == 1) return letters.first;
   return '${letters.first}${letters.last}';
@@ -85,7 +87,7 @@ class ApplianceAvatar extends StatelessWidget {
     final direction = Directionality.of(context);
     final letters = Center(
       child: Text(
-        _initials(name),
+        _initials(name, Localizations.maybeLocaleOf(context)),
         textScaler: TextScaler.noScaling,
         style: layered.text(
           theme.textTheme.label.copyWith(
@@ -406,7 +408,8 @@ class ApplianceTag extends StatelessWidget {
                   label,
                   layered.text(theme.textTheme.legend.copyWith(color: ink)),
                   (words, style) => Text(
-                    words.toUpperCase(),
+                    upperCaseFor(words, Localizations.maybeLocaleOf(context)),
+                    semanticsLabel: words,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: style,
@@ -679,7 +682,11 @@ class ApplianceDescriptionList extends StatelessWidget {
                       SizedBox(
                         width: wide ? 180 : null,
                         child: Text(
-                          term.toUpperCase(),
+                          upperCaseFor(
+                            term,
+                            Localizations.maybeLocaleOf(context),
+                          ),
+                          semanticsLabel: term,
                           style: t.legend.copyWith(color: c.textMuted),
                         ),
                       ),

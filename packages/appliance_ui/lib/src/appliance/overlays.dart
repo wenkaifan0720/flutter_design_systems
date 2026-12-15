@@ -856,7 +856,10 @@ class _Toast extends StatelessWidget {
                             label: t.actionLabel!,
                             onPressed: details.runAction!,
                             child: (ink) => Text(
-                              t.actionLabel!.toUpperCase(),
+                              upperCaseFor(
+                                t.actionLabel!,
+                                Localizations.maybeLocaleOf(context),
+                              ),
                               style: theme.textTheme.legend.copyWith(
                                 color: action,
                                 fontWeight: FontWeight.w600,

@@ -1033,7 +1033,10 @@ Widget _sideFrame(
                     label: legend,
                     excludeSemantics: true,
                     child: Text(
-                      legend.toUpperCase(),
+                      upperCaseFor(
+                        legend,
+                        Localizations.maybeLocaleOf(context),
+                      ),
                       style: theme.textTheme.legend,
                     ),
                   ),

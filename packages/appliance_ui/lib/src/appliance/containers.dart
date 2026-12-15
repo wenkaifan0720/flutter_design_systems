@@ -404,7 +404,8 @@ Widget _heading(BuildContext context, Widget label, {bool numeric = false}) {
     label,
     theme.textTheme.legend.copyWith(color: theme.colors.textMuted),
     (words, style) => Text(
-      words.toUpperCase(),
+      upperCaseFor(words, Localizations.maybeLocaleOf(context)),
+      semanticsLabel: words,
       textAlign: numeric ? TextAlign.end : TextAlign.start,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,

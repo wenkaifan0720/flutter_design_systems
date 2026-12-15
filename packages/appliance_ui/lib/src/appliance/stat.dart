@@ -130,7 +130,11 @@ class ApplianceStat extends StatelessWidget {
                     child: icon,
                   ),
                 Expanded(
-                  child: Text(d.label.toUpperCase(), style: type.legend),
+                  child: Text(
+                    upperCaseFor(d.label, Localizations.maybeLocaleOf(context)),
+                    semanticsLabel: d.label,
+                    style: type.legend,
+                  ),
                 ),
               ],
             ),

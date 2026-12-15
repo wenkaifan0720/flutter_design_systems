@@ -997,7 +997,8 @@ class ApplianceCommandPalette extends StatelessWidget {
           bottom: ApplianceSpacing.tight,
         ),
         child: Text(
-          group.toUpperCase(),
+          upperCaseFor(group, Localizations.maybeLocaleOf(context)),
+          semanticsLabel: group,
           style: theme.textTheme.legend.copyWith(color: c.textMuted),
         ),
       ),
@@ -1134,7 +1135,8 @@ Future<void> showApplianceCommandPalette({
             bottom: ApplianceSpacing.tight,
           ),
           child: Text(
-            group.toUpperCase(),
+            upperCaseFor(group, Localizations.maybeLocaleOf(context)),
+            semanticsLabel: group,
             style: theme.textTheme.legend.copyWith(
               color: theme.colors.textMuted,
             ),

@@ -188,7 +188,7 @@ class ApplianceSectionHeader extends StatelessWidget {
           theme.textTheme.legend.copyWith(color: layered.foregroundColor),
         ),
         (words, style) => Text(
-          words.toUpperCase(),
+          upperCaseFor(words, Localizations.maybeLocaleOf(context)),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: style,
