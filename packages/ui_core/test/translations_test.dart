@@ -161,6 +161,11 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
   'tourStepLabel': (l) => l.tourStepLabel(2, 5),
   'tourNextButtonLabel': (l) => l.tourNextButtonLabel,
   'tourSkipButtonLabel': (l) => l.tourSkipButtonLabel,
+  'fileSizeBytes': (l) => l.formatFileSize(2),
+  'fileSizeKilobytes': (l) => l.formatFileSize(2000),
+  'fileSizeMegabytes': (l) => l.formatFileSize(2000000),
+  'fileSizeGigabytes': (l) => l.formatFileSize(2000000000),
+  'fileSizeTerabytes': (l) => l.formatFileSize(2000000000000),
   'listSeparator': (l) => l.listSeparator,
 };
 
@@ -208,6 +213,7 @@ const _filled = {
   'y': '4',
   'change': '12%',
   'step': 2,
+  'size': 2,
 };
 final Map<String, String Function(RawWidgetsLocalizations l, int n)> _counted =
     {
@@ -627,6 +633,12 @@ void main() {
         // Key caps' names stay in Latin letters, as Material's own
         // translations keep them (Alt, Ctrl, Shift).
         if (key.startsWith('keyboardKey')) continue;
+        // Hebrew, Persian and Urdu write kB, MB, GB and TB in Latin letters,
+        // as Unicode CLDR has them; Urdu its byte too.
+        if (key.startsWith('fileSize') &&
+            !(key == 'fileSizeBytes' && language != 'ur')) {
+          continue;
+        }
         final text = value(l).replaceAll('Milk', '');
         expect(text.runes.any(_rtl), isTrue, reason: '$language $key: $text');
       }

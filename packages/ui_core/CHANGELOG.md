@@ -5,6 +5,11 @@
 - `upperCaseFor(text, locale)`: words in capitals, right for the language. Turkish and Azerbaijani `i` keeps its dot
   (`İ`), and Greek capitals drop their accents and keep a diaeresis (`Κράτηση` is `ΚΡΑΤΗΣΗ`); anything else is as
   `toUpperCase()` gives it. Design systems print their legends in capitals with it.
+- `formatFileSize(bytes)`: a file's size in the app's language, with its units, digits, decimal sign and space
+  (`1.5 MB`, German's `1,5 MB`, French's `1,5 Mo`, Arabic's `١٫٥ م.ب`), from Unicode CLDR for the 30 languages. A
+  kilobyte is 1000 bytes, or 1024 with `binary: true`. It reads from any `RawWidgetsLocalizations`
+  (`RawFileSizeFormatting`); an app's own words that don't extend `DefaultRawWidgetsLocalizations` keep compiling and
+  get English units with their own digits.
 
 ## 3.6.0
 

@@ -945,6 +945,8 @@ final Map<String, DocExample> _examples = {
       Text(RawWidgetsLocalizations.of(context).datePickerHelpText),
   'RawPartWords': (context) =>
       Text(RawWidgetsLocalizations.of(context).tourStepLabel(2, 5)),
+  'RawFileSizeFormatting': (context) =>
+      Text(RawWidgetsLocalizations.of(context).formatFileSize(1572864)),
   'RawGauge': (context) => RawGauge(
     value: 72,
     max: 120,

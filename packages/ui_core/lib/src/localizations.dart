@@ -1321,6 +1321,22 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   /// A guided tour's button that ends it early: Skip.
   String get tourSkipButtonLabel => 'Skip';
 
+  /// [bytes] as a file's size: 512 B, 240 kB, 1.5 MB, in the reader's units,
+  /// digits, decimal sign and space (German's 1,5 MB, French's 1,5 Mo,
+  /// Arabic's ١٫٥ م.ب). A kilobyte is 1000 bytes, as phones and desktops count
+  /// a file's size, or 1024 when [binary]. Below 10 the size keeps one decimal
+  /// (1.5 MB); from 10 it is whole (240 kB). [RawFileSizeFormatting] reads it
+  /// from any [RawWidgetsLocalizations].
+  String formatFileSize(int bytes, {bool binary = false}) {
+    final (:size, :unit) = _fileSize(bytes, binary: binary);
+    return _fileSizeIn(unit, formatDecimal(size));
+  }
+
+  // [size], already written in the reader's digits, in [unit]: 0 for bytes,
+  // 1 for kilobytes, up to 4 for terabytes.
+  String _fileSizeIn(int unit, String size) =>
+      '$size ${const ['B', 'kB', 'MB', 'GB', 'TB'][unit]}';
+
   @override
   String get dateFieldYearLabel => 'Year';
 
@@ -1579,6 +1595,56 @@ extension RawPartWords on RawWidgetsLocalizations {
 
   /// A guided tour's button that ends it early: Skip.
   String get tourSkipButtonLabel => _words.tourSkipButtonLabel;
+}
+
+/// A file's size in the app's language: 1.5 MB, German's 1,5 MB, French's
+/// 1,5 Mo, with each of the 30 languages' units (Unicode CLDR's), decimal sign
+/// and space.
+///
+/// [DefaultRawWidgetsLocalizations.formatFileSize] writes it: an app or a
+/// design system writes sizes its own way in its subclass. A
+/// [RawWidgetsLocalizations] that is not one writes the size in its own
+/// [RawWidgetsLocalizations.formatDecimal] with English units. A later major
+/// version makes it [RawWidgetsLocalizations]' own, and reading it stays the
+/// same.
+///
+/// ```dart
+/// Text(RawWidgetsLocalizations.of(context).formatFileSize(1572864))
+/// ```
+///
+/// {@category Localization}
+extension RawFileSizeFormatting on RawWidgetsLocalizations {
+  /// [bytes] as a file's size: 512 B, 240 kB, 1.5 MB, in the reader's units,
+  /// digits, decimal sign and space. A kilobyte is 1000 bytes, or 1024 when
+  /// [binary]. See [DefaultRawWidgetsLocalizations.formatFileSize].
+  String formatFileSize(int bytes, {bool binary = false}) {
+    if (this case final DefaultRawWidgetsLocalizations words) {
+      return words.formatFileSize(bytes, binary: binary);
+    }
+    final (:size, :unit) = _fileSize(bytes, binary: binary);
+    return const DefaultRawWidgetsLocalizations()._fileSizeIn(
+      unit,
+      formatDecimal(size),
+    );
+  }
+}
+
+// [bytes] in the largest unit it fills, of 1000 bytes or, when [binary], 1024:
+// unit 0 for bytes up to 4 for terabytes. One decimal below 10, whole from 10;
+// a size that rounds up to a whole next unit takes it (999.6 kB is 1 MB).
+({num size, int unit}) _fileSize(int bytes, {required bool binary}) {
+  assert(bytes >= 0, 'A file has no negative size: $bytes');
+  final base = binary ? 1024 : 1000;
+  var unit = 0;
+  var size = bytes.toDouble();
+  while (size >= base && unit < 4) {
+    size /= base;
+    unit++;
+  }
+  if (unit == 0) return (size: bytes, unit: 0);
+  final num shown = size < 10 ? (size * 10).round() / 10 : size.round();
+  if (shown >= base && unit < 4) return (size: 1, unit: unit + 1);
+  return (size: shown, unit: unit);
 }
 
 // Flutter's WidgetsLocalizations in ui_core's languages: flutter_localizations'
@@ -2392,6 +2458,19 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String get tourSkipButtonLabel =>
       _word('tourSkipButtonLabel', super.tourSkipButtonLabel);
+
+  @override
+  String _fileSizeIn(int unit, String size) => _message(
+    const [
+      'fileSizeBytes',
+      'fileSizeKilobytes',
+      'fileSizeMegabytes',
+      'fileSizeGigabytes',
+      'fileSizeTerabytes',
+    ][unit],
+    super._fileSizeIn(unit, size),
+    {'size': size},
+  );
 
   @override
   String get dateFieldYearLabel =>
