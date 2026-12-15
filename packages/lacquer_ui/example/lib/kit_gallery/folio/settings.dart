@@ -99,11 +99,76 @@ class FolioSettings extends StatelessWidget {
                 'beading' => w.beading,
                 'dentil' => w.dentil,
                 'sunburst' => w.sunburst,
+                'diamondChain' => w.diamondChain,
+                'cloudScroll' => w.cloudScroll,
                 _ => w.plainFrame,
               }),
             ),
         ],
         onChanged: (v) => tune((o) => o.copyWith(frame: v)),
+      ),
+      if (ornament.frame == LacquerFrame.diamondChain ||
+          ornament.frame == LacquerFrame.cloudScroll) ...[
+        const SizedBox(height: LacquerSpacing.large),
+        LacquerField(
+          labelText: w.pitch,
+          mergeSemantics: false,
+          child: LacquerSegmentedButton<LacquerPitch>(
+            semanticLabel: w.pitch,
+            expand: narrow,
+            segments: [
+              LacquerSegment(
+                value: LacquerPitch.open,
+                label: Text(w.openPitch),
+              ),
+              LacquerSegment(
+                value: LacquerPitch.dense,
+                label: Text(w.densePitch),
+              ),
+            ],
+            value: ornament.pitch,
+            onChanged: (v) => tune((o) => o.copyWith(pitch: v)),
+          ),
+        ),
+      ],
+      const SizedBox(height: LacquerSpacing.large),
+      LacquerSelect<LacquerMount>(
+        labelText: w.mount,
+        helperText: w.mountHelp,
+        value: ornament.mount,
+        items: [
+          for (final m in LacquerMount.all)
+            LacquerSelectItem(
+              value: m,
+              label: Text(switch (m) {
+                LacquerMount.palmette => w.palmette,
+                LacquerMount.mitredCap => w.mitredCap,
+                _ => w.none,
+              }),
+            ),
+        ],
+        onChanged: (v) => tune((o) => o.copyWith(mount: v)),
+      ),
+      const SizedBox(height: LacquerSpacing.large),
+      LacquerField(
+        labelText: w.structure,
+        mergeSemantics: false,
+        child: LacquerSegmentedButton<LacquerStructure>(
+          semanticLabel: w.structure,
+          expand: narrow,
+          segments: [
+            LacquerSegment(
+              value: LacquerStructure.standard,
+              label: Text(w.unbroken),
+            ),
+            LacquerSegment(
+              value: LacquerStructure.splitRail,
+              label: Text(w.splitRail),
+            ),
+          ],
+          value: ornament.structure,
+          onChanged: (v) => tune((o) => o.copyWith(structure: v)),
+        ),
       ),
       const SizedBox(height: LacquerSpacing.large),
       LacquerField(

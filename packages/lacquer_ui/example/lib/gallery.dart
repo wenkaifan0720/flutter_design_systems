@@ -5,8 +5,9 @@
 // `library`, `notes`, `settings`), or a scene (`/#/scene/book`, `add`, `addError`, `delete`, `move`, `progress`); Lacquer is
 // night first, so `theme=light` is the day; `palette=indigo` a lacquer of the app's own; `lang=ar` (or `dir=rtl`) Arabic right to
 // left, `dir=rtl&lang=en` English right to left; `text=200`
-// the words at twice the size; `frame=ribbed|chevron|pearl` the large surfaces' border and `trim=restrained|rich` the
-// small parts' (the border prototype). `?slow=8` runs every animation eight times slower; `?a11y=1` turns the semantics on
+// the words at twice the size; `frame=ribbed|chevron|pearl|diamondChain|cloudScroll` the large surfaces' border,
+// `pitch=dense` its band's pitch, `mount=palmette|mitredCap` its corners, `structure=splitRail` its strings, and
+// `trim=restrained|rich` the small parts' (the border prototype). `?slow=8` runs every animation eight times slower; `?a11y=1` turns the semantics on
 // from the start.
 import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:lacquer_ui/lacquer_ui.dart';
@@ -53,11 +54,26 @@ void main() {
       .where((f) => f.name == query['frame'])
       .firstOrNull;
   final trim = LacquerTrim.presets[query['trim']];
+  final pitch = LacquerPitch.values
+      .where((p) => p.name == query['pitch'])
+      .firstOrNull;
+  final mount = LacquerMount.all
+      .where((m) => m.name == query['mount'])
+      .firstOrNull;
+  final structure = LacquerStructure.all
+      .where((s) => s.name == query['structure'])
+      .firstOrNull;
   // `effects=quiet` or `effects=plain` starts from that preset; `frame=`
   // and `trim=` then set those layers.
   final ornament =
       (LacquerOrnament.presets[query['effects']] ?? LacquerOrnament.full)
-          .copyWith(frame: frame, trim: trim);
+          .copyWith(
+            frame: frame,
+            trim: trim,
+            pitch: pitch,
+            mount: mount,
+            structure: structure,
+          );
   runApp(
     FolioApp(
       initialPlace: place ?? FolioPlace.overview,

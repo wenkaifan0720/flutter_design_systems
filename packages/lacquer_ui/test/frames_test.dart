@@ -8,7 +8,6 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_parts.dart';
 
@@ -486,7 +485,7 @@ void main() {
 
   group('theme and parts', () {
     test('the frame as drawn is unchanged', () {
-      const o = LacquerOrnament();
+      const o = LacquerOrnament.full;
       expect(o.frame, LacquerFrame.ribbed);
       expect(o.pitch, LacquerPitch.open);
       expect(o.mount, LacquerMount.none);
@@ -553,8 +552,8 @@ void main() {
       final theme = LacquerOrnament.full.copyWith(mount: LacquerMount.palmette);
       final choice = LacquerFrameChoice.of(
         theme,
-        RawStyleOf([
-          const LacquerStyle(
+        const RawStyleOf([
+          LacquerStyle(
             slots: {
               LacquerFrameSlots.frame: WidgetStatePropertyAll<LacquerFrame>(
                 LacquerFrame.diamondChain,
@@ -565,7 +564,7 @@ void main() {
                   ),
             },
           ),
-        ], const {}),
+        ], {}),
       );
       expect(choice.frame, LacquerFrame.diamondChain);
       expect(choice.mount, LacquerMount.palmette);

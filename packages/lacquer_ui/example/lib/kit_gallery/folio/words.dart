@@ -461,6 +461,45 @@ class FolioWords {
   String get dentil => _pick('Dentil', 'أسنان');
   String get sunburst => _pick('Sunburst', 'شمس مشرقة');
 
+  /// A frame.
+  String get diamondChain => _pick('Diamond chain', 'سلسلة معيّنات');
+
+  /// A frame.
+  String get cloudScroll => _pick('Cloud scroll', 'لفائف السحاب');
+
+  /// The band's pitch.
+  String get pitch => _pick('Pitch', 'تباعد النقش');
+
+  /// A pitch.
+  String get openPitch => _pick('Open', 'متباعد');
+
+  /// A pitch.
+  String get densePitch => _pick('Dense', 'متقارب');
+
+  /// The corner mount's field.
+  String get mount => _pick('Corner mount', 'حلية الزوايا');
+
+  /// What the corner mount dresses.
+  String get mountHelp => _pick(
+    'Metal at each corner of a card standing alone, a dialog and a sheet.',
+    'معدن عند كل زاوية لبطاقة قائمة بذاتها وللحوار واللوحة.',
+  );
+
+  /// A corner mount.
+  String get palmette => _pick('Palmette', 'سعفة');
+
+  /// A corner mount.
+  String get mitredCap => _pick('Mitred cap', 'غطاء مشطوف');
+
+  /// The frame's structure.
+  String get structure => _pick('Structure', 'البنية');
+
+  /// A structure.
+  String get unbroken => _pick('Unbroken', 'متّصل');
+
+  /// A structure.
+  String get splitRail => _pick('Split rail', 'إطار منقسم');
+
   /// The trim's field.
   String get trim => _pick('Trim', 'الحلية');
 

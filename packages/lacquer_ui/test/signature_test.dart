@@ -49,9 +49,16 @@ void main() {
 
   group('LacquerFrame', () {
     test('its frames by name, an app\'s own by its painter', () {
-      expect(LacquerFrame.all.map((f) => f.name).toSet(), hasLength(11));
+      expect(LacquerFrame.all.map((f) => f.name).toSet(), hasLength(13));
       expect(LacquerFrame.all.first, LacquerFrame.ribbed);
-      expect(LacquerFrame.all, contains(LacquerFrame.sunburst));
+      expect(
+        LacquerFrame.all,
+        containsAll([
+          LacquerFrame.sunburst,
+          LacquerFrame.diamondChain,
+          LacquerFrame.cloudScroll,
+        ]),
+      );
       const mine = LacquerFrame.custom(_Squares());
       expect(mine, const LacquerFrame.custom(_Squares()));
       expect(mine == LacquerFrame.plain, isFalse);
