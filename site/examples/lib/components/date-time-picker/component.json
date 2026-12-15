@@ -3,6 +3,11 @@
   "group": "Inputs",
   "title": "Date-time picker",
   "previewHeight": 640,
+  "lookPreviewHeights": {
+    "civic": {
+      "previewHeight": 740
+    }
+  },
   "examples": {
     "schedule-call": "Schedule a call"
   }
