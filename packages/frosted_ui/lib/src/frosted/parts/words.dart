@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show upperCaseFor;
 
 import '../theme.dart';
 import 'cap.dart';
@@ -122,18 +123,19 @@ String? frostedPlainText(Widget? words) => switch (words) {
   _ => null,
 };
 
-/// [words] in capitals: a [Text]'s own string upper-cased, any other widget
-/// as given.
-Widget frostedUpper(Widget words) => switch (words) {
+/// [words] in capitals: a [Text]'s own string upper-cased, in [locale]'s
+/// capitals ([upperCaseFor]), any other widget as given. A screen reader
+/// hears the words as written.
+Widget frostedUpper(Widget words, {Locale? locale}) => switch (words) {
   Text(data: final data?) => Text(
-    data.toUpperCase(),
+    upperCaseFor(data, locale),
     key: words.key,
     style: words.style,
     maxLines: words.maxLines,
     overflow: words.overflow,
     textAlign: words.textAlign,
     softWrap: words.softWrap,
-    semanticsLabel: words.semanticsLabel,
+    semanticsLabel: words.semanticsLabel ?? data,
   ),
   _ => words,
 };

@@ -1,3 +1,9 @@
+## 5.2.1
+
+- Swipe action words and initials printed in capitals follow the app's language: a Turkish or Azerbaijani i keeps its
+  dot (İ), and Greek capitals drop their accents. `frostedUpper` and `FrostedFormat.initials` take an optional `locale`
+  for it. A screen reader hears the words as written. Asks for ui_core ^3.7.0.
+
 ## 5.2.0
 
 - Focus draws no line: the focused part's frost clears and the rim its glass already has catches a little more white

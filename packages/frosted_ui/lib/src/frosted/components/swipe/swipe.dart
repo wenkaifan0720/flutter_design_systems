@@ -120,7 +120,10 @@ class FrostedSwipeActions extends StatelessWidget {
     for (final action in [...leading, ...trailing]) {
       final text = TextPainter(
         text: TextSpan(
-          text: frostedPlainText(action.label)?.toUpperCase() ?? '',
+          text: upperCaseFor(
+            frostedPlainText(action.label) ?? '',
+            Localizations.maybeLocaleOf(context),
+          ),
           style: context.frostedTheme.textTheme.overline,
         ),
         textDirection: Directionality.of(context),
@@ -294,7 +297,10 @@ class _Tile extends StatelessWidget {
           ),
           frostedText(
             context,
-            frostedUpper(action.label),
+            frostedUpper(
+              action.label,
+              locale: Localizations.maybeLocaleOf(context),
+            ),
             t.textTheme.overline.c(ink),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

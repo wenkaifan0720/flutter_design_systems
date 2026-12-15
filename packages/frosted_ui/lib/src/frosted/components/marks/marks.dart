@@ -162,7 +162,10 @@ class FrostedMonogram extends StatelessWidget {
       growth: growth,
       child: frostedCapCentred(
         Text(
-          FrostedFormat.initials(name),
+          FrostedFormat.initials(
+            name,
+            locale: Localizations.maybeLocaleOf(context),
+          ),
           maxLines: 1,
           // Grown with the squircle, so the letters keep their room in it.
           textScaler: TextScaler.noScaling,

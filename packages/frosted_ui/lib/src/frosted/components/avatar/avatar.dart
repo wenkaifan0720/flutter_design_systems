@@ -544,7 +544,10 @@ class FrostedAvatarGroup extends StatelessWidget {
                         child: Center(
                           child: frostedCapCentred(
                             Text(
-                              FrostedFormat.initials(name),
+                              FrostedFormat.initials(
+                                name,
+                                locale: Localizations.maybeLocaleOf(context),
+                              ),
                               maxLines: 1,
                               textScaler: TextScaler.noScaling,
                               style: t.textTheme.monogram

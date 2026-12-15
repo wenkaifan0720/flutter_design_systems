@@ -1,3 +1,7 @@
+import 'dart:ui' show Locale;
+
+import 'package:ui_core/ui_core.dart' show upperCaseFor;
+
 /// The look's own English display formats: the money, days, clock times and
 /// counts its parts print, in the shapes the look writes them
 /// ("−$1,326.44", "Mon, Oct 26", "8:12 AM", "In 4 days"). Their words and
@@ -155,16 +159,21 @@ abstract final class FrostedFormat {
   /// A monogram's letters: the first letters of a name's first two words,
   /// or the first two of a one-word name: "Blue Fern Café" is "BF",
   /// "Cloudbox" is "CL".
-  static String initials(String name) {
+  ///
+  /// Capitals are [locale]'s ([upperCaseFor]).
+  static String initials(String name, {Locale? locale}) {
     final words = name
         .replaceAll('&', ' ')
         .split(RegExp(r'\s+'))
         .where((w) => w.isNotEmpty && _alnum.hasMatch(w[0]))
         .toList();
     if (words.isEmpty) return '';
-    if (words.length > 1) return (words[0][0] + words[1][0]).toUpperCase();
+    if (words.length > 1) {
+      return upperCaseFor(words[0][0], locale) +
+          upperCaseFor(words[1][0], locale);
+    }
     final w = words.first;
-    return w.substring(0, w.length < 2 ? w.length : 2).toUpperCase();
+    return upperCaseFor(w.substring(0, w.length < 2 ? w.length : 2), locale);
   }
 
   static final RegExp _alnum = RegExp(r'[\p{L}\p{N}]', unicode: true);
