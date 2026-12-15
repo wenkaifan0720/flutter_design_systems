@@ -2,6 +2,7 @@
   "order": 80,
   "group": "Overlays",
   "title": "Action sheet",
+  "previewHeight": 350,
   "examples": {
     "file-actions": "Choose a file action"
   }
