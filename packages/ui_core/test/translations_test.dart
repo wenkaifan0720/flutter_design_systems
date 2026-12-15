@@ -143,6 +143,7 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
   'dateFieldDayPlaceholder': (l) => l.dateFieldDayPlaceholder,
   'dateOutOfRangeLabel': (l) => l.dateOutOfRangeLabel,
   'emptyValueLabel': (l) => l.emptyValueLabel,
+  'errorLabel': (l) => l.errorLabel,
   'ratingLabel': (l) => l.ratingLabel,
   'ratingValueLabel': (l) => l.ratingValueLabel(3, 5),
   'chartRangeLabel': (l) => l.chartRangeLabel('1', '9'),

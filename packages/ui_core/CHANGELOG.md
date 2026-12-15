@@ -17,6 +17,8 @@
 - `rawLoadFonts`: loads a design system's font files by hand, each for itself. One that can't be loaded is tried three
   times, then reported to `FlutterError` by name, and the future still completes, so an app that waits for it before
   `runApp` starts in the fallback face.
+- `RawWidgetsLocalizations.errorLabel`: what a screen reader says of something that has failed ("Error", "Fehler",
+  "エラー"), in all 30 languages.
 - `RawChatMessage.semanticLabel`: the whole sentence a screen reader hears, in place of the one made from the sender,
   the text, the time and the status.
 

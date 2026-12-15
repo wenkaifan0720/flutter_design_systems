@@ -581,6 +581,12 @@ abstract class RawWidgetsLocalizations {
   /// ("Empty").
   String get emptyValueLabel;
 
+  /// What a screen reader says of something that has failed, as a step of a
+  /// stepper or a timeline does ("Error"), where its colour or mark alone
+  /// says it on the screen. An alert dialog's own name is
+  /// [alertDialogLabel].
+  String get errorLabel;
+
   /// A rating's name when its caller gives none ("Rating").
   String get ratingLabel;
 
@@ -1366,6 +1372,9 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get emptyValueLabel => 'Empty';
+
+  @override
+  String get errorLabel => 'Error';
 
   @override
   String get ratingLabel => 'Rating';
@@ -2510,6 +2519,9 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String get emptyValueLabel => _word('emptyValueLabel', super.emptyValueLabel);
+
+  @override
+  String get errorLabel => _word('errorLabel', super.errorLabel);
 
   @override
   String get ratingLabel => _word('ratingLabel', super.ratingLabel);

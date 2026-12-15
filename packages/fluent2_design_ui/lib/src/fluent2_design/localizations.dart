@@ -656,6 +656,9 @@ class _Fluent2LocalizationsShared extends Fluent2LocalizationsEn {
   String get tryAgain => _words.retryButtonLabel;
 
   @override
+  String get error => _words.errorLabel;
+
+  @override
   String moreOptionsFor(String label) =>
       [_words.splitButtonMenuLabel, label].join(_words.listSeparator);
 

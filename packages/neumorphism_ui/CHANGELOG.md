@@ -1,5 +1,6 @@
 ## 5.2.1
 
+- A notice's "Error", when it has no title, is ui_core's word for it in another language.
 - A date picker's and a day strip's weekday heads follow the app's language where `NeumorphicLocalizations` has no words
   of the app's, as the calendar's do ("Mo Di Mi"); they were English. Asks for ui_core ^3.7.0.
 - `neumorphicLoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before

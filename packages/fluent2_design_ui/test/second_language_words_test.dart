@@ -266,6 +266,7 @@ void main() {
     expect(words.backTo('Start'), de.backButtonTooltip);
     expect(words.dismiss, de.modalBarrierDismissLabel);
     expect(words.tryAgain, de.retryButtonLabel);
+    expect(words.error, 'Fehler');
     expect(words.removeAction, de.tagInputDeleteLabel);
     expect(words.selectAllRows, de.selectAllButtonLabel);
     expect(words.notifications, de.toasterRegionLabel);
@@ -302,6 +303,7 @@ void main() {
     expect(words.backTo('Start'), 'Back to Start');
     expect(words.dismiss, 'Dismiss');
     expect(words.tryAgain, 'Try again');
+    expect(words.error, 'Error');
     expect(words.removeAction, 'Remove');
     expect(words.selectAllRows, 'Select all rows');
     expect(words.notifications, 'Notifications');

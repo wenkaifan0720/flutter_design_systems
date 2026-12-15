@@ -550,6 +550,8 @@ class _FallbackLocalizations extends NeumorphicLocalizationsEn {
   @override
   String get tryAgain => english ? super.tryAgain : design.retryButtonLabel;
   @override
+  String get error => english ? super.error : design.errorLabel;
+  @override
   String get requiredField =>
       english ? super.requiredField : design.requiredHint;
   @override

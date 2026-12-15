@@ -63,17 +63,20 @@ void main() {
     expect(words.formatNumber(1240.54), '1.240,5');
   });
 
-  testWidgets("de: the weekday heads and months are the reader's", (
-    tester,
-  ) async {
-    final words = await _words(tester, const Locale('de'));
-    expect(words.weekdaysShort, ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']);
-    expect(words.months, hasLength(12));
-    expect(words.months[2], 'März');
-    final english = await _words(tester, const Locale('en'));
-    expect(english.weekdaysShort.first, 'Mo');
-    expect(english.weekdaysShort[1], 'Tu');
-  });
+  testWidgets(
+    "de: the weekday heads, the months and an error are the reader's",
+    (tester) async {
+      final words = await _words(tester, const Locale('de'));
+      expect(words.weekdaysShort, ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']);
+      expect(words.months, hasLength(12));
+      expect(words.months[2], 'März');
+      expect(words.error, 'Fehler');
+      final english = await _words(tester, const Locale('en'));
+      expect(english.weekdaysShort.first, 'Mo');
+      expect(english.weekdaysShort[1], 'Tu');
+      expect(english.error, 'Error');
+    },
+  );
 
   testWidgets('en: the words and numbers read as they did', (tester) async {
     final words = await _words(tester, const Locale('en'));
