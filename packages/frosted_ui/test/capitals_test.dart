@@ -38,7 +38,6 @@ void main() {
     testWidgets('words and initials in ${locale.languageCode} capitals', (
       tester,
     ) async {
-      final semantics = tester.ensureSemantics();
       await _show(
         tester,
         locale,
@@ -66,7 +65,6 @@ void main() {
       expect(find.text(initials), findsNWidgets(2));
       expect(find.text(capitals), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(capitals)), findsNothing);
-      semantics.dispose();
     });
   }
 }
