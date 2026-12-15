@@ -1,3 +1,11 @@
+## 0.1.2
+
+- `HologramLocalizations`: Hologram's own words an app gives in its language, for now a carousel's play and pause keys,
+  which a carousel left at its default names reads.
+- `loadHologramFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
+  `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
+  rest load. Asks for ui_core ^3.7.0.
+
 ## 0.1.1
 
 - A part's emitter is its own bottom edge. Nothing is drawn under a card, a field or a key but a few pixels of light
@@ -6,11 +14,6 @@
 - By day a part's light stays in its shape but for its lit rim: an error's red haze no longer lies over the field's
   label, nor shows square corners where a scroll view clips it.
 - Before the shader has loaded (and in widget tests) the plain stand-in paint draws the focus bar too.
-- `HologramLocalizations`: Hologram's own words an app gives in its language, for now a carousel's play and pause keys,
-  which a carousel left at its default names reads.
-- `loadHologramFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
-  `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
-  rest load. Asks for ui_core ^3.7.0.
 
 ## 0.1.0
 
