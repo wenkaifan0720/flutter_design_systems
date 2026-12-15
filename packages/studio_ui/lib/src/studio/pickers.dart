@@ -2952,6 +2952,13 @@ class _StudioRatingState extends State<StudioRating> {
   }
 }
 
+// A file's size: 48.2 MB; in another language in its units, digits and
+// decimal sign (48,2 MB, 48,2 Mo).
+String _sizeOf(BuildContext context, StudioFile file) =>
+    (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
+    ? file.size
+    : RawWidgetsLocalizations.of(context).formatFileSize(file.bytes);
+
 /// A file a [StudioFileDrop] holds.
 ///
 /// ```dart
@@ -2972,7 +2979,8 @@ class StudioFile {
   /// starts).
   final double? progress;
 
-  /// Its size as a person reads it: `48.2 MB`.
+  /// Its size as a person reads it in English: `48.2 MB`. A [StudioFileDrop]
+  /// writes it in the app's language.
   String get size {
     if (bytes < 1000) return '$bytes B';
     if (bytes < 1000000) return '${(bytes / 1000).toStringAsFixed(0)} kB';
@@ -3237,8 +3245,9 @@ class _FileRow extends StatelessWidget {
                   ),
                   Text(
                     progress == null
-                        ? file.size
-                        : '${file.size} · ${words.formatPercent(progress)}',
+                        ? _sizeOf(context, file)
+                        : '${_sizeOf(context, file)} · '
+                              '${words.formatPercent(progress)}',
                     style: theme.textTheme.caption.copyWith(
                       color: c.onDisplayMuted,
                       fontFeatures: const [FontFeature.tabularFigures()],

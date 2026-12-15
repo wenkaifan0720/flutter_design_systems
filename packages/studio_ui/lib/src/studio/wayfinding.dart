@@ -336,9 +336,10 @@ class StudioStepProgress extends StatelessWidget {
     final c = theme.colors;
     return Semantics(
       container: true,
-      label:
-          'Step ${currentStep + 1} of ${steps.length}, '
-          '${studioPlainText(steps[currentStep.clamp(0, steps.length - 1)]) ?? ''}',
+      label: [
+        StudioLocalizations.of(context).stepOf(currentStep + 1, steps.length),
+        studioPlainText(steps[currentStep.clamp(0, steps.length - 1)]) ?? '',
+      ].join(RawWidgetsLocalizations.of(context).listSeparator),
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, constraints) {

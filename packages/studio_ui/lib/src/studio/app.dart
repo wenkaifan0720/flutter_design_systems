@@ -1104,7 +1104,7 @@ class _ActKey extends StatelessWidget {
       key: action.key,
       child: StudioFloatingKey(
         icon: action.icon,
-        tooltip: action.label ?? 'New',
+        tooltip: action.label ?? StudioLocalizations.of(context).newActionLabel,
         onPressed: () => action.onPressed(context),
         style: action.accent
             ? null

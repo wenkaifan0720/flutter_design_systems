@@ -20,6 +20,7 @@ import 'lettering.dart';
 import 'glyphs.dart';
 import 'pointer_light.dart';
 import 'state_bleed.dart';
+import 'words.dart';
 
 /// A row that opens to show more: its title, a wedge at its end that
 /// turns as it opens, and [child] sliding out under it. A press, Space or
@@ -644,7 +645,7 @@ class StudioTimeline extends StatelessWidget {
         for (final (i, e) in entries.indexed)
           Semantics(
             container: true,
-            label: e.done ? 'Done' : null,
+            label: e.done ? StudioLocalizations.of(context).doneLabel : null,
             child: IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1050,7 +1051,11 @@ class StudioBadge extends StatelessWidget {
         : math.max(18.0, painter.height.ceilToDouble() + 6);
     painter.dispose();
     return Semantics(
-      value: semanticLabel ?? (n == null ? 'New' : words.formatDecimal(n)),
+      value:
+          semanticLabel ??
+          (n == null
+              ? StudioLocalizations.of(context).newLabel
+              : words.formatDecimal(n)),
       child: Stack(
         children: [
           Padding(

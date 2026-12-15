@@ -3,6 +3,11 @@
 - Legends, a pie chart's picked slice and an avatar's initials, printed in capitals, follow the app's language: a
   Turkish or Azerbaijani i keeps its dot (İ), and Greek capitals drop their accents. A screen reader hears the words as
   written. Asks for ui_core ^3.7.0.
+- `StudioLocalizations` carries the words Studio's parts still said in English: a carousel's keys, a timeline's done, a
+  badge's and an action key's New, an action sheet's Cancel and a step progress's place (`previousSlideLabel`,
+  `nextSlideLabel`, `doneLabel`, `newLabel`, `newActionLabel`, `cancelLabel`, `stepOf`). With none of the app's,
+  another language gets ui_core's words where it has them (the carousel's keys, Cancel, the step's place), and a file
+  drop writes a size in the language's units, digits and decimal sign.
 
 ## 5.2.0
 

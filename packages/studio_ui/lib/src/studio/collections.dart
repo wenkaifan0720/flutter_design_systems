@@ -813,7 +813,7 @@ class StudioCarousel extends StatelessWidget {
             children: [
               StudioIconButton(
                 icon: const StudioGlyph(RawGlyph.chevronStart),
-                tooltip: 'Previous slide',
+                tooltip: StudioLocalizations.of(context).previousSlideLabel,
                 onPressed: controls.previous,
               ),
               Expanded(
@@ -827,7 +827,7 @@ class StudioCarousel extends StatelessWidget {
               ),
               StudioIconButton(
                 icon: const StudioGlyph(RawGlyph.chevronEnd),
-                tooltip: 'Next slide',
+                tooltip: StudioLocalizations.of(context).nextSlideLabel,
                 onPressed: controls.next,
               ),
             ],

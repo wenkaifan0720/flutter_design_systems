@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// What Studio's parts say on their own that ui_core's localizations do not hold:
 /// the names and hints a part gives when its app passes none (a stepper's
@@ -26,11 +27,19 @@ abstract class StudioLocalizations {
   /// Const constructor, for subclasses.
   const StudioLocalizations();
 
-  /// The labels in force at [context]: the installed delegate's, else
-  /// English.
-  static StudioLocalizations of(BuildContext context) =>
-      Localizations.of<StudioLocalizations>(context, StudioLocalizations) ??
-      const DefaultStudioLocalizations();
+  /// The labels in force at [context]: the app's installed delegate's, else
+  /// English, with ui_core's words in another language for the labels
+  /// below that it has (a carousel's keys, a sheet's cancel, a step's place).
+  static StudioLocalizations of(BuildContext context) {
+    final words = Localizations.of<StudioLocalizations>(
+      context,
+      StudioLocalizations,
+    );
+    if (words != null && words is! _BuiltInStudioLocalizations) return words;
+    return (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
+        ? const DefaultStudioLocalizations()
+        : _StudioLocalizationsShared(RawWidgetsLocalizations.of(context));
+  }
 
   /// Loads Studio's English labels for any locale, so the parts never go
   /// without labels; an app in another language adds its own delegate
@@ -86,6 +95,27 @@ abstract class StudioLocalizations {
   /// What a screen reader calls a pagination's readout
   /// (`StudioPagination.semanticLabel`): "Page".
   String get paginationLabel;
+
+  /// A carousel's key back a slide.
+  String get previousSlideLabel => 'Previous slide';
+
+  /// A carousel's key on a slide.
+  String get nextSlideLabel => 'Next slide';
+
+  /// A timeline entry that is done, read aloud.
+  String get doneLabel => 'Done';
+
+  /// A badge with no count, read aloud.
+  String get newLabel => 'New';
+
+  /// A scaffold's action key with no label of its own.
+  String get newActionLabel => 'New';
+
+  /// An action sheet's cancel, when the app gives none.
+  String get cancelLabel => 'Cancel';
+
+  /// Where a step progress stands, read aloud: "Step 2 of 4".
+  String stepOf(int step, int count) => 'Step $step of $count';
 }
 
 /// Studio's labels in English.
@@ -143,9 +173,35 @@ class _StudioLocalizationsDelegate
   @override
   Future<StudioLocalizations> load(Locale locale) =>
       SynchronousFuture<StudioLocalizations>(
-        const DefaultStudioLocalizations(),
+        const _BuiltInStudioLocalizations(),
       );
 
   @override
   bool shouldReload(_StudioLocalizationsDelegate old) => false;
+}
+
+/// What [StudioLocalizations.delegate] loads: English, which
+/// [StudioLocalizations.of] reads as no words of the app's.
+class _BuiltInStudioLocalizations extends DefaultStudioLocalizations {
+  const _BuiltInStudioLocalizations();
+}
+
+/// Studio's labels in another language when the app gives none: English, but
+/// ui_core's words where it has them.
+class _StudioLocalizationsShared extends DefaultStudioLocalizations {
+  const _StudioLocalizationsShared(this._shared);
+
+  final RawWidgetsLocalizations _shared;
+
+  @override
+  String get previousSlideLabel => _shared.previousPageTooltip;
+
+  @override
+  String get nextSlideLabel => _shared.nextPageTooltip;
+
+  @override
+  String get cancelLabel => _shared.cancelButtonLabel;
+
+  @override
+  String stepOf(int step, int count) => _shared.tourStepLabel(step, count);
 }

@@ -16,6 +16,7 @@ import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
 import 'glyphs.dart';
+import 'words.dart';
 
 // A raised panel with a shadow under it, for whatever an overlay holds.
 Widget _panel(
@@ -560,7 +561,11 @@ Future<T?> showStudioActionSheet<T>({
         SizedBox(
           height: theme.controlHeight + 4,
           child: StudioButton.text(
-            Text(cancelLabel),
+            Text(
+              cancelLabel == 'Cancel'
+                  ? StudioLocalizations.of(context).cancelLabel
+                  : cancelLabel,
+            ),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ),
