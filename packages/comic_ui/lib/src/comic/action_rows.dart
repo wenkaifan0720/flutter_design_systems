@@ -142,6 +142,7 @@ class ComicButtonGroup extends StatelessWidget {
                       side: comicDisabledRowSide(t, look.at(states)),
                       fill: on ? (lit.backgroundColor ?? c.caption) : null,
                       child: _words(
+                        context,
                         t,
                         item.label,
                         item.icon,
@@ -171,6 +172,7 @@ class ComicButtonGroup extends StatelessWidget {
 }
 
 Widget _words(
+  BuildContext context,
   ComicThemeData t,
   String label,
   Widget? icon,
@@ -182,6 +184,7 @@ Widget _words(
   final text = comicDisplayFor(
     label,
     t.type.button,
+    locale: Localizations.maybeLocaleOf(context),
   ).merge(textStyle).copyWith(color: ink);
   return Row(
     mainAxisSize: MainAxisSize.min,
@@ -313,6 +316,7 @@ class ComicToggleGroup<T> extends StatelessWidget {
             side: comicDisabledRowSide(t, look.at(states)),
             fill: on ? (lit.backgroundColor ?? c.caption) : null,
             child: _words(
+              context,
               t,
               labelOf(value),
               iconOf?.call(value),

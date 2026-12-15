@@ -7,6 +7,7 @@ import '../parts/style_guard.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show upperCaseFor;
 
 import '../glyphs.dart';
 
@@ -252,7 +253,8 @@ class ComicEventPanel extends StatelessWidget {
     final cnt = tally == null
         ? null
         : Text(
-            tally!.toUpperCase(),
+            upperCaseFor(tally!, Localizations.maybeLocaleOf(context)),
+            semanticsLabel: tally!,
             style: t.type.text(
               12,
               1.3,
@@ -310,7 +312,11 @@ class ComicEventPanel extends StatelessWidget {
                 ),
                 if (countWord != null)
                   Text(
-                    countWord!.toUpperCase(),
+                    upperCaseFor(
+                      countWord!,
+                      Localizations.maybeLocaleOf(context),
+                    ),
+                    semanticsLabel: countWord!,
                     style: t.type.letter(20, lineHeight: 1, tracking: .05),
                   ),
               ],
@@ -320,6 +326,7 @@ class ComicEventPanel extends StatelessWidget {
             style: comicDisplayFor(
               title,
               t.type.item,
+              locale: Localizations.maybeLocaleOf(context),
             ).copyWith(fontSize: big ? 28 : null),
           ),
           if (where != null) Text(where!, style: t.type.meta),
@@ -586,7 +593,8 @@ class ComicMarkPanel extends StatelessWidget {
                 child: ComicColumn(
                   children: [
                     Text(
-                      title.toUpperCase(),
+                      upperCaseFor(title, Localizations.maybeLocaleOf(context)),
+                      semanticsLabel: title,
                       style: t.type.letter(
                         16,
                         lineHeight: 1.05,
@@ -930,7 +938,8 @@ class ComicVoicePanel extends StatelessWidget {
                   ComicSpace.close,
                 ),
                 child: Text(
-                  name.toUpperCase(),
+                  upperCaseFor(name, Localizations.maybeLocaleOf(context)),
+                  semanticsLabel: name,
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1121,7 +1130,9 @@ class ComicSpeech extends StatelessWidget {
   final Widget? child;
   @override
   Widget build(BuildContext context) {
-    final inside = rating == null ? child : _review(ComicTheme.of(context));
+    final inside = rating == null
+        ? child
+        : _review(context, ComicTheme.of(context));
     final who = rating == null ? author : null;
     final said = rating == null ? text : null;
     return comicSized(
@@ -1161,7 +1172,7 @@ class ComicSpeech extends StatelessWidget {
     );
   }
 
-  Widget _review(ComicThemeData t) {
+  Widget _review(BuildContext context, ComicThemeData t) {
     final head = t.type.text(
       12,
       1.25,
@@ -1178,15 +1189,26 @@ class ComicSpeech extends StatelessWidget {
           runSpacing: ComicSpace.fine,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            if (author != null) Text(author!.toUpperCase(), style: head),
+            if (author != null)
+              Text(
+                upperCaseFor(author!, Localizations.maybeLocaleOf(context)),
+                semanticsLabel: author!,
+                style: head,
+              ),
             ComicStars(rating!, onPaper: true),
-            if (when != null) Text(when!.toUpperCase(), style: head),
+            if (when != null)
+              Text(
+                upperCaseFor(when!, Localizations.maybeLocaleOf(context)),
+                semanticsLabel: when!,
+                style: head,
+              ),
           ],
         ),
         const SizedBox(height: ComicSpace.tight),
         if (text != null)
           Text(
-            text!.toUpperCase(),
+            upperCaseFor(text!, Localizations.maybeLocaleOf(context)),
+            semanticsLabel: text!,
             style: t.type.balloon.copyWith(color: t.colors.onPaper),
           ),
       ],
@@ -1398,6 +1420,7 @@ class ComicClaim extends StatelessWidget {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.chartStyle], const {});
     final words = comicTextStyle(t.type.letter(t.desk ? 36 : 28), look);
+    final locale = Localizations.maybeLocaleOf(context);
     return ComicBeside(
       object: person ?? const SizedBox.shrink(),
       child: Column(
@@ -1408,14 +1431,17 @@ class ComicClaim extends StatelessWidget {
             TextSpan(
               style: words,
               children: [
-                if (before != null) TextSpan(text: '${before!.toUpperCase()} '),
+                if (before != null)
+                  TextSpan(text: '${upperCaseFor(before!, locale)} '),
                 TextSpan(
-                  text: figure.toUpperCase(),
+                  text: upperCaseFor(figure, locale),
                   style: TextStyle(color: t.colors.primaryLargeText),
                 ),
-                if (after != null) TextSpan(text: ' ${after!.toUpperCase()}'),
+                if (after != null)
+                  TextSpan(text: ' ${upperCaseFor(after!, locale)}'),
               ],
             ),
+            semanticsLabel: [before, figure, after].nonNulls.join(' '),
           ),
           if (note != null)
             Text(note!, style: comicTextStyle(t.type.small, look)),
@@ -1501,7 +1527,11 @@ class ComicFigures extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         alignment: AlignmentDirectional.centerStart,
                         child: Text(
-                          items[i].$1.toUpperCase(),
+                          upperCaseFor(
+                            items[i].$1,
+                            Localizations.maybeLocaleOf(context),
+                          ),
+                          semanticsLabel: items[i].$1,
                           maxLines: 1,
                           style: comicTextStyle(
                             t.type.letter(24, lineHeight: 1, tracking: .03),
@@ -1514,7 +1544,11 @@ class ComicFigures extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         alignment: AlignmentDirectional.centerStart,
                         child: Text(
-                          items[i].$2.toUpperCase(),
+                          upperCaseFor(
+                            items[i].$2,
+                            Localizations.maybeLocaleOf(context),
+                          ),
+                          semanticsLabel: items[i].$2,
                           maxLines: 1,
                           style: comicTextStyle(
                             t.type.text(
@@ -1753,7 +1787,8 @@ class ComicLedgerRow extends StatelessWidget {
                 SizedBox(
                   width: 62,
                   child: Text(
-                    date!.toUpperCase(),
+                    upperCaseFor(date!, Localizations.maybeLocaleOf(context)),
+                    semanticsLabel: date!,
                     style: comicTextStyle(
                       t.type.text(
                         12,
@@ -1789,7 +1824,8 @@ class ComicLedgerRow extends StatelessWidget {
               ),
               const SizedBox(width: ComicSpace.close),
               Text(
-                value.toUpperCase(),
+                upperCaseFor(value, Localizations.maybeLocaleOf(context)),
+                semanticsLabel: value,
                 style: comicTextStyle(
                   t.type.letter(24, lineHeight: .95, tracking: .03),
                   look,

@@ -93,7 +93,7 @@ class ComicDivider extends StatelessWidget {
                         ),
                         look,
                       ),
-                      transform: _upper,
+                      capitals: true,
                     ),
                   ),
                   Expanded(child: rule),
@@ -417,7 +417,7 @@ class ComicDescriptionList extends StatelessWidget {
                                 child: comicText(
                                   entry.term,
                                   term,
-                                  transform: comicUpper,
+                                  capitals: true,
                                 ),
                               ),
                               const SizedBox(width: ComicSpace.gap),
@@ -427,11 +427,7 @@ class ComicDescriptionList extends StatelessWidget {
                         : Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              comicText(
-                                entry.term,
-                                term,
-                                transform: comicUpper,
-                              ),
+                              comicText(entry.term, term, capitals: true),
                               const SizedBox(height: ComicSpace.tight),
                               comicText(entry.detail, detail),
                             ],
@@ -748,5 +744,3 @@ Future<T?> showComicActionSheet<T>(
     onSelected: (value) => Navigator.pop(context, value),
   ),
 );
-
-String _upper(String words) => words.toUpperCase();

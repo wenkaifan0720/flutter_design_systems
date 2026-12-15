@@ -5,7 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart' show RawCorner, upperCaseFor;
 
 import 'parts/geometry.dart';
 import 'parts/lettering.dart' show comicRightToLeftScript;
@@ -527,12 +527,12 @@ class ComicBalloon extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (words != null)
-          comicText(words!, textStyle.leading(1.35), transform: _upper),
+          comicText(words!, textStyle.leading(1.35), capitals: true),
         ?child,
         if (by != null)
           Padding(
             padding: const EdgeInsets.only(top: ComicSpace.close),
-            child: comicText(by!, byStyle, transform: _upper),
+            child: comicText(by!, byStyle, capitals: true),
           ),
       ],
     );
@@ -750,7 +750,9 @@ class ComicThought extends StatelessWidget {
               ),
             );
           }
-          final words0 = style == null ? said.toUpperCase() : said;
+          final words0 = style == null
+              ? upperCaseFor(said, Localizations.maybeLocaleOf(context))
+              : said;
           final tp = TextPainter(
             text: TextSpan(text: words0, style: text),
             textDirection: Directionality.of(context),
@@ -787,7 +789,7 @@ class ComicThought extends StatelessWidget {
                     child: comicText(
                       words,
                       text,
-                      transform: style == null ? _upper : null,
+                      capitals: style == null,
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -1207,9 +1209,19 @@ class _ComicBurstState extends State<ComicBurst> {
           )
         : word;
     final rows = <(String, TextStyle, double)>[
-      if (w.over != null) (w.over!.toUpperCase(), wordIn(w.over!), 1),
-      (w.number.toUpperCase(), figure, 2),
-      if (w.under != null) (w.under!.toUpperCase(), wordIn(w.under!), 0),
+      if (w.over != null)
+        (
+          upperCaseFor(w.over!, Localizations.maybeLocaleOf(context)),
+          wordIn(w.over!),
+          1,
+        ),
+      (upperCaseFor(w.number, Localizations.maybeLocaleOf(context)), figure, 2),
+      if (w.under != null)
+        (
+          upperCaseFor(w.under!, Localizations.maybeLocaleOf(context)),
+          wordIn(w.under!),
+          0,
+        ),
     ];
     return comicOwnSize(
       width: bw,
@@ -1430,7 +1442,8 @@ class ComicStamp extends StatelessWidget {
                         _soundRim + ComicSpace.fine,
                       )),
             child: Text(
-              word.toUpperCase(),
+              upperCaseFor(word, Localizations.maybeLocaleOf(context)),
+              semanticsLabel: word,
               style: t.type
                   .letter(
                     16,
@@ -1654,5 +1667,3 @@ class _RenderThoughtFit extends RenderShiftedBox {
     super.paint(context, offset);
   }
 }
-
-String _upper(String words) => words.toUpperCase();

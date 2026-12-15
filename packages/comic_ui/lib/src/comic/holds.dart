@@ -67,6 +67,7 @@ class ComicCard extends StatelessWidget {
             comicDisplayFor(
               (comicTextOf(title) ?? ''),
               ComicTheme.of(context).type.panel,
+              locale: Localizations.maybeLocaleOf(context),
             ),
           ),
         ),

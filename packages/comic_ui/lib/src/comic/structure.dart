@@ -173,6 +173,7 @@ class ComicMenuBar extends StatelessWidget {
                       style: comicDisplayFor(
                         entry.label,
                         t.type.button.merge(look.textStyle),
+                        locale: Localizations.maybeLocaleOf(context),
                       ).copyWith(color: ink),
                     ),
                   ),
@@ -281,7 +282,8 @@ RawCommandPalette _palette(
         ComicSpace.tight,
       ),
       child: Text(
-        group.toUpperCase(),
+        upperCaseFor(group, Localizations.maybeLocaleOf(context)),
+        semanticsLabel: group,
         style: t.type.label.copyWith(color: t.colors.textSecondary),
       ),
     );

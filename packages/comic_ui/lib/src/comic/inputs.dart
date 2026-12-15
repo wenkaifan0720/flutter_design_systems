@@ -2057,7 +2057,14 @@ class _ComicDateRangePickerState extends State<ComicDateRangePicker> {
         children: [
           Semantics(
             liveRegion: true,
-            child: Text(words, style: comicDisplayFor(words, t.type.section)),
+            child: Text(
+              words,
+              style: comicDisplayFor(
+                words,
+                t.type.section,
+                locale: Localizations.maybeLocaleOf(context),
+              ),
+            ),
           ),
           const SizedBox(height: ComicSpace.close),
           ComicCalendar(

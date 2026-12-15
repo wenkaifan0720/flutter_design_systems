@@ -1,3 +1,10 @@
+## 5.2.1
+
+- Lettering, tags, heads and initials printed in capitals follow the language in force: a Turkish or Azerbaijani i keeps
+  its dot (İ), and Greek capitals drop their accents. `comicText` takes `capitals`; `comicUpper`, `comicDisplayFor`,
+  `comicMarkedLeading` and `comicMarkedPitch` take an optional `locale`. A screen reader hears the words as written, and
+  a person's name without the letters. Asks for ui_core ^3.7.0.
+
 ## 5.2.0
 
 - New `ComicGauge`, `ComicHeatmap` and `ComicScatter` on ui_core's `RawGauge`, `RawHeatmap` and `RawChart` (nearest

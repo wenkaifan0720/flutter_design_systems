@@ -56,10 +56,19 @@ class ComicLetters extends StatelessWidget {
   final int? maxLines;
   @override
   Widget build(BuildContext context) => Text(
-    words.toUpperCase(),
+    upperCaseFor(words, Localizations.maybeLocaleOf(context)),
+    semanticsLabel: words,
     style: style != null
-        ? comicMarkedLeading(words, style!)
-        : comicDisplayFor(words, ComicTheme.of(context).type.panel),
+        ? comicMarkedLeading(
+            words,
+            style!,
+            locale: Localizations.maybeLocaleOf(context),
+          )
+        : comicDisplayFor(
+            words,
+            ComicTheme.of(context).type.panel,
+            locale: Localizations.maybeLocaleOf(context),
+          ),
     textAlign: textAlign,
     maxLines: maxLines,
     overflow: maxLines == null ? null : TextOverflow.ellipsis,
@@ -108,11 +117,12 @@ class ComicSectionHeader extends StatelessWidget {
     var lettering = comicDisplayFor(
       comicTextOf(title) ?? '',
       t.type.section,
+      locale: Localizations.maybeLocaleOf(context),
     ).merge(look.textStyle);
     if (look.foregroundColor != null) {
       lettering = lettering.copyWith(color: look.foregroundColor);
     }
-    final head = comicText(title, lettering, transform: _upper);
+    final head = comicText(title, lettering, capitals: true);
     // The title alone is the header, so the note after it reads as words of
     // its own.
     final heading = Semantics(container: true, header: true, child: head);
@@ -121,7 +131,7 @@ class ComicSectionHeader extends StatelessWidget {
         : comicText(
             note!,
             t.type.label.copyWith(color: t.colors.textSecondary),
-            transform: _upper,
+            capitals: true,
           );
     return comicSized(
       look,
@@ -192,8 +202,6 @@ class ComicSectionHeader extends StatelessWidget {
   }
 }
 
-String _upper(String words) => words.toUpperCase();
-
 /// A panel's head: its lettered title, a quiet line under it, a way to more at its end.
 ///
 /// ```dart
@@ -250,10 +258,17 @@ class ComicPanelHead extends StatelessWidget {
           : comicDisplayFor(
               words,
               t.type.panel,
+              locale: Localizations.maybeLocaleOf(context),
             ).merge(own).merge(look.textStyle);
       if (look.foregroundColor != null) {
-        lettering = (lettering ?? comicDisplayFor(words, t.type.panel))
-            .copyWith(color: look.foregroundColor);
+        lettering =
+            (lettering ??
+                    comicDisplayFor(
+                      words,
+                      t.type.panel,
+                      locale: Localizations.maybeLocaleOf(context),
+                    ))
+                .copyWith(color: look.foregroundColor);
       }
       head = ComicLetters(
         words,
@@ -554,7 +569,7 @@ class ComicLabel extends StatelessWidget {
                 (quiet ? t.colors.textSecondary : t.colors.text),
           )
           .merge(look.textStyle),
-      transform: _upper,
+      capitals: true,
     );
   }
 
@@ -689,7 +704,7 @@ class ComicTag extends StatelessWidget {
                           tracking: .05,
                         )
                         .merge(look.textStyle),
-                    transform: _upper,
+                    capitals: true,
                   ),
                 ),
               ),

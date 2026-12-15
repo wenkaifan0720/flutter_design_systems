@@ -417,7 +417,11 @@ class _ModalPanel extends StatelessWidget {
                           child: ComicCapLabel(
                             child: Text(
                               title!,
-                              style: comicDisplayFor(title!, t.type.panel),
+                              style: comicDisplayFor(
+                                title!,
+                                t.type.panel,
+                                locale: Localizations.maybeLocaleOf(context),
+                              ),
                             ),
                           ),
                         ),
@@ -704,6 +708,9 @@ class ComicBottomSheet extends StatelessWidget {
                                           comicDisplayFor(
                                             (comicTextOf(title) ?? ''),
                                             t.type.panel,
+                                            locale: Localizations.maybeLocaleOf(
+                                              context,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -2084,6 +2091,7 @@ class ComicSnackBar extends StatelessWidget {
                         comicDisplayFor(
                           (comicTextOf(title) ?? ''),
                           t.type.panel,
+                          locale: Localizations.maybeLocaleOf(context),
                         ),
                       ),
                     ),

@@ -178,6 +178,7 @@ class ComicGauge extends StatelessWidget {
                                 comicDisplayFor(
                                   d.valueLabel,
                                   type.section,
+                                  locale: Localizations.maybeLocaleOf(context),
                                 ).copyWith(
                                   color: c.text,
                                   fontFeatures: const [

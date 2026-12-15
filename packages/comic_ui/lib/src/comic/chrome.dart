@@ -185,7 +185,8 @@ class ComicGroupChip extends StatelessWidget {
             Flexible(
               child: ComicCapLabel(
                 child: Text(
-                  name.toUpperCase(),
+                  upperCaseFor(name, Localizations.maybeLocaleOf(context)),
+                  semanticsLabel: name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: comicTextStyle(
@@ -1116,8 +1117,12 @@ class ComicScaffold extends StatelessWidget {
         ? null
         : comicText(
             title,
-            comicDisplayFor(comicTextOf(title) ?? '', t.type.section),
-            transform: _upper,
+            comicDisplayFor(
+              comicTextOf(title) ?? '',
+              t.type.section,
+              locale: Localizations.maybeLocaleOf(context),
+            ),
+            capitals: true,
           );
     final Widget? headRow =
         head == null || (exit == null && head.actions.isEmpty)
@@ -1471,10 +1476,11 @@ class ComicAppBar extends StatelessWidget {
                 comicDisplayFor(
                   (comicTextOf(title) ?? ''),
                   t.type.letter(t.desk ? 34 : 26, lineHeight: 1),
+                  locale: Localizations.maybeLocaleOf(context),
                 ),
                 look,
               ),
-              transform: _upper,
+              capitals: true,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -2130,5 +2136,3 @@ class _FooterHostState extends State<_FooterHost> {
   Widget build(BuildContext context) =>
       ComicFooterClear(footer: _footer, child: widget.builder(_footer));
 }
-
-String _upper(String words) => words.toUpperCase();

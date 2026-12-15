@@ -47,8 +47,8 @@ bool comicRightToLeftScript(String text) => _rightToLeft.hasMatch(text);
 /// keeps the visual weight of Bangers, with the font's own spacing for its connected letters; the lettering typeface leaves
 /// its family list, as with it first an engine draws the script's letters as its missing-glyph boxes, and the text typeface's
 /// own fallbacks (the platform's fonts) give letters the text typeface lacks. Lettering whose marks reach past a plain
-/// capital gets the leading they need ([comicMarkedLeading]).
-TextStyle comicDisplayFor(String words, TextStyle style) =>
+/// capital gets the leading they need ([comicMarkedLeading]), its capitals [locale]'s.
+TextStyle comicDisplayFor(String words, TextStyle style, {Locale? locale}) =>
     comicRightToLeftScript(words)
     ? style.copyWith(
         fontFamily: style.fontFamilyFallback?.firstOrNull ?? style.fontFamily,
@@ -56,19 +56,24 @@ TextStyle comicDisplayFor(String words, TextStyle style) =>
         fontWeight: FontWeight.w700,
         letterSpacing: 0,
       )
-    : comicMarkedLeading(words, style);
+    : comicMarkedLeading(words, style, locale: locale);
 
 /// The least line pitch, as a multiple of the size, at which lines of [words] in the look's lettering clear each
 /// other: the farthest any of its glyphs reaches above the line, over the farthest any reaches below it, and a hair
 /// between. Null when no letter of [words] reaches past a plain capital, as in English, whose lettering keeps its tight
 /// leading. Bangers' marks stand above its capitals (an acute 1.12 times the size, a stacked Vietnamese tone 1.39), so
 /// at the lettering's 0.95 they cut into the line above. As Material gives a tall script more space, a language whose
-/// marks reach higher gets more, the whole paragraph alike so its lines stay evenly spaced.
-double? comicMarkedPitch(String words) {
+/// marks reach higher gets more, the whole paragraph alike so its lines stay evenly spaced. The capitals measured are
+/// [locale]'s ([upperCaseFor]: a Turkish İ's dot) as well as the language-blind ones.
+double? comicMarkedPitch(String words, {Locale? locale}) {
   var marked = false;
   var top = comicPlainReach[0], bottom = comicPlainReach[1];
   // The parts set the lettering in capitals; a lowercase letter's marks are measured too.
-  for (final text in [words, words.toUpperCase()]) {
+  for (final text in {
+    words,
+    words.toUpperCase(),
+    upperCaseFor(words, locale),
+  }) {
     for (final rune in text.runes) {
       final letter = _letterReach[rune];
       final reach = letter ?? _signReach[rune];
@@ -81,11 +86,11 @@ double? comicMarkedPitch(String words) {
   return marked ? (top + bottom) / 100 + _hair : null;
 }
 
-/// [style] with the leading [words]' marks need ([comicMarkedPitch]) when it is set in the look's own lettering typeface
-/// and its own leading is tighter; else [style].
-TextStyle comicMarkedLeading(String words, TextStyle style) {
+/// [style] with the leading [words]' marks need ([comicMarkedPitch], its capitals [locale]'s) when it is set in the
+/// look's own lettering typeface and its own leading is tighter; else [style].
+TextStyle comicMarkedLeading(String words, TextStyle style, {Locale? locale}) {
   if (style.fontFamily != comicFontFamily('Bangers')) return style;
-  final pitch = comicMarkedPitch(words);
+  final pitch = comicMarkedPitch(words, locale: locale);
   final size = style.fontSize ?? 14;
   if (pitch == null || (style.height ?? 0) >= pitch) return style;
   return style.copyWith(height: (size * pitch).ceilToDouble() / size);

@@ -153,6 +153,9 @@ class ComicSheet extends StatelessWidget {
                                       comicDisplayFor(
                                         (comicTextOf(title) ?? ''),
                                         t.type.panel,
+                                        locale: Localizations.maybeLocaleOf(
+                                          context,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -660,7 +663,11 @@ class _TourCard extends StatelessWidget {
                   header: true,
                   child: Text(
                     step.title,
-                    style: comicDisplayFor(step.title, t.type.item),
+                    style: comicDisplayFor(
+                      step.title,
+                      t.type.item,
+                      locale: Localizations.maybeLocaleOf(context),
+                    ),
                   ),
                 ),
                 const SizedBox(height: ComicSpace.tight),

@@ -8,6 +8,7 @@ import '../component_themes.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show upperCaseFor;
 
 import '../balloons.dart';
 import '../frames.dart';
@@ -71,7 +72,8 @@ class _Corner extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              box.big.toUpperCase(),
+              upperCaseFor(box.big, Localizations.maybeLocaleOf(context)),
+              semanticsLabel: box.big,
               maxLines: 1,
               textScaler: comicLetteringScaler(
                 context,
@@ -86,7 +88,8 @@ class _Corner extends StatelessWidget {
             ),
             const SizedBox(height: ComicSpace.fine),
             Text(
-              box.small.toUpperCase(),
+              upperCaseFor(box.small, Localizations.maybeLocaleOf(context)),
+              semanticsLabel: box.small,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.type.text(
@@ -387,7 +390,10 @@ class ComicCover extends StatelessWidget {
                         final word = say == null
                             ? 0.0
                             : comicWidestWord(
-                                say!.toUpperCase(),
+                                upperCaseFor(
+                                  say!,
+                                  Localizations.maybeLocaleOf(context),
+                                ),
                                 t.type.balloon.copyWith(fontSize: 13),
                                 textScaler: MediaQuery.textScalerOf(context),
                               );

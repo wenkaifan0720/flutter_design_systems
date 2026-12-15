@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show upperCaseFor;
 
 import 'parts/geometry.dart';
 import 'parts/lettering.dart'
@@ -623,18 +624,23 @@ class ComicLettering extends LeafRenderObjectWidget {
   final List<(String, Color)>? spans;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => RenderComicLettering(
-    this,
-    ComicTheme.of(context).colors,
-    Directionality.of(context),
-    ComicTheme.of(context).typeface,
-  ).._printGround = ComicPrintBackground.of(context);
+  RenderObject createRenderObject(BuildContext context) =>
+      RenderComicLettering(
+          this,
+          ComicTheme.of(context).colors,
+          Directionality.of(context),
+          ComicTheme.of(context).typeface,
+        )
+        .._printGround = ComicPrintBackground.of(context)
+        .._locale = Localizations.maybeLocaleOf(context);
   @override
   void updateRenderObject(
     BuildContext context,
     RenderComicLettering renderObject,
   ) {
-    renderObject._printGround = ComicPrintBackground.of(context);
+    renderObject
+      .._printGround = ComicPrintBackground.of(context)
+      .._locale = Localizations.maybeLocaleOf(context);
     renderObject.update(
       this,
       ComicTheme.of(context).colors,
@@ -693,6 +699,8 @@ class RenderComicLettering extends RenderBox
   TextDirection _dir;
   ComicTypeface _typeface;
   Color? _printGround;
+  // The language the lettering stands in, for its capitals.
+  Locale? _locale;
   final List<(TextPainter, Offset)> _layers = [];
 
   /// The number of painters laid out: each with the same words and the same width.
@@ -751,7 +759,10 @@ class RenderComicLettering extends RenderBox
             _typeface.display.fontFamily !=
                 ComicTypeface.look.display.fontFamily
         ? null
-        : comicMarkedPitch(_w.spans?.map((s) => s.$1).join(' ') ?? _w.text);
+        : comicMarkedPitch(
+            _w.spans?.map((s) => s.$1).join(' ') ?? _w.text,
+            locale: _locale,
+          );
     if (pitch != null && pitch > _w.lineHeight) {
       return (size * pitch).ceilToDouble() / size;
     }
@@ -762,7 +773,7 @@ class RenderComicLettering extends RenderBox
     final s = _w.spans;
     if (s == null) {
       return TextSpan(
-        text: _w.text.toUpperCase(),
+        text: upperCaseFor(_w.text, _locale),
         style: _style(size, color ?? _w.fill ?? _c.paper, foreground),
       );
     }
@@ -771,7 +782,7 @@ class RenderComicLettering extends RenderBox
       children: [
         for (final (words, ink) in s)
           TextSpan(
-            text: words.toUpperCase(),
+            text: upperCaseFor(words, _locale),
             style: foreground == null ? TextStyle(color: color ?? ink) : null,
           ),
       ],

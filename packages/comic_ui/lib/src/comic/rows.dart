@@ -523,7 +523,7 @@ class ComicTotalRow extends StatelessWidget {
               t.type
                   .letter(32, lineHeight: .95)
                   .copyWith(color: look.foregroundColor),
-              transform: _upper,
+              capitals: true,
             ),
           ],
         ),
@@ -1344,13 +1344,16 @@ class ComicTimedRow extends StatelessWidget {
             width: math.max(
               desk ? 62.0 : 58.0,
               comicWidestWord(
-                    (comicTextOf(time) ?? '').toUpperCase(),
+                    upperCaseFor(
+                      (comicTextOf(time) ?? ''),
+                      Localizations.maybeLocaleOf(context),
+                    ),
                     lettering,
                     textScaler: MediaQuery.textScalerOf(context),
                   ) +
                   1,
             ),
-            child: comicText(time, lettering, transform: _upper),
+            child: comicText(time, lettering, capitals: true),
           ),
           const SizedBox(width: ComicSpace.close),
           Expanded(
@@ -1622,7 +1625,11 @@ class ComicFacts extends StatelessWidget {
           for (final e in items) {
             need = math.max(
               need,
-              comicWidestWord(e.$1.toUpperCase(), figure, textScaler: scaler),
+              comicWidestWord(
+                upperCaseFor(e.$1, Localizations.maybeLocaleOf(context)),
+                figure,
+                textScaler: scaler,
+              ),
             );
             need = math.max(
               need,
@@ -1663,13 +1670,20 @@ class ComicFacts extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      value.toUpperCase(),
+                      upperCaseFor(value, Localizations.maybeLocaleOf(context)),
+                      semanticsLabel: value,
                       style: figure,
                       textAlign: centred ? TextAlign.center : null,
                     ),
                     const SizedBox(height: ComicSpace.fine),
                     Text(
-                      centred ? note.toUpperCase() : note,
+                      centred
+                          ? upperCaseFor(
+                              note,
+                              Localizations.maybeLocaleOf(context),
+                            )
+                          : note,
+                      semanticsLabel: centred ? note : null,
                       style: centred
                           ? t.type.text(
                               t.desk ? 12 : 11,
@@ -1928,5 +1942,3 @@ class ComicFormField extends StatelessWidget {
       ..add(DiagnosticsProperty<bool>('group', group, defaultValue: null));
   }
 }
-
-String _upper(String words) => words.toUpperCase();

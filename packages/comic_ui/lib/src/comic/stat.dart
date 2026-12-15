@@ -121,6 +121,7 @@ class ComicStat extends StatelessWidget {
         final figure = comicDisplayFor(
           d.value,
           type.section,
+          locale: Localizations.maybeLocaleOf(context),
         ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,7 +140,10 @@ class ComicStat extends StatelessWidget {
                 );
                 final needs =
                     comicWidestWord(
-                      d.label.toUpperCase(),
+                      upperCaseFor(
+                        d.label,
+                        Localizations.maybeLocaleOf(context),
+                      ),
                       type.text(
                         12,
                         1.3,

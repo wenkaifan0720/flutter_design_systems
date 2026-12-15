@@ -5,7 +5,13 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawChartBounds, RawChartTable, RawCorner, RawPieChart, RawPieSlice;
+    show
+        RawChartBounds,
+        RawChartTable,
+        RawCorner,
+        RawPieChart,
+        RawPieSlice,
+        upperCaseFor;
 
 import '../balloons.dart';
 import '../parts/geometry.dart';
@@ -597,7 +603,11 @@ class ComicTally extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: ComicSpace.tight),
                 child: ComicLetters(
                   question!,
-                  style: comicDisplayFor(question!, t.type.question),
+                  style: comicDisplayFor(
+                    question!,
+                    t.type.question,
+                    locale: Localizations.maybeLocaleOf(context),
+                  ),
                 ),
               ),
             if (subtitle != null)
@@ -665,7 +675,11 @@ class ComicTally extends StatelessWidget {
                           ],
                           Flexible(
                             child: Text(
-                              yours!.toUpperCase(),
+                              upperCaseFor(
+                                yours!,
+                                Localizations.maybeLocaleOf(context),
+                              ),
+                              semanticsLabel: yours!,
                               style: comicTextStyle(
                                 t.type.text(
                                   12,
@@ -1680,7 +1694,11 @@ class ComicUnits extends StatelessWidget {
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      col.label.toUpperCase(),
+                      upperCaseFor(
+                        col.label,
+                        Localizations.maybeLocaleOf(context),
+                      ),
+                      semanticsLabel: col.label,
                       maxLines: 1,
                       style: label,
                     ),
@@ -2003,7 +2021,11 @@ class ComicPieChart extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            top.toUpperCase(),
+                            upperCaseFor(
+                              top,
+                              Localizations.maybeLocaleOf(context),
+                            ),
+                            semanticsLabel: top,
                             style: comicTextStyle(
                               t.type.letter(
                                 24,
@@ -2016,7 +2038,11 @@ class ComicPieChart extends StatelessWidget {
                           ),
                           if (under != null)
                             Text(
-                              under.toUpperCase(),
+                              upperCaseFor(
+                                under,
+                                Localizations.maybeLocaleOf(context),
+                              ),
+                              semanticsLabel: under,
                               style: comicTextStyle(
                                 t.type.text(
                                   11,

@@ -7,6 +7,7 @@ import 'parts/style_guard.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show upperCaseFor;
 
 import 'parts/picture.dart';
 
@@ -157,7 +158,16 @@ class ComicPerson extends StatelessWidget {
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
-            (initials ?? '?').toUpperCase(),
+            // Each letter on its own: initials are not a word.
+            initials == null
+                ? '?'
+                : [
+                    for (final letter in initials!.characters)
+                      upperCaseFor(
+                        letter,
+                        Localizations.maybeLocaleOf(context),
+                      ),
+                  ].join(),
             maxLines: 1,
             // The head has grown with the reader's text already; its letters keep their share of it.
             textScaler: TextScaler.noScaling,
@@ -194,9 +204,11 @@ class ComicPerson extends StatelessWidget {
     return comicOwnSize(
       width: size,
       height: size,
+      // A screen reader hears the name, not the letters in capitals as well.
       child: Semantics(
         image: true,
         label: semanticLabel ?? initials,
+        excludeSemantics: true,
         child: ComicScreened(
           on: out,
           amount: c.dark ? .28 : .45,
@@ -466,7 +478,11 @@ class ComicLineup extends StatelessWidget {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            who.name.toUpperCase(),
+                            upperCaseFor(
+                              who.name,
+                              Localizations.maybeLocaleOf(context),
+                            ),
+                            semanticsLabel: who.name,
                             maxLines: 1,
                             style: comicTextStyle(
                               t.type.letter(

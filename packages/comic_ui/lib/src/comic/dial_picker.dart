@@ -159,9 +159,12 @@ class ComicDialPicker extends StatelessWidget {
                     padding: EdgeInsets.all(size / 2 - radius * 0.62),
                     child: ComicArcWords(
                       reading: d.label,
-                      readingStyle: comicDisplayFor(d.label, t.type.section)
-                          .tabular
-                          .copyWith(
+                      readingStyle:
+                          comicDisplayFor(
+                            d.label,
+                            t.type.section,
+                            locale: Localizations.maybeLocaleOf(context),
+                          ).tabular.copyWith(
                             color: !enabled
                                 ? c.textSecondary
                                 : error

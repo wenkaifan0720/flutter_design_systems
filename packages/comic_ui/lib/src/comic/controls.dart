@@ -374,6 +374,7 @@ class _Filled extends StatelessWidget {
         final text = comicDisplayFor(
           (comicTextOf(label) ?? ''),
           small ? t.type.buttonSmall : t.type.button,
+          locale: Localizations.maybeLocaleOf(context),
         ).merge(look.textStyle).copyWith(color: ink);
         final minimum = look.minimumSize;
         // A field's height at every density (ComicTrack.fieldHeight): a button beside a field or a select stands as
@@ -428,7 +429,7 @@ class _Filled extends StatelessWidget {
                         child: comicText(
                           label,
                           text,
-                          transform: _upper,
+                          capitals: true,
                           textScaler: comicLetteringScaler(context, text),
                           textAlign: TextAlign.center,
                         ),
@@ -528,6 +529,7 @@ class _Outlined extends StatelessWidget {
         final text = comicDisplayFor(
           (comicTextOf(label) ?? ''),
           small ? t.type.buttonSmall : t.type.button,
+          locale: Localizations.maybeLocaleOf(context),
         ).merge(look.textStyle).copyWith(color: ink);
         final minimum = look.minimumSize;
         // A field's height at every density (ComicTrack.fieldHeight): a button beside a field or a select stands as
@@ -555,7 +557,10 @@ class _Outlined extends StatelessWidget {
             final measure = math.max(
               t.desk ? 320.0 : 200.0,
               comicWidestWord(
-                    (comicTextOf(label) ?? '').toUpperCase(),
+                    upperCaseFor(
+                      (comicTextOf(label) ?? ''),
+                      Localizations.maybeLocaleOf(context),
+                    ),
                     text,
                     textScaler: comicLetteringScaler(context, text),
                   ) +
@@ -606,7 +611,7 @@ class _Outlined extends StatelessWidget {
                         child: comicText(
                           label,
                           text,
-                          transform: _upper,
+                          capitals: true,
                           textScaler: comicLetteringScaler(context, text),
                           textAlign: TextAlign.center,
                         ),
@@ -3247,7 +3252,11 @@ class ComicNumberField extends StatelessWidget {
                     if (unit != null) ...[
                       const SizedBox(width: ComicSpace.close),
                       Text(
-                        unit!.toUpperCase(),
+                        upperCaseFor(
+                          unit!,
+                          Localizations.maybeLocaleOf(context),
+                        ),
+                        semanticsLabel: unit!,
                         maxLines: 1,
                         style: t.type.text(
                           11,
@@ -3598,6 +3607,7 @@ class _Action extends StatelessWidget {
         final letters = comicDisplayFor(
           (comicTextOf(label) ?? ''),
           size == ComicButtonSize.small ? t.type.buttonSmall : t.type.button,
+          locale: Localizations.maybeLocaleOf(context),
         ).merge(look.textStyle).copyWith(color: ink);
         return AnimatedComicShape(
           shape: comicPartShape(t, look, RawCorner.small),
@@ -3666,7 +3676,7 @@ class _Action extends StatelessWidget {
                         child: comicText(
                           label,
                           letters,
-                          transform: _upper,
+                          capitals: true,
                           textAlign: TextAlign.center,
                           textScaler: comicLetteringScaler(context, letters),
                         ),
@@ -3720,5 +3730,3 @@ class _Action extends StatelessWidget {
     );
   }
 }
-
-String _upper(String words) => words.toUpperCase();

@@ -110,7 +110,11 @@ class ComicRulerPicker extends StatelessWidget {
     };
     final small = t.type.body.tabular;
     // The value in the display lettering, as the stat's and the gauge's.
-    final reading = comicDisplayFor(written(value), t.type.section).tabular;
+    final reading = comicDisplayFor(
+      written(value),
+      t.type.section,
+      locale: Localizations.maybeLocaleOf(context),
+    ).tabular;
     final live = onChanged != null;
     final look = comicStyleOf([t.components.textFieldStyle], const {});
     final shape = comicPartShape(t, look, RawCorner.small);
@@ -219,13 +223,18 @@ class ComicRulerPicker extends StatelessWidget {
                 ruler.label,
                 textAlign: TextAlign.center,
                 maxLines: 1,
-                style: comicDisplayFor(ruler.label, reading).copyWith(
-                  color: !enabled
-                      ? c.textSecondary
-                      : error
-                      ? c.tones.danger
-                      : c.text,
-                ),
+                style:
+                    comicDisplayFor(
+                      ruler.label,
+                      reading,
+                      locale: Localizations.maybeLocaleOf(context),
+                    ).copyWith(
+                      color: !enabled
+                          ? c.textSecondary
+                          : error
+                          ? c.tones.danger
+                          : c.text,
+                    ),
               ),
               const SizedBox(height: ComicSpace.close),
               Expanded(

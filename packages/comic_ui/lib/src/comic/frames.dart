@@ -183,7 +183,7 @@ class ComicCaption extends StatelessWidget {
                             color: look.foregroundColor ?? letters,
                             tracking: free ? .05 : .06,
                           ),
-                      transform: _upper,
+                      capitals: true,
                     ),
                   ),
                 ],
@@ -989,5 +989,3 @@ bool comicCompactHere(BuildContext context) =>
     !ComicTheme.of(context).desk &&
     (context.dependOnInheritedWidgetOfExactType<ComicCompactScope>()?.on ??
         false);
-
-String _upper(String words) => words.toUpperCase();

@@ -23,7 +23,7 @@ Widget comicTabWord(
   child: comicText(
     shown ?? Text(words),
     t.type.letter(16, lineHeight: 1, color: ink, tracking: .06),
-    transform: comicUpper,
+    capitals: true,
     textAlign: TextAlign.center,
   ),
 );
@@ -168,7 +168,7 @@ Widget comicLinkItem(
             item.labelWidget ?? Text(item.label),
             t.type.letter(20, lineHeight: 1, color: ink, tracking: .06),
             maxLines: 1,
-            transform: comicUpper,
+            capitals: true,
           ),
         ),
       ],
@@ -234,7 +234,7 @@ Widget comicRailItem(
             maxLines: 1,
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
-            transform: comicUpper,
+            capitals: true,
           ),
         ),
       ],
