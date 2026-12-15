@@ -61,4 +61,8 @@ class _ClayLocalizationsShared extends ClayLocalizations {
 
   @override
   String stepOf(int step, int count) => _shared.tourStepLabel(step, count);
+
+  // ui_core has no word for it: English, in the reader's digits.
+  @override
+  String newCount(int count) => '${_shared.formatDecimal(count)} new';
 }
