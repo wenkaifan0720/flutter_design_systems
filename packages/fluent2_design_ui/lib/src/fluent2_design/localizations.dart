@@ -647,6 +647,103 @@ class _Fluent2LocalizationsShared extends Fluent2LocalizationsEn {
   RawWidgetsLocalizations get _words => _shared!;
 
   @override
+  String backTo(String where) => _words.backButtonTooltip;
+
+  @override
+  String get dismiss => _words.modalBarrierDismissLabel;
+
+  @override
+  String get tryAgain => _words.retryButtonLabel;
+
+  @override
+  String moreOptionsFor(String label) =>
+      [_words.splitButtonMenuLabel, label].join(_words.listSeparator);
+
+  @override
+  String remove(String label) =>
+      [_words.tagInputDeleteLabel, label].join(_words.listSeparator);
+
+  @override
+  String get removeAction => _words.tagInputDeleteLabel;
+
+  @override
+  String get selectAllRows => _words.selectAllButtonLabel;
+
+  @override
+  String get notifications => _words.toasterRegionLabel;
+
+  @override
+  String pageOf(int page, int count) => _words.positionLabel(page, count);
+
+  @override
+  String get chooseTime => _words.timePickerDialHelpText;
+
+  @override
+  String get chooseDate => _words.datePickerHelpText;
+
+  @override
+  String get chooseDates => _words.dateRangePickerHelpText;
+
+  @override
+  String get selectADate => _words.datePickerHelpText;
+
+  @override
+  String removeFile(String name) =>
+      [_words.tagInputDeleteLabel, name].join(_words.listSeparator);
+
+  @override
+  String get previousSlide => _words.previousPageTooltip;
+
+  @override
+  String get nextSlide => _words.nextPageTooltip;
+
+  @override
+  String get cut => _words.cutButtonLabel;
+
+  @override
+  String get copy => _words.copyButtonLabel;
+
+  @override
+  String get paste => _words.pasteButtonLabel;
+
+  @override
+  String get selectAll => _words.selectAllButtonLabel;
+
+  @override
+  String get lookUp => _words.lookUpButtonLabel;
+
+  @override
+  String get searchWeb => _words.searchWebButtonLabel;
+
+  @override
+  String get share => _words.shareButtonLabel;
+
+  @override
+  String get scanText => _words.scanTextButtonLabel;
+
+  @override
+  String get menu => _words.popupMenuLabel;
+
+  @override
+  List<String> get months => [
+    for (var month = 1; month <= 12; month++)
+      _words.formatMonth(DateTime(2000, month)),
+  ];
+
+  @override
+  List<String> get monthsShort => [
+    for (var month = 1; month <= 12; month++)
+      _words.formatShortMonth(DateTime(2000, month)),
+  ];
+
+  // Whole dates in the language's own order, not English's with its names.
+  @override
+  String shortDate(DateTime date) => _words.formatMediumDate(date);
+
+  @override
+  String fullDate(DateTime date) => _words.formatFullDate(date);
+
+  @override
   String fromTo(String from, String to) => _words.chartRangeLabel(from, to);
 
   @override

@@ -6,6 +6,11 @@
   breadcrumb's current page take their words from `Fluent2Localizations` (`accountSettings`, `markedDay`, `fromTo`,
   `requiredLabel`, `removeLabel`, `currentPage`), so an app words them in its language. With no words of the app's,
   another language gets ui_core's where it has them (3 bis 9, erforderlich, Entfernen).
+- With no Fluent 2 words of the app's (`Fluent2Localizations.delegate` or none), another language hears ui_core's words
+  for Fluent 2's own that ui_core has too: Back, Dismiss, Try again, More options, Remove, Select all, Notifications, a
+  page's place, the pickers' titles, Previous and Next slide, the text menu (Cut, Copy, Paste, Select all, Look up,
+  Search the web, Share, Scan text), a menu's name, the months and whole dates. An app's own words still win; English is
+  unchanged.
 
 ## 5.2.0
 

@@ -164,4 +164,81 @@ void main() {
       semantics.dispose();
     },
   );
+
+  testWidgets("Fluent 2's own words that ui_core has: ui_core's in German, "
+      "Fluent 2's in English, the app's when it gives them", (tester) async {
+    late Fluent2Localizations words;
+    Widget read() => Builder(
+      builder: (context) {
+        words = Fluent2Localizations.of(context);
+        return const SizedBox();
+      },
+    );
+    final de = RawWidgetsLocalizations.forLocale(const Locale('de'));
+    await _show(tester, read());
+    expect(words.backTo('Start'), de.backButtonTooltip);
+    expect(words.dismiss, de.modalBarrierDismissLabel);
+    expect(words.tryAgain, de.retryButtonLabel);
+    expect(words.removeAction, de.tagInputDeleteLabel);
+    expect(words.selectAllRows, de.selectAllButtonLabel);
+    expect(words.notifications, de.toasterRegionLabel);
+    expect(words.pageOf(2, 5), de.positionLabel(2, 5));
+    expect(words.chooseTime, de.timePickerDialHelpText);
+    expect(words.chooseDate, de.datePickerHelpText);
+    expect(words.chooseDates, de.dateRangePickerHelpText);
+    expect(words.selectADate, de.datePickerHelpText);
+    expect(words.previousSlide, de.previousPageTooltip);
+    expect(words.nextSlide, de.nextPageTooltip);
+    expect(words.cut, de.cutButtonLabel);
+    expect(words.copy, de.copyButtonLabel);
+    expect(words.paste, de.pasteButtonLabel);
+    expect(words.selectAll, de.selectAllButtonLabel);
+    expect(words.lookUp, de.lookUpButtonLabel);
+    expect(words.searchWeb, de.searchWebButtonLabel);
+    expect(words.share, de.shareButtonLabel);
+    expect(words.scanText, de.scanTextButtonLabel);
+    expect(words.menu, de.popupMenuLabel);
+    expect(words.months[9], de.formatMonth(DateTime(2000, 10)));
+    expect(words.monthsShort[9], de.formatShortMonth(DateTime(2000, 10)));
+    expect(
+      words.shortDate(DateTime(2026, 3, 4)),
+      de.formatMediumDate(DateTime(2026, 3, 4)),
+    );
+    expect(
+      words.fullDate(DateTime(2026, 3, 4)),
+      de.formatFullDate(DateTime(2026, 3, 4)),
+    );
+    // ui_core has no word for these: English.
+    expect(words.send, 'Send');
+    expect(words.ratingValue('3', 5), '3 of 5');
+    await _show(tester, read(), locale: const Locale('en'));
+    expect(words.backTo('Start'), 'Back to Start');
+    expect(words.dismiss, 'Dismiss');
+    expect(words.tryAgain, 'Try again');
+    expect(words.removeAction, 'Remove');
+    expect(words.selectAllRows, 'Select all rows');
+    expect(words.notifications, 'Notifications');
+    expect(words.pageOf(2, 5), 'Page 2 of 5');
+    expect(words.chooseTime, 'Choose a time');
+    expect(words.chooseDate, 'Choose a date');
+    expect(words.chooseDates, 'Choose dates');
+    expect(words.selectADate, 'Select a date...');
+    expect(words.previousSlide, 'Previous slide');
+    expect(words.nextSlide, 'Next slide');
+    expect(words.cut, 'Cut');
+    expect(words.copy, 'Copy');
+    expect(words.paste, 'Paste');
+    expect(words.selectAll, 'Select all');
+    expect(words.lookUp, 'Look up');
+    expect(words.searchWeb, 'Search the web');
+    expect(words.share, 'Share');
+    expect(words.scanText, 'Scan text');
+    expect(words.menu, 'Menu');
+    expect(words.months[9], 'October');
+    expect(words.monthsShort[9], 'Oct');
+    expect(words.shortDate(DateTime(2026, 3, 4)), 'Mar 4, 2026');
+    expect(words.fullDate(DateTime(2026, 3, 4)), 'March 4, 2026');
+    await _show(tester, read(), appWords: true);
+    expect(words, isA<_German>());
+  });
 }
