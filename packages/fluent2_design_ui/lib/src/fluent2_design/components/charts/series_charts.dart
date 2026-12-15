@@ -171,8 +171,7 @@ class _Plot extends StatelessWidget {
     final summary = [
       for (final s in series)
         if (s.values.isNotEmpty)
-          '${s.name}, from ${_say(context, s.values.first)} to '
-              '${_say(context, s.values.last)}',
+          '${s.name}, ${Fluent2Localizations.of(context).fromTo(_say(context, s.values.first), _say(context, s.values.last))}',
     ].join('. ');
     return Fluent2ChartTableFrame(
       height: height,

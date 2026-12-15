@@ -32,7 +32,10 @@ abstract class Fluent2Localizations {
     if (words != null && !identical(words, const Fluent2LocalizationsEn())) {
       return words;
     }
-    return Fluent2LocalizationsEn._time(RawWidgetsLocalizations.of(context));
+    final shared = RawWidgetsLocalizations.of(context);
+    return (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
+        ? Fluent2LocalizationsEn._time(shared)
+        : _Fluent2LocalizationsShared(shared);
   }
 
   /// Loads Fluent 2's English words in any locale, so an app in another
@@ -365,6 +368,20 @@ abstract class Fluent2Localizations {
   /// An avatar group to a screen reader: the [names] it shows and the [more]
   /// it folds into its "+N" ("Ana, Kai and 3 more").
   String namesAndMore(String names, int more) => '$names and $more more';
+
+  /// A calendar day the app marks, already written ("Monday, 3 June 2026,
+  /// marked").
+  String markedDay(String day) => '$day, marked';
+
+  /// What a chart's line spans, from its first value to its last, both
+  /// already written ("from 3 to 9").
+  String fromTo(String from, String to) => 'from $from to $to';
+
+  /// A required field's [label] to a screen reader ("Name, required").
+  String requiredLabel(String label) => '$label, required';
+
+  /// A tag's remove key to a screen reader ("Design, remove").
+  String removeLabel(String label) => '$label, remove';
 }
 
 /// Fluent 2's English words. As [Fluent2Localizations.of] gives them, their
@@ -620,6 +637,25 @@ class Fluent2LocalizationsEn extends Fluent2Localizations {
   @override
   String monthYear(DateTime date) =>
       _shared?.formatMonthYear(date) ?? super.monthYear(date);
+}
+
+// Fluent 2's words in another language when the app gives none: ui_core's
+// where it has the word, English where it has none.
+class _Fluent2LocalizationsShared extends Fluent2LocalizationsEn {
+  const _Fluent2LocalizationsShared(super.shared) : super._time();
+
+  RawWidgetsLocalizations get _words => _shared!;
+
+  @override
+  String fromTo(String from, String to) => _words.chartRangeLabel(from, to);
+
+  @override
+  String requiredLabel(String label) =>
+      [label, _words.requiredHint].join(_words.listSeparator);
+
+  @override
+  String removeLabel(String label) =>
+      [label, _words.tagInputDeleteLabel].join(_words.listSeparator);
 }
 
 class _Fluent2LocalizationsDelegate

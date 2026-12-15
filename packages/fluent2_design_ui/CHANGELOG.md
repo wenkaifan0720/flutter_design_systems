@@ -2,6 +2,10 @@
 
 - An avatar's initials follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and Greek capitals drop
   their accents, each initial on its own. Asks for ui_core ^3.7.0. `fluent2Initials` takes an optional `locale` for it.
+- A navigation drawer's account, a calendar's marked day, a chart's span, a required label, a tag's remove key and a
+  breadcrumb's current page take their words from `Fluent2Localizations` (`accountSettings`, `markedDay`, `fromTo`,
+  `requiredLabel`, `removeLabel`, `currentPage`), so an app words them in its language. With no words of the app's,
+  another language gets ui_core's where it has them (3 bis 9, erforderlich, Entfernen).
 
 ## 5.2.0
 

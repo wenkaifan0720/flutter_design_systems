@@ -402,7 +402,8 @@ class _AccountFoot extends StatelessWidget {
     final open = account.onProfile;
     return Fluent2Pressable(
       onPressed: open == null ? null : () => open(context),
-      semanticLabel: '${account.name}, profile and settings',
+      semanticLabel: Fluent2Localizations.of(context)
+          .accountSettings(account.name),
       selected: current,
       builder: (context, states) => Container(
         padding: EdgeInsets.symmetric(

@@ -160,8 +160,7 @@ class Fluent2Sparkline extends StatelessWidget {
     final name = semanticLabel ?? Fluent2Localizations.of(context).trend;
     final spoken = values.isEmpty
         ? name
-        : '$name, from ${fluent2Figure(context, values.first)} to '
-              '${fluent2Figure(context, values.last)}';
+        : '$name, ${Fluent2Localizations.of(context).fromTo(fluent2Figure(context, values.first), fluent2Figure(context, values.last))}';
     return Semantics(
       label: spoken,
       image: true,

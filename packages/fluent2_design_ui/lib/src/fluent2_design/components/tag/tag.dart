@@ -568,7 +568,9 @@ class Fluent2Tag extends StatelessWidget {
         autofocus: autofocus,
         onPressed: enabled ? dismiss : null,
         semanticLabel:
-            deleteLabel ?? '${fluent2PlainText(label) ?? ''}, remove',
+            deleteLabel ??
+            Fluent2Localizations.of(context)
+                .removeLabel(fluent2PlainText(label) ?? ''),
         radius: radius,
         shape: held == null
             ? null

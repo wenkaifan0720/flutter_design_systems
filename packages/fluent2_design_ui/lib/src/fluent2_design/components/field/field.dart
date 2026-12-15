@@ -116,7 +116,8 @@ class Fluent2Label extends StatelessWidget {
     if (weight == Fluent2LabelWeight.semibold) style = style.strong;
     return Semantics(
       label: required
-          ? '${fluent2PlainText(text) ?? ''}, required'
+          ? Fluent2Localizations.of(context)
+                .requiredLabel(fluent2PlainText(text) ?? '')
           : fluent2PlainText(text),
       excludeSemantics: true,
       child: Text.rich(

@@ -204,7 +204,9 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
     final change = widget.onChanged;
     String dayLabel(DateTime d) {
       final full = words.formatFullDate(d);
-      return marks.contains(_day(d)) ? '$full, marked' : full;
+      return marks.contains(_day(d))
+          ? Fluent2Localizations.of(context).markedDay(full)
+          : full;
     }
 
     // A day is 32 square on the desktop, else its seventh of the room

@@ -352,7 +352,7 @@ class _Crumb extends StatelessWidget {
     if (current) {
       return Semantics(
         container: true,
-        label: '${item.label}, current page',
+        label: Fluent2Localizations.of(context).currentPage(item.label),
         excludeSemantics: true,
         child: face(t.textSecondary, t.colors.transparentBackground),
       );
