@@ -1087,7 +1087,7 @@
     "fontLoader": "loadHologramSite",
     "theme": "HologramThemeData",
     "stintDensity": false,
-    "version": "0.1.0",
+    "version": "0.1.1",
     "styles": {
       "default": "Default",
       "full_projection": "Full projection",
@@ -1324,7 +1324,7 @@
     "theme": "LacquerThemeData",
     "sheetOnBar": true,
     "sheetNote": "Lacquer’s sheet opens above the scaffold’s navigation bar on a phone; from 1024 px wide it opens as the dialog.",
-    "version": "5.2.0",
+    "version": "5.3.0",
     "styles": {
       "default": "Default",
       "salon": "Salon",
