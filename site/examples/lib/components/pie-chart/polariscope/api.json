@@ -1,0 +1,12 @@
+{
+  "widget": "PolariscopeDonutChart",
+  "parameters": {
+    "slices": "The parts: each a `PolariscopePieSlice` with a label and a value.",
+    "semanticLabel": "What the chart shows, for a screen reader.",
+    "center": "What stands in the hole.",
+    "size": "The ring's diameter.",
+    "formatValue": "How a value is written in the readout.",
+    "onActiveSliceChanged": "Receives the picked slice."
+  },
+  "keyboardNote": "A moulded ring with each part printed on it; the picked part presses the ring."
+}

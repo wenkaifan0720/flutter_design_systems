@@ -1,0 +1,8 @@
+{
+  "widget": "PolariscopeCard",
+  "parameters": {
+    "child": "The card's content.",
+    "padding": "Space inside the plate."
+  },
+  "keyboardNote": "A card is a plate of the same plastic: a key on it shares its stress, so a press on the key spreads into the card."
+}

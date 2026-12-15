@@ -1,0 +1,12 @@
+{
+  "widget": "PolariscopeScaffold",
+  "parameters": {
+    "destinations": "The places, each a glyph and a label.",
+    "selectedIndex": "The place shown.",
+    "onDestinationSelected": "Receives the chosen place's index.",
+    "branches": "With `PolariscopeScaffold.branches`: a builder per place, each on a navigator of its own that keeps its history.",
+    "header": "The app's name over the rail or sidebar.",
+    "action": "A key over the places.",
+    "modeForWidth": "Which navigation a width gets: a bar under 600 px, a rail under 1024 px, then a sidebar."
+  }
+}

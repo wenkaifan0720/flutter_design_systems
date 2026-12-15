@@ -6,6 +6,7 @@ String presetSample(String id, Json look, String style, String palette) {
   if (id == 'carbon') return carbonSample(look, style, palette);
   if (id == 'pixel_art') return pixelArtSample(look, style, palette);
   if (id == 'hologram') return hologramSample(look, style, palette);
+  if (id == 'polariscope') return polariscopeSample(look, style, palette);
   final theme = look['theme'] as String;
   final app = theme.replaceAll('ThemeData', 'App');
   final package = look['package'] as String;
@@ -231,6 +232,38 @@ HologramThemeData themeFor(Brightness brightness) =>
 
 void main() => runApp(
   HologramApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+// Polariscope: a style is an effects level; a site palette is a palette
+// entry of the study's palettes.dart.
+String polariscopeSample(Json look, String style, String palette) {
+  final first = ((look['paletteOptions'] as List).first as Map)['id'];
+  final named = palette != 'preset' && palette != first;
+  final effects = switch (style) {
+    'vivid' => 'effects: PolariscopeEffects.vivid',
+    'quiet' => 'effects: PolariscopeEffects.quiet',
+    'plain' => 'effects: PolariscopeEffects.plain',
+    _ => '',
+  };
+  final theme = named
+      ? "palettes.polariscopePalettes\n      .firstWhere((p) => p.id == '$palette')\n      .theme(brightness${effects.isEmpty ? '' : ', $effects'})"
+      : 'brightness == Brightness.dark\n    ? PolariscopeThemeData.night($effects)\n    : PolariscopeThemeData.day($effects)';
+  final imports = [
+    "import 'package:polariscope_ui/polariscope_ui.dart';",
+    if (named) "import 'palettes.dart' as palettes;",
+  ].join('\n');
+  return '''$imports
+
+PolariscopeThemeData themeFor(Brightness brightness) =>
+    $theme;
+
+void main() => runApp(
+  PolariscopeApp(
     theme: themeFor(Brightness.light),
     darkTheme: themeFor(Brightness.dark),
     home: const Center(child: Text('Hello')),

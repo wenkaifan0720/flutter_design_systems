@@ -1,0 +1,13 @@
+{
+  "widget": "PolariscopeChatBubble",
+  "parameters": {
+    "side": "Whose message it is.",
+    "text": "The message.",
+    "position": "Where it falls in a run from one sender.",
+    "sender": "Who sent it, over the first of their run.",
+    "time": "When it was sent, under the last of a run.",
+    "status": "Where a message you sent stands.",
+    "onRetry": "Sends a failed message again.",
+    "alwaysUse24HourFormat": "Whether times read 24-hour; the platform's way when null."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "widget": "PolariscopeScatterChart",
+  "parameters": {
+    "series": "The groups: each a `PolariscopeChartSeries` of points at x and y.",
+    "semanticLabel": "What the chart shows, for a screen reader.",
+    "formatX": "How an x value is written.",
+    "formatY": "How a value is written on the axis and in the readout.",
+    "height": "The chart's height.",
+    "onActivePointChanged": "Receives the picked point as a pointer or the arrow keys move."
+  },
+  "keyboardNote": "The nearest point is picked; its stress shows round it on the plot's plate."
+}

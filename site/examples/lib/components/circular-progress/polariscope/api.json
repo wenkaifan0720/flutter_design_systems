@@ -1,0 +1,8 @@
+{
+  "widget": "PolariscopeSpinner",
+  "parameters": {
+    "size": "The ring's diameter.",
+    "semanticLabel": "What is under way, for a screen reader."
+  },
+  "keyboardNote": "A moulded ring with one load running round it; with Reduce Motion the load stands still."
+}

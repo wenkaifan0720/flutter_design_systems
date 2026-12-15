@@ -1,0 +1,11 @@
+{
+  "widget": "showPolariscopeDialog",
+  "parameters": {
+    "context": "A context under the app's navigator.",
+    "builder": "Builds the dialog: usually a `PolariscopeDialog` with a title, content and actions.",
+    "barrierDismissible": "Whether a tap outside closes it; null: yes, unless `isAlert`.",
+    "isAlert": "Whether it is an alert a person must answer.",
+    "semanticLabel": "Names the dialog for a screen reader."
+  },
+  "keyboardNote": "The dialog rises on a raised plate and never fades; Escape closes it and focus returns to the key that opened it."
+}

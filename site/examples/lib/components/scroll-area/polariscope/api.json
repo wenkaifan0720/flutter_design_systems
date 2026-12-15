@@ -1,0 +1,11 @@
+{
+  "widget": "PolariscopeScrollArea",
+  "parameters": {
+    "controller": "The controller of the scroll view in `child`.",
+    "child": "The scroll view.",
+    "axis": "Which way it scrolls.",
+    "alwaysShown": "Whether the thumb shows at rest, not only while scrolling or hovered.",
+    "focusable": "Whether the area takes focus, for the keyboard.",
+    "semanticLabel": "What a screen reader calls it."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "widget": "PolariscopePageDots",
+  "parameters": {
+    "pageCount": "How many pages.",
+    "page": "The current page, from 0.",
+    "onPageChanged": "Called with the page a dot goes to; null leaves the dots to show the page alone.",
+    "pageLabel": "What a screen reader calls a page's dot ('Slide 2 of 5' by default)."
+  }
+}

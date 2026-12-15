@@ -1939,6 +1939,113 @@
       "plain": "pixel_presets.dart"
     }
   },
+  "polariscope": {
+    "name": "Polariscope",
+    "package": "polariscope_ui",
+    "swatch": "#16191c",
+    "fontLoader": "polariscopeLoadFonts",
+    "theme": "PolariscopeThemeData",
+    "sheetOnBar": true,
+    "version": "0.1.0",
+    "styles": {
+      "default": "Default",
+      "vivid": "Vivid",
+      "quiet": "Quiet",
+      "plain": "Plain"
+    },
+    "paletteOptions": [
+      {
+        "id": "analyser",
+        "name": "Analyser",
+        "day": [
+          "#16191c",
+          "#fbfbf9",
+          "#ebeae5"
+        ],
+        "night": [
+          "#e9edf1",
+          "#0b0d0f",
+          "#050607"
+        ]
+      },
+      {
+        "id": "sodium",
+        "name": "Sodium",
+        "day": [
+          "#8a4b00",
+          "#fcfaf4",
+          "#ede7da"
+        ],
+        "night": [
+          "#ffc46b",
+          "#100d09",
+          "#070604"
+        ]
+      },
+      {
+        "id": "cobalt",
+        "name": "Cobalt",
+        "day": [
+          "#1f4fb4",
+          "#fafbfd",
+          "#e6eaf1"
+        ],
+        "night": [
+          "#9cc2ff",
+          "#0a0e16",
+          "#04060b"
+        ]
+      },
+      {
+        "id": "jade",
+        "name": "Jade",
+        "day": [
+          "#0b6a50",
+          "#f9fcfa",
+          "#e4ece8"
+        ],
+        "night": [
+          "#86e2be",
+          "#08100d",
+          "#030807"
+        ]
+      },
+      {
+        "id": "violet",
+        "name": "Violet",
+        "day": [
+          "#5b3fb0",
+          "#fcfbff",
+          "#e9e6f1"
+        ],
+        "night": [
+          "#c4b2ff",
+          "#0e0c15",
+          "#06050a"
+        ]
+      },
+      {
+        "id": "graphite",
+        "name": "Graphite",
+        "day": [
+          "#3b4452",
+          "#f6f7f8",
+          "#dfe2e6"
+        ],
+        "night": [
+          "#c8d0db",
+          "#16191d",
+          "#0d0f12"
+        ]
+      }
+    ],
+    "parts": {},
+    "recipeSources": {
+      "vivid": "polariscope_presets.dart",
+      "quiet": "polariscope_presets.dart",
+      "plain": "polariscope_presets.dart"
+    }
+  },
   "retro_desktop": {
     "name": "Retro Desktop",
     "package": "retro_desktop_ui",

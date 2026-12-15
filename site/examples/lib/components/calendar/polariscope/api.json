@@ -1,0 +1,12 @@
+{
+  "widget": "PolariscopeCalendar",
+  "parameters": {
+    "firstDate": "The first day it offers.",
+    "lastDate": "The last day it offers.",
+    "onDateChanged": "Called with the day chosen; null disables the calendar.",
+    "selectedDate": "The chosen day.",
+    "currentDate": "Today; the clock's day when null.",
+    "selectableDayPredicate": "Whether a day can be chosen.",
+    "autofocus": "Whether it takes focus when it appears."
+  }
+}

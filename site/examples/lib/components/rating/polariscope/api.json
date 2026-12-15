@@ -1,0 +1,14 @@
+{
+  "widget": "PolariscopeRating",
+  "parameters": {
+    "value": "The rating.",
+    "onChanged": "Called with each new rating; null disables it.",
+    "count": "How many stars.",
+    "allowHalf": "Whether a half star can be chosen.",
+    "readOnly": "Whether it only shows the rating.",
+    "size": "A star's size.",
+    "semanticLabel": "What a screen reader calls it.",
+    "focusNode": "Its focus.",
+    "autofocus": "Whether it takes focus when it appears."
+  }
+}

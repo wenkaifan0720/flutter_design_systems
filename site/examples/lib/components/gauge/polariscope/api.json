@@ -1,0 +1,14 @@
+{
+  "widget": "PolariscopeGauge",
+  "parameters": {
+    "value": "The reading.",
+    "min": "The scale's low end.",
+    "max": "The scale's high end.",
+    "low": "Below it, the reading is low.",
+    "high": "Above it, the reading is high.",
+    "optimum": "The best reading, which decides which zone is good: the fill turns success, warning or danger.",
+    "label": "Words under the reading.",
+    "valueFormat": "How the reading is written; null: a whole percentage of the scale.",
+    "size": "The dial's diameter."
+  }
+}

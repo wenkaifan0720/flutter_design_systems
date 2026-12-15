@@ -1,0 +1,16 @@
+{
+  "widget": "PolariscopeCarousel",
+  "parameters": {
+    "itemCount": "How many slides.",
+    "itemBuilder": "A slide.",
+    "controller": "Turns the slides from outside.",
+    "initialPage": "The slide it opens on.",
+    "viewportFraction": "How much of the width a slide takes; under 1 the next one peeks in.",
+    "loop": "Whether the last slide leads on to the first.",
+    "autoplayInterval": "How often it turns by itself; null for never. It stops while it is hovered or focused, and under Reduce Motion.",
+    "onPageChanged": "Called with the slide it turns to.",
+    "semanticLabel": "What a screen reader calls it.",
+    "showControls": "Whether the keys and dots show under it.",
+    "height": "The frame's height; null fills the height it is given, or takes 240 where that is unbounded."
+  }
+}

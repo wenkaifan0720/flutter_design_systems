@@ -1,0 +1,7 @@
+{
+  "widget": "PolariscopeProgressBar",
+  "parameters": {
+    "value": "How much is done, from 0 to 1; null: under way, amount unknown.",
+    "semanticLabel": "What is under way, for a screen reader."
+  }
+}

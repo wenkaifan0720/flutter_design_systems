@@ -1,0 +1,12 @@
+{
+  "widget": "PolariscopeButton",
+  "parameters": {
+    "onPressed": "Called when the key is pressed; null turns it off (annealed: no stress).",
+    "child": "The label: usually a `Text`.",
+    "icon": "A glyph before the label: usually a `PolariscopeIcon`.",
+    "onLongPress": "Called when the key is held.",
+    "isDestructiveAction": "Whether the action destroys something: the danger ink.",
+    "small": "The compact size, for rows and bars."
+  },
+  "keyboardNote": "`PolariscopeButton.primary` prints its face in the key ink; a press loads the key where it is pressed, and the stress shows as interference colour."
+}

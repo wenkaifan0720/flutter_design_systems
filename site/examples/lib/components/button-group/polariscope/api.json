@@ -1,0 +1,9 @@
+{
+  "widget": "PolariscopeButtonGroup",
+  "parameters": {
+    "items": "The keys, in reading order. Up to five show grooves between them.",
+    "iconsOnly": "Whether the keys show only their icons (each heard by its label).",
+    "expanded": "Whether it fills the width it is given, the keys sharing it.",
+    "semanticLabel": "What a screen reader calls the group."
+  }
+}

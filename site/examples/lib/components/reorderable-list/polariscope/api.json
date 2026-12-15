@@ -1,0 +1,13 @@
+{
+  "widget": "PolariscopeReorderableList",
+  "parameters": {
+    "items": "The rows' items, in order.",
+    "onReorder": "Called to move the item at `from` to `to`.",
+    "labelOf": "An item's words, for its row and for the screen reader.",
+    "itemBuilder": "A row's content; its `labelOf` in body text when null.",
+    "keyOf": "An item's lasting key; the item itself when null.",
+    "longPressToDrag": "Whether a long press anywhere on a row picks it up.",
+    "shrinkWrap": "Whether the list is as tall as its rows (true) or fills and scrolls.",
+    "controller": "Its scroll position."
+  }
+}

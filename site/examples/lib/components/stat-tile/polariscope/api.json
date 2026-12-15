@@ -1,0 +1,14 @@
+{
+  "widget": "PolariscopeStat",
+  "parameters": {
+    "label": "What it counts.",
+    "value": "The figure, as words.",
+    "change": "How much it moved, as words, unsigned.",
+    "trend": "Which way it moved.",
+    "increaseIsPositive": "Whether a rise is good news (time billed) or bad (time lost).",
+    "comparison": "What it moved against (\"vs last week\").",
+    "footnote": "A note under it.",
+    "history": "Its recent values, oldest first, drawn as a line.",
+    "historySummary": "What the line says, for a screen reader."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "widget": "PolariscopePagination",
+  "parameters": {
+    "page": "The current page, counted from 0.",
+    "count": "How many pages there are.",
+    "onChanged": "Receives the chosen page; null turns the keys off.",
+    "semanticLabel": "Names the pages for a screen reader."
+  },
+  "keyboardNote": "The current page is printed. In a narrow space fewer pages stand beside it, so the keys keep one row."
+}

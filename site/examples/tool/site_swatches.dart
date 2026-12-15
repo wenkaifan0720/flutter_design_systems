@@ -33,6 +33,7 @@ import 'package:stint_material/stint_material.dart' as material;
 import 'package:stint_minimal/design/theme.dart' as minimal;
 import 'package:stint_neumorphism/design/theme.dart' as neumorphism;
 import 'package:stint_pixel_art/design/theme.dart' as pixel_art;
+import 'package:stint_polariscope/design/theme.dart' as polariscope;
 import 'package:stint_retro_desktop/design/theme.dart' as retro_desktop;
 import 'package:stint_sketch/design/theme.dart' as sketch;
 import 'package:stint_studio/design/theme.dart' as studio;
@@ -74,6 +75,11 @@ final looks =
         swatches: pixel_art.siteSwatches,
         palettes: pixel_art.sitePalettes,
         styles: pixel_art.siteStyles,
+      ),
+      'polariscope': (
+        swatches: polariscope.siteSwatches,
+        palettes: polariscope.sitePalettes,
+        styles: polariscope.siteStyles,
       ),
       'civic': (
         swatches: civic.siteSwatches,

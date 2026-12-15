@@ -1,0 +1,15 @@
+{
+  "widget": "PolariscopeDisclosure",
+  "parameters": {
+    "title": "The heading, usually a `Text`.",
+    "child": "What it shows when open.",
+    "leading": "Before the heading: an icon.",
+    "trailing": "After the heading: a count, a status.",
+    "value": "Its value inside a `PolariscopeAccordion`.",
+    "expanded": "Whether it is open, for a caller that keeps it; null: it keeps its own.",
+    "initiallyExpanded": "Whether it starts open, when it keeps its own.",
+    "onExpansionChanged": "Called with whether it is open after a press.",
+    "enabled": "Whether the header takes presses.",
+    "maintainState": "Whether the body stays built while closed."
+  }
+}

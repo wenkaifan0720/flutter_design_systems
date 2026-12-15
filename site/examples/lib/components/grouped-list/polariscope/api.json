@@ -1,0 +1,9 @@
+{
+  "widget": "PolariscopeListGroup",
+  "parameters": {
+    "children": "The rows, usually `PolariscopeListTile`s.",
+    "header": "The section's name, above the plate.",
+    "footer": "A note under the plate.",
+    "dividerIndent": "How far in from the start the hairlines between rows begin."
+  }
+}
