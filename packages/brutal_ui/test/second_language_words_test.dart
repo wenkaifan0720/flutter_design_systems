@@ -200,4 +200,28 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets("Brutal's own words that ui_core has: ui_core's in German, "
+      "Brutal's in English, the app's when it gives them", (tester) async {
+    late BrutalLocalizations words;
+    Widget read() => Builder(
+      builder: (context) {
+        words = BrutalLocalizations.of(context);
+        return const SizedBox();
+      },
+    );
+    final de = RawWidgetsLocalizations.forLocale(const Locale('de'));
+    await _show(tester, read());
+    expect(words.selectPageLabel, de.selectAllButtonLabel);
+    expect(words.busyLabel, de.loadingLabel);
+    expect(words.stepOf(2, 4), de.tourStepLabel(2, 4));
+    // ui_core has no word for these: English.
+    expect(words.rowCount(3), '3 rows');
+    expect(words.chooseFileLabel, 'Choose a file');
+    await _show(tester, read(), locale: const Locale('en'));
+    expect(words.selectPageLabel, 'Select the page');
+    expect(words.busyLabel, 'busy');
+    await _show(tester, read(), appWords: true);
+    expect(words, isA<_German>());
+  });
 }

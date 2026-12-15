@@ -92,6 +92,9 @@ class _BrutalLocalizationsShared extends BrutalLocalizations {
   final RawWidgetsLocalizations _shared;
 
   @override
+  String get selectPageLabel => _shared.selectAllButtonLabel;
+
+  @override
   String get busyLabel => _shared.loadingLabel;
 
   @override

@@ -8,6 +8,7 @@
   `requiredLabel`), so an app words them in its language. With no words of the app's, another language gets ui_core's
   where it has them (Wird geladen, Schritt 2 von 4, 3 bis 9, erforderlich), and a file drop writes sizes in the
   language's units (1,5 MB, 1,5 Mo).
+- With no Brutal words of the app's, a data table's select-page box says ui_core's word for it in another language.
 
 ## 5.2.0
 
