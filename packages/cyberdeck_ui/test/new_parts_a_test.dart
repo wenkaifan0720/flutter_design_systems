@@ -235,6 +235,18 @@ void main() {
       expect(find.text('About Returns'), findsOneWidget);
     });
 
+    testWidgets('a screen reader hears each title once', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, _accordion());
+      for (final topic in _topics) {
+        expect(
+          tester.getSemantics(find.text(topic.toUpperCase())),
+          isSemantics(label: topic, isButton: true, isHeader: true),
+        );
+      }
+      handle.dispose();
+    });
+
     testWidgets('a section opens at once: the deck switches, it does not '
         'slide', (tester) async {
       await _pump(tester, _accordion());

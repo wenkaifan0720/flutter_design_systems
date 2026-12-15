@@ -143,6 +143,7 @@ class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
     // its pips stand at the row's corners.
     final rowBorder = grouped ? const RoundedRectangleBorder() : border;
     final fg = layered.foregroundColor;
+    final name = widget.semanticLabel ?? cyberdeckSemanticLabelOf(widget.title);
     final section = RawDisclosure(
       value: widget.value,
       expanded: widget.expanded,
@@ -150,8 +151,7 @@ class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
       onExpansionChanged: widget.onExpansionChanged,
       heading: grouped || widget.headingLevel != null,
       headingLevel: widget.headingLevel,
-      regionLabel:
-          widget.semanticLabel ?? cyberdeckSemanticLabelOf(widget.title),
+      regionLabel: name,
       motion: RawMotion.none,
       layoutBuilder: (context, header, body) => Column(
         mainAxisSize: MainAxisSize.min,
@@ -161,8 +161,9 @@ class _CyberdeckDisclosureState extends State<CyberdeckDisclosure> {
       headerBuilder: (context, details) => RawButton(
         mouseCursor: cyberdeckCursor([widget.style, theme.disclosureStyle]),
         onPressed: details.toggle,
-        semanticLabel:
-            widget.semanticLabel ?? cyberdeckSemanticLabelOf(widget.title),
+        // The name in place of the title's own words, not beside them.
+        semanticLabel: name,
+        excludeSemantics: name != null,
         builder: (context, states, _) {
           final focused = states.contains(WidgetState.focused);
           final hovered = states.contains(WidgetState.hovered);
