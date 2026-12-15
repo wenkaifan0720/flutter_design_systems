@@ -56,6 +56,7 @@ export 'src/palette.dart';
 export 'src/platform.dart';
 export 'src/status_bar.dart';
 export 'src/pressable.dart';
+export 'src/pressable_heading.dart';
 export 'src/progress.dart';
 export 'src/pull_to_refresh.dart';
 export 'src/radio_group_traversal.dart';

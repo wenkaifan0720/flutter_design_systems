@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 
 import 'localizations.dart';
 import 'pressable.dart';
+import 'pressable_heading.dart';
 
 /// Which way a column sorts.
 ///
@@ -615,23 +616,20 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
         child: widget.headerBuilder(context, column, null, const {}),
       );
     }
-    // One node: a heading you can press, with its sort.
-    return MergeSemantics(
-      child: Semantics(
-        header: true,
-        child: RawButton(
-          onPressed: () => c.sort(column.id),
-          mouseCursor: widget.mouseCursor,
-          semanticLabel: column.label,
-          semanticValue: sort == null
-              ? null
-              : (widget.sortedHint ??
-                    RawWidgetsLocalizations.of(context)
-                        .dataTableSortedHint)(sort),
-          excludeSemantics: true,
-          builder: (context, states, _) =>
-              widget.headerBuilder(context, column, sort, states),
-        ),
+    // A heading you can press, with its sort.
+    return RawPressableHeading(
+      child: RawButton(
+        onPressed: () => c.sort(column.id),
+        mouseCursor: widget.mouseCursor,
+        semanticLabel: column.label,
+        semanticValue: sort == null
+            ? null
+            : (widget.sortedHint ??
+                  RawWidgetsLocalizations.of(context)
+                      .dataTableSortedHint)(sort),
+        excludeSemantics: true,
+        builder: (context, states, _) =>
+            widget.headerBuilder(context, column, sort, states),
       ),
     );
   }

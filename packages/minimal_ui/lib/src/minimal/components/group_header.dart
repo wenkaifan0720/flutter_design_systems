@@ -169,28 +169,29 @@ class MinimalSectionHeader extends StatelessWidget {
       );
     }
     // The pressable is the outermost layer of the disclosure (its hit area
-    // and its node); the header and expanded flags land on that node from
-    // inside.
-    final disclosure = MinimalPressable(
-      onPressed: toggle,
-      radius: 0,
-      style: so.press,
-      child: Semantics(
-        header: true,
-        expanded: expanded,
-        // A header that folds its group stands at least the tap floor (40
-        // at a finger), its words centred in it.
-        child: Container(
-          constraints: so.boxConstraints(
-            BoxConstraints(minHeight: minimalTapTargetHeight(context)),
+    // and its node); the expanded flag lands on that node from inside, and
+    // it is a heading too.
+    final disclosure = RawPressableHeading(
+      child: MinimalPressable(
+        onPressed: toggle,
+        radius: 0,
+        style: so.press,
+        child: Semantics(
+          expanded: expanded,
+          // A header that folds its group stands at least the tap floor (40
+          // at a finger), its words centred in it.
+          child: Container(
+            constraints: so.boxConstraints(
+              BoxConstraints(minHeight: minimalTapTargetHeight(context)),
+            ),
+            alignment: AlignmentDirectional.centerStart,
+            padding: !split
+                ? resolved
+                : rtl
+                ? resolved.copyWith(left: 0)
+                : resolved.copyWith(right: 0),
+            child: heading,
           ),
-          alignment: AlignmentDirectional.centerStart,
-          padding: !split
-              ? resolved
-              : rtl
-              ? resolved.copyWith(left: 0)
-              : resolved.copyWith(right: 0),
-          child: heading,
         ),
       ),
     );

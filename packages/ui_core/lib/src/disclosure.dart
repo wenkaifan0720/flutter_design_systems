@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart' show RawButton;
+import 'pressable_heading.dart';
 import 'roving_focus.dart' show RawRovingFocusGroup;
 import 'roving_focus_intent.dart';
 
@@ -99,10 +100,11 @@ typedef RawDisclosureLayoutBuilder = Widget Function(
 ///
 /// The header is heard as a button, expanded or collapsed, its tap named
 /// Expand or Collapse ([RawWidgetsLocalizations.collapsedIconTapHint]); a
-/// heading too with [heading], at [headingLevel] when one is given. Open, it controls the region (its
-/// `controlsNodes`), a region named [regionLabel] (`SemanticsRole.region`)
-/// when one is given. Shutting, the region is gone to a screen reader at
-/// once, while its picture still folds.
+/// heading too with [heading], at [headingLevel] when one is given: one node,
+/// or on the web a heading with the button inside it ([RawPressableHeading]).
+/// Open, the button controls the region (its `controlsNodes`), a region named
+/// [regionLabel] (`SemanticsRole.region`) when one is given. Shutting, the
+/// region is gone to a screen reader at once, while its picture still folds.
 ///
 /// ```dart
 /// RawDisclosure(
@@ -423,24 +425,21 @@ class _RawDisclosureState extends State<RawDisclosure>
     // Open in an accordion that keeps one open: a press leaves it so, and
     // the header offers no Collapse.
     final kept = _inGroup && expanded && !_group!.canShut(widget.value);
-    final header = MergeSemantics(
-      child: Semantics(
-        expanded: expanded,
-        header: widget.heading ? true : null,
-        headingLevel: widget.heading ? widget.headingLevel : null,
-        controlsNodes: expanded ? {_regionId} : null,
-        onTapHint: widget.enabled && !kept
-            ? (expanded
-                  ? words.expandedIconTapHint
-                  : words.collapsedIconTapHint)
-            : null,
-        child: Focus(
-          focusNode: _headerArea,
-          includeSemantics: false,
-          child: widget.headerBuilder(context, details),
-        ),
+    final control = Semantics(
+      expanded: expanded,
+      controlsNodes: expanded ? {_regionId} : null,
+      onTapHint: widget.enabled && !kept
+          ? (expanded ? words.expandedIconTapHint : words.collapsedIconTapHint)
+          : null,
+      child: Focus(
+        focusNode: _headerArea,
+        includeSemantics: false,
+        child: widget.headerBuilder(context, details),
       ),
     );
+    final header = widget.heading
+        ? RawPressableHeading(level: widget.headingLevel, child: control)
+        : MergeSemantics(child: control);
     Widget? body;
     if (region || widget.maintainState) {
       final label = widget.regionLabel;

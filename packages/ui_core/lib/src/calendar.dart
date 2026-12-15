@@ -21,6 +21,7 @@ import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
 import 'internal/announce.dart';
+import 'internal/browser_menu.dart';
 import 'internal/dates.dart';
 import 'internal/focus_semantics.dart';
 import 'localizations.dart';
@@ -857,7 +858,10 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
         FocusTraversalOrder(
           order: const NumericFocusOrder(0),
           child: Semantics(
-            header: true,
+            // The name joins the grid's node, which takes the focus: a web
+            // page would make that one node its banner, so there the month
+            // only names the grid.
+            header: RawBrowserMenu.inBrowser ? null : true,
             liveRegion: true,
             child:
                 widget.headerBuilder?.call(context, header) ??
