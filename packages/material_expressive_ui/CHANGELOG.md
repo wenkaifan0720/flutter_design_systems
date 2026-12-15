@@ -10,6 +10,10 @@
 - With no Expressive words of the app's (`ExpressiveLocalizations.delegate` or none), another language hears ui_core's
   words for more of Expressive's own: a drag handle, a toast's Dismiss, Try again, a chat bubble's status and sender,
   Remove, a step's and a page's place and a select-all box. An app's own words still win; English is unchanged.
+- A message that was not sent has one "Try again" for a screen reader, the message's own button, on every platform. On
+  the web there was none.
+- On the web a screen reader gets a button for what it could not do there: a swipe row's actions, dismissing a row by a
+  swipe (Delete), and folding an expanded sheet back to its partial height.
 
 ## 5.2.0
 

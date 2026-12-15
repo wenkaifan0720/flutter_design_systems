@@ -199,7 +199,7 @@ class RawNumberField extends StatefulWidget {
   final RawNumberFieldBuilder fieldBuilder;
 
   /// The cursor over the step buttons; a [WidgetStateMouseCursor] resolves per state.
-  /// Null: the one under it.
+  /// Null: a click cursor over one that steps, the one under it over one at its limit.
   final MouseCursor? mouseCursor;
 
   /// Paints a step button.
@@ -876,13 +876,12 @@ class _StepButtonState extends State<_StepButton> {
   Widget build(BuildContext context) => _ButtonBox(
     child: ExcludeSemantics(
       child: MouseRegion(
-        cursor: switch (widget.cursor) {
-          null => MouseCursor.defer,
-          final cursor => WidgetStateProperty.resolveAs<MouseCursor>(
-            cursor,
-            _states,
-          ),
-        },
+        // As a RawButton's.
+        cursor: WidgetStateProperty.resolveAs<MouseCursor>(
+          widget.cursor ??
+              (widget.enabled ? SystemMouseCursors.click : MouseCursor.defer),
+          _states,
+        ),
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
         child: GestureDetector(

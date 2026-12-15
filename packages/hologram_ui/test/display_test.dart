@@ -296,6 +296,7 @@ void main() {
     testWidgets('a failed message speaks in danger and offers a retry', (
       tester,
     ) async {
+      final handle = tester.ensureSemantics();
       var tries = 0;
       await pumpHost(
         tester,
@@ -319,6 +320,19 @@ void main() {
       expect(bubble.states, contains(WidgetState.error));
       await tester.tap(find.text('Try again'));
       expect(tries, 1);
+      // One button a screen reader finds inside the message.
+      final retry = find.semantics.byPredicate(
+        (node) =>
+            !node.isMergedIntoParent &&
+            node.getSemanticsData().label == 'Try again',
+      );
+      expect(
+        retry.evaluate().single.getSemanticsData().flagsCollection.isButton,
+        isTrue,
+      );
+      tester.semantics.tap(retry);
+      expect(tries, 2);
+      handle.dispose();
     });
   });
 

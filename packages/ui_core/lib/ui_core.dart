@@ -94,4 +94,5 @@ export 'src/tree.dart';
 export 'src/typeface.dart';
 export 'src/upper_case.dart';
 export 'src/value_handle.dart';
+export 'src/web_semantics_actions.dart';
 export 'src/wheel_picker.dart';

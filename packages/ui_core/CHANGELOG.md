@@ -11,6 +11,24 @@
   (`RawFileSizeFormatting`); an app's own words that don't extend `DefaultRawWidgetsLocalizations` keep compiling and
   get English units with their own digits.
 
+- `RawWebSemanticsActions`: gives a screen reader on the web the custom actions it would otherwise not have, each as a
+  button of its own after (or before) what they act on. Flutter's web engine offers no custom semantics actions. Put
+  it round a `Semantics` of your own that has some; ui_core's parts hold one already. Anywhere else it is its child.
+- `RawChatMessage.semanticLabel`: the whole sentence a screen reader hears, in place of the one made from the sender,
+  the text, the time and the status.
+
+### Fixed
+
+- `RawChatMessage`: a screen reader on the web had no way to send a failed message again. The message's retry button is
+  now a button of its own inside the message on every platform, named and focused as drawn, in place of the "Try again"
+  custom action: the `RawButton` given `details.retry`, or any other button named `retryButtonLabel`. A builder that
+  draws neither keeps the action, and has a button on the web. A test that looks for the custom action looks for the
+  button instead.
+- On the web, `RawSwipeActions`' actions, a chart's "Show data table" and `RawRefreshIndicator`'s refresh are buttons
+  for a screen reader: they were custom actions alone, which the web doesn't offer.
+- `RawNumberField`: its step buttons show a hand, as a `RawButton` does, where no `mouseCursor` is given. One at its
+  limit or turned off shows what is under it, as before.
+
 ## 3.6.0
 
 Fixes from building design systems on 3.5, with the two small additions they need. Nothing breaks.

@@ -161,6 +161,7 @@ void main() {
   });
 
   testWidgets('a failed message offers to send again', (tester) async {
+    final handle = tester.ensureSemantics();
     var n = 0;
     await tester.pumpWidget(
       host(
@@ -178,6 +179,20 @@ void main() {
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(n, 1);
+    // One button a screen reader finds inside the message.
+    final retry = find.semantics.byPredicate(
+      (node) =>
+          !node.isMergedIntoParent &&
+          node.getSemanticsData().label == 'Try again',
+    );
+    expect(
+      retry.evaluate().single.getSemanticsData().flagsCollection.isButton,
+      isTrue,
+    );
+    tester.semantics.tap(retry);
+    await tester.pumpAndSettle();
+    expect(n, 2);
+    handle.dispose();
   });
 
   testWidgets('a scroll area scrolls by its keys once focused', (tester) async {

@@ -6,6 +6,8 @@
 - `MinimalLocalizations.keyName` and `notSet`: a shortcut's modifier keys and a property pill with no value, read aloud
   in the app's words. With none of the app's, another language hears ui_core's names for the keys, and a file row
   writes its size in the language's units, digits and decimal sign.
+- On the web a screen reader can open a bar chart's data table ("Show data table", a button after the chart) where its
+  bars are pressed (`onBarPressed`).
 
 ## 5.2.0
 

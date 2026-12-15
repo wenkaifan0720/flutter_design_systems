@@ -386,7 +386,7 @@ void main() {
         ),
       );
       expect(
-        find.bySemanticsLabel(RegExp('Sending the proof')),
+        find.bySemanticsLabel(RegExp('^You, Sending the proof')),
         findsOneWidget,
       );
       await tester.tap(find.text('Try again'));
@@ -394,6 +394,18 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       expect(tries, 2);
+      // One button a screen reader finds inside the message.
+      final retry = find.semantics.byPredicate(
+        (node) =>
+            !node.isMergedIntoParent &&
+            node.getSemanticsData().label == 'Try again',
+      );
+      expect(
+        retry.evaluate().single.getSemanticsData().flagsCollection.isButton,
+        isTrue,
+      );
+      tester.semantics.tap(retry);
+      expect(tries, 3);
       handle.dispose();
     });
   });

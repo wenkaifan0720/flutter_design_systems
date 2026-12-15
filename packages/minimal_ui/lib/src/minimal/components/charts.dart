@@ -316,21 +316,26 @@ class MinimalBarChart extends StatelessWidget {
         height: whole,
         toggle: showTableToggle,
         table: table,
-        chart: (showTable) => Semantics(
-          container: true,
-          label: semanticLabel,
-          customSemanticsActions: {
+        chart: (showTable) => RawWebSemanticsActions(
+          actions: {
             CustomSemanticsAction(label: l.chartShowTableLabel): showTable,
           },
-          child: row(
-            rest,
-            wrap: (i, c) => MinimalPressable(
-              onPressed: () => tap(i),
-              shape: t.shapes.mark,
-              style: barStyle(i == rest).press,
-              semanticLabel: '${nameOf(i)}: ${say(values[i])}',
-              selected: i == rest,
-              child: ExcludeSemantics(child: c),
+          child: Semantics(
+            container: true,
+            label: semanticLabel,
+            customSemanticsActions: {
+              CustomSemanticsAction(label: l.chartShowTableLabel): showTable,
+            },
+            child: row(
+              rest,
+              wrap: (i, c) => MinimalPressable(
+                onPressed: () => tap(i),
+                shape: t.shapes.mark,
+                style: barStyle(i == rest).press,
+                semanticLabel: '${nameOf(i)}: ${say(values[i])}',
+                selected: i == rest,
+                child: ExcludeSemantics(child: c),
+              ),
             ),
           ),
         ),

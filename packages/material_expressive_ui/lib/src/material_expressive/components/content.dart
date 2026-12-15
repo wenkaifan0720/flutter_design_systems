@@ -2,7 +2,6 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -1286,51 +1285,43 @@ class ExpressiveMessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = semanticText;
-    if (words != null) {
-      return RawChatMessage(
-        side: _outgoing ? RawChatSide.outgoing : RawChatSide.incoming,
-        text: words,
-        position: switch (position) {
-          ExpressiveMessagePosition.single => RawChatRunPosition.single,
-          ExpressiveMessagePosition.first => RawChatRunPosition.first,
-          ExpressiveMessagePosition.middle => RawChatRunPosition.middle,
-          ExpressiveMessagePosition.last => RawChatRunPosition.last,
-        },
-        sender: expressiveChildText(author),
-        time: time,
-        status: switch (status) {
-          ExpressiveMessageStatus.sending => RawChatStatus.sending,
-          ExpressiveMessageStatus.sent => RawChatStatus.sent,
-          ExpressiveMessageStatus.read => RawChatStatus.read,
-          ExpressiveMessageStatus.failed => RawChatStatus.failed,
-          null => null,
-        },
-        onRetry: onRetry,
-        builder: (context, d) => _drawn(context, d.timeLabel, d.retry),
-      );
-    }
+    // Its own sentence, when the app gives the message as a widget alone: the
+    // time and the status in Expressive's words.
     final strings = ExpressiveLocalizations.of(context);
     final state = _outgoing ? status : null;
-    final timeLabel = _timeLabel(context);
-    final retry = state == ExpressiveMessageStatus.failed ? onRetry : null;
-    final spoken = <String>[
-      if (_outgoing) strings.messageFromYou else ?expressiveChildText(author),
-      ?expressiveChildText(text),
-      ?(expressiveChildText(timestamp) ?? timeLabel),
-      if (state != null) _statusText(strings),
-    ].join(', ');
-    return Semantics(
-      container: true,
-      label: spoken,
-      customSemanticsActions: retry == null
-          ? null
-          : {
-              CustomSemanticsAction(
-                label: RawWidgetsLocalizations.of(context).retryButtonLabel,
-              ): retry,
-            },
-      child: ExcludeSemantics(child: _drawn(context, timeLabel, retry)),
+    final words = semanticText;
+    final spoken = words != null
+        ? null
+        : <String>[
+            if (_outgoing)
+              strings.messageFromYou
+            else
+              ?expressiveChildText(author),
+            ?expressiveChildText(text),
+            ?(expressiveChildText(timestamp) ?? _timeLabel(context)),
+            if (state != null) _statusText(strings),
+          ].join(', ');
+    return RawChatMessage(
+      side: _outgoing ? RawChatSide.outgoing : RawChatSide.incoming,
+      text: words ?? expressiveChildText(text) ?? '',
+      semanticLabel: spoken,
+      position: switch (position) {
+        ExpressiveMessagePosition.single => RawChatRunPosition.single,
+        ExpressiveMessagePosition.first => RawChatRunPosition.first,
+        ExpressiveMessagePosition.middle => RawChatRunPosition.middle,
+        ExpressiveMessagePosition.last => RawChatRunPosition.last,
+      },
+      sender: expressiveChildText(author),
+      time: time,
+      status: switch (status) {
+        ExpressiveMessageStatus.sending => RawChatStatus.sending,
+        ExpressiveMessageStatus.sent => RawChatStatus.sent,
+        ExpressiveMessageStatus.read => RawChatStatus.read,
+        ExpressiveMessageStatus.failed => RawChatStatus.failed,
+        null => null,
+      },
+      onRetry: onRetry,
+      builder: (context, d) => _drawn(context, d.timeLabel, d.retry),
     );
   }
 

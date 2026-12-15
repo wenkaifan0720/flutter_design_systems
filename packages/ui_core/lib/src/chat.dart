@@ -4,12 +4,13 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 import 'context_menu.dart' show RawContextMenu;
 import 'date_field.dart' show RawTimeOfDay;
+import 'internal/chat_semantics.dart';
 import 'localizations.dart';
+import 'pressable.dart' show RawButton;
 
 /// Who sent a [RawChatMessage].
 ///
@@ -93,6 +94,11 @@ class RawChatMessageDetails {
   final String? timeLabel;
 
   /// Sends it again, for a failed message's retry button; null otherwise.
+  ///
+  /// Given to a [RawButton] as it is (`onPressed: details.retry`), that is
+  /// how the message knows the button, and lets a screen reader reach it. Any
+  /// other button, or one that does more than call it, is known by its name,
+  /// [RawWidgetsLocalizations.retryButtonLabel].
   final VoidCallback? retry;
 
   /// Whether the app's user sent it.
@@ -142,9 +148,18 @@ typedef RawChatMessageBuilder = Widget Function(
 ///
 /// One node: the sender ([sender], or "You" for an outgoing message), the
 /// message ([text]), the time and the status in words ("You, See you at
-/// six, 9:41 AM, Read"). A failed message with [onRetry] offers "Try again"
-/// ([RawWidgetsLocalizations.retryButtonLabel]) as an action. Nothing the
-/// builder paints is read.
+/// six, 9:41 AM, Read"); [semanticLabel] says it in other words. Nothing else
+/// the builder paints is read, but for a failed message's retry button: the
+/// [RawButton] whose `onPressed` is [RawChatMessageDetails.retry], or a button
+/// named [RawWidgetsLocalizations.retryButtonLabel], keeps its own node inside
+/// the message's, so a screen reader finds and presses it on every platform,
+/// the web too, and it says when it has the focus.
+///
+/// A failed message with [onRetry] whose builder draws no such button offers
+/// "Try again" ([RawWidgetsLocalizations.retryButtonLabel]) itself: as an
+/// action of its node, or on the web, which has none, as a button along its
+/// foot. Inside a [MergeSemantics] it is an action too, which the web leaves
+/// out.
 ///
 /// ## Menu
 ///
@@ -179,6 +194,7 @@ class RawChatMessage extends StatelessWidget {
     this.status,
     this.onRetry,
     this.alwaysUse24HourFormat,
+    this.semanticLabel,
   });
 
   /// Who sent it.
@@ -211,6 +227,10 @@ class RawChatMessage extends StatelessWidget {
   /// Whether [time] is written on a 24-hour clock; null: the platform's
   /// setting (`MediaQuery.alwaysUse24HourFormatOf`).
   final bool? alwaysUse24HourFormat;
+
+  /// The whole sentence a screen reader hears, in place of the one made from
+  /// the sender, [text], the time and the status; null: that one.
+  final String? semanticLabel;
 
   /// Each message's place in its run, for [messages] in the order they
   /// were sent: a run is one sender's messages ([senderOf]), each sent
@@ -294,13 +314,17 @@ class RawChatMessage extends StatelessWidget {
       retry: retry,
     );
     final who = outgoing ? l.chatMessageFromYouLabel : sender;
-    return Semantics(
-      container: true,
-      label: [?who, text, ?timeLabel, ?statusLabel].join(l.listSeparator),
-      customSemanticsActions: retry == null
-          ? null
-          : {CustomSemanticsAction(label: l.retryButtonLabel): retry},
-      child: ExcludeSemantics(child: builder(context, details)),
+    return ChatMessageSemantics(
+      label:
+          semanticLabel ??
+          [?who, text, ?timeLabel, ?statusLabel].join(l.listSeparator),
+      retryLabel: l.retryButtonLabel,
+      retry: retry,
+      child: ChatRetryScope(
+        retry: retry,
+        // A builder of its own, so the scope is round what it looks up.
+        child: Builder(builder: (context) => builder(context, details)),
+      ),
     );
   }
 
@@ -329,6 +353,7 @@ class RawChatMessage extends StatelessWidget {
           ifTrue: '24-hour clock',
           ifFalse: '12-hour clock',
         ),
-      );
+      )
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }

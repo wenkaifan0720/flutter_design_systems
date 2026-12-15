@@ -1,6 +1,6 @@
 // Each part that takes presses takes a mouseCursor: given, it shows over
 // the part (a WidgetStateMouseCursor resolved per state); null, the part's
-// cursor is 1.x's.
+// cursor is 1.x's, but for a number field's step buttons: a click since 3.7.0.
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -315,7 +315,7 @@ Map<String, _Case> _cases(void Function(ChangeNotifier) own) {
             Text(button.isIncrement ? '+' : '-'),
       ),
       at: () => find.text('+'),
-      fallback: SystemMouseCursors.basic,
+      fallback: SystemMouseCursors.click,
       before: null,
     ),
     'RawOtpField': (
@@ -484,6 +484,36 @@ void main() {
       );
     });
   }
+
+  testWidgets('a number field\'s step buttons show a click cursor, but not at '
+      'their limit or turned off', (tester) async {
+    Future<MouseCursor?> over(String sign, {bool enabled = true}) =>
+        _cursorOver(
+          tester,
+          (
+            build: (cursor) => RawNumberField(
+              value: 5,
+              min: 0,
+              max: 5,
+              onChanged: enabled ? (value) {} : null,
+              fieldBuilder: (context, field) => SizedBox(
+                width: 80,
+                child: _editable(field.controller, field.focusNode),
+              ),
+              buttonBuilder: (context, button) =>
+                  Text(button.isIncrement ? '+' : '-'),
+            ),
+            at: () => find.text(sign),
+            fallback: SystemMouseCursors.click,
+            before: null,
+          ),
+          null,
+          owned,
+        );
+    expect(await over('-'), SystemMouseCursors.click);
+    expect(await over('+'), SystemMouseCursors.basic);
+    expect(await over('-', enabled: false), SystemMouseCursors.basic);
+  });
 
   testWidgets('a WidgetStateMouseCursor resolves per state', (tester) async {
     final c = _cases(owned.add)['RawSegmentedButton']!;

@@ -15,6 +15,7 @@ import 'package:flutter/widgets.dart';
 import 'internal/announce.dart';
 import 'localizations.dart';
 import 'motion.dart';
+import 'web_semantics_actions.dart';
 
 /// Where a pull stands.
 ///
@@ -102,7 +103,7 @@ class RawRefreshIndicator extends StatefulWidget {
   /// How tall the indicator stays while it refreshes.
   final double restExtent;
 
-  /// The screen reader's action; null:
+  /// The screen reader's action (on the web, a button before the list); null:
   /// [RawWidgetsLocalizations.refreshLabel].
   final String? refreshLabel;
 
@@ -263,52 +264,58 @@ class RawRefreshIndicatorState extends State<RawRefreshIndicator>
   Widget build(BuildContext context) {
     // A node of its own around the list: the action sits there, not on
     // whatever node is above it.
+    final actions = {
+      CustomSemanticsAction(
+        label:
+            widget.refreshLabel ??
+            RawWidgetsLocalizations.of(context).refreshLabel,
+      ): () =>
+          unawaited(refresh()),
+    };
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      customSemanticsActions: {
-        CustomSemanticsAction(
-          label:
-              widget.refreshLabel ??
-              RawWidgetsLocalizations.of(context).refreshLabel,
-        ): () =>
-            unawaited(refresh()),
-      },
-      child: NotificationListener<ScrollNotification>(
-        onNotification: _onScroll,
-        child: Stack(
-          children: [
-            widget.child,
-            AnimatedBuilder(
-              animation: _extent,
-              builder: (context, _) {
-                final extent = _extent.value < 0 ? 0.0 : _extent.value;
-                if (extent == 0 && _mode == RawRefreshIndicatorMode.inactive) {
-                  return const SizedBox.shrink();
-                }
-                return Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: extent,
-                  child: ClipRect(
-                    child: widget.indicatorBuilder(
-                      context,
-                      RawRefreshIndicatorDetails(
-                        mode: _mode,
-                        progress: switch (_mode) {
-                          RawRefreshIndicatorMode.refresh ||
-                          RawRefreshIndicatorMode.done => 1,
-                          _ => _pull / widget.triggerDistance,
-                        },
-                        extent: extent,
+      customSemanticsActions: actions,
+      child: RawWebSemanticsActions(
+        actions: actions,
+        before: true,
+        child: NotificationListener<ScrollNotification>(
+          onNotification: _onScroll,
+          child: Stack(
+            children: [
+              widget.child,
+              AnimatedBuilder(
+                animation: _extent,
+                builder: (context, _) {
+                  final extent = _extent.value < 0 ? 0.0 : _extent.value;
+                  if (extent == 0 &&
+                      _mode == RawRefreshIndicatorMode.inactive) {
+                    return const SizedBox.shrink();
+                  }
+                  return Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: extent,
+                    child: ClipRect(
+                      child: widget.indicatorBuilder(
+                        context,
+                        RawRefreshIndicatorDetails(
+                          mode: _mode,
+                          progress: switch (_mode) {
+                            RawRefreshIndicatorMode.refresh ||
+                            RawRefreshIndicatorMode.done => 1,
+                            _ => _pull / widget.triggerDistance,
+                          },
+                          extent: extent,
+                        ),
                       ),
                     ),
-                  ),
-                );
-              },
-            ),
-          ],
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

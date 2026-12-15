@@ -339,28 +339,47 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('a failed message has Try again, by button and by action', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      var tries = 0;
-      await _pump(
-        tester,
-        CarbonMessageBubble(
-          side: RawChatSide.outgoing,
-          text: 'See you at six',
-          time: _at,
-          status: RawChatStatus.failed,
-          onRetry: () => tries++,
-        ),
-      );
-      final data = _node(tester, find.byType(CarbonMessageBubble));
-      expect(data.customSemanticsActionIds, isNotEmpty);
-      await tester.tap(find.text('Try again'));
-      await tester.pumpAndSettle();
-      expect(tries, 1);
-      handle.dispose();
-    });
+    testWidgets(
+      'a failed message has Try again, one button a screen reader finds',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        var tries = 0;
+        await _pump(
+          tester,
+          CarbonMessageBubble(
+            side: RawChatSide.outgoing,
+            text: 'See you at six',
+            time: _at,
+            status: RawChatStatus.failed,
+            onRetry: () => tries++,
+          ),
+        );
+        // One button inside the message, and no action beside it.
+        expect(
+          _node(
+            tester,
+            find.byType(CarbonMessageBubble),
+          ).customSemanticsActionIds,
+          anyOf(isNull, isEmpty),
+        );
+        final retry = find.semantics.byPredicate(
+          (node) =>
+              !node.isMergedIntoParent &&
+              node.getSemanticsData().label == 'Try again',
+        );
+        expect(
+          retry.evaluate().single.getSemanticsData().flagsCollection.isButton,
+          isTrue,
+        );
+        tester.semantics.tap(retry);
+        await tester.pumpAndSettle();
+        expect(tries, 1);
+        await tester.tap(find.text('Try again'));
+        await tester.pumpAndSettle();
+        expect(tries, 2);
+        handle.dispose();
+      },
+    );
 
     testWidgets('a long press opens its context menu', (tester) async {
       var copied = 0;

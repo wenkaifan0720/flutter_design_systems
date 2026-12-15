@@ -2153,31 +2153,35 @@ class _ExpressiveSwipeToDismissState extends State<ExpressiveSwipeToDismiss>
   }
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    customSemanticsActions: swipeEnabled
-        ? <CustomSemanticsAction, VoidCallback>{
-            CustomSemanticsAction(
-              label:
-                  widget.dismissLabel ??
-                  ExpressiveLocalizations.of(context).delete,
-            ): () =>
-                _dismissBy(widget.directions.first),
-          }
-        : null,
-    child: swipeBox(
-      background: (logical) {
-        final direction = logical < 0
-            ? ExpressiveSwipeDirection.endToStart
-            : ExpressiveSwipeDirection.startToEnd;
-        return ExcludeSemantics(
-          child:
-              widget.background?.call(context, direction) ??
-              _defaultBackground(direction),
-        );
-      },
-      content: widget.child,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final actions = <CustomSemanticsAction, VoidCallback>{
+      if (swipeEnabled)
+        CustomSemanticsAction(
+          label:
+              widget.dismissLabel ?? ExpressiveLocalizations.of(context).delete,
+        ): () =>
+            _dismissBy(widget.directions.first),
+    };
+    return RawWebSemanticsActions(
+      actions: actions,
+      child: Semantics(
+        customSemanticsActions: swipeEnabled ? actions : null,
+        child: swipeBox(
+          background: (logical) {
+            final direction = logical < 0
+                ? ExpressiveSwipeDirection.endToStart
+                : ExpressiveSwipeDirection.startToEnd;
+            return ExcludeSemantics(
+              child:
+                  widget.background?.call(context, direction) ??
+                  _defaultBackground(direction),
+            );
+          },
+          content: widget.child,
+        ),
+      ),
+    );
+  }
 }
 
 /// An action a swipe reveals beside a row ([ExpressiveSwipeActions]).
@@ -2418,54 +2422,59 @@ class _ExpressiveSwipeActionsState extends State<ExpressiveSwipeActions>
   }
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    customSemanticsActions: widget.enabled
-        ? <CustomSemanticsAction, VoidCallback>{
-            for (final action in <ExpressiveSwipeAction>[
-              ...widget.leading,
-              ...widget.trailing,
-            ])
-              CustomSemanticsAction(
-                label: expressiveChildText(action.label) ?? '',
-              ): action.onPressed,
-          }
-        : null,
-    child: Focus(
-      focusNode: _rowFocus,
-      canRequestFocus: widget.enabled,
-      skipTraversal: switch (widget.child) {
-        final ExpressiveListTile tile =>
-          tile.enabled &&
-              (tile.onTap != null ||
-                  tile.onLongPress != null ||
-                  tile.onChanged != null),
-        _ => false,
-      },
-      onKeyEvent: _key,
-      child: Builder(
-        builder: (context) => ExpressiveFocusRingBox(
-          focused: Focus.of(context).hasPrimaryFocus,
-          shape:
-              _Segment.of(context)?.corners ??
-              context.expressiveTheme.shapes.small,
-          child: swipeBox(
-            background: (logical) => logical > 0
-                ? _actions(widget.leading, true)
-                : _actions(widget.trailing, false),
-            // Open, a tap on the row closes it instead of reaching the row.
-            content: GestureDetector(
-              behavior: HitTestBehavior.deferToChild,
-              onTap: settled == 0 ? null : _closeFromKeys,
-              child: AbsorbPointer(
-                absorbing: settled != 0,
-                child: widget.child,
+  Widget build(BuildContext context) {
+    final actions = <CustomSemanticsAction, VoidCallback>{
+      if (widget.enabled)
+        for (final action in <ExpressiveSwipeAction>[
+          ...widget.leading,
+          ...widget.trailing,
+        ])
+          CustomSemanticsAction(label: expressiveChildText(action.label) ?? ''):
+              action.onPressed,
+    };
+    return RawWebSemanticsActions(
+      // Open, the actions' own buttons are there.
+      actions: settled == 0 ? actions : const {},
+      child: Semantics(
+        customSemanticsActions: widget.enabled ? actions : null,
+        child: Focus(
+          focusNode: _rowFocus,
+          canRequestFocus: widget.enabled,
+          skipTraversal: switch (widget.child) {
+            final ExpressiveListTile tile =>
+              tile.enabled &&
+                  (tile.onTap != null ||
+                      tile.onLongPress != null ||
+                      tile.onChanged != null),
+            _ => false,
+          },
+          onKeyEvent: _key,
+          child: Builder(
+            builder: (context) => ExpressiveFocusRingBox(
+              focused: Focus.of(context).hasPrimaryFocus,
+              shape:
+                  _Segment.of(context)?.corners ??
+                  context.expressiveTheme.shapes.small,
+              child: swipeBox(
+                background: (logical) => logical > 0
+                    ? _actions(widget.leading, true)
+                    : _actions(widget.trailing, false),
+                // Open, a tap on the row closes it instead of reaching the row.
+                content: GestureDetector(
+                  behavior: HitTestBehavior.deferToChild,
+                  onTap: settled == 0 ? null : _closeFromKeys,
+                  child: AbsorbPointer(
+                    absorbing: settled != 0,
+                    child: widget.child,
+                  ),
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// One revealed action: a 40dp button, round in `secondaryContainer` or,

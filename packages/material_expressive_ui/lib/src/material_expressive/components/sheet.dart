@@ -1106,31 +1106,40 @@ class _DragHandle extends StatelessWidget {
       else if (enabled && hasPartial)
         CustomSemanticsAction(label: strings.sheetCollapse): onCollapse,
     };
-    return Semantics(
-      customSemanticsActions: actions,
-      child: ExpressivePressable(
-        shapes: ExpressivePressShapes.all(
-          t.shapes.of(ExpressiveShapeKey.cornerNone),
+    return RawWebSemanticsActions(
+      // A press of the handle does the others.
+      actions: {
+        if (enabled &&
+            hasPartial &&
+            current != ExpressiveSheetValue.partiallyExpanded)
+          CustomSemanticsAction(label: strings.sheetCollapse): onCollapse,
+      },
+      child: Semantics(
+        customSemanticsActions: actions,
+        child: ExpressivePressable(
+          shapes: ExpressivePressShapes.all(
+            t.shapes.of(ExpressiveShapeKey.cornerNone),
+          ),
+          motion: ExpressiveMotionKey.defaultEffects,
+          color: color,
+          contentColor: contentColor,
+          mouseCursor: enabled
+              ? SystemMouseCursors.grab
+              : SystemMouseCursors.basic,
+          // The ring follows the bar (the default handle's), or the whole of
+          // a handle the app drew itself.
+          focusRect: child is ExpressiveSheetDragHandle
+              ? ExpressiveSheetDragHandle.barIn
+              : null,
+          focusShape: t.shapes.extraLarge,
+          // Compose's `clickable` on the handle: hover and a press draw the
+          // state layer and the ripple over the handle's box (the bar with
+          // the space above and below it), cut square at its edges. Tappable,
+          // so it keeps the touch target round its 32dp bar: a control a
+          // finger must find.
+          onPressed: onTap,
+          child: child,
         ),
-        motion: ExpressiveMotionKey.defaultEffects,
-        color: color,
-        contentColor: contentColor,
-        mouseCursor: enabled
-            ? SystemMouseCursors.grab
-            : SystemMouseCursors.basic,
-        // The ring follows the bar (the default handle's), or the whole of
-        // a handle the app drew itself.
-        focusRect: child is ExpressiveSheetDragHandle
-            ? ExpressiveSheetDragHandle.barIn
-            : null,
-        focusShape: t.shapes.extraLarge,
-        // Compose's `clickable` on the handle: hover and a press draw the
-        // state layer and the ripple over the handle's box (the bar with
-        // the space above and below it), cut square at its edges. Tappable,
-        // so it keeps the touch target round its 32dp bar: a control a
-        // finger must find.
-        onPressed: onTap,
-        child: child,
       ),
     );
   }

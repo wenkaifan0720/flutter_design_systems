@@ -22,6 +22,7 @@ import 'internal/range_cursor.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'slider.dart' show RawSliderInteraction;
+import 'web_semantics_actions.dart';
 
 /// A point of a [RawChartSeries]: [x] and [y], or a gap where [y] is
 /// null.
@@ -456,7 +457,7 @@ class RawChart extends StatefulWidget {
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
   /// Shows the data as a table: offered to a screen reader as "Show data
-  /// table". Null: not offered.
+  /// table", on the web by a button after the chart. Null: not offered.
   final VoidCallback? onShowTable;
 
   /// The chart's focus; null: its own. A node given is never disposed
@@ -765,62 +766,66 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
       if (!(_hovered && _activeBy == PointerDeviceKind.mouse)) clearPick();
     }
 
-    return Semantics(
-      container: true,
-      label: label,
-      value: value,
-      increasedValue: nextValue,
-      decreasedValue: previousValue,
-      onIncrease: onNext,
-      onDecrease: onPrevious,
-      customSemanticsActions: onShowTable == null
-          ? null
-          : {CustomSemanticsAction(label: l.chartShowTableLabel): onShowTable},
-      child: Focus(
-        focusNode: _node,
-        autofocus: autofocus,
-        onKeyEvent: (_, event) =>
-            event is KeyDownEvent || event is KeyRepeatEvent
-            ? onKey(event.logicalKey)
-            : KeyEventResult.ignored,
-        child: TapRegion(
-          onTapOutside: (_) {
-            if (!_held) return;
-            _held = false;
-            clearPick();
-          },
-          child: MouseRegion(
-            onEnter: (_) => setState(() => _hovered = true),
-            onHover: (event) {
-              // Not a finger's hover: the web sends one as a finger lifts, and no
-              // exit follows it.
-              if (event.kind == PointerDeviceKind.touch) return;
-              if (!_held) pick(event.localPosition, PointerDeviceKind.mouse);
+    final actions = {
+      CustomSemanticsAction(label: l.chartShowTableLabel): ?onShowTable,
+    };
+    return RawWebSemanticsActions(
+      actions: actions,
+      child: Semantics(
+        container: true,
+        label: label,
+        value: value,
+        increasedValue: nextValue,
+        decreasedValue: previousValue,
+        onIncrease: onNext,
+        onDecrease: onPrevious,
+        customSemanticsActions: actions.isEmpty ? null : actions,
+        child: Focus(
+          focusNode: _node,
+          autofocus: autofocus,
+          onKeyEvent: (_, event) =>
+              event is KeyDownEvent || event is KeyRepeatEvent
+              ? onKey(event.logicalKey)
+              : KeyEventResult.ignored,
+          child: TapRegion(
+            onTapOutside: (_) {
+              if (!_held) return;
+              _held = false;
+              clearPick();
             },
-            onExit: (_) {
-              setState(() => _hovered = false);
-              if (_activeBy == PointerDeviceKind.mouse) clearPick();
-            },
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              excludeFromSemantics: true,
-              // Left out, a tap or a drag goes on to what holds the chart.
-              onTapUp: !taps
-                  ? null
-                  : (details) {
-                      if (details.kind == PointerDeviceKind.mouse) return;
-                      pick(details.localPosition, details.kind);
-                      _held = hasPick;
-                    },
-              onHorizontalDragStart: across ? dragStart : null,
-              onHorizontalDragUpdate: across ? dragUpdate : null,
-              onHorizontalDragEnd: across ? (_) => letGo() : null,
-              onHorizontalDragCancel: across ? letGo : null,
-              onVerticalDragStart: down ? dragStart : null,
-              onVerticalDragUpdate: down ? dragUpdate : null,
-              onVerticalDragEnd: down ? (_) => letGo() : null,
-              onVerticalDragCancel: down ? letGo : null,
-              child: ExcludeSemantics(child: child),
+            child: MouseRegion(
+              onEnter: (_) => setState(() => _hovered = true),
+              onHover: (event) {
+                // Not a finger's hover: the web sends one as a finger lifts, and no
+                // exit follows it.
+                if (event.kind == PointerDeviceKind.touch) return;
+                if (!_held) pick(event.localPosition, PointerDeviceKind.mouse);
+              },
+              onExit: (_) {
+                setState(() => _hovered = false);
+                if (_activeBy == PointerDeviceKind.mouse) clearPick();
+              },
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                // Left out, a tap or a drag goes on to what holds the chart.
+                onTapUp: !taps
+                    ? null
+                    : (details) {
+                        if (details.kind == PointerDeviceKind.mouse) return;
+                        pick(details.localPosition, details.kind);
+                        _held = hasPick;
+                      },
+                onHorizontalDragStart: across ? dragStart : null,
+                onHorizontalDragUpdate: across ? dragUpdate : null,
+                onHorizontalDragEnd: across ? (_) => letGo() : null,
+                onHorizontalDragCancel: across ? letGo : null,
+                onVerticalDragStart: down ? dragStart : null,
+                onVerticalDragUpdate: down ? dragUpdate : null,
+                onVerticalDragEnd: down ? (_) => letGo() : null,
+                onVerticalDragCancel: down ? letGo : null,
+                child: ExcludeSemantics(child: child),
+              ),
             ),
           ),
         ),
@@ -1649,7 +1654,7 @@ class RawPieChart extends StatefulWidget {
   final RawChartInteraction interaction;
 
   /// Shows the data as a table: offered to a screen reader as "Show data
-  /// table". Null: not offered.
+  /// table", on the web by a button after the chart. Null: not offered.
   final VoidCallback? onShowTable;
 
   /// The chart's focus; null: its own. A node given is never disposed
@@ -2495,7 +2500,7 @@ class RawHeatmap extends StatefulWidget {
   final RawChartInteraction interaction;
 
   /// Shows the data as a table: offered to a screen reader as "Show data
-  /// table". Null: not offered.
+  /// table", on the web by a button after the chart. Null: not offered.
   final VoidCallback? onShowTable;
 
   /// Its focus; null: its own. A node given is never disposed here.

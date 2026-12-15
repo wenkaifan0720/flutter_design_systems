@@ -331,15 +331,26 @@ void main() {
             ),
           ),
         );
-        final node = tester.getSemantics(
-          find.bySemanticsLabel(RegExp('See you at six')),
+        // One button inside the message, and no action beside it.
+        expect(
+          tester
+              .getSemantics(
+                find.bySemanticsLabel(RegExp('^You, See you at six')),
+              )
+              .getSemanticsData()
+              .customSemanticsActionIds,
+          anyOf(isNull, isEmpty),
         );
-        final action = node.getSemanticsData().customSemanticsActionIds!.single;
-        node.owner!.performAction(
-          node.id,
-          SemanticsAction.customAction,
-          action,
+        final retry = find.semantics.byPredicate(
+          (node) =>
+              !node.isMergedIntoParent &&
+              node.getSemanticsData().label == 'Try again',
         );
+        expect(
+          retry.evaluate().single.getSemanticsData().flagsCollection.isButton,
+          isTrue,
+        );
+        tester.semantics.tap(retry);
         await tester.pump();
         expect(tries, 1);
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);

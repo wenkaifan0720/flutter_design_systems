@@ -3,7 +3,8 @@
 /// the edge. The keyboard opens a side with the arrows (the arrow toward
 /// the start shows the end's actions, mirrored right to left) and focuses
 /// its first action; Escape closes it, focus back in the row. A screen
-/// reader gets every action as a custom action on the row. Rows in one
+/// reader gets every action as a custom action on the row, or on the web,
+/// which has none, as a button after it. Rows in one
 /// scroll view open one at a time, and its scrolling closes them.
 library;
 
@@ -18,6 +19,7 @@ import 'haptics.dart';
 import 'internal/row_actions.dart';
 import 'motion.dart';
 import 'pressable.dart';
+import 'web_semantics_actions.dart';
 
 /// Opens and closes a [RawSwipeActions] row from outside, and says
 /// whether it is open, as `flutter_slidable`'s controller does. The caller
@@ -719,14 +721,11 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
     // The actions on the row's own node (see RawSwipeActionsSemantics); a
     // control in the row keeps its node, and the actions behind it, when
     // open, are nodes of their own.
+    final actions = {
+      for (final a in all) CustomSemanticsAction(label: a.label): a.onPressed,
+    };
     final row = RowActionsScope(
-      child: RowActions(
-        actions: {
-          for (final a in all)
-            CustomSemanticsAction(label: a.label): a.onPressed,
-        },
-        child: widget.child,
-      ),
+      child: RowActions(actions: actions, child: widget.child),
     );
     return Focus(
       focusNode: _row,
@@ -800,7 +799,11 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
                             onTap: x != 0 ? close : null,
                             child: AbsorbPointer(
                               absorbing: x != 0,
-                              child: child,
+                              // Open, the actions' own buttons are there.
+                              child: RawWebSemanticsActions(
+                                actions: x == 0 ? actions : const {},
+                                child: child!,
+                              ),
                             ),
                           ),
                         ),

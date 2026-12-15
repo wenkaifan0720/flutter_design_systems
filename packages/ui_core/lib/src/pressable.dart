@@ -25,6 +25,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
+import 'internal/chat_semantics.dart';
 import 'internal/focus_semantics.dart';
 import 'internal/row_actions.dart';
 import 'internal/semantics_proxy.dart';
@@ -852,7 +853,13 @@ class RawButtonState extends State<RawButton> {
         child: node,
       );
     }
-    final role = _role;
+    // In a chat message that was not sent, the button that sends it again is
+    // the one thing a screen reader finds beside the message: a button, where
+    // it is drawn as a link too.
+    final resends = ChatRetryScope.sends(context, widget.onPressed);
+    final role = resends == true && _role == RawButtonRole.link
+        ? RawButtonRole.button
+        : _role;
     final merges = !widget.excludeSemantics && widget.mergeSemantics;
     node = Semantics(
       // Merging, the MergeSemantics below makes the button's one node: a node
@@ -904,7 +911,10 @@ class RawButtonState extends State<RawButton> {
           ? RowActionsTarget(child: node)
           : node,
     );
-    return merges ? MergeSemantics(child: node) : node;
+    return ChatRetryScope.mark(
+      merges ? MergeSemantics(child: node) : node,
+      sends: resends,
+    );
   }
 }
 
