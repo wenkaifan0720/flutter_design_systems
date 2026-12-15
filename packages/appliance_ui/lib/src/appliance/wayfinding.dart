@@ -511,7 +511,7 @@ class ApplianceStepProgress extends StatelessWidget {
     return Semantics(
       container: true,
       label: [
-        'Step ${current + 1} of $n',
+        ApplianceLocalizations.of(context).stepOf(current + 1, n),
         ?applianceTextOf(steps[current]),
       ].join(', '),
       child: ExcludeSemantics(
@@ -773,7 +773,7 @@ class AppliancePageDots extends StatelessWidget {
     );
     if (change != null) return row;
     return Semantics(
-      label: 'Page ${index + 1} of $count',
+      label: ApplianceLocalizations.of(context).pageOf(index + 1, count),
       child: ExcludeSemantics(child: row),
     );
   }

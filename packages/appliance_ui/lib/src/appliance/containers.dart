@@ -1894,6 +1894,7 @@ class ApplianceTimeline extends StatelessWidget {
     final c = theme.colors;
     final t = theme.textTheme;
     final headingStrut = StrutStyle.fromTextStyle(look.text(t.body));
+    final words = ApplianceLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1905,9 +1906,9 @@ class ApplianceTimeline extends StatelessWidget {
               ?applianceTextOf(e.detail),
               ?applianceTextOf(e.time),
               switch (e.state) {
-                ApplianceTimelineState.done => 'done',
-                ApplianceTimelineState.current => 'under way',
-                ApplianceTimelineState.upcoming => 'to come',
+                ApplianceTimelineState.done => words.doneLabel,
+                ApplianceTimelineState.current => words.underWayLabel,
+                ApplianceTimelineState.upcoming => words.toComeLabel,
               },
             ].join(', '),
             child: ExcludeSemantics(

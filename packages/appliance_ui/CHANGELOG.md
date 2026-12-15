@@ -2,6 +2,9 @@
 
 - Legends and initials printed in capitals follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and
   Greek capitals drop their accents. A screen reader hears the words as written. Asks for ui_core ^3.7.0.
+- A step progress, page dots and a timeline take their words from `ApplianceLocalizations` (`stepOf`, `pageOf`,
+  `doneLabel`, `underWayLabel`, `toComeLabel`), so an app words them in its language. With no words of the app's, a step's
+  and a page's place are ui_core's in another language (Schritt 2 von 4).
 
 ## 5.2.0
 
