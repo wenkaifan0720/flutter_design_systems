@@ -41,6 +41,23 @@ class _ComposerState extends State<_Composer> {
   LacquerPitch _pitch = LacquerPitch.open;
   LacquerMount _mount = LacquerMount.none;
   LacquerStructure _structure = LacquerStructure.standard;
+  bool _seeded = false;
+
+  // It starts from the app's own frame, where the composer offers its band.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_seeded) return;
+    _seeded = true;
+    final o = LacquerTheme.of(context).ornament;
+    if (o.frame == LacquerFrame.diamondChain ||
+        o.frame == LacquerFrame.cloudScroll) {
+      _band = o.frame;
+    }
+    _pitch = o.pitch;
+    _mount = o.mount;
+    _structure = o.structure;
+  }
 
   bool get _pitched =>
       _band == LacquerFrame.diamondChain || _band == LacquerFrame.cloudScroll;
