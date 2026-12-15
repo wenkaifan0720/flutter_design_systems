@@ -168,7 +168,11 @@ class CyberdeckGauge extends StatelessWidget {
                             readingStyle: type.figure.copyWith(color: c.text),
                             label: label == null
                                 ? null
-                                : cyberdeckLettered(theme, label!),
+                                : cyberdeckLettered(
+                                    theme,
+                                    label!,
+                                    Localizations.maybeLocaleOf(context),
+                                  ),
                             labelStyle: type.label.copyWith(color: c.textMuted),
                           ),
                         ),

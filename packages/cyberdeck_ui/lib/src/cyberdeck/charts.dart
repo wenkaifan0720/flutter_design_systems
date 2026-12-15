@@ -456,8 +456,11 @@ class CyberdeckDonutChart extends StatelessWidget {
           final active = details.active ?? (keys ? 0 : null);
           final Widget label = active != null && active < details.slices.length
               ? Text(
-                  '${details.slices[active].label.toUpperCase()}\n'
+                  '${upperCaseFor(details.slices[active].label, Localizations.maybeLocaleOf(context))}\n'
                   '${_sayIn(context)(slices[active].value)}',
+                  semanticsLabel:
+                      '${details.slices[active].label}\n'
+                      '${_sayIn(context)(slices[active].value)}',
                   textAlign: TextAlign.center,
                 )
               : readout;
@@ -527,8 +530,11 @@ class CyberdeckDonutChart extends StatelessWidget {
                           const SizedBox(width: CyberdeckSpacing.small),
                           Flexible(
                             child: Text(
-                              '${slice.label.toUpperCase()}  '
+                              '${upperCaseFor(slice.label, Localizations.maybeLocaleOf(context))}  '
                               '${_sayIn(context)(slice.value)}',
+                              semanticsLabel:
+                                  '${slice.label}  '
+                                  '${_sayIn(context)(slice.value)}',
                               style: cyberdeckTextOf(
                                 theme.textTheme.mono.copyWith(
                                   fontSize: 12,
@@ -650,8 +656,9 @@ Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
       ),
       child: Text(
         cell.isHeader && theme.textTheme.lettering.capitals
-            ? cell.text.toUpperCase()
+            ? upperCaseFor(cell.text, Localizations.maybeLocaleOf(context))
             : cell.text,
+        semanticsLabel: cell.text,
         textAlign: numeric ? TextAlign.end : TextAlign.start,
         style: theme.textTheme.mono.copyWith(
           fontSize: 12,
@@ -806,6 +813,7 @@ class _DeckCartesianChart extends StatelessWidget {
                 bodyEdge: c.fillEdge,
                 picked: c.focus,
                 capitals: theme.textTheme.lettering.capitals,
+                locale: Localizations.maybeLocaleOf(context),
                 ruleColor: c.rule,
                 axisColor: c.edge,
                 labelStyle: labels,
@@ -828,6 +836,7 @@ class _CartesianPainter extends CustomPainter {
     required this.bodyEdge,
     required this.picked,
     required this.capitals,
+    required this.locale,
     required this.ruleColor,
     required this.axisColor,
     required this.labelStyle,
@@ -862,6 +871,9 @@ class _CartesianPainter extends CustomPainter {
   /// lettering sets its labels (a script without capitals keeps its
   /// letters).
   final bool capitals;
+
+  /// Whose capitals ([upperCaseFor]).
+  final Locale? locale;
   final Color ruleColor;
   final Color axisColor;
   final TextStyle labelStyle;
@@ -870,7 +882,7 @@ class _CartesianPainter extends CustomPainter {
 
   TextPainter _layLabel(String text) => TextPainter(
     text: TextSpan(
-      text: capitals ? text.toUpperCase() : text,
+      text: capitals ? upperCaseFor(text, locale) : text,
       style: labelStyle,
     ),
     textDirection: details.textDirection,
@@ -1195,7 +1207,8 @@ class _CartesianPainter extends CustomPainter {
     ];
     final tp = TextPainter(
       text: TextSpan(
-        text: (capitals ? lines.map((l) => l.toUpperCase()) : lines).join('\n'),
+        text: (capitals ? lines.map((l) => upperCaseFor(l, locale)) : lines)
+            .join('\n'),
         style: labelStyle.copyWith(color: onPicked),
       ),
       textDirection: details.textDirection,
@@ -1236,7 +1249,8 @@ class _CartesianPainter extends CustomPainter {
       old.at != at ||
       old.focusMark != focusMark ||
       old.onPicked != onPicked ||
-      old.capitals != capitals;
+      old.capitals != capitals ||
+      old.locale != locale;
 }
 
 class _SparklinePainter extends CustomPainter {

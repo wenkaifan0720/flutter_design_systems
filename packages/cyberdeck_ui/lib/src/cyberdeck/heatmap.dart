@@ -118,8 +118,14 @@ class CyberdeckHeatmap extends StatelessWidget {
     final labels = cyberdeckChartLabels(theme);
     String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
     final scaler = MediaQuery.textScalerOf(context);
+    final locale = Localizations.maybeLocaleOf(context);
     double widest(Iterable<String> words) => words.fold(0.0, (w, s) {
-      final p = _label(cyberdeckLettered(theme, s), labels, direction, scaler);
+      final p = _label(
+        cyberdeckLettered(theme, s, locale),
+        labels,
+        direction,
+        scaler,
+      );
       final width = p.width;
       p.dispose();
       return math.max(w, width);
@@ -168,10 +174,12 @@ class CyberdeckHeatmap extends StatelessWidget {
                 labels: labels,
                 scaler: scaler,
                 rowLabels: [
-                  for (final l in rowLabels) cyberdeckLettered(theme, l),
+                  for (final l in rowLabels)
+                    cyberdeckLettered(theme, l, locale),
                 ],
                 columnLabels: [
-                  for (final l in columnLabels) cyberdeckLettered(theme, l),
+                  for (final l in columnLabels)
+                    cyberdeckLettered(theme, l, locale),
                 ],
               ),
             ),

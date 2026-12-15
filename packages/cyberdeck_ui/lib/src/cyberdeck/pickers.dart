@@ -183,7 +183,8 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
             padding: const EdgeInsets.only(bottom: CyberdeckSpacing.tight),
             child: Center(
               child: Text(
-                label.toUpperCase(),
+                upperCaseFor(label, Localizations.maybeLocaleOf(context)),
+                semanticsLabel: label,
                 style: theme.textTheme.mono.copyWith(
                   fontSize: 11,
                   color: c.textMuted,

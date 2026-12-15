@@ -8,14 +8,15 @@ import 'theme.dart';
 /// [child] in capitals when it is a [Text] of a string and the theme's
 /// lettering sets capitals ([CyberdeckLettering.capitals]), in either reading
 /// direction (a script without capitals, as Arabic and Hebrew, keeps its
-/// letters); a screen reader still hears the text as written. Any other
-/// widget is laid out as given.
+/// letters); a screen reader still hears the text as written. The capitals
+/// are those of the text's own locale, else the app's ([upperCaseFor]). Any
+/// other widget is laid out as given.
 Widget cyberdeckCaps(BuildContext context, Widget child) {
   if (child is! Text || child.data == null) return child;
   if (!CyberdeckTheme.of(context).textTheme.lettering.capitals) return child;
   final words = child.data!;
   return Text(
-    words.toUpperCase(),
+    upperCaseFor(words, child.locale ?? Localizations.maybeLocaleOf(context)),
     key: child.key,
     style: child.style,
     textAlign: child.textAlign,

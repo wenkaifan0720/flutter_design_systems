@@ -220,7 +220,11 @@ class CyberdeckScatter extends StatelessWidget {
                             ),
                             Flexible(
                               child: Text(
-                                cyberdeckLettered(theme, s.label),
+                                cyberdeckLettered(
+                                  theme,
+                                  s.label,
+                                  Localizations.maybeLocaleOf(context),
+                                ),
                                 style: theme.textTheme.label.copyWith(
                                   color: c.textMuted,
                                 ),

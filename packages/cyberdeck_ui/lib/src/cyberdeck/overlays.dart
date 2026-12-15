@@ -857,7 +857,10 @@ double _titleLineHeight(BuildContext context, String title, TextStyle style) {
     resolved = resolved.merge(const TextStyle(fontWeight: FontWeight.bold));
   }
   final painter = TextPainter(
-    text: TextSpan(text: title.toUpperCase(), style: resolved),
+    text: TextSpan(
+      text: upperCaseFor(title, Localizations.maybeLocaleOf(context)),
+      style: resolved,
+    ),
     textDirection: Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),
     textHeightBehavior: DefaultTextHeightBehavior.maybeOf(context),

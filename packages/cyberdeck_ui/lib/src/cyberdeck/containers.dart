@@ -1851,7 +1851,14 @@ class CyberdeckAvatar extends StatelessWidget {
                     child ??
                     Text(
                       theme.textTheme.lettering.capitals
-                          ? (initials ?? '').toUpperCase()
+                          // Each letter on its own: initials are not a word.
+                          ? [
+                              for (final letter in (initials ?? '').characters)
+                                upperCaseFor(
+                                  letter,
+                                  Localizations.maybeLocaleOf(context),
+                                ),
+                            ].join()
                           : initials ?? '',
                       style: cyberdeckTextOf(
                         theme.textTheme.mono.copyWith(
@@ -2093,8 +2100,12 @@ class CyberdeckMedia extends StatelessWidget {
             const SizedBox(height: CyberdeckSpacing.tight),
             Text(
               theme.textTheme.lettering.capitals
-                  ? semanticLabel.toUpperCase()
+                  ? upperCaseFor(
+                      semanticLabel,
+                      Localizations.maybeLocaleOf(context),
+                    )
                   : semanticLabel,
+              semanticsLabel: semanticLabel,
               style: cyberdeckTextOf(
                 theme.textTheme.mono.copyWith(
                   fontSize: 11,

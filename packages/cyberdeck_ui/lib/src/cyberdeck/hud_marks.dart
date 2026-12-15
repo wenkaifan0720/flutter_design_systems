@@ -21,9 +21,9 @@ List<Color> cyberdeckSeriesInks(CyberdeckColors c) => [
 ];
 
 /// [s] as the theme's lettering sets its labels: in capitals where it
-/// does.
-String cyberdeckLettered(CyberdeckThemeData theme, String s) =>
-    theme.textTheme.lettering.capitals ? s.toUpperCase() : s;
+/// does, [locale]'s ([upperCaseFor]).
+String cyberdeckLettered(CyberdeckThemeData theme, String s, Locale? locale) =>
+    theme.textTheme.lettering.capitals ? upperCaseFor(s, locale) : s;
 
 /// A HUD rule from [from] to [to]: dashes of 6 with gaps of 4.
 void paintCyberdeckDashed(Canvas canvas, Offset from, Offset to, Paint paint) {
@@ -94,7 +94,14 @@ class CyberdeckReadoutBlock extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(CyberdeckSpacing.tight),
             child: Text(
-              [for (final l in lines) cyberdeckLettered(theme, l)].join('\n'),
+              [
+                for (final l in lines)
+                  cyberdeckLettered(
+                    theme,
+                    l,
+                    Localizations.maybeLocaleOf(context),
+                  ),
+              ].join('\n'),
               style: cyberdeckChartLabels(theme)
                   .copyWith(color: theme.colors.onFocus),
             ),
