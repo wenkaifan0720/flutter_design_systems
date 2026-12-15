@@ -1,3 +1,8 @@
+## 5.2.1
+
+- An avatar's initials follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and Greek capitals drop
+  their accents, each initial on its own. Asks for ui_core ^3.7.0. `fluent2Initials` takes an optional `locale` for it.
+
 ## 5.2.0
 
 - New `Fluent2Gauge`, `Fluent2Heatmap` and `Fluent2Scatter` on ui_core's `RawGauge`, `RawHeatmap` and `RawChart`

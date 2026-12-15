@@ -70,16 +70,17 @@ enum Fluent2Presence {
 
 /// The initials Fluent's `getInitials` takes from [name]: the first
 /// letters of its first and last words, upper case; one letter when
-/// [single]; empty for a name of no letters.
-String fluent2Initials(String name, {bool single = false}) {
+/// [single]; empty for a name of no letters. Capitals are [locale]'s
+/// ([upperCaseFor]).
+String fluent2Initials(String name, {bool single = false, Locale? locale}) {
   final words = [
     for (final w in name.trim().split(RegExp(r'\s+')))
       if (w.isNotEmpty && RegExp(r'[A-Za-z0-9À-￿]').hasMatch(w[0])) w,
   ];
   if (words.isEmpty) return '';
-  final first = words.first.characters.first.toUpperCase();
+  final first = upperCaseFor(words.first.characters.first, locale);
   if (single || words.length == 1) return first;
-  return first + words.last.characters.first.toUpperCase();
+  return first + upperCaseFor(words.last.characters.first, locale);
 }
 
 /// The colourful avatar's fill and text colour for [name]: Fluent's thirty named
@@ -276,7 +277,13 @@ class Fluent2Avatar extends StatelessWidget {
     // A style's sizes, as a Material button's, on the avatar's square.
     final size = fluent2IndicatorSize(look, Size.square(own)).shortestSide;
     final who = name ?? '';
-    final letters = initials ?? fluent2Initials(who, single: size <= 16);
+    final letters =
+        initials ??
+        fluent2Initials(
+          who,
+          single: size <= 16,
+          locale: Localizations.maybeLocaleOf(context),
+        );
     final (Color fill, Color ink) = switch (color) {
       Fluent2AvatarColor.neutral => (
         t.colors.neutralBackground6,
