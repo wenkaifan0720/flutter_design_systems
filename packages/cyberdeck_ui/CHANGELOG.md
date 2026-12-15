@@ -6,7 +6,8 @@
 - `cyberdeckLoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
   `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
   rest load.
-- `CyberdeckDisclosure`: a screen reader says its title once, not twice.
+- A screen reader says a name once, not twice, for a disclosure, a link, a breadcrumb, a menu's row, an avatar and a
+  media plate without its picture. An avatar with a `semanticLabel` says that name without its initials.
 
 ## 5.2.0
 

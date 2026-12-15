@@ -1833,6 +1833,8 @@ class CyberdeckAvatar extends StatelessWidget {
       layered,
       Semantics(
         label: semanticLabel ?? initials,
+        // The name in place of the initials drawn, not beside them.
+        excludeSemantics: child == null,
         child: SizedBox.square(
           dimension: size,
           child: DecoratedBox(
@@ -2133,6 +2135,8 @@ class CyberdeckMedia extends StatelessWidget {
       Semantics(
         image: true,
         label: semanticLabel,
+        // Without its picture the plate prints the same words.
+        excludeSemantics: true,
         child: AspectRatio(
           aspectRatio: aspectRatio,
           child: DecoratedBox(
