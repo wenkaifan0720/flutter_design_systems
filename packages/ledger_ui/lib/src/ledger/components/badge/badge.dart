@@ -4,6 +4,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../localizations.dart';
 import '../../parts/face.dart';
 import '../../parts/styled.dart';
 import '../../style.dart';
@@ -145,7 +146,9 @@ class LedgerBadge extends StatelessWidget {
       heightFactor: 1,
       child: Semantics(
         value: shown && n != null
-            ? '${digits.formatDecimal(n)} $semanticLabel'
+            ? (semanticLabel == 'unread'
+                  ? LedgerLocalizations.of(context).unreadCount(n)
+                  : '${digits.formatDecimal(n)} $semanticLabel')
             : null,
         child: Stack(
           clipBehavior: Clip.none,

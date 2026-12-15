@@ -153,6 +153,7 @@ class LedgerPagination extends StatelessWidget {
                     _Figure(
                       style: style,
                       page: p,
+                      count: pageCount,
                       shown: p == page,
                       onTap: change == null || p == page
                           ? null
@@ -191,6 +192,7 @@ class LedgerPagination extends StatelessWidget {
 
 class _Figure extends StatelessWidget {
   const _Figure({
+    required this.count,
     required this.page,
     required this.shown,
     required this.onTap,
@@ -198,6 +200,7 @@ class _Figure extends StatelessWidget {
   });
 
   final int page;
+  final int count;
   final bool shown;
   final VoidCallback? onTap;
 
@@ -216,7 +219,7 @@ class _Figure extends StatelessWidget {
       minSize: rest.tapTargetSize,
       child: LedgerPressable(
         onTap: onTap ?? (shown ? _stay : null),
-        semanticLabel: 'Page $page',
+        semanticLabel: LedgerLocalizations.of(context).pageLabel(page, count),
         selected: shown,
         borderRadius: corners,
         child: Builder(

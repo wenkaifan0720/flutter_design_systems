@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show upperCaseFor;
 
+import '../../localizations.dart';
 import '../../theme.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
@@ -86,6 +87,7 @@ class LedgerTimeline extends StatelessWidget {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.timeline], const {});
     final mark = so.sized(BoxConstraints.tight(const Size.square(_mark)));
+    final words = LedgerLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -97,9 +99,9 @@ class LedgerTimeline extends StatelessWidget {
               e.when,
               ?e.note,
               switch (e.state) {
-                LedgerTimelineState.done => 'done',
-                LedgerTimelineState.current => 'under way',
-                LedgerTimelineState.upcoming => 'to come',
+                LedgerTimelineState.done => words.timelineDone,
+                LedgerTimelineState.current => words.timelineUnderWay,
+                LedgerTimelineState.upcoming => words.timelineToCome,
               },
             ].join(', '),
             excludeSemantics: true,

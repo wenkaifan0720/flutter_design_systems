@@ -170,7 +170,7 @@ class LedgerNoteRow extends StatelessWidget {
       onTap: onTap,
       role: LedgerPressRole.link,
       semanticLabel: unread
-          ? '${ledgerTextOf(title) ?? ''}, $unreadLabel'
+          ? '${ledgerTextOf(title) ?? ''}, ${unreadLabel == 'unread' ? LedgerLocalizations.of(context).unreadState : unreadLabel}'
           : ledgerTextOf(title),
       child: Container(
         constraints: so.sized(const BoxConstraints()),

@@ -494,7 +494,8 @@ class LedgerDayGroup extends StatelessWidget {
               const Spacer(),
           ],
           Semantics(
-            label: 'Net ${LedgerFormat.money(context, net, showSign: true)}',
+            label: LedgerLocalizations.of(context)
+                .netLabel(LedgerFormat.money(context, net, showSign: true)),
             excludeSemantics: true,
             // The amounts hang at their column's right in either direction;
             // in a right-to-left register's columns the day's net stands

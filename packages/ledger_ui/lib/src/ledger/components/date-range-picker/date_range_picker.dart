@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
+import '../../localizations.dart';
 import '../../parts/face.dart';
 import '../../parts/pointer_wash.dart';
 import '../../theme.dart';
@@ -324,6 +325,10 @@ class _Span extends StatelessWidget {
       ),
     );
     final nights = r?.end?.difference(r.start).inDays;
+    final words = LedgerLocalizations.of(context);
+    // A unit left at its default reads the app's words for the nights.
+    String span(int nights) =>
+        unit == 'nights' ? words.nightsLabel(nights) : '$nights $unit';
     return MergeSemantics(
       child: Container(
         padding: const EdgeInsets.only(bottom: LedgerSpacing.s12),
@@ -334,15 +339,15 @@ class _Span extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           spacing: LedgerSpacing.s16,
           children: [
-            end('From', r?.start),
-            end('To', r?.end),
+            end(words.rangeFrom, r?.start),
+            end(words.rangeTo, r?.end),
             if (nights != null)
               Text(
                 upperCaseFor(
-                  '$nights $unit',
+                  span(nights),
                   Localizations.maybeLocaleOf(context),
                 ),
-                semanticsLabel: '$nights $unit',
+                semanticsLabel: span(nights),
                 style: t.meta.colored(t.textSecondary),
               ),
           ],

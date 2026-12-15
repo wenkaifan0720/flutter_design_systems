@@ -9,6 +9,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../localizations.dart';
 import '../../theme.dart';
 import '../charts/table_view.dart';
 import '../../parts/content.dart';
@@ -129,9 +130,8 @@ class LedgerPieChart extends StatelessWidget {
   Widget _chart(BuildContext context) {
     assert(shares.isNotEmpty && shares.length <= 5);
     final t = context.ledgerTheme;
-    final english =
-        (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en';
-    final word = totalLabel ?? (english ? const Text('Total') : null);
+    final whole = LedgerLocalizations.of(context).pieTotal;
+    final word = totalLabel ?? (whole == null ? null : Text(whole));
     final inks = [
       t.textPrimary,
       t.moneyIn,

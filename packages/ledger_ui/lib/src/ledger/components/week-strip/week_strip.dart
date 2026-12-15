@@ -2,12 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../../theme.dart';
 import '../check/check.dart';
 import '../../localizations.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
+
 
 /// How one day of a [LedgerWeekStrip] stands.
 enum LedgerDayMark {
@@ -70,13 +72,6 @@ class LedgerWeekStrip extends StatelessWidget {
     'Sunday',
   ];
 
-  static String _how(LedgerDayMark mark) => switch (mark) {
-    LedgerDayMark.kept => 'kept',
-    LedgerDayMark.missed => 'missed',
-    LedgerDayMark.today => 'today, still to do',
-    LedgerDayMark.upcoming => 'to come',
-  };
-
   /// Its look, over `components.calendar`.
   ///
   /// Reads only `foreground`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`
@@ -103,10 +98,23 @@ class LedgerWeekStrip extends StatelessWidget {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.calendar], const {});
     final mark = so.sized(BoxConstraints.tight(const Size.square(_mark)));
+    final words = LedgerLocalizations.of(context);
+    // Left at Ledger's English, the days take the reader's language: their
+    // short names spoken, their narrow ones printed.
+    final english =
+        (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en';
+    final shared = RawWidgetsLocalizations.of(context);
+    final spoken = english || !identical(names, _names)
+        ? names
+        : [for (var d = 1; d <= 7; d++) shared.formatShortWeekday(d)];
+    final printed = english || !identical(letters, _letters)
+        ? letters
+        : [for (var d = 1; d <= 7; d++) shared.formatNarrowWeekday(d)];
     return Semantics(
       label: (semanticLabel ?? LedgerLocalizations.of(context).thisWeek),
-      value: [for (var i = 0; i < 7; i++) '${names[i]} ${_how(days[i])}']
-          .join(', '),
+      value: [
+        for (var i = 0; i < 7; i++) words.dayMarkLabel(spoken[i], days[i]),
+      ].join(', '),
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -133,7 +141,7 @@ class LedgerWeekStrip extends StatelessWidget {
                           ),
                   ),
                   Text(
-                    letters[i],
+                    printed[i],
                     textScaler: TextScaler.noScaling,
                     style: so.textStyleOver(
                       t.tag.colored(

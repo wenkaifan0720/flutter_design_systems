@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import 'components/week-strip/week_strip.dart' show LedgerDayMark;
 
 /// The text only Ledger's parts say when the caller gives none: a statement
 /// slip's "Statement balance", a composer's "Send", a card's "Card number", a
@@ -18,14 +21,29 @@ class LedgerLocalizations {
 
   /// The text in force at [context]: the app's own when its
   /// `localizationsDelegates` load a [LedgerLocalizations] ([delegateOf]),
-  /// else English.
+  /// else English, with ui_core's words where it has them in another
+  /// language (a range's From and To, a back key, a page's place, a file's
+  /// remove key).
   static LedgerLocalizations of(BuildContext context) =>
       Localizations.of<LedgerLocalizations>(context, LedgerLocalizations) ??
-      const LedgerLocalizations();
+      _fallback(
+        Localizations.maybeLocaleOf(context),
+        () => RawWidgetsLocalizations.of(context),
+      );
+
+  // Ledger's text with none of the app's: English, or in another language
+  // English with ui_core's words where it has them.
+  static LedgerLocalizations _fallback(
+    Locale? locale,
+    RawWidgetsLocalizations Function() shared,
+  ) => (locale?.languageCode ?? 'en') == 'en'
+      ? const LedgerLocalizations()
+      : _LedgerLocalizationsShared(shared());
 
   /// A delegate for an app's `localizationsDelegates` that loads [words] in
   /// the locales [isSupported] accepts (every locale when null) and Ledger's
-  /// English in the others, so it stands in every locale the app supports.
+  /// own in the others (English, with ui_core's words where it has them), so
+  /// it stands in every locale the app supports.
   static LocalizationsDelegate<LedgerLocalizations> delegateOf(
     LedgerLocalizations words, {
     bool Function(Locale locale)? isSupported,
@@ -183,6 +201,118 @@ class LedgerLocalizations {
 
   /// A stepper's plus key, for its field named [label]: "Raise Amount".
   String raise(String label) => 'Raise $label';
+
+  /// A date range picker's start, over its first day (English: From; shown
+  /// in capitals).
+  String get rangeFrom => 'From';
+
+  /// A date range picker's end, over its last day (English: To).
+  String get rangeTo => 'To';
+
+  /// How many [nights] a date range spans, when the picker is given no unit
+  /// of its own (English: 3 nights).
+  String nightsLabel(int nights) => '$nights nights';
+
+  /// A week strip's [day] and how it stands (English: Monday kept, Tuesday
+  /// missed, Wednesday today, still to do, Thursday to come).
+  String dayMarkLabel(String day, LedgerDayMark mark) => switch (mark) {
+    LedgerDayMark.kept => '$day kept',
+    LedgerDayMark.missed => '$day missed',
+    LedgerDayMark.today => '$day today, still to do',
+    LedgerDayMark.upcoming => '$day to come',
+  };
+
+  /// A timeline entry that is done (English: done).
+  String get timelineDone => 'done';
+
+  /// A timeline entry under way (English: under way).
+  String get timelineUnderWay => 'under way';
+
+  /// A timeline entry still to come (English: to come).
+  String get timelineToCome => 'to come';
+
+  /// A top bar's back key, back to [place] (English: Back to Home).
+  String backTo(String place) => 'Back to $place';
+
+  /// A pagination's key for [page] of [count] (English: Page 3).
+  String pageLabel(int page, int count) => 'Page $page';
+
+  /// An avatar stack's [names] and the [more] it leaves out (English: Ana,
+  /// Ben and Cem; Ana, Ben, Cem and 4 more).
+  String avatarsLabel(List<String> names, int more) {
+    if (more > 0) return '${names.join(', ')} and $more more';
+    return names.length == 1
+        ? names.first
+        : '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
+  }
+
+  /// A wordmark's link home, by the brand's [name] (English: Ledger, home).
+  String homeLabel(String name) => '$name, home';
+
+  /// What a note row adds while it is unread (English: unread).
+  String get unreadState => 'unread';
+
+  /// A badge's [count] of unread things (English: 3 unread).
+  String unreadCount(int count) => '${_digits(count)} unread';
+
+  /// A day's net [amount], already written (English: Net +€42.10).
+  String netLabel(String amount) => 'Net $amount';
+
+  /// A file upload's key that removes the file [name] (English: Remove
+  /// receipt.pdf).
+  String removeFile(String name) => 'Remove $name';
+
+  /// A bell's [unread] notifications (English: Notifications, 3 unread).
+  String notificationsLabel(int unread) =>
+      'Notifications, ${_digits(unread)} unread';
+
+  /// How many of a search's filters are on (English: 2 in force).
+  String filtersInForce(int count) => '${_digits(count)} in force';
+
+  /// What a pie chart's middle reads under its whole, when the chart is given
+  /// no word of its own (English: Total); null shows the figure alone.
+  String? get pieTotal => 'Total';
+
+  // A count in the reader's digits: English's here, the reader's in another
+  // language.
+  String _digits(int n) =>
+      const DefaultRawWidgetsLocalizations().formatDecimal(n);
+}
+
+// Ledger's text in another language when the app gives none: ui_core's
+// where it has the word, English where it has none, and the reader's digits.
+class _LedgerLocalizationsShared extends LedgerLocalizations {
+  const _LedgerLocalizationsShared(this._shared);
+
+  final RawWidgetsLocalizations _shared;
+
+  @override
+  String get rangeFrom => _shared.dateRangeStartLabel;
+
+  @override
+  String get rangeTo => _shared.dateRangeEndLabel;
+
+  @override
+  String backTo(String place) => _shared.backButtonTooltip;
+
+  @override
+  String pageLabel(int page, int count) => _shared.positionLabel(page, count);
+
+  @override
+  String avatarsLabel(List<String> names, int more) => more == 0
+      ? names.join(_shared.listSeparator)
+      : super.avatarsLabel(names, more);
+
+  @override
+  String removeFile(String name) =>
+      [_shared.tagInputDeleteLabel, name].join(_shared.listSeparator);
+
+  // ui_core has no word for a pie's whole: the figure stands alone.
+  @override
+  String? get pieTotal => null;
+
+  @override
+  String _digits(int n) => _shared.formatDecimal(n);
 }
 
 class _LedgerWordsDelegate extends LocalizationsDelegate<LedgerLocalizations> {
@@ -197,7 +327,12 @@ class _LedgerWordsDelegate extends LocalizationsDelegate<LedgerLocalizations> {
   @override
   Future<LedgerLocalizations> load(Locale locale) =>
       SynchronousFuture<LedgerLocalizations>(
-        supported?.call(locale) ?? true ? words : const LedgerLocalizations(),
+        supported?.call(locale) ?? true
+            ? words
+            : LedgerLocalizations._fallback(
+                locale,
+                () => RawWidgetsLocalizations.forLocale(locale),
+              ),
       );
 
   @override

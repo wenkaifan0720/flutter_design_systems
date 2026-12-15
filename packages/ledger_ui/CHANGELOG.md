@@ -4,6 +4,12 @@
   dot (İ), and Greek capitals drop their accents. `ledgerText` reads it with `upper` (a Text's own locale first),
   `ledgerSpanOf` and `LedgerFormat.initials` take an optional `locale`. A screen reader hears the words as written. Asks
   for ui_core ^3.7.0.
+- `LedgerLocalizations` carries the words Ledger's parts still wrote in English: a range's From, To and nights, a week's
+  days and how they stand, a timeline's states, a back key's "Back to", a page's key, an avatar stack, a wordmark's
+  link home, a note's and a badge's unread, a day's net, a file's remove key, a bell, a search's filters and a pie's
+  Total. With none of the app's, another language gets ui_core's words where it has them (From and To, Back, the
+  page's place, the days, a file's size in its units and remove key), and a pie shows its whole without a word, as
+  before.
 
 ## 5.2.0
 

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../format.dart';
+import '../../localizations.dart';
 import '../../theme.dart';
 import '../../style.dart';
 import '../../parts/face.dart';
@@ -80,7 +81,7 @@ class LedgerAvatarStack extends StatelessWidget {
       ),
     );
     return Semantics(
-      label: semanticLabel ?? _spoken(shown, more),
+      label: semanticLabel ?? _spoken(context, shown, more),
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -123,18 +124,11 @@ class LedgerAvatarStack extends StatelessWidget {
     );
   }
 
-  static String _spoken(List<String> shown, int more) {
+  static String _spoken(BuildContext context, List<String> shown, int more) {
     if (shown.isEmpty) return '';
     final lead = shown.take(3).toList();
     final rest = shown.length - lead.length + more;
-    final list = lead.length == 1
-        ? lead.first
-        : '${lead.sublist(0, lead.length - 1).join(', ')} and ${lead.last}';
-    return rest > 0 && lead.length == shown.length && more == 0
-        ? list
-        : rest > 0
-        ? '${lead.join(', ')} and $rest more'
-        : list;
+    return LedgerLocalizations.of(context).avatarsLabel(lead, rest);
   }
 
   // The discs an eighth of one

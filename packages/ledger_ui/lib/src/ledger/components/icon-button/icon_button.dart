@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../chrome_metrics.dart';
+import '../../localizations.dart';
 import '../../parts/end_glyph.dart';
 import '../../parts/face.dart';
 import '../../parts/styled.dart';
@@ -351,8 +352,8 @@ class LedgerBell extends StatelessWidget {
   Widget build(BuildContext context) => _outlined
       ? LedgerIconButton.outlined(
           const Icon(LucideIcons.bell),
-          semanticLabel:
-              'Notifications, ${RawWidgetsLocalizations.of(context).formatDecimal(unread)} unread',
+          semanticLabel: LedgerLocalizations.of(context)
+              .notificationsLabel(unread),
           onPressed: onPressed,
           showBadge: unread > 0,
           focusNode: focusNode,
@@ -362,8 +363,8 @@ class LedgerBell extends StatelessWidget {
         )
       : LedgerIconButton(
           const Icon(LucideIcons.bell),
-          semanticLabel:
-              'Notifications, ${RawWidgetsLocalizations.of(context).formatDecimal(unread)} unread',
+          semanticLabel: LedgerLocalizations.of(context)
+              .notificationsLabel(unread),
           onPressed: onPressed,
           showBadge: unread > 0,
           focusNode: focusNode,

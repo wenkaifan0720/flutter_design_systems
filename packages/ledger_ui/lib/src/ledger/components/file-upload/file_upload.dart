@@ -278,7 +278,12 @@ class _FileLine extends StatelessWidget {
   final LedgerFile file;
   final ValueChanged<LedgerFile>? onRemove;
 
-  static String _size(int bytes) => bytes >= 1000000
+  // A file's size: 820 KB, 2.4 MB; in another language in its units, digits
+  // and decimal sign (2,4 MB, 2,4 Mo).
+  static String _size(BuildContext context, int bytes) =>
+      (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') != 'en'
+      ? RawWidgetsLocalizations.of(context).formatFileSize(bytes)
+      : bytes >= 1000000
       ? '${(bytes / 1000000).toStringAsFixed(1)} MB'
       : '${(bytes / 1000).round()} KB';
 
@@ -290,8 +295,8 @@ class _FileLine extends StatelessWidget {
     final state = wrong
         ? file.errorText!
         : p == null
-        ? _size(file.bytes)
-        : '${(p * 100).round()}% · ${_size(file.bytes)}';
+        ? _size(context, file.bytes)
+        : '${(p * 100).round()}% · ${_size(context, file.bytes)}';
     return Semantics(
       container: true,
       label: '${file.name}, $state',
@@ -351,7 +356,8 @@ class _FileLine extends StatelessWidget {
                   if (onRemove case final remove?)
                     LedgerIconButton(
                       const LedgerRoleGlyph(RawGlyph.clear, LucideIcons.x),
-                      semanticLabel: 'Remove ${file.name}',
+                      semanticLabel: LedgerLocalizations.of(context)
+                          .removeFile(file.name),
                       size: LedgerIconButtonSize.small,
                       tapAlignment: AlignmentDirectional.centerEnd,
                       onPressed: () => remove(file),

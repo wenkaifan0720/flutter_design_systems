@@ -347,13 +347,13 @@ class LedgerBack extends StatelessWidget {
         };
     final close = _close;
     final words = RawWidgetsLocalizations.of(context);
-    // "Back to Home" stays English: the shared words have no "back to"
-    // phrase.
+    // "Back to Home" is Ledger's words; with none of the app's, another
+    // language says ui_core's Back.
     final spoken = close
         ? words.closeButtonLabel
         : ledgerTextOf(where) == null
         ? words.backButtonTooltip
-        : 'Back to ${ledgerTextOf(where)}';
+        : LedgerLocalizations.of(context).backTo(ledgerTextOf(where)!);
     // The icon button turns its chevron with the page itself; the crumb's
     // bare glyph is turned here.
     final glyph = close ? LucideIcons.x : LucideIcons.chevronLeft;

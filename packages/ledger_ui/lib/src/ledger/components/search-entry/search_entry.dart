@@ -136,7 +136,7 @@ class LedgerSearchEntry extends StatelessWidget {
             semanticLabel:
                 (filterLabel ?? LedgerLocalizations.of(context).filters),
             value: filterCount > 0
-                ? '${RawWidgetsLocalizations.of(context).formatDecimal(filterCount)} in force'
+                ? LedgerLocalizations.of(context).filtersInForce(filterCount)
                 : null,
             borderRadius: round.resolve(Directionality.of(context)),
             child: SizedBox.square(
