@@ -4,7 +4,6 @@ import 'dart:convert';
 
 import 'package:carbon_ui/carbon_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // The files carbonLoadFonts asks for and what it reports, [blocked] never arriving.

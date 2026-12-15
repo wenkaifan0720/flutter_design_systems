@@ -4,7 +4,6 @@ import 'dart:convert';
 
 import 'package:clay_ui/clay_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // The files clayLoadFonts asks for and what it reports, [blocked] never arriving.

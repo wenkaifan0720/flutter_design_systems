@@ -4,7 +4,6 @@ import 'dart:convert';
 
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // The files fluent2LoadFonts asks for and what it reports, [blocked] never arriving.
