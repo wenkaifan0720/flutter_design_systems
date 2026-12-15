@@ -1,3 +1,9 @@
+## 5.2.1
+
+- An avatar's initials follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and Greek capitals drop
+  their accents, each initial on its own. Asks for ui_core ^3.7.0. `CivicAvatar.initialsOf` takes an optional `locale`
+  for it.
+
 ## 5.2.0
 
 - `CivicCarousel`: with the keys on the slides their ground turns the standard's yellow and a dark bar runs along

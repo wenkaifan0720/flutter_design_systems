@@ -42,14 +42,15 @@ class CivicAvatar extends StatelessWidget {
   /// `textStyle` and `shadows`.
   final CivicStyle? style;
 
-  /// [name]'s initials: "Ana Ruiz" is "AR", "Ana" is "A".
-  static String initialsOf(String name) {
+  /// [name]'s initials: "Ana Ruiz" is "AR", "Ana" is "A"; capitals in
+  /// [locale]'s language ([upperCaseFor]).
+  static String initialsOf(String name, {Locale? locale}) {
     final words = name.trim().split(RegExp(r'\s+'))
       ..removeWhere((w) => w.isEmpty);
     if (words.isEmpty) return '';
     String first(String w) => String.fromCharCodes(w.runes.take(1));
-    final a = first(words.first).toUpperCase();
-    return words.length == 1 ? a : a + first(words.last).toUpperCase();
+    final a = upperCaseFor(first(words.first), locale);
+    return words.length == 1 ? a : a + upperCaseFor(first(words.last), locale);
   }
 
   @override
@@ -70,7 +71,7 @@ class CivicAvatar extends StatelessWidget {
           // The initials grow with the reader's text until they fill the
           // circle, which keeps its size in the layout.
           child: Text(
-            initialsOf(name),
+            initialsOf(name, locale: Localizations.maybeLocaleOf(context)),
             style: context.civicText.label
                 .copyWith(fontSize: dimension * 0.4, height: 1)
                 .merge(so.textStyle)
