@@ -7,6 +7,8 @@
 // place, the days, a file's size and remove key, and a pie shows its figure
 // alone. Where a printed word gets longer (From and To, sizes), the parts
 // fit at 390 px and at 200 % text in German, Arabic and Hindi.
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -317,5 +319,83 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+  }
+
+  testWidgets("Ledger's own words that ui_core has: ui_core's in German, "
+      "Ledger's in English, the app's when it gives them", (tester) async {
+    late LedgerLocalizations words;
+    Widget read() => Builder(
+      builder: (context) {
+        words = LedgerLocalizations.of(context);
+        return const SizedBox();
+      },
+    );
+    final de = RawWidgetsLocalizations.forLocale(const Locale('de'));
+    await _show(tester, read());
+    expect(words.date, de.unspecifiedDate);
+    expect(words.working, de.loadingLabel);
+    expect(words.choosePage, de.selectAllButtonLabel);
+    expect(words.fetchAgain, de.refreshLabel);
+    expect(words.fetching, de.refreshingMessage);
+    expect(words.fetched, de.refreshedMessage);
+    expect(words.rangeFrom, de.dateRangeStartLabel);
+    expect(words.backTo('Konto'), de.backButtonTooltip);
+    expect(words.pageLabel(3, 9), de.positionLabel(3, 9));
+    // ui_core has no word for these: English.
+    expect(words.statementBalance, 'Statement balance');
+    expect(words.pullToFetch, 'Pull to fetch');
+    await _show(tester, read(), locale: const Locale('en'));
+    expect(words.date, 'Date');
+    expect(words.working, 'Working…');
+    expect(words.choosePage, 'Choose the page');
+    expect(words.fetchAgain, 'Fetch again');
+    expect(words.fetching, 'Fetching');
+    expect(words.fetched, 'Fetched');
+    expect(words.rangeFrom, 'From');
+    expect(words.backTo('Konto'), 'Back to Konto');
+    expect(words.pageLabel(3, 9), 'Page 3');
+    await _show(tester, read(), appWords: true);
+    expect(words, isA<_German>());
+  });
+
+  for (final language in ['de', 'ar', 'hi']) {
+    testWidgets('$language: a pull to refresh\'s word fits at 390 px and at '
+        '200 % text', (tester) async {
+      final done = Completer<void>();
+      await _show(
+        tester,
+        LedgerPullToRefresh(
+          onRefresh: () => done.future,
+          child: ListView(
+            children: [for (var i = 0; i < 30; i++) Text('Zeile $i')],
+          ),
+        ),
+        locale: Locale(language),
+        textScale: 2,
+      );
+      await tester.drag(find.text('Zeile 0'), const Offset(0, 400));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      final fetching = RawWidgetsLocalizations.forLocale(Locale(language))
+          .refreshingMessage;
+      final shown = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text(upperCaseFor(fetching, Locale(language))),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(shown.didExceedMaxLines, isFalse);
+      final word = tester.getRect(
+        find.descendant(
+          of: find.text(upperCaseFor(fetching, Locale(language))),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(word.left, greaterThanOrEqualTo(0));
+      expect(word.right, lessThanOrEqualTo(390));
+      expect(tester.takeException(), isNull);
+      done.complete();
+      await tester.pumpAndSettle();
+    });
   }
 }

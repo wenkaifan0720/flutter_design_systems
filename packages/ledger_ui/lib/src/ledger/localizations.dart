@@ -22,8 +22,9 @@ class LedgerLocalizations {
   /// The text in force at [context]: the app's own when its
   /// `localizationsDelegates` load a [LedgerLocalizations] ([delegateOf]),
   /// else English, with ui_core's words where it has them in another
-  /// language (a range's From and To, a back key, a page's place, a file's
-  /// remove key).
+  /// language (a date picker's label, a busy action bar, a data table's page
+  /// box, a pull to refresh's words, a range's From and To, a back key, a
+  /// page's place, a file's remove key).
   static LedgerLocalizations of(BuildContext context) =>
       Localizations.of<LedgerLocalizations>(context, LedgerLocalizations) ??
       _fallback(
@@ -285,6 +286,24 @@ class _LedgerLocalizationsShared extends LedgerLocalizations {
   const _LedgerLocalizationsShared(this._shared);
 
   final RawWidgetsLocalizations _shared;
+
+  @override
+  String get date => _shared.unspecifiedDate;
+
+  @override
+  String get working => _shared.loadingLabel;
+
+  @override
+  String get choosePage => _shared.selectAllButtonLabel;
+
+  @override
+  String get fetchAgain => _shared.refreshLabel;
+
+  @override
+  String get fetching => _shared.refreshingMessage;
+
+  @override
+  String get fetched => _shared.refreshedMessage;
 
   @override
   String get rangeFrom => _shared.dateRangeStartLabel;

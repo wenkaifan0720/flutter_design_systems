@@ -84,11 +84,16 @@ class LedgerPullToRefresh extends StatelessWidget {
                         color: so.foregroundColor ?? t.textPrimary,
                       ),
                     ),
-                  Text(
-                    upperCaseFor(said, Localizations.maybeLocaleOf(context)),
-                    semanticsLabel: said,
-                    maxLines: 1,
-                    style: so.textStyleOver(t.meta.colored(t.textSecondary)),
+                  // A word longer than the line at a large text size (a
+                  // language's "Refreshing") is set smaller rather than cut.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      upperCaseFor(said, Localizations.maybeLocaleOf(context)),
+                      semanticsLabel: said,
+                      maxLines: 1,
+                      style: so.textStyleOver(t.meta.colored(t.textSecondary)),
+                    ),
                   ),
                 ],
               ),

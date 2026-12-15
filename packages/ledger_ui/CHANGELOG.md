@@ -10,6 +10,10 @@
   Total. With none of the app's, another language gets ui_core's words where it has them (From and To, Back, the
   page's place, the days, a file's size in its units and remove key), and a pie shows its whole without a word, as
   before.
+- With no Ledger words of the app's, another language hears ui_core's words for more of Ledger's own: a date picker's
+  label, a busy action bar, a data table's page box and a pull to refresh's words (its line is set smaller rather than
+  cut where the language's word is longer than the line at a large text size). An app's own words still win; English
+  is unchanged.
 
 ## 5.2.0
 
