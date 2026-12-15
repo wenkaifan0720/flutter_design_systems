@@ -445,12 +445,12 @@ class _DiscClipper extends CustomClipper<Path> {
       old.seed != seed || old.roughness != roughness;
 }
 
-String _initials(String name) {
+String _initials(String name, Locale? locale) {
   final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
   if (parts.isEmpty) return '';
   final first = parts.first.characters.first;
   final last = parts.length > 1 ? parts.last.characters.first : '';
-  return (first + last).toUpperCase();
+  return upperCaseFor(first, locale) + upperCaseFor(last, locale);
 }
 
 /// An avatar: a person's picture in a pencil circle, or their initials in
@@ -541,7 +541,7 @@ class SketchAvatar extends StatelessWidget {
                 )
               : Center(
                   child: Text(
-                    _initials(name),
+                    _initials(name, Localizations.maybeLocaleOf(context)),
                     maxLines: 1,
                     textScaler: TextScaler.noScaling,
                     style: theme.textTheme.label
