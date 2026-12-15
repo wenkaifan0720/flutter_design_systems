@@ -37,6 +37,8 @@ Packages are tested on their least Flutter version and on the latest stable.
    and tags the commit `<package>-v<version>` (`ui_core-v3.1.0`). `tool/release.sh <package>...` releases only
    those; `tool/release.sh --no-push` stages every package that would go, each beside the stages of the ones before
    it, and publishes nothing.
+   The tags carry the committer's address: a release stops before it publishes anything unless that address is a
+   GitHub noreply one (`git config user.email <id>+<login>@users.noreply.github.com`).
 
 One release runs at a time: with `RELEASE_LOCK=<file>`, `tool/release.sh` holds that lock while it runs. A package
 may move its constraint to a version of another package of this repository that the same release publishes before it

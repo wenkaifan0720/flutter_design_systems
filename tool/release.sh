@@ -16,8 +16,9 @@
 # minutes before pub is always served it, and one resolve can pass while the next is served the old listing. The stage
 # then waits as long for its own fetch of the listing, which can lag pub's. A package's cached listing is dropped once
 # it is published. Publishing needs `dart pub` signed in to an uploader of each package and `gh` signed in to this
-# repository. With RELEASE_LOCK=<file> the run holds that lock (lockf, or flock on Linux) for its whole length, so other
-# release jobs on the machine wait for it.
+# repository. The tags carry the committer's address, so a release runs only when that address is a GitHub noreply
+# one (@users.noreply.github.com). With RELEASE_LOCK=<file> the run holds that lock (lockf, or flock on Linux) for its
+# whole length, so other release jobs on the machine wait for it.
 set -euo pipefail
 
 if [[ -n "${RELEASE_LOCK:-}" && -z "${RELEASE_LOCK_HELD:-}" ]]; then
@@ -88,6 +89,10 @@ members() {
 [[ -z "$(git -C "$root" status --porcelain)" ]] || fail "the tree has uncommitted changes"
 sha="$(git -C "$root" rev-parse HEAD)"
 if [[ $push == 1 ]]; then
+  # The tags (tag -a) carry the committer's address, and this repository is public.
+  tagger="$({ git -C "$root" var GIT_COMMITTER_IDENT 2>/dev/null || true; } | sed -nE 's/.*<([^>]*)>.*/\1/p')"
+  [[ "$tagger" == *@users.noreply.github.com ]] ||
+    fail "the tags would carry <${tagger:-no address}>; set one: git config user.email <id>+<login>@users.noreply.github.com"
   [[ "$(git -C "$root" rev-parse --abbrev-ref HEAD)" == main ]] || fail "release from main"
   git -C "$root" fetch -q origin main
   [[ "$sha" == "$(git -C "$root" rev-parse origin/main)" ]] || fail "HEAD is not origin/main"
