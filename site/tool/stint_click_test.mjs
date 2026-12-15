@@ -32,6 +32,14 @@
 //
 // With --shots, the screen as each failing control left it is saved there.
 //
+// ui_core's "Show menu" for a screen reader on the web (the semantics identifier
+// RawContextMenu.showMenu) is the size of its region and lies under the region's own controls. Where
+// controls inside its own box cover it wholly, it is a screen reader's way in, reached in reading
+// order, and no pointer's target: it is recorded as reader only. Every other control must be reached
+// at its centre. Each run first checks that rule on three small pages: covered by its own region's
+// controls (reader only), covered by a control reaching past its box, and the same cover without the
+// identifier (both failed).
+//
 // A control that shows a state of its own (a segment, a chip, a check, a switch, a row that can
 // be current) must change that state, not something else: a group merged into one node turns a
 // click on its third option into a change of its first.
@@ -100,6 +108,21 @@ const CLOSE = /^(cancel|close|dismiss|back|done|ok|not now|keep editing|clear)$/
 // Runs in the page: the semantics tree as controls (with their state) and a fingerprint of all of
 // it. Positions are left out of the fingerprint, so scrolling alone is not a response.
 function readTree() {
+  // RawContextMenu.readerButtonIdentifier in ui_core.
+  const readerButton = 'RawContextMenu.showMenu';
+  // Whether controls that lie inside [e]'s box [r] cover all of it: no point of it reaches [e].
+  const underOwnControls = (e, r) => {
+    for (let i = 0; i < 9; i++) {
+      for (let j = 0; j < 5; j++) {
+        const top = document.elementFromPoint(r.x + r.width * (i + 0.5) / 9, r.y + r.height * (j + 0.5) / 5)
+          ?.closest('[flt-tappable], input, textarea');
+        if (!top || top === e || e.contains(top) || top.contains(e)) return false;
+        const t = top.getBoundingClientRect();
+        if (t.x < r.x - 0.5 || t.y < r.y - 0.5 || t.right > r.right + 0.5 || t.bottom > r.bottom + 0.5) return false;
+      }
+    }
+    return true;
+  };
   const roles = new Set(['button', 'checkbox', 'switch', 'radio', 'tab', 'slider', 'menuitem',
     'menuitemcheckbox', 'menuitemradio', 'link', 'combobox', 'textbox', 'spinbutton', 'option']);
   const states = ['aria-checked', 'aria-selected', 'aria-pressed', 'aria-expanded', 'aria-valuenow',
@@ -138,8 +161,10 @@ function readTree() {
     // A field's own input drawn over a key in it (a picker's glyph) lets a press through to the
     // key; another control over it (a sticky bar's) takes the press.
     const underInput = over && top.localName !== 'flt-semantics';
-    const covered = over && !underInput && top.hasAttribute('flt-tappable');
+    const readerOnly = over && e.getAttribute('flt-semantics-identifier') === readerButton && underOwnControls(e, r);
+    const covered = over && !underInput && top.hasAttribute('flt-tappable') && !readerOnly;
     controls.push({role: role || 'button', label, state, x: r.x, y: r.y, w: r.width, h: r.height, covered, underInput,
+      readerOnly,
       over: over ? (top.getAttribute('role') || top.localName) + ' ' + text(top).split('\n')[0] : '',
       disabled: state['aria-disabled'] === 'true' || e.disabled === true, focused: e === document.activeElement});
   }
@@ -500,6 +525,10 @@ async function run(browser, edition, width) {
         entry.result = 'disabled';
         continue;
       }
+      if (want.readerOnly) {
+        entry.result = 'reader only';
+        continue;
+      }
       try {
         const c = await reveal(want);
         if (c.why) {
@@ -507,6 +536,11 @@ async function run(browser, edition, width) {
           entry.detail = 'could not be reached: ' + c.why;
           await shoot(entry);
           base = await open(screen);
+          continue;
+        }
+        // Brought into view, it lies wholly under its own region's controls.
+        if (c.readerOnly) {
+          entry.result = 'reader only';
           continue;
         }
         // A Search button submits its field: give the field a word first.
@@ -762,12 +796,50 @@ async function checkPage(browser) {
   return results;
 }
 
+// The reader-only rule on three small pages: a region's "Show menu" covered by the region's own two
+// controls is reader only; covered by a bar reaching past its box, or without ui_core's identifier,
+// it fails as any covered control does.
+async function checkReaderRule(browser) {
+  const node = (attributes, [x, y, w, h]) => `<flt-semantics ${attributes} style="position: absolute; ` +
+    `display: block; left: ${x}px; top: ${y}px; width: ${w}px; height: ${h}px"></flt-semantics>`;
+  const identifier = ' flt-semantics-identifier="RawContextMenu.showMenu"';
+  const menu = id => node(`role="button" flt-tappable aria-label="Show menu"${id ? identifier : ''}`,
+    [20, 100, 300, 60]);
+  const row = node('role="button" flt-tappable aria-label="Open the task"', [20, 100, 250, 60]) +
+    node('role="button" flt-tappable aria-label="Task actions"', [270, 100, 50, 60]);
+  const bar = node('role="button" flt-tappable aria-label="Bar"', [0, 90, 400, 80]);
+  const cases = [
+    ['under its own region\'s controls', menu(true) + row, true],
+    ['under a bar reaching past its box', menu(true) + bar, false],
+    ['without the identifier', menu(false) + row, false],
+  ];
+  const page = await browser.newPage({viewport: {width: 400, height: 300}});
+  const results = [];
+  for (const [name, html, readerOnly] of cases) {
+    await page.setContent(`<!doctype html><body style="margin: 0">${html}</body>`);
+    const c = (await page.evaluate(readTree)).controls.find(v => v.label === 'Show menu');
+    const right = c.readerOnly === readerOnly && c.covered === !readerOnly;
+    results.push({edition: '(rule)', width: 400, screen: 'reader-only rule', control: '"Show menu" ' + name,
+      result: right ? 'passed' : 'failed',
+      ...(right ? {} : {detail: `read as readerOnly ${c.readerOnly}, covered ${c.covered}`})});
+  }
+  await page.close();
+  return results;
+}
+
 const browser = await chromium.launch({
   ...(args.browser ? {executablePath: args.browser} : {}),
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 });
 const jobs = editions.flatMap(edition => widths.map(width => [edition, width]));
 const all = [];
+{
+  const results = await checkReaderRule(browser);
+  const failed = results.filter(r => r.result === 'failed');
+  console.log(`Reader-only rule: ${results.length} checks, ${failed.length} failed`);
+  for (const f of failed) console.log(`  ${f.control}: ${f.detail}`);
+  all.push(...results);
+}
 if (args.page !== '0') {
   const results = await checkPage(browser);
   const failed = results.filter(r => r.result === 'failed');
