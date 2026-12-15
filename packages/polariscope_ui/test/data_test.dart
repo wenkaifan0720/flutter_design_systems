@@ -9,7 +9,7 @@ void main() {
     await tester.pumpWidget(host(const PolariscopeSectionHeader('This week')));
     expect(
       tester.getSemantics(find.text('THIS WEEK')),
-      isSemantics(isHeader: true, label: 'THIS WEEK'),
+      isSemantics(isHeader: true, label: 'This week'),
     );
   });
 

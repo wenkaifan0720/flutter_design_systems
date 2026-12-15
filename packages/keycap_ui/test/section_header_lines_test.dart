@@ -36,7 +36,12 @@ Future<RenderParagraph> _show(
     ),
   );
   await tester.pumpAndSettle();
-  return tester.renderObject<RenderParagraph>(find.text(_title.toUpperCase()));
+  return tester.renderObject<RenderParagraph>(
+    find.descendant(
+      of: find.text(_title.toUpperCase()),
+      matching: find.byType(RichText),
+    ),
+  );
 }
 
 void main() {

@@ -49,8 +49,17 @@ Future<void> _pump(WidgetTester t, Widget child, double scale) async {
   await t.pumpAndSettle();
 }
 
+// The paragraph inside the Text: a Text that tells a screen reader its words as written holds it under its
+// semantics.
 RenderParagraph _paragraph(WidgetTester t, String text) =>
-    t.renderObject<RenderParagraph>(find.text(text).first);
+    t.renderObject<RenderParagraph>(
+      find
+          .descendant(
+            of: find.text(text).first,
+            matching: find.byType(RichText),
+          )
+          .first,
+    );
 
 /// The size [text] is laid out at, against its size at 1x.
 double _scale(WidgetTester t, String text) {

@@ -79,7 +79,11 @@ void main() {
       width: 1440,
     );
     double baseline(String text) {
-      final finder = find.text(text);
+      // The paragraph inside the Text, which holds it under the words a screen reader hears.
+      final finder = find.descendant(
+        of: find.text(text),
+        matching: find.byType(RichText),
+      );
       final paragraph = tester.renderObject<RenderParagraph>(finder);
       final painter = TextPainter(
         text: paragraph.text,

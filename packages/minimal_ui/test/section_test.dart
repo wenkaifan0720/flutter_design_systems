@@ -23,7 +23,7 @@ void main() {
       expect(
         tester.getSemantics(find.text('LAST 12 WEEKS')),
         // One header node: the label and its count read together.
-        matchesSemantics(label: 'LAST 12 WEEKS\n71 / 84', isHeader: true),
+        matchesSemantics(label: 'Last 12 weeks\n71 / 84', isHeader: true),
       );
       handle.dispose();
     });

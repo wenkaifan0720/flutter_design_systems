@@ -487,12 +487,12 @@ void main() {
         const LedgerHead(Text('Accounts'), note: Text('Balance')),
         (wide, theme) {
           expect(
-            t.getSemantics(find.text('ACCOUNTS')),
-            isSemantics(label: 'ACCOUNTS', isHeader: true),
+            t.getSemantics(find.bySemanticsLabel('Accounts')),
+            isSemantics(label: 'Accounts', isHeader: true),
           );
           expect(
             t.getSemantics(find.text('BALANCE')),
-            isSemantics(label: 'BALANCE', isLink: false, hasTapAction: false),
+            isSemantics(label: 'Balance', isLink: false, hasTapAction: false),
           );
         },
       );
@@ -531,7 +531,7 @@ void main() {
         ),
         (wide, theme) {
           expect(find.text('1'), findsOneWidget);
-          expect(_node(t, RegExp('^NET WORTH')), isSemantics(isHeader: true));
+          expect(_node(t, RegExp('^Net worth')), isSemantics(isHeader: true));
           final head = t.getRect(find.byType(LedgerHead));
           final chips = t.getRect(
             find.byWidgetPredicate((w) => w is LedgerSegmentedControl),
@@ -539,7 +539,7 @@ void main() {
           expect(chips.right, closeTo(head.right, .5));
           // Centred on one line with the rubric.
           expect(
-            t.getRect(find.textContaining('NET WORTH')).center.dy,
+            t.getRect(find.textContaining('Net worth')).center.dy,
             closeTo(chips.center.dy, .5),
           );
         },
@@ -745,9 +745,9 @@ void main() {
         wide,
         theme,
       ) {
-        expect(_node(t, 'LEFT\n\$213.88\n3 days to go'), isNotNull);
-        expect(_node(t, 'MONEY IN\n+\$6,825.00\nTwo paychecks'), isNotNull);
-        expect(_node(t, 'VS SEPTEMBER\n−6%\n\$2,644.90 last month'), isNotNull);
+        expect(_node(t, 'Left\n\$213.88\n3 days to go'), isNotNull);
+        expect(_node(t, 'Money in\n+\$6,825.00\nTwo paychecks'), isNotNull);
+        expect(_node(t, 'Vs September\n−6%\n\$2,644.90 last month'), isNotNull);
         final left = t.getRect(find.text('LEFT'));
         final vs = t.getRect(find.text('VS SEPTEMBER'));
         if (wide) {
@@ -792,8 +792,8 @@ void main() {
           ),
         ),
         (wide, theme) {
-          expect(_node(t, 'SPENT\n\$2,486.12\n87 purchases'), isNotNull);
-          expect(_node(t, 'TOTAL\n\$84.25\nin October'), isNotNull);
+          expect(_node(t, 'Spent\n\$2,486.12\n87 purchases'), isNotNull);
+          expect(_node(t, 'Total\n\$84.25\nin October'), isNotNull);
           final money = t.getRect(find.text('MONEY IN'));
           final spent = t.getRect(find.text('SPENT'));
           final visits = t.getRect(find.text('VISITS'));
@@ -1134,8 +1134,8 @@ void main() {
             '−6% vs September',
             'Behind',
             'Over',
-            'PENDING',
-            'NEW',
+            'Pending',
+            'New',
           ]);
           expect(t.getSize(find.byType(LedgerPill).first).height, 24);
           expect(t.getSize(find.byType(LedgerPill).at(2)).height, 20);

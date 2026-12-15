@@ -386,7 +386,10 @@ void main() {
       scale: 2,
     );
     for (final name in ['DELETE', 'SNOOZE']) {
-      final f = find.text(name);
+      final f = find.descendant(
+        of: find.text(name),
+        matching: find.byType(RichText),
+      );
       final p = t.renderObject<RenderParagraph>(f);
       final mapped = MatrixUtils.transformRect(
         p.getTransformTo(null),
@@ -438,7 +441,12 @@ void main() {
       direction: TextDirection.rtl,
     );
     final p = t.renderObject<RenderParagraph>(
-      find.textContaining('ADDRESS').last,
+      find
+          .descendant(
+            of: find.textContaining('ADDRESS').last,
+            matching: find.byType(RichText),
+          )
+          .first,
     );
     final text = p.text.toPlainText();
     double xOf(String digit) {

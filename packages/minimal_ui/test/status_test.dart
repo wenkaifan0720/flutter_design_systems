@@ -218,7 +218,7 @@ void main() {
       expect(find.text('MORNING'), findsOneWidget);
       expect(find.text('2/3'), findsOneWidget);
       final node = tester.getSemantics(
-        find.bySemanticsLabel(RegExp('MORNING')),
+        find.bySemanticsLabel(RegExp('Morning')),
       );
       expect(node.getSemanticsData().flagsCollection.isHeader, isTrue);
       expect(node.getSemanticsData().flagsCollection.isButton, isFalse);
@@ -243,7 +243,7 @@ void main() {
         ),
       );
       SemanticsNode node() =>
-          tester.getSemantics(find.bySemanticsLabel(RegExp('EVENING')));
+          tester.getSemantics(find.bySemanticsLabel(RegExp('Evening')));
       expect(node().getSemanticsData().flagsCollection.isButton, isTrue);
       expect(node().getSemanticsData().flagsCollection.isHeader, isTrue);
       expect(
@@ -285,7 +285,7 @@ void main() {
         ),
       );
       final toggle = tester.getSemantics(
-        find.bySemanticsLabel(RegExp('EVENING')),
+        find.bySemanticsLabel(RegExp('Evening')),
       );
       final add = tester.getSemantics(find.bySemanticsLabel('Add habit'));
       expect(toggle.getSemanticsData().flagsCollection.isButton, isTrue);

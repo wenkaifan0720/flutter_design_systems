@@ -38,7 +38,8 @@ void main() {
     );
     expect(note.right, lessThanOrEqualTo(390 - 24 + .5));
     expect(
-      tester.getRect(find.textContaining('COLOUR')).right,
+      // The rubric's span tells a screen reader its words as written, which the finder reads.
+      tester.getRect(find.textContaining('Colour')).right,
       lessThan(note.left),
     );
   });

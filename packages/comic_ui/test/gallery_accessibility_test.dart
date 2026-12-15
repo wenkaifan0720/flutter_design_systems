@@ -287,7 +287,9 @@ void main() {
         scale: 2,
       );
       Rect ink(String s) {
-        final p = tester.renderObject<RenderParagraph>(find.text(s));
+        final p = tester.renderObject<RenderParagraph>(
+          find.descendant(of: find.text(s), matching: find.byType(RichText)),
+        );
         final boxes = p.getBoxesForSelection(
           TextSelection(baseOffset: 0, extentOffset: s.length),
         );

@@ -333,7 +333,7 @@ void main() {
             t.getSize(find.byType(LedgerSlipHead)).height,
             (wide ? 16 + 26 : 12 + 18) + 16,
           );
-          expect(_spoken(t), ['WREN · NEW GOAL', 'SAVINGS']);
+          expect(_spoken(t), ['Wren · New goal', 'Savings']);
         },
       );
     });

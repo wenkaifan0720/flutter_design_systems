@@ -48,8 +48,8 @@ void main() {
           final labels = [
             for (final e in heads.evaluate())
               (e.widget.key! as ValueKey<String>).value
-                  .substring('kit-section/'.length)
-                  .toUpperCase(),
+              // Heard as written; the heading prints it in capitals.
+              .substring('kit-section/'.length),
           ];
           final unheard = [
             for (final label in labels)
