@@ -1,7 +1,9 @@
 // DesignWordBreakCheck and DesignClipCheck: no word broken across two lines,
 // and no control or line of words cut by a clip round it.
 import 'dart:io';
+import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -313,6 +315,148 @@ void main() {
         ),
       );
       expect(_cut(), [startsWith('the words "Wednesday" are cut at their ')]);
+    });
+
+    // [words] spaced [spacing] apart in a [direction] paragraph of its own
+    // width, seen through a clip [clip] px wide from its left (null: only its
+    // own box).
+    Widget spaced(
+      String words,
+      double spacing,
+      TextDirection direction, {
+      double? clip,
+      TextScaler textScaler = TextScaler.noScaling,
+    }) {
+      final line = Text(
+        words,
+        style: _style.copyWith(letterSpacing: spacing),
+        textScaler: textScaler,
+      );
+      return Directionality(
+        textDirection: direction,
+        child: clip == null
+            ? line
+            : ClipRect(
+                child: SizedBox(
+                  width: clip,
+                  child: OverflowBox(
+                    alignment: Alignment.topLeft,
+                    minWidth: 0,
+                    maxWidth: double.infinity,
+                    child: line,
+                  ),
+                ),
+              ),
+      );
+    }
+
+    // Where the line's glyphs end, from its left: its last box's end, short
+    // of the [spacing] that follows its last glyph. Where the line stands in
+    // its paragraph is the engine's: half its spacing to the right of the
+    // paragraph's start, or none, by its direction and how it is laid out.
+    double glyphsEnd(WidgetTester tester, double spacing) {
+      final p = tester.renderObject<RenderParagraph>(find.byType(RichText));
+      final length = p.text.toPlainText().length;
+      return p
+              .getBoxesForSelection(
+                TextSelection(baseOffset: 0, extentOffset: length),
+              )
+              .map((b) => b.right)
+              .reduce(math.max) -
+          spacing;
+    }
+
+    double width(WidgetTester tester) =>
+        tester.renderObject<RenderParagraph>(find.byType(RichText)).size.width;
+
+    testWidgets("a line's letter spacing past its last glyph is no cut, left "
+        'to right and right to left', (tester) async {
+      // A glyph's letter spacing follows it on its right, and a left-to-right
+      // paragraph sets its line half its spacing to the right: its last box
+      // ends 1.1 px past the paragraph, where nothing is drawn (the check
+      // read "the words \"Hello\" are cut at their right by 1.1 px").
+      for (final direction in TextDirection.values) {
+        for (final words in ['Hello', 'Hello there', 'שלום עולם']) {
+          for (final scale in [1.0, 2.0]) {
+            await _pump(
+              tester,
+              spaced(
+                words,
+                2.2,
+                direction,
+                textScaler: TextScaler.linear(scale),
+              ),
+            );
+            expect(_cut(), isEmpty, reason: '"$words", $direction, ${scale}x');
+          }
+        }
+        // Spacing on the last word only.
+        await _pump(
+          tester,
+          Directionality(
+            textDirection: direction,
+            child: const Text.rich(
+              TextSpan(
+                text: 'Hello ',
+                style: _style,
+                children: [
+                  TextSpan(text: 'THERE', style: TextStyle(letterSpacing: 4)),
+                ],
+              ),
+            ),
+          ),
+        );
+        expect(_cut(), isEmpty, reason: 'spaced last word, $direction');
+        // A clip at the last glyph's end, inside the paragraph, takes only
+        // the spacing after it: it cuts nothing.
+        await _pump(tester, spaced('Hello', 10, direction, clip: 300));
+        final end = glyphsEnd(tester, 10);
+        expect(end, lessThan(width(tester)), reason: '$direction');
+        await _pump(tester, spaced('Hello', 10, direction, clip: end));
+        expect(_cut(), isEmpty, reason: 'clipped at the glyphs, $direction');
+      }
+    });
+
+    testWidgets('a letter-spaced last glyph a clip cuts is still named, left '
+        'to right and right to left', (tester) async {
+      for (final direction in TextDirection.values) {
+        // A clip 1.5 px into the last glyph, past its 10 px of spacing.
+        await _pump(tester, spaced('Hello', 10, direction, clip: 300));
+        final end = glyphsEnd(tester, 10);
+        await _pump(tester, spaced('Hello', 10, direction, clip: end - 1.5));
+        expect(
+          _cut(),
+          equals([
+            matches(
+              RegExp(
+                r'^the words "Hello" are cut at their right by 1\.5 px: '
+                r'[0-9.]+ of their [0-9.]+ px across show$',
+              ),
+            ),
+          ]),
+          reason: '$direction',
+        );
+      }
+      // Too narrow a box cuts a spaced line, in either direction.
+      for (final direction in TextDirection.values) {
+        await _pump(
+          tester,
+          Directionality(
+            textDirection: direction,
+            child: SizedBox(
+              width: 40,
+              child: Text(
+                'שלום עולם',
+                style: _style.copyWith(letterSpacing: 2.2),
+                softWrap: false,
+              ),
+            ),
+          ),
+        );
+        expect(_cut(), [
+          startsWith('the words "שלום עולם" are cut at their '),
+        ], reason: '$direction');
+      }
     });
 
     testWidgets("a line's leading clipped off a tight pill is no cut", (

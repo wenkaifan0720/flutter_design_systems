@@ -1,3 +1,13 @@
+## 2.2.2
+
+### Fixed
+
+- `DesignClipCheck` (and `DesignOverlayCheck`, which reads with it) no longer counts a line's letter spacing past
+  its last glyph as text. A glyph's letter spacing follows it on its right, and a left-to-right paragraph sets its
+  line half its spacing to the right, so every letter-spaced line was reported cut by half its spacing (a `Text`
+  with `letterSpacing: 2.2`, "cut at their right by 1.1 px") where nothing is drawn. A clip that cuts into the last
+  glyph itself is still named, by how far it cuts into the glyph.
+
 ## 2.2.1
 
 ### Fixed

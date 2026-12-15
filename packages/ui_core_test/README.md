@@ -261,7 +261,7 @@ in a design, not for a widget. 2.2.0 renamed `look` to `label`, `isAligned` to `
 
 ## Versions and what counts as breaking
 
-Version 2.2.1 takes ui_core `>=2.0.0 <4.0.0` and requires Flutter 3.47 or later (Dart 3.13), no newer
+Version 2.2.2 takes ui_core `>=2.0.0 <4.0.0` and requires Flutter 3.47 or later (Dart 3.13), no newer
 Flutter than the ui_core it takes.
 
 ui_core_test follows semantic versioning, and for a checks package what a check counts as a fault is part of its API: a

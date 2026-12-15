@@ -551,11 +551,14 @@ class DesignWordBreakCheck implements DesignCheck {
 /// the clips round it, each line of text by its glyphs against the clips round
 /// it and its own: one partly past a clip, by more than [tolerance], is named,
 /// `a button "Sat" is cut at its right by 22 px: 26 of its 48 px across show`.
-/// What stands wholly past a clip is hidden, not cut (a closed disclosure's
-/// rows). A clip that scrolls (a list, a carousel, a strip scrolled sideways)
-/// shows the rest when scrolled, and what it holds is read only against the
-/// clips inside it. Text that runs past its last line with no ellipsis is cut
-/// short: an ellipsis says it was shortened, and is not read.
+/// A line ends where its last glyph does, not its letter spacing: a glyph's
+/// letter spacing follows it on its right, in either direction, and nothing
+/// is drawn there. What stands wholly past a clip is hidden, not cut (a
+/// closed disclosure's rows). A clip that scrolls (a list, a carousel, a strip
+/// scrolled sideways) shows the rest when scrolled, and what it holds is read
+/// only against the clips inside it. Text that runs past its last line with
+/// no ellipsis is cut short: an ellipsis says it was shortened, and is not
+/// read.
 ///
 /// A test pumps a screen (a gallery page, an app screen) at each width it
 /// runs at, then:
@@ -685,11 +688,13 @@ class DesignClipCheck implements DesignCheck {
     // The words' boxes, each run between spaces: a line keeps the space it
     // broke at, and a right-to-left paragraph sets that space past its start
     // edge (left-to-right words wrapping in it), where nothing is drawn.
+    final spaced = _letterSpaced(p.text);
     final boxes = [
       for (final run in RegExp(r'\S+').allMatches(text))
-        ...p.getBoxesForSelection(
+        for (final box in p.getBoxesForSelection(
           TextSelection(baseOffset: run.start, extentOffset: run.end),
-        ),
+        ))
+          spaced ? _unspaced(p, text, box, run) : box,
     ];
     if (boxes.isEmpty) return const [];
     final lines = MatrixUtils.transformRect(
@@ -711,6 +716,98 @@ class DesignClipCheck implements DesignCheck {
       high: math.max(tolerance, line / 4),
     );
     return sides == null ? const [] : ['$words $are cut $sides'];
+  }
+
+  // Whether any span of [text] spaces its letters apart.
+  static bool _letterSpaced(InlineSpan text) {
+    var spaced = false;
+    text.visitChildren((span) {
+      spaced = (span.style?.letterSpacing ?? 0) > 0;
+      return !spaced;
+    });
+    return spaced;
+  }
+
+  // [box], the box of the words [run] of [text] in [p], without the letter
+  // spacing of the glyph at its right end. A glyph's letter spacing follows it
+  // on its right, in either direction, and nothing is drawn there; and the
+  // engine may set a line half its letter spacing to the right in its
+  // paragraph (a left-to-right paragraph does), so a spaced line's last box
+  // can end that half past the paragraph. The glyph that ends a box is its
+  // word's last (left to right) or first (right to left).
+  static TextBox _unspaced(
+    RenderParagraph p,
+    String text,
+    TextBox box,
+    Match run,
+  ) {
+    bool low(int at) => (text.codeUnitAt(at) & 0xFC00) == 0xDC00;
+    bool high(int at) => (text.codeUnitAt(at) & 0xFC00) == 0xD800;
+    final last = run.end - 1 > run.start && low(run.end - 1)
+        ? run.end - 2
+        : run.end - 1;
+    for (final at in {last, run.start}) {
+      final end = at + 1 < run.end && high(at) ? at + 2 : at + 1;
+      final ends = p
+          .getBoxesForSelection(
+            TextSelection(baseOffset: at, extentOffset: end),
+          )
+          .any(
+            (g) =>
+                (g.right - box.right).abs() < 0.01 &&
+                g.top < box.bottom &&
+                g.bottom > box.top,
+          );
+      if (!ends) continue;
+      final spacing = _letterSpacingAt(p.text, at) ?? 0;
+      if (spacing <= 0) return box;
+      return TextBox.fromLTRBD(
+        box.left,
+        box.top,
+        math.max(box.left, box.right - spacing),
+        box.bottom,
+        box.direction,
+      );
+    }
+    return box;
+  }
+
+  // The letter spacing of the character at [offset] in [text]: its span's,
+  // else the one it inherits from the spans round it.
+  static double? _letterSpacingAt(InlineSpan text, int offset) {
+    var at = 0;
+    var found = false;
+    double? spacing;
+    void visit(InlineSpan span, double? round) {
+      final style = span.style;
+      final own = style == null
+          ? round
+          : style.letterSpacing ?? (style.inherit ? round : null);
+      if (span is TextSpan) {
+        final words = span.text;
+        if (words != null) {
+          if (offset < at + words.length) {
+            (found, spacing) = (true, own);
+            return;
+          }
+          at += words.length;
+        }
+        for (final child in span.children ?? const <InlineSpan>[]) {
+          visit(child, own);
+          if (found) return;
+        }
+      } else {
+        // A placeholder (a widget in the text) holds one character.
+        if (offset < at + 1) {
+          found = true;
+          return;
+        }
+        at += 1;
+      }
+    }
+
+    visit(text, null);
+    return spacing;
   }
 
   // The clips round [node] up to the first that scrolls: what a viewport
