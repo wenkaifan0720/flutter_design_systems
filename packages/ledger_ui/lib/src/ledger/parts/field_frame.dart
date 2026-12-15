@@ -153,7 +153,10 @@ class LedgerFieldFrame extends StatelessWidget {
                       : MouseCursor.defer,
                   child: Text.rich(
                     TextSpan(
-                      text: label.toUpperCase(),
+                      text: upperCaseFor(
+                        label,
+                        Localizations.maybeLocaleOf(context),
+                      ),
                       children: [
                         if (parts.required)
                           TextSpan(

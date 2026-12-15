@@ -93,7 +93,10 @@ class LedgerAvatarStack extends StatelessWidget {
               alignment: Alignment.center,
               decoration: face.decoration,
               child: Text(
-                LedgerFormat.initials(name),
+                LedgerFormat.initials(
+                  name,
+                  locale: Localizations.maybeLocaleOf(context),
+                ),
                 maxLines: 1,
                 softWrap: false,
                 textScaler: TextScaler.noScaling,

@@ -54,6 +54,11 @@ class LedgerPullToRefresh extends StatelessWidget {
         final at = details.progress.clamp(0.0, 1.0);
         final fetching = details.mode == RawRefreshIndicatorMode.refresh;
         final armed = details.progress >= 1;
+        final said = fetching
+            ? words.fetching
+            : armed
+            ? words.letGoToFetch
+            : words.pullToFetch;
         if (details.extent <= 0) return const SizedBox.shrink();
         return ClipRect(
           child: SizedBox(
@@ -80,12 +85,8 @@ class LedgerPullToRefresh extends StatelessWidget {
                       ),
                     ),
                   Text(
-                    (fetching
-                            ? words.fetching
-                            : armed
-                            ? words.letGoToFetch
-                            : words.pullToFetch)
-                        .toUpperCase(),
+                    upperCaseFor(said, Localizations.maybeLocaleOf(context)),
+                    semanticsLabel: said,
                     maxLines: 1,
                     style: so.textStyleOver(t.meta.colored(t.textSecondary)),
                   ),

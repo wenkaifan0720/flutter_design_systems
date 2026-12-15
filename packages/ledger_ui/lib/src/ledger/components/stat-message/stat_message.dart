@@ -143,7 +143,8 @@ class LedgerStat extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              d.label.toUpperCase(),
+              upperCaseFor(d.label, Localizations.maybeLocaleOf(context)),
+              semanticsLabel: d.label,
               style: t.label.copyWith(color: t.textSecondary),
             ),
             const SizedBox(height: 4.0),
@@ -394,7 +395,11 @@ class LedgerMessageBubble extends StatelessWidget {
                     children: [
                       if (meta.isNotEmpty)
                         Text(
-                          meta.join(' · ').toUpperCase(),
+                          upperCaseFor(
+                            meta.join(' · '),
+                            Localizations.maybeLocaleOf(context),
+                          ),
+                          semanticsLabel: meta.join(' · '),
                           style: t.meta.copyWith(color: quiet),
                         ),
                       if (glyph != null)

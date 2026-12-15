@@ -292,7 +292,8 @@ class _ColumnHeads extends StatelessWidget {
   Widget _heads(BuildContext context, _Widths widths) {
     final t = context.ledgerTheme;
     Text head(String w, {bool end = false}) => Text(
-      w.toUpperCase(),
+      upperCaseFor(w, Localizations.maybeLocaleOf(context)),
+      semanticsLabel: w,
       maxLines: 1,
       softWrap: false,
       textAlign: end ? TextAlign.right : null,

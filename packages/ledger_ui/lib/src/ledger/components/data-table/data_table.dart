@@ -129,7 +129,10 @@ class LedgerDataTable<R> extends StatelessWidget {
               }
               continue;
             }
-            var width = measure(column.label.toUpperCase(), t.tag);
+            var width = measure(
+              upperCaseFor(column.label, Localizations.maybeLocaleOf(context)),
+              t.tag,
+            );
             if (controller.sortColumn == column.id) {
               width += LedgerSpacing.s4 + LedgerIconSize.i14;
             }
@@ -170,7 +173,11 @@ class LedgerDataTable<R> extends StatelessWidget {
                       spacing: LedgerSpacing.s8,
                       children: [
                         Text(
-                          columns[i].label.toUpperCase(),
+                          upperCaseFor(
+                            columns[i].label,
+                            Localizations.maybeLocaleOf(context),
+                          ),
+                          semanticsLabel: columns[i].label,
                           style: so.textStyleOver(
                             t.tag.colored(t.textSecondary),
                           ),
@@ -205,7 +212,11 @@ class LedgerDataTable<R> extends StatelessWidget {
                         child: ledgerCapCenter(
                           t.tag,
                           Text(
-                            column.label.toUpperCase(),
+                            upperCaseFor(
+                              column.label,
+                              Localizations.maybeLocaleOf(context),
+                            ),
+                            semanticsLabel: column.label,
                             style: so.textStyleOver(
                               t.tag.colored(
                                 hot || sort != null

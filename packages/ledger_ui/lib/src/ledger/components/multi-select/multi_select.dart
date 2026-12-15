@@ -376,7 +376,8 @@ class _Tag extends StatelessWidget {
             children: [
               const SizedBox(width: _pad),
               Text(
-                words.toUpperCase(),
+                upperCaseFor(words, Localizations.maybeLocaleOf(context)),
+                semanticsLabel: words,
                 maxLines: 1,
                 style: so.textStyleIn(t.meta.medium, ink),
               ),

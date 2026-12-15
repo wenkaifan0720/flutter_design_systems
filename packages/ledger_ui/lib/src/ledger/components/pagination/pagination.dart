@@ -161,12 +161,16 @@ class LedgerPagination extends StatelessWidget {
               else
                 Flexible(
                   child: Text(
-                    ledgerPosition(
+                    upperCaseFor(
+                      ledgerPosition(context, 'Page', page, pageCount),
+                      Localizations.maybeLocaleOf(context),
+                    ),
+                    semanticsLabel: ledgerPosition(
                       context,
                       'Page',
                       page,
                       pageCount,
-                    ).toUpperCase(),
+                    ),
                     textAlign: TextAlign.center,
                     style: so.textStyleIn(
                       t.meta.medium,

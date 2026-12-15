@@ -200,7 +200,11 @@ class LedgerPieChart extends StatelessWidget {
                           ),
                           if (picked != null)
                             Text(
-                              picked.label.toUpperCase(),
+                              upperCaseFor(
+                                picked.label,
+                                Localizations.maybeLocaleOf(context),
+                              ),
+                              semanticsLabel: picked.label,
                               style: t.meta.colored(t.textTertiary),
                             )
                           else if (word != null)

@@ -198,7 +198,8 @@ class LedgerCommandPalette extends StatelessWidget {
       child: Semantics(
         header: true,
         child: Text(
-          group.toUpperCase(),
+          upperCaseFor(group, Localizations.maybeLocaleOf(context)),
+          semanticsLabel: group,
           style:
               LedgerStyleOf([
                 style,

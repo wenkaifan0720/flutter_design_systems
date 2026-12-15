@@ -137,7 +137,10 @@ Widget ledgerChartTableCell(
       ),
     ),
     child: Text(
-      cell.isHeader ? cell.text.toUpperCase() : cell.text,
+      cell.isHeader
+          ? upperCaseFor(cell.text, Localizations.maybeLocaleOf(context))
+          : cell.text,
+      semanticsLabel: cell.text,
       style: style,
       // One line height across a row's faces, so its rule runs straight.
       strutStyle: cell.isHeader

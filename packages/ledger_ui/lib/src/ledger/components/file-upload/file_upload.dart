@@ -139,7 +139,7 @@ class LedgerFileUpload extends StatelessWidget {
         if (labelText case final l?)
           ExcludeSemantics(
             child: Text(
-              l.toUpperCase(),
+              upperCaseFor(l, Localizations.maybeLocaleOf(context)),
               style: t.label.colored(t.textSecondary),
             ),
           ),
@@ -334,7 +334,11 @@ class _FileLine extends StatelessWidget {
                             style: t.rowTitle.colored(t.textPrimary),
                           ),
                           Text(
-                            state.toUpperCase(),
+                            upperCaseFor(
+                              state,
+                              Localizations.maybeLocaleOf(context),
+                            ),
+                            semanticsLabel: state,
                             maxLines: 2,
                             style: t.meta.colored(
                               wrong ? t.danger : t.textTertiary,

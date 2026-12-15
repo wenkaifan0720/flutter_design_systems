@@ -1501,7 +1501,7 @@ class LedgerField extends StatelessWidget {
         children: [
           ExcludeSemantics(
             child: Text(
-              labelText.toUpperCase(),
+              upperCaseFor(labelText, Localizations.maybeLocaleOf(context)),
               style: t.label.colored(t.textSecondary),
             ),
           ),

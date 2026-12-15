@@ -383,7 +383,11 @@ class LedgerMonogram extends StatelessWidget {
           child: ledgerCapCenter(
             letters,
             Text(
-              initials ?? LedgerFormat.initials(name),
+              initials ??
+                  LedgerFormat.initials(
+                    name,
+                    locale: Localizations.maybeLocaleOf(context),
+                  ),
               maxLines: 1,
               softWrap: false,
               style: letters,
@@ -529,7 +533,11 @@ class LedgerDateTab extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              LedgerFormat.month(context, date, short: true).toUpperCase(),
+              upperCaseFor(
+                LedgerFormat.month(context, date, short: true),
+                Localizations.maybeLocaleOf(context),
+              ),
+              semanticsLabel: LedgerFormat.month(context, date, short: true),
               style: so.textStyle == null
                   ? month
                   : so.textStyleIn(

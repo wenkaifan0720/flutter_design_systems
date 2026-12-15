@@ -97,7 +97,7 @@ class LedgerBreadcrumb extends StatelessWidget {
                     : null,
                 excludeSemantics: true,
                 child: Text(
-                  c.label.toUpperCase(),
+                  upperCaseFor(c.label, Localizations.maybeLocaleOf(context)),
                   style: so.textStyleIn(
                     t.meta.medium,
                     so.foregroundColor ?? t.textPrimary,
@@ -124,7 +124,11 @@ class LedgerBreadcrumb extends StatelessWidget {
                               : so.foregroundColor ?? t.textSecondary,
                         ),
                         builder: (context, s, _) => Text(
-                          c.label.toUpperCase(),
+                          upperCaseFor(
+                            c.label,
+                            Localizations.maybeLocaleOf(context),
+                          ),
+                          semanticsLabel: c.label,
                           style: so
                               .textStyleIn(t.meta, s.foregroundColor)
                               .copyWith(

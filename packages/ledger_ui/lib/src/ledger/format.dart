@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawTimeOfDay;
 import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
+import 'package:ui_core/ui_core.dart' show upperCaseFor;
 import 'package:intl/intl.dart' show Intl, NumberFormat;
 
 import 'components/host.dart' show LedgerHost;
@@ -239,17 +240,21 @@ abstract final class LedgerFormat {
 
   /// A monogram's letters: the first letters of a name's first and last
   /// text, or the first two of a one-word name: "Blue Fern Café" is "BC",
-  /// "Ursula K. Le Guin" is "UG", "Cloudbox" is "CL".
-  static String initials(String name) {
+  /// "Ursula K. Le Guin" is "UG", "Cloudbox" is "CL". Capitals are [locale]'s
+  /// ([upperCaseFor]).
+  static String initials(String name, {Locale? locale}) {
     final words = name
         .replaceAll('&', ' ')
         .split(RegExp(r'\s+'))
         .where((w) => w.isNotEmpty && _alnum.hasMatch(w[0]))
         .toList();
     if (words.isEmpty) return '';
-    if (words.length > 1) return (words.first[0] + words.last[0]).toUpperCase();
+    if (words.length > 1) {
+      return upperCaseFor(words.first[0], locale) +
+          upperCaseFor(words.last[0], locale);
+    }
     final w = words.first;
-    return w.substring(0, w.length < 2 ? w.length : 2).toUpperCase();
+    return upperCaseFor(w.substring(0, w.length < 2 ? w.length : 2), locale);
   }
 
   static final RegExp _alnum = RegExp(r'[\p{L}\p{N}]', unicode: true);

@@ -140,7 +140,10 @@ class LedgerSwipeActions extends StatelessWidget {
     );
     var width = actionWidth;
     for (final action in [...leading, ...trailing]) {
-      painter.text = TextSpan(text: action.label.toUpperCase(), style: words);
+      painter.text = TextSpan(
+        text: upperCaseFor(action.label, Localizations.maybeLocaleOf(context)),
+        style: words,
+      );
       painter.layout();
       width = math.max(width, painter.width.ceilToDouble() + 12);
     }
@@ -231,7 +234,11 @@ class _Cell extends StatelessWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  action.label.toUpperCase(),
+                  upperCaseFor(
+                    action.label,
+                    Localizations.maybeLocaleOf(context),
+                  ),
+                  semanticsLabel: action.label,
                   maxLines: 1,
                   softWrap: false,
                   style: so.textStyleIn(t.tag, ink),

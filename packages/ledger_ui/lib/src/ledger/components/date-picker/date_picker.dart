@@ -831,7 +831,10 @@ class _Dates {
   /// A weekday's head over a calendar's column, in capitals: "MO".
   String weekdayHead(int weekday) => _english
       ? _englishHeads[weekday - 1]
-      : _words.formatShortWeekday(weekday).toUpperCase();
+      : upperCaseFor(
+          _words.formatShortWeekday(weekday),
+          Localizations.maybeLocaleOf(_context),
+        );
 
   /// A day on a wheel: "Fri, Nov 20", with its year "Fri, Nov 20, 2026".
   String wheelDay(DateTime d, {required bool year}) =>

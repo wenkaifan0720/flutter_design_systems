@@ -157,8 +157,12 @@ class LedgerStepProgress extends StatelessWidget {
                 )
               else
                 Text(
-                  '${LedgerFormat.isolated('${currentStep + 1} / ${steps.length}')} · ${ledgerTextOf(steps[currentStep]) ?? ''}'
-                      .toUpperCase(),
+                  upperCaseFor(
+                    '${LedgerFormat.isolated('${currentStep + 1} / ${steps.length}')} · ${ledgerTextOf(steps[currentStep]) ?? ''}',
+                    Localizations.maybeLocaleOf(context),
+                  ),
+                  semanticsLabel:
+                      '${LedgerFormat.isolated('${currentStep + 1} / ${steps.length}')} · ${ledgerTextOf(steps[currentStep]) ?? ''}',
                   textAlign: TextAlign.center,
                   style: so.textStyleOver(t.meta.medium.colored(t.textPrimary)),
                 ),

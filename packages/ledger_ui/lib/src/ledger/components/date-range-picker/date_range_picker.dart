@@ -274,7 +274,8 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  label.toUpperCase(),
+                  upperCaseFor(label, Localizations.maybeLocaleOf(context)),
+                  semanticsLabel: label,
                   maxLines: 1,
                   style: t.tag.colored(t.textTertiary),
                 ),
@@ -337,7 +338,11 @@ class _Span extends StatelessWidget {
             end('To', r?.end),
             if (nights != null)
               Text(
-                '$nights $unit'.toUpperCase(),
+                upperCaseFor(
+                  '$nights $unit',
+                  Localizations.maybeLocaleOf(context),
+                ),
+                semanticsLabel: '$nights $unit',
                 style: t.meta.colored(t.textSecondary),
               ),
           ],

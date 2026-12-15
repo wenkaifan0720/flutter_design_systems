@@ -66,7 +66,11 @@ class LedgerLoadingState extends StatelessWidget {
           child: Text.rich(
             TextSpan(
               children: [
-                ledgerSpanOf(message, upper: true),
+                ledgerSpanOf(
+                  message,
+                  upper: true,
+                  locale: Localizations.maybeLocaleOf(context),
+                ),
                 const WidgetSpan(
                   alignment: PlaceholderAlignment.aboveBaseline,
                   baseline: TextBaseline.alphabetic,

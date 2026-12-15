@@ -162,7 +162,11 @@ class LedgerHead extends StatelessWidget {
         TextSpan(
           style: so.textStyleOver(t.label),
           children: [
-            ledgerSpanOf(label, upper: true),
+            ledgerSpanOf(
+              label,
+              upper: true,
+              locale: Localizations.maybeLocaleOf(context),
+            ),
             if (footnote case final mark?)
               WidgetSpan(
                 alignment: PlaceholderAlignment.baseline,
@@ -1416,7 +1420,11 @@ class _Fact extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(fact.label.toUpperCase(), style: t.label),
+          Text(
+            upperCaseFor(fact.label, Localizations.maybeLocaleOf(context)),
+            semanticsLabel: fact.label,
+            style: t.label,
+          ),
           const SizedBox(height: _valueTop),
           // A figure wider than its column is set smaller, never cut. It
           // reads left to right in any page, its sign before it ("−6%").

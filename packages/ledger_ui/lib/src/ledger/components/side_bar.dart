@@ -689,7 +689,10 @@ class _Foot extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final open = account.onProfilePressed;
-    final meta = account.meta;
+    final meta = switch (account.meta) {
+      final words? => upperCaseFor(words, Localizations.maybeLocaleOf(context)),
+      null => null,
+    };
     // At a large text size the name and its meta take the bar's whole width
     // under the monogram, wrapping whole rather than a word a line beside it.
     final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
@@ -749,7 +752,8 @@ class _Foot extends StatelessWidget {
             ),
             if (meta != null)
               Text(
-                meta.toUpperCase(),
+                meta,
+                semanticsLabel: account.meta,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: t.meta,
@@ -780,7 +784,8 @@ class _Foot extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(account.name, style: t.navLink.line(20).colored(t.textPrimary)),
-          if (meta != null) Text(meta.toUpperCase(), style: t.meta),
+          if (meta != null)
+            Text(meta, semanticsLabel: account.meta, style: t.meta),
         ],
       ),
     ],

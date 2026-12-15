@@ -91,7 +91,7 @@ class LedgerFieldset extends StatelessWidget {
                 // The group's name is the legend; it is not read twice.
                 ExcludeSemantics(
                   child: Text(
-                    '${legend.toUpperCase()}${parts.required ? ' *' : ''}',
+                    '${upperCaseFor(legend, Localizations.maybeLocaleOf(context))}${parts.required ? ' *' : ''}',
                     style: t.label.colored(
                       parts.enabled ? t.textSecondary : t.textTertiary,
                     ),

@@ -1,3 +1,10 @@
+## 5.2.1
+
+- Rubrics, legends and initials printed in capitals follow the language in force: a Turkish or Azerbaijani i keeps its
+  dot (İ), and Greek capitals drop their accents. `ledgerText` reads it with `upper` (a Text's own locale first),
+  `ledgerSpanOf` and `LedgerFormat.initials` take an optional `locale`. A screen reader hears the words as written. Asks
+  for ui_core ^3.7.0.
+
 ## 5.2.0
 
 - A focused `LedgerCarousel`, `LedgerScrollArea` and toast take the accountant's double rule beneath them, as every

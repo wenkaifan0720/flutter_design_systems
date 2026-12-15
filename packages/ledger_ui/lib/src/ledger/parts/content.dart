@@ -3,6 +3,7 @@
 // same text style.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show upperCaseFor;
 
 /// The text [slot] spells: a Text's own, a rich Text's plain text, or null
 /// for any other widget (and for none). A part reads them where it needs
@@ -22,28 +23,40 @@ bool ledgerBlank(Widget? slot) =>
     slot == null || (ledgerTextOf(slot)?.isEmpty ?? false);
 
 /// [slot] as a span of a line Ledger sets: a Text's text (in capitals with
-/// [upper], as Ledger's rubrics are set) under its own style, a rich Text's
-/// span, or any other widget standing on the line's baseline.
+/// [upper], as Ledger's rubrics are set, those of its own locale or else
+/// [locale]: [upperCaseFor]) under its own style, a rich Text's span, or any
+/// other widget standing on the line's baseline. A screen reader hears the
+/// text as written.
 ///
 /// ```dart
-/// TextSpan(style: t.label, children: [ledgerSpanOf(const Text('Due'), upper: true)])
+/// TextSpan(
+///   style: t.label,
+///   children: [
+///     ledgerSpanOf(
+///       const Text('Due'),
+///       upper: true,
+///       locale: Localizations.maybeLocaleOf(context),
+///     ),
+///   ],
+/// )
 /// ```
-InlineSpan ledgerSpanOf(Widget slot, {bool upper = false}) => switch (slot) {
-  Text(data: final data?, :final style) => TextSpan(
-    text: upper ? data.toUpperCase() : data,
-    style: style,
-    semanticsLabel: slot.semanticsLabel,
-  ),
-  Text(textSpan: final span?, :final style) => TextSpan(
-    style: style,
-    children: [span],
-  ),
-  _ => WidgetSpan(
-    alignment: PlaceholderAlignment.baseline,
-    baseline: TextBaseline.alphabetic,
-    child: slot,
-  ),
-};
+InlineSpan ledgerSpanOf(Widget slot, {bool upper = false, Locale? locale}) =>
+    switch (slot) {
+      Text(data: final data?, :final style) => TextSpan(
+        text: upper ? upperCaseFor(data, slot.locale ?? locale) : data,
+        style: style,
+        semanticsLabel: slot.semanticsLabel ?? (upper ? data : null),
+      ),
+      Text(textSpan: final span?, :final style) => TextSpan(
+        style: style,
+        children: [span],
+      ),
+      _ => WidgetSpan(
+        alignment: PlaceholderAlignment.baseline,
+        baseline: TextBaseline.alphabetic,
+        child: slot,
+      ),
+    };
 
 /// Whether [span] holds a widget, which a TextPainter cannot measure alone.
 bool ledgerSpanHoldsWidget(InlineSpan span) {
@@ -56,9 +69,10 @@ bool ledgerSpanHoldsWidget(InlineSpan span) {
 }
 
 /// [slot] set as a Ledger part sets its text: a Text keeps its own text
-/// (in capitals with [upper]), its own style merged over [style] and its own
-/// line rules over the part's; any other widget is laid out as given under
-/// [style] and the same rules.
+/// (in capitals with [upper], those of the language in force there:
+/// [upperCaseFor]; a screen reader hears the text as written), its own style
+/// merged over [style] and its own line rules over the part's; any other
+/// widget is laid out as given under [style] and the same rules.
 ///
 /// ```dart
 /// ledgerText(const Text('Rent'), style: t.rowTitle, maxLines: 1)
@@ -105,9 +119,9 @@ Widget ledgerText(
         selectionColor: slot.selectionColor,
       );
     }
-    return Text(
-      upper ? slot.data!.toUpperCase() : slot.data!,
-      key: slot.key ?? key,
+    Text set(String words, {Key? key, String? said}) => Text(
+      words,
+      key: key,
       style: merged,
       strutStyle: slot.strutStyle ?? strutStyle,
       textAlign: slot.textAlign ?? textAlign,
@@ -117,10 +131,23 @@ Widget ledgerText(
       overflow: slot.overflow ?? overflow,
       textScaler: slot.textScaler ?? textScaler,
       maxLines: slot.maxLines ?? maxLines,
-      semanticsLabel: slot.semanticsLabel ?? semanticsLabel,
+      semanticsLabel: slot.semanticsLabel ?? semanticsLabel ?? said,
       textWidthBasis: slot.textWidthBasis ?? textWidthBasis,
       textHeightBehavior: slot.textHeightBehavior ?? textHeightBehavior,
       selectionColor: slot.selectionColor,
+    );
+    final words = slot.data!;
+    if (!upper) return set(words, key: slot.key ?? key);
+    // The capitals are the language's where the text stands.
+    return Builder(
+      key: slot.key ?? key,
+      builder: (context) => set(
+        upperCaseFor(
+          words,
+          slot.locale ?? locale ?? Localizations.maybeLocaleOf(context),
+        ),
+        said: words,
+      ),
     );
   }
   return KeyedSubtree(
