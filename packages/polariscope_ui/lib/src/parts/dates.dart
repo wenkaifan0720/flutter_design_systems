@@ -502,7 +502,6 @@ class _PickerField extends StatelessWidget {
     required this.enabled,
     required this.error,
     required this.glyph,
-    required this.semanticLabel,
     this.text,
     this.spoken,
     this.hint,
@@ -513,7 +512,6 @@ class _PickerField extends StatelessWidget {
   final bool enabled;
   final bool error;
   final PolariscopeIconData glyph;
-  final String? semanticLabel;
   final String? text;
   final String? spoken;
   final String? hint;
@@ -523,11 +521,12 @@ class _PickerField extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
+    // Its frame names it by the field's label, with the help or error as
+    // its hint; the button says only its value.
     return RawButton(
       focusNode: focusNode,
       onPressed: enabled ? anchor.toggle : null,
       expanded: anchor.isOpen,
-      semanticLabel: semanticLabel,
       semanticValue: spoken ?? text,
       isError: error,
       builder: (context, states, _) => FieldWindow(
@@ -669,6 +668,7 @@ class PolariscopeDatePicker extends StatelessWidget {
       helperText: helperText,
       errorText: errorText,
       enabled: change != null,
+      focusNode: focusNode,
       window: RawPopover(
         semanticLabel: label,
         placement: _placement,
@@ -678,7 +678,6 @@ class PolariscopeDatePicker extends StatelessWidget {
           enabled: change != null,
           error: errorText != null,
           glyph: PolariscopeIcons.calendar,
-          semanticLabel: label,
           text: v == null ? null : words.formatMediumDate(v),
           spoken: v == null ? null : words.formatFullDate(v),
           hint: hintText,
@@ -778,6 +777,7 @@ class PolariscopeDateRangePicker extends StatelessWidget {
       helperText: helperText,
       errorText: errorText,
       enabled: change != null,
+      focusNode: focusNode,
       window: RawPopover(
         semanticLabel: label,
         placement: _placement,
@@ -787,7 +787,6 @@ class PolariscopeDateRangePicker extends StatelessWidget {
           enabled: change != null,
           error: errorText != null,
           glyph: PolariscopeIcons.calendar,
-          semanticLabel: label,
           text: v == null
               ? null
               : '${words.formatMediumDate(v.start)} – '
@@ -1136,6 +1135,7 @@ class PolariscopeDateTimePicker extends StatelessWidget {
       helperText: helperText,
       errorText: errorText,
       enabled: change != null,
+      focusNode: focusNode,
       window: RawPopover(
         semanticLabel: label,
         placement: _placement,
@@ -1145,7 +1145,6 @@ class PolariscopeDateTimePicker extends StatelessWidget {
           enabled: change != null,
           error: errorText != null,
           glyph: PolariscopeIcons.calendar,
-          semanticLabel: label,
           text: v == null ? null : '${words.formatMediumDate(v)}, ${time(v)}',
           spoken: v == null ? null : '${words.formatFullDate(v)}, ${time(v)}',
           hint: hintText,

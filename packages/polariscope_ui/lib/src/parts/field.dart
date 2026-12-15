@@ -22,6 +22,11 @@ const double kFieldNotchRoom = 14;
 const double kFieldWindowRim = 12;
 
 /// A field's frame: its label above, the window, and its message below.
+///
+/// The frame is ui_core's [RawInputDecorator]: the control in the window is
+/// named by [label] and carries [errorText] or [helperText] as its hint
+/// (invalid while in error), as a screen reader and the web read it; the
+/// frame draws the words.
 class FieldFrame extends StatelessWidget {
   /// A frame of [window] under [label], over [errorText] or [helperText].
   const FieldFrame({
@@ -31,6 +36,7 @@ class FieldFrame extends StatelessWidget {
     required this.helperText,
     required this.errorText,
     required this.enabled,
+    this.focusNode,
   });
 
   /// The words above the window.
@@ -48,57 +54,70 @@ class FieldFrame extends StatelessWidget {
   /// Whether the field takes input; the label fades when not.
   final bool enabled;
 
+  /// The control's focus: a tap on the label requests it.
+  final FocusNode? focusNode;
+
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
-    final error = errorText;
-    final help = helperText;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (label != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(
-              label!,
-              style: theme.textTheme.small.copyWith(
-                color: enabled ? c.inkSoft : c.inkFaint,
-                fontVariations: const [FontVariation.weight(560)],
-              ),
-            ),
-          ),
-        window,
-        if (error != null || help != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (error != null) ...[
-                  Padding(
-                    padding: const EdgeInsets.only(top: 1),
-                    child: PolariscopeIcon(
-                      PolariscopeIcons.error,
-                      size: 16,
-                      color: c.danger,
-                    ),
+    return RawInputDecorator(
+      labelText: label,
+      helperText: helperText,
+      errorText: errorText,
+      enabled: enabled,
+      focusNode: focusNode,
+      child: window,
+      builder: (context, parts) {
+        final error = parts.error;
+        final message = error ?? parts.helper;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (parts.label case final name?)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: DefaultTextStyle.merge(
+                  style: theme.textTheme.small.copyWith(
+                    color: enabled ? c.inkSoft : c.inkFaint,
+                    fontVariations: const [FontVariation.weight(560)],
                   ),
-                  const Gap(6),
-                ],
-                Expanded(
-                  child: Text(
-                    error ?? help!,
-                    style: theme.textTheme.small.copyWith(
-                      color: error != null ? c.danger : c.inkSoft,
-                    ),
-                  ),
+                  child: name,
                 ),
-              ],
-            ),
-          ),
-      ],
+              ),
+            parts.control,
+            if (message != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (error != null) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: PolariscopeIcon(
+                          PolariscopeIcons.error,
+                          size: 16,
+                          color: c.danger,
+                        ),
+                      ),
+                      const Gap(6),
+                    ],
+                    Expanded(
+                      child: DefaultTextStyle.merge(
+                        style: theme.textTheme.small.copyWith(
+                          color: error != null ? c.danger : c.inkSoft,
+                        ),
+                        child: message,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
@@ -327,6 +346,7 @@ class PolariscopeTextField extends StatelessWidget {
       helperText: helperText,
       errorText: errorText,
       enabled: enabled,
+      focusNode: focusNode,
       window: RawTextField(
         controller: controller,
         focusNode: focusNode,
@@ -480,6 +500,7 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
       helperText: helperText,
       errorText: errorText,
       enabled: enabled,
+      focusNode: focusNode,
       window: RawSelect<T>(
         options: [for (final i in items) i.value],
         value: value,

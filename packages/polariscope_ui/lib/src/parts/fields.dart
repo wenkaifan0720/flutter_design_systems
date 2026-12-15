@@ -111,6 +111,7 @@ class PolariscopeNumberField extends StatelessWidget {
       helperText: helperText,
       errorText: errorText,
       enabled: enabled,
+      focusNode: focusNode,
       window: RawNumberField(
         value: value,
         onChanged: onChanged,
@@ -247,6 +248,7 @@ class PolariscopeOtpField extends StatelessWidget {
       helperText: helperText,
       errorText: errorText,
       enabled: enabled,
+      focusNode: focusNode,
       window: LayoutBuilder(
         builder: (context, box) {
           // The cells narrow, never past a glyph's room, to fit the width.
@@ -423,6 +425,7 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
       helperText: helperText,
       errorText: errorText,
       enabled: enabled,
+      focusNode: focusNode,
       window: IgnorePointer(
         ignoring: !enabled,
         child: RawTagInput<T>(
