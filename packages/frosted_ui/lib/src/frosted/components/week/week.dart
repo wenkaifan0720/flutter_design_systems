@@ -5,10 +5,10 @@ import 'package:ui_core/ui_core.dart';
 import '../../glyphs.dart';
 
 import '../../chrome_metrics.dart';
-import '../../format.dart';
 import '../../localizations.dart';
 import '../../parts/cap.dart';
 import '../../parts/face.dart';
+import '../../parts/shared_words.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../../parts/styled.dart';
@@ -100,7 +100,7 @@ class FrostedWeekStrip extends StatelessWidget {
       final day = DateTime(start.year, start.month, start.day + i);
       final p = TextPainter(
         text: TextSpan(
-          text: FrostedFormat.weekday(day).toUpperCase(),
+          text: _dayName(context, day),
           style: t.textTheme.tab.semibold,
         ),
         textDirection: Directionality.of(context),
@@ -179,7 +179,7 @@ class FrostedWeekStrip extends StatelessWidget {
         children: [
           SizedBox.square(dimension: beadSize, child: bead),
           Text(
-            FrostedFormat.weekday(date).toUpperCase(),
+            _dayName(context, date),
             maxLines: 1,
             // .strip-x span { 500 12/1; ink-3 }; .now { ink; 600 }
             style: state == FrostedDayStatus.current
@@ -265,3 +265,10 @@ String _dayWord(FrostedLocalizations words, FrostedDayStatus status) =>
       FrostedDayStatus.current => words.dayCurrent,
       FrostedDayStatus.upcoming => words.dayUpcoming,
     };
+
+// A day's short name in capitals, as the strip prints it ("WED"; "MI." in
+// German).
+String _dayName(BuildContext context, DateTime day) => upperCaseFor(
+  FrostedSharedLocalizations.of(context).shortWeekday(day),
+  Localizations.maybeLocaleOf(context),
+);

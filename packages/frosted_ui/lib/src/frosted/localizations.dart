@@ -275,6 +275,10 @@ abstract class FrostedLocalizations {
 
   /// A list's pull, once armed.
   String get releaseToRefresh;
+
+  /// An avatar group to a screen reader: the [names] it shows, already
+  /// joined, and the [more] it leaves out ("Ana, Kai and 3 more").
+  String namesAndMore(String names, int more) => '$names and $more more';
 }
 
 /// Frosted's English words.

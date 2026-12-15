@@ -16,6 +16,7 @@ import '../../parts/hit_slop.dart';
 import '../../parts/key_focus.dart';
 import '../../parts/own_size.dart';
 import '../../parts/press_face.dart';
+import '../../parts/shared_words.dart';
 import '../../parts/styled.dart';
 import '../../parts/text_growth.dart';
 import '../../theme.dart';
@@ -359,7 +360,7 @@ class FrostedDateBlock extends StatelessWidget {
     final month = t.textTheme.labelMedium;
     final day = t.textTheme.titleLarge.medium;
     return Semantics(
-      label: FrostedFormat.date(date),
+      label: FrostedSharedLocalizations.of(context).shortDate(date),
       image: true,
       child: ExcludeSemantics(
         child: SizedBox.fromSize(
@@ -379,7 +380,7 @@ class FrostedDateBlock extends StatelessWidget {
                 // `.date b`: 500 12/1 in the text face, the tertiary ink
                 // (the hue's ink at 0.75 when soon).
                 Text(
-                  FrostedFormat.month(date, short: true),
+                  FrostedSharedLocalizations.of(context).shortMonth(date),
                   maxLines: 1,
                   textScaler: TextScaler.noScaling,
                   style: month

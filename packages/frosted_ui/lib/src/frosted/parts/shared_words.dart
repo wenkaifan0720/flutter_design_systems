@@ -6,6 +6,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../format.dart';
 import '../localizations.dart';
 
 /// The text at a context that Frosted shares with every design system,
@@ -59,6 +60,37 @@ class FrostedSharedLocalizations {
   // to speak it, its word goes in place of the null.
   String? _sayOrNone(String own, String stock) =>
       _english || own != stock ? own : null;
+
+  /// A weekday's short name, as a week strip prints it: Frosted's own in
+  /// English ("Wed"), else `RawWidgetsLocalizations`' ("Mi." in German).
+  String shortWeekday(DateTime day) => _english
+      ? FrostedFormat.weekday(day)
+      : _shared.formatShortWeekday(day.weekday);
+
+  /// A month's short name, as a date block prints it ("Nov"): from Frosted's
+  /// month names, else `RawWidgetsLocalizations`' ("Nov." in German).
+  String shortMonth(DateTime day) => _say(
+    _short(_own.monthName(day.month)),
+    _short(_stock.monthName(day.month)),
+    () => _shared.formatShortMonth(day),
+  );
+
+  /// A day without its year, as a date block says it ("Nov 9"), else
+  /// `RawWidgetsLocalizations`' ("9. Nov." in German).
+  String shortDate(DateTime day) => _say(
+    '${_short(_own.monthName(day.month))} ${day.day}',
+    '${_short(_stock.monthName(day.month))} ${day.day}',
+    () => _shared.formatShortMonthDay(day),
+  );
+
+  // A month's name cut to its first three letters, as Frosted prints it.
+  static String _short(String name) =>
+      name.length <= 3 ? name : name.substring(0, 3);
+
+  /// A file's size: Frosted's own in English ("820 KB", "2.4 MB"), else in
+  /// the reader's units, digits and decimal sign ("2,4 MB", "2,4 Mo").
+  String fileSize(int bytes, String english) =>
+      _english ? english : _shared.formatFileSize(bytes, binary: true);
 
   /// A month and its year, as a calendar's head says them.
   String monthYear(DateTime month) => _say(

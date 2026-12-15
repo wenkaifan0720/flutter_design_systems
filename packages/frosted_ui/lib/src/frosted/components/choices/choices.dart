@@ -15,6 +15,7 @@ import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/hit_slop.dart';
 import '../../parts/one_choice.dart';
+import '../../parts/shared_words.dart';
 import '../../parts/styled.dart';
 import '../../parts/well.dart';
 import '../../theme.dart';
@@ -1348,7 +1349,11 @@ class _FileRow extends StatelessWidget {
                     minHeight: 4,
                   )
                 else if (file.size case final size?)
-                  Text(size, style: t.textTheme.bodySmall),
+                  Text(
+                    FrostedSharedLocalizations.of(context)
+                        .fileSize(file.bytes!, size),
+                    style: t.textTheme.bodySmall,
+                  ),
               ],
             ),
           ),

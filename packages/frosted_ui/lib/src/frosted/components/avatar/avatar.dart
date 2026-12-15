@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
+import '../../localizations.dart';
 import '../../parts/cap.dart';
 import '../../parts/cut.dart';
 import '../../parts/face.dart';
@@ -521,7 +522,10 @@ class FrostedAvatarGroup extends StatelessWidget {
     );
     return Semantics(
       image: true,
-      label: more > 0 ? '${shown.join(', ')} and $more more' : shown.join(', '),
+      label: more > 0
+          ? FrostedLocalizations.of(context)
+                .namesAndMore(shown.join(', '), more)
+          : shown.join(', '),
       child: ExcludeSemantics(
         child: SizedBox(
           height: size,

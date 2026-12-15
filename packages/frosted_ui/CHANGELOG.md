@@ -3,6 +3,10 @@
 - Swipe action words and initials printed in capitals follow the app's language: a Turkish or Azerbaijani i keeps its
   dot (İ), and Greek capitals drop their accents. `frostedUpper` and `FrostedFormat.initials` take an optional `locale`
   for it. A screen reader hears the words as written. Asks for ui_core ^3.7.0.
+- A week strip's day names, a date block's month and date, and a file's size follow the app's language: Frosted's own in
+  English, ui_core's in another language (Okt and 1,5 MB in German), or the app's own month names when it gives Frosted
+  words of its own. An avatar group's "and 3 more" is `FrostedLocalizations.namesAndMore`, so an app words it in its
+  language.
 
 ## 5.2.0
 
