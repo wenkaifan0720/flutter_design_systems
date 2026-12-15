@@ -14,6 +14,8 @@
 - `fluent2LoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
   `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
   rest load.
+- Right to left, a calendar or a list wider than its field opens whole in the window. At 200% text in a narrow window
+  an Arabic date field's calendar ran off the right edge.
 - A message bar's error mark says ui_core's word for it in another language ("Fehler").
 
 ## 5.2.0

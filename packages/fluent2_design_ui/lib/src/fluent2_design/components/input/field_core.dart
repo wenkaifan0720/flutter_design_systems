@@ -1572,13 +1572,12 @@ class _Fluent2PopoverState extends State<Fluent2FieldPopover>
           screen.width - 2 * edge,
         )
         .toDouble();
+    // From the field's start edge, moved as far as keeps it on the screen.
     final rtl = Directionality.of(this.context) == TextDirection.rtl;
-    final start = rtl ? rect.right - width : rect.left;
-    var dx = rtl ? rect.width - width : 0.0;
-    if (start + width > screen.width - edge) {
-      dx -= start + width - (screen.width - edge);
-    }
-    if (start + dx < edge) dx += edge - (start + dx);
+    final left = (rtl ? rect.right - width : rect.left)
+        .clamp(edge, math.max(edge, screen.width - edge - width))
+        .toDouble();
+    final dx = left - rect.left;
     return Align(
       alignment: Alignment.topLeft,
       child: CompositedTransformFollower(
