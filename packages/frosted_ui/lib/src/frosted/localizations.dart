@@ -5,6 +5,7 @@
 // language installs a delegate for each and every part speaks it.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// The strings Frosted's own parts say when the caller gives none (a card's
 /// number and CVC, the composer's Send, the text menu's Cut and Copy), as
@@ -18,7 +19,9 @@ import 'package:flutter/widgets.dart';
 /// system shares (Done, Try again, a day's or a month's name, a time, the
 /// time wheel's columns), a reader of another language hears
 /// `RawWidgetsLocalizations`' word for it, unless the app gives Frosted words of
-/// its own. With no delegate installed the parts speak English.
+/// its own. So do Frosted's own words that ui_core has too (Select all, Back,
+/// Previous page, Remove, Hour), with [delegate] or with no delegate
+/// installed; the rest are English.
 ///
 /// ```dart
 /// MaterialApp(
@@ -33,11 +36,20 @@ abstract class FrostedLocalizations {
   /// Const constructor, for subclasses.
   const FrostedLocalizations();
 
-  /// The strings in force at [context]: the installed delegate's, else
-  /// English.
-  static FrostedLocalizations of(BuildContext context) =>
-      Localizations.of<FrostedLocalizations>(context, FrostedLocalizations) ??
-      const FrostedLocalizationsEn();
+  /// The strings in force at [context]: the app's installed delegate's, else
+  /// English, with ui_core's words in another language where it has them.
+  static FrostedLocalizations of(BuildContext context) {
+    final words = Localizations.of<FrostedLocalizations>(
+      context,
+      FrostedLocalizations,
+    );
+    if (words != null && !identical(words, const FrostedLocalizationsEn())) {
+      return words;
+    }
+    return (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
+        ? const FrostedLocalizationsEn()
+        : _FrostedLocalizationsShared(RawWidgetsLocalizations.of(context));
+  }
 
   /// Loads Frosted's English words, for every locale: an app in any
   /// language installs it beside `RawWidgetsLocalizations.delegate`, and the
@@ -534,6 +546,99 @@ class FrostedLocalizationsEn extends FrostedLocalizations {
     final h = hour % 12 == 0 ? 12 : hour % 12;
     return '$h:$mm ${hour < 12 ? am : pm}';
   }
+}
+
+/// Frosted's words in another language when the app gives none: ui_core's
+/// where it has the word, English where it has none.
+class _FrostedLocalizationsShared extends FrostedLocalizationsEn {
+  const _FrostedLocalizationsShared(this._shared);
+
+  final RawWidgetsLocalizations _shared;
+
+  @override
+  String get done => _shared.doneButtonLabel;
+
+  @override
+  String get tryAgain => _shared.retryButtonLabel;
+
+  @override
+  String get notifications => _shared.toasterRegionLabel;
+
+  @override
+  String get month => _shared.dateFieldMonthLabel;
+
+  @override
+  String get selectAll => _shared.selectAllButtonLabel;
+
+  // Unread ones stay English for want of a ui_core phrase; none is the
+  // notifications alone.
+  @override
+  String unreadNotifications(int count) =>
+      count > 0 ? super.unreadNotifications(count) : notifications;
+
+  @override
+  String get working => _shared.loadingLabel;
+
+  @override
+  String backTo(String place) => _shared.backButtonTooltip;
+
+  @override
+  String get dayCurrent => _shared.currentDateLabel;
+
+  @override
+  String get previous => _shared.previousPageTooltip;
+
+  @override
+  String get next => _shared.nextPageTooltip;
+
+  @override
+  String page(int page, int count) => _shared.positionLabel(page, count);
+
+  @override
+  String step(int step, int count) => _shared.tourStepLabel(step, count);
+
+  @override
+  String get remove => _shared.tagInputDeleteLabel;
+
+  @override
+  String rating(num value, int max) =>
+      _shared.ratingValueLabel(value.toDouble(), max);
+
+  @override
+  String get selectDate => _shared.datePickerHelpText;
+
+  @override
+  String get selectTime => _shared.timePickerDialHelpText;
+
+  @override
+  String get hour => _shared.timePickerHourLabel;
+
+  @override
+  String get minute => _shared.timePickerMinuteLabel;
+
+  @override
+  String get am => _shared.anteMeridiemAbbreviation;
+
+  @override
+  String get pm => _shared.postMeridiemAbbreviation;
+
+  @override
+  String fullDate(DateTime date) => _shared.formatFullDate(date);
+
+  @override
+  String shortDate(DateTime date) => _shared.formatMediumDate(date);
+
+  @override
+  String get oneTimeCode => _shared.oneTimeCodeLabel;
+
+  @override
+  String get resize => _shared.splitViewHandleLabel;
+
+  @override
+  String get hue => _shared.colorChannelLabel(RawColorChannel.hue);
+
+  @override
+  String get opacity => _shared.colorChannelLabel(RawColorChannel.alpha);
 }
 
 class _FrostedLocalizationsDelegate

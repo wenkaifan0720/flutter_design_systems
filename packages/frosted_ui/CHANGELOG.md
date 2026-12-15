@@ -7,6 +7,10 @@
   English, ui_core's in another language (Okt and 1,5 MB in German), or the app's own month names when it gives Frosted
   words of its own. An avatar group's "and 3 more" is `FrostedLocalizations.namesAndMore`, so an app words it in its
   language.
+- With no Frosted words of the app's (`FrostedLocalizations.delegate` or none), another language hears ui_core's words
+  for Frosted's own that ui_core has too: Done, Try again, Notifications, Month, Select all, Loading, Back, Today,
+  Previous and Next page, a page's and a step's place, Remove, a rating, the pickers' titles, Hour, Minute, AM and PM, a
+  full and a medium date, One-time code, Resize, Hue and Opacity. An app's own words still win; English is unchanged.
 
 ## 5.2.0
 

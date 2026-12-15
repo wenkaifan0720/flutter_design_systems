@@ -47,17 +47,18 @@ class FrostedSharedLocalizations {
     () => _shared.formatFullDate(day),
   );
 
-  /// The time picker card's title: Frosted's "Select a time", or the app's
-  /// own words for it; null where it would be Frosted's English in another
-  /// language (ui_core speaks no such word yet: the card then shows no
-  /// title and is named a dialog, as Cupertino's time picker has none).
+  /// The time picker card's title: Frosted's "Select a time", the app's own
+  /// words for it, or with none of the app's ui_core's word in another
+  /// language; null where an app's words in another language leave it in
+  /// Frosted's English (the card then shows no title and is named a dialog,
+  /// as Cupertino's time picker has none).
   String? get selectTime => _sayOrNone(_own.selectTime, _stock.selectTime);
 
   /// The date picker card's title, as [selectTime] is.
   String? get selectDate => _sayOrNone(_own.selectDate, _stock.selectDate);
 
-  // A word only Frosted says today: its own, else none. Where ui_core comes
-  // to speak it, its word goes in place of the null.
+  // A title the app's words left in Frosted's English in another language:
+  // none.
   String? _sayOrNone(String own, String stock) =>
       _english || own != stock ? own : null;
 

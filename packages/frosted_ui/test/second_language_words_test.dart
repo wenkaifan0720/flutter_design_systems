@@ -200,4 +200,83 @@ void main() {
       },
     );
   }
+
+  testWidgets("Frosted's own words that ui_core has: ui_core's in German, "
+      "Frosted's in English, the app's when it gives them", (tester) async {
+    late FrostedLocalizations words;
+    Widget read() => Builder(
+      builder: (context) {
+        words = FrostedLocalizations.of(context);
+        return const SizedBox();
+      },
+    );
+    final de = RawWidgetsLocalizations.forLocale(const Locale('de'));
+    await _show(tester, read());
+    expect(words.done, de.doneButtonLabel);
+    expect(words.tryAgain, de.retryButtonLabel);
+    expect(words.notifications, de.toasterRegionLabel);
+    expect(words.month, de.dateFieldMonthLabel);
+    expect(words.selectAll, de.selectAllButtonLabel);
+    expect(words.unreadNotifications(0), de.toasterRegionLabel);
+    expect(words.working, de.loadingLabel);
+    expect(words.backTo('Konto'), de.backButtonTooltip);
+    expect(words.dayCurrent, de.currentDateLabel);
+    expect(words.previous, de.previousPageTooltip);
+    expect(words.next, de.nextPageTooltip);
+    expect(words.page(2, 5), de.positionLabel(2, 5));
+    expect(words.step(2, 5), de.tourStepLabel(2, 5));
+    expect(words.remove, de.tagInputDeleteLabel);
+    expect(words.rating(4, 5), de.ratingValueLabel(4, 5));
+    expect(words.selectDate, de.datePickerHelpText);
+    expect(words.selectTime, de.timePickerDialHelpText);
+    expect(words.hour, de.timePickerHourLabel);
+    expect(words.minute, de.timePickerMinuteLabel);
+    expect(words.am, de.anteMeridiemAbbreviation);
+    expect(words.pm, de.postMeridiemAbbreviation);
+    expect(
+      words.fullDate(DateTime(2026, 11, 9)),
+      de.formatFullDate(DateTime(2026, 11, 9)),
+    );
+    expect(
+      words.shortDate(DateTime(2026, 11, 9)),
+      de.formatMediumDate(DateTime(2026, 11, 9)),
+    );
+    expect(words.oneTimeCode, de.oneTimeCodeLabel);
+    expect(words.resize, de.splitViewHandleLabel);
+    expect(words.hue, de.colorChannelLabel(RawColorChannel.hue));
+    expect(words.opacity, de.colorChannelLabel(RawColorChannel.alpha));
+    // ui_core has no word for these: English.
+    expect(words.send, 'Send');
+    expect(words.pullToRefresh, 'Pull to refresh');
+    await _show(tester, read(), locale: const Locale('en'));
+    expect(words.done, 'Done');
+    expect(words.tryAgain, 'Try again');
+    expect(words.notifications, 'Notifications');
+    expect(words.month, 'Month');
+    expect(words.selectAll, 'Select all');
+    expect(words.unreadNotifications(0), 'Notifications');
+    expect(words.working, 'Working…');
+    expect(words.backTo('Konto'), 'Back to Konto');
+    expect(words.dayCurrent, 'today');
+    expect(words.previous, 'Previous');
+    expect(words.next, 'Next');
+    expect(words.page(2, 5), 'Page 2 of 5');
+    expect(words.step(2, 5), 'Step 2 of 5');
+    expect(words.remove, 'Remove');
+    expect(words.rating(4, 5), '4 of 5');
+    expect(words.selectDate, 'Select a date');
+    expect(words.selectTime, 'Select a time');
+    expect(words.hour, 'Hour');
+    expect(words.minute, 'Minute');
+    expect(words.am, 'AM');
+    expect(words.pm, 'PM');
+    expect(words.fullDate(DateTime(2026, 11, 9)), 'Monday, November 9, 2026');
+    expect(words.shortDate(DateTime(2026, 11, 9)), 'Nov 9, 2026');
+    expect(words.oneTimeCode, 'One-time code');
+    expect(words.resize, 'Resize');
+    expect(words.hue, 'Hue');
+    expect(words.opacity, 'Opacity');
+    await _show(tester, read(), appWords: true);
+    expect(words, isA<_German>());
+  });
 }
