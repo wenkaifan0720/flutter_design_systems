@@ -959,10 +959,11 @@ class ClayTimeline extends StatelessWidget {
 }
 
 /// [name]'s initials, one or two.
-String _initials(String name) {
+String _initials(String name, Locale? locale) {
   final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
-  final letters = [for (final w in words.take(2)) w.characters.first];
-  return letters.join().toUpperCase();
+  return [
+    for (final w in words.take(2)) upperCaseFor(w.characters.first, locale),
+  ].join();
 }
 
 /// A person as a ball of tinted clay: their picture set in it, or their
@@ -1056,7 +1057,7 @@ class ClayAvatar extends StatelessWidget {
               : Center(
                   child: MediaQuery.withNoTextScaling(
                     child: Text(
-                      _initials(name),
+                      _initials(name, Localizations.maybeLocaleOf(context)),
                       maxLines: 1,
                       softWrap: false,
                       style: theme.textTheme.label

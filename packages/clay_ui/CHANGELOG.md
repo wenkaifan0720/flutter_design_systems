@@ -1,3 +1,8 @@
+## 5.2.1
+
+- An avatar's initials follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and Greek capitals drop
+  their accents, each initial on its own. Asks for ui_core ^3.7.0.
+
 ## 5.2.0
 
 - Focus and error draw no line, as clay has none. A focused raised part swells: it lifts, and a soft glow of the
