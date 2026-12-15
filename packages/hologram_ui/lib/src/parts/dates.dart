@@ -365,8 +365,11 @@ class _MonthKey extends StatelessWidget {
       icon: HologramTheme.glyph(context, glyph),
     );
     if (shown) return key;
-    return Visibility.maintain(
+    return Visibility(
       visible: false,
+      maintainState: true,
+      maintainAnimation: true,
+      maintainSize: true,
       child: Align(widthFactor: 0, heightFactor: 1, child: key),
     );
   }
