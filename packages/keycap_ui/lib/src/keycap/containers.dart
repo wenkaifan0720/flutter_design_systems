@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cap.dart';
+import 'localizations.dart';
 import 'parts/backlight.dart';
 import 'choices.dart';
 import 'feedback.dart';
@@ -780,11 +781,8 @@ class KeycapDataTable<R> extends StatelessWidget {
                 lead: Center(
                   child: KeycapCheckbox(
                     value: row.selected,
-                    semanticLabel: rowLabel == null
-                        ? (_english(context) ? 'Select row' : null)
-                        : _english(context)
-                        ? 'Select ${rowLabel!(row.row)}'
-                        : rowLabel!(row.row),
+                    semanticLabel: KeycapLocalizations.of(context)
+                        .selectRowLabel(rowLabel?.call(row.row)),
                     onChanged: (_) => row.toggle(),
                   ),
                 ),
@@ -1800,9 +1798,15 @@ class KeycapTimeline extends StatelessWidget {
                 ?keycapTextOf(e.time),
               ],
               switch (e.state) {
-                KeycapTimelineState.done => 'done',
-                KeycapTimelineState.current => 'under way',
-                KeycapTimelineState.upcoming => 'to come',
+                KeycapTimelineState.done => KeycapLocalizations.of(
+                  context,
+                ).doneLabel,
+                KeycapTimelineState.current => KeycapLocalizations.of(
+                  context,
+                ).underWayLabel,
+                KeycapTimelineState.upcoming => KeycapLocalizations.of(
+                  context,
+                ).toComeLabel,
               },
             ].join(', '),
             child: ExcludeSemantics(

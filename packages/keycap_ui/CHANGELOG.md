@@ -3,6 +3,9 @@
 - Legends and initials printed in capitals follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and
   Greek capitals drop their accents. `keycapCaps` takes an optional `locale` for it (a Text's own locale first). A
   screen reader hears the words as written. Asks for ui_core ^3.7.0.
+- `KeycapLocalizations`: Keycap's own words an app gives in its language: a timeline's states, a drop zone's key and a
+  data table row's box (`doneLabel`, `underWayLabel`, `toComeLabel`, `chooseFileLabel`, `selectRowLabel`). An app's
+  words name a row's box in its language even with no row label.
 
 ## 5.2.0
 

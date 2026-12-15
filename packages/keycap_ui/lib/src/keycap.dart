@@ -3,6 +3,7 @@ library;
 
 export 'keycap/actions.dart';
 export 'keycap/charts.dart';
+export 'keycap/localizations.dart';
 export 'keycap/stat_message.dart';
 export 'keycap/data_views.dart';
 export 'keycap/app.dart';

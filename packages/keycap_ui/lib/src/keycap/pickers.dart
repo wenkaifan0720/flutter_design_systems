@@ -16,6 +16,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'cap.dart';
+import 'localizations.dart';
 import 'parts/backlight.dart';
 import 'feedback.dart';
 import 'parts/spring_value.dart';
@@ -1251,7 +1252,9 @@ class KeycapDropZone extends StatelessWidget {
               const SizedBox(height: KeycapSpacing.regular),
               KeycapButton(
                 onPressed: onPressed,
-                child: buttonLabel ?? const Text('Choose a file'),
+                child:
+                    buttonLabel ??
+                    Text(KeycapLocalizations.of(context).chooseFileLabel),
               ),
             ],
           ),
