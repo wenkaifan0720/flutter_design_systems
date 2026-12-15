@@ -1,3 +1,8 @@
+## 5.2.1
+
+- An avatar's initials follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and Greek capitals drop
+  their accents. `ExpressiveAvatar.initialsOf` takes an optional `locale` for it. Asks for ui_core ^3.7.0.
+
 ## 5.2.0
 
 - New `ExpressiveAccordion<T>`: disclosures as one set, several open at once or one at a time (`multiple: false`). Up

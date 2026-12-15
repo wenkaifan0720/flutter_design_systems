@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show upperCaseFor;
 
 import '../color.dart';
 import '../elevation.dart';
@@ -636,13 +637,15 @@ class ExpressiveAvatar extends StatelessWidget {
   final ExpressiveMaterialShape? shape;
 
   /// The initials [name] prints: the first letter of each of its first two
-  /// text, upper-cased.
-  static String initialsOf(String name) => name
+  /// text, upper-cased in [locale]'s capitals ([upperCaseFor]).
+  static String initialsOf(String name, {Locale? locale}) => name
       .trim()
       .split(RegExp(r'\s+'))
       .where((word) => word.isNotEmpty)
       .take(2)
-      .map((word) => String.fromCharCode(word.runes.first).toUpperCase())
+      .map(
+        (word) => upperCaseFor(String.fromCharCode(word.runes.first), locale),
+      )
       .join();
 
   @override
@@ -711,7 +714,10 @@ class ExpressiveAvatar extends StatelessWidget {
             fixed: fixed,
           ).constrain(Size.square(dimension));
     final glyph = icon;
-    final initials = initialsOf(name);
+    final initials = initialsOf(
+      name,
+      locale: Localizations.maybeLocaleOf(context),
+    );
     final Widget face = ColoredBox(
       color: fill,
       child: Padding(
