@@ -5,6 +5,7 @@
 - A step progress, page dots and a timeline take their words from `ApplianceLocalizations` (`stepOf`, `pageOf`,
   `doneLabel`, `underWayLabel`, `toComeLabel`), so an app words them in its language. With no words of the app's, a step's
   and a page's place are ui_core's in another language (Schritt 2 von 4).
+- With no Appliance words of the app's, a data table's select-all box says ui_core's word for it in another language.
 
 ## 5.2.0
 

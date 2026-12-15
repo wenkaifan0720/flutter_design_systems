@@ -90,6 +90,9 @@ class _ApplianceLocalizationsShared extends ApplianceLocalizations {
   final RawWidgetsLocalizations _shared;
 
   @override
+  String get selectPageLabel => _shared.selectAllButtonLabel;
+
+  @override
   String stepOf(int step, int count) => _shared.tourStepLabel(step, count);
 
   @override

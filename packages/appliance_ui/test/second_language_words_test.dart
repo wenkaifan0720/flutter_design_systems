@@ -137,4 +137,39 @@ void main() {
     expect(find.bySemanticsLabel('2 von 4'), findsOne);
     semantics.dispose();
   });
+
+  testWidgets("Appliance's own words that ui_core has: ui_core's in German, "
+      "Appliance's in English, the app's when it gives them", (tester) async {
+    late ApplianceLocalizations words;
+    Future<void> read(Locale locale, {bool appWords = false}) =>
+        tester.pumpWidget(
+          Localizations(
+            locale: locale,
+            delegates: [
+              RawWidgetsLocalizations.delegate,
+              DefaultWidgetsLocalizations.delegate,
+              if (appWords) const _GermanDelegate(),
+            ],
+            child: Builder(
+              builder: (context) {
+                words = ApplianceLocalizations.of(context);
+                return const SizedBox();
+              },
+            ),
+          ),
+        );
+    final de = RawWidgetsLocalizations.forLocale(const Locale('de'));
+    await read(const Locale('de'));
+    expect(words.selectPageLabel, de.selectAllButtonLabel);
+    expect(words.stepOf(2, 4), de.tourStepLabel(2, 4));
+    expect(words.pageOf(2, 4), de.positionLabel(2, 4));
+    // ui_core has no word for these: English.
+    expect(words.passwordLabel, 'Password');
+    expect(words.totalLabel, 'Total');
+    await read(const Locale('en'));
+    expect(words.selectPageLabel, 'Select every row on the page');
+    expect(words.stepOf(2, 4), 'Step 2 of 4');
+    await read(const Locale('de'), appWords: true);
+    expect(words, isA<_German>());
+  });
 }
