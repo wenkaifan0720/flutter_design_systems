@@ -2,8 +2,7 @@
 /// and Geist Mono, and [minimalLoadFonts] loads them before the first frame.
 library;
 
-import 'package:flutter/services.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 import 'helpers/fonts.dart';
 
@@ -24,36 +23,23 @@ const Map<String, List<String>> _faces = {
 /// ```dart
 /// setUpAll(minimalLoadFonts);
 /// ```
-Future<void> minimalLoadFonts() => Future.wait([
+///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+Future<void> minimalLoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: files) in _faces.entries)
-    _loader(family, files).load(),
-  for (final (family, file) in _glyphs) _glyphLoader(family, file).load(),
-]);
-
-/// Lucide's families Minimal draws, each with its file in Lucide's package:
-/// the 300 cut a glyph is re-cut onto, and the typeface's own.
-const List<(String, String)> _glyphs = [
-  ('Lucide300', 'assets/build_font/LucideVariable-w300.ttf'),
-  ('Lucide', 'assets/lucide.ttf'),
-];
-
-/// [family] from Lucide's own package, under the name its glyphs ask for.
-FontLoader _glyphLoader(String family, String file) {
-  final package = LucideIcons.search.fontPackage;
-  return FontLoader('packages/$package/$family')
-    ..addFont(rootBundle.load('packages/$package/$file'));
-}
-
-FontLoader _loader(String family, List<String> files) {
-  final loader = FontLoader(minimalFontFamily(family));
-  for (final file in files) {
-    loader.addFont(
-      rootBundle.load(
+    minimalFontFamily(family): [
+      for (final file in files)
         minimalFontPackage == null
             ? 'assets/fonts/$file.ttf'
             : 'packages/$minimalFontPackage/assets/fonts/$file.ttf',
-      ),
-    );
-  }
-  return loader;
-}
+    ],
+  // Lucide's families Minimal draws, as Flutter registers a package's fonts:
+  // the 300 cut a glyph is re-cut onto, and the typeface's own.
+  'packages/lucide_icons_flutter/Lucide300': const [
+    'packages/lucide_icons_flutter/assets/build_font/LucideVariable-w300.ttf',
+  ],
+  'packages/lucide_icons_flutter/Lucide': const [
+    'packages/lucide_icons_flutter/assets/lucide.ttf',
+  ],
+});

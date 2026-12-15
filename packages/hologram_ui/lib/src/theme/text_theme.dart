@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -22,13 +21,14 @@ const String hologramFontFamily = 'Sora';
 /// ```dart
 /// setUpAll(loadHologramFonts);
 /// ```
-Future<void> loadHologramFonts() =>
-    (FontLoader('packages/$hologramFontPackage/$hologramFontFamily')..addFont(
-          rootBundle.load(
-            'packages/$hologramFontPackage/assets/fonts/Sora.ttf',
-          ),
-        ))
-        .load();
+///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+Future<void> loadHologramFonts() => rawLoadFonts({
+  'packages/$hologramFontPackage/$hologramFontFamily': [
+    'packages/$hologramFontPackage/assets/fonts/Sora.ttf',
+  ],
+});
 
 /// Hologram's type: Sora, a geometric sans drawn for screens, solid and
 /// crisp above the light in every preset.

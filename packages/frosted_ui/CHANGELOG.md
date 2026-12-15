@@ -11,6 +11,9 @@
   for Frosted's own that ui_core has too: Done, Try again, Notifications, Month, Select all, Loading, Back, Today,
   Previous and Next page, a page's and a step's place, Remove, a rating, the pickers' titles, Hour, Minute, AM and PM, a
   full and a medium date, One-time code, Resize, Hue and Opacity. An app's own words still win; English is unchanged.
+- `frostedLoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
+  `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
+  rest load.
 
 ## 5.2.0
 

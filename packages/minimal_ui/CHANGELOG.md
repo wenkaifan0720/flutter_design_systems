@@ -10,6 +10,9 @@
   bars are pressed (`onBarPressed`).
 - A calendar's and a date picker's month that is too long for its line takes a second one. At 200% text on a phone
   "September 2026" was cut to "September 20…".
+- `minimalLoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
+  `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
+  rest load.
 
 ## 5.2.0
 

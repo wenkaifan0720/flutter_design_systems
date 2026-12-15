@@ -3,7 +3,7 @@
 /// the typeface itself leaves it null.
 library;
 
-import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Gloss's typeface, or null when the app does. Every
 /// Gloss text style passes it as `TextStyle.package`.
@@ -39,37 +39,17 @@ String glossRegisteredFamily(String family) =>
 /// ```dart
 /// setUpAll(glossLoadFonts);
 /// ```
-Future<void> glossLoadFonts() async {
-  await Future.wait([
-    _load(
-      glossRegisteredFamily(glossFontFamily),
-      glossFontPackage == null
-          ? 'assets/fonts/PlusJakartaSans.ttf'
-          : 'packages/$glossFontPackage/assets/fonts/PlusJakartaSans.ttf',
-    ),
-    _load(_iconFamily, _iconAsset),
-  ]);
-}
-
-/// Lucide's glyphs, as Flutter registers them from their package.
-const String _iconFamily = 'packages/lucide_icons_flutter/Lucide';
-const String _iconAsset = 'packages/lucide_icons_flutter/assets/lucide.ttf';
-
-Future<void> _load(String family, String asset) async {
-  try {
-    await (FontLoader(family)..addFont(_fetch(asset))).load();
-  } on Object {
-    // A font that can't be fetched keeps the engine's own attempt.
-  }
-}
-
-Future<ByteData> _fetch(String asset) async {
-  for (var attempt = 1; ; attempt++) {
-    try {
-      return await rootBundle.load(asset);
-    } on Object {
-      if (attempt == 3) rethrow;
-      await Future<void>.delayed(Duration(milliseconds: 250 * attempt));
-    }
-  }
-}
+///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+Future<void> glossLoadFonts() => rawLoadFonts({
+  glossRegisteredFamily(glossFontFamily): const [
+    glossFontPackage == null
+        ? 'assets/fonts/PlusJakartaSans.ttf'
+        : 'packages/$glossFontPackage/assets/fonts/PlusJakartaSans.ttf',
+  ],
+  // The family `LucideIcons` names, as Flutter registers a package's font.
+  'packages/lucide_icons_flutter/Lucide': const [
+    'packages/lucide_icons_flutter/assets/lucide.ttf',
+  ],
+});

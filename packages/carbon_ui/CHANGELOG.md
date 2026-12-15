@@ -4,6 +4,9 @@
   their accents, each initial on its own. Asks for ui_core ^3.7.0.
 - A tag's close key, left at Dismiss, says ui_core's word for it in another language, with the tag's words after it
   (Schließen, Design in German).
+- `carbonLoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
+  `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
+  rest load.
 
 ## 5.2.0
 

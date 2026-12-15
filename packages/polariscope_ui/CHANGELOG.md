@@ -4,6 +4,9 @@
   language: a Turkish or Azerbaijani i keeps its dot (İ), and Greek capitals drop their accents. A screen reader hears
   the words as written. Asks for ui_core ^3.7.0.
 - A data table's select-all box left at its default name says ui_core's word for it in a language other than English.
+- `polariscopeLoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it
+  before `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name;
+  the rest load.
 
 ## 0.1.0
 

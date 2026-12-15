@@ -11,6 +11,9 @@
 - With no Brutal words of the app's, a data table's select-page box says ui_core's word for it in another language.
 - A calendar's month that is too long for its cell takes a second line, and the header grows with it. At 200% text on a
   phone a date picker's "November 2026" lost its year, as a calendar's "September 2026" did.
+- `brutalLoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
+  `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
+  rest load.
 
 ## 5.2.0
 

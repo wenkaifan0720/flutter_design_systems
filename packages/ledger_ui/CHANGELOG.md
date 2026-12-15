@@ -14,6 +14,9 @@
   label, a busy action bar, a data table's page box and a pull to refresh's words (its line is set smaller rather than
   cut where the language's word is longer than the line at a large text size). An app's own words still win; English
   is unchanged.
+- `ledgerLoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
+  `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
+  rest load.
 
 ## 5.2.0
 

@@ -3,7 +3,7 @@
 /// Carbon's icon font.
 library;
 
-import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 import 'icons.dart' show carbonIconFamily;
 import 'parts/fonts.dart';
@@ -32,20 +32,16 @@ const Map<String, Map<int, String>> _faces = {
 /// setUpAll(carbonLoadFonts);
 /// ```
 ///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+///
 /// {@category Theme}
-Future<void> carbonLoadFonts() => Future.wait([
+Future<void> carbonLoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: files) in _faces.entries)
-    () {
-      final loader = FontLoader(carbonRegisteredFamily(family));
-      for (final file in files.values) {
-        loader.addFont(
-          rootBundle.load(
-            carbonFontPackage == null
-                ? 'assets/fonts/$file'
-                : 'packages/$carbonFontPackage/assets/fonts/$file',
-          ),
-        );
-      }
-      return loader.load();
-    }(),
-]);
+    carbonRegisteredFamily(family): [
+      for (final file in files.values)
+        carbonFontPackage == null
+            ? 'assets/fonts/$file'
+            : 'packages/$carbonFontPackage/assets/fonts/$file',
+    ],
+});

@@ -5,7 +5,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Terminal's fonts, or null when the app does.
 /// Every Terminal text style passes it as `TextStyle.package`.
@@ -109,21 +109,15 @@ const Map<String, List<String>> _faces = {
 /// ```dart
 /// setUpAll(termLoadFonts);
 /// ```
-Future<void> termLoadFonts() => Future.wait([
+///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+Future<void> termLoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: files) in _faces.entries)
-    _loader(family, files).load(),
-]);
-
-FontLoader _loader(String family, List<String> files) {
-  final loader = FontLoader(_termRegisteredFamily(family));
-  for (final file in files) {
-    loader.addFont(
-      rootBundle.load(
+    _termRegisteredFamily(family): [
+      for (final file in files)
         _termFontPackage == null
             ? 'assets/fonts/$file.ttf'
             : 'packages/$_termFontPackage/assets/fonts/$file.ttf',
-      ),
-    );
-  }
-  return loader;
-}
+    ],
+});

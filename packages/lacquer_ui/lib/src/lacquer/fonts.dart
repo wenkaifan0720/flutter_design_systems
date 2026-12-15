@@ -3,7 +3,7 @@
 /// the typefaces itself leaves it null.
 library;
 
-import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Lacquer's typefaces, or null when the app does.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
@@ -47,21 +47,15 @@ String lacquerRegisteredFamily(String family) => lacquerFontPackage == null
 /// ```dart
 /// setUpAll(lacquerLoadFonts);
 /// ```
-Future<void> lacquerLoadFonts() => Future.wait([
+///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+Future<void> lacquerLoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: files) in _faces.entries)
-    (FontLoader(lacquerRegisteredFamily(family))..let(files)).load(),
-]);
-
-extension _LacquerFaceFiles on FontLoader {
-  void let(List<String> files) {
-    for (final file in files) {
-      addFont(
-        rootBundle.load(
-          lacquerFontPackage == null
-              ? 'assets/fonts/$file'
-              : 'packages/$lacquerFontPackage/assets/fonts/$file',
-        ),
-      );
-    }
-  }
-}
+    lacquerRegisteredFamily(family): [
+      for (final file in files)
+        lacquerFontPackage == null
+            ? 'assets/fonts/$file'
+            : 'packages/$lacquerFontPackage/assets/fonts/$file',
+    ],
+});

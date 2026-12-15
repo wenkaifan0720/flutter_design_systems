@@ -4,7 +4,7 @@
 /// which the package differs from this source.
 library;
 
-import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Fluent 2's typefaces, or null when the app does. Every
 /// Fluent 2 text style and glyph passes it (`TextStyle.package`,
@@ -41,21 +41,15 @@ const Map<String, List<String>> _faces = {
 /// ```dart
 /// setUpAll(fluent2LoadFonts);
 /// ```
-Future<void> fluent2LoadFonts() => Future.wait([
+///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+Future<void> fluent2LoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: files) in _faces.entries)
-    _loader(family, files).load(),
-]);
-
-FontLoader _loader(String family, List<String> files) {
-  final loader = FontLoader(fluent2FontFamily(family));
-  for (final file in files) {
-    loader.addFont(
-      rootBundle.load(
+    fluent2FontFamily(family): [
+      for (final file in files)
         fluent2FontPackage == null
             ? 'assets/fonts/$file.ttf'
             : 'packages/$fluent2FontPackage/assets/fonts/$file.ttf',
-      ),
-    );
-  }
-  return loader;
-}
+    ],
+});

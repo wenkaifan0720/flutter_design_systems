@@ -6,6 +6,9 @@
   `doneLabel`, `underWayLabel`, `toComeLabel`), so an app words them in its language. With no words of the app's, a step's
   and a page's place are ui_core's in another language (Schritt 2 von 4).
 - With no Appliance words of the app's, a data table's select-all box says ui_core's word for it in another language.
+- `applianceLoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
+  `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
+  rest load.
 
 ## 5.2.0
 

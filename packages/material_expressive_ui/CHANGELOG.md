@@ -14,6 +14,9 @@
   the web there was none.
 - On the web a screen reader gets a button for what it could not do there: a swipe row's actions, dismissing a row by a
   swipe (Delete), and folding an expanded sheet back to its partial height.
+- `expressiveLoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
+  `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
+  rest load.
 
 ## 5.2.0
 

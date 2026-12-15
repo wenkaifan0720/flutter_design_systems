@@ -11,6 +11,9 @@
   page's place, the pickers' titles, Previous and Next slide, the text menu (Cut, Copy, Paste, Select all, Look up,
   Search the web, Share, Scan text), a menu's name, the months and whole dates. An app's own words still win; English is
   unchanged.
+- `fluent2LoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
+  `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
+  rest load.
 
 ## 5.2.0
 

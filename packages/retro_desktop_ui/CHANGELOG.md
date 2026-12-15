@@ -1,3 +1,8 @@
+## 5.2.1
+
+- `retroDesktopLoadFonts`: a font file that can't be loaded is reported to `FlutterError` by name and the family's other
+  files still load; it was dropped in silence, the family's others with it. Asks for ui_core ^3.7.0.
+
 ## 5.2.0
 
 - New `RetroDesktopAccordion<T>`: disclosures as one set, several open at once or one at a time (`multiple: false`).

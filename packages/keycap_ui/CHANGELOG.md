@@ -6,6 +6,8 @@
 - `KeycapLocalizations`: Keycap's own words an app gives in its language: a timeline's states, a drop zone's key and a
   data table row's box (`doneLabel`, `underWayLabel`, `toComeLabel`, `chooseFileLabel`, `selectRowLabel`). An app's
   words name a row's box in its language even with no row label.
+- `keycapLoadFonts`: a font file that can't be loaded is reported to `FlutterError` by name and the family's other files
+  still load; it was dropped in silence, the family's others with it.
 
 ## 5.2.0
 

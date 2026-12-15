@@ -3,7 +3,7 @@
 /// bundles the typefaces itself leaves it null.
 library;
 
-import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Cyberdeck's typefaces, or null when the app does.
 /// Every Cyberdeck text style passes it as `TextStyle.package`.
@@ -48,14 +48,14 @@ String cyberdeckRegisteredFamily(String family) => cyberdeckFontPackage == null
 /// ```dart
 /// setUpAll(cyberdeckLoadFonts);
 /// ```
-Future<void> cyberdeckLoadFonts() => Future.wait([
+///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+Future<void> cyberdeckLoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: file) in _files.entries)
-    (FontLoader(cyberdeckRegisteredFamily(family))..addFont(
-          rootBundle.load(
-            cyberdeckFontPackage == null
-                ? 'assets/fonts/$file'
-                : 'packages/$cyberdeckFontPackage/assets/fonts/$file',
-          ),
-        ))
-        .load(),
-]);
+    cyberdeckRegisteredFamily(family): [
+      cyberdeckFontPackage == null
+          ? 'assets/fonts/$file'
+          : 'packages/$cyberdeckFontPackage/assets/fonts/$file',
+    ],
+});

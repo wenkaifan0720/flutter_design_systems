@@ -7,6 +7,9 @@
   `avatarsLabel`), so an app words them in its language. With no words of the app's, another language gets ui_core's
   where it has them (2 von 4, Schritt 2 von 5, the names as a list), and an amount in euros, pounds or dollars is read
   as the page shows it (€62,50), which a screen reader says in its own language.
+- `civicLoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
+  `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
+  rest load.
 
 ## 5.2.0
 

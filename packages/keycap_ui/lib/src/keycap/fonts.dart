@@ -2,7 +2,7 @@
 /// Lucide's glyphs before the first frame. The package bundles both.
 library;
 
-import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Keycap's surface, or null when the app does. Every
 /// Keycap text style passes it as `TextStyle.package`.
@@ -46,41 +46,18 @@ String keycapRegisteredFamily(String family) =>
 /// ```dart
 /// setUpAll(keycapLoadFonts);
 /// ```
-Future<void> keycapLoadFonts() async {
-  await Future.wait([
-    _load(keycapRegisteredFamily(keycapFontFamily), [
-      for (final file in _weights.values)
-        keycapFontPackage == null
-            ? 'assets/fonts/$file'
-            : 'packages/$keycapFontPackage/assets/fonts/$file',
-    ]),
-    _load(_iconFamily, const [_iconAsset]),
-  ]);
-}
-
-// Lucide's glyphs, as Flutter registers them from their package.
-const String _iconFamily = 'packages/lucide_icons_flutter/Lucide';
-const String _iconAsset = 'packages/lucide_icons_flutter/assets/lucide.ttf';
-
-Future<void> _load(String family, List<String> assets) async {
-  try {
-    final loader = FontLoader(family);
-    for (final asset in assets) {
-      loader.addFont(_fetch(asset));
-    }
-    await loader.load();
-  } on Object {
-    // A font that can't be fetched keeps the engine's own attempt.
-  }
-}
-
-Future<ByteData> _fetch(String asset) async {
-  for (var attempt = 1; ; attempt++) {
-    try {
-      return await rootBundle.load(asset);
-    } on Object {
-      if (attempt == 3) rethrow;
-      await Future<void>.delayed(Duration(milliseconds: 250 * attempt));
-    }
-  }
-}
+///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+Future<void> keycapLoadFonts() => rawLoadFonts({
+  keycapRegisteredFamily(keycapFontFamily): [
+    for (final file in _weights.values)
+      keycapFontPackage == null
+          ? 'assets/fonts/$file'
+          : 'packages/$keycapFontPackage/assets/fonts/$file',
+  ],
+  // The family `LucideIcons` names, as Flutter registers a package's font.
+  'packages/lucide_icons_flutter/Lucide': const [
+    'packages/lucide_icons_flutter/assets/lucide.ttf',
+  ],
+});

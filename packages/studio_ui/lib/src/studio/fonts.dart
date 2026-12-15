@@ -2,8 +2,7 @@
 /// frame.
 library;
 
-import 'package:flutter/services.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 import 'parts/fonts.dart';
 
@@ -24,21 +23,23 @@ const List<(String, int)> _faces = [
 /// ```dart
 /// setUpAll(studioLoadFonts);
 /// ```
-Future<void> studioLoadFonts() async {
-  final assets = studioFontPackage == null
-      ? 'assets/fonts'
-      : 'packages/$studioFontPackage/assets/fonts';
-  final loader = FontLoader(studioRegisteredFamily(studioFontFamily));
-  for (final (file, _) in _faces) {
-    loader.addFont(rootBundle.load('$assets/$file'));
-  }
-  final arabic = FontLoader(studioRegisteredFamily('NotoSansArabic'))
-    ..addFont(rootBundle.load('$assets/NotoSansArabic-400.ttf'));
-  // Lucide from its own package, under the family its glyphs name.
-  const glyph = LucideIcons.mic;
-  final glyphs = FontLoader('packages/${glyph.fontPackage}/${glyph.fontFamily}')
-    ..addFont(
-      rootBundle.load('packages/${glyph.fontPackage}/assets/lucide.ttf'),
-    );
-  await Future.wait([loader.load(), arabic.load(), glyphs.load()]);
-}
+///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+Future<void> studioLoadFonts() => rawLoadFonts({
+  studioRegisteredFamily(studioFontFamily): [
+    for (final (file, _) in _faces)
+      studioFontPackage == null
+          ? 'assets/fonts/$file'
+          : 'packages/$studioFontPackage/assets/fonts/$file',
+  ],
+  studioRegisteredFamily('NotoSansArabic'): const [
+    studioFontPackage == null
+        ? 'assets/fonts/NotoSansArabic-400.ttf'
+        : 'packages/$studioFontPackage/assets/fonts/NotoSansArabic-400.ttf',
+  ],
+  // The family `LucideIcons` names, as Flutter registers a package's font.
+  'packages/lucide_icons_flutter/Lucide': const [
+    'packages/lucide_icons_flutter/assets/lucide.ttf',
+  ],
+});

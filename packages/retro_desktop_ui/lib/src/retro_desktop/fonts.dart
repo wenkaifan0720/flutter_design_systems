@@ -3,7 +3,6 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
 // The package that bundles Retro Desktop's faces, or null when the app does.
@@ -43,45 +42,22 @@ const Map<String, List<String>> _faces = {
 /// ```dart
 /// setUpAll(retroDesktopLoadFonts);
 /// ```
-Future<void> retroDesktopLoadFonts() async {
-  await Future.wait([
-    for (final MapEntry(key: family, value: files) in _faces.entries)
-      _load(retroDesktopFontFamily(family), [
-        for (final file in files)
-          _retroDesktopFontPackage == null
-              ? 'assets/fonts/$file.ttf'
-              : 'packages/$_retroDesktopFontPackage/assets/fonts/$file.ttf',
-      ]),
-    _load(_iconFamily, const [_iconAsset]),
-  ]);
-}
-
-/// The glyphs' typeface, as Flutter registers it from its package.
-const String _iconFamily = 'packages/lucide_icons_flutter/Lucide';
-const String _iconAsset = 'packages/lucide_icons_flutter/assets/lucide.ttf';
-
-Future<void> _load(String family, List<String> assets) async {
-  final loader = FontLoader(family);
-  for (final asset in assets) {
-    loader.addFont(_fetch(asset));
-  }
-  try {
-    await loader.load();
-  } on Object {
-    // A face that can't be fetched keeps the engine's own attempt.
-  }
-}
-
-Future<ByteData> _fetch(String asset) async {
-  for (var attempt = 1; ; attempt++) {
-    try {
-      return await rootBundle.load(asset);
-    } on Object {
-      if (attempt == 3) rethrow;
-      await Future<void>.delayed(Duration(milliseconds: 250 * attempt));
-    }
-  }
-}
+///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+Future<void> retroDesktopLoadFonts() => rawLoadFonts({
+  for (final MapEntry(key: family, value: files) in _faces.entries)
+    retroDesktopFontFamily(family): [
+      for (final file in files)
+        _retroDesktopFontPackage == null
+            ? 'assets/fonts/$file.ttf'
+            : 'packages/$_retroDesktopFontPackage/assets/fonts/$file.ttf',
+    ],
+  // The family `LucideIcons` names, as Flutter registers a package's font.
+  'packages/lucide_icons_flutter/Lucide': const [
+    'packages/lucide_icons_flutter/assets/lucide.ttf',
+  ],
+});
 
 /// The look's typefaces, each a [RawTypeface] with its cap height: Jersey 15 for its chrome and display text, Atkinson
 /// Hyperlegible Next for reading, Atkinson Hyperlegible Mono for figures that line up. A brand's fonts, or a script

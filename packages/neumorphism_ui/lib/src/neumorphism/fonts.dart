@@ -2,7 +2,7 @@
 /// before the first frame.
 library;
 
-import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 import 'helpers/fonts.dart';
 
@@ -29,26 +29,19 @@ const Map<String, List<String>> _faces = {
 /// ```dart
 /// setUpAll(neumorphicLoadFonts);
 /// ```
-Future<void> neumorphicLoadFonts() => Future.wait([
+///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+Future<void> neumorphicLoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: files) in _faces.entries)
-    _loader(family, files).load(),
-  // The family `LucideIcons` names, as Flutter registers a package's font.
-  (FontLoader('packages/lucide_icons_flutter/Lucide')..addFont(
-        rootBundle.load('packages/lucide_icons_flutter/assets/lucide.ttf'),
-      ))
-      .load(),
-]);
-
-FontLoader _loader(String family, List<String> files) {
-  final loader = FontLoader(neumorphicFontFamily(family));
-  for (final file in files) {
-    loader.addFont(
-      rootBundle.load(
+    neumorphicFontFamily(family): [
+      for (final file in files)
         neumorphicFontPackage == null
             ? 'assets/fonts/$file.ttf'
             : 'packages/$neumorphicFontPackage/assets/fonts/$file.ttf',
-      ),
-    );
-  }
-  return loader;
-}
+    ],
+  // The family `LucideIcons` names, as Flutter registers a package's font.
+  'packages/lucide_icons_flutter/Lucide': const [
+    'packages/lucide_icons_flutter/assets/lucide.ttf',
+  ],
+});

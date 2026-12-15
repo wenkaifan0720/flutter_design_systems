@@ -14,6 +14,9 @@
 - `RawWebSemanticsActions`: gives a screen reader on the web the custom actions it would otherwise not have, each as a
   button of its own after (or before) what they act on. Flutter's web engine offers no custom semantics actions. Put
   it round a `Semantics` of your own that has some; ui_core's parts hold one already. Anywhere else it is its child.
+- `rawLoadFonts`: loads a design system's font files by hand, each for itself. One that can't be loaded is tried three
+  times, then reported to `FlutterError` by name, and the future still completes, so an app that waits for it before
+  `runApp` starts in the fallback face.
 - `RawChatMessage.semanticLabel`: the whole sentence a screen reader hears, in place of the one made from the sender,
   the text, the time and the status.
 

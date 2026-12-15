@@ -2,6 +2,9 @@
 
 - `PixelLocalizations`: Pixel's own words an app gives in its language: a carousel's play and pause keys and a data
   table's select-all box. With no words of the app's, the select-all box says ui_core's word in another language.
+- `pixelLoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
+  `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
+  rest load. Asks for ui_core ^3.7.0.
 
 ## 0.1.0
 

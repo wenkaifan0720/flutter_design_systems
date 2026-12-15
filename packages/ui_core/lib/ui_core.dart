@@ -35,6 +35,7 @@ export 'src/date_time_picker.dart';
 export 'src/dialog.dart';
 export 'src/disclosure.dart';
 export 'src/focus_shown.dart';
+export 'src/font_loading.dart';
 export 'src/form_field.dart';
 export 'src/gauge.dart';
 export 'src/glyphs.dart';

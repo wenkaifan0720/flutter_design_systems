@@ -3,7 +3,7 @@
 /// its own name; a host app that bundles the typefaces itself leaves it null.
 library;
 
-import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Ledger's surfaces, or null when the app does. Every
 /// Ledger text style passes it as `TextStyle.package`.
@@ -39,26 +39,19 @@ const Map<String, List<String>> _faces = {
 /// ```dart
 /// setUpAll(ledgerLoadFonts);
 /// ```
-Future<void> ledgerLoadFonts() => Future.wait([
+///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+Future<void> ledgerLoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: files) in _faces.entries)
-    _loader(family, files).load(),
-  // The family `LucideIcons` names, as Flutter registers a package's font.
-  (FontLoader('packages/lucide_icons_flutter/Lucide')..addFont(
-        rootBundle.load('packages/lucide_icons_flutter/assets/lucide.ttf'),
-      ))
-      .load(),
-]);
-
-FontLoader _loader(String family, List<String> files) {
-  final loader = FontLoader(ledgerFontFamily(family));
-  for (final file in files) {
-    loader.addFont(
-      rootBundle.load(
+    ledgerFontFamily(family): [
+      for (final file in files)
         ledgerFontPackage == null
             ? 'assets/fonts/$file.ttf'
             : 'packages/$ledgerFontPackage/assets/fonts/$file.ttf',
-      ),
-    );
-  }
-  return loader;
-}
+    ],
+  // The family `LucideIcons` names, as Flutter registers a package's font.
+  'packages/lucide_icons_flutter/Lucide': const [
+    'packages/lucide_icons_flutter/assets/lucide.ttf',
+  ],
+});

@@ -1,7 +1,7 @@
 import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Pixel's typefaces, or null when the app bundles
 /// them itself.
@@ -138,14 +138,14 @@ const Map<String, String> _files = {
 /// ```dart
 /// setUpAll(pixelLoadFonts);
 /// ```
-Future<void> pixelLoadFonts() => Future.wait([
+///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+Future<void> pixelLoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: file) in _files.entries)
-    (FontLoader(pixelRegisteredFamily(family))..addFont(
-          rootBundle.load(
-            pixelFontPackage == null
-                ? 'assets/fonts/$file'
-                : 'packages/$pixelFontPackage/assets/fonts/$file',
-          ),
-        ))
-        .load(),
-]);
+    pixelRegisteredFamily(family): [
+      pixelFontPackage == null
+          ? 'assets/fonts/$file'
+          : 'packages/$pixelFontPackage/assets/fonts/$file',
+    ],
+});

@@ -11,6 +11,9 @@
 - With no Studio words of the app's (`StudioLocalizations.delegate` or none), another language hears ui_core's words
   for Studio's own that ui_core has too: an empty search, a data table's select-all box, a split view's grip and the
   date pickers' hints. An app's own words still win; English is unchanged.
+- `studioLoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
+  `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
+  rest load.
 
 ## 5.2.0
 

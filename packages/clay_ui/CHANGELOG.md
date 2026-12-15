@@ -5,6 +5,9 @@
 - A pagination, a step progress and a badge take their words from `ClayLocalizations` (`pageLabel`, `stepOf`,
   `newCount`), so an app words them in its language. With no words of the app's, another language gets ui_core's where
   it has them (3 von 12, Schritt 2 von 3), and a file drop writes sizes in the language's units (1,5 MB, 1,5 Mo).
+- `clayLoadFonts`: a font file that can't be loaded no longer fails the future, so an app that waits for it before
+  `runApp` starts, in the fallback face. The file is tried three times, then reported to `FlutterError` by name; the
+  rest load.
 
 ## 5.2.0
 

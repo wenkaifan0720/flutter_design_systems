@@ -3,7 +3,7 @@
 /// name; a host app that bundles the typefaces itself leaves it null.
 library;
 
-import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Frosted's typefaces, or null when the app does.
 /// Every Frosted text style passes it as `TextStyle.package`.
@@ -39,27 +39,19 @@ const Map<String, List<String>> _faces = {
 /// ```dart
 /// setUpAll(frostedLoadFonts);
 /// ```
-Future<void> frostedLoadFonts() => Future.wait([
+///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+Future<void> frostedLoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: files) in _faces.entries)
-    _loader(family, files).load(),
-  _icons().load(),
-]);
-
-/// The Lucide icon font under the family `FrostedGlyphs` names, as Flutter
-/// registers a package's font.
-FontLoader _icons() => FontLoader('packages/lucide_icons_flutter/Lucide')
-  ..addFont(rootBundle.load('packages/lucide_icons_flutter/assets/lucide.ttf'));
-
-FontLoader _loader(String family, List<String> files) {
-  final loader = FontLoader(frostedFontFamily(family));
-  for (final file in files) {
-    loader.addFont(
-      rootBundle.load(
+    frostedFontFamily(family): [
+      for (final file in files)
         frostedFontPackage == null
             ? 'assets/fonts/$file.ttf'
             : 'packages/$frostedFontPackage/assets/fonts/$file.ttf',
-      ),
-    );
-  }
-  return loader;
-}
+    ],
+  // The family `FrostedGlyphs` names, as Flutter registers a package's font.
+  'packages/lucide_icons_flutter/Lucide': const [
+    'packages/lucide_icons_flutter/assets/lucide.ttf',
+  ],
+});

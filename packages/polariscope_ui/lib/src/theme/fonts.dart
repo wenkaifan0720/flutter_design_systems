@@ -1,4 +1,4 @@
-import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 import 'theme.dart';
 
@@ -12,12 +12,12 @@ import 'theme.dart';
 /// setUpAll(polariscopeLoadFonts);
 /// ```
 ///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+///
 /// {@category Theme}
-Future<void> polariscopeLoadFonts() =>
-    (FontLoader('packages/$polariscopeFontPackage/$polariscopeFontFamily')
-          ..addFont(
-            rootBundle.load(
-              'packages/$polariscopeFontPackage/assets/fonts/Archivo.ttf',
-            ),
-          ))
-        .load();
+Future<void> polariscopeLoadFonts() => rawLoadFonts({
+  'packages/$polariscopeFontPackage/$polariscopeFontFamily': [
+    'packages/$polariscopeFontPackage/assets/fonts/Archivo.ttf',
+  ],
+});

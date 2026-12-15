@@ -3,7 +3,7 @@
 /// bundles the typeface itself leaves it null.
 library;
 
-import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Brutal's typeface, or null when the app does. Every
 /// Brutal text style passes it as `TextStyle.package`.
@@ -37,18 +37,17 @@ String brutalRegisteredFamily(String family) =>
 /// ```dart
 /// setUpAll(brutalLoadFonts);
 /// ```
-Future<void> brutalLoadFonts() => Future.wait([
-  (FontLoader(brutalRegisteredFamily(brutalFontFamily))..addFont(
-        rootBundle.load(
-          brutalFontPackage == null
-              ? 'assets/fonts/SpaceGrotesk.ttf'
-              : 'packages/$brutalFontPackage/assets/fonts/SpaceGrotesk.ttf',
-        ),
-      ))
-      .load(),
+///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+Future<void> brutalLoadFonts() => rawLoadFonts({
+  brutalRegisteredFamily(brutalFontFamily): const [
+    brutalFontPackage == null
+        ? 'assets/fonts/SpaceGrotesk.ttf'
+        : 'packages/$brutalFontPackage/assets/fonts/SpaceGrotesk.ttf',
+  ],
   // The family `LucideIcons` names, as Flutter registers a package's font.
-  (FontLoader('packages/lucide_icons_flutter/Lucide')..addFont(
-        rootBundle.load('packages/lucide_icons_flutter/assets/lucide.ttf'),
-      ))
-      .load(),
-]);
+  'packages/lucide_icons_flutter/Lucide': const [
+    'packages/lucide_icons_flutter/assets/lucide.ttf',
+  ],
+});

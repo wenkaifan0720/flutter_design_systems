@@ -2,7 +2,7 @@
 /// and the Material Symbols Rounded subset, all bundled in this package.
 library;
 
-import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Expressive's typefaces. Every Expressive text style
 /// passes it as `TextStyle.package`, and every [ExpressiveSymbols] glyph as
@@ -29,19 +29,17 @@ String expressiveFontFamily(String family) =>
 /// ```dart
 /// setUpAll(expressiveLoadFonts);
 /// ```
-Future<void> expressiveLoadFonts() => Future.wait([
+///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+Future<void> expressiveLoadFonts() => rawLoadFonts({
   for (final (family, files) in const [
     ('RobotoFlex', ['RobotoFlex.ttf']),
     ('Jost', ['Jost-400.ttf', 'Jost-500.ttf', 'Jost-600.ttf']),
     ('MaterialSymbolsRounded', ['MaterialSymbolsRounded.ttf']),
   ])
-    () {
-      final loader = FontLoader(expressiveFontFamily(family));
-      for (final file in files) {
-        loader.addFont(
-          rootBundle.load('packages/$expressiveFontPackage/assets/fonts/$file'),
-        );
-      }
-      return loader.load();
-    }(),
-]);
+    expressiveFontFamily(family): [
+      for (final file in files)
+        'packages/$expressiveFontPackage/assets/fonts/$file',
+    ],
+});

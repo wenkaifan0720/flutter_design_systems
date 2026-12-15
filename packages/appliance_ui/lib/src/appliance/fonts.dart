@@ -3,8 +3,7 @@
 /// bundles the typeface itself leaves it null.
 library;
 
-import 'package:flutter/services.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Appliance's typeface, or null when the app does.
 /// Every Appliance text style passes it as `TextStyle.package`.
@@ -47,22 +46,18 @@ String applianceRegisteredFamily(String family) => applianceFontPackage == null
 /// ```dart
 /// setUpAll(applianceLoadFonts);
 /// ```
-Future<void> applianceLoadFonts() {
-  final loader = FontLoader(applianceRegisteredFamily(applianceFontFamily));
-  for (final file in _weights.values) {
-    loader.addFont(
-      rootBundle.load(
-        applianceFontPackage == null
-            ? 'assets/fonts/$file'
-            : 'packages/$applianceFontPackage/assets/fonts/$file',
-      ),
-    );
-  }
-  // Lucide from its own package, under the family its glyphs name.
-  const glyph = LucideIcons.search;
-  final glyphs = FontLoader('packages/${glyph.fontPackage}/${glyph.fontFamily}')
-    ..addFont(
-      rootBundle.load('packages/${glyph.fontPackage}/assets/lucide.ttf'),
-    );
-  return Future.wait([loader.load(), glyphs.load()]);
-}
+///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+Future<void> applianceLoadFonts() => rawLoadFonts({
+  applianceRegisteredFamily(applianceFontFamily): [
+    for (final file in _weights.values)
+      applianceFontPackage == null
+          ? 'assets/fonts/$file'
+          : 'packages/$applianceFontPackage/assets/fonts/$file',
+  ],
+  // The family `LucideIcons` names, as Flutter registers a package's font.
+  'packages/lucide_icons_flutter/Lucide': const [
+    'packages/lucide_icons_flutter/assets/lucide.ttf',
+  ],
+});

@@ -5,7 +5,7 @@ library;
 
 import 'dart:ui' show FontVariation, FontWeight;
 
-import 'package:flutter/services.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Clay's typeface, or null when the app does. Every
 /// Clay text style passes it as `TextStyle.package`.
@@ -51,19 +51,17 @@ List<FontVariation> clayWeight(FontWeight weight) => [
 /// ```dart
 /// setUpAll(clayLoadFonts);
 /// ```
-Future<void> clayLoadFonts() {
-  final face = FontLoader(clayRegisteredFamily(clayFontFamily))
-    ..addFont(
-      rootBundle.load(
-        clayFontPackage == null
-            ? 'assets/fonts/Rubik.ttf'
-            : 'packages/$clayFontPackage/assets/fonts/Rubik.ttf',
-      ),
-    );
+///
+/// A font file that can't be loaded is reported by name, and the rest still
+/// load: an app that waits for this before `runApp` always starts.
+Future<void> clayLoadFonts() => rawLoadFonts({
+  clayRegisteredFamily(clayFontFamily): const [
+    clayFontPackage == null
+        ? 'assets/fonts/Rubik.ttf'
+        : 'packages/$clayFontPackage/assets/fonts/Rubik.ttf',
+  ],
   // The family `LucideIcons` names, as Flutter registers a package's font.
-  final icons = FontLoader('packages/lucide_icons_flutter/Lucide')
-    ..addFont(
-      rootBundle.load('packages/lucide_icons_flutter/assets/lucide.ttf'),
-    );
-  return Future.wait([face.load(), icons.load()]);
-}
+  'packages/lucide_icons_flutter/Lucide': const [
+    'packages/lucide_icons_flutter/assets/lucide.ttf',
+  ],
+});
