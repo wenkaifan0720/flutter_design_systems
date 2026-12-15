@@ -427,7 +427,9 @@ class _RawDisclosureState extends State<RawDisclosure>
     final kept = _inGroup && expanded && !_group!.canShut(widget.value);
     final control = Semantics(
       expanded: expanded,
-      controlsNodes: expanded ? {_regionId} : null,
+      // Once the region has opened: the web engine looks for it only when
+      // this changes, and one with no height yet isn't in the page.
+      controlsNodes: expanded && !_presence.isAnimating ? {_regionId} : null,
       onTapHint: widget.enabled && !kept
           ? (expanded ? words.expandedIconTapHint : words.collapsedIconTapHint)
           : null,

@@ -298,6 +298,9 @@ void main() {
       expect(button.controlsNodes ?? const {}, hasLength(open ? 1 : 0));
       expect(find.text('Thirty days'), open ? findsOneWidget : findsNothing);
       _press(tester, 'Returns');
+      // The region has no height yet, so the web engine could not find it.
+      await tester.pump();
+      expect(headed(tester, 'Returns').$2.controlsNodes ?? const {}, isEmpty);
       await tester.pumpAndSettle();
     }
   });
