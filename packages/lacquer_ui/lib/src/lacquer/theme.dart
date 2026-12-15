@@ -1367,6 +1367,20 @@ class LacquerFrame {
   /// [LacquerOrnament.plain].
   static const LacquerFrame plain = LacquerFrame._('plain');
 
+  /// A diamond chain: open brass lozenges joined by solid spearheads
+  /// between the strings along the top and the bottom, laid out from a long
+  /// lozenge set with a stone of red lacquer at each edge's middle. The
+  /// inner string runs 12.5 in, the band wider than the older frets';
+  /// [LacquerPitch] sets how close the lozenges lie.
+  static const LacquerFrame diamondChain = LacquerFrame._('diamondChain');
+
+  /// A cloud scroll: pairs of brass curls returning inward on a shared stem
+  /// between the strings along the top and the bottom, laid out from a
+  /// cloud collar at each edge's middle (the ruyi scroll of East Asian
+  /// lacquer). The inner string runs 12.5 in; [LacquerPitch] sets how close
+  /// the curls lie.
+  static const LacquerFrame cloudScroll = LacquerFrame._('cloudScroll');
+
   /// The look's frames, for a picker.
   static const List<LacquerFrame> all = [
     ribbed,
@@ -1380,6 +1394,8 @@ class LacquerFrame {
     dentil,
     sunburst,
     plain,
+    diamondChain,
+    cloudScroll,
   ];
 
   @override
@@ -1391,6 +1407,96 @@ class LacquerFrame {
 
   @override
   String toString() => 'LacquerFrame.$name';
+}
+
+/// How close a patterned band's motifs lie: [LacquerFrame.diamondChain]'s
+/// lozenges and [LacquerFrame.cloudScroll]'s curls. Either way the band
+/// holds whole motifs only, mirrored about its keystone, its lines 1 px.
+enum LacquerPitch {
+  /// Open: a lozenge every 28, a pair of curls every 40. For an everyday
+  /// card or a long band.
+  open,
+
+  /// Dense: a lozenge every 18, a pair of curls every 27. For a short
+  /// panel that stands alone.
+  dense,
+}
+
+/// The metal mount set at each corner of a large surface's frame, over
+/// its strings where they turn the cut: the same at all four corners
+/// (mirrored, and mirrored again right to left), lit from the top start.
+/// Cards, dialogs and sheets wear one; a card in a list, a card inside
+/// another and a small part never do.
+///
+/// ```dart
+/// LacquerOrnament.full.copyWith(mount: LacquerMount.mitre)
+/// ```
+@immutable
+class LacquerMount {
+  const LacquerMount._(this.name);
+
+  /// The mount's name.
+  final String name;
+
+  /// No mount: the strings turn the cut bare (the default).
+  static const LacquerMount none = LacquerMount._('none');
+
+  /// A palmette: five tapered brass leaves opening on the diagonal from a
+  /// collar set in lacquer, short spurs along the two rails. A formal
+  /// corner for a hero card or a dialog.
+  static const LacquerMount palmette = LacquerMount._('palmette');
+
+  /// A mitred cap: two fitted brass plates following the cut, a diagonal
+  /// seam and a recessed pin in each, catching the light where they meet.
+  static const LacquerMount mitre = LacquerMount._('mitre');
+
+  /// The look's mounts, for a picker.
+  static const List<LacquerMount> all = [none, palmette, mitre];
+
+  @override
+  bool operator ==(Object other) => other is LacquerMount && other.name == name;
+
+  @override
+  int get hashCode => name.hashCode;
+
+  @override
+  String toString() => 'LacquerMount.$name';
+}
+
+/// How a large surface's two strings are built.
+///
+/// ```dart
+/// LacquerOrnament.full.copyWith(structure: LacquerStructure.splitRail)
+/// ```
+@immutable
+class LacquerStructure {
+  const LacquerStructure._(this.name);
+
+  /// The structure's name.
+  final String name;
+
+  /// The outer string at the edge and the inner one inside it, unbroken
+  /// (the default).
+  static const LacquerStructure standard = LacquerStructure._('standard');
+
+  /// A split rail: the outer string unbroken, the inner one broken for 30
+  /// at the middle of each side, stopped at brass diamond tips with a bar
+  /// across the gap. More structure than one line for a table or a report,
+  /// with no pattern beside its rows.
+  static const LacquerStructure splitRail = LacquerStructure._('splitRail');
+
+  /// The look's structures, for a picker.
+  static const List<LacquerStructure> all = [standard, splitRail];
+
+  @override
+  bool operator ==(Object other) =>
+      other is LacquerStructure && other.name == name;
+
+  @override
+  int get hashCode => name.hashCode;
+
+  @override
+  String toString() => 'LacquerStructure.$name';
 }
 
 /// The brass hardware a small part's trim carries: one family (corner

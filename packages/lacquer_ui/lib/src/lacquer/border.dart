@@ -6,6 +6,7 @@
 import 'dart:collection';
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -13,6 +14,8 @@ import 'package:ui_core/ui_core.dart';
 import 'ornaments.dart';
 import 'theme.dart';
 import 'paint.dart';
+
+part 'border_inlay.dart';
 
 // A pattern laid out: each run of marks in one paint, merged into one path,
 // in the order they are drawn.
@@ -43,7 +46,8 @@ class _Ops {
       ..style = stroke ? PaintingStyle.stroke : paint.style
       ..strokeWidth = paint.strokeWidth
       ..strokeJoin = paint.strokeJoin
-      ..strokeCap = paint.strokeCap;
+      ..strokeCap = paint.strokeCap
+      ..shader = paint.shader;
     final placed = local.transform(_m.storage);
     if (laid.isNotEmpty && _same(laid.last.$1, spec)) {
       laid.last.$2.addPath(placed, Offset.zero);
@@ -57,7 +61,36 @@ class _Ops {
       a.style == b.style &&
       a.strokeWidth == b.strokeWidth &&
       a.strokeJoin == b.strokeJoin &&
-      a.strokeCap == b.strokeCap;
+      a.strokeCap == b.strokeCap &&
+      a.shader == b.shader;
+
+  // Fills [local] with a linear gradient of [colors] at [stops] from [from]
+  // to [to], each a fraction of [local]'s bounds (as an SVG gradient in its
+  // object's bounding box), placed where [local] is.
+  void fillShaded(
+    Path local,
+    List<Color> colors,
+    List<double> stops,
+    Offset from,
+    Offset to,
+  ) {
+    final b = local.getBounds();
+    final box = _m.multiplied(
+      Matrix4.fromFloat64List(_m4(b.width, 0, 0, b.height, b.left, b.top)),
+    );
+    _add(
+      local,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          from,
+          to,
+          colors,
+          stops,
+          TileMode.clamp,
+          box.storage,
+        ),
+    );
+  }
 
   void drawPath(Path path, Paint paint) => _add(path, paint);
 
@@ -149,6 +182,9 @@ void lacquerPaintFrame(
   LacquerStep step = LacquerStep.setback,
   ShapeBorder? shape,
   TextDirection direction = TextDirection.ltr,
+  LacquerPitch pitch = LacquerPitch.open,
+  LacquerMount mount = LacquerMount.none,
+  LacquerStructure structure = LacquerStructure.standard,
 }) {
   final line = edge ?? c.metal;
   final cutOf = _Cut(cut, cuts, step, shape, direction);
@@ -163,6 +199,7 @@ void lacquerPaintFrame(
     fill,
     line,
     stroke,
+    (pitch, mount, structure),
   );
   final laid = _frames.of(
     key,
@@ -180,6 +217,11 @@ void lacquerPaintFrame(
       quiet: quiet,
       single: single,
       stroke: stroke,
+      // A mount and a split rail follow a cut's corners and sides only.
+      pitch: pitch,
+      mount: shape == null ? mount : LacquerMount.none,
+      structure: shape == null ? structure : LacquerStructure.standard,
+      direction: direction,
     ),
   );
   _place(canvas, rect.topLeft, laid);
@@ -786,8 +828,36 @@ void _drawFrame(
   required bool quiet,
   required bool single,
   required double stroke,
+  LacquerPitch pitch = LacquerPitch.open,
+  LacquerMount mount = LacquerMount.none,
+  LacquerStructure structure = LacquerStructure.standard,
+  TextDirection direction = TextDirection.ltr,
 }) {
   final outer = 1.5 * stroke;
+  final simple = frame == LacquerFrame.plain || frame == LacquerFrame.ribbed;
+  if (!single &&
+      (_wideBand(frame) ||
+          (simple &&
+              (mount != LacquerMount.none ||
+                  structure != LacquerStructure.standard)))) {
+    _drawWideFrame(
+      canvas,
+      r,
+      cut,
+      c,
+      frame,
+      fill: fill,
+      line: line,
+      foot: foot,
+      quiet: quiet,
+      stroke: stroke,
+      pitch: pitch,
+      mount: mount,
+      structure: structure,
+      direction: direction,
+    );
+    return;
+  }
   if (single) {
     // Inside another frame: one string, so the frame round it leads.
     _strings(canvas, r, cut, line, foot, [(stroke / 2, stroke)]);
@@ -863,11 +933,22 @@ void lacquerPaintFrameBand(
   LacquerColors c,
   LacquerFrame frame, {
   required Color fill,
+  LacquerPitch pitch = LacquerPitch.open,
+  LacquerStructure structure = LacquerStructure.standard,
 }) {
-  final key = ('band', band.size, c, frame, fill);
+  final key = ('band', band.size, c, frame, fill, pitch, structure);
   final laid = _frames.of(
     key,
-    (canvas) => _drawBand(canvas, Offset.zero & band.size, c, frame, fill),
+    (canvas) => _wideBand(frame) || structure != LacquerStructure.standard
+        ? _drawWideBand(
+            canvas,
+            Offset.zero & band.size,
+            c,
+            frame,
+            pitch,
+            structure,
+          )
+        : _drawBand(canvas, Offset.zero & band.size, c, frame, fill),
   );
   // Laid out once, placed as it is.
   _place(canvas, band.topLeft, laid);
