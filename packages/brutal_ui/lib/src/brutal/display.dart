@@ -542,15 +542,20 @@ class BrutalTable extends StatelessWidget {
         column.numeric
         ? style.copyWith(fontFeatures: const [FontFeature.tabularFigures()])
         : style;
-    Widget cell(String text, BrutalTableColumn column, TextStyle style) =>
-        Padding(
-          padding: pad,
-          child: Text(
-            text,
-            textAlign: column.numeric ? TextAlign.end : TextAlign.start,
-            style: styled(column, style),
-          ),
-        );
+    Widget cell(
+      String text,
+      BrutalTableColumn column,
+      TextStyle style, {
+      String? said,
+    }) => Padding(
+      padding: pad,
+      child: Text(
+        text,
+        semanticsLabel: said,
+        textAlign: column.numeric ? TextAlign.end : TextAlign.start,
+        style: styled(column, style),
+      ),
+    );
     final side = BorderSide(color: rule, width: theme.borderWidth);
     final header = t.caption.copyWith(color: c.paper);
     final body = layered.text(t.body).copyWith(color: words);
@@ -572,7 +577,13 @@ class BrutalTable extends StatelessWidget {
       for (final (i, col) in columns.indexed)
         pad.horizontal +
             [
-              for (final word in theme.letters(col.label).split(breaks))
+              for (final word
+                  in theme
+                      .letters(
+                        col.label,
+                        locale: Localizations.maybeLocaleOf(context),
+                      )
+                      .split(breaks))
                 measure(word, styled(col, header)),
               for (final row in rows)
                 if (i < row.length)
@@ -611,7 +622,15 @@ class BrutalTable extends StatelessWidget {
                   for (final col in columns)
                     Semantics(
                       header: true,
-                      child: cell(theme.letters(col.label), col, header),
+                      child: cell(
+                        theme.letters(
+                          col.label,
+                          locale: Localizations.maybeLocaleOf(context),
+                        ),
+                        col,
+                        header,
+                        said: col.label,
+                      ),
                     ),
                 ],
               ),
@@ -706,7 +725,11 @@ class BrutalDescriptionList extends StatelessWidget {
             final term = brutalSlot(
               e.term,
               t.caption.copyWith(color: c.textMuted),
-              (w, s) => Text(theme.letters(w), style: s),
+              (w, s) => Text(
+                theme.letters(w, locale: Localizations.maybeLocaleOf(context)),
+                semanticsLabel: w,
+                style: s,
+              ),
             );
             final detail = brutalSlot(
               e.detail,
@@ -880,7 +903,16 @@ class BrutalTimeline extends StatelessWidget {
                               brutalSlot(
                                 e.time!,
                                 t.caption.copyWith(color: c.textMuted),
-                                (w, s) => Text(theme.letters(w), style: s),
+                                (w, s) => Text(
+                                  theme.letters(
+                                    w,
+                                    locale: Localizations.maybeLocaleOf(
+                                      context,
+                                    ),
+                                  ),
+                                  semanticsLabel: w,
+                                  style: s,
+                                ),
                               ),
                             brutalSlot(
                               e.title,
@@ -969,12 +1001,14 @@ class BrutalAvatar extends StatelessWidget {
   final BrutalStyle? style;
 
   /// The initials of [name]: the first letters of its first and last words.
-  static String initialsOf(String name) {
+  /// In capitals, [locale]'s ([upperCaseFor]).
+  static String initialsOf(String name, {Locale? locale}) {
     final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
     if (words.isEmpty) return '?';
     final first = words.first.characters.first;
-    if (words.length == 1) return first.toUpperCase();
-    return (first + words.last.characters.first).toUpperCase();
+    if (words.length == 1) return upperCaseFor(first, locale);
+    return upperCaseFor(first, locale) +
+        upperCaseFor(words.last.characters.first, locale);
   }
 
   @override
@@ -996,7 +1030,7 @@ class BrutalAvatar extends StatelessWidget {
       child: RawCapCenter(
         capHeightFactor: BrutalTheme.of(context).capHeightFactor,
         child: Text(
-          initialsOf(name),
+          initialsOf(name, locale: Localizations.maybeLocaleOf(context)),
           maxLines: 1,
           textScaler: TextScaler.noScaling,
           style: layered

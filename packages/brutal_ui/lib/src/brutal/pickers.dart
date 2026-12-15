@@ -540,7 +540,11 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
               rule: rule,
               width: w,
               child: Text(
-                theme.letters(label),
+                theme.letters(
+                  label,
+                  locale: Localizations.maybeLocaleOf(context),
+                ),
+                semanticsLabel: label,
                 maxLines: 1,
                 style: t.caption.copyWith(color: c.textMuted),
               ),

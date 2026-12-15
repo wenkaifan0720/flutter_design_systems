@@ -173,7 +173,11 @@ class BrutalDataTable<R> extends StatelessWidget {
       headerBuilder: (context, column, sort, states) {
         final lit = states.contains(WidgetState.pressed);
         final words = Text(
-          theme.letters(column.label),
+          theme.letters(
+            column.label,
+            locale: Localizations.maybeLocaleOf(context),
+          ),
+          semanticsLabel: column.label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: t.caption.copyWith(color: lit ? c.foreground : c.paper),
@@ -1168,7 +1172,15 @@ class BrutalSwipeRow extends StatelessWidget {
                                   : null,
                               decorationThickness: 2,
                             ),
-                        (w, s) => Text(theme.letters(w), maxLines: 1, style: s),
+                        (w, s) => Text(
+                          theme.letters(
+                            w,
+                            locale: Localizations.maybeLocaleOf(context),
+                          ),
+                          semanticsLabel: w,
+                          maxLines: 1,
+                          style: s,
+                        ),
                         maxLines: 1,
                       ),
                     ],

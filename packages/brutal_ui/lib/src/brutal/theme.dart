@@ -1394,9 +1394,10 @@ class BrutalThemeData with Diagnosticable {
   /// The keyboard focus mark's colour on the page ([focusColorOn] the paper).
   Color get focusColor => focusColorOn(colors.paper);
 
-  /// [words] as the look sets the text it sets in capitals ([lettering]).
-  String letters(String words) =>
-      lettering == BrutalLettering.upper ? words.toUpperCase() : words;
+  /// [words] as the look sets the text it sets in capitals ([lettering]),
+  /// capitals in [locale]'s language ([upperCaseFor]).
+  String letters(String words, {Locale? locale}) =>
+      lettering == BrutalLettering.upper ? upperCaseFor(words, locale) : words;
 
   /// A copy with the given fields replaced. New [colors] recolour the type
   /// (a custom [textTheme] keeps its own sizes and weights); a new

@@ -59,7 +59,14 @@ class BrutalSectionHeader extends StatelessWidget {
                     color: layered.foregroundColor,
                   ),
                 ),
-                (w, s) => Text(theme.letters(w), style: s),
+                (w, s) => Text(
+                  theme.letters(
+                    w,
+                    locale: Localizations.maybeLocaleOf(context),
+                  ),
+                  semanticsLabel: w,
+                  style: s,
+                ),
               ),
             ),
             ?trailing,

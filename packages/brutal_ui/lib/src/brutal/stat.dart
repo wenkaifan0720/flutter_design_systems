@@ -130,7 +130,11 @@ class BrutalStat extends StatelessWidget {
                   ),
                 Expanded(
                   child: Text(
-                    theme.letters(d.label),
+                    theme.letters(
+                      d.label,
+                      locale: Localizations.maybeLocaleOf(context),
+                    ),
+                    semanticsLabel: d.label,
                     style: type.caption.copyWith(color: c.foreground),
                   ),
                 ),

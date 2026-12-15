@@ -222,7 +222,12 @@ class BrutalTag extends StatelessWidget {
           ),
           (w, s) => RawCapCenter(
             capHeightFactor: BrutalTheme.of(context).capHeightFactor,
-            child: Text(theme.letters(w), maxLines: 1, style: s),
+            child: Text(
+              theme.letters(w, locale: Localizations.maybeLocaleOf(context)),
+              semanticsLabel: w,
+              maxLines: 1,
+              style: s,
+            ),
           ),
           maxLines: 1,
         ),

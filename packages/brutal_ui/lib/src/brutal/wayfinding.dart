@@ -1164,7 +1164,9 @@ class BrutalCommandPalette extends StatelessWidget {
         BrutalSpacing.tight,
       ),
       child: Text(
-        BrutalTheme.of(context).letters(group),
+        BrutalTheme.of(context)
+            .letters(group, locale: Localizations.maybeLocaleOf(context)),
+        semanticsLabel: group,
         style:
             RawStyleOf([
               style,

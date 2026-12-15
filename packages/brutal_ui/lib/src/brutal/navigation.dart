@@ -574,7 +574,9 @@ class BrutalNavigationBar extends StatelessWidget {
               BrutalTheme.of(context).textTheme.caption.copyWith(color: words),
             ),
             (w, s) => Text(
-              BrutalTheme.of(context).letters(w),
+              BrutalTheme.of(context)
+                  .letters(w, locale: Localizations.maybeLocaleOf(context)),
+              semanticsLabel: w,
               textScaler: _labelScaler(context),
               maxLines: 1,
               style: s,
@@ -756,7 +758,9 @@ class BrutalNavigationRail extends StatelessWidget {
               BrutalTheme.of(context).textTheme.caption.copyWith(color: words),
             ),
             (w, s) => Text(
-              BrutalTheme.of(context).letters(w),
+              BrutalTheme.of(context)
+                  .letters(w, locale: Localizations.maybeLocaleOf(context)),
+              semanticsLabel: w,
               textScaler: _labelScaler(context),
               maxLines: 1,
               style: s,
@@ -1979,7 +1983,12 @@ class BrutalBrand extends StatelessWidget {
                   layered.padding(Directionality.of(context)) ??
                   const EdgeInsets.symmetric(vertical: BrutalSpacing.regular),
               child: Text(
-                narrow ? name.characters.first.toUpperCase() : name,
+                narrow
+                    ? upperCaseFor(
+                        name.characters.first,
+                        Localizations.maybeLocaleOf(context),
+                      )
+                    : name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: narrow ? TextAlign.center : TextAlign.start,

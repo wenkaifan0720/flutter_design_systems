@@ -1599,7 +1599,11 @@ class _Readout extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                theme.letters(title),
+                theme.letters(
+                  title,
+                  locale: Localizations.maybeLocaleOf(context),
+                ),
+                semanticsLabel: title,
                 style: t.caption.copyWith(color: c.foreground),
               ),
               for (final (color, words) in rows)
@@ -1714,7 +1718,13 @@ Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
     child: Padding(
       padding: const EdgeInsets.all(BrutalSpacing.medium),
       child: Text(
-        cell.isHeader ? theme.letters(cell.text) : cell.text,
+        cell.isHeader
+            ? theme.letters(
+                cell.text,
+                locale: Localizations.maybeLocaleOf(context),
+              )
+            : cell.text,
+        semanticsLabel: cell.text,
         textAlign: numeric ? TextAlign.end : TextAlign.start,
         style: numeric
             ? style.copyWith(fontFeatures: const [FontFeature.tabularFigures()])

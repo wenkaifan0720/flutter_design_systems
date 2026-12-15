@@ -1,3 +1,9 @@
+## 5.2.1
+
+- Legends and initials printed in capitals follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and
+  Greek capitals drop their accents. `BrutalThemeData.letters` and `BrutalAvatar.initialsOf` take an optional `locale`
+  for it. A screen reader hears the words as written. Asks for ui_core ^3.7.0.
+
 ## 5.2.0
 
 - New `BrutalAccordion<T>`: disclosures in one ruled slab, one or several open (`multiple`, `collapsible`), held by
