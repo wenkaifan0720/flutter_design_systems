@@ -164,26 +164,67 @@ class ExpressiveLocalizations {
        _material = material,
        cancelSearch = own.cancelSearch,
        showSuggestions = own.showSuggestions,
-       sheetDragHandle = own.sheetDragHandle,
+       sheetDragHandle = _MaterialWords.pick(
+         material,
+         own.sheetDragHandle,
+         (l) => l.dragHandleLabel,
+       ),
        toolbarExpand = own.toolbarExpand,
        toolbarCollapse = own.toolbarCollapse,
        fabMenu = own.fabMenu,
-       toastDismiss = own.toastDismiss,
-       tryAgain = own.tryAgain,
+       toastDismiss = _MaterialWords.pick(
+         material,
+         own.toastDismiss,
+         (l) => l.modalBarrierDismissLabel,
+       ),
+       tryAgain = _MaterialWords.pick(
+         material,
+         own.tryAgain,
+         (l) => l.retryButtonLabel,
+       ),
        reorder = own.reorder,
        quantity = own.quantity,
-       messageSending = own.messageSending,
-       messageSent = own.messageSent,
-       messageRead = own.messageRead,
-       messageFailed = own.messageFailed,
-       messageFromYou = own.messageFromYou,
-       removeChip = own.removeChip,
+       messageSending = _MaterialWords.pick(
+         material,
+         own.messageSending,
+         (l) => l.chatMessageSendingLabel,
+       ),
+       messageSent = _MaterialWords.pick(
+         material,
+         own.messageSent,
+         (l) => l.chatMessageSentLabel,
+       ),
+       messageRead = _MaterialWords.pick(
+         material,
+         own.messageRead,
+         (l) => l.chatMessageReadLabel,
+       ),
+       messageFailed = _MaterialWords.pick(
+         material,
+         own.messageFailed,
+         (l) => l.chatMessageFailedLabel,
+       ),
+       messageFromYou = _MaterialWords.pick(
+         material,
+         own.messageFromYou,
+         (l) => l.chatMessageFromYouLabel,
+       ),
+       removeChip = _MaterialWords.pick(
+         material,
+         own.removeChip,
+         (l) =>
+             (label) => [l.tagInputDeleteLabel, label].join(l.listSeparator),
+       ),
        rated = own.rated,
        rate = own.rate,
        codeInput = own.codeInput,
        decrease = own.decrease,
        increase = own.increase,
-       stepOf = own.stepOf,
+       stepOf = _MaterialWords.pick(
+         material,
+         own.stepOf,
+         (l) => l.tourStepLabel,
+       ),
        allStepsDone = own.allStepsDone,
        selectDate = _MaterialWords.say(
          material,
@@ -289,12 +330,25 @@ class ExpressiveLocalizations {
        moreBreadcrumbs = own.moreBreadcrumbs,
        pagination = own.pagination,
        goToPage = own.goToPage,
-       pageOf = own.pageOf,
+       pageOf = _MaterialWords.pick(
+         material,
+         own.pageOf,
+         (l) => l.positionLabel,
+       ),
        chartEmpty = own.chartEmpty,
        fileInput = own.fileInput,
        chooseFiles = own.chooseFiles,
-       removeFile = own.removeFile,
-       selectPage = own.selectPage,
+       removeFile = _MaterialWords.pick(
+         material,
+         own.removeFile,
+         (l) =>
+             (name) => [l.tagInputDeleteLabel, name].join(l.listSeparator),
+       ),
+       selectPage = _MaterialWords.pick(
+         material,
+         own.selectPage,
+         (l) => l.selectAllButtonLabel,
+       ),
        selectRow = own.selectRow,
        colorHex = own.colorHex,
        weekdayName = material == null || material.english
@@ -338,7 +392,10 @@ class ExpressiveLocalizations {
   /// [RawWidgetsLocalizations.of] (English with none registered). Over
   /// [english], a time picker's strings are the shared ones in the app's
   /// language, and the pickers' strings Material says too are the app's
-  /// `RawWidgetsLocalizations`' (see [delegate]).
+  /// `RawWidgetsLocalizations`' (see [delegate]); so, in a language other than
+  /// English, are the look's strings ui_core has too (a drag handle, Dismiss,
+  /// Try again, a chat bubble's status, Remove, a step's and a page's place,
+  /// a select-all box, a weekday's name, a chart's range).
   static ExpressiveLocalizations of(BuildContext context) {
     final installed = Localizations.of<RawWidgetsLocalizations>(
       context,
@@ -885,6 +942,14 @@ class _MaterialWords {
   /// Whether the app's language is English, where the look's own words stand
   /// even where they differ from ui_core's (a weekday read whole, not short).
   final bool english;
+
+  /// [own] in English or with no shared words to read, else [word] of
+  /// [material]'s: the look's word in English, ui_core's in another language.
+  static T pick<T>(
+    _MaterialWords? material,
+    T own,
+    T Function(RawWidgetsLocalizations words) word,
+  ) => material == null || material.english ? own : word(material.words);
 
   /// [material]'s [word] where it says other than ui_core's English, else
   /// [own]: the look's word in the app's language, where Material's pickers

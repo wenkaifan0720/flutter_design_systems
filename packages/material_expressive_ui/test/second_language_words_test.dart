@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 class _German extends ExpressiveLocalizations {
   const _German();
@@ -171,4 +172,57 @@ void main() {
       semantics.dispose();
     },
   );
+
+  testWidgets("Expressive's own words that ui_core has: ui_core's in German, "
+      "Expressive's in English, the app's when it gives them", (tester) async {
+    late ExpressiveLocalizations words;
+    Widget read() => Builder(
+      builder: (context) {
+        words = ExpressiveLocalizations.of(context);
+        return const SizedBox();
+      },
+    );
+    final de = RawWidgetsLocalizations.forLocale(const Locale('de'));
+    await _show(tester, read());
+    expect(words.sheetDragHandle, de.dragHandleLabel);
+    expect(words.toastDismiss, de.modalBarrierDismissLabel);
+    expect(words.tryAgain, de.retryButtonLabel);
+    expect(words.messageSending, de.chatMessageSendingLabel);
+    expect(words.messageSent, de.chatMessageSentLabel);
+    expect(words.messageRead, de.chatMessageReadLabel);
+    expect(words.messageFailed, de.chatMessageFailedLabel);
+    expect(words.messageFromYou, de.chatMessageFromYouLabel);
+    expect(
+      words.removeChip('Tag'),
+      [de.tagInputDeleteLabel, 'Tag'].join(de.listSeparator),
+    );
+    expect(words.stepOf(2, 4), de.tourStepLabel(2, 4));
+    expect(words.pageOf(2, 4), de.positionLabel(2, 4));
+    expect(
+      words.removeFile('a.csv'),
+      [de.tagInputDeleteLabel, 'a.csv'].join(de.listSeparator),
+    );
+    expect(words.selectPage, de.selectAllButtonLabel);
+    expect(words.selectDate, de.datePickerHelpText);
+    // ui_core has no word for these: English.
+    expect(words.cancelSearch, 'Cancel search');
+    expect(words.chartEmpty, 'No data yet');
+    await _show(tester, read(), locale: const Locale('en'));
+    expect(words.sheetDragHandle, 'Drag handle');
+    expect(words.toastDismiss, 'Dismiss');
+    expect(words.tryAgain, 'Try again');
+    expect(words.messageSending, 'Sending');
+    expect(words.messageSent, 'Sent');
+    expect(words.messageRead, 'Read');
+    expect(words.messageFailed, 'Not sent');
+    expect(words.messageFromYou, 'You');
+    expect(words.removeChip('Tag'), 'Remove Tag');
+    expect(words.stepOf(2, 4), 'Step 2 of 4');
+    expect(words.pageOf(2, 4), 'Page 2 of 4');
+    expect(words.removeFile('a.csv'), 'Remove a.csv');
+    expect(words.selectPage, 'Select every row on this page');
+    expect(words.selectDate, 'Select date');
+    await _show(tester, read(), appWords: true);
+    expect(words.weekdayName(1), 'Wochentag 1');
+  });
 }

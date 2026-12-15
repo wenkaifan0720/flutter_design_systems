@@ -7,6 +7,9 @@
   that was another (`amountWas`). With none of the app's, another language hears its short weekday names and a band's
   range in ui_core's words. A docked date field in a language other than English prints that language's short date
   even where it is written as English's (Filipino), not the English month.
+- With no Expressive words of the app's (`ExpressiveLocalizations.delegate` or none), another language hears ui_core's
+  words for more of Expressive's own: a drag handle, a toast's Dismiss, Try again, a chat bubble's status and sender,
+  Remove, a step's and a page's place and a select-all box. An app's own words still win; English is unchanged.
 
 ## 5.2.0
 
