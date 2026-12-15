@@ -649,6 +649,31 @@ void main() {
       );
     });
 
+    testWidgets('the keyboard stays from number to number, changes once for '
+        'AM/PM, and is never told of a change', (tester) async {
+      await tester.pumpWidget(harness(const _TimeHost()));
+      final log = tester.testTextInput.log;
+      List<String> calls() => [for (final call in log) call.method];
+      await _tab(tester);
+      expect(calls(), contains('TextInput.setClient'));
+      expect(_inputType(tester), 'TextInputType.number');
+
+      log.clear();
+      await _tab(tester);
+      expect(_focusedOn(tester, 'Minute'), isTrue);
+      expect(calls().toSet(), {'TextInput.setEditingState', 'TextInput.show'});
+
+      log.clear();
+      await _tab(tester);
+      expect(_focusedOn(tester, 'AM/PM'), isTrue);
+      expect(_inputType(tester), 'TextInputType.text');
+      expect(calls().where((c) => c == 'TextInput.setClient'), hasLength(1));
+      // The web engine throws on it while a screen reader is on.
+      expect(calls(), isNot(contains('TextInput.updateConfig')));
+      expect(calls(), isNot(contains('TextInput.hide')));
+      expect(tester.testTextInput.isVisible, isTrue);
+    });
+
     testWidgets('12 o\'clock: 12 AM is midnight, the hour wraps 12 to 1', (
       tester,
     ) async {

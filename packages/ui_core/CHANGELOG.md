@@ -37,6 +37,8 @@
   buttons inside headings. Each was a bare heading: a screen reader didn't hear that it could be pressed or whether it
   was open, and its own press did nothing. Elsewhere they are one node, as before.
 - On the web, `RawCalendarDatePicker`'s days are a group named by the month. They were the page's banner.
+- On the web with a screen reader on, moving between the parts of a `RawDateField` or `RawTimeField` threw an uncaught
+  error each time.
 - `RawNumberField`: its step buttons show a hand, as a `RawButton` does, where no `mouseCursor` is given. One at its
   limit or turned off shows what is under it, as before.
 - `RawButton` with a `semanticLabel`: words its visible box draws that are that label again are read once also when they

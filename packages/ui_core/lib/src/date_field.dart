@@ -781,6 +781,8 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
   String _typed = '';
   bool _hovered = false;
   TextInputConnection? _connection;
+  // The keyboard [_connection] was opened with.
+  TextInputType? _keyboard;
 
   // A phone keyboard edits two invisible characters: fewer is a Backspace,
   // more is typing.
@@ -1126,16 +1128,20 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
     enableSuggestions: false,
   );
 
+  // Between two numbers the connection stays, so the keyboard does too. For
+  // another keyboard it is closed and opened again, which a phone shows as the
+  // one change: told of the new one instead (TextInputConnection.updateConfig),
+  // Flutter's web engine throws while a screen reader is on.
   void _openInput() {
     if (!enabled) return;
-    if (_connection?.attached ?? false) {
-      _connection!
-        ..updateConfig(_configuration)
-        ..setEditingState(_idle)
-        ..show();
-      return;
+    final configuration = _configuration;
+    final open = _connection?.attached ?? false;
+    if (!open || _keyboard != configuration.inputType) {
+      _closeInput();
+      _connection = TextInput.attach(this, configuration);
+      _keyboard = configuration.inputType;
     }
-    _connection = TextInput.attach(this, _configuration)
+    _connection!
       ..setEditingState(_idle)
       ..show();
   }
