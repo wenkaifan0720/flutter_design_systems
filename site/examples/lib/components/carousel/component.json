@@ -2,6 +2,7 @@
   "order": 63,
   "group": "Containers",
   "title": "Carousel",
+  "previewHeight": 320,
   "examples": {
     "browse-rooms": "Browse the rooms"
   }

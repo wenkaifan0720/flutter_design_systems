@@ -28,7 +28,7 @@ class _CompareBudgetsState extends State<CompareBudgets> {
             onChanged: (next) => setState(() => alternate = next),
           ),
           CivicPieChart(
-            size: 160,
+            size: 120,
             title: Text('Budget, ${alternate ? 'Plan B' : 'Plan A'}'),
             slices: [
               CivicPieSlice('Supplies', alternate ? 40 : 50),

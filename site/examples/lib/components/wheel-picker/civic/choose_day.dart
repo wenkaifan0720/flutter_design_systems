@@ -17,6 +17,7 @@ class _ChooseDayState extends State<ChooseDay> {
       spacing: 16,
       children: [
         CivicWheelPicker(
+          visibleItemCount: 3,
           labelText: 'Day',
           columns: (_) => [
             RawPickerColumn(

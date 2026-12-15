@@ -77,47 +77,50 @@ class _ReadConversationState extends State<ReadConversation> {
       senderOf: (m) => m.sender,
       timeOf: (m) => m.time,
     );
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 480),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, message) in _thread.indexed)
-            CarbonContextMenu(
-              key: ValueKey(message.id),
-              items: [
-                CarbonMenuItem(
-                  label: 'Copy',
-                  onPressed: () =>
-                      Clipboard.setData(ClipboardData(text: message.text)),
-                ),
-                CarbonMenuItem(label: 'Reply', onPressed: () {}),
-                if (message.status == RawChatStatus.failed)
+    return SingleChildScrollView(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, message) in _thread.indexed)
+              CarbonContextMenu(
+                key: ValueKey(message.id),
+                items: [
                   CarbonMenuItem(
-                    label: 'Try again',
-                    onPressed: () => _retry(message),
+                    label: 'Copy',
+                    onPressed: () =>
+                        Clipboard.setData(ClipboardData(text: message.text)),
                   ),
-                CarbonMenuItem(
-                  label: 'Delete',
-                  onPressed: () => _delete(message),
-                  isDestructiveAction: true,
+                  CarbonMenuItem(label: 'Reply', onPressed: () {}),
+                  if (message.status == RawChatStatus.failed)
+                    CarbonMenuItem(
+                      label: 'Try again',
+                      onPressed: () => _retry(message),
+                    ),
+                  CarbonMenuItem(
+                    label: 'Delete',
+                    onPressed: () => _delete(message),
+                    isDestructiveAction: true,
+                  ),
+                ],
+                child: CarbonMessageBubble(
+                  side: message.sender == null
+                      ? RawChatSide.outgoing
+                      : RawChatSide.incoming,
+                  text: message.text,
+                  position: positions[i],
+                  sender: message.sender,
+                  time: message.time,
+                  status: message.status,
+                  onRetry: message.status == RawChatStatus.failed
+                      ? () => _retry(message)
+                      : null,
                 ),
-              ],
-              child: CarbonMessageBubble(
-                side: message.sender == null
-                    ? RawChatSide.outgoing
-                    : RawChatSide.incoming,
-                text: message.text,
-                position: positions[i],
-                sender: message.sender,
-                time: message.time,
-                status: message.status,
-                onRetry: message.status == RawChatStatus.failed
-                    ? () => _retry(message)
-                    : null,
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -10,24 +10,26 @@ class _RetryFileListState extends State<RetryFileList> {
   bool failed = true;
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 380),
-    child: failed
-        ? FrostedStatusView.error(
-            title: Text('Files unavailable'),
-            message: Text('The connection was interrupted.'),
-            onRetry: () => setState(() => failed = false),
-          )
-        : Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('Planning notes'),
-              const SizedBox(height: 12),
-              FrostedButton(
-                onPressed: () => setState(() => failed = true),
-                child: Text('Reset example'),
-              ),
-            ],
-          ),
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 380),
+      child: failed
+          ? FrostedStatusView.error(
+              title: Text('Files unavailable'),
+              message: Text('The connection was interrupted.'),
+              onRetry: () => setState(() => failed = false),
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Planning notes'),
+                const SizedBox(height: 12),
+                FrostedButton(
+                  onPressed: () => setState(() => failed = true),
+                  child: Text('Reset example'),
+                ),
+              ],
+            ),
+    ),
   );
 }

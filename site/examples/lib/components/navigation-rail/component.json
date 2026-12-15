@@ -2,6 +2,7 @@
   "order": 42,
   "group": "Navigation",
   "title": "Navigation rail",
+  "previewHeight": 330,
   "examples": {
     "switch-destination": "Navigate along a rail"
   }

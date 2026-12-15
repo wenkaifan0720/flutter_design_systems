@@ -2,6 +2,7 @@
   "order": 99,
   "group": "Charts",
   "title": "Gauge",
+  "phonePreviewHeight": 290,
   "examples": {
     "check-storage": "Check storage use"
   }

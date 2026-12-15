@@ -5,7 +5,7 @@ class ResizePanes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 220,
+    height: 140,
     child: CivicSplitView(
       semanticLabel: 'Files and Notes',
       minFirst: 120,

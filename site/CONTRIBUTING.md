@@ -16,7 +16,7 @@ Keep the entire contribution in `site/examples/lib/components/<component>/`. The
    }
    ```
 
-   For a calendar or another tall control, add an optional positive `previewHeight` in logical pixels. The frame leaves space below its trigger and grows at double text size.
+   For a calendar or another tall control, add an optional positive `previewHeight` in logical pixels. The frame leaves space below its trigger and grows at double text size. A frame without one is 288 px tall in a 1440 px browser and 255 px on a phone; `phonePreviewHeight` sets a taller frame on a phone only. Set the heights to what the tallest look's example needs at rest. Where one look needs far more than the rest, make its example shorter instead, so the other looks don't get an empty frame.
 
 3. Add `content.md` with a `#` title and an introductory paragraph explaining when to use the component. Give each example a `##` heading that matches its manifest title exactly and explain what to try. End with `## Shared behaviour`. Describe the keyboard, focus, screen reader, RTL and text scaling behaviour readers can observe. Check shared claims against the examples.
 4. For each look ID in `site/looks.json`, add a subfolder named for that ID. Check the published look’s public widget API. A present component gets an `api.json` and one Dart file per example. For `save-draft`, the path is `<look>/save_draft.dart` and the file exports a widget with a const zero-argument constructor, `SaveDraft`. The site displays and copies the exact file it compiles.
@@ -40,7 +40,7 @@ Keep the entire contribution in `site/examples/lib/components/<component>/`. The
 
 ## Write the example
 
-Use ordinary Flutter code and the look’s public package import. Keep each file short enough to read as a single example. Show an action with an observable result. Let the look supply its own components, vocabulary, styling and interaction. The preview host already supplies the theme, fonts, direction, text scale and navigator. The generator adds a runnable main function with the look’s own app widget to the copyable example.
+Use ordinary Flutter code and the look’s public package import. Keep each file short enough to read as a single example. Size the example to its content: put it in a `SingleChildScrollView` with a `Column` of `MainAxisSize.min`, so it is as tall as what it shows and scrolls at a large text size. Only a part that is laid out to its window (an app shell, a navigation drawer) fills the frame. Show an action with an observable result. Let the look supply its own components, vocabulary, styling and interaction. The preview host already supplies the theme, fonts, direction, text scale and navigator. The generator adds a runnable main function with the look’s own app widget to the copyable example.
 
 Use public constructors, use the look’s own modal helper where it has one, and keep example state local. Avoid private imports, shared adapters, hand-drawn substitutes and low-level accessibility wrappers that conceal a package defect. Describe the controls and keyboard actions readers can use. Report package defects separately with the version and steps to reproduce.
 
@@ -57,5 +57,6 @@ Open `http://127.0.0.1:8000/docs/<component>/`. The build resolves dependencies,
 
 - Run `dart format site/examples/lib/components/<component>` and `dart analyze --fatal-infos site` after generation. Commit the component folder. Route tables and build output are generated locally.
 - Switch through every look on the page. Try the action in Preview, open Code, and check that Copy code matches the entire example. Open preview should show the same example at native size.
+- Check that every example fits its frame, in every look, at both widths: `node site/tool/preview_fit_test.mjs` against the served build (its header says how to install the browser it drives). It names each look, page and width whose example is taller than its frame. CI runs it at one width per page whenever `site/` changes.
 - Check Desktop at 1440px and 1024px browser widths and Phone at its fixed 390px width. Both previews render at native size. Try day and night, LTR and RTL, and 100% and 200% text. Check long labels, focus indicators and overlays at the narrow size.
 - Operate each present example with the keyboard. Check traversal, activation or selection and, for overlays, dismissal and return of focus. Check with a screen reader that names, roles, values and state changes describe what happened: turn on Screen reader mode in the header (`?a11y=1`), which builds every preview's accessibility tree up front, as Flutter's own "Enable accessibility" button does for one preview. A browser accessibility tree also helps localize a missing role or name.

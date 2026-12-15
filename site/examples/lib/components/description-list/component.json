@@ -2,6 +2,7 @@
   "order": 76,
   "group": "Containers",
   "title": "Description list",
+  "phonePreviewHeight": 260,
   "examples": {
     "inspect-booking": "Inspect a booking"
   }

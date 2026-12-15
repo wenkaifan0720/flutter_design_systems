@@ -19,7 +19,7 @@ class _SwitchDestinationState extends State<SwitchDestination> {
   // window's width; here it is held to the bar.
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 280,
+    height: 168,
     child: CyberdeckScaffold(
       modeForWidth: (_) => RawNavigationMode.bar,
       destinations: destinations,

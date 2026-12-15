@@ -5,7 +5,8 @@ name: ci
 # tests every member. Each package runs as its own job, in parallel; so does each tool under tool/. The skill's samples
 # (tool/skill_evals/samples, job ui_core_design_system) run whenever ui_core or ui_core_test does, and when the skill or
 # its samples change; the layout review runs whenever any package changes. Every week, and whenever ui_core changes,
-# the Raw-name canary runs on Flutter's beta and master.
+# the Raw-name canary runs on Flutter's beta and master. When site/ changes (and by hand, and every week) the
+# documentation site is built and every component example is checked against its preview frame.
 on:
   push:
     branches: [main]
@@ -37,6 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       packages: ${{ steps.pick.outputs.packages }}
+      site: ${{ steps.pick.outputs.site }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,6 +76,13 @@ jobs:
               fi ;;
             *) changed="" ;;
           esac
+          # The documentation site's preview check: when the site or this workflow changes, by hand, and weekly.
+          case "$EVENT" in
+            pull_request|push)
+              if echo "$changed" | grep -qE '^(site/|\.github/workflows/ci\.yaml$)'; then site=true; else site=false; fi ;;
+            *) site=true ;;
+          esac
+          echo "site=$site" >> "$GITHUB_OUTPUT"
           if [ "$EVENT" = "schedule" ]; then
             pick=""
           elif [ "$EVENT" = "pull_request" ] || [ "$EVENT" = "push" ]; then
@@ -225,6 +234,34 @@ jobs:
         run: flutter pub get
       - name: dart format
         run: dart format --output=none --set-exit-if-changed packages tool
+
+  previews:
+    # Every component example on the documentation site fits its preview frame (site/tool/preview_fit_test.mjs): an
+    # example taller than its frame is cut at the foot. Each page is checked at one width, the one whose frame is the
+    # shorter; both widths are checked by hand before the site is deployed.
+    name: Docs previews fit their frames
+    needs: changes
+    if: needs.changes.outputs.site == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.0
+          channel: stable
+          cache: true
+      - name: Build the site
+        run: bash site/tool/build.sh
+      - name: Install the browser
+        run: |
+          npm --prefix site/tool install --no-audit --no-fund
+          npx --prefix site/tool playwright-core install --with-deps chromium-headless-shell
+      - name: Every example fits its frame
+        run: |
+          python3 site/tool/serve.py --port 8000 &
+          until curl -sf http://127.0.0.1:8000/docs/ > /dev/null; do sleep 1; done
+          node site/tool/preview_fit_test.mjs --widths one
 
   words:
     # Names from the repository's private working history stay out of what the core packages publish and the root

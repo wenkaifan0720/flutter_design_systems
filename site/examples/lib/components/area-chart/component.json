@@ -2,6 +2,7 @@
   "order": 95,
   "group": "Charts",
   "title": "Area chart",
+  "previewHeight": 470,
   "examples": {
     "track-spending": "Track cumulative spending"
   }

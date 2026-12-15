@@ -25,7 +25,7 @@ class _ResizeCoverState extends State<ResizeCover> {
           onChanged: (next) => setState(() => wide = next),
         ),
         SizedBox(
-          width: 200,
+          width: 150,
           child: CivicImage(
             image: null,
             description: 'Route guide cover',

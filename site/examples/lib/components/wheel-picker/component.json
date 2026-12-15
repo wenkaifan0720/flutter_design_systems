@@ -2,6 +2,7 @@
   "order": 35,
   "group": "Inputs",
   "title": "Wheel picker",
+  "previewHeight": 300,
   "examples": {
     "choose-day": "Choose a day with a wheel"
   }

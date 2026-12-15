@@ -2,6 +2,7 @@
   "order": 93,
   "group": "Charts",
   "title": "Line chart",
+  "previewHeight": 420,
   "examples": {
     "compare-balances": "Compare daily balances"
   }

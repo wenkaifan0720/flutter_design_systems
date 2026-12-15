@@ -2,6 +2,7 @@
   "order": 21,
   "group": "Inputs",
   "title": "Checkbox group",
+  "previewHeight": 390,
   "examples": {
     "choose-alerts": "Choose alerts"
   }

@@ -24,6 +24,7 @@ class _CompareBudgetsState extends State<CompareBudgets> {
           Text('$period · budget by category'),
           const SizedBox(height: 12),
           ExpressivePieChart(
+            aspectRatio: 1.6,
             points: [
               ExpressiveChartPoint('Supplies', amounts[0]),
               ExpressiveChartPoint('Travel', amounts[1]),

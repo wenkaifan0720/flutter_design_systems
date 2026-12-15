@@ -2,6 +2,7 @@
   "order": 64,
   "group": "Containers",
   "title": "Reorderable list",
+  "phonePreviewHeight": 300,
   "examples": {
     "order-stops": "Order the stops"
   }

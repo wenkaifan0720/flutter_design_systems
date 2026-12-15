@@ -15,7 +15,11 @@ class _CheckCapacityState extends State<CheckCapacity> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ApplianceMeter(value: people / 8, label: Text('Room capacity')),
+        ApplianceMeter(
+          value: people / 8,
+          label: Text('Room capacity'),
+          width: 120,
+        ),
         const SizedBox(height: 12),
         Text('Using $people of 8 places'),
         const SizedBox(height: 12),

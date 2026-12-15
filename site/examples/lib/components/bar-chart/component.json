@@ -2,6 +2,8 @@
   "order": 94,
   "group": "Charts",
   "title": "Bar chart",
+  "previewHeight": 400,
+  "phonePreviewHeight": 420,
   "examples": {
     "compare-quarters": "Compare monthly orders"
   }

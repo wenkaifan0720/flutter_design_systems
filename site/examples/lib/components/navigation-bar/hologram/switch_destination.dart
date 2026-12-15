@@ -17,7 +17,7 @@ class _SwitchDestinationState extends State<SwitchDestination> {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 280,
+    height: 168,
     child: Column(
       children: [
         Expanded(

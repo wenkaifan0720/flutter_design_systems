@@ -28,7 +28,7 @@ class _BrowseRoomsState extends State<BrowseRooms> {
         CivicCarousel(
           controller: pages,
           semanticLabel: 'Rooms',
-          height: 140,
+          height: 96,
           itemCount: rooms.length,
           itemBuilder: (context, index) => ColoredBox(
             color: context.civicTheme.surface,

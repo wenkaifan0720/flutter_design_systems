@@ -2,6 +2,7 @@
   "order": 96,
   "group": "Charts",
   "title": "Scatter chart",
+  "previewHeight": 330,
   "examples": {
     "compare-pets": "Compare pets' age and weight"
   }

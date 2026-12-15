@@ -2,6 +2,7 @@
   "order": 37,
   "group": "Inputs",
   "title": "Dial picker",
+  "phonePreviewHeight": 270,
   "examples": {
     "set-temperature": "Set the thermostat"
   }

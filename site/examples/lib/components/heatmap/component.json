@@ -2,6 +2,7 @@
   "order": 98,
   "group": "Charts",
   "title": "Heatmap",
+  "previewHeight": 550,
   "examples": {
     "read-activity": "Read a week of activity"
   }

@@ -2,6 +2,7 @@
   "order": 91,
   "group": "Feedback",
   "title": "Status view",
+  "previewHeight": 320,
   "examples": {
     "retry-file-list": "Retry a file list"
   }

@@ -27,30 +27,33 @@ class ReadWeeklyFigures extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 720),
-    child: LayoutBuilder(
-      // A row of tiles on one baseline where they fit, else one under another.
-      builder: (context, box) => box.maxWidth < 520
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, tile) in _tiles.indexed) ...[
-                  if (i > 0) const SizedBox(height: 12),
-                  tile,
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 720),
+      child: LayoutBuilder(
+        // A row of tiles on one baseline where they fit, else one under another.
+        builder: (context, box) => box.maxWidth < 520
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, tile) in _tiles.indexed) ...[
+                    if (i > 0) const SizedBox(height: 12),
+                    tile,
+                  ],
                 ],
-              ],
-            )
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                for (final (i, tile) in _tiles.indexed) ...[
-                  if (i > 0) const SizedBox(width: 12),
-                  Expanded(child: tile),
+              )
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  for (final (i, tile) in _tiles.indexed) ...[
+                    if (i > 0) const SizedBox(width: 12),
+                    Expanded(child: tile),
+                  ],
                 ],
-              ],
-            ),
+              ),
+      ),
     ),
   );
 }

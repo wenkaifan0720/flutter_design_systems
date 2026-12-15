@@ -28,7 +28,7 @@ class _CompareQuartersState extends State<CompareQuarters> {
             onChanged: (next) => setState(() => alternate = next),
           ),
           CivicBarChart(
-            height: 180,
+            height: 140,
             title: Text('Orders, ${alternate ? 'second' : 'first'} quarter'),
             labelHeader: 'Month',
             labels: alternate

@@ -14,7 +14,7 @@ class _ReviewOrderState extends State<ReviewOrder> {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 520),
     child: SizedBox(
-      height: 220,
+      height: 168,
       child: Stepper(
         type: StepperType.horizontal,
         currentStep: step,

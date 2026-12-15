@@ -16,7 +16,7 @@ class _BrowseStopsState extends State<BrowseStops> {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 220,
+    height: 150,
     child: CivicScrollArea(
       controller: stops,
       focusable: true,

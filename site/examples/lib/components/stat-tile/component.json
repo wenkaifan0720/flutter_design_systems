@@ -2,6 +2,7 @@
   "order": 101,
   "group": "Charts",
   "title": "Stat tile",
+  "phonePreviewHeight": 540,
   "examples": {
     "read-weekly-figures": "Read the week's figures"
   }
