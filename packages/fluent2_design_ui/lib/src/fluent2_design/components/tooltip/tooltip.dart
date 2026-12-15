@@ -10,6 +10,7 @@ import '../../parts/corners.dart';
 import '../../styled.dart';
 import '../../theme.dart';
 import '../button/button.dart' show Fluent2IconButton;
+import '../nav_pane.dart' show Fluent2NavigationDrawerItem;
 import 'arrow_placement.dart';
 
 /// A tooltip's space round its text: Fluent's padding (4 11 6 11) inside
@@ -261,6 +262,7 @@ class Fluent2Tooltip extends StatelessWidget {
   // Whether [message] only repeats the name [child] gives itself.
   bool get _repeatsName => switch (child) {
     Fluent2IconButton(:final semanticLabel) => semanticLabel == message,
+    Fluent2NavigationDrawerItem(:final label) => label == message,
     _ => false,
   };
 

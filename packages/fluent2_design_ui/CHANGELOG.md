@@ -17,6 +17,7 @@
 - Right to left, a calendar or a list wider than its field opens whole in the window. At 200% text in a narrow window
   an Arabic date field's calendar ran off the right edge.
 - A message bar's error mark says ui_core's word for it in another language ("Fehler").
+- `Fluent2NavigationRail`: a screen reader says a destination's name once, not again as its tooltip.
 
 ## 5.2.0
 

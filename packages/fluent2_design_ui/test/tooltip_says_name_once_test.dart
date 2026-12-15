@@ -62,6 +62,28 @@ void main() {
     }
   });
 
+  testWidgets('a navigation rail\'s destination is heard once', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      Fluent2App(
+        home: Fluent2NavigationRail(
+          items: const [
+            Fluent2NavItem(Fluent2Icon(Fluent2Icons.arrowLeft), 'Home'),
+          ],
+          selectedIndex: 0,
+          onDestinationSelected: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final home = tester
+        .getSemantics(find.byType(Fluent2NavigationDrawerItem))
+        .getSemanticsData();
+    expect(home.label, 'Home');
+    expect(home.tooltip, isEmpty);
+    handle.dispose();
+  });
+
   testWidgets('a tooltip that adds words keeps them', (tester) async {
     final handle = tester.ensureSemantics();
     try {
