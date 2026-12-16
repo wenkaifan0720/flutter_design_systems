@@ -1,0 +1,8 @@
+{
+  "widget": "StreamlineSpinner",
+  "parameters": {
+    "size": "The ring's width and height.",
+    "semanticLabel": "What is under way, for a screen reader."
+  },
+  "keyboardNote": "Small lamps round a chrome ring light in turn, so the light chases round; with Reduce Motion the lamps at the top stand lit."
+}

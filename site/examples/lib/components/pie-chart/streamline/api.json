@@ -1,0 +1,13 @@
+{
+  "widget": "StreamlineDonutChart",
+  "parameters": {
+    "slices": "The slices, the first from twelve o'clock.",
+    "semanticLabel": "What a screen reader calls the chart.",
+    "center": "What stands in the middle while no slice is picked: a total.",
+    "size": "The dial's diameter.",
+    "formatValue": "Writes a value.",
+    "semanticSummary": "A sentence on what the data shows, for a screen reader; one from the data when null.",
+    "onActiveSliceChanged": "Called with the picked slice's index, or null."
+  },
+  "keyboardNote": "Picking a slice lights the lamp behind it and prints its share in the middle. The arrow keys move the pick."
+}

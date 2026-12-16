@@ -7,6 +7,7 @@ String presetSample(String id, Json look, String style, String palette) {
   if (id == 'pixel_art') return pixelArtSample(look, style, palette);
   if (id == 'hologram') return hologramSample(look, style, palette);
   if (id == 'polariscope') return polariscopeSample(look, style, palette);
+  if (id == 'streamline') return streamlineSample(look, style, palette);
   final theme = look['theme'] as String;
   final app = theme.replaceAll('ThemeData', 'App');
   final package = look['package'] as String;
@@ -264,6 +265,38 @@ PolariscopeThemeData themeFor(Brightness brightness) =>
 
 void main() => runApp(
   PolariscopeApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+// Streamline: a style is an effects level; a site palette is a palette entry
+// of the study's palettes.dart.
+String streamlineSample(Json look, String style, String palette) {
+  final first = ((look['paletteOptions'] as List).first as Map)['id'];
+  final named = palette != 'preset' && palette != first;
+  final effects = switch (style) {
+    'vivid' => 'effects: StreamlineEffects.vivid',
+    'quiet' => 'effects: StreamlineEffects.quiet',
+    'plain' => 'effects: StreamlineEffects.plain',
+    _ => '',
+  };
+  final theme = named
+      ? "palettes.streamlinePalettes\n      .firstWhere((p) => p.id == '$palette')\n      .theme(brightness${effects.isEmpty ? '' : ', $effects'})"
+      : 'brightness == Brightness.dark\n    ? StreamlineThemeData.night($effects)\n    : StreamlineThemeData.day($effects)';
+  final imports = [
+    "import 'package:streamline_ui/streamline_ui.dart';",
+    if (named) "import 'palettes.dart' as palettes;",
+  ].join('\n');
+  return '''$imports
+
+StreamlineThemeData themeFor(Brightness brightness) =>
+    $theme;
+
+void main() => runApp(
+  StreamlineApp(
     theme: themeFor(Brightness.light),
     darkTheme: themeFor(Brightness.dark),
     home: const Center(child: Text('Hello')),

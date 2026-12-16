@@ -2275,6 +2275,109 @@
       "blueprint": "sketch_presets.dart#blueprintStyle"
     }
   },
+  "streamline": {
+    "name": "Streamline",
+    "package": "streamline_ui",
+    "swatch": "#ae2529",
+    "fontLoader": "streamlineLoadFonts",
+    "theme": "StreamlineThemeData",
+    "sheetOnBar": true,
+    "version": "0.1.0",
+    "styles": {
+      "default": "Default",
+      "vivid": "Vivid",
+      "quiet": "Quiet",
+      "plain": "Plain"
+    },
+    "paletteOptions": [
+      {
+        "id": "streamline",
+        "name": "Streamline",
+        "day": [
+          "#ae2529",
+          "#f5eedd",
+          "#eae0c8"
+        ],
+        "night": [
+          "#f07a12",
+          "#222b47",
+          "#19203a"
+        ]
+      },
+      {
+        "id": "pullman",
+        "name": "Pullman",
+        "day": [
+          "#2f6b4f",
+          "#f1f3e8",
+          "#dce3d2"
+        ],
+        "night": [
+          "#e2b04c",
+          "#1b2e27",
+          "#13221d"
+        ]
+      },
+      {
+        "id": "diner",
+        "name": "Diner",
+        "day": [
+          "#1d6f70",
+          "#eef5f1",
+          "#d4e6e1"
+        ],
+        "night": [
+          "#f2c14e",
+          "#173238",
+          "#10262b"
+        ]
+      },
+      {
+        "id": "bakelite",
+        "name": "Bakelite",
+        "day": [
+          "#7a3b1e",
+          "#f6eedf",
+          "#e8d9bf"
+        ],
+        "night": [
+          "#e39a3b",
+          "#2e2318",
+          "#221911"
+        ]
+      },
+      {
+        "id": "coral",
+        "name": "Coral",
+        "day": [
+          "#a23a27",
+          "#faf0ea",
+          "#efdcd2"
+        ],
+        "night": [
+          "#f08c6c",
+          "#33232b",
+          "#271a20"
+        ]
+      },
+      {
+        "id": "zephyr",
+        "name": "Zephyr",
+        "day": [
+          "#1f4e8c",
+          "#f0f3f6",
+          "#dce3ea"
+        ],
+        "night": [
+          "#86b4ee",
+          "#1a2438",
+          "#121a2a"
+        ]
+      }
+    ],
+    "parts": {},
+    "recipeSources": {}
+  },
   "studio": {
     "name": "Studio",
     "package": "studio_ui",

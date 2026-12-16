@@ -1,0 +1,10 @@
+{
+  "widget": "StreamlineStatusView",
+  "parameters": {
+    "title": "What is missing, in a few words.",
+    "message": "How to fill it.",
+    "icon": "An icon behind the porthole's glass.",
+    "actions": "Keys under the message.",
+    "compact": "A smaller porthole and heading, for a card or a list."
+  }
+}

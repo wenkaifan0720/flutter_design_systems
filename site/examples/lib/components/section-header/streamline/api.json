@@ -1,0 +1,7 @@
+{
+  "widget": "StreamlineSectionHeader",
+  "parameters": {
+    "title": "The section's name, engraved in small capitals (a screen reader hears it as written).",
+    "trailing": "An action at its end, such as a `StreamlineLink`."
+  }
+}

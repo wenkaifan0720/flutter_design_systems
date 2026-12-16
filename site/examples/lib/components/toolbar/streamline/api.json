@@ -1,0 +1,11 @@
+{
+  "widget": "StreamlineToolbar",
+  "parameters": {
+    "children": "The bar's keys and groups, in reading order.",
+    "semanticLabel": "Names the toolbar for assistive technology.",
+    "direction": "Along a row, or down a column.",
+    "overflowBuilder": "Builds a more key for the keys that do not fit; null: the row scrolls instead.",
+    "framed": "Whether the keys sit on an enamel plate."
+  },
+  "keyboardNote": "Bold, Italic and Underline are a toggle group: piano keys that latch down while on. Arrows move between the bar's keys."
+}

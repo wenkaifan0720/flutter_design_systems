@@ -1,0 +1,9 @@
+{
+  "widget": "StreamlineAvatar",
+  "parameters": {
+    "initials": "One or two letters (or a count such as `+12`), enamelled on a cream plate; the plate grows with larger text, up to 1.6 times.",
+    "child": "A portrait, usually an Image, behind a round glass porthole in the chrome ring, in place of the initials.",
+    "size": "Its diameter.",
+    "semanticLabel": "Who it is, for a screen reader."
+  }
+}

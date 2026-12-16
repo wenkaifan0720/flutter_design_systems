@@ -1,0 +1,9 @@
+{
+  "widget": "StreamlineSparkline",
+  "parameters": {
+    "values": "The values, in order; null where one is missing.",
+    "semanticLabel": "What a screen reader says for it.",
+    "width": "Its width.",
+    "height": "Its height."
+  }
+}

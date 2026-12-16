@@ -1,0 +1,11 @@
+{
+  "widget": "StreamlineCheckbox",
+  "parameters": {
+    "value": "Whether it is checked; null is mixed, with `tristate`.",
+    "onChanged": "Receives the next value; null turns it off.",
+    "label": "Words beside the box, one target with it.",
+    "semanticLabel": "Names the box for a screen reader when it has no label.",
+    "tristate": "Whether it cycles through mixed.",
+    "isError": "Whether the choice is in error: an error mark stands after the label."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "widget": "showStreamlineCommandPalette",
+  "parameters": {
+    "context": "A context under the app's navigator.",
+    "commands": "The commands: each a `StreamlineCommand` with a label and `onPressed`, an optional group, keywords and shortcut.",
+    "hintText": "The field's hint."
+  },
+  "keyboardNote": "Typing filters the commands, arrows move through them, and Enter runs one after the palette closes."
+}

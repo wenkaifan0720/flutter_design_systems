@@ -1,0 +1,9 @@
+{
+  "widget": "StreamlinePageDots",
+  "parameters": {
+    "pageCount": "How many pages: one jewel lamp each.",
+    "page": "The current page, from 0: its lamp is lit.",
+    "onPageChanged": "Called with the page a lamp goes to; null leaves the lamps to show the page alone.",
+    "pageLabel": "What a screen reader calls a page's lamp ('Slide 2 of 5' by default)."
+  }
+}

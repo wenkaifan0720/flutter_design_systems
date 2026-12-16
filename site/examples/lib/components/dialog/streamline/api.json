@@ -1,0 +1,11 @@
+{
+  "widget": "showStreamlineDialog",
+  "parameters": {
+    "context": "A context under the app's navigator.",
+    "builder": "Builds the dialog: usually a `StreamlineDialog` with a title, content and actions.",
+    "barrierDismissible": "Whether a tap outside closes it; null: yes, unless `isAlert`.",
+    "isAlert": "Whether it is an alert a person must answer.",
+    "semanticLabel": "Names the dialog for a screen reader."
+  },
+  "keyboardNote": "The dialog stands on an enamel plate in a chrome frame; Escape closes it and focus returns to the key that opened it."
+}

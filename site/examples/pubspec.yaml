@@ -36,6 +36,7 @@ dependencies:
   neumorphism_ui: ^5.2.0
   retro_desktop_ui: ^5.2.0
   sketch_ui: ^5.2.0
+  streamline_ui: ^0.1.0
   studio_ui: ^5.2.0
   terminal_ui: ^5.2.0
   carbon_ui: ^5.2.0
@@ -83,6 +84,8 @@ dependencies:
     path: ../study/retro_desktop_ui
   stint_sketch:
     path: ../study/sketch_ui
+  stint_streamline:
+    path: ../study/streamline_ui
   stint_studio:
     path: ../study/studio_ui
   stint_terminal:

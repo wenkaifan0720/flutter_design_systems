@@ -28,10 +28,11 @@ works under a `MaterialApp`, a `CupertinoApp` or a `WidgetsApp`, at phone and de
 | [`polariscope_ui`](packages/polariscope_ui) | Flutter controls moulded in clear plastic and seen between polarisers: stress shows as interference colours under each press, by night on a dark field, by day on a light one. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/) · [pub.dev](https://pub.dev/packages/polariscope_ui) |
 | [`retro_desktop_ui`](packages/retro_desktop_ui) | Retro Desktop for Flutter: the pixel-era desktop of square windows, one-pixel bevels and striped title bars, in two appearances, by day and night, in your colours. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop/) · [pub.dev](https://pub.dev/packages/retro_desktop_ui) |
 | [`sketch_ui`](packages/sketch_ui) | Flutter controls drawn in pencil on calm paper: every line, circle and icon by hand, hand-lettered labels, a default blue ink, and your own colours in a few lines. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/) · [pub.dev](https://pub.dev/packages/sketch_ui) |
+| [`streamline_ui`](packages/streamline_ui) | Flutter controls in 1930s-50s streamline chrome: polished bezels, enamel panels and cast catalin keys that travel when pressed, by day and by a Space-age night. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline/) · [pub.dev](https://pub.dev/packages/streamline_ui) |
 | [`studio_ui`](packages/studio_ui) | Flutter controls for audio and media apps, with brushed studio panels, dimmable readouts, faders, transport keys, and coordinated light and dark themes. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/) · [pub.dev](https://pub.dev/packages/studio_ui) |
 | [`terminal_ui`](packages/terminal_ui) | Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action. [Docs](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/) · [pub.dev](https://pub.dev/packages/terminal_ui) |
 
-Twenty-three looks are built on `ui_core`. The [demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/) shows each one's components side by side, with the Dart code
+Twenty-four looks are built on `ui_core`. The [demo site](https://wenkaifan0720.github.io/flutter_design_systems/docs/) shows each one's components side by side, with the Dart code
 behind them, and runs [Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/), a team planner, in every look.
 
 Material Expressive and Fluent 2 are independent Flutter implementations, not affiliated with or endorsed by Google or
@@ -48,7 +49,7 @@ Most apps add a look, which brings `ui_core` with it. To build a design system o
 
 ```yaml
 dependencies:
-  ui_core: ^3.5.0
+  ui_core: ^3.7.0
 ```
 
 `ui_core`'s README shows a button of your own, the behaviours, and who disposes what. The

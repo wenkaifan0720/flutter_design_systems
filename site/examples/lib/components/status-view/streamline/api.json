@@ -1,0 +1,11 @@
+{
+  "widget": "StreamlineStatusView",
+  "parameters": {
+    "tone": "The icon's ink and the icon itself: info, success, warning or danger.",
+    "title": "What happened, in a few words.",
+    "message": "What to do about it.",
+    "actions": "Keys under the message.",
+    "icon": "An icon behind the porthole's glass; null: the tone's own.",
+    "compact": "A smaller porthole and heading, for a card or a list."
+  }
+}

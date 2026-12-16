@@ -1,0 +1,12 @@
+{
+  "widget": "StreamlineCalendar",
+  "parameters": {
+    "firstDate": "The first day it offers.",
+    "lastDate": "The last day it offers.",
+    "onDateChanged": "Called with the day chosen; null disables the calendar.",
+    "selectedDate": "The chosen day, a key latched into its seat.",
+    "currentDate": "Today, with a lamp under its number; the clock's day when null.",
+    "selectableDayPredicate": "Whether a day can be chosen.",
+    "autofocus": "Whether it takes focus when it appears."
+  }
+}

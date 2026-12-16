@@ -1,0 +1,16 @@
+{
+  "widget": "StreamlineAreaChart",
+  "parameters": {
+    "series": "The series.",
+    "semanticLabel": "What a screen reader calls the chart.",
+    "xAxis": "What the x values are.",
+    "categories": "Names for whole x values (days, months).",
+    "formatX": "Writes an x value.",
+    "formatY": "Writes a y value.",
+    "height": "The card's height.",
+    "semanticSummary": "A sentence on what the data shows, for a screen reader; one from the data when null.",
+    "onActivePointChanged": "Called with the picked point, or null.",
+    "emptyLabel": "The words on an empty card; the reader's words for \"No results\" when null."
+  },
+  "keyboardNote": "A needle stands at the picked value, as on the line chart, and the markers it crosses light up. The arrow keys move it."
+}

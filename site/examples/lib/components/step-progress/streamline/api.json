@@ -1,0 +1,8 @@
+{
+  "widget": "StreamlineStepProgress",
+  "parameters": {
+    "steps": "The steps' names, in order.",
+    "current": "The step under way, from 0; the length of `steps` when all are done."
+  },
+  "keyboardNote": "The slot lights up to the current step; the studs of the steps done are held down with a check engraved on them."
+}

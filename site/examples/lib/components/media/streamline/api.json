@@ -1,0 +1,11 @@
+{
+  "widget": "StreamlineMedia",
+  "parameters": {
+    "child": "The picture, usually an `Image` with `fit: BoxFit.cover`.",
+    "aspectRatio": "Width over height; the child's own when null.",
+    "caption": "Words under the frame.",
+    "placeholderIcon": "Shown while there is no `child`.",
+    "semanticLabel": "What the picture shows, for a screen reader.",
+    "porthole": "Whether the picture sits in a round porthole bezel rather than a rounded frame."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "widget": "StreamlineAvatarGroup",
+  "parameters": {
+    "children": "The avatars.",
+    "max": "How many show before a \"+n\" plate; all when null.",
+    "size": "Each avatar's diameter.",
+    "overlap": "How far each avatar lies over the next.",
+    "semanticLabel": "What a screen reader hears for the group (\"4 people\")."
+  }
+}

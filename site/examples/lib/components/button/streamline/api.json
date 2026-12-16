@@ -1,0 +1,12 @@
+{
+  "widget": "StreamlineButton",
+  "parameters": {
+    "onPressed": "Called when the key is pressed; null turns it off.",
+    "child": "The legend: usually a `Text`.",
+    "icon": "A glyph before the legend: usually a `StreamlineIcon`.",
+    "onLongPress": "Called when the key is held.",
+    "isDestructiveAction": "Whether the action destroys something: the key's legend in the stop red.",
+    "small": "The compact size, for rows and bars."
+  },
+  "keyboardNote": "`StreamlineButton.primary` is a catalin key in the accent; `.chrome` a mirror chrome key; `.text` a flush plate. A press travels the key into its bezel."
+}

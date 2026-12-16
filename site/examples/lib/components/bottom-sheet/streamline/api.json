@@ -1,0 +1,13 @@
+{
+  "widget": "showStreamlineBottomSheet",
+  "parameters": {
+    "context": "A context under the app's navigator.",
+    "builder": "Builds the sheet's content.",
+    "title": "The sheet's heading, with a close key beside it.",
+    "footer": "Keys at the foot of the sheet.",
+    "snapSizes": "Heights the sheet rests at, as fractions of the screen.",
+    "barrierDismissible": "Whether a tap outside closes it.",
+    "maxWidth": "The widest the sheet grows on a large screen."
+  },
+  "keyboardNote": "The sheet slides up on an enamel plate; drag the grip, press Escape or the close key to put it away."
+}

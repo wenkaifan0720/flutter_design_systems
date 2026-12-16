@@ -3,6 +3,11 @@
   "group": "Feedback",
   "title": "Status view",
   "previewHeight": 320,
+  "lookPreviewHeights": {
+    "streamline": {
+      "previewHeight": 340
+    }
+  },
   "examples": {
     "retry-file-list": "Retry a file list"
   }

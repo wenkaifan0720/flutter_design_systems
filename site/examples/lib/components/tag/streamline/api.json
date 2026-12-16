@@ -1,0 +1,9 @@
+{
+  "widget": "StreamlineTag",
+  "parameters": {
+    "label": "The words printed on the lozenge.",
+    "tone": "A pilot lamp in the tone's glass before the words: neutral shows none.",
+    "icon": "An icon before the words, in the tone's ink, in place of the lamp.",
+    "onDeleted": "Shows a close key; called when it is pressed."
+  }
+}

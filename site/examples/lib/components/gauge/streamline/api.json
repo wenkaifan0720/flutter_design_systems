@@ -1,0 +1,16 @@
+{
+  "widget": "StreamlineGauge",
+  "parameters": {
+    "value": "The reading.",
+    "min": "The scale's least value.",
+    "max": "The scale's greatest value.",
+    "low": "Under this the reading is low.",
+    "high": "Over this the reading is high.",
+    "optimum": "The best reading; the middle when null.",
+    "label": "What it measures, under the reading.",
+    "size": "Its diameter. The reading is set inside the scale's ticks, smaller as the gauge is: from about 150 it is larger than the text round it.",
+    "semanticLabel": "What a screen reader calls it.",
+    "semanticValue": "What a screen reader says for the reading.",
+    "valueFormat": "How the reading is written; null: as a whole percentage of the scale, as a screen reader says it."
+  }
+}

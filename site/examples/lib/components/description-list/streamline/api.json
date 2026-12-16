@@ -1,0 +1,9 @@
+{
+  "widget": "StreamlineDescriptionList",
+  "parameters": {
+    "items": "The terms and their details.",
+    "stacked": "Whether each detail goes under its term; by the width when null (under it below 360 wide or at large text).",
+    "termFlex": "The terms' share of the width, side by side.",
+    "detailsFlex": "The details' share of the width, side by side."
+  }
+}

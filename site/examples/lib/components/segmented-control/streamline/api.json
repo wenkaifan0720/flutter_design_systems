@@ -1,0 +1,11 @@
+{
+  "widget": "StreamlineSegmented",
+  "parameters": {
+    "options": "The choices: each a `StreamlineToggleOption` with a value and a label.",
+    "value": "The chosen value.",
+    "onChanged": "Receives the chosen value; null turns it off.",
+    "expanded": "Whether the segments share the whole width.",
+    "semanticLabel": "Names the group for a screen reader."
+  },
+  "keyboardNote": "Piano keys in one bank: the chosen key latches down and the one before it springs back."
+}

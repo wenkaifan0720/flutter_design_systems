@@ -1,0 +1,14 @@
+{
+  "widget": "StreamlineTimePicker",
+  "parameters": {
+    "value": "The chosen time.",
+    "onChanged": "Called with the time chosen; null turns it off.",
+    "label": "The words above the window.",
+    "hintText": "Shown while no time is chosen.",
+    "helperText": "Help below the window.",
+    "errorText": "An error below the window, in place of `helperText`.",
+    "minuteStep": "The minutes between two rows of the minutes' drum; it divides 60.",
+    "alwaysUse24HourFormat": "Whether it keeps a 24-hour clock; the system's choice when null.",
+    "focusNode": "The focus node."
+  }
+}

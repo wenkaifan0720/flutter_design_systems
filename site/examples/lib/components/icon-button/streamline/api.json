@@ -1,0 +1,11 @@
+{
+  "widget": "StreamlineIconButton",
+  "parameters": {
+    "icon": "The glyph: usually a `StreamlineIcon`.",
+    "semanticLabel": "What the key does, for a screen reader.",
+    "onPressed": "Called when the key is pressed; null turns it off.",
+    "primary": "Whether it is a catalin key in the accent.",
+    "flat": "Whether it shows no key at rest, as a bar's quiet action.",
+    "small": "The compact size."
+  }
+}

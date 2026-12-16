@@ -1,0 +1,14 @@
+{
+  "widget": "StreamlineSplitView",
+  "parameters": {
+    "first": "The first pane: the start one, or the top one.",
+    "second": "The second pane.",
+    "axis": "The way the panes lie.",
+    "fraction": "The first pane's share, when the caller holds it.",
+    "initialFraction": "The first pane's share to begin with.",
+    "onChanged": "Called with each new share.",
+    "minFirst": "The least the first pane keeps, in logical pixels.",
+    "minSecond": "The least the second pane keeps.",
+    "semanticLabel": "What a screen reader calls the divider."
+  }
+}

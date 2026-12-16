@@ -1,0 +1,8 @@
+{
+  "widget": "StreamlineListGroup",
+  "parameters": {
+    "children": "The rows, usually `StreamlineListTile`s.",
+    "header": "The section's name, above the plate.",
+    "footer": "A note under the plate."
+  }
+}

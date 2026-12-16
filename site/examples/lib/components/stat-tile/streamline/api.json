@@ -1,0 +1,14 @@
+{
+  "widget": "StreamlineStat",
+  "parameters": {
+    "label": "What it counts, printed above in capitals.",
+    "value": "The figure, lit behind an instrument's glass; a unit after it is set smaller. Too wide for its tile, it steps down to fit.",
+    "change": "How much it moved, unsigned.",
+    "trend": "Which way it moved: up, down or flat; up and down bring an arrow.",
+    "increaseIsPositive": "Whether a rise is good news: it picks the change's ink, jade for good and red for bad.",
+    "comparison": "What it moved against (\"vs last week\").",
+    "footnote": "A note under it.",
+    "history": "Its recent values, oldest first, traced in ink under it.",
+    "historySummary": "What the trace says, for a screen reader."
+  }
+}

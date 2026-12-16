@@ -1,0 +1,11 @@
+{
+  "widget": "showStreamlineActionSheet",
+  "parameters": {
+    "context": "A context under the app's navigator.",
+    "actions": "The choices: each a `StreamlineSheetAction` with a label, `onPressed`, an optional icon and `isDestructiveAction`.",
+    "title": "A heading over the choices.",
+    "message": "A line under the heading.",
+    "cancelLabel": "The words on the separate Cancel plate."
+  },
+  "keyboardNote": "The chosen action runs after the sheet has closed."
+}

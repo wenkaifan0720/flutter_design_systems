@@ -1,0 +1,10 @@
+{
+  "widget": "StreamlinePagination",
+  "parameters": {
+    "page": "The current page, counted from 0.",
+    "count": "How many pages there are.",
+    "onChanged": "Receives the chosen page; null turns the keys off.",
+    "semanticLabel": "Names the pages for a screen reader."
+  },
+  "keyboardNote": "A bank of piano keys, one a page; the current page's key is held down. In a narrow space fewer pages stand beside it, so the bank keeps one row."
+}

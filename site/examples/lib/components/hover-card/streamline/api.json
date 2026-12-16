@@ -1,0 +1,8 @@
+{
+  "widget": "StreamlineHoverCard",
+  "parameters": {
+    "card": "Builds the card's content.",
+    "child": "What the card opens from: on hover, or when it takes focus.",
+    "width": "The card's width."
+  }
+}

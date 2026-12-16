@@ -1,0 +1,10 @@
+{
+  "widget": "StreamlineSwitch",
+  "parameters": {
+    "value": "Whether it is on.",
+    "onChanged": "Receives the next value; null turns it off.",
+    "label": "Words beside the switch, one target with it.",
+    "semanticLabel": "Names the switch for a screen reader when it has no label."
+  },
+  "keyboardNote": "A rocker switch: the side that is down is the state, and the O and I engraved on it say it without colour."
+}

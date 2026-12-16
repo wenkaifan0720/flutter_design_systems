@@ -1,0 +1,13 @@
+{
+  "widget": "StreamlineSlider",
+  "parameters": {
+    "value": "The current value.",
+    "onChanged": "Receives the value as the knob moves; null turns it off.",
+    "min": "The lowest value.",
+    "max": "The highest value.",
+    "divisions": "How many steps; null: any value.",
+    "semanticLabel": "Names the slider for a screen reader.",
+    "semanticFormatterCallback": "How a screen reader says the value."
+  },
+  "keyboardNote": "The slot lights from its start up to the knob; arrows step the value, Page Up and Page Down by larger steps."
+}

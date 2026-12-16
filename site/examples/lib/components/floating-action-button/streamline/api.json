@@ -1,0 +1,10 @@
+{
+  "widget": "StreamlineFloatingActionButton",
+  "parameters": {
+    "icon": "The glyph on the key.",
+    "onPressed": "Called when the key is pressed; null turns it off.",
+    "semanticLabel": "Names the action for a screen reader, when there is no label.",
+    "label": "Words beside the glyph: the extended key."
+  },
+  "keyboardNote": "A round catalin key in the accent, in a chrome bezel standing off the page; a press travels it in."
+}

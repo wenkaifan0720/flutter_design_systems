@@ -1,0 +1,13 @@
+{
+  "widget": "StreamlineChatBubble",
+  "parameters": {
+    "side": "Whose message it is.",
+    "text": "The message.",
+    "position": "Where it falls in a run from one sender: the first has the sender's name over it, the last the time under it.",
+    "sender": "Who sent an incoming message.",
+    "time": "When it was sent.",
+    "status": "Where a message you sent stands.",
+    "onRetry": "Sends a failed message again.",
+    "alwaysUse24HourFormat": "Whether times read 24-hour; the platform's setting when null."
+  }
+}

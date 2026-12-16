@@ -1,0 +1,11 @@
+{
+  "widget": "StreamlineBanner",
+  "parameters": {
+    "message": "What the banner says.",
+    "title": "A heading over the message.",
+    "tone": "The lamp at its start: its glass and the sign on its lens (info, success, warning or danger). A danger banner is announced as it shows.",
+    "icon": "A sign on the lens in place of the tone's own.",
+    "actions": "Keys under the message.",
+    "onDismiss": "Shows a close key; called when it is pressed."
+  }
+}

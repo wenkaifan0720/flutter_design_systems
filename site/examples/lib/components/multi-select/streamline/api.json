@@ -1,0 +1,13 @@
+{
+  "widget": "StreamlineMultiSelect",
+  "parameters": {
+    "items": "The choices, each a `StreamlineSelectItem`.",
+    "values": "The chosen values.",
+    "onChanged": "Called with the values chosen after a row flips; null turns it off.",
+    "label": "The engraved label above it.",
+    "hintText": "Shown while nothing is chosen.",
+    "helperText": "Help below it.",
+    "errorText": "What is wrong, below it; the red jewel lights."
+  },
+  "keyboardNote": "Each row is a push-latch: a press, Space or Enter flips it and the list stays open; Escape or a press outside closes it."
+}

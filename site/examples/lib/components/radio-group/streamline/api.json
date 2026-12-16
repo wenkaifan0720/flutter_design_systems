@@ -1,0 +1,15 @@
+{
+  "widget": "StreamlineRadioGroup",
+  "parameters": {
+    "options": "The options, in order.",
+    "labelOf": "An option's words.",
+    "groupValue": "The option chosen.",
+    "onChanged": "Called with the option chosen; null turns the group off.",
+    "isEnabled": "Whether an option can be chosen.",
+    "legendText": "The question, above the radios.",
+    "helperText": "A line of help under them.",
+    "errorText": "What is wrong, under them.",
+    "direction": "Whether the radios stand in a column or wrap along a row.",
+    "semanticLabel": "What a screen reader calls the group when there is no `legendText`."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "widget": "StreamlineChip",
+  "parameters": {
+    "label": "The chip's words.",
+    "selected": "Whether a filter chip is chosen: it latches down while on. Null for a chip that is not a choice.",
+    "onSelected": "Receives the next value of a filter chip.",
+    "onDeleted": "Shows a remove key; called when it is pressed.",
+    "icon": "A glyph before the label."
+  }
+}

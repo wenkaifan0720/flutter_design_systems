@@ -1,0 +1,8 @@
+{
+  "widget": "StreamlineCard",
+  "parameters": {
+    "child": "The card's content.",
+    "padding": "Space inside the plate."
+  },
+  "keyboardNote": "A card is an enamel panel in a chrome frame; keys on it sit in seats cut into the enamel."
+}

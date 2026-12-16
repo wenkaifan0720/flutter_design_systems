@@ -1,0 +1,8 @@
+{
+  "widget": "StreamlineTable",
+  "parameters": {
+    "columns": "The columns.",
+    "rows": "The rows, a widget for each column, usually a `Text`.",
+    "semanticLabel": "What a screen reader calls the table."
+  }
+}

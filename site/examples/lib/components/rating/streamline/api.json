@@ -1,0 +1,14 @@
+{
+  "widget": "StreamlineRating",
+  "parameters": {
+    "value": "The rating: how many jewel lamps are lit.",
+    "onChanged": "Called with each new rating; null disables it.",
+    "count": "How many lamps.",
+    "allowHalf": "Whether half a lamp can be chosen.",
+    "readOnly": "Whether it only shows the rating.",
+    "size": "A lamp's size.",
+    "semanticLabel": "What a screen reader calls it.",
+    "focusNode": "Its focus.",
+    "autofocus": "Whether it takes focus when it appears."
+  }
+}

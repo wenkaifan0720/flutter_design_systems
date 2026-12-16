@@ -1,0 +1,12 @@
+{
+  "widget": "StreamlineTour",
+  "parameters": {
+    "steps": "The stops: each a `StreamlineTourStep` with a target key, a title and a body; a step without a target stands in the middle.",
+    "step": "The step shown; null: no tour.",
+    "onStepChanged": "Receives the next step, or null when the tour ends.",
+    "child": "The page the tour runs over.",
+    "onFinish": "Called after the last step.",
+    "onSkip": "Called when the tour is skipped."
+  },
+  "keyboardNote": "The scrim leaves a hole round the target; the card's Next, Back and Skip keys and Escape move through the tour."
+}

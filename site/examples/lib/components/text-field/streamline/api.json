@@ -1,0 +1,12 @@
+{
+  "widget": "StreamlineTextField",
+  "parameters": {
+    "label": "The field's name, over its window.",
+    "hintText": "Words in an empty window.",
+    "onChanged": "Called with the text as it changes.",
+    "controller": "The text; null keeps its own.",
+    "helperText": "Help under the field.",
+    "errorText": "An error under the field; the red jewel at the window's end lights."
+  },
+  "keyboardNote": "The window is cut into the enamel; focus lights a lamp round the window's rim."
+}

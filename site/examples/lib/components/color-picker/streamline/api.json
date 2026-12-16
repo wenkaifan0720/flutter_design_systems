@@ -1,0 +1,9 @@
+{
+  "widget": "StreamlineColorPicker",
+  "parameters": {
+    "value": "The colour.",
+    "onChanged": "Called with each new colour.",
+    "showAlpha": "Whether it sets how opaque the colour is.",
+    "swatches": "Ready-made colours, under the slots."
+  }
+}

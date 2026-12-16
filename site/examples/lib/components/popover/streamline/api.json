@@ -1,0 +1,9 @@
+{
+  "widget": "StreamlinePopover",
+  "parameters": {
+    "builder": "Builds the anchor; its `RawOverlayAnchor` opens, closes and toggles the popover.",
+    "content": "Builds the popover's content, given a callback that closes it.",
+    "semanticLabel": "Names the popover for a screen reader.",
+    "width": "The plate's width."
+  }
+}

@@ -30,6 +30,7 @@ const designSystems = [
   'polariscope',
   'retro_desktop',
   'sketch',
+  'streamline',
   'studio',
   'terminal',
 ];

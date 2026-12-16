@@ -1,0 +1,15 @@
+{
+  "widget": "StreamlineScatterChart",
+  "parameters": {
+    "series": "The series.",
+    "semanticLabel": "What a screen reader calls the chart.",
+    "formatX": "Writes an x value.",
+    "formatY": "Writes a y value.",
+    "yIncludesZero": "Whether the y scale reaches zero.",
+    "height": "The card's height.",
+    "semanticSummary": "A sentence on what the data shows, for a screen reader; one from the data when null.",
+    "onActivePointChanged": "Called with the picked point, or null.",
+    "emptyLabel": "The words on an empty card; the reader's words for \"No results\" when null."
+  },
+  "keyboardNote": "The point nearest the pointer lights up and a tag reads it. The arrow keys move the pick."
+}

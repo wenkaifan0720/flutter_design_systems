@@ -1,0 +1,12 @@
+{
+  "widget": "showStreamlineToast",
+  "parameters": {
+    "context": "A context under a `StreamlineToaster` (`StreamlineApp` puts one over the app).",
+    "message": "What the toast says: usually a `Text`.",
+    "title": "A heading over the message.",
+    "actionLabel": "The words on the toast's one key.",
+    "onAction": "Called when that key is pressed.",
+    "duration": "How long it shows.",
+    "persist": "Whether it stays until it is closed."
+  }
+}

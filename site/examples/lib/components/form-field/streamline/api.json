@@ -1,0 +1,10 @@
+{
+  "widget": "StreamlineTextField",
+  "parameters": {
+    "label": "The field's name, over its window.",
+    "helperText": "Help under the field.",
+    "errorText": "An error under the field; the red jewel at the window's end lights.",
+    "onChanged": "Called with the text as it changes."
+  },
+  "keyboardNote": "An error lights the red jewel at the end of the window and shows the message and its icon under the field."
+}

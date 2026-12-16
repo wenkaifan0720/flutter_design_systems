@@ -1,0 +1,16 @@
+{
+  "widget": "StreamlineHeatmap",
+  "parameters": {
+    "values": "The values, by row, then column; null where one is missing.",
+    "rowLabels": "The rows' names.",
+    "columnLabels": "The columns' names; where they stand too close, every other is printed, or every third.",
+    "semanticLabel": "What a screen reader calls the chart.",
+    "min": "The value of the palest glass; the least of `values` when null.",
+    "max": "The value of the strongest glass; the greatest of `values` when null.",
+    "formatValue": "Writes a value.",
+    "semanticSummary": "A sentence on what the data shows, for a screen reader; one from the data when null.",
+    "onActiveCellChanged": "Called with the picked cell, or null.",
+    "emptyLabel": "The words on a card with no values; the reader's words for \"No results\" when null."
+  },
+  "keyboardNote": "A pointer, a finger or the arrow keys light the lamp behind one pane, and a tag reads its value."
+}

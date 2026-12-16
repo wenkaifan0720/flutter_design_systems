@@ -1,0 +1,8 @@
+{
+  "widget": "StreamlineRefreshIndicator",
+  "parameters": {
+    "onRefresh": "Called when a pull past the mark is let go; the disc's lamps chase until it completes.",
+    "child": "The scrollable to pull.",
+    "refreshLabel": "What a screen reader calls the refresh action."
+  }
+}

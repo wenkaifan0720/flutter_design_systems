@@ -1,0 +1,17 @@
+{
+  "widget": "StreamlineDatePicker",
+  "parameters": {
+    "value": "The chosen day.",
+    "onChanged": "Called with the day chosen, or null when cleared; null turns it off.",
+    "firstDate": "The first day it offers.",
+    "lastDate": "The last day it offers.",
+    "label": "The words above the window.",
+    "hintText": "Shown while no day is chosen.",
+    "helperText": "Help below the window.",
+    "errorText": "An error below the window, in place of `helperText`.",
+    "currentDate": "Today; the clock's day when null.",
+    "selectableDayPredicate": "Whether a day can be chosen.",
+    "clearable": "Whether the calendar offers a key to clear the day.",
+    "focusNode": "The focus node."
+  }
+}

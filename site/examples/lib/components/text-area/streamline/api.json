@@ -1,0 +1,9 @@
+{
+  "widget": "StreamlineTextField",
+  "parameters": {
+    "minLines": "The fewest lines the window shows.",
+    "maxLines": "The most lines the window grows to; 1, the default, is one line.",
+    "label": "The field's name, over its window.",
+    "onChanged": "Called with the text as it changes."
+  }
+}

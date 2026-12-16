@@ -1,0 +1,12 @@
+{
+  "widget": "StreamlineDataTable",
+  "parameters": {
+    "controller": "The rows, columns, sorting, page and choice: a `StreamlineDataTableController`.",
+    "cellBuilder": "A cell's content.",
+    "selectable": "Whether rows can be chosen; a chosen row stays pressed in with its latch lit.",
+    "onActivate": "Called when a row is opened (Enter, or a double tap).",
+    "flexOf": "A column's share of the width; 1 when null.",
+    "selectAllLabel": "What a screen reader calls the latch that chooses the page.",
+    "emptyLabel": "What shows when there are no rows."
+  }
+}

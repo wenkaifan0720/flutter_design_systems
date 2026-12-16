@@ -1,0 +1,6 @@
+{
+  "widget": "StreamlineTimeline",
+  "parameters": {
+    "entries": "The entries."
+  }
+}

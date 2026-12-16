@@ -1,0 +1,15 @@
+{
+  "widget": "StreamlineBarChart",
+  "parameters": {
+    "series": "The series: each a `StreamlineChartSeries` with a label and its points. Each series has its own glass and its own casting, plain or ribbed, so two series differ without colour.",
+    "categories": "The names along the x axis, one per point.",
+    "semanticLabel": "What the chart shows, for a screen reader.",
+    "highlightedIndex": "A category to mark as today: a chrome cap and a bold name, never lit.",
+    "formatY": "How a value is written on the axis and in the readout.",
+    "height": "The chart's height.",
+    "semanticSummary": "A sentence a screen reader gives after the label.",
+    "onActivePointChanged": "Receives the picked point as a pointer or the arrow keys move.",
+    "emptyLabel": "What shows when there are no points."
+  },
+  "keyboardNote": "Picking a bar lights its glass from behind and the readout shows its value. The arrow keys move the pick."
+}

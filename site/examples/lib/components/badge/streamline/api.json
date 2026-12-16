@@ -1,0 +1,9 @@
+{
+  "widget": "StreamlineBadge",
+  "parameters": {
+    "label": "The count, printed on an enamel disc in a chrome rim; null shows a lit pilot lamp.",
+    "child": "What the badge sits on, at its top end corner.",
+    "tone": "The glass: danger (red) by default, or neutral, info (blue), success (jade) or warning (amber).",
+    "semanticLabel": "What the badge says to a screen reader."
+  }
+}

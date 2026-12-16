@@ -1,0 +1,9 @@
+{
+  "widget": "StreamlineNavigationBar",
+  "parameters": {
+    "destinations": "The places, each a glyph and a label.",
+    "selectedIndex": "The place shown.",
+    "onDestinationSelected": "Receives the chosen place's index."
+  },
+  "keyboardNote": "The current place's key is held down in the bar; arrows move between places."
+}

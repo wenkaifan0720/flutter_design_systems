@@ -1,0 +1,12 @@
+{
+  "widget": "StreamlineSelect",
+  "parameters": {
+    "items": "The choices: each a `StreamlineSelectItem` with a value and a label.",
+    "value": "The chosen value.",
+    "onChanged": "Receives the chosen value; null turns the field off.",
+    "label": "The field's name, over its window.",
+    "hintText": "Words in the window while nothing is chosen.",
+    "errorText": "An error under the field; the red jewel at the window's end lights."
+  },
+  "keyboardNote": "The list drops on an enamel plate; a lamp lights behind the row under the pointer or the keyboard. It opens as the pointer goes down."
+}

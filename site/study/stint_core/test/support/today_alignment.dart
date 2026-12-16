@@ -169,10 +169,19 @@ Future<({Rect line, Rect ink})> _heading(
 /// Side-by-side section headings share a line within 1 px or start at least
 /// 24 px apart. Editions with paired rows also key the painted list faces
 /// `today-plan-face` and `today-team-face` and pass `pairedSections: true`.
+///
+/// An edition whose week is its look's own bar chart, painted on one canvas
+/// with no widget per day, passes `weekChart: true`: the chart is still
+/// checked against the stats (its start, its end, below them), and only the
+/// loop over the days (each mark keyed `today-day-slot-i`, its name
+/// `today-day-label-i` under it, in reading order) is skipped. The look's
+/// own chart test carries the rest: each name centred under its bar, below
+/// the base line, the days reversed right to left, read from painted ink.
 void checkTodayAlignment({
   required TodayHero hero,
   bool hasTimerLamp = false,
   bool pairedSections = false,
+  bool weekChart = false,
   required Future<void> Function() loadFonts,
   required Widget Function(StintLaunch, StintRepository) app,
 }) {
@@ -245,27 +254,33 @@ void checkTodayAlignment({
           isTrue,
           reason: 'weekly value ends inside its tile',
         );
-        for (var i = 0; i < 7; i++) {
-          final mark = await ink('day-slot-$i');
-          final label = await ink('day-label-$i');
-          final day = addDays(mondayOf(studyToday), i);
-          final text = tester
-              .widget<Text>(find.byKey(ValueKey('today-day-label-$i')))
-              .data;
-          expect([
-            words.weekdayShort(day),
-            words.weekdayNarrow(day),
-          ], contains(text));
-          aligned(label.center.dx, mark.center.dx, 'day $i label and mark');
-          expect(
-            label.top,
-            greaterThanOrEqualTo(mark.bottom),
-            reason: 'day $i',
-          );
-          if (prev != null) {
-            expect(rtl ? mark.center.dx < prev : mark.center.dx > prev, isTrue);
+        // A look's chart checks its own names (see [weekChart]).
+        if (!weekChart) {
+          for (var i = 0; i < 7; i++) {
+            final mark = await ink('day-slot-$i');
+            final label = await ink('day-label-$i');
+            final day = addDays(mondayOf(studyToday), i);
+            final text = tester
+                .widget<Text>(find.byKey(ValueKey('today-day-label-$i')))
+                .data;
+            expect([
+              words.weekdayShort(day),
+              words.weekdayNarrow(day),
+            ], contains(text));
+            aligned(label.center.dx, mark.center.dx, 'day $i label and mark');
+            expect(
+              label.top,
+              greaterThanOrEqualTo(mark.bottom),
+              reason: 'day $i',
+            );
+            if (prev != null) {
+              expect(
+                rtl ? mark.center.dx < prev : mark.center.dx > prev,
+                isTrue,
+              );
+            }
+            prev = mark.center.dx;
           }
-          prev = mark.center.dx;
         }
         final first = await ink('action-first'),
             last = await ink('action-last');

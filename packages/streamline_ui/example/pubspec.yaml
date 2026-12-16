@@ -1,0 +1,22 @@
+name: streamline_ui_example
+description: Streamline examples, a gallery of every component in every state by day and by Space night, and Stint's Today screen.
+publish_to: none
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  streamline_ui:
+    path: ../
+  # An example imports the foundation itself too.
+  ui_core: ^3.7.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  ui_core_test: ^2.2.0

@@ -1,0 +1,7 @@
+{
+  "widget": "StreamlineKbd",
+  "parameters": {
+    "label": "What the cap reads, as written.",
+    "semanticLabel": "What a screen reader hears (\"Control\" for \"Ctrl\")."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "widget": "StreamlineMeter",
+  "parameters": {
+    "value": "The measure: how far the glass is lit along the slot.",
+    "min": "The slot's empty end.",
+    "max": "The slot's full end.",
+    "low": "Below it, the measure is low.",
+    "high": "Above it, the measure is high.",
+    "optimum": "The best measure, which decides which range is good: jade glass there, amber in the fair range, red in the bad.",
+    "semanticLabel": "What is measured, for a screen reader.",
+    "semanticValue": "How a screen reader says the measure."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "widget": "StreamlineToggleGroup",
+  "parameters": {
+    "options": "The toggles, in reading order: piano keys in one bank.",
+    "selected": "The values that are on: their keys latch down.",
+    "onSelectionChanged": "Called with the values on after a press; null turns the group off.",
+    "multiSelectionEnabled": "Whether more than one can be on.",
+    "emptySelectionAllowed": "Whether all can be off.",
+    "expanded": "Whether it fills the width it is given, the keys sharing it.",
+    "semanticLabel": "What a screen reader calls the group."
+  }
+}

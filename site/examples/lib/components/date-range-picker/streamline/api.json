@@ -1,0 +1,16 @@
+{
+  "widget": "StreamlineDateRangePicker",
+  "parameters": {
+    "value": "The chosen span.",
+    "onChanged": "Called with the span chosen; null turns it off.",
+    "firstDate": "The first day it offers.",
+    "lastDate": "The last day it offers.",
+    "label": "The words above the window.",
+    "hintText": "Shown while no span is chosen.",
+    "helperText": "Help below the window.",
+    "errorText": "An error below the window, in place of `helperText`.",
+    "currentDate": "Today; the clock's day when null.",
+    "selectableDayPredicate": "Whether a day can be chosen.",
+    "focusNode": "The focus node."
+  }
+}

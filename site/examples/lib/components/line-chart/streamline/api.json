@@ -1,0 +1,17 @@
+{
+  "widget": "StreamlineLineChart",
+  "parameters": {
+    "series": "The series: each a `StreamlineChartSeries` with a label and its points.",
+    "semanticLabel": "What the chart shows, for a screen reader.",
+    "xAxis": "How x runs: linear, by time, or in bands one per category.",
+    "categories": "The names along the x axis, one per point.",
+    "formatX": "How an x value is written on the axis and in the readout.",
+    "formatY": "How a value is written on the axis and in the readout.",
+    "yIncludesZero": "Whether the y axis always reaches zero.",
+    "height": "The chart's height.",
+    "semanticSummary": "A sentence a screen reader gives after the label.",
+    "onActivePointChanged": "Receives the picked point as a pointer or the arrow keys move.",
+    "emptyLabel": "What shows when there are no points."
+  },
+  "keyboardNote": "A needle stands at the picked value, as on a radio dial, and the markers it crosses light up. The arrow keys move it."
+}

@@ -36,6 +36,7 @@ import 'package:stint_pixel_art/design/theme.dart' as pixel_art;
 import 'package:stint_polariscope/design/theme.dart' as polariscope;
 import 'package:stint_retro_desktop/design/theme.dart' as retro_desktop;
 import 'package:stint_sketch/design/theme.dart' as sketch;
+import 'package:stint_streamline/design/theme.dart' as streamline;
 import 'package:stint_studio/design/theme.dart' as studio;
 import 'package:stint_terminal/design/theme.dart' as terminal;
 import 'package:ui_core/ui_core.dart' show RawNamedPalette;
@@ -160,6 +161,11 @@ final looks =
         swatches: sketch.siteSwatches,
         palettes: sketch.sitePalettes,
         styles: sketch.siteStyles,
+      ),
+      'streamline': (
+        swatches: streamline.siteSwatches,
+        palettes: streamline.sitePalettes,
+        styles: streamline.siteStyles,
       ),
       'studio': (
         swatches: studio.siteSwatches,

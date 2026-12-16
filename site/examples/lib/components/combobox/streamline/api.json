@@ -1,0 +1,18 @@
+{
+  "widget": "StreamlineCombobox",
+  "parameters": {
+    "options": "The options, filtered by what is typed.",
+    "displayStringForOption": "An option's words.",
+    "onSelected": "Called with the option chosen.",
+    "value": "The option chosen, marked in the list.",
+    "label": "Its name, above it.",
+    "hintText": "What shows while it is empty.",
+    "helperText": "A line of help under it.",
+    "errorText": "What is wrong, under it.",
+    "enabled": "Whether it takes input.",
+    "requireSelection": "Whether the field keeps only an option's words when focus leaves.",
+    "isOptionEnabled": "Whether an option can be chosen.",
+    "controller": "The field's text; the combobox keeps its own when null.",
+    "focusNode": "The field's focus node."
+  }
+}
