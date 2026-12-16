@@ -246,6 +246,7 @@ const List<Type> rawTypes = [
   RawPopoverPositionDelegate,
   RawPopoverSide,
   RawPopoverTrigger,
+  RawPressableHeading,
   RawProgress,
   RawProgressBuilder,
   RawProgressDetails,
@@ -404,6 +405,7 @@ const List<Type> rawTypes = [
   RawTypeface,
   RawTypefaceScope,
   RawValueHandle,
+  RawWebSemanticsActions,
   RawWidgetsLocalizations,
   RawWindowSizeClass,
 ];
