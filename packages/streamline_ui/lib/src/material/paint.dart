@@ -1,8 +1,11 @@
 // Painting helpers shared by Streamline's three materials. Internal.
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
+
+import 'ink.dart';
+
+export 'ink.dart' show Ink, InkPaint, Inking, Outline;
 
 /// A soft shadow under [r].
 void softShadow(
@@ -12,32 +15,12 @@ void softShadow(
   double dy = 2,
   double dx = 0,
   Color color = const Color(0x40000000),
-}) {
-  if (color.a == 0) return;
-  c.drawRRect(
-    r.shift(Offset(dx, dy)),
-    Paint()
-      ..color = color
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur / 2),
-  );
-}
+}) => c.blurred(Outline.round(r.shift(Offset(dx, dy))), blur / 2, color);
 
 /// A shadow cast inside [r] from its top edge (the part is set into a rim).
 void innerShadowTop(Canvas c, RRect r, double depth, Color color) {
   if (depth <= 0) return;
-  c.save();
-  c.clipRRect(r);
-  final ring = Path()
-    ..fillType = PathFillType.evenOdd
-    ..addRect(r.outerRect.inflate(depth * 4))
-    ..addRRect(r.shift(Offset(0, depth)));
-  c.drawPath(
-    ring,
-    Paint()
-      ..color = color
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, depth * 0.9),
-  );
-  c.restore();
+  c.recess(r, r.shift(Offset(0, depth)), depth * 0.9, color);
 }
 
 /// A shadow cast inside [r] from every edge (a recess).
@@ -47,50 +30,26 @@ void innerShadowAll(
   double blur,
   Color color, {
   double dy = 1,
-}) {
-  c.save();
-  c.clipRRect(r);
-  final ring = Path()
-    ..fillType = PathFillType.evenOdd
-    ..addRect(r.outerRect.inflate(blur * 4))
-    ..addRRect(r.shift(Offset(0, dy)).deflate(0.5));
-  c.drawPath(
-    ring,
-    Paint()
-      ..color = color
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur),
-  );
-  c.restore();
-}
+}) => c.recess(r, r.shift(Offset(0, dy)).deflate(0.5), blur, color);
 
 /// A plain fill.
 Paint fill(Color color) => Paint()..color = color;
 
 /// A top-to-foot gradient over [r].
-Paint vgrad(Rect r, List<Color> colors, [List<double>? stops]) => Paint()
-  ..shader = ui.Gradient.linear(
-    r.topCenter,
-    r.bottomCenter,
-    colors,
-    stops ?? _even(colors.length),
-  );
+Ink vgrad(Rect r, List<Color> colors, [List<double>? stops]) =>
+    Ink.along(r.topCenter, r.bottomCenter, colors, stops);
 
-List<double>? _even(int n) =>
-    n <= 2 ? null : [for (var i = 0; i < n; i++) i / (n - 1)];
+/// A start-to-end gradient over [r], left to right.
+Ink hgrad(Rect r, List<Color> colors, [List<double>? stops]) =>
+    Ink.along(r.centerLeft, r.centerRight, colors, stops);
 
 /// A radial gradient round [c].
-Paint radial(
+Ink radial(
   Offset c,
   double radius,
   List<Color> colors, [
   List<double>? stops,
-]) => Paint()
-  ..shader = ui.Gradient.radial(
-    c,
-    radius,
-    colors,
-    stops ?? _even(colors.length),
-  );
+]) => Ink.round(c, Size.square(radius), colors, stops);
 
 /// [r] with fully round ends.
 RRect stadium(Rect r) =>

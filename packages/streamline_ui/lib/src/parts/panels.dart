@@ -32,7 +32,7 @@ class _Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    return CustomPaint(
+    return InkPaint(
       painter: _PanelPainter(m, m.theme.shapes.card),
       child: Seated(
         child: Padding(padding: const EdgeInsets.all(7), child: child),
@@ -426,7 +426,7 @@ class StreamlineSplitView extends StatelessWidget {
         children: [
           // The rail the panes hang on.
           Positioned.fill(
-            child: CustomPaint(painter: _RailPainter(m, across: across)),
+            child: InkPaint(painter: _RailPainter(m, across: across)),
           ),
           // The grip: a small catalin key on the rail.
           Center(
@@ -579,7 +579,7 @@ class _ScrollAreaState extends State<StreamlineScrollArea> {
       semanticLabel: widget.semanticLabel,
       step: 48,
       trackBuilder: (context, thumb) => thumb.visible
-          ? CustomPaint(
+          ? InkPaint(
               painter: _SlotPainter(m, Seated.of(context)),
               child: const SizedBox.expand(),
             )
@@ -685,7 +685,7 @@ class StreamlineMedia extends StatelessWidget {
     shown = inner == null
         ? ClipOval(child: shown)
         : ClipRRect(borderRadius: BorderRadius.circular(inner), child: shown);
-    Widget frame = CustomPaint(
+    Widget frame = InkPaint(
       painter: _BezelPainter(m, radius),
       foregroundPainter: _GlassPainter(m, radius),
       child: Padding(padding: const EdgeInsets.all(_rim), child: shown),
@@ -756,11 +756,8 @@ class _GlassPainter extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final face = _outline(s, radius).deflate(StreamlineMedia._rim);
-    c
-      ..save()
-      ..clipRRect(face);
     final top = face.outerRect;
-    c.drawRect(
+    c.rect(
       Rect.fromLTRB(top.left, top.top, top.right, top.top + top.height * 0.4),
       vgrad(
         Rect.fromLTRB(top.left, top.top, top.right, top.top + top.height * 0.4),
@@ -769,8 +766,8 @@ class _GlassPainter extends CustomPainter {
           const Color(0x00FFFFFF),
         ],
       ),
+      within: face,
     );
-    c.restore();
     innerShadowAll(c, face, 3, const Color(0x73000000), dy: 1.4);
   }
 

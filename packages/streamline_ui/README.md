@@ -55,9 +55,9 @@ over a part shows only the lamp's reflection: one soft light under the pointer, 
 lights the gap round the part with the one warm lamp. A switch is a rocker, the side that is down is the state, and the
 O and I engraved on it say so without colour. Every state reads in greyscale, and colour changes ease.
 
-Parts are painted on the canvas, with no image assets and no shaders. At rest nothing animates, and a hover repaints only the
-part under the pointer. Light falls from the top start corner, so in a right-to-left app the highlights and shadows
-mirror.
+Parts are painted on the canvas, with no image assets. At rest nothing animates, and a hover repaints only the part under
+the pointer. On the web one small shader paints them all, so a first visit has little to compile. Light falls from the
+top start corner, so in a right-to-left app the highlights and shadows mirror.
 
 `StreamlineEffects` sets how much the chrome shines: `vivid`, `standard` (the default), `quiet` (satin chrome) and
 `plain` (brushed chrome, no reflection, no ornament), or your own `finish`, `reflection`, `glossReflection`, `ornament`

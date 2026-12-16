@@ -397,7 +397,7 @@ class CalendarFace extends StatelessWidget {
           final shown = type.caps(label, locale);
           return SizedBox(
             height: 30,
-            child: CustomPaint(
+            child: InkPaint(
               painter: _WeekRule(m),
               child: Center(
                 child: Text(
@@ -558,7 +558,7 @@ class _Day extends StatelessWidget {
               ),
               if (day.isToday)
                 Positioned.fill(
-                  child: CustomPaint(
+                  child: InkPaint(
                     painter: _TodayLamp(m, day.enabled, v.on.clamp(0.0, 1.0)),
                   ),
                 ),
@@ -574,7 +574,7 @@ class _Day extends StatelessWidget {
         children: [
           if (run || preview)
             Positioned.fill(
-              child: CustomPaint(
+              child: InkPaint(
                 painter: _Run(
                   m: m,
                   // It begins and ends at the middle of the span's end keys,
@@ -699,7 +699,7 @@ class _Run extends CustomPainter {
     if (preview) {
       final ground = m.enamel;
       final dark = ground.computeLuminance() < 0.2;
-      c.drawRRect(r, fill(darken(ground, dark ? 0.24 : 0.1)));
+      c.rrect(r, Ink(darken(ground, dark ? 0.24 : 0.1)));
       innerShadowAll(
         c,
         r,
@@ -710,7 +710,7 @@ class _Run extends CustomPainter {
     } else {
       final face = m.seat(c, r);
       final base = m.neutral;
-      c.drawRRect(
+      c.rrect(
         face,
         vgrad(
           face.outerRect,

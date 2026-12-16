@@ -114,7 +114,7 @@ class StreamlineTable extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            CustomPaint(
+            InkPaint(
               painter: _HeadSeat(m),
               child: row(widths, head: true, [
                 for (final c in columns)
@@ -135,7 +135,7 @@ class StreamlineTable extends StatelessWidget {
               ]),
             ),
             for (final (i, cells) in rows.indexed)
-              CustomPaint(
+              InkPaint(
                 painter: i == 0 ? null : _RowRule(m),
                 child: row(widths, [
                   for (final (j, cell) in cells.indexed)
@@ -274,7 +274,7 @@ class StreamlineDataTable<R> extends StatelessWidget {
       onActivate: onActivate,
       headerRowBuilder: (context, cells) => Padding(
         padding: const EdgeInsets.only(bottom: 3),
-        child: CustomPaint(
+        child: InkPaint(
           painter: _HeadSeat(m),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 52),
@@ -551,7 +551,7 @@ class _SlidesUnderState extends State<_SlidesUnder> {
         onNotification: (n) => _moved(n.metrics),
         child: NotificationListener<ScrollNotification>(
           onNotification: (n) => _moved(n.metrics),
-          child: CustomPaint(
+          child: InkPaint(
             foregroundPainter: _EdgeShade(
               _hidden,
               night: Metal.of(context).night,
@@ -633,7 +633,7 @@ class _HeadSeat extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final r = rr(Offset.zero & s, radius);
-    c.drawRRect(r, fill(darken(m.enamel, m.night ? 0.24 : 0.13)));
+    c.rrect(r, Ink(darken(m.enamel, m.night ? 0.24 : 0.13)));
     innerShadowAll(
       c,
       r,
@@ -711,7 +711,7 @@ class _Heading<R> extends StatelessWidget {
               paint: (c, s, v) {
                 // The slot it stands in.
                 final slot = rr(Offset.zero & s, 8);
-                c.drawRRect(slot.inflate(1.2), fill(m.colors.well));
+                c.rrect(slot.inflate(1.2), Ink(m.colors.well));
                 final key = Offset.zero & s;
                 m.pianoKey(c, key, v, v.on * _rest, first: true, last: true);
                 final held = v.on.clamp(0.0, 1.0);
@@ -727,9 +727,9 @@ class _Heading<R> extends StatelessWidget {
                   bottomLeft: const Radius.circular(5),
                   bottomRight: const Radius.circular(5),
                 );
-                c.drawRRect(
+                c.rrect(
                   face,
-                  fill(
+                  Ink(
                     Color.fromRGBO(
                       0,
                       0,
@@ -864,7 +864,7 @@ class _LedgerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    return CustomPaint(
+    return InkPaint(
       painter: first ? null : _RowRule(m),
       child: Padding(
         padding: const EdgeInsets.only(top: 2),

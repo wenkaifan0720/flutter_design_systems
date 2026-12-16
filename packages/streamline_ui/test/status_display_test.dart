@@ -32,7 +32,7 @@ void main() {
         );
         expect(find.bySemanticsLabel('3 unread'), findsOneWidget);
         final marked = tester.getRect(find.byType(SizedBox).last);
-        final mark = tester.getRect(find.byType(CustomPaint).last);
+        final mark = tester.getRect(find.bySubtype<CustomPaint>().last);
         expect(mark.top, lessThan(marked.top));
         if (rtl) {
           expect(mark.left, lessThan(marked.left));

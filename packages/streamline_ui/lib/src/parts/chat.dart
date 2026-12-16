@@ -97,7 +97,7 @@ class StreamlineChatBubble extends StatelessWidget {
       final m = Metal.of(context);
       final type = m.theme.textTheme;
       final out = d.isOutgoing;
-      final plaque = CustomPaint(
+      final plaque = InkPaint(
         painter: _Plaque(m, yours: out, seated: Seated.of(context)),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(17, 11, 17, 12),
@@ -190,7 +190,7 @@ class _Plaque extends CustomPainter {
     );
     // Flat enamel: a key is round and shines, this is only to read.
     final enamel = yours ? m.colors.neutral : m.enamel;
-    c.drawRRect(
+    c.rrect(
       face,
       vgrad(face.outerRect, [
         lighten(enamel, m.night && !yours ? 0.04 : 0.06),
@@ -308,7 +308,7 @@ class _StatusLamp extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       tween: Tween(end: status == StreamlineChatStatus.sending ? 0 : 1),
       duration: still ? Duration.zero : const Duration(milliseconds: 220),
-      builder: (context, lit, _) => CustomPaint(
+      builder: (context, lit, _) => InkPaint(
         size: Size.square(size),
         painter: _Lamp(m, toneColors(m.colors, tone).glass, lit),
       ),

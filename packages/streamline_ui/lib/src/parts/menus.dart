@@ -44,7 +44,7 @@ class StreamlineMenuSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    Widget plate = CustomPaint(
+    Widget plate = InkPaint(
       painter: _PlatePainter(m, m.theme.shapes.menu),
       child: Seated(
         child: ConstrainedBox(
@@ -575,7 +575,7 @@ class _Rule extends StatelessWidget {
     return SizedBox(
       height: 2,
       width: double.infinity,
-      child: CustomPaint(painter: _RulePainter(m)),
+      child: InkPaint(painter: _RulePainter(m)),
     );
   }
 }
@@ -687,7 +687,7 @@ class StreamlineMenuBar extends StatelessWidget {
     return RawMenuBar(
       semanticLabel: semanticLabel,
       menus: [for (final e in menus) e._entry()],
-      barBuilder: (context, items) => CustomPaint(
+      barBuilder: (context, items) => InkPaint(
         painter: _PlatePainter(m, theme.shapes.row + 4),
         child: Seated(
           child: Padding(

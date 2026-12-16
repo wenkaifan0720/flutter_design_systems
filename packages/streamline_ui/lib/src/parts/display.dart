@@ -49,7 +49,7 @@ class StreamlineKbd extends StatelessWidget {
     return Semantics(
       label: semanticLabel ?? label,
       excludeSemantics: true,
-      child: CustomPaint(
+      child: InkPaint(
         painter: _Cap(m),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
@@ -277,7 +277,7 @@ class StreamlineStat extends StatelessWidget {
               child: SizedBox(
                 height: 28,
                 width: double.infinity,
-                child: CustomPaint(painter: _Trace(s.history, c.inkSoft)),
+                child: InkPaint(painter: _Trace(s.history, c.inkSoft)),
               ),
             ),
           ],
@@ -333,7 +333,7 @@ class _Trace extends CustomPainter {
           ..strokeCap = StrokeCap.round
           ..color = ink,
       )
-      ..drawCircle(at(values.length - 1), 2.6, fill(ink));
+      ..disc(at(values.length - 1), 2.6, Ink(ink));
   }
 
   @override
@@ -382,7 +382,7 @@ class StreamlineAvatar extends StatelessWidget {
     if (picture != null) {
       d = size;
       final rim = math.max(2.0, size * 0.065);
-      face = CustomPaint(
+      face = InkPaint(
         painter: _Rim(m, rim),
         foregroundPainter: _Glass(m, rim),
         child: Padding(
@@ -394,7 +394,7 @@ class StreamlineAvatar extends StatelessWidget {
       final text = MediaQuery.textScalerOf(context).scale(size) / size;
       d = size * math.min(text, 1.6);
       final letters = initials ?? '';
-      face = CustomPaint(
+      face = InkPaint(
         painter: _BadgePainter(m),
         child: Center(
           child: Text(
@@ -439,7 +439,7 @@ class _BadgePainter extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final face = m.bezel(c, stadium(Offset.zero & s), 2.6, shadow: 0.6);
-    c.drawRRect(
+    c.rrect(
       face,
       radial(face.center - Offset(0, face.height * 0.25), face.width * 0.8, [
         lighten(m.colors.cream, m.night ? 0.1 : 0.35),
@@ -462,7 +462,7 @@ class _Rim extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final face = m.bezel(c, stadium(Offset.zero & s), rim, shadow: 0.6);
-    c.drawRRect(face, fill(m.colors.dial));
+    c.rrect(face, Ink(m.colors.dial));
   }
 
   @override
@@ -498,7 +498,7 @@ class _Glass extends CustomPainter {
       vgrad(sky, [
         m.night ? const Color(0x1AFFFFFF) : const Color(0x47FFFFFF),
         const Color(0x00FFFFFF),
-      ]),
+      ]).paint,
     );
   }
 
@@ -910,7 +910,7 @@ class StreamlineRating extends StatelessWidget {
             tween: Tween(end: focused ? 1 : 0),
             duration: const Duration(milliseconds: 120),
             builder: (context, f, child) =>
-                CustomPaint(painter: _RatingPool(m, f), child: child),
+                InkPaint(painter: _RatingPool(m, f), child: child),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: row,
@@ -926,7 +926,7 @@ class StreamlineRating extends StatelessWidget {
             child: TweenAnimationBuilder<double>(
               tween: Tween(end: target),
               duration: const Duration(milliseconds: 120),
-              builder: (context, lit, _) => CustomPaint(
+              builder: (context, lit, _) => InkPaint(
                 size: Size.square(size),
                 painter: _RatingLamp(
                   m,
@@ -1178,7 +1178,7 @@ class _Window extends StatelessWidget {
       tween: Tween(end: focused ? 1 : 0),
       duration: const Duration(milliseconds: 120),
       builder: (context, f, child) =>
-          CustomPaint(painter: _WindowFrame(m, seated, r, f), child: child),
+          InkPaint(painter: _WindowFrame(m, seated, r, f), child: child),
       child: Padding(
         padding: EdgeInsets.all(inset),
         child: ClipRRect(
@@ -1207,7 +1207,7 @@ class _WindowFrame extends CustomPainter {
       seated,
       focus: focus,
     );
-    c.drawRRect(face, fill(m.colors.dial));
+    c.rrect(face, Ink(m.colors.dial));
   }
 
   @override

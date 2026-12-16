@@ -139,7 +139,7 @@ class StreamlineDialPicker extends StatelessWidget {
             children: [
               Positioned.fill(
                 child: RepaintBoundary(
-                  child: CustomPaint(
+                  child: InkPaint(
                     painter: _ScalePainter(scale, knob, d.states),
                   ),
                 ),
@@ -222,7 +222,7 @@ class ReadingWindow extends StatelessWidget {
       height: 1.3,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    return CustomPaint(
+    return InkPaint(
       painter: _Glass(m, Seated.of(context)),
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -266,7 +266,7 @@ void _knob(Metal m, Canvas c, Offset o, double r, double turn, PV v) {
     // deepest at the foot, and stops short of the scale's marks.
     final down = m.night ? 3.0 : 5.0, out = m.night ? 7.0 : 3.5;
     final lamp = o + Offset(0, down);
-    c.drawCircle(
+    c.disc(
       lamp,
       r + out,
       radial(
@@ -287,21 +287,14 @@ void _knob(Metal m, Canvas c, Offset o, double r, double turn, PV v) {
   }
   final size = r / 26;
   final lift = -0.8 * v.press;
-  c.drawCircle(
-    o + Offset(0, (2.8 + 1.6 * lift) * size),
-    r,
-    Paint()
-      // By night the lamp outshines the knob's shade.
-      ..color = Color.fromRGBO(
-        0,
-        0,
-        0,
-        m.night ? 0.6 * (1 - 0.85 * v.focus) : 0.34,
-      )
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, (3 + 1.4 * lift) * size),
-  );
   final face = stadium(Rect.fromCircle(center: o, radius: r));
-  c.drawCircle(
+  c.blurred(
+    Outline.round(face.shift(Offset(0, (2.8 + 1.6 * lift) * size))),
+    (3 + 1.4 * lift) * size,
+    // By night the lamp outshines the knob's shade.
+    Color.fromRGBO(0, 0, 0, m.night ? 0.6 * (1 - 0.85 * v.focus) : 0.34),
+  );
+  c.disc(
     o,
     r,
     radial(o - Offset(r * 0.3, r * 0.4), r * 1.5, [
@@ -323,31 +316,19 @@ void _knob(Metal m, Canvas c, Offset o, double r, double turn, PV v) {
         : withA(m.spec, 0.12 + (m.night ? 0.3 : 0.5) * facing);
     c.drawLine(o + d * (cap + 1), o + d * (r - 0.8), rib);
   }
-  c.drawCircle(
-    o,
-    r - 0.5,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = const Color(0x66101418),
-  );
+  c.disc(o, r - 0.5, Ink(const Color(0x66101418)), stroke: 1);
   // The skirt falls away from the cap's edge.
-  c.drawCircle(
-    o + Offset(0, 1.2 * size),
-    cap + 0.6,
-    Paint()
-      ..color = const Color(0x59000000)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 1.6 * size),
+  c.blurred(
+    Outline.round(
+      stadium(
+        Rect.fromCircle(center: o + Offset(0, 1.2 * size), radius: cap + 0.6),
+      ),
+    ),
+    1.6 * size,
+    const Color(0x59000000),
   );
   m.spun(c, o, cap);
-  c.drawCircle(
-    o,
-    cap,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = const Color(0x40000000),
-  );
+  c.disc(o, cap, Ink(const Color(0x40000000)), stroke: 1);
   m.streak(c, face, v);
   final d = Offset(math.sin(turn), -math.cos(turn));
   final groove = Paint()
@@ -360,10 +341,10 @@ void _knob(Metal m, Canvas c, Offset o, double r, double turn, PV v) {
   c
     ..drawLine(from + const Offset(0, 0.9), to + const Offset(0, 0.9), groove)
     ..drawLine(from, to, groove..color = m.engraveInk)
-    ..drawCircle(
+    ..disc(
       o + d * (cap * 0.8),
       2.5 * math.sqrt(size),
-      fill(m.night ? m.accent : darken(m.accent, 0.05)),
+      Ink(m.night ? m.accent : darken(m.accent, 0.05)),
     );
 }
 
@@ -679,7 +660,7 @@ class StreamlineRulerPicker extends StatelessWidget {
           const Gap(9),
           SizedBox(
             height: strip,
-            child: CustomPaint(
+            child: InkPaint(
               foregroundPainter: _Needle(m),
               child: MetalPart(
                 // Turned off, the whole part is drained below, frame and all.
@@ -701,7 +682,7 @@ class StreamlineRulerPicker extends StatelessWidget {
                   padding: const EdgeInsets.all(_frame),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(_corner - _frame),
-                    child: CustomPaint(
+                    child: InkPaint(
                       foregroundPainter: _ScaleShade(m),
                       child: scale,
                     ),
@@ -745,15 +726,14 @@ class _ScaleShade extends CustomPainter {
     final k = m.night ? 1.0 : 0.72;
     Color dark(double a) => Color.fromRGBO(0, 0, 0, a * k);
     final deep = math.min(54.0, s.width * 0.2);
-    void end(Rect r, Alignment from, Alignment to) => c.drawRect(
+    void end(Rect r, Alignment from, Alignment to) => c.rect(
       r,
-      Paint()
-        ..shader = LinearGradient(
-          begin: from,
-          end: to,
-          colors: [dark(0.72), dark(0.26), dark(0.06), dark(0)],
-          stops: const [0, 0.36, 0.7, 1],
-        ).createShader(r),
+      Ink.along(
+        from.withinRect(r),
+        to.withinRect(r),
+        [dark(0.72), dark(0.26), dark(0.06), dark(0)],
+        const [0, 0.36, 0.7, 1],
+      ),
     );
     end(
       Rect.fromLTWH(0, 0, deep, s.height),
@@ -823,7 +803,7 @@ void _chromePoint(Canvas c, Metal m, Path point) => c
       ..color = const Color(0x80000000)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.4),
   )
-  ..drawPath(point, m.chromePaint(point.getBounds()))
+  ..drawPath(point, m.chromePaint(point.getBounds()).paint)
   ..drawPath(
     point,
     Paint()
@@ -928,7 +908,7 @@ class StreamlineWheelPicker extends StatelessWidget {
           ),
         ),
       ),
-      columnBuilder: (context, details, wheel) => CustomPaint(
+      columnBuilder: (context, details, wheel) => InkPaint(
         foregroundPainter: _DrumShade(m),
         child: MetalPart(
           // Turned off, the whole window is drained below, frame and all.
@@ -941,7 +921,7 @@ class StreamlineWheelPicker extends StatelessWidget {
           ),
         ),
       ),
-      layoutBuilder: (context, list) => CustomPaint(
+      layoutBuilder: (context, list) => InkPaint(
         painter: _DrumCase(m, seated),
         foregroundPainter: _ReadingPoints(m),
         child: Padding(
@@ -982,7 +962,7 @@ void _drum(Metal m, Canvas c, RRect r, PV v) {
   final lamp = m.night ? m.accent : m.focusLamp;
   if (v.focus > 0) {
     final out = r.inflate(_drumGap);
-    c.drawRRect(
+    c.rrect(
       out,
       vgrad(
         out.outerRect,
@@ -995,9 +975,9 @@ void _drum(Metal m, Canvas c, RRect r, PV v) {
       ),
     );
   }
-  c.drawRRect(r, fill(m.colors.dial));
+  c.rrect(r, Ink(m.colors.dial));
   if (v.focus > 0) {
-    c.drawRRect(
+    c.rrect(
       r,
       vgrad(
         r.outerRect,
@@ -1024,7 +1004,7 @@ class _DrumCase extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final face = m.frame(c, rr(Offset.zero & s, 12), 3.4, seated);
-    c.drawRRect(face, fill(m.colors.well));
+    c.rrect(face, Ink(m.colors.well));
   }
 
   @override
@@ -1042,7 +1022,7 @@ class _DrumShade extends CustomPainter {
     final r = rr(Offset.zero & s, 4);
     final k = m.night ? 1.0 : 0.8;
     Color dark(double a) => Color.fromRGBO(0, 0, 0, a * k);
-    c.drawRRect(
+    c.rrect(
       r,
       vgrad(
         r.outerRect,

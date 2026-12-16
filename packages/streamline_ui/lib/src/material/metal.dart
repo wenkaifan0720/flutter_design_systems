@@ -2,7 +2,6 @@
 // the one lamp they reflect. Internal: parts paint through a [Metal] made from
 // the theme in force.
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
@@ -188,7 +187,7 @@ class Metal {
   }
 
   /// Chrome trim's reflection over [r].
-  Paint chromePaint(Rect r) {
+  Ink chromePaint(Rect r) {
     final (cs, ss) = chromeRamp(finishFor(r.height));
     return vgrad(r, cs, ss);
   }
@@ -287,10 +286,10 @@ class Metal {
       dy: 3,
       color: Color.fromRGBO(0, 0, 0, (night ? 0.6 : 0.28) * shadow),
     );
-    c.drawRRect(r, chromePaint(r.outerRect));
+    c.rrect(r, chromePaint(r.outerRect));
     final lip = r.deflate(w * 0.45);
     final (cs, ss) = chromeRamp(finishFor(r.height));
-    c.drawRRect(
+    c.rrect(
       lip,
       vgrad(
         lip.outerRect,
@@ -298,13 +297,7 @@ class Metal {
         ss.reversed.map((s) => 1 - s).toList(),
       ),
     );
-    c.drawRRect(
-      r.deflate(0.5),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = const Color(0x55101418),
-    );
+    c.rrect(r.deflate(0.5), Ink(const Color(0x55101418)), stroke: 1);
     if (r.width > 26 && w > 2) {
       glint(
         c,
@@ -320,18 +313,9 @@ class Metal {
   /// A seat cut into a surface's enamel: a shadowed recess with a thin chrome
   /// line at the cut; returns the face.
   RRect seat(Canvas c, RRect r, {double depth = 1, Color? ground}) {
-    c.drawRRect(
-      r.deflate(0.7),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4
-        ..shader = chromePaint(r.outerRect).shader,
-    );
+    c.rrect(r.deflate(0.7), chromePaint(r.outerRect), stroke: 1.4);
     final well = r.deflate(1.4);
-    c.drawRRect(
-      well,
-      fill(darken(ground ?? enamel, (night ? 0.45 : 0.3) * depth)),
-    );
+    c.rrect(well, Ink(darken(ground ?? enamel, (night ? 0.45 : 0.3) * depth)));
     innerShadowAll(
       c,
       well,
@@ -380,11 +364,10 @@ class Metal {
   void footLamp(Canvas c, RRect r, double focus) {
     final glow = effects.lampGlow;
     if (glow <= 0) return;
-    c.drawRRect(
-      r.shift(const Offset(0, 3)),
-      Paint()
-        ..color = withA(focusLamp, 0.55 * focus * glow)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+    c.blurred(
+      Outline.round(r.shift(const Offset(0, 3))),
+      8,
+      withA(focusLamp, 0.55 * focus * glow),
     );
   }
 
@@ -404,7 +387,7 @@ class Metal {
         ..addRRect(outer)
         ..addRRect(inner),
     );
-    c.drawRect(
+    c.rect(
       outer.outerRect,
       vgrad(
         outer.outerRect,
@@ -430,18 +413,17 @@ class Metal {
       dy: 2,
       color: Color.fromRGBO(0, 0, 0, (night ? 0.5 : 0.22) * shadow),
     );
-    c.drawRRect(r, fill(gapColor));
+    c.rrect(r, Ink(gapColor));
     if (focus > 0) {
       final glow = effects.lampGlow;
       if (glow > 0) {
-        c.drawRRect(
-          r.shift(const Offset(0, 3)),
-          Paint()
-            ..color = withA(focusLamp, 0.42 * focus * glow)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+        c.blurred(
+          Outline.round(r.shift(const Offset(0, 3))),
+          7,
+          withA(focusLamp, 0.42 * focus * glow),
         );
       }
-      c.drawRRect(
+      c.rrect(
         r,
         vgrad(
           r.outerRect,
@@ -454,12 +436,10 @@ class Metal {
         ),
       );
     }
-    c.drawRRect(
+    c.rrect(
       r.inflate(0.6).shift(const Offset(0, 0.7)),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = night ? const Color(0x1FFFFFFF) : const Color(0x8CFFFFFF),
+      Ink(night ? const Color(0x1FFFFFFF) : const Color(0x8CFFFFFF)),
+      stroke: 1,
     );
   }
 
@@ -472,9 +452,7 @@ class Metal {
     final travel = 1.6 * v.press + 1.2 * latch;
     final dim = 0.07 * v.press + 0.05 * latch;
     final f = face.shift(Offset(0, travel.clamp(0.0, 3.0)));
-    c.save();
-    c.clipRRect(face);
-    c.drawRRect(
+    c.rrect(
       f,
       vgrad(
         f.outerRect,
@@ -485,13 +463,15 @@ class Metal {
         ],
         const [0, 0.55, 1],
       ),
+      within: face,
     );
-    c.drawRRect(
+    c.rrect(
       f,
       radial(f.center, f.longestSide * 0.6, [
         withA(lighten(base, 0.5), 0.22),
         withA(base, 0),
       ]),
+      within: face,
     );
     final gloss = RRect.fromLTRBAndCorners(
       f.left + 3,
@@ -503,12 +483,13 @@ class Metal {
       bottomLeft: const Radius.circular(6),
       bottomRight: const Radius.circular(6),
     );
-    c.drawRRect(
+    c.rrect(
       gloss,
       vgrad(gloss.outerRect, [
         const Color(0x4DFFFFFF),
         const Color(0x00FFFFFF),
       ]),
+      within: face,
     );
     innerShadowTop(
       c,
@@ -516,8 +497,7 @@ class Metal {
       1.5 + 3.5 * (v.press + latch).clamp(0.0, 1.0),
       Color.fromRGBO(0, 0, 0, 0.28 + 0.22 * v.press),
     );
-    streak(c, f, v, gloss: true);
-    c.restore();
+    streak(c, f, v, gloss: true, within: face);
   }
 
   // ---- chrome plates a legend sits on
@@ -619,7 +599,7 @@ class Metal {
   }
 
   /// A chrome plate's reflection over [r], its horizon moved by [shift].
-  Paint platePaint(Rect r, {double shift = 0}) {
+  Ink platePaint(Rect r, {double shift = 0}) {
     final (cs, ss) = plateRamp(shift);
     return vgrad(r, cs, ss);
   }
@@ -659,7 +639,7 @@ class Metal {
   /// gloss's strength in the chrome's way: brighter, it would be a bar there.
   ///
   /// [at] puts its middle elsewhere than the pointer: on a knob the pointer
-  /// is beside.
+  /// is beside. Only what is inside [within] shows.
   void streak(
     Canvas c,
     RRect f,
@@ -667,6 +647,7 @@ class Metal {
     bool gloss = false,
     bool glass = false,
     double? at,
+    RRect? within,
   }) {
     final t = v.touch;
     final strength = gloss || glass
@@ -678,14 +659,13 @@ class Metal {
     final s = gloss
         ? _glossDose(f.width)
         : strength * (night ? 0.5 * 0.45 : 0.55);
-    c.drawRRect(
+    c.rrect(
       f,
-      Paint()
-        ..blendMode = gloss ? BlendMode.plus : BlendMode.srcOver
-        ..shader = LinearGradient(
-          colors: [for (final q in _bell) withA(spec, q * s * t.hover)],
-          stops: _bellStops,
-        ).createShader(Rect.fromLTRB(x - 3 * w, f.top, x + 3 * w, f.bottom)),
+      hgrad(Rect.fromLTRB(x - 3 * w, f.top, x + 3 * w, f.bottom), [
+        for (final q in _bell) withA(spec, q * s * t.hover),
+      ], _bellStops),
+      within: within,
+      blendMode: gloss ? BlendMode.plus : BlendMode.srcOver,
     );
   }
 
@@ -702,22 +682,19 @@ class Metal {
     // How far from the middle its own middle may go.
     final play = math.max(0.0, f.height / 2 - high);
     final middle = f.center.dy;
-    c.drawRRect(
+    c.rrect(
       f,
-      Paint()
-        ..blendMode = BlendMode.plus
-        ..shader = ui.Gradient.radial(
-          Offset.zero,
-          1,
-          [for (final q in _bell.skip(4)) withA(spec, q * s)],
-          [for (final u in _bellStops.skip(4)) 2 * u - 1],
-          TileMode.clamp,
-          (Matrix4.translationValues(
-            t.pos.dx.clamp(f.left, f.right),
-            t.pos.dy.clamp(middle - play, middle + play),
-            0,
-          )..scaleByDouble(wide, high, 1, 1)).storage,
+      Ink.round(
+        Offset(
+          t.pos.dx.clamp(f.left, f.right),
+          t.pos.dy.clamp(middle - play, middle + play),
         ),
+        Size(wide, high),
+        [for (final q in _bell.skip(4)) withA(spec, q * s)],
+        [for (final u in _bellStops.skip(4)) 2 * u - 1],
+      ),
+      within: f,
+      blendMode: BlendMode.plus,
     );
   }
 
@@ -765,10 +742,9 @@ class Metal {
   void chromeKey(Canvas c, RRect r, PV v) {
     gap(c, r, v.focus);
     final f = r.deflate(2.6).shift(Offset(0, plateTravel(v)));
-    c.save();
-    c.clipRRect(r.deflate(1.1));
-    c.drawRRect(f, platePaint(f.outerRect, shift: 0.1 * v.press));
-    streak(c, f, v);
+    final hole = r.deflate(1.1);
+    c.rrect(f, platePaint(f.outerRect, shift: 0.1 * v.press), within: hole);
+    streak(c, f, v, within: hole);
     glint(
       c,
       f,
@@ -776,32 +752,30 @@ class Metal {
       length: math.min(f.width * 0.24, 32.0),
       weight: 1.4,
     );
-    c.drawRRect(
+    c.rrect(
       f.deflate(0.6),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.1
-        ..shader = vgrad(
-          f.outerRect,
-          [
-            withA(spec, night ? 0.75 : 0.9),
-            withA(spec, 0),
-            withA(spec, 0),
-            const Color(0x59000000),
-          ],
-          const [0, 0.3, 0.7, 1],
-        ).shader,
+      vgrad(
+        f.outerRect,
+        [
+          withA(spec, night ? 0.75 : 0.9),
+          withA(spec, 0),
+          withA(spec, 0),
+          const Color(0x59000000),
+        ],
+        const [0, 0.3, 0.7, 1],
+      ),
+      stroke: 1.1,
+      within: hole,
     );
     if (v.press > 0) {
-      c.drawRRect(f, fill(Color.fromRGBO(0, 0, 0, 0.07 * v.press)));
+      c.rrect(f, Ink(Color.fromRGBO(0, 0, 0, 0.07 * v.press)), within: hole);
     }
-    c.restore();
   }
 
   /// A faceted jewel lamp in a chrome bezel: coloured glass, dim when off,
   /// lit from behind when on. [color] is the glass; the accent when null.
   /// [glow] scales the light it throws round it (a row of large lamps side
-  /// by side throws less each).
+  /// by side throws less each), which shows only inside [within].
   void jewel(
     Canvas c,
     Offset o,
@@ -810,10 +784,11 @@ class Metal {
     Color? color,
     double dash = 0,
     double glow = 1,
+    RRect? within,
   }) {
     final col = color ?? (night ? accent : const Color(0xFFE0362C));
     if (lit > 0 && glow > 0) {
-      c.drawCircle(
+      c.disc(
         o,
         r * 3.4,
         radial(
@@ -826,9 +801,10 @@ class Metal {
           ],
           const [0, 0.4, 1],
         ),
+        within: within,
       );
     }
-    c.drawCircle(
+    c.disc(
       o,
       r + 1.9,
       radial(o - Offset(r * 0.4, r * 0.5), r * 2.2, [
@@ -837,7 +813,7 @@ class Metal {
         chrome[3],
       ]),
     );
-    c.drawCircle(o, r + 0.5, fill(darken(gapColor, 0.1)));
+    c.disc(o, r + 0.5, Ink(darken(gapColor, 0.1)));
     final smoke = Color.lerp(
       night ? const Color(0xFF3E4458) : const Color(0xFF62656C),
       col,
@@ -862,24 +838,38 @@ class Metal {
 
     // Eight facets round a flat table, lit from the top start.
     for (var i = 0; i < n; i++) {
-      final facet = Path()
-        ..moveTo(at(i, r).dx, at(i, r).dy)
-        ..lineTo(at(i + 1, r).dx, at(i + 1, r).dy)
-        ..lineTo(at(i + 1, r * 0.52).dx, at(i + 1, r * 0.52).dy)
-        ..lineTo(at(i, r * 0.52).dx, at(i, r * 0.52).dy)
-        ..close();
       final face = (i + 0.5) * 2 * math.pi / n + math.pi / n;
       final facing = (1 + math.cos(face + 2.36)) / 2;
-      c.drawPath(facet, fill(Color.lerp(lo, hi, facing)!));
+      c.shape(
+        Outline.facet(
+          at(i, r),
+          at(i + 1, r),
+          at(i + 1, r * 0.52),
+          at(i, r * 0.52),
+        ),
+        Ink(Color.lerp(lo, hi, facing)!),
+      );
     }
     final table = Path()
       ..addPolygon([for (var i = 0; i < n; i++) at(i, r * 0.52)], true);
-    c.drawPath(
-      table,
+    // Its eight sides are an upright square's and a square's on its corner.
+    final side = r * 0.52 * math.cos(math.pi / n);
+    final corner = side * math.sqrt2;
+    c.shape(
+      Outline.facet(
+        o + Offset(0, -corner),
+        o + Offset(corner, 0),
+        o + Offset(0, corner),
+        o + Offset(-corner, 0),
+      ),
       radial(o - Offset(r * 0.2, r * 0.25), r * 0.7, [
         Color.lerp(mid, hi, 0.6)!,
         mid,
       ]),
+      within: RRect.fromRectAndRadius(
+        Rect.fromCircle(center: o, radius: side),
+        Radius.zero,
+      ),
     );
     final edge = Paint()
       ..style = PaintingStyle.stroke
@@ -890,7 +880,7 @@ class Metal {
     }
     c.drawPath(table, edge);
     if (lit > 0) {
-      c.drawCircle(
+      c.disc(
         o,
         r * 0.6,
         radial(o, r * 0.6, [
@@ -906,11 +896,8 @@ class Metal {
         Radius.circular(r * 0.21),
       );
       c
-        ..drawRRect(
-          bar.inflate(0.8),
-          fill(Color.fromRGBO(0, 0, 0, 0.45 * dash)),
-        )
-        ..drawRRect(
+        ..rrect(bar.inflate(0.8), Ink(Color.fromRGBO(0, 0, 0, 0.45 * dash)))
+        ..rrect(
           bar,
           vgrad(bar.outerRect, [
             withA(Color.lerp(col, const Color(0xFFFFF1D0), 0.75)!, dash),
@@ -918,10 +905,10 @@ class Metal {
           ]),
         );
     }
-    c.drawCircle(
+    c.disc(
       o - Offset(r * 0.32, r * 0.38),
       r * 0.16,
-      fill(withA(const Color(0xFFFFFFFF), 0.75 + 0.25 * lit)),
+      Ink(withA(const Color(0xFFFFFFFF), 0.75 + 0.25 * lit)),
     );
   }
 
@@ -948,8 +935,6 @@ class Metal {
     // down in the gap; a press drives it to the stop.
     const skirt = 7.0;
     final d = math.max(5.4 * t, 6.6 * v.press);
-    c.save();
-    c.clipRRect(inner);
     final face = RRect.fromLTRBR(
       inner.left,
       inner.top + d,
@@ -963,28 +948,29 @@ class Metal {
       inner.right - 1,
       inner.bottom,
     );
-    c.drawRRect(
+    c.rrect(
       RRect.fromRectAndRadius(side, const Radius.circular(6)),
       vgrad(side, [chrome[3], chrome[2], darken(chrome[3], 0.3)]),
+      within: inner,
     );
-    c.drawRRect(
+    c.rrect(
       face,
       platePaint(face.outerRect, shift: 0.05 * t + 0.06 * v.press),
+      within: inner,
     );
-    c.drawRRect(
+    c.rrect(
       face.deflate(0.5),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..shader = vgrad(
-          face.outerRect,
-          [
-            withA(spec, night ? 0.7 : 0.85),
-            withA(spec, 0),
-            const Color(0x4D000000),
-          ],
-          const [0, 0.45, 1],
-        ).shader,
+      vgrad(
+        face.outerRect,
+        [
+          withA(spec, night ? 0.7 : 0.85),
+          withA(spec, 0),
+          const Color(0x4D000000),
+        ],
+        const [0, 0.45, 1],
+      ),
+      stroke: 1,
+      within: inner,
     );
     jewel(
       c,
@@ -993,6 +979,7 @@ class Metal {
       (lit ?? t).clamp(0.0, 1.0),
       color: jewelColor,
       dash: mixed,
+      within: inner,
     );
     // Sunk in the gap, the cap's top is shaded by the gap's mouth.
     final sunk = (d / 5.4).clamp(0.0, 1.0);
@@ -1005,8 +992,7 @@ class Metal {
       );
     }
     // The lamp's reflection lies over the cap and its jewel.
-    streak(c, face, v);
-    c.restore();
+    streak(c, face, v, within: inner);
   }
 
   /// A spun-metal cap: fine rings, and two bright wedges where the turning
@@ -1081,7 +1067,7 @@ class Metal {
         // Full strength up to the knob's edge, a little below its centre,
         // then fading out: it reads at 3:1 on the navy round the knob.
         final at = o.translate(0, 3);
-        c.drawCircle(
+        c.disc(
           at,
           r + 10,
           radial(
@@ -1099,7 +1085,7 @@ class Metal {
         // Centred below the knob: the core shows past its lower edge only,
         // fading to nothing by its top.
         final at = o.translate(0, 6);
-        c.drawCircle(
+        c.disc(
           at,
           r + 7,
           radial(
@@ -1117,14 +1103,16 @@ class Metal {
       }
     }
     final lift = -0.9 * v.press;
-    c.drawCircle(
-      o + Offset(0.8, 2.4 + 1.6 * lift),
-      r,
-      Paint()
-        ..color = Color.fromRGBO(0, 0, 0, night ? 0.6 : 0.35)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 2.6 + 1.4 * lift),
+    c.blurred(
+      Outline.round(
+        stadium(
+          Rect.fromCircle(center: o + Offset(0.8, 2.4 + 1.6 * lift), radius: r),
+        ),
+      ),
+      2.6 + 1.4 * lift,
+      Color.fromRGBO(0, 0, 0, night ? 0.6 : 0.35),
     );
-    c.drawCircle(
+    c.disc(
       o,
       r,
       radial(o - Offset(r * 0.3, r * 0.4), r * 1.5, [
@@ -1147,22 +1135,8 @@ class Metal {
     final face = r * 0.68;
     spun(c, o, face);
     c
-      ..drawCircle(
-        o,
-        face,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = const Color(0x4D000000),
-      )
-      ..drawCircle(
-        o,
-        face * 0.45,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.6
-          ..color = const Color(0x26000000),
-      );
+      ..disc(o, face, Ink(const Color(0x4D000000)), stroke: 1)
+      ..disc(o, face * 0.45, Ink(const Color(0x26000000)), stroke: 0.6);
     final t = v.touch;
     if (t != null) {
       streak(
@@ -1193,7 +1167,7 @@ class Metal {
     Color? glass,
   }) {
     final inner = seated ? seat(c, r) : bezel(c, r, 2.4, shadow: 0.5);
-    c.drawRRect(inner, fill(colors.slot));
+    c.rrect(inner, Ink(colors.slot));
     if (lit > 0) {
       final to = (litTo ?? (fromEnd ? inner.left : inner.right)).clamp(
         inner.left,
@@ -1205,19 +1179,16 @@ class Metal {
           : fromEnd
           ? Rect.fromLTRB(to, inner.top, inner.right, inner.bottom)
           : Rect.fromLTRB(inner.left, inner.top, to, inner.bottom);
-      c
-        ..save()
-        ..clipRRect(inner)
-        ..drawRect(
-          g,
-          // The accent lit through glass: at least 3:1 on the empty slot.
-          vgrad(g, [
-            withA(lighten(glass ?? colors.litAccent, 0.12), lit),
-            withA(glass ?? colors.litAccent, lit),
-            withA(darken(glass ?? colors.litAccent, 0.05), lit),
-          ]),
-        )
-        ..restore();
+      c.rect(
+        g,
+        // The accent lit through glass: at least 3:1 on the empty slot.
+        vgrad(g, [
+          withA(lighten(glass ?? colors.litAccent, 0.12), lit),
+          withA(glass ?? colors.litAccent, lit),
+          withA(darken(glass ?? colors.litAccent, 0.05), lit),
+        ]),
+        within: inner,
+      );
     }
     innerShadowAll(c, inner, 2.2, const Color(0x99000000), dy: 1.4);
     return inner;
@@ -1239,26 +1210,23 @@ class Metal {
     double? errorLine,
   }) {
     final face = frame(c, outer, 3.4, seated);
-    c.drawRRect(face, fill(colors.dial));
+    c.rrect(face, Ink(colors.dial));
     if (v.focus > 0) {
       const warm = Color(0xFFFFB347);
       final deep = night ? accent : const Color(0xFFFF8A3D);
       // By day the lower edge deepens to the lamp's core, which reads at
       // 3:1 on the dial in greyscale; by Space night the accent glows, as
       // strongly as reads at 3:1 on the navy dial.
-      c
-        ..save()
-        ..clipRRect(face)
-        ..drawRRect(
-          face,
-          vgrad(face.outerRect, [
-            withA(warm, 0),
-            withA(warm, 0.3 * v.focus),
-            withA(deep, (night ? 0.8 : 0.42) * v.focus),
-            if (!night) withA(focusCore, 0.95 * v.focus),
-          ], night ? const [0.15, 0.7, 1] : const [0.15, 0.6, 0.82, 1]),
-        )
-        ..restore();
+      c.rrect(
+        face,
+        vgrad(face.outerRect, [
+          withA(warm, 0),
+          withA(warm, 0.3 * v.focus),
+          withA(deep, (night ? 0.8 : 0.42) * v.focus),
+          if (!night) withA(focusCore, 0.95 * v.focus),
+        ], night ? const [0.15, 0.7, 1] : const [0.15, 0.6, 0.82, 1]),
+        within: face,
+      );
     }
     innerShadowAll(
       c,
@@ -1274,7 +1242,7 @@ class Metal {
       face.top + 7,
       const Radius.circular(4),
     );
-    c.drawRRect(
+    c.rrect(
       sky,
       vgrad(sky.outerRect, [
         night ? const Color(0x10FFFFFF) : const Color(0x40FFFFFF),
@@ -1297,7 +1265,7 @@ class Metal {
   /// its top. Returns the glass.
   RRect instrument(Canvas c, RRect outer, bool seated) {
     final face = frame(c, outer, 3.4, seated);
-    c.drawRRect(
+    c.rrect(
       face,
       vgrad(face.outerRect, [
         lighten(colors.slot, night ? 0.04 : 0.07),
@@ -1317,30 +1285,20 @@ class Metal {
     final top = Offset(face.center.dx, face.top + 1);
     final across = face.width / 2 - 4;
     final down = math.min(13.0, face.height * 0.4);
-    c
-      ..save()
-      ..clipRRect(face)
-      ..drawRect(
-        Rect.fromLTRB(face.left, face.top, face.right, top.dy + down),
-        Paint()
-          ..shader = ui.Gradient.radial(
-            top,
-            across,
-            [
-              withA(const Color(0xFFFFFFFF), glare),
-              withA(const Color(0xFFFFFFFF), glare * 0.45),
-              const Color(0x00FFFFFF),
-            ],
-            const [0, 0.5, 1],
-            TileMode.clamp,
-            (Matrix4.diagonal3Values(
-              1,
-              down / across,
-              1,
-            )..setTranslationRaw(0, top.dy * (1 - down / across), 0)).storage,
-          ),
-      )
-      ..restore();
+    c.rect(
+      Rect.fromLTRB(face.left, face.top, face.right, top.dy + down),
+      Ink.round(
+        top,
+        Size(across, down),
+        [
+          withA(const Color(0xFFFFFFFF), glare),
+          withA(const Color(0xFFFFFFFF), glare * 0.45),
+          const Color(0x00FFFFFF),
+        ],
+        const [0, 0.5, 1],
+      ),
+      within: face,
+    );
     return face;
   }
 
@@ -1353,7 +1311,7 @@ class Metal {
   /// a dark seam where it meets the enamel, the sky and one bright line on
   /// its upper half, the ground and a warm bounce under it.
   void rod(Canvas c, Rect r) {
-    c.drawRect(
+    c.rect(
       r,
       vgrad(
         r,
@@ -1382,7 +1340,7 @@ class Metal {
   /// An enamel panel in a chrome bezel [w] wide; returns its face.
   RRect panel(Canvas c, RRect r, double w) {
     final face = bezel(c, r, w);
-    c.drawRRect(
+    c.rrect(
       face,
       vgrad(face.outerRect, [
         lighten(enamel, night ? 0.03 : 0.25),
@@ -1404,7 +1362,7 @@ class Metal {
   }) {
     for (var i = 0; i < n; i++) {
       final band = Rect.fromLTWH(at.left, at.top + i * gap, at.width, h);
-      c.drawRect(
+      c.rect(
         band,
         vgrad(
           band,
@@ -1419,27 +1377,14 @@ class Metal {
   /// [cx], two grooves cut across it.
   void crest(Canvas c, double cx) {
     final fin = Rect.fromLTRB(cx - 70, -18, cx + 70, 8);
-    final path = Path()
-      ..moveTo(cx - 70, 8)
-      ..cubicTo(cx - 54, 8, cx - 48, -18, cx - 32, -18)
-      ..lineTo(cx + 32, -18)
-      ..cubicTo(cx + 48, -18, cx + 54, 8, cx + 70, 8)
-      ..close();
     c
-      ..drawPath(
-        path.shift(const Offset(0, 2)),
-        Paint()
-          ..color = Color.fromRGBO(0, 0, 0, night ? 0.5 : 0.22)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      ..blurred(
+        Outline.crest(fin.shift(const Offset(0, 2))),
+        3,
+        Color.fromRGBO(0, 0, 0, night ? 0.5 : 0.22),
       )
-      ..drawPath(path, chromePaint(fin))
-      ..drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = const Color(0x55101418),
-      );
+      ..shape(Outline.crest(fin), chromePaint(fin))
+      ..shape(Outline.crest(fin), Ink(const Color(0x55101418)), stroke: 1);
     for (final y in const [-11.0, -5.0]) {
       c
         ..drawRect(
@@ -1465,7 +1410,7 @@ class Metal {
     final face = seated
         ? seat(c, rr(r, 4))
         : bezel(c, rr(r, 4), 2.2, shadow: 0.5);
-    c.drawRRect(face, fill(colors.slot));
+    c.rrect(face, Ink(colors.slot));
     final n = math.max(1, ((face.width + 2) / 9).floor());
     final w = (face.width - 2 - (n - 1) * 2) / n;
     final dark = fill(
@@ -1482,7 +1427,7 @@ class Metal {
       final k = lit(i, n);
       c.drawRect(cell, dark);
       if (k > 0) {
-        c.drawRect(
+        c.rect(
           cell,
           vgrad(cell, [
             withA(const Color(0xFFFFE2A8), k),
@@ -1510,11 +1455,8 @@ class Metal {
     final g = ground ?? enamel;
     final dark = g.computeLuminance() < 0.2;
     final sink = math.max(v.press, latch);
-    c
-      ..save()
-      ..clipRRect(r);
     if (sink > 0) {
-      c.drawRRect(r, fill(withA(darken(g, dark ? 0.24 : 0.07), sink)));
+      c.rrect(r, Ink(withA(darken(g, dark ? 0.24 : 0.07), sink)), within: r);
       innerShadowTop(
         c,
         r,
@@ -1524,7 +1466,6 @@ class Metal {
     }
     pool(c, r, v.focus, lamp: lamp);
     spot(c, r, v);
-    c.restore();
   }
 
   /// The lamp lighting [r] from its lower edge, for a part with no rim to
@@ -1533,7 +1474,7 @@ class Metal {
   void pool(Canvas c, RRect r, double focus, {double lamp = 0}) {
     final glow = math.max(focus, 0.45 * lamp);
     if (glow <= 0) return;
-    c.drawRRect(
+    c.rrect(
       r,
       vgrad(
         r.outerRect,
@@ -1547,6 +1488,7 @@ class Metal {
         ],
         const [0.2, 0.75, 1],
       ),
+      within: r,
     );
   }
 
@@ -1567,7 +1509,7 @@ class Metal {
   /// A round indicator lamp in a chrome ring, lit ([lit] 1) or dark.
   void pilot(Canvas c, Offset o, double r, Color col, {double lit = 1}) {
     if (lit > 0) {
-      c.drawCircle(
+      c.disc(
         o,
         r * 2.6,
         radial(o, r * 2.6, [
@@ -1580,11 +1522,11 @@ class Metal {
       Rect.fromCircle(center: o, radius: r + 2),
       Radius.circular(r + 2),
     );
-    c.drawRRect(ring, chromePaint(ring.outerRect));
+    c.rrect(ring, chromePaint(ring.outerRect));
     final dark = night ? const Color(0xFF3E4866) : const Color(0xFF6E6A62);
     final glass = Color.lerp(dark, col, lit)!;
     c
-      ..drawCircle(
+      ..disc(
         o,
         r,
         radial(
@@ -1598,10 +1540,10 @@ class Metal {
           const [0, 0.55, 1],
         ),
       )
-      ..drawCircle(
+      ..disc(
         o - Offset(r * 0.34, r * 0.4),
         r * 0.26,
-        fill(const Color(0x99FFFFFF)),
+        Ink(const Color(0x99FFFFFF)),
       );
   }
 
@@ -1646,11 +1588,10 @@ class Metal {
         k.right - 2,
         k.bottom + 5,
       );
-      c.drawRRect(
-        RRect.fromRectAndRadius(g, const Radius.circular(6)),
-        Paint()
-          ..color = withA(focusCore, v.focus)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      c.blurred(
+        Outline.round(RRect.fromRectAndRadius(g, const Radius.circular(6))),
+        4,
+        withA(focusCore, v.focus),
       );
     }
     const lip = 8.0;
@@ -1668,7 +1609,7 @@ class Metal {
       bottomLeft: rl,
       bottomRight: rr2,
     );
-    c.drawRRect(
+    c.rrect(
       front,
       vgrad(front.outerRect, [
         chrome[3],
@@ -1686,25 +1627,23 @@ class Metal {
       bottomLeft: const Radius.circular(5),
       bottomRight: const Radius.circular(5),
     );
-    c.drawRRect(
+    c.rrect(
       face,
       platePaint(face.outerRect, shift: -0.07 * t + 0.08 * v.press * (1 - t)),
     );
     streak(c, face, v);
-    c.drawRRect(
+    c.rrect(
       face.deflate(0.5),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..shader = vgrad(
-          face.outerRect,
-          [
-            withA(spec, night ? 0.7 : 0.85),
-            withA(spec, 0),
-            const Color(0x40000000),
-          ],
-          const [0, 0.4, 1],
-        ).shader,
+      vgrad(
+        face.outerRect,
+        [
+          withA(spec, night ? 0.7 : 0.85),
+          withA(spec, 0),
+          const Color(0x40000000),
+        ],
+        const [0, 0.4, 1],
+      ),
+      stroke: 1,
     );
     final held = t.clamp(0.0, 1.0);
     glint(
@@ -1718,9 +1657,9 @@ class Metal {
     if (held > 0) {
       // Held down, the key is in the shade of the bank's mouth: by day deep
       // enough that its backlit legend reads (see [pianoLegend]).
-      c.drawRRect(
+      c.rrect(
         face,
-        fill(Color.fromRGBO(0, 0, 0, (night ? 0.3 : heldShadeDay) * held)),
+        Ink(Color.fromRGBO(0, 0, 0, (night ? 0.3 : heldShadeDay) * held)),
       );
       innerShadowTop(
         c,
@@ -1728,18 +1667,18 @@ class Metal {
         2 + 5 * held,
         Color.fromRGBO(0, 0, 0, 0.5 * held),
       );
-      c.drawRRect(
+      c.rrect(
         face,
-        Paint()
-          ..shader = LinearGradient(
-            colors: [
-              Color.fromRGBO(0, 0, 0, 0.28 * held),
-              const Color(0x00000000),
-              const Color(0x00000000),
-              Color.fromRGBO(0, 0, 0, 0.28 * held),
-            ],
-            stops: const [0, 0.12, 0.88, 1],
-          ).createShader(face.outerRect),
+        hgrad(
+          face.outerRect,
+          [
+            Color.fromRGBO(0, 0, 0, 0.28 * held),
+            const Color(0x00000000),
+            const Color(0x00000000),
+            Color.fromRGBO(0, 0, 0, 0.28 * held),
+          ],
+          const [0, 0.12, 0.88, 1],
+        ),
       );
     }
     c.restore();
@@ -1749,7 +1688,7 @@ class Metal {
   /// floor.
   RRect pianoBank(Canvas c, Rect r, bool seated) {
     final face = frame(c, rr(r, 12), 3.4, seated);
-    c.drawRRect(face, fill(gapColor));
+    c.rrect(face, Ink(gapColor));
     innerShadowAll(c, face, 2, const Color(0xCC000000), dy: 1.2);
     return face;
   }
@@ -1770,7 +1709,6 @@ class Metal {
     final tilt = lean * (1 - 0.3 * v.press);
     final mid = p.center.dx;
     c.save();
-    c.clipRRect(p);
     if (rtl) {
       c
         ..translate(s.width, 0)
@@ -1784,12 +1722,12 @@ class Metal {
       // in and narrows, and the well's dark floor shows round it.
       final inX = outer - side * 3 * down;
       final inY = 3.5 * down;
-      final half = Path()
-        ..moveTo(mid, p.top)
-        ..lineTo(inX, p.top + inY)
-        ..lineTo(inX, p.bottom - inY)
-        ..lineTo(mid, p.bottom)
-        ..close();
+      final half = Outline.facet(
+        Offset(mid, p.top),
+        Offset(inX, p.top + inY),
+        Offset(inX, p.bottom - inY),
+        Offset(mid, p.bottom),
+      );
       final box = Rect.fromLTRB(
         math.min(mid, outer),
         p.top,
@@ -1797,37 +1735,29 @@ class Metal {
         p.bottom,
       );
       final (cs, ss) = plateRamp(0.14 * up - 0.2 * down);
-      c.drawPath(half, vgrad(box, cs, ss));
       // From the pivot out: the sunk half falls into the well's shade, the
       // raised half rises into the light.
-      final from = side < 0 ? Alignment.centerRight : Alignment.centerLeft;
-      final to = side < 0 ? Alignment.centerLeft : Alignment.centerRight;
+      final from = Offset(mid, 0);
+      final to = Offset(outer, 0);
       c
-        ..drawPath(
+        ..shape(half, vgrad(box, cs, ss), within: p)
+        ..shape(
           half,
-          Paint()
-            ..shader = LinearGradient(
-              begin: from,
-              end: to,
-              colors: [
-                Color.fromRGBO(0, 0, 0, 0.34 * down),
-                Color.fromRGBO(0, 0, 0, 0.56 * down),
-                Color.fromRGBO(0, 0, 0, 0.74 * down),
-              ],
-            ).createShader(box),
+          Ink.along(from, to, [
+            Color.fromRGBO(0, 0, 0, 0.34 * down),
+            Color.fromRGBO(0, 0, 0, 0.56 * down),
+            Color.fromRGBO(0, 0, 0, 0.74 * down),
+          ]),
+          within: p,
         )
-        ..drawPath(
+        ..shape(
           half,
-          Paint()
-            ..shader = LinearGradient(
-              begin: from,
-              end: to,
-              colors: [
-                withA(spec, 0),
-                withA(spec, 0.16 * up),
-                withA(spec, 0.5 * up),
-              ],
-            ).createShader(box),
+          Ink.along(from, to, [
+            withA(spec, 0),
+            withA(spec, 0.16 * up),
+            withA(spec, 0.5 * up),
+          ]),
+          within: p,
         )
         // The raised end's edge catches the light.
         ..drawLine(
@@ -1840,12 +1770,11 @@ class Metal {
     }
     // The pointer is in unmirrored coordinates: draw the reflection there.
     if (rtl) {
-      c.restore();
       c
-        ..save()
-        ..clipRRect(p);
+        ..restore()
+        ..save();
     }
-    streak(c, p, v);
+    streak(c, p, v, within: p);
     if (rtl) {
       c
         ..translate(s.width, 0)
@@ -1908,12 +1837,6 @@ class Metal {
         ],
       ),
     );
-    c.drawRRect(
-      p.deflate(0.5),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = const Color(0x40000000),
-    );
+    c.rrect(p.deflate(0.5), Ink(const Color(0x40000000)), stroke: 1);
   }
 }

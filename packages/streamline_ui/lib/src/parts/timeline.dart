@@ -150,7 +150,7 @@ class _Entry extends StatelessWidget {
     final line =
         MediaQuery.textScalerOf(context).scale(title.fontSize!) *
         (title.height ?? 1.2);
-    return CustomPaint(
+    return InkPaint(
       painter: _Rail(
         m,
         status: status,

@@ -956,7 +956,7 @@ class _Segment extends StatelessWidget {
     final m = Metal.of(context);
     final c = m.colors;
     final lit = segment.states.contains(WidgetState.focused);
-    return CustomPaint(
+    return InkPaint(
       painter: lit ? _LitSegment(m) : null,
       child: AnimatedPadding(
         duration: _apart(context),
@@ -993,7 +993,7 @@ class _LitSegment extends CustomPainter {
     // Clear of the stroke or the colon on either side.
     final glass = Rect.fromLTRB(1, 11, s.width - 1, s.height - 11);
     final pane = rr(glass, 5);
-    c.drawRRect(pane, vgrad(glass, [lighten(m.accent, 0.08), m.accent]));
+    c.rrect(pane, vgrad(glass, [lighten(m.accent, 0.08), m.accent]));
     innerShadowAll(c, pane, 1.4, const Color(0x4D000000), dy: 1);
   }
 

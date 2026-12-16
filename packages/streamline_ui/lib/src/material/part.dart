@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
+import 'ink.dart';
 import 'metal.dart';
 import 'touch.dart';
 
@@ -249,7 +250,7 @@ class _MetalPartState extends State<MetalPart> with TickerProviderStateMixin {
       );
     }
     final t = _touch;
-    Widget body = CustomPaint(
+    Widget body = InkPaint(
       painter: _MetalPainter(widget.paint, () => _pv, repaint),
       child: t == null || child == null
           ? child

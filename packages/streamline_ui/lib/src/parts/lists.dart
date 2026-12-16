@@ -143,7 +143,7 @@ class StreamlineSocket extends StatelessWidget {
     final m = Metal.of(context);
     return SizedBox.square(
       dimension: 38,
-      child: CustomPaint(
+      child: InkPaint(
         painter: _SocketPainter(m),
         child: Center(
           child: IconTheme.merge(
@@ -188,7 +188,7 @@ class StreamlineDivider extends StatelessWidget {
     child: SizedBox(
       height: 2,
       width: double.infinity,
-      child: CustomPaint(painter: _GroovePainter(Metal.of(context))),
+      child: InkPaint(painter: _GroovePainter(Metal.of(context))),
     ),
   );
 }
@@ -278,10 +278,8 @@ class StreamlineReorderableList<T extends Object> extends StatelessWidget {
       ),
       // The row taken up slides along the rail, the lamp behind it lit: no
       // lift, no shadow.
-      proxyDecorator: (child, index, animation) => CustomPaint(
-        painter: _HeldRowPainter(m, theme.shapes.row),
-        child: child,
-      ),
+      proxyDecorator: (child, index, animation) =>
+          InkPaint(painter: _HeldRowPainter(m, theme.shapes.row), child: child),
       itemBuilder: (context, item, reorder) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Column(
@@ -646,7 +644,7 @@ class StreamlineListGroup extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ?header,
-        CustomPaint(
+        InkPaint(
           painter: _GroupPainter(m, theme.shapes.card),
           child: Seated(
             child: Padding(

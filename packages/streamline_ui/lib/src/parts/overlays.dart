@@ -39,7 +39,7 @@ class _Plate extends StatelessWidget {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
-    Widget plate = CustomPaint(
+    Widget plate = InkPaint(
       painter: _PlatePainter(m, radius ?? theme.shapes.menu, rim),
       child: Seated(
         child: Padding(
@@ -306,7 +306,7 @@ class _Grip extends StatelessWidget {
               if (v.focus > 0) m.footLamp(c, r, v.focus);
               final face = m.seat(c, r, depth: 0.7);
               if (v.focus > 0) m.rimLamp(c, r.inflate(1.5), face, v.focus);
-              c.drawRRect(face, m.chromePaint(face.outerRect));
+              c.rrect(face, m.chromePaint(face.outerRect));
             },
           ),
         ),
@@ -461,7 +461,7 @@ class StreamlineSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = Metal.of(context);
     final r = m.theme.shapes.dialog;
-    return CustomPaint(
+    return InkPaint(
       painter: _SheetPainter(m, r, EdgeInsets.only(bottom: r)),
       child: Seated(
         child: Padding(
@@ -565,7 +565,7 @@ class StreamlineSideSheet extends StatelessWidget {
     final r = m.theme.shapes.dialog;
     final ltr = Directionality.of(context) == TextDirection.ltr;
     final atLeft = (edge == RawSheetEdge.start) == ltr;
-    return CustomPaint(
+    return InkPaint(
       painter: _SheetPainter(
         m,
         r,
@@ -1177,7 +1177,7 @@ class StreamlineTour extends StatelessWidget {
       onStepChanged: onStepChanged,
       onFinish: onFinish,
       onSkip: onSkip,
-      barrierBuilder: (context, hole, radius) => CustomPaint(
+      barrierBuilder: (context, hole, radius) => InkPaint(
         size: Size.infinite,
         painter: _Scrim(theme.colors.scrim, hole, radius),
       ),

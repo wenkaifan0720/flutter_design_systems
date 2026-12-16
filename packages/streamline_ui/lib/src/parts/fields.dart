@@ -134,7 +134,7 @@ class StreamlineRangeSlider extends StatelessWidget {
             child: OverflowBox(
               minWidth: w,
               maxWidth: w,
-              child: CustomPaint(
+              child: InkPaint(
                 size: Size(w, _height),
                 painter: _RangePainter(
                   Metal.of(context),
@@ -579,7 +579,7 @@ class StreamlineFileUpload extends StatelessWidget {
       window: Semantics(
         container: true,
         label: label,
-        child: CustomPaint(
+        child: InkPaint(
           painter: _DropPainter(m, theme.shapes.card, errorText != null),
           child: Seated(
             child: Padding(
@@ -667,7 +667,7 @@ class _DropPainter extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final face = m.seat(c, rr(Offset.zero & s, radius), ground: m.enamel);
-    c.drawRRect(face, fill(m.enamel));
+    c.rrect(face, Ink(m.enamel));
     innerShadowAll(c, face, 3, const Color(0x40000000), dy: 1.6);
     if (error) {
       m.jewel(

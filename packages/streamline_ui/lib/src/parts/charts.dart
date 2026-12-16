@@ -80,13 +80,12 @@ void _cap(Canvas c, Metal m, Rect bar, bool hangs) {
   );
   final r = rr(at, math.min(3, h / 2));
   c
-    ..drawRRect(
-      r.shift(const Offset(0, 1.2)),
-      Paint()
-        ..color = const Color(0x66000000)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
+    ..blurred(
+      Outline.round(r.shift(const Offset(0, 1.2))),
+      1.2,
+      const Color(0x66000000),
     )
-    ..drawRRect(
+    ..rrect(
       r,
       // By night chrome shows navy: the cap is the trim's brass.
       m.night
@@ -97,13 +96,7 @@ void _cap(Canvas c, Metal m, Rect bar, bool hangs) {
             ])
           : m.chromePaint(at),
     )
-    ..drawRRect(
-      r.deflate(0.4),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8
-        ..color = const Color(0x80101418),
-    );
+    ..rrect(r.deflate(0.4), Ink(const Color(0x80101418)), stroke: 0.8);
 }
 
 /// Where bars stand: each category's slots, side by side by series.
@@ -491,14 +484,8 @@ class _Pick extends CustomPainter {
       const Radius.circular(3),
     );
     c
-      ..drawRRect(hub, m.chromePaint(hub.outerRect))
-      ..drawRRect(
-        hub,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.8
-          ..color = const Color(0x73101418),
-      );
+      ..rrect(hub, m.chromePaint(hub.outerRect))
+      ..rrect(hub, Ink(const Color(0x73101418)), stroke: 0.8);
   }
 
   @override
@@ -780,7 +767,7 @@ class _Cartesian extends StatelessWidget {
               ),
               Positioned.fill(
                 child: RepaintBoundary(
-                  child: CustomPaint(
+                  child: InkPaint(
                     painter: _Card(
                       m: m,
                       d: d,
@@ -794,7 +781,7 @@ class _Cartesian extends StatelessWidget {
               if (a != null)
                 Positioned.fill(
                   child: RepaintBoundary(
-                    child: CustomPaint(painter: _Pick(m, d, mark, highlighted)),
+                    child: InkPaint(painter: _Pick(m, d, mark, highlighted)),
                   ),
                 ),
               if (empty)
@@ -1291,7 +1278,7 @@ class StreamlineSparkline extends StatelessWidget {
     return Semantics(
       label: semanticLabel,
       image: true,
-      child: CustomPaint(
+      child: InkPaint(
         size: Size(width, height),
         painter: _Spark(
           values,
@@ -1334,7 +1321,7 @@ class _Spark extends CustomPainter {
     Offset? last;
     void finish() {
       if (run.length > 1) trace(c, run, ink, width: 2);
-      if (run.length == 1) c.drawCircle(run.single, 1.4, fill(ink));
+      if (run.length == 1) c.disc(run.single, 1.4, Ink(ink));
       run = [];
     }
 
@@ -1353,7 +1340,7 @@ class _Spark extends CustomPainter {
       run.add(last);
     }
     finish();
-    if (last != null) c.drawCircle(last, 3.4, fill(ink));
+    if (last != null) c.disc(last, 3.4, Ink(ink));
   }
 
   @override

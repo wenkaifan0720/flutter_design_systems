@@ -118,11 +118,8 @@ class StreamlineBadge extends StatelessWidget {
       label: semanticLabel ?? words,
       excludeSemantics: true,
       child: words == null
-          ? CustomPaint(
-              size: const Size.square(12),
-              painter: _Lamp(m, tc.glass),
-            )
-          : CustomPaint(
+          ? InkPaint(size: const Size.square(12), painter: _Lamp(m, tc.glass))
+          : InkPaint(
               painter: _Disc(m, tc.glass),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
@@ -180,7 +177,7 @@ class _Disc extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final face = m.bezel(c, stadium(Offset.zero & s), 1.5, shadow: 0.4);
-    c.drawRRect(
+    c.rrect(
       face,
       vgrad(face.outerRect, [lighten(glass, 0.14), glass, darken(glass, 0.1)]),
     );
@@ -268,7 +265,7 @@ class StreamlineStatusView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (shown != null) ...[
-              CustomPaint(
+              InkPaint(
                 painter: _Porthole(m, compact),
                 child: SizedBox.square(
                   dimension: porthole,
@@ -346,7 +343,7 @@ class _Porthole extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final face = m.bezel(c, stadium(Offset.zero & s), compact ? 3 : 4.2);
-    c.drawRRect(face, fill(m.colors.dial));
+    c.rrect(face, Ink(m.colors.dial));
     innerShadowAll(
       c,
       face,
@@ -365,7 +362,7 @@ class _Porthole extends CustomPainter {
       vgrad(sky, [
         m.night ? const Color(0x14FFFFFF) : const Color(0x52FFFFFF),
         const Color(0x00FFFFFF),
-      ]),
+      ]).paint,
     );
   }
 
@@ -432,8 +429,7 @@ class _SpinnerState extends State<StreamlineSpinner>
           dimension: widget.size,
           child: AnimatedBuilder(
             animation: _chase,
-            builder: (context, _) =>
-                CustomPaint(painter: _Ring(m, _chase.value)),
+            builder: (context, _) => InkPaint(painter: _Ring(m, _chase.value)),
           ),
         ),
       );
@@ -459,7 +455,7 @@ class _Ring extends CustomPainter {
       math.max(1.6, r * 0.14),
       shadow: 0.4,
     );
-    c.drawRRect(face, fill(m.colors.slot));
+    c.rrect(face, Ink(m.colors.slot));
     final ring = face.width / 2 * 0.62;
     final cell = math.max(1.4, face.width / 2 * 0.2);
     final dark = fill(
@@ -474,7 +470,7 @@ class _Ring extends CustomPainter {
       final k = d < 1 ? 1 - d * 0.2 : (1 - (d - 1) / 4).clamp(0.0, 1.0) * 0.8;
       c.drawCircle(at, cell, dark);
       if (k > 0) {
-        c.drawCircle(
+        c.disc(
           at,
           cell,
           radial(at, cell, [
@@ -540,7 +536,7 @@ class StreamlineRefreshIndicator extends StatelessWidget {
             maxHeight: double.infinity,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
-              child: CustomPaint(
+              child: InkPaint(
                 painter: _PullDisc(m),
                 child: SizedBox.square(
                   dimension: 44,
@@ -629,7 +625,7 @@ class StreamlineTag extends StatelessWidget {
     final t = toneColors(c, tone);
     final delete = onDeleted;
     final mark = icon;
-    return CustomPaint(
+    return InkPaint(
       painter: _Lozenge(m),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 28),
@@ -652,7 +648,7 @@ class StreamlineTag extends StatelessWidget {
               ] else if (tone != StreamlineTone.neutral) ...[
                 SizedBox.square(
                   dimension: 11,
-                  child: CustomPaint(painter: _Lamp(m, t.glass)),
+                  child: InkPaint(painter: _Lamp(m, t.glass)),
                 ),
                 const SizedBox(width: 7),
               ],
@@ -738,7 +734,7 @@ class _Lozenge extends CustomPainter {
   void paint(Canvas c, Size s) {
     final face = m.bezel(c, stadium(Offset.zero & s), 1.3, shadow: 0.3);
     final e = m.colors.enamel;
-    c.drawRRect(
+    c.rrect(
       face,
       vgrad(face.outerRect, [
         lighten(e, m.night ? 0.05 : 0.4),
@@ -807,7 +803,7 @@ class StreamlineBanner extends StatelessWidget {
     return Semantics(
       container: true,
       liveRegion: tone == StreamlineTone.danger,
-      child: CustomPaint(
+      child: InkPaint(
         painter: _Band(m, theme.shapes.card),
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
@@ -821,7 +817,7 @@ class StreamlineBanner extends StatelessWidget {
             children: [
               SizedBox.square(
                 dimension: 28,
-                child: CustomPaint(
+                child: InkPaint(
                   painter: _Lamp(m, t.glass),
                   child: Center(
                     child: ExcludeSemantics(
@@ -971,7 +967,7 @@ class StreamlineMeter extends StatelessWidget {
       return SizedBox(
         height: 16,
         width: double.infinity,
-        child: CustomPaint(
+        child: InkPaint(
           painter: _Gauge(
             m,
             Seated.of(context),
@@ -1077,7 +1073,7 @@ class StreamlineSkeleton extends StatelessWidget {
     child: SizedBox(
       width: width ?? double.infinity,
       height: height,
-      child: CustomPaint(painter: _Blank(Metal.of(context), circle)),
+      child: InkPaint(painter: _Blank(Metal.of(context), circle)),
     ),
   );
 
@@ -1103,10 +1099,7 @@ class _Blank extends CustomPainter {
         ? stadium(Offset.zero & s)
         : rr(Offset.zero & s, math.min(s.height / 2, 5));
     final c0 = m.colors;
-    c.drawRRect(
-      r,
-      fill(Color.lerp(c0.enamel, c0.inkSoft, m.night ? 0.2 : 0.16)!),
-    );
+    c.rrect(r, Ink(Color.lerp(c0.enamel, c0.inkSoft, m.night ? 0.2 : 0.16)!));
     innerShadowTop(
       c,
       r,

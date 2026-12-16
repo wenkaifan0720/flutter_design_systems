@@ -1303,7 +1303,7 @@ class _Nameplate extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = Metal.of(context);
     final scaler = MediaQuery.textScalerOf(context);
-    return CustomPaint(
+    return InkPaint(
       painter: _NameplatePainter(m),
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -1340,14 +1340,8 @@ class _NameplatePainter extends CustomPainter {
   void paint(Canvas c, Size s) {
     final r = rr(Offset.zero & s, 6);
     c
-      ..drawRRect(r, m.platePaint(r.outerRect))
-      ..drawRRect(
-        r.deflate(0.5),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = const Color(0x59000000),
-      );
+      ..rrect(r, m.platePaint(r.outerRect))
+      ..rrect(r.deflate(0.5), Ink(const Color(0x59000000)), stroke: 1);
     m.glint(c, r, inset: 1.6, length: math.min(s.width * 0.3, 18.0));
   }
 

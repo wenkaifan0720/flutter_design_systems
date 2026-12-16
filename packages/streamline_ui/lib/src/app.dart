@@ -1,10 +1,11 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/scheduler.dart';
+import 'dart:async';
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'material/metal.dart';
-import 'material/warm.dart';
+import 'material/ink.dart';
+import 'material/part.dart';
 import 'parts/toast.dart';
 import 'theme/effects.dart';
 import 'theme/theme.dart';
@@ -55,7 +56,7 @@ class StreamlineHost extends StatelessWidget {
       data: data,
       child: ColoredBox(
         color: data.colors.page,
-        child: _WarmUp(
+        child: _InkLoader(
           child: DefaultTextStyle(
             style: data.textTheme.body,
             child: IconTheme(
@@ -358,34 +359,68 @@ class StreamlinePageRoute<T> extends PageRoute<T> {
   }
 }
 
-/// On the web, draws the warm-up on the screen once, in the first frame,
-/// over the page and under a cover in its colour: see [warmOnScreen].
-/// Builds the renderer's programs off screen after the first frame, once
-/// for the page (see `warm.dart`). Only the web compiles them on demand.
-class _WarmUp extends StatefulWidget {
-  const _WarmUp({required this.child});
+/// On the web, loads the program the parts are drawn with, and shows [child]
+/// once it is there: a part drawn without it would have the renderer compile
+/// programs of its own. The app's first frame waits for it too.
+class _InkLoader extends StatefulWidget {
+  const _InkLoader({required this.child});
 
   final Widget child;
 
   @override
-  State<_WarmUp> createState() => _WarmUpState();
+  State<_InkLoader> createState() => _InkLoaderState();
 }
 
-class _WarmUpState extends State<_WarmUp> {
-  static bool _done = !kIsWeb;
+class _InkLoaderState extends State<_InkLoader> {
+  late bool _ready = InkProgram.isReady;
+
+  // Whether the next frame is the first with the program.
+  bool _first = false;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_done) return;
-    _done = true;
-    final metal = Metal.of(context);
-    final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
-    SchedulerBinding.instance.addPostFrameCallback(
-      (_) => warmOffScreen(metal, ratio),
-    );
+  void initState() {
+    super.initState();
+    if (!_ready) unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    final binding = RendererBinding.instance..deferFirstFrame();
+    await InkProgram.load();
+    if (mounted) {
+      setState(() => _ready = _first = true);
+      binding.addPostFrameCallback((_) {
+        if (mounted) setState(() => _first = false);
+      });
+    }
+    binding.allowFirstFrame();
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) => CustomPaint(
+    foregroundPainter: _first ? const _Drained() : null,
+    child: Opacity(
+      opacity: _ready ? 1 : 0,
+      alwaysIncludeSemantics: true,
+      child: widget.child,
+    ),
+  );
+}
+
+/// A dot too faint to see, drained as a part that takes no input is. That
+/// takes a program of the renderer's own, so it is compiled for the first
+/// frame, not as a date picker opens.
+class _Drained extends CustomPainter {
+  const _Drained();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const dot = Rect.fromLTWH(0, 0, 1, 1);
+    canvas
+      ..saveLayer(dot, Paint()..colorFilter = ColorFilter.matrix(unlit(1)))
+      ..drawRect(dot, Paint()..color = const Color(0x01000000))
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_Drained old) => false;
 }

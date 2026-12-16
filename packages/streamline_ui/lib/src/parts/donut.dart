@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/ink.dart';
 import '../material/metal.dart';
 import '../material/part.dart';
 import 'chart_marks.dart';
@@ -105,9 +106,7 @@ class StreamlineDonutChart extends StatelessWidget {
                 ),
               ),
               Positioned.fill(
-                child: RepaintBoundary(
-                  child: CustomPaint(painter: _Ring(m, d)),
-                ),
+                child: RepaintBoundary(child: InkPaint(painter: _Ring(m, d))),
               ),
               Positioned.fill(
                 child: Center(

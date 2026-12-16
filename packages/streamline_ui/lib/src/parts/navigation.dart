@@ -63,7 +63,7 @@ class StreamlineAppBar extends StatelessWidget {
               )
             : null);
     final name = title;
-    return CustomPaint(
+    return InkPaint(
       painter: _BarPainter(m),
       child: Seated(
         child: Padding(
@@ -131,7 +131,7 @@ class _BarPainter extends CustomPainter {
       dy: 5,
       color: Color.fromRGBO(0, 0, 0, night ? 0.55 : 0.2),
     );
-    c.drawRect(r, vgrad(r, [lighten(m.enamel, night ? 0.05 : 0.35), m.enamel]));
+    c.rect(r, vgrad(r, [lighten(m.enamel, night ? 0.05 : 0.35), m.enamel]));
     if (m.effects.ornament) {
       m.speedLines(c, Rect.fromLTWH(0, 5, s.width, 0));
     }
@@ -314,7 +314,7 @@ class _Place extends StatelessWidget {
               final lamp = v.on.clamp(0.0, 1.0);
               if (lamp > 0 && m.night) {
                 final o = r.center;
-                cv.drawCircle(
+                cv.disc(
                   o,
                   20,
                   radial(o, 20, [
@@ -436,7 +436,7 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    return CustomPaint(
+    return InkPaint(
       painter: _FootPainter(m),
       child: Seated(
         child: Padding(
@@ -479,7 +479,7 @@ class _FootPainter extends CustomPainter {
       dy: -4,
       color: Color.fromRGBO(0, 0, 0, night ? 0.5 : 0.16),
     );
-    c.drawRect(r, vgrad(r, [lighten(m.enamel, night ? 0.05 : 0.35), m.enamel]));
+    c.rect(r, vgrad(r, [lighten(m.enamel, night ? 0.05 : 0.35), m.enamel]));
     m.rod(c, Rect.fromLTWH(0, 0, s.width, 6));
   }
 
@@ -527,7 +527,7 @@ class _Side extends StatelessWidget {
           ).clamp(96.0, 168.0);
     return SizedBox(
       width: width,
-      child: CustomPaint(
+      child: InkPaint(
         painter: _SidePainter(m, rtl),
         child: Seated(
           child: Padding(
@@ -592,7 +592,7 @@ class _SidePainter extends CustomPainter {
   void paint(Canvas c, Size s) {
     final night = m.night;
     final r = Offset.zero & s;
-    c.drawRect(r, vgrad(r, [lighten(m.enamel, night ? 0.02 : 0.1), m.enamel]));
+    c.rect(r, vgrad(r, [lighten(m.enamel, night ? 0.02 : 0.1), m.enamel]));
     final x = rtl ? 0.0 : s.width - 6;
     final strip = Rect.fromLTWH(x, 0, 6, s.height);
     final ch = m.chrome;
@@ -606,16 +606,8 @@ class _SidePainter extends CustomPainter {
     for (var y = 22.0; y < s.height; y += 30) {
       final o = Offset(x + 3, y);
       c
-        ..drawCircle(
-          o + const Offset(0, 0.8),
-          1.9,
-          fill(const Color(0x66000000)),
-        )
-        ..drawCircle(
-          o,
-          1.8,
-          radial(o - const Offset(0.6, 0.6), 2.2, [ch[0], ch[2]]),
-        );
+        ..disc(o + const Offset(0, 0.8), 1.9, Ink(const Color(0x66000000)))
+        ..disc(o, 1.8, radial(o - const Offset(0.6, 0.6), 2.2, [ch[0], ch[2]]));
     }
   }
 
@@ -873,7 +865,7 @@ class StreamlinePagination extends StatelessWidget {
             spacing: 8,
             children: [
               ?parts.previous,
-              CustomPaint(
+              InkPaint(
                 painter: _PageBankPainter(m, Seated.of(context)),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(5, 4, 5, 4),
@@ -1166,7 +1158,7 @@ class StreamlineStepProgress extends StatelessWidget {
                   return rtl ? w - a : a;
                 }
 
-                return CustomPaint(
+                return InkPaint(
                   painter: _StepsPainter(
                     m: m,
                     seated: seated,

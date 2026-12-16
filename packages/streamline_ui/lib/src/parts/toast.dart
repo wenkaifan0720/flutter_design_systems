@@ -62,7 +62,7 @@ class _Toast extends StatelessWidget {
         container: true,
         child: StreamlineTheme(
           data: theme,
-          child: CustomPaint(
+          child: InkPaint(
             painter: _Panel(m, focus),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 56),
@@ -70,7 +70,7 @@ class _Toast extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.fromSTEB(18, 6, 8, 6),
                 child: Row(
                   children: [
-                    CustomPaint(
+                    InkPaint(
                       size: const Size.square(20),
                       painter: _Lamp(m, c.teal),
                     ),
@@ -134,7 +134,7 @@ class _Panel extends CustomPainter {
     if (focus > 0) m.footLamp(c, r, focus);
     final face = m.bezel(c, r, 3, shadow: 1.5);
     if (focus > 0) m.rimLamp(c, r, face, focus);
-    c.drawRRect(face, fill(m.colors.slot));
+    c.rrect(face, Ink(m.colors.slot));
     innerShadowAll(c, face, 2.4, const Color(0x99000000), dy: 1.4);
   }
 

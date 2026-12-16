@@ -50,7 +50,7 @@ class StreamlineReadout extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     final size = MediaQuery.textScalerOf(context).scale(style.fontSize ?? 25);
-    return CustomPaint(
+    return InkPaint(
       painter: _ReadoutPainter(m, Seated.of(context)),
       child: _FiguresCentred(
         padding: padding.resolve(Directionality.of(context)),

@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../material/metal.dart';
+import '../material/paint.dart';
 
 /// Content that scrolls under a chrome rim: a menu's rows under its plate's
 /// rim, a toolbar's keys under its bezel.
@@ -150,7 +151,7 @@ class _RimScrollState extends State<RimScroll> {
     if (widget.clip) {
       child = ClipRRect(clipper: _FaceClipper(face), child: child);
     }
-    child = CustomPaint(
+    child = InkPaint(
       foregroundPainter: _ShadePainter(_past, face, m.night),
       child: child,
     );
@@ -223,25 +224,23 @@ class _ShadePainter extends CustomPainter {
     final f = face.of(s);
     final r = f.outerRect;
     final dark = night ? 0.62 : 0.34;
-    c.save();
-    c.clipRRect(f);
     void band(double amount, Rect at, Alignment from, Alignment to) {
       if (amount <= 0) return;
       // Eased toward the end, as a shadow softens.
       final a = dark * math.sin(amount * math.pi / 2);
-      c.drawRect(
+      c.rect(
         at,
-        Paint()
-          ..shader = LinearGradient(
-            begin: from,
-            end: to,
-            colors: [
-              Color.fromRGBO(0, 0, 0, a),
-              Color.fromRGBO(0, 0, 0, a * 0.4),
-              const Color(0x00000000),
-            ],
-            stops: const [0, 0.4, 1],
-          ).createShader(at),
+        Ink.along(
+          from.withinRect(at),
+          to.withinRect(at),
+          [
+            Color.fromRGBO(0, 0, 0, a),
+            Color.fromRGBO(0, 0, 0, a * 0.4),
+            const Color(0x00000000),
+          ],
+          const [0, 0.4, 1],
+        ),
+        within: f,
       );
     }
 
@@ -271,7 +270,6 @@ class _ShadePainter extends CustomPainter {
       Alignment.centerRight,
       Alignment.centerLeft,
     );
-    c.restore();
   }
 
   @override

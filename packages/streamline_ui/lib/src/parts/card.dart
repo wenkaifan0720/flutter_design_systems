@@ -37,7 +37,7 @@ class StreamlineCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    return CustomPaint(
+    return InkPaint(
       painter: _CardPainter(m, m.theme.shapes.card),
       child: Seated(
         child: Padding(padding: padding, child: child),
@@ -91,7 +91,7 @@ class StreamlineDialog extends StatelessWidget {
     final c = theme.colors;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 440),
-      child: CustomPaint(
+      child: InkPaint(
         painter: _DialogPainter(m, theme.shapes.dialog),
         child: Seated(
           child: Padding(
@@ -116,7 +116,7 @@ class StreamlineDialog extends StatelessWidget {
                         _LinesPainter.top +
                         _LinesPainter.height +
                         streamlineFieldSpacing,
-                    child: CustomPaint(painter: _LinesPainter(m)),
+                    child: InkPaint(painter: _LinesPainter(m)),
                   ),
                 if (content != null)
                   Flexible(
@@ -340,7 +340,7 @@ class _ProgressState extends State<StreamlineProgressBar>
                       ? Duration.zero
                       : const Duration(milliseconds: 600),
                   curve: Curves.easeOut,
-                  builder: (context, t, _) => CustomPaint(
+                  builder: (context, t, _) => InkPaint(
                     painter: _Strip(m, seated, rtl, (i, n) {
                       return (t * n - i).clamp(0.0, 1.0);
                     }),
@@ -348,7 +348,7 @@ class _ProgressState extends State<StreamlineProgressBar>
                 )
               : AnimatedBuilder(
                   animation: _chase,
-                  builder: (context, _) => CustomPaint(
+                  builder: (context, _) => InkPaint(
                     painter: _Strip(m, seated, rtl, (i, n) {
                       final d = _chase.value * (n + 8) - 4 - i;
                       if (d < 0) return 0;

@@ -45,7 +45,7 @@ class _SharedBezel extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
+  Widget build(BuildContext context) => InkPaint(
     painter: _SharedBezelPainter(Metal.of(context), Seated.of(context)),
     child: Padding(padding: const EdgeInsets.all(_rim), child: child),
   );
@@ -65,7 +65,7 @@ class _SharedBezelPainter extends CustomPainter {
       _rim,
       seated,
     );
-    c.drawRRect(face, m.chromePaint(face.outerRect));
+    c.rrect(face, m.chromePaint(face.outerRect));
     innerShadowAll(c, face, 1.6, const Color(0x59000000), dy: 0.8);
   }
 
@@ -566,7 +566,7 @@ class StreamlineLink extends StatelessWidget {
                       ? 0.6 * v.on + (0.45 - 0.2 * v.on) * v.press
                       : 0.1 * v.on + 0.25 * v.press,
                 )!;
-          return CustomPaint(
+          return InkPaint(
             foregroundPainter: _InkReflectionPainter(m, v.touch),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),
@@ -607,21 +607,24 @@ void _reflection(Canvas c, Metal m, Size s, Touch? t, double strength) {
   const reach = 38.0;
   final a = t.hover * strength;
   // A round spot, pressed flat over the words.
-  c
-    ..save()
-    ..translate(t.pos.dx, s.height / 2)
-    ..scale(1, (s.height / 2 + 6) / reach)
-    ..drawCircle(
-      Offset.zero,
-      reach,
-      radial(
-        Offset.zero,
-        reach,
-        [withA(m.spec, a), withA(m.spec, 0.55 * a), withA(m.spec, 0)],
-        const [0, 0.45, 1],
+  final at = Offset(t.pos.dx, s.height / 2);
+  final spot = Size(reach, s.height / 2 + 6);
+  c.rrect(
+    RRect.fromRectAndRadius(
+      Rect.fromCenter(
+        center: at,
+        width: 2 * spot.width,
+        height: 2 * spot.height,
       ),
-    )
-    ..restore();
+      Radius.zero,
+    ),
+    Ink.round(
+      at,
+      spot,
+      [withA(m.spec, a), withA(m.spec, 0.55 * a), withA(m.spec, 0)],
+      const [0, 0.45, 1],
+    ),
+  );
 }
 
 /// The same reflection in a link's printed ink, so faint that the words under
@@ -668,7 +671,7 @@ void _lampBehind(Canvas c, Metal m, Size s, double focus) {
   );
   c
     ..restore()
-    ..drawRRect(
+    ..rrect(
       r,
       vgrad(
         b,

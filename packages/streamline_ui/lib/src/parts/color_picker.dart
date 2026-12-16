@@ -159,11 +159,11 @@ class _ColorPickerState extends State<StreamlineColorPicker> {
         showAlpha: widget.showAlpha,
         areaHeight: 168,
         areaBuilder: (context, area) =>
-            CustomPaint(painter: _Plate(m, seated, area.color.hue)),
+            InkPaint(painter: _Plate(m, seated, area.color.hue)),
         areaThumbBuilder: (context, area) => knob(area.states, onPlate: true),
         trackBuilder: (context, channel, hsv) => SizedBox(
           height: 14,
-          child: CustomPaint(painter: _Slot(m, seated, channel, hsv, rtl: rtl)),
+          child: InkPaint(painter: _Slot(m, seated, channel, hsv, rtl: rtl)),
         ),
         thumbBuilder: (context, states) => knob(states),
         layoutBuilder: (context, parts) => Column(
@@ -185,7 +185,7 @@ class _ColorPickerState extends State<StreamlineColorPicker> {
                 SizedBox(
                   width: 52,
                   height: 30,
-                  child: CustomPaint(painter: _Shown(m, seated, color)),
+                  child: InkPaint(painter: _Shown(m, seated, color)),
                 ),
                 const Gap(10),
                 Flexible(
@@ -247,7 +247,7 @@ void _capped(
     const out = r + 15;
     const shade = Color(0xFF1A0F04);
     const pale = Color(0xFFFFE2A6);
-    c.drawCircle(
+    c.disc(
       o,
       out,
       radial(
@@ -272,14 +272,8 @@ void _capped(
   );
   final face = stadium(Rect.fromCircle(center: o, radius: cap));
   c
-    ..drawRRect(face, fill(color))
-    ..drawRRect(
-      face,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = const Color(0x80101418),
-    );
+    ..rrect(face, Ink(color))
+    ..rrect(face, Ink(const Color(0x80101418)), stroke: 1);
 }
 
 /// The plate of one hue: stronger to the right, darker downwards. Keyboard
@@ -302,11 +296,8 @@ class _Plate extends CustomPainter {
     final pure = HSVColor.fromAHSV(1, hue, 1, 1).toColor();
     const white = Color(0xFFFFFFFF), black = Color(0xFF000000);
     c
-      ..drawRRect(
-        face,
-        Paint()..shader = LinearGradient(colors: [white, pure]).createShader(r),
-      )
-      ..drawRRect(face, vgrad(r, [black.withValues(alpha: 0), black]));
+      ..rrect(face, hgrad(r, [white, pure]))
+      ..rrect(face, vgrad(r, [black.withValues(alpha: 0), black]));
     innerShadowTop(c, face, 1.6, const Color(0x4D000000));
   }
 
@@ -344,12 +335,9 @@ class _Slot extends CustomPainter {
       _checks(c, glass);
       colors = [color.withAlpha(0).toColor(), color.withAlpha(1).toColor()];
     }
-    c.drawRRect(
+    c.rrect(
       glass,
-      Paint()
-        ..shader = LinearGradient(
-          colors: rtl ? colors.reversed.toList() : colors,
-        ).createShader(Offset.zero & s),
+      hgrad(Offset.zero & s, rtl ? colors.reversed.toList() : colors),
     );
     innerShadowAll(c, glass, 1.8, const Color(0x73000000), dy: 1.2);
   }
@@ -394,7 +382,7 @@ class _Shown extends CustomPainter {
   void paint(Canvas c, Size s) {
     final face = m.frame(c, rr(Offset.zero & s, 9), 3.4, seated);
     if (color.a < 1) _checks(c, face);
-    c.drawRRect(face, fill(color));
+    c.rrect(face, Ink(color));
     innerShadowTop(c, face, 1.4, const Color(0x40000000));
   }
 
@@ -471,22 +459,19 @@ class _SwatchKeyState extends State<_SwatchKey> {
     final seat = m.frame(c, rr(Offset.zero & s, 9), 3, seated, focus: v.focus);
     final down = math.max(1.8 * v.press, 2.6 * t);
     final key = seat.shift(Offset(0, down));
-    c
-      ..save()
-      ..clipRRect(seat);
     if (color.a < 1) _checks(c, seat);
-    c.drawRRect(
+    c.rrect(
       key,
       vgrad(key.outerRect, [lighten(color, 0.07), color, darken(color, 0.06)]),
+      within: seat,
     );
-    m.streak(c, key, v, gloss: true);
+    m.streak(c, key, v, gloss: true, within: seat);
     innerShadowTop(
       c,
       seat,
       1.4 + 1.5 * down,
       Color.fromRGBO(0, 0, 0, 0.26 + 0.1 * down),
     );
-    c.restore();
     if (t > 0) m.jewel(c, key.center, 4.6 * t, t);
   }
 }

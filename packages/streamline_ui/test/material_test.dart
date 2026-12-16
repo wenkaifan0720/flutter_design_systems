@@ -12,7 +12,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:streamline_ui/src/material/metal.dart';
 import 'package:streamline_ui/src/material/paint.dart';
 import 'package:streamline_ui/src/material/touch.dart';
-import 'package:streamline_ui/src/material/warm.dart';
 import 'package:streamline_ui/streamline_ui.dart';
 
 import 'support.dart';
@@ -427,7 +426,10 @@ void main() {
       await tester.pumpAndSettle();
       RenderObject paintOf(Key key) => tester.renderObject(
         find
-            .descendant(of: find.byKey(key), matching: find.byType(CustomPaint))
+            .descendant(
+              of: find.byKey(key),
+              matching: find.bySubtype<CustomPaint>(),
+            )
             .first,
       );
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -802,7 +804,7 @@ void main() {
           final r = stadium(const Rect.fromLTWH(54, 39, 52, 12));
           final face = m.seat(c, r, depth: 0.7);
           if (v.focus > 0) m.rimLamp(c, r.inflate(1.5), face, v.focus);
-          c.drawRRect(face, m.chromePaint(face.outerRect));
+          c.rrect(face, m.chromePaint(face.outerRect));
         },
         'a chrome key in its gap': (c, v) => m.chromeKey(c, key, v),
         'a push-latch in its gap': (c, v) =>
@@ -917,21 +919,5 @@ void main() {
     ) async {
       expect(await jewelRow(tester, 25), closeTo(25, 1.5));
     });
-  });
-
-  group('warm-up', () {
-    for (final night in [false, true]) {
-      test('every painter draws in every state, '
-          '${night ? 'by night' : 'by day'}', () {
-        final m = Metal(
-          night ? StreamlineThemeData.night() : StreamlineThemeData.day(),
-        );
-        final recorder = ui.PictureRecorder();
-        final canvas = Canvas(recorder);
-        warmDraws(canvas, m);
-        warmDraws(canvas, m, scale: 3);
-        recorder.endRecording().dispose();
-      });
-    }
   });
 }

@@ -95,7 +95,7 @@ void main() {
     for (final icon in icons.evaluate()) {
       final glyph = find.descendant(
         of: find.byWidget(icon.widget, skipOffstage: false),
-        matching: find.byType(CustomPaint, skipOffstage: false),
+        matching: find.bySubtype<CustomPaint>(skipOffstage: false),
         skipOffstage: false,
       );
       for (final paint in glyph.evaluate()) {

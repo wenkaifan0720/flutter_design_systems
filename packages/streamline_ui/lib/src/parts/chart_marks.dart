@@ -224,7 +224,7 @@ void litMarker(Canvas c, Metal m, int series, Offset at) {
   }
   final rim = _marker(series, at, r + 1.8);
   c
-    ..drawPath(rim, m.chromePaint(rim.getBounds()))
+    ..drawPath(rim, m.chromePaint(rim.getBounds()).paint)
     ..drawPath(
       _marker(series, at, r),
       radial(
@@ -232,7 +232,7 @@ void litMarker(Canvas c, Metal m, int series, Offset at) {
         r * 1.7,
         [const Color(0xFFFFF3D6), ink, darken(ink, 0.08)],
         const [0, 0.62, 1],
-      ),
+      ).paint,
     );
 }
 
@@ -253,7 +253,7 @@ void chartWindow(Canvas c, Metal m, RRect r, PV v, bool seated) {
 void chartDial(Canvas c, Metal m, Rect r, double w, PV v, bool seated) {
   // Little of the foot shows under the ring, so the bezel is lit too.
   final face = m.frame(c, stadium(r), w, seated, focus: v.focus);
-  c.drawRRect(face, fill(m.colors.dial));
+  c.rrect(face, Ink(m.colors.dial));
   innerShadowAll(
     c,
     face,
@@ -277,23 +277,20 @@ void _footLight(Canvas c, Metal m, RRect face, double focus) {
     face.right,
     face.bottom,
   );
-  c
-    ..save()
-    ..clipRRect(face)
-    ..drawRect(
+  c.rect(
+    lamp,
+    vgrad(
       lamp,
-      vgrad(
-        lamp,
-        [
-          withA(light, 0),
-          withA(light, 0.22 * bright * focus),
-          withA(light, bright * focus),
-          withA(m.night ? light : m.focusCore, (m.night ? 0.85 : 0.95) * focus),
-        ],
-        const [0, 0.6, 0.88, 1],
-      ),
-    )
-    ..restore();
+      [
+        withA(light, 0),
+        withA(light, 0.22 * bright * focus),
+        withA(light, bright * focus),
+        withA(m.night ? light : m.focusCore, (m.night ? 0.85 : 0.95) * focus),
+      ],
+      const [0, 0.6, 0.88, 1],
+    ),
+    within: face,
+  );
 }
 
 /// The pen's trace through [points].
@@ -350,11 +347,11 @@ void halftone(
 /// seen.
 void glassSlot(Canvas c, Metal m, RRect r) {
   c
-    ..drawRRect(
+    ..rrect(
       r.shift(const Offset(0, 1)),
-      fill(m.night ? const Color(0x0FFFFFFF) : const Color(0x80FFFFFF)),
+      Ink(m.night ? const Color(0x0FFFFFFF) : const Color(0x80FFFFFF)),
     )
-    ..drawRRect(r, fill(slotGround(m)));
+    ..rrect(r, Ink(slotGround(m)));
   innerShadowAll(
     c,
     r,
@@ -415,22 +412,17 @@ void glassBar(
     bottomRight: hangs ? end : square,
   );
   if (lit > 0 && m.effects.lampGlow > 0) {
-    c.drawRRect(
-      r.inflate(1.5),
-      Paint()
-        ..color = withA(color, 0.8 * lit * m.effects.lampGlow)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+    c.blurred(
+      Outline.round(r.inflate(1.5)),
+      5,
+      withA(color, 0.8 * lit * m.effects.lampGlow),
     );
   }
   final heart = _heart(color, lit);
   final edge = darken(color, 0.1 * (1 - lit));
-  c.drawRRect(
+  c.rrect(
     r,
-    Paint()
-      ..shader = LinearGradient(
-        colors: [edge, color, heart, color, edge],
-        stops: const [0, 0.22, 0.5, 0.78, 1],
-      ).createShader(at),
+    hgrad(at, [edge, color, heart, color, edge], const [0, 0.22, 0.5, 0.78, 1]),
   );
   if (series % 5 == 0) return;
   final cast = _casting(series);
@@ -476,7 +468,7 @@ void _bead(Canvas c, Offset o, double r, Color glass) => c
     r,
     Paint()..color = const Color(0x66FFFFFF),
   )
-  ..drawCircle(o, r, fill(withA(darken(glass, 0.24), 0.9)));
+  ..disc(o, r, Ink(withA(darken(glass, 0.24), 0.9)));
 
 /// A slot cut along [ring], [width] wide, for glass: from [start] round by
 /// [sweep].
@@ -548,7 +540,7 @@ void glassArc(
       outer,
       [edge, color, _heart(color, lit), color, edge],
       [at(0), at(0.22), at(0.5), at(0.78), 1],
-    )..strokeWidth = width,
+    ).paint..strokeWidth = width,
   );
   final cast = _casting(series);
   if (cast.across) arcReeds(c, ring, width, color, start: start, sweep: sweep);
@@ -622,7 +614,7 @@ class SeriesSample extends StatelessWidget {
     };
     // It grows with the words beside it.
     final grown = MediaQuery.textScalerOf(context).scale(14) / 14;
-    return CustomPaint(
+    return InkPaint(
       size: size * grown,
       painter: _SamplePainter(Metal.of(context), mark, series, size),
     );
@@ -720,7 +712,7 @@ class ChartTag extends StatelessWidget {
           constraints: BoxConstraints(
             maxWidth: MediaQuery.textScalerOf(context).scale(16) * 16,
           ),
-          child: CustomPaint(
+          child: InkPaint(
             painter: _TagPainter(m),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(13, 8, 13, 9),

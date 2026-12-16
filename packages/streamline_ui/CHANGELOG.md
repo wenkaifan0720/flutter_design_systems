@@ -1,3 +1,9 @@
+## 0.1.1
+
+- On the web, an app no longer freezes for seconds as it starts. The renderer compiled about a hundred and fifty
+  programs after the first frame, for the parts' shapes, gradients and shadows; they are drawn through one now, which
+  the first frame waits for. They look the same, and nothing changes on the other platforms.
+
 ## 0.1.0
 
 - First release: Streamline Chrome, controls in 1930s-50s streamline chrome. Polished bezels, vitreous enamel panels

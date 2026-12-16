@@ -156,7 +156,7 @@ class StreamlineHeatmap extends StatelessWidget {
                       ),
                       Positioned.fill(
                         child: RepaintBoundary(
-                          child: CustomPaint(
+                          child: InkPaint(
                             painter: _Panes(
                               m,
                               d,
@@ -170,7 +170,7 @@ class StreamlineHeatmap extends StatelessWidget {
                       if (a != null && value != null)
                         Positioned.fill(
                           child: RepaintBoundary(
-                            child: CustomPaint(
+                            child: InkPaint(
                               painter: _LitPane(m, d, a, _stepOf(d, value)),
                             ),
                           ),
@@ -261,21 +261,17 @@ RRect _paneIn(RRect slot) => slot.deflate(slot.shortestSide >= 12 ? 1.4 : 0.4);
 /// A pane as it stands in its slot: a little round in section, less than a
 /// bar's glass is, so its strength is what is seen.
 void _pane(Canvas c, RRect r, Color color) => c
-  ..drawRRect(r, fill(color))
-  ..drawRRect(r, Paint()..shader = _section.createShader(r.outerRect));
+  ..rrect(r, Ink(color))
+  ..rrect(r, vgrad(r.outerRect, _section, _sectionStops));
 
-const LinearGradient _section = LinearGradient(
-  begin: Alignment.topCenter,
-  end: Alignment.bottomCenter,
-  colors: [
-    Color(0x0A000000),
-    Color(0x0AFFFFFF),
-    Color(0x1FFFFFFF),
-    Color(0x05FFFFFF),
-    Color(0x12000000),
-  ],
-  stops: [0, 0.18, 0.4, 0.72, 1],
-);
+const List<Color> _section = [
+  Color(0x0A000000),
+  Color(0x0AFFFFFF),
+  Color(0x1FFFFFFF),
+  Color(0x05FFFFFF),
+  Color(0x12000000),
+];
+const List<double> _sectionStops = [0, 0.18, 0.4, 0.72, 1];
 
 /// The card at rest: every slot, every pane and the names. It is painted
 /// again only when they change.
@@ -352,8 +348,8 @@ class _Panes extends CustomPainter {
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [..._section.colors, _section.colors.last],
-            stops: [for (final k in _section.stops!) k * glass, 1],
+            colors: [..._section, _section.last],
+            stops: [for (final k in _sectionStops) k * glass, 1],
             tileMode: TileMode.repeated,
           ).createShader(at),
       );
@@ -428,35 +424,27 @@ class _LitPane extends CustomPainter {
     final slot = _slotIn(d.cellRect(at));
     final glass = step < 0 ? slotGround(m) : glassSteps(m, _steps)[step];
     if (step >= 0 && m.effects.lampGlow > 0) {
-      c.drawRRect(
-        slot.inflate(3),
-        Paint()
-          ..color = withA(glass, 0.7 * m.effects.lampGlow)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+      c.blurred(
+        Outline.round(slot.inflate(3)),
+        5,
+        withA(glass, 0.7 * m.effects.lampGlow),
       );
     }
     final rim = slot.inflate(1.8);
     final pane = slot.deflate(0.6);
     c
-      ..drawRRect(
-        rim.shift(const Offset(0, 1.2)),
-        Paint()
-          ..color = const Color(0x66000000)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.4),
+      ..blurred(
+        Outline.round(rim.shift(const Offset(0, 1.2))),
+        1.4,
+        const Color(0x66000000),
       )
-      ..drawRRect(rim, m.chromePaint(rim.outerRect))
-      ..drawRRect(
-        rim.deflate(0.4),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.8
-          ..color = const Color(0x80101418),
-      );
+      ..rrect(rim, m.chromePaint(rim.outerRect))
+      ..rrect(rim.deflate(0.4), Ink(const Color(0x80101418)), stroke: 0.8);
     if (step < 0) {
       final light = m.night ? m.accent : m.focusLamp;
       c
-        ..drawRRect(pane, fill(glass))
-        ..drawRRect(
+        ..rrect(pane, Ink(glass))
+        ..rrect(
           pane,
           vgrad(
             pane.outerRect,
@@ -467,7 +455,7 @@ class _LitPane extends CustomPainter {
       innerShadowTop(c, pane, 2, const Color(0x40000000));
       return;
     }
-    c.drawRRect(
+    c.rrect(
       pane,
       radial(
         pane.center,
@@ -561,7 +549,7 @@ class _PaneSample extends StatelessWidget {
   final int step;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
+  Widget build(BuildContext context) => InkPaint(
     // It grows with the figures beside it.
     size:
         const Size(16, 14) * (MediaQuery.textScalerOf(context).scale(14) / 14),

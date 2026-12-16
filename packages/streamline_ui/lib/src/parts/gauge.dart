@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/ink.dart';
 import '../material/metal.dart';
 import '../material/touch.dart';
 import 'chart_marks.dart';
@@ -104,7 +105,7 @@ class StreamlineGauge extends StatelessWidget {
           children: [
             Positioned.fill(
               child: RepaintBoundary(
-                child: CustomPaint(painter: _Dial(m, d, seated)),
+                child: InkPaint(painter: _Dial(m, d, seated)),
               ),
             ),
             Positioned.fill(
@@ -115,7 +116,7 @@ class StreamlineGauge extends StatelessWidget {
                     : const Duration(milliseconds: 600),
                 curve: Curves.easeOut,
                 builder: (context, fraction, _) =>
-                    CustomPaint(painter: _Fill(m, d, fraction)),
+                    InkPaint(painter: _Fill(m, d, fraction)),
               ),
             ),
             Positioned.fill(
