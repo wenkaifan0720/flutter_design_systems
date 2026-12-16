@@ -193,6 +193,8 @@ class _Readout extends StatelessWidget {
               ground: c.raised,
               radius: theme.shapes.small,
               plate: true,
+              // It floats over the chart: the press under it is the chart's.
+              inherit: false,
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),

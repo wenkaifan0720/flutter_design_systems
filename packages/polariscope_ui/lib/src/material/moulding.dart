@@ -10,15 +10,7 @@ import 'resting.dart';
 import 'stress.dart';
 import 'surface.dart';
 
-/// A full press on a key, a plate or an item (a card, a menu's row, a
-/// calendar's day, a chart): the resting mouse's load ([kPolariscopeHover])
-/// risen to its full force, its field and core the same, where the pointer
-/// went down and following it through a drag.
-const double kPolariscopePress = 1.25;
-
-/// A mouse resting on any plastic, key, plate or item, in units of a full
-/// press ([kPolariscopePress]): a light load at the pointer that follows it.
-const double kPolariscopeHover = 0.15;
+export 'stress.dart' show kPolariscopeHover, kPolariscopePress;
 
 /// How the theme above [context] shows the material.
 MouldOptics opticsOf(BuildContext context) {

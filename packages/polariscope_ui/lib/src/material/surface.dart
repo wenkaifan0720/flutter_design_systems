@@ -451,6 +451,44 @@ class PolariscopeSurface extends SingleChildRenderObjectWidget {
   }
 }
 
+/// Words or a mark on a [RenderPolariscopeSurface]: painted again as the
+/// loads on the plastic change, whatever layers lie between.
+mixin OnPlastic on RenderBox {
+  RenderPolariscopeSurface? _plastic;
+
+  /// How hard the plastic is pressed under this box and close to it, 0 to 1:
+  /// a hover's soft load counts for none.
+  double get pressUnder {
+    final plastic = _plastic;
+    if (plastic == null || !plastic.attached) return 0;
+    final loads = plastic.carried;
+    if (loads.isEmpty) return 0;
+    final box = MatrixUtils.transformRect(
+      getTransformTo(plastic),
+      Offset.zero & size,
+    );
+    return loads.fold(0, (most, l) => math.max(most, l.pressUnder(box)));
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    var node = parent;
+    while (node != null && node is! RenderPolariscopeSurface) {
+      node = node.parent;
+    }
+    _plastic = node as RenderPolariscopeSurface?;
+    _plastic?._marks.add(this);
+  }
+
+  @override
+  void detach() {
+    _plastic?._marks.remove(this);
+    _plastic = null;
+    super.detach();
+  }
+}
+
 /// The render object of [PolariscopeSurface].
 class RenderPolariscopeSurface extends RenderProxyBox {
   /// A render object of the given values.
@@ -531,12 +569,20 @@ class RenderPolariscopeSurface extends RenderProxyBox {
 
   RenderPolariscopeSurface? _host;
   final Set<RenderPolariscopeSurface> _riders = <RenderPolariscopeSurface>{};
+  final Set<OnPlastic> _marks = <OnPlastic>{};
   ui.FragmentShader? _shader;
   Paint? _paint;
   final Float32List _u = Float32List(PolariscopeMaterial.uniformFloats);
 
-  void _changed() {
+  void _repaint() {
     markNeedsPaint();
+    for (final m in _marks) {
+      m.markNeedsPaint();
+    }
+  }
+
+  void _changed() {
+    _repaint();
     if (_lends) {
       // The part it lies on shows its load, and passes it to all it holds.
       _host!._changed();
@@ -547,7 +593,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
 
   void _ridersChanged() {
     for (final r in _riders) {
-      r.markNeedsPaint();
+      r._repaint();
       r._ridersChanged();
     }
   }

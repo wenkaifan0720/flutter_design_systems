@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
+import 'surface.dart';
 
 /// Labels and icons on a Polariscope part sit on relieved plastic: round
 /// every letter the material is annealed, so fringes never run through type
@@ -56,15 +57,10 @@ class Relief extends InheritedWidget {
 
   /// How much of the halo shows round the labels in [context], as it
   /// changes: null for all of it, always; for a dark print, its part's
-  /// [ReliefPress].
+  /// [ReliefPress]. On plastic with bands it is the press near them
+  /// instead ([followsPress]).
   static ValueListenable<double>? strengthOf(BuildContext context) {
     final relief = context.dependOnInheritedWidgetOfExactType<Relief>();
-    // On coloured plastic a halo of the clear body would stand round
-    // every letter: it comes in with a press.
-    if (relief != null &&
-        PolariscopeTheme.of(context).effects.bands.strength > 0) {
-      return ReliefPress.maybeOf(context) ?? _none;
-    }
     if (relief == null ||
         !relief.printed ||
         relief.ground.computeLuminance() >= _dark) {
@@ -72,6 +68,12 @@ class Relief extends InheritedWidget {
     }
     return ReliefPress.maybeOf(context) ?? _none;
   }
+
+  /// Whether the halos in [context] come in with a press and by how near it
+  /// is ([OnPlastic.pressUnder]): on plastic with bands a halo of the clear
+  /// body at rest would stand round every letter.
+  static bool followsPress(BuildContext context) =>
+      PolariscopeTheme.of(context).effects.bands.strength > 0;
 
   // Below it a ground is dark: its halo is the night's.
   static const double _dark = 0.2;
@@ -187,6 +189,7 @@ class ReliefText extends StatelessWidget {
       text: TextSpan(text: data, style: s),
       ground: ground,
       strength: Relief.strengthOf(context),
+      followsPress: Relief.followsPress(context),
       strutStyle: strutStyle,
       textAlign: textAlign ?? base.textAlign ?? TextAlign.start,
       textDirection: Directionality.of(context),
@@ -217,6 +220,7 @@ class _Halo extends SingleChildRenderObjectWidget {
     required this.text,
     required this.ground,
     required this.strength,
+    required this.followsPress,
     required this.strutStyle,
     required this.textAlign,
     required this.textDirection,
@@ -233,6 +237,7 @@ class _Halo extends SingleChildRenderObjectWidget {
   final TextSpan text;
   final Color ground;
   final ValueListenable<double>? strength;
+  final bool followsPress;
   final StrutStyle? strutStyle;
   final TextAlign textAlign;
   final TextDirection textDirection;
@@ -254,7 +259,7 @@ class _Halo extends SingleChildRenderObjectWidget {
 }
 
 class _RenderHalo extends RenderProxyBox
-    with RelayoutWhenSystemFontsChangeMixin {
+    with RelayoutWhenSystemFontsChangeMixin, OnPlastic {
   _Halo? _config;
   List<TextPainter> _painters = const [];
   BoxConstraints? _laidFor;
@@ -262,6 +267,7 @@ class _RenderHalo extends RenderProxyBox
   void configure(_Halo w) {
     final old = _config;
     _config = w;
+    if (old?.followsPress != w.followsPress) markNeedsPaint();
     if (old?.strength != w.strength) {
       if (attached) {
         old?.strength?.removeListener(markNeedsPaint);
@@ -361,12 +367,17 @@ class _RenderHalo extends RenderProxyBox
   @override
   void paint(PaintingContext context, Offset offset) {
     final w = _config;
-    if (child != null && w != null) {
+    final shown = w == null
+        ? 0.0
+        : w.followsPress
+        ? pressUnder
+        : w.strength?.value ?? 1;
+    if (child != null && shown > 0) {
       _layout(constraints);
       _paintHalo(
         context.canvas,
         (offset & size).inflate(Relief.halo.first.$1),
-        w.strength?.value ?? 1,
+        shown,
         (canvas) {
           for (final p in _painters) {
             p.paint(canvas, offset);
@@ -394,18 +405,15 @@ class ReliefEditable extends SingleChildRenderObjectWidget {
   const ReliefEditable({super.key, required Widget super.child});
 
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderEditableHalo()
-        ..ground = PolariscopeTheme.of(context).effects.bands.strength > 0
-            ? null
-            : Relief.maybeOf(context);
+  RenderObject createRenderObject(BuildContext context) => _RenderEditableHalo()
+    ..ground = Relief.maybeOf(context)
+    ..followsPress = Relief.followsPress(context);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
     (renderObject as _RenderEditableHalo)
-      ..ground = PolariscopeTheme.of(context).effects.bands.strength > 0
-          ? null
-          : Relief.maybeOf(context)
+      ..ground = Relief.maybeOf(context)
+      ..followsPress = Relief.followsPress(context)
       ..markNeedsPaint();
   }
 }
@@ -423,8 +431,9 @@ class _EditableHalo {
   }
 }
 
-class _RenderEditableHalo extends RenderProxyBox {
+class _RenderEditableHalo extends RenderProxyBox with OnPlastic {
   Color? ground;
+  bool followsPress = false;
   final Map<RenderEditable, _EditableHalo> _halos = {};
   final Map<RenderEditable, ViewportOffset> _scrolls = {};
 
@@ -529,7 +538,10 @@ class _RenderEditableHalo extends RenderProxyBox {
   @override
   void paint(PaintingContext context, Offset offset) {
     final g = ground;
-    final found = g == null ? const <RenderEditable>[] : _editables();
+    final shown = followsPress ? pressUnder : 1.0;
+    final found = g == null || shown <= 0
+        ? const <RenderEditable>[]
+        : _editables();
     _drop((e) => !found.contains(e));
     for (final e in found) {
       if (!e.hasSize) continue;
@@ -543,12 +555,15 @@ class _RenderEditableHalo extends RenderProxyBox {
       final shift = e.maxLines != 1
           ? Offset(0, -scrolled)
           : Offset(-scrolled, 0);
+      final bounds = (at & e.size).inflate(Relief.halo.first.$1 / 2);
       final canvas = context.canvas
         ..save()
-        ..clipRect((at & e.size).inflate(Relief.halo.first.$1 / 2));
-      for (final p in painters) {
-        p.paint(canvas, at + shift);
-      }
+        ..clipRect(bounds);
+      _paintHalo(canvas, bounds, shown, (canvas) {
+        for (final p in painters) {
+          p.paint(canvas, at + shift);
+        }
+      });
       canvas.restore();
     }
     super.paint(context, offset);
@@ -564,5 +579,44 @@ class _RenderEditableHalo extends RenderProxyBox {
   void dispose() {
     _drop((_) => true);
     super.dispose();
+  }
+}
+
+/// The press under a mark, read as the mark is painted.
+class PressUnder {
+  /// How hard, 0 to 1.
+  double value = 0;
+}
+
+/// Keeps [press] at the press under [child], for a painter in it to read.
+class ReliefMark extends SingleChildRenderObjectWidget {
+  /// Follows the press under [child].
+  const ReliefMark({
+    super.key,
+    required this.press,
+    required Widget super.child,
+  });
+
+  /// Where it is kept.
+  final PressUnder press;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderReliefMark(press);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderReliefMark).press = press;
+}
+
+class _RenderReliefMark extends RenderProxyBox with OnPlastic {
+  _RenderReliefMark(this.press);
+
+  PressUnder press;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    press.value = pressUnder;
+    super.paint(context, offset);
   }
 }

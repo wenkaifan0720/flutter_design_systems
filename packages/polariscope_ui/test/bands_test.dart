@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 import 'package:polariscope_ui/src/material/resting.dart';
 import 'package:polariscope_ui/src/material/selection.dart';
+import 'package:polariscope_ui/src/material/stress.dart';
 import 'package:polariscope_ui/src/material/surface.dart';
 
 double _contrast(Color a, Color b) {
@@ -207,5 +208,72 @@ void main() {
       (ink.center - tester.getCenter(find.text('Week'))).distance,
       lessThan(2),
     );
+  });
+
+  test('words feel a press by how near it is, and never a hover', () {
+    const box = Rect.fromLTWH(0, 0, 100, 20);
+    double at(Offset p, double force) =>
+        PolariscopeLoad(p, force, 14).pressUnder(box);
+    expect(at(box.center, kPolariscopePress), 1);
+    expect(at(const Offset(50, 40), kPolariscopePress), 1);
+    expect(
+      at(const Offset(50, 70), kPolariscopePress),
+      inExclusiveRange(0.05, 0.95),
+    );
+    expect(at(const Offset(50, 120), kPolariscopePress), 0);
+    expect(at(box.center, kPolariscopeHover), 0);
+  });
+
+  testWidgets('a press in one row relieves the words beside it, and none of '
+      'the words far off', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        PolariscopeCard(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final w in const ['One', 'Two', 'Three', 'Four', 'Five'])
+                PolariscopeListTile(title: Text(w), onTap: () {}),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    double under(String w) => tester
+        .renderObjectList<RenderBox>(
+          find.ancestor(
+            of: find.text(w),
+            matching: find.byWidgetPredicate((_) => true),
+          ),
+        )
+        .whereType<OnPlastic>()
+        .first
+        .pressUnder;
+    expect(under('One'), 0);
+    final press = await tester.startGesture(
+      tester.getRect(find.text('One')).bottomCenter + const Offset(0, 6),
+    );
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(under('One'), greaterThan(0.9));
+    expect(under('Five'), 0);
+    await press.up();
+    await tester.pumpAndSettle();
+    expect(under('One'), 0);
+  });
+
+  test('a lone item is as present under a press as under a hover', () {
+    final stress = PolariscopeStress(vsync: const TestVSync());
+    addTearDown(stress.dispose);
+    stress
+      ..reduceMotion = true
+      ..press(1, Offset.zero, force: kPolariscopeHover, core: 14);
+    expect(stress.presence, 1);
+    stress
+      ..reduceMotion = false
+      ..press(1, Offset.zero, force: kPolariscopePress, core: 14);
+    expect(stress.presence, 1);
   });
 }

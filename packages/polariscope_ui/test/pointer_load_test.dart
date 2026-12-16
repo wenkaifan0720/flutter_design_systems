@@ -6,7 +6,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
-import 'package:polariscope_ui/src/material/moulding.dart';
 import 'package:polariscope_ui/src/material/stress.dart';
 import 'package:polariscope_ui/src/material/surface.dart';
 

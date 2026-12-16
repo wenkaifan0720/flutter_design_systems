@@ -383,15 +383,20 @@ class PolariscopeIcon extends StatelessWidget {
     final mirror =
         icon.directional &&
         Directionality.maybeOf(context) == TextDirection.rtl;
+    final press = relief != null && Relief.followsPress(context)
+        ? PressUnder()
+        : null;
     Widget glyph = CustomPaint(
       size: Size.square(s),
       painter: _IconPainter(
         _parse(icon.path),
         c,
         relief,
-        Relief.strengthOf(context),
+        press == null ? Relief.strengthOf(context) : null,
+        press,
       ),
     );
+    if (press != null) glyph = ReliefMark(press: press, child: glyph);
     if (mirror) {
       glyph = Transform.flip(flipX: true, child: glyph);
     }
@@ -408,13 +413,14 @@ final Map<String, Path> _paths = <String, Path>{};
 Path _parse(String d) => _paths[d] ??= svgPath(d);
 
 class _IconPainter extends CustomPainter {
-  _IconPainter(this.path, this.color, this.relief, this.strength)
+  _IconPainter(this.path, this.color, this.relief, this.strength, this.press)
     : super(repaint: strength);
 
   final Path path;
   final Color color;
   final Color? relief;
   final ValueListenable<double>? strength;
+  final PressUnder? press;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -428,7 +434,7 @@ class _IconPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final ground = relief;
-    final shown = strength?.value ?? 1;
+    final shown = press?.value ?? strength?.value ?? 1;
     if (ground != null && shown > 0.004) {
       // The icon sits on relieved plastic: no stress where it is engraved.
       for (final (w, a) in Relief.haloFor(ground)) {
@@ -455,7 +461,8 @@ class _IconPainter extends CustomPainter {
       old.path != path ||
       old.color != color ||
       old.relief != relief ||
-      old.strength != strength;
+      old.strength != strength ||
+      (old.press == null) != (press == null);
 }
 
 /// Parses SVG path data (all commands but none of the shorthands' errors).

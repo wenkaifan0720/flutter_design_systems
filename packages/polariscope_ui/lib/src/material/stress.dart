@@ -3,6 +3,16 @@ import 'dart:math' as math;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+/// A full press on a key, a plate or an item (a card, a menu's row, a
+/// calendar's day, a chart): the resting mouse's load ([kPolariscopeHover])
+/// risen to its full force, its field and core the same, where the pointer
+/// went down and following it through a drag.
+const double kPolariscopePress = 1.25;
+
+/// A mouse resting on any plastic, key, plate or item, in units of a full
+/// press ([kPolariscopePress]): a light load at the pointer that follows it.
+const double kPolariscopeHover = 0.15;
+
 /// A contact load on a part: a point pressed into the plastic.
 ///
 /// [force] is in units of a full press (1.0); the colours it shows depend on
@@ -37,6 +47,23 @@ class PolariscopeLoad {
   /// The same load at [offset] further.
   PolariscopeLoad shift(Offset offset) =>
       PolariscopeLoad(position + offset, force, core, tip: tip);
+
+  /// How much of a press is felt under [box], 0 to 1: none of a hover's soft
+  /// load, all of a press at or beside it, less the further off it lies.
+  double pressUnder(Rect box) {
+    final hard =
+        ((force.abs() - kPolariscopeHover) /
+                (kPolariscopePress - kPolariscopeHover))
+            .clamp(0.0, 1.0) *
+        (tip ? (core / 6).clamp(0.0, 1.0) : 1.0);
+    if (hard == 0) return 0;
+    final away = Offset(
+      math.max(0, math.max(box.left - position.dx, position.dx - box.right)),
+      math.max(0, math.max(box.top - position.dy, position.dy - box.bottom)),
+    ).distance;
+    final t = ((away / core.abs() - 2) / 3).clamp(0.0, 1.0);
+    return hard * (1 - t * t * (3 - 2 * t));
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -128,7 +155,7 @@ class PolariscopeStress extends ChangeNotifier {
         most,
         l.tip
             ? l.core / math.max(l.coreTarget, 0.6)
-            : l.force / math.max(l.target, 0.15),
+            : l.force / kPolariscopeHover,
       );
     }
     return most.clamp(0.0, 1.0);
