@@ -48,13 +48,10 @@
       PositionedDirectional(
         end: <span class="hljs-number">16</span>,
         bottom: <span class="hljs-number">16</span>,
-        child: HologramTooltip(
-          message: <span class="hljs-string">'Create a note'</span>,
-          child: HologramFloatingButton(
-            icon: <span class="hljs-keyword">const</span> Icon(LucideIcons.plus),
-            semanticLabel: <span class="hljs-string">'Create a note'</span>,
-            onPressed: () =&gt; setState(() =&gt; notes++),
-          ),
+        child: HologramFloatingButton(
+          icon: <span class="hljs-keyword">const</span> Icon(LucideIcons.plus),
+          semanticLabel: <span class="hljs-string">'Create a note'</span>,
+          onPressed: () =&gt; setState(() =&gt; notes++),
         ),
       ),
     ],
@@ -70,6 +67,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;hologram_ui&#47;0.1.0&#47;hologram_ui&#47;HologramFloatingButton-class.html">HologramFloatingButton API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;hologram_ui&#47;0.1.2&#47;hologram_ui&#47;HologramFloatingButton-class.html">HologramFloatingButton API ↗</a></div>
   <dl><div><dt><code>icon</code></dt><dd>Its glyph.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader hears for a glyph alone.</dd></div><div><dt><code>onPressed</code></dt><dd>Called on a press; null turns it off.</dd></div><div><dt><code>label</code></dt><dd>Its words beside the glyph, with <code>HologramFloatingButton.extended</code>.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>HologramThemeData.fabStyle</code>.</dd></div></dl>
 </section>

@@ -106,6 +106,12 @@ async function renderLook(id) {
       entry.querySelector('.keyboard-note').replaceWith(incoming[i].querySelector('.keyboard-note'));
       entry.querySelector('.source').replaceChildren(...incoming[i].querySelector('.source').childNodes);
       entry.querySelector('iframe').title = incoming[i].querySelector('iframe').title;
+      // A look's frame may have its own height (lookPreviewHeights); renderSettings reads it below.
+      const [viewport, from] = [entry, incoming[i]].map(example => example.querySelector('.viewport'));
+      for (const key of ['height', 'phoneHeight']) {
+        if (from.dataset[key]) viewport.dataset[key] = from.dataset[key];
+        else delete viewport.dataset[key];
+      }
     });
     specimens.querySelector('.reference').replaceWith(next.content.querySelector('.reference'));
   } else {

@@ -1,8 +1,6 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
 $__dart_deferred_initializers__.current=function(a,b,c,$){var A,B
 A=c[0]
-B=c[683]
-var z=a.updateTypes([]);(function constants(){B.Ne=new A.N("Remove book",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.Ni=new A.N("Add book",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.Nl=new A.N("Move first down",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})()};
-(a=>{a["a5MHaqulI0V6gwtqSYY5kRHhcDQ="]=a.current})($__dart_deferred_initializers__);
+B=c[780]
+var z=a.updateTypes([]);(function constants(){B.aBD=new A.j(57615,"Lucide","lucide_icons_flutter",!1)})()};
+(a=>{a["VbhUnTYtIR+r0IhZJPmh+aDYNIE="]=a.current})($__dart_deferred_initializers__);

@@ -17,7 +17,7 @@
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
     </div>
-    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Gloss Status view interactive example"></iframe></div></div></div>
+    <div class="stage"><div class="viewport" data-height="320"><div class="frame"><iframe loading="lazy" title="Gloss Status view interactive example"></iframe></div></div></div>
     <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
     </div>
     <div class="source" role="tabpanel" id="retry-file-list-code" aria-labelledby="retry-file-list-code-tab" hidden>
@@ -34,31 +34,33 @@
   <span class="hljs-built_in">bool</span> failed = <span class="hljs-keyword">true</span>;
 
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; ConstrainedBox(
-    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">380</span>),
-    child: failed
-        ? GlossStateView(
-            state: GlossState.error,
-            title: Text(<span class="hljs-string">'Files unavailable'</span>),
-            message: Text(<span class="hljs-string">'The connection was interrupted.'</span>),
-            actions: [
-              GlossButton(
-                child: Text(<span class="hljs-string">'Retry'</span>),
-                onPressed: () =&gt; setState(() =&gt; failed = <span class="hljs-keyword">false</span>),
-              ),
-            ],
-          )
-        : Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Planning notes'</span>),
-              <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-              GlossButton(
-                child: Text(<span class="hljs-string">'Reset example'</span>),
-                onPressed: () =&gt; setState(() =&gt; failed = <span class="hljs-keyword">true</span>),
-              ),
-            ],
-          ),
+  Widget build(BuildContext context) =&gt; SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">380</span>),
+      child: failed
+          ? GlossStateView(
+              state: GlossState.error,
+              title: Text(<span class="hljs-string">'Files unavailable'</span>),
+              message: Text(<span class="hljs-string">'The connection was interrupted.'</span>),
+              actions: [
+                GlossButton(
+                  child: Text(<span class="hljs-string">'Retry'</span>),
+                  onPressed: () =&gt; setState(() =&gt; failed = <span class="hljs-keyword">false</span>),
+                ),
+              ],
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Planning notes'</span>),
+                <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+                GlossButton(
+                  child: Text(<span class="hljs-string">'Reset example'</span>),
+                  onPressed: () =&gt; setState(() =&gt; failed = <span class="hljs-keyword">true</span>),
+                ),
+              ],
+            ),
+    ),
   );
 }
 
@@ -71,6 +73,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;gloss_ui&#47;5.2.0&#47;gloss_ui&#47;GlossStateView-class.html">GlossStateView API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;gloss_ui&#47;5.2.1&#47;gloss_ui&#47;GlossStateView-class.html">GlossStateView API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>Heading that describes the failure.</dd></div><div><dt><code>state</code></dt><dd>Chooses the error presentation.</dd></div><div><dt><code>actions</code></dt><dd>Controls offered below the explanation.</dd></div></dl>
 </section>

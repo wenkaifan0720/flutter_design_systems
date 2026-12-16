@@ -1,10 +1,10 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var B,C,D,A
+$__dart_deferred_initializers__.current=function(a,b,c,$){var B,C,A
 B=c[0]
 C=c[2]
-D=c[441]
-A=c[564]
-var z=a.updateTypes([]);(function constants(){A.Ai=new B.N("B",null,C.vA,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-A.eYw=new B.aD(!0,null,null,null,null,null,null,null,D.hd,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-A.Aj=new B.N("I",null,A.eYw,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})()};
-(a=>{a["BKNHdfr/TU9YQrdMZWF8fMLYQKU="]=a.current})($__dart_deferred_initializers__);
+A=c[489]
+var z=a.updateTypes([]);(function constants(){A.fb4=new B.N("Search page",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+A.kU=new B.d5(C.J,null,null,A.fb4,null)
+A.fbl=new B.N("Home page",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+A.kS=new B.d5(C.J,null,null,A.fbl,null)})()};
+(a=>{a["JylCSbkSD5K01vgyYencLn6gEWE="]=a.current})($__dart_deferred_initializers__);

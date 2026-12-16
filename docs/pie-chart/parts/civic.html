@@ -17,7 +17,7 @@
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
     </div>
-    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Civic Pie or donut chart interactive example"></iframe></div></div></div>
+    <div class="stage"><div class="viewport" data-height="510"><div class="frame"><iframe loading="lazy" title="Civic Pie or donut chart interactive example"></iframe></div></div></div>
     <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
     </div>
     <div class="source" role="tabpanel" id="compare-budgets-code" aria-labelledby="compare-budgets-code-tab" hidden>
@@ -52,7 +52,7 @@
             onChanged: (next) =&gt; setState(() =&gt; alternate = next),
           ),
           CivicPieChart(
-            size: <span class="hljs-number">160</span>,
+            size: <span class="hljs-number">120</span>,
             title: Text(<span class="hljs-string">'Budget, <span class="hljs-subst">${alternate ? <span class="hljs-string">'Plan B'</span> : <span class="hljs-string">'Plan A'</span>}</span>'</span>),
             slices: [
               CivicPieSlice(<span class="hljs-string">'Supplies'</span>, alternate ? <span class="hljs-number">40</span> : <span class="hljs-number">50</span>),
@@ -75,6 +75,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;civic_ui&#47;5.2.0&#47;civic_ui&#47;CivicPieChart-class.html">CivicPieChart API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;civic_ui&#47;5.2.1&#47;civic_ui&#47;CivicPieChart-class.html">CivicPieChart API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>Names the chart, as its heading and its table’s caption.</dd></div><div><dt><code>slices</code></dt><dd>Each share’s name and amount.</dd></div><div><dt><code>summary</code></dt><dd>What the chart shows, as text, above it.</dd></div><div><dt><code>valueHeader</code></dt><dd>Names the table’s amount column.</dd></div><div><dt><code>shareHeader</code></dt><dd>Names the table’s percentage column.</dd></div></dl>
 </section>

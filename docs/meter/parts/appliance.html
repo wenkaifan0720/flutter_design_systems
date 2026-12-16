@@ -39,7 +39,11 @@
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ApplianceMeter(value: people / <span class="hljs-number">8</span>, label: Text(<span class="hljs-string">'Room capacity'</span>)),
+        ApplianceMeter(
+          value: people / <span class="hljs-number">8</span>,
+          label: Text(<span class="hljs-string">'Room capacity'</span>),
+          width: <span class="hljs-number">120</span>,
+        ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         Text(<span class="hljs-string">'Using <span class="hljs-subst">$people</span> of 8 places'</span>),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
@@ -62,6 +66,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;appliance_ui&#47;5.2.0&#47;appliance_ui&#47;ApplianceMeter-class.html">ApplianceMeter API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;appliance_ui&#47;5.2.1&#47;appliance_ui&#47;ApplianceMeter-class.html">ApplianceMeter API ↗</a></div>
   <dl><div><dt><code>value</code></dt><dd>Occupied fraction between zero and one.</dd></div><div><dt><code>label</code></dt><dd>Names the measured quantity.</dd></div><div><dt><code>high</code></dt><dd>Sets the threshold for a high reading.</dd></div></dl>
 </section>

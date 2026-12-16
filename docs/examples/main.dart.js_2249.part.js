@@ -1,7 +1,6 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
 $__dart_deferred_initializers__.current=function(a,b,c,$){var A,B
 A=c[0]
-B=c[815]
-var z=a.updateTypes([]);(function constants(){var y=a.makeConstList
-B.aGh=y(["Week","Month"],A.L("o<m>"))})()};
-(a=>{a["oav4GyCnAW0sdzHlk69gpK8fM5I="]=a.current})($__dart_deferred_initializers__);
+B=c[631]
+var z=a.updateTypes([]);(function constants(){B.NT=new A.N("The connection was interrupted.",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})()};
+(a=>{a["JPKjrqwLuIsm2njZuBfpTI7FBpU="]=a.current})($__dart_deferred_initializers__);

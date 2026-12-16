@@ -17,7 +17,7 @@
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
     </div>
-    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Hologram Chat bubble interactive example"></iframe></div></div></div>
+    <div class="stage"><div class="viewport" data-height="490" data-phone-height="510"><div class="frame"><iframe loading="lazy" title="Hologram Chat bubble interactive example"></iframe></div></div></div>
     <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
     </div>
     <div class="source" role="tabpanel" id="read-conversation-code" aria-labelledby="read-conversation-code-tab" hidden>
@@ -157,6 +157,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;hologram_ui&#47;0.1.0&#47;hologram_ui&#47;HologramChatBubble-class.html">HologramChatBubble API ↗</a></div>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;hologram_ui&#47;0.1.2&#47;hologram_ui&#47;HologramChatBubble-class.html">HologramChatBubble API ↗</a></div>
   <dl><div><dt><code>side</code></dt><dd>Whose it is: <code>HologramChatSide.incoming</code> or <code>outgoing</code>.</dd></div><div><dt><code>text</code></dt><dd>Its words.</dd></div><div><dt><code>position</code></dt><dd>Where it stands in its sender&#39;s run; <code>RawChatMessage.runPositionsOf</code> works them out.</dd></div><div><dt><code>sender</code></dt><dd>Who sent it, over the first of their run.</dd></div><div><dt><code>time</code></dt><dd>When it was sent, under the last of the run.</dd></div><div><dt><code>status</code></dt><dd>How far it got: sent, delivered, read or failed.</dd></div><div><dt><code>onRetry</code></dt><dd>Called by a failed message&#39;s try-again key.</dd></div><div><dt><code>style</code></dt><dd>Overrides, over <code>HologramThemeData.chatBubbleStyle</code>.</dd></div></dl>
 </section>
