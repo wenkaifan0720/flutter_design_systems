@@ -28,7 +28,12 @@ wrote_overrides=false
 finish() {
   if $wrote_overrides; then
     rm -f "${overrides:?}"
-    cp "$stage/pubspec.lock" "$root/site/pubspec.lock"
+    # The lock file as it was: git ignores it, so a fresh checkout has none.
+    if [[ -e "$stage/pubspec.lock" ]]; then
+      cp "$stage/pubspec.lock" "$root/site/pubspec.lock"
+    else
+      rm -f "${root:?}/site/pubspec.lock"
+    fi
   fi
   rm -rf "${stage:?}"
 }
@@ -56,7 +61,7 @@ if $unreleased; then
     esac
   done
   if [[ -n "$waiting" ]]; then
-    cp pubspec.lock "$stage/pubspec.lock"
+    if [[ -e pubspec.lock ]]; then cp pubspec.lock "$stage/pubspec.lock"; fi
     wrote_overrides=true
     {
       echo "dependency_overrides:"
