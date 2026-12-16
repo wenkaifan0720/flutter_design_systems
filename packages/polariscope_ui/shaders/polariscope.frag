@@ -509,9 +509,11 @@ void main() {
   float hard = length(D - Ds) * uOpt.x * plastic * th * LAMBDA;
   bool resting_ = uFilm.x > 0.0;
   vec2 at = p + uFilmBox.zw;
+  float flow = 0.0;
   if (resting_) {
     vec2 q = at + drawn(p, uLoad0) + drawn(p, uLoad1) + drawn(p, uLoad2) + drawn(p, uLoad3);
-    G = clamp(castFlow(q, at, uFilmBox.xy, uFilmR.x, uFilmR.y, uFilm.zw) + 2.0 * soft + hard, 0.0, GMAX - 1.0);
+    flow = castFlow(q, at, uFilmBox.xy, uFilmR.x, uFilmR.y, uFilm.zw);
+    G = clamp(flow + 2.0 * soft + hard, 0.0, GMAX - 1.0);
   }
   vec2 uv = vec2(G / GMAX, (lod + 0.5) / 16.0);
 #ifdef IMPELLER_TARGET_OPENGLES
@@ -521,6 +523,9 @@ void main() {
   // The ink is read without the tint plate: focus shows round a print,
   // never recolours it.
   vec3 dfInk = df;
+  // How far the tint plate covers this point, and the lit edge's share of it.
+  float slid = 0.0;
+  float lit = 0.0;
   if (uAna.x > 0.0 && (shape < 1.5 || shape > 2.5)) {
     // Keyboard focus: a full-wave tint plate slides over the part, or over
     // the focused item's box. Over the face a share of it shows, adding to
@@ -546,6 +551,8 @@ void main() {
     // With an accent, the focus glow comes through the dye.
     if (uPrintR.w != 0.0) dt = min(dt * dyeOf(uPrintR.w) * 1.5, vec3(1.0));
     df = mix(df, dt, uAna.x * mk * mix(cut ? 0.0 : abs(uAna.y), 1.0, rim));
+    slid = uAna.x * mk;
+    lit = slid * (inked ? 0.85 : rim);
   }
   vec3 g = pow(uGround.rgb, vec3(2.2));
   float share = 1.0;
@@ -568,10 +575,24 @@ void main() {
     s = uFilm.x * sun;
     s = mix(s, max(uGrooveP.w, s), 0.45 * (1.0 - exp(-soft / 60.0)));
     vec3 rest = uOpt.y < 0.5 ? g + glint * s : g * mix(vec3(1.0), tint, s);
+    if (slid > 0.0 && uAna.y >= 0.0) {
+      // Under the focus tint plate the bands calm into the plate's colour,
+      // with a trace of their own flow, and no stronger than words can stand
+      // on; a load still bends it.
+      float Gf = clamp(mix(flow, uAna.w, 0.8 * slid) + 2.0 * soft + hard, 0.0, GMAX - 1.0);
+      float row = (uOpt.y < 0.5 ? 9.5 : 8.5) / 16.0;
+#ifdef IMPELLER_TARGET_OPENGLES
+      row = 1.0 - row;
+#endif
+      vec3 plate = pow(texture(uLut, vec2(Gf / GMAX, row)).rgb, vec3(2.2));
+      if (uOpt.y > 0.5) plate /= 0.92;
+      float sf = mix(s, 0.8 * uGrooveP.w, slid);
+      rest = uOpt.y < 0.5 ? g + plate * sf : g * mix(vec3(1.0), plate, sf);
+    }
     // A press brings out the plastic's full colour, but not the grey of the
     // first order: round a press on clear plastic it would stand as a glow.
     share = (1.0 - exp(-hard / 120.0)) * smoothstep(190.0, 420.0, G);
-    col = mix(rest, col, max(share, uAna.x * (uPrint.z > 0.0 ? 0.85 : 0.10)));
+    col = mix(rest, col, max(share, lit));
   }
   if (uPrintR.w > 0.0) {
     // Moulded of dyed resin: all light through it passes the dye, so its

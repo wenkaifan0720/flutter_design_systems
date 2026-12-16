@@ -16,7 +16,7 @@ import 'panel.dart';
 /// The study's page: Stint and the gallery's sheets, with the bands' settings
 /// beside them. `?page=today|tasks|time|filled|controls|forms|lists|charts|pickers
 /// &preset=vivid|standard|quiet|plain&bands=strength,cover,width,colors,shift
-/// &dye=clear|amber|blue|green&theme=day|night&phone=1&bar=0&still=1&slow=8`.
+/// &dye=clear|amber|blue|green&theme=day|night&phone=1&bar=0&still=1&slow=8&rtl=1&text=1.5`.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await polariscopeLoadFonts();
@@ -106,6 +106,12 @@ class _StudyState extends State<Study> {
         brightness: day ? Brightness.light : Brightness.dark,
         debugShowCheckedModeBanner: false,
         home: sheet,
+        builder: (context, child) => Directionality(
+          textDirection: widget.q['rtl'] == '1'
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+          child: child!,
+        ),
       );
     }
     return StintPolariscope(
@@ -121,7 +127,12 @@ class _StudyState extends State<Study> {
   Widget build(BuildContext context) {
     final app = Builder(
       builder: (context) {
-        final data = MediaQuery.of(context).copyWith(disableAnimations: still);
+        final data = MediaQuery.of(context).copyWith(
+          disableAnimations: still,
+          textScaler: TextScaler.linear(
+            double.tryParse(widget.q['text'] ?? '') ?? 1,
+          ),
+        );
         return Center(
           child: LayoutBuilder(
             builder: (context, box) {
@@ -149,43 +160,65 @@ class _StudyState extends State<Study> {
       bands: bands,
       onBands: (b) => setState(() => bands = b),
       rows: [
-        ('Page', page, {
-          'today': 'Today',
-          'tasks': 'Tasks',
-          'time': 'Time',
-          'filled': 'Filled pieces',
-          'cards': 'Cards',
-          'touch': 'Touch',
-          'controls': 'Controls',
-          'forms': 'Forms',
-          'lists': 'Lists',
-          'pickers': 'Pickers',
-          'charts': 'Charts',
-        }, (v) => setState(() => page = v)),
-        ('Light', day ? 'day' : 'night', {'day': 'Day', 'night': 'Night'}, (v) {
-          setState(() => day = v == 'day');
-        }),
-        ('Screen', phone ? 'phone' : 'desktop', {
-          'desktop': 'Desktop',
-          'phone': 'Phone',
-        }, (v) => setState(() => phone = v == 'phone')),
-        ('Dye', dye, {
-          'clear': 'Clear',
-          'amber': 'Amber',
-          'blue': 'Blue',
-          'green': 'Green',
-        }, (v) => setState(() => dye = v)),
-        ('Preset', preset, {
-          'vivid': 'Vivid',
-          'standard': 'Standard',
-          'quiet': 'Quiet',
-          'plain': 'Plain',
-        }, (v) {
-          setState(() {
-            preset = v;
-            bands = _presets[v]!.bands;
-          });
-        }),
+        (
+          'Page',
+          page,
+          {
+            'today': 'Today',
+            'tasks': 'Tasks',
+            'time': 'Time',
+            'filled': 'Filled pieces',
+            'cards': 'Cards',
+            'touch': 'Touch',
+            'controls': 'Controls',
+            'forms': 'Forms',
+            'lists': 'Lists',
+            'pickers': 'Pickers',
+            'charts': 'Charts',
+          },
+          (v) => setState(() => page = v),
+        ),
+        (
+          'Light',
+          day ? 'day' : 'night',
+          {'day': 'Day', 'night': 'Night'},
+          (v) {
+            setState(() => day = v == 'day');
+          },
+        ),
+        (
+          'Screen',
+          phone ? 'phone' : 'desktop',
+          {'desktop': 'Desktop', 'phone': 'Phone'},
+          (v) => setState(() => phone = v == 'phone'),
+        ),
+        (
+          'Dye',
+          dye,
+          {
+            'clear': 'Clear',
+            'amber': 'Amber',
+            'blue': 'Blue',
+            'green': 'Green',
+          },
+          (v) => setState(() => dye = v),
+        ),
+        (
+          'Preset',
+          preset,
+          {
+            'vivid': 'Vivid',
+            'standard': 'Standard',
+            'quiet': 'Quiet',
+            'plain': 'Plain',
+          },
+          (v) {
+            setState(() {
+              preset = v;
+              bands = _presets[v]!.bands;
+            });
+          },
+        ),
       ],
       code: _code,
     );

@@ -113,6 +113,46 @@ void main() {
     expect(_number(h), isNot(_number(o)));
   });
 
+  testWidgets('a theme round one part of an app sets the bands there only', (
+    tester,
+  ) async {
+    const inside = Key('inside');
+    const outside = Key('outside');
+    await tester.pumpWidget(
+      _app(
+        Column(
+          children: [
+            Builder(
+              builder: (context) {
+                final theme = PolariscopeTheme.of(context);
+                return PolariscopeTheme(
+                  data: theme.copyWith(
+                    effects: theme.effects.copyWith(
+                      bands: PolariscopeBands.calm,
+                    ),
+                  ),
+                  child: const PolariscopeCard(
+                    key: inside,
+                    child: SizedBox(width: 300, height: 120),
+                  ),
+                );
+              },
+            ),
+            const PolariscopeCard(
+              key: outside,
+              child: SizedBox(width: 300, height: 120),
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(_strength(_surface(tester, find.byKey(inside))), closeTo(0.4, 1e-6));
+    expect(
+      _strength(_surface(tester, find.byKey(outside))),
+      closeTo(0.7, 1e-6),
+    );
+  });
+
   testWidgets('a piece keeps its flow as the page scrolls and is built again', (
     tester,
   ) async {
