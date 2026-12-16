@@ -25,7 +25,7 @@ return RawButton(
   onLongPress: busy ? null : onLongPress,
   focusNode: focusNode,
   autofocus: autofocus,
-  semanticValue: busy ? 'busy' : null,
+  semanticValue: busy ? BrutalLocalizations.of(context).busyLabel : null,
   builder: (context, states, _) {
     final layered = RawStyleOf(
       _buttonLayers(theme, _kind, isDestructiveAction, style),
@@ -73,8 +73,8 @@ return RawButton(
 ```
 
 - `RawButton` carries the press, keys, focus and semantics, and the pointer's
-  cursor from the style; a busy button keeps its focus and says "busy" as its
-  value rather than turning off.
+  cursor from the style; a busy button keeps its focus and says "busy", in the
+  app's language, as its value rather than turning off.
 - The builder resolves the style layers for the states, computes one face,
   and draws it. Nothing in it remembers anything.
 - A label in words is centred by its capitals (`RawCapCenter`), and the
