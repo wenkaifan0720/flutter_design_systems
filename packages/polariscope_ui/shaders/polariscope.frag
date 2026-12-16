@@ -246,10 +246,10 @@ float depthIn(vec2 q, vec2 b, float r) {
 // The retardation a piece was cast with (nm): where the melt came in, how far
 // it ran, how it curled and whether a second stream met it all follow from
 // its own number. [q] is the point as the loads have drawn the plastic
-// toward them, [at] where it lies. [up] is how far a load there raises it:
-// the stress below what shows comes up, and the orders grow out of the ones
-// already there.
-float castFlow(vec2 q, vec2 at, vec2 hs, float r, float seed, vec2 lean, float up) {
+// toward them, [at] where it lies: the bands and the clear part they leave
+// are drawn in, the walls stay with the outline.
+float castFlow(vec2 q, vec2 at, vec2 hs, float r, float seed, vec2 lean) {
+  vec2 drawnTo = q;
   float m = min(hs.x, hs.y);
   float small = 1.0 - smoothstep(52.0, 84.0, m);
   float wide = max(uPrintR.x, 0.2);
@@ -291,7 +291,7 @@ float castFlow(vec2 q, vec2 at, vec2 hs, float r, float seed, vec2 lean, float u
   float round_ = hs.x + hs.y;
   float in_ = 1.0 - 0.5 * (round_ - sqrt(max(round_ * round_ - 4.0 * cover * hs.x * hs.y, 0.0))) / m;
   float reach = max(0.25 * m * (1.0 - in_ * in_), 4.0);
-  vec2 c = at - b;
+  vec2 c = drawnTo - b;
   vec2 dw = (b * b - c * c) / hs;
   float k = 0.10 * m;
   float deep = max(-k * log(exp(-dw.x / k) + exp(-dw.y / k)), 0.0);
@@ -300,36 +300,35 @@ float castFlow(vec2 q, vec2 at, vec2 hs, float r, float seed, vec2 lean, float u
   // the same stretch. What is covered stays as it was.
   float folds = max(1.0 / wide - 1.0, 0.0);
   g *= 1.0 - 0.55 * min(folds * 2.0, 1.0) * smoothstep(300.0, 720.0, g) * (0.5 - 0.5 * cos(5.6 * s * folds));
-  g *= 1.0 - smoothstep(0.7, 1.2, past) * (1.0 - smoothstep(0.88, 1.0, cover)) * (1.0 - min(up, 1.0));
-  g *= 1.0 + 1.3 * up;
+  g *= 1.0 - smoothstep(0.7, 1.2, past) * (1.0 - smoothstep(0.88, 1.0, cover));
   float full = 430.0 + 90.0 * sin(q.x / (0.9 * run) + a.x) * sin(q.y / (0.7 * run) + a.w);
   g = mix(g, sqrt(g * g + full * full), smoothstep(0.80, 1.0, cover));
   return max(g * uPrintR.y * (1.0 + 0.06 * dot(lean, nv)), 0.0);
 }
 
-// How much of a load's own stress is left at p: under the contact itself the
-// plastic is pressed alike every way, so none is.
-float hollow(vec2 p, vec4 L) {
-  if (L.z <= 0.0) return 0.0;
-  return 1.0 - smoothstep(0.0, 1.1 * abs(L.w), length(p - L.xy));
-}
-
-// How far a load raises the stress the piece was cast with round it.
+// How far a load raises the orders round it, out of the level under its
+// contact: a resting mouse hardly, a press fully.
 float raised(vec2 p, vec4 L) {
   if (L.z <= 0.0) return 0.0;
   vec2 r = p - L.xy;
-  float R = 2.6 * (2.3 * abs(L.w) + 6.0);
-  // A resting mouse (0.15 of a press) barely; a press fully.
+  float R = 2.0 * (2.3 * abs(L.w) + 6.0);
   float f = min(L.z, 1.0);
   return f * (0.35 + 0.65 * f) * exp(-dot(r, r) / (R * R));
 }
 
-// How far a load draws the plastic round it toward itself.
+// How far a load draws the plastic round it toward itself: the bands within
+// reach lean and crowd toward the contact. No point passes another (the map
+// stays one to one), so the bands only bend: none closes that did not. The
+// plastic is drawn from within the piece, its outline staying where it is,
+// so the reach keeps within the way to the nearest side.
 vec2 drawn(vec2 p, vec4 L) {
   if (L.z <= 0.0) return vec2(0.0);
   vec2 r = p - L.xy;
-  float R = 2.3 * abs(L.w) + 6.0;
-  return r * 1.5 * (1.0 - exp(-3.0 * L.z)) * exp(-dot(r, r) / (R * R));
+  vec2 hb = 0.5 * uFilmBox.xy;
+  vec2 side = hb - abs(L.xy + uFilmBox.zw - hb);
+  float R = min(2.6 * (2.3 * abs(L.w) + 6.0), 0.6 * min(side.x, side.y));
+  if (R <= 1.0) return vec2(0.0);
+  return r * min(1.9 * (1.0 - exp(-6.0 * L.z)), 2.0) * exp(-dot(r, r) / (R * R));
 }
 
 // A printed face at rest: coloured plastic with the same stress in it, at the
@@ -398,7 +397,6 @@ void main() {
   // The pointer's loads at their resting level apart: a print shows their
   // share plain, and as a load rises to a press its bands turn vivid.
   vec2 Ds = vec2(0.0);
-  vec2 under = vec2(0.0);
   if (inside < 0.5) {
     if (uSlot.w > 0.0) {
       vec2 sa = vec2(uSlot.x, uSlot.z);
@@ -433,13 +431,11 @@ void main() {
     D += c0 + c1 + c2 + c3;
     Ds = c0 * resting(uLoad0) + c1 * resting(uLoad1)
        + c2 * resting(uLoad2) + c3 * resting(uLoad3);
-    under = c0 * hollow(p, uLoad0) + c1 * hollow(p, uLoad1) + c2 * hollow(p, uLoad2) + c3 * hollow(p, uLoad3);
     // A window's plate is drawn only inside the canvas margin: every field
     // dies out before it.
     if (cut) {
       float fade = 1.0 - smoothstep(pad * 0.55, pad * 0.95, e);
       D *= fade;
-      under *= fade;
     }
   }
 
@@ -454,38 +450,30 @@ void main() {
   float dth = xr < 1.0 ? (1.0 - xr) / max(th, 0.05) / tau : 0.0;
   float wG = uOpt.x * sD * plastic * LAMBDA * dth / px;
   float lod = clamp(log2(max(wG * 1024.0 / GMAX, 1.0)), 0.0, 7.0);
-  float soft = length(Ds) * uOpt.x * plastic * th * LAMBDA;
-  float hard = length(D - Ds) * uOpt.x * plastic * th * LAMBDA;
   bool resting_ = uFilm.x > 0.0;
   vec2 at = p + uFilmBox.zw;
   float flow = 0.0;
-  // At rest the piece holds the stress it was cast with, lying along its
-  // bands. A load adds its own stress to it and the colour is the size of
-  // the sum: beside the pointer the orders rise
-  // where the two lie the same way and cancel where they cross, so the bands
-  // already there bend, crowd and part round it, each spot its own way.
-  // In coloured plastic a load mostly works on the stress already there.
-  vec2 Dl = D * (uOpt.x * plastic * th * LAMBDA);
-  vec2 Dc = vec2(0.0);
   float up = 0.0;
   if (resting_) {
-    Dl = (Dl - under * (uOpt.x * plastic * th * LAMBDA)) * 0.4;
+    // At rest the piece holds the stress it was cast with. A load draws the
+    // plastic toward its contact, the bands with it, and the orders grow out
+    // of the level that lies under it: the bands either side part from that
+    // level, more of them over the same stretch, while the one through the
+    // contact stays put. So they pinch and crowd toward it like water round a
+    // stone, each spot its own way, and close round it only where they
+    // already curved that way.
     vec2 q = at + drawn(p, uLoad0) + drawn(p, uLoad1) + drawn(p, uLoad2) + drawn(p, uLoad3);
     up = raised(p, uLoad0) + raised(p, uLoad1) + raised(p, uLoad2) + raised(p, uLoad3);
-    flow = castFlow(q, at, uFilmBox.xy, uFilmR.x, uFilmR.y, uFilm.zw, up);
+    flow = castFlow(q, at, uFilmBox.xy, uFilmR.x, uFilmR.y, uFilm.zw);
     G = flow;
-    if (dot(Dl, Dl) > 1e-2) {
-      // Across the bands: the way the cast stress grows.
-      vec2 gr = vec2(
-        castFlow(q + vec2(1.0, 0.0), at + vec2(1.0, 0.0), uFilmBox.xy, uFilmR.x, uFilmR.y, uFilm.zw, up),
-        castFlow(q + vec2(0.0, 1.0), at + vec2(0.0, 1.0), uFilmBox.xy, uFilmR.x, uFilmR.y, uFilm.zw, up)) - flow;
-      float gl = length(gr);
-      Dc = -skin(gr / max(gl, 1e-4), flow);
-      // Where it hardly changes its way means little (along a thin piece's
-      // middle, on a broad crest): there the two only add up in size. Nor do
-      // they ever cancel quite to nothing, the stress not being the same
-      // through the plastic's thickness: a gap darkens, no hard line.
-      G = clamp(mix(sqrt(flow * flow + dot(Dl, Dl)), length(Dc + Dl), 0.8 * smoothstep(1.0, 6.0, gl)), 0.0, GMAX - 1.0);
+    float k = 2.0 * raised(p, uLoad0);
+    if (k > 2e-3) {
+      vec2 c = uLoad0.xy + uFilmBox.zw;
+      float f0 = castFlow(c, c, uFilmBox.xy, uFilmR.x, uFilmR.y, uFilm.zw);
+      // Below the contact's level they thin toward the clear, never through
+      // it: no line where the two would cancel.
+      float n = (flow - f0) * (1.0 + k);
+      G = min(n >= 0.0 ? f0 + n : f0 * exp(n / max(f0, 1.0)), GMAX - 1.0);
     }
   }
   vec2 uv = vec2(G / GMAX, (lod + 0.5) / 16.0);
@@ -556,7 +544,7 @@ void main() {
       // with a trace of their own flow, and no stronger than words can stand
       // on; a load still bends it.
       float Fc = mix(flow, uAna.w, 0.8 * slid);
-      float Gf = clamp(G * Fc / max(flow, 1e-3), 0.0, GMAX - 1.0);
+      float Gf = clamp(Fc + (G - flow) * min(Fc / max(flow, 1e-3), 1.0), 0.0, GMAX - 1.0);
       float row = (uOpt.y < 0.5 ? 9.5 : 8.5) / 16.0;
 #ifdef IMPELLER_TARGET_OPENGLES
       row = 1.0 - row;
