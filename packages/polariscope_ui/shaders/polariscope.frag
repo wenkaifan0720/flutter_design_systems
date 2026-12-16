@@ -10,9 +10,8 @@
 // 6504 K lamp. Crossed polarisers give the dark field (night), parallel ones
 // the light field (day).
 //
-// Stress comes from: the moulding (a skin along every edge, pockets in sharp
-// corners), a slot, moulded grooves, an error notch, and up to four contact
-// loads. Keyboard focus slides a tint plate over the part.
+// Stress comes from moulded grooves, an error notch, and up to four contact
+// loads; a slot is cut out of the part. Keyboard focus slides a tint plate over the part.
 // A load near a free edge follows Flamant and fades by depth, so every fringe
 // closes inside the plastic; a window cut into a plate is a hole its loads
 // fade toward.
@@ -28,11 +27,11 @@
 
 precision highp float;
 
-uniform vec4 uGeo;      // part size (logical px) xy, corner radius, shape: 0 part, 1 window, 2 protractor, 3 ring
+uniform vec4 uGeo;      // part size (logical px) xy, corner radius, shape: 0 part, 1 window, 3 ring
 uniform vec4 uOpt;      // orders at unit stress, field (0 dark, 1 light), device px per logical px, opacity
 uniform vec4 uOrigin;   // the part's top-left in the canvas (logical px) xy, canvas margin, light from: 1 left, -1 right
 uniform vec4 uGround;   // the zero-order colour (rgb, sRGB) and the silhouette strength
-uniform vec4 uEdge;     // residual: edge amplitude, skin width, corner boost
+uniform vec4 uEdge;     // y: the moulded skin's width (x, z, w unused)
 uniform vec4 uAna;      // focus: the tint plate in (0..1), its share over the face (< 0: round ink, the plate alone),
                         // a ring's inner radius, its retardation (nm)
 uniform vec4 uJig;      // the focused box inside a one-piece part: centre xy, half size zw (z = 0: the whole part)
@@ -104,23 +103,6 @@ float sdCapsule(vec2 p, vec2 a, vec2 b, float r) {
   vec2 ba = b - a;
   float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-4), 0.0, 1.0);
   return length(pa - ba * h) - r;
-}
-
-// The outward normal of a rounded box's outline nearest p.
-vec2 gradBox(vec2 p, vec2 b, float r) {
-  vec2 q = abs(p) - b + r;
-  vec2 s = vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
-  if (q.x > 0.0 && q.y > 0.0) return normalize(q) * s;
-  return q.x > q.y ? vec2(s.x, 0.0) : vec2(0.0, s.y);
-}
-
-vec2 gradCapsule(vec2 p, vec2 a, vec2 b) {
-  vec2 pa = p - a;
-  vec2 ba = b - a;
-  float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-4), 0.0, 1.0);
-  vec2 v = pa - ba * h;
-  float l = length(v);
-  return l > 1e-4 ? v / l : vec2(0.0, 1.0);
 }
 
 // [c] (luminance L) brought to luminance Ln keeping its hue; past white it
@@ -375,61 +357,17 @@ void main() {
   float r = min(uGeo.z, min(b.x, b.y));
 
   float d;
-  vec2 n;
-  float corner = 0.0;
-  float lobe = 0.0;
-  float dS = 0.0;
-  float e0 = uEdge.y * 1.2;
-  if (shape > 1.5 && shape < 2.5) {
-    // Protractor: a half disc, flat side down, with a half-disc window.
-    vec2 q = p - vec2(b.x, size.y);
-    float R = b.x;
-    float ri = R * 0.42;
-    float lq = length(q);
-    d = max(max(lq - R, q.y), ri - lq);
-    float ks = 3.0 * uEdge.y;
-    dS = smaxk(smaxk(lq - R, q.y, ks), ri - lq, ks);
-    // The stress direction turns smoothly from the arc's to the flat edge's.
-    float er = min(R - lq, lq - ri);
-    float aR = atan(q.y, q.x + 1e-4);
-    float aD = mod(3.1415927 - aR, 3.1415927) - 1.5707963;
-    float tB = 1.0 / (1.0 + exp((-q.y - er) / (1.0 + 0.5 * max(min(er, -q.y), 0.0))));
-    float aN = aR + tB * aD;
-    n = vec2(cos(aN), sin(aN));
-    float sA = R * 0.055;
-    float sC = R * 0.04;
-    vec2 o1 = vec2(0.7071, -0.7071) * e0 * 1.4;
-    vec2 qa = vec2(abs(q.x), q.y);
-    vec2 dA = qa - (vec2(R, 0.0) + vec2(-o1.x, o1.y));
-    vec2 dC = qa - (vec2(ri, 0.0) + o1);
-    lobe = max(exp(-dot(dA, dA) / (sA * sA)), exp(-dot(dC, dC) / (sC * sC)));
-  } else if (shape > 2.5) {
+  float dS;
+  if (shape > 2.5) {
     // A ring (progress ring): the annulus between uAna.z and the outer radius.
     float R = min(b.x, b.y);
     float l = length(pc);
-    float dO = l - R;
-    float dI = uAna.z - l;
-    d = max(dO, dI);
-    n = (-dO < -dI) ? pc / max(l, 1e-4) : -pc / max(l, 1e-4);
+    d = max(l - R, uAna.z - l);
     dS = d;
   } else {
     d = sdBox(pc, b, r);
     float rS = min(max(r, 2.5 * uEdge.y), min(b.x, b.y));
     dS = sdBoxS(pc, b, rS);
-    // The stress direction follows the depth field's gradient: no crease on
-    // the medial axis, no notch where a cap meets a straight edge.
-    vec2 gD = vec2(
-      sdBoxS(pc + vec2(0.5, 0.0), b, rS) - sdBoxS(pc - vec2(0.5, 0.0), b, rS),
-      sdBoxS(pc + vec2(0.0, 0.5), b, rS) - sdBoxS(pc - vec2(0.0, 0.5), b, rS));
-    n = dot(gD, gD) > 1e-10 ? normalize(gD) : vec2(0.0, 1.0);
-    // A corner pocket: a crescent on the corner's bisector, fading out where
-    // the arc meets the straight edge and toward the corner's centre.
-    vec2 w = abs(pc) - (b - rS);
-    corner = (w.x > 0.0 && w.y > 0.0)
-        ? smoothstep(0.0, 1.0, 2.0 * min(w.x, w.y) / max(w.x + w.y, 1e-3)) * smoothstep(0.1 * rS, 0.45 * rS, length(w))
-        : 0.0;
-    // Pills and discs have no corners: an even skin all round.
-    corner *= 1.0 - step(min(b.x, b.y) - 0.5, r);
   }
 
   bool cut = shape > 0.5 && shape < 1.5;
@@ -441,21 +379,11 @@ void main() {
   // share plain, and as a load rises to a press its bands turn vivid.
   vec2 Ds = vec2(0.0);
   if (inside < 0.5) {
-    float wE = uEdge.y * (1.0 + 0.2 * corner);
-    float ee = max(e, 0.0) / wE;
-    float bump = smoothstep(0.0, e0, e);
-    float m = uEdge.x * ((1.0 + uEdge.z * corner) * exp(-ee * ee) + 1.9 * uEdge.z * lobe * bump);
-    if (cut) {
-      m *= 1.0 - smoothstep(pad * 0.45, pad * 0.9, e);
-    }
-    D += skin(n, m);
     if (uSlot.w > 0.0) {
       vec2 sa = vec2(uSlot.x, uSlot.z);
       vec2 sc = vec2(uSlot.y, uSlot.z);
       float ds = sdCapsule(p, sa, sc, uSlot.w);
       inside = max(inside, -ds);
-      float es = max(ds, 0.0) / (uEdge.y * 0.8);
-      D += skin(gradCapsule(p, sa, sc), uEdge.x * 0.32 * exp(-es * es));
     }
     vec2 gv = groove(p, uGroove.x) + groove(p, uGroove.y) + groove(p, uGroove.z) + groove(p, uGroove.w);
     // On coloured plastic a groove is the thin line it refracts, no colour.

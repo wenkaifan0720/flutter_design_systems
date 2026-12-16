@@ -34,7 +34,6 @@ class MouldOptics {
   const MouldOptics({
     required this.lightField,
     required this.orders,
-    required this.residual,
     required this.press,
     required this.silhouette,
     required this.devicePixelRatio,
@@ -91,9 +90,6 @@ class MouldOptics {
   /// Orders a full press shows.
   final double orders;
 
-  /// Moulding stress relative to the look's own.
-  final double residual;
-
   /// Contact loads relative to the look's own.
   final double press;
 
@@ -108,7 +104,6 @@ class MouldOptics {
       other is MouldOptics &&
       other.lightField == lightField &&
       other.orders == orders &&
-      other.residual == residual &&
       other.press == press &&
       other.silhouette == silhouette &&
       other.devicePixelRatio == devicePixelRatio &&
@@ -124,7 +119,6 @@ class MouldOptics {
   int get hashCode => Object.hash(
     lightField,
     orders,
-    residual,
     press,
     silhouette,
     devicePixelRatio,

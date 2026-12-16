@@ -64,7 +64,7 @@ On the web the first frame waits, up to three seconds, until the program is comp
 never stalls on a compile.
 
 `PolariscopeEffects` sets how much colour the plastic shows: `vivid`, `standard` (the default), `quiet` and `plain`,
-or your own `orders`, `residual`, `press` and `silhouette`. Text stays solid in every one, and Reduce Motion lands
+or your own `orders`, `press`, `silhouette` and `bands`. Text stays solid in every one, and Reduce Motion lands
 every load at once.
 
 ## An accent dye

@@ -21,12 +21,10 @@ class PolariscopeEffects with Diagnosticable {
   /// Every knob given explicitly; the defaults are [standard]'s.
   const PolariscopeEffects({
     this.orders = 2.4,
-    this.residual = 1.0,
     this.press = 1.0,
     this.silhouette = 1.0,
     this.bands = const PolariscopeBands(),
   }) : assert(orders >= 0),
-       assert(residual >= 0),
        assert(press >= 0),
        assert(silhouette >= 0 && silhouette <= 1);
 
@@ -39,10 +37,9 @@ class PolariscopeEffects with Diagnosticable {
   /// Polariscope's default: about two and a half orders under a press.
   static const PolariscopeEffects standard = PolariscopeEffects();
 
-  /// Thin plastic: first and second order only, softer moulding stress.
+  /// Thin plastic: first and second order only.
   static const PolariscopeEffects quiet = PolariscopeEffects(
     orders: 1.2,
-    residual: 0.8,
     bands: PolariscopeBands.calm,
   );
 
@@ -50,7 +47,6 @@ class PolariscopeEffects with Diagnosticable {
   /// and touches still shown.
   static const PolariscopeEffects plain = PolariscopeEffects(
     orders: 0.42,
-    residual: 1.4,
     silhouette: 1.0,
     bands: PolariscopeBands.none,
   );
@@ -61,10 +57,6 @@ class PolariscopeEffects with Diagnosticable {
   /// 0.5 order greys and whites, then yellow, red and blue of the first and
   /// second orders, paler pinks and greens beyond.
   final double orders;
-
-  /// The moulding stress left in every part (a skin along its edges and
-  /// pockets in its corners), relative to Polariscope's own.
-  final double residual;
 
   /// The load a touch puts on a part, relative to Polariscope's own.
   final double press;
@@ -78,13 +70,11 @@ class PolariscopeEffects with Diagnosticable {
   /// A copy with the given knobs replaced.
   PolariscopeEffects copyWith({
     double? orders,
-    double? residual,
     double? press,
     double? silhouette,
     PolariscopeBands? bands,
   }) => PolariscopeEffects(
     orders: orders ?? this.orders,
-    residual: residual ?? this.residual,
     press: press ?? this.press,
     silhouette: silhouette ?? this.silhouette,
     bands: bands ?? this.bands,
@@ -97,7 +87,6 @@ class PolariscopeEffects with Diagnosticable {
     double t,
   ) => PolariscopeEffects(
     orders: a.orders + (b.orders - a.orders) * t,
-    residual: a.residual + (b.residual - a.residual) * t,
     press: a.press + (b.press - a.press) * t,
     silhouette: a.silhouette + (b.silhouette - a.silhouette) * t,
     bands: PolariscopeBands.lerp(a.bands, b.bands, t),
@@ -107,20 +96,18 @@ class PolariscopeEffects with Diagnosticable {
   bool operator ==(Object other) =>
       other is PolariscopeEffects &&
       other.orders == orders &&
-      other.residual == residual &&
       other.press == press &&
       other.silhouette == silhouette &&
       other.bands == bands;
 
   @override
-  int get hashCode => Object.hash(orders, residual, press, silhouette, bands);
+  int get hashCode => Object.hash(orders, press, silhouette, bands);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('orders', orders))
-      ..add(DoubleProperty('residual', residual))
       ..add(DoubleProperty('press', press))
       ..add(DoubleProperty('silhouette', silhouette))
       ..add(DiagnosticsProperty<PolariscopeBands>('bands', bands));

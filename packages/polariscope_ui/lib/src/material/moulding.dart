@@ -19,7 +19,6 @@ MouldOptics opticsOf(BuildContext context) {
   return MouldOptics(
     lightField: theme.colors.isDay,
     orders: e.orders,
-    residual: e.residual,
     press: e.press,
     silhouette: e.silhouette,
     devicePixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
