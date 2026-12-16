@@ -1,8 +1,9 @@
 // Arabic, Persian and Urdu are drawn in the bundled Kufi: every letter and
-// both sets of Arabic figures leave ink. A line of any style is as tall in
-// them as in Jost, alone or mixed with Latin, so a key, a field and a list
-// row keep their size, at 100% and at 200% text.
+// both sets of Arabic figures. A line of any style is as tall in them as in
+// Jost, alone or mixed with Latin, so a key, a field and a list row keep
+// their size, at 100% and at 200% text.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:streamline_ui/streamline_ui.dart';
@@ -21,78 +22,96 @@ const _english = 'Save the map';
 const _arabic = 'حفظ الخريطة';
 const _mixed = 'Save · حفظ الخريطة';
 
-// The ink of each of [glyphs], set one to a cell.
-Future<List<int>> _ink(WidgetTester tester, String glyphs) async {
-  final cells = glyphs.characters.toList();
+// The picture of each of [glyphs], set large, one to a cell, and last that of
+// an empty cell. Without [kufi] the bundled Kufi is not asked: what a letter
+// that no font has looks like.
+Future<List<Uint8List>> _pictures(
+  WidgetTester tester,
+  String glyphs, {
+  bool kufi = true,
+}) async {
+  const cell = Size(96, 144);
+  final cells = [...glyphs.characters, ''];
   tester.view
-    ..physicalSize = Size(cells.length * 40.0 + 80, 200)
+    ..physicalSize = Size(cells.length * cell.width, cell.height)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final key = GlobalKey();
+  final keys = [for (final _ in cells) GlobalKey()];
   await tester.pumpWidget(
     host(
-      RepaintBoundary(
-        key: key,
-        child: ColoredBox(
-          color: const Color(0xFFFFFFFF),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final c in cells)
-                SizedBox(
-                  width: 40,
-                  height: 48,
-                  child: Center(
-                    child: Text(
-                      c,
-                      style: const TextStyle(
-                        fontFamily: streamlineFontFamily,
-                        fontFamilyFallback: streamlineFontFamilyFallback,
-                        package: streamlineFontPackage,
-                        fontSize: 24,
-                        color: Color(0xFF000000),
-                      ),
-                    ),
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (i, c) in cells.indexed)
+            RepaintBoundary(
+              key: keys[i],
+              child: Container(
+                width: cell.width,
+                height: cell.height,
+                color: const Color(0xFFFFFFFF),
+                alignment: Alignment.center,
+                child: Text(
+                  c,
+                  style: TextStyle(
+                    fontFamily: streamlineFontFamily,
+                    // Empty, not null: null takes the theme's.
+                    fontFamilyFallback: kufi
+                        ? streamlineFontFamilyFallback
+                        : const [],
+                    package: streamlineFontPackage,
+                    fontSize: 72,
+                    color: const Color(0xFF000000),
                   ),
                 ),
-            ],
-          ),
-        ),
+              ),
+            ),
+        ],
       ),
     ),
   );
   await tester.pumpAndSettle();
-  final boundary =
-      key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-  final bytes = (await tester.runAsync(() async {
-    final image = await boundary.toImage();
-    final data = await image.toByteData();
-    image.dispose();
-    return data!;
+  return (await tester.runAsync(() async {
+    final pictures = <Uint8List>[];
+    for (final key in keys) {
+      final image =
+          await (key.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary)
+              .toImage();
+      pictures.add((await image.toByteData())!.buffer.asUint8List());
+      image.dispose();
+    }
+    return pictures;
   }))!;
-  final width = boundary.size.width.toInt();
+}
+
+// The [glyphs] the bundled fonts do not draw: those that leave their cell
+// empty, or look as they do without the Kufi. How many pixels a letter covers
+// is the platform's own affair.
+Future<String> _undrawn(WidgetTester tester, String glyphs) async {
+  final shown = await _pictures(tester, glyphs);
+  final missing = await _pictures(tester, glyphs, kufi: false);
   return [
-    for (var i = 0; i < cells.length; i++)
-      [
-        for (var y = 0; y < 48; y++)
-          for (var x = i * 40; x < i * 40 + 40; x++)
-            if (bytes.getUint8((y * width + x) * 4) < 128) 1,
-      ].length,
-  ];
+    for (final (i, c) in glyphs.characters.indexed)
+      if (listEquals(shown[i], shown.last) || listEquals(shown[i], missing[i]))
+        c,
+  ].join();
 }
 
 void main() {
   setUpAll(streamlineLoadFonts);
 
   for (final MapEntry(key: script, value: glyphs) in _letters.entries) {
-    testWidgets('every letter of $script leaves ink', (tester) async {
-      final ink = await _ink(tester, glyphs);
-      final cells = glyphs.characters.toList();
-      for (var i = 0; i < cells.length; i++) {
-        expect(ink[i], greaterThan(8), reason: '${cells[i]} is drawn');
-      }
+    testWidgets('every letter of $script is drawn', (tester) async {
+      expect(await _undrawn(tester, glyphs), isEmpty);
     });
   }
+
+  testWidgets('a letter the fonts lack is told from one they have', (
+    tester,
+  ) async {
+    // A Hebrew letter, a space and an Arabic one.
+    expect(await _undrawn(tester, '\u05D0 \u0628'), '\u05D0 ');
+  });
 
   for (final scale in [1.0, 2.0]) {
     testWidgets('at ${(scale * 100).toInt()}% a line is as tall in Arabic '
