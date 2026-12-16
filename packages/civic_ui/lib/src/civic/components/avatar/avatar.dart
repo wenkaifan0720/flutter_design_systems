@@ -170,8 +170,8 @@ class CivicAvatarGroup extends StatelessWidget {
   /// Each avatar's width and height.
   final double size;
 
-  /// What a screen reader hears for the shown [names] and [others] more;
-  /// null: "Ana Ruiz, Ben Okafor and 3 others".
+  /// What a screen reader hears, from the [names] shown and how many others
+  /// there are; null: "Ana Ruiz, Ben Okafor and 3 others".
   final String Function(List<String> shown, int others)? othersLabel;
 
   /// Overrides for the avatars' look.
