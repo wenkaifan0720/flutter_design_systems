@@ -1,4 +1,4 @@
-import 'package:pixel_art_ui/pixel_art_parts.dart' show RawWidgetsLocalizations;
+import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:streamline_ui/streamline_ui.dart';
 
 class PickDay extends StatefulWidget {
