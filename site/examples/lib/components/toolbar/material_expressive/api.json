@@ -1,5 +1,5 @@
 {
-  "widget": "ExpressiveToolbar",
+  "widget": "ExpressiveFloatingToolbar",
   "parameters": {
     "semanticLabel": "Names the toolbar for assistive technology.",
     "children": "Bold, Italic and Underline toggles and Clear formatting, in reading order.",

@@ -1,5 +1,6 @@
 {
   "widget": "MinimalHeatmap.grid",
+  "apiPath": "minimal_ui/MinimalHeatmap/MinimalHeatmap.grid.html",
   "parameters": {
     "values": "A list of values per row; null is a cell with no data, passed over.",
     "rowLabels": "The rows' names, at their start.",

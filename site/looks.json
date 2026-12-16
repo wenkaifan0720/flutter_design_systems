@@ -2264,7 +2264,7 @@
       }
     ],
     "parts": {
-      "SketchDecoration": "sketch_ui/SketchDecoration.html",
+      "SketchDecoration": "sketch_ui/SketchDecoration-class.html",
       "SketchFrame": "sketch_ui/SketchFrame-class.html"
     },
     "recipeSources": {

@@ -1,5 +1,6 @@
 {
   "widget": "ExpansionPanelList.radio",
+  "apiPath": "material_ui/ExpansionPanelList/ExpansionPanelList.radio.html",
   "parameters": {
     "children": "The sections, as `ExpansionPanelRadio`s in reading order.",
     "initialOpenPanelValue": "The value of the section that starts open.",
