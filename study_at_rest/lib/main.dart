@@ -17,9 +17,10 @@ Future<void> main() async {
   await polariscopeLoadFonts();
   final q = Uri.base.queryParameters;
   FilmStudy.choice.value = (
-    FilmKind.values[(int.tryParse(q['film'] ?? '') ?? 2).clamp(0, 3)],
+    FilmKind.values[(int.tryParse(q['film'] ?? '') ?? 2).clamp(0, 5)],
     (int.tryParse(q['dose'] ?? '') ?? 2).clamp(1, 3),
   );
+  FilmStudy.night2 = q['theme'] == 'night2';
   runApp(Study(q));
 }
 
@@ -32,7 +33,7 @@ class Study extends StatefulWidget {
 
 class _StudyState extends State<Study> {
   late String page = widget.q['page'] ?? 'today';
-  late bool day = widget.q['theme'] != 'night';
+  late bool day = !(widget.q['theme'] ?? '').startsWith('night');
   late bool phone = widget.q['phone'] == '1';
   late final bool bar = widget.q['bar'] != '0';
   late final bool still = widget.q['still'] == '1';
@@ -117,7 +118,7 @@ class _StudyState extends State<Study> {
       Widget chip(String label, bool on, VoidCallback tap) => GestureDetector(
         onTap: tap,
         child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+          margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
             color: on ? const Color(0xFFF2F2EF) : const Color(0xFF3B3F46),
@@ -134,22 +135,30 @@ class _StudyState extends State<Study> {
         ),
       );
       Widget gap() => const SizedBox(width: 14);
+      void night(bool second) {
+        FilmStudy.night2 = second;
+        FilmView.instance.reset();
+        setState(() => day = false);
+      }
+
       void film(FilmKind k) {
         FilmView.instance.reset();
         FilmStudy.choice.value = (k, dose);
         setState(() {});
       }
 
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: Row(
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Wrap(
+          alignment: WrapAlignment.center,
           children: [
             for (final (k, l) in const [
               (FilmKind.none, 'Today’s 0.1.1'),
               (FilmKind.flow, 'A  Frozen flow'),
+              (FilmKind.cast, 'A2  Each its own flow'),
               (FilmKind.film, 'B  One film'),
               (FilmKind.rim, 'C  Even rim'),
+              (FilmKind.cards, 'D  Film in the cards'),
             ])
               chip(l, kind == k, () => film(k)),
             gap(),
@@ -161,7 +170,8 @@ class _StudyState extends State<Study> {
               chip(l, dose == i, () => FilmStudy.choice.value = (kind, i)),
             gap(),
             chip('Day', day, () => setState(() => day = true)),
-            chip('Night', !day, () => setState(() => day = false)),
+            chip('Night', !day && !FilmStudy.night2, () => night(false)),
+            chip('Night 2', !day && FilmStudy.night2, () => night(true)),
             gap(),
             chip('Desktop', !phone, () => setState(() => phone = false)),
             chip('Phone', phone, () => setState(() => phone = true)),

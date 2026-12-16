@@ -79,10 +79,10 @@ abstract final class PolariscopeMaterial {
       (BytesBuilder()
             ..add(MichelLevyTable.instance.rgba())
             ..add(filmRows())
-            ..add(Uint8List(kPolariscopeLutWidth * 4 * 2)))
+            ..add(Uint8List(kPolariscopeLutWidth * 4 * 15)))
           .takeBytes(),
       kPolariscopeLutWidth,
-      kPolariscopeLutRows + kFilmRows + 2,
+      kPolariscopeLutRows + kFilmRows + 15,
       ui.PixelFormat.rgba8888,
       done.complete,
     );

@@ -23,6 +23,13 @@ enum FilmKind {
 
   /// C: an even rim all the way round.
   rim,
+
+  /// D: B's one film, seen only through the pieces: the page between them is
+  /// calm, and the bands run on from card to card.
+  cards,
+
+  /// A2: A, with every piece cast by itself: its own gates, its own flow.
+  cast,
 }
 
 /// The study's switch.
@@ -30,6 +37,10 @@ abstract final class FilmStudy {
   /// What shows, and how much (1 to 3).
   static final ValueNotifier<(FilmKind, int)> choice =
       ValueNotifier<(FilmKind, int)>((FilmKind.none, 2));
+
+  /// Night's second set of colours: blue, violet, teal and rose carry it, and
+  /// gold is a thin light line.
+  static bool night2 = false;
 
   /// The chosen kind.
   static FilmKind get kind => choice.value.$1;
@@ -42,11 +53,14 @@ abstract final class FilmStudy {
 
   /// Whether the film lies under the page too.
   static bool get page => kind == FilmKind.film;
+
+  /// Whether the pieces show one film lying on the window.
+  static bool get one => page || kind == FilmKind.cards;
 }
 
 /// The rows the resting colours add to the material's table: day's three
-/// doses, then night's.
-const int kFilmRows = 6;
+/// doses, then night's, then the second night's.
+const int kFilmRows = 9;
 
 /// The resting colour of each retardation, a row a dose: by day what the
 /// plastic lets through of the white behind it (times [kFilmDayScale]), by
@@ -64,7 +78,10 @@ Uint8List filmRows() {
   const night = [(0.070, 0.290), (0.110, 0.365), (0.145, 0.398)];
   const dayBase = 0.9655; // a plate's white, linear
   const nightBase = 0.0040;
-  for (var row = 0; row < kFilmRows; row++) {
+  for (var row = 6; row < kFilmRows; row++) {
+    _night2Row(out, row, row - 6, nightBase);
+  }
+  for (var row = 0; row < 6; row++) {
     final light = row < 3;
     final (chroma, light_) = light ? day[row] : night[row - 3];
     final (baseL, _, _) = _lab(
@@ -145,6 +162,73 @@ Uint8List filmRows() {
 /// The share of full a day row's clear plastic is stored at, leaving room for
 /// a channel a tint lifts past the plate's white.
 const double kFilmDayScale = 0.92;
+
+// The second night: the table's own order (gold, rose, violet, blue, teal and
+// round again) with gold narrowed to a line. At the lightness words leave it,
+// a broad gold band is brown; a thin one, the lightest of them all, is gold.
+void _night2Row(Uint8List out, int row, int dose, double base) {
+  const n = kPolariscopeLutWidth;
+  final (l, c, gl, gc) = const [
+    (0.285, 0.078, 0.345, 0.058),
+    (0.358, 0.120, 0.420, 0.086),
+    (0.394, 0.145, 0.434, 0.096),
+  ][dose];
+  final (b, _, _) = _lab(base, base, base);
+  final slate = b + (l - b) * 0.66;
+  // Retardation, lightness, chroma, hue.
+  final stops = <(double, double, double, double)>[
+    (0, b, 0, 258),
+    (150, b, 0, 258),
+    (250, slate, c * 0.45, 258),
+    (288, slate, c * 0.40, 268),
+    (314, gl, gc, 80),
+    (342, l * 0.95, c * 0.8, 14),
+    for (final (from, step) in const [(410.0, 1.0), (960.0, 1.0)]) ...[
+      (from, l, c, 354),
+      (from + 90 * step, l * 0.97, c, 322),
+      (from + 160 * step, l * 0.95, c, 296),
+      (from + 250 * step, l * 0.97, c, 260),
+      (from + 345 * step, l, c * 0.8, 222),
+      (from + 412 * step, l * 1.01, c * 0.66, 190),
+      (from + 448 * step, gl, gc, 82),
+      (from + 480 * step, l * 0.95, c * 0.8, 14),
+    ],
+    (1520, l, c, 354),
+    (1640, l * 0.96, c, 305),
+    (1800, l * 0.97, c, 262),
+    (2000, l, c * 0.7, 205),
+    (kPolariscopeMaxRetardation, l * 0.97, c, 290),
+  ];
+  for (var i = 0, k = 0; i < n; i++) {
+    final g = i / (n - 1) * kPolariscopeMaxRetardation;
+    while (k < stops.length - 2 && g > stops[k + 1].$1) {
+      k++;
+    }
+    final (g0, l0, c0, h0) = stops[k];
+    final (g1, l1, c1, h1) = stops[k + 1];
+    final x = ((g - g0) / (g1 - g0)).clamp(0.0, 1.0);
+    final t = x * x * (3 - 2 * x);
+    double mix(double p, double q) => p + (q - p) * t;
+    final r0 = h0 * math.pi / 180;
+    final r1 = h1 * math.pi / 180;
+    final target = mix(l0, l1);
+    final a = mix(c0 * math.cos(r0), c1 * math.cos(r1));
+    final bb = mix(c0 * math.sin(r0), c1 * math.sin(r1));
+    var share = 1.0;
+    while (share > 0 && !_fits(_rgb(target, a * share, bb * share))) {
+      share -= 0.02;
+    }
+    share = math.max(share, 0);
+    final (r, gr, blue) = _rgb(target, a * share, bb * share);
+    final o = (row * n + i) * 4;
+    int enc(double v) =>
+        (255 * math.pow((v - base).clamp(0.0, 1.0), 1 / 2.2)).round();
+    out[o] = enc(r);
+    out[o + 1] = enc(gr);
+    out[o + 2] = enc(blue);
+    out[o + 3] = 255;
+  }
+}
 
 bool _fits((double, double, double) c) {
   bool ok(double v) => v >= -1e-4 && v <= 1.0001;

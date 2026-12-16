@@ -533,19 +533,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
   // so plates side by side differ and none changes as the page scrolls.
   double get _seed {
     if (_drawnSeed case final seed?) return seed;
-    var at = localToGlobal(Offset.zero);
-    RenderObject? node = parent;
-    while (node != null && node is! RenderViewportBase) {
-      node = node.parent;
-    }
-    if (node is RenderViewportBase) {
-      at += Offset(
-        0,
-        node.axis == Axis.vertical && node.offset.hasPixels
-            ? node.offset.pixels
-            : 0,
-      );
-    }
+    final at = _placeOnPage();
     return _drawnSeed =
         ((size.width / 8).round() * 7 +
             (size.height / 8).round() * 13 +
@@ -555,6 +543,35 @@ class RenderPolariscopeSurface extends RenderProxyBox {
   }
 
   double? _drawnSeed;
+
+  // A2: the piece's number from its place, a row and a column of its own
+  // size apart: neighbours of one shape are never one picture.
+  double get _castSeed {
+    if (_ownSeed case final seed?) return seed;
+    final at = _placeOnPage();
+    return _ownSeed =
+        ((at.dy / math.max(size.height, 1)).round() +
+            9 * (at.dx / math.max(size.width, 1)).round() +
+            (size.width / 8).round() * 5 +
+            (size.height / 8).round() * 3) %
+        997;
+  }
+
+  double? _ownSeed;
+
+  Offset _placeOnPage() {
+    var at = localToGlobal(Offset.zero);
+    RenderObject? node = parent;
+    while (node != null && node is! RenderViewportBase) {
+      node = node.parent;
+    }
+    if (node is RenderViewportBase &&
+        node.axis == Axis.vertical &&
+        node.offset.hasPixels) {
+      at += Offset(0, node.offset.pixels);
+    }
+    return at;
+  }
 
   void _writeFilm(Float32List u) {
     final kind = FilmStudy.kind;
@@ -570,8 +587,11 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     final screen = view.screen.isEmpty ? const Size(1, 1) : view.screen;
     final s = piece.size;
     // The kind and the dose; the table's row follows from them and the field.
-    u[96] = kind.index + 10.0 * FilmStudy.dose;
-    if (FilmStudy.page) {
+    u[96] =
+        kind.index +
+        10.0 * FilmStudy.dose +
+        (FilmStudy.night2 && !_optics.lightField ? 100 : 0);
+    if (FilmStudy.one) {
       u[98] = view.tilt.dx;
       u[99] = view.tilt.dy;
       u[102] = at.dx;
@@ -590,10 +610,10 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     u[100] = s.width;
     u[101] = s.height;
     u[104] = piece._mould.shape == MouldShape.part ? piece.drawnRadius : 0;
-    u[105] = piece._seed;
+    u[105] = kind == FilmKind.cast ? piece._castSeed : piece._seed;
     // Where the piece lies on the page: one sun shines on all of it.
-    u[97] = FilmStudy.page ? 0 : at.dx - o.dx;
-    u[106] = FilmStudy.page ? 0 : at.dy - o.dy - view.slide;
+    u[97] = FilmStudy.one ? 0 : at.dx - o.dx;
+    u[106] = FilmStudy.one ? 0 : at.dy - o.dy - view.slide;
     // A check box or a radio is too small for bands: one would read as a
     // colour it was given. A long plate is a list, and lies calmer.
     final tiny = ((s.shortestSide - 22) / 10).clamp(0.0, 1.0);
@@ -601,7 +621,12 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     // The page lies in the shade of its pieces by day.
     final depth = _mould.page
         ? (_optics.lightField ? 0.75 : 1.0)
-        : long * (FilmStudy.page ? 1 : tiny);
+        // On a card the film runs on through a check box; alone on a calm
+        // page it would be a spot of colour.
+        : long *
+              (FilmStudy.page || kind == FilmKind.cards && _host != null
+                  ? 1
+                  : tiny);
     u[107] = piece.calm * depth;
   }
 
