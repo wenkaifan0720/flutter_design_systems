@@ -6,6 +6,9 @@
 // looks for come as an app starts, takes the focus and builds its first frames. Errors from the page and from every
 // frame in it count. A page fails with any uncaught error (an exception no code caught) or any console error.
 //
+// It also fails when a preview has the browser build more than MOST_PROGRAMS shader programs as it starts: a first visit
+// waits for each, with the page held, up to a tenth of a second at a time.
+//
 // Usage, from the repository root, after `bash site/tool/build.sh`:
 //
 //   npm --prefix site/tool install
@@ -14,7 +17,8 @@
 //   node site/tool/preview_errors_test.mjs [--base URL] [--looks a,b] [--pages p,q] [--jobs 4] [--out report.json]
 //                                          [--browser path/to/chrome]
 //
-// It exits with 1 when a page logs an error, and prints each as look and page, with what was logged.
+// It exits with 1 when a page logs an error or a preview builds too many programs, and prints each as look and page,
+// with what was logged.
 import fs from 'node:fs';
 import {parseArgs} from 'node:util';
 import {chromium} from 'playwright-core';
@@ -43,6 +47,7 @@ const pages = fs.readdirSync(components)
 const LOAD_MS = 60000;
 // How long a started preview is watched: its first frames, and the focus it asks for as it starts.
 const SETTLE_MS = 2500;
+const MOST_PROGRAMS = 60;
 
 const browser = await chromium.launch({...(args.browser ? {executablePath: args.browser} : {})});
 
@@ -58,6 +63,14 @@ function hasPage(look, page) {
 async function check(look, page) {
   const tab = await browser.newPage({viewport: {width: 1440, height: 900}});
   const logged = [];
+  await tab.addInitScript(() => {
+    window.programsBuilt = 0;
+    const link = WebGL2RenderingContext.prototype.linkProgram;
+    WebGL2RenderingContext.prototype.linkProgram = function (program) {
+      window.programsBuilt++;
+      return link.call(this, program);
+    };
+  });
   // A release build's errors carry no message; the first frame of the stack says where it was thrown.
   tab.on('pageerror', error => logged.push(
     `uncaught ${error.name || 'error'}: ${error.message || '(no message)'} ${(error.stack ?? '').split('\n').find(l => l.trim().startsWith('at ')) ?.trim() ?? ''}`.trim()));
@@ -74,6 +87,11 @@ async function check(look, page) {
       await frame.contentFrame().locator('flutter-view').waitFor({state: 'attached', timeout: LOAD_MS});
     }
     await tab.waitForTimeout(SETTLE_MS);
+    for (let i = 0; i < count; i++) {
+      const built = await tab.locator('.example iframe').nth(i).contentFrame().locator('html')
+        .evaluate(() => window.programsBuilt);
+      if (built > MOST_PROGRAMS) logged.push(`preview ${i + 1} built ${built} shader programs as it started`);
+    }
   } catch (error) {
     logged.push(`did not start: ${error.message.split('\n')[0]}`);
   } finally {
