@@ -276,4 +276,85 @@ void main() {
       ..press(1, Offset.zero, force: kPolariscopePress, core: 14);
     expect(stress.presence, 1);
   });
+
+  testWidgets('a filled key keeps to its words\' side of the light, for any '
+      'dye', (tester) async {
+    for (final colour in const [
+      Color(0xFF2FB38A),
+      Color(0xFF3374D4),
+      Color(0xFFFFA826),
+      Color(0xFFC2185B),
+    ]) {
+      final theme = PolariscopeThemeData.day(dye: PolariscopeDye(colour));
+      await tester.pumpWidget(
+        PolariscopeApp(
+          brightness: Brightness.light,
+          theme: theme,
+          home: Center(
+            child: PolariscopeButton.primary(
+              onPressed: () {},
+              child: const Text('Save'),
+            ),
+          ),
+        ),
+      );
+      final kept = _surface(
+        tester,
+        find.byType(PolariscopeButton),
+      ).debugUniforms[94];
+      final words = theme.colors.onKey.computeLuminance();
+      final floor = kept > 1.5;
+      expect(floor, words < theme.colors.key.computeLuminance());
+      final least = floor ? kept - 2 : kept;
+      expect(
+        floor
+            ? (least + 0.05) / (words + 0.05)
+            : (words + 0.05) / (least + 0.05),
+        greaterThanOrEqualTo(4.5),
+      );
+    }
+  });
+
+  testWidgets('the number of a pressed calendar day is relieved, on a card '
+      'or on the page', (tester) async {
+    for (final carded in [false, true]) {
+      final month = PolariscopeCalendar(
+        firstDate: DateTime(2026),
+        lastDate: DateTime(2027),
+        currentDate: DateTime(2026, 11, 3),
+        selectedDate: DateTime(2026, 11, 18),
+        onDateChanged: (_) {},
+      );
+      await tester.pumpWidget(
+        _app(
+          Center(
+            child: SizedBox(
+              width: 360,
+              child: carded ? PolariscopeCard(child: month) : month,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final number = tester
+          .renderObjectList<RenderBox>(
+            find.ancestor(
+              of: find.text('11'),
+              matching: find.byWidgetPredicate((_) => true),
+            ),
+          )
+          .whereType<OnPlastic>()
+          .first;
+      expect(number.pressUnder, 0);
+      final press = await tester.startGesture(
+        tester.getCenter(find.text('11')),
+      );
+      for (var i = 0; i < 60; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(number.pressUnder, greaterThan(0.9), reason: 'carded $carded');
+      await press.cancel();
+      await tester.pumpAndSettle();
+    }
+  });
 }

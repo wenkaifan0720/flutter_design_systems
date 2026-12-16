@@ -262,6 +262,9 @@ class _MouldingState extends State<Moulding>
   /// soft load, 1 at a press.
   final ValueNotifier<double> _press = ValueNotifier<double>(0);
 
+  /// Ties the words of a part laid out over its plastic to that plastic.
+  final PlasticLink _link = PlasticLink();
+
   void _pressed() {
     final loads = _stress.loads;
     final force = loads.isEmpty ? 0.0 : loads.first.force;
@@ -602,6 +605,7 @@ class _MouldingState extends State<Moulding>
       mould: widget.mould,
       optics: optics,
       stress: _stress,
+      link: apart ? _link : null,
       child: inside,
     );
     if (apart) {
@@ -611,7 +615,7 @@ class _MouldingState extends State<Moulding>
           Positioned.fill(
             child: Padding(padding: _insets, child: body),
           ),
-          ?child,
+          if (child != null) PlasticScope(link: _link, child: child),
         ],
       );
     }

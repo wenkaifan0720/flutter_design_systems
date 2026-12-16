@@ -53,7 +53,7 @@ uniform vec4 uLoadN3;
 uniform vec4 uLoadB;    // per load: the depth band over which its field fades toward the outline
 uniform vec4 uPrint;    // a printed face: centre xy, half size zw (zero when none)
 uniform vec4 uPrintC;   // its ink: rgb, and its corner radius
-uniform vec4 uPrintR;   // the bands' width and their colours (xy); the luminance a print keeps, < 0 a neutral ink (z); an accent dye (w)
+uniform vec4 uPrintR;   // the bands' width and their colours (xy); the luminance a print keeps, 2 more where it is a floor (an ink lighter than its words), < 0 a neutral ink (z); an accent dye (w)
 
 // The colour a piece holds at rest.
 uniform vec4 uFilm;     // how strong (0 none), the piece's x in the window, the eye's lean xy
@@ -166,7 +166,7 @@ vec3 vivid(vec3 s, vec3 b) {
 vec3 printFace(vec3 ink, vec3 df, float keep, float soft) {
   vec3 W = vec3(0.2126, 0.7152, 0.0722);
   float Li = dot(ink, W);
-  bool light = Li > 0.18;
+  bool light = abs(keep) > 1.5;
   if (keep > 0.0) {
     float m = dot(df, ink) / max(ink.r + ink.g + ink.b, 1e-3);
     return ink * (light ? max(1.0 - m, min(0.34 / Li, 1.0)) : mix(1.0, 0.45, m));
@@ -332,8 +332,8 @@ vec2 drawn(vec2 p, vec4 L) {
 vec3 restingInk(vec3 ink, vec3 glint, vec3 tint, float G, float s) {
   vec3 W = vec3(0.2126, 0.7152, 0.0722);
   float Li = dot(ink, W);
-  bool light = Li > 0.18;
-  float bound = abs(uPrintR.z);
+  bool light = abs(uPrintR.z) > 1.5;
+  float bound = abs(uPrintR.z) - (light ? 2.0 : 0.0);
   vec3 c;
   if (uPrintR.z < 0.0) {
     c = light ? ink * mix(vec3(1.0), tint, 0.9 * s) : ink + glint * vec3(0.5, 0.85, 1.0) * 0.8 * s * smoothstep(320.0, 460.0, G);

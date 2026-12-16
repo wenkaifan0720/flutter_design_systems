@@ -69,9 +69,9 @@ class MouldOptics {
   final double bandCap;
 
   /// The luminance a face printed in [ink] keeps on the far side of, so the
-  /// words on it read at 4.5:1: a floor under dark words, a ceiling under
-  /// light ones.
-  double boundOf(Color ink) {
+  /// words on it read at 4.5:1, and whether that is a floor (the ink is
+  /// lighter than its words) or a ceiling.
+  (double, {bool floor}) boundOf(Color ink) {
     final i = ink.computeLuminance();
     final words = ink == key
         ? onKey
@@ -81,8 +81,8 @@ class MouldOptics {
     final w = words?.computeLuminance() ?? (i > 0.18 ? 0.004 : 0.96);
     const least = 4.6;
     return w < i
-        ? math.min(least * (w + 0.05) - 0.05, i)
-        : math.max((w + 0.05) / least - 0.05, i);
+        ? (math.min(least * (w + 0.05) - 0.05, i), floor: true)
+        : (math.max((w + 0.05) / least - 0.05, i), floor: false);
   }
 
   /// Parallel polarisers (day) rather than crossed (night).
@@ -415,6 +415,7 @@ class PolariscopeSurface extends SingleChildRenderObjectWidget {
     required this.mould,
     required this.optics,
     this.stress,
+    this.link,
     super.child,
   });
 
@@ -427,6 +428,9 @@ class PolariscopeSurface extends SingleChildRenderObjectWidget {
   /// The part's live loads and focus, or null for none.
   final PolariscopeStress? stress;
 
+  /// Ties it to words laid out beside it, not in it ([PlasticScope]).
+  final PlasticLink? link;
+
   @override
   RenderPolariscopeSurface createRenderObject(BuildContext context) =>
       RenderPolariscopeSurface(
@@ -435,7 +439,7 @@ class PolariscopeSurface extends SingleChildRenderObjectWidget {
         stress: stress,
         view: RestingScope.maybeOf(context),
         textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
-      );
+      )..link = link;
 
   @override
   void updateRenderObject(
@@ -447,19 +451,46 @@ class PolariscopeSurface extends SingleChildRenderObjectWidget {
       ..optics = optics
       ..stress = stress
       ..view = RestingScope.maybeOf(context)
+      ..link = link
       ..textDirection = Directionality.maybeOf(context) ?? TextDirection.ltr;
   }
+}
+
+/// The plastic under words that are laid out beside it.
+class PlasticLink {
+  RenderPolariscopeSurface? _surface;
+  final Set<OnPlastic> _marks = <OnPlastic>{};
+}
+
+/// The words in [child] lie on the [PolariscopeSurface] with the same [link].
+class PlasticScope extends SingleChildRenderObjectWidget {
+  /// Ties [child] to the plastic of [link].
+  const PlasticScope({super.key, required this.link, required super.child});
+
+  /// The tie: a part's own, the same for as long as it lives.
+  final PlasticLink link;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderPlasticScope(link);
+}
+
+class _RenderPlasticScope extends RenderProxyBox {
+  _RenderPlasticScope(this.link);
+
+  final PlasticLink link;
 }
 
 /// Words or a mark on a [RenderPolariscopeSurface]: painted again as the
 /// loads on the plastic change, whatever layers lie between.
 mixin OnPlastic on RenderBox {
   RenderPolariscopeSurface? _plastic;
+  PlasticLink? _link;
 
   /// How hard the plastic is pressed under this box and close to it, 0 to 1:
   /// a hover's soft load counts for none.
   double get pressUnder {
-    final plastic = _plastic;
+    final plastic = _link?._surface ?? _plastic;
     if (plastic == null || !plastic.attached) return 0;
     final loads = plastic.carried;
     if (loads.isEmpty) return 0;
@@ -474,16 +505,24 @@ mixin OnPlastic on RenderBox {
   void attach(PipelineOwner owner) {
     super.attach(owner);
     var node = parent;
-    while (node != null && node is! RenderPolariscopeSurface) {
+    while (node != null) {
+      if (node is _RenderPlasticScope) {
+        _link = node.link.._marks.add(this);
+        break;
+      }
+      if (node is RenderPolariscopeSurface) {
+        _plastic = node.._marks.add(this);
+        break;
+      }
       node = node.parent;
     }
-    _plastic = node as RenderPolariscopeSurface?;
-    _plastic?._marks.add(this);
   }
 
   @override
   void detach() {
+    _link?._marks.remove(this);
     _plastic?._marks.remove(this);
+    _link = null;
     _plastic = null;
     super.detach();
   }
@@ -547,6 +586,16 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     _changed();
   }
 
+  /// The tie to words beside it.
+  PlasticLink? get link => _link;
+  PlasticLink? _link;
+  set link(PlasticLink? value) {
+    if (value == _link) return;
+    if (_link?._surface == this) _link!._surface = null;
+    _link = value;
+    if (attached) _link?._surface = this;
+  }
+
   /// Where the plastic is seen from, or null for straight ahead.
   RestingView? get view => _view;
   RestingView? _view;
@@ -577,6 +626,9 @@ class RenderPolariscopeSurface extends RenderProxyBox {
   void _repaint() {
     markNeedsPaint();
     for (final m in _marks) {
+      m.markNeedsPaint();
+    }
+    for (final m in _link?._marks ?? const <OnPlastic>{}) {
       m.markNeedsPaint();
     }
   }
@@ -829,6 +881,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     _stress?.addListener(_changed);
     PolariscopeMaterial.ready.addListener(_onReady);
     _view?.addListener(_onView);
+    _link?._surface = this;
     _findHost();
   }
 
@@ -837,6 +890,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     _stress?.removeListener(_changed);
     PolariscopeMaterial.ready.removeListener(_onReady);
     _view?.removeListener(_onView);
+    if (_link?._surface == this) _link!._surface = null;
     _leaveHost();
     super.detach();
   }
@@ -1143,10 +1197,11 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       u[90] = ink.color.b;
       u[91] = concentric(radius, pull);
       // uPrintR: the luminance its words need it to keep, negative for a
-      // neutral ink. An ink with a hue (danger, a dye's, a key of one's own)
-      // keeps it.
+      // neutral ink, and 2 more where that is a floor. An ink with a hue
+      // (danger, a dye's, a key of one's own) keeps it.
       final hued = ink.keepsHue || (o.dye != null && ink.color == o.key);
-      final bound = math.max(o.boundOf(ink.color), 0.001);
+      final (least, :floor) = o.boundOf(ink.color);
+      final bound = math.max(least, 0.001) + (floor ? 2 : 0);
       u[94] = hued || polariscopeHueOf(ink.color).$2 ? bound : -bound;
     }
     final dye = o.dye;
