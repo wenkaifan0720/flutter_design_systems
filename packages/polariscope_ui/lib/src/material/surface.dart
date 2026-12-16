@@ -5,9 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import 'film.dart';
+import '../theme/bands.dart';
+import '../theme/dye.dart';
 import 'lut.dart';
 import 'program.dart';
+import 'resting.dart';
 import 'stress.dart';
 
 /// The outline a part is moulded to.
@@ -38,6 +40,11 @@ class MouldOptics {
     required this.devicePixelRatio,
     this.dye,
     this.key,
+    this.onKey,
+    this.danger,
+    this.onDanger,
+    this.bands = PolariscopeBands.none,
+    this.bandCap = 1,
   });
 
   /// The accent dye's tint, or null for clear plastic.
@@ -45,6 +52,38 @@ class MouldOptics {
 
   /// The key ink: with a [dye], a print in it is dyed and keeps its hue.
   final Color? key;
+
+  /// The words on the key ink.
+  final Color? onKey;
+
+  /// The danger ink, and the words on it.
+  final Color? danger;
+
+  /// The words on the danger ink.
+  final Color? onDanger;
+
+  /// The colour each piece holds at rest.
+  final PolariscopeBands bands;
+
+  /// The most of it the theme's reading inks stand on ([bandCapOf]).
+  final double bandCap;
+
+  /// The luminance a face printed in [ink] keeps on the far side of, so the
+  /// words on it read at 4.5:1: a floor under dark words, a ceiling under
+  /// light ones.
+  double boundOf(Color ink) {
+    final i = ink.computeLuminance();
+    final words = ink == key
+        ? onKey
+        : ink == danger
+        ? onDanger
+        : null;
+    final w = words?.computeLuminance() ?? (i > 0.18 ? 0.004 : 0.96);
+    const least = 4.6;
+    return w < i
+        ? math.min(least * (w + 0.05) - 0.05, i)
+        : math.max((w + 0.05) / least - 0.05, i);
+  }
 
   /// Parallel polarisers (day) rather than crossed (night).
   final bool lightField;
@@ -74,7 +113,12 @@ class MouldOptics {
       other.silhouette == silhouette &&
       other.devicePixelRatio == devicePixelRatio &&
       other.dye == dye &&
-      other.key == key;
+      other.key == key &&
+      other.onKey == onKey &&
+      other.danger == danger &&
+      other.onDanger == onDanger &&
+      other.bands == bands &&
+      other.bandCap == bandCap;
 
   @override
   int get hashCode => Object.hash(
@@ -84,6 +128,7 @@ class MouldOptics {
     press,
     silhouette,
     devicePixelRatio,
+    bands,
   );
 }
 
@@ -93,20 +138,11 @@ class MouldOptics {
 /// plastic.
 @immutable
 class MouldPrint {
-  /// Ink of [color] over the part less [inset] on every side. Its corners
-  /// are the part's less the inset ([concentric]), so the ink and the clear
-  /// margin round it share the part's centres.
-  const MouldPrint({
-    required this.color,
-    this.inset = 0,
-    this.keepsHue = false,
-  });
+  /// Ink of [color] over the whole part, out to its one outline.
+  const MouldPrint({required this.color, this.keepsHue = false});
 
   /// The ink.
   final Color color;
-
-  /// How far inside the part's outline the print keeps.
-  final double inset;
 
   /// Whether the ink's colour is its meaning (danger): the ink filters the
   /// fringes, which show through it as bands of lighter and deeper ink and
@@ -115,13 +151,10 @@ class MouldPrint {
 
   @override
   bool operator ==(Object other) =>
-      other is MouldPrint &&
-      other.color == color &&
-      other.inset == inset &&
-      other.keepsHue == keepsHue;
+      other is MouldPrint && other.color == color && other.keepsHue == keepsHue;
 
   @override
-  int get hashCode => Object.hash(color, inset, keepsHue);
+  int get hashCode => Object.hash(color, keepsHue);
 }
 
 /// The one rule for corners inside corners: a box [gap] inside an outline of
@@ -137,8 +170,7 @@ double concentric(double outer, double gap) => math.max(0.0, outer - gap);
 /// far in has no corner to follow and keeps its own.
 double? nestedRadius(RenderBox box, Rect rect) {
   var node = box.parent;
-  while (node != null &&
-      (node is! RenderPolariscopeSurface || node.mould.page)) {
+  while (node != null && node is! RenderPolariscopeSurface) {
     node = node.parent;
   }
   if (node is! RenderPolariscopeSurface || !node.hasSize) return null;
@@ -177,11 +209,11 @@ class Mould {
     this.nested = false,
     this.clear = false,
     this.dyed = false,
-    this.page = false,
+    this.bands,
   });
 
-  /// STUDY: the page under the pieces, no piece itself.
-  final bool page;
+  /// The colour the piece holds at rest, or null for the theme's.
+  final PolariscopeBands? bands;
 
   /// Whether the part is clear at rest (an item in a part: a menu's row, a
   /// calendar's day): drawn only while it holds a load or the focus tint, so
@@ -271,7 +303,7 @@ class Mould {
       other.nested == nested &&
       other.clear == clear &&
       other.dyed == dyed &&
-      other.page == page;
+      other.bands == bands;
 
   @override
   int get hashCode => Object.hash(
@@ -295,11 +327,8 @@ class Mould {
 }
 
 // The material's constants, in units of a full press's stress.
-const double _kEdge = 0.25;
-
 const double _kSkin = 2.1;
 
-const double _kCorner = 0.72;
 const double _kGroove = 0.12;
 const double _kNotch = 0.7;
 
@@ -494,14 +523,48 @@ class RenderPolariscopeSurface extends RenderProxyBox {
 
   void _changed() {
     markNeedsPaint();
+    if (_lends) {
+      // The part it lies on shows its load, and passes it to all it holds.
+      _host!._changed();
+      return;
+    }
+    _ridersChanged();
+  }
+
+  void _ridersChanged() {
     for (final r in _riders) {
-      r._changed();
+      r.markNeedsPaint();
+      r._ridersChanged();
     }
   }
 
+  // Whether the part it lies on shows its loads: an item (a menu's row, a
+  // day, a chart's field) has no plastic of its own, so a load on it bends
+  // the bands of the whole piece, past the item's own box.
+  bool get _lends {
+    final host = _host;
+    return _mould.clear && host != null && host.attached && _bands.strength > 0;
+  }
+
+  // The loads put on this part: its own, its moulding's, and those of the
+  // items on it, in its coordinates.
+  List<PolariscopeLoad> get _put => [
+    ...?_stress?.loads,
+    ..._mould.loads,
+    for (final r in _riders)
+      if (r._lends)
+        for (final l in r._put)
+          PolariscopeLoad(
+            MatrixUtils.transformPoint(r.getTransformTo(this), l.position),
+            l.force,
+            l.core,
+            tip: l.tip,
+          ),
+  ];
+
   void _onReady() => markNeedsPaint();
 
-  /// STUDY: the share of the resting colour the piece shows ([FilmCalm]).
+  /// The share of its resting colour the piece shows ([Calm]).
   double get calm => _calm;
   double _calm = 1;
   set calm(double v) {
@@ -515,119 +578,126 @@ class RenderPolariscopeSurface extends RenderProxyBox {
   }
 
   void _onView() {
-    if (FilmStudy.on && drawn) markNeedsPaint();
+    final b = _bands;
+    if (b.strength > 0 && b.shift > 0 && drawn) markNeedsPaint();
   }
 
   // The piece whose frozen stress this one shows: an item in a part and a
   // window cut in a plate show the part's own; a key on a plate is a piece of
   // its own.
-  RenderPolariscopeSurface get _piece {
+  /// The piece of plastic this one belongs to.
+  RenderPolariscopeSurface get piece {
     final host = _host;
     if (host == null || !host.attached) return this;
     return _mould.clear || _mould.shape == MouldShape.window
-        ? host._piece
+        ? host.piece
         : this;
   }
 
-  // A piece's own pattern: its size's and its place's in the page's content,
-  // so plates side by side differ and none changes as the page scrolls.
-  double get _seed {
-    if (_drawnSeed case final seed?) return seed;
-    final at = _placeOnPage();
-    return _drawnSeed =
-        ((size.width / 8).round() * 7 +
-            (size.height / 8).round() * 13 +
-            (at.dx / 40).round() +
-            (at.dy / 30).round() * 3) %
-        23;
+  PolariscopeBands get _bands {
+    final p = piece;
+    return p._mould.bands ?? p._optics.bands;
   }
 
-  double? _drawnSeed;
-
-  // A2: the piece's number from its place, a row and a column of its own
-  // size apart: neighbours of one shape are never one picture.
-  double get _castSeed {
-    if (_ownSeed case final seed?) return seed;
-    final at = _placeOnPage();
-    return _ownSeed =
-        ((at.dy / math.max(size.height, 1)).round() +
-            9 * (at.dx / math.max(size.width, 1)).round() +
-            (size.width / 8).round() * 5 +
-            (size.height / 8).round() * 3) %
-        997;
-  }
-
-  double? _ownSeed;
-
-  Offset _placeOnPage() {
-    var at = localToGlobal(Offset.zero);
-    RenderObject? node = parent;
-    while (node != null && node is! RenderViewportBase) {
-      node = node.parent;
+  // The number the piece was cast with: from its size and its place in the
+  // page's layout, so no two pieces are alike, and a piece keeps its own as
+  // the page scrolls, slides in or is built again.
+  double get _cast {
+    if (_number case final n?) return n;
+    var x = 0.0;
+    var y = 0.0;
+    var slivers = 0;
+    RenderObject node = this;
+    while (true) {
+      final up = node.parent;
+      if (up == null) break;
+      switch (node.parentData) {
+        case BoxParentData(:final offset):
+          x += offset.dx;
+          y += offset.dy;
+        case SliverMultiBoxAdaptorParentData(:final layoutOffset):
+          y += layoutOffset ?? 0;
+        case SliverPhysicalContainerParentData():
+          var before = 0;
+          up.visitChildren((child) {
+            if (identical(child, node)) slivers += before;
+            before++;
+          });
+      }
+      node = up;
     }
-    if (node is RenderViewportBase &&
-        node.axis == Axis.vertical &&
-        node.offset.hasPixels) {
-      at += Offset(0, node.offset.pixels);
+    // An integer mix that stays within 32 bits on the web too.
+    var h = 17;
+    for (final v in [
+      (x / 4).round(),
+      (y / 4).round(),
+      (size.width / 4).round(),
+      (size.height / 4).round(),
+      slivers,
+    ]) {
+      h = (h * 31 + v) & 0xFFFFF;
+      h = ((h ^ (h >> 7)) * 1103) & 0xFFFFF;
     }
-    return at;
+    return _number = (h % 4093).toDouble();
   }
 
-  void _writeFilm(Float32List u) {
-    final kind = FilmStudy.kind;
-    if (kind == FilmKind.none || _mould.annealed) return;
+  double? _number;
+
+  // An item that lies on no part (a day on the page) is there only while it is
+  // touched: its plastic comes and goes with the load.
+  double get _presence => _mould.clear && _host == null && _mould.loads.isEmpty
+      ? _stress?.presence ?? 0
+      : 1;
+
+  void _writeResting(Float32List u) {
+    if (_mould.annealed) return;
     // A link's or a swipe's plastic is clear until it is touched.
-    if (_mould.residual == 0 && !_mould.page && !_mould.clear) return;
-    final view = FilmView.instance;
-    final piece = _piece;
+    if (_mould.residual == 0 && !_mould.clear && _mould.print == null) return;
+    final bands = _bands;
+    final piece = this.piece;
+    final s = piece.size;
+    // A box too small for bands would read as a colour it was given; in ink
+    // it has one already.
+    final tiny = _mould.print != null
+        ? 1.0
+        : ((s.shortestSide - 22) / 10).clamp(0.0, 1.0);
+    // A long plate is a list, and lies calmer.
+    final long = 1 - 0.35 * ((s.height - 420) / 160).clamp(0.0, 1.0);
+    final cap = _optics.bandCap;
+    final strength =
+        math.min(bands.strength, cap) * piece.calm * long * tiny * _presence;
+    if (strength <= 0) return;
+    final view = RestingView.instance;
     final o = piece == this
         ? Offset.zero
         : MatrixUtils.transformPoint(getTransformTo(piece), Offset.zero);
     final at = localToGlobal(Offset.zero);
     final screen = view.screen.isEmpty ? const Size(1, 1) : view.screen;
-    final s = piece.size;
-    // The kind and the dose; the table's row follows from them and the field.
-    u[96] =
-        kind.index +
-        10.0 * FilmStudy.dose +
-        (FilmStudy.night2 && !_optics.lightField ? 100 : 0);
-    if (FilmStudy.one) {
-      u[98] = view.tilt.dx;
-      u[99] = view.tilt.dy;
-      u[102] = at.dx;
-      u[103] = at.dy - view.slide;
-    } else {
-      // Each piece is seen from where it lies: the eye is over the middle.
-      final c = at - o + s.center(Offset.zero);
-      final lean = view.still
-          ? Offset.zero
-          : Offset(c.dx / screen.width - 0.5, c.dy / screen.height - 0.5);
-      u[98] = view.tilt.dx + lean.dx * 0.8;
-      u[99] = view.tilt.dy + lean.dy * 0.8;
-      u[102] = o.dx;
-      u[103] = o.dy;
-    }
+    // Each piece is seen from where it lies: the eye is over the middle.
+    final c = at - o + s.center(Offset.zero);
+    final lean = view.still
+        ? Offset.zero
+        : Offset(c.dx / screen.width - 0.5, c.dy / screen.height - 0.5);
+    // uFilm
+    u[96] = strength;
+    u[97] = at.dx - o.dx;
+    u[98] = (view.tilt.dx + lean.dx * 0.8) * bands.shift;
+    u[99] = (view.tilt.dy + lean.dy * 0.8) * bands.shift;
+    // uFilmBox
     u[100] = s.width;
     u[101] = s.height;
+    u[102] = o.dx;
+    u[103] = o.dy;
+    // uFilmR. One sun shines on all of the page.
     u[104] = piece._mould.shape == MouldShape.part ? piece.drawnRadius : 0;
-    u[105] = kind == FilmKind.cast ? piece._castSeed : piece._seed;
-    // Where the piece lies on the page: one sun shines on all of it.
-    u[97] = FilmStudy.one ? 0 : at.dx - o.dx;
-    u[106] = FilmStudy.one ? 0 : at.dy - o.dy - view.slide;
-    // A check box or a radio is too small for bands: one would read as a
-    // colour it was given. A long plate is a list, and lies calmer.
-    final tiny = ((s.shortestSide - 22) / 10).clamp(0.0, 1.0);
-    final long = 1 - 0.35 * ((s.height - 420) / 160).clamp(0.0, 1.0);
-    // The page lies in the shade of its pieces by day.
-    final depth = _mould.page
-        ? (_optics.lightField ? 0.75 : 1.0)
-        // On a card the film runs on through a check box; alone on a calm
-        // page it would be a spot of colour.
-        : long *
-              (FilmStudy.page || kind == FilmKind.cards && _host != null
-                  ? 1
-                  : tiny);
-    u[107] = piece.calm * depth;
+    u[105] = piece._cast;
+    u[106] = at.dy - o.dy - view.slide * bands.shift;
+    u[107] = math.min(bands.cover, 1);
+    // uPrintR
+    u[92] = bands.width;
+    u[93] = bands.colors;
+    // uGrooveP: the most colour a resting mouse may bring.
+    u[39] = cap * (0.4 + 0.6 * piece.calm);
   }
 
   /// Whether it is drawn now: a [Mould.clear] part only while it holds a
@@ -636,7 +706,9 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     if (size.isEmpty || _mould.opacity <= 0) return false;
     if (!_mould.clear) return true;
     final s = _stress;
-    return s != null && (s.loads.isNotEmpty || s.focus > 0);
+    if ((s?.focus ?? 0) > 0) return true;
+    return !_lends &&
+        (_mould.loads.isNotEmpty || (s?.loads.isNotEmpty ?? false));
   }
 
   /// The values the material's program is given for the part as it stands:
@@ -660,13 +732,12 @@ class RenderPolariscopeSurface extends RenderProxyBox {
   /// The corner radius of the ink of [print], [pull] further in under the
   /// focus tint: the part's less the inset ([concentric]).
   double printRadius(MouldPrint print, {double pull = 0}) =>
-      concentric(drawnRadius, print.inset + pull);
+      concentric(drawnRadius, pull);
 
   void _findHost() {
     if (!_mould.inherit) return;
     var node = parent;
-    while (node != null &&
-        (node is! RenderPolariscopeSurface || node.mould.page)) {
+    while (node != null && node is! RenderPolariscopeSurface) {
       node = node.parent;
     }
     _host = node as RenderPolariscopeSurface?;
@@ -674,6 +745,10 @@ class RenderPolariscopeSurface extends RenderProxyBox {
   }
 
   void _leaveHost() {
+    // An item that goes while it is loaded takes its load with it.
+    if (_lends && (_stress?.loads.isNotEmpty ?? false)) {
+      _host!.markNeedsPaint();
+    }
     _host?._riders.remove(this);
     _host = null;
   }
@@ -692,8 +767,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     super.attach(owner);
     _stress?.addListener(_changed);
     PolariscopeMaterial.ready.addListener(_onReady);
-    FilmStudy.choice.addListener(_onReady);
-    FilmView.instance.addListener(_onView);
+    RestingView.instance.addListener(_onView);
     _findHost();
   }
 
@@ -701,8 +775,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
   void detach() {
     _stress?.removeListener(_changed);
     PolariscopeMaterial.ready.removeListener(_onReady);
-    FilmStudy.choice.removeListener(_onReady);
-    FilmView.instance.removeListener(_onView);
+    RestingView.instance.removeListener(_onView);
     _leaveHost();
     super.detach();
   }
@@ -717,7 +790,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
   /// The loads this part carries: its own, its moulding's, and those of the
   /// part it rests on, in its own coordinates.
   List<PolariscopeLoad> get carried {
-    final own = <PolariscopeLoad>[...?_stress?.loads, ..._mould.loads];
+    final own = _lends ? const <PolariscopeLoad>[] : _put;
     final host = _host;
     if (host == null || !host.attached) return own;
     final from = host.carried;
@@ -788,7 +861,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
         if (ink != null) {
           canvas.drawRRect(
             RRect.fromRectAndRadius(
-              (offset & size).deflate(ink.inset),
+              offset & size,
               Radius.circular(printRadius(ink)),
             ),
             Paint()..color = ink.color.withValues(alpha: ink.color.a * a),
@@ -866,11 +939,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     u[14] = g.b;
     u[15] = o.silhouette * (m.annealed ? 0.7 : (m.residual > 0 ? 1 : 0));
     // uEdge
-    final mn = math.min(gw, gh);
-    final thin = m.plate ? 0.7 : 0.6 + 0.4 * ((mn - 20) / 20).clamp(0.0, 1.0);
-    u[16] = _kEdge * m.residual * o.residual * thin;
     u[17] = _kSkin;
-    u[18] = _kCorner;
     // uAna
     final s = _stress;
     final focus = m.annealed ? 0.0 : (s?.focus ?? 0);
@@ -950,7 +1019,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     }
     // uTicks: none (44..47)
     // Loads: own (with their edges) first, then carried ones.
-    final own = <PolariscopeLoad>[...?s?.loads, ...m.loads]
+    final own = (_lends ? <PolariscopeLoad>[] : _put)
       ..sort((a, b) => b.force.compareTo(a.force));
     final all = carried;
     final ownCount = math.min(own.length, 4);
@@ -1006,34 +1075,32 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       u[85] = gh / 2;
       // Focused, the ink pulls back: the tint shows round it, never under it.
       final pull = kTintPull * focus;
-      u[86] = math.max(0.5, gw / 2 - ink.inset - pull);
-      u[87] = math.max(0.5, gh / 2 - ink.inset - pull);
+      u[86] = math.max(0.5, gw / 2 - pull);
+      u[87] = math.max(0.5, gh / 2 - pull);
       u[88] = ink.color.r;
       u[89] = ink.color.g;
       u[90] = ink.color.b;
-      u[91] = concentric(radius, ink.inset + pull);
-      // uPrintR: whether its ink keeps its hue: a danger ink, and a print in
-      // a dyed key ink, do.
-      final dyedInk = o.dye != null && ink.color == o.key;
-      u[94] = ink.keepsHue || dyedInk ? 1 : 0;
+      u[91] = concentric(radius, pull);
+      // uPrintR: the luminance its words need it to keep, negative for a
+      // neutral ink. An ink with a hue (danger, a dye's, a key of one's own)
+      // keeps it.
+      final hued = ink.keepsHue || (o.dye != null && ink.color == o.key);
+      final bound = math.max(o.boundOf(ink.color), 0.001);
+      u[94] = hued || polariscopeHueOf(ink.color).$2 ? bound : -bound;
     }
     final dye = o.dye;
     if (dye != null && (m.dyed || focus > 0)) {
       u[95] = _packDye(dye, body: m.dyed && !m.annealed);
     }
-    _writeFilm(u);
-    if (FilmStudy.on) {
-      // No pockets in the corners, and no thin skin beside the bands.
-      u[16] = 0;
-      u[18] = 0;
-      // The skin drew a small control's outline: its moulded edge does now,
-      // dark enough to find the box by day.
-      if (o.lightField && !m.page) {
-        final least = size.shortestSide;
-        u[15] *= m.shape == MouldShape.window || least <= 32 && !m.plate
-            ? 3.1
-            : (m.plate || m.clear ? 1 : 1.9);
-      }
+    _writeResting(u);
+    u[15] *= _presence;
+    // The moulded edge draws a part's outline: a small control's, and a
+    // window's, dark enough to find by day.
+    if (o.lightField) {
+      final least = size.shortestSide;
+      u[15] *= m.shape == MouldShape.window || least <= 32 && !m.plate
+          ? 3.1
+          : (m.plate || m.clear ? 1 : 1.9);
     }
   }
 

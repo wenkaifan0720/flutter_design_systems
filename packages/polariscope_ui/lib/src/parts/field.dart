@@ -4,7 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
 import '../material/selection.dart';
-import '../material/film.dart';
+import '../material/resting.dart';
 import '../material/moulding.dart';
 import '../material/item.dart';
 import '../material/relief.dart';
@@ -162,7 +162,7 @@ class FieldWindow extends StatelessWidget {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final r = theme.shapes.field;
-    final pane = FilmCalm(
+    final pane = Calm(
       share: 0.6,
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: minHeight),

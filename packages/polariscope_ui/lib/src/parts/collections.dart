@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
-import '../material/film.dart';
+import '../material/resting.dart';
 import '../material/item.dart';
 import '../material/moulding.dart';
 import '../material/selection.dart';
@@ -145,7 +145,7 @@ class PolariscopeTable extends StatelessWidget {
         role: SemanticsRole.table,
         label: semanticLabel,
         explicitChildNodes: true,
-        child: FilmCalm(
+        child: Calm(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -308,7 +308,7 @@ class PolariscopeDataTable<R> extends StatelessWidget {
         policy: WidgetOrderTraversalPolicy(),
         child: ListenableBuilder(
           listenable: controller,
-          builder: (context, _) => FilmCalm(
+          builder: (context, _) => Calm(
             child: RawDataTable<R>(
               controller: controller,
               selectable: selectable,
@@ -1155,7 +1155,7 @@ class PolariscopeSwipeActions extends StatelessWidget {
               // A destructive action is printed in the warning ink; the
               // plastic round the print takes the stress.
               print: danger
-                  ? MouldPrint(color: c.danger, inset: 2, keepsHue: true)
+                  ? MouldPrint(color: c.danger, keepsHue: true)
                   : null,
             ),
             pressed: pressedIn(details.states) || details.armed,

@@ -946,7 +946,7 @@ class PolariscopePagination extends StatelessWidget {
                 ground: groundOf(context),
                 radius: 12,
                 annealed: off,
-                print: on ? MouldPrint(color: c.key, inset: 3) : null,
+                print: on ? MouldPrint(color: c.key) : null,
               ),
               pressed: pressedIn(details.states),
               focused: focusedIn(details.states),
@@ -1076,7 +1076,7 @@ class PolariscopeStepProgress extends StatelessWidget {
       mould: Mould(
         ground: groundOf(context),
         radius: 14,
-        print: i < current ? MouldPrint(color: c.key, inset: 2) : null,
+        print: i < current ? MouldPrint(color: c.key) : null,
       ),
       child: Center(
         child: i < current
@@ -1194,7 +1194,7 @@ class _Link extends StatelessWidget {
       mould: Mould(
         ground: groundOf(context),
         radius: 4,
-        print: done ? MouldPrint(color: c.key, inset: 2) : null,
+        print: done ? MouldPrint(color: c.key) : null,
       ),
     );
   }

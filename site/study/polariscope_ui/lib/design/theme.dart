@@ -13,6 +13,9 @@ final siteStyles = <String, String>{
   for (final MapEntry(key: id, value: p) in _styles.entries.skip(1)) id: p.name,
 };
 
+/// STUDY: what the study's panel does to every theme.
+PolariscopeThemeData Function(PolariscopeThemeData own)? studyTheme;
+
 PolariscopeThemeData siteTheme(
   String? style,
   String? palette,
@@ -25,7 +28,8 @@ PolariscopeThemeData siteTheme(
       )
       .theme(brightness);
   final p = siteStyles.containsKey(style) ? _styles[style] : null;
-  return p == null ? base : p.style(base);
+  final own = p == null ? base : p.style(base);
+  return studyTheme?.call(own) ?? own;
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

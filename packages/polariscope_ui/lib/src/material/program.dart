@@ -6,8 +6,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import 'film.dart';
 import 'lut.dart';
+import 'resting.dart';
 
 /// The material's one shader program and its colour table.
 ///
@@ -34,7 +34,7 @@ abstract final class PolariscopeMaterial {
   /// Whether [warmUp] has finished, successfully or not.
   static bool get isWarm => _warm;
 
-  /// Floats the program takes: 25 vec4 uniform declarations.
+  /// Floats the program takes: 27 vec4 uniform declarations.
   static const int uniformFloats = 27 * 4;
 
   // Lives as long as the app: a listenable of its own, not a ChangeNotifier
@@ -75,14 +75,20 @@ abstract final class PolariscopeMaterial {
   static Future<ui.Image> _upload() {
     final done = Completer<ui.Image>();
     ui.decodeImageFromPixels(
-      // The study's resting colours lie under the table's own rows.
+      // The resting colours lie under the table's own rows.
       (BytesBuilder()
             ..add(MichelLevyTable.instance.rgba())
-            ..add(filmRows())
-            ..add(Uint8List(kPolariscopeLutWidth * 4 * 15)))
+            ..add(restingRows())
+            ..add(
+              Uint8List(
+                kPolariscopeLutWidth *
+                    4 *
+                    (kPolariscopeLutTable - kPolariscopeLutRows - kRestingRows),
+              ),
+            ))
           .takeBytes(),
       kPolariscopeLutWidth,
-      kPolariscopeLutRows + kFilmRows + 15,
+      kPolariscopeLutTable,
       ui.PixelFormat.rgba8888,
       done.complete,
     );

@@ -12,6 +12,10 @@ const int kPolariscopeLutWidth = 1024;
 /// fringes fade to their mean colour instead of aliasing.
 const int kPolariscopeLutRows = 8;
 
+/// The rows of the table as uploaded, a power of two: its own, then the
+/// resting colours', then none.
+const int kPolariscopeLutTable = 16;
+
 /// The Michel-Levy interference colours seen through crossed polarisers.
 ///
 /// For each retardation G the transmitted spectrum is the lamp's times

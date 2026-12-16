@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'bands.dart';
+
 /// How strongly Polariscope's material shows: the interference colours of the
 /// stress in every part, at rest and under a touch.
 ///
@@ -22,13 +24,17 @@ class PolariscopeEffects with Diagnosticable {
     this.residual = 1.0,
     this.press = 1.0,
     this.silhouette = 1.0,
+    this.bands = const PolariscopeBands(),
   }) : assert(orders >= 0),
        assert(residual >= 0),
        assert(press >= 0),
        assert(silhouette >= 0 && silhouette <= 1);
 
   /// Thick, strongly birefringent plastic: a press shows five orders of colour.
-  static const PolariscopeEffects vivid = PolariscopeEffects(orders: 5.0);
+  static const PolariscopeEffects vivid = PolariscopeEffects(
+    orders: 5.0,
+    bands: PolariscopeBands.rich,
+  );
 
   /// Polariscope's default: about two and a half orders under a press.
   static const PolariscopeEffects standard = PolariscopeEffects();
@@ -37,6 +43,7 @@ class PolariscopeEffects with Diagnosticable {
   static const PolariscopeEffects quiet = PolariscopeEffects(
     orders: 1.2,
     residual: 0.8,
+    bands: PolariscopeBands.calm,
   );
 
   /// Stress as greys of the first order: no interference colours, outlines
@@ -45,6 +52,7 @@ class PolariscopeEffects with Diagnosticable {
     orders: 0.42,
     residual: 1.4,
     silhouette: 1.0,
+    bands: PolariscopeBands.none,
   );
 
   /// Fringe orders a full press produces: birefringence times thickness.
@@ -64,17 +72,22 @@ class PolariscopeEffects with Diagnosticable {
   /// How strongly a part's moulded edge refracts a thin line, 0 to 1.
   final double silhouette;
 
+  /// The bands of colour each piece holds at rest.
+  final PolariscopeBands bands;
+
   /// A copy with the given knobs replaced.
   PolariscopeEffects copyWith({
     double? orders,
     double? residual,
     double? press,
     double? silhouette,
+    PolariscopeBands? bands,
   }) => PolariscopeEffects(
     orders: orders ?? this.orders,
     residual: residual ?? this.residual,
     press: press ?? this.press,
     silhouette: silhouette ?? this.silhouette,
+    bands: bands ?? this.bands,
   );
 
   /// Interpolates every knob.
@@ -87,6 +100,7 @@ class PolariscopeEffects with Diagnosticable {
     residual: a.residual + (b.residual - a.residual) * t,
     press: a.press + (b.press - a.press) * t,
     silhouette: a.silhouette + (b.silhouette - a.silhouette) * t,
+    bands: PolariscopeBands.lerp(a.bands, b.bands, t),
   );
 
   @override
@@ -95,10 +109,11 @@ class PolariscopeEffects with Diagnosticable {
       other.orders == orders &&
       other.residual == residual &&
       other.press == press &&
-      other.silhouette == silhouette;
+      other.silhouette == silhouette &&
+      other.bands == bands;
 
   @override
-  int get hashCode => Object.hash(orders, residual, press, silhouette);
+  int get hashCode => Object.hash(orders, residual, press, silhouette, bands);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -107,6 +122,7 @@ class PolariscopeEffects with Diagnosticable {
       ..add(DoubleProperty('orders', orders))
       ..add(DoubleProperty('residual', residual))
       ..add(DoubleProperty('press', press))
-      ..add(DoubleProperty('silhouette', silhouette));
+      ..add(DoubleProperty('silhouette', silhouette))
+      ..add(DiagnosticsProperty<PolariscopeBands>('bands', bands));
   }
 }

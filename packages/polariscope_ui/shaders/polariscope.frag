@@ -39,7 +39,7 @@ uniform vec4 uAna;      // focus: the tint plate in (0..1), its share over the f
 uniform vec4 uJig;      // the focused box inside a one-piece part: centre xy, half size zw (z = 0: the whole part)
 uniform vec4 uSlot;     // a slot: x0, x1, y, half width (0 = none)
 uniform vec4 uGroove;   // up to four moulded grooves across the part: x each (< 0 = none)
-uniform vec4 uGrooveP;  // groove amplitude, inset, skin width; a cut window's corner radius
+uniform vec4 uGrooveP;  // groove amplitude, inset, skin width; the strongest resting colour a mouse may bring
 uniform vec4 uNotch;    // an error notch on an edge: x, y, size, amplitude (0 = none)
 uniform vec4 uTicks;    // engraved ticks on the top edge: spacing, length, amplitude, major every n
 uniform vec4 uLoad0;    // contact loads: x, y, force, core radius (< 0: a pointer's tip, ending at 1.6 cores)
@@ -53,12 +53,12 @@ uniform vec4 uLoadN3;
 uniform vec4 uLoadB;    // per load: the depth band over which its field fades toward the outline
 uniform vec4 uPrint;    // a printed face: centre xy, half size zw (zero when none)
 uniform vec4 uPrintC;   // its ink: rgb, and its corner radius
-uniform vec4 uPrintR;   // 1 when its ink keeps its hue (z); an accent dye (w)
+uniform vec4 uPrintR;   // the bands' width and their colours (xy); the luminance a print keeps, < 0 a neutral ink (z); an accent dye (w)
 
-// STUDY: colour at rest.
-uniform vec4 uFilm;     // kind (0 none, 1 frozen flow, 2 one film, 3 even rim, 4 film in the cards, 5 own flow) + 10 x dose + 100 by the second night; the piece's x in the window; the eye's lean xy
-uniform vec4 uFilmBox;  // the piece's size xy; this part's origin in it zw (kind 2: in the window, less the film's slide)
-uniform vec4 uFilmR;    // the piece's corner radius, its mould's number, the piece's y in the window, the share of colour shown
+// The colour a piece holds at rest.
+uniform vec4 uFilm;     // how strong (0 none), the piece's x in the window, the eye's lean xy
+uniform vec4 uFilmBox;  // the piece's size xy; this part's origin in it zw
+uniform vec4 uFilmR;    // the piece's corner radius, the number it was cast with, its y in the window, how much is covered
 
 uniform sampler2D uLut; // dark-field colour by retardation 0..3300 nm (x), prefilter level (y), sRGB
 
@@ -167,7 +167,7 @@ vec3 printFace(vec3 ink, vec3 df, float keep, float soft) {
   vec3 W = vec3(0.2126, 0.7152, 0.0722);
   float Li = dot(ink, W);
   bool light = Li > 0.18;
-  if (keep > 0.5) {
+  if (keep > 0.0) {
     float m = dot(df, ink) / max(ink.r + ink.g + ink.b, 1e-3);
     return ink * (light ? max(1.0 - m, min(0.34 / Li, 1.0)) : mix(1.0, 0.45, m));
   }
@@ -213,6 +213,9 @@ vec2 contact(vec2 p, vec4 L, vec4 E, float band, float dep) {
     // end, so its fringes stand as rings round the pointer and its first
     // order is a thin rim, with no glow trailing off them.
     m = L.z * sqrt(max(1.0 - sqrt(rr) / (-1.6 * L.w), 0.0));
+    // In coloured plastic it thins out smoothly into the bands round it.
+    float far = max(1.0 - rr / (4.8 * L.w * L.w), 0.0);
+    m = mix(m, L.z * far * far, min(uFilm.x * 6.0, 1.0));
   } else {
     m = L.z * c2 / (rr + c2);
     float R = L.w * 6.0;
@@ -254,100 +257,99 @@ float depthIn(vec2 q, vec2 b, float r) {
   return mix(e, max(-sdBox(q, b, min(max(r, 1.6 * e), m)), 0.0), 0.6);
 }
 
-// A: the retardation frozen in as the melt ran from its gate and set against
-// the walls (nm).
-float frozenFlow(vec2 q, vec2 hs, float r, float seed, vec2 lean) {
+// The retardation a piece was cast with (nm): where the melt came in, how far
+// it ran, how it curled and whether a second stream met it all follow from
+// its own number. [q] is the point as the loads have drawn the plastic
+// toward them, [at] where it lies.
+float castFlow(vec2 q, vec2 at, vec2 hs, float r, float seed, vec2 lean) {
   float m = min(hs.x, hs.y);
   float small = 1.0 - smoothstep(52.0, 84.0, m);
+  float wide = max(uPrintR.x, 0.2);
   vec2 b = hs * 0.5;
-  float e = depthIn(q - b, b, r);
-  q += lean * mix(22.0, 7.0, small);
-  // The gate, outside one of four edges by the mould's number.
-  float side = mod(seed, 4.0);
-  vec2 gate = side < 0.5 ? vec2(-0.05 * hs.x, 0.20 * hs.y)
-      : side < 1.5 ? vec2(0.78 * hs.x, -0.12 * hs.y)
-      : side < 2.5 ? vec2(0.16 * hs.x, 1.10 * hs.y)
-      : vec2(1.04 * hs.x, 0.74 * hs.y);
-  vec2 v = (q - gate) * vec2(1.0, 1.15);
-  // The fronts slow along the walls and bow in the middle.
-  float u = length(v);
-  vec2 nv = v / max(u, 1e-3);
-  float wob = 0.13 * sin(3.1 * nv.y + 2.0 * nv.x + seed) + 0.07 * sin(5.3 * nv.y + u / 70.0 + seed * 2.0);
-  float s = u * (1.0 + wob) / mix(clamp(0.46 * max(hs.x, hs.y), 110.0, 210.0), 118.0, small);
-  float drag = exp(-e / mix(16.0, 8.0, small));
-  s += 0.30 * drag;
-  // The melt cools as it runs: the orders crowd at the gate and thin out to
-  // clear plastic far from it, with one late weld line. Each wall froze first
-  // and holds a thin band of its own, the same all the way round.
-  float g = mix(1420.0, 860.0, small) * exp(-s * s * 0.95)
-      + 430.0 * exp(-pow((s - 2.15 - 0.2 * sin(seed)) / 0.34, 2.0))
-      + 400.0 * exp(-e / mix(7.0, 5.0, small)) * (1.0 - 0.7 * exp(-s * s));
-  g *= 1.0 + 0.06 * dot(lean, nv);
-  return max(g, 0.0);
-}
-
-// A2: a piece cast by itself. Where the melt came in, how far it ran, how it
-// curled and whether a second stream met it all follow from its own number.
-float castFlow(vec2 q, vec2 hs, float r, float seed, vec2 lean) {
-  float m = min(hs.x, hs.y);
-  float far = max(hs.x, hs.y);
-  float small = 1.0 - smoothstep(52.0, 84.0, m);
-  vec2 b = hs * 0.5;
-  float e = depthIn(q - b, b, r);
+  float e = depthIn(at - b, b, r);
   q += lean * mix(22.0, 7.0, small);
   vec4 h = fract(seed * vec4(0.6180340, 0.7320508, 0.2360680, 0.6457513) + vec4(0.11, 0.37, 0.71, 0.53));
   vec4 a = 6.2831853 * h;
-  // The gate: anywhere round the edge but in a corner.
-  float o = 0.07 * m;
-  float way = h.x * 2.0 * (hs.x + hs.y);
-  vec2 gate = way < hs.x ? vec2(way, -o)
-      : way < hs.x + hs.y ? vec2(hs.x + o, way - hs.x)
-      : way < 2.0 * hs.x + hs.y ? vec2(2.0 * hs.x + hs.y - way, hs.y + o)
-      : vec2(-o, 2.0 * (hs.x + hs.y) - way);
-  gate = mix(gate, b, 0.14 * step(0.0, gate) * step(gate, hs));
-  float run = mix(clamp(0.46 * far, 110.0, 210.0), 118.0, small) * mix(0.84, 1.26, h.y);
+  // The gate: on one of the four sides, just outside it.
+  float way = h.x * 4.0;
+  float on = fract(way) * 0.8 + 0.1;
+  vec2 gate = way < 1.0 ? vec2(on, 0.0) : way < 2.0 ? vec2(1.0, on) : way < 3.0 ? vec2(1.0 - on, 1.0) : vec2(0.0, 1.0 - on);
+  gate = gate * hs + sign(gate - 0.5) * step(0.499, abs(gate - 0.5)) * 0.07 * m;
+  float run = mix(clamp(0.46 * max(hs.x, hs.y), 110.0, 210.0), clamp(2.4 * m, 44.0, 118.0), small) * mix(0.84, 1.26, h.y);
   q += run * 0.17 * vec2(sin(q.y / (0.40 * run) + a.y), sin(q.x / (0.52 * run) + a.z));
   vec2 v = (q - gate) * vec2(mix(1.2, 0.86, h.z), mix(0.9, 1.22, h.z));
   float u = length(v);
   vec2 nv = v / max(u, 1e-3);
-  float wob = 0.13 * sin(3.1 * nv.y + 2.0 * nv.x + a.w) + 0.07 * sin(5.3 * nv.y + u / 70.0 + a.y);
+  float wob = 0.13 * sin(3.1 * nv.y + 2.0 * nv.x + a.w) + 0.07 * sin(5.3 * nv.y + u / (0.42 * run) + a.y);
+  run *= max(wide, 1.0);
   float s = u * (1.0 + wob) / run + 0.30 * exp(-e / mix(16.0, 8.0, small));
+  // The orders crowd at the gate and thin out far from it, with one late weld
+  // line. Each wall froze first and holds a thin band of its own.
+  float wall = exp(-e / (mix(7.0, 5.0, small) * mix(0.7, 1.0, min(wide, 1.6))));
   float g = mix(1420.0, 860.0, small) * exp(-s * s * 0.95)
       + 430.0 * exp(-pow((s - 1.75 - 0.75 * h.w) / 0.34, 2.0))
-      + 400.0 * exp(-e / mix(7.0, 5.0, small)) * (1.0 - 0.7 * exp(-s * s));
+      + 400.0 * wall * (1.0 - 0.7 * exp(-s * s));
   // In about half of them a second, thinner stream came in across from it.
   vec2 w = (q - (hs - gate) - 0.2 * hs * (h.yw - 0.5)) * vec2(1.0, 1.1);
   float s2 = length(w) / (run * 0.72);
   g += mix(820.0, 420.0, small) * smoothstep(0.42, 0.62, h.z) * exp(-s2 * s2 * 1.2);
-  g *= 1.0 + 0.06 * dot(lean, nv);
-  return max(g, 0.0);
+  // How much of the piece it covers: from the walls in to the depth at which
+  // that share of its area is taken, further where the flow is thick. The
+  // depth here has no ridge down the middle, so the clear part has no points.
+  // Near 1 the clear parts take colour too.
+  float cover = uFilmR.w;
+  float round_ = hs.x + hs.y;
+  float in_ = 1.0 - 0.5 * (round_ - sqrt(max(round_ * round_ - 4.0 * cover * hs.x * hs.y, 0.0))) / m;
+  float reach = max(0.25 * m * (1.0 - in_ * in_), 4.0);
+  vec2 c = at - b;
+  vec2 dw = (b * b - c * c) / hs;
+  float k = 0.10 * m;
+  float deep = max(-k * log(exp(-dw.x / k) + exp(-dw.y / k)), 0.0);
+  float past = deep / reach * mix(1.35, 0.66, clamp(g / 900.0, 0.0, 1.0));
+  // Narrower bands fold back on themselves, so there are more of them over
+  // the same stretch. What is covered stays as it was.
+  float folds = max(1.0 / wide - 1.0, 0.0);
+  g *= 1.0 - 0.55 * min(folds * 2.0, 1.0) * smoothstep(300.0, 720.0, g) * (0.5 - 0.5 * cos(5.6 * s * folds));
+  g *= 1.0 - smoothstep(0.7, 1.2, past) * (1.0 - smoothstep(0.88, 1.0, cover));
+  float full = 430.0 + 90.0 * sin(q.x / (0.9 * run) + a.x) * sin(q.y / (0.7 * run) + a.w);
+  g = mix(g, sqrt(g * g + full * full), smoothstep(0.80, 1.0, cover));
+  return max(g * uPrintR.y * (1.0 + 0.06 * dot(lean, nv)), 0.0);
 }
 
-// B: one film over the window, thick in long curling tongues and thin, so
-// clear, between them.
-float oneFilm(vec2 q, vec2 lean) {
-  q += lean * 26.0;
-  float a = q.x + 46.0 * sin(q.y / 118.0 + 0.7) + 22.0 * sin((q.x * 0.8 + q.y) / 58.0 + 1.3);
-  float b = q.y + 52.0 * sin(q.x / 152.0 + 2.0) + 20.0 * sin((q.x - 1.2 * q.y) / 66.0);
-  float a2 = a + 30.0 * sin(b / 71.0 + 0.4);
-  float b2 = b + 34.0 * sin(a / 93.0 + 2.6);
-  float t = 0.5 + 0.5 * sin(a2 / 205.0 + b2 / 150.0 + 0.3);
-  float t2 = 0.5 + 0.5 * sin(a2 / 97.0 - b2 / 176.0 + 1.2);
-  float g = 1300.0 * pow(t, 1.85) * (0.45 + 0.55 * t2) + 90.0 * sin(a2 / 38.0 + b2 / 55.0) * t;
-  float t3 = 0.5 + 0.5 * sin(a2 / 148.0 - b2 / 118.0 + 4.3);
-  g += 520.0 * t3 * t3 * t3 * (1.0 - 0.6 * t);
-  g *= 1.0 + 0.07 * (lean.x + lean.y);
-  return max(g, 0.0);
+// How far a load draws the plastic round it toward itself.
+vec2 drawn(vec2 p, vec4 L) {
+  if (L.z <= 0.0) return vec2(0.0);
+  vec2 r = p - L.xy;
+  float R = 2.3 * abs(L.w) + 6.0;
+  return r * 1.5 * (1.0 - exp(-3.0 * L.z)) * exp(-dot(r, r) / (R * R));
 }
 
-// C: the colour runs all the way round, as wide at the corners as along the
-// sides, and the middle is clear.
-float evenRim(vec2 q, vec2 hs, float r, vec2 lean) {
-  vec2 b = hs * 0.5;
-  float w = min(0.36 * min(hs.x, hs.y), 27.0);
-  float t = clamp(depthIn(q - b, b, r) / w, 0.0, 1.0);
-  vec2 n = gradBox(q - b, b, max(r, w));
-  return 800.0 * pow(1.0 - t, 1.25) * (1.0 + 0.16 * dot(lean, n));
+// A printed face at rest: coloured plastic with the same stress in it, at the
+// retardation G. A neutral ink takes the field's own colours, as glints in
+// dark plastic or tints in pale. An ink with a hue passes only its own light,
+// so its bands run in its own shades, light to deep (a thicker dye is a
+// deeper one). Either keeps to its words' side of [uPrintR.z].
+vec3 restingInk(vec3 ink, vec3 glint, vec3 tint, float G, float s) {
+  vec3 W = vec3(0.2126, 0.7152, 0.0722);
+  float Li = dot(ink, W);
+  bool light = Li > 0.18;
+  float bound = abs(uPrintR.z);
+  vec3 c;
+  if (uPrintR.z < 0.0) {
+    c = light ? ink * mix(vec3(1.0), tint, 0.9 * s) : ink + glint * vec3(0.5, 0.85, 1.0) * 0.8 * s * smoothstep(320.0, 460.0, G);
+  } else {
+    float w = sin(3.14159265 * G / LAMBDA);
+    w *= w;
+    float held = smoothstep(90.0, 330.0, G) * s;
+    vec3 T = ink / max(ink.r, max(ink.g, ink.b));
+    vec3 deep = ink * pow(max(T, vec3(0.02)), vec3(0.7)) * (light ? 0.62 : 0.42);
+    vec3 pale = light ? mix(ink, vec3(1.0), 0.42) : ink * clamp(bound / max(Li, 1e-3), 1.0, 1.9);
+    c = mix(ink, mix(pale, deep, w), held);
+  }
+  float L = dot(c, W);
+  if (light && L < bound) c = mix(c, ink, clamp((bound - L) / max(Li - L, 1e-4), 0.0, 1.0));
+  if (!light && L > bound) c *= bound / L;
+  return c;
 }
 
 // Where the sun lies on the plastic: long soft streaks that move as the eye does.
@@ -459,7 +461,7 @@ void main() {
     }
     vec2 gv = groove(p, uGroove.x) + groove(p, uGroove.y) + groove(p, uGroove.z) + groove(p, uGroove.w);
     // On coloured plastic a groove is the thin line it refracts, no colour.
-    if (uFilm.x > 0.5) line = clamp(length(gv) / max(uGrooveP.x, 1e-3), 0.0, 1.0);
+    if (uFilm.x > 0.0) line = clamp(length(gv) / max(uGrooveP.x, 1e-3), 0.0, 1.0);
     else D += gv;
     if (uNotch.w > 0.0) {
       // A V notch cut into the edge; the field concentrates at its root.
@@ -500,7 +502,18 @@ void main() {
   float dth = xr < 1.0 ? (1.0 - xr) / max(th, 0.05) / tau : 0.0;
   float wG = uOpt.x * sD * plastic * LAMBDA * dth / px;
   float lod = clamp(log2(max(wG * 1024.0 / GMAX, 1.0)), 0.0, 7.0);
-  vec2 uv = vec2(G / GMAX, (lod + 0.5) / 32.0);
+  // At rest the piece holds the stress it was cast with, and a load adds its
+  // own to it: one field, whose bands bend toward the pointer, gather round a
+  // press and flow back.
+  float soft = length(Ds) * uOpt.x * plastic * th * LAMBDA;
+  float hard = length(D - Ds) * uOpt.x * plastic * th * LAMBDA;
+  bool resting_ = uFilm.x > 0.0;
+  vec2 at = p + uFilmBox.zw;
+  if (resting_) {
+    vec2 q = at + drawn(p, uLoad0) + drawn(p, uLoad1) + drawn(p, uLoad2) + drawn(p, uLoad3);
+    G = clamp(castFlow(q, at, uFilmBox.xy, uFilmR.x, uFilmR.y, uFilm.zw) + 2.0 * soft + hard, 0.0, GMAX - 1.0);
+  }
+  vec2 uv = vec2(G / GMAX, (lod + 0.5) / 16.0);
 #ifdef IMPELLER_TARGET_OPENGLES
   uv.y = 1.0 - uv.y;
 #endif
@@ -536,41 +549,28 @@ void main() {
   }
   vec3 g = pow(uGround.rgb, vec3(2.2));
   float share = 1.0;
-  vec3 rest = g;
-  if (uFilm.x > 0.5) {
-    // A load adds its retardation to what is there, as a finger thickens a
-    // film: the resting bands bend round it and settle back.
-    vec2 q = p + uFilmBox.zw;
-    float kind = mod(uFilm.x, 10.0);
-    float second = step(99.5, uFilm.x);
-    float Dr = kind < 1.5 ? frozenFlow(q, uFilmBox.xy, uFilmR.x, uFilmR.y, uFilm.zw)
-        : kind < 2.5 || (kind > 3.5 && kind < 4.5) ? oneFilm(q, uFilm.zw)
-        : kind < 3.5 ? evenRim(q, uFilmBox.xy, uFilmR.x, uFilm.zw)
-        : castFlow(q, uFilmBox.xy, uFilmR.x, uFilmR.y, uFilm.zw);
-    vec2 Dn = D * (uOpt.x * plastic * th * LAMBDA);
-    float ln = length(Dn);
-    float Gr = clamp(Dr + ln, 0.0, GMAX - 1.0);
-    // A little of the next level down keeps a steep band smooth.
-    vec2 ur = vec2(Gr / GMAX, (8.0 + (uOpt.y < 0.5 ? 3.0 : 0.0) + floor(mod(uFilm.x, 100.0) / 10.0) + second * 3.0 - 0.5) / 32.0);
-    // Clear plastic counts as none: a load on it looks as it always did.
-    float tinted = smoothstep(130.0, 400.0, Dr);
-    float hov = length(Ds) / max(length(Ds) + length(D - Ds), 1e-6);
-    vec2 ut = vec2(clamp(Dr * mix(1.0, tinted, hov) + ln, 0.0, GMAX - 1.0) / GMAX, uv.y);
-#ifdef IMPELLER_TARGET_OPENGLES
-    ur.y = 1.0 - ur.y;
-#endif
-    vec3 T = pow(texture(uLut, ur).rgb, vec3(2.2));
-    // One sun for the page: full colour in its light, half in the shade.
-    float sun = mix(0.45 + 0.17 * second, 1.0, sunlight(q + vec2(uFilm.y, uFilmR.z), uFilm.zw)) * uFilmR.w;
-    rest = uOpt.y < 0.5 ? g + T * sun : g * mix(vec3(1.0), T / 0.92, sun);
-    // A resting pointer's load stays soft on the bands, a press's full.
-    share = (1.0 - exp(-ln / mix(90.0, 45.0, hov * (1.0 - tinted)))) * (1.0 - 0.45 * hov * tinted);
-    // The bands as a load makes them, over the focus tint already in df.
-    vec3 loaded = pow(texture(uLut, ut).rgb, vec3(2.2));
-    df = mix(df, loaded, share);
-  }
   vec3 col = uOpt.y < 0.5 ? 1.0 - (1.0 - g) * (1.0 - df) : g * (1.0 - df);
-  if (uFilm.x > 0.5) {
+  vec3 glint = vec3(0.0);
+  vec3 tint = vec3(1.0);
+  float s = 0.0;
+  if (resting_) {
+    vec2 day = vec2(G / GMAX, 8.5 / 16.0);
+    vec2 night = vec2(G / GMAX, 9.5 / 16.0);
+#ifdef IMPELLER_TARGET_OPENGLES
+    day.y = 1.0 - day.y;
+    night.y = 1.0 - night.y;
+#endif
+    tint = pow(texture(uLut, day).rgb, vec3(2.2)) / 0.92;
+    glint = pow(texture(uLut, night).rgb, vec3(2.2));
+    // One sun for the page: full colour in its light, part of it in the
+    // shade. A resting mouse warms the colour a little where it is.
+    float sun = mix(uOpt.y < 0.5 ? 0.62 : 0.5, 1.0, sunlight(at + vec2(uFilm.y, uFilmR.z), uFilm.zw));
+    s = uFilm.x * sun;
+    s = mix(s, max(uGrooveP.w, s), 0.45 * (1.0 - exp(-soft / 60.0)));
+    vec3 rest = uOpt.y < 0.5 ? g + glint * s : g * mix(vec3(1.0), tint, s);
+    // A press brings out the plastic's full colour, but not the grey of the
+    // first order: round a press on clear plastic it would stand as a glow.
+    share = (1.0 - exp(-hard / 120.0)) * smoothstep(190.0, 420.0, G);
     col = mix(rest, col, max(share, uAna.x * (uPrint.z > 0.0 ? 0.85 : 0.10)));
   }
   if (uPrintR.w > 0.0) {
@@ -592,13 +592,16 @@ void main() {
     float dp = sdBox(p - uPrint.xy, uPrint.zw, uPrintC.a);
     float onPrint = (1.0 - smoothstep(-0.5, 0.5, dp * px)) * plastic;
     float sh = length(Ds);
-    float soft = sh / max(sh + length(D - Ds), 1e-6);
-    col = mix(col, printFace(pow(uPrintC.rgb, vec3(2.2)), dfInk, uPrintR.z, soft), onPrint);
+    float plain = sh / max(sh + length(D - Ds), 1e-6);
+    vec3 ink = pow(uPrintC.rgb, vec3(2.2));
+    vec3 face = printFace(ink, dfInk, uPrintR.z, plain);
+    if (resting_) face = mix(restingInk(ink, glint, tint, G, s), face, share);
+    col = mix(col, face, onPrint);
   }
   float cover = plastic * (cut ? 1.0 - smoothstep(pad * 0.55, pad * 0.95, e) : 1.0) * uOpt.w;
   vec3 c = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
   // A grain of one level of the screen, so dark bands don't step.
-  if (uFilm.x > 0.5) c += (fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+  if (resting_) c += (fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
   float a = 1.0;
   if (cut) {
     // A window's ring lies on its own plate, so it is drawn only where it
@@ -608,7 +611,7 @@ void main() {
     vec3 lift = uOpt.y < 0.5 ? (c - gs) / max(1.0 - gs, 1e-3) : (gs - c) / max(gs, 1e-3);
     a = clamp(max(max(lift.r, lift.g), lift.b), 0.0, 1.0);
     c = max(c - (1.0 - a) * gs, vec3(0.0));
-    if (uFilm.x > 0.5) {
+    if (resting_) {
       // The plate's own bands run up to the cut: only a load, a notch and the
       // cut edge's line are drawn over them.
       a = clamp(max(share, sil * 0.5), 0.0, 1.0);

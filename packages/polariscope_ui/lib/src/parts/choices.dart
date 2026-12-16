@@ -714,7 +714,9 @@ class PolariscopeChip extends StatelessWidget {
             pressed: pressedIn(states),
             focused: focusedIn(states),
             enabled: !off,
-            child: on && !off ? PrintedFace(radius: 16, child: face) : face,
+            child: on && !off
+                ? PrintedFace(radius: 16, inset: 0, child: face)
+                : face,
           ),
         );
       },

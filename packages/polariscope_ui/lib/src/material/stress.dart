@@ -119,6 +119,21 @@ class PolariscopeStress extends ChangeNotifier {
     return out;
   }
 
+  /// How far the strongest load has come in, 0 to 1: a pointer's field as it
+  /// spreads and draws back, or the focus tint as it slides.
+  double get presence {
+    var most = _focus;
+    for (final l in _loads.values) {
+      most = math.max(
+        most,
+        l.tip
+            ? l.core / math.max(l.coreTarget, 0.6)
+            : l.force / math.max(l.target, 0.15),
+      );
+    }
+    return most.clamp(0.0, 1.0);
+  }
+
   /// How far the focus tint has slid in: 0 at rest, 1 with focus shown.
   double get focus => _focus;
 

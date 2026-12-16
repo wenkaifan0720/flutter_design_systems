@@ -5,7 +5,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../material/film.dart';
+import '../material/relief.dart';
+import '../material/resting.dart';
 import '../material/moulding.dart';
 import '../material/stress.dart';
 import '../material/surface.dart';
@@ -157,13 +158,14 @@ class _PlotPlate extends StatelessWidget {
           ground: groundOf(context),
           radius: radius,
           plate: true,
-          residual: 0.6,
+          // On a card the marks stand on the card's own plastic.
+          clear: Relief.maybeOf(context) != null,
           loads: [
             if (at != null) PolariscopeLoad(at - rect.topLeft, _kPickForce, 9),
           ],
         ),
         focused: focused,
-        child: const FilmCalm(child: SizedBox.expand()),
+        child: const Calm(child: SizedBox.expand()),
       ),
     );
   }

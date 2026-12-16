@@ -201,7 +201,7 @@ class _ButtonBody extends StatelessWidget {
         clear: kind == _Kind.text && !disabled,
         print: printed == null
             ? null
-            : MouldPrint(color: printed, inset: 3, keepsHue: destructive),
+            : MouldPrint(color: printed, keepsHue: destructive),
       ),
       pressed: pressedIn(states),
       focused: focusedIn(states),
@@ -302,7 +302,7 @@ class PolariscopeIconButton extends StatelessWidget {
             // A flat key is clear at rest: drawn under a load or the focus
             // tint. Printed, its ink shows always.
             clear: flat && !printed,
-            print: printed ? MouldPrint(color: c.key, inset: 3) : null,
+            print: printed ? MouldPrint(color: c.key) : null,
           ),
           pressed: pressedIn(states),
           focused: focusedIn(states),

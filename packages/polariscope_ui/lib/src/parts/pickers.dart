@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/moulding.dart';
 import '../material/surface.dart';
+import '../theme/bands.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'kit.dart';
@@ -142,16 +143,20 @@ class PolariscopeRulerPicker extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   child: Stack(
                     children: [
-                      Positioned.fill(child: scale),
-                      // The marks fade into the plastic towards the ends
-                      // instead of stopping at a hard edge.
+                      // The marks fade out towards the ends instead of
+                      // stopping at a hard edge; the plastic's bands run on
+                      // behind them.
                       Positioned.fill(
-                        child: IgnorePointer(
-                          child: CustomPaint(
-                            painter: _FadePainter(
-                              color: enabled ? groundOf(context) : c.annealed,
-                            ),
-                          ),
+                        child: _Faded(
+                          stops: (width) => [
+                            0,
+                            14 / width,
+                            48 / width,
+                            1 - 48 / width,
+                            1 - 14 / width,
+                            1,
+                          ],
+                          child: scale,
                         ),
                       ),
                       Positioned.fill(
@@ -175,47 +180,39 @@ class PolariscopeRulerPicker extends StatelessWidget {
   }
 }
 
-/// The marks fade into the face towards the window's ends: drawn over them
-/// in the face's own ground, inside the rim (never over it), and dense
-/// enough at the very end that a figure half out of the window does not read
-/// as a whole one.
-class _FadePainter extends CustomPainter {
-  _FadePainter({required this.color});
+/// [child] fading out at both ends of its [axis], so what lies behind it
+/// shows there: clear, clear, full, full, clear, clear at [stops] of its
+/// length.
+class _Faded extends StatelessWidget {
+  const _Faded({
+    required this.stops,
+    required this.child,
+    this.axis = Axis.horizontal,
+  });
 
-  final Color color;
-
-  /// How far in from the strip's edge the rim reaches.
-  static const _rim = 4.0;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const w = 48.0;
-    const stops = [0.0, 0.3, 1.0];
-    final clear = color.withValues(alpha: 0);
-    final h = size.height - 2 * _rim;
-    final start = Rect.fromLTWH(0, _rim, w, h);
-    final end = Rect.fromLTWH(size.width - w, _rim, w, h);
-    canvas
-      ..drawRect(
-        start,
-        Paint()
-          ..shader = LinearGradient(
-            colors: [color, color, clear],
-            stops: stops,
-          ).createShader(start),
-      )
-      ..drawRect(
-        end,
-        Paint()
-          ..shader = LinearGradient(
-            colors: [clear, color, color],
-            stops: const [0.0, 0.7, 1.0],
-          ).createShader(end),
-      );
-  }
+  final List<double> Function(double length) stops;
+  final Axis axis;
+  final Widget child;
 
   @override
-  bool shouldRepaint(_FadePainter old) => old.color != color;
+  Widget build(BuildContext context) => ShaderMask(
+    blendMode: BlendMode.dstIn,
+    shaderCallback: (rect) {
+      const full = Color(0xFF000000);
+      const clear = Color(0x00000000);
+      final along = axis == Axis.horizontal;
+      return LinearGradient(
+        begin: along ? Alignment.centerLeft : Alignment.topCenter,
+        end: along ? Alignment.centerRight : Alignment.bottomCenter,
+        colors: const [clear, clear, full, full, clear, clear],
+        stops: [
+          for (final s in stops(along ? rect.width : rect.height))
+            s.clamp(0.0, 1.0),
+        ],
+      ).createShader(rect);
+    },
+    child: child,
+  );
 }
 
 class _PointerPainter extends CustomPainter {
@@ -737,11 +734,11 @@ class _Handle extends StatelessWidget {
           mould: Mould(
             ground: c.raised,
             radius: d / 2,
-            // The swatch is the colour picked: a press or the focus tint
+            // The swatch is the colour picked, and nothing else at rest: a press or the focus tint
             // shows through it as lighter and deeper bands, never another hue.
+            bands: PolariscopeBands.none,
             print: MouldPrint(
               color: color.withValues(alpha: 1),
-              inset: 6,
               keepsHue: true,
             ),
           ),
@@ -843,21 +840,19 @@ class PolariscopeWheelPicker extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: wheel,
-              ),
-              // The drum turns away into the ground: rows fade out as
-              // they fold over its top and bottom, never sliced at its
-              // edge.
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: CustomPaint(
-                    painter: _DrumFadePainter(
-                      color: enabled ? groundOf(context) : c.annealed,
-                      lens: extent,
-                    ),
-                  ),
+              // The drum turns away: rows fade out as they fold over its top
+              // and bottom, never sliced at its edge. The lens stays clear
+              // with a row either side of it.
+              _Faded(
+                axis: Axis.vertical,
+                stops: (height) {
+                  final reach = ((height - extent) / 2 - extent * 0.3) / height;
+                  if (reach <= 0) return const [0, 0, 0, 1, 1, 1];
+                  return [0, reach / 2, reach, 1 - reach, 1 - reach / 2, 1];
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: wheel,
                 ),
               ),
             ],
@@ -874,47 +869,4 @@ class PolariscopeWheelPicker extends StatelessWidget {
       ),
     );
   }
-}
-
-class _DrumFadePainter extends CustomPainter {
-  _DrumFadePainter({required this.color, required this.lens});
-
-  final Color color;
-
-  /// The lens's height, which stays clear with a row either side of it.
-  final double lens;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final reach = (size.height - lens) / 2 - lens * 0.3;
-    if (reach <= 0) return;
-    final clear = color.withValues(alpha: 0);
-    final top = Rect.fromLTWH(0, 0, size.width, reach);
-    final bottom = Rect.fromLTWH(0, size.height - reach, size.width, reach);
-    canvas
-      ..drawRect(
-        top,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [color, color, clear],
-            stops: const [0.0, 0.5, 1.0],
-          ).createShader(top),
-      )
-      ..drawRect(
-        bottom,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [clear, color, color],
-            stops: const [0.0, 0.5, 1.0],
-          ).createShader(bottom),
-      );
-  }
-
-  @override
-  bool shouldRepaint(_DrumFadePainter old) =>
-      old.color != color || old.lens != lens;
 }

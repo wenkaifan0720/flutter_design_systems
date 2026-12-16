@@ -137,7 +137,7 @@ class PolariscopeCheckbox extends StatelessWidget {
                   radius: 5,
                   annealed: off,
                   print: on
-                      ? MouldPrint(color: off ? c.annealedInk : c.key, inset: 2)
+                      ? MouldPrint(color: off ? c.annealedInk : c.key)
                       : null,
                 ),
                 pressed: pressedIn(states),
@@ -439,8 +439,16 @@ class PolariscopeSwitch extends StatelessWidget {
                   ground: off ? c.annealed : groundOf(context),
                   radius: h / 2,
                   annealed: off,
-                  // On, it is moulded of the accent's dyed resin.
-                  dyed: t > 0.5,
+                  // On, it is moulded through in the key ink.
+                  print: t <= 0
+                      ? null
+                      : MouldPrint(
+                          color: Color.lerp(
+                            off ? c.annealed : groundOf(context),
+                            off ? c.annealedInk : c.key,
+                            t,
+                          )!,
+                        ),
                 ),
                 pressed: pressedIn(states),
                 hovered: hoveredIn(states),
@@ -453,7 +461,7 @@ class PolariscopeSwitch extends StatelessWidget {
                     radius: r,
                     fill: Color.lerp(
                       const Color(0x00000000),
-                      off ? c.annealedInk : c.key,
+                      off ? c.annealed : c.onKey,
                       t,
                     )!,
                     ring: Color.lerp(

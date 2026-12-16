@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/theme.dart';
 import 'relief.dart';
+import 'resting.dart';
 import 'stress.dart';
 import 'surface.dart';
 
@@ -32,6 +33,11 @@ MouldOptics opticsOf(BuildContext context) {
     devicePixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
     dye: theme.dye.color,
     key: theme.colors.key,
+    onKey: theme.colors.onKey,
+    danger: theme.colors.danger,
+    onDanger: theme.colors.onDanger,
+    bands: e.bands,
+    bandCap: bandCapOf(theme.colors),
   );
 }
 

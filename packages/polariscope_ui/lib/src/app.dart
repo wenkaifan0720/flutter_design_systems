@@ -5,8 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'material/film.dart';
-import 'material/moulding.dart';
+import 'material/resting.dart';
 import 'material/program.dart';
 import 'parts/toast.dart';
 import 'theme/effects.dart';
@@ -56,11 +55,10 @@ class PolariscopeHost extends StatelessWidget {
     if (dial != null) data = data.copyWith(effects: dial);
     return PolariscopeTheme(
       data: data,
-      child: FilmScope(
+      child: RestingScope(
         child: Builder(
-          builder: (context) => FilmGround(
+          builder: (context) => ColoredBox(
             color: data.colors.stage,
-            optics: opticsOf(context),
             child: _ScreenWarmUp(
               ground: data.colors.stage,
               child: DefaultTextStyle(
@@ -230,7 +228,7 @@ class PolariscopeApp extends StatefulWidget {
 }
 
 class _PolariscopeAppState extends State<PolariscopeApp> {
-  final FilmWindows _windows = FilmWindows();
+  final RestingWindows _windows = RestingWindows();
 
   @override
   void initState() {
@@ -356,9 +354,8 @@ class PolariscopePageRoute<T> extends PageRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final page = FilmGround(
+    final page = ColoredBox(
       color: PolariscopeTheme.of(context).colors.stage,
-      optics: opticsOf(context),
       child: child,
     );
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return page;
