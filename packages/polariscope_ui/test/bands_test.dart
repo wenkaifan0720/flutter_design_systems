@@ -107,7 +107,7 @@ void main() {
     final h = _surface(tester, find.byKey(hero));
     final o = _surface(tester, find.byKey(own));
     expect(_strength(h), greaterThan(_strength(o)));
-    expect(_strength(o), closeTo(0.7, 1e-6));
+    expect(_strength(o), closeTo(0.55, 1e-6));
     expect(_strength(_surface(tester, find.byKey(calm))), 0);
     // Two cards of one size are not alike.
     expect(_number(h), isNot(_number(o)));
@@ -149,7 +149,7 @@ void main() {
     expect(_strength(_surface(tester, find.byKey(inside))), closeTo(0.4, 1e-6));
     expect(
       _strength(_surface(tester, find.byKey(outside))),
-      closeTo(0.7, 1e-6),
+      closeTo(0.55, 1e-6),
     );
   });
 

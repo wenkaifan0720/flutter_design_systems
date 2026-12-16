@@ -27,8 +27,8 @@ import 'package:flutter/foundation.dart';
 class PolariscopeBands with Diagnosticable {
   /// Bands of the given settings; the defaults are Polariscope's own.
   const PolariscopeBands({
-    this.strength = 0.7,
-    this.cover = 0.75,
+    this.strength = 0.55,
+    this.cover = 0.6,
     this.width = 1,
     this.colors = 1,
     this.shift = 1,
