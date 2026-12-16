@@ -5,6 +5,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'material/film.dart';
+import 'material/moulding.dart';
 import 'material/program.dart';
 import 'parts/toast.dart';
 import 'theme/effects.dart';
@@ -54,21 +56,26 @@ class PolariscopeHost extends StatelessWidget {
     if (dial != null) data = data.copyWith(effects: dial);
     return PolariscopeTheme(
       data: data,
-      child: ColoredBox(
-        color: data.colors.stage,
-        child: _ScreenWarmUp(
-          ground: data.colors.stage,
-          child: DefaultTextStyle(
-            style: data.textTheme.body,
-            child: IconTheme(
-              // A mark beside words grows with the reader's text, as
-              // they do.
-              data: IconThemeData(
-                color: data.colors.ink,
-                size: 20,
-                applyTextScaling: true,
+      child: FilmScope(
+        child: Builder(
+          builder: (context) => FilmGround(
+            color: data.colors.stage,
+            optics: opticsOf(context),
+            child: _ScreenWarmUp(
+              ground: data.colors.stage,
+              child: DefaultTextStyle(
+                style: data.textTheme.body,
+                child: IconTheme(
+                  // A mark beside words grows with the reader's text, as
+                  // they do.
+                  data: IconThemeData(
+                    color: data.colors.ink,
+                    size: 20,
+                    applyTextScaling: true,
+                  ),
+                  child: PolariscopeToaster(child: child),
+                ),
               ),
-              child: PolariscopeToaster(child: child),
             ),
           ),
         ),
@@ -223,6 +230,8 @@ class PolariscopeApp extends StatefulWidget {
 }
 
 class _PolariscopeAppState extends State<PolariscopeApp> {
+  final FilmWindows _windows = FilmWindows();
+
   @override
   void initState() {
     super.initState();
@@ -277,7 +286,7 @@ class _PolariscopeAppState extends State<PolariscopeApp> {
         : WidgetsApp(
             key: GlobalObjectKey(this),
             navigatorKey: widget.navigatorKey,
-            navigatorObservers: widget.navigatorObservers,
+            navigatorObservers: [...widget.navigatorObservers, _windows],
             pageRouteBuilder: <T>(
               RouteSettings settings,
               WidgetBuilder builder,
@@ -347,8 +356,9 @@ class PolariscopePageRoute<T> extends PageRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final page = ColoredBox(
+    final page = FilmGround(
       color: PolariscopeTheme.of(context).colors.stage,
+      optics: opticsOf(context),
       child: child,
     );
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return page;

@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/film.dart';
 import '../material/moulding.dart';
 import '../material/stress.dart';
 import '../material/surface.dart';
@@ -162,6 +163,7 @@ class _PlotPlate extends StatelessWidget {
           ],
         ),
         focused: focused,
+        child: const FilmCalm(child: SizedBox.expand()),
       ),
     );
   }

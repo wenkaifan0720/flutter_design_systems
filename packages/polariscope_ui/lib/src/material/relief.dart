@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'film.dart';
+
 /// Labels and icons on a Polariscope part sit on relieved plastic: round
 /// every letter the material is annealed, so fringes never run through type
 /// and its contrast holds under any load.
@@ -57,6 +59,11 @@ class Relief extends InheritedWidget {
   /// [ReliefPress].
   static ValueListenable<double>? strengthOf(BuildContext context) {
     final relief = context.dependOnInheritedWidgetOfExactType<Relief>();
+    // STUDY: on coloured plastic a halo of the clear body would stand round
+    // every letter: it comes in with a press.
+    if (relief != null && FilmStudy.on) {
+      return ReliefPress.maybeOf(context) ?? _none;
+    }
     if (relief == null ||
         !relief.printed ||
         relief.ground.computeLuminance() >= _dark) {
@@ -385,12 +392,13 @@ class ReliefEditable extends SingleChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderEditableHalo()..ground = Relief.maybeOf(context);
+      _RenderEditableHalo()
+        ..ground = FilmStudy.on ? null : Relief.maybeOf(context);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
     (renderObject as _RenderEditableHalo)
-      ..ground = Relief.maybeOf(context)
+      ..ground = FilmStudy.on ? null : Relief.maybeOf(context)
       ..markNeedsPaint();
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/film.dart';
 import '../icons.dart';
 import 'colors.dart';
 import 'dye.dart';
@@ -246,9 +247,16 @@ class PolariscopeThemeData with Diagnosticable {
     final own = colors.isDay
         ? const PolariscopeColors.day()
         : const PolariscopeColors.night();
+    // STUDY: the quieter inks stand a little firmer over coloured plastic.
+    final day = colors.isDay;
     return colors.copyWith(
       key: dyed?.$1 ?? own.key,
       onKey: dyed?.$2 ?? own.onKey,
+      inkSoft: !FilmStudy.on ? null : Color(day ? 0xFF434B54 : 0xFFC3CAD1),
+      danger: !FilmStudy.on ? null : Color(day ? 0xFF941229 : 0xFFFFAEAE),
+      info: !FilmStudy.on ? null : Color(day ? 0xFF0F4785 : 0xFFA3D3FF),
+      success: !FilmStudy.on || !day ? null : const Color(0xFF07543E),
+      warning: !FilmStudy.on || !day ? null : const Color(0xFF6E4000),
     );
   }
 

@@ -64,3 +64,4 @@ export 'src/theme/dye.dart' show PolariscopeDye;
 export 'src/theme/effects.dart';
 export 'src/theme/fonts.dart';
 export 'src/theme/theme.dart';
+export 'src/material/film.dart' show FilmStudy, FilmKind, FilmView;

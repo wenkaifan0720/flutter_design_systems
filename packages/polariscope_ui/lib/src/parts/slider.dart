@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/film.dart';
 import '../material/moulding.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
@@ -170,6 +171,8 @@ class _Track extends StatelessWidget {
                   ? c.annealed
                   : c.isDay
                   ? c.inkSoft.withValues(alpha: 0.7)
+                  : FilmStudy.on
+                  ? c.inkSoft.withValues(alpha: 0.5)
                   : c.rule,
             ),
           ),

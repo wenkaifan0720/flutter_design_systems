@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'film.dart';
 import 'lut.dart';
 import 'program.dart';
 import 'stress.dart';
@@ -136,7 +137,8 @@ double concentric(double outer, double gap) => math.max(0.0, outer - gap);
 /// far in has no corner to follow and keeps its own.
 double? nestedRadius(RenderBox box, Rect rect) {
   var node = box.parent;
-  while (node != null && node is! RenderPolariscopeSurface) {
+  while (node != null &&
+      (node is! RenderPolariscopeSurface || node.mould.page)) {
     node = node.parent;
   }
   if (node is! RenderPolariscopeSurface || !node.hasSize) return null;
@@ -175,7 +177,11 @@ class Mould {
     this.nested = false,
     this.clear = false,
     this.dyed = false,
+    this.page = false,
   });
+
+  /// STUDY: the page under the pieces, no piece itself.
+  final bool page;
 
   /// Whether the part is clear at rest (an item in a part: a menu's row, a
   /// calendar's day): drawn only while it holds a load or the focus tint, so
@@ -264,7 +270,8 @@ class Mould {
       other.opacity == opacity &&
       other.nested == nested &&
       other.clear == clear &&
-      other.dyed == dyed;
+      other.dyed == dyed &&
+      other.page == page;
 
   @override
   int get hashCode => Object.hash(
@@ -494,6 +501,110 @@ class RenderPolariscopeSurface extends RenderProxyBox {
 
   void _onReady() => markNeedsPaint();
 
+  /// STUDY: the share of the resting colour the piece shows ([FilmCalm]).
+  double get calm => _calm;
+  double _calm = 1;
+  set calm(double v) {
+    if (v == _calm) return;
+    _calm = v;
+    if (attached) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (attached) markNeedsPaint();
+      });
+    }
+  }
+
+  void _onView() {
+    if (FilmStudy.on && drawn) markNeedsPaint();
+  }
+
+  // The piece whose frozen stress this one shows: an item in a part and a
+  // window cut in a plate show the part's own; a key on a plate is a piece of
+  // its own.
+  RenderPolariscopeSurface get _piece {
+    final host = _host;
+    if (host == null || !host.attached) return this;
+    return _mould.clear || _mould.shape == MouldShape.window
+        ? host._piece
+        : this;
+  }
+
+  // A piece's own pattern: its size's and its place's in the page's content,
+  // so plates side by side differ and none changes as the page scrolls.
+  double get _seed {
+    if (_drawnSeed case final seed?) return seed;
+    var at = localToGlobal(Offset.zero);
+    RenderObject? node = parent;
+    while (node != null && node is! RenderViewportBase) {
+      node = node.parent;
+    }
+    if (node is RenderViewportBase) {
+      at += Offset(
+        0,
+        node.axis == Axis.vertical && node.offset.hasPixels
+            ? node.offset.pixels
+            : 0,
+      );
+    }
+    return _drawnSeed =
+        ((size.width / 8).round() * 7 +
+            (size.height / 8).round() * 13 +
+            (at.dx / 40).round() +
+            (at.dy / 30).round() * 3) %
+        23;
+  }
+
+  double? _drawnSeed;
+
+  void _writeFilm(Float32List u) {
+    final kind = FilmStudy.kind;
+    if (kind == FilmKind.none || _mould.annealed) return;
+    // A link's or a swipe's plastic is clear until it is touched.
+    if (_mould.residual == 0 && !_mould.page && !_mould.clear) return;
+    final view = FilmView.instance;
+    final piece = _piece;
+    final o = piece == this
+        ? Offset.zero
+        : MatrixUtils.transformPoint(getTransformTo(piece), Offset.zero);
+    final at = localToGlobal(Offset.zero);
+    final screen = view.screen.isEmpty ? const Size(1, 1) : view.screen;
+    final s = piece.size;
+    // The kind and the dose; the table's row follows from them and the field.
+    u[96] = kind.index + 10.0 * FilmStudy.dose;
+    if (FilmStudy.page) {
+      u[98] = view.tilt.dx;
+      u[99] = view.tilt.dy;
+      u[102] = at.dx;
+      u[103] = at.dy - view.slide;
+    } else {
+      // Each piece is seen from where it lies: the eye is over the middle.
+      final c = at - o + s.center(Offset.zero);
+      final lean = view.still
+          ? Offset.zero
+          : Offset(c.dx / screen.width - 0.5, c.dy / screen.height - 0.5);
+      u[98] = view.tilt.dx + lean.dx * 0.8;
+      u[99] = view.tilt.dy + lean.dy * 0.8;
+      u[102] = o.dx;
+      u[103] = o.dy;
+    }
+    u[100] = s.width;
+    u[101] = s.height;
+    u[104] = piece._mould.shape == MouldShape.part ? piece.drawnRadius : 0;
+    u[105] = piece._seed;
+    // Where the piece lies on the page: one sun shines on all of it.
+    u[97] = FilmStudy.page ? 0 : at.dx - o.dx;
+    u[106] = FilmStudy.page ? 0 : at.dy - o.dy - view.slide;
+    // A check box or a radio is too small for bands: one would read as a
+    // colour it was given. A long plate is a list, and lies calmer.
+    final tiny = ((s.shortestSide - 22) / 10).clamp(0.0, 1.0);
+    final long = 1 - 0.35 * ((s.height - 420) / 160).clamp(0.0, 1.0);
+    // The page lies in the shade of its pieces by day.
+    final depth = _mould.page
+        ? (_optics.lightField ? 0.75 : 1.0)
+        : long * (FilmStudy.page ? 1 : tiny);
+    u[107] = piece.calm * depth;
+  }
+
   /// Whether it is drawn now: a [Mould.clear] part only while it holds a
   /// load or the focus tint.
   bool get drawn {
@@ -529,7 +640,8 @@ class RenderPolariscopeSurface extends RenderProxyBox {
   void _findHost() {
     if (!_mould.inherit) return;
     var node = parent;
-    while (node != null && node is! RenderPolariscopeSurface) {
+    while (node != null &&
+        (node is! RenderPolariscopeSurface || node.mould.page)) {
       node = node.parent;
     }
     _host = node as RenderPolariscopeSurface?;
@@ -555,6 +667,8 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     super.attach(owner);
     _stress?.addListener(_changed);
     PolariscopeMaterial.ready.addListener(_onReady);
+    FilmStudy.choice.addListener(_onReady);
+    FilmView.instance.addListener(_onView);
     _findHost();
   }
 
@@ -562,6 +676,8 @@ class RenderPolariscopeSurface extends RenderProxyBox {
   void detach() {
     _stress?.removeListener(_changed);
     PolariscopeMaterial.ready.removeListener(_onReady);
+    FilmStudy.choice.removeListener(_onReady);
+    FilmView.instance.removeListener(_onView);
     _leaveHost();
     super.detach();
   }
@@ -879,6 +995,20 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     final dye = o.dye;
     if (dye != null && (m.dyed || focus > 0)) {
       u[95] = _packDye(dye, body: m.dyed && !m.annealed);
+    }
+    _writeFilm(u);
+    if (FilmStudy.on) {
+      // No pockets in the corners, and no thin skin beside the bands.
+      u[16] = 0;
+      u[18] = 0;
+      // The skin drew a small control's outline: its moulded edge does now,
+      // dark enough to find the box by day.
+      if (o.lightField && !m.page) {
+        final least = size.shortestSide;
+        u[15] *= m.shape == MouldShape.window || least <= 32 && !m.plate
+            ? 3.1
+            : (m.plate || m.clear ? 1 : 1.9);
+      }
     }
   }
 
