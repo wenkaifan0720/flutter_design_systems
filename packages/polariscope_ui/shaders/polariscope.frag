@@ -169,7 +169,12 @@ vec3 printFace(vec3 ink, vec3 df, float keep, float soft) {
   bool light = abs(keep) > 1.5;
   if (keep > 0.0) {
     float m = dot(df, ink) / max(ink.r + ink.g + ink.b, 1e-3);
-    return ink * (light ? max(1.0 - m, min(0.34 / Li, 1.0)) : mix(1.0, 0.45, m));
+    float k = light ? max(1.0 - m, min(0.34 / Li, 1.0)) : mix(1.0, 0.45, m);
+    // A deeper shade is a richer one, not the ink dimmed: pink goes to rose,
+    // never to dust.
+    vec3 T = ink / max(ink.r, max(ink.g, ink.b));
+    vec3 c = ink * pow(max(T, vec3(0.02)), vec3(1.4 * (1.0 - k)));
+    return min(c * (k * Li / max(dot(c, W), 1e-4)), vec3(1.0));
   }
   vec3 face = light ? ink * (1.0 - df) : 1.0 - (1.0 - ink) * (1.0 - df);
   float L = dot(face, W);
