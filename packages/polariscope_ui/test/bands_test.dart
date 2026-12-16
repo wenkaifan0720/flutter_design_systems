@@ -41,7 +41,10 @@ Widget _app(Widget child, {PolariscopeEffects? effects, bool still = false}) =>
 
 void main() {
   test('the presets set the bands, and plain has none', () {
-    expect(PolariscopeEffects.vivid.bands, PolariscopeBands.rich);
+    expect(
+      PolariscopeEffects.vivid.bands,
+      PolariscopeBands.rich.copyWith(drift: 1),
+    );
     expect(PolariscopeEffects.standard.bands, const PolariscopeBands());
     expect(PolariscopeEffects.quiet.bands, PolariscopeBands.calm);
     expect(PolariscopeEffects.plain.bands.strength, 0);

@@ -67,7 +67,7 @@ class _StudyState extends State<Study> {
       for (final s in (v ?? '').split(',')) double.tryParse(s) ?? -1.0,
     ];
     final own = _presets[preset]!.bands;
-    final drift = double.tryParse(widget.q['drift'] ?? '') ?? 0.0;
+    final drift = double.tryParse(widget.q['drift'] ?? '') ?? own.drift;
     if (n.length != 5 || n.any((x) => x < 0)) return own.copyWith(drift: drift);
     return PolariscopeBands(
       strength: n[0],
@@ -222,7 +222,7 @@ class _StudyState extends State<Study> {
           (v) {
             setState(() {
               preset = v;
-              bands = _presets[v]!.bands.copyWith(drift: bands.drift);
+              bands = _presets[v]!.bands;
             });
           },
         ),

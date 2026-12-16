@@ -28,10 +28,18 @@ class PolariscopeEffects with Diagnosticable {
        assert(press >= 0),
        assert(silhouette >= 0 && silhouette <= 1);
 
-  /// Thick, strongly birefringent plastic: a press shows five orders of colour.
+  /// Thick, strongly birefringent plastic: a press shows five orders of colour,
+  /// and the bands, [PolariscopeBands.rich]'s, wander slowly by themselves.
   static const PolariscopeEffects vivid = PolariscopeEffects(
     orders: 5.0,
-    bands: PolariscopeBands.rich,
+    bands: PolariscopeBands(
+      strength: 1,
+      cover: 1,
+      width: 0.9,
+      colors: 1.3,
+      shift: 1.4,
+      drift: 1,
+    ),
   );
 
   /// Polariscope's default: about two and a half orders under a press.

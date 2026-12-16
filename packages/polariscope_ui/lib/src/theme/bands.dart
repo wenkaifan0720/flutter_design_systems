@@ -81,7 +81,8 @@ class PolariscopeBands with Diagnosticable {
 
   /// How fast the bands wander by themselves, like oil on water: 0 is still,
   /// 1 takes about half a minute from one side to the other, each piece at
-  /// its own pace.
+  /// its own pace. [PolariscopeEffects.vivid]'s drift at 1; the other
+  /// presets are still.
   ///
   /// What is read closely stays still: charts, tables, fields and long lists.
   /// So does everything under Reduce Motion. The bands are redrawn about
