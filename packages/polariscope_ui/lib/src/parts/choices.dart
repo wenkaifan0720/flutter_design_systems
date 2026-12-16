@@ -116,7 +116,7 @@ class _SegmentedState<T> extends State<PolariscopeSegmented<T>> {
       builder: (context, constraints) {
         final w = widget.expanded && constraints.hasBoundedWidth
             ? constraints.maxWidth
-            : math.min(segment * n, constraints.maxWidth);
+            : constraints.constrainWidth(segment * n);
         final sw = w / n;
         const h = 40.0;
         Rect at(int i) {

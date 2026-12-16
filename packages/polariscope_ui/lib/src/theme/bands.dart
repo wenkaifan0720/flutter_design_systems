@@ -1,3 +1,5 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/foundation.dart';
 
 /// The bands of colour Polariscope's plastic holds at rest: the stress left
@@ -96,11 +98,11 @@ class PolariscopeBands with Diagnosticable {
     PolariscopeBands b,
     double t,
   ) => PolariscopeBands(
-    strength: a.strength + (b.strength - a.strength) * t,
-    cover: a.cover + (b.cover - a.cover) * t,
-    width: a.width + (b.width - a.width) * t,
-    colors: a.colors + (b.colors - a.colors) * t,
-    shift: a.shift + (b.shift - a.shift) * t,
+    strength: lerpDouble(a.strength, b.strength, t)!,
+    cover: lerpDouble(a.cover, b.cover, t)!,
+    width: lerpDouble(a.width, b.width, t)!,
+    colors: lerpDouble(a.colors, b.colors, t)!,
+    shift: lerpDouble(a.shift, b.shift, t)!,
   );
 
   @override

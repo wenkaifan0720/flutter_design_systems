@@ -245,11 +245,6 @@ bool _fits((double, double, double) c) {
 /// the page's scroll and as a window opens, and the bands shift with it, as a
 /// film's do. Eased to rest, then no frames; still under Reduce Motion.
 class RestingView extends ChangeNotifier {
-  RestingView._();
-
-  /// The one view of the screen.
-  static final RestingView instance = RestingView._();
-
   /// The tilt, about -1 to 1 each way.
   Offset get tilt => _tilt;
   Offset _tilt = Offset.zero;
@@ -267,7 +262,7 @@ class RestingView extends ChangeNotifier {
 
   Offset _pointer = Offset.zero;
   Offset _nudge = Offset.zero;
-  bool _running = false;
+  int? _frame;
   Duration? _last;
 
   /// The pointer is at [at].
@@ -296,10 +291,9 @@ class RestingView extends ChangeNotifier {
 
   void _aim() {
     _want = _pointer * 0.6 + _nudge;
-    if (_running) return;
-    _running = true;
+    if (_frame != null) return;
     _last = null;
-    SchedulerBinding.instance.scheduleFrameCallback(_tick);
+    _frame = SchedulerBinding.instance.scheduleFrameCallback(_tick);
   }
 
   void _tick(Duration now) {
@@ -309,12 +303,20 @@ class RestingView extends ChangeNotifier {
     final d = _want - _tilt;
     if (d.distance < 0.004 || still) {
       _tilt = still ? Offset.zero : _want;
-      _running = false;
+      _frame = null;
     } else {
       _tilt += d * (1 - math.exp(-dt.clamp(0.0, 0.1) / 0.16));
-      SchedulerBinding.instance.scheduleFrameCallback(_tick);
+      _frame = SchedulerBinding.instance.scheduleFrameCallback(_tick);
     }
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    if (_frame case final id?) {
+      SchedulerBinding.instance.cancelFrameCallbackWithId(id);
+    }
+    super.dispose();
   }
 
   /// Back to the middle (Reduce Motion).
@@ -329,15 +331,20 @@ class RestingView extends ChangeNotifier {
 class RestingWindows extends NavigatorObserver {
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (previousRoute != null) RestingView.instance.nudge();
+    if (previousRoute != null) _nudge();
   }
 
   @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      RestingView.instance.nudge();
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _nudge();
+
+  void _nudge() {
+    final context = navigator?.context;
+    if (context != null) RestingScope.maybeOf(context)?.nudge();
+  }
 }
 
-/// Feeds [RestingView] what happens over [child].
+/// Holds the [RestingView] of the plastic in [child], and feeds it what
+/// happens there.
 class RestingScope extends StatefulWidget {
   /// Watches [child].
   const RestingScope({super.key, required this.child});
@@ -345,15 +352,38 @@ class RestingScope extends StatefulWidget {
   /// The app.
   final Widget child;
 
+  /// The view the plastic at [context] is seen from, or null outside an app
+  /// (it is then seen from straight ahead). It is the same one for as long as
+  /// the scope lives, so nothing is rebuilt for it.
+  static RestingView? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_InheritedView>()?.view;
+
   @override
   State<RestingScope> createState() => _RestingScopeState();
 }
 
+class _InheritedView extends InheritedWidget {
+  const _InheritedView({required this.view, required super.child});
+
+  final RestingView view;
+
+  @override
+  bool updateShouldNotify(_InheritedView old) => old.view != view;
+}
+
 class _RestingScopeState extends State<RestingScope> {
+  final RestingView _view = RestingView();
+
+  @override
+  void dispose() {
+    _view.dispose();
+    super.dispose();
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final v = RestingView.instance;
+    final v = _view;
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final window = View.maybeOf(context);
     MediaQuery.maybeSizeOf(context);
@@ -362,23 +392,25 @@ class _RestingScopeState extends State<RestingScope> {
         : window.physicalSize / window.devicePixelRatio;
     if (still != v.still) {
       v.still = still;
-      WidgetsBinding.instance.addPostFrameCallback((_) => v.reset());
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) v.reset();
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) => Listener(
     behavior: HitTestBehavior.translucent,
-    onPointerHover: (e) => RestingView.instance.pointerAt(e.position),
-    onPointerMove: (e) => RestingView.instance.pointerAt(e.position),
+    onPointerHover: (e) => _view.pointerAt(e.position),
+    onPointerMove: (e) => _view.pointerAt(e.position),
     child: NotificationListener<ScrollUpdateNotification>(
       onNotification: (n) {
         if (n.metrics.axis == Axis.vertical) {
-          RestingView.instance.scrolledBy(n.scrollDelta ?? 0);
+          _view.scrolledBy(n.scrollDelta ?? 0);
         }
         return false;
       },
-      child: widget.child,
+      child: _InheritedView(view: _view, child: widget.child),
     ),
   );
 }

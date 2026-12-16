@@ -1,0 +1,211 @@
+import 'dart:math' as math;
+import 'dart:ui' show PointerDeviceKind;
+
+import 'package:flutter/scheduler.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:polariscope_ui/polariscope_ui.dart';
+import 'package:polariscope_ui/src/material/resting.dart';
+import 'package:polariscope_ui/src/material/selection.dart';
+import 'package:polariscope_ui/src/material/surface.dart';
+
+double _contrast(Color a, Color b) {
+  final x = a.computeLuminance();
+  final y = b.computeLuminance();
+  return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
+}
+
+RenderPolariscopeSurface _surface(WidgetTester tester, Finder of) => tester
+    .renderObjectList<RenderPolariscopeSurface>(
+      find.descendant(of: of, matching: find.byType(PolariscopeSurface)),
+    )
+    .first;
+
+/// The strength, and the number the piece was cast with.
+double _strength(RenderPolariscopeSurface s) => s.debugUniforms[96];
+double _number(RenderPolariscopeSurface s) => s.debugUniforms[105];
+
+Widget _app(Widget child, {PolariscopeEffects? effects, bool still = false}) =>
+    Builder(
+      builder: (context) => MediaQuery(
+        data: MediaQueryData.fromView(View.of(context))
+            .copyWith(disableAnimations: still),
+        child: PolariscopeApp(
+          theme: PolariscopeThemeData.day(
+            effects: effects ?? PolariscopeEffects.standard,
+          ),
+          home: child,
+        ),
+      ),
+    );
+
+void main() {
+  test('the presets set the bands, and plain has none', () {
+    expect(PolariscopeEffects.vivid.bands, PolariscopeBands.rich);
+    expect(PolariscopeEffects.standard.bands, const PolariscopeBands());
+    expect(PolariscopeEffects.quiet.bands, PolariscopeBands.calm);
+    expect(PolariscopeEffects.plain.bands.strength, 0);
+  });
+
+  test('settings lerp, copy and compare', () {
+    const a = PolariscopeBands();
+    final b = a.copyWith(strength: 0.1, cover: 0.2, width: 2, colors: 2);
+    expect(b.shift, a.shift);
+    expect(b == a, isFalse);
+    expect(a.copyWith(), a);
+    expect(PolariscopeBands.lerp(a, b, 0), a);
+    expect(PolariscopeBands.lerp(a, b, 1), b);
+    expect(PolariscopeBands.lerp(a, b, 0.5).width, closeTo(1.5, 1e-9));
+  });
+
+  test('the palettes\' own inks stand on the bands at full strength', () {
+    for (final c in const [
+      PolariscopeColors.day(),
+      PolariscopeColors.night(),
+    ]) {
+      expect(bandCapOf(c), closeTo(1, 0.06));
+      for (final ink in [c.ink, c.inkSoft, c.info, c.success, c.warning]) {
+        for (final ground in [c.stage, c.plate, c.raised]) {
+          expect(_contrast(ink, ground), greaterThanOrEqualTo(4.5));
+        }
+      }
+    }
+  });
+
+  test('a fainter reading ink takes strength from the bands', () {
+    const c = PolariscopeColors.day();
+    final faint = c.copyWith(inkSoft: const Color(0xFF6B7480));
+    expect(bandCapOf(faint), lessThan(0.5));
+    expect(bandCapOf(faint), greaterThanOrEqualTo(0));
+  });
+
+  testWidgets('a card takes settings of its own, over the theme\'s', (
+    tester,
+  ) async {
+    const hero = Key('hero');
+    const calm = Key('calm');
+    const own = Key('own');
+    await tester.pumpWidget(
+      _app(
+        const Column(
+          children: [
+            PolariscopeCard(
+              key: hero,
+              bands: PolariscopeBands.rich,
+              child: SizedBox(width: 300, height: 120),
+            ),
+            PolariscopeCard(
+              key: calm,
+              bands: PolariscopeBands.none,
+              child: SizedBox(width: 300, height: 120),
+            ),
+            PolariscopeCard(key: own, child: SizedBox(width: 300, height: 120)),
+          ],
+        ),
+      ),
+    );
+    final h = _surface(tester, find.byKey(hero));
+    final o = _surface(tester, find.byKey(own));
+    expect(_strength(h), greaterThan(_strength(o)));
+    expect(_strength(o), closeTo(0.7, 1e-6));
+    expect(_strength(_surface(tester, find.byKey(calm))), 0);
+    // Two cards of one size are not alike.
+    expect(_number(h), isNot(_number(o)));
+  });
+
+  testWidgets('a piece keeps its flow as the page scrolls and is built again', (
+    tester,
+  ) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    Widget page(String word) => _app(
+      ListView(
+        controller: scroll,
+        children: [
+          const SizedBox(height: 200),
+          PolariscopeCard(child: SizedBox(height: 160, child: Text(word))),
+          const SizedBox(height: 2000),
+        ],
+      ),
+    );
+    await tester.pumpWidget(page('one'));
+    final card = find.byType(PolariscopeCard);
+    final was = _number(_surface(tester, card));
+    scroll.jumpTo(60);
+    await tester.pump();
+    expect(_number(_surface(tester, card)), was);
+    await tester.pumpWidget(page('two'));
+    await tester.pump();
+    expect(_number(_surface(tester, card)), was);
+  });
+
+  for (final still in [false, true]) {
+    testWidgets(
+      'the bands ${still ? 'never move under Reduce Motion' : 'follow the pointer and come to rest'}',
+      (tester) async {
+        await tester.pumpWidget(
+          _app(
+            const Align(
+              alignment: Alignment.topLeft,
+              child: PolariscopeCard(child: SizedBox(width: 300, height: 160)),
+            ),
+            still: still,
+          ),
+        );
+        await tester.pumpAndSettle();
+        final s = _surface(tester, find.byType(PolariscopeCard));
+        final was = s.debugUniforms[98];
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        addTearDown(mouse.removePointer);
+        await mouse.addPointer(location: const Offset(790, 590));
+        await mouse.moveTo(const Offset(700, 590));
+        await tester.pump();
+        await tester.pumpAndSettle();
+        expect(s.debugUniforms[98] == was, still);
+        expect(SchedulerBinding.instance.hasScheduledFrame, isFalse);
+      },
+    );
+  }
+
+  testWidgets('an app that goes while its bands move leaves nothing behind', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(const PolariscopeCard(child: SizedBox(width: 300, height: 160))),
+    );
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: const Offset(10, 10));
+    await mouse.moveTo(const Offset(700, 500));
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a segmented control stretched by its parent keeps its ink under '
+      'its label', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        Center(
+          child: SizedBox(
+            width: 480,
+            child: PolariscopeSegmented<int>(
+              options: const [
+                PolariscopeToggleOption(value: 1, label: 'Day'),
+                PolariscopeToggleOption(value: 2, label: 'Week'),
+              ],
+              value: 2,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final ink = tester.getRect(find.byType(SelectionPrint));
+    expect(
+      (ink.center - tester.getCenter(find.text('Week'))).distance,
+      lessThan(2),
+    );
+  });
+}

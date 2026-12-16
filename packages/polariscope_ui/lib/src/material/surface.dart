@@ -433,6 +433,7 @@ class PolariscopeSurface extends SingleChildRenderObjectWidget {
         mould: mould,
         optics: optics,
         stress: stress,
+        view: RestingScope.maybeOf(context),
         textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
       );
 
@@ -445,6 +446,7 @@ class PolariscopeSurface extends SingleChildRenderObjectWidget {
       ..mould = mould
       ..optics = optics
       ..stress = stress
+      ..view = RestingScope.maybeOf(context)
       ..textDirection = Directionality.maybeOf(context) ?? TextDirection.ltr;
   }
 }
@@ -456,6 +458,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     required this._mould,
     required this._optics,
     this._stress,
+    this._view,
     required this._textDirection,
   });
 
@@ -504,6 +507,17 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     _stress = value;
     if (attached) _stress?.addListener(_changed);
     _changed();
+  }
+
+  /// Where the plastic is seen from, or null for straight ahead.
+  RestingView? get view => _view;
+  RestingView? _view;
+  set view(RestingView? value) {
+    if (value == _view) return;
+    if (attached) _view?.removeListener(_onView);
+    _view = value;
+    if (attached) _view?.addListener(_onView);
+    _onView();
   }
 
   /// The reading direction (an error notch sits on the starting edge).
@@ -667,22 +681,23 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     final strength =
         math.min(bands.strength, cap) * piece.calm * long * tiny * _presence;
     if (strength <= 0) return;
-    final view = RestingView.instance;
+    final view = _view;
     final o = piece == this
         ? Offset.zero
         : MatrixUtils.transformPoint(getTransformTo(piece), Offset.zero);
     final at = localToGlobal(Offset.zero);
-    final screen = view.screen.isEmpty ? const Size(1, 1) : view.screen;
+    final screen = view?.screen ?? Size.zero;
     // Each piece is seen from where it lies: the eye is over the middle.
     final c = at - o + s.center(Offset.zero);
-    final lean = view.still
+    final lean = view == null || view.still || screen.isEmpty
         ? Offset.zero
         : Offset(c.dx / screen.width - 0.5, c.dy / screen.height - 0.5);
+    final tilt = view?.tilt ?? Offset.zero;
     // uFilm
     u[96] = strength;
     u[97] = at.dx - o.dx;
-    u[98] = (view.tilt.dx + lean.dx * 0.8) * bands.shift;
-    u[99] = (view.tilt.dy + lean.dy * 0.8) * bands.shift;
+    u[98] = (tilt.dx + lean.dx * 0.8) * bands.shift;
+    u[99] = (tilt.dy + lean.dy * 0.8) * bands.shift;
     // uFilmBox
     u[100] = s.width;
     u[101] = s.height;
@@ -691,7 +706,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     // uFilmR. One sun shines on all of the page.
     u[104] = piece._mould.shape == MouldShape.part ? piece.drawnRadius : 0;
     u[105] = piece._cast;
-    u[106] = at.dy - o.dy - view.slide * bands.shift;
+    u[106] = at.dy - o.dy - (view?.slide ?? 0) * bands.shift;
     u[107] = math.min(bands.cover, 1);
     // uPrintR
     u[92] = bands.width;
@@ -767,7 +782,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     super.attach(owner);
     _stress?.addListener(_changed);
     PolariscopeMaterial.ready.addListener(_onReady);
-    RestingView.instance.addListener(_onView);
+    _view?.addListener(_onView);
     _findHost();
   }
 
@@ -775,7 +790,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
   void detach() {
     _stress?.removeListener(_changed);
     PolariscopeMaterial.ready.removeListener(_onReady);
-    RestingView.instance.removeListener(_onView);
+    _view?.removeListener(_onView);
     _leaveHost();
     super.detach();
   }

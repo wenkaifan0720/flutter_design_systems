@@ -76,7 +76,9 @@ class Relief extends InheritedWidget {
   // Below it a ground is dark: its halo is the night's.
   static const double _dark = 0.2;
 
-  static final ValueListenable<double> _none = ValueNotifier<double>(0);
+  static const ValueListenable<double> _none = AlwaysStoppedAnimation<double>(
+    0,
+  );
 
   @override
   bool updateShouldNotify(Relief oldWidget) =>

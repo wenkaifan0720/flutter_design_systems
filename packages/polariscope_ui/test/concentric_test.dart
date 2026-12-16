@@ -222,7 +222,7 @@ void main() {
     }
   }
 
-  testWidgets('a lit menu row follows its plate', (tester) async {
+  testWidgets('a lit menu row bends its plate\'s own bands', (tester) async {
     tester.view
       ..physicalSize = const Size(800, 800)
       ..devicePixelRatio = 1;
@@ -248,17 +248,23 @@ void main() {
     await mouse.moveTo(tester.getCenter(find.text('Archive')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    // The hovered row is a piece of plastic of its own, nested in the
-    // menu's plate, its cue showing.
-    final lit = tester
+    // The hovered row draws no plastic of its own, so no second shape stands
+    // in the plate's corner: the plate carries its load.
+    final rows = tester
         .renderObjectList<RenderPolariscopeSurface>(
           find.descendant(
             of: find.byType(MouldedItem),
             matching: find.byType(PolariscopeSurface),
           ),
         )
-        .where((s) => s.drawn && _holder(s) != null);
-    expect(lit, hasLength(1));
-    expect(_check(tester, 'menu'), greaterThanOrEqualTo(1));
+        .where((s) => s.mould.clear && _holder(s) != null)
+        .toList();
+    expect(rows, hasLength(2));
+    expect(rows.where((s) => s.drawn), isEmpty);
+    final plate = _holder(rows.last)!;
+    final at = plate.globalToLocal(tester.getCenter(find.text('Archive')));
+    expect(plate.carried, hasLength(1));
+    expect((plate.carried.single.position - at).distance, lessThan(2));
+    _check(tester, 'menu');
   });
 }

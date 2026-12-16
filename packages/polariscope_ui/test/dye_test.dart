@@ -155,8 +155,8 @@ void main() {
   group('the dye goes on the states that carry meaning', () {
     for (final day in [false, true]) {
       final field = day ? 'day' : 'night';
-      testWidgets('a switch on and a chosen radio are moulded of the dyed '
-          'resin, by $field', (tester) async {
+      testWidgets('a switch on is filled with the dye, and a chosen radio is '
+          'moulded of the dyed resin, by $field', (tester) async {
         await tester.pumpWidget(
           _dyed(
             Column(
@@ -182,7 +182,11 @@ void main() {
         );
         await tester.pump(const Duration(milliseconds: 400));
         final switches = find.byType(PolariscopeSwitch);
-        expect(_dyeOf(_in(tester, switches.first).single), greaterThan(0));
+        final key = PolariscopeTheme.of(tester.element(switches.first))
+            .colors
+            .key;
+        expect(_in(tester, switches.first).single.mould.print?.color, key);
+        expect(_in(tester, switches.last).single.mould.print, isNull);
         expect(_dyeOf(_in(tester, switches.last).single), 0);
         final radios = find.byType(PolariscopeRadio<int>);
         expect(_dyeOf(_in(tester, radios.first).single), greaterThan(0));
