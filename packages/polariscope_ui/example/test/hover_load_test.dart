@@ -76,7 +76,7 @@ void main() {
     'parts': (PartsSheet(), 42),
     'forms': (FormsSheet(), 51),
     'pickers': (PickersSheet(), 81),
-    'lists': (ListsSheet(), 31),
+    'lists': (ListsSheet(), 32),
     'navigation': (NavigationSheet(), 29),
     'feedback': (FeedbackSheet(), 5),
   };
