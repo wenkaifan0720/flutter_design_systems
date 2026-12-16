@@ -281,8 +281,9 @@ class PolariscopeStress extends ChangeNotifier {
   }
 
   void _tick(Duration elapsed) {
+    // The first tick counts one frame, as slow as the app's animations run.
     final dt = _last == Duration.zero
-        ? 16.0
+        ? 16.0 / timeDilation
         : math.min(64.0, (elapsed - _last).inMicroseconds / 1000);
     _last = elapsed;
     var moving = false;
