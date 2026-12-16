@@ -32,11 +32,13 @@ class PolariscopeBands with Diagnosticable {
     this.width = 1,
     this.colors = 1,
     this.shift = 1,
+    this.drift = 0,
   }) : assert(strength >= 0),
        assert(cover >= 0),
        assert(width >= 0),
        assert(colors >= 0),
-       assert(shift >= 0);
+       assert(shift >= 0),
+       assert(drift >= 0);
 
   /// Clear plastic: no colour until it is touched.
   static const PolariscopeBands none = PolariscopeBands(strength: 0);
@@ -77,6 +79,16 @@ class PolariscopeBands with Diagnosticable {
   /// never move.
   final double shift;
 
+  /// How fast the bands wander by themselves, like oil on water: 0 is still,
+  /// 1 takes about half a minute from one side to the other, each piece at
+  /// its own pace.
+  ///
+  /// What is read closely stays still: charts, tables, fields and long lists.
+  /// So does everything under Reduce Motion. The bands are redrawn about
+  /// twenty times a second, and only while they can be seen; between two
+  /// steps no frame is scheduled, so a widget test's `pumpAndSettle` settles.
+  final double drift;
+
   /// A copy with the given settings replaced.
   PolariscopeBands copyWith({
     double? strength,
@@ -84,12 +96,14 @@ class PolariscopeBands with Diagnosticable {
     double? width,
     double? colors,
     double? shift,
+    double? drift,
   }) => PolariscopeBands(
     strength: strength ?? this.strength,
     cover: cover ?? this.cover,
     width: width ?? this.width,
     colors: colors ?? this.colors,
     shift: shift ?? this.shift,
+    drift: drift ?? this.drift,
   );
 
   /// Interpolates every setting.
@@ -103,6 +117,7 @@ class PolariscopeBands with Diagnosticable {
     width: lerpDouble(a.width, b.width, t)!,
     colors: lerpDouble(a.colors, b.colors, t)!,
     shift: lerpDouble(a.shift, b.shift, t)!,
+    drift: lerpDouble(a.drift, b.drift, t)!,
   );
 
   @override
@@ -112,10 +127,11 @@ class PolariscopeBands with Diagnosticable {
       other.cover == cover &&
       other.width == width &&
       other.colors == colors &&
-      other.shift == shift;
+      other.shift == shift &&
+      other.drift == drift;
 
   @override
-  int get hashCode => Object.hash(strength, cover, width, colors, shift);
+  int get hashCode => Object.hash(strength, cover, width, colors, shift, drift);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -125,6 +141,7 @@ class PolariscopeBands with Diagnosticable {
       ..add(DoubleProperty('cover', cover))
       ..add(DoubleProperty('width', width))
       ..add(DoubleProperty('colors', colors))
-      ..add(DoubleProperty('shift', shift));
+      ..add(DoubleProperty('shift', shift))
+      ..add(DoubleProperty('drift', drift));
   }
 }

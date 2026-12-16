@@ -1,5 +1,7 @@
 import 'package:flutter/scheduler.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
+// ignore: implementation_imports
+import 'package:polariscope_ui/src/material/resting.dart' show RestingView;
 import 'package:polariscope_ui_example/sheets/charts.dart';
 import 'package:polariscope_ui_example/sheets/forms.dart';
 import 'package:polariscope_ui_example/sheets/lists.dart';
@@ -65,19 +67,24 @@ class _StudyState extends State<Study> {
       for (final s in (v ?? '').split(',')) double.tryParse(s) ?? -1.0,
     ];
     final own = _presets[preset]!.bands;
-    if (n.length != 5 || n.any((x) => x < 0)) return own;
+    final drift = double.tryParse(widget.q['drift'] ?? '') ?? 0.0;
+    if (n.length != 5 || n.any((x) => x < 0)) return own.copyWith(drift: drift);
     return PolariscopeBands(
       strength: n[0],
       cover: n[1],
       width: n[2],
       colors: n[3],
       shift: n[4],
+      drift: drift,
     );
   }
 
   @override
   void initState() {
     super.initState();
+    // ?step=<ms>: how long drifting bands stand between two steps, to compare.
+    final step = int.tryParse(widget.q['step'] ?? '');
+    if (step != null) RestingView.driftStep = Duration(milliseconds: step);
     site.studyTheme = (own) => own.copyWith(
       effects: _presets[preset]!.copyWith(bands: bands),
       dye: _dyes[dye],
@@ -215,7 +222,7 @@ class _StudyState extends State<Study> {
           (v) {
             setState(() {
               preset = v;
-              bands = _presets[v]!.bands;
+              bands = _presets[v]!.bands.copyWith(drift: bands.drift);
             });
           },
         ),
@@ -275,6 +282,7 @@ class _StudyState extends State<Study> {
               '      width: ${n(bands.width)},\n'
               '      colors: ${n(bands.colors)},\n'
               '      shift: ${n(bands.shift)},\n'
+              '      drift: ${n(bands.drift)},\n'
               '    ),\n'
               '  )';
     return 'PolariscopeThemeData.${day ? 'day' : 'night'}(\n'

@@ -438,6 +438,7 @@ class PolariscopeSurface extends SingleChildRenderObjectWidget {
         optics: optics,
         stress: stress,
         view: RestingScope.maybeOf(context),
+        ticking: TickerMode.valuesOf(context).enabled,
         textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
       )..link = link;
 
@@ -451,6 +452,7 @@ class PolariscopeSurface extends SingleChildRenderObjectWidget {
       ..optics = optics
       ..stress = stress
       ..view = RestingScope.maybeOf(context)
+      ..ticking = TickerMode.valuesOf(context).enabled
       ..link = link
       ..textDirection = Directionality.maybeOf(context) ?? TextDirection.ltr;
   }
@@ -536,6 +538,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     required this._optics,
     this._stress,
     this._view,
+    this._ticking = true,
     required this._textDirection,
   });
 
@@ -605,6 +608,15 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     _view = value;
     if (attached) _view?.addListener(_onView);
     _onView();
+  }
+
+  /// Whether its bands may drift ([TickerMode]).
+  bool get ticking => _ticking;
+  bool _ticking;
+  set ticking(bool value) {
+    if (value == _ticking) return;
+    _ticking = value;
+    if (value && drawn) markNeedsPaint();
   }
 
   /// The reading direction (an error notch sits on the starting edge).
@@ -755,6 +767,55 @@ class RenderPolariscopeSurface extends RenderProxyBox {
 
   double? _number;
 
+  // Brings the piece's flow to where it has wandered by now, and asks for the
+  // next step while it can be seen.
+  void _drift() {
+    final view = _view;
+    if (view == null || _mould.annealed) return;
+    final bands = _bands;
+    final piece = this.piece;
+    // What is read closely stays still: data, and a long list.
+    final speed =
+        view.still || !_ticking || piece.calm < 1 || bands.strength <= 0
+        ? 0.0
+        : bands.drift * (1 - (piece.size.height - 420) / 160).clamp(0.0, 1.0);
+    piece._wanderTo(view.now, speed);
+    if (speed <= 0) return;
+    final seen = localToGlobal(Offset.zero) & size;
+    if (seen.overlaps(Offset.zero & view.screen)) view.driftOn(this);
+  }
+
+  // How long its flow has wandered, in seconds at Polariscope's own speed. It
+  // adds up from frame to frame, at most a tenth of a second at a time: a
+  // piece that comes back into sight, or whose speed changes, goes on from
+  // where it was.
+  double _wandered = 0;
+  Duration? _drawnAt;
+
+  void _wanderTo(Duration now, double speed) {
+    final last = _drawnAt;
+    _drawnAt = now;
+    if (last == null || speed <= 0) return;
+    final passed = (now - last).inMicroseconds / 1e6;
+    _wandered += speed * passed.clamp(0.0, 0.1);
+  }
+
+  // Where the wander has brought the angles of its flow: each swings by two
+  // slow waves whose lengths never meet again, so no loop shows.
+  void _writeWander(Float32List u, double number) {
+    double part(double v) => v - v.floorToDouble();
+    final pace = 0.8 + 0.45 * part(number * 0.7548777);
+    const rounds = [0.6180340, 0.7320508, 0.2360680, 0.6457513];
+    const seconds = [37.0, 29.0, 41.0, 33.0];
+    for (var i = 0; i < 4; i++) {
+      final from = 2 * math.pi * part(number * rounds[i] + 0.29 * i);
+      final turn = 2 * math.pi * pace * _wandered / seconds[i];
+      double swing(double t) =>
+          math.sin(t + from) + 0.5 * math.sin(1.618034 * t + 2.3 * from);
+      u[44 + i] = 1.5 * (swing(turn) - swing(0));
+    }
+  }
+
   // An item that lies on no part (a day on the page) is there only while it is
   // touched: its plastic comes and goes with the load.
   double get _presence => _mould.clear && _host == null && _mould.loads.isEmpty
@@ -791,6 +852,8 @@ class RenderPolariscopeSurface extends RenderProxyBox {
         ? Offset.zero
         : Offset(c.dx / screen.width - 0.5, c.dy / screen.height - 0.5);
     final tilt = view?.tilt ?? Offset.zero;
+    // uDrift
+    if (piece._wandered > 0) piece._writeWander(u, piece._cast);
     // uFilm
     u[96] = strength;
     u[97] = at.dx - o.dx;
@@ -938,6 +1001,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
   void paint(PaintingContext context, Offset offset) {
     if (drawn) {
       _stress?.beforePaint?.call();
+      _drift();
       final program = PolariscopeMaterial.programOrNull;
       final lut = PolariscopeMaterial.colorTableOrNull;
       if (program != null && lut != null) {
@@ -1132,7 +1196,6 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       final small = (math.min(gw, gh) / 36).clamp(0.6, 1.0);
       u[43] = k > 0 ? math.max(_kNotch, 1.0 / math.max(k, 0.01)) * small : 0;
     }
-    // uTicks: none (44..47)
     // Loads: own (with their edges) first, then carried ones.
     final own = (_lends ? <PolariscopeLoad>[] : _put)
       ..sort((a, b) => b.force.compareTo(a.force));

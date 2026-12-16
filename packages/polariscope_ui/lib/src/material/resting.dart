@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -289,6 +290,44 @@ class RestingView extends ChangeNotifier {
     _aim();
   }
 
+  final Set<RenderObject> _drifting = <RenderObject>{};
+  Timer? _beat;
+  Duration _now = Duration.zero;
+
+  /// How long drifting bands stand between two steps. They move a fraction of
+  /// a pixel in it, so more frames would look the same. The frame that shows
+  /// the step comes a little later, with the screen's next refresh.
+  static Duration driftStep = const Duration(milliseconds: 38);
+
+  /// The time of the frame being drawn, or of the last one.
+  Duration get now {
+    final binding = SchedulerBinding.instance;
+    if (binding.schedulerPhase != SchedulerPhase.idle) {
+      _now = binding.currentFrameTimeStamp;
+    }
+    return _now;
+  }
+
+  /// [piece] has just been painted and its bands drift: it is painted again
+  /// at the next step.
+  ///
+  /// What is not painted asks for no step, so a piece scrolled away, under
+  /// another page or in an app in the background costs no frames. A timer
+  /// paces the steps, not a ticker, so no frame is scheduled between them.
+  void driftOn(RenderObject piece) {
+    _drifting.add(piece);
+    _beat ??= Timer(driftStep, _step);
+  }
+
+  void _step() {
+    _beat = null;
+    final pieces = _drifting.toList();
+    _drifting.clear();
+    for (final piece in pieces) {
+      if (piece.attached) piece.markNeedsPaint();
+    }
+  }
+
   void _aim() {
     _want = _pointer * 0.6 + _nudge;
     if (_frame != null) return;
@@ -313,6 +352,8 @@ class RestingView extends ChangeNotifier {
 
   @override
   void dispose() {
+    _beat?.cancel();
+    _drifting.clear();
     if (_frame case final id?) {
       SchedulerBinding.instance.cancelFrameCallbackWithId(id);
     }

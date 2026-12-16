@@ -11,9 +11,8 @@
 // the light field (day).
 //
 // Stress comes from: the moulding (a skin along every edge, pockets in sharp
-// corners), a slot, moulded grooves, engraved ticks, an error
-// notch, and up to four contact loads. Keyboard focus slides a tint plate
-// over the part.
+// corners), a slot, moulded grooves, an error notch, and up to four contact
+// loads. Keyboard focus slides a tint plate over the part.
 // A load near a free edge follows Flamant and fades by depth, so every fringe
 // closes inside the plastic; a window cut into a plate is a hole its loads
 // fade toward.
@@ -41,7 +40,7 @@ uniform vec4 uSlot;     // a slot: x0, x1, y, half width (0 = none)
 uniform vec4 uGroove;   // up to four moulded grooves across the part: x each (< 0 = none)
 uniform vec4 uGrooveP;  // groove amplitude, inset, skin width; the strongest resting colour a mouse may bring
 uniform vec4 uNotch;    // an error notch on an edge: x, y, size, amplitude (0 = none)
-uniform vec4 uTicks;    // engraved ticks on the top edge: spacing, length, amplitude, major every n
+uniform vec4 uDrift;    // how far the angles of the piece's flow have wandered
 uniform vec4 uLoad0;    // contact loads: x, y, force, core radius (< 0: a pointer's tip, ending at 1.6 cores)
 uniform vec4 uLoad1;
 uniform vec4 uLoad2;
@@ -274,14 +273,16 @@ float castFlow(vec2 q, vec2 at, vec2 hs, float r, float seed, vec2 lean) {
   float e = depthIn(at - b, b, r);
   q += lean * mix(22.0, 7.0, small);
   vec4 h = fract(seed * vec4(0.6180340, 0.7320508, 0.2360680, 0.6457513) + vec4(0.11, 0.37, 0.71, 0.53));
-  vec4 a = 6.2831853 * h;
+  vec4 a = 6.2831853 * h + uDrift;
   // The gate: on one of the four sides, just outside it.
   float way = h.x * 4.0;
   float on = fract(way) * 0.8 + 0.1;
   vec2 gate = way < 1.0 ? vec2(on, 0.0) : way < 2.0 ? vec2(1.0, on) : way < 3.0 ? vec2(1.0 - on, 1.0) : vec2(0.0, 1.0 - on);
   gate = gate * hs + sign(gate - 0.5) * step(0.499, abs(gate - 0.5)) * 0.07 * m;
+  gate += 0.06 * m * uDrift.yx;
   float run = mix(clamp(0.46 * max(hs.x, hs.y), 110.0, 210.0), clamp(2.4 * m, 44.0, 118.0), small) * mix(0.84, 1.26, h.y);
   q += run * 0.17 * vec2(sin(q.y / (0.40 * run) + a.y), sin(q.x / (0.52 * run) + a.z));
+  q += run * 0.06 * uDrift.zw * sin(q.yx / (0.75 * run) + h.xy);
   vec2 v = (q - gate) * vec2(mix(1.2, 0.86, h.z), mix(0.9, 1.22, h.z));
   float u = length(v);
   vec2 nv = v / max(u, 1e-3);
@@ -448,14 +449,6 @@ void main() {
       m *= 1.0 - smoothstep(pad * 0.45, pad * 0.9, e);
     }
     D += skin(n, m);
-    if (uTicks.x > 0.0) {
-      float s = uTicks.x;
-      float k = floor((p.x - uGeo.z) / s + 0.5);
-      float tx = uGeo.z + k * s;
-      float major = (mod(k, uTicks.w) < 0.5) ? 1.7 : 1.0;
-      float dt = length(vec2(p.x - tx, max(p.y - uTicks.y * major, 0.0)));
-      if (tx > uGeo.z * 0.5 && tx < size.x - uGeo.z * 0.5) D += skin(vec2(1.0, 0.0), uTicks.z * major * exp(-dt / 1.6));
-    }
     if (uSlot.w > 0.0) {
       vec2 sa = vec2(uSlot.x, uSlot.z);
       vec2 sc = vec2(uSlot.y, uSlot.z);

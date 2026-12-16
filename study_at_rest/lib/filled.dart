@@ -81,9 +81,8 @@ class _FilledSheetState extends State<FilledSheet> {
                       PolariscopeChip(
                         label: c,
                         selected: chips.contains(c),
-                        onSelected: (v) => setState(
-                          () => v ? chips.add(c) : chips.remove(c),
-                        ),
+                        onSelected: (v) =>
+                            setState(() => v ? chips.add(c) : chips.remove(c)),
                       ),
                   ],
                 ),
@@ -170,11 +169,18 @@ class CardsSheet extends StatelessWidget {
         spacing: 16,
         runSpacing: 16,
         children: [
-          card('Rich', 'bands: PolariscopeBands.rich', PolariscopeBands.rich),
+          card(
+            'Rich',
+            'bands: PolariscopeBands.rich',
+            PolariscopeBands.rich.copyWith(
+              drift: PolariscopeTheme.of(context).effects.bands.drift,
+            ),
+          ),
           card('The theme’s', 'No bands of its own', null),
           card('Calm', 'bands: PolariscopeBands.calm', PolariscopeBands.calm),
           card('None', 'bands: PolariscopeBands.none', PolariscopeBands.none),
-          for (var i = 0; i < 4; i++) card('Piece ${i + 1}', 'No two alike', null),
+          for (var i = 0; i < 4; i++)
+            card('Piece ${i + 1}', 'No two alike', null),
         ],
       ),
     );
@@ -300,7 +306,12 @@ class _TouchSheetState extends State<TouchSheet> {
               40,
               PolariscopeMenu(
                 entries: [
-                  for (final l in const ['Rename', 'Duplicate', 'Move', 'Share'])
+                  for (final l in const [
+                    'Rename',
+                    'Duplicate',
+                    'Move',
+                    'Share',
+                  ])
                     PolariscopeMenuEntry(label: l, onPressed: () {}),
                 ],
                 builder: (context, anchor) => PolariscopeButton(
@@ -346,7 +357,13 @@ class _TouchSheetState extends State<TouchSheet> {
                     PolariscopeChartSeries(
                       label: 'Hours',
                       points: [
-                        for (final (i, v) in const [3.0, 4.5, 2.0, 5.0, 3.5].indexed)
+                        for (final (i, v) in const [
+                          3.0,
+                          4.5,
+                          2.0,
+                          5.0,
+                          3.5,
+                        ].indexed)
                           PolariscopeChartPoint(i.toDouble(), v),
                       ],
                     ),

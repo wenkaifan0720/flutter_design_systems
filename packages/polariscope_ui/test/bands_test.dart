@@ -397,4 +397,192 @@ void main() {
       await tester.pumpAndSettle();
     }
   });
+
+  group('bands that drift', () {
+    const card = Key('card');
+
+    PolariscopeEffects drifting(double speed) => PolariscopeEffects.standard
+        .copyWith(bands: PolariscopeBands(drift: speed));
+
+    List<double> angles(WidgetTester tester, [Key key = card]) =>
+        _surface(tester, find.byKey(key)).debugUniforms.sublist(44, 48);
+
+    double apart(List<double> a, List<double> b) =>
+        [for (var i = 0; i < 4; i++) (a[i] - b[i]).abs()].reduce(math.max);
+
+    // Whether a frame is asked for as time passes with nobody touching it.
+    Future<bool> asksForFrames(WidgetTester tester) async {
+      for (var i = 0; i < 4; i++) {
+        await tester.binding.delayed(const Duration(milliseconds: 50));
+        if (tester.binding.hasScheduledFrame) return true;
+      }
+      return false;
+    }
+
+    Widget one({double speed = 1, bool still = false}) => _app(
+      const Center(
+        child: PolariscopeCard(
+          key: card,
+          child: SizedBox(width: 300, height: 120),
+        ),
+      ),
+      effects: drifting(speed),
+      still: still,
+    );
+
+    testWidgets('wander slowly, and a test still settles', (tester) async {
+      await tester.pumpWidget(one());
+      await tester.pumpAndSettle();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      var last = angles(tester);
+      final first = last;
+      var far = 0.0;
+      for (var i = 0; i < 400; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        final now = angles(tester);
+        expect(apart(last, now), lessThan(0.04));
+        far = math.max(far, apart(first, now));
+        last = now;
+      }
+      expect(far, greaterThan(1));
+    });
+
+    testWidgets('never jump as their speed changes', (tester) async {
+      await tester.pumpWidget(one());
+      for (var i = 0; i < 60; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      var last = angles(tester);
+      for (final speed in [0.0, 2.0, 0.0, 0.5]) {
+        await tester.pumpWidget(one(speed: speed));
+        expect(apart(last, angles(tester)), lessThan(0.15));
+        // A long time passes in one step: a tab that was away.
+        await tester.pump(const Duration(seconds: 20));
+        final now = angles(tester);
+        expect(apart(last, now), lessThan(0.3));
+        if (speed == 0) expect(await asksForFrames(tester), isFalse);
+        last = now;
+      }
+    });
+
+    testWidgets('are still at 0, and under Reduce Motion', (tester) async {
+      await tester.pumpWidget(one(speed: 0));
+      await tester.pumpAndSettle();
+      expect(await asksForFrames(tester), isFalse);
+      expect(angles(tester), everyElement(0));
+      await tester.pumpWidget(one(still: true));
+      await tester.pumpAndSettle();
+      expect(await asksForFrames(tester), isFalse);
+      expect(angles(tester), everyElement(0));
+      await tester.pumpWidget(one());
+      expect(await asksForFrames(tester), isTrue);
+    });
+
+    testWidgets('cost no frame where nobody sees them', (tester) async {
+      final navigator = GlobalKey<NavigatorState>();
+      final ticking = ValueNotifier<bool>(true);
+      addTearDown(ticking.dispose);
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      await tester.pumpWidget(
+        PolariscopeApp(
+          navigatorKey: navigator,
+          effects: drifting(1),
+          home: ValueListenableBuilder<bool>(
+            valueListenable: ticking,
+            builder: (context, on, child) =>
+                TickerMode(enabled: on, child: child!),
+            child: SingleChildScrollView(
+              controller: scroll,
+              child: const Column(
+                children: [
+                  PolariscopeCard(child: SizedBox(width: 300, height: 120)),
+                  SizedBox(height: 3000),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(await asksForFrames(tester), isTrue);
+
+      // Scrolled away, and back.
+      scroll.jumpTo(1500);
+      await tester.pumpAndSettle();
+      expect(await asksForFrames(tester), isFalse);
+      scroll.jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(await asksForFrames(tester), isTrue);
+
+      // Tickers off, and on.
+      ticking.value = false;
+      await tester.pumpAndSettle();
+      expect(await asksForFrames(tester), isFalse);
+      ticking.value = true;
+      await tester.pumpAndSettle();
+      expect(await asksForFrames(tester), isTrue);
+
+      // Under another page.
+      navigator.currentState!.push(
+        PageRouteBuilder<void>(
+          pageBuilder: (_, _, _) => const ColoredBox(color: Color(0xFFFFFFFF)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(await asksForFrames(tester), isFalse);
+      navigator.currentState!.pop();
+      await tester.pumpAndSettle();
+      expect(await asksForFrames(tester), isTrue);
+
+      // In the background.
+      await tester.pumpAndSettle();
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      expect(await asksForFrames(tester), isFalse);
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+      expect(await asksForFrames(tester), isTrue);
+    });
+
+    testWidgets('leave what is read closely still', (tester) async {
+      const list = Key('list');
+      await tester.pumpWidget(
+        _app(
+          const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PolariscopeCard(
+                key: card,
+                child: SizedBox(
+                  width: 200,
+                  height: 120,
+                  child: Calm(child: SizedBox()),
+                ),
+              ),
+              PolariscopeCard(
+                key: list,
+                child: SizedBox(width: 200, height: 580),
+              ),
+            ],
+          ),
+          effects: drifting(1),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pumpAndSettle();
+      expect(await asksForFrames(tester), isFalse);
+      expect(angles(tester), everyElement(0));
+      expect(angles(tester, list), everyElement(0));
+    });
+  });
 }

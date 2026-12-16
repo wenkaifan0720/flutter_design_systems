@@ -152,6 +152,13 @@ class _PanelState extends State<Panel> {
               3,
               (v) => widget.onBands(b.copyWith(shift: v)),
             ),
+            _slider(
+              'drift',
+              'How fast they wander by themselves, 0 still',
+              b.drift,
+              3,
+              (v) => widget.onBands(b.copyWith(drift: v)),
+            ),
             const SizedBox(height: 16),
             Align(
               alignment: Alignment.centerLeft,
@@ -191,11 +198,7 @@ class _Track extends CustomPainter {
         Offset(size.width - 2, y),
         p..color = const Color(0xFF4A4F57),
       )
-      ..drawLine(
-        Offset(2, y),
-        Offset(x, y),
-        p..color = const Color(0xFFF2F2EF),
-      )
+      ..drawLine(Offset(2, y), Offset(x, y), p..color = const Color(0xFFF2F2EF))
       ..drawCircle(Offset(x, y), 7, p);
   }
 
