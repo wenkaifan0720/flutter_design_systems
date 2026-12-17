@@ -5,6 +5,7 @@ import '../material/moulding.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import '../material/merge.dart';
 
 /// A slider: a pill of plastic with a slot along it and a knob printed at
 /// the value.
@@ -29,6 +30,7 @@ class PolariscopeSlider extends StatelessWidget {
     this.semanticFormatterCallback,
     this.focusNode,
     this.autofocus = false,
+    this.merge,
   });
 
   /// The value.
@@ -63,6 +65,12 @@ class PolariscopeSlider extends StatelessWidget {
 
   /// Whether it takes focus when it appears.
   final bool autofocus;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) => _Slider(this);
@@ -101,6 +109,8 @@ class _SliderState extends State<_Slider> {
         return ValueListenableBuilder<Set<WidgetState>>(
           valueListenable: _states,
           builder: (context, states, slider) => Moulding(
+            kind: PolariscopeSlider,
+            merge: widget.slider.merge,
             mould: Mould(
               ground: off ? c.annealed : groundOf(context),
               radius: h / 2,

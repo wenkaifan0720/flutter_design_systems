@@ -15,6 +15,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'inputs.dart';
 import 'kit.dart';
+import '../material/merge.dart';
 
 /// A row's ground in a list the keyboard and the pointer move through (a
 /// table's row, a tree's node), or a heading that sorts: a piece of the
@@ -504,6 +505,7 @@ class PolariscopeSplitView extends StatelessWidget {
     this.minFirst = 0,
     this.minSecond = 0,
     this.semanticLabel,
+    this.merge,
   });
 
   /// The first pane: the start one, or the top one.
@@ -532,6 +534,12 @@ class PolariscopeSplitView extends StatelessWidget {
 
   /// What a screen reader calls the divider.
   final String? semanticLabel;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -564,6 +572,8 @@ class PolariscopeSplitView extends StatelessWidget {
               width: across ? 10 : 40,
               height: across ? 40 : 10,
               child: Moulding(
+                kind: PolariscopeSplitView,
+                merge: merge,
                 mould: Mould(ground: groundOf(context), radius: 5),
                 pressed: held,
                 focused: focusedIn(states),
@@ -589,6 +599,7 @@ class PolariscopePageDots extends StatefulWidget {
     required this.page,
     this.onPageChanged,
     this.pageLabel,
+    this.merge,
   });
 
   /// How many pages.
@@ -603,6 +614,12 @@ class PolariscopePageDots extends StatefulWidget {
 
   /// What a screen reader calls a page's dot ('Slide 2 of 5' by default).
   final String Function(int index, int count)? pageLabel;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   State<PolariscopePageDots> createState() => _PageDotsState();
@@ -646,6 +663,8 @@ class _PageDotsState extends State<PolariscopePageDots>
         width: width,
         height: _h,
         child: Moulding(
+          kind: PolariscopePageDots,
+          merge: widget.merge,
           mould: Mould(
             ground: groundOf(context),
             radius: _h / 2,
@@ -737,6 +756,7 @@ class PolariscopeCarousel extends StatelessWidget {
     this.semanticLabel,
     this.showControls = true,
     this.height,
+    this.merge,
   });
 
   /// How many slides.
@@ -776,6 +796,12 @@ class PolariscopeCarousel extends StatelessWidget {
 
   // The plastic round the window.
   static const _bezel = 8.0;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -847,6 +873,8 @@ class PolariscopeCarousel extends StatelessWidget {
     final r = theme.shapes.plate;
     // A swipe loads the frame where the finger is, so pressed stays null.
     return Moulding(
+      kind: PolariscopeCarousel,
+      merge: merge,
       mould: Mould(ground: groundOf(context), radius: r),
       focused: focused,
       child: Padding(
@@ -926,6 +954,7 @@ class PolariscopeReorderableList<T extends Object> extends StatelessWidget {
     this.longPressToDrag = true,
     this.shrinkWrap = true,
     this.controller,
+    this.merge,
   });
 
   /// The rows' items, in order.
@@ -952,6 +981,12 @@ class PolariscopeReorderableList<T extends Object> extends StatelessWidget {
   /// Its scroll position.
   final ScrollController? controller;
 
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
+
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
@@ -972,6 +1007,8 @@ class PolariscopeReorderableList<T extends Object> extends StatelessWidget {
       // The row picked up is a plate lifted off the list, loaded where the
       // finger holds it.
       proxyDecorator: (child, index, animation) => Moulding(
+        kind: PolariscopeReorderableList,
+        merge: merge,
         mould: Mould(
           ground: c.raised,
           radius: theme.shapes.control,
@@ -1009,6 +1046,8 @@ class PolariscopeReorderableList<T extends Object> extends StatelessWidget {
                     (context, states, _) => SizedBox.square(
                       dimension: 36,
                       child: Moulding(
+                        kind: PolariscopeReorderableList,
+                        merge: merge,
                         mould: Mould(
                           ground: groundOf(context),
                           radius: 10,
@@ -1063,6 +1102,7 @@ class PolariscopeSwipeActions extends StatelessWidget {
     this.fullSwipe = true,
     this.controller,
     this.onOpenChanged,
+    this.merge,
   });
 
   /// The row.
@@ -1082,6 +1122,12 @@ class PolariscopeSwipeActions extends StatelessWidget {
 
   /// Called when it opens or closes.
   final ValueChanged<bool>? onOpenChanged;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -1149,6 +1195,8 @@ class PolariscopeSwipeActions extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.all(3),
           child: Moulding(
+            kind: PolariscopeSwipeActions,
+            merge: merge,
             mould: Mould(
               ground: ground,
               radius: 10,

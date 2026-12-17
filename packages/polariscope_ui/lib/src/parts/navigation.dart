@@ -15,6 +15,7 @@ import 'button.dart';
 import 'choices.dart';
 import 'common.dart';
 import 'field.dart';
+import '../material/merge.dart';
 
 /// A page's bar on the stage: a way back at its start, the page's [title]
 /// and its [actions] at its end. It is no part of its own: the page's
@@ -881,6 +882,7 @@ class PolariscopePagination extends StatelessWidget {
     required this.count,
     required this.onChanged,
     this.semanticLabel,
+    this.merge,
   });
 
   /// The current page, from 0.
@@ -894,6 +896,12 @@ class PolariscopePagination extends StatelessWidget {
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -942,6 +950,8 @@ class PolariscopePagination extends StatelessWidget {
           return ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
             child: Moulding(
+              kind: PolariscopePagination,
+              merge: merge,
               mould: Mould(
                 ground: groundOf(context),
                 radius: 12,
@@ -971,6 +981,8 @@ class PolariscopePagination extends StatelessWidget {
           return SizedBox.square(
             dimension: 40,
             child: Moulding(
+              kind: PolariscopePagination,
+              merge: merge,
               mould: Mould(
                 ground: groundOf(context),
                 radius: 20,
@@ -1057,6 +1069,7 @@ class PolariscopeStepProgress extends StatelessWidget {
     super.key,
     required this.steps,
     required this.current,
+    this.merge,
   });
 
   /// The steps' names, in order.
@@ -1064,6 +1077,12 @@ class PolariscopeStepProgress extends StatelessWidget {
 
   /// The step under way, from 0; [steps].length when all are done.
   final int current;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -1073,6 +1092,8 @@ class PolariscopeStepProgress extends StatelessWidget {
     final l = RawWidgetsLocalizations.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     Widget disc(int i) => Moulding(
+      kind: PolariscopeStepProgress,
+      merge: merge,
       mould: Mould(
         ground: groundOf(context),
         radius: 14,

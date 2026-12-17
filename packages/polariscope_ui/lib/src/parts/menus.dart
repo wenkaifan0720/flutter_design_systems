@@ -11,6 +11,7 @@ import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import '../material/merge.dart';
 
 /// One item of a menu: a [PolariscopeMenuBar]'s, a [PolariscopeMenu]'s or a
 /// [PolariscopeContextMenu]'s.
@@ -95,6 +96,7 @@ class PolariscopeMenuBar extends StatelessWidget {
     super.key,
     required this.menus,
     this.semanticLabel,
+    this.merge,
   });
 
   /// The menus, in order.
@@ -102,6 +104,12 @@ class PolariscopeMenuBar extends StatelessWidget {
 
   /// What a screen reader calls the bar.
   final String? semanticLabel;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +119,8 @@ class PolariscopeMenuBar extends StatelessWidget {
       semanticLabel: semanticLabel,
       menus: [for (final m in menus) m._entry()],
       barBuilder: (context, items) => Moulding(
+        kind: PolariscopeMenuBar,
+        merge: merge,
         mould: Mould(ground: c.plate, radius: theme.shapes.control),
         child: Padding(
           padding: const EdgeInsets.all(4),

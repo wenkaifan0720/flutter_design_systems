@@ -9,6 +9,7 @@ import 'relief.dart';
 import 'resting.dart';
 import 'stress.dart';
 import 'surface.dart';
+import 'merge.dart';
 
 export 'stress.dart' show kPolariscopeHover, kPolariscopePress;
 
@@ -72,6 +73,8 @@ class Moulding extends StatefulWidget {
     this.inside,
     this.hovered = false,
     this.hoverAt,
+    this.kind,
+    this.merge,
     this.child,
   });
 
@@ -130,6 +133,14 @@ class Moulding extends StatefulWidget {
 
   /// A touch's core radius; from the part's size when null.
   final double? core;
+
+  /// The kind of part, as the theme's [PolariscopeThemeData.merges]
+  /// names it: the part's widget type.
+  final Object? kind;
+
+  /// Whether the part is cut from the piece it lies in, or is a piece of its
+  /// own; null leaves it to the nearest [PolariscopeMergeScope] and the theme.
+  final PolariscopeMerge? merge;
 
   /// The part's content.
   final Widget? child;
@@ -605,6 +616,8 @@ class _MouldingState extends State<Moulding>
       optics: optics,
       stress: _stress,
       link: apart ? _link : null,
+      kind: widget.kind,
+      merge: widget.merge,
       child: inside,
     );
     if (apart) {

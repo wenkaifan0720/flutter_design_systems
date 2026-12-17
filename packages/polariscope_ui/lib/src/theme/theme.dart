@@ -6,6 +6,7 @@ import '../icons.dart';
 import 'colors.dart';
 import 'dye.dart';
 import 'effects.dart';
+import '../material/merge.dart';
 
 /// The typeface Polariscope sets its words in, Archivo, bundled with the
 /// package.
@@ -183,6 +184,7 @@ class PolariscopeThemeData with Diagnosticable {
     this.effects = PolariscopeEffects.standard,
     this.dye = PolariscopeDye.clear,
     RawGlyphs? glyphs,
+    this.merges = const PolariscopeMerges(),
   }) : colors = colors ?? const PolariscopeColors.night(),
        textTheme =
            textTheme ??
@@ -270,6 +272,24 @@ class PolariscopeThemeData with Diagnosticable {
   /// The glyphs ui_core's parts draw.
   final RawGlyphs glyphs;
 
+  /// Whether a part inside a piece of plastic (a key in a dialog, a field on
+  /// a card, a card on a sheet) is cut from that piece and shows its bands
+  /// running on across its outline ([PolariscopeMerge.merge]), or is a piece
+  /// of its own laid on it ([PolariscopeMerge.separate]), by kind of part:
+  /// the part's widget type, such as `PolariscopeCard`. Every part merges by
+  /// default. A part's own `merge` comes first, then the nearest
+  /// [PolariscopeMergeScope]; a part given bands of its own is always a piece
+  /// of its own, and so is a part with no piece round it.
+  ///
+  /// ```dart
+  /// final theme = PolariscopeThemeData(
+  ///   merges: const PolariscopeMerges(
+  ///     byKind: {PolariscopeCard: PolariscopeMerge.separate},
+  ///   ),
+  /// );
+  /// ```
+  final PolariscopeMerges merges;
+
   /// Night or day.
   Brightness get brightness => colors.brightness;
 
@@ -282,6 +302,7 @@ class PolariscopeThemeData with Diagnosticable {
     PolariscopeEffects? effects,
     PolariscopeDye? dye,
     RawGlyphs? glyphs,
+    PolariscopeMerges? merges,
   }) {
     final palette =
         colors ??
@@ -297,6 +318,7 @@ class PolariscopeThemeData with Diagnosticable {
       effects: effects ?? this.effects,
       dye: dye ?? this.dye,
       glyphs: glyphs ?? this.glyphs,
+      merges: merges ?? this.merges,
     );
   }
 
@@ -308,11 +330,12 @@ class PolariscopeThemeData with Diagnosticable {
       other.shapes == shapes &&
       other.effects == effects &&
       other.dye == dye &&
-      other.glyphs == glyphs;
+      other.glyphs == glyphs &&
+      other.merges == merges;
 
   @override
   int get hashCode =>
-      Object.hash(colors, textTheme, shapes, effects, dye, glyphs);
+      Object.hash(colors, textTheme, shapes, effects, dye, glyphs, merges);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -320,7 +343,14 @@ class PolariscopeThemeData with Diagnosticable {
     properties
       ..add(DiagnosticsProperty<PolariscopeColors>('colors', colors))
       ..add(DiagnosticsProperty<PolariscopeEffects>('effects', effects))
-      ..add(DiagnosticsProperty<PolariscopeDye>('dye', dye));
+      ..add(DiagnosticsProperty<PolariscopeDye>('dye', dye))
+      ..add(
+        DiagnosticsProperty<PolariscopeMerges>(
+          'merges',
+          merges,
+          defaultValue: const PolariscopeMerges(),
+        ),
+      );
   }
 }
 

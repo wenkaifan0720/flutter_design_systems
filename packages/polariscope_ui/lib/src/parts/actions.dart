@@ -7,6 +7,7 @@ import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import '../material/merge.dart';
 
 /// A row (or a column) of keys on a plate: a text editor's formatting, a
 /// canvas's tools. Arrows move between the keys; Tab leaves the toolbar.
@@ -43,6 +44,7 @@ class PolariscopeToolbar extends StatelessWidget {
     this.direction = Axis.horizontal,
     this.overflowBuilder,
     this.framed = true,
+    this.merge,
   });
 
   /// The keys, with [PolariscopeToolbarDivider]s between groups.
@@ -60,6 +62,12 @@ class PolariscopeToolbar extends StatelessWidget {
 
   /// Whether the keys stand on a plate, or straight on the page.
   final bool framed;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +99,8 @@ class PolariscopeToolbar extends StatelessWidget {
       semanticLabel: semanticLabel,
       child: framed
           ? Moulding(
+              kind: PolariscopeToolbar,
+              merge: merge,
               mould: Mould(
                 ground: theme.colors.plate,
                 radius: theme.shapes.control + 4,
@@ -164,6 +174,7 @@ class PolariscopeFloatingActionButton extends StatelessWidget {
     this.label,
     this.focusNode,
     this.autofocus = false,
+    this.merge,
   }) : assert(semanticLabel != null || label != null);
 
   /// Its icon.
@@ -183,6 +194,12 @@ class PolariscopeFloatingActionButton extends StatelessWidget {
 
   /// Whether it takes focus when it first shows.
   final bool autofocus;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) => RawButton(
@@ -223,6 +240,8 @@ class PolariscopeFloatingActionButton extends StatelessWidget {
           width: words == null ? 60 : null,
           height: 60,
           child: Moulding(
+            kind: PolariscopeFloatingActionButton,
+            merge: merge,
             mould: Mould(
               ground: off ? c.annealed : c.raised,
               radius: 30,

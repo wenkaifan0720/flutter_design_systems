@@ -7,10 +7,12 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/bands.dart';
 import '../theme/dye.dart';
+import '../theme/theme.dart';
 import 'lut.dart';
 import 'program.dart';
 import 'resting.dart';
 import 'stress.dart';
+import 'merge.dart';
 
 /// The outline a part is moulded to.
 enum MouldShape {
@@ -401,8 +403,40 @@ Color polariscopeTintedFace(
 /// as an even band, never under it.
 const double kTintPull = 3;
 
-/// Paints a part's material under its child.
-class PolariscopeSurface extends SingleChildRenderObjectWidget {
+/// A piece of Polariscope plastic, as it makes itself known to the parts
+/// inside it: [maybeOf] finds the one a part lies in. Every Polariscope part
+/// is one for what lies in it.
+///
+/// ```dart
+/// Builder(
+///   builder: (context) {
+///     final bands = PolariscopePlastic.maybeOf(context)?.bands;
+///     return Text('Strength ${bands?.strength ?? 0}');
+///   },
+/// )
+/// ```
+///
+/// {@category Theme}
+final class PolariscopePlastic {
+  PolariscopePlastic._();
+
+  RenderPolariscopeSurface? _surface;
+
+  /// The piece of plastic [context] lies in, or null for none.
+  static PolariscopePlastic? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PieceScope>()?.plastic;
+
+  /// The bands the piece shows at rest: its own, or those of the piece it is
+  /// cut from; null while it is not laid out.
+  PolariscopeBands? get bands {
+    final s = _surface;
+    return s == null || !s.attached ? null : s._bands;
+  }
+}
+
+/// Paints a part's material under its child, and makes the part a piece of
+/// plastic for the parts inside it ([PolariscopePlastic]).
+class PolariscopeSurface extends StatefulWidget {
   /// A surface of [mould] seen through [optics], loaded by [stress].
   const PolariscopeSurface({
     super.key,
@@ -410,7 +444,9 @@ class PolariscopeSurface extends SingleChildRenderObjectWidget {
     required this.optics,
     this.stress,
     this.link,
-    super.child,
+    this.kind,
+    this.merge,
+    this.child,
   });
 
   /// The part's moulding.
@@ -425,16 +461,101 @@ class PolariscopeSurface extends SingleChildRenderObjectWidget {
   /// Ties it to words laid out beside it, not in it ([PlasticScope]).
   final PlasticLink? link;
 
+  /// The kind of part, as the theme's [PolariscopeThemeData.merges]
+  /// names it: its widget type.
+  final Object? kind;
+
+  /// Whether the part is cut from the piece it lies in, or is a piece of its
+  /// own; null leaves it to the nearest [PolariscopeMergeScope] and the theme.
+  final PolariscopeMerge? merge;
+
+  /// What lies on the part.
+  final Widget? child;
+
+  @override
+  State<PolariscopeSurface> createState() => _PolariscopeSurfaceState();
+}
+
+class _PolariscopeSurfaceState extends State<PolariscopeSurface> {
+  final PolariscopePlastic _plastic = PolariscopePlastic._();
+
+  @override
+  Widget build(BuildContext context) {
+    final mould = widget.mould;
+    final host = mould.inherit ? PolariscopePlastic.maybeOf(context) : null;
+    // An item with no plastic of its own (a menu's row) is always the piece
+    // it lies in; a part given bands of its own is always its own piece.
+    final merges =
+        host != null &&
+        (mould.clear ||
+            (mould.bands == null &&
+                PolariscopeMerge.resolve(
+                      context,
+                      own: widget.merge,
+                      kind: widget.kind,
+                    ) ==
+                    PolariscopeMerge.merge));
+    final child = widget.child;
+    return _PolariscopeSurfaceBox(
+      mould: mould,
+      optics: widget.optics,
+      stress: widget.stress,
+      link: widget.link,
+      plastic: _plastic,
+      host: host,
+      merges: merges,
+      child: child == null
+          ? null
+          : _PieceScope(plastic: _plastic, child: child),
+    );
+  }
+}
+
+// A piece making itself known to the parts inside it.
+class _PieceScope extends InheritedWidget {
+  const _PieceScope({required this.plastic, required super.child});
+
+  final PolariscopePlastic plastic;
+
+  @override
+  bool updateShouldNotify(_PieceScope oldWidget) =>
+      !identical(plastic, oldWidget.plastic);
+}
+
+class _PolariscopeSurfaceBox extends SingleChildRenderObjectWidget {
+  const _PolariscopeSurfaceBox({
+    required this.mould,
+    required this.optics,
+    required this.stress,
+    required this.link,
+    required this.plastic,
+    required this.host,
+    required this.merges,
+    super.child,
+  });
+
+  final Mould mould;
+  final MouldOptics optics;
+  final PolariscopeStress? stress;
+  final PlasticLink? link;
+  final PolariscopePlastic plastic;
+  final PolariscopePlastic? host;
+  final bool merges;
+
   @override
   RenderPolariscopeSurface createRenderObject(BuildContext context) =>
       RenderPolariscopeSurface(
-        mould: mould,
-        optics: optics,
-        stress: stress,
-        view: RestingScope.maybeOf(context),
-        ticking: TickerMode.valuesOf(context).enabled,
-        textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
-      )..link = link;
+          mould: mould,
+          optics: optics,
+          stress: stress,
+          view: RestingScope.maybeOf(context),
+          ticking: TickerMode.valuesOf(context).enabled,
+          textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
+        )
+        ..link = link
+        ..plastic = plastic
+        ..host = host
+        ..merges = merges;
 
   @override
   void updateRenderObject(
@@ -448,6 +569,9 @@ class PolariscopeSurface extends SingleChildRenderObjectWidget {
       ..view = RestingScope.maybeOf(context)
       ..ticking = TickerMode.valuesOf(context).enabled
       ..link = link
+      ..plastic = plastic
+      ..host = host
+      ..merges = merges
       ..textDirection = Directionality.maybeOf(context) ?? TextDirection.ltr;
   }
 }
@@ -554,12 +678,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
   Mould _mould;
   set mould(Mould value) {
     if (value == _mould) return;
-    final rehost = value.inherit != _mould.inherit;
     _mould = value;
-    if (rehost && attached) {
-      _leaveHost();
-      _findHost();
-    }
     _changed();
   }
 
@@ -580,6 +699,39 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     if (attached) _stress?.removeListener(_changed);
     _stress = value;
     if (attached) _stress?.addListener(_changed);
+    _changed();
+  }
+
+  /// The handle the parts inside it find it by ([PolariscopePlastic.maybeOf]).
+  PolariscopePlastic? get plastic => _plastic;
+  PolariscopePlastic? _plastic;
+  set plastic(PolariscopePlastic? value) {
+    if (identical(value, _plastic)) return;
+    if (identical(_plastic?._surface, this)) _plastic!._surface = null;
+    _plastic = value;
+    value?._surface = this;
+  }
+
+  /// The piece it lies in ([PolariscopePlastic.maybeOf]); null for none.
+  PolariscopePlastic? get host => _hostPlastic;
+  PolariscopePlastic? _hostPlastic;
+  set host(PolariscopePlastic? value) {
+    if (identical(value, _hostPlastic)) return;
+    _hostPlastic = value;
+    if (attached) {
+      _leaveHost();
+      _findHost();
+    }
+    _changed();
+  }
+
+  /// Whether it is cut from the piece it lies in ([host]) and shows that
+  /// piece's bands, or is a piece of its own.
+  bool get merges => _merges;
+  bool _merges = true;
+  set merges(bool value) {
+    if (value == _merges) return;
+    _merges = value;
     _changed();
   }
 
@@ -641,7 +793,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
 
   void _changed() {
     _repaint();
-    if (_lends) {
+    if (_lends || _shares) {
       // The part it lies on shows its load, and passes it to all it holds.
       _host!._changed();
       return;
@@ -664,13 +816,22 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     return _mould.clear && host != null && host.attached && _bands.strength > 0;
   }
 
+  // Whether it shows the bands of the piece it lies in (a key in a dialog):
+  // then a load on it loads that piece's field too, so the bands round it
+  // move across its edge with those on it.
+  bool get _shares =>
+      !_mould.clear && !identical(piece, this) && _bands.strength > 0;
+
   // The loads put on this part: its own, its moulding's, and those of the
-  // items on it, in its coordinates.
-  List<PolariscopeLoad> get _put => [
+  // parts on it that lend or share theirs, in its coordinates; but for those
+  // of [skip], which has its own.
+  List<PolariscopeLoad> get _put => _putBut(null);
+
+  List<PolariscopeLoad> _putBut(RenderPolariscopeSurface? skip) => [
     ...?_stress?.loads,
     ..._mould.loads,
     for (final r in _riders)
-      if (r._lends)
+      if (r._lends || (r._shares && !identical(r, skip)))
         for (final l in r._put)
           PolariscopeLoad(
             MatrixUtils.transformPoint(r.getTransformTo(this), l.position),
@@ -700,16 +861,18 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     if (b.strength > 0 && b.shift > 0 && drawn) markNeedsPaint();
   }
 
-  // The piece whose frozen stress this one shows: an item in a part and a
-  // window cut in a plate show the part's own; a key on a plate is a piece of
-  // its own.
+  // The piece whose frozen stress this one shows. A top-level piece (a card,
+  // a dialog, a sheet, a menu, a bar) is one cast sheet: whatever lies in it
+  // (a key, a field, a chip, a row, a card on a sheet) shows its bands at
+  // that place, through its own dye if it has one ([merges], as the part,
+  // the nearest scope and the theme choose). A part that does not merge, one
+  // given bands of its own, or one with nothing round it, is a piece of its
+  // own.
   /// The piece of plastic this one belongs to.
   RenderPolariscopeSurface get piece {
     final host = _host;
-    if (host == null || !host.attached) return this;
-    return _mould.clear || _mould.shape == MouldShape.window
-        ? host.piece
-        : this;
+    if (host == null || !host.attached || !_merges) return this;
+    return host.piece;
   }
 
   PolariscopeBands get _bands {
@@ -823,16 +986,28 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     final bands = _bands;
     final piece = this.piece;
     final s = piece.size;
+    // A filled part cut from a piece (ink, or a body of dye) shows the piece's
+    // bands where they run, at its own strength, and is covered all over as
+    // its ink is: its own cover says how much of the piece's whole flow it
+    // takes, so it never goes plain in the quiet middle of a dialog or a card.
+    final filled =
+        !identical(piece, this) && (_mould.print != null || _mould.dyed);
+    final mine = filled ? _mould.bands ?? _optics.bands : bands;
     // A box too small for bands would read as a colour it was given; in ink
     // it has one already.
     final tiny = _mould.print != null
         ? 1.0
-        : ((s.shortestSide - 22) / 10).clamp(0.0, 1.0);
+        : (((filled ? size : s).shortestSide - 22) / 10).clamp(0.0, 1.0);
     // A long plate is a list, and lies calmer.
-    final long = 1 - 0.35 * ((s.height - 420) / 160).clamp(0.0, 1.0);
+    final long =
+        1 - 0.35 * (((filled ? size : s).height - 420) / 160).clamp(0.0, 1.0);
     final cap = _optics.bandCap;
     final strength =
-        math.min(bands.strength, cap) * piece.calm * long * tiny * _presence;
+        math.min(mine.strength, cap) *
+        (filled ? calm : piece.calm) *
+        long *
+        tiny *
+        _presence;
     if (strength <= 0) return;
     final view = _view;
     final o = piece == this
@@ -863,6 +1038,8 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     u[105] = piece._cast;
     u[106] = at.dy - o.dy - (view?.slide ?? 0) * bands.shift;
     u[107] = math.min(bands.cover, 1);
+    // uEdge.x: a filled part's own cover, 1 more (0: the piece's).
+    if (filled) u[16] = 1 + math.min(mine.cover, 1);
     // uPrintR
     u[92] = bands.width;
     u[93] = bands.colors;
@@ -905,13 +1082,10 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       concentric(drawnRadius, pull);
 
   void _findHost() {
-    if (!_mould.inherit) return;
-    var node = parent;
-    while (node != null && node is! RenderPolariscopeSurface) {
-      node = node.parent;
-    }
-    _host = node as RenderPolariscopeSurface?;
-    _host?._riders.add(this);
+    final host = _hostPlastic?._surface;
+    if (host == null || identical(host, this)) return;
+    _host = host;
+    host._riders.add(this);
   }
 
   void _leaveHost() {
@@ -961,11 +1135,15 @@ class RenderPolariscopeSurface extends RenderProxyBox {
 
   /// The loads this part carries: its own, its moulding's, and those of the
   /// part it rests on, in its own coordinates.
-  List<PolariscopeLoad> get carried {
-    final own = _lends ? const <PolariscopeLoad>[] : _put;
+  List<PolariscopeLoad> get carried => _carriedBut(null);
+
+  // The same, but for the loads of [skip] that come back from the parts it
+  // rests on: it has them as its own.
+  List<PolariscopeLoad> _carriedBut(RenderPolariscopeSurface? skip) {
+    final own = _lends ? const <PolariscopeLoad>[] : _putBut(skip);
     final host = _host;
     if (host == null || !host.attached) return own;
-    final from = host.carried;
+    final from = host._carriedBut(this);
     if (from.isEmpty) return own;
     final toHost = getTransformTo(host);
     final toMe = Matrix4.tryInvert(toHost);

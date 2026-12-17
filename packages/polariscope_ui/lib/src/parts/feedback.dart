@@ -13,6 +13,7 @@ import '../theme/colors.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import '../material/merge.dart';
 
 /// What a badge, a tag, a banner or a status says about its subject.
 ///
@@ -170,6 +171,7 @@ class PolariscopeTag extends StatelessWidget {
     this.tone = PolariscopeTone.neutral,
     this.icon,
     this.onDeleted,
+    this.merge,
   });
 
   /// Its words.
@@ -184,6 +186,12 @@ class PolariscopeTag extends StatelessWidget {
   /// Shows a remove cross that calls this.
   final VoidCallback? onDeleted;
 
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
+
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
@@ -192,6 +200,8 @@ class PolariscopeTag extends StatelessWidget {
     final delete = onDeleted;
     final mark = icon;
     return Moulding(
+      kind: PolariscopeTag,
+      merge: merge,
       mould: Mould(ground: groundOf(context), radius: 9, residual: 0.8),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 28),
@@ -281,6 +291,7 @@ class PolariscopeBanner extends StatelessWidget {
     this.icon,
     this.actions = const [],
     this.onDismiss,
+    this.merge,
   });
 
   /// What it says.
@@ -301,6 +312,12 @@ class PolariscopeBanner extends StatelessWidget {
   /// Shows a close key that calls this.
   final VoidCallback? onDismiss;
 
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
+
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
@@ -312,6 +329,8 @@ class PolariscopeBanner extends StatelessWidget {
       container: true,
       liveRegion: tone == PolariscopeTone.danger,
       child: Moulding(
+        kind: PolariscopeBanner,
+        merge: merge,
         mould: Mould(
           ground: c.raised,
           radius: theme.shapes.control,
@@ -414,6 +433,7 @@ class PolariscopeStatusView extends StatelessWidget {
     this.tone,
     this.actions = const [],
     this.compact = false,
+    this.merge,
   });
 
   /// What happened, short.
@@ -434,6 +454,12 @@ class PolariscopeStatusView extends StatelessWidget {
   /// Smaller, for a card or a list.
   final bool compact;
 
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
+
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
@@ -453,6 +479,8 @@ class PolariscopeStatusView extends StatelessWidget {
               SizedBox.square(
                 dimension: disc,
                 child: Moulding(
+                  kind: PolariscopeStatusView,
+                  merge: merge,
                   mould: Mould(ground: groundOf(context), radius: disc / 2),
                   child: Center(
                     child: IconTheme.merge(
@@ -521,13 +549,24 @@ class PolariscopeStatusView extends StatelessWidget {
 /// {@category Feedback}
 class PolariscopeSpinner extends StatefulWidget {
   /// A spinner [size] across.
-  const PolariscopeSpinner({super.key, this.size = 28, this.semanticLabel});
+  const PolariscopeSpinner({
+    super.key,
+    this.size = 28,
+    this.semanticLabel,
+    this.merge,
+  });
 
   /// Its diameter.
   final double size;
 
   /// What a screen reader says; the localized "loading" when null.
   final String? semanticLabel;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   State<PolariscopeSpinner> createState() => _SpinnerState();
@@ -581,6 +620,8 @@ class _SpinnerState extends State<PolariscopeSpinner>
               s / 2 + mid * math.sin(a),
             );
             return Moulding(
+              kind: PolariscopeSpinner,
+              merge: widget.merge,
               mould: Mould(
                 ground: groundOf(context),
                 shape: MouldShape.ring,
@@ -607,6 +648,7 @@ class PolariscopeSkeleton extends StatelessWidget {
     this.width,
     this.height = 12,
     this.semanticLabel,
+    this.merge,
   }) : circle = false;
 
   /// A disc [height] across: an avatar's place.
@@ -614,6 +656,7 @@ class PolariscopeSkeleton extends StatelessWidget {
     super.key,
     this.height = 40,
     this.semanticLabel,
+    this.merge,
   }) : width = height,
        circle = true;
 
@@ -629,6 +672,12 @@ class PolariscopeSkeleton extends StatelessWidget {
   /// What a screen reader says; the localized "loading" when null.
   final String? semanticLabel;
 
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
+
   @override
   Widget build(BuildContext context) => Semantics(
     label: semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
@@ -637,6 +686,8 @@ class PolariscopeSkeleton extends StatelessWidget {
       width: width ?? double.infinity,
       height: height,
       child: Moulding(
+        kind: PolariscopeSkeleton,
+        merge: merge,
         mould: Mould(
           ground: groundOf(context),
           radius: circle ? height / 2 : math.min(height / 2, 8),
@@ -678,6 +729,7 @@ class PolariscopeMeter extends StatelessWidget {
     this.optimum,
     this.semanticLabel,
     this.semanticValue,
+    this.merge,
   }) : assert(min < max);
 
   /// The measure.
@@ -704,6 +756,12 @@ class PolariscopeMeter extends StatelessWidget {
   /// What a screen reader says for the value; a percentage when null.
   final String? semanticValue;
 
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
+
   @override
   Widget build(BuildContext context) {
     final c = PolariscopeTheme.of(context).colors;
@@ -726,6 +784,8 @@ class PolariscopeMeter extends StatelessWidget {
           height: 12,
           width: double.infinity,
           child: Moulding(
+            kind: PolariscopeMeter,
+            merge: merge,
             mould: Mould(ground: groundOf(context), radius: 6, residual: 0.8),
             child: CustomPaint(
               painter: _Fill(
@@ -787,6 +847,7 @@ class PolariscopeRefreshIndicator extends StatelessWidget {
     required this.onRefresh,
     required this.child,
     this.refreshLabel,
+    this.merge,
   });
 
   /// Refreshes the list; the spinner shows until it completes.
@@ -797,6 +858,12 @@ class PolariscopeRefreshIndicator extends StatelessWidget {
 
   /// What a screen reader calls the refresh action.
   final String? refreshLabel;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -818,6 +885,8 @@ class PolariscopeRefreshIndicator extends StatelessWidget {
               child: SizedBox.square(
                 dimension: 40,
                 child: Moulding(
+                  kind: PolariscopeRefreshIndicator,
+                  merge: merge,
                   mould: Mould(ground: c.raised, radius: 20, plate: true),
                   child: Center(
                     child: switch (details.mode) {

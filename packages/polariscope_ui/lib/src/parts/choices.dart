@@ -9,6 +9,7 @@ import '../material/selection.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import '../material/merge.dart';
 
 /// One choice of a [PolariscopeSegmented].
 ///
@@ -61,6 +62,7 @@ class PolariscopeSegmented<T> extends StatefulWidget {
     required this.onChanged,
     this.expanded = false,
     this.semanticLabel,
+    this.merge,
   });
 
   /// The choices, in order.
@@ -77,6 +79,12 @@ class PolariscopeSegmented<T> extends StatefulWidget {
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   State<PolariscopeSegmented<T>> createState() => _SegmentedState<T>();
@@ -134,6 +142,8 @@ class _SegmentedState<T> extends State<PolariscopeSegmented<T>> {
             width: w,
             height: h,
             child: Moulding(
+              kind: PolariscopeSegmented,
+              merge: widget.merge,
               mould: Mould(
                 ground: ground,
                 radius: radius,
@@ -280,6 +290,7 @@ class PolariscopeTabBar extends StatefulWidget {
     required this.selectedIndex,
     required this.onChanged,
     this.semanticLabel,
+    this.merge,
   });
 
   /// The tabs.
@@ -293,6 +304,12 @@ class PolariscopeTabBar extends StatefulWidget {
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   State<PolariscopeTabBar> createState() => _TabBarState();
@@ -342,6 +359,8 @@ class _TabBarState extends State<PolariscopeTabBar>
       builder: (context, keyboard) => SizedBox(
         height: 44,
         child: Moulding(
+          kind: PolariscopeTabBar,
+          merge: widget.merge,
           mould: Mould(ground: groundOf(context), radius: radius),
           focused: keyboard,
           child: RawTabBar(
@@ -423,6 +442,7 @@ class PolariscopeNavigationBar extends StatefulWidget {
     required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
+    this.merge,
   });
 
   /// The places.
@@ -433,6 +453,12 @@ class PolariscopeNavigationBar extends StatefulWidget {
 
   /// Called with the place chosen.
   final ValueChanged<int> onDestinationSelected;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   State<PolariscopeNavigationBar> createState() => _NavigationBarState();
@@ -503,6 +529,8 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
             builder: (context, keyboard) => SizedBox(
               height: h,
               child: Moulding(
+                kind: PolariscopeNavigationBar,
+                merge: widget.merge,
                 mould: Mould(ground: c.plate, radius: radius, plate: true),
                 focused: keyboard && _focused != null,
                 focusBox: _focused == null ? null : at(_focused!),
@@ -627,6 +655,7 @@ class PolariscopeChip extends StatelessWidget {
     this.onSelected,
     this.onDeleted,
     this.icon,
+    this.merge,
   });
 
   /// Its words.
@@ -643,6 +672,12 @@ class PolariscopeChip extends StatelessWidget {
 
   /// An icon before the words.
   final Widget? icon;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -706,6 +741,8 @@ class PolariscopeChip extends StatelessWidget {
         return ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 32),
           child: Moulding(
+            kind: PolariscopeChip,
+            merge: merge,
             mould: Mould(
               ground: off ? c.annealed : groundOf(context),
               radius: 16,

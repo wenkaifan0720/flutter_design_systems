@@ -13,6 +13,7 @@ import 'button.dart';
 import 'common.dart';
 import 'field.dart';
 import 'kit.dart';
+import '../material/merge.dart';
 
 /// A field for a figure: typed, or stepped with the minus and plus keys at
 /// its end. The arrow keys step it by [step], Page Up and Page Down by
@@ -52,6 +53,7 @@ class PolariscopeNumberField extends StatelessWidget {
     this.errorText,
     this.semanticLabel,
     this.semanticFormatterCallback,
+    this.merge,
   });
 
   /// The figure; null while the field is empty.
@@ -102,6 +104,12 @@ class PolariscopeNumberField extends StatelessWidget {
   /// How a screen reader says a figure.
   final String Function(double value)? semanticFormatterCallback;
 
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
+
   @override
   Widget build(BuildContext context) {
     final enabled = onChanged != null;
@@ -143,6 +151,8 @@ class PolariscopeNumberField extends StatelessWidget {
         layoutBuilder: (context, field, decrement, increment) => FocusWithin(
           typing: true,
           builder: (context, focused) => FieldWindow(
+            kind: PolariscopeNumberField,
+            merge: merge,
             focused: focused,
             typing: true,
             enabled: enabled,
@@ -194,6 +204,7 @@ class PolariscopeOtpField extends StatelessWidget {
     this.enabled = true,
     this.autofocus = false,
     this.semanticLabel,
+    this.merge,
   });
 
   /// How many characters the code has.
@@ -232,6 +243,12 @@ class PolariscopeOtpField extends StatelessWidget {
   /// What a screen reader calls it; [label] when null.
   final String? semanticLabel;
 
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
+
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
@@ -263,6 +280,8 @@ class PolariscopeOtpField extends StatelessWidget {
             child: FocusWithin(
               typing: true,
               builder: (context, focused) => FieldWindow(
+                kind: PolariscopeOtpField,
+                merge: merge,
                 focused: focused,
                 typing: true,
                 enabled: enabled,
@@ -371,6 +390,7 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.enabled = true,
+    this.merge,
   });
 
   static String _words(Object option) => option.toString();
@@ -416,6 +436,12 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
 
   /// Whether it takes tags.
   final bool enabled;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -465,6 +491,8 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
           layoutBuilder: (context, tags, field) => FocusWithin(
             typing: true,
             builder: (context, focused) => FieldWindow(
+              kind: PolariscopeTagInput,
+              merge: merge,
               focused: focused,
               typing: true,
               enabled: enabled,
@@ -600,6 +628,7 @@ class PolariscopeFileUpload extends StatelessWidget {
     this.message,
     this.helperText,
     this.errorText,
+    this.merge,
   });
 
   /// Opens the picker; null disables the box.
@@ -626,6 +655,12 @@ class PolariscopeFileUpload extends StatelessWidget {
   /// An error under it.
   final String? errorText;
 
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
+
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
@@ -642,6 +677,8 @@ class PolariscopeFileUpload extends StatelessWidget {
         container: true,
         label: label,
         child: FieldWindow(
+          kind: PolariscopeFileUpload,
+          merge: merge,
           focused: false,
           enabled: enabled,
           error: error,
@@ -740,6 +777,7 @@ class PolariscopeRating extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.merge,
   });
 
   /// The rating.
@@ -769,6 +807,12 @@ class PolariscopeRating extends StatelessWidget {
   /// Whether it takes focus when it appears.
   final bool autofocus;
 
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
+
   @override
   Widget build(BuildContext context) {
     final c = PolariscopeTheme.of(context).colors;
@@ -789,6 +833,8 @@ class PolariscopeRating extends StatelessWidget {
           // A rating that can change is a strip of plastic the stars are
           // printed on: it takes the press and the focus.
           return Moulding(
+            kind: PolariscopeRating,
+            merge: merge,
             mould: Mould(
               ground: onChanged == null ? c.annealed : groundOf(context),
               radius: size / 2 + 6,
@@ -909,6 +955,7 @@ class PolariscopeRangeSlider extends StatefulWidget {
     this.startLabel,
     this.endLabel,
     this.semanticFormatterCallback,
+    this.merge,
   });
 
   /// The range.
@@ -943,6 +990,12 @@ class PolariscopeRangeSlider extends StatefulWidget {
 
   /// How a screen reader says a value.
   final String Function(double value)? semanticFormatterCallback;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   State<PolariscopeRangeSlider> createState() => _RangeSliderState();
@@ -1007,6 +1060,8 @@ class _RangeSliderState extends State<PolariscopeRangeSlider>
           onPointerUp: _up,
           onPointerCancel: _up,
           child: Moulding(
+            kind: PolariscopeRangeSlider,
+            merge: widget.merge,
             mould: Mould(
               ground: enabled ? groundOf(context) : c.annealed,
               radius: _h / 2,

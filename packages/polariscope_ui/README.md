@@ -60,6 +60,19 @@ ink has none of its own, and the fringes run over the ink as over clear plastic;
 red under a press. Corners inside corners share their centres: the ink in its part, a selected row in its card, a
 segment in its track. Parts resting on a plate share its stress.
 
+A piece (a card, a dialog, a sheet, a menu, a bar) is one cast sheet: the keys, fields and chips inside it show its
+bands at their place, running on across their outlines, through their own dye if they have one, and a press on one
+bends the piece's bands round it. A part's `merge` makes it a piece of its own (`PolariscopeMerge.separate`), a
+`PolariscopeMergeScope` chooses for everything below it, and the theme chooses for every part of a kind:
+
+```dart
+PolariscopeThemeData.day().copyWith(
+  merges: const PolariscopeMerges(
+    byKind: {PolariscopeCard: PolariscopeMerge.separate},
+  ),
+)
+```
+
 On the web the first frame waits, up to three seconds, until the program is compiled and drawn once, so a first touch
 never stalls on a compile.
 

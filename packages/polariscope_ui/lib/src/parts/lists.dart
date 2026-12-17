@@ -11,6 +11,7 @@ import '../material/selection.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import '../material/merge.dart';
 
 /// A row of a list on a plate: leading, a title over a subtitle, trailing.
 /// With [onTap] it presses, loading the plate where it is touched; the rows
@@ -468,13 +469,24 @@ class PolariscopeDivider extends StatelessWidget {
 /// {@category Feedback}
 class PolariscopeProgressBar extends StatefulWidget {
   /// A bar at [value] from 0 to 1, or busy with none.
-  const PolariscopeProgressBar({super.key, this.value, this.semanticLabel});
+  const PolariscopeProgressBar({
+    super.key,
+    this.value,
+    this.semanticLabel,
+    this.merge,
+  });
 
   /// How much is done, 0 to 1; null while unknown.
   final double? value;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   State<PolariscopeProgressBar> createState() => _ProgressBarState();
@@ -546,6 +558,8 @@ class _ProgressBarState extends State<PolariscopeProgressBar>
               width: w,
               height: h,
               child: Moulding(
+                kind: PolariscopeProgressBar,
+                merge: widget.merge,
                 mould: Mould(
                   ground: groundOf(context),
                   radius: h / 2,

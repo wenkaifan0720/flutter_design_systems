@@ -31,7 +31,7 @@ uniform vec4 uGeo;      // part size (logical px) xy, corner radius, shape: 0 pa
 uniform vec4 uOpt;      // orders at unit stress, field (0 dark, 1 light), device px per logical px, opacity
 uniform vec4 uOrigin;   // the part's top-left in the canvas (logical px) xy, canvas margin, light from: 1 left, -1 right
 uniform vec4 uGround;   // the zero-order colour (rgb, sRGB) and the silhouette strength
-uniform vec4 uEdge;     // y: the moulded skin's width (x, z, w unused)
+uniform vec4 uEdge;     // x: a filled part's own cover, 1 more (0: the piece's); y: the moulded skin's width (z, w unused)
 uniform vec4 uAna;      // focus: the tint plate in (0..1), its share over the face (< 0: round ink, the plate alone),
                         // a ring's inner radius, its retardation (nm)
 uniform vec4 uJig;      // the focused box inside a one-piece part: centre xy, half size zw (z = 0: the whole part)
@@ -300,10 +300,15 @@ float castFlow(vec2 q, vec2 at, vec2 hs, float r, float seed, vec2 lean, float u
   // the same stretch. What is covered stays as it was.
   float folds = max(1.0 / wide - 1.0, 0.0);
   g *= 1.0 - 0.55 * min(folds * 2.0, 1.0) * smoothstep(300.0, 720.0, g) * (0.5 - 0.5 * cos(5.6 * s * folds));
-  g *= 1.0 - smoothstep(0.7, 1.2, past) * (1.0 - smoothstep(0.88, 1.0, cover)) * (1.0 - min(up, 1.0));
+  // A filled part (ink, a body of dye) is covered all over, as ink covers
+  // it: it takes the piece's whole flow, never its quiet middle, and as much
+  // of it as its own cover asks. So it keeps its colour wherever it lies.
+  bool own = uEdge.x > 0.5;
+  if (!own) g *= 1.0 - smoothstep(0.7, 1.2, past) * (1.0 - smoothstep(0.88, 1.0, cover)) * (1.0 - min(up, 1.0));
   g *= 1.0 + 1.3 * up;
   float full = 430.0 + 90.0 * sin(q.x / (0.9 * run) + a.x) * sin(q.y / (0.7 * run) + a.w);
-  g = mix(g, sqrt(g * g + full * full), smoothstep(0.80, 1.0, cover));
+  float filled = own ? clamp(2.0 * (uEdge.x - 1.0), 0.0, 1.0) : smoothstep(0.80, 1.0, cover);
+  g = mix(g, sqrt(g * g + full * full), filled);
   return max(g * uPrintR.y * (1.0 + 0.06 * dot(lean, nv)), 0.0);
 }
 

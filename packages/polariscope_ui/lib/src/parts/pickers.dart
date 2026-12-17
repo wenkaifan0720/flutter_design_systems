@@ -10,6 +10,7 @@ import '../theme/bands.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'kit.dart';
+import '../material/merge.dart';
 
 /// A strip of plastic marked like a ruler that slides under a fixed
 /// pointer: dragged, flung, or stepped with the arrow keys. It reads its
@@ -30,6 +31,7 @@ class PolariscopeRulerPicker extends StatelessWidget {
     this.semanticLabel,
     this.onChangeStart,
     this.onChangeEnd,
+    this.merge,
   });
 
   /// The value under the pointer.
@@ -62,6 +64,12 @@ class PolariscopeRulerPicker extends StatelessWidget {
 
   /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -127,6 +135,8 @@ class PolariscopeRulerPicker extends StatelessWidget {
             SizedBox(
               height: strip,
               child: Moulding(
+                kind: PolariscopeRulerPicker,
+                merge: merge,
                 mould: Mould(
                   ground: enabled ? groundOf(context) : c.annealed,
                   radius: 14,
@@ -267,6 +277,7 @@ class PolariscopeDialPicker extends StatelessWidget {
     this.semanticLabel,
     this.onChangeStart,
     this.onChangeEnd,
+    this.merge,
   });
 
   /// The value the knob points to.
@@ -303,6 +314,12 @@ class PolariscopeDialPicker extends StatelessWidget {
   /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
+
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
@@ -336,6 +353,8 @@ class PolariscopeDialPicker extends StatelessWidget {
         return SizedBox.square(
           dimension: size,
           child: Moulding(
+            kind: PolariscopeDialPicker,
+            merge: merge,
             mould: Mould(
               ground: enabled ? groundOf(context) : c.annealed,
               shape: MouldShape.ring,
@@ -767,6 +786,7 @@ class PolariscopeWheelPicker extends StatelessWidget {
     required this.onChanged,
     this.semanticLabel,
     this.visibleItemCount = 5,
+    this.merge,
   });
 
   /// The drums.
@@ -783,6 +803,12 @@ class PolariscopeWheelPicker extends StatelessWidget {
 
   /// How many items each drum shows.
   final int visibleItemCount;
+
+  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
+  /// sheet), is cut from it and shows its bands, or is a piece of its own;
+  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
+  /// [PolariscopeThemeData.merges].
+  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -822,6 +848,8 @@ class PolariscopeWheelPicker extends StatelessWidget {
         // the whole drum: a mouse or a finger on the drum loads the lens
         // where it is, kept to the lens.
         builder: (context, held) => Moulding(
+          kind: PolariscopeWheelPicker,
+          merge: merge,
           mould: Mould(
             ground: enabled ? groundOf(context) : c.annealed,
             radius: 10,
