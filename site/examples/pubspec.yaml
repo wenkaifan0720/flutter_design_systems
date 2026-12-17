@@ -41,7 +41,7 @@ dependencies:
   terminal_ui: ^5.2.0
   carbon_ui: ^5.2.0
   pixel_art_ui: ^0.1.0
-  polariscope_ui: ^0.1.0
+  polariscope_ui: ^0.2.0
   stint_material:
     path: ../study/material_ui
   stint_cupertino:
