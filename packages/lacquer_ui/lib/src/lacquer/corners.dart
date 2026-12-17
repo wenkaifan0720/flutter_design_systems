@@ -7,6 +7,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'ornaments.dart';
+import 'lists.dart' show LacquerListGroup;
+import 'merge.dart';
 import 'theme.dart';
 
 /// The corners a part whose own step is [step] draws: [corners] (its
@@ -285,9 +287,24 @@ Widget lacquerTarget(RawStyleOf style, Widget child) =>
 /// and `side`); only an outline on the part's own `style` stands apart. A
 /// fill at the frame's edge is clipped inside its border, so its corners run
 /// concentric: the frame's radius less the border, never below 0.
+///
+/// Read it with [maybeOf] or [of]. An app's own container that draws its rows'
+/// outline wraps them in one, and the rows inside draw none of their own, as
+/// in a [LacquerListGroup]:
+///
+/// ```dart
+/// LacquerNest(child: LacquerListTile(title: const Text('Ink'), onTap: () {}))
+/// ```
+///
+/// A part chooses whether to leave its outline to the frame ([LacquerMerge],
+/// [LacquerMergeScope], [LacquerThemeData.merges]).
 class LacquerNest extends InheritedWidget {
   /// [child] inside a frame's outline.
   const LacquerNest({super.key, required super.child});
+
+  /// The frame's outline round [context], or null outside one.
+  static LacquerNest? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<LacquerNest>();
 
   /// Whether [context] stands inside a frame's outline.
   static bool of(BuildContext context) =>

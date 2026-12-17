@@ -2,8 +2,10 @@
 /// a frame steps its own ornament down.
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'merge.dart';
 import 'theme.dart';
 
 /// What a part stands on ([LacquerGroundScope]).
@@ -20,7 +22,9 @@ enum LacquerGround {
 /// border and filet and leaves the corner hardware to the frame, and a card
 /// takes one string for its frame. [LacquerCard], the dialog and the sheet set it; an
 /// app that draws a frame of its own wraps its content in one. With none
-/// above a part, the part is on the page.
+/// above a part, the part is on the page. Read it with [maybeOf] or [of]; a
+/// part chooses whether to step down ([LacquerMerge], [LacquerMergeScope],
+/// [LacquerThemeData.merges]).
 ///
 /// ```dart
 /// LacquerGroundScope(ground: LacquerGround.framed, child: LacquerButton(onPressed: save, child: const Text('Save')))
@@ -35,6 +39,15 @@ class LacquerGroundScope extends InheritedWidget {
 
   /// What the parts below stand on.
   final LacquerGround ground;
+
+  /// The scope round [context], or null with none above: the part is on the
+  /// page.
+  ///
+  /// ```dart
+  /// final framed = LacquerGroundScope.maybeOf(context)?.ground == LacquerGround.framed;
+  /// ```
+  static LacquerGroundScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<LacquerGroundScope>();
 
   /// The ground [context] stands on: [LacquerGround.page] with no scope
   /// above.
@@ -60,4 +73,10 @@ class LacquerGroundScope extends InheritedWidget {
   @override
   bool updateShouldNotify(LacquerGroundScope oldWidget) =>
       oldWidget.ground != ground;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(EnumProperty<LacquerGround>('ground', ground));
+  }
 }

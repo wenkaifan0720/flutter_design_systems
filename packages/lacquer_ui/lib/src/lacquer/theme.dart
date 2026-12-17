@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fonts.dart';
+import 'merge.dart';
 import 'ornaments.dart';
 
 /// How a [LacquerDecoBorder] cuts each corner: Lacquer's corners are cut,
@@ -2014,6 +2015,7 @@ class LacquerThemeData with Diagnosticable {
     this.motion = LacquerMotion.standard,
     this.glyphs = lucide,
     this.extensions = RawThemeExtensions.empty,
+    this.merges = const LacquerMerges(),
   }) : textTheme = textTheme ?? LacquerTextTheme.from(colors),
        density = density ?? RawDensity.adaptivePlatformDensity,
        shapeScheme = shapeScheme ?? defaultShapeScheme;
@@ -2330,6 +2332,17 @@ class LacquerThemeData with Diagnosticable {
   /// An app's own values riding on the theme, read with [extension].
   final RawThemeExtensions extensions;
 
+  /// How each kind of part relates to the frame it stands in
+  /// ([LacquerMerge]): every part steps its ornament and outline down for
+  /// the frame's unless given. A [LacquerMergeScope] stands over it.
+  ///
+  /// ```dart
+  /// LacquerThemeData.light().copyWith(
+  ///   merges: const LacquerMerges(byKind: {LacquerButton: LacquerMerge.separate}),
+  /// )
+  /// ```
+  final LacquerMerges merges;
+
   /// The extension of type [T] given in [extensions], or null:
   /// `LacquerTheme.of(context).extension<Brand>()` finds an app's `Brand`.
   T? extension<T>() => extensions.get<T>();
@@ -2439,6 +2452,7 @@ class LacquerThemeData with Diagnosticable {
     LacquerMotion? motion,
     RawGlyphs? glyphs,
     RawThemeExtensions? extensions,
+    LacquerMerges? merges,
   }) => LacquerThemeData(
     colors: colors ?? this.colors,
     textTheme:
@@ -2500,6 +2514,7 @@ class LacquerThemeData with Diagnosticable {
     motion: motion ?? this.motion,
     glyphs: glyphs ?? this.glyphs,
     extensions: extensions ?? this.extensions,
+    merges: merges ?? this.merges,
   );
 
   List<Object?> get _styles => [
@@ -2611,6 +2626,7 @@ class LacquerThemeData with Diagnosticable {
       motion: LacquerMotion.lerp(a.motion, b.motion, t),
       glyphs: RawGlyphs.lerp(a.glyphs, b.glyphs, t),
       extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
+      merges: s.merges,
     );
   }
 
@@ -2626,6 +2642,7 @@ class LacquerThemeData with Diagnosticable {
       other.motion == motion &&
       other.glyphs == glyphs &&
       other.extensions == extensions &&
+      other.merges == merges &&
       listEquals(other._styles, _styles);
 
   @override
@@ -2639,6 +2656,7 @@ class LacquerThemeData with Diagnosticable {
     motion,
     glyphs,
     extensions,
+    merges,
     Object.hashAll(_styles),
   );
 
@@ -2671,6 +2689,13 @@ class LacquerThemeData with Diagnosticable {
           'extensions',
           extensions,
           defaultValue: RawThemeExtensions.empty,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<LacquerMerges>(
+          'merges',
+          merges,
+          defaultValue: const LacquerMerges(),
         ),
       );
   }

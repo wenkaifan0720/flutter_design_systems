@@ -16,6 +16,7 @@ import 'plate.dart';
 import 'states.dart';
 import 'theme.dart';
 import 'ground.dart';
+import 'merge.dart';
 
 /// A button. [LacquerButton] is a lacquer plate strung with brass twice;
 /// [LacquerButton.primary], one to a screen, is polished brass with a
@@ -187,6 +188,9 @@ class LacquerButton extends StatelessWidget {
             linesInset: _kind == LacquerButtonKind.text ? 3 : 8,
             trim: _kind == LacquerButtonKind.text
                 ? null
+                : LacquerMerge.resolve(context, kind: LacquerButton) ==
+                      LacquerMerge.separate
+                ? theme.trim
                 : LacquerGroundScope.trimOf(context, theme.trim),
             trimColor: off
                 ? look.edge

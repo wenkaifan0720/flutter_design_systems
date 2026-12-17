@@ -100,6 +100,28 @@ Every value Lacquer draws is open.
 - **Presets.** `example/lib/presets/lacquer_presets.dart` builds five from the public API, as code to copy: Salon,
   Lapis study, Brand house, Cinnabar nacre and Deco office.
 
+## Surfaces
+
+A frame tells the parts in it where they stand. `LacquerGroundScope.maybeOf(context)` gives the ground (a card, a
+dialog and a sheet are `LacquerGround.framed`), null on the page; `LacquerNest.maybeOf(context)` says a part stands
+inside a frame's outline, as a row in a group whose rows the theme outlines. In a frame a button keeps its filet and
+leaves the corner hardware to the frame, a card takes one string, and a row in a nest draws no outline of its own. That
+is a choice, `LacquerMerge`: `separate` wears the part's ornament and outline whole, as on the page. Choose it for a
+subtree or one part (`LacquerMergeScope`), or by kind of part in the theme. An app that draws a frame of its own wraps
+its content in a `LacquerGroundScope` (and its rows in a `LacquerNest`), and the parts inside step down as in the
+look's own:
+
+```dart
+LacquerThemeData.light().copyWith(
+  merges: const LacquerMerges(byKind: {LacquerCard: LacquerMerge.separate}),
+);
+
+LacquerGroundScope(
+  ground: LacquerGround.framed,
+  child: LacquerButton(onPressed: () {}, child: const Text('Seal')),
+)
+```
+
 ## Good to know
 
 - **Imports.** `package:lacquer_ui/lacquer_ui.dart` holds every part and re-exports Flutter's widgets and the ui_core

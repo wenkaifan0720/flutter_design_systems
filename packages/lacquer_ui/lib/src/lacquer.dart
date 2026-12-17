@@ -21,6 +21,8 @@ export 'lacquer/entry.dart';
 export 'lacquer/feedback.dart';
 export 'lacquer/fieldset.dart';
 export 'lacquer/ground.dart';
+export 'lacquer/corners.dart' show LacquerNest;
+export 'lacquer/merge.dart';
 export 'lacquer/fonts.dart' hide lacquerFontPackage, lacquerRegisteredFamily;
 export 'lacquer/lists.dart'
     hide lacquerMonogramBackground, lacquerMonogramForeground;

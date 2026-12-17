@@ -19,6 +19,7 @@ import 'plate.dart';
 import 'states.dart';
 import 'theme.dart';
 import 'ground.dart';
+import 'merge.dart';
 import 'wide_focus.dart';
 
 /// A section's head: its title in tracked brass capitals with the theme's
@@ -498,11 +499,12 @@ class LacquerListTile extends StatelessWidget {
       final box = lacquerConstraints(layered, minHeight: 52);
       // The row's plate: square and edge to edge, or the style's outline.
       // In a group that draws the rows' outline, only the row's own.
-      final drawn = lacquerOutlineStyle(
-        context,
-        layered,
-        RawStyleOf([style], states),
-      );
+      final drawn =
+          LacquerNest.of(context) &&
+              LacquerMerge.resolve(context, kind: LacquerListTile) ==
+                  LacquerMerge.merge
+          ? RawStyleOf([style], states)
+          : layered;
       final outline =
           drawn.shape != null ||
               drawn.borderRadius != null ||
@@ -915,7 +917,9 @@ class LacquerCard extends StatelessWidget {
     // round it leads.
     final inner =
         ornament == LacquerCardOrnament.single ||
-        LacquerGroundScope.of(context) == LacquerGround.framed;
+        LacquerGroundScope.of(context) == LacquerGround.framed &&
+            LacquerMerge.resolve(context, kind: LacquerCard) ==
+                LacquerMerge.merge;
     final full = ornament == LacquerCardOrnament.full && !inner;
     Widget face(Set<WidgetState> states, LacquerStateValues? v) {
       final c = theme.colors;
