@@ -1,5 +1,7 @@
 // A surface tells the parts inside it where they stand (NeumorphicHolder), an app's own container can tell them the
 // same, and each part, a scope or the theme chooses whether a surface is moulded from what holds it or on its own.
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -190,8 +192,9 @@ void main() {
         merge: own,
         child: _Probe((h) => holder = h),
       );
-      if (scope != null)
+      if (scope != null) {
         inner = NeumorphicMergeScope(merge: scope, child: inner);
+      }
       await tester.pumpWidget(
         _app(NeumorphicWell(child: inner), merges: merges),
       );
@@ -317,10 +320,12 @@ void main() {
           ),
         ),
       );
-      showNeumorphicDialog<void>(
-        opener.currentContext!,
-        builder: (context) => NeumorphicWell(
-          child: NeumorphicWell(child: _Probe((h) => holder = h)),
+      unawaited(
+        showNeumorphicDialog<void>(
+          opener.currentContext!,
+          builder: (context) => NeumorphicWell(
+            child: NeumorphicWell(child: _Probe((h) => holder = h)),
+          ),
         ),
       );
       await tester.pumpAndSettle();
