@@ -12,7 +12,6 @@ export 'neumorphism/app.dart';
 export 'neumorphism/controls.dart' hide NeumorphicTapSurface;
 export 'neumorphism/frames.dart'
     hide
-        NeumorphicDraw,
         neumorphicForegroundOn,
         neumorphicHolder,
         neumorphicIsColourSurface,
@@ -22,8 +21,10 @@ export 'neumorphism/frames.dart'
         neumorphicPaintPressed,
         neumorphicPaintRaised,
         NeumorphicSeat,
+        neumorphicStandingOn,
         NeumorphicThrow,
         neumorphicTones;
+export 'neumorphism/merge.dart';
 export 'neumorphism/heads.dart';
 export 'neumorphism/layout.dart';
 // The look's layout helpers its pages and kit parts write; the package carries them on its parts library.

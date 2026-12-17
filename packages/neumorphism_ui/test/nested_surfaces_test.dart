@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 // ignore: unnecessary_import
 import 'package:neumorphism_ui/src/neumorphism/helpers/part_layout.dart';
-import 'package:neumorphism_ui/src/neumorphism/frames.dart' show NeumorphicDraw;
 
 import 'support.dart';
 

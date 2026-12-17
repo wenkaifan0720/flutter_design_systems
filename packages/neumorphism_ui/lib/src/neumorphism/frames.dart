@@ -21,6 +21,7 @@ import 'helpers/pointer_depth.dart';
 import 'helpers/risen_focus.dart';
 import 'helpers/corners.dart';
 import 'helpers/relief.dart';
+import 'merge.dart';
 import 'shapes.dart' show NeumorphicShapes;
 
 /// The levels of the material, named for what they are.
@@ -865,7 +866,8 @@ class NeumorphicSeat extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => _SurfaceScope(on: on, child: child);
+  Widget build(BuildContext context) =>
+      NeumorphicHolder(drawn: on, child: child);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -874,38 +876,131 @@ class NeumorphicSeat extends StatelessWidget {
   }
 }
 
-class _SurfaceScope extends InheritedWidget {
-  const _SurfaceScope({
-    required this.on,
-    this.border,
+/// The surface a part stands in, as it makes itself known to the parts inside it: what it draws ([drawn]: raised,
+/// sunken or flush, and how deep), its outline ([shape]), how far inside it its content starts ([padding]) and how wide
+/// its printed edge is ([rim]). Every Neumorphism surface is one for what it holds: a slab, a well, a button's face, a
+/// field's groove. [maybeOf] finds the nearest.
+///
+/// An app's own container publishes itself with one, so the look's parts inside it stand in it as they do in the
+/// look's own: a part on a published part is a step, a well in a published well its floor. What a part does with it is
+/// its own choice ([NeumorphicMerge]).
+///
+/// ```dart
+/// Builder(
+///   builder: (context) {
+///     final holder = NeumorphicHolder.maybeOf(context);
+///     return Text(holder?.sunken ?? false ? 'In a well' : 'Not in a well');
+///   },
+/// )
+/// ```
+class NeumorphicHolder extends InheritedWidget {
+  /// Publishes a surface that draws [drawn] to [child], with its outline [shape], its content [padding] inside it and
+  /// its printed edge's width [rim].
+  ///
+  /// ```dart
+  /// NeumorphicHolder(
+  ///   drawn: NeumorphicDraw.well,
+  ///   shape: NeumorphicTheme.of(context).shapes.corner(18),
+  ///   padding: const EdgeInsets.all(14),
+  ///   child: NeumorphicWell(child: Text('The floor of a well')),
+  /// )
+  /// ```
+  const NeumorphicHolder({
+    super.key,
+    required this.drawn,
+    this.shape,
     this.padding = EdgeInsets.zero,
     this.rim = 0,
     required super.child,
-  });
-  final NeumorphicDraw on;
-  final OutlinedBorder? border;
+  }) : assert(rim >= 0);
+
+  /// What the surface draws, once it knows what it stands on: a part, a slab or a casting is raised (each deeper than
+  /// the last), a groove or a well is sunken (the well deeper), a step or a floor is flush with what holds it.
+  final NeumorphicDraw drawn;
+
+  /// The surface's outline, or null where it has none to line up with (a seat with no face of its own).
+  final OutlinedBorder? shape;
+
+  /// How far inside the surface's outline its content starts.
   final EdgeInsets padding;
+
+  /// The width of the surface's printed edge: 0 where it has none.
   final double rim;
+
+  /// Whether the surface stands out of what holds it: a part, a slab or a casting.
+  bool get raised => switch (drawn) {
+    NeumorphicDraw.part ||
+    NeumorphicDraw.slab ||
+    NeumorphicDraw.casting => true,
+    _ => false,
+  };
+
+  /// Whether the surface is pressed into what holds it: a groove or a well.
+  bool get sunken =>
+      drawn == NeumorphicDraw.groove || drawn == NeumorphicDraw.well;
+
+  /// Whether the surface is flush with what holds it, neither raised nor sunken: a step (a part on a part) or a floor (a
+  /// well in a well).
+  bool get flush =>
+      drawn == NeumorphicDraw.step || drawn == NeumorphicDraw.floor;
+
+  /// The surface [context] stands in, or null on the wall.
+  ///
+  /// [context] depends on it, so it builds again when the surface changes.
+  static NeumorphicHolder? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<NeumorphicHolder>();
+
   @override
-  bool updateShouldNotify(_SurfaceScope old) =>
-      old.on != on ||
-      old.border != border ||
-      old.padding != padding ||
-      old.rim != rim;
+  bool updateShouldNotify(NeumorphicHolder oldWidget) =>
+      oldWidget.drawn != drawn ||
+      oldWidget.shape != shape ||
+      oldWidget.padding != padding ||
+      oldWidget.rim != rim;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(EnumProperty<NeumorphicDraw>('drawn', drawn))
+      ..add(
+        DiagnosticsProperty<OutlinedBorder>('shape', shape, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<EdgeInsets>(
+          'padding',
+          padding,
+          defaultValue: EdgeInsets.zero,
+        ),
+      )
+      ..add(DoubleProperty('rim', rim, defaultValue: 0));
+  }
 }
 
 /// The outline of the surface holding [context], how far inside it its content starts, and how wide its edge is: what
 /// a part needs to line its own outline up with its holder's, as a grouped list's rows do. Null outside a surface.
-/// Hidden from the barrel.
+/// Hidden from the barrel: [NeumorphicHolder.maybeOf] is the public reading.
 ({OutlinedBorder border, EdgeInsets padding, double rim})? neumorphicHolder(
   BuildContext context,
 ) {
-  final scope = context.dependOnInheritedWidgetOfExactType<_SurfaceScope>();
-  final border = scope?.border;
+  final holder = NeumorphicHolder.maybeOf(context);
+  final border = holder?.shape;
   return border == null
       ? null
-      : (border: border, padding: scope!.padding, rim: scope.rim);
+      : (border: border, padding: holder!.padding, rim: holder.rim);
 }
+
+/// What a surface of [cast] in [context] stands on, as its choice ([merge], else the nearest [NeumorphicMergeScope],
+/// else the theme's [NeumorphicThemeData.merges]) has it: the holder's [NeumorphicHolder.drawn] where it merges, null
+/// (the wall) where it stands separate. Hidden from the barrel.
+NeumorphicDraw? neumorphicStandingOn(
+  BuildContext context,
+  NeumorphicSurfaceLevel cast, {
+  NeumorphicMerge? merge,
+}) =>
+    NeumorphicMerge.resolve(context, own: merge, level: cast) ==
+        NeumorphicMerge.separate
+    ? null
+    : NeumorphicSurface.on(context);
 
 /// A surface of the material. Hidden from the barrel: pages use `NeumorphicSlab` and `NeumorphicWell`, and a part uses this.
 /// [round] is for an object: a dial's body, a knob, a push button. Anything holding text stays on [NeumorphicRadii].
@@ -929,6 +1024,7 @@ class NeumorphicSurface extends StatelessWidget {
     this.themeStyle,
     this.shape,
     this.states = const {},
+    this.merge,
     this.child,
   }) : assert((radius ?? 0) >= 0),
        assert(depression >= 0 && depression <= 1);
@@ -973,6 +1069,12 @@ class NeumorphicSurface extends StatelessWidget {
 
   /// Additional states such as selection or an editing error.
   final Set<WidgetState> states;
+
+  /// Whether the surface, standing in another ([NeumorphicHolder]), is moulded from it as the look draws it
+  /// ([NeumorphicMerge.merge]: a well in a well is its floor) or moulded on its own as on the wall
+  /// ([NeumorphicMerge.separate]: a second well); null leaves it to the nearest [NeumorphicMergeScope] and the theme's
+  /// [NeumorphicThemeData.merges].
+  final NeumorphicMerge? merge;
 
   /// The content placed inside this component.
   final Widget? child;
@@ -1025,13 +1127,15 @@ class NeumorphicSurface extends StatelessWidget {
 
   /// What this context's next surface stands on: null on the wall.
   static NeumorphicDraw? on(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_SurfaceScope>()?.on;
+      NeumorphicHolder.maybeOf(context)?.drawn;
 
   @override
   Widget build(BuildContext context) {
     final theme = NeumorphicTheme.of(context);
     final c = theme.colors;
-    final draw = resolve(cast, on(context));
+    // What it stands on, as its choice has it: a surface that stands separate draws as on the wall.
+    final standing = neumorphicStandingOn(context, cast, merge: merge);
+    final draw = resolve(cast, standing);
     // An app's plain outline keeps its width and shape in error, in the look's failure ink.
     final look = neumorphicStateColors(
       neumorphicStyleOf(
@@ -1113,8 +1217,8 @@ class NeumorphicSurface extends StatelessWidget {
         final sinks =
             cast == NeumorphicSurfaceLevel.part ||
             cast == NeumorphicSurfaceLevel.groove;
-        final pressedDraw = resolve(NeumorphicSurfaceLevel.groove, on(context));
-        final raisedDraw = resolve(NeumorphicSurfaceLevel.part, on(context));
+        final pressedDraw = resolve(NeumorphicSurfaceLevel.groove, standing);
+        final raisedDraw = resolve(NeumorphicSurfaceLevel.part, standing);
         final face = TweenAnimationBuilder<(double, double, double)>(
           tween: _FaceTween(
             end: (
@@ -1153,9 +1257,9 @@ class NeumorphicSurface extends StatelessWidget {
               child: child,
             );
           },
-          child: _SurfaceScope(
-            on: draw,
-            border: border,
+          child: NeumorphicHolder(
+            drawn: draw,
+            shape: border,
             padding: safePadding,
             rim: edge == null || edge.style == BorderStyle.none
                 ? 0
@@ -1219,7 +1323,8 @@ class NeumorphicSurface extends StatelessWidget {
           states,
           defaultValue: const <WidgetState>{},
         ),
-      );
+      )
+      ..add(EnumProperty<NeumorphicMerge>('merge', merge, defaultValue: null));
   }
 }
 
@@ -1236,6 +1341,7 @@ class NeumorphicSlab extends StatelessWidget {
     required this.child,
     this.padding,
     this.style,
+    this.merge,
   });
 
   /// The content placed inside this component.
@@ -1252,6 +1358,11 @@ class NeumorphicSlab extends StatelessWidget {
   /// The space inside the card: null is [inset], 20 on a phone and 24 on a desktop.
   final EdgeInsetsGeometry? padding;
 
+  /// Whether the slab, standing in another surface, is moulded from it as the look draws it ([NeumorphicMerge.merge]: a
+  /// slab in a slab is a part, with no second big shadow) or moulded on its own ([NeumorphicMerge.separate]: a second
+  /// slab); null leaves it to the nearest [NeumorphicMergeScope] and the theme's [NeumorphicThemeData.merges].
+  final NeumorphicMerge? merge;
+
   /// The default inset, for a child that bleeds to the edge by hand.
   static EdgeInsets inset(NeumorphicThemeData t) =>
       EdgeInsets.all(t.desk ? 24 : 20);
@@ -1262,6 +1373,7 @@ class NeumorphicSlab extends StatelessWidget {
     style: style,
     themeStyle: NeumorphicTheme.of(context).cardStyle,
     padding: padding ?? inset(NeumorphicTheme.of(context)),
+    merge: merge,
     child: child,
   );
 
@@ -1282,7 +1394,8 @@ class NeumorphicSlab extends StatelessWidget {
           padding,
           defaultValue: null,
         ),
-      );
+      )
+      ..add(EnumProperty<NeumorphicMerge>('merge', merge, defaultValue: null));
   }
 }
 
@@ -1300,6 +1413,7 @@ class NeumorphicWell extends StatelessWidget {
     this.padding = const EdgeInsets.all(14),
     this.small = false,
     this.style,
+    this.merge,
   });
 
   /// The content placed inside this component.
@@ -1318,6 +1432,12 @@ class NeumorphicWell extends StatelessWidget {
 
   /// A small well: a stat, a note, one line.
   final bool small;
+
+  /// Whether the well, standing in another surface, is moulded from it as the look draws it ([NeumorphicMerge.merge]: a
+  /// well in a well is its floor, one engraved edge; a well on a part a groove) or moulded on its own
+  /// ([NeumorphicMerge.separate]: a second, full inset); null leaves it to the nearest [NeumorphicMergeScope] and the
+  /// theme's [NeumorphicThemeData.merges].
+  final NeumorphicMerge? merge;
   @override
   Widget build(BuildContext context) => NeumorphicSurface(
     cast: NeumorphicSurfaceLevel.well,
@@ -1327,6 +1447,7 @@ class NeumorphicWell extends StatelessWidget {
         ? NeumorphicTheme.of(context).shapes.control
         : NeumorphicTheme.of(context).shapes.well,
     padding: padding,
+    merge: merge,
     child: child,
   );
 
@@ -1348,6 +1469,7 @@ class NeumorphicWell extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(DiagnosticsProperty<bool>('small', small, defaultValue: false));
+      ..add(DiagnosticsProperty<bool>('small', small, defaultValue: false))
+      ..add(EnumProperty<NeumorphicMerge>('merge', merge, defaultValue: null));
   }
 }

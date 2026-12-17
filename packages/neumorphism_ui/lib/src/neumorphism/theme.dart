@@ -13,6 +13,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'component_themes.dart';
 import 'knobs.dart';
+import 'merge.dart';
 import 'shapes.dart';
 import 'helpers/page_motion.dart';
 
@@ -1300,6 +1301,7 @@ class NeumorphicThemeData with Diagnosticable {
     this.relief = NeumorphicReliefStyle.standard,
     this.glyphs = lucide,
     this.extensions = RawThemeExtensions.empty,
+    this.merges = const NeumorphicMerges(),
     this.buttonStyle,
     this.filledButtonStyle,
     this.textButtonStyle,
@@ -1369,6 +1371,7 @@ class NeumorphicThemeData with Diagnosticable {
     required this.relief,
     required this.glyphs,
     required this.extensions,
+    required this.merges,
     required this.width,
     required this._platformHighContrast,
     required this.buttonStyle,
@@ -1531,6 +1534,21 @@ class NeumorphicThemeData with Diagnosticable {
 
   /// An app's own values on the theme, found by type ([extension]) and lerped with it.
   final RawThemeExtensions extensions;
+
+  /// Whether a surface standing in another (a button on a card, a well in a well, a card on a card) is moulded from
+  /// it as the look draws it ([NeumorphicMerge.merge]: a part on a part is a step, a well in a well its floor) or
+  /// moulded on its own as on the wall ([NeumorphicMerge.separate]), by the surface's level. Every surface merges by
+  /// default. A surface's own `merge` comes first, then the nearest [NeumorphicMergeScope]. Changes at the middle of a
+  /// [lerp].
+  ///
+  /// ```dart
+  /// NeumorphicThemeData.porcelain().copyWith(
+  ///   merges: const NeumorphicMerges(
+  ///     byLevel: {NeumorphicSurfaceLevel.well: NeumorphicMerge.separate},
+  ///   ),
+  /// )
+  /// ```
+  final NeumorphicMerges merges;
 
   /// The app's extension of type [T] on this theme, or null.
   T? extension<T>() => extensions.get<T>();
@@ -1811,6 +1829,7 @@ class NeumorphicThemeData with Diagnosticable {
     NeumorphicReliefStyle? relief,
     RawGlyphs? glyphs,
     RawThemeExtensions? extensions,
+    NeumorphicMerges? merges,
     NeumorphicStyle? buttonStyle,
     NeumorphicStyle? filledButtonStyle,
     NeumorphicStyle? textButtonStyle,
@@ -1876,6 +1895,7 @@ class NeumorphicThemeData with Diagnosticable {
     relief: relief,
     glyphs: glyphs,
     extensions: extensions,
+    merges: merges,
     buttonStyle: buttonStyle,
     filledButtonStyle: filledButtonStyle,
     textButtonStyle: textButtonStyle,
@@ -1943,6 +1963,7 @@ class NeumorphicThemeData with Diagnosticable {
     NeumorphicReliefStyle? relief,
     RawGlyphs? glyphs,
     RawThemeExtensions? extensions,
+    NeumorphicMerges? merges,
     NeumorphicStyle? buttonStyle,
     NeumorphicStyle? filledButtonStyle,
     NeumorphicStyle? textButtonStyle,
@@ -2010,6 +2031,7 @@ class NeumorphicThemeData with Diagnosticable {
     relief: relief ?? this.relief,
     glyphs: glyphs ?? this.glyphs,
     extensions: extensions ?? this.extensions,
+    merges: merges ?? this.merges,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     filledButtonStyle: filledButtonStyle ?? this.filledButtonStyle,
     textButtonStyle: textButtonStyle ?? this.textButtonStyle,
@@ -2091,6 +2113,7 @@ class NeumorphicThemeData with Diagnosticable {
       relief: NeumorphicReliefStyle.lerp(a.relief, b.relief, t),
       glyphs: t < .5 ? a.glyphs : b.glyphs,
       extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
+      merges: t < .5 ? a.merges : b.merges,
       width: a.width + (b.width - a.width) * t,
       platformHighContrast: t < .5
           ? a._platformHighContrast
@@ -2299,6 +2322,7 @@ class NeumorphicThemeData with Diagnosticable {
           other.relief == relief &&
           other.glyphs == glyphs &&
           other.extensions == extensions &&
+          other.merges == merges &&
           other.width == width &&
           other._platformHighContrast == _platformHighContrast &&
           other.buttonStyle == buttonStyle &&
@@ -2368,6 +2392,7 @@ class NeumorphicThemeData with Diagnosticable {
     relief,
     glyphs,
     extensions,
+    merges,
     width,
     _platformHighContrast,
     buttonStyle,
@@ -2475,6 +2500,13 @@ class NeumorphicThemeData with Diagnosticable {
           'relief',
           relief,
           defaultValue: NeumorphicReliefStyle.standard,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicMerges>(
+          'merges',
+          merges,
+          defaultValue: const NeumorphicMerges(),
         ),
       )
       ..add(

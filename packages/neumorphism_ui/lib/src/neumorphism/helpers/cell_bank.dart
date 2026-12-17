@@ -335,7 +335,7 @@ class NeumorphicCellBank extends StatelessWidget {
         // The bank's own face and rim: one raised part, whatever it stands on decides its depth.
         final draw = NeumorphicSurface.resolve(
           NeumorphicSurfaceLevel.part,
-          NeumorphicSurface.on(context),
+          neumorphicStandingOn(context, NeumorphicSurfaceLevel.part),
         );
         final rimSide = rim == 0
             ? null

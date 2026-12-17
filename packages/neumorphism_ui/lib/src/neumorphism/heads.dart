@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'helpers/icon_slot.dart';
 
 import 'frames.dart';
+import 'merge.dart';
 import 'component_themes.dart';
 import 'styled.dart';
 import 'helpers/part_layout.dart';
@@ -236,6 +237,7 @@ class NeumorphicCard extends StatelessWidget {
     this.gap = 18,
     this.children = const [],
     this.style,
+    this.merge,
   }) : assert(gap >= 0);
 
   /// The primary heading.
@@ -263,9 +265,15 @@ class NeumorphicCard extends StatelessWidget {
   /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final NeumorphicStyle? style;
+
+  /// Whether the card, standing in another surface, is moulded from it as the look draws it ([NeumorphicMerge.merge]: a
+  /// card on a card is a part, with no second big shadow) or moulded on its own ([NeumorphicMerge.separate]: a second
+  /// slab); null leaves it to the nearest [NeumorphicMergeScope] and the theme's [NeumorphicThemeData.merges].
+  final NeumorphicMerge? merge;
   @override
   Widget build(BuildContext context) => NeumorphicSlab(
     style: style,
+    merge: merge,
     child: NeumorphicColumn(
       gap: gap,
       children: [
@@ -325,7 +333,8 @@ class NeumorphicCard extends StatelessWidget {
           style,
           defaultValue: null,
         ),
-      );
+      )
+      ..add(EnumProperty<NeumorphicMerge>('merge', merge, defaultValue: null));
   }
 }
 
