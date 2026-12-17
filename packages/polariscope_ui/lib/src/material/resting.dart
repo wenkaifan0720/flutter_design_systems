@@ -22,12 +22,16 @@ const int kRestingRows = 2;
 /// bands come in its order and at its spacing. The lightness is held, with a
 /// little of the natural rise and fall, so words read over every band, and
 /// thin plastic is clear.
-Uint8List restingRows() {
+///
+/// Computed once; the list is shared, so it must not be changed.
+Uint8List restingRows() => _restingRows;
+
+final Uint8List _restingRows = () {
   final out = Uint8List(kPolariscopeLutWidth * 4 * kRestingRows);
   _dayRow(out, 0);
   _nightRow(out, 1);
   return out;
-}
+}();
 
 void _dayRow(Uint8List out, int row) {
   const n = kPolariscopeLutWidth;
@@ -171,7 +175,8 @@ final (double day, double night) _worst = () {
   final rows = restingRows();
   var day = 1.0;
   var night = 0.0;
-  double lin(int v) => math.pow(v / 255, 2.2).toDouble();
+  final linear = [for (var v = 0; v < 256; v++) math.pow(v / 255, 2.2)];
+  double lin(int v) => linear[v].toDouble();
   for (var i = 0; i < kPolariscopeLutWidth; i++) {
     double lum(int row) {
       final o = (row * kPolariscopeLutWidth + i) * 4;

@@ -1276,7 +1276,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     u[4] = k;
     u[5] = o.lightField ? 1 : 0;
     u[6] = o.devicePixelRatio;
-    u[7] = m.opacity.clamp(0.0, 1.0);
+    u[7] = m.opacity.clamp(0.0, 1.0) * PolariscopePaint.opacityScale;
     // uOrigin
     final rtl = _textDirection == TextDirection.rtl;
     u[8] = offset.dx;

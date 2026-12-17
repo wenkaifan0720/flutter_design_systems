@@ -45,41 +45,38 @@ class MichelLevyTable {
   Uint8List rgba() {
     const n = kPolariscopeLutWidth;
     final out = Uint8List(n * 4 * kPolariscopeLutRows);
+    // Running sums of the columns, held at the ends past them, so each box
+    // is two lookups: a box of 2^j columns round column i takes half of each
+    // end column and all of those between.
+    const reach = 1 << (kPolariscopeLutRows - 2);
+    final sums = Float64List((n + 2 * reach + 1) * 3);
+    for (var t = -reach; t < n + reach; t++) {
+      final c = t.clamp(0, n - 1) * 3;
+      final o = (t + reach + 1) * 3;
+      for (var k = 0; k < 3; k++) {
+        sums[o + k] = sums[o - 3 + k] + _linear[c + k];
+      }
+    }
     for (var j = 0; j < kPolariscopeLutRows; j++) {
-      final h = (1 << j) / 2;
+      final h = j == 0 ? 0 : 1 << (j - 1);
       for (var i = 0; i < n; i++) {
-        double r;
-        double g;
-        double b;
-        if (j == 0) {
-          r = _linear[i * 3];
-          g = _linear[i * 3 + 1];
-          b = _linear[i * 3 + 2];
-        } else {
-          final lo = i - h;
-          final hi = i + h;
-          r = g = b = 0;
-          var wsum = 0.0;
-          for (var t = lo.floor(); t <= hi.ceil(); t++) {
-            final w = math.max(
-              0.0,
-              math.min(t + 0.5, hi) - math.max(t - 0.5, lo),
-            );
-            if (w <= 0) continue;
-            final tt = t.clamp(0, n - 1);
-            r += w * _linear[tt * 3];
-            g += w * _linear[tt * 3 + 1];
-            b += w * _linear[tt * 3 + 2];
-            wsum += w;
-          }
-          r /= wsum;
-          g /= wsum;
-          b /= wsum;
-        }
         final o = (j * n + i) * 4;
-        out[o] = _encode(r);
-        out[o + 1] = _encode(g);
-        out[o + 2] = _encode(b);
+        for (var k = 0; k < 3; k++) {
+          double v;
+          if (j == 0) {
+            v = _linear[i * 3 + k];
+          } else {
+            final lo = i - h;
+            final hi = i + h;
+            final inner =
+                sums[(hi + reach) * 3 + k] - sums[(lo + reach + 1) * 3 + k];
+            final ends =
+                _linear[lo.clamp(0, n - 1) * 3 + k] +
+                _linear[hi.clamp(0, n - 1) * 3 + k];
+            v = (inner + 0.5 * ends) / (2 * h);
+          }
+          out[o + k] = _encode(v);
+        }
         out[o + 3] = 255;
       }
     }
@@ -125,18 +122,28 @@ class MichelLevyTable {
     }
     final wr = rgb(white);
     const n = kPolariscopeLutWidth;
+    // sin(πg/λ) at evenly spaced g, by the recurrence of the sines of an
+    // arithmetic series: no sine per column.
+    final xyz = Float64List(n * 3);
+    for (var j = 0; j < lams.length; j++) {
+      final step = math.pi * kPolariscopeMaxRetardation / (n - 1) / lams[j];
+      final twice = 2 * math.cos(step);
+      final w = weights[j];
+      var before = -math.sin(step);
+      var now = 0.0;
+      for (var i = 0; i < n; i++) {
+        final t = now * now;
+        for (var k = 0; k < 3; k++) {
+          xyz[i * 3 + k] += w[k] * t;
+        }
+        final next = twice * now - before;
+        before = now;
+        now = next;
+      }
+    }
     final lin = Float32List(n * 3);
     for (var i = 0; i < n; i++) {
-      final g = i / (n - 1) * kPolariscopeMaxRetardation;
-      final xyz = [0.0, 0.0, 0.0];
-      for (var j = 0; j < lams.length; j++) {
-        final s = math.sin(math.pi * g / lams[j]);
-        final t = s * s;
-        for (var k = 0; k < 3; k++) {
-          xyz[k] += weights[j][k] * t;
-        }
-      }
-      final c = rgb(xyz);
+      final c = rgb([xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2]]);
       for (var k = 0; k < 3; k++) {
         lin[i * 3 + k] = (c[k] / wr[k]).clamp(0.0, 1.0);
       }

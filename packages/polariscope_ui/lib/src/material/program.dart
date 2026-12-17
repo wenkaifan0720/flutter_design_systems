@@ -127,9 +127,11 @@ abstract final class PolariscopeMaterial {
           ..setFloat(7, 1)
           ..setImageSampler(0, _lut!, filterQuality: FilterQuality.low);
         // Twice: Skia folds an opacity layer round a single draw into that
-        // draw's paint alpha, which is another program. The parts never fade
-        // themselves; ui_core fades a dialog under Reduce Motion and the
-        // toasts as a modal opens, and those draws must not compile then.
+        // draw's paint alpha, which is another program where the paint is
+        // opaque (not on the web, see [PolariscopePaint.forShader]). The parts
+        // never fade themselves; ui_core fades a dialog under Reduce Motion
+        // and the toasts as a modal opens, and those draws must not compile
+        // then.
         final recorder = ui.PictureRecorder();
         final canvas = Canvas(recorder)
           ..drawRect(
@@ -449,10 +451,21 @@ void warmPlainDrawsOnScreen(
 /// The one paint every part draws its material with.
 abstract final class PolariscopePaint {
   /// A paint for [shader]: not anti-aliased (the shader computes coverage),
-  /// source-over, fully opaque (opacity is a uniform).
+  /// source-over, its opacity a uniform scaled by [opacityScale].
+  ///
+  /// On the web the renderer builds the program twice over, once for an
+  /// opaque paint and once for a paint with alpha (it folds a fading layer
+  /// round a single draw into that draw's alpha). So there the paint is a
+  /// hair short of opaque, every draw takes the one program, and the shader
+  /// makes up the difference: the first visit builds one program, not two.
   static Paint forShader(ui.FragmentShader shader) => Paint()
     ..shader = shader
-    ..isAntiAlias = false;
+    ..isAntiAlias = false
+    ..color = const Color.fromARGB(kIsWeb ? 254 : 255, 0, 0, 0);
+
+  /// What a part's opacity is scaled by in the shader, to make up for the
+  /// paint's own alpha.
+  static const double opacityScale = kIsWeb ? 255 / 254 : 1;
 }
 
 /// Loads the Polariscope material and runs it once before the first frame.
