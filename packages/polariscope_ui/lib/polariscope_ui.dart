@@ -34,7 +34,8 @@ export 'src/icons.dart'
         PolariscopeIconData,
         PolariscopeIcons,
         polariscopeGlyphs;
-export 'src/material/merge.dart';
+export 'src/material/merge.dart'
+    show PolariscopeMerge, PolariscopeMergeScope, PolariscopeMerges;
 export 'src/material/program.dart' show PolariscopeMaterial, warmUpPolariscope;
 export 'src/material/stress.dart' show PolariscopeLoad;
 export 'src/material/surface.dart' show PolariscopePlastic;

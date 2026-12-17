@@ -12,7 +12,6 @@ import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'editing.dart';
-import '../material/merge.dart';
 
 /// Where a field's text starts, with or without an error notch cut into
 /// its start edge: the notch's stress gathers before it, so the text never
@@ -138,7 +137,6 @@ class FieldWindow extends StatelessWidget {
     this.typing = false,
     this.minHeight = 46,
     this.kind,
-    this.merge,
   });
 
   /// Whether it has the focus: shown when it came from a key, or always for
@@ -164,11 +162,6 @@ class FieldWindow extends StatelessWidget {
   /// [PolariscopeThemeData.merges] names it: its widget type.
   final Object? kind;
 
-  /// Whether the field, lying in a piece of plastic, is cut from it, or is a
-  /// piece of its own; null leaves it to the nearest [PolariscopeMergeScope]
-  /// and the theme.
-  final PolariscopeMerge? merge;
-
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
@@ -187,7 +180,6 @@ class FieldWindow extends StatelessWidget {
       // the plate's plastic round the hole, and the page shows through.
       return Moulding(
         kind: kind,
-        merge: merge,
         mould: Mould(
           ground: plate,
           shape: MouldShape.window,
@@ -220,7 +212,6 @@ class FieldWindow extends StatelessWidget {
     }
     return Moulding(
       kind: kind,
-      merge: merge,
       mould: Mould(
         ground: enabled ? c.stage : c.annealed,
         radius: r,
@@ -282,7 +273,6 @@ class PolariscopeTextField extends StatelessWidget {
     this.leading,
     this.trailing,
     this.contextMenuBuilder = PolariscopeTextSelectionMenu.editable,
-    this.merge,
   });
 
   /// The text; the field keeps its own when null.
@@ -355,12 +345,6 @@ class PolariscopeTextField extends StatelessWidget {
   /// given; null for none.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
-
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
@@ -400,7 +384,6 @@ class PolariscopeTextField extends StatelessWidget {
         contextMenuBuilder: contextMenuBuilder,
         builder: (context, field) => FieldWindow(
           kind: PolariscopeTextField,
-          merge: merge,
           focused: field.states.contains(WidgetState.focused),
           typing: true,
           enabled: enabled,
@@ -491,7 +474,6 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.focusNode,
-    this.merge,
   });
 
   /// The choices.
@@ -519,12 +501,6 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
   final FocusNode? focusNode;
 
   String _label(T v) => items.firstWhere((i) => i.value == v).label;
-
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -566,7 +542,6 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
           isError: errorText != null,
           builder: (context, states, _) => FieldWindow(
             kind: PolariscopeSelect,
-            merge: merge,
             focused: focusedIn(states) || field.isOpen,
             enabled: enabled,
             error: errorText != null,

@@ -277,9 +277,9 @@ class PolariscopeThemeData with Diagnosticable {
   /// running on across its outline ([PolariscopeMerge.merge]), or is a piece
   /// of its own laid on it ([PolariscopeMerge.separate]), by kind of part:
   /// the part's widget type, such as `PolariscopeCard`. Every part merges by
-  /// default. A part's own `merge` comes first, then the nearest
-  /// [PolariscopeMergeScope]; a part given bands of its own is always a piece
-  /// of its own, and so is a part with no piece round it.
+  /// default. A [PolariscopeMergeScope] round a part or a subtree comes
+  /// first; a part given bands of its own is always a piece of its own, and
+  /// so is a part with no piece round it.
   ///
   /// ```dart
   /// final theme = PolariscopeThemeData(

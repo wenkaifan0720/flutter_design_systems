@@ -15,10 +15,9 @@
   to its words' side of the light. A pressed danger or dyed key deepens in its own hue, never to grey.
 - Parts inside a piece share its bands: a key in a dialog, a field on a card or a card on a sheet is cut from the
   piece and shows its bands running on across its outline, and a press on it loads the piece. A filled part takes the
-  piece's flow at its own strength, so it keeps its colour in the piece's quiet middle. A part's `merge`, a
-  `PolariscopeMergeScope` over a subtree and `PolariscopeThemeData.merges` (`PolariscopeMerges`, by kind of part) make
-  parts pieces of their own instead (`PolariscopeMerge.separate`). `PolariscopePlastic.maybeOf` finds the piece a
-  widget lies in.
+  piece's flow at its own strength, so it keeps its colour in the piece's quiet middle. A `PolariscopeMergeScope` round
+  a part or a subtree, or `PolariscopeThemeData.merges` (`PolariscopeMerges`, by kind of part), makes parts pieces of
+  their own instead (`PolariscopeMerge.separate`). `PolariscopePlastic.maybeOf` finds the piece a widget lies in.
 - Keyboard focus calms the bands under the tint plate into its colour and lights the edge, so a focused row or key on
   banded plastic is easy to find.
 - Words take relief from a press near them, and a lone item keeps its plastic as a press starts. A press's first step

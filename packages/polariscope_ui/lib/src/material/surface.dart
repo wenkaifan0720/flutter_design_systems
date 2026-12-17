@@ -445,7 +445,6 @@ class PolariscopeSurface extends StatefulWidget {
     this.stress,
     this.link,
     this.kind,
-    this.merge,
     this.child,
   });
 
@@ -464,10 +463,6 @@ class PolariscopeSurface extends StatefulWidget {
   /// The kind of part, as the theme's [PolariscopeThemeData.merges]
   /// names it: its widget type.
   final Object? kind;
-
-  /// Whether the part is cut from the piece it lies in, or is a piece of its
-  /// own; null leaves it to the nearest [PolariscopeMergeScope] and the theme.
-  final PolariscopeMerge? merge;
 
   /// What lies on the part.
   final Widget? child;
@@ -489,12 +484,7 @@ class _PolariscopeSurfaceState extends State<PolariscopeSurface> {
         host != null &&
         (mould.clear ||
             (mould.bands == null &&
-                PolariscopeMerge.resolve(
-                      context,
-                      own: widget.merge,
-                      kind: widget.kind,
-                    ) ==
-                    PolariscopeMerge.merge));
+                mergeOf(context, widget.kind) == PolariscopeMerge.merge));
     final child = widget.child;
     return _PolariscopeSurfaceBox(
       mould: mould,
@@ -864,8 +854,8 @@ class RenderPolariscopeSurface extends RenderProxyBox {
   // The piece whose frozen stress this one shows. A top-level piece (a card,
   // a dialog, a sheet, a menu, a bar) is one cast sheet: whatever lies in it
   // (a key, a field, a chip, a row, a card on a sheet) shows its bands at
-  // that place, through its own dye if it has one ([merges], as the part,
-  // the nearest scope and the theme choose). A part that does not merge, one
+  // that place, through its own dye if it has one ([merges], as the nearest
+  // scope and the theme choose). A part that does not merge, one
   // given bands of its own, or one with nothing round it, is a piece of its
   // own.
   /// The piece of plastic this one belongs to.

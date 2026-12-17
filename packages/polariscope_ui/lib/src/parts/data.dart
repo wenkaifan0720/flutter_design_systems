@@ -13,7 +13,6 @@ import 'common.dart';
 import 'groups.dart';
 import 'kit.dart';
 import 'lists.dart';
-import '../material/merge.dart';
 
 /// The words over a section of a screen or a list: small capitals in the
 /// soft ink, with an optional action at the end.
@@ -87,7 +86,6 @@ class PolariscopeListGroup extends StatelessWidget {
     this.header,
     this.footer,
     this.dividerIndent = 16,
-    this.merge,
   });
 
   /// The rows, usually [PolariscopeListTile]s.
@@ -102,12 +100,6 @@ class PolariscopeListGroup extends StatelessWidget {
   /// How far in from the start the hairlines between rows begin.
   final double dividerIndent;
 
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
-
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
@@ -121,7 +113,6 @@ class PolariscopeListGroup extends StatelessWidget {
         if (head != null) PolariscopeSectionHeader(head),
         Moulding(
           kind: PolariscopeListGroup,
-          merge: merge,
           mould: Mould(
             ground: c.plate,
             radius: theme.shapes.plate,
@@ -201,7 +192,6 @@ class PolariscopeDisclosure extends StatelessWidget {
     this.onExpansionChanged,
     this.enabled = true,
     this.maintainState = false,
-    this.merge,
   });
 
   /// The heading, usually a [Text].
@@ -233,12 +223,6 @@ class PolariscopeDisclosure extends StatelessWidget {
 
   /// Whether the body stays built while closed.
   final bool maintainState;
-
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -272,7 +256,6 @@ class _DisclosurePlateState extends State<_DisclosurePlate> {
     final c = theme.colors;
     return Moulding(
       kind: PolariscopeDisclosure,
-      merge: widget.disclosure.merge,
       mould: Mould(ground: c.plate, radius: theme.shapes.plate, plate: true),
       focused: _focus != null,
       focusBox: _focus,
@@ -430,7 +413,6 @@ class PolariscopeAccordion<T> extends StatefulWidget {
     this.onExpansionChanged,
     this.multiple = false,
     this.collapsible = true,
-    this.merge,
   });
 
   /// The disclosures, each given a [PolariscopeDisclosure.value].
@@ -450,12 +432,6 @@ class PolariscopeAccordion<T> extends StatefulWidget {
 
   /// Whether the last open one can close.
   final bool collapsible;
-
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
 
   @override
   State<PolariscopeAccordion<T>> createState() => _AccordionState<T>();
@@ -480,7 +456,6 @@ class _AccordionState<T> extends State<PolariscopeAccordion<T>> {
       collapsible: widget.collapsible,
       child: Moulding(
         kind: PolariscopeAccordion,
-        merge: widget.merge,
         mould: Mould(ground: c.plate, radius: theme.shapes.plate, plate: true),
         focused: _focus != null,
         focusBox: _focus,
@@ -518,7 +493,6 @@ class PolariscopeAvatar extends StatelessWidget {
     this.child,
     this.size = 40,
     this.semanticLabel,
-    this.merge,
   });
 
   /// Up to three characters (two letters, or a count such as `+12`), shown
@@ -533,12 +507,6 @@ class PolariscopeAvatar extends StatelessWidget {
 
   /// Who it is, for a screen reader.
   final String? semanticLabel;
-
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -594,7 +562,6 @@ class PolariscopeAvatar extends StatelessWidget {
         dimension: size,
         child: Moulding(
           kind: PolariscopeAvatar,
-          merge: merge,
           mould: Mould(ground: c.plate, radius: size / 2),
           child: face,
         ),
@@ -678,19 +645,13 @@ class PolariscopeAvatarGroup extends StatelessWidget {
 /// {@category Display}
 class PolariscopeKbd extends StatelessWidget {
   /// A cap reading [label].
-  const PolariscopeKbd(this.label, {super.key, this.semanticLabel, this.merge});
+  const PolariscopeKbd(this.label, {super.key, this.semanticLabel});
 
   /// What the cap reads.
   final String label;
 
   /// What a screen reader hears ("Control").
   final String? semanticLabel;
-
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -701,7 +662,6 @@ class PolariscopeKbd extends StatelessWidget {
       excludeSemantics: true,
       child: Moulding(
         kind: PolariscopeKbd,
-        merge: merge,
         mould: Mould(ground: c.plate, radius: 6),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
@@ -1050,7 +1010,6 @@ class PolariscopeMedia extends StatelessWidget {
     this.caption,
     this.placeholderIcon = PolariscopeIcons.grid,
     this.semanticLabel,
-    this.merge,
   });
 
   /// The picture, usually an [Image] with `fit: BoxFit.cover`.
@@ -1068,12 +1027,6 @@ class PolariscopeMedia extends StatelessWidget {
   /// What the picture shows, for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
-
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
@@ -1083,7 +1036,6 @@ class PolariscopeMedia extends StatelessWidget {
     final picture = child;
     Widget frame = Moulding(
       kind: PolariscopeMedia,
-      merge: merge,
       mould: Mould(ground: c.plate, radius: r, plate: true),
       child: Padding(
         padding: const EdgeInsets.all(inset),
@@ -1308,7 +1260,6 @@ class PolariscopeChatBubble extends StatelessWidget {
     this.status,
     this.onRetry,
     this.alwaysUse24HourFormat,
-    this.merge,
   });
 
   /// Whose message it is.
@@ -1335,12 +1286,6 @@ class PolariscopeChatBubble extends StatelessWidget {
   /// Whether times read 24-hour; the platform's way when null.
   final bool? alwaysUse24HourFormat;
 
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
-
   @override
   Widget build(BuildContext context) => RawChatMessage(
     side: side,
@@ -1363,7 +1308,6 @@ class PolariscopeChatBubble extends StatelessWidget {
       final retry = d.retry;
       final bubble = Moulding(
         kind: PolariscopeChatBubble,
-        merge: merge,
         mould: Mould(
           ground: out ? groundOf(context) : c.plate,
           radius: r,
@@ -1468,7 +1412,6 @@ class PolariscopeScrollArea extends StatefulWidget {
     this.alwaysShown = false,
     this.focusable = true,
     this.semanticLabel,
-    this.merge,
   });
 
   /// The controller of the scroll view in [child].
@@ -1488,12 +1431,6 @@ class PolariscopeScrollArea extends StatefulWidget {
 
   /// What a screen reader calls it.
   final String? semanticLabel;
-
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
 
   @override
   State<PolariscopeScrollArea> createState() => _ScrollAreaState();
@@ -1551,7 +1488,6 @@ class _ScrollAreaState extends State<PolariscopeScrollArea> {
             padding: const EdgeInsets.all(3),
             child: Moulding(
               kind: PolariscopeScrollArea,
-              merge: widget.merge,
               mould: Mould(ground: groundOf(context), radius: thick / 2),
               pressed: held,
               focused: keyboard && _focused,

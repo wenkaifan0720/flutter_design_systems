@@ -65,8 +65,8 @@ selected row in its card, a segment in its track.
 
 A piece (a card, a dialog, a sheet, a menu, a bar) is one cast sheet: the keys, fields and chips inside it show its
 bands at their place, running on across their outlines, through their own dye if they have one, and a press on one
-bends the piece's bands round it. A part's `merge` makes it a piece of its own (`PolariscopeMerge.separate`), a
-`PolariscopeMergeScope` chooses for everything below it, and the theme chooses for every part of a kind:
+bends the piece's bands round it. A `PolariscopeMergeScope` round a part, or round a whole subtree, makes the parts in
+it pieces of their own (`PolariscopeMerge.separate`), and the theme chooses for every part of a kind:
 
 ```dart
 PolariscopeThemeData.day().copyWith(

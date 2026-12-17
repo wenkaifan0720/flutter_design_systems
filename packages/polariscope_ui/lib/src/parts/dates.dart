@@ -12,7 +12,6 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'field.dart';
-import '../material/merge.dart';
 
 /// A span of days from [start] to [end], both included.
 @immutable
@@ -508,7 +507,6 @@ class _PickerField extends StatelessWidget {
     this.hint,
     this.focusNode,
     this.kind,
-    this.merge,
   });
 
   final RawOverlayAnchor anchor;
@@ -520,7 +518,6 @@ class _PickerField extends StatelessWidget {
   final String? hint;
   final FocusNode? focusNode;
   final Object? kind;
-  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -536,7 +533,6 @@ class _PickerField extends StatelessWidget {
       isError: error,
       builder: (context, states, _) => FieldWindow(
         kind: kind,
-        merge: merge,
         focused: focusedIn(states) || anchor.isOpen,
         enabled: enabled,
         error: error,
@@ -627,7 +623,6 @@ class PolariscopeDatePicker extends StatelessWidget {
     this.selectableDayPredicate,
     this.clearable = false,
     this.focusNode,
-    this.merge,
   });
 
   /// The chosen day.
@@ -666,12 +661,6 @@ class PolariscopeDatePicker extends StatelessWidget {
   /// Its focus.
   final FocusNode? focusNode;
 
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
-
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
@@ -688,7 +677,6 @@ class PolariscopeDatePicker extends StatelessWidget {
         placement: _placement,
         anchorBuilder: (context, anchor) => _PickerField(
           kind: PolariscopeDatePicker,
-          merge: merge,
           anchor: anchor,
           focusNode: focusNode,
           enabled: change != null,
@@ -751,7 +739,6 @@ class PolariscopeDateRangePicker extends StatelessWidget {
     this.errorText,
     this.currentDate,
     this.focusNode,
-    this.merge,
   });
 
   /// The chosen span.
@@ -784,12 +771,6 @@ class PolariscopeDateRangePicker extends StatelessWidget {
   /// Its focus.
   final FocusNode? focusNode;
 
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
-
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
@@ -806,7 +787,6 @@ class PolariscopeDateRangePicker extends StatelessWidget {
         placement: _placement,
         anchorBuilder: (context, anchor) => _PickerField(
           kind: PolariscopeDateRangePicker,
-          merge: merge,
           anchor: anchor,
           focusNode: focusNode,
           enabled: change != null,
@@ -901,12 +881,10 @@ Widget _segmentWindow(
   required bool error,
   required PolariscopeIconData glyph,
   Object? kind,
-  PolariscopeMerge? merge,
 }) {
   final c = PolariscopeTheme.of(context).colors;
   return FieldWindow(
     kind: kind,
-    merge: merge,
     focused: focusedIn(states),
     typing: true,
     enabled: enabled,
@@ -955,7 +933,6 @@ class PolariscopeTimeField extends StatelessWidget {
     this.showSeconds = false,
     this.alwaysUse24HourFormat,
     this.semanticLabel,
-    this.merge,
   });
 
   /// The time.
@@ -983,12 +960,6 @@ class PolariscopeTimeField extends StatelessWidget {
   /// What a screen reader calls it; [label] when null.
   final String? semanticLabel;
 
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
-
   @override
   Widget build(BuildContext context) {
     final enabled = onChanged != null;
@@ -1006,7 +977,6 @@ class PolariscopeTimeField extends StatelessWidget {
         semanticLabel: semanticLabel ?? label,
         frameBuilder: (context, states, segments) => _segmentWindow(
           kind: PolariscopeTimeField,
-          merge: merge,
           context,
           states,
           segments,
@@ -1039,7 +1009,6 @@ class PolariscopeDateField extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.semanticLabel,
-    this.merge,
   });
 
   /// The date.
@@ -1067,12 +1036,6 @@ class PolariscopeDateField extends StatelessWidget {
   /// What a screen reader calls it; [label] when null.
   final String? semanticLabel;
 
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
-
   @override
   Widget build(BuildContext context) {
     final enabled = onChanged != null;
@@ -1090,7 +1053,6 @@ class PolariscopeDateField extends StatelessWidget {
         semanticLabel: semanticLabel ?? label,
         frameBuilder: (context, states, segments) => _segmentWindow(
           kind: PolariscopeDateField,
-          merge: merge,
           context,
           states,
           segments,
@@ -1128,7 +1090,6 @@ class PolariscopeDateTimePicker extends StatelessWidget {
     this.selectableDayPredicate,
     this.alwaysUse24HourFormat,
     this.focusNode,
-    this.merge,
   });
 
   /// The chosen moment.
@@ -1167,12 +1128,6 @@ class PolariscopeDateTimePicker extends StatelessWidget {
   /// Its focus.
   final FocusNode? focusNode;
 
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
-
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
@@ -1195,7 +1150,6 @@ class PolariscopeDateTimePicker extends StatelessWidget {
         placement: _placement,
         anchorBuilder: (context, anchor) => _PickerField(
           kind: PolariscopeDateTimePicker,
-          merge: merge,
           anchor: anchor,
           focusNode: focusNode,
           enabled: change != null,
@@ -1239,7 +1193,6 @@ class PolariscopeDateTimePicker extends StatelessWidget {
                     semanticLabel: words.timePickerInputHelpText,
                     frameBuilder: (context, states, segments) => _segmentWindow(
                       kind: PolariscopeDateTimePicker,
-                      merge: merge,
                       context,
                       states,
                       segments,

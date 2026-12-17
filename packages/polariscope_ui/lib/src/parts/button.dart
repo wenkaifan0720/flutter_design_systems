@@ -6,7 +6,6 @@ import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
-import '../material/merge.dart';
 
 enum _Kind { standard, primary, text }
 
@@ -36,7 +35,6 @@ class PolariscopeButton extends StatelessWidget {
     this.autofocus = false,
     this.semanticLabel,
     this.statesController,
-    this.merge,
   }) : _kind = _Kind.standard;
 
   /// A key with its face printed in the key ink: the screen's main action.
@@ -53,7 +51,6 @@ class PolariscopeButton extends StatelessWidget {
     this.autofocus = false,
     this.semanticLabel,
     this.statesController,
-    this.merge,
   }) : _kind = _Kind.primary;
 
   /// Words on plastic with no moulding stress: the least of a screen's
@@ -70,7 +67,6 @@ class PolariscopeButton extends StatelessWidget {
     this.autofocus = false,
     this.semanticLabel,
     this.statesController,
-    this.merge,
   }) : _kind = _Kind.text;
 
   final _Kind _kind;
@@ -105,12 +101,6 @@ class PolariscopeButton extends StatelessWidget {
   /// Its states, for a caller that drives or reads them.
   final WidgetStatesController? statesController;
 
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
-
   @override
   Widget build(BuildContext context) => RawButton(
     onPressed: onPressed,
@@ -125,7 +115,6 @@ class PolariscopeButton extends StatelessWidget {
       icon: icon,
       destructive: isDestructiveAction,
       small: small,
-      merge: merge,
       child: child,
     ),
   );
@@ -138,7 +127,6 @@ class _ButtonBody extends StatelessWidget {
     required this.icon,
     required this.destructive,
     required this.small,
-    required this.merge,
     required this.child,
   });
 
@@ -147,7 +135,6 @@ class _ButtonBody extends StatelessWidget {
   final Widget? icon;
   final bool destructive;
   final bool small;
-  final PolariscopeMerge? merge;
   final Widget child;
 
   @override
@@ -205,7 +192,6 @@ class _ButtonBody extends StatelessWidget {
     }
     return Moulding(
       kind: PolariscopeButton,
-      merge: merge,
       mould: Mould(
         ground: ground,
         radius: radius,
@@ -243,7 +229,6 @@ class PolariscopeIconButton extends StatelessWidget {
     this.flat = false,
     this.focusNode,
     this.autofocus = false,
-    this.merge,
   });
 
   /// The icon.
@@ -269,12 +254,6 @@ class PolariscopeIconButton extends StatelessWidget {
 
   /// Whether it takes focus when it appears.
   final bool autofocus;
-
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) => RawButton(
@@ -314,7 +293,6 @@ class PolariscopeIconButton extends StatelessWidget {
         dimension: size,
         child: Moulding(
           kind: PolariscopeIconButton,
-          merge: merge,
           mould: Mould(
             // A flat key turned off stays as bare as it was on: only its
             // ink anneals (a calendar's first month, a toolbar's undo).

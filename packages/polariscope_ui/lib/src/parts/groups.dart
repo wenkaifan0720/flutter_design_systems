@@ -13,7 +13,6 @@ import 'common.dart';
 import 'field.dart';
 import 'inputs.dart';
 import 'kit.dart';
-import '../material/merge.dart';
 
 /// The height of a one-piece row of keys: 40, growing with the text.
 double _rowHeight(BuildContext context) =>
@@ -119,7 +118,6 @@ class PolariscopeButtonGroup extends StatefulWidget {
     this.iconsOnly = false,
     this.expanded = false,
     this.semanticLabel,
-    this.merge,
   });
 
   /// The keys, in reading order. Up to five show grooves between them.
@@ -133,12 +131,6 @@ class PolariscopeButtonGroup extends StatefulWidget {
 
   /// What a screen reader calls the group.
   final String? semanticLabel;
-
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
 
   @override
   State<PolariscopeButtonGroup> createState() => _ButtonGroupState();
@@ -192,7 +184,6 @@ class _ButtonGroupState extends State<PolariscopeButtonGroup>
                 height: h,
                 child: Moulding(
                   kind: PolariscopeButtonGroup,
-                  merge: widget.merge,
                   mould: Mould(
                     ground: enabled ? groundOf(context) : c.annealed,
                     radius: theme.shapes.control,
@@ -282,7 +273,6 @@ class PolariscopeToggleGroup<T> extends StatefulWidget {
     this.iconsOnly = false,
     this.expanded = false,
     this.semanticLabel,
-    this.merge,
   });
 
   /// The toggles, in reading order. Up to five show grooves between them.
@@ -308,12 +298,6 @@ class PolariscopeToggleGroup<T> extends StatefulWidget {
 
   /// What a screen reader calls the group.
   final String? semanticLabel;
-
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
 
   @override
   State<PolariscopeToggleGroup<T>> createState() => _ToggleGroupState<T>();
@@ -367,7 +351,6 @@ class _ToggleGroupState<T> extends State<PolariscopeToggleGroup<T>>
               height: h,
               child: Moulding(
                 kind: PolariscopeToggleGroup,
-                merge: widget.merge,
                 mould: Mould(
                   ground: enabled ? groundOf(context) : c.annealed,
                   radius: radius,
@@ -483,7 +466,6 @@ class PolariscopeSplitButton extends StatefulWidget {
     required this.actions,
     this.icon,
     this.menuLabel,
-    this.merge,
   }) : _primary = false;
 
   /// A split key printed in the key ink: the screen's main action.
@@ -494,7 +476,6 @@ class PolariscopeSplitButton extends StatefulWidget {
     required this.actions,
     this.icon,
     this.menuLabel,
-    this.merge,
   }) : _primary = true;
 
   final bool _primary;
@@ -513,12 +494,6 @@ class PolariscopeSplitButton extends StatefulWidget {
 
   /// What a screen reader hears for the menu key.
   final String? menuLabel;
-
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
 
   @override
   State<PolariscopeSplitButton> createState() => _SplitButtonState();
@@ -570,7 +545,6 @@ class _SplitButtonState extends State<PolariscopeSplitButton>
                 height: h,
                 child: Moulding(
                   kind: PolariscopeSplitButton,
-                  merge: widget.merge,
                   mould: Mould(
                     ground: enabled ? groundOf(context) : c.annealed,
                     radius: radius,
@@ -685,7 +659,6 @@ class PolariscopeLink extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.semanticLabel,
-    this.merge,
   });
 
   /// What a press does; null turns it off.
@@ -702,12 +675,6 @@ class PolariscopeLink extends StatelessWidget {
 
   /// What a screen reader hears in place of the words.
   final String? semanticLabel;
-
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) => RawButton(
@@ -737,7 +704,6 @@ class PolariscopeLink extends StatelessWidget {
       );
       return Moulding(
         kind: PolariscopeLink,
-        merge: merge,
         // No moulding stress and no edge: words on the page until touched.
         // Off, it takes no load and shows nothing of the plastic.
         mould: Mould(ground: groundOf(context), radius: 6, residual: 0),

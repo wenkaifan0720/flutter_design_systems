@@ -8,7 +8,6 @@ import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
-import '../material/merge.dart';
 
 /// A box and its words, the words pressing it too, as a `<label>` does.
 class _Labelled extends StatelessWidget {
@@ -76,7 +75,6 @@ class PolariscopeCheckbox extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
-    this.merge,
   });
 
   /// Checked, unchecked, or null for mixed.
@@ -109,12 +107,6 @@ class PolariscopeCheckbox extends StatelessWidget {
     null => false,
   };
 
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
-
   @override
   Widget build(BuildContext context) {
     final change = onChanged;
@@ -141,7 +133,6 @@ class PolariscopeCheckbox extends StatelessWidget {
               dimension: 20,
               child: Moulding(
                 kind: PolariscopeCheckbox,
-                merge: merge,
                 mould: Mould(
                   ground: off ? c.annealed : groundOf(context),
                   radius: 5,
@@ -223,7 +214,6 @@ class PolariscopeRadio<T> extends StatefulWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
-    this.merge,
   });
 
   /// Its value.
@@ -251,12 +241,6 @@ class PolariscopeRadio<T> extends StatefulWidget {
 
   /// Whether it takes focus when it appears.
   final bool autofocus;
-
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
 
   @override
   State<PolariscopeRadio<T>> createState() => _RadioState<T>();
@@ -354,7 +338,6 @@ class _RadioState<T> extends State<PolariscopeRadio<T>> {
           dimension: d,
           child: Moulding(
             kind: PolariscopeRadio,
-            merge: widget.merge,
             mould: Mould(
               ground: off ? c.annealed : groundOf(context),
               radius: d / 2,
@@ -402,7 +385,6 @@ class PolariscopeSwitch extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
-    this.merge,
   });
 
   /// On or off.
@@ -422,12 +404,6 @@ class PolariscopeSwitch extends StatelessWidget {
 
   /// Whether it takes focus when it appears.
   final bool autofocus;
-
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -462,7 +438,6 @@ class PolariscopeSwitch extends StatelessWidget {
               height: h,
               child: Moulding(
                 kind: PolariscopeSwitch,
-                merge: merge,
                 mould: Mould(
                   ground: off ? c.annealed : groundOf(context),
                   radius: h / 2,

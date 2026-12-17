@@ -14,7 +14,6 @@ import '../theme/colors.dart';
 import '../theme/dye.dart';
 import '../theme/theme.dart';
 import 'common.dart';
-import '../material/merge.dart';
 
 /// One series of a chart: a label and its points.
 ///
@@ -1185,7 +1184,6 @@ class PolariscopeDonutChart extends StatelessWidget {
     this.formatValue,
     this.semanticSummary,
     this.onActiveSliceChanged,
-    this.merge,
   });
 
   /// The slices.
@@ -1208,12 +1206,6 @@ class PolariscopeDonutChart extends StatelessWidget {
 
   /// Called with the picked slice's index, or null.
   final ValueChanged<int?>? onActiveSliceChanged;
-
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -1252,7 +1244,6 @@ class PolariscopeDonutChart extends StatelessWidget {
                 rect: ring,
                 child: Moulding(
                   kind: PolariscopeDonutChart,
-                  merge: merge,
                   mould: Mould(
                     ground: groundOf(context),
                     shape: MouldShape.ring,
@@ -1427,7 +1418,6 @@ class PolariscopeGauge extends StatelessWidget {
     this.semanticLabel,
     this.semanticValue,
     this.valueFormat,
-    this.merge,
   }) : assert(min < max);
 
   /// The reading.
@@ -1466,12 +1456,6 @@ class PolariscopeGauge extends StatelessWidget {
   /// whole percentage of the scale, as a screen reader hears it.
   final PolariscopeChartValueFormat? valueFormat;
 
-  /// Whether the part, lying in a piece of plastic (a card, a dialog, a
-  /// sheet), is cut from it and shows its bands, or is a piece of its own;
-  /// null leaves it to the nearest [PolariscopeMergeScope] and the theme's
-  /// [PolariscopeThemeData.merges].
-  final PolariscopeMerge? merge;
-
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
@@ -1500,7 +1484,6 @@ class PolariscopeGauge extends StatelessWidget {
               Positioned.fill(
                 child: Moulding(
                   kind: PolariscopeGauge,
-                  merge: merge,
                   mould: Mould(ground: groundOf(context), radius: size / 2),
                 ),
               ),

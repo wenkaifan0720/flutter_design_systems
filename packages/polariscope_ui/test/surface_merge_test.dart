@@ -1,6 +1,6 @@
 // A part inside a piece of plastic is cut from it and shows its bands, unless
-// the part, the nearest scope or the theme makes it a piece of its own; a part
-// given bands of its own, or with no piece round it, is always its own.
+// the nearest scope or the theme makes it a piece of its own; a part given
+// bands of its own, or with no piece round it, is always its own.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
@@ -17,14 +17,14 @@ Widget _app(Widget child, {PolariscopeMerges? merges}) => PolariscopeApp(
   home: Center(child: child),
 );
 
-Widget _key({PolariscopeMerge? merge}) => PolariscopeButton(
-  merge: merge,
-  onPressed: () {},
-  child: const Text('Save'),
-);
+/// A key, with a scope of [merge] round it alone if given.
+Widget _key({PolariscopeMerge? merge}) {
+  final key = PolariscopeButton(onPressed: () {}, child: const Text('Save'));
+  return merge == null ? key : PolariscopeMergeScope(merge: merge, child: key);
+}
 
-Widget _card(Widget child, {Key? key, PolariscopeMerge? merge}) =>
-    PolariscopeCard(key: key, merge: merge, child: child);
+Widget _card(Widget child, {Key? key}) =>
+    PolariscopeCard(key: key, child: child);
 
 void main() {
   const outer = Key('outer');
@@ -56,7 +56,7 @@ void main() {
     expect(identical(key.piece, card), isTrue);
   });
 
-  testWidgets("the part's own choice comes first", (tester) async {
+  testWidgets('the nearest scope comes first', (tester) async {
     await tester.pumpWidget(
       _app(
         PolariscopeMergeScope(
@@ -72,19 +72,20 @@ void main() {
     expect(identical(key.piece, key), isTrue);
   });
 
-  testWidgets('then the nearest scope, over the theme', (tester) async {
+  testWidgets('a scope wins over the theme, either way', (tester) async {
     await tester.pumpWidget(
       _app(
-        _card(
-          key: outer,
-          PolariscopeMergeScope(
-            merge: PolariscopeMerge.separate,
-            child: _key(),
-          ),
+        _card(key: outer, _key(merge: PolariscopeMerge.merge)),
+        merges: const PolariscopeMerges(
+          byKind: {PolariscopeButton: PolariscopeMerge.separate},
         ),
       ),
     );
     final key = _surface(tester, find.byType(PolariscopeButton));
+    expect(identical(key.piece, _surface(tester, find.byKey(outer))), isTrue);
+    await tester.pumpWidget(
+      _app(_card(key: outer, _key(merge: PolariscopeMerge.separate))),
+    );
     expect(identical(key.piece, key), isTrue);
   });
 
