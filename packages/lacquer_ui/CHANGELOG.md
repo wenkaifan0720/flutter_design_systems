@@ -1,3 +1,16 @@
+## 5.4.0
+
+- A frame tells the parts in it where they stand: `LacquerGroundScope.maybeOf(context)` gives the ground (a card, a
+  dialog and a sheet are `LacquerGround.framed`), null on the page, and `LacquerNest.maybeOf(context)` says a part
+  stands inside a frame's outline, as a row in a group whose rows the theme outlines. `LacquerNest` is on the main
+  library. An app that draws a frame of its own wraps its content in a `LacquerGroundScope` (and its rows in a
+  `LacquerNest`), and the parts inside step down as in the look's own.
+- Stepping down (a button keeps its filet and leaves the corner hardware to the frame, a card takes one string, a row in
+  a nest draws no outline of its own) is a choice, `LacquerMerge`: `separate` wears the part's ornament and outline
+  whole, as on the page. Choose it with a `LacquerMergeScope` over a subtree or one part, or by kind in
+  `LacquerThemeData.merges` (`LacquerMerges`: `LacquerButton`, `LacquerCard`, `LacquerListTile`). The nearest choice
+  wins. Every default is as in 5.3.1, and nothing draws differently.
+
 ## 5.3.1
 
 - Legends and initials printed in capitals follow the language in force: a Turkish or Azerbaijani i keeps its dot (İ),

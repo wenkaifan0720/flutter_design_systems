@@ -1,3 +1,13 @@
+## 0.2.0
+
+- `StreamlineSeat` is public: a card, a dialog or a bar tells the parts inside it that they sit in seats cut in its
+  enamel (`StreamlineSeat.maybeOf(context)`, `seated`), null on the page. An app's own enamel container wraps its
+  content in a `StreamlineSeat`, and the parts inside sit in seats as on a card.
+- Sitting in the seat is a choice, `StreamlineMerge`: `separate` keeps a part's own chrome bezel on any surface. Choose
+  it with a `StreamlineMergeScope` over a subtree or one part, or by kind in `StreamlineThemeData.merges`
+  (`StreamlineMerges`). The nearest choice wins. Words and marks keep the enamel's ink either way, for their contrast.
+  Every default is as in 0.1.1, and nothing draws differently.
+
 ## 0.1.1
 
 - On the web, an app no longer freezes for seconds as it starts. The renderer compiled about a hundred and fifty

@@ -1,3 +1,15 @@
+## 5.3.0
+
+- Every glass face tells what stands on it that it is glass, and which: `FrostedOnGlass.maybeOf(context)` gives a card's
+  sheer glass, a section's pane, a sheet's or a dialog's slab or a bar's (`material`), null on the page.
+  `FrostedOnGlass` is on the main library. An app's own host that draws glass wraps its content in one, and the parts
+  inside stand on it as on the look's card.
+- Standing on the glass (a glass face raised a step, with no blur of its own; a glass button shaded into it, with no
+  shadow) is a choice, `FrostedMerge`: `separate` stands a part as on the page. Choose it with `merge` on
+  `FrostedGlass`, with a `FrostedMergeScope` over a subtree or one part, or by kind in `FrostedThemeData.merges`
+  (`FrostedMerges`: `FrostedGlass`, and `FrostedButton`, whose choice holds for its own glass too). The nearest choice
+  wins. Every default is as in 5.2.1, and nothing draws differently.
+
 ## 5.2.1
 
 - Swipe action words and initials printed in capitals follow the app's language: a Turkish or Azerbaijani i keeps its

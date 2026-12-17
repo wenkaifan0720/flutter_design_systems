@@ -1,3 +1,19 @@
+## 5.3.0
+
+- A part can read what holds it: `RetroDesktopWindowScope.maybeOf(context)` gives the window it stands in (active,
+  compact), null outside one; `RetroDesktopInnerOutline.maybeOf(context)` the inner outline of the surface it sits flush
+  in; `RetroDesktopRowGround.maybeOf(context)` the paper a list box's rows stand on, null on the window's face.
+  `RetroDesktopInnerOutline`, `RetroDesktopRowPlace` and `RetroDesktopRowGround` are on the main library. An app's own
+  host publishes itself with the same widgets, and the parts inside keep to it as to the look's own.
+- Keeping to the holder (a window inside another window's body drawn inactive, a group's first and last rows taking its
+  inner corners, bare media meeting a card's top corners) is a choice, `RetroDesktopMerge`: `separate` stands a part as
+  it does alone. Choose it with a `RetroDesktopMergeScope` over a subtree or one part, or by kind in
+  `RetroDesktopThemeData.merges` (`RetroDesktopMerges`: `RetroDesktopWindow`, `RetroDesktopListTile`,
+  `RetroDesktopTaskRow`, `RetroDesktopMedia`). The nearest choice wins. A held row keeps the fill its ground gives it
+  either way, for its contrast. In the parts library, `retroDesktopRowShape` and `retroDesktopEdgeShape` take the part's
+  `kind`, so an app's own part built on them follows the same choice. Every default is as in 5.2.1, and nothing draws
+  differently.
+
 ## 5.2.1
 
 - `retroDesktopLoadFonts`: a font file that can't be loaded is reported to `FlutterError` by name and the family's other

@@ -1,3 +1,13 @@
+## 0.2.0
+
+- A dialog's or a command palette's route materialises the piece of light it opens:
+  `HologramMaterialize.maybeOf(context)` gives how far it has built, null outside one. An app's own route wraps what it
+  shows in a `HologramMaterialize` of its animation, and a dialog inside builds with it.
+- Building with the route is a choice, `HologramMerge`: `separate` stands the part whole from its first frame. Choose it
+  with a `HologramMergeScope` over a subtree or one part, or by kind in `HologramThemeData.merges` (`HologramMerges`:
+  `HologramDialog`, `HologramCommandPalette`). The nearest choice wins. Every default is as in 0.1.2, and nothing draws
+  differently.
+
 ## 0.1.2
 
 - `HologramLocalizations`: Hologram's own words an app gives in its language, for now a carousel's play and pause keys,

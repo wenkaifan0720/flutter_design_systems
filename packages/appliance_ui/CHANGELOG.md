@@ -1,3 +1,18 @@
+## 5.3.0
+
+- A part reads its host: `ApplianceGroundScope.maybeOf(context)` gives what it stands on (a panel, a card or a lid is
+  `ApplianceGround.panel`, a sunken surface `ApplianceGround.well`), null on the housing, and `ApplianceNest.maybeOf`
+  the group a row, a menu row or a toolbar key stands in, with its outer corners. `ApplianceNest` and `ApplianceNested`
+  are on the main library. An app's own host wraps its content in an `ApplianceGroundScope` (and its rows in an
+  `ApplianceNest`), and the parts inside are moulded from it as from the look's own.
+- Being moulded from the host (a key in a recess on a panel, with no shade of its own; a fill in a group concentric with
+  the group's corners) is a choice, `ApplianceMerge`: `separate` stands a part as on the housing. Choose it with `merge`
+  on `ApplianceSurface` and `AnimatedApplianceSurface`, with an `ApplianceMergeScope` over a subtree or one part, or by
+  kind in `ApplianceThemeData.merges` (`ApplianceMerges`: `ApplianceSurface` for every key on a panel,
+  `ApplianceButton`, `ApplianceIconButton`, `ApplianceMenuRow`, `ApplianceListTile`). The nearest choice wins. In the
+  parts library, `applianceNestedDecoration` takes the part's `kind`, so an app's own part built on it follows the same
+  choice. Every default is as in 5.2.1, and nothing draws differently.
+
 ## 5.2.1
 
 - Legends and initials printed in capitals follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and

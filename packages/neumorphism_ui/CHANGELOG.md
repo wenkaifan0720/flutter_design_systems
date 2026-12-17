@@ -1,3 +1,15 @@
+## 5.3.0
+
+- Every surface tells the parts inside it what it is: `NeumorphicHolder.maybeOf(context)` gives what it draws (`drawn`,
+  a `NeumorphicDraw`: raised, sunken or flush, and how deep), its outline (`shape`), its inset (`padding`) and its
+  `rim`, null on the wall. `NeumorphicDraw` is on the main library. An app's own container wraps its content in a
+  `NeumorphicHolder`, and the look's parts inside mould themselves from it as from a card or a well of the look's.
+- A part moulded from what holds it (a step on a part, a floor in a well, a card on a card with no second shadow) is a
+  choice, `NeumorphicMerge`: `separate` moulds it as on the wall, so a well in a well stays a second well. Choose it
+  with `merge` on `NeumorphicSurface`, `NeumorphicSlab`, `NeumorphicWell` and `NeumorphicCard`, with a
+  `NeumorphicMergeScope` over a subtree or one part, or by level in `NeumorphicThemeData.merges` (`NeumorphicMerges`).
+  The nearest choice wins. Every default is as in 5.2.1, and nothing draws differently.
+
 ## 5.2.1
 
 - A notice's "Error", when it has no title, is ui_core's word for it in another language.

@@ -1,3 +1,14 @@
+## 5.3.0
+
+- A group's slab tells the rows on it where they stand: `ClaySlabCorner.maybeOf(context)` gives its corner (`radius`)
+  and its outline (`shape`), null off a slab. `ClaySlabCorner` is on the main library: an app's own container wraps its
+  content in one, and the rows inside keep to it as on a group's slab.
+- Keeping to the slab (a row's plate and an open swipe row's actions concentric with it, a disclosure in a
+  `ClayDisclosureGroup` standing on the group's slab) is a choice, `ClayMerge`: `separate` stands a part as on the
+  background. Choose it with a `ClayMergeScope` over a subtree or one part, or by kind in `ClayThemeData.merges`
+  (`ClayMerges`: `ClayListTile`, `ClaySwipeRow`, `ClayDisclosure`). The nearest choice wins. Every default is as in
+  5.2.1, and nothing draws differently.
+
 ## 5.2.1
 
 - An avatar's initials follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and Greek capitals drop
