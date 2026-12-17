@@ -14,6 +14,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'shared/backlight.dart';
 import 'finish.dart';
+import 'merge.dart';
 import 'shared/corners.dart';
 import 'theme.dart';
 
@@ -468,6 +469,9 @@ enum ApplianceGround {
 /// dialogs and sheets set [ApplianceGround.panel] for what they hold and
 /// every sunken surface sets [ApplianceGround.well]; put one round a host of
 /// your own. With none above, a part stands on the housing, at no cost.
+/// Read it with [maybeOf] or [of]; a key chooses whether to sit in a recess
+/// on a panel ([ApplianceMerge], [ApplianceMergeScope],
+/// [ApplianceThemeData.merges]).
 ///
 /// ```dart
 /// ApplianceGroundScope(ground: ApplianceGround.panel, child: ApplianceButton(onPressed: () {}, child: const Text('Start')))
@@ -482,6 +486,15 @@ class ApplianceGroundScope extends InheritedWidget {
 
   /// What [child] stands on.
   final ApplianceGround ground;
+
+  /// The scope round [context], or null with none above: the part stands on
+  /// the housing.
+  ///
+  /// ```dart
+  /// final onPanel = ApplianceGroundScope.maybeOf(context)?.ground == ApplianceGround.panel;
+  /// ```
+  static ApplianceGroundScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ApplianceGroundScope>();
 
   /// The ground [context] stands on: [ApplianceGround.housing] with no scope
   /// above.
@@ -512,13 +525,28 @@ class ApplianceGroundScope extends InheritedWidget {
 /// ```
 class ApplianceSurface extends StatelessWidget {
   /// [child] on [decoration].
-  const ApplianceSurface({super.key, required this.decoration, this.child});
+  const ApplianceSurface({
+    super.key,
+    required this.decoration,
+    this.child,
+    this.merge,
+  });
 
   /// How the part looks now.
   final ApplianceSurfaceDecoration decoration;
 
   /// What stands on the surface.
   final Widget? child;
+
+  /// Whether a key on a panel sits in a recess moulded into it
+  /// ([ApplianceMerge.merge]) or stands proud with its own shade
+  /// ([ApplianceMerge.separate]); null: the nearest [ApplianceMergeScope]'s,
+  /// else the theme's for [ApplianceSurface] ([ApplianceThemeData.merges]).
+  ///
+  /// ```dart
+  /// ApplianceSurface(decoration: ApplianceSurfaceDecoration.key(colors), merge: ApplianceMerge.separate)
+  /// ```
+  final ApplianceMerge? merge;
 
   @override
   Widget build(BuildContext context) {
@@ -535,7 +563,9 @@ class ApplianceSurface extends StatelessWidget {
         (face.lift > 0 || face.travel > 0) &&
         face.shadows == null &&
         !face.circle &&
-        ApplianceGroundScope.of(context) == ApplianceGround.panel;
+        ApplianceGroundScope.of(context) == ApplianceGround.panel &&
+        ApplianceMerge.resolve(context, own: merge, kind: ApplianceSurface) ==
+            ApplianceMerge.merge;
     if (seated && face.lift > 0) {
       face = face.copyWith(shadows: const <BoxShadow>[]);
     }
@@ -585,9 +615,14 @@ class ApplianceSurface extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      DiagnosticsProperty<ApplianceSurfaceDecoration>('decoration', decoration),
-    );
+    properties
+      ..add(
+        DiagnosticsProperty<ApplianceSurfaceDecoration>(
+          'decoration',
+          decoration,
+        ),
+      )
+      ..add(EnumProperty<ApplianceMerge>('merge', merge, defaultValue: null));
   }
 }
 
@@ -1124,6 +1159,7 @@ class AnimatedApplianceSurface extends StatefulWidget {
     super.key,
     required this.decoration,
     this.child,
+    this.merge,
   });
 
   /// The surface to arrive at.
@@ -1132,6 +1168,10 @@ class AnimatedApplianceSurface extends StatefulWidget {
   /// What stands on the surface.
   final Widget? child;
 
+  /// Whether a key on a panel sits in a recess moulded into it, as
+  /// [ApplianceSurface.merge].
+  final ApplianceMerge? merge;
+
   @override
   State<AnimatedApplianceSurface> createState() =>
       _AnimatedApplianceSurfaceState();
@@ -1139,9 +1179,14 @@ class AnimatedApplianceSurface extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      DiagnosticsProperty<ApplianceSurfaceDecoration>('decoration', decoration),
-    );
+    properties
+      ..add(
+        DiagnosticsProperty<ApplianceSurfaceDecoration>(
+          'decoration',
+          decoration,
+        ),
+      )
+      ..add(EnumProperty<ApplianceMerge>('merge', merge, defaultValue: null));
   }
 }
 
@@ -1214,6 +1259,7 @@ class _AnimatedApplianceSurfaceState extends State<AnimatedApplianceSurface>
           ApplianceTheme.of(context),
           Directionality.maybeOf(context) ?? TextDirection.ltr,
         ),
+        merge: widget.merge,
         child: child,
       );
       return surface;

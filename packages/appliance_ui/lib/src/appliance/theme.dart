@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'finish.dart';
 import 'fonts.dart';
+import 'merge.dart';
 import 'shared/glyphs.dart';
 
 /// How one part of Appliance looks, as Material's `ButtonStyle` is: every
@@ -849,6 +850,7 @@ class ApplianceThemeData with Diagnosticable {
     this.motion = ApplianceMotion.standard,
     this.tapTargets = RawTapTargets.fallback,
     this.extensions = RawThemeExtensions.empty,
+    this.merges = const ApplianceMerges(),
     RawShapeScheme? shapeScheme,
     this.buttonStyle,
     this.filledButtonStyle,
@@ -1058,6 +1060,18 @@ class ApplianceThemeData with Diagnosticable {
   /// An app's own tokens on Appliance's theme, found by type ([extension]),
   /// lerped with the theme.
   final RawThemeExtensions extensions;
+
+  /// How each kind of part relates to what it stands on ([ApplianceMerge]):
+  /// every key sits in a recess on a panel and every fill keeps concentric
+  /// in its group unless given. A surface's own `merge` and an
+  /// [ApplianceMergeScope] stand over it.
+  ///
+  /// ```dart
+  /// ApplianceThemeData.light().copyWith(
+  ///   merges: const ApplianceMerges(byKind: {ApplianceSurface: ApplianceMerge.separate}),
+  /// )
+  /// ```
+  final ApplianceMerges merges;
 
   /// The app's extension of type [T] on this theme, or null.
   T? extension<T>() => extensions.get<T>();
@@ -1304,6 +1318,7 @@ class ApplianceThemeData with Diagnosticable {
     ApplianceMotion? motion,
     RawTapTargets? tapTargets,
     RawThemeExtensions? extensions,
+    ApplianceMerges? merges,
     RawShapeScheme? shapeScheme,
     ApplianceStyle? buttonStyle,
     ApplianceStyle? filledButtonStyle,
@@ -1365,6 +1380,7 @@ class ApplianceThemeData with Diagnosticable {
     motion: motion ?? this.motion,
     tapTargets: tapTargets ?? this.tapTargets,
     extensions: extensions ?? this.extensions,
+    merges: merges ?? this.merges,
     shapeScheme: shapeScheme ?? this.shapeScheme,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     filledButtonStyle: filledButtonStyle ?? this.filledButtonStyle,
@@ -1475,6 +1491,7 @@ class ApplianceThemeData with Diagnosticable {
       motion: ApplianceMotion.lerp(a.motion, b.motion, t),
       tapTargets: RawTapTargets.lerp(a.tapTargets, b.tapTargets, t),
       extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
+      merges: t < 0.5 ? a.merges : b.merges,
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
       buttonStyle: at(0),
       filledButtonStyle: at(1),
@@ -1536,6 +1553,7 @@ class ApplianceThemeData with Diagnosticable {
       other.tapTargets == tapTargets &&
       other.extensions == extensions &&
       other.shapeScheme == shapeScheme &&
+      other.merges == merges &&
       listEquals(other._styles, _styles);
 
   @override
@@ -1554,6 +1572,7 @@ class ApplianceThemeData with Diagnosticable {
     tapTargets,
     extensions,
     shapeScheme,
+    merges,
     Object.hashAll(_styles),
   );
 
@@ -1574,7 +1593,14 @@ class ApplianceThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<ApplianceMotion>('motion', motion))
       ..add(DiagnosticsProperty<RawTapTargets>('tapTargets', tapTargets))
       ..add(DiagnosticsProperty<RawThemeExtensions>('extensions', extensions))
-      ..add(DiagnosticsProperty<RawShapeScheme>('shapeScheme', shapeScheme));
+      ..add(DiagnosticsProperty<RawShapeScheme>('shapeScheme', shapeScheme))
+      ..add(
+        DiagnosticsProperty<ApplianceMerges>(
+          'merges',
+          merges,
+          defaultValue: const ApplianceMerges(),
+        ),
+      );
   }
 }
 

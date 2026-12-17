@@ -112,6 +112,29 @@ Every value Appliance draws is open.
 - **Presets.** `example/lib/presets/appliance_presets.dart` builds four from the public API, as code to copy: Lab
   bench, Toy radio, Mixing desk and Pocket calculator.
 
+## Surfaces
+
+A part is moulded from its host. `ApplianceGroundScope.maybeOf(context)` gives what it stands on (a panel, a card or a
+lid is `ApplianceGround.panel`, a sunken surface `ApplianceGround.well`), null on the housing;
+`ApplianceNest.maybeOf(context, fills)` gives the group a row, a menu row or a toolbar key stands in, with its outer
+corners. On a panel a key sits in a recess moulded into it, with no shade of its own, and a fill in a group keeps its
+corners concentric with the group's. That is a choice, `ApplianceMerge`: `separate` stands a part as on the housing.
+Choose it on a surface (`merge:` on `ApplianceSurface` and `AnimatedApplianceSurface`), for a subtree or one part
+(`ApplianceMergeScope`), or by kind in the theme (`ApplianceSurface` for every key on a panel). An app's own host
+wraps its content in an `ApplianceGroundScope` (and its rows in an `ApplianceNest`), and the parts inside are moulded
+from it as from the look's own:
+
+```dart
+ApplianceThemeData.light().copyWith(
+  merges: const ApplianceMerges(byKind: {ApplianceSurface: ApplianceMerge.separate}),
+);
+
+ApplianceGroundScope(
+  ground: ApplianceGround.panel,
+  child: ApplianceButton(onPressed: () {}, child: const Text('Start')),
+)
+```
+
 ## Good to know
 
 - **Imports.** `package:appliance_ui/appliance_ui.dart` holds every part and re-exports Flutter's widgets and the

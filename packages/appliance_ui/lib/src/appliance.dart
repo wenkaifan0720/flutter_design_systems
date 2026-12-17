@@ -34,6 +34,8 @@ export 'appliance/lists.dart' hide ApplianceChevronPainter;
 export 'appliance/material.dart'
     hide applianceFocusLight, paintApplianceSurface;
 export 'appliance/menus.dart';
+export 'appliance/merge.dart';
+export 'appliance/shared/corners.dart' show ApplianceNest, ApplianceNested;
 export 'appliance/navigation.dart';
 export 'appliance/overlays.dart';
 export 'appliance/page_transitions.dart';

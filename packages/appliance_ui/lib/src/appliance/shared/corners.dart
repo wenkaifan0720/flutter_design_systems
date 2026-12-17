@@ -5,10 +5,13 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../lists.dart' show ApplianceListGroup;
 import '../material.dart';
+import '../merge.dart';
 import '../theme.dart';
 
 /// The radii [shape] gives a surface: a rounded rectangle's, a stadium's or a
@@ -102,6 +105,21 @@ enum ApplianceNested {
 /// The outer corners a group's style gives it, for the [fills] nested in
 /// it. A fill inside draws its corners concentric with the group's
 /// ([applianceNestedDecoration]) unless its own `style:` gives it a shape.
+///
+/// Read it with [maybeOf]. An app's own group publishes itself with one round
+/// its fills, and they keep concentric with its corners as in an
+/// [ApplianceListGroup]:
+///
+/// ```dart
+/// ApplianceNest(
+///   fills: ApplianceNested.listRow,
+///   outer: const BorderRadiusDirectional.all(Radius.circular(20)),
+///   child: ApplianceListTile(title: const Text('Timer'), onTap: () {}),
+/// )
+/// ```
+///
+/// A fill chooses whether to keep to it ([ApplianceMerge],
+/// [ApplianceMergeScope], [ApplianceThemeData.merges]).
 class ApplianceNest extends InheritedWidget {
   /// The group's [outer] corners, its [fills] [inset] in from its edge.
   const ApplianceNest({
@@ -133,6 +151,21 @@ class ApplianceNest extends InheritedWidget {
       oldWidget.fills != fills ||
       oldWidget.outer != outer ||
       oldWidget.inset != inset;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(EnumProperty<ApplianceNested>('fills', fills))
+      ..add(
+        DiagnosticsProperty<BorderRadiusDirectional>(
+          'outer',
+          outer,
+          defaultValue: null,
+        ),
+      )
+      ..add(DoubleProperty('inset', inset, defaultValue: 0));
+  }
 }
 
 /// [decoration] in [layered]'s colours, border and relief for a [fill] nested in a
@@ -140,7 +173,8 @@ class ApplianceNest extends InheritedWidget {
 /// outer corners drawn [inset] further in than the group's fills, concentric,
 /// unless [own] (the row's own `style:`) gives a `shape`, `borderRadius`
 /// or `corners`; a shape from the theme's row style gives way to the
-/// group's. Outside a group, [layered]'s corners as given.
+/// group's. Outside a group, or when a part of [kind] stands separate from
+/// it ([ApplianceMerge]), [layered]'s corners as given.
 ApplianceSurfaceDecoration applianceNestedDecoration(
   BuildContext context,
   ApplianceNested fill,
@@ -149,10 +183,14 @@ ApplianceSurfaceDecoration applianceNestedDecoration(
   RawStyle? own,
   Set<WidgetState> states = const {},
   double inset = 0,
+  Type? kind,
 }) {
   final colors = ApplianceTheme.of(context).colors;
   final nest = ApplianceNest.maybeOf(context, fill);
-  if (nest == null) return layered.on(decoration, colors: colors);
+  if (nest == null ||
+      ApplianceMerge.resolve(context, kind: kind) == ApplianceMerge.separate) {
+    return layered.on(decoration, colors: colors);
+  }
   final mine = RawStyleOf([own], states);
   if (mine.shape != null || mine.borderRadius != null || mine.corners != null) {
     return layered.on(decoration, colors: colors);

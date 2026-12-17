@@ -621,6 +621,7 @@ class ApplianceListTile extends StatelessWidget {
         own: style,
         states: {...states, if (selected) WidgetState.selected},
         inset: keyInset,
+        kind: ApplianceListTile,
       );
       final hasRoom = subtitle != null;
       return Padding(

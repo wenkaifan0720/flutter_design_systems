@@ -120,6 +120,7 @@ class ApplianceMenuRow extends StatelessWidget {
           face,
           own: style,
           states: states,
+          kind: ApplianceMenuRow,
         ),
         child: Padding(
           padding:

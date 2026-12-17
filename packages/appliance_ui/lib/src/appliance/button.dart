@@ -198,6 +198,7 @@ class ApplianceButton extends StatelessWidget {
           _keyFace(theme, states, _kind, isDestructiveAction),
           own: style,
           states: states,
+          kind: ApplianceButton,
         );
         final text = _kind == _ButtonKind.text;
         final padding =
@@ -525,6 +526,7 @@ class ApplianceIconButton extends StatelessWidget {
           face,
           own: style,
           states: states,
+          kind: ApplianceIconButton,
         );
         final side = layered.squareOf(
           layered.minimumSize?.height ?? theme.controlHeight,
