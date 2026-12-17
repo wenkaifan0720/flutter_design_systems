@@ -13,6 +13,7 @@ import 'package:web/web.dart' as web;
 
 import 'modal_focus.dart';
 import 'preview_look.dart';
+import 'preview_status.dart';
 
 class _MissingCoverBundle extends CachingAssetBundle {
   _MissingCoverBundle(this.parent);
@@ -138,70 +139,58 @@ class _PreviewState extends State<Preview> {
           );
         }
 
-        final home = Padding(
-          padding: const EdgeInsets.all(20),
-          child: Align(
-            alignment: params['align'] == 'top'
-                ? Alignment.topCenter
-                : Alignment.center,
-            child: snapshot.hasError && !loading
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'The preview could not be loaded.',
-                        style: TextStyle(
-                          color: Color(0xff53565b),
-                          fontSize: 16,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () => setState(() {
-                          _libraries.remove(_lookId);
-                          _lookId = null;
-                          _readLocation();
-                        }),
-                        child: const Text('Retry'),
-                      ),
-                    ],
-                  )
-                : example != null
-                ? Semantics(
-                    container: true,
-                    // The specimen's nodes stay its own: a text field's node
-                    // keeps the field's bounds instead of taking the whole
-                    // specimen's, so a click beside the field is a tap
-                    // outside it, as in an app.
-                    explicitChildNodes: true,
-                    identifier: 'specimen-$_lookId-$path',
-                    child: (path.startsWith('media/')
-                        ? DefaultAssetBundle(
-                            bundle: _missingCover,
-                            child: Builder(builder: example),
-                          )
-                        : Builder(builder: example)),
-                  )
-                : Text(
-                    loading ? 'Loading preview…' : 'Example not found.',
-                    style: const TextStyle(
-                      color: Color(0xff53565b),
-                      fontSize: 16,
-                      fontFamily: 'Roboto',
-                    ),
-                  ),
-          ),
-        );
+        final alignment = params['align'] == 'top'
+            ? Alignment.topCenter
+            : Alignment.center;
         return _OneAppAtATime(
-          app: (_lookId, look == null),
-          child: look == null
-              ? MaterialApp(debugShowCheckedModeBanner: false, home: home)
-              : look.wrapTheme(
+          app: (_lookId, example == null),
+          child: example == null
+              ? MaterialApp(
+                  debugShowCheckedModeBanner: false,
+                  home: PreviewStatus(
+                    loading
+                        ? 'Loading preview…'
+                        : snapshot.hasError
+                        ? 'The preview could not be loaded.'
+                        : 'Example not found.',
+                    night: night,
+                    alignment: alignment,
+                    onRetry: snapshot.hasError && !loading
+                        ? () => setState(() {
+                            _libraries.remove(_lookId);
+                            _lookId = null;
+                            _readLocation();
+                          })
+                        : null,
+                  ),
+                )
+              : look!.wrapTheme(
                   brightness,
                   params['preset'],
                   params['palette'],
                   _navigator,
                   wrap,
-                  home,
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Align(
+                      alignment: alignment,
+                      child: Semantics(
+                        container: true,
+                        // The specimen's nodes stay its own: a text field's node
+                        // keeps the field's bounds instead of taking the whole
+                        // specimen's, so a click beside the field is a tap
+                        // outside it, as in an app.
+                        explicitChildNodes: true,
+                        identifier: 'specimen-$_lookId-$path',
+                        child: (path.startsWith('media/')
+                            ? DefaultAssetBundle(
+                                bundle: _missingCover,
+                                child: Builder(builder: example),
+                              )
+                            : Builder(builder: example)),
+                      ),
+                    ),
+                  ),
                 ),
         );
       },
