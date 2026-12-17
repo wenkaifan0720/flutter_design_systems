@@ -441,12 +441,13 @@ class ClayListTile extends StatelessWidget {
       final largeText = MediaQuery.textScalerOf(context).scale(10) >= 15;
       // The plate keeps to the slab's corners less its inset (family rule
       // 8), unless the row's own style gives it an outline.
+      final onSlab = claySlabFor(context, ClayListTile);
       final nested = clayNestedIn(
         ClaySurfaceDecoration.well(c),
         ClaySurfaceDecoration.well(
           c,
-          radius: ClaySlabCorner.of(context) ?? theme.shapeScheme.corners.large,
-        ).copyWith(shape: ClaySlabCorner.shapeOf(context)),
+          radius: onSlab?.radius ?? theme.shapeScheme.corners.large,
+        ).copyWith(shape: onSlab?.shape),
         const EdgeInsets.all(plateInset),
       );
       final plateRadius = nested.radius;

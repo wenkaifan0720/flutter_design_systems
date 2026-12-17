@@ -1193,7 +1193,7 @@ class ClaySwipeRow extends StatelessWidget {
         // A plate of clay level with the row, so it casts nothing for the
         // row's edges to cut; a press dents it. On a group's slab its
         // corners keep concentric with the slab's, as a row's plate does.
-        final slab = ClaySlabCorner.of(context);
+        final slab = claySlabFor(context, ClaySwipeRow);
         final pad =
             layered.padding(Directionality.of(context)) ??
             const EdgeInsets.all(ClaySpacing.tight);
@@ -1210,8 +1210,8 @@ class ClaySwipeRow extends StatelessWidget {
                 plate,
                 ClaySurfaceDecoration.raised(
                   c,
-                  radius: slab,
-                ).copyWith(shape: ClaySlabCorner.shapeOf(context)),
+                  radius: slab.radius,
+                ).copyWith(shape: slab.shape),
                 pad,
               );
         return Padding(

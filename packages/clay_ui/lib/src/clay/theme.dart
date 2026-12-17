@@ -13,6 +13,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'display.dart' show ClayTagTone;
 import 'fonts.dart';
+import 'merge.dart';
 import 'shared/glyph_slot.dart';
 import 'page_transitions.dart';
 
@@ -1319,6 +1320,7 @@ class ClayThemeData with Diagnosticable {
     this.light = ClayLight.topStart,
     this.press = ClayPress.sink,
     this.edge = BorderSide.none,
+    this.merges = const ClayMerges(),
     this.buttonStyle,
     this.filledButtonStyle,
     this.textButtonStyle,
@@ -1666,6 +1668,16 @@ class ClayThemeData with Diagnosticable {
   /// how soft: [ClayRelief.standard] unless given.
   final ClayRelief relief;
 
+  /// How each kind of part relates to the slab it stands on ([ClayMerge]):
+  /// every part keeps to it unless given. A [ClayMergeScope] stands over it.
+  ///
+  /// ```dart
+  /// ClayThemeData.clay(Brightness.light).copyWith(
+  ///   merges: const ClayMerges(byKind: {ClayListTile: ClayMerge.separate}),
+  /// )
+  /// ```
+  final ClayMerges merges;
+
   /// The finish of every part: [ClaySheen.satin] unless given.
   final ClaySheen sheen;
 
@@ -1992,6 +2004,7 @@ class ClayThemeData with Diagnosticable {
     ClayLight? light,
     ClayPress? press,
     BorderSide? edge,
+    ClayMerges? merges,
     ClayStyle? buttonStyle,
     ClayStyle? filledButtonStyle,
     ClayStyle? textButtonStyle,
@@ -2100,6 +2113,7 @@ class ClayThemeData with Diagnosticable {
     light: light ?? this.light,
     press: press ?? this.press,
     edge: edge ?? this.edge,
+    merges: merges ?? this.merges,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     filledButtonStyle: filledButtonStyle ?? this.filledButtonStyle,
     textButtonStyle: textButtonStyle ?? this.textButtonStyle,
@@ -2393,6 +2407,7 @@ class ClayThemeData with Diagnosticable {
       light: ClayLight.lerp(a.light, b.light, t),
       press: t < 0.5 ? a.press : b.press,
       edge: BorderSide.lerp(a.edge, b.edge, t),
+      merges: t < 0.5 ? a.merges : b.merges,
     );
   }
 
@@ -2414,6 +2429,7 @@ class ClayThemeData with Diagnosticable {
       other.light == light &&
       other.press == press &&
       other.edge == edge &&
+      other.merges == merges &&
       listEquals(other._styles, _styles);
 
   @override
@@ -2433,6 +2449,7 @@ class ClayThemeData with Diagnosticable {
     light,
     press,
     edge,
+    merges,
     Object.hashAll(_styles),
   );
 
@@ -2497,6 +2514,13 @@ class ClayThemeData with Diagnosticable {
           'edge',
           edge,
           defaultValue: BorderSide.none,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<ClayMerges>(
+          'merges',
+          merges,
+          defaultValue: const ClayMerges(),
         ),
       );
     for (final (i, s) in _styles.indexed) {

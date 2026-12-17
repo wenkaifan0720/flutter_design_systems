@@ -4,9 +4,11 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../merge.dart';
 import '../surface.dart';
 import '../theme.dart';
 
@@ -461,9 +463,23 @@ extension ClayStyleSizes on RawStyleOf {
   };
 }
 
-/// The corner radius of the slab a row stands on (a [ClayGroup]'s), so what
-/// a row draws inside it (its plate, an open swipe row's actions) keeps
-/// concentric with it whatever corners the group's style gives it.
+/// The slab a row stands on (a [ClayGroup]'s) and its corner, so what a row
+/// draws inside it (its plate, an open swipe row's actions) keeps concentric
+/// with it whatever corners the group's style gives it.
+///
+/// Read it with [maybeOf]: null off a slab. An app's own container publishes
+/// itself with one round its content, so the rows inside keep to its corners
+/// as they do on a [ClayGroup]'s slab:
+///
+/// ```dart
+/// ClaySlabCorner(
+///   radius: 28,
+///   child: Column(children: [ClayListTile(title: Text('Wi-Fi'), onTap: () {})]),
+/// )
+/// ```
+///
+/// A part chooses whether to keep to it ([ClayMerge], [ClayMergeScope],
+/// [ClayThemeData.merges]).
 class ClaySlabCorner extends InheritedWidget {
   /// Gives [child] the slab's corner [radius], and its [shape] when a style
   /// gives the slab one.
@@ -481,6 +497,14 @@ class ClaySlabCorner extends InheritedWidget {
   /// of [radius].
   final OutlinedBorder? shape;
 
+  /// The slab round [context], or null off a slab.
+  ///
+  /// ```dart
+  /// final corner = ClaySlabCorner.maybeOf(context)?.radius;
+  /// ```
+  static ClaySlabCorner? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ClaySlabCorner>();
+
   /// The corner of the slab round [context], or null off a slab.
   static double? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ClaySlabCorner>()?.radius;
@@ -493,4 +517,21 @@ class ClaySlabCorner extends InheritedWidget {
   @override
   bool updateShouldNotify(ClaySlabCorner old) =>
       old.radius != radius || old.shape != shape;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('radius', radius))
+      ..add(
+        DiagnosticsProperty<OutlinedBorder>('shape', shape, defaultValue: null),
+      );
+  }
 }
+
+/// The slab round [context] that a part of [kind] keeps to ([ClaySlabCorner]):
+/// null off a slab, or when the part stands separate from it ([ClayMerge]).
+ClaySlabCorner? claySlabFor(BuildContext context, Type kind) =>
+    ClayMerge.resolve(context, kind: kind) == ClayMerge.separate
+    ? null
+    : ClaySlabCorner.maybeOf(context);

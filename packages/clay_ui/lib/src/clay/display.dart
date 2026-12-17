@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import 'feedback.dart' show ClaySpinner;
 import 'fonts.dart';
 import 'localizations.dart';
+import 'merge.dart';
 import 'shared/corners.dart';
 import 'shared/menu.dart' show ClayChevronPainter;
 import 'shared/spring.dart';
@@ -108,7 +109,14 @@ class _ClayDisclosureState extends State<ClayDisclosure> {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final group = _InGroup.of(context);
-    final grouped = group?.slab;
+    // In a group it stands on the group's slab, unless it stands separate.
+    final slabGroup =
+        group == null ||
+            ClayMerge.resolve(context, kind: ClayDisclosure) ==
+                ClayMerge.separate
+        ? null
+        : group;
+    final grouped = slabGroup?.slab;
     // Its style in a state: open counts as selected.
     RawStyleOf styleOf({required bool open}) => RawStyleOf(
       [widget.style, theme.disclosureStyle],
@@ -165,7 +173,7 @@ class _ClayDisclosureState extends State<ClayDisclosure> {
           final slab = slabOf(open: details.isExpanded);
           // Under a style's outline the header's well keeps to the slab's
           // corners less its inset (family rule 8); else Clay's own.
-          final well = (group?.outlined ?? clayOutlines(layered))
+          final well = (slabGroup?.outlined ?? clayOutlines(layered))
               ? clayNestedIn(ClaySurfaceDecoration.well(c), slab, inset)
               : ClaySurfaceDecoration.well(
                   c,

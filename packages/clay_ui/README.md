@@ -108,6 +108,26 @@ Every value Clay draws is open.
 - **Presets.** `example/lib/presets/clay_presets.dart` builds five from the public API, as code to copy: Matte stone,
   Puffy toy, Studio lavender, Glossy candy and Paper cut.
 
+## Surfaces
+
+A group's slab tells the rows on it where they stand: `ClaySlabCorner.maybeOf(context)` gives its corner
+(`radius`) and its outline (`shape`, when a style gives one), null off a slab. A row's plate and an open swipe row's
+actions keep concentric with it, and a disclosure in a `ClayDisclosureGroup` stands on the group's slab. That is a
+choice, `ClayMerge`: `separate` stands a part as it does on the background, in Clay's own corners or on a slab of
+its own. Choose it for a subtree or one part (`ClayMergeScope`), or by kind of part in the theme. An app's own
+container wraps its content in a `ClaySlabCorner`, and the rows inside keep to it as they do on a group's slab:
+
+```dart
+ClayThemeData.clay(Brightness.light).copyWith(
+  merges: const ClayMerges(byKind: {ClayDisclosure: ClayMerge.separate}),
+);
+
+ClaySlabCorner(
+  radius: 28,
+  child: Column(children: [ClayListTile(title: const Text('Wi-Fi'), onTap: () {})]),
+)
+```
+
 ## Good to know
 
 - **Imports.** `package:clay_ui/clay_ui.dart` holds every part and re-exports Flutter's widgets and the ui_core types
