@@ -471,7 +471,11 @@ void main() {
           tester,
           sheet,
           brightness,
-          const PolariscopeEffects(orders: 0, press: 0),
+          const PolariscopeEffects(
+            orders: 0,
+            press: 0,
+            bands: PolariscopeBands.none,
+          ),
         );
         final view = Offset.zero & tester.view.physicalSize;
         for (final t in targets) {
@@ -568,7 +572,11 @@ void main() {
         tester,
         const PartsSheet(),
         brightness,
-        const PolariscopeEffects(orders: 0, press: 0),
+        const PolariscopeEffects(
+          orders: 0,
+          press: 0,
+          bands: PolariscopeBands.none,
+        ),
       );
       for (final MapEntry(key: name, value: part) in parts.entries) {
         expect(part(), findsWidgets, reason: name);

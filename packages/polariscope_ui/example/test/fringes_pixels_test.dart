@@ -13,6 +13,12 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
+// What this file pins is the press, the hover and the marks on their own, as
+// they were tuned: the bands every piece holds at rest are off.
+final _day = PolariscopeThemeData.day(effects: _noBands);
+final _night = PolariscopeThemeData.night(effects: _noBands);
+const _noBands = PolariscopeEffects(bands: PolariscopeBands.none);
+
 final _root = GlobalKey();
 const _dpr = 2.0;
 
@@ -124,6 +130,8 @@ void main() {
         RepaintBoundary(
           key: _root,
           child: PolariscopeApp(
+            theme: _day,
+            darkTheme: _night,
             brightness: brightness,
             home: Center(
               child: SizedBox(
@@ -204,6 +212,8 @@ void main() {
         RepaintBoundary(
           key: _root,
           child: PolariscopeApp(
+            theme: _day,
+            darkTheme: _night,
             brightness: brightness,
             home: Center(
               child: SizedBox(

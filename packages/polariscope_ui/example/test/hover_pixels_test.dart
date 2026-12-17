@@ -13,6 +13,12 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
+// What this file pins is the press, the hover and the marks on their own, as
+// they were tuned: the bands every piece holds at rest are off.
+final _day = PolariscopeThemeData.day(effects: _noBands);
+final _night = PolariscopeThemeData.night(effects: _noBands);
+const _noBands = PolariscopeEffects(bands: PolariscopeBands.none);
+
 final _root = GlobalKey();
 const _dpr = 2.0;
 
@@ -69,13 +75,15 @@ Future<_Image> _grab(WidgetTester tester, Rect r) async {
 /// a dark point at its centre, so its largest change is at the pointer (a
 /// row 0.718 by night and 0.696 by day then); and round a dark print's words
 /// the halo waits for a press, so a printed key by day changes more within
-/// 14 px (0.0394 then) and as far as its words run (36.5 then).
+/// 14 px (0.0394 then) and as far as its words run (36.5 then). And a dark
+/// print keeps to its light words' side, so by day a resting mouse lightens
+/// it less (0.322 then).
 const _then = <String, (double, double?, double?, double)>{
   'key night': (0.976, 0.3054, null, 37.0),
   'printed key night': (0.509, 0.1771, 90, 31.1),
   'row night': (0.798, null, null, 30.7),
   'key day': (0.807, 0.2415, null, 31.0),
-  'printed key day': (0.322, 0.0486, 90, 40.9),
+  'printed key day': (0.125, 0.0486, 90, 40.9),
   'row day': (0.769, null, null, 30.2),
 };
 
@@ -94,6 +102,8 @@ Future<double> _change(
     RepaintBoundary(
       key: _root,
       child: PolariscopeApp(
+        theme: _day,
+        darkTheme: _night,
         brightness: brightness,
         home: Center(child: widget),
       ),
@@ -220,6 +230,8 @@ void main() {
           RepaintBoundary(
             key: _root,
             child: PolariscopeApp(
+              theme: _day,
+              darkTheme: _night,
               brightness: brightness,
               home: Center(child: widget),
             ),
