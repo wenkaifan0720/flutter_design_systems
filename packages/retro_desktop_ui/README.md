@@ -110,6 +110,27 @@ rest.
   rename its class and import `package:retro_desktop_ui/retro_desktop_parts.dart`, the shared helpers, in place of its
   sibling imports.
 
+## Surfaces
+
+A part can read what holds it. `RetroDesktopWindowScope.maybeOf(context)` gives the window it stands in (active,
+compact), null outside one; `RetroDesktopInnerOutline.maybeOf(context)` the inner outline of the surface it sits
+flush in; `RetroDesktopRowGround.maybeOf(context)` the paper a list box's rows stand on, null on the window's face.
+A window inside another window's body is drawn inactive, rows take their group's inner corners on its first and last
+rows, and bare media meets a card's top corners. That is a choice, `RetroDesktopMerge`: `separate` stands a part as
+it does alone. Choose it for a subtree or one part (`RetroDesktopMergeScope`), or by kind in the theme. An app's own
+host publishes itself with the same widgets, and the parts inside keep to it as to the look's own:
+
+```dart
+RetroDesktopThemeData.classic().copyWith(
+  merges: const RetroDesktopMerges(byKind: {RetroDesktopWindow: RetroDesktopMerge.separate}),
+);
+
+RetroDesktopInnerOutline(
+  outline: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+  child: RetroDesktopListTile(title: const Text('Inbox')),
+)
+```
+
 ## Good to know
 
 - **Imports.** `package:retro_desktop_ui/retro_desktop_ui.dart` holds every part and re-exports Flutter's widgets and

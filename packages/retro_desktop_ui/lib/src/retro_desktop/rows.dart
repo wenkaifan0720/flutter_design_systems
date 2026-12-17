@@ -36,6 +36,7 @@ class _FirstRow extends InheritedWidget {
 /// One row's background and the rule above it, unless it's the first.
 class _RowFrame extends StatelessWidget {
   const _RowFrame({
+    required this.kind,
     required this.child,
     this.isFirst = false,
     this.selected = false,
@@ -46,6 +47,8 @@ class _RowFrame extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
   });
+  // The part it frames, which chooses whether to keep its group's corners.
+  final Type kind;
   final Widget child;
   final bool isFirst, selected, enabled;
   final VoidCallback? onPressed;
@@ -63,7 +66,7 @@ class _RowFrame extends StatelessWidget {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     final top = isFirst || _FirstRow.here(context);
-    final shape = retroDesktopRowShape(context);
+    final shape = retroDesktopRowShape(context, kind: kind);
     Widget draw(Set<WidgetState> states) {
       // Held, a row shows the press as the appearance's buttons do: Platinum a
       // darker fill, Chisel a sunken two-step bevel over the row, its words
@@ -373,6 +376,7 @@ class RetroDesktopListTile extends StatelessWidget {
       );
     }
     return _RowFrame(
+      kind: RetroDesktopListTile,
       focusNode: focusNode,
       autofocus: autofocus,
       style: style,
@@ -674,6 +678,7 @@ class RetroDesktopTaskRow extends StatelessWidget {
     // The checkbox keeps its own face in the chosen row.
     final outer = RetroDesktopTheme.of(context);
     return _RowFrame(
+      kind: RetroDesktopTaskRow,
       isFirst: isFirst,
       selected: selected,
       onPressed: onPressed,

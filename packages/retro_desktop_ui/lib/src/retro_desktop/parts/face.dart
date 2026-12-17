@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart' show RawMotion, rawReduceMotionOf;
 import 'package:ui_core/ui_core.dart' show RawStyleWidgetBuilder;
 
 import '../behavior.dart';
+import '../merge.dart';
 import '../component_themes.dart';
 import '../glyphs.dart';
 import '../theme.dart';
@@ -39,6 +40,19 @@ enum RetroDesktopSurfaceScale {
 
 /// The outline that content flush inside the nearest surface meets, so a row's
 /// fill and highlight take the group's corners on its first and last rows.
+///
+/// Read it with [maybeOf]. An app's own container publishes its inner outline
+/// with one, and the rows inside keep concentric with it as with the look's
+/// list box; a part chooses whether to ([RetroDesktopMerge]).
+///
+/// ```dart
+/// RetroDesktopInnerOutline(
+///   outline: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+///   child: RetroDesktopListTile(title: const Text('Inbox')),
+/// )
+/// ```
+///
+/// {@category Theme}
 class RetroDesktopInnerOutline extends InheritedWidget {
   /// Provides [outline] to the surface's content.
   const RetroDesktopInnerOutline({
@@ -67,6 +81,8 @@ class RetroDesktopInnerOutline extends InheritedWidget {
 
 /// Where a row stands in its group: first and last rows take the group's
 /// corners, rows between are square.
+///
+/// {@category Theme}
 class RetroDesktopRowPlace extends InheritedWidget {
   /// Places the rows below.
   const RetroDesktopRowPlace({
@@ -100,25 +116,35 @@ class RetroDesktopRowPlace extends InheritedWidget {
 
 /// A row's outline in its group: the group's inner corners on the edges it
 /// meets, square elsewhere, so its fill and highlight never cross the group.
-OutlinedBorder retroDesktopRowShape(BuildContext context) {
+/// A row of [kind] that stands apart ([RetroDesktopMerge.separate]) is square.
+OutlinedBorder retroDesktopRowShape(BuildContext context, {Type? kind}) {
   final place = RetroDesktopRowPlace.maybeOf(context);
   return retroDesktopEdgeShape(
     context,
     top: place?.first ?? true,
     bottom: place?.last ?? true,
+    kind: kind,
   );
 }
 
 /// The outline of content flush inside the nearest surface, [inset] further in:
 /// the surface's inner corners on the [top] and [bottom] edges it meets, square
-/// on the others (concentric with the surface where they meet it).
+/// on the others (concentric with the surface where they meet it). A part of
+/// [kind] that stands apart ([RetroDesktopMerge.separate]) meets no surface's
+/// corners: it is square.
 OutlinedBorder retroDesktopEdgeShape(
   BuildContext context, {
   required bool top,
   required bool bottom,
   double inset = 0,
+  Type? kind,
 }) {
-  final found = RetroDesktopInnerOutline.maybeOf(context);
+  final found =
+      kind != null &&
+          RetroDesktopMerge.resolve(context, kind: kind) ==
+              RetroDesktopMerge.separate
+      ? null
+      : RetroDesktopInnerOutline.maybeOf(context);
   final inner = found == null || inset == 0
       ? found
       : RetroDesktopShapes.inset(found, inset);
@@ -138,8 +164,8 @@ OutlinedBorder retroDesktopEdgeShape(
   }
   // Square, in the kind of outline the family draws: outside any face, the
   // theme's own steps say which.
-  final kind = inner ?? RetroDesktopTheme.of(context).shapes.medium;
-  return kind is RetroDesktopBorder
+  final family = inner ?? RetroDesktopTheme.of(context).shapes.medium;
+  return family is RetroDesktopBorder
       ? const RetroDesktopBorder.square()
       : const RoundedRectangleBorder();
 }

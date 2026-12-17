@@ -13,6 +13,7 @@ import 'tokens.dart';
 import 'fonts.dart';
 import 'shapes.dart';
 import 'desk.dart';
+import 'merge.dart';
 import 'component_themes.dart';
 import 'glyphs.dart';
 import 'behavior.dart';
@@ -1569,6 +1570,7 @@ class RetroDesktopThemeData with Diagnosticable {
     RetroDesktopBusyMark? busy,
     RetroDesktopScrollArrows? scrollArrows,
     RetroDesktopMotion motion = RetroDesktopMotion.still,
+    RetroDesktopMerges merges = const RetroDesktopMerges(),
     RawTapTargets? tapTargets,
     RawGlyphs? glyphs,
     Iterable<RawThemeExtension<dynamic>> extensions = const [],
@@ -1596,6 +1598,7 @@ class RetroDesktopThemeData with Diagnosticable {
       motion: motion,
       tapTargets: tapTargets,
       glyphs: RetroDesktopGlyphs.roles.merge(glyphs),
+      merges: merges,
       extensions: RawThemeExtensions(extensions),
       components: components,
       textStyles: textStyles,
@@ -1812,6 +1815,16 @@ class RetroDesktopThemeData with Diagnosticable {
   /// were. Reduce Motion is honoured wherever anything moves.
   RetroDesktopMotion get motion => _o.motion;
 
+  /// How each kind of part relates to what holds it ([RetroDesktopMerge]): every part keeps to it unless given. A
+  /// [RetroDesktopMergeScope] stands over it.
+  ///
+  /// ```dart
+  /// RetroDesktopThemeData.classic().copyWith(
+  ///   merges: const RetroDesktopMerges(byKind: {RetroDesktopWindow: RetroDesktopMerge.separate}),
+  /// )
+  /// ```
+  RetroDesktopMerges get merges => _o.merges;
+
   /// The glyph each role is drawn in ([RawGlyph]: a close, a chevron, a check): the look's Lucide set
   /// ([RetroDesktopGlyphs.roles]) with the roles an app gave over it. Parts draw them by role ([RetroDesktopGlyph]).
   RawGlyphs get glyphs => _o.glyphs;
@@ -1853,6 +1866,7 @@ class RetroDesktopThemeData with Diagnosticable {
     RetroDesktopBusyMark? busy,
     RetroDesktopScrollArrows? scrollArrows,
     RetroDesktopMotion? motion,
+    RetroDesktopMerges? merges,
     RawTapTargets? tapTargets,
     RawGlyphs? glyphs,
     Iterable<RawThemeExtension<dynamic>>? extensions,
@@ -1932,6 +1946,7 @@ class RetroDesktopThemeData with Diagnosticable {
       motion: motion,
       tapTargets: tapTargets,
       glyphs: glyphs,
+      merges: merges,
       extensions: extensions == null ? null : RawThemeExtensions(extensions),
       components: (components ?? _components).copyWith(
         defaultButton: defaultButtonTheme,
@@ -2043,6 +2058,13 @@ class RetroDesktopThemeData with Diagnosticable {
       DiagnosticsProperty<RetroDesktopPattern>('desktop', desktop),
     );
     properties.add(DiagnosticsProperty<RetroDesktopMotion>('motion', motion));
+    properties.add(
+      DiagnosticsProperty<RetroDesktopMerges>(
+        'merges',
+        merges,
+        defaultValue: const RetroDesktopMerges(),
+      ),
+    );
     properties.add(
       DiagnosticsProperty<RawTapTargets>(
         'tapTargets',
@@ -2716,6 +2738,7 @@ class _Options {
     this.busy,
     this.scrollArrows,
     this.motion = RetroDesktopMotion.still,
+    this.merges = const RetroDesktopMerges(),
     this.tapTargets,
     this.glyphs = RetroDesktopGlyphs.roles,
     this.extensions = RawThemeExtensions.empty,
@@ -2735,6 +2758,7 @@ class _Options {
   final RetroDesktopBusyMark? busy;
   final RetroDesktopScrollArrows? scrollArrows;
   final RetroDesktopMotion motion;
+  final RetroDesktopMerges merges;
   final RawTapTargets? tapTargets;
   final RawGlyphs glyphs;
   final RawThemeExtensions extensions;
@@ -2754,6 +2778,7 @@ class _Options {
     RetroDesktopBusyMark? busy,
     RetroDesktopScrollArrows? scrollArrows,
     RetroDesktopMotion? motion,
+    RetroDesktopMerges? merges,
     RawTapTargets? tapTargets,
     RawGlyphs? glyphs,
     RawThemeExtensions? extensions,
@@ -2772,6 +2797,7 @@ class _Options {
     busy: busy ?? this.busy,
     scrollArrows: scrollArrows ?? this.scrollArrows,
     motion: motion ?? this.motion,
+    merges: merges ?? this.merges,
     tapTargets: tapTargets ?? this.tapTargets,
     // The roles and extensions given go over the ones held, as `ThemeData`'s extensions do.
     glyphs: this.glyphs.merge(glyphs),
@@ -2825,6 +2851,7 @@ class _Options {
       busy: pick(a.busy, b.busy),
       scrollArrows: pick(a.scrollArrows, b.scrollArrows),
       motion: RetroDesktopMotion.lerp(a.motion, b.motion, t),
+      merges: t < .5 ? a.merges : b.merges,
       tapTargets: pick(a.tapTargets, b.tapTargets),
       glyphs: RawGlyphs.lerp(a.glyphs, b.glyphs, t),
       extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
@@ -2853,6 +2880,7 @@ class _Options {
           other.busy == busy &&
           other.scrollArrows == scrollArrows &&
           other.motion == motion &&
+          other.merges == merges &&
           other.tapTargets == tapTargets &&
           other.glyphs == glyphs &&
           other.extensions == extensions &&
@@ -2873,6 +2901,7 @@ class _Options {
     busy,
     scrollArrows,
     motion,
+    merges,
     tapTargets,
     glyphs,
     extensions,

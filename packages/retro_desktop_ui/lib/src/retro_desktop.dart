@@ -20,6 +20,10 @@ export 'retro_desktop/pixels.dart'
         RetroDesktopPixelPaint,
         RetroDesktopPixelPainter,
         RetroDesktopPixelGrid;
+export 'retro_desktop/merge.dart';
+export 'retro_desktop/parts/face.dart'
+    show RetroDesktopInnerOutline, RetroDesktopRowPlace;
+export 'retro_desktop/row_ground.dart';
 export 'retro_desktop/rows.dart';
 export 'retro_desktop/signatures/charts.dart';
 export 'retro_desktop/signatures/empty.dart';

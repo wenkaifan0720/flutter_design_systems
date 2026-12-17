@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import 'parts/marks.dart';
 import 'parts/modal.dart';
+import 'merge.dart';
 
 import 'dart:math' as math;
 
@@ -32,9 +33,16 @@ import 'parts/words.dart';
 
 /// What a window's content may ask: is this the active window, and should a star draw small.
 ///
+/// A desktop gives one to each window it holds; read it with [maybeOf], null outside any window. An app's own window
+/// host publishes itself with one, and the parts inside draw as in the look's window: a window's title striped while
+/// active, a star small in an inactive one. A [RetroDesktopWindow] inside another window's body is drawn inactive; it
+/// chooses whether to ([RetroDesktopMerge]).
+///
 /// ```dart
 /// RetroDesktopWindowScope(active: true, compact: false, child: const Text('Active pane'))
 /// ```
+///
+/// {@category Theme}
 class RetroDesktopWindowScope extends InheritedWidget {
   /// Creates a [RetroDesktopWindowScope].
   const RetroDesktopWindowScope({
@@ -1013,7 +1021,9 @@ class RetroDesktopWindow extends StatelessWidget {
     // alert, a dialog or a sheet: the window in front is the active one (the stacking law).
     final active =
         (RetroDesktopWindowScope.maybeOf(context)?.active ?? false) &&
-        context.getInheritedWidgetOfExactType<_InsideWindow>() == null &&
+        (context.getInheritedWidgetOfExactType<_InsideWindow>() == null ||
+            RetroDesktopMerge.resolve(context, kind: RetroDesktopWindow) ==
+                RetroDesktopMerge.separate) &&
         !retroDesktopUnderModal(context);
     final states = <WidgetState>{if (active) WidgetState.selected};
     final flush = child is RetroDesktopFlush;

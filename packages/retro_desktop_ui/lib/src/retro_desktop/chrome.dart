@@ -2057,6 +2057,7 @@ class RetroDesktopMedia extends StatelessWidget {
                       top: true,
                       bottom: false,
                       inset: 1,
+                      kind: RetroDesktopMedia,
                     )
                   : shape,
             ),
