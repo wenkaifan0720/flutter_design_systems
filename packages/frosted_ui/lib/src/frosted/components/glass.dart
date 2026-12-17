@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../materials.dart';
+import '../merge.dart';
 import '../parts/face.dart';
 import '../parts/light_frame.dart';
 import '../theme.dart';
@@ -583,26 +584,65 @@ class _NightBackdropPainter extends CustomPainter {
 /// step rather than blurring a second time. With [on] false it marks a
 /// subtree that stands off the glass around it (a panel raised over the
 /// page from a field on a card): its glass reads what is behind it itself.
+///
+/// Every glass face says so to what stands on it, with its [material]: a
+/// card's sheer glass, a section's pane, a sheet's or a dialog's slab, a
+/// bar's. Read it with [maybeOf]. An app's own host that draws glass of its
+/// own wraps its content in one, and the parts inside stand on it as on the
+/// look's card:
+///
+/// ```dart
+/// FrostedOnGlass(
+///   material: FrostedMaterial.sheer,
+///   child: FrostedButton(onPressed: () {}, child: const Text('Share')),
+/// )
+/// ```
+///
+/// A part chooses whether to be raised on it ([FrostedMerge],
+/// [FrostedMergeScope], [FrostedThemeData.merges]).
+///
+/// {@category Theme}
 class FrostedOnGlass extends InheritedWidget {
   /// Creates a [FrostedOnGlass].
-  const FrostedOnGlass({required super.child, this.on = true, super.key});
+  const FrostedOnGlass({
+    required super.child,
+    this.on = true,
+    this.material,
+    super.key,
+  });
 
   /// Whether the subtree stands on glass.
   final bool on;
+
+  /// The glass it stands on (sheer, pane, well, slab or bar), or null when
+  /// it stands off the glass or its host did not say.
+  final FrostedMaterial? material;
 
   /// Whether [context] stands on glass.
   static bool of(BuildContext context) =>
       context.getInheritedWidgetOfExactType<FrostedOnGlass>()?.on ?? false;
 
+  /// The nearest [FrostedOnGlass] above [context], or null on the page.
+  ///
+  /// [context] depends on it, so it builds again when the glass under it
+  /// changes.
+  static FrostedOnGlass? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FrostedOnGlass>();
+
   @override
-  bool updateShouldNotify(FrostedOnGlass oldWidget) => false;
+  bool updateShouldNotify(FrostedOnGlass oldWidget) =>
+      oldWidget.on != on || oldWidget.material != material;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      FlagProperty('on', value: on, ifFalse: 'off the glass', showName: true),
-    );
+    properties
+      ..add(
+        FlagProperty('on', value: on, ifFalse: 'off the glass', showName: true),
+      )
+      ..add(
+        EnumProperty<FrostedMaterial>('material', material, defaultValue: null),
+      );
   }
 }
 

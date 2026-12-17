@@ -17,6 +17,7 @@ import '../../parts/measure.dart';
 import '../../parts/own_pointer.dart';
 import '../../parts/own_size.dart';
 import '../../parts/styled.dart';
+import '../../merge.dart';
 import '../../theme.dart';
 import '../glass.dart';
 import '../pressable/pressable.dart';
@@ -243,7 +244,11 @@ class FrostedButton extends StatelessWidget {
     // On another glass (a sheet, a dialog, a card) the capsule is shaded a
     // step with the page's ink, not raised white: a white step vanished on a
     // light sheet and left only the word to read as the button.
-    final shaded = FrostedOnGlass.of(context) && !frostedOpaqueAt(context);
+    // It chooses whether to sit into the glass under it (FrostedMerge); its
+    // capsule's glass follows its choice.
+    final standing = FrostedMerge.resolve(context, kind: FrostedButton);
+    final seated = FrostedOnGlass.of(context) && standing == FrostedMerge.merge;
+    final shaded = seated && !frostedOpaqueAt(context);
     // Every act is a pill unless a style cuts it to an outline of its own:
     // the ink act too, a square one among them.
     OutlinedBorder? cutOf(FrostedStyleLayers s) => s.cut(FrostedCorners.full);
@@ -355,6 +360,7 @@ class FrostedButton extends StatelessWidget {
       Widget pane({Widget? child}) => shaded
           ? FrostedGlass(
               material: FrostedMaterial.paint,
+              merge: standing,
               radius: radius,
               shape: cut,
               color:
@@ -376,6 +382,7 @@ class FrostedButton extends StatelessWidget {
             )
           : FrostedGlass(
               material: FrostedMaterial.pane,
+              merge: standing,
               radius: radius,
               shape: cut,
               color:
@@ -411,6 +418,7 @@ class FrostedButton extends StatelessWidget {
                   off: true,
                   child: FrostedGlass(
                     material: FrostedMaterial.pane,
+                    merge: standing,
                     radius: radius,
                     shape: cut,
                     color: fill,
@@ -428,6 +436,7 @@ class FrostedButton extends StatelessWidget {
           // Glass stained with the danger hue, its rim of light kept.
           _Face.danger => FrostedGlass(
             material: FrostedMaterial.pane,
+            merge: standing,
             radius: radius,
             shape: cut,
             color: fill ?? tint,
@@ -440,6 +449,7 @@ class FrostedButton extends StatelessWidget {
           ),
           _Face.ink => FrostedGlass(
             material: FrostedMaterial.paint,
+            merge: standing,
             radius: radius,
             shape: cut,
             color: fill,
@@ -454,9 +464,7 @@ class FrostedButton extends StatelessWidget {
             // (a card, a dialog, a sheet, a bar) it is tinted into that glass,
             // casting no shadow of its own on a sheet that already floats.
             shadows: s.lift(
-              enabled && !FrostedOnGlass.of(context)
-                  ? t.shadows.button
-                  : const <BoxShadow>[],
+              enabled && !seated ? t.shadows.button : const <BoxShadow>[],
             ),
             child: content,
           ),

@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import '../chrome_metrics.dart';
 import '../components/glass.dart';
 import '../materials.dart';
+import '../merge.dart';
 import '../theme.dart';
 import 'styled.dart';
 
@@ -786,12 +787,20 @@ class FrostedGlass extends StatelessWidget {
     this.shadows = const <BoxShadow>[],
     this.padding = EdgeInsets.zero,
     this.clipChild = false,
+    this.merge,
     this.child,
     super.key,
   });
 
   /// What the surface is made of.
   final FrostedMaterial material;
+
+  /// Whether, on glass ([FrostedOnGlass]), it is raised a step on it
+  /// ([FrostedMerge.merge]) or stands as on the page, blurring what is behind
+  /// it itself ([FrostedMerge.separate]). Null takes the nearest
+  /// [FrostedMergeScope]'s, else the theme's for [FrostedGlass]
+  /// ([FrostedThemeData.merges]).
+  final FrostedMerge? merge;
 
   /// The surface's corners.
   final BorderRadius radius;
@@ -863,6 +872,9 @@ class FrostedGlass extends StatelessWidget {
     properties.add(DiagnosticsProperty<bool>('litFromAbove', litFromAbove));
     properties.add(DiagnosticsProperty<EdgeInsets>('padding', padding));
     properties.add(DiagnosticsProperty<bool>('clipChild', clipChild));
+    properties.add(
+      EnumProperty<FrostedMerge>('merge', merge, defaultValue: null),
+    );
   }
 
   @override
@@ -918,6 +930,7 @@ class FrostedGlass extends StatelessWidget {
           (p.depth == null ? shadows : frostedAtDepth(shadows, p.depth!)),
       padding: p.padding ?? padding,
       clipChild: clipChild,
+      merge: merge,
       child: child,
     );
   }
@@ -942,10 +955,15 @@ class FrostedGlass extends StatelessWidget {
     final recipe = material.isGlass
         ? context.frostedTheme.materials.of(material)
         : null;
-    final onGlass = recipe != null && FrostedOnGlass.of(context);
+    // On glass it is raised a step, unless it stands as on the page.
+    final stands =
+        FrostedOnGlass.of(context) &&
+        FrostedMerge.resolve(context, own: merge, kind: FrostedGlass) ==
+            FrostedMerge.merge;
+    final onGlass = recipe != null && stands;
     final opaque = recipe != null && frostedOpaqueAt(context);
     if (inside != null && recipe != null) {
-      inside = FrostedOnGlass(child: inside);
+      inside = FrostedOnGlass(material: material, child: inside);
     }
     // Words on a fill (glass, a plate of paint) keep the theme's own ink
     // where the page's take the backdrop's (FrostedPageForeground).
@@ -995,7 +1013,7 @@ class FrostedGlass extends StatelessWidget {
         c != null &&
         c.a > 0 &&
         c.a < 1 &&
-        !FrostedOnGlass.of(context);
+        !stands;
     // Lit, the rim it has catches a little more light: its ring when it has
     // one, else its edge. A part with neither, or whose rim is its dark
     // boundary (an empty check's), takes the clearing alone: no line is

@@ -103,6 +103,27 @@ Every value Frosted draws is open.
 - **Presets.** `example/lib/presets/frosted_presets.dart` builds five from the public API, as code to copy: Studio,
   Wallpaper, Porcelain, Thick glass and Clear.
 
+## Surfaces
+
+Every glass face tells what stands on it that it is glass, and which: `FrostedOnGlass.maybeOf(context)` gives a card's
+sheer glass, a section's pane, a sheet's or a dialog's slab, a bar's (`material`), null on the page. On glass, a
+glass face is raised a step (its recipe's raised tint, no blur of its own), and a glass button is shaded into it with
+no shadow. That is a choice, `FrostedMerge`: `separate` stands a part as on the page. Choose it on a face
+(`merge:` on `FrostedGlass`), for a subtree or one part (`FrostedMergeScope`), or by kind in the theme
+(`FrostedButton`, `FrostedGlass`). An app's own host that draws glass wraps its content in a `FrostedOnGlass`,
+and the parts inside stand on it as on the look's card:
+
+```dart
+FrostedThemeData.opal().copyWith(
+  merges: const FrostedMerges(byKind: {FrostedButton: FrostedMerge.separate}),
+);
+
+FrostedOnGlass(
+  material: FrostedMaterial.sheer,
+  child: FrostedButton.glass(onPressed: () {}, child: const Text('Share')),
+)
+```
+
 ## Good to know
 
 - **Imports.** `package:frosted_ui/frosted_ui.dart` holds every part and re-exports Flutter's widgets and the ui_core

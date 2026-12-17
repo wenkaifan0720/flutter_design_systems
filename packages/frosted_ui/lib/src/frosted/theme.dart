@@ -15,6 +15,7 @@ import 'glyphs.dart';
 
 import 'knobs.dart';
 import 'materials.dart';
+import 'merge.dart';
 import 'parts/cap.dart';
 
 export 'package:ui_core/ui_core.dart' show RawNamedPalette;
@@ -1816,6 +1817,7 @@ class FrostedThemeData with Diagnosticable {
     required this.components,
     required this.backdrop,
     required this.opaqueMaterials,
+    this.merges = const FrostedMerges(),
     this.fontFamilyFallback = const [],
     this.shapeScheme = defaultShapeScheme,
     this.glyphs = FrostedGlyphs.roles,
@@ -2886,6 +2888,7 @@ class FrostedThemeData with Diagnosticable {
       components: components,
       backdrop: backdrop,
       opaqueMaterials: opaqueMaterials,
+      merges: merges,
       fontFamilyFallback: fontFamilyFallback,
       shapeScheme: shapeScheme,
       glyphs: glyphs,
@@ -2916,6 +2919,7 @@ class FrostedThemeData with Diagnosticable {
       components: components,
       backdrop: backdrop,
       opaqueMaterials: opaqueMaterials,
+      merges: merges,
       fontFamilyFallback: fontFamilyFallback,
       shapeScheme: shapeScheme,
       glyphs: glyphs,
@@ -3507,6 +3511,17 @@ class FrostedThemeData with Diagnosticable {
   /// reports high contrast.
   final bool opaqueMaterials;
 
+  /// How each kind of part relates to the glass it stands on
+  /// ([FrostedMerge]): every part is raised a step on glass unless given. A
+  /// [FrostedMergeScope] and a face's own [FrostedGlass.merge] stand over it.
+  ///
+  /// ```dart
+  /// FrostedThemeData.opal().copyWith(
+  ///   merges: const FrostedMerges(byKind: {FrostedButton: FrostedMerge.separate}),
+  /// )
+  /// ```
+  final FrostedMerges merges;
+
   /// Families every text style falls back on, after Frosted's own surfaces,
   /// for the glyphs they lack: as Material's `ThemeData.fontFamilyFallback`
   /// reaches every style. On the web a typeface loaded at run time (a Noto Sans
@@ -3834,6 +3849,7 @@ class FrostedThemeData with Diagnosticable {
     FrostedComponentThemes? components,
     FrostedBackdrop? backdrop,
     bool? opaqueMaterials,
+    FrostedMerges? merges,
     List<String>? fontFamilyFallback,
     RawShapeScheme? shapeScheme,
     RawGlyphs? glyphs,
@@ -3887,6 +3903,7 @@ class FrostedThemeData with Diagnosticable {
       components: components ?? this.components,
       backdrop: backdrop ?? this.backdrop,
       opaqueMaterials: opaqueMaterials ?? this.opaqueMaterials,
+      merges: merges ?? this.merges,
       fontFamilyFallback: fallback,
       shapeScheme: shapeScheme ?? this.shapeScheme,
       glyphs: glyphs ?? this.glyphs,
@@ -3949,6 +3966,7 @@ class FrostedThemeData with Diagnosticable {
       components: FrostedComponentThemes.lerp(a.components, b.components, t),
       backdrop: t < .5 ? a.backdrop : b.backdrop,
       opaqueMaterials: t < .5 ? a.opaqueMaterials : b.opaqueMaterials,
+      merges: t < .5 ? a.merges : b.merges,
       fontFamilyFallback: t < .5 ? a.fontFamilyFallback : b.fontFamilyFallback,
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
       glyphs: RawGlyphs.lerp(a.glyphs, b.glyphs, t),
@@ -3988,6 +4006,7 @@ class FrostedThemeData with Diagnosticable {
     components,
     backdrop,
     opaqueMaterials,
+    merges,
     fontFamilyFallback,
     shapeScheme,
     glyphs,
@@ -4084,6 +4103,13 @@ class FrostedThemeData with Diagnosticable {
           'opaqueMaterials',
           value: opaqueMaterials,
           ifTrue: 'opaque materials',
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<FrostedMerges>(
+          'merges',
+          merges,
+          defaultValue: const FrostedMerges(),
         ),
       )
       ..add(
