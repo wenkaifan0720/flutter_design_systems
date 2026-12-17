@@ -1,9 +1,12 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var A,B,C
+$__dart_deferred_initializers__.current=function(a,b,c,$){var A,B={j5:function j5(d,e){this.b=d
+this.c=e}},C
 A=c[0]
-B=c[448]
-C=c[785]
-var z=a.updateTypes([]);(function constants(){B.zg=new A.c4(C.aBY,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.zh=new A.c4(C.aC7,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.zj=new A.c4(C.aBd,null,null,null,null,null,null,null,null,null,null,null,null,null)})()};
-(a=>{a["8txCaze+nVN3qy5C5SsEJG1vogw="]=a.current})($__dart_deferred_initializers__);
+B=a.updateHolder(c[229],B)
+C=c[442]
+B.j5.prototype={}
+var z=a.updateTypes([]);(function inheritance(){var y=a.inherit
+y(B.j5,A.a8)})();(function constants(){var y=a.makeConstList
+C.jf=new A.N("Collect your parcel at the front desk.",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+C.j_=y(["Field notes","Field guide","Travel diary"],A.L("o<l>"))})()};
+(a=>{a["9MiyGLZrOp1Xj1yozElpyVV1voM="]=a.current})($__dart_deferred_initializers__);

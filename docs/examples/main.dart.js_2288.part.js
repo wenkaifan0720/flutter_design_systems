@@ -1,8 +1,6 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var B,A={
-nxI(d,e,f,g,h,i,j){return B.c_(!0,e,!0,!0,h,i,!1)}}
-B=c[0]
-A=a.updateHolder(c[65],A)
-var z=a.updateTypes(["cE({canRequestFocus:A,debugLabel:l?,descendantsAreFocusable:A,descendantsAreTraversable:A,onKey:f4(cE,P0)?,onKeyEvent:f4(cE,ex)?,skipTraversal:A})"]);(function installTearOffs(){var y=a.installStaticTearOff
-y(A,"o0Q",0,null,["$7$canRequestFocus$debugLabel$descendantsAreFocusable$descendantsAreTraversable$onKey$onKeyEvent$skipTraversal","$0"],["nxI",function(){return A.nxI(!0,null,!0,!0,null,null,!1)}],0,0)})()};
-(a=>{a["5YTa2Kz/sQmDz5lsbqTU4y/shTk="]=a.current})($__dart_deferred_initializers__);
+$__dart_deferred_initializers__.current=function(a,b,c,$){var A,B
+A=c[0]
+B=c[684]
+var z=a.updateTypes([]);(function constants(){B.DS=new A.N("Route change",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})()};
+(a=>{a["KRTfkYf3byG9cQ8rKO61WB3mbCk="]=a.current})($__dart_deferred_initializers__);
