@@ -2,6 +2,6 @@
 $__dart_deferred_initializers__.current=function(a,b,c,$){var A,B,C
 A=c[0]
 B=c[2]
-C=c[1308]
-var z=a.updateTypes([]);(function constants(){C.R5=new A.f(0.03137254901960784,1,1,1,B.e)})()};
-(a=>{a["DpAOjes84rB0AGfJmOw8DFwmM3I="]=a.current})($__dart_deferred_initializers__);
+C=c[1305]
+var z=a.updateTypes([]);(function constants(){C.a40=new A.f(0.07058823529411765,0,0,0,B.e)})()};
+(a=>{a["82W8uSOaYKyzpy0mdRbjSWl/6ss="]=a.current})($__dart_deferred_initializers__);
