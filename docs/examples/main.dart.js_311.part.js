@@ -1,8 +1,6 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var B,A={
-orF(d){return B.mj(d)}}
-B=c[0]
-A=a.updateHolder(c[91],A)
-var z=a.updateTypes(["l(x)"]);(function installTearOffs(){var y=a._static_1
-y(A,"o0a","orF",0)})()};
-(a=>{a["BC9uvtGIzczyQkIPDEPeqoa875c="]=a.current})($__dart_deferred_initializers__);
+$__dart_deferred_initializers__.current=function(a,b,c,$){var A,B
+A=c[0]
+B=c[517]
+var z=a.updateTypes([]);(function constants(){B.aX=new A.K(12,12,12,12)})()};
+(a=>{a["362Y72e9pK/vkf3jvLkrvDnPo0Y="]=a.current})($__dart_deferred_initializers__);

@@ -1,28 +1,6 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var A,B,D,C={
-yN(d,e,f,g,h,i,j,k){return new C.cXd(g,d,f,k,j,!1,e,h,null)},
-cXd:function cXd(d,e,f,g,h,i,j,k,l){var _=this
-_.c=d
-_.d=e
-_.e=f
-_.f=g
-_.r=h
-_.w=i
-_.x=j
-_.y=k
-_.a=l}},E
+$__dart_deferred_initializers__.current=function(a,b,c,$){var A,B
 A=c[0]
-B=c[2]
-D=c[194]
-C=a.updateHolder(c[188],C)
-E=c[364]
-C.cXd.prototype={
-h(d){var x,w=this,v=w.c
-v=A.a([new A.u(null,w.x,D.nG7(w.d,v,w.e),null),D.op0(E.qu,v,w.r,B.eG,w.f)],y.a)
-x=w.y.$2(d,v)
-return x==null?A.h(v,B.k,null,B.b,B.f,0,B.c):x}}
-var z=a.updateTypes([]);(function inheritance(){var x=a.inherit
-x(C.cXd,A.i)})()
-A.cz(b.typeUniverse,JSON.parse('{"cXd":{"i":[],"b":[]}}'))
-var y={a:A.L("o<b>")}};
-(a=>{a["KpVy2wmVpDhTMs1qTQO78r4VlR8="]=a.current})($__dart_deferred_initializers__);
+B=c[490]
+var z=a.updateTypes([]);(function constants(){B.iM=new A.N("Home",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})()};
+(a=>{a["vim4X58saSI0FCY39bK8I96SNDw="]=a.current})($__dart_deferred_initializers__);

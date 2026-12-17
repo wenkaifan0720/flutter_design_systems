@@ -1,85 +1,82 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var B,A={btU:function btU(d,e,f){this.a=d
-this.b=e
-this.$ti=f},btT:function btT(d,e,f,g,h,i){var _=this
-_.k3=d
-_.k4=e
-_.ok=f
-_.ay=_.ax=null
-_.a=g
-_.b=0
-_.e=h
-_.f=0
-_.r=null
-_.w=!0
-_.y=_.x=null
-_.z=0
-_.as=_.Q=null
-_.$ti=i},bOc:function bOc(d,e,f,g,h,i,j){var _=this
-_.A=d
-_.a8=e
-_.ak=f
-_.A$=g
-_.dy=h
-_.b=_.fy=null
-_.c=0
-_.y=_.d=null
-_.z=!0
-_.Q=null
-_.as=!1
-_.at=null
-_.ay=$
-_.ch=i
-_.CW=!1
-_.cx=$
-_.cy=!0
-_.db=!1
-_.dx=$
-_.$ti=j},
-K9(d,e,f){return new A.abp(e,d,null,f.l("abp<0>"))},
-abp:function abp(d,e,f,g){var _=this
-_.e=d
-_.c=e
-_.a=f
-_.$ti=g}}
-B=c[0]
-A=a.updateHolder(c[177],A)
-A.btU.prototype={
-N(d){return"AnnotationEntry(annotation: "+this.a.N(0)+", localPosition: "+this.b.N(0)+")"}}
-A.btT.prototype={
-wq(d,e,f,g){var x,w,v=this,u=v.Eo(d,e,!0,g),t=d.a,s=t.length
-if(s!==0)return u
-s=v.k4
-if(s!=null){x=v.ok
-w=x.a
-x=x.b
-s=!new B.y(w,x,w+s.a,x+s.b).k(0,e)}else s=!1
-if(s)return u
-if(B.kf(v.$ti.c)===B.kf(g))t.push(new A.btU(g.a(v.k3),e.b9(0,v.ok),g.l("btU<0>")))
-return u}}
-A.bOc.prototype={
-st(d){if(this.A.i(0,d))return
-this.A=d
-this.bJ()},
-sbo8(d){return},
-J(d,e){var x=this,w=x.A,v=x.gL(),u=new A.btT(w,v,e,B.az(y.e,y.c),B.aT(),x.$ti.l("btT<1>"))
-x.ak.sd7(u)
-d.uy(u,B.rd.prototype.glc.call(x),e)},
-m(){this.ak.sd7(null)
-this.kF()},
-grb(){return!0}}
-A.abp.prototype={
-aK(d){var x=new A.bOc(this.e,!0,B.aT(),null,new B.be(),B.aT(),this.$ti.l("bOc<1>"))
-x.aI()
-x.sbp(null)
-return x},
-b_(d,e){e.st(this.e)
-e.sbo8(!0)}}
+$__dart_deferred_initializers__.current=function(a,b,c,$){var J,A,B,C={ui:function ui(d,e){this.b=d
+this.a=e}}
+J=c[1]
+A=c[0]
+B=c[2]
+C=a.updateHolder(c[103],C)
+C.ui.prototype={
+geO(){var x=this.a.b
+return new A.K(x,x,x,x)},
+Z(d){var x=this.a.Z(d)
+return new C.ui(this.b.bn(0,d),x)},
+jE(d,e){var x,w
+if(d instanceof C.ui){x=A.fp(d.a,this.a,e)
+w=A.q3(d.b,this.b,e)
+w.toString
+return new C.ui(w,x)}return this.rP(d,e)},
+jL(d,e){var x,w
+if(d instanceof C.ui){x=A.fp(this.a,d.a,e)
+w=A.q3(this.b,d.b,e)
+w.toString
+return new C.ui(w,x)}return this.rQ(d,e)},
+aOF(d){var x,w,v,u,t,s,r,q,p=d.a,o=d.c,n=d.b,m=d.d,l=d.e
+if(l>d.gaE())l=d.gaE()
+x=Math.max(0,l)
+l=d.f
+if(l>d.gaE())l=d.gaE()
+w=Math.max(0,l)
+l=d.r
+if(l>d.gaE())l=d.gaE()
+v=Math.max(0,l)
+l=d.w
+if(l>d.gaE())l=d.gaE()
+u=Math.max(0,l)
+l=d.z
+if(l>d.gaE())l=d.gaE()
+t=Math.max(0,l)
+l=d.Q
+if(l>d.gaE())l=d.gaE()
+s=Math.max(0,l)
+l=d.x
+if(l>d.gaE())l=d.gaE()
+r=Math.max(0,l)
+l=d.y
+if(l>d.gaE())l=d.gaE()
+q=Math.max(0,l)
+l=new A.ab($.B().r,B.P,null,null,A.a([],y.a))
+l.K(new A.bp(p,n+x))
+l.K(new A.o5(p,n,p,n,p+w,n))
+l.K(new A.am(o-v,n))
+l.K(new A.o5(o,n,o,n,o,n+u))
+l.K(new A.am(o,m-r))
+l.K(new A.o5(o,m,o,m,o-q,m))
+l.K(new A.am(p+t,m))
+l.K(new A.o5(p,m,p,m,p,m-s))
+l.K(new A.dd())
+return l},
+fU(d,e){return this.aOF(this.b.a_(e).ih(d).av(-this.a.b))},
+lX(d){return this.fU(d,null)},
+cu(d,e){return this.aOF(this.b.a_(e).ih(d))},
+hL(d){return this.cu(d,null)},
+ys(d,e){var x=e==null?this.a:e
+return new C.ui(d==null?this.b:d,x)},
+b6(d){return this.ys(null,d)},
+jf(d){return this.ys(d,null)},
+ft(d,e,f){var x
+if(e.gaR(0))return
+x=this.a
+switch(x.c.a){case 0:break
+case 1:d.ab(this.cu(e,f),x.kY())
+break}},
+J(d,e){return this.ft(d,e,null)},
+i(d,e){if(e==null)return!1
+if(J.da(e)!==A.b_(this))return!1
+return e instanceof C.ui&&e.a.i(0,this.a)&&e.b.i(0,this.b)},
+ga7(d){return A.aH(this.a,this.b,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a)},
+N(d){return"ContinuousRectangleBorder("+this.a.N(0)+", "+this.b.N(0)+")"}}
 var z=a.updateTypes([]);(function inheritance(){var x=a.inherit
-x(A.btU,B.a8)
-x(A.btT,B.uT)
-x(A.bOc,B.jU)
-x(A.abp,B.ba)})()
-B.cz(b.typeUniverse,JSON.parse('{"btT":{"uT":[],"wN":[]},"bOc":{"I":[],"bI":["I"],"O":[],"aY":[]},"abp":{"ba":[],"aU":[],"b":[]}}'))
-var y={e:B.L("x"),c:B.L("~()")}};
-(a=>{a["2f8FhGWoVkxr6jF0o+Cy+SdnNcw="]=a.current})($__dart_deferred_initializers__);
+x(C.ui,A.d0)})()
+A.cz(b.typeUniverse,JSON.parse('{"ui":{"d0":[],"eQ":[]}}'))
+var y={a:A.L("o<eo>")}};
+(a=>{a["JVkYJ1k/D45JZmT5r1t+vDSKqgg="]=a.current})($__dart_deferred_initializers__);
