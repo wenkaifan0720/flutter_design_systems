@@ -6,7 +6,7 @@
     "fontLoader": "applianceLoadFonts",
     "theme": "ApplianceThemeData",
     "sheetOnBar": true,
-    "version": "5.2.1",
+    "version": "5.3.0",
     "styles": {
       "default": "Default",
       "lab": "Lab bench",
@@ -440,7 +440,7 @@
     "fontLoader": "clayLoadFonts",
     "theme": "ClayThemeData",
     "sheetOnBar": true,
-    "version": "5.2.1",
+    "version": "5.3.0",
     "styles": {
       "default": "Default",
       "stone": "Matte stone",
@@ -882,7 +882,7 @@
     "fontLoader": "frostedLoadFonts",
     "theme": "FrostedThemeData",
     "sheetOnBar": true,
-    "version": "5.2.1",
+    "version": "5.3.0",
     "corners": "Frosted’s glass panes use four matching corners. Change their radius with the theme’s shape scheme.",
     "styles": {
       "default": "Default",
@@ -1087,7 +1087,7 @@
     "fontLoader": "loadHologramSite",
     "theme": "HologramThemeData",
     "stintDensity": false,
-    "version": "0.1.2",
+    "version": "0.2.0",
     "styles": {
       "default": "Default",
       "full_projection": "Full projection",
@@ -1324,7 +1324,7 @@
     "theme": "LacquerThemeData",
     "sheetOnBar": true,
     "sheetNote": "Lacquer’s sheet opens above the scaffold’s navigation bar on a phone; from 1024 px wide it opens as the dialog.",
-    "version": "5.3.1",
+    "version": "5.4.0",
     "styles": {
       "default": "Default",
       "salon": "Salon",
@@ -1739,7 +1739,7 @@
     "fontLoader": "neumorphicLoadFonts",
     "theme": "NeumorphicThemeData",
     "sheetOnBar": true,
-    "version": "5.2.1",
+    "version": "5.3.0",
     "styles": {
       "default": "Default",
       "pillow": "Pillow",
@@ -2053,7 +2053,7 @@
     "fontLoader": "retroDesktopLoadFonts",
     "theme": "RetroDesktopThemeData",
     "sheetOnBar": true,
-    "version": "5.2.1",
+    "version": "5.3.0",
     "styles": {
       "default": "Default",
       "teal-desk": "Teal desk",
@@ -2282,7 +2282,7 @@
     "fontLoader": "streamlineLoadFonts",
     "theme": "StreamlineThemeData",
     "sheetOnBar": true,
-    "version": "0.1.1",
+    "version": "0.2.0",
     "styles": {
       "default": "Default",
       "vivid": "Vivid",
