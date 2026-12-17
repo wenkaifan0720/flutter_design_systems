@@ -110,6 +110,32 @@ its own `style:`.
 - **Copying a part.** To change a part beyond its style, copy its file from `lib/src/neumorphism/`, rename it and
   import `package:neumorphism_ui/neumorphism_parts.dart` in place of its sibling imports.
 
+## Surfaces
+
+Every surface tells the parts inside it what it is: `NeumorphicHolder.maybeOf(context)` gives what it draws (`drawn`:
+raised, sunken or flush, and how deep), its outline (`shape`), its inset (`padding`) and its rim. A part moulds
+itself from what holds it: a part on a part is a step, a well in a well its floor, a card on a card a part with no
+second shadow. That is a choice, `NeumorphicMerge`: `separate` moulds a surface on its own, as on the wall, so a well
+in a well stays a second well. Choose it on a surface (`merge:` on `NeumorphicSlab`, `NeumorphicWell`,
+`NeumorphicCard`, `NeumorphicSurface`), for a subtree or one part (`NeumorphicMergeScope`), or by level in the theme.
+An app's own container wraps its content in a `NeumorphicHolder`, and the look's parts inside stand in it as in the
+look's own:
+
+```dart
+NeumorphicThemeData.porcelain().copyWith(
+  merges: const NeumorphicMerges(
+    byLevel: {NeumorphicSurfaceLevel.well: NeumorphicMerge.separate},
+  ),
+);
+
+NeumorphicHolder(
+  drawn: NeumorphicDraw.well,
+  shape: NeumorphicTheme.of(context).shapes.corner(18),
+  padding: const EdgeInsets.all(14),
+  child: content,
+)
+```
+
 ## Good to know
 
 - **Imports.** `package:neumorphism_ui/neumorphism_ui.dart` holds every part and re-exports Flutter's widgets and the
