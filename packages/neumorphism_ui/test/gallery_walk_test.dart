@@ -282,7 +282,13 @@ void main() {
       // 5.1.0 every Neumorphism field leads its error line with the mark, so
       // none of the look's own parts builds it; it stays for an app's own
       // fields built on the parts.
-      final notOnAPage = {'$NeumorphicAppShell', '$NeumorphicMarkSlot'};
+      // The merge scope is an app's choice round its own parts, and draws
+      // nothing itself: the look's pages keep every part as the look draws it.
+      final notOnAPage = {
+        '$NeumorphicAppShell',
+        '$NeumorphicMarkSlot',
+        '$NeumorphicMergeScope',
+      };
       expect(
         exportedWidgets().difference(seen).difference(notOnAPage),
         isEmpty,
