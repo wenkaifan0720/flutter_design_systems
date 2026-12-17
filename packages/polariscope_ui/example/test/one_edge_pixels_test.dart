@@ -127,14 +127,12 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
         final printed = [
           for (final e in find.byType(PolariscopeSurface).evaluate())
-            if ((e.widget as PolariscopeSurface).mould.print case final ink?)
-              (e.renderObject! as RenderBox, ink),
+            if ((e.widget as PolariscopeSurface).mould.print != null)
+              e.renderObject! as RenderBox,
         ];
         expect(printed, isNotEmpty, reason: '$name: no print');
-        for (final (box, ink) in printed) {
-          final rect = (box.localToGlobal(Offset.zero) & box.size).deflate(
-            ink.inset,
-          );
+        for (final box in printed) {
+          final rect = box.localToGlobal(Offset.zero) & box.size;
           final img = await _grab(tester, rect.inflate(4));
           // The ink a little way in from its top edge, clear of the words.
           final x0 = rect.center.dx;
