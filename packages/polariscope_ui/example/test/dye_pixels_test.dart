@@ -40,8 +40,7 @@ Future<List<(double, double, double)>> _pixels(
 }
 
 double _chroma((double, double, double) c) =>
-    math.max(c.$1, math.max(c.$2, c.$3)) -
-    math.min(c.$1, math.min(c.$2, c.$3));
+    math.max(c.$1, math.max(c.$2, c.$3)) - math.min(c.$1, math.min(c.$2, c.$3));
 
 /// The hue of [c] in degrees, 0 to 360.
 double _hue((double, double, double) c) {

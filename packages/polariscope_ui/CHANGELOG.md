@@ -1,3 +1,34 @@
+## 0.2.0
+
+- Each piece of plastic holds bands of colour at rest, the stress it was moulded with, like oil on water.
+  `PolariscopeBands` sets their `strength`, `cover`, `width`, `colors`, `shift` (how far they move as the pointer
+  moves, the page scrolls or a window opens) and `drift` (how fast they wander by themselves) in
+  `PolariscopeEffects.bands`, and a card takes its own with `bands`. Standard shows them at strength 0.55 over 60% of
+  a piece, its middle clear for the words; Vivid fills each piece and lets its bands wander slowly; Quiet calms them
+  (`PolariscopeBands.calm`); Plain has none. What is read closely (charts, tables, fields, long lists) stays still, and
+  so does everything under Reduce Motion. Words keep 4.5:1 at every setting: the palettes' softer inks are a step
+  deeper by day and paler by night to stand on the bands.
+- Hover and press blend with the bands: a load adds its stress to the stress cast in the piece, so the bands already
+  there bend, crowd and part round the pointer, and a press grows new orders out of them. Hover stays soft. Plain
+  plastic keeps its press as it was.
+- A filled part (a primary key's ink, a chosen segment, a body of dye) carries the bands in its own shades and keeps
+  to its words' side of the light. A pressed danger or dyed key deepens in its own hue, never to grey.
+- Parts inside a piece share its bands: a key in a dialog, a field on a card or a card on a sheet is cut from the
+  piece and shows its bands running on across its outline, and a press on it loads the piece. A filled part takes the
+  piece's flow at its own strength, so it keeps its colour in the piece's quiet middle. A part's `merge`, a
+  `PolariscopeMergeScope` over a subtree and `PolariscopeThemeData.merges` (`PolariscopeMerges`, by kind of part) make
+  parts pieces of their own instead (`PolariscopeMerge.separate`). `PolariscopePlastic.maybeOf` finds the piece a
+  widget lies in.
+- Keyboard focus calms the bands under the tint plate into its colour and lights the edge, so a focused row or key on
+  banded plastic is easy to find.
+- Words take relief from a press near them, and a lone item keeps its plastic as a press starts. A press's first step
+  slows with the app's animations.
+- A segmented control stretched by its parent keeps its ink under the chosen segment's label.
+- On the web the first visit compiles the material's program once instead of twice and builds its colour table
+  faster: the first frame comes about 0.2 s sooner than in 0.1.1.
+- `PolariscopeEffects.residual` is removed. It set the moulding skin along each edge, which no longer showed once the
+  pieces held bands.
+
 ## 0.1.1
 
 - A section header's and a command palette group's words and an avatar's initials, printed in capitals, follow the app's

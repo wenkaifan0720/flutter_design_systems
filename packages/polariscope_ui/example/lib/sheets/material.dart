@@ -1,7 +1,8 @@
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 /// The parts are the same plastic: one plate of parts by night and by day,
-/// side by side (`#/material`). Press and drag them.
+/// side by side (`#/material`), each part cut from the plate and showing its
+/// bands, and three cards at different bands settings. Press and drag them.
 class MaterialSheet extends StatelessWidget {
   const MaterialSheet({super.key});
 
@@ -15,7 +16,13 @@ class MaterialSheet extends StatelessWidget {
         for (final b in [Brightness.dark, Brightness.light])
           PolariscopeHost(
             brightness: b,
-            child: const SizedBox(width: 583, child: _Plate()),
+            child: const SizedBox(
+              width: 583,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [_Plate(), SizedBox(height: 18), _Bands()],
+              ),
+            ),
           ),
       ],
     ),
@@ -119,4 +126,46 @@ class _PlateState extends State<_Plate> {
       ],
     ),
   );
+}
+
+/// The same card at three bands settings: calm for what is read closely, the
+/// theme's own, and rich for a piece that should stand out.
+class _Bands extends StatelessWidget {
+  const _Bands();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PolariscopeTheme.of(context);
+    Widget card(String name, String use, PolariscopeBands? bands) => Expanded(
+      child: PolariscopeCard(
+        bands: bands,
+        padding: const EdgeInsets.all(18),
+        child: SizedBox(
+          height: 96,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(name, style: theme.textTheme.heading),
+              const SizedBox(height: 6),
+              Text(
+                use,
+                style: theme.textTheme.small.copyWith(
+                  color: theme.colors.inkSoft,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return Row(
+      children: [
+        card('Calm', 'For reading closely', PolariscopeBands.calm),
+        const SizedBox(width: 14),
+        card('Theme', 'The effects\' own', null),
+        const SizedBox(width: 14),
+        card('Rich', 'For a piece to notice', PolariscopeBands.rich),
+      ],
+    );
+  }
 }

@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 /// The bands of colour Polariscope's plastic holds at rest: the stress left
 /// in each piece as it was moulded, seen in the light.
 ///
-/// Every setting starts at 0. They belong to the theme's effects, so one part
+/// No setting is below 0. They belong to the theme's effects, so one part
 /// of an app takes its own with a theme around it, and a card takes its own
 /// with its `bands`:
 ///
