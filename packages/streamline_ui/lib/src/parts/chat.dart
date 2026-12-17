@@ -98,7 +98,11 @@ class StreamlineChatBubble extends StatelessWidget {
       final type = m.theme.textTheme;
       final out = d.isOutgoing;
       final plaque = InkPaint(
-        painter: _Plaque(m, yours: out, seated: Seated.of(context)),
+        painter: _Plaque(
+          m,
+          yours: out,
+          seated: streamlineSeated(context, StreamlineChatBubble),
+        ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(17, 11, 17, 12),
           child: Text(

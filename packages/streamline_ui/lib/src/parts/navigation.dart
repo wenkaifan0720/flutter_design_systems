@@ -65,7 +65,7 @@ class StreamlineAppBar extends StatelessWidget {
     final name = title;
     return InkPaint(
       painter: _BarPainter(m),
-      child: Seated(
+      child: StreamlineSeat(
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             back == null ? titleSpacing : 10,
@@ -438,7 +438,7 @@ class _BottomBar extends StatelessWidget {
     final m = Metal.of(context);
     return InkPaint(
       painter: _FootPainter(m),
-      child: Seated(
+      child: StreamlineSeat(
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             8,
@@ -529,7 +529,7 @@ class _Side extends StatelessWidget {
       width: width,
       child: InkPaint(
         painter: _SidePainter(m, rtl),
-        child: Seated(
+        child: StreamlineSeat(
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
               wide ? 20 : 10,
@@ -866,7 +866,10 @@ class StreamlinePagination extends StatelessWidget {
             children: [
               ?parts.previous,
               InkPaint(
-                painter: _PageBankPainter(m, Seated.of(context)),
+                painter: _PageBankPainter(
+                  m,
+                  streamlineSeated(context, StreamlinePagination),
+                ),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(5, 4, 5, 4),
                   child: SizedBox(
@@ -1142,7 +1145,7 @@ class StreamlineStepProgress extends StatelessWidget {
     final n = steps.length;
     final l = RawWidgetsLocalizations.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, StreamlineStepProgress);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

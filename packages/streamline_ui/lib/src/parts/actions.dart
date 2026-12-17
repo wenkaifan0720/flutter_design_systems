@@ -107,7 +107,7 @@ class StreamlineToolbar extends StatelessWidget {
         child: framed
             ? InkPaint(
                 painter: _PlatePainter(Metal.of(context)),
-                child: Seated(child: line),
+                child: StreamlineSeat(child: line),
               )
             : line,
       ),

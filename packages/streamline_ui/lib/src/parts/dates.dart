@@ -237,7 +237,7 @@ class _CalendarState extends State<StreamlineCalendar> {
       enabled: _enabled,
       onChanged: _changed,
     );
-    if (Seated.of(context)) return face;
+    if (streamlineSeated(context, StreamlineCalendar)) return face;
     return StreamlineCard(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       child: face,

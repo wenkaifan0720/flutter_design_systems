@@ -22,6 +22,7 @@ typedef StreamlineTimeOfDay = RawTimeOfDay;
 /// The glass a date or a time stands behind, with [glyph] at its end.
 class _Dial extends StatelessWidget {
   const _Dial({
+    required this.kind,
     required this.states,
     required this.enabled,
     required this.error,
@@ -31,6 +32,10 @@ class _Dial extends StatelessWidget {
     this.air = fieldAir,
     this.start = 18,
   });
+
+  // The kind of part it is drawn for, whose choice to sit in a seat it
+  // follows (StreamlineMerges.byKind).
+  final Type kind;
 
   final Set<WidgetState> states;
   final bool enabled;
@@ -52,7 +57,7 @@ class _Dial extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, kind);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final window = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: fieldHeight),
@@ -100,6 +105,7 @@ class _Dial extends StatelessWidget {
 /// A field's window that opens a plate: the value, or a hint.
 class _Opener extends StatelessWidget {
   const _Opener({
+    required this.kind,
     required this.anchor,
     required this.enabled,
     required this.error,
@@ -109,6 +115,10 @@ class _Opener extends StatelessWidget {
     this.hint,
     this.focusNode,
   });
+
+  // The kind of part it is drawn for, whose choice to sit in a seat it
+  // follows (StreamlineMerges.byKind).
+  final Type kind;
 
   final RawOverlayAnchor anchor;
   final bool enabled;
@@ -131,6 +141,7 @@ class _Opener extends StatelessWidget {
       semanticValue: spoken ?? text,
       isError: error,
       builder: (context, states, _) => _Dial(
+        kind: kind,
         states: {...states, if (anchor.isOpen) WidgetState.focused},
         enabled: enabled,
         error: error,
@@ -317,6 +328,7 @@ class StreamlineDatePicker extends StatelessWidget {
         semanticLabel: label,
         placement: _under,
         anchorBuilder: (context, anchor) => _Opener(
+          kind: StreamlineDatePicker,
           anchor: anchor,
           focusNode: focusNode,
           enabled: change != null,
@@ -438,6 +450,7 @@ class StreamlineDateRangePicker extends StatelessWidget {
         semanticLabel: label,
         placement: _under,
         anchorBuilder: (context, anchor) => _Opener(
+          kind: StreamlineDateRangePicker,
           anchor: anchor,
           focusNode: focusNode,
           enabled: change != null,
@@ -659,6 +672,7 @@ class StreamlineTimePicker extends StatelessWidget {
         semanticLabel: label,
         placement: _under,
         anchorBuilder: (context, anchor) => _Opener(
+          kind: StreamlineTimePicker,
           anchor: anchor,
           focusNode: focusNode,
           enabled: change != null,
@@ -835,6 +849,7 @@ class StreamlineDateTimePicker extends StatelessWidget {
         semanticLabel: label,
         placement: _under,
         anchorBuilder: (context, anchor) => _Opener(
+          kind: StreamlineDateTimePicker,
           anchor: anchor,
           focusNode: focusNode,
           enabled: change != null,
@@ -1046,10 +1061,12 @@ class _Literal extends StatelessWidget {
 Widget _typed(
   Set<WidgetState> states,
   Widget segments, {
+  required Type kind,
   required bool enabled,
   required bool error,
   required StreamlineIconData glyph,
 }) => _Dial(
+  kind: kind,
   states: states,
   enabled: enabled,
   error: error,
@@ -1124,6 +1141,7 @@ class StreamlineTimeField extends StatelessWidget {
       alwaysUse24HourFormat: alwaysUse24HourFormat,
       semanticLabel: semanticLabel ?? label,
       frameBuilder: (context, states, segments) => _typed(
+        kind: StreamlineTimeField,
         states,
         segments,
         enabled: onChanged != null,
@@ -1198,6 +1216,7 @@ class StreamlineDateField extends StatelessWidget {
       lastDate: lastDate,
       semanticLabel: semanticLabel ?? label,
       frameBuilder: (context, states, segments) => _typed(
+        kind: StreamlineDateField,
         states,
         segments,
         enabled: onChanged != null,

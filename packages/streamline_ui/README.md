@@ -71,6 +71,22 @@ StreamlineApp(
 )
 ```
 
+## Surfaces
+
+On the page a part stands in a chrome bezel of its own; on a card, a dialog or a bar it sits in a seat cut in the
+enamel. The surface tells its parts: `StreamlineSeat.maybeOf(context)` gives whether they stand in seats (`seated`),
+null on the page. Sitting in the seat is a choice, `StreamlineMerge`: `separate` keeps a part's own bezel on any
+surface. Choose it for a subtree or one part (`StreamlineMergeScope`), or by kind of part in the theme. An app's own
+enamel container wraps its content in a `StreamlineSeat`, and the parts inside sit in seats as on a card:
+
+```dart
+StreamlineThemeData.day().copyWith(
+  merges: const StreamlineMerges(byKind: {StreamlineButton: StreamlineMerge.separate}),
+);
+
+StreamlineSeat(child: StreamlineSlider(value: 0.4, onChanged: (v) {}))
+```
+
 ## Your own palette
 
 Streamline ships one palette by day and one by night. Build your own from a few colours; the rest follow:

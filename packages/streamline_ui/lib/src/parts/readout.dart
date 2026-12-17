@@ -51,7 +51,7 @@ class StreamlineReadout extends StatelessWidget {
     );
     final size = MediaQuery.textScalerOf(context).scale(style.fontSize ?? 25);
     return InkPaint(
-      painter: _ReadoutPainter(m, Seated.of(context)),
+      painter: _ReadoutPainter(m, streamlineSeated(context, StreamlineReadout)),
       child: _FiguresCentred(
         padding: padding.resolve(Directionality.of(context)),
         middle: size * _figureMiddle,

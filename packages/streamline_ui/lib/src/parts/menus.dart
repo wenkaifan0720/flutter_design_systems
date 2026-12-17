@@ -46,7 +46,7 @@ class StreamlineMenuSurface extends StatelessWidget {
     final m = Metal.of(context);
     Widget plate = InkPaint(
       painter: _PlatePainter(m, m.theme.shapes.menu),
-      child: Seated(
+      child: StreamlineSeat(
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 200),
           // Rows that do not all fit slide under the rim, which shades the
@@ -324,6 +324,7 @@ class StreamlineSelect<T extends Object> extends StatelessWidget {
             semanticValue: field.label,
             isError: errorText != null,
             builder: (context, states, _) => _SelectWindow(
+              kind: StreamlineSelect,
               states: states,
               open: field.isOpen,
               text: field.label,
@@ -689,7 +690,7 @@ class StreamlineMenuBar extends StatelessWidget {
       menus: [for (final e in menus) e._entry()],
       barBuilder: (context, items) => InkPaint(
         painter: _PlatePainter(m, theme.shapes.row + 4),
-        child: Seated(
+        child: StreamlineSeat(
           child: Padding(
             padding: const EdgeInsets.all(6),
             child: Row(
@@ -906,12 +907,17 @@ class ListKey extends StatelessWidget {
 /// the window drives in, held while the list is open.
 class _SelectWindow extends StatelessWidget {
   const _SelectWindow({
+    required this.kind,
     required this.states,
     required this.open,
     required this.text,
     required this.hintText,
     required this.error,
   });
+
+  // The kind of part it is drawn for, whose choice to sit in a seat it
+  // follows (StreamlineMerges.byKind).
+  final Type kind;
 
   final Set<WidgetState> states;
   final bool open;
@@ -924,7 +930,7 @@ class _SelectWindow extends StatelessWidget {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, kind);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return PartHover(
       child: ConstrainedBox(
@@ -1067,6 +1073,7 @@ class StreamlineMultiSelect<T extends Object> extends StatelessWidget {
             semanticValue: text,
             isError: errorText != null,
             builder: (context, states, _) => _SelectWindow(
+              kind: StreamlineMultiSelect,
               states: states,
               open: anchor.isOpen,
               text: text,

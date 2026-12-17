@@ -105,7 +105,7 @@ class _Track extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, StreamlineSlider);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final at = rtl ? 1 - details.fraction : details.fraction;
     final steps = details.divisions;

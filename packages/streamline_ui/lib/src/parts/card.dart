@@ -39,7 +39,7 @@ class StreamlineCard extends StatelessWidget {
     final m = Metal.of(context);
     return InkPaint(
       painter: _CardPainter(m, m.theme.shapes.card),
-      child: Seated(
+      child: StreamlineSeat(
         child: Padding(padding: padding, child: child),
       ),
     );
@@ -93,7 +93,7 @@ class StreamlineDialog extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 440),
       child: InkPaint(
         painter: _DialogPainter(m, theme.shapes.dialog),
-        child: Seated(
+        child: StreamlineSeat(
           child: Padding(
             padding: const EdgeInsets.all(32),
             child: Column(
@@ -325,7 +325,7 @@ class _ProgressState extends State<StreamlineProgressBar>
     semanticLabel: widget.semanticLabel,
     builder: (context, details) {
       final m = Metal.of(context);
-      final seated = Seated.of(context);
+      final seated = streamlineSeated(context, StreamlineProgressBar);
       final rtl = Directionality.of(context) == TextDirection.rtl;
       final f = details.fraction;
       return SizedBox(

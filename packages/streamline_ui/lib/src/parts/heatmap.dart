@@ -91,7 +91,7 @@ class StreamlineHeatmap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, StreamlineHeatmap);
     final l = RawWidgetsLocalizations.of(context);
     final direction = Directionality.of(context);
     final labels = chartLabels(context, m);

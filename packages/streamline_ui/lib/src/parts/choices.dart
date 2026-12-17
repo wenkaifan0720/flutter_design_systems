@@ -118,14 +118,18 @@ class _PianoKey extends StatelessWidget {
 
 /// The bank piano keys stand in: a dark well in a chrome frame.
 class _Bank extends StatelessWidget {
-  const _Bank({required this.child});
+  const _Bank({required this.kind, required this.child});
+
+  // The kind of part it is drawn for, whose choice to sit in a seat it
+  // follows (StreamlineMerges.byKind).
+  final Type kind;
 
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, kind);
     return InkPaint(
       painter: _BankPainter(m, seated),
       child: Padding(
@@ -229,6 +233,7 @@ class StreamlineSegmented<T> extends StatelessWidget {
           width: w,
           height: _bankHeightOf(context),
           child: _Bank(
+            kind: StreamlineSegmented,
             child: RawSegmentedButton<T>(
               options: [for (final o in options) o.value],
               selected: {if (index >= 0) value as T},
@@ -351,6 +356,7 @@ class StreamlineToggleGroup<T> extends StatelessWidget {
           width: w,
           height: _bankHeightOf(context),
           child: _Bank(
+            kind: StreamlineToggleGroup,
             child: RawSegmentedButton<T>(
               options: [for (final o in options) o.value],
               selected: selected,
@@ -492,6 +498,7 @@ class _TabBarState extends State<StreamlineTabBar>
     return SizedBox(
       height: _bankHeightOf(context),
       child: _Bank(
+        kind: StreamlineTabBar,
         child: RawTabBar(
           controller: _controller,
           semanticLabel: widget.semanticLabel,
@@ -588,7 +595,7 @@ class StreamlineChip extends StatelessWidget {
           final m = Metal.of(context);
           final theme = m.theme;
           final c = theme.colors;
-          final seated = Seated.of(context);
+          final seated = streamlineSeated(context, StreamlineChip);
           final rtl = Directionality.of(context) == TextDirection.rtl;
           final jewel = selected != null;
           final style = theme.textTheme.label.copyWith(

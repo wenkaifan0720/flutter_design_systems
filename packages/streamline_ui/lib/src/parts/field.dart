@@ -431,7 +431,7 @@ class StreamlineTextField extends StatelessWidget {
         contextMenuBuilder: contextMenuBuilder,
         builder: (context, field) {
           final m = Metal.of(context);
-          final seated = Seated.of(context);
+          final seated = streamlineSeated(context, StreamlineTextField);
           final rtl = Directionality.of(context) == TextDirection.rtl;
           final error = field.states.contains(WidgetState.error);
           // Over several lines the error jewel stands on the first.

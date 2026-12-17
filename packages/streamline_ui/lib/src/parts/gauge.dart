@@ -86,7 +86,7 @@ class StreamlineGauge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, StreamlineGauge);
     final words = label;
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return SizedBox.square(

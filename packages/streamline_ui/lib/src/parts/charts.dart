@@ -650,6 +650,7 @@ class _TagLayout extends SingleChildLayoutDelegate {
 
 class _Cartesian extends StatelessWidget {
   const _Cartesian({
+    required this.kind,
     required this.mark,
     required this.series,
     required this.semanticLabel,
@@ -664,6 +665,10 @@ class _Cartesian extends StatelessWidget {
     required this.emptyLabel,
     this.highlighted,
   });
+
+  // The kind of part it is drawn for, whose choice to sit in a seat it
+  // follows (StreamlineMerges.byKind).
+  final Type kind;
 
   final ChartMark mark;
   final List<RawChartSeries> series;
@@ -682,7 +687,7 @@ class _Cartesian extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, kind);
     final l = RawWidgetsLocalizations.of(context);
     final direction = Directionality.of(context);
     final labels = chartLabels(context, m);
@@ -933,6 +938,7 @@ class StreamlineLineChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Cartesian(
+    kind: StreamlineLineChart,
     mark: ChartMark.line,
     series: series,
     semanticLabel: semanticLabel,
@@ -1028,6 +1034,7 @@ class StreamlineAreaChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Cartesian(
+    kind: StreamlineAreaChart,
     mark: ChartMark.area,
     series: series,
     semanticLabel: semanticLabel,
@@ -1127,6 +1134,7 @@ class StreamlineBarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Cartesian(
+    kind: StreamlineBarChart,
     mark: ChartMark.bar,
     series: series,
     semanticLabel: semanticLabel,
@@ -1216,6 +1224,7 @@ class StreamlineScatterChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Cartesian(
+    kind: StreamlineScatterChart,
     mark: ChartMark.scatter,
     series: series,
     semanticLabel: semanticLabel,
@@ -1285,7 +1294,7 @@ class StreamlineSparkline extends StatelessWidget {
           seriesInk(
             m,
             0,
-            ground: Seated.of(context) ? m.enamel : m.colors.page,
+            ground: streamlineOnEnamel(context) ? m.enamel : m.colors.page,
           ),
           rtl: Directionality.of(context) == TextDirection.rtl,
         ),

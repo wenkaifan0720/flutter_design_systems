@@ -970,7 +970,7 @@ class StreamlineMeter extends StatelessWidget {
         child: InkPaint(
           painter: _Gauge(
             m,
-            Seated.of(context),
+            streamlineSeated(context, StreamlineMeter),
             details.fraction,
             glass,
             Directionality.of(context) == TextDirection.rtl,

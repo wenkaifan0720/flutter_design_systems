@@ -6,6 +6,7 @@ import '../icons.dart';
 import 'colors.dart';
 import 'effects.dart';
 import 'fonts.dart';
+import 'merge.dart';
 
 /// Streamline's type: Jost, a geometric sans of the period's posters and
 /// dials, printed on enamel and engraved in chrome.
@@ -251,6 +252,7 @@ class StreamlineThemeData with Diagnosticable {
     this.shapes = const StreamlineShapes(),
     this.effects = StreamlineEffects.standard,
     RawGlyphs? glyphs,
+    this.merges = const StreamlineMerges(),
   }) : colors = colors ?? const StreamlineColors.day(),
        textTheme =
            textTheme ??
@@ -307,6 +309,19 @@ class StreamlineThemeData with Diagnosticable {
   /// The glyphs ui_core's parts draw.
   final RawGlyphs glyphs;
 
+  /// How each kind of part relates to the surface it stands on
+  /// ([StreamlineMerge]): every part sits in a seat on a card, a dialog or a
+  /// bar unless given. A [StreamlineMergeScope] stands over it.
+  ///
+  /// ```dart
+  /// StreamlineThemeData.day().copyWith(
+  ///   merges: const StreamlineMerges(
+  ///     byKind: {StreamlineButton: StreamlineMerge.separate},
+  ///   ),
+  /// )
+  /// ```
+  final StreamlineMerges merges;
+
   /// Day or Space night.
   Brightness get brightness => colors.brightness;
 
@@ -318,6 +333,7 @@ class StreamlineThemeData with Diagnosticable {
     StreamlineShapes? shapes,
     StreamlineEffects? effects,
     RawGlyphs? glyphs,
+    StreamlineMerges? merges,
   }) => StreamlineThemeData(
     colors: colors ?? this.colors,
     textTheme:
@@ -329,6 +345,7 @@ class StreamlineThemeData with Diagnosticable {
     shapes: shapes ?? this.shapes,
     effects: effects ?? this.effects,
     glyphs: glyphs ?? this.glyphs,
+    merges: merges ?? this.merges,
   );
 
   @override
@@ -338,17 +355,26 @@ class StreamlineThemeData with Diagnosticable {
       other.textTheme == textTheme &&
       other.shapes == shapes &&
       other.effects == effects &&
-      other.glyphs == glyphs;
+      other.glyphs == glyphs &&
+      other.merges == merges;
 
   @override
-  int get hashCode => Object.hash(colors, textTheme, shapes, effects, glyphs);
+  int get hashCode =>
+      Object.hash(colors, textTheme, shapes, effects, glyphs, merges);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<StreamlineColors>('colors', colors))
-      ..add(DiagnosticsProperty<StreamlineEffects>('effects', effects));
+      ..add(DiagnosticsProperty<StreamlineEffects>('effects', effects))
+      ..add(
+        DiagnosticsProperty<StreamlineMerges>(
+          'merges',
+          merges,
+          defaultValue: const StreamlineMerges(),
+        ),
+      );
   }
 }
 

@@ -134,7 +134,7 @@ class _ColorPickerState extends State<StreamlineColorPicker> {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, StreamlineColorPicker);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final color = _controller.color;
     final opaque = color.withValues(alpha: 1);
@@ -190,6 +190,7 @@ class _ColorPickerState extends State<StreamlineColorPicker> {
                 const Gap(10),
                 Flexible(
                   child: ReadingWindow(
+                    kind: StreamlineColorPicker,
                     // As wide as any code, so that it keeps still under a
                     // drag.
                     widest: [widget.showAlpha ? '#DDDDDDDD' : '#DDDDDD'],
@@ -413,7 +414,7 @@ class _SwatchKeyState extends State<_SwatchKey> {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, StreamlineColorPicker);
     final color = widget.swatch.color;
     return MergeSemantics(
       child: RawRadio<StreamlineSwatch>(

@@ -76,7 +76,7 @@ class StreamlineDonutChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, StreamlineDonutChart);
     final l = RawWidgetsLocalizations.of(context);
     String written(double value) =>
         formatValue?.call(value) ?? l.formatDecimal(value);

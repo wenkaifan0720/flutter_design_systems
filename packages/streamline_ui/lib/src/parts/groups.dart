@@ -40,13 +40,20 @@ RRect _keyShape(Rect r, int i, int n, double h, bool rtl) {
 /// One bezel round [child]'s row of keys, with chrome showing between
 /// them.
 class _SharedBezel extends StatelessWidget {
-  const _SharedBezel({required this.child});
+  const _SharedBezel({required this.kind, required this.child});
+
+  // The kind of part it is drawn for, whose choice to sit in a seat it
+  // follows (StreamlineMerges.byKind).
+  final Type kind;
 
   final Widget child;
 
   @override
   Widget build(BuildContext context) => InkPaint(
-    painter: _SharedBezelPainter(Metal.of(context), Seated.of(context)),
+    painter: _SharedBezelPainter(
+      Metal.of(context),
+      streamlineSeated(context, kind),
+    ),
     child: Padding(padding: const EdgeInsets.all(_rim), child: child),
   );
 }
@@ -272,6 +279,7 @@ class StreamlineButtonGroup extends StatelessWidget {
             width: w,
             height: fit.height,
             child: _SharedBezel(
+              kind: StreamlineButtonGroup,
               child: Row(
                 spacing: _post,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -416,6 +424,7 @@ class StreamlineSplitButton extends StatelessWidget {
             width: w,
             height: _fit(context, [label], w - other - 2 * _rim, beside).height,
             child: _SharedBezel(
+              kind: StreamlineSplitButton,
               child: Row(
                 spacing: _post,
                 crossAxisAlignment: CrossAxisAlignment.stretch,

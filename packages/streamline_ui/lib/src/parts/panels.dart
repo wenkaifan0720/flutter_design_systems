@@ -34,7 +34,7 @@ class _Panel extends StatelessWidget {
     final m = Metal.of(context);
     return InkPaint(
       painter: _PanelPainter(m, m.theme.shapes.card),
-      child: Seated(
+      child: StreamlineSeat(
         child: Padding(padding: const EdgeInsets.all(7), child: child),
       ),
     );
@@ -580,7 +580,10 @@ class _ScrollAreaState extends State<StreamlineScrollArea> {
       step: 48,
       trackBuilder: (context, thumb) => thumb.visible
           ? InkPaint(
-              painter: _SlotPainter(m, Seated.of(context)),
+              painter: _SlotPainter(
+                m,
+                streamlineSeated(context, StreamlineScrollArea),
+              ),
               child: const SizedBox.expand(),
             )
           : const SizedBox.expand(),

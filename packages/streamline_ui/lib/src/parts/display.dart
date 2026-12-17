@@ -1171,7 +1171,7 @@ class _Window extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, StreamlineCarousel);
     final r = m.theme.shapes.card;
     final inset = seated ? 1.4 : StreamlineCarousel._rim;
     return TweenAnimationBuilder<double>(

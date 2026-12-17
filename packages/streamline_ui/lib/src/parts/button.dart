@@ -192,7 +192,7 @@ class _Key extends StatelessWidget {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, StreamlineButton);
     final (base, ink) = switch (kind) {
       _Kind.key || _Kind.primary when destructive => (c.stop, c.stopLegend),
       _Kind.primary => (c.accent, c.onAccent),
@@ -425,7 +425,7 @@ class StreamlineIconButton extends StatelessWidget {
       statesController: statesController,
       minimumSize: const Size.square(48),
       builder: (context, states, _) {
-        final seated = Seated.of(context);
+        final seated = streamlineSeated(context, StreamlineIconButton);
         return SizedBox.square(
           dimension: size,
           child: MetalPart(

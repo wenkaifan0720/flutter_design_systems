@@ -138,7 +138,7 @@ class StreamlineRangeSlider extends StatelessWidget {
                 size: Size(w, _height),
                 painter: _RangePainter(
                   Metal.of(context),
-                  Seated.of(context),
+                  streamlineSeated(context, StreamlineRangeSlider),
                   from: x(track.start),
                   to: x(track.end),
                   ticks: divisions != null && divisions! <= 20
@@ -365,6 +365,7 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
             ),
           ),
           layoutBuilder: (context, tags, field) => FieldWindow(
+            kind: StreamlineTagInput,
             enabled: enabled,
             error: error,
             onTap: () => line?.requestFocus(),
@@ -581,7 +582,7 @@ class StreamlineFileUpload extends StatelessWidget {
         label: label,
         child: InkPaint(
           painter: _DropPainter(m, theme.shapes.card, errorText != null),
-          child: Seated(
+          child: StreamlineSeat(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
               child: Column(

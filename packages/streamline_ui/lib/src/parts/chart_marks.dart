@@ -80,7 +80,7 @@ Color streamlineSeriesInk(BuildContext context, int index) {
   return seriesInk(
     m,
     index,
-    ground: Seated.of(context) ? m.enamel : m.colors.page,
+    ground: streamlineOnEnamel(context) ? m.enamel : m.colors.page,
   );
 }
 

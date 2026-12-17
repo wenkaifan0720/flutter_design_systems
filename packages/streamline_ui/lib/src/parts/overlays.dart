@@ -41,7 +41,7 @@ class _Plate extends StatelessWidget {
     final c = theme.colors;
     Widget plate = InkPaint(
       painter: _PlatePainter(m, radius ?? theme.shapes.menu, rim),
-      child: Seated(
+      child: StreamlineSeat(
         child: Padding(
           padding: padding,
           child: DefaultTextStyle.merge(
@@ -463,7 +463,7 @@ class StreamlineSheet extends StatelessWidget {
     final r = m.theme.shapes.dialog;
     return InkPaint(
       painter: _SheetPainter(m, r, EdgeInsets.only(bottom: r)),
-      child: Seated(
+      child: StreamlineSeat(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(22, 0, 22, 0),
           child: SafeArea(
@@ -576,7 +576,7 @@ class StreamlineSideSheet extends StatelessWidget {
           bottom: r,
         ),
       ),
-      child: Seated(
+      child: StreamlineSeat(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
           child: SafeArea(

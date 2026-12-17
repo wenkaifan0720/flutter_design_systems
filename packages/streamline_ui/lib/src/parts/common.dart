@@ -5,25 +5,66 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme/fonts.dart';
+import '../theme/merge.dart';
 import '../theme/theme.dart';
 
-/// Marks a chrome-framed surface (a card, a dialog, a bar): the parts on it
-/// are set into its enamel, in seats, not each in a bezel of its own.
-class Seated extends InheritedWidget {
+/// A chrome-framed surface (a card, a dialog, a bar): the parts on it are set
+/// into its enamel, in seats, not each in a bezel of its own.
+///
+/// Read it with [maybeOf]: null on the page. An app's own container publishes
+/// itself with one round its content, so the parts inside sit in seats as on
+/// a [StreamlineCard]:
+///
+/// ```dart
+/// DecoratedBox(
+///   decoration: BoxDecoration(color: StreamlineTheme.of(context).colors.enamel),
+///   child: StreamlineSeat(child: StreamlineSlider(value: 0.4, onChanged: (_) {})),
+/// )
+/// ```
+///
+/// A part chooses whether to sit in a seat ([StreamlineMerge],
+/// [StreamlineMergeScope], [StreamlineThemeData.merges]).
+///
+/// {@category Theme}
+class StreamlineSeat extends InheritedWidget {
   /// Seats the parts in [child] ([seated]) or gives them bezels again.
-  const Seated({super.key, this.seated = true, required super.child});
+  const StreamlineSeat({super.key, this.seated = true, required super.child});
 
   /// Whether parts below sit in seats. False restores bezels below a seat
   /// (a page inside a card).
   final bool seated;
 
-  /// Whether the parts at [context] sit in seats.
-  static bool of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<Seated>()?.seated ?? false;
+  /// The seated surface round [context], or null on the page.
+  ///
+  /// ```dart
+  /// final onEnamel = StreamlineSeat.maybeOf(context)?.seated ?? false;
+  /// ```
+  static StreamlineSeat? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<StreamlineSeat>();
 
   @override
-  bool updateShouldNotify(Seated oldWidget) => seated != oldWidget.seated;
+  bool updateShouldNotify(StreamlineSeat oldWidget) =>
+      seated != oldWidget.seated;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      FlagProperty('seated', value: seated, ifFalse: 'bezels', ifTrue: 'seats'),
+    );
+  }
 }
+
+/// Whether [context] stands on a seated surface's enamel: what ink is read on,
+/// whatever its parts choose.
+bool streamlineOnEnamel(BuildContext context) =>
+    StreamlineSeat.maybeOf(context)?.seated ?? false;
+
+/// Whether a part of [kind] at [context] sits in a seat: on a seated surface,
+/// unless it stands separate ([StreamlineMerge]).
+bool streamlineSeated(BuildContext context, Type kind) =>
+    streamlineOnEnamel(context) &&
+    StreamlineMerge.resolve(context, kind: kind) == StreamlineMerge.merge;
 
 /// Marks the keys of a toolbar: a bank of toggles in one has keys as wide
 /// as their own words, so more of the bar fits before any folds away.

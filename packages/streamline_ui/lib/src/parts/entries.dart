@@ -69,12 +69,17 @@ class _FocusWithinState extends State<FocusWithin> {
 class FieldWindow extends StatelessWidget {
   /// A window round [child].
   const FieldWindow({
+    required this.kind,
     super.key,
     required this.child,
     required this.enabled,
     required this.error,
     this.onTap,
   });
+
+  /// The kind of part it is drawn for, whose choice to sit in a seat it
+  /// follows ([StreamlineMerges.byKind]).
+  final Type kind;
 
   /// What the window holds.
   final Widget child;
@@ -92,7 +97,7 @@ class FieldWindow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, kind);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final radius = m.theme.shapes.field;
     return FocusWithin(
@@ -692,6 +697,7 @@ class StreamlineNumberField extends StatelessWidget {
         buttonBuilder: (context, button) =>
             _StepKey(states: button.states, up: button.isIncrement),
         layoutBuilder: (context, field, decrement, increment) => FieldWindow(
+          kind: StreamlineNumberField,
           enabled: enabled,
           error: error,
           onTap: () => line?.requestFocus(),
@@ -861,7 +867,7 @@ class StreamlineOtpField extends StatelessWidget {
             scaler.scale(22) * 0.9,
             math.min(math.max(44.0, scaler.scale(20) + 22), room / length),
           );
-          final seated = Seated.of(context);
+          final seated = streamlineSeated(context, StreamlineOtpField);
           // The field's text input lies over its windows: the window under
           // the mouse catches the reflection.
           return PartHover(
@@ -1220,7 +1226,7 @@ class _InputGroupState extends State<StreamlineInputGroup> {
     final m = Metal.of(context);
     final w = widget;
     final error = w.errorText != null;
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, StreamlineInputGroup);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return FieldFrame(
       label: w.label,

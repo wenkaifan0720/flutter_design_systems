@@ -646,7 +646,7 @@ class StreamlineListGroup extends StatelessWidget {
         ?header,
         InkPaint(
           painter: _GroupPainter(m, theme.shapes.card),
-          child: Seated(
+          child: StreamlineSeat(
             child: Padding(
               padding: const EdgeInsets.all(6),
               child: Column(

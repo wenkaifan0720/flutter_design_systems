@@ -103,6 +103,7 @@ class StreamlineTable extends StatelessWidget {
           ),
         );
     return _Sheet(
+      kind: StreamlineTable,
       columns: [
         for (final c in columns) (label: c.label, flex: c.flex, extra: 8),
       ],
@@ -244,6 +245,7 @@ class StreamlineDataTable<R> extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = Metal.of(context);
     return _Sheet(
+      kind: StreamlineDataTable,
       columns: [
         for (final c in controller.columns)
           (
@@ -388,7 +390,16 @@ typedef _SheetColumn = ({String label, int flex, double extra});
 /// card's enamel on a card. Its columns share the width it is given; where
 /// they need more, it slides sideways.
 class _Sheet extends StatelessWidget {
-  const _Sheet({required this.columns, required this.builder, this.lead = 0});
+  const _Sheet({
+    required this.kind,
+    required this.columns,
+    required this.builder,
+    this.lead = 0,
+  });
+
+  // The kind of part it is drawn for, whose choice to sit in a seat it
+  // follows (StreamlineMerges.byKind).
+  final Type kind;
 
   final List<_SheetColumn> columns;
 
@@ -442,7 +453,7 @@ class _Sheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shapes = Metal.of(context).theme.shapes;
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, kind);
     final least = _least(context);
     final need = least.fold(lead + _endPad, (sum, w) => sum + w);
     final shares = columns.fold<int>(0, (n, c) => n + c.flex);

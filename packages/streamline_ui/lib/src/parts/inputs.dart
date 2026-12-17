@@ -293,7 +293,7 @@ class _RadioState<T> extends State<StreamlineRadio<T>> {
 
   Widget _face(BuildContext context, Set<WidgetState> states, bool on) {
     final m = Metal.of(context);
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, StreamlineRadio);
     final key = SizedBox.square(
       dimension: 40,
       child: Center(

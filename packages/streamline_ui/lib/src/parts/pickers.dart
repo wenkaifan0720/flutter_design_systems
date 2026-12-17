@@ -165,6 +165,7 @@ class StreamlineDialPicker extends StatelessWidget {
               Align(
                 alignment: Alignment.bottomCenter,
                 child: ReadingWindow(
+                  kind: StreamlineDialPicker,
                   lit: !d.states.contains(WidgetState.disabled),
                   child: Text(d.label, maxLines: 1, softWrap: false),
                 ),
@@ -191,11 +192,16 @@ class StreamlineDialPicker extends StatelessWidget {
 class ReadingWindow extends StatelessWidget {
   /// A window showing [child], in figures of even width.
   const ReadingWindow({
+    required this.kind,
     super.key,
     required this.child,
     this.lit = true,
     this.widest = const [],
   });
+
+  /// The kind of part it is drawn for, whose choice to sit in a seat it
+  /// follows ([StreamlineMerges.byKind]).
+  final Type kind;
 
   /// The value, a [Text].
   final Widget child;
@@ -223,7 +229,7 @@ class ReadingWindow extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     return InkPaint(
-      painter: _Glass(m, Seated.of(context)),
+      painter: _Glass(m, streamlineSeated(context, kind)),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: widest.isEmpty
@@ -564,7 +570,7 @@ class StreamlineRulerPicker extends StatelessWidget {
   Widget _ruler(BuildContext context, double width) {
     final m = Metal.of(context);
     final c = m.colors;
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, StreamlineRulerPicker);
     final words = RawWidgetsLocalizations.of(context);
     final enabled = onChanged != null;
     final figures = m.theme.textTheme.small.copyWith(
@@ -653,6 +659,7 @@ class StreamlineRulerPicker extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           ReadingWindow(
+            kind: StreamlineRulerPicker,
             lit: enabled,
             widest: [write(min), write(max)],
             child: Text(d.label, maxLines: 1, softWrap: false),
@@ -875,7 +882,7 @@ class StreamlineWheelPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = Metal.of(context);
     final c = m.colors;
-    final seated = Seated.of(context);
+    final seated = streamlineSeated(context, StreamlineWheelPicker);
     final enabled = onChanged != null;
     final extent = math.max(
       40.0,
