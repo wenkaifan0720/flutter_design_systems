@@ -47,6 +47,22 @@ void main() => runApp(
 );
 ```
 
+## Surfaces
+
+A dialog's or a command palette's route materialises the piece of light it opens: `HologramMaterialize.maybeOf(context)`
+gives how far it has built, null outside one, and the dialog's panel and the palette's window rise from their emitter
+with it. That is a choice, `HologramMerge`: `separate` stands the part built from its first frame. Choose it for a
+subtree or one part (`HologramMergeScope`), or by kind in the theme. An app's own route wraps what it shows in a
+`HologramMaterialize` of its animation, and a dialog inside builds with it:
+
+```dart
+HologramThemeData.night().copyWith(
+  merges: const HologramMerges(byKind: {HologramDialog: HologramMerge.separate}),
+);
+
+HologramMaterialize(animation: animation, child: HologramDialog(title: const Text('Saved')))
+```
+
 ## Effects
 
 `HologramEffects` has five dials, each 1 at the default (Calm): `raster`, `bloom`, `rise`, `instability` and `depth`.

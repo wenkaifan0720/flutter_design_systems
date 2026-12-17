@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/merge.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'dialog.dart';
@@ -375,7 +376,11 @@ Widget _paletteWindow(BuildContext context, RawStyle? style, Widget child) {
       kind: HologramSurfaceKind.float,
       color: look.sideColor,
       radius: hologramRadiusOf(look, theme.panelRadius + 2),
-      build: HologramMaterialize.maybeOf(context),
+      build:
+          HologramMerge.resolve(context, kind: HologramCommandPalette) ==
+              HologramMerge.merge
+          ? HologramMaterialize.maybeOf(context)
+          : null,
       child: child,
     ),
   );

@@ -68,6 +68,7 @@ export 'src/parts/toast.dart';
 export 'src/parts/wayfinding.dart';
 export 'src/theme/colors.dart';
 export 'src/theme/effects.dart';
+export 'src/theme/merge.dart';
 export 'src/theme/oklch.dart' show hologramOklch;
 export 'src/theme/text_theme.dart';
 export 'src/theme/theme.dart';

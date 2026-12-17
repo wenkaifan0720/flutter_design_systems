@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'colors.dart';
 import 'effects.dart';
+import 'merge.dart';
 import 'text_theme.dart';
 
 /// Hologram's motion tokens.
@@ -130,6 +131,7 @@ class HologramThemeData with Diagnosticable {
     this.tapTargets = RawTapTargets.fallback,
     this.glyphs = lucide,
     this.extensions = RawThemeExtensions.empty,
+    this.merges = const HologramMerges(),
     this.buttonStyle,
     this.primaryButtonStyle,
     this.textButtonStyle,
@@ -285,6 +287,17 @@ class HologramThemeData with Diagnosticable {
 
   /// An app's own tokens on Hologram's theme, found by type ([extension]).
   final RawThemeExtensions extensions;
+
+  /// How each kind of part relates to the piece of light it is built in
+  /// ([HologramMerge]): every part builds with its route unless given. A
+  /// [HologramMergeScope] stands over it.
+  ///
+  /// ```dart
+  /// HologramThemeData.night().copyWith(
+  ///   merges: const HologramMerges(byKind: {HologramDialog: HologramMerge.separate}),
+  /// )
+  /// ```
+  final HologramMerges merges;
 
   /// The app's extension of type [T] on this theme, or null.
   T? extension<T>() => extensions.get<T>();
@@ -604,6 +617,7 @@ class HologramThemeData with Diagnosticable {
     RawTapTargets? tapTargets,
     RawGlyphs? glyphs,
     RawThemeExtensions? extensions,
+    HologramMerges? merges,
     RawStyle? buttonStyle,
     RawStyle? primaryButtonStyle,
     RawStyle? textButtonStyle,
@@ -703,6 +717,7 @@ class HologramThemeData with Diagnosticable {
     tapTargets: tapTargets ?? this.tapTargets,
     glyphs: glyphs ?? this.glyphs,
     extensions: extensions ?? this.extensions,
+    merges: merges ?? this.merges,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     primaryButtonStyle: primaryButtonStyle ?? this.primaryButtonStyle,
     textButtonStyle: textButtonStyle ?? this.textButtonStyle,
@@ -815,6 +830,7 @@ class HologramThemeData with Diagnosticable {
       tapTargets: near.tapTargets,
       glyphs: near.glyphs,
       extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
+      merges: t < 0.5 ? a.merges : b.merges,
       buttonStyle: s(a.buttonStyle, b.buttonStyle),
       primaryButtonStyle: s(a.primaryButtonStyle, b.primaryButtonStyle),
       textButtonStyle: s(a.textButtonStyle, b.textButtonStyle),
@@ -919,6 +935,7 @@ class HologramThemeData with Diagnosticable {
       other.tapTargets == tapTargets &&
       other.glyphs == glyphs &&
       other.extensions == extensions &&
+      other.merges == merges &&
       other.buttonStyle == buttonStyle &&
       other.primaryButtonStyle == primaryButtonStyle &&
       other.textButtonStyle == textButtonStyle &&
@@ -1020,6 +1037,7 @@ class HologramThemeData with Diagnosticable {
     tapTargets,
     glyphs,
     extensions,
+    merges,
     buttonStyle,
     primaryButtonStyle,
     textButtonStyle,
@@ -1118,7 +1136,14 @@ class HologramThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<HologramEffects>('effects', effects))
       ..add(DoubleProperty('controlHeight', controlHeight, defaultValue: 40))
       ..add(DoubleProperty('controlRadius', controlRadius, defaultValue: 10))
-      ..add(DoubleProperty('panelRadius', panelRadius, defaultValue: 14));
+      ..add(DoubleProperty('panelRadius', panelRadius, defaultValue: 14))
+      ..add(
+        DiagnosticsProperty<HologramMerges>(
+          'merges',
+          merges,
+          defaultValue: const HologramMerges(),
+        ),
+      );
   }
 }
 

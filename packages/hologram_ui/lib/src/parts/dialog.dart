@@ -5,12 +5,24 @@ import 'package:ui_core/ui_core.dart';
 import '../app.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/merge.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
 /// How far the raised surface below it has materialised: a dialog's or a
 /// sheet's route gives its animation here, and the surface's panel builds
 /// by it.
+///
+/// Read it with [maybeOf]: null outside a materialising piece. An app's own
+/// route publishes itself with one round what it shows, and a
+/// [HologramDialog] in it builds with its animation:
+///
+/// ```dart
+/// HologramMaterialize(animation: animation, child: HologramDialog(title: const Text('Saved')))
+/// ```
+///
+/// A part chooses whether to build with it ([HologramMerge],
+/// [HologramMergeScope], [HologramThemeData.merges]).
 ///
 /// {@category Parts}
 class HologramMaterialize extends InheritedWidget {
@@ -90,7 +102,11 @@ class HologramDialog extends StatelessWidget {
         kind: HologramSurfaceKind.float,
         color: look.sideColor,
         radius: hologramRadiusOf(look, theme.panelRadius + 4),
-        build: HologramMaterialize.maybeOf(context),
+        build:
+            HologramMerge.resolve(context, kind: HologramDialog) ==
+                HologramMerge.merge
+            ? HologramMaterialize.maybeOf(context)
+            : null,
         child: Padding(
           padding:
               look.padding(Directionality.of(context)) ??
