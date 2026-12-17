@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme/fonts.dart';
+import 'card.dart' show StreamlineCard;
 import '../theme/merge.dart';
 import '../theme/theme.dart';
 
