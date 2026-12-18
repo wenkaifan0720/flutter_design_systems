@@ -221,7 +221,7 @@
     "sheetOnBar": true,
     "sheetNote": "Carbon’s sheet opens above the bottom bar on a phone; from 1024 px wide it opens as the dialog.",
     "note": "An independent Flutter implementation of IBM's Carbon Design System, not affiliated with or endorsed by IBM.",
-    "version": "5.2.1",
+    "version": "5.2.2",
     "styles": {
       "default": "White",
       "g10": "Gray 10",
@@ -350,7 +350,7 @@
     "stintDensity": false,
     "theme": "CivicThemeData",
     "sheetOnBar": true,
-    "version": "5.2.1",
+    "version": "5.2.2",
     "styles": {
       "default": "Default",
       "quayside": "Quayside",
@@ -542,7 +542,7 @@
     "fontLoader": "comicLoadFonts",
     "theme": "ComicThemeData",
     "sheetOnBar": true,
-    "version": "5.2.1",
+    "version": "5.2.2",
     "styles": {
       "default": "Default",
       "daily_strip": "Daily strip",
@@ -669,7 +669,7 @@
     "theme": "CyberdeckThemeData",
     "sheetOnBar": true,
     "sheetNote": "Cyberdeck’s sheet opens above the bottom bar on phones; from 600 px wide it opens as a dialog in the middle of the window.",
-    "version": "5.2.1",
+    "version": "5.2.3",
     "styles": {
       "default": "Default",
       "quiet_ops": "Quiet ops",
@@ -779,7 +779,7 @@
     "fontLoader": "fluent2LoadFonts",
     "theme": "Fluent2ThemeData",
     "sheetOnBar": true,
-    "version": "5.2.1",
+    "version": "5.2.2",
     "styles": {
       "default": "Default",
       "desktop": "Desktop",
@@ -882,7 +882,7 @@
     "fontLoader": "frostedLoadFonts",
     "theme": "FrostedThemeData",
     "sheetOnBar": true,
-    "version": "5.3.0",
+    "version": "5.3.2",
     "corners": "Frosted’s glass panes use four matching corners. Change their radius with the theme’s shape scheme.",
     "styles": {
       "default": "Default",
@@ -985,7 +985,7 @@
     "fontLoader": "loadGlossSiteFonts",
     "theme": "GlossThemeData",
     "sheetOnBar": true,
-    "version": "5.2.1",
+    "version": "5.2.2",
     "styles": {
       "default": "Default",
       "parlour": "Parlour",
@@ -1109,20 +1109,6 @@
         ]
       },
       {
-        "id": "classic",
-        "name": "Classic",
-        "day": [
-          "#036675",
-          "#84daeb",
-          "#dde9eb"
-        ],
-        "night": [
-          "#61def6",
-          "#e4faff",
-          "#030a0b"
-        ]
-      },
-      {
         "id": "jade",
         "name": "Jade",
         "day": [
@@ -1209,7 +1195,7 @@
     "fontLoader": "keycapLoadFonts",
     "theme": "KeycapThemeData",
     "sheetOnBar": true,
-    "version": "5.2.1",
+    "version": "5.2.2",
     "styles": {
       "default": "Default",
       "studio": "Studio",
@@ -1324,7 +1310,7 @@
     "theme": "LacquerThemeData",
     "sheetOnBar": true,
     "sheetNote": "Lacquer’s sheet opens above the scaffold’s navigation bar on a phone; from 1024 px wide it opens as the dialog.",
-    "version": "5.4.0",
+    "version": "5.4.1",
     "styles": {
       "default": "Default",
       "salon": "Salon",
@@ -1534,7 +1520,7 @@
     "fontLoader": "expressiveLoadFonts",
     "theme": "ExpressiveThemeData",
     "sheetOnBar": false,
-    "version": "5.2.1",
+    "version": "5.2.2",
     "styles": {
       "default": "Default",
       "ledger": "Ledger",
@@ -1637,7 +1623,7 @@
     "fontLoader": "minimalLoadFonts",
     "theme": "MinimalThemeData",
     "sheetOnBar": true,
-    "version": "5.2.1",
+    "version": "5.2.2",
     "styles": {
       "default": "Default",
       "console": "Console",
@@ -1739,7 +1725,7 @@
     "fontLoader": "neumorphicLoadFonts",
     "theme": "NeumorphicThemeData",
     "sheetOnBar": true,
-    "version": "5.3.0",
+    "version": "5.3.1",
     "styles": {
       "default": "Default",
       "pillow": "Pillow",
@@ -1946,7 +1932,7 @@
     "fontLoader": "polariscopeLoadFonts",
     "theme": "PolariscopeThemeData",
     "sheetOnBar": true,
-    "version": "5.0.0",
+    "version": "5.0.1",
     "styles": {
       "default": "Default",
       "vivid": "Vivid",
@@ -2053,7 +2039,7 @@
     "fontLoader": "retroDesktopLoadFonts",
     "theme": "RetroDesktopThemeData",
     "sheetOnBar": true,
-    "version": "5.3.0",
+    "version": "5.3.2",
     "styles": {
       "default": "Default",
       "teal-desk": "Teal desk",
@@ -2491,7 +2477,7 @@
     "fontLoader": "termLoadFonts",
     "theme": "TermThemeData",
     "sheetOnBar": true,
-    "version": "5.2.1",
+    "version": "5.2.2",
     "styles": {
       "default": "Default",
       "soft_shell": "Soft shell",
