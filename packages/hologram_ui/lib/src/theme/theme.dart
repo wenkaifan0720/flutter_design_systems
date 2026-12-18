@@ -128,7 +128,7 @@ class HologramThemeData with Diagnosticable {
     this.controlHeight = 40,
     this.controlRadius = 10,
     this.panelRadius = 14,
-    this.tapTargets = RawTapTargets.fallback,
+    this.tapTargets = defaultTapTargets,
     this.glyphs = lucide,
     this.extensions = RawThemeExtensions.empty,
     this.merges = const HologramMerges(),
@@ -278,9 +278,25 @@ class HologramThemeData with Diagnosticable {
   /// A card's, a menu's or a dialog's corner radius (14).
   final double panelRadius;
 
-  /// The least a part takes a tap over; [HologramTheme] puts them in a
-  /// `RawTapTargetScope`.
+  /// The least a part takes a tap over, for a finger and for a pointer:
+  /// [defaultTapTargets] unless given. [HologramTheme] declares them round
+  /// its subtree unless a `RawTapTargetScope` above it declares the app's
+  /// own.
   final RawTapTargets tapTargets;
+
+  /// Hologram's minimum tap targets: 32 by 32 for a finger, the height of
+  /// its menu bar, and 24 by 24 for a pointer. A part drawn smaller (a
+  /// checkbox's box, a page dot, a field's key, a chip's cross) takes a tap
+  /// over that much round its face; a part drawn at least that size keeps
+  /// its size and spacing. An app raises them to a platform's guideline
+  /// round its app:
+  ///
+  /// ```dart
+  /// RawTapTargetScope(targets: RawTapTargets.material, child: HologramApp(...))
+  /// ```
+  static const RawTapTargets defaultTapTargets = RawTapTargets(
+    touch: Size.square(32),
+  );
 
   /// The glyphs parts draw by role: Lucide's by default ([lucide]).
   final RawGlyphs glyphs;
@@ -1180,30 +1196,29 @@ class HologramTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = data.colors;
-    return _InheritedHologramTheme(
-      theme: this,
-      child: RawSpacingScope(
-        spacing: RawSpacing.fallback,
-        child: RawTapTargetScope(
-          targets: data.tapTargets,
-          child: DefaultSelectionStyle(
-            cursorColor: colors.light,
-            selectionColor: colors.light.withValues(
-              alpha: colors.isNight ? 0.34 : 0.24,
-            ),
-            child: IconTheme(
-              data: IconThemeData(color: colors.ink, size: 20),
-              child: DefaultTextStyle(
-                style: data.textTheme.body,
-                child: RawTypefaceScope.merge(
-                  typefaces: [data.textTheme.typeface],
-                  child: child,
-                ),
-              ),
-            ),
+    Widget under = DefaultSelectionStyle(
+      cursorColor: colors.light,
+      selectionColor: colors.light.withValues(
+        alpha: colors.isNight ? 0.34 : 0.24,
+      ),
+      child: IconTheme(
+        data: IconThemeData(color: colors.ink, size: 20),
+        child: DefaultTextStyle(
+          style: data.textTheme.body,
+          child: RawTypefaceScope.merge(
+            typefaces: [data.textTheme.typeface],
+            child: child,
           ),
         ),
       ),
+    );
+    // Hologram's floors, unless the app declared its own.
+    if (RawTapTargets.maybeOf(context) == null) {
+      under = RawTapTargetScope(targets: data.tapTargets, child: under);
+    }
+    return _InheritedHologramTheme(
+      theme: this,
+      child: RawSpacingScope(spacing: RawSpacing.fallback, child: under),
     );
   }
 

@@ -82,6 +82,20 @@ One default palette, cyan by night and by day. A hue and a chroma of your own gi
 HologramThemeData.night(hue: 150, chroma: 0.12)
 ```
 
+## Tap targets
+
+A finger's tap reaches 32 by 32 at the least, the height of Hologram's menu bar, and a pointer's 24 by 24
+(`HologramThemeData.tapTargets`, `HologramThemeData.defaultTapTargets` unless given). A control drawn smaller (a
+checkbox's box, a page dot, a field's key) takes a tap over that much round its face; the rest keep their drawn size and
+spacing. For a platform's guideline put ui_core's `RawTapTargetScope` round the app, and Hologram keeps it:
+
+```dart
+RawTapTargetScope(
+  targets: RawTapTargets.material, // 48 for a finger; RawTapTargets.cupertino is 44
+  child: HologramApp(theme: HologramThemeData.day(), home: const Today()),
+)
+```
+
 ## On the web
 
 The light is one fragment shader. `HologramApp` compiles it before the first frame, so a first press never waits for

@@ -8,12 +8,15 @@ so a Hologram app moves with the others from here on, and a change that breaks o
 Run `dart fix --apply` first: it renames `HologramSegmented` to `HologramSegmentedButton` and `loadHologramFonts` to
 `hologramLoadFonts`, the family's word order. The old names stay, deprecated, until the family's next major. Then:
 
-- **Controls take a finger's reach.** A control under the floor the family declares (40 by 40 for a finger, 24 by 24 for
-  a pointer, from ui_core's `RawTapTargets`) takes a tap over the whole of it, through ui_core's `RawTapTargetPadding`:
-  the faces are drawn as before, and only the layout round them grows, where a control needs the room. A toolbar's and a
-  segmented control's parts stand 40 high on a phone (they were 34), an icon-only part as wide, and a menu bar's items
-  take the floor. A layout that counted on a control's old size (a row of fixed height, a stack placed by hand) may need
-  the room now.
+- **Controls take a finger's reach, at Hologram's own size.** `HologramThemeData.tapTargets` is 32 by 32 for a finger by
+  default (`HologramThemeData.defaultTapTargets`, the height of Hologram's menu bar), where it was ui_core's 40, and 24
+  by 24 for a pointer; `HologramTheme` declares it round the app unless the app puts its own `RawTapTargetScope` round
+  it (`RawTapTargets.material` for Android's 48, `RawTapTargets.cupertino` for Apple's 44). A control drawn under that
+  takes a tap over the whole of it, through ui_core's `RawTapTargetPadding`: the faces are drawn as before, and only the
+  layout round them grows, where a control needs the room. A checkbox's box, a chip and its cross, a field's key, a
+  link, a switch and a page dot take 32 on a phone, where they took 40; a control drawn at least that size keeps its
+  size and spacing. A toolbar's and a segmented control's parts take a tap over the frame's room above and below them. A
+  layout that counted on a control's old size (a row of fixed height, a stack placed by hand) may need the room now.
 - **Info keeps apart from the statuses.** Info is the hologram's own hue unless that hue lies near success, warning or
   danger: then info is blue, so a note never reads as a warning or a fault (at a hue of 75, info and warning were all
   but one colour). An app on the default hue sees no change.
