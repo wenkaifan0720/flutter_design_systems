@@ -132,6 +132,20 @@ PolariscopeApp(
 )
 ```
 
+## Tap targets
+
+A finger's tap reaches 32 by 32 at the least, the height of Polariscope's small button and its chips, and a pointer's 24
+by 24 (`PolariscopeTheme.tapTargets`). A control drawn smaller (a field's key, a page dot, a link) takes a tap over that
+much round its face; the rest keep their drawn size and spacing. For a platform's guideline put ui_core's
+`RawTapTargetScope` round the app, and Polariscope keeps it:
+
+```dart
+RawTapTargetScope(
+  targets: RawTapTargets.material, // 48 for a finger; RawTapTargets.cupertino is 44
+  child: PolariscopeApp(theme: PolariscopeThemeData.day(), home: const Today()),
+)
+```
+
 ## What's inside
 
 | Group | Parts |

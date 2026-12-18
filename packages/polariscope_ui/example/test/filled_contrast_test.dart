@@ -433,8 +433,10 @@ Future<void> _pumpSheet(
   Brightness brightness,
   PolariscopeEffects effects,
 ) async {
+  // Tall enough that every target is on the screen, the lists sheet's page
+  // keys at its foot too.
   tester.view
-    ..physicalSize = const Size(1440, 1600)
+    ..physicalSize = const Size(1440, 2000)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(

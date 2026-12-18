@@ -365,6 +365,19 @@ class PolariscopeTheme extends InheritedTheme
   /// The theme.
   final PolariscopeThemeData data;
 
+  /// Polariscope's minimum tap targets: 32 by 32 for a finger, the height of its small button and its chips, and
+  /// 24 by 24 for a pointer. A part drawn smaller (a checkbox's box, a page
+  /// dot, a field's key, a wheel's column) takes a tap over that much round
+  /// its face; a part drawn at least that size keeps its size and spacing.
+  /// [PolariscopeHost] (in [PolariscopeApp]) declares them round the app unless a `RawTapTargetScope` above it
+  /// declares the app's own, so an app raises them to a platform's
+  /// guideline round its app:
+  ///
+  /// ```dart
+  /// RawTapTargetScope(targets: RawTapTargets.material, child: PolariscopeApp(...))
+  /// ```
+  static const RawTapTargets tapTargets = RawTapTargets(touch: Size.square(32));
+
   static final PolariscopeThemeData _fallback = PolariscopeThemeData();
 
   /// The nearest theme, or Polariscope's night theme when there is none.

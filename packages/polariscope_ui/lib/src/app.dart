@@ -53,7 +53,7 @@ class PolariscopeHost extends StatelessWidget {
         : theme ?? PolariscopeThemeData.day();
     final dial = effects;
     if (dial != null) data = data.copyWith(effects: dial);
-    return PolariscopeTheme(
+    final themed = PolariscopeTheme(
       data: data,
       child: RestingScope(
         child: Builder(
@@ -79,6 +79,10 @@ class PolariscopeHost extends StatelessWidget {
         ),
       ),
     );
+    // Polariscope's floors, unless the app declared its own.
+    return RawTapTargets.maybeOf(context) == null
+        ? RawTapTargetScope(targets: PolariscopeTheme.tapTargets, child: themed)
+        : themed;
   }
 
   @override

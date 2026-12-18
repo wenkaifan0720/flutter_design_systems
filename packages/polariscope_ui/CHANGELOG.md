@@ -14,13 +14,16 @@ family's next major. Then:
   of its own, as `PixelField`, `HologramField` and `StreamlineField` do: `labelText`, `helperText`, `errorText`,
   `required` (a star, and said), `enabled`, `focusNode` and `mergeSemantics`. `FieldWindow`, `kFieldNotchRoom`,
   `kFieldWindowRim` and `iconRoom` were the fields' insides, exported by mistake, and are no longer exported.
-- **Controls take a finger's reach.** A control under the floor the family declares (40 by 40 for a finger, 24 by 24 for
-  a pointer, from ui_core's `RawTapTargets`) takes a tap over the whole of it, through ui_core's `RawTapTargetPadding`:
-  the faces are drawn as before, and only the layout round them grows, where a control needs the room. A button, an icon
-  button (the small one too), a field's key, a chip and its delete key, a link, a breadcrumb, a menu bar item, a page
-  dot, a date and time segment, a file's delete key and the words line of a tag input take the floor. A carousel keeps
-  the room its keys and dots need under its frame. A layout that counted on a control's old size (a row of fixed height,
-  a stack placed by hand) may need the room now.
+- **Controls take a finger's reach, at Polariscope's own size.** Polariscope declares its tap targets round the app
+  (`PolariscopeTheme.tapTargets`, which `PolariscopeHost` puts there): 32 by 32 for a finger, the height of its small
+  button and its chips, and 24 by 24 for a pointer, unless the app puts its own `RawTapTargetScope` round it
+  (`RawTapTargets.material` for Android's 48, `RawTapTargets.cupertino` for Apple's 44). A control drawn under that
+  takes a tap over the whole of it, through ui_core's `RawTapTargetPadding`: the faces are drawn as before, and only the
+  layout round them grows, where a control needs the room. A field's key, a link, a page dot, a date and time segment
+  and a file's delete key take the floor; a chip's delete key and a tag input's words line reach it inside the chip's
+  and the field's own room, so neither grows. A control drawn at least that size keeps its size and spacing. A carousel
+  keeps the room its keys and dots need under its frame. A layout that counted on a control's old size (a row of fixed
+  height, a stack placed by hand) may need the room now.
 
 ### Fixed
 

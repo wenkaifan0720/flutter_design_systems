@@ -479,11 +479,14 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
               enabled: enabled,
               error: error,
               child: Padding(
+                // The line's box is 2 taller than a tag and the window's room 1
+                // less each side, so a finger reaches the line at
+                // Polariscope's floor and the field stays a text field's height.
                 padding: EdgeInsetsDirectional.fromSTEB(
                   error ? kFieldNotchRoom : 10,
-                  8,
+                  7,
                   10,
-                  8,
+                  7,
                 ),
                 child: Wrap(
                   spacing: 6,
@@ -494,7 +497,7 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
                     ConstrainedBox(
                       constraints: const BoxConstraints(
                         minWidth: 96,
-                        minHeight: 30,
+                        minHeight: 32,
                       ),
                       child: IntrinsicWidth(
                         child: Padding(

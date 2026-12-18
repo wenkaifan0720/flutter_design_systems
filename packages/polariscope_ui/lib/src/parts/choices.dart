@@ -677,11 +677,9 @@ class PolariscopeChip extends StatelessWidget {
         final grow = MediaQuery.textScalerOf(context).scale(14) / 14;
         final v = 4 * grow.clamp(1.0, 2.0);
         Widget face = Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            12,
-            v,
-            onDeleted == null ? 12 : 4,
-            v,
+          padding: EdgeInsetsDirectional.only(
+            start: 12,
+            end: onDeleted == null ? 12 : 0,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -696,21 +694,22 @@ class PolariscopeChip extends StatelessWidget {
               // A chip narrower than its words (a narrow column at large
               // text) ends them in an ellipsis; it is heard whole.
               Flexible(
-                child: ReliefText(
-                  label,
-                  style: theme.textTheme.label.copyWith(
-                    color: ink,
-                    fontSize: 14,
-                    fontVariations: [FontVariation.weight(on ? 600 : 540)],
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: v),
+                  child: ReliefText(
+                    label,
+                    style: theme.textTheme.label.copyWith(
+                      color: ink,
+                      fontSize: 14,
+                      fontVariations: [FontVariation.weight(on ? 600 : 540)],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              if (onDeleted != null) ...[
-                const Gap(2),
+              if (onDeleted != null)
                 _ChipDelete(onPressed: onDeleted!, color: ink, label: label),
-              ],
             ],
           ),
         );
@@ -758,17 +757,26 @@ class _ChipDelete extends StatelessWidget {
     return RawButton(
       onPressed: onPressed,
       semanticLabel: '${words.deleteButtonTooltip} $label',
+      // The key takes the chip's room round its cross (the gap before it,
+      // the chip's end and its height), so a finger reaches it at
+      // Polariscope's floor without the chip growing.
       builder: (context, states, _) => RawTapTargetPadding(
-        child: SizedBox.square(
-          dimension: 24,
-          child: Center(
-            child: IconTheme.merge(
-              data: IconThemeData(
-                color: color,
-                size: 16,
-                applyTextScaling: false,
+        child: SizedBox(
+          height: 32,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 2, end: 4),
+            child: SizedBox(
+              width: 24,
+              child: Center(
+                child: IconTheme.merge(
+                  data: IconThemeData(
+                    color: color,
+                    size: 16,
+                    applyTextScaling: false,
+                  ),
+                  child: theme.glyphs.build(context, RawGlyph.close),
+                ),
               ),
-              child: theme.glyphs.build(context, RawGlyph.close),
             ),
           ),
         ),
