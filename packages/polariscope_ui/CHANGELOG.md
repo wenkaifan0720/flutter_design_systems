@@ -1,3 +1,14 @@
+## 5.0.1
+
+### Fixed
+
+- An unchecked checkbox, a radio and a switch at off show their edge. At rest each is known by its outline alone, and
+  Polariscope drew that outline in the plastic's own colour: where the material's shader is not running (before it is
+  ready, or on a platform that can't run it) an empty box on a card drew nothing at all, and with it the moulded edge
+  read 2.1 to 2.8:1. The line just inside the outline now reads about 3.5:1 against the plastic and the background
+  beside it, darker by day and lighter by night, shader or not, past WCAG 2's 3:1 for a control (1.4.11). A checked
+  box and a switch turning on hand their edge over to the ink as before; a turned-off control keeps its annealed look.
+
 ## 5.0.0
 
 Polariscope joins the family's numbering: polariscope_ui goes from 0.2.0 to 5.0.0, the major every look of the family

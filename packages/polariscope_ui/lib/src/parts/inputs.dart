@@ -137,6 +137,8 @@ class PolariscopeCheckbox extends StatelessWidget {
                   ground: off ? c.annealed : groundOf(context),
                   radius: 5,
                   annealed: off,
+                  // Empty, its edge alone says a box is there.
+                  outline: on ? 0 : 1,
                   print: on
                       ? MouldPrint(color: off ? c.annealedInk : c.key)
                       : null,
@@ -344,6 +346,8 @@ class _RadioState<T> extends State<PolariscopeRadio<T>> {
               annealed: off,
               // Chosen, it is moulded of the accent's dyed resin.
               dyed: on,
+              // Its ring says a choice is there, chosen or not.
+              outline: 1,
             ),
             pressed: pressedIn(states),
             hovered: hoveredIn(states),
@@ -442,6 +446,9 @@ class PolariscopeSwitch extends StatelessWidget {
                   ground: off ? c.annealed : groundOf(context),
                   radius: h / 2,
                   annealed: off,
+                  // Off, its edge alone says where the pill runs; the ink
+                  // takes over as it turns on.
+                  outline: 1 - t,
                   // On, it is moulded through in the key ink.
                   print: t <= 0
                       ? null

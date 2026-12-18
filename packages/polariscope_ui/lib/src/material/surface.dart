@@ -153,6 +153,42 @@ class MouldPrint {
   int get hashCode => Object.hash(color, keepsHue);
 }
 
+/// The width of the line a part's [Mould.outline] draws inside its outline,
+/// logical pixels: the look's fine rim.
+const double kOutlineWidth = 1.4;
+
+/// The colour of a line that reads 3.5:1 against [ground]: darker by day
+/// ([light]), lighter by night, the same hue. A part's [Mould.outline] takes
+/// it where the material is not drawn; the material works it out per pixel.
+Color outlineAgainst(Color ground, {required bool light}) {
+  double lin(double c) =>
+      c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
+  double enc(double c) {
+    final v = c.clamp(0.0, 1.0);
+    return v <= 0.0031308
+        ? v * 12.92
+        : 1.055 * math.pow(v, 1 / 2.4).toDouble() - 0.055;
+  }
+
+  final rgb = [lin(ground.r), lin(ground.g), lin(ground.b)];
+  final l = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  final List<double> out;
+  if (light) {
+    final target = math.max(0.0, (l + 0.05) / 3.5 - 0.05);
+    final f = l > 0 ? target / l : 0.0;
+    out = [for (final c in rgb) c * f];
+  } else {
+    final lift = math.max(0.0, 3.5 * (l + 0.05) - 0.05 - l);
+    out = [for (final c in rgb) c + lift];
+  }
+  return Color.from(
+    alpha: ground.a,
+    red: enc(out[0]),
+    green: enc(out[1]),
+    blue: enc(out[2]),
+  );
+}
+
 /// The one rule for corners inside corners: a box [gap] inside an outline of
 /// corner radius [outer] has corners of [outer] less [gap], so both curves
 /// share their centres. A print in its part, a selected row in its card and
@@ -206,7 +242,14 @@ class Mould {
     this.clear = false,
     this.dyed = false,
     this.bands,
+    this.outline = 0,
   });
+
+  /// How far the moulded edge stands out, 0 to 1: at 1 the line just inside
+  /// the outline reads 3.5:1 against the plastic beside it, darker by day and
+  /// lighter by night. For a control known by its outline alone: an empty
+  /// check box, a radio's ring, a switch at off. An annealed part has none.
+  final double outline;
 
   /// The colour the piece holds at rest, or null for the theme's.
   final PolariscopeBands? bands;
@@ -299,7 +342,8 @@ class Mould {
       other.nested == nested &&
       other.clear == clear &&
       other.dyed == dyed &&
-      other.bands == bands;
+      other.bands == bands &&
+      other.outline == outline;
 
   @override
   int get hashCode => Object.hash(
@@ -319,6 +363,7 @@ class Mould {
     Object.hashAll(loads),
     inherit,
     opacity,
+    outline,
   );
 }
 
@@ -1198,6 +1243,17 @@ class RenderPolariscopeSurface extends RenderProxyBox {
           rr,
           Paint()..color = m.ground.withValues(alpha: m.ground.a * a),
         );
+        final line = m.annealed ? 0.0 : m.outline.clamp(0.0, 1.0);
+        if (line > 0) {
+          final edge = outlineAgainst(m.ground, light: _optics.lightField);
+          canvas.drawRRect(
+            rr.deflate(kOutlineWidth / 2),
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = kOutlineWidth
+              ..color = Color.lerp(m.ground, edge, line)!.withValues(alpha: a),
+          );
+        }
         final ink = m.print;
         if (ink != null) {
           canvas.drawRRect(
@@ -1281,6 +1337,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     u[15] = o.silhouette * (m.annealed ? 0.7 : (m.residual > 0 ? 1 : 0));
     // uEdge
     u[17] = _kSkin;
+    u[18] = m.annealed ? 0 : m.outline.clamp(0.0, 1.0);
     // uAna
     final s = _stress;
     final focus = m.annealed ? 0.0 : (s?.focus ?? 0);

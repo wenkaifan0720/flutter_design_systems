@@ -31,7 +31,7 @@ uniform vec4 uGeo;      // part size (logical px) xy, corner radius, shape: 0 pa
 uniform vec4 uOpt;      // orders at unit stress, field (0 dark, 1 light), device px per logical px, opacity
 uniform vec4 uOrigin;   // the part's top-left in the canvas (logical px) xy, canvas margin, light from: 1 left, -1 right
 uniform vec4 uGround;   // the zero-order colour (rgb, sRGB) and the silhouette strength
-uniform vec4 uEdge;     // x: a filled part's own cover, 1 more (0: the piece's); y: the moulded skin's width (z, w unused)
+uniform vec4 uEdge;     // x: a filled part's own cover, 1 more (0: the piece's); y: the moulded skin's width; z: how far the outline stands out (w unused)
 uniform vec4 uAna;      // focus: the tint plate in (0..1), its share over the face (< 0: round ink, the plate alone),
                         // a ring's inner radius, its retardation (nm)
 uniform vec4 uJig;      // the focused box inside a one-piece part: centre xy, half size zw (z = 0: the whole part)
@@ -371,6 +371,15 @@ float sunlight(vec2 q, vec2 lean) {
   return a * a * (3.0 - 2.0 * a);
 }
 
+// sRGB to linear light, and back.
+vec3 srgbLinear(vec3 c) {
+  return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+}
+
+vec3 srgbEncode(vec3 c) {
+  return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+}
+
 void main() {
   vec2 p = FlutterFragCoord().xy - uOrigin.xy;
   vec2 size = uGeo.xy;
@@ -575,6 +584,8 @@ void main() {
     share = 0.0;
     col = mix(rest, col, lit);
   }
+  // The bands as they run beside the part, before any dye.
+  vec3 clear = col;
   if (uPrintR.w > 0.0) {
     // Moulded of dyed resin: all light through it passes the dye, so its
     // fringes come in the dye's own colours, never a light it stops. By
@@ -585,10 +596,39 @@ void main() {
         ? 1.0 - (1.0 - g) * (1.0 - df * T) + T * 0.05
         : g * T * (1.0 - df);
   }
+  // The plastic's own colour, before the moulded edge's line.
+  vec3 body = col;
   // The moulded edge refracts a thin line in both fields, inside the outline.
   float sil = plastic * (1.0 - smoothstep(0.0, tau + 0.3, max(cut ? d : -d, 0.0))) * uGround.a;
   sil = max(sil, line * plastic * (uOpt.y < 0.5 ? 0.55 : 1.4));
   col = uOpt.y < 0.5 ? col + vec3(sil * 0.16) : col * (1.0 - sil * 0.22);
+  if (uEdge.z > 0.0 && !cut) {
+    // A control known by its outline alone: the moulded edge's line, 1.4 px
+    // inside the outline, reads 3.5:1 against the plastic beside it, darker
+    // by day and lighter by night.
+    float depth = max(-d, 0.0);
+    float edgeLine = plastic * (1.0 - smoothstep(1.4 - 0.5 / px, 1.4 + 0.5 / px, depth)) * uEdge.z;
+    // Worked in the screen's own sRGB, against the plastic, its bands
+    // undyed and the ground it stands on, whichever is the nearest: by day
+    // the darkest, by night the lightest.
+    vec3 lin = srgbLinear(pow(clamp(body, 0.0, 1.0), vec3(1.0 / 2.2)));
+    vec3 bare = srgbLinear(pow(clamp(clear, 0.0, 1.0), vec3(1.0 / 2.2)));
+    vec3 gnd = srgbLinear(clamp(uGround.rgb, 0.0, 1.0));
+    vec3 lum = vec3(0.2126, 0.7152, 0.0722);
+    float Lb = dot(lin, lum);
+    float Lc = dot(bare, lum);
+    float Lg = dot(gnd, lum);
+    vec3 lined;
+    if (uOpt.y < 0.5) {
+      float L = max(Lb, max(Lc, Lg));
+      lined = lin + vec3(max(3.5 * (L + 0.05) - 0.05 - Lb, 0.0));
+    } else {
+      float L = min(Lb, min(Lc, Lg));
+      lined = lin * clamp(((L + 0.05) / 3.5 - 0.05) / max(Lb, 1e-4), 0.0, 1.0);
+    }
+    lined = pow(srgbEncode(clamp(lined, 0.0, 1.0)), vec3(2.2));
+    col = mix(col, lined, edgeLine);
+  }
   if (uPrint.z > 0.0) {
     // A face printed in ink on the plastic, its fringes over the ink.
     float dp = sdBox(p - uPrint.xy, uPrint.zw, uPrintC.a);

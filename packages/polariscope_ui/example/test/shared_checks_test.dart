@@ -213,7 +213,12 @@ List<DesignCheck> _checks(_Variant v) {
 
 const _contrast = DesignContrastCheck(
   label: _label,
-  failUnder: DesignContrastLevels(words: 4.5, largeWords: 3, icons: 3),
+  failUnder: DesignContrastLevels(
+    words: 4.5,
+    largeWords: 3,
+    icons: 3,
+    controls: 3,
+  ),
   pixelRatio: 1,
 );
 
@@ -281,6 +286,7 @@ void main() {
               words: 4.5,
               largeWords: 3,
               icons: 3,
+              controls: 3,
             ),
             pixelRatio: 2,
           ),
