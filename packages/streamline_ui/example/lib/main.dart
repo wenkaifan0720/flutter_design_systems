@@ -440,7 +440,7 @@ class _GalleryState extends State<Gallery> {
                 ),
               ]),
               section('Segmented and tabs', [
-                StreamlineSegmented<_Fare>(
+                StreamlineSegmentedButton<_Fare>(
                   options: const [
                     StreamlineToggleOption(
                       value: _Fare.economy,

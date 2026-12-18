@@ -782,7 +782,12 @@ class StreamlinePagination extends StatelessWidget {
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
-    final key = math.max(34.0, widest.width + 18);
+    // ...and at least the reach a finger or a pointer needs: the keys
+    // stand joined, so each is its own whole target.
+    final key = math.max(
+      math.max(34.0, widest.width + 18),
+      RawTapTargets.of(context).sizeOn().width,
+    );
     widest.dispose();
     // The ellipsis's room grows with the reader's text.
     final fold = MediaQuery.textScalerOf(context).scale(_fold);
@@ -803,7 +808,16 @@ class StreamlinePagination extends StatelessWidget {
             if (details.item.isGap) {
               return SizedBox(
                 width: fold,
-                child: Center(child: Text('…', style: m.engraved(size: 14))),
+                // Printed on the dark bank between the keys, not engraved in
+                // the plate: cream reads there by day and by night.
+                child: Center(
+                  child: Text(
+                    '…',
+                    style: m
+                        .engraved(size: 14)
+                        .copyWith(color: m.colors.cream, shadows: const []),
+                  ),
+                ),
               );
             }
             return SizedBox(

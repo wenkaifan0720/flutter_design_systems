@@ -625,7 +625,7 @@ class StreamlineTag extends StatelessWidget {
     final t = toneColors(c, tone);
     final delete = onDeleted;
     final mark = icon;
-    return InkPaint(
+    final face = InkPaint(
       painter: _Lozenge(m),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 28),
@@ -663,17 +663,31 @@ class StreamlineTag extends StatelessWidget {
                   ),
                 ),
               ),
-              if (delete != null)
-                _TagClose(
-                  onPressed: delete,
-                  semanticLabel:
-                      '${RawWidgetsLocalizations.of(context).deleteButtonTooltip}'
-                      ' $label',
-                ),
+              // The close key's room; the key stands over it.
+              if (delete != null) const SizedBox(width: 30, height: 22),
             ],
           ),
         ),
       ),
+    );
+    if (delete == null) return face;
+    // The close key stands over its room at the face's end, its target as
+    // high as a finger's or a pointer's reach: the layout grows round the
+    // face, which keeps its height.
+    return Stack(
+      alignment: AlignmentDirectional.centerEnd,
+      children: [
+        face,
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 2),
+          child: _TagClose(
+            onPressed: delete,
+            semanticLabel:
+                '${RawWidgetsLocalizations.of(context).deleteButtonTooltip}'
+                ' $label',
+          ),
+        ),
+      ],
     );
   }
 
@@ -700,23 +714,27 @@ class _TagClose extends StatelessWidget {
     return RawButton(
       onPressed: onPressed,
       semanticLabel: semanticLabel,
-      // As tall as the tag's words, so the tag keeps its height.
-      builder: (context, states, _) => SizedBox(
-        width: 30,
-        height: 22,
-        child: MetalPart(
-          states: states,
-          paint: (c, s, v) {
-            final r = rr(Offset.zero & s, s.height / 2);
-            m
-              ..pool(c, r, v.focus)
-              ..streak(c, r, v, gloss: true);
-          },
-          child: Center(
-            child: StreamlineIcon(
-              StreamlineIcons.close,
-              size: 14,
-              color: m.colors.ink,
+      // Drawn as tall as the tag's words; its target reaches a finger's or
+      // a pointer's floor round it.
+      builder: (context, states, _) => RawTapTargetPadding(
+        alignment: AlignmentDirectional.centerEnd,
+        child: SizedBox(
+          width: 30,
+          height: 22,
+          child: MetalPart(
+            states: states,
+            paint: (c, s, v) {
+              final r = rr(Offset.zero & s, s.height / 2);
+              m
+                ..pool(c, r, v.focus)
+                ..streak(c, r, v, gloss: true);
+            },
+            child: Center(
+              child: StreamlineIcon(
+                StreamlineIcons.close,
+                size: 14,
+                color: m.colors.ink,
+              ),
             ),
           ),
         ),

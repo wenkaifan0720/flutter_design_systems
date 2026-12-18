@@ -222,7 +222,7 @@ class _PartsState extends State<_Parts> {
               onChanged: pick,
             ),
           ),
-          StreamlineSegmented<_Fare>(
+          StreamlineSegmentedButton<_Fare>(
             options: const [
               StreamlineToggleOption(value: _Fare.economy, label: 'Economy'),
               StreamlineToggleOption(value: _Fare.first, label: 'First'),

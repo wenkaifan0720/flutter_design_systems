@@ -1,3 +1,32 @@
+## 5.0.0
+
+Streamline joins the family's numbering: streamline_ui goes from 0.2.0 to 5.0.0, the major every look of the family
+takes, so a Streamline app moves with the others from here on, and a change that breaks one waits for the family's next
+major.
+
+### Moving from 0.2.x
+
+Run `dart fix --apply` first: it renames `StreamlineSegmented` to `StreamlineSegmentedButton`. The old name stays,
+deprecated, until the family's next major. Then:
+
+- **Controls take a finger's reach.** A control under the floor the family declares (40 by 40 for a finger, 24 by 24 for
+  a pointer, from ui_core's `RawTapTargets`) takes a tap over the whole of it, through ui_core's `RawTapTargetPadding`:
+  the faces are drawn as before, and only the layout round them grows, where a control needs the room. A chip's and a
+  tag's delete key, a menu bar item, a page key, a carousel's lamps and the words line of a tag input take the floor;
+  the lamps keep their spacing and stand a target apart. A layout that counted on a control's old size (a row of fixed
+  height, a stack placed by hand) may need the room now. A typed date or time field's parts stay drawn touching, so a
+  typed time reads as a picked one ("10:00"): a part is as wide as its figures, and a tap off the parts starts typing at
+  the first empty one.
+
+### Fixed
+
+- A page row's gap (…) is printed in cream on its dark bank; it was engraved in the plate's dark ink, which could not be
+  read there by day.
+### Coming in 5.0.x
+
+- A tap anywhere on a typed date or time field reaches its nearest part, so each part takes a finger's reach while the
+  parts stay drawn touching.
+
 ## 0.2.0
 
 - `StreamlineSeat` is public: a card, a dialog or a bar tells the parts inside it that they sit in seats cut in its

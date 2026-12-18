@@ -11,7 +11,7 @@ import '../material/touch.dart';
 import '../theme/fonts.dart';
 import 'common.dart';
 
-/// One choice of a [StreamlineSegmented].
+/// One choice of a [StreamlineSegmentedButton].
 ///
 /// {@category Inputs}
 @immutable
@@ -161,13 +161,23 @@ double _bankHeightOf(BuildContext context) =>
     _bankHeight +
     math.max(0, MediaQuery.textScalerOf(context).scale(12.5) - 12.5) * 1.3;
 
+/// [StreamlineSegmentedButton] under the name it had before 5.0.0.
+///
+/// `dart fix --apply` renames it.
+///
+/// {@category Inputs}
+@Deprecated(
+  'Use StreamlineSegmentedButton. This was deprecated in streamline_ui 5.0.0.',
+)
+typedef StreamlineSegmented<T> = StreamlineSegmentedButton<T>;
+
 /// A segmented control as a bank of chrome piano keys, as on a 1950s car
 /// radio: the chosen key is held down, sunk below its neighbours, and
 /// choosing another pops it back up with its spring. Arrow keys move
 /// between keys; keyboard focus lights the lamp under the key's front edge.
 ///
 /// ```dart
-/// StreamlineSegmented<Fare>(
+/// StreamlineSegmentedButton<Fare>(
 ///   options: const [
 ///     StreamlineToggleOption(value: Fare.economy, label: 'Economy'),
 ///     StreamlineToggleOption(value: Fare.first, label: 'First'),
@@ -178,9 +188,9 @@ double _bankHeightOf(BuildContext context) =>
 /// ```
 ///
 /// {@category Inputs}
-class StreamlineSegmented<T> extends StatelessWidget {
+class StreamlineSegmentedButton<T> extends StatelessWidget {
   /// A bank of keys for [options], [value]'s held down.
-  const StreamlineSegmented({
+  const StreamlineSegmentedButton({
     super.key,
     required this.options,
     required this.value,
@@ -233,7 +243,7 @@ class StreamlineSegmented<T> extends StatelessWidget {
           width: w,
           height: _bankHeightOf(context),
           child: _Bank(
-            kind: StreamlineSegmented,
+            kind: StreamlineSegmentedButton,
             child: RawSegmentedButton<T>(
               options: [for (final o in options) o.value],
               selected: {if (index >= 0) value as T},
@@ -701,10 +711,16 @@ class _ChipDelete extends StatelessWidget {
     return RawButton(
       onPressed: onPressed,
       semanticLabel: '${words.deleteButtonTooltip} $label',
-      builder: (context, states, _) => SizedBox.fromSize(
-        size: size,
-        child: Center(
-          child: StreamlineIcon(StreamlineIcons.close, size: 15, color: color),
+      builder: (context, states, _) => RawTapTargetPadding(
+        child: SizedBox.fromSize(
+          size: size,
+          child: Center(
+            child: StreamlineIcon(
+              StreamlineIcons.close,
+              size: 15,
+              color: color,
+            ),
+          ),
         ),
       ),
     );

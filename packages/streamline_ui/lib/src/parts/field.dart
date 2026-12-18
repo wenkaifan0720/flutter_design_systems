@@ -213,7 +213,7 @@ class FieldFrame extends StatelessWidget {
 /// ```dart
 /// StreamlineField(
 ///   label: 'Priority',
-///   child: StreamlineSegmented<int>(
+///   child: StreamlineSegmentedButton<int>(
 ///     value: priority,
 ///     options: const [
 ///       StreamlineToggleOption(value: 0, label: 'Low'),

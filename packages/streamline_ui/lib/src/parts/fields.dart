@@ -218,6 +218,9 @@ class _RangePainter extends CustomPainter {
       old.enabled != enabled;
 }
 
+// The window's room above and below a tag field's tags and line.
+const double _tagRoom = 5;
+
 /// A field that gathers words as tags: each tag a small catalin lozenge
 /// seated in the window, with a cross that removes it; the [options] that
 /// match what is typed show on a menu plate below. Enter, or a separator,
@@ -325,16 +328,22 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
           semanticLabel: label,
           fieldBuilder: (context, field) {
             line = field.focusNode;
-            return FieldList(
-              open: field.isOpen,
-              child: FieldPane(
-                controller: field.controller,
-                focusNode: field.focusNode,
-                hintText: values.isEmpty ? hintText : null,
-                enabled: enabled,
-                onEditingComplete: field.submit,
-                // With the window's own, a field's.
-                air: fieldAir - 9,
+            // The line stands 40 high at the text's own size, the window's
+            // room above and below it its own (5 less each side): a finger
+            // reaches it, and the field is as high as a text field.
+            return RawTapTargetPadding(
+              alignment: AlignmentDirectional.centerStart,
+              child: FieldList(
+                open: field.isOpen,
+                child: FieldPane(
+                  controller: field.controller,
+                  focusNode: field.focusNode,
+                  hintText: values.isEmpty ? hintText : null,
+                  enabled: enabled,
+                  onEditingComplete: field.submit,
+                  // With the window's own, a field's.
+                  air: fieldAir - _tagRoom,
+                ),
               ),
             );
           },
@@ -372,9 +381,9 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
             child: Padding(
               padding: EdgeInsetsDirectional.fromSTEB(
                 12,
-                9,
+                _tagRoom,
                 error ? Metal.windowJewelRoom + 6 : 12,
-                9,
+                _tagRoom,
               ),
               child: Wrap(
                 spacing: 6,

@@ -37,9 +37,8 @@ void main() {
       expect(gone, 1);
     });
 
-    testWidgets('a tag with a close key stands as tall as one without', (
-      tester,
-    ) async {
+    testWidgets('a tag with a close key is drawn as tall as one without; '
+        "its key takes a finger's reach", (tester) async {
       await tester.pumpWidget(
         host(
           Row(
@@ -52,11 +51,28 @@ void main() {
           ),
         ),
       );
-      final heights = tester
+      // The lozenge each tag draws.
+      final faces = tester
           .widgetList<StreamlineTag>(find.byType(StreamlineTag))
-          .map((w) => tester.getSize(find.byWidget(w)).height)
+          .map(
+            (w) => tester
+                .getSize(
+                  find
+                      .descendant(
+                        of: find.byWidget(w),
+                        matching: find.bySubtype<CustomPaint>(),
+                      )
+                      .first,
+                )
+                .height,
+          )
           .toSet();
-      expect(heights, {28});
+      expect(faces, {28});
+      // The layout grows round the face to the key's reach.
+      expect(
+        tester.getSize(find.byType(StreamlineTag).first).height,
+        greaterThanOrEqualTo(40),
+      );
     });
   });
 

@@ -761,6 +761,9 @@ class StreamlinePageDots extends StatelessWidget {
     String label(int i) =>
         pageLabel?.call(i, pageCount) ?? words.carouselSlideLabel(i, pageCount);
     final tap = onPageChanged;
+    // Where the lamps take a tap, a cell is at least the reach a finger or a
+    // pointer needs; the lamps stay as drawn, spaced to their cells.
+    final reach = tap == null ? Size.zero : RawTapTargets.of(context).sizeOn();
     return Semantics(
       container: true,
       child: Row(
@@ -768,8 +771,8 @@ class StreamlinePageDots extends StatelessWidget {
         children: [
           for (var i = 0; i < pageCount; i++)
             SizedBox(
-              width: _cell,
-              height: _cell + 4,
+              width: math.max(_cell, reach.width),
+              height: math.max(_cell + 4, reach.height),
               child: tap == null
                   ? Semantics(
                       label: label(i),

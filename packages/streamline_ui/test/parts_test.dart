@@ -200,7 +200,7 @@ void main() {
             builder: (context, set) => Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                StreamlineSegmented<String>(
+                StreamlineSegmentedButton<String>(
                   options: const [
                     StreamlineToggleOption(value: 'window', label: 'Window'),
                     StreamlineToggleOption(value: 'aisle', label: 'Aisle'),

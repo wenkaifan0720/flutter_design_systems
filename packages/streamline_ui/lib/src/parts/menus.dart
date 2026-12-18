@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -710,7 +712,8 @@ class StreamlineMenuBar extends StatelessWidget {
             (states.contains(WidgetState.focused) ||
                 states.contains(WidgetState.hovered));
         return SizedBox(
-          height: 38,
+          // At least the reach a finger needs.
+          height: math.max(38, RawTapTargets.of(context).sizeOn().height),
           child: MetalPart(
             states: states.difference({
               WidgetState.focused,
