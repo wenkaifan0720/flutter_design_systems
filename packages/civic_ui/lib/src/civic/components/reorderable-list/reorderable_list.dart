@@ -1,4 +1,13 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart'
+    show
+        BoxHitTestResult,
+        ContainerBoxParentData,
+        ContainerRenderObjectMixin,
+        RenderBoxContainerDefaultsMixin;
+
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -18,7 +27,8 @@ import '../link/link.dart';
 ///
 /// Three ways to move one, and none is hidden: drag its grip; focus the
 /// grip and press Alt with Up or Down; or press its worded "Move up" or
-/// "Move down" (on a phone, under its text). A pointer over the grip
+/// "Move down" (under its text on a phone, and wherever they would
+/// not fit beside it). A pointer over the grip
 /// darkens it, a keyboard focus lays it on the yellow plate over the text colour
 /// bar, and the row being dragged stands on a text-coloured edge. A screen reader
 /// hears where it landed ("Proof of address, 2 of 4"). ui_core's
@@ -190,12 +200,11 @@ class CivicReorderableList<T extends Object> extends StatelessWidget {
                                       spacing: CivicSpacing.s4,
                                       children: [words, moves],
                                     )
-                                  : Row(
-                                      spacing: CivicSpacing.s16,
-                                      children: [
-                                        Expanded(child: words),
-                                        moves,
-                                      ],
+                                  : _WordsAndMoves(
+                                      words: words,
+                                      moves: moves,
+                                      gap: CivicSpacing.s16,
+                                      drop: CivicSpacing.s4,
                                     ),
                             ),
                           ),
@@ -221,6 +230,195 @@ class CivicReorderableList<T extends Object> extends StatelessWidget {
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );
   }
+}
+
+/// An item's [words] with its [moves] ("Move up", "Move down") at the end of
+/// the row, centred on the words, while the words keep room there for their
+/// longest word; when they don't (long words, a language whose moves are long,
+/// large text), the moves on a line of their own under the words, at their
+/// start, as on a phone.
+class _WordsAndMoves extends MultiChildRenderObjectWidget {
+  _WordsAndMoves({
+    required Widget words,
+    required Widget moves,
+    required this.gap,
+    required this.drop,
+  }) : super(children: [words, moves]);
+
+  /// The room between the two beside each other.
+  final double gap;
+
+  /// The room between the two, one under the other.
+  final double drop;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderWordsAndMoves(gap, drop, Directionality.of(context));
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderWordsAndMoves renderObject,
+  ) {
+    renderObject
+      ..gap = gap
+      ..drop = drop
+      ..direction = Directionality.of(context);
+  }
+}
+
+class _WordsAndMovesSlot extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderWordsAndMoves extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _WordsAndMovesSlot>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _WordsAndMovesSlot> {
+  _RenderWordsAndMoves(this._gap, this._drop, this._direction);
+
+  double _gap;
+  set gap(double value) {
+    if (value == _gap) return;
+    _gap = value;
+    markNeedsLayout();
+  }
+
+  double _drop;
+  set drop(double value) {
+    if (value == _drop) return;
+    _drop = value;
+    markNeedsLayout();
+  }
+
+  TextDirection _direction;
+  set direction(TextDirection value) {
+    if (value == _direction) return;
+    _direction = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _WordsAndMovesSlot) {
+      child.parentData = _WordsAndMovesSlot();
+    }
+  }
+
+  RenderBox get _first => firstChild!;
+  RenderBox get _second => lastChild!;
+
+  // Whether the second stands beside the first at [width]: while the first
+  // keeps room there for its longest word.
+  bool _beside(double width) =>
+      _first.getMinIntrinsicWidth(double.infinity) +
+          _gap +
+          _second.getMaxIntrinsicWidth(double.infinity) <=
+      width;
+
+  @override
+  double computeMinIntrinsicWidth(double height) => math.max(
+    _first.getMinIntrinsicWidth(double.infinity),
+    _second.getMinIntrinsicWidth(double.infinity),
+  );
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _first.getMaxIntrinsicWidth(double.infinity) +
+      _gap +
+      _second.getMaxIntrinsicWidth(double.infinity);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _arrange(BoxConstraints(maxWidth: width), dry: true).size.height;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      computeMinIntrinsicHeight(width);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _arrange(constraints, dry: true).size;
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) => _arrange(constraints, dry: true, baselineOf: baseline).baseline;
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      defaultComputeDistanceToFirstActualBaseline(baseline);
+
+  @override
+  void performLayout() {
+    size = _arrange(constraints, dry: false).size;
+  }
+
+  // The two at [constraints], laid out and placed, or, [dry], measured: beside,
+  // the second at its own width and the first in the rest; else a line each,
+  // at the start; with [baselineOf], the first's baseline from the top, dry.
+  ({Size size, double? baseline}) _arrange(
+    BoxConstraints constraints, {
+    required bool dry,
+    TextBaseline? baselineOf,
+  }) {
+    final baseline = baselineOf ?? TextBaseline.alphabetic;
+    Size lay(RenderBox child, BoxConstraints at) => dry
+        ? child.getDryLayout(at)
+        : (child..layout(at, parentUsesSize: true)).size;
+    double? line(RenderBox child, BoxConstraints at) => dry
+        ? child.getDryBaseline(at, baseline)
+        : child.getDistanceToBaseline(baseline, onlyReal: true);
+    final width = constraints.maxWidth;
+    final bounded = width.isFinite;
+    final ltr = _direction == TextDirection.ltr;
+    final BoxConstraints firstAt;
+    final Offset firstTo, secondTo;
+    final Size box;
+    if (!bounded || _beside(width)) {
+      final secondAt = BoxConstraints(maxWidth: width);
+      final second = lay(_second, secondAt);
+      firstAt = bounded
+          ? BoxConstraints.tightFor(
+              width: math.max(0, width - _gap - second.width),
+            )
+          : const BoxConstraints();
+      final first = lay(_first, firstAt);
+      final double firstY, secondY;
+      final tall = math.max(first.height, second.height);
+      firstY = (tall - first.height) / 2;
+      secondY = (tall - second.height) / 2;
+      box = Size(
+        bounded ? width : first.width + _gap + second.width,
+        math.max(firstY + first.height, secondY + second.height),
+      );
+      firstTo = Offset(ltr ? 0 : box.width - first.width, firstY);
+      secondTo = Offset(ltr ? box.width - second.width : 0, secondY);
+    } else {
+      firstAt = BoxConstraints(maxWidth: width);
+      final first = lay(_first, firstAt);
+      final second = lay(_second, BoxConstraints(maxWidth: width));
+      box = Size(width, first.height + _drop + second.height);
+      firstTo = Offset(ltr ? 0 : width - first.width, 0);
+      secondTo = Offset(ltr ? 0 : width - second.width, first.height + _drop);
+    }
+    if (!dry) {
+      (_first.parentData! as _WordsAndMovesSlot).offset = firstTo;
+      (_second.parentData! as _WordsAndMovesSlot).offset = secondTo;
+    }
+    final firstLine = dry && baselineOf != null ? line(_first, firstAt) : null;
+    return (
+      size: constraints.constrain(box),
+      baseline: firstLine == null ? null : firstLine + firstTo.dy,
+    );
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 }
 
 /// The drag grip: six squares on a 48 by 48 target, darkening under a

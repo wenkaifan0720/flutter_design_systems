@@ -1,3 +1,9 @@
+## 5.2.2
+
+- `CivicReorderableList` from 480 wide: "Move up" and "Move down" stand beside an item's words while the words keep
+  room there for their longest word, and go under them, as on a phone, when they don't (German at 150%, Arabic at
+  200%). They stood beside the words at their own width and ran up to 800 px past the row.
+
 ## 5.2.1
 
 - An avatar's initials follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and Greek capitals drop
