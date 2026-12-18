@@ -419,7 +419,7 @@ extension _Today on _WorkspaceState {
                     offset: Offset(
                       0,
                       MediaQuery.textScalerOf(context).scale(1) *
-                          (w.arabic ? -1 : 1.5),
+                          (w.arabic ? 0.5 : 1.5),
                     ),
                     child: AnimatedContainer(
                       key: const ValueKey('today-timer-lamp'),

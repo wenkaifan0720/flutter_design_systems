@@ -395,8 +395,9 @@ extension _Today on _Desk {
                 spacing: 6,
                 children: [
                   Transform.translate(
-                    // The Arabic status line carries more ink above its baseline.
-                    offset: Offset(0, w.arabic ? -2 : 0),
+                    // The Arabic status line, set taller, centres its letters
+                    // half a pixel above the row's middle.
+                    offset: Offset(0, w.arabic ? -0.5 : 0),
                     child: Icon(
                       CupertinoIcons.stopwatch,
                       key: const ValueKey('today-timer-lamp'),

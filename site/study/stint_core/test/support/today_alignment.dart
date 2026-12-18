@@ -21,6 +21,7 @@ class _InkContext extends PaintingContext {
 
   @override
   void paintChild(RenderObject child, Offset offset) {
+    if (_PaintProbe._paintLetters(child, canvas, offset)) return;
     // A repaint boundary paints into this glass too, not its own layer.
     if (child.isRepaintBoundary) {
       child.paint(this, offset);
@@ -31,6 +32,11 @@ class _InkContext extends PaintingContext {
 
   void finish() => stopRecordingIfNeeded();
 }
+
+// Painted marks align within a pixel, and one of the probe's image pixels
+// more: each painted edge is read to an image pixel, an eighth of a logical
+// one.
+const _tolerance = 1 + 1 / _PaintProbe.ratio;
 
 class _PaintProbe {
   // The union of [object]'s and its descendants' bounds in [transform]'s
@@ -56,14 +62,65 @@ class _PaintProbe {
     return bounds;
   }
 
+  // Eight image pixels to a logical one. The host's font backend draws the
+  // glyphs (Core Text on macOS, FreeType on Linux, where CI runs), and at two
+  // the two can read a glyph's edge half a pixel apart. At eight both read
+  // the glyphs' own outlines, within a tenth of a pixel.
+  static const ratio = 8.0;
+
+  static final _marks = RegExp(r'\p{Mn}', unicode: true);
+
+  static InlineSpan _withoutMarks(InlineSpan span) => span is TextSpan
+      ? TextSpan(
+          text: span.text?.replaceAll(_marks, ''),
+          style: span.style,
+          children: span.children?.map(_withoutMarks).toList(),
+          locale: span.locale,
+          spellOut: span.spellOut,
+        )
+      : span;
+
+  // Paints a paragraph's letters without their combining marks (Arabic's
+  // shadda and vowel marks), laid out as the paragraph lays itself out. The
+  // test font has no anchors for a mark, so each platform's shaper sets it by
+  // its own reading of the glyphs: the shadda over the timer label's letters
+  // sits 3 px lower on Linux than on macOS, across the label's top edge. A
+  // paragraph that holds widgets paints as itself.
+  static bool _paintLetters(RenderObject object, Canvas canvas, Offset offset) {
+    if (object is! RenderParagraph || object.childCount > 0) return false;
+    final constraints = object.constraints;
+    final painter = TextPainter(
+      text: _withoutMarks(object.text),
+      textAlign: object.textAlign,
+      textDirection: object.textDirection,
+      textScaler: object.textScaler,
+      maxLines: object.maxLines,
+      ellipsis: object.overflow == TextOverflow.ellipsis ? '…' : null,
+      locale: object.locale,
+      strutStyle: object.strutStyle,
+      textWidthBasis: object.textWidthBasis,
+      textHeightBehavior: object.textHeightBehavior,
+    );
+    painter.layout(
+      minWidth: constraints.minWidth,
+      maxWidth: object.softWrap || object.overflow == TextOverflow.ellipsis
+          ? constraints.maxWidth
+          : double.infinity,
+    );
+    painter.paint(canvas, offset);
+    painter.dispose();
+    return true;
+  }
+
   Future<Rect> ink(RenderBox box) async {
-    const ratio = 2.0;
     // The glass is the subtree's own bounds, as the inspector's screenshot
     // took them: a shadow a part casts past every box in it is not its ink.
     final bounds = _subtree(box, Matrix4.identity());
     final glass = OffsetLayer();
     final context = _InkContext(glass, bounds);
-    box.paint(context, Offset.zero);
+    if (!_paintLetters(box, context.canvas, Offset.zero)) {
+      box.paint(context, Offset.zero);
+    }
     context.finish();
     final ui.Image image;
     try {
@@ -217,7 +274,7 @@ void checkTodayAlignment({
             painted(find.byKey(ValueKey('today-$key')));
 
         void aligned(double actual, double expected, String why) =>
-            expect(actual, closeTo(expected, 1), reason: why);
+            expect(actual, closeTo(expected, _tolerance), reason: why);
         double start(Rect rect) => rtl ? rect.right : rect.left;
         double end(Rect rect) => rtl ? rect.left : rect.right;
 
@@ -688,8 +745,8 @@ List<String> centredStripProblems({
 }) {
   final problems = <String>[];
   void aligned(double actual, double expected, String why) {
-    if ((actual - expected).abs() > 1) {
-      problems.add('$why: $actual, expected $expected within 1');
+    if ((actual - expected).abs() > _tolerance) {
+      problems.add('$why: $actual, expected $expected within $_tolerance');
     }
   }
 
@@ -724,7 +781,7 @@ List<String> centredStripProblems({
     final separation = rtl
         ? title.left - digits.right
         : digits.left - title.right;
-    final onGrid = (start(digits) - start(tasks)).abs() <= 1;
+    final onGrid = (start(digits) - start(tasks)).abs() <= _tolerance;
     if (!onGrid && (separation < 8 || separation > 24)) {
       problems.add('compact strip groups clock and title or uses the grid');
     }
