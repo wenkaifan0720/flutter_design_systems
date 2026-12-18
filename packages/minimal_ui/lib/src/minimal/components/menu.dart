@@ -230,27 +230,30 @@ class MinimalMenu extends StatefulWidget {
     final themes = InheritedTheme.capture(from: context, to: navigator.context);
     // Closed, the keys go back where they were: the control that opened it.
     final returnTo = FocusManager.instance.primaryFocus;
-    return navigator
-        .push<T>(
-          _PopoverRoute<T>(
-            anchor: anchor,
-            label: semanticLabel,
-            dismissLabel:
-                '${MinimalLocalizations.of(context).dismiss} $semanticLabel',
-            width: width,
-            duration: MinimalMotion.of(context).fast,
-            themes: themes,
-            builder: builder,
-            style: style,
-          ),
-        )
-        .whenComplete(() {
-          if (returnTo != null &&
-              (returnTo.context?.mounted ?? false) &&
-              returnTo.canRequestFocus) {
-            returnTo.requestFocus();
-          }
-        });
+    // From a control in a popover (a select in a filter popover), the popover
+    // stays open under it.
+    return RawPopover.stayOpenWhile(
+      context,
+      navigator.push<T>(
+        _PopoverRoute<T>(
+          anchor: anchor,
+          label: semanticLabel,
+          dismissLabel:
+              '${MinimalLocalizations.of(context).dismiss} $semanticLabel',
+          width: width,
+          duration: MinimalMotion.of(context).fast,
+          themes: themes,
+          builder: builder,
+          style: style,
+        ),
+      ),
+    ).whenComplete(() {
+      if (returnTo != null &&
+          (returnTo.context?.mounted ?? false) &&
+          returnTo.canRequestFocus) {
+        returnTo.requestFocus();
+      }
+    });
   }
 
   @override

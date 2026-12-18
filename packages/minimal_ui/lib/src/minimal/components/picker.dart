@@ -236,33 +236,41 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
       );
       return;
     }
-    final result = await showMinimalBottomSheet<T>(
+    // From a control in a popover (a select in a filter popover), the popover
+    // stays open under it.
+    final result = await RawPopover.stayOpenWhile(
       context,
-      title: Text(widget.labelText),
-      builder: (sheetContext) => MinimalSelectionGroup<T>(
-        value: widget.value,
-        onChanged: (v) => Navigator.of(sheetContext).pop(v),
-        children: [
-          for (final option in widget.options)
-            MinimalChoiceRow<T>(
-              value: option.value,
-              title: switch (option.labelWidget) {
-                final words? => minimalText(
-                  words,
-                  semanticsLabel: option.label,
-                ),
-                null => Text(option.label),
-              },
-              subtitle: option.subtitle,
-              enabled: option.enabled,
-              // The chosen option takes the focus as the sheet opens, so the
-              // keys go on from it.
-              autofocus: option.value == widget.value,
-              leading: option.icon == null ? null : minimalGlyph(option.icon!),
-            ),
-        ],
+      showMinimalBottomSheet<T>(
+        context,
+        title: Text(widget.labelText),
+        builder: (sheetContext) => MinimalSelectionGroup<T>(
+          value: widget.value,
+          onChanged: (v) => Navigator.of(sheetContext).pop(v),
+          children: [
+            for (final option in widget.options)
+              MinimalChoiceRow<T>(
+                value: option.value,
+                title: switch (option.labelWidget) {
+                  final words? => minimalText(
+                    words,
+                    semanticsLabel: option.label,
+                  ),
+                  null => Text(option.label),
+                },
+                subtitle: option.subtitle,
+                enabled: option.enabled,
+                // The chosen option takes the focus as the sheet opens, so the
+                // keys go on from it.
+                autofocus: option.value == widget.value,
+                leading: option.icon == null
+                    ? null
+                    : minimalGlyph(option.icon!),
+              ),
+          ],
+        ),
       ),
     );
+
     if (result != null && mounted) widget.onChanged?.call(result);
   }
 

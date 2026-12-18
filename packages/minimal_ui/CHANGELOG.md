@@ -1,3 +1,9 @@
+## 5.2.2
+
+- A `MinimalSelect` in a popover (a filter popover's select) leaves the popover open under its list or its sheet,
+  and the choice holds, as does any list `MinimalMenu.popover` opens there (a menu, a calendar). Picking closed the
+  popover and the select with it, so the choice was lost. Asks for ui_core ^3.8.0.
+
 ## 5.2.1
 
 - Legends and initials printed in capitals follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and
