@@ -539,7 +539,7 @@ void main() {
     expect(
       wcag.toString(),
       'DesignContrastLevels(words: 4.5, largeWords: 3.0, icons: 3.0, '
-      'hints: null)',
+      'hints: null, controls: null)',
     );
   });
 
@@ -763,6 +763,178 @@ void main() {
       report.problems.where((p) => p.startsWith('its own palette')),
       isEmpty,
     );
+  });
+
+  // A control at rest, 40 by 40, saying [checked] (or [toggled]): an 18 px
+  // box in it, edged 2 px in [edge], or nothing drawn.
+  Widget control({
+    Color? edge,
+    bool checked = false,
+    bool? toggled,
+    bool? mixed,
+    bool enabled = true,
+    bool radio = false,
+  }) => Semantics(
+    checked: toggled == null ? checked : null,
+    toggled: toggled,
+    mixed: mixed,
+    enabled: enabled,
+    inMutuallyExclusiveGroup: radio,
+    label: 'Remember me',
+    child: SizedBox.square(
+      dimension: 40,
+      child: Center(
+        child: SizedBox.square(
+          dimension: 18,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: edge == null ? null : Border.all(color: edge, width: 2),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  const held = DesignContrastLevels(controls: 3);
+
+  testWidgets('a checkbox at rest that draws nothing reads 1:1, a problem '
+      'under the controls level', (tester) async {
+    final report = await _check(tester, control(), levels: held);
+    expect(report.problems, [
+      'a checkbox "Remember me" at rest: #ffffff on #ffffff reads 1.00:1, '
+          'under 3:1',
+    ]);
+  });
+
+  testWidgets("one edged 3:1 or more passes, one under it doesn't", (
+    tester,
+  ) async {
+    final dark = await _check(
+      tester,
+      control(edge: const Color(0xFF767676)),
+      levels: held,
+    );
+    expect(dark.problems, isEmpty);
+    expect(dark.advisories, [
+      'a checkbox "Remember me" at rest: #767676 on #ffffff reads 4.54:1',
+    ]);
+    final pale = await _check(
+      tester,
+      control(edge: const Color(0xFFC4C4C4)),
+      levels: held,
+    );
+    expect(pale.problems, [
+      allOf(contains('#c4c4c4 on #ffffff reads 1.'), endsWith('under 3:1')),
+    ]);
+  });
+
+  testWidgets('a radio and a switch at rest are read; checked, partly '
+      'checked or disabled, a control is not', (tester) async {
+    final radio = await _check(tester, control(radio: true), levels: held);
+    expect(radio.problems, [startsWith('a radio "Remember me" at rest')]);
+    final off = await _check(tester, control(toggled: false), levels: held);
+    expect(off.problems, [startsWith('a switch "Remember me" at rest')]);
+    // A radio whose own focus can't be taken, as a disabled RawRadio's.
+    final focusOff = await _check(
+      tester,
+      Semantics(
+        checked: false,
+        inMutuallyExclusiveGroup: true,
+        child: Focus(canRequestFocus: false, child: control(radio: true)),
+      ),
+      levels: held,
+    );
+    expect(focusOff.problems, isEmpty);
+    for (final other in [
+      control(checked: true),
+      control(toggled: true),
+      control(mixed: true),
+      control(enabled: false),
+    ]) {
+      final report = await _check(tester, other, levels: held);
+      expect(report.problems, isEmpty);
+      expect(report.advisories, isEmpty);
+    }
+  });
+
+  testWidgets('a segment wearing its words at its middle is left out; '
+      'words beside the mark are not read as its edge', (tester) async {
+    final segment = await _check(
+      tester,
+      Semantics(
+        checked: false,
+        inMutuallyExclusiveGroup: true,
+        child: SizedBox(
+          width: 96,
+          height: 40,
+          child: Center(
+            child: Text('Daily', style: _words(const Color(0xFF000000))),
+          ),
+        ),
+      ),
+      levels: held,
+    );
+    expect(segment.problems, isEmpty);
+    expect(segment.advisories, [startsWith('words "Daily"')]);
+    final row = await _check(
+      tester,
+      Semantics(
+        checked: false,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox.square(dimension: 40),
+            Text('Remember me', style: _words(const Color(0xFF000000))),
+          ],
+        ),
+      ),
+      levels: held,
+    );
+    expect(row.problems, [
+      'a checkbox at rest: #ffffff on #ffffff reads 1.00:1, under 3:1',
+    ]);
+  });
+
+  testWidgets('a thin edge is read at three times its size at least, so it '
+      'covers whole pixels', (tester) async {
+    await _pump(
+      tester,
+      Semantics(
+        checked: false,
+        child: SizedBox.square(
+          dimension: 40,
+          child: Padding(
+            padding: const EdgeInsets.all(10.5),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border.all(color: const Color(0xFF767676)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final report = await const DesignContrastCheck(
+      failUnder: held,
+      pixelRatio: 1,
+    ).check(_key.currentContext!, runAsync: tester.runAsync);
+    expect(report.problems, isEmpty);
+    expect(report.advisories, [
+      'a checkbox at rest: #767676 on #ffffff reads 4.54:1',
+    ]);
+  });
+
+  testWidgets('a control at rest is measured, never a problem, unheld', (
+    tester,
+  ) async {
+    final report = await _check(
+      tester,
+      control(),
+      levels: const DesignContrastLevels(),
+    );
+    expect(report.problems, isEmpty);
+    expect(report.advisories, [contains('at rest')]);
   });
 
   test('the common palettes are the five people ask for most', () {

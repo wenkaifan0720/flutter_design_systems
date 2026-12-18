@@ -158,9 +158,10 @@ What is drawn wrong, from the painted pixels where only they show it (each check
 - `DesignFaceInsetCheck`: a filled or outlined visible box keeps its label's drawn pixels at least 4 px from its edges,
   the least Material's buttons, chips and segments keep at any text scale.
 - `DesignContrastCheck` measures the contrast each run of text and each icon a screen draws reads against what is drawn
-  under it: its advisories list every reading, with the colours and the ratio. It holds no levels of its own, and fails
-  only under those a test passes (`failUnder: DesignContrastLevels(words: 4.5, largeWords: 3, icons: 3)`, WCAG 2's AA,
-  for an app that must meet it). A disabled control is left out, as is text over a background the read boundary holds
+  under it, and each checkbox, radio and switch at rest (unchecked, not chosen, at off) against the background round it:
+  its advisories list every reading, with the colours and the ratio. It holds no levels of its own, and fails only under
+  those a test passes (`failUnder: DesignContrastLevels(words: 4.5, largeWords: 3, icons: 3, controls: 3)`, WCAG 2's
+  AA, for an app that must meet it). A disabled control is left out, as is text over a background the read boundary holds
   translucent. Its `sweep` reads a screen in each of `DesignPalette.common`, the palettes people name most, by day and
   by night.
 - `DesignWordBreakCheck` names a word broken across two lines ("Groce" over "ries"): a box too narrow for its longest

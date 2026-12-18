@@ -51,6 +51,51 @@ class DrawnPixels {
     double ratio,
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,
   ) async {
+    _refuseUnpainted(boundary);
+    Future<DrawnPixels> draw() => of(boundary, ratio);
+    return _drawn(runAsync == null ? await draw() : await runAsync(draw));
+  }
+
+  /// Reads the part of [boundary] inside [rect] (logical, from its top left)
+  /// at [ratio], as [read] reads the whole, and where the pixels read start;
+  /// the whole boundary, from its top left, where its layer is not known
+  /// (outside a debug build).
+  static Future<({DrawnPixels pixels, Offset origin})> readPart(
+    RenderRepaintBoundary boundary,
+    Rect rect,
+    double ratio,
+    Future<T?> Function<T>(Future<T> Function() work)? runAsync,
+  ) async {
+    OffsetLayer? layer;
+    assert(() {
+      if (boundary.debugLayer case final OffsetLayer known) layer = known;
+      return true;
+    }());
+    final part = layer;
+    if (part == null) {
+      return (
+        pixels: await read(boundary, ratio, runAsync),
+        origin: Offset.zero,
+      );
+    }
+    _refuseUnpainted(boundary);
+    Future<DrawnPixels> draw() async {
+      final image = await part.toImage(rect, pixelRatio: ratio);
+      try {
+        final data = await image.toByteData();
+        return DrawnPixels._(image.width, image.height, ratio, data!);
+      } finally {
+        image.dispose();
+      }
+    }
+
+    final got = runAsync == null ? await draw() : await runAsync(draw);
+    return (pixels: _drawn(got), origin: rect.topLeft);
+  }
+
+  // Refuses a boundary that repainted since the last frame, outside a
+  // tester's runAsync, which would swallow the error.
+  static void _refuseUnpainted(RenderRepaintBoundary boundary) {
     var unpainted = false;
     assert(() {
       unpainted = boundary.debugNeedsPaint;
@@ -64,8 +109,10 @@ class DrawnPixels {
         'as its documentation shows.',
       );
     }
-    Future<DrawnPixels> draw() => of(boundary, ratio);
-    final got = runAsync == null ? await draw() : await runAsync(draw);
+  }
+
+  // What a read drew, or the error when drawing failed (null).
+  static DrawnPixels _drawn(DrawnPixels? got) {
     if (got == null) {
       throw StateError(
         'The screen could not be read: drawing it failed (the test reports '

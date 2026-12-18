@@ -1,3 +1,17 @@
+## 2.3.0
+
+### Added
+
+- `DesignContrastLevels.controls`: `DesignContrastCheck` reads each checkbox, radio and switch at rest (unchecked, not
+  chosen, at off, and enabled) against the background round it, the contrast WCAG 2 holds to 3:1 (1.4.11):
+  `a checkbox "Remember me" at rest: #767676 on #ffffff reads 4.54:1`. A control at rest shows no mark of its state,
+  so only its own drawing tells it is there, and the check read only text and icons: a checkbox drawn in its card's
+  own colour passed it. Each reading is an advisory, and a problem under `controls`; one that draws nothing reads 1:1.
+  It is read as the colour of its drawing that stands out most from the background (over at least a line a pixel wide
+  and four long, outside its words), at three times its size at least, so a thin line covers whole pixels. Left out: a
+  control that wears its words or its icon at its middle (a segment, a chip, a toggle button), which they tell; one
+  whose own focus can't be taken (a disabled `RawRadio`); and one over a background of many colours.
+
 ## 2.2.2
 
 ### Fixed

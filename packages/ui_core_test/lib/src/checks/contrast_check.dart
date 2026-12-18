@@ -1,7 +1,8 @@
 part of '../checks.dart';
 
 /// The contrast each run of text and each icon a screen draws reads against
-/// what is drawn under it, measured: a report lists every reading as an
+/// what is drawn under it, and each checkbox, radio and switch at rest against
+/// the background round it, measured: a report lists every reading as an
 /// advisory, and fails only under the levels a test passes as [failUnder]. It
 /// holds no levels of its own, and no design system's tests run it: it is for
 /// an app that must meet a level (WCAG's, a public service's), which it names.
@@ -33,8 +34,21 @@ part of '../checks.dart';
 /// against the commonest colour drawn under it, as the screen shows it: a list
 /// row's own layer holds the text, not the page under it. It reads the drawn
 /// pixels, so text in the test's own font (no ratio can be read) is a problem
-/// whatever the levels. A test passes its tester's `runAsync`, and the levels
-/// its app must meet:
+/// whatever the levels.
+///
+/// A checkbox, a radio or a switch at rest (unchecked, not chosen, at off,
+/// and enabled; its semantics say which) shows no mark of its state, so only
+/// its own drawing tells it is there, which WCAG holds to 3:1 (1.4.11). Each
+/// is read as the colour of its drawing that stands out most from the
+/// background round it (over at least a line a pixel wide and four long,
+/// outside its words), against that background, the commonest colour in a
+/// ring two pixels wide round its box, and held to
+/// [DesignContrastLevels.controls]:
+/// `a checkbox "Remember me" at rest: #767676 on #ffffff reads 4.54:1`. One
+/// that draws nothing of its own at rest reads 1:1; one round which no one
+/// colour lies is left out, as is one that wears its words or its icon at its
+/// middle (a segment, a chip, a toggle button), which they tell. A test passes its tester's `runAsync`, and the
+/// levels its app must meet:
 ///
 /// ```dart
 /// final report = await const DesignContrastCheck(
@@ -84,6 +98,7 @@ class DesignContrastCheck implements DesignCheck {
     if (root == null) return DesignReport(label, const []);
     final shown = _shownIn(root);
     final off = _offWords(context);
+    final controls = _restingControls(context);
     final entries = [
       for (final b in shown)
         if (b is RenderEditable) _global(b),
@@ -144,10 +159,155 @@ class DesignContrastCheck implements DesignCheck {
         }
       }
     }
+    for (final (:box, :name) in controls) {
+      if (_disabledAbove(box)) continue;
+      final boundary = _seenIn(box);
+      if (boundary == null) continue;
+      final rect = MatrixUtils.transformRect(
+        box.getTransformTo(boundary),
+        Offset.zero & box.size,
+      ).intersect(Offset.zero & boundary.size);
+      final viewId = _viewIdOf(box);
+      if (viewId != null && _covered(box, boundary, rect, viewId)) continue;
+      final words = [
+        for (final w in _shownIn(box))
+          MatrixUtils.transformRect(
+            w.getTransformTo(boundary),
+            Offset.zero & w.size,
+          ),
+      ];
+      if (rect.isEmpty || _wornOnFace(rect, words)) continue;
+      // Read round it at three times its size at least, so a thin line
+      // covers whole pixels.
+      final (pixels: part, :origin) = await DrawnPixels.readPart(
+        boundary,
+        rect.inflate(4).intersect(Offset.zero & boundary.size),
+        math.max(pixelRatio, 3),
+        runAsync,
+      );
+      final edge = _restingEdge(part, rect.shift(-origin), [
+        for (final w in words) w.shift(-origin),
+      ]);
+      if (edge == null) continue;
+      final said =
+          '$name at rest: ${_hex(edge.ink)} on ${_hex(edge.ground)} reads '
+          '${_under(edge.ratio)}:1';
+      readings.add(said);
+      final level = failUnder.controls;
+      if (level != null && edge.ratio < level) {
+        problems.add('$said, under ${_ratio(level)}');
+      }
+    }
     if (fallback.isNotEmpty) {
       return DesignReport(label, [_testFontProblem(fallback)]);
     }
     return DesignReport(label, problems, advisories: readings);
+  }
+
+  // Each checkbox, radio and switch shown under [context] at rest
+  // (unchecked, not chosen, at off; a checkbox partly checked is not) that
+  // can be used, with its role and words: the outermost box whose semantics
+  // say so. One whose own focus can't be taken (a disabled RawRadio's
+  // FocusableActionDetector) is off, as WCAG leaves it.
+  static List<({RenderBox box, String name})> _restingControls(
+    BuildContext context,
+  ) {
+    final found = <({RenderBox box, String name})>[];
+    void visit(Element e) {
+      if (e.widget case Semantics(:final properties)) {
+        final state = properties.toggled ?? properties.checked;
+        if (state != null) {
+          final box = e.findRenderObject();
+          if (!state &&
+              properties.mixed != true &&
+              box is RenderBox &&
+              box.hasSize &&
+              _isShown(box) &&
+              !_focusOffIn(e)) {
+            final role = properties.toggled != null
+                ? 'a switch'
+                : properties.inMutuallyExclusiveGroup ?? false
+                ? 'a radio'
+                : 'a checkbox';
+            final words = (properties.label ?? '').replaceAll('\n', ' ').trim();
+            found.add((
+              box: box,
+              name: words.isEmpty
+                  ? role
+                  : '$role "${words.length > 32 ? '${words.substring(0, 31)}…' : words}"',
+            ));
+          }
+          return;
+        }
+      }
+      e.visitChildren(visit);
+    }
+
+    visit(context as Element);
+    return found;
+  }
+
+  // Whether the first focus under [control] can't be taken.
+  static bool _focusOffIn(Element control) {
+    bool? can;
+    void visit(Element e) {
+      if (can != null) return;
+      if (e.widget case final Focus focus when focus is! FocusScope) {
+        can = focus.canRequestFocus;
+        return;
+      }
+      e.visitChildren(visit);
+    }
+
+    control.visitChildren(visit);
+    return can == false;
+  }
+
+  // Whether a control in [rect] wears its [words] (or its icon) at its
+  // middle, as a segment, a chip or a toggle button does: they tell what it
+  // is, and are read as words. A checkbox, a radio or a switch has its words
+  // beside its mark.
+  static bool _wornOnFace(Rect rect, List<Rect> words) {
+    if (words.isEmpty) return false;
+    final all = words.reduce((a, b) => a.expandToInclude(b));
+    final off = all.center - rect.center;
+    return off.dx.abs() <= math.max(2, rect.width * 0.1) &&
+        off.dy.abs() <= math.max(2, rect.height * 0.1);
+  }
+
+  // A control at rest as [drawn] shows it in [rect] (in the boundary read):
+  // the colour of its drawing that stands out most from the ground round it,
+  // over at least a line a pixel wide and four long (a speck of smoothing is
+  // no edge), outside its [words]; that ground, the commonest colour in a
+  // ring two pixels wide round it; and the ratio between. Null when the ring
+  // is no one colour (a picture, a gradient), or there is nothing to read.
+  static ({int ink, int ground, double ratio})? _restingEdge(
+    DrawnPixels drawn,
+    Rect rect,
+    List<Rect> words,
+  ) {
+    if (rect.width < 1 || rect.height < 1) return null;
+    final px = _Px(drawn, rect);
+    final round = px.ringCommonest((2 * drawn.ratio).ceil());
+    if (round == null || round.share < 0.6) return null;
+    final holes = [for (final w in words) _Px(drawn, w)];
+    final read = <(double, int)>[];
+    for (var y = px.top; y < px.bottom; y++) {
+      for (var x = px.left; x < px.right; x++) {
+        if (holes.any(
+          (h) => x >= h.left && x < h.right && y >= h.top && y < h.bottom,
+        )) {
+          continue;
+        }
+        final c = px._at(x, y);
+        read.add((_ContrastRun._contrast(c, round.colour), c));
+      }
+    }
+    if (read.isEmpty) return null;
+    read.sort((a, b) => b.$1.compareTo(a.$1));
+    final least = math.max(1, (4 * drawn.ratio * drawn.ratio).ceil());
+    final (ratio, ink) = read[math.min(least, read.length) - 1];
+    return (ink: ink, ground: round.colour, ratio: ratio);
   }
 
   /// Checks the screen `screen` gives in each of [palettes], by day and by
@@ -223,7 +383,7 @@ class DesignContrastCheck implements DesignCheck {
   }
 
   static bool _covered(
-    RenderParagraph p,
+    RenderBox p,
     RenderRepaintBoundary boundary,
     Rect rect,
     int viewId,
@@ -374,19 +534,20 @@ class DesignContrastCheck implements DesignCheck {
       ((ratio * 100).floor() / 100).toStringAsFixed(2);
 }
 
-/// The contrast levels a test holds a screen's text and icons to, as
-/// [DesignContrastCheck.failUnder]: a reading under its level is a problem.
-/// None is set by default, and a kind left unset is held to nothing but as each
-/// says. They are the app's own levels (WCAG 2's AA is text 4.5:1, large text
-/// and icons 3:1), never a design system's.
+/// The contrast levels a test holds a screen's text, icons and controls at
+/// rest to, as [DesignContrastCheck.failUnder]: a reading under its level is a
+/// problem. None is set by default, and a kind left unset is held to nothing
+/// but as each says. They are the app's own levels (WCAG 2's AA is text 4.5:1,
+/// large text, icons and controls at rest 3:1), never a design system's.
 @immutable
 class DesignContrastLevels {
-  /// Levels for text, large text, icons and hints.
+  /// Levels for text, large text, icons, hints and controls at rest.
   const DesignContrastLevels({
     this.words,
     this.largeWords,
     this.icons,
     this.hints,
+    this.controls,
   });
 
   /// The least ratio for text, and for large text and hints left unset.
@@ -404,6 +565,12 @@ class DesignContrastLevels {
   /// its typed text goes); unset, a hint is held as other text of its size.
   final double? hints;
 
+  /// The least ratio for a checkbox, a radio or a switch at rest (unchecked,
+  /// not chosen, at off) against the background round it: what tells it is there
+  /// when no mark of its state does. WCAG 2's level for it is 3:1 (1.4.11);
+  /// unset, it is held to nothing.
+  final double? controls;
+
   // The level for words, large or not, a hint or not.
   double? _words({required bool large, required bool hint}) {
     final asWords = large ? largeWords ?? words : words;
@@ -416,15 +583,16 @@ class DesignContrastLevels {
       other.words == words &&
       other.largeWords == largeWords &&
       other.icons == icons &&
-      other.hints == hints;
+      other.hints == hints &&
+      other.controls == controls;
 
   @override
-  int get hashCode => Object.hash(words, largeWords, icons, hints);
+  int get hashCode => Object.hash(words, largeWords, icons, hints, controls);
 
   @override
   String toString() =>
       'DesignContrastLevels(words: $words, largeWords: $largeWords, '
-      'icons: $icons, hints: $hints)';
+      'icons: $icons, hints: $hints, controls: $controls)';
 }
 
 /// A palette people ask an app for: an [accent] and, when they name one,
@@ -781,6 +949,25 @@ class _Px {
       (a, b) => a.value >= b.value ? a : b,
     );
     return (colour: exact.key, share: n / all, alpha: counts[key]![1] ~/ n);
+  }
+
+  // The commonest colour in a ring [by] pixels wide round these, and the
+  // share of the ring's pixels within 6 levels of it; null with no ring.
+  ({int colour, double share})? ringCommonest(int by) {
+    final counts = <int, int>{};
+    final l = math.max(0, left - by), t = math.max(0, top - by);
+    final r = math.min(drawn.width, right + by);
+    final b = math.min(drawn.height, bottom + by);
+    for (var y = t; y < b; y++) {
+      for (var x = l; x < r; x++) {
+        if (x >= left && x < right && y >= top && y < bottom) continue;
+        final c = _at(x, y);
+        counts[c] = (counts[c] ?? 0) + 1;
+      }
+    }
+    if (counts.isEmpty) return null;
+    final most = counts.entries.reduce((a, b) => b.value >= a.value ? b : a);
+    return (colour: most.key, share: ringShare(most.key, by));
   }
 
   // The share of the pixels in a ring [by] pixels wide round these within

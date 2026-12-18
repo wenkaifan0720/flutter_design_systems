@@ -457,7 +457,7 @@ standing above the bar, a radio group's keys (`DesignRadioGroupCheck`).
 | `DesignLabelCheck` | A label's ink off its face's middle |
 | `DesignFaceInsetCheck` | A label's ink closer than 4 px to its face's edge |
 | `DesignToneCheck` | Two of a design's tones (a signal and a ready) too close to tell apart in one of its palettes, by day or by night |
-| `DesignContrastCheck` | A measurement, not a gate: each word's, icon's and hint's contrast on what is drawn under it, as advisories; it fails only under the levels an app that must meet them passes (`failUnder: DesignContrastLevels(...)`). `DesignContrastCheck.sweep` reads a screen in the palettes people name most and the design's own, by day and by night |
+| `DesignContrastCheck` | A measurement, not a gate: each word's, icon's and hint's contrast on what is drawn under it, and each checkbox's, radio's and switch's at rest on the background round it, as advisories; it fails only under the levels an app that must meet them passes (`failUnder: DesignContrastLevels(...)`). `DesignContrastCheck.sweep` reads a screen in the palettes people name most and the design's own, by day and by night |
 | `DesignWordBreakCheck`, `DesignClipCheck` | A word broken across lines; words or a face cut |
 | `DesignShadowClipCheck` | A shadow cut by its parent's clip |
 
