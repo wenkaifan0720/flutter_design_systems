@@ -1,3 +1,8 @@
+## 5.4.1
+
+- `lacquerLoadFonts` loads the Lucide icon font Lacquer's parts draw their glyphs in, as well as its faces, as
+  `comicLoadFonts` does. A test that loads the faces drew each glyph as an empty box.
+
 ## 5.4.0
 
 - A frame tells the parts in it where they stand: `LacquerGroundScope.maybeOf(context)` gives the ground (a card, a
