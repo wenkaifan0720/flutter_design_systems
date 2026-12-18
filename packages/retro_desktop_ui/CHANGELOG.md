@@ -1,3 +1,13 @@
+## 5.3.1
+
+- `RetroDesktopTimeline`: a step's time stands at the end of its title's line while the title keeps room there for
+  its longest word, and goes under the title when it doesn't (a time in words, Arabic at twice the text). It stood
+  beside the title at its own width and ran up to 31 px past the step. A title that wraps beside the time keeps 8 px
+  from it.
+- `RetroDesktopFitRow`: its intrinsic height at a width is the height it lays out at that width, each child measured
+  at the width the row gives it there. A label that wraps reported one line (20 px for 40), so an `IntrinsicHeight`
+  round the row cut it and overflowed. It also gives a dry layout now.
+
 ## 5.3.0
 
 - A part can read what holds it: `RetroDesktopWindowScope.maybeOf(context)` gives the window it stands in (active,

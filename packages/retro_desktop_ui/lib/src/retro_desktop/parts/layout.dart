@@ -1128,63 +1128,76 @@ class _RenderRetroDesktopFitRow extends RenderBox
     _gaps(),
     (a, c) => a + c.getMaxIntrinsicWidth(double.infinity),
   );
+  // The heights asked at a width are the row's at that width: each child
+  // measured at the width the row gives it there, so a label that wraps
+  // reports its lines to an IntrinsicHeight round the row.
   @override
-  double computeMinIntrinsicHeight(double width) => _kids.fold(
-    0.0,
-    (a, c) => math.max(a, c.getMinIntrinsicHeight(double.infinity)),
-  );
+  double computeMinIntrinsicHeight(double width) =>
+      _arrange(BoxConstraints(maxWidth: width), dry: true).size.height;
   @override
-  double computeMaxIntrinsicHeight(double width) => _kids.fold(
-    0.0,
-    (a, c) => math.max(a, c.getMaxIntrinsicHeight(double.infinity)),
-  );
+  double computeMaxIntrinsicHeight(double width) =>
+      computeMinIntrinsicHeight(width);
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _arrange(constraints, dry: true).size;
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) => _arrange(constraints, dry: true, baselineOf: baseline).baseline;
   @override
   double? computeDistanceToActualBaseline(TextBaseline baseline) =>
       defaultComputeDistanceToFirstActualBaseline(baseline);
 
   @override
   void performLayout() {
+    size = _arrange(constraints, dry: false).size;
+  }
+
+  // The row at [constraints], laid out and placed, or, [dry], measured; with
+  // [baselineOf], the first child's baseline from the row's top, dry.
+  ({Size size, double? baseline}) _arrange(
+    BoxConstraints constraints, {
+    required bool dry,
+    TextBaseline? baselineOf,
+  }) {
     final kids = _kids;
-    if (kids.isEmpty) {
-      size = constraints.smallest;
-      return;
-    }
+    if (kids.isEmpty) return (size: constraints.smallest, baseline: null);
+    Size lay(RenderBox kid, BoxConstraints at) => dry
+        ? kid.getDryLayout(at)
+        : (kid..layout(at, parentUsesSize: true)).size;
     final bounded = constraints.hasBoundedWidth;
     final total = constraints.maxWidth;
     final fillAt = _w.fill.clamp(0, kids.length - 1);
     final reserve = bounded ? math.max(_w.fillMin, _w.fillShare * total) : 0.0;
     var room = bounded ? total - _gaps() : double.infinity;
-    final ws = List<double>.filled(kids.length, 0);
+    final at = List<BoxConstraints>.filled(kids.length, const BoxConstraints());
+    final sizes = List<Size>.filled(kids.length, Size.zero);
     for (var i = kids.length - 1; i >= 0; i--) {
       if (i == fillAt) continue;
       final most = bounded ? math.max(room - reserve, 0.0) : double.infinity;
-      kids[i].layout(BoxConstraints(maxWidth: most), parentUsesSize: true);
-      ws[i] = kids[i].size.width;
-      if (bounded) room -= ws[i];
+      at[i] = BoxConstraints(maxWidth: most);
+      sizes[i] = lay(kids[i], at[i]);
+      if (bounded) room -= sizes[i].width;
     }
     final left = bounded ? math.max(room, 0.0) : double.infinity;
-    kids[fillAt].layout(
-      _w.shrink || !bounded
-          ? BoxConstraints(maxWidth: left)
-          : BoxConstraints.tightFor(width: left),
-      parentUsesSize: true,
-    );
-    ws[fillAt] = kids[fillAt].size.width;
-    final used = ws.fold(0.0, (a, b) => a + b) + _gaps();
+    at[fillAt] = _w.shrink || !bounded
+        ? BoxConstraints(maxWidth: left)
+        : BoxConstraints.tightFor(width: left);
+    sizes[fillAt] = lay(kids[fillAt], at[fillAt]);
+    final used = sizes.fold(0.0, (a, s) => a + s.width) + _gaps();
     final w = _w.shrink || !bounded ? constraints.constrainWidth(used) : total;
+    double? lineOf(int i, TextBaseline baseline) => dry
+        ? kids[i].getDryBaseline(at[i], baseline)
+        : kids[i].getDistanceToBaseline(baseline, onlyReal: true);
     // Line them up.
     var above = 0.0, below = 0.0, tallest = 0.0;
     final ascents = List<double>.filled(kids.length, 0);
     for (var i = 0; i < kids.length; i++) {
-      final h = kids[i].size.height;
+      final h = sizes[i].height;
       tallest = math.max(tallest, h);
       if (_w.align == RetroDesktopFitAlign.baseline) {
-        final a =
-            kids[i].getDistanceToBaseline(
-              TextBaseline.alphabetic,
-              onlyReal: true,
-            ) ??
-            h;
+        final a = lineOf(i, TextBaseline.alphabetic) ?? h;
         ascents[i] = a;
         above = math.max(above, a);
         below = math.max(below, h - a);
@@ -1193,21 +1206,26 @@ class _RenderRetroDesktopFitRow extends RenderBox
     final h = constraints.constrainHeight(
       _w.align == RetroDesktopFitAlign.baseline ? above + below : tallest,
     );
-    var x = 0.0;
-    for (var i = 0; i < kids.length; i++) {
-      final kh = kids[i].size.height;
-      final y = switch (_w.align) {
-        RetroDesktopFitAlign.center => (h - kh) / 2,
-        RetroDesktopFitAlign.bottom => h - kh,
-        RetroDesktopFitAlign.baseline => above - ascents[i],
-      };
-      (kids[i].parentData as _FitRowData).offset = Offset(
-        _dir == TextDirection.ltr ? x : w - x - ws[i],
-        y,
-      );
-      x += ws[i] + _w.gap;
+    double topOf(int i) => switch (_w.align) {
+      RetroDesktopFitAlign.center => (h - sizes[i].height) / 2,
+      RetroDesktopFitAlign.bottom => h - sizes[i].height,
+      RetroDesktopFitAlign.baseline => above - ascents[i],
+    };
+    if (!dry) {
+      var x = 0.0;
+      for (var i = 0; i < kids.length; i++) {
+        (kids[i].parentData as _FitRowData).offset = Offset(
+          _dir == TextDirection.ltr ? x : w - x - sizes[i].width,
+          topOf(i),
+        );
+        x += sizes[i].width + _w.gap;
+      }
     }
-    size = Size(w, h);
+    final firstLine = dry && baselineOf != null ? lineOf(0, baselineOf) : null;
+    return (
+      size: Size(w, h),
+      baseline: firstLine == null ? null : firstLine + topOf(0),
+    );
   }
 
   @override
