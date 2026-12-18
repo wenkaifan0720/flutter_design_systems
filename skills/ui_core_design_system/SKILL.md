@@ -324,7 +324,10 @@ final themes = InheritedTheme.capture(from: context, to: navigator.context);
 `RawModalDialogRoute` with their actions on a `RawActionBar`, a modal page
 that is not a dialog on `RawModalRoute`, a sheet's own buttons, a picker
 that opens whole, a popover placed where the design wants it, and toasts
-that stand clear of the bars.
+that stand clear of the bars. A list opened from inside a popover (a select
+in a filter popover) leaves the popover open: an overlay of the design's
+own goes in a `RawPopoverTapRegion`, a route is pushed through
+`RawPopover.stayOpenWhile` (ui_core 3.8).
 
 ### 6. Make the screens of the parts
 

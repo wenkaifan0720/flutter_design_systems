@@ -14,6 +14,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'anchored_overlay.dart' show RawPopoverTapRegion;
 import 'combobox.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'internal/field_words.dart';
@@ -733,27 +734,31 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
           child: words == null ? laid : RawFieldWordsRoom(child: laid),
         );
       },
-      optionsViewBuilder: (context, onSelected, options) => RawListSide(
-        field: this.context,
-        asked: OptionsViewOpenDirection.down,
-        opensUp: _above,
-        onFlip: (above) {
-          if (mounted && above != _above) setState(() => _above = above);
-        },
-        child: options.length == 1 && identical(options.single, _searching)
-            ? RawSearchScope(
-                run: _run,
-                child: ListenableBuilder(
-                  listenable: _run,
-                  builder: (context, _) {
-                    final view = _searchView(context, onSelected);
-                    return identical(view, _nothing)
-                        ? view
-                        : _keys.surface(view);
-                  },
-                ),
-              )
-            : _keys.surface(_list(options.cast<T>().toList(), onSelected)),
+      // A pick in the list is a press in a popover the field is in, which
+      // stays open.
+      optionsViewBuilder: (context, onSelected, options) => RawPopoverTapRegion(
+        child: RawListSide(
+          field: this.context,
+          asked: OptionsViewOpenDirection.down,
+          opensUp: _above,
+          onFlip: (above) {
+            if (mounted && above != _above) setState(() => _above = above);
+          },
+          child: options.length == 1 && identical(options.single, _searching)
+              ? RawSearchScope(
+                  run: _run,
+                  child: ListenableBuilder(
+                    listenable: _run,
+                    builder: (context, _) {
+                      final view = _searchView(context, onSelected);
+                      return identical(view, _nothing)
+                          ? view
+                          : _keys.surface(view);
+                    },
+                  ),
+                )
+              : _keys.surface(_list(options.cast<T>().toList(), onSelected)),
+        ),
       ),
     );
     return field;

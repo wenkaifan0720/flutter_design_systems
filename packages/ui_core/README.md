@@ -67,6 +67,7 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Behaviour | Class | Flutter's nearest |
 |---|---|---|
 | Anchored overlay (popover, menu surface) | `RawPopover` | `RawMenuAnchor` |
+| A list or a route opened from inside a popover, which leaves it open | `RawPopoverTapRegion`, `RawPopover.stayOpenWhile` | `TapRegion` |
 | Calendar | `RawCalendarDatePicker`, `RawCalendarController` | `CalendarDatePicker` |
 | Carousel | `RawCarousel`, `RawCarouselController` | `CarouselView`, `CarouselController` |
 | Chat message (runs of one sender, its status in words, a retry) | `RawChatMessage` | (none) |

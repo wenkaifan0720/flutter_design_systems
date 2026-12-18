@@ -245,6 +245,7 @@ const List<Type> rawTypes = [
   RawPopoverPositionContext,
   RawPopoverPositionDelegate,
   RawPopoverSide,
+  RawPopoverTapRegion,
   RawPopoverTrigger,
   RawPressableHeading,
   RawProgress,

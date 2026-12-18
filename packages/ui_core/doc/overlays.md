@@ -20,6 +20,14 @@ long press) and `placement` where it stands. `RawPopoverPadding` keeps every pop
 bar. A popover takes focus when it opens (`focusOnOpen`), Escape and a tap outside close it, and focus goes back to
 the anchor.
 
+A list opened from inside a popover, such as a select in a filter popover, leaves the popover open, and a pick in it
+is not a tap outside. A `RawPopover` opened from inside another, `RawSelect`, `RawCombobox`, `RawTagInput` and a
+`RawTextField`'s selection menu do this already. A list your design shows in an overlay of its own (an
+`OverlayPortal`'s child, drawn outside the surface) goes in a `RawPopoverTapRegion`. A route pushed from the surface
+(a select's sheet, a picker) covers the popover rather than closing it when it is pushed through
+`RawPopover.stayOpenWhile` (`await RawPopover.stayOpenWhile(context, Navigator.of(context).push(route))`), and the
+popover is there again, focus and all, when the route goes.
+
 ## Routes
 
 | What it is | Class | Flutter's nearest |

@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'anchored_overlay.dart' show RawPopoverTapRegion;
 import 'form_field.dart';
 import 'internal/text_field_scope.dart';
 import 'localizations.dart';
@@ -709,7 +710,9 @@ class RawTextField extends StatefulWidget {
   /// for the platform.
   final TextSelectionControls? selectionControls;
 
-  /// Called for each tap that is not part of a double tap.
+  /// Called for each tap that is not part of a double tap. On a [readOnly]
+  /// field that is enabled, a screen reader's tap on it calls it too, the
+  /// field taking the focus first, as a tap does.
   final GestureTapCallback? onTap;
 
   /// Whether [onTap] is called for every tap, the ones of a double or triple
@@ -1496,6 +1499,13 @@ class _RawTextFieldState extends State<RawTextField>
     _editableText?.requestKeyboard();
   }
 
+  void _readOnlyTap() {
+    if (_effectiveFocusNode.canRequestFocus && !_effectiveFocusNode.hasFocus) {
+      _effectiveFocusNode.requestFocus();
+    }
+    widget.onTap?.call();
+  }
+
   bool _shouldShowSelectionHandles(SelectionChangedCause? cause) {
     // When the text field is activated by something that doesn't trigger the
     // selection toolbar, we shouldn't show the handles either.
@@ -1627,6 +1637,19 @@ class _RawTextFieldState extends State<RawTextField>
     final remaining = (max - _currentLength).clamp(0, max);
     return RawWidgetsLocalizations.of(context)
         .remainingTextFieldCharacterCount(remaining);
+  }
+
+  // The selection menu, drawn in the root overlay outside a popover the
+  // field is in, in that popover's tap region group: a press on it (Copy,
+  // Paste) leaves the popover open.
+  EditableTextContextMenuBuilder? get _contextMenuBuilder {
+    final builder = widget.contextMenuBuilder;
+    if (builder == null) return null;
+    return (context, editableTextState) {
+      final menu = builder(context, editableTextState);
+      final group = RawPopoverTapRegion.groupIdOf(this.context);
+      return group == null ? menu : TapRegion(groupId: group, child: menu);
+    };
   }
 
   @override
@@ -1812,7 +1835,7 @@ class _RawTextFieldState extends State<RawTextField>
             enableIMEPersonalizedLearning: widget.enableIMEPersonalizedLearning,
             enableInlinePrediction: widget.enableInlinePrediction,
             contentInsertionConfiguration: widget.contentInsertionConfiguration,
-            contextMenuBuilder: widget.contextMenuBuilder,
+            contextMenuBuilder: _contextMenuBuilder,
             spellCheckConfiguration: spellCheckConfiguration,
             magnifierConfiguration:
                 widget.magnifierConfiguration ??
@@ -1852,8 +1875,11 @@ class _RawTextFieldState extends State<RawTextField>
         validationResult: _hasError
             ? SemanticsValidationResult.invalid
             : SemanticsValidationResult.none,
+        // A read-only field that reports its taps (a select's value, a
+        // date's, which opens a list) takes a screen reader's tap as one on
+        // it: it takes the focus and reports the tap.
         onTap: widget.readOnly
-            ? null
+            ? (widget.onTap == null || !_isEnabled ? null : _readOnlyTap)
             : () {
                 if (!_effectiveController.selection.isValid) {
                   _effectiveController.selection = TextSelection.collapsed(

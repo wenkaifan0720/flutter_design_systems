@@ -1,3 +1,27 @@
+## 3.8.0
+
+### Added
+
+- `RawPopover.stayOpenWhile(context, future)`: a route a widget in a popover pushes and waits on (a select's list or
+  sheet, a picker) covers the popover rather than closing it, and the popover is there again, focus and all, as the
+  route goes. A popover opened from inside another keeps that one open with it. Until the future completes, only the
+  surface's own close (`RawPopoverInfo.close`) closes the popover.
+- `RawPopoverTapRegion`: puts an overlay a widget in a popover shows outside the surface (an `OverlayPortal`'s child)
+  in the popover's tap region group, so a pick in it doesn't close the popover. `RawPopoverTapRegion.groupIdOf` gives
+  the group, for an overlay built where the popover can't be found.
+
+### Fixed
+
+- A pick in the list of a `RawCombobox` or a `RawTagInput` in a `RawPopover` (a filter popover's multi-select or
+  tags) closed the popover. Their lists are in the popover's group now.
+- In a `RawPopover`, a `RawTextField`'s selection menu (Cut, Copy, Paste) closed the popover when pressed.
+- A `RawSelect` whose list is a route (`RawSelectPresentation.route`, a phone's sheet) in a `RawPopover`: a press on
+  its field was taken for a press outside the popover, and its route closed the popover, the select with it. The
+  popover stays open under the route now, and the choice holds.
+- A read-only `RawTextField` with `onTap` (a select's or a date's value) takes a screen reader's tap: the field takes
+  the focus and `onTap` runs, as for a tap on it. It had only the focus action, so a reader opened it by tapping at
+  its place.
+
 ## 3.7.0
 
 ### Added

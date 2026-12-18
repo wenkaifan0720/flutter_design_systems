@@ -16,6 +16,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'anchored_overlay.dart' show RawPopoverTapRegion;
 import 'internal/focus_visible.dart';
 import 'internal/list_side.dart';
 import 'internal/option_list.dart';
@@ -642,11 +643,14 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
     );
   }
 
-  // The list, on the side it asks for unless that side can't hold it.
+  // The list, on the side it asks for unless that side can't hold it. A pick
+  // in it is a press in a popover the field is in, which stays open.
   Widget _onItsSide(Widget list) {
     final asked = widget.optionsViewOpenDirection;
-    if (asked == OptionsViewOpenDirection.mostSpace) return list;
-    return RawListSide(
+    if (asked == OptionsViewOpenDirection.mostSpace) {
+      return RawPopoverTapRegion(child: list);
+    }
+    final side = RawListSide(
       field: context,
       asked: asked,
       opensUp:
@@ -659,6 +663,7 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
       },
       child: list,
     );
+    return RawPopoverTapRegion(child: side);
   }
 
   // A search's states, as the list shows them.

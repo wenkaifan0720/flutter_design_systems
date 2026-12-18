@@ -702,7 +702,9 @@ class _RawSelectState<T extends Object> extends State<RawSelect<T>> {
       ),
     );
     setState(() => _route = route);
-    await navigator.push(route);
+    // In a popover (a filter popover's select), the popover stays open under
+    // the route.
+    await RawPopover.stayOpenWhile(context, navigator.push(route));
     if (!mounted) return;
     // The navigator gives the focus back to the field, which had it as the
     // route went up.
@@ -748,14 +750,15 @@ class _RawSelectState<T extends Object> extends State<RawSelect<T>> {
     };
   }
 
-  // [field], noting a pointer pressed on it or resting on it.
+  // [field], noting a pointer pressed on it or resting on it. The region is
+  // opaque: one that isn't tells what holds the field that a press on it
+  // missed, and a popover's surface took it for a press outside.
   Widget _watchPointer(Widget field) => Listener(
     behavior: HitTestBehavior.translucent,
     onPointerDown: (_) => _fieldPressed = true,
     onPointerUp: (_) => _fieldReleased(),
     onPointerCancel: (_) => _fieldReleased(),
     child: MouseRegion(
-      opaque: false,
       onEnter: (_) => _fieldHovered = true,
       onExit: (_) => _fieldHovered = false,
       child: field,

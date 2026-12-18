@@ -776,6 +776,35 @@ class RawPopover extends StatefulWidget {
   /// c.surfaceSize.width : c.anchorRect.left, c.anchorRect.bottom + 12)`.
   final RawPopoverPositionDelegate? positionDelegate;
 
+  /// Keeps the popovers round [context] open while [future] runs: a route
+  /// that a widget in a popover's surface pushes and waits on (a select's
+  /// list or sheet, a picker) covers the popover rather than closing it, as
+  /// a route pushed over its anchor would, and the popover is there again,
+  /// focus and all, as the route goes. A popover opened from inside another
+  /// keeps that one open with it. Returns [future].
+  ///
+  /// Until [future] completes, a press in the route or on its barrier is the
+  /// route's, not a press outside the popover, and nothing closes the
+  /// popover but its surface's own close ([RawPopoverInfo.close],
+  /// [RawPopoverInfo.closeFor]).
+  ///
+  /// Pass it the push from a context in the surface:
+  /// `await RawPopover.stayOpenWhile(context, Navigator.of(context).push(route))`.
+  /// Outside a popover's surface it does nothing. An overlay shown from the
+  /// surface (an [OverlayPortal]'s child) goes in a [RawPopoverTapRegion]
+  /// instead.
+  static Future<T> stayOpenWhile<T>(BuildContext context, Future<T> future) {
+    for (
+      var surface = context.getInheritedWidgetOfExactType<_InSurface>();
+      surface != null && surface.owner.mounted;
+      surface = surface.owner.context
+          .getInheritedWidgetOfExactType<_InSurface>()
+    ) {
+      surface.owner._holdUntil(future);
+    }
+    return future;
+  }
+
   @override
   State<RawPopover> createState() => _RawAnchoredOverlayState();
 
@@ -898,6 +927,40 @@ class RawPopover extends StatefulWidget {
   }
 }
 
+/// A [TapRegion] in the group of the popover round it: a press on [child] is
+/// a press in that popover, which stays open.
+///
+/// A list, a menu or a picker that a widget in a popover's surface shows in
+/// an overlay of its own (an [OverlayPortal]'s child, drawn outside the
+/// surface) goes in one, so that a pick in it does not close the popover.
+/// `RawCombobox` and `RawTagInput` put their lists in one, and
+/// `RawTextField` its selection menu. A [RawPopover]
+/// opened from inside another needs none: it is in that one's group
+/// already. A route pushed from the surface keeps the popover open by
+/// [RawPopover.stayOpenWhile].
+///
+/// Outside a popover's surface it is [child] alone.
+class RawPopoverTapRegion extends StatelessWidget {
+  /// Puts [child] in the group of the popover round it.
+  const RawPopoverTapRegion({super.key, required this.child});
+
+  /// What a press in is a press in the popover.
+  final Widget child;
+
+  /// The tap region group of the popover round [context], for an overlay
+  /// built outside it (an [OverlayEntry]'s child, a field's selection menu)
+  /// to put in a [TapRegion] of its own: null outside a popover's surface.
+  static Object? groupIdOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_InSurface>()?.groupId;
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = context.dependOnInheritedWidgetOfExactType<_InSurface>();
+    if (surface == null) return child;
+    return TapRegion(groupId: surface.groupId, child: child);
+  }
+}
+
 class _RawAnchoredOverlayState extends State<RawPopover>
     with SingleTickerProviderStateMixin {
   MenuController? _own;
@@ -964,6 +1027,27 @@ class _RawAnchoredOverlayState extends State<RawPopover>
 
   // Whether the anchor stands in another surface (a submenu's row).
   bool _inSurface = false;
+
+  // What a widget in the surface waits on that it stays open while
+  // (RawPopover.stayOpenWhile): a route over it.
+  final Set<Object> _holds = {};
+  // Closing by its own close (its surface's, a press outside it, a key),
+  // not by one asked of it from outside.
+  bool _closingItself = false;
+
+  // Whether a widget in the surface waits on a route over it.
+  bool get _heldUnder => _holds.isNotEmpty;
+
+  void _holdUntil(Future<Object?> future) {
+    final hold = Object();
+    _holds.add(hold);
+    future.whenComplete(() {
+      if (!_holds.remove(hold) || !mounted || _heldUnder) return;
+      // Done, with another route over the anchor's: closed, as under any.
+      if (!_routeCurrent || _focusLeftRoute) _closeCovered();
+    }).ignore();
+  }
+
   // The overlay portal round the anchor hangs the surface's semantics from
   // its own node, round the anchor (its Semantics.traversalParentIdentifier,
   // read as the anchor builds): hidden with the page, that node would take
@@ -1145,7 +1229,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     if (!_controller.isOpen) return;
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
-        if (!mounted || !_controller.isOpen) return;
+        if (!mounted || !_controller.isOpen || _heldUnder) return;
         if (_routeCurrent && !_focusLeftRoute) return;
         _covered = true;
         _controller.close();
@@ -1277,6 +1361,10 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     // A menu that opens asks all its group's menus to close, itself among
     // them, before it shows: that request is not a close.
     if (!_controller.isOpen || _closing) return;
+    // Under a route a widget in it pushed, only its own close closes it: a
+    // press in that route reaches the menus round it as a press outside
+    // theirs, and they ask theirs to close.
+    if (_heldUnder && !_closingItself) return;
     setState(() => _closing = true);
     if (_open) {
       setState(() => _open = false);
@@ -1298,6 +1386,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
 
   void _onClose() {
     _closing = false;
+    _holds.clear();
     _watchFocus(false);
     _holdBack(false);
     _presence.value = 0;
@@ -1432,7 +1521,12 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   void _closeFor(RawOpenChangeReason reason) {
     final open = _controller.isOpen && !_closing;
     if (open && !_allows(false, reason)) return;
-    _controller.close();
+    _closingItself = true;
+    try {
+      _controller.close();
+    } finally {
+      _closingItself = false;
+    }
   }
 
   // The overlay's own view, which the surface keeps clear of: the anchor's
@@ -1550,7 +1644,11 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       role: widget.role,
       child: widget.overlayBuilder(context, info),
     );
-    surface = _InSurface(child: surface);
+    surface = _InSurface(
+      owner: this,
+      groupId: raw.tapRegionGroupId,
+      child: surface,
+    );
     surface = RawSurfaceFocus(
       focusSurface: _focusSurface,
       byPointer: _byPointer,
@@ -1637,7 +1735,10 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     surface = TapRegion(
       groupId: raw.tapRegionGroupId,
       consumeOutsideTaps: widget.consumeOutsideTaps,
-      onTapOutside: (_) => _closeFor(RawOpenChangeReason.outsidePress),
+      // Under a route a widget in it pushed, a press is the route's.
+      onTapOutside: (_) {
+        if (!_heldUnder) _closeFor(RawOpenChangeReason.outsidePress);
+      },
       child: surface,
     );
     final layout = RawOverlayLayout(
@@ -1817,10 +1918,21 @@ class _RenderPageBlock extends RenderBlockSemantics {
   }
 }
 
-// Marks a surface's subtree: a popover opened from inside it is a submenu.
+// Marks a surface's subtree: a popover opened from inside it is a submenu,
+// an overlay shown from it joins its tap region group (RawPopoverTapRegion),
+// and a route pushed from it can keep it open (RawPopover.stayOpenWhile).
 class _InSurface extends InheritedWidget {
-  const _InSurface({required super.child});
+  const _InSurface({
+    required this.owner,
+    required this.groupId,
+    required super.child,
+  });
+
+  final _RawAnchoredOverlayState owner;
+
+  // The tap region group of the surface's menus (RawMenuOverlayInfo's).
+  final Object groupId;
 
   @override
-  bool updateShouldNotify(_InSurface oldWidget) => false;
+  bool updateShouldNotify(_InSurface oldWidget) => groupId != oldWidget.groupId;
 }

@@ -568,6 +568,12 @@ of one kind"):
   `RawContextMenu`, a `RawMenuBar`, or the design's menu button on
   `RawPopover` with `role: SemanticsRole.menu`. The item builder reads
   `entry.isDestructiveAction` and paints Delete in the destructive tone.
+- **A list opened from inside a popover** (a filter popover's select)
+  leaves the popover open (ui_core 3.8). A `RawPopover` in a popover
+  needs nothing. A list the design shows in an overlay of its own (an
+  `OverlayPortal`) goes in a `RawPopoverTapRegion`; a list or sheet
+  pushed as a route goes through
+  `RawPopover.stayOpenWhile(context, navigator.push(route))`.
 
 A list opens below its field while below holds it, or 200 px of a longer
 list, and takes the other side only when below can't and above has more
