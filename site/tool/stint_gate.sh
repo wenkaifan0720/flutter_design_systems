@@ -3,6 +3,8 @@
 #
 #   bash site/tool/stint_gate.sh [edition_dir ...]
 #
+# The site examples' generated libraries (examples/lib/generated/, which git ignores) are written first, as build.sh
+# writes them, so the checks run on a fresh checkout too.
 # 1. Strict analysis of the Stint editions and the site examples.
 # 2. Every Stint test suite: stint_core and each edition, which runs the shared Today check in English and Arabic,
 #    then every edition's places in Japanese and German at phone and desktop width, and every edition in each
@@ -14,6 +16,9 @@ set -euo pipefail
 site=$(cd "$(dirname "$0")/.." && pwd)
 cd "$site"
 flutter pub get
+docs=$(mktemp -d)
+trap 'rm -rf "${docs:?}"' EXIT
+dart tool/generate.dart "$docs"
 
 echo '== Strict analysis'
 flutter analyze --fatal-infos --no-pub study examples

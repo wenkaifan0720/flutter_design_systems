@@ -8,7 +8,7 @@ Each directory is a member of the site's Flutter workspace. Run `flutter pub get
 
 ## Checks
 
-Run `bash site/tool/stint_gate.sh` before building or reviewing Stint. It runs strict analysis and every Stint test suite, including the shared Today check and the shared check of the parts an edition uses.
+Run `bash site/tool/stint_gate.sh` before building or reviewing Stint. It runs strict analysis and every Stint test suite, including the shared Today check and the shared check of the parts an edition uses. CI runs it whenever `site/` changes.
 
 ## Click-through check
 

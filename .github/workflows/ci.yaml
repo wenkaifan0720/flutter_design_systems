@@ -6,8 +6,8 @@ name: ci
 # (tool/skill_evals/samples, job ui_core_design_system) run whenever ui_core or ui_core_test does, and when the skill or
 # its samples change; the layout review runs whenever any package changes. Every week, and whenever ui_core changes,
 # the Raw-name canary runs on Flutter's beta and master. When site/ changes (and by hand, and every week) the
-# documentation site is built, every component example is checked against its preview frame, and no page or
-# preview may log an error.
+# documentation site is built, every component example is checked against its preview frame, no page or preview may
+# log an error, and Stint passes its checks in every look.
 on:
   push:
     branches: [main]
@@ -273,6 +273,26 @@ jobs:
         run: |
           node site/tool/page_focus_test.mjs
           node site/tool/preview_errors_test.mjs
+
+  stint:
+    # Stint, the team planner the site builds in every look (site/study): strict analysis, every edition's tests and the
+    # site examples' Stint tests (site/tool/stint_gate.sh). It runs on the released packages, as the site is deployed,
+    # so it runs with the previews: when site/ or this workflow changes, by hand, and weekly, which also catches a
+    # release that breaks an edition.
+    name: Stint passes its checks in every look
+    needs: changes
+    if: needs.changes.outputs.site == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.0
+          channel: stable
+          cache: true
+      - name: Stint's checks
+        run: bash site/tool/stint_gate.sh
 
   words:
     # Names from the repository's private working history stay out of what the core packages publish and the root
