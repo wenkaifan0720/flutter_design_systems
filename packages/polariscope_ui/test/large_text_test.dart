@@ -43,7 +43,22 @@ void main() {
     await pump(1);
     expect(icon(PolariscopeIcons.play), 20);
     expect(icon(PolariscopeIcons.edit), 20);
-    expect(tester.getSize(find.byType(PolariscopeChip)).height, 32);
+    // The chip as drawn: its target round it is the reach a finger needs.
+    expect(
+      tester
+          .getSize(
+            find
+                .descendant(
+                  of: find.byType(PolariscopeChip),
+                  matching: find.byWidgetPredicate(
+                    (w) => w.runtimeType.toString() == 'Moulding',
+                  ),
+                )
+                .first,
+          )
+          .height,
+      32,
+    );
 
     await pump(2);
     expect(icon(PolariscopeIcons.play), 40);

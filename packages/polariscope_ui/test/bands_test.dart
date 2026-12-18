@@ -233,7 +233,7 @@ void main() {
         Center(
           child: SizedBox(
             width: 480,
-            child: PolariscopeSegmented<int>(
+            child: PolariscopeSegmentedButton<int>(
               options: const [
                 PolariscopeToggleOption(value: 1, label: 'Day'),
                 PolariscopeToggleOption(value: 2, label: 'Week'),

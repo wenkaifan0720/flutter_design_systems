@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -22,53 +24,73 @@ const double kFieldNotchRoom = 14;
 /// stress, outside the window's box.
 const double kFieldWindowRim = 12;
 
-/// A field's frame: its label above, the window, and its message below.
+/// A control's frame: its [labelText] above it, and a [helperText] or an
+/// [errorText] below it, the error behind the error glyph in the danger
+/// colour. The label names the control to a screen reader, the help or
+/// error is read as its hint (invalid while in error), and a tap on the
+/// label focuses it. [required] adds a star.
 ///
-/// The frame is ui_core's [RawInputDecorator]: the control in the window is
-/// named by [label] and carries [errorText] or [helperText] as its hint
-/// (invalid while in error), as a screen reader and the web read it; the
-/// frame draws the words.
-class FieldFrame extends StatelessWidget {
-  /// A frame of [window] under [label], over [errorText] or [helperText].
-  const FieldFrame({
+/// Polariscope's fields draw their own frame; this is for a control of an
+/// app's own, or one with no label of its own (a slider, a segmented
+/// button).
+///
+/// ```dart
+/// PolariscopeField(labelText: 'Volume', child: PolariscopeSlider(value: volume, onChanged: setVolume))
+/// ```
+///
+/// {@category Inputs}
+class PolariscopeField extends StatelessWidget {
+  /// [child] with its label, help and error.
+  const PolariscopeField({
     super.key,
-    required this.label,
-    required this.window,
-    required this.helperText,
-    required this.errorText,
-    required this.enabled,
+    required this.child,
+    this.labelText,
+    this.helperText,
+    this.errorText,
+    this.required = false,
+    this.enabled = true,
     this.focusNode,
+    this.mergeSemantics,
   });
 
-  /// The words above the window.
-  final String? label;
+  /// The control.
+  final Widget child;
 
-  /// The window: a [FieldWindow] round the field's own content.
-  final Widget window;
+  /// What the control is: above it, and its name to a screen reader.
+  final String? labelText;
 
-  /// The message below, when there is no [errorText].
+  /// Help below it, when there is no [errorText].
   final String? helperText;
 
-  /// The error below, with its icon; the window cuts its notch for it.
+  /// What is wrong, below it, with the error glyph.
   final String? errorText;
 
-  /// Whether the field takes input; the label fades when not.
+  /// Whether an answer is required: marked with a star and said.
+  final bool required;
+
+  /// Whether the control takes input: its label fades when not.
   final bool enabled;
 
-  /// The control's focus: a tap on the label requests it.
+  /// The control's focus node, so a tap on the label focuses it.
   final FocusNode? focusNode;
+
+  /// Whether the control is one node that takes the label as its name
+  /// (see ui_core's `RawInputDecorator`).
+  final bool? mergeSemantics;
 
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     return RawInputDecorator(
-      labelText: label,
+      labelText: labelText,
       helperText: helperText,
       errorText: errorText,
+      required: required,
       enabled: enabled,
       focusNode: focusNode,
-      child: window,
+      mergeSemantics: mergeSemantics,
+      child: child,
       builder: (context, parts) {
         final error = parts.error;
         final message = error ?? parts.helper;
@@ -84,7 +106,15 @@ class FieldFrame extends StatelessWidget {
                     color: enabled ? c.inkSoft : c.inkFaint,
                     fontVariations: const [FontVariation.weight(560)],
                   ),
-                  child: name,
+                  child: parts.required
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(child: name),
+                            const ExcludeSemantics(child: Text(' *')),
+                          ],
+                        )
+                      : name,
                 ),
               ),
             parts.control,
@@ -121,6 +151,56 @@ class FieldFrame extends StatelessWidget {
       },
     );
   }
+}
+
+/// [PolariscopeField] under the name it had before 5.0.0, its parameters
+/// under their old names: [label] is `labelText`, [window] is `child`.
+///
+/// `dart fix --apply` moves a caller to [PolariscopeField].
+///
+/// {@category Inputs}
+@Deprecated(
+  'Use PolariscopeField. This was deprecated in polariscope_ui 5.0.0.',
+)
+class FieldFrame extends StatelessWidget {
+  /// A frame of [window] under [label], over [errorText] or [helperText].
+  const FieldFrame({
+    super.key,
+    required this.label,
+    required this.window,
+    required this.helperText,
+    required this.errorText,
+    required this.enabled,
+    this.focusNode,
+  });
+
+  /// The words above the control.
+  final String? label;
+
+  /// The control.
+  final Widget window;
+
+  /// Help below it, when there is no [errorText].
+  final String? helperText;
+
+  /// What is wrong, below it.
+  final String? errorText;
+
+  /// Whether the control takes input.
+  final bool enabled;
+
+  /// The control's focus node.
+  final FocusNode? focusNode;
+
+  @override
+  Widget build(BuildContext context) => PolariscopeField(
+    labelText: label,
+    helperText: helperText,
+    errorText: errorText,
+    enabled: enabled,
+    focusNode: focusNode,
+    child: window,
+  );
 }
 
 /// The pane a field's text shows through: clear plastic set into the page,
@@ -352,13 +432,31 @@ class PolariscopeTextField extends StatelessWidget {
     final style = theme.textTheme.body.copyWith(
       color: enabled ? c.ink : c.annealedInk,
     );
-    return FieldFrame(
-      label: label,
+    // A trailing key (drawn as tall as the words' line) takes a tap over a
+    // finger's or a pointer's reach, which reaches into the window's room
+    // above and below the line: the window stays as tall as a field's
+    // without a key.
+    final line =
+        MediaQuery.textScalerOf(context).scale(style.fontSize ?? 15) *
+        (style.height ?? 22 / 15);
+    final v = trailing == null || (maxLines ?? 2) > 1
+        ? 12.0
+        : math.max(
+            0.0,
+            12 -
+                math.max(
+                      0.0,
+                      RawTapTargets.of(context).sizeOn().height - line,
+                    ) /
+                    2,
+          );
+    return PolariscopeField(
+      labelText: label,
       helperText: helperText,
       errorText: errorText,
       enabled: enabled,
       focusNode: focusNode,
-      window: RawTextField(
+      child: RawTextField(
         controller: controller,
         focusNode: focusNode,
         hintText: hintText,
@@ -390,12 +488,7 @@ class PolariscopeTextField extends StatelessWidget {
           error: field.states.contains(WidgetState.error),
           minHeight: (maxLines ?? 2) > 1 ? 84 : 46,
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              kFieldNotchRoom,
-              12,
-              14,
-              12,
-            ),
+            padding: EdgeInsetsDirectional.fromSTEB(kFieldNotchRoom, v, 14, v),
             child: IconTheme.merge(
               data: IconThemeData(color: c.inkSoft, size: 20),
               child: Row(
@@ -507,13 +600,13 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;
-    return FieldFrame(
-      label: label,
+    return PolariscopeField(
+      labelText: label,
       helperText: helperText,
       errorText: errorText,
       enabled: enabled,
       focusNode: focusNode,
-      window: RawSelect<T>(
+      child: RawSelect<T>(
         options: [for (final i in items) i.value],
         value: value,
         onChanged: onChanged,

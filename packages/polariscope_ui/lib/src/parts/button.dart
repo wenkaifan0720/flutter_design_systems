@@ -109,13 +109,15 @@ class PolariscopeButton extends StatelessWidget {
     autofocus: autofocus,
     semanticLabel: semanticLabel,
     statesController: statesController,
-    builder: (context, states, _) => _ButtonBody(
-      kind: _kind,
-      states: states,
-      icon: icon,
-      destructive: isDestructiveAction,
-      small: small,
-      child: child,
+    builder: (context, states, _) => RawTapTargetPadding(
+      child: _ButtonBody(
+        kind: _kind,
+        states: states,
+        icon: icon,
+        destructive: isDestructiveAction,
+        small: small,
+        child: child,
+      ),
     ),
   );
 }
@@ -312,7 +314,7 @@ class PolariscopeIconButton extends StatelessWidget {
           child: glyph,
         ),
       );
-      return key;
+      return RawTapTargetPadding(child: key);
     },
   );
 }

@@ -260,7 +260,7 @@ class _PartsSheetState extends State<PartsSheet> {
             ),
           ]),
           _group(context, 'Navigation', [
-            PolariscopeSegmented<int>(
+            PolariscopeSegmentedButton<int>(
               expanded: true,
               semanticLabel: 'Repeat',
               options: const [

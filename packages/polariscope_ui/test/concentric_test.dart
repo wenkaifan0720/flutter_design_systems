@@ -76,7 +76,7 @@ Widget _kit(double width) => SizedBox(
           onDestinationSelected: (_) {},
         ),
         const SizedBox(height: 12),
-        PolariscopeSegmented<int>(
+        PolariscopeSegmentedButton<int>(
           options: const [
             PolariscopeToggleOption(value: 0, label: 'Daily'),
             PolariscopeToggleOption(value: 1, label: 'Weekdays'),

@@ -268,7 +268,7 @@ void main() {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  PolariscopeSegmented<int>(
+                  PolariscopeSegmentedButton<int>(
                     semanticLabel: 'Repeat',
                     options: const [
                       PolariscopeToggleOption(value: 0, label: 'Daily'),
@@ -583,7 +583,7 @@ void main() {
                 label: const Text('Reminders'),
               ),
               const PolariscopeTextField(label: 'Title', hintText: 'Task'),
-              PolariscopeSegmented<int>(
+              PolariscopeSegmentedButton<int>(
                 options: const [
                   PolariscopeToggleOption(value: 0, label: 'Daily'),
                   PolariscopeToggleOption(value: 1, label: 'Weekdays'),

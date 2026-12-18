@@ -12,6 +12,12 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
+// The pane a field's text shows through (the package keeps the class to
+// itself).
+final Finder _fieldWindow = find.byWidgetPredicate(
+  (w) => w.runtimeType.toString() == 'FieldWindow',
+);
+
 // What this file pins is the press, the hover and the marks on their own, as
 // they were tuned: the bands every piece holds at rest are off.
 final _day = PolariscopeThemeData.day(effects: _noBands);
@@ -166,7 +172,7 @@ void main() {
         final text = TextEditingController(text: 'Northwind studio');
         addTearDown(text.dispose);
         await _host(tester, brightness, build(text));
-        final rect = tester.getRect(find.byType(FieldWindow));
+        final rect = tester.getRect(_fieldWindow);
         final words = Rect.fromLTWH(rect.left + 12, rect.top + 8, 120, 30);
         final rest = await _grab(tester, words);
         final face = (await _grab(

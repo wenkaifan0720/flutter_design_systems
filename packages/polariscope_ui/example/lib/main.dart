@@ -99,7 +99,7 @@ class _GalleryState extends State<Gallery> {
             ],
           ),
         ),
-        PolariscopeSegmented<PolariscopeEffects>(
+        PolariscopeSegmentedButton<PolariscopeEffects>(
           semanticLabel: 'Effects',
           options: const [
             PolariscopeToggleOption(
@@ -122,7 +122,7 @@ class _GalleryState extends State<Gallery> {
           value: _effects,
           onChanged: (v) => setState(() => _effects = v),
         ),
-        PolariscopeSegmented<PolariscopeDye>(
+        PolariscopeSegmentedButton<PolariscopeDye>(
           semanticLabel: 'Accent',
           options: const [
             PolariscopeToggleOption(

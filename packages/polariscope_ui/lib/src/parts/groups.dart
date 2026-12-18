@@ -702,19 +702,21 @@ class PolariscopeLink extends StatelessWidget {
             : (hovered ? c.ink : c.inkSoft),
         decorationThickness: hovered ? 2 : 1.4,
       );
-      return Moulding(
-        kind: PolariscopeLink,
-        // No moulding stress and no edge: words on the page until touched.
-        // Off, it takes no load and shows nothing of the plastic.
-        mould: Mould(ground: groundOf(context), radius: 6, residual: 0),
-        pressed: pressedIn(states),
-        focused: focusedIn(states),
-        enabled: !off,
-        core: 9,
-        // Its plastic keeps clear of the words, whose halo stays inside it.
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-          child: relieved(child, style),
+      return RawTapTargetPadding(
+        child: Moulding(
+          kind: PolariscopeLink,
+          // No moulding stress and no edge: words on the page until touched.
+          // Off, it takes no load and shows nothing of the plastic.
+          mould: Mould(ground: groundOf(context), radius: 6, residual: 0),
+          pressed: pressedIn(states),
+          focused: focusedIn(states),
+          enabled: !off,
+          core: 9,
+          // Its plastic keeps clear of the words, whose halo stays inside it.
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+            child: relieved(child, style),
+          ),
         ),
       );
     },

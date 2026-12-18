@@ -124,7 +124,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       host(
-        PolariscopeSegmented<String>(
+        PolariscopeSegmentedButton<String>(
           value: 'none',
           options: const [
             PolariscopeToggleOption(value: 'a', label: 'Day'),
@@ -163,7 +163,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       host(
-        PolariscopeSegmented<String>(
+        PolariscopeSegmentedButton<String>(
           value: 'a',
           options: const [
             PolariscopeToggleOption(value: 'a', label: 'Day'),
@@ -191,7 +191,7 @@ void main() {
         .renderObject<RenderPolariscopeSurface>(
           find
               .descendant(
-                of: find.byType(PolariscopeSegmented<String>),
+                of: find.byType(PolariscopeSegmentedButton<String>),
                 matching: find.byType(PolariscopeSurface),
               )
               .first,

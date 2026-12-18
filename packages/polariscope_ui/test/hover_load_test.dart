@@ -74,7 +74,7 @@ void _expectResting(
 
 Widget _segmented() => SizedBox(
   width: 360,
-  child: PolariscopeSegmented<String>(
+  child: PolariscopeSegmentedButton<String>(
     expanded: true,
     options: const [
       PolariscopeToggleOption(value: 'a', label: 'Daily'),

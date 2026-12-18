@@ -542,7 +542,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         host(
-          PolariscopeSegmented<int>(
+          PolariscopeSegmentedButton<int>(
             options: const [
               PolariscopeToggleOption(value: 0, label: 'Day'),
               PolariscopeToggleOption(value: 1, label: 'Week'),

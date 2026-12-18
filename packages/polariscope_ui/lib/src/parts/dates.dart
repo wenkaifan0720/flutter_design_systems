@@ -666,13 +666,13 @@ class PolariscopeDatePicker extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final change = onChanged;
     final v = value;
-    return FieldFrame(
-      label: label,
+    return PolariscopeField(
+      labelText: label,
       helperText: helperText,
       errorText: errorText,
       enabled: change != null,
       focusNode: focusNode,
-      window: RawPopover(
+      child: RawPopover(
         semanticLabel: label,
         placement: _placement,
         anchorBuilder: (context, anchor) => _PickerField(
@@ -776,13 +776,13 @@ class PolariscopeDateRangePicker extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final change = onChanged;
     final v = value;
-    return FieldFrame(
-      label: label,
+    return PolariscopeField(
+      labelText: label,
       helperText: helperText,
       errorText: errorText,
       enabled: change != null,
       focusNode: focusNode,
-      window: RawPopover(
+      child: RawPopover(
         semanticLabel: label,
         placement: _placement,
         anchorBuilder: (context, anchor) => _PickerField(
@@ -853,12 +853,17 @@ Widget _segment(
   if (highlight != null && pane != null) {
     words = Relief(ground: Color.alphaBlend(highlight, pane), child: words);
   }
-  return DecoratedBox(
-    decoration: BoxDecoration(
-      color: highlight,
-      borderRadius: BorderRadius.circular(6),
+  // Each segment takes a tap over the reach a finger or a pointer needs
+  // round its figures; the window gives up its own room above and below
+  // for it (_segmentWindow).
+  return RawTapTargetPadding(
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: highlight,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: words,
     ),
-    child: words,
   );
 }
 
@@ -883,6 +888,10 @@ Widget _segmentWindow(
   Object? kind,
 }) {
   final c = PolariscopeTheme.of(context).colors;
+  // A segment's target (24 tall at rest) reaches into the window's room
+  // above and below it, so the window stays as tall as a text field's.
+  final reach = RawTapTargets.of(context).sizeOn().height;
+  final v = math.max(0.0, 12 - math.max(0.0, reach - 24) / 2);
   return FieldWindow(
     kind: kind,
     focused: focusedIn(states),
@@ -892,9 +901,9 @@ Widget _segmentWindow(
     child: Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         error ? kFieldNotchRoom : 12,
+        v,
         12,
-        12,
-        12,
+        v,
       ),
       child: Row(
         children: [
@@ -964,12 +973,12 @@ class PolariscopeTimeField extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onChanged != null;
     final error = errorText != null;
-    return FieldFrame(
-      label: label,
+    return PolariscopeField(
+      labelText: label,
       helperText: helperText,
       errorText: errorText,
       enabled: enabled,
-      window: RawTimeField(
+      child: RawTimeField(
         value: value,
         onChanged: onChanged,
         showSeconds: showSeconds,
@@ -1040,12 +1049,12 @@ class PolariscopeDateField extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onChanged != null;
     final error = errorText != null;
-    return FieldFrame(
-      label: label,
+    return PolariscopeField(
+      labelText: label,
       helperText: helperText,
       errorText: errorText,
       enabled: enabled,
-      window: RawDateField(
+      child: RawDateField(
         value: value,
         onChanged: onChanged,
         firstDate: firstDate,
@@ -1139,13 +1148,13 @@ class PolariscopeDateTimePicker extends StatelessWidget {
       RawTimeOfDay.fromDateTime(t),
       alwaysUse24HourFormat: h24,
     );
-    return FieldFrame(
-      label: label,
+    return PolariscopeField(
+      labelText: label,
       helperText: helperText,
       errorText: errorText,
       enabled: change != null,
       focusNode: focusNode,
-      window: RawPopover(
+      child: RawPopover(
         semanticLabel: label,
         placement: _placement,
         anchorBuilder: (context, anchor) => _PickerField(

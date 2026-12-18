@@ -106,13 +106,13 @@ class PolariscopeNumberField extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onChanged != null;
     final error = errorText != null;
-    return FieldFrame(
-      label: label,
+    return PolariscopeField(
+      labelText: label,
       helperText: helperText,
       errorText: errorText,
       enabled: enabled,
       focusNode: focusNode,
-      window: RawNumberField(
+      child: RawNumberField(
         value: value,
         onChanged: onChanged,
         min: min,
@@ -244,13 +244,13 @@ class PolariscopeOtpField extends StatelessWidget {
       color: enabled ? c.ink : c.annealedInk,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    return FieldFrame(
-      label: label,
+    return PolariscopeField(
+      labelText: label,
       helperText: helperText,
       errorText: errorText,
       enabled: enabled,
       focusNode: focusNode,
-      window: LayoutBuilder(
+      child: LayoutBuilder(
         builder: (context, box) {
           // The cells narrow, never past a glyph's room, to fit the width.
           final room =
@@ -259,7 +259,10 @@ class PolariscopeOtpField extends StatelessWidget {
             scaler.scale(20) * 0.8,
             math.min(cellWide, room / length),
           );
-          return Align(
+          // The cells start under the label; a tap on the rest of the row
+          // reaches them, as a screen reader outlines the whole row.
+          return RawTapTargetPadding(
+            minSize: Size(box.maxWidth, 0),
             alignment: AlignmentDirectional.centerStart,
             child: FocusWithin(
               typing: true,
@@ -422,13 +425,13 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final error = errorText != null;
-    return FieldFrame(
-      label: label,
+    return PolariscopeField(
+      labelText: label,
       helperText: helperText,
       errorText: errorText,
       enabled: enabled,
       focusNode: focusNode,
-      window: IgnorePointer(
+      child: IgnorePointer(
         ignoring: !enabled,
         child: RawTagInput<T>(
           values: values,
@@ -441,12 +444,15 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
           controller: controller,
           focusNode: focusNode,
           semanticLabel: label,
-          fieldBuilder: (context, field) => PaneText(
-            controller: field.controller,
-            focusNode: field.focusNode,
-            hintText: values.isEmpty ? hintText : null,
-            enabled: enabled,
-            onSubmitted: (_) => field.submit(),
+          fieldBuilder: (context, field) => RawTapTargetPadding(
+            alignment: AlignmentDirectional.centerStart,
+            child: PaneText(
+              controller: field.controller,
+              focusNode: field.focusNode,
+              hintText: values.isEmpty ? hintText : null,
+              enabled: enabled,
+              onSubmitted: (_) => field.submit(),
+            ),
           ),
           tagBuilder: (context, value, tag) => _Tag(
             label: displayStringForOption(value),
@@ -636,12 +642,12 @@ class PolariscopeFileUpload extends StatelessWidget {
     final enabled = onPressed != null;
     final error = errorText != null;
     final remove = RawWidgetsLocalizations.of(context).deleteButtonTooltip;
-    return FieldFrame(
-      label: label,
+    return PolariscopeField(
+      labelText: label,
       helperText: helperText,
       errorText: errorText,
       enabled: enabled,
-      window: Semantics(
+      child: Semantics(
         container: true,
         label: label,
         child: FieldWindow(
@@ -706,12 +712,15 @@ class PolariscopeFileUpload extends StatelessWidget {
                           RawButton(
                             onPressed: () => onRemoved!(i),
                             semanticLabel: '$remove ${files[i]}',
-                            builder: (context, states, _) => FieldKey(
-                              icon: const PolariscopeIcon(
-                                PolariscopeIcons.close,
-                              ),
-                              states: states,
-                            ),
+                            builder: (context, states, _) =>
+                                RawTapTargetPadding(
+                                  child: FieldKey(
+                                    icon: const PolariscopeIcon(
+                                      PolariscopeIcons.close,
+                                    ),
+                                    states: states,
+                                  ),
+                                ),
                           ),
                       ],
                     ),

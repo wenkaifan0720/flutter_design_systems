@@ -626,8 +626,13 @@ class _PageDotsState extends State<PolariscopePageDots>
         words.carouselSlideLabel(i, widget.pageCount);
     final tap = widget.onPageChanged;
     // Each dot sits in a cell as wide as the gap round it, so a finger
-    // finds it.
-    double cellOf(int i) => (i == widget.page ? _long : _dot) + _gap;
+    // finds it; where the dots take a tap, a cell is at least the reach a
+    // finger or a pointer needs, as tall above and below the strip as it
+    // must be. The strip stays as drawn, the dots spaced to their cells.
+    final reach = tap == null ? Size.zero : RawTapTargets.of(context).sizeOn();
+    final h = math.max(_h, reach.height);
+    double cellOf(int i) =>
+        math.max((i == widget.page ? _long : _dot) + _gap, reach.width);
     var x = 6.0;
     final cells = <Rect>[];
     for (var i = 0; i < widget.pageCount; i++) {
@@ -641,11 +646,14 @@ class _PageDotsState extends State<PolariscopePageDots>
         ? Rect.fromLTRB(width - r.right, r.top, width - r.left, r.bottom)
         : r;
     final focused = focusedKey;
+    final top = (h - _h) / 2;
     return Semantics(
       container: true,
       child: SizedBox(
         width: width,
-        height: _h,
+        height: h,
+        // The plastic keeps to the strip; the pointer is heard over the
+        // cells' whole height.
         child: Moulding(
           kind: PolariscopePageDots,
           mould: Mould(
@@ -653,14 +661,22 @@ class _PageDotsState extends State<PolariscopePageDots>
             radius: _h / 2,
             residual: 0.5,
           ),
+          insets: EdgeInsets.symmetric(vertical: top),
           pressed: pressedKey != null,
           focused: focused != null,
-          focusBox: focused == null ? null : place(cells[focused]).deflate(2),
+          focusBox: focused == null
+              ? null
+              : place(cells[focused]).shift(Offset(0, top)).deflate(2),
           child: Stack(
             children: [
               for (var i = 0; i < widget.pageCount; i++)
                 Positioned.fromRect(
-                  rect: place(cells[i]),
+                  rect: Rect.fromLTWH(
+                    place(cells[i]).left,
+                    0,
+                    cells[i].width,
+                    h,
+                  ),
                   child: tap == null
                       ? Semantics(
                           label: label(i),
@@ -798,44 +814,55 @@ class PolariscopeCarousel extends StatelessWidget {
       // The frame's window cuts the slides, with its own round corners.
       clipBehavior: Clip.none,
       layoutBuilder: (context, viewport, controls) => LayoutBuilder(
-        builder: (context, box) => Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              height:
-                  height ??
-                  (box.hasBoundedHeight
-                      ? math.max(0, box.maxHeight - (showControls ? 48 : 0))
-                      : 240),
-              child: _frame(context, viewport, focused: controls.focused),
-            ),
-            if (showControls) ...[
-              const Gap(12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  PolariscopeIconButtonSmall(
-                    onPressed: controls.previous,
-                    semanticLabel: words.previousPageTooltip,
-                    icon: PolariscopeIcons.chevronStart,
-                  ),
-                  const Gap(12),
-                  PolariscopePageDots(
-                    pageCount: controls.count,
-                    page: controls.page,
-                    onPageChanged: controls.goToPage,
-                  ),
-                  const Gap(12),
-                  PolariscopeIconButtonSmall(
-                    onPressed: controls.next,
-                    semanticLabel: words.nextPageTooltip,
-                    icon: PolariscopeIcons.chevronEnd,
-                  ),
-                ],
+        builder: (context, box) {
+          // The keys and dots below, as tall as their targets.
+          final controlsTall = math.max(
+            36.0,
+            RawTapTargets.of(context).sizeOn().height,
+          );
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                height:
+                    height ??
+                    (box.hasBoundedHeight
+                        ? math.max(
+                            0,
+                            box.maxHeight -
+                                (showControls ? 12 + controlsTall : 0),
+                          )
+                        : 240),
+                child: _frame(context, viewport, focused: controls.focused),
               ),
+              if (showControls) ...[
+                const Gap(12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    PolariscopeIconButtonSmall(
+                      onPressed: controls.previous,
+                      semanticLabel: words.previousPageTooltip,
+                      icon: PolariscopeIcons.chevronStart,
+                    ),
+                    const Gap(12),
+                    PolariscopePageDots(
+                      pageCount: controls.count,
+                      page: controls.page,
+                      onPageChanged: controls.goToPage,
+                    ),
+                    const Gap(12),
+                    PolariscopeIconButtonSmall(
+                      onPressed: controls.next,
+                      semanticLabel: words.nextPageTooltip,
+                      icon: PolariscopeIcons.chevronEnd,
+                    ),
+                  ],
+                ),
+              ],
             ],
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -890,20 +917,22 @@ class PolariscopeIconButtonSmall extends StatelessWidget {
     builder: (context, states, _) {
       final c = PolariscopeTheme.of(context).colors;
       final off = disabledIn(states);
-      return SizedBox.square(
-        dimension: 36,
-        child: Moulding(
-          mould: Mould(ground: groundOf(context), radius: 18, residual: 0.5),
-          pressed: pressedIn(states),
-          focused: focusedIn(states),
-          enabled: !off,
-          core: 8,
-          child: Center(
-            child: PolariscopeIcon(
-              icon,
-              size: 18,
-              color: off ? c.inkFaint : c.ink,
-              applyTextScaling: false,
+      return RawTapTargetPadding(
+        child: SizedBox.square(
+          dimension: 36,
+          child: Moulding(
+            mould: Mould(ground: groundOf(context), radius: 18, residual: 0.5),
+            pressed: pressedIn(states),
+            focused: focusedIn(states),
+            enabled: !off,
+            core: 8,
+            child: Center(
+              child: PolariscopeIcon(
+                icon,
+                size: 18,
+                color: off ? c.inkFaint : c.ink,
+                applyTextScaling: false,
+              ),
             ),
           ),
         ),

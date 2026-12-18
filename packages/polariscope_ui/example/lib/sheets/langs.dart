@@ -202,7 +202,7 @@ class _PanelState extends State<_Panel> {
         children: [
           PolariscopeTextField(label: w.title, hintText: w.hint),
           const SizedBox(height: 12),
-          PolariscopeSegmented<int>(
+          PolariscopeSegmentedButton<int>(
             options: [
               PolariscopeToggleOption(value: 0, label: w.day),
               PolariscopeToggleOption(value: 1, label: w.week),

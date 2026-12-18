@@ -1,3 +1,32 @@
+## 5.0.0
+
+Polariscope joins the family's numbering: polariscope_ui goes from 0.2.0 to 5.0.0, the major every look of the family
+takes, so a Polariscope app moves with the others from here on, and a change that breaks one waits for the family's next
+major.
+
+### Moving from 0.2.x
+
+Run `dart fix --apply` first: it renames `PolariscopeSegmented` to `PolariscopeSegmentedButton`, and `FieldFrame` to
+`PolariscopeField` with its `label` and `window` as `labelText` and `child`. The old names stay, deprecated, until the
+family's next major. Then:
+
+- **A control's frame has the family's name.** `PolariscopeField` frames a control of an app's own, or one with no label
+  of its own, as `PixelField`, `HologramField` and `StreamlineField` do: `labelText`, `helperText`, `errorText`,
+  `required` (a star, and said), `enabled`, `focusNode` and `mergeSemantics`. `FieldWindow`, `kFieldNotchRoom`,
+  `kFieldWindowRim` and `iconRoom` were the fields' insides, exported by mistake, and are no longer exported.
+- **Controls take a finger's reach.** A control under the floor the family declares (40 by 40 for a finger, 24 by 24 for
+  a pointer, from ui_core's `RawTapTargets`) takes a tap over the whole of it, through ui_core's `RawTapTargetPadding`:
+  the faces are drawn as before, and only the layout round them grows, where a control needs the room. A button, an icon
+  button (the small one too), a field's key, a chip and its delete key, a link, a breadcrumb, a menu bar item, a page
+  dot, a date and time segment, a file's delete key and the words line of a tag input take the floor. A carousel keeps
+  the room its keys and dots need under its frame. A layout that counted on a control's old size (a row of fixed height,
+  a stack placed by hand) may need the room now.
+
+### Fixed
+
+- A carousel at a fixed height no longer overflows by its keys' 4 px.
+- A one-time code field takes a tap on the whole of its row, as a screen reader outlines it, not on its cells alone.
+
 ## 0.2.0
 
 - Each piece of plastic holds bands of colour at rest, the stress it was moulded with, like oil on water.

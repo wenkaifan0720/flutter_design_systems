@@ -218,7 +218,7 @@ void main() {
             home: Center(
               child: SizedBox(
                 width: 840,
-                child: PolariscopeSegmented<String>(
+                child: PolariscopeSegmentedButton<String>(
                   expanded: true,
                   options: const [
                     PolariscopeToggleOption(value: 'a', label: 'Daily'),

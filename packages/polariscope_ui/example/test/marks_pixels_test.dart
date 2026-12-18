@@ -13,6 +13,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
+// The pane a field's text shows through (the package keeps the class to
+// itself).
+final Finder _fieldWindow = find.byWidgetPredicate(
+  (w) => w.runtimeType.toString() == 'FieldWindow',
+);
+
+// The room a field keeps at its start for an error notch.
+const double _notchRoom = 14;
+
 // What this file pins is the press, the hover and the marks on their own, as
 // they were tuned: the bands every piece holds at rest are off.
 final _day = PolariscopeThemeData.day(effects: _noBands);
@@ -183,7 +192,7 @@ void main() {
           errorText: 'The passwords differ.',
         ),
       );
-      final rect = tester.getRect(find.byType(FieldWindow));
+      final rect = tester.getRect(_fieldWindow);
       final s = await _grab(tester, rect);
       // The notch's root: 1.2 sizes into the edge, its size 0.3 of the
       // field's height, 3.5 to 4.
@@ -191,7 +200,7 @@ void main() {
       final ring = <double>[];
       for (var dy = -4.0; dy <= 4; dy += 0.5) {
         // Past the straight edge's own band, up to where the words begin.
-        for (var x = 3.0; x < kFieldNotchRoom + 4; x += 0.5) {
+        for (var x = 3.0; x < _notchRoom + 4; x += 0.5) {
           final p = Offset(rect.left + x, rect.center.dy + dy);
           if (s.chroma(p) > 60) ring.add(x);
         }
@@ -204,7 +213,7 @@ void main() {
       );
       expect(
         ring.reduce(math.max),
-        lessThanOrEqualTo(kFieldNotchRoom - 2),
+        lessThanOrEqualTo(_notchRoom - 2),
         reason: '$field: clear of the words',
       );
     });
@@ -253,7 +262,7 @@ void main() {
       final node = FocusNode();
       addTearDown(node.dispose);
       await _host(tester, brightness, PolariscopeTextField(focusNode: node));
-      final rect = tester.getRect(find.byType(FieldWindow));
+      final rect = tester.getRect(_fieldWindow);
       final at = Offset(rect.right - 40, rect.center.dy);
       final rest = (await _grab(tester, rect)).rgb(at);
       node.requestFocus();

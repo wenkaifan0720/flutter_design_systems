@@ -129,26 +129,29 @@ class PolariscopeMenuBar extends StatelessWidget {
               : focusedIn(states) && !off
               ? polariscopeTintedFace(c.plate, opticsOf(context), 1)
               : c.plate;
-          return MouldedItem(
-            states: states,
-            selected: open,
-            inset: 0,
-            child: Relief(
-              ground: face,
-              printed: open,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                child: ReliefText(
-                  entry.label,
-                  style: theme.textTheme.label.copyWith(
-                    color: off
-                        ? c.inkFaint
-                        : open
-                        ? c.onKey
-                        : c.ink,
+          return RawTapTargetPadding(
+            minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
+            child: MouldedItem(
+              states: states,
+              selected: open,
+              inset: 0,
+              child: Relief(
+                ground: face,
+                printed: open,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: ReliefText(
+                    entry.label,
+                    style: theme.textTheme.label.copyWith(
+                      color: off
+                          ? c.inkFaint
+                          : open
+                          ? c.onKey
+                          : c.ink,
+                    ),
                   ),
                 ),
               ),

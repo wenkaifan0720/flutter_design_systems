@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 import 'package:polariscope_ui/src/material/relief.dart';
+import 'package:polariscope_ui/src/parts/field.dart' show kFieldNotchRoom;
 import 'package:polariscope_ui/src/material/surface.dart';
 
 import 'support.dart';

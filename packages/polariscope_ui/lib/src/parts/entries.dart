@@ -40,8 +40,9 @@ class PolariscopeFieldButton extends StatelessWidget {
     semanticLabel: semanticLabel,
     semanticSelected: selected,
     selected: selected ?? false,
-    builder: (context, states, _) =>
-        FieldKey(icon: icon, states: states, selected: selected ?? false),
+    builder: (context, states, _) => RawTapTargetPadding(
+      child: FieldKey(icon: icon, states: states, selected: selected ?? false),
+    ),
   );
 }
 

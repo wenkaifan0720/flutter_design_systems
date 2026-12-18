@@ -10,7 +10,7 @@ import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// One choice of a [PolariscopeSegmented].
+/// One choice of a [PolariscopeSegmentedButton].
 ///
 /// {@category Actions}
 @immutable
@@ -36,12 +36,22 @@ class PolariscopeToggleOption<T> {
   final bool enabled;
 }
 
+/// [PolariscopeSegmentedButton] under the name it had before 5.0.0.
+///
+/// `dart fix --apply` renames it.
+///
+/// {@category Actions}
+@Deprecated(
+  'Use PolariscopeSegmentedButton. This was deprecated in polariscope_ui 5.0.0.',
+)
+typedef PolariscopeSegmented<T> = PolariscopeSegmentedButton<T>;
+
 /// One choice of a few, moulded as one piece: grooves between the
 /// choices, the chosen one marked in the plastic. All four arrows move the
 /// choice, as a radio group's do.
 ///
 /// ```dart
-/// PolariscopeSegmented<String>(
+/// PolariscopeSegmentedButton<String>(
 ///   options: const [
 ///     PolariscopeToggleOption(value: 'day', label: 'Day'),
 ///     PolariscopeToggleOption(value: 'week', label: 'Week'),
@@ -52,9 +62,9 @@ class PolariscopeToggleOption<T> {
 /// ```
 ///
 /// {@category Actions}
-class PolariscopeSegmented<T> extends StatefulWidget {
+class PolariscopeSegmentedButton<T> extends StatefulWidget {
   /// One piece of [options] with [value] chosen.
-  const PolariscopeSegmented({
+  const PolariscopeSegmentedButton({
     super.key,
     required this.options,
     required this.value,
@@ -79,10 +89,10 @@ class PolariscopeSegmented<T> extends StatefulWidget {
   final String? semanticLabel;
 
   @override
-  State<PolariscopeSegmented<T>> createState() => _SegmentedState<T>();
+  State<PolariscopeSegmentedButton<T>> createState() => _SegmentedState<T>();
 }
 
-class _SegmentedState<T> extends State<PolariscopeSegmented<T>> {
+class _SegmentedState<T> extends State<PolariscopeSegmentedButton<T>> {
   int? _focused;
   final Set<int> _seen = {};
 
@@ -134,7 +144,7 @@ class _SegmentedState<T> extends State<PolariscopeSegmented<T>> {
             width: w,
             height: h,
             child: Moulding(
-              kind: PolariscopeSegmented,
+              kind: PolariscopeSegmentedButton,
               mould: Mould(
                 ground: ground,
                 radius: radius,
@@ -706,21 +716,23 @@ class PolariscopeChip extends StatelessWidget {
         );
         if (printed) face = Relief(ground: c.key, printed: true, child: face);
         // At least 32 tall; it grows with its label at large text.
-        return ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 32),
-          child: Moulding(
-            kind: PolariscopeChip,
-            mould: Mould(
-              ground: off ? c.annealed : groundOf(context),
-              radius: 16,
-              annealed: off,
+        return RawTapTargetPadding(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 32),
+            child: Moulding(
+              kind: PolariscopeChip,
+              mould: Mould(
+                ground: off ? c.annealed : groundOf(context),
+                radius: 16,
+                annealed: off,
+              ),
+              pressed: pressedIn(states),
+              focused: focusedIn(states),
+              enabled: !off,
+              child: on && !off
+                  ? PrintedFace(radius: 16, inset: 0, child: face)
+                  : face,
             ),
-            pressed: pressedIn(states),
-            focused: focusedIn(states),
-            enabled: !off,
-            child: on && !off
-                ? PrintedFace(radius: 16, inset: 0, child: face)
-                : face,
           ),
         );
       },
@@ -746,16 +758,18 @@ class _ChipDelete extends StatelessWidget {
     return RawButton(
       onPressed: onPressed,
       semanticLabel: '${words.deleteButtonTooltip} $label',
-      builder: (context, states, _) => SizedBox.square(
-        dimension: 24,
-        child: Center(
-          child: IconTheme.merge(
-            data: IconThemeData(
-              color: color,
-              size: 16,
-              applyTextScaling: false,
+      builder: (context, states, _) => RawTapTargetPadding(
+        child: SizedBox.square(
+          dimension: 24,
+          child: Center(
+            child: IconTheme.merge(
+              data: IconThemeData(
+                color: color,
+                size: 16,
+                applyTextScaling: false,
+              ),
+              child: theme.glyphs.build(context, RawGlyph.close),
             ),
-            child: theme.glyphs.build(context, RawGlyph.close),
           ),
         ),
       ),

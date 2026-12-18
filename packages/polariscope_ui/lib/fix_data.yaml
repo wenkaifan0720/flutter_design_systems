@@ -1,0 +1,42 @@
+# polariscope_ui's data-driven fixes: `dart fix --apply` moves a caller to each name 5.0.0 renames. test_fixes/ holds
+# their before and after (`dart fix --compare-to-golden test_fixes`).
+version: 1
+transforms:
+  # 5.0.0: the family's names
+  - title: "Rename to 'PolariscopeSegmentedButton'"
+    date: 2026-12-17
+    element:
+      uris: ['polariscope_ui.dart']
+      typedef: 'PolariscopeSegmented'
+    changes:
+      - kind: 'rename'
+        newName: 'PolariscopeSegmentedButton'
+  - title: "Rename to 'PolariscopeField'"
+    date: 2026-12-17
+    element:
+      uris: ['polariscope_ui.dart']
+      class: 'FieldFrame'
+    changes:
+      - kind: 'rename'
+        newName: 'PolariscopeField'
+  # FieldFrame's parameters under PolariscopeField's names.
+  - title: "Rename to 'labelText'"
+    date: 2026-12-17
+    element:
+      uris: ['polariscope_ui.dart']
+      constructor: ''
+      inClass: 'PolariscopeField'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'label'
+        newName: 'labelText'
+  - title: "Rename to 'child'"
+    date: 2026-12-17
+    element:
+      uris: ['polariscope_ui.dart']
+      constructor: ''
+      inClass: 'PolariscopeField'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'window'
+        newName: 'child'

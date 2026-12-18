@@ -811,17 +811,19 @@ class PolariscopeBreadcrumb extends StatelessWidget {
                 role: RawButtonRole.link,
                 // A crumb is a piece of the plastic round its words, as a
                 // link is: loaded under the pointer, and underlined.
-                builder: (context, states, _) => MouldedItem(
-                  states: states,
-                  radius: 6,
-                  inset: 0,
-                  child: _Underlined(
-                    label: crumb.label,
-                    lit:
-                        states.contains(WidgetState.hovered) ||
-                        pressedIn(states) ||
-                        focusedIn(states),
-                    style: theme.textTheme.body.copyWith(color: c.inkSoft),
+                builder: (context, states, _) => RawTapTargetPadding(
+                  child: MouldedItem(
+                    states: states,
+                    radius: 6,
+                    inset: 0,
+                    child: _Underlined(
+                      label: crumb.label,
+                      lit:
+                          states.contains(WidgetState.hovered) ||
+                          pressedIn(states) ||
+                          focusedIn(states),
+                      style: theme.textTheme.body.copyWith(color: c.inkSoft),
+                    ),
                   ),
                 ),
               ),

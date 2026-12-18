@@ -207,7 +207,7 @@ void main() {
                 child: const Text('Save'),
               ),
               PolariscopeButton(onPressed: () {}, child: const Text('Later')),
-              PolariscopeSegmented<int>(
+              PolariscopeSegmentedButton<int>(
                 options: const [
                   PolariscopeToggleOption(value: 1, label: 'Day'),
                   PolariscopeToggleOption(value: 2, label: 'Week'),

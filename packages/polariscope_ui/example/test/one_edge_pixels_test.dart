@@ -73,7 +73,7 @@ void main() {
     ),
     'chosen segment': SizedBox(
       width: 420,
-      child: PolariscopeSegmented<int>(
+      child: PolariscopeSegmentedButton<int>(
         expanded: true,
         options: const [
           PolariscopeToggleOption(value: 0, label: 'Details'),

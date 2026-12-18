@@ -76,7 +76,7 @@ class _PlateState extends State<_Plate> {
           ],
         ),
         const SizedBox(height: 16),
-        PolariscopeSegmented<String>(
+        PolariscopeSegmentedButton<String>(
           expanded: true,
           semanticLabel: 'Repeat',
           options: const [
@@ -140,8 +140,9 @@ class _Bands extends StatelessWidget {
       child: PolariscopeCard(
         bands: bands,
         padding: const EdgeInsets.all(18),
-        child: SizedBox(
-          height: 96,
+        // As tall as the others, and taller at large text.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 96),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
