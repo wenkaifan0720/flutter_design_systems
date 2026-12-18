@@ -1,3 +1,8 @@
+## 5.2.2
+
+- `cyberdeckLoadFonts` loads the Lucide icon font Cyberdeck's parts draw their glyphs in, as well as its faces, as
+  `comicLoadFonts` does. A test that loads the faces drew each glyph as an empty box.
+
 ## 5.2.1
 
 - Legends, chart labels and initials printed in capitals follow the language in force: a Turkish or Azerbaijani i keeps

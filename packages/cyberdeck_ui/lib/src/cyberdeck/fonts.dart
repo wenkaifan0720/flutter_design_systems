@@ -39,7 +39,8 @@ String cyberdeckRegisteredFamily(String family) => cyberdeckFontPackage == null
     ? family
     : 'packages/$cyberdeckFontPackage/$family';
 
-/// Loads the typefaces Cyberdeck bundles into a widget test.
+/// Loads the typefaces Cyberdeck bundles and the Lucide icon font its parts
+/// draw their glyphs in into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts, and
 /// on the web before the first frame. `flutter_test` doesn't, and draws text in
@@ -58,4 +59,8 @@ Future<void> cyberdeckLoadFonts() => rawLoadFonts({
           ? 'assets/fonts/$file'
           : 'packages/$cyberdeckFontPackage/assets/fonts/$file',
     ],
+  // The family Lucide's icons name, as Flutter registers a package's font.
+  'packages/lucide_icons_flutter/Lucide': const [
+    'packages/lucide_icons_flutter/assets/lucide.ttf',
+  ],
 });
