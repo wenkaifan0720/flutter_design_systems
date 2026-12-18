@@ -1,3 +1,8 @@
+## 5.2.2
+
+- A `CarbonPopover` with a caret taller than the room beside its key (long words, large text) fits the room and
+  scrolls what it holds. Its card stood beside the caret at full height and overflowed (Arabic at twice the text).
+
 ## 5.2.1
 
 - An avatar's initials follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and Greek capitals drop

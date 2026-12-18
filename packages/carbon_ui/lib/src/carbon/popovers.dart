@@ -391,9 +391,11 @@ class _Card extends StatelessWidget {
       size: const Size(12, 6),
       painter: _TipCaret(color: plane, up: below),
     );
+    // The card takes the room the caret leaves.
+    final room = Flexible(child: card);
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: below ? [tip, card] : [card, tip],
+      children: below ? [tip, room] : [room, tip],
     );
   }
 }
@@ -486,7 +488,11 @@ class CarbonPopover extends StatelessWidget {
           caret: side == RawPopoverSide.below || side == RawPopoverSide.above
               ? info.side
               : null,
-          child: Builder(builder: (context) => content(context, info.close)),
+          // Taller than its room (long words, large text), what it holds
+          // scrolls inside the plane.
+          child: SingleChildScrollView(
+            child: Builder(builder: (context) => content(context, info.close)),
+          ),
         ),
       ),
     );
