@@ -285,33 +285,38 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
 
   Future<void> _sheet() async {
     _focusFirst();
-    final picked = await Fluent2Sheet.show<_Picked<T>>(
+    // From a control in a popover (a select in a filter popover), the popover
+    // stays open under it.
+    final picked = await RawPopover.stayOpenWhile(
       context,
-      title: _name ?? _prompt,
-      builder: (sheetContext) => [
-        _keys(
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < widget.options.length; i++)
-                Fluent2OptionRow(
-                  content: widget.options[i].labelWidget,
-                  label: widget.options[i].label,
-                  icon: widget.options[i].icon,
-                  secondary: widget.options[i].secondary,
-                  selected: widget.options[i].value == widget.value,
-                  focusNode: _nodes[i],
-                  onPressed: widget.options[i].enabled
-                      ? () =>
-                            Navigator.of(sheetContext)
-                                .pop(_Picked<T>(widget.options[i].value))
-                      : null,
-                ),
-            ],
+      Fluent2Sheet.show<_Picked<T>>(
+        context,
+        title: _name ?? _prompt,
+        builder: (sheetContext) => [
+          _keys(
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < widget.options.length; i++)
+                  Fluent2OptionRow(
+                    content: widget.options[i].labelWidget,
+                    label: widget.options[i].label,
+                    icon: widget.options[i].icon,
+                    secondary: widget.options[i].secondary,
+                    selected: widget.options[i].value == widget.value,
+                    focusNode: _nodes[i],
+                    onPressed: widget.options[i].enabled
+                        ? () =>
+                              Navigator.of(sheetContext)
+                                  .pop(_Picked<T>(widget.options[i].value))
+                        : null,
+                  ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
     if (!mounted || picked == null) return;
     if (picked.value != widget.value) widget.onChanged?.call(picked.value);

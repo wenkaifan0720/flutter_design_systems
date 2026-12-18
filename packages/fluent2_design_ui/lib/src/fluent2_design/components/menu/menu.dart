@@ -157,18 +157,23 @@ class Fluent2Menu<T> extends StatefulWidget {
       "Builder round it), not the page's.",
     );
     final themes = InheritedTheme.capture(from: context, to: navigator.context);
-    return navigator.push(
-      _MenuRoute<T>(
-        anchor: rect,
-        keys: fluent2KeysLed(),
-        label: RawWidgetsLocalizations.of(context).modalBarrierDismissLabel,
-        builder: (menuContext) => themes.wrap(
-          Fluent2Menu<T>(
-            items: items,
-            title: title == null ? null : Text(title),
-            semanticLabel: semanticLabel,
-            style: style,
-            onSelected: (value) => Navigator.of(menuContext).pop(value),
+    // From a control in a popover (a select in a filter popover), the popover
+    // stays open under it.
+    return RawPopover.stayOpenWhile(
+      context,
+      navigator.push(
+        _MenuRoute<T>(
+          anchor: rect,
+          keys: fluent2KeysLed(),
+          label: RawWidgetsLocalizations.of(context).modalBarrierDismissLabel,
+          builder: (menuContext) => themes.wrap(
+            Fluent2Menu<T>(
+              items: items,
+              title: title == null ? null : Text(title),
+              semanticLabel: semanticLabel,
+              style: style,
+              onSelected: (value) => Navigator.of(menuContext).pop(value),
+            ),
           ),
         ),
       ),

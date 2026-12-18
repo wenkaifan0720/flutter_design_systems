@@ -1586,57 +1586,63 @@ class _Fluent2PopoverState extends State<Fluent2FieldPopover>
         targetAnchor: down ? Alignment.bottomLeft : Alignment.topLeft,
         followerAnchor: down ? Alignment.topLeft : Alignment.bottomLeft,
         offset: Offset(dx, down ? gap : -gap),
-        child: TapRegion(
-          groupId: _group,
-          onTapOutside: (_) {
-            if (widget.controller.isShowing) widget.onDismiss?.call();
-          },
-          child: CallbackShortcuts(
-            bindings: {
-              const SingleActivator(LogicalKeyboardKey.escape): () {
-                if (widget.controller.isShowing) widget.onDismiss?.call();
-              },
+        // In a popover's group too: a pick in it leaves a popover the field
+        // is in open.
+        child: RawPopoverTapRegion(
+          child: TapRegion(
+            groupId: _group,
+            onTapOutside: (_) {
+              if (widget.controller.isShowing) widget.onDismiss?.call();
             },
-            // Painted on a layer of its own, as the field's page is: it
-            // repaints alone as its rows light, and its pixels are read on
-            // the same grid as the field's.
-            child: RepaintBoundary(
-              // In, it fades and slides from the field; out, it fades,
-              // taking no taps, no focus and no reader while it goes.
-              child: IgnorePointer(
-                ignoring: !widget.controller.isShowing,
-                child: ExcludeFocus(
-                  excluding: !widget.controller.isShowing,
-                  child: ExcludeSemantics(
+            child: CallbackShortcuts(
+              bindings: {
+                const SingleActivator(LogicalKeyboardKey.escape): () {
+                  if (widget.controller.isShowing) widget.onDismiss?.call();
+                },
+              },
+              // Painted on a layer of its own, as the field's page is: it
+              // repaints alone as its rows light, and its pixels are read on
+              // the same grid as the field's.
+              child: RepaintBoundary(
+                // In, it fades and slides from the field; out, it fades,
+                // taking no taps, no focus and no reader while it goes.
+                child: IgnorePointer(
+                  ignoring: !widget.controller.isShowing,
+                  child: ExcludeFocus(
                     excluding: !widget.controller.isShowing,
-                    child: AnimatedBuilder(
-                      animation: _shown,
-                      builder: (context, child) {
-                        final t = _shown.value;
-                        final eased = _shown.status == AnimationStatus.reverse
-                            ? Fluent2Theme.of(context).motion.accelerateMid
-                                  .transform(t)
-                            : Fluent2Theme.of(context).motion.decelerateMid
-                                  .transform(t);
-                        return Opacity(
-                          opacity: eased,
-                          child: Transform.translate(
-                            offset: Offset(
-                              0,
-                              (1 - eased) *
-                                  (down ? -Fluent2Spacing.s : Fluent2Spacing.s),
+                    child: ExcludeSemantics(
+                      excluding: !widget.controller.isShowing,
+                      child: AnimatedBuilder(
+                        animation: _shown,
+                        builder: (context, child) {
+                          final t = _shown.value;
+                          final eased = _shown.status == AnimationStatus.reverse
+                              ? Fluent2Theme.of(context).motion.accelerateMid
+                                    .transform(t)
+                              : Fluent2Theme.of(context).motion.decelerateMid
+                                    .transform(t);
+                          return Opacity(
+                            opacity: eased,
+                            child: Transform.translate(
+                              offset: Offset(
+                                0,
+                                (1 - eased) *
+                                    (down
+                                        ? -Fluent2Spacing.s
+                                        : Fluent2Spacing.s),
+                              ),
+                              child: child,
                             ),
-                            child: child,
+                          );
+                        },
+                        child: SizedBox(
+                          width: width,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxHeight: math.min(widget.maxHeight, room),
+                            ),
+                            child: widget.popover(context),
                           ),
-                        );
-                      },
-                      child: SizedBox(
-                        width: width,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxHeight: math.min(widget.maxHeight, room),
-                          ),
-                          child: widget.popover(context),
                         ),
                       ),
                     ),

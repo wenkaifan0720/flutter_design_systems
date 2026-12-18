@@ -1,3 +1,9 @@
+## 5.2.2
+
+- A `Fluent2Select` in a popover (a filter popover's select) leaves the popover open under its list, and under its
+  sheet on a phone, and the choice holds; so does a menu `Fluent2Menu.show` opens there, and a date or date-time
+  picker's calendar. Picking an option closed the popover. Asks for ui_core ^3.8.0.
+
 ## 5.2.1
 
 - An avatar's initials follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and Greek capitals drop
