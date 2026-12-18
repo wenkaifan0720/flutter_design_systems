@@ -1781,17 +1781,14 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
       shape: chips.shape,
       borderRadius: chips.borderRadius,
     );
+    final named = labelText ?? cyberdeckSemanticLabelOf(label);
     final input = RawTagInput<T>(
       values: values,
       onChanged: onChanged,
       options: options,
       displayStringForOption: displayStringForOption,
       onCreate: onCreate,
-      semanticLabel:
-          labelText ??
-          cyberdeckSemanticLabelOf(label) ??
-          hintText ??
-          cyberdeckSemanticLabelOf(hint),
+      semanticLabel: named ?? hintText ?? cyberdeckSemanticLabelOf(hint),
       layoutBuilder: (context, tags, field) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1866,12 +1863,15 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
           ),
         ),
       ),
+      // The field carries the label: on it, a screen reader hears what it
+      // is for, not only its placeholder.
       fieldBuilder: (context, field) => CyberdeckTextField(
         controller: field.controller,
         focusNode: field.focusNode,
         hintText: hintText,
         hint: hint,
         errorText: errorText,
+        semanticLabel: named,
         style: style,
         onSubmitted: (_) => field.submit(),
       ),
@@ -1895,9 +1895,12 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CyberdeckFieldLabel(
-          shown,
-          isError: errorText != null || RawInputDecorator.isErrorOf(context),
+        // The field says the label; the drawn one is silent.
+        ExcludeSemantics(
+          child: CyberdeckFieldLabel(
+            shown,
+            isError: errorText != null || RawInputDecorator.isErrorOf(context),
+          ),
         ),
         input,
       ],

@@ -1,3 +1,8 @@
+## 5.2.3
+
+- `CyberdeckTagInput`'s field carries its label: on the field a screen reader hears what it is for (`labelText`,
+  or the `label` widget's words), not only its placeholder, and the drawn label is silent so the name is said once.
+
 ## 5.2.2
 
 - `cyberdeckLoadFonts` loads the Lucide icon font Cyberdeck's parts draw their glyphs in, as well as its faces, as
