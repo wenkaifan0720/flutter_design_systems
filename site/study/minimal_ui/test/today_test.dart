@@ -139,8 +139,14 @@ void main() {
           words.hoursThisWeek.toUpperCase(),
           for (final task in fixture.laterThisWeek) words.text(task.title),
         ]) {
+          // The words' own paragraphs: a label heard in other words (OPEN
+          // TASKS as "Open tasks") stands under its Semantics.
           final paragraphs = tester.renderObjectList<RenderParagraph>(
-            find.text(text),
+            find.descendant(
+              of: find.text(text),
+              matching: find.byType(RichText),
+              matchRoot: true,
+            ),
           );
           expect(paragraphs, isNotEmpty, reason: text);
           expect(

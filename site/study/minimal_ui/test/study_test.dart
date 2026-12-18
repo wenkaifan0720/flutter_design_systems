@@ -78,9 +78,11 @@ void main() {
                 StintWords(ar ? StintLanguage.ar : StintLanguage.en).greeting,
               );
               expect(tester.getCenter(greeting).dy, lessThan(450));
+              // The bar's Today tab, heard as "Today" and then its place
+              // ("Tab 1 of 4"); the plan's heading starts with the word too.
               final nav = find
                   .bySemanticsLabel(
-                    RegExp(ar ? 'اليوم.*١' : 'Today.*1', dotAll: true),
+                    RegExp(ar ? '^اليوم\n.*١' : '^Today\n.*1', dotAll: true),
                   )
                   .first;
               expect(tester.getCenter(nav).dy, greaterThan(700));
