@@ -61,15 +61,18 @@ extension _Today on _WorkspaceState {
                   KeyedSubtree(key: weekSpot, child: _weekTile(beside: true)),
                 ],
               ),
-              // Under them two columns, each at its own height: today's tasks,
-              // its blocks and who is on what; the days ahead and the feed.
+              // Today's tasks beside the days ahead at one height, so the
+              // tiles under them start on one line.
+              _EvenRow(flex: columns, gap: _columnGap, children: [plan, later]),
+              // Under them two columns, each at its own height: the day's
+              // blocks and who is on what; the feed.
               _EvenRow(
                 flex: columns,
                 gap: _columnGap,
                 even: false,
                 children: [
-                  stack([plan, blocks, team]),
-                  stack([later, feed]),
+                  stack([blocks, team]),
+                  feed,
                 ],
               ),
             ]);
@@ -227,26 +230,63 @@ extension _Today on _WorkspaceState {
         alignment: AlignmentDirectional.topStart,
         children: [...previous, ?current],
       ),
+      // Running, the task and the time it has taken against its estimate.
       // Stopped, the picker names what to do; the line speaks only when
       // there is nothing to start.
       child: active
-          ? Row(
+          ? Column(
               key: ValueKey(task.id),
-              spacing: _slotGap,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
               children: [
-                projectMark(task.project),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        w.text(task.title),
-                        key: const ValueKey('today-timer-title'),
-                        style: type.titleLarge,
+                Row(
+                  spacing: _slotGap,
+                  children: [
+                    projectMark(task.project),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            w.text(task.title),
+                            key: const ValueKey('today-timer-title'),
+                            style: type.titleLarge,
+                          ),
+                          Text(
+                            c.projectName(task.project),
+                            style: type.bodyMedium,
+                          ),
+                        ],
                       ),
-                      Text(c.projectName(task.project), style: type.bodyMedium),
-                    ],
-                  ),
+                    ),
+                  ],
+                ),
+                StreamBuilder<DateTime>(
+                  stream: c.ticks(const Duration(minutes: 1)),
+                  initialData: c.repository.now(),
+                  builder: (_, time) => switch (c.estimateAt(time.data!)) {
+                    final spent? => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 6,
+                      children: [
+                        FrostedLinearProgressIndicator(
+                          label: w.againstEstimate,
+                          value: (spent.spent / spent.estimate).clamp(0.0, 1.0),
+                          valueLabel: w.spentOfEstimate(
+                            spent.spent,
+                            spent.estimate,
+                          ),
+                        ),
+                        ExcludeSemantics(
+                          child: Text(
+                            w.spentOfEstimate(spent.spent, spent.estimate),
+                            style: type.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                    null => const SizedBox.shrink(),
+                  },
                 ),
               ],
             )
@@ -487,7 +527,7 @@ extension _Today on _WorkspaceState {
     final tasks = c.todayTasks;
     final done = tasks.where((t) => t.done).length;
     return _tile(
-      'today-plan',
+      'today-plan-face',
       w.todaysPlan,
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -500,29 +540,45 @@ extension _Today on _WorkspaceState {
                 quiet: true,
               ),
               title: w.noTasksToday,
-            ),
-          for (final task in tasks)
-            _Line(
-              key: ValueKey('plan-${task.id}'),
-              lead: KeyedSubtree(
-                key: ValueKey('today-plan-lead-${task.id}'),
-                child: projectMark(task.project),
+            )
+          else
+            // The plan in Maya's order: a row moves by its grip, a long press
+            // anywhere on it, or Alt and an arrow. Tab walks the whole list
+            // before the row under it.
+            FocusTraversalGroup(
+              key: const ValueKey('today-plan'),
+              child: FrostedReorderableListView<Task>(
+                items: tasks,
+                shrinkWrap: true,
+                labelOf: (task) => w.text(task.title),
+                onReorder: c.movePlan,
+                itemBuilder: (_, task) => _Line(
+                  key: ValueKey('plan-${task.id}'),
+                  lead: KeyedSubtree(
+                    key: ValueKey('today-plan-lead-${task.id}'),
+                    child: projectMark(task.project),
+                  ),
+                  title: w.text(task.title),
+                  meta: c.projectName(task.project),
+                  // The task the timer runs on says so as the timer does: its
+                  // live dot in the project's hue, and the words in its ink.
+                  live: c.data.timer?.taskId == task.id
+                      ? _LiveMark(
+                          key: const ValueKey('today-plan-running'),
+                          hue: context.frostedTheme.hue(
+                            projectIndex(task.project),
+                          ),
+                          label: w.runningTimer,
+                        )
+                      : null,
+                  spoken: c.data.timer?.taskId == task.id
+                      ? w.runningTimer
+                      : null,
+                  done: task.done,
+                  checked: task.done,
+                  onPressed: () => c.changeTasks([task.id], done: !task.done),
+                ),
               ),
-              title: w.text(task.title),
-              meta: c.projectName(task.project),
-              // The task the timer runs on says so as the timer does: its
-              // live dot in the project's hue, and the words in its ink.
-              live: c.data.timer?.taskId == task.id
-                  ? _LiveMark(
-                      key: const ValueKey('today-plan-running'),
-                      hue: context.frostedTheme.hue(projectIndex(task.project)),
-                      label: w.runningTimer,
-                    )
-                  : null,
-              spoken: c.data.timer?.taskId == task.id ? w.runningTimer : null,
-              done: task.done,
-              checked: task.done,
-              onPressed: () => c.changeTasks([task.id], done: !task.done),
             ),
           _Line(
             key: const ValueKey('today-plan-all'),
@@ -606,24 +662,33 @@ extension _Today on _WorkspaceState {
     StreamBuilder<DateTime>(
       stream: c.ticks(const Duration(minutes: 1)),
       initialData: c.repository.now(),
-      builder: (_, now) => c.data.activity.isEmpty
-          ? Text(w.noActivity, style: glass.textTheme.bodyMedium)
-          : _Timeline(
-              section: 'feed',
-              label: w.recentActivity,
-              stops: [
-                for (final (i, e) in c.data.activity.indexed)
-                  (
-                    title: w.eventAction(e, c.personName(e.person)),
-                    meta: w.text(e.subject),
-                    time: w.timeAgo(e.at, now.data!),
-                    hue: glass.hue(
-                      team.indexWhere((p) => p.id == e.person) + 2,
+      builder: (ctx, now) {
+        final large = largeText(ctx);
+        return c.data.activity.isEmpty
+            ? Text(w.noActivity, style: glass.textTheme.bodyMedium)
+            : FrostedTimeline(
+                key: const ValueKey('today-feed'),
+                entries: [
+                  for (final (i, e) in c.data.activity.indexed)
+                    FrostedTimelineEntry(
+                      title: Text(w.eventAction(e, c.personName(e.person))),
+                      // Large text sets the time under the subject: the kit
+                      // keeps it whole beside the words, which it would push
+                      // past the row's end.
+                      meta: Text(
+                        large
+                            ? '${w.text(e.subject)}\n${w.timeAgo(e.at, now.data!)}'
+                            : w.text(e.subject),
+                      ),
+                      time: large ? null : Text(w.timeAgo(e.at, now.data!)),
+                      hue: glass.hue(
+                        team.indexWhere((p) => p.id == e.person) + 2,
+                      ),
+                      current: i == 0,
                     ),
-                    current: i == 0,
-                  ),
-              ],
-            ),
+                ],
+              );
+      },
     ),
   );
 

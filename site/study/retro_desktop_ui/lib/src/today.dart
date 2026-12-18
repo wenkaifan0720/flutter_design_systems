@@ -7,6 +7,7 @@ part of '../stint_retro_desktop.dart';
 extension _Today on _WorkspaceState {
   Widget today() {
     final week = mondayOf(studyToday);
+    final large = largeText(context);
     final hero = RetroDesktopWindow(
       key: const ValueKey('today-hero'),
       title: Text(w.today),
@@ -39,13 +40,26 @@ extension _Today on _WorkspaceState {
         key: const ValueKey('today-view-tasks'),
         onPressed: () => go(Place.tasks),
       ),
-      child: KeyedSubtree(
+      // Flush, as the other windows' wells stand: the list brings its own
+      // sunken box.
+      child: _FlushPlan(
         key: planSpot,
         child: data(
-          () => list(const ValueKey('today-plan'), [
-            for (final (i, task) in tasks.indexed)
-              _planRow(task, first: i == 0),
-          ], w.noTasksToday),
+          () => tasks.isEmpty
+              ? list(const ValueKey('today-plan'), const [], w.noTasksToday)
+              // The plan in Maya's order: a row moves by its grip, or by Alt
+              // and an arrow. Tab walks the whole list before the window's
+              // keys.
+              : FocusTraversalGroup(
+                  key: const ValueKey('today-plan'),
+                  child: RetroDesktopReorderableListView<Task>(
+                    gripLabel: w.dragToMove,
+                    items: tasks,
+                    labelOf: (task) => w.text(task.title),
+                    onReorder: c.movePlan,
+                    itemBuilder: (_, task) => _planRow(task),
+                  ),
+                ),
         ),
       ),
     );
@@ -108,36 +122,48 @@ extension _Today on _WorkspaceState {
       ),
     );
     final feed = RetroDesktopWindow(
-      key: const ValueKey('today-feed'),
+      key: const ValueKey('today-feed-window'),
       title: Text(w.recentActivity),
       icon: Icon(RetroDesktopGlyphs.notifications),
-      // The well is the window's own child, so it stands flush like the
-      // others; each age ticks by itself.
+      // The team's last moves down the desk's timeline, newest lit, in a
+      // well as the other windows' lists; the ages tick by the minute.
       child: data(
-        () => list(const ValueKey('today-feed-list'), [
-          for (final (i, e) in c.data.activity.indexed)
-            RetroDesktopListTile(
-              title: Text(w.eventAction(e, c.personName(e.person))),
-              subtitle: Text(w.text(e.subject)),
-              trailing: StreamBuilder<DateTime>(
-                stream: c.ticks(const Duration(minutes: 1)),
-                initialData: c.repository.now(),
-                builder: (_, now) => Text(
-                  w.timeAgo(e.at, now.data!),
-                  style: desk.textTheme.meta,
+        () => RetroDesktopWell(
+          padding: const EdgeInsets.fromLTRB(
+            RetroDesktopSpacing.s10,
+            RetroDesktopSpacing.s10,
+            RetroDesktopSpacing.s10,
+            0,
+          ),
+          child: c.data.activity.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.only(
+                    bottom: RetroDesktopSpacing.s10,
+                  ),
+                  child: Text(w.noActivity, style: desk.textTheme.body),
+                )
+              : StreamBuilder<DateTime>(
+                  stream: c.ticks(const Duration(minutes: 1)),
+                  initialData: c.repository.now(),
+                  builder: (_, now) => RetroDesktopTimeline(
+                    key: const ValueKey('today-feed'),
+                    entries: [
+                      for (final (i, e) in c.data.activity.indexed)
+                        RetroDesktopTimelineEntry(
+                          w.eventAction(e, c.personName(e.person)),
+                          // The entry keeps its time beside the title; large
+                          // text sets it under the subject, where it can wrap.
+                          time: large ? null : w.timeAgo(e.at, now.data!),
+                          note: large
+                              ? '${w.text(e.subject)}\n${w.timeAgo(e.at, now.data!)}'
+                              : w.text(e.subject),
+                          done: i > 0,
+                          current: i == 0,
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              isFirst: i == 0,
-              leading: ExcludeSemantics(
-                child: RetroDesktopAvatar(
-                  _initials(c.personName(e.person)),
-                  key: ValueKey('today-feed-lead-$i'),
-                  name: c.personName(e.person),
-                  size: 32,
-                ),
-              ),
-            ),
-        ], w.noActivity),
+        ),
       ),
     );
     final width = MediaQuery.sizeOf(context).width;
@@ -441,9 +467,38 @@ extension _Today on _WorkspaceState {
         ),
         // Stopped, the project's line is held empty, so the window and the
         // ones under it keep their height when the timer stops.
-        if (active)
-          Text(c.projectName(task.project), style: desk.textTheme.meta)
-        else
+        if (active) ...[
+          Text(c.projectName(task.project), style: desk.textTheme.meta),
+          // The time taken against the task's estimate.
+          StreamBuilder<DateTime>(
+            stream: c.ticks(const Duration(minutes: 1)),
+            initialData: c.repository.now(),
+            builder: (_, time) => switch (c.estimateAt(time.data!)) {
+              final spent? => Padding(
+                padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
+                // The quiet bar, its words under it: the bar's own label row
+                // measures a wrapped label as one line, and the hero levels
+                // its columns by those measures.
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: RetroDesktopSpacing.s4,
+                  children: [
+                    RetroDesktopLinearProgressIndicator(
+                      value: (spent.spent / spent.estimate).clamp(0.0, 1.0),
+                      label: Text(w.againstEstimate),
+                      quiet: true,
+                    ),
+                    Text(
+                      w.spentOfEstimate(spent.spent, spent.estimate),
+                      style: desk.textTheme.meta,
+                    ),
+                  ],
+                ),
+              ),
+              null => const SizedBox.shrink(),
+            },
+          ),
+        ] else
           Visibility(
             visible: choices.isEmpty,
             maintainSize: true,
@@ -753,15 +808,16 @@ extension _Today on _WorkspaceState {
   /// A plan row: the look's checkbox at the list's leading column, the
   /// whole row the one control that ticks it. The task the timer runs on
   /// carries the busy watch at its end.
-  Widget _planRow(Task task, {required bool first}) {
+  Widget _planRow(Task task) {
     final title = w.text(task.title), done = task.done;
     final running = c.data.timer?.taskId == task.id;
-    final large = largeText(context);
+    // Large text and a phone's row (the grip takes its end) say it in words
+    // under the project, so the title keeps the row.
+    final under = largeText(context) || MediaQuery.sizeOf(context).width < 600;
     // The task the timer runs on says so at the row's end, as the desk labels
     // a state: a tag with the clock glyph and its words, never more than a
-    // third of the row. Large text says it in words under the project, so the
-    // title keeps the row.
-    final tag = running && !large
+    // third of the row.
+    final tag = running && !under
         ? Padding(
             key: const ValueKey('today-plan-running'),
             // The tile's own inset, as the rows beside it end.
@@ -791,7 +847,7 @@ extension _Today on _WorkspaceState {
           subtitle: Text(
             [
               c.projectName(task.project),
-              if (running && large) w.runningTimer,
+              if (running && under) w.runningTimer,
             ].join('\n'),
           ),
           semanticLabel: [
@@ -799,7 +855,8 @@ extension _Today on _WorkspaceState {
             c.projectName(task.project),
             if (running) w.runningTimer,
           ].join(', '),
-          isFirst: first,
+          // The list rules its rows.
+          isFirst: true,
           trailing: tag,
           onPressed: () => c.changeTasks([task.id], done: !done),
           leading: ExcludeFocus(
@@ -919,4 +976,13 @@ class _Floor extends RetroDesktopPixelPainter {
 
   @override
   bool shouldRepaint(_Floor o) => o.color != color;
+}
+
+/// Today's plan as its window's own content, flush as a well stands: the
+/// reorderable list brings its own sunken box.
+class _FlushPlan extends StatelessWidget implements RetroDesktopFlush {
+  const _FlushPlan({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => child;
 }

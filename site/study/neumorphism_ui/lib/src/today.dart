@@ -250,6 +250,24 @@ extension _Today on _WorkspaceState {
                 style: type.value,
               ),
               Text(c.projectName(task.project), style: type.caption),
+              // The time taken against the task's estimate.
+              StreamBuilder<DateTime>(
+                stream: c.ticks(const Duration(minutes: 1)),
+                initialData: c.repository.now(),
+                builder: (_, time) => switch (c.estimateAt(time.data!)) {
+                  final spent? => Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: NeumorphicLinearProgressIndicator(
+                      value: (spent.spent / spent.estimate).clamp(0.0, 1.0),
+                      label: Text(w.againstEstimate),
+                      note: Text(
+                        w.spentOfEstimate(spent.spent, spent.estimate),
+                      ),
+                    ),
+                  ),
+                  null => const SizedBox.shrink(),
+                },
+              ),
             ] else ...[
               // Stopped, the slab keeps the day's count where the task stood.
               Text(w.today, style: type.micro),
@@ -444,7 +462,7 @@ extension _Today on _WorkspaceState {
     final tasks = c.todayTasks;
     final done = tasks.where((t) => t.done).length;
     return NeumorphicCard(
-      key: const ValueKey('today-plan'),
+      key: const ValueKey('today-plan-face'),
       title: Text(w.todaysPlan),
       children: [
         _Rows([
@@ -452,8 +470,24 @@ extension _Today on _WorkspaceState {
             _Line(
               lead: const Icon(LucideIcons.calendarCheck, size: 20),
               title: w.noTasksToday,
+            )
+          else
+            // The plan in Maya's order: a row moves by its grip, a long press
+            // anywhere on it, or Alt and an arrow. Tab walks the whole list
+            // before View all.
+            FocusTraversalGroup(
+              key: const ValueKey('today-plan'),
+              child: NeumorphicReorderableListView<Task>(
+                // The rows keep Today's rhythm: each pads itself.
+                style: const NeumorphicStyle(
+                  padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                ),
+                items: tasks,
+                labelOf: (task) => w.text(task.title),
+                onReorder: c.movePlan,
+                itemBuilder: (_, task) => _planRow(task),
+              ),
             ),
-          for (final task in tasks) _planRow(task),
           _Line(
             key: const ValueKey('today-plan-all'),
             lead: const Icon(
@@ -569,18 +603,28 @@ extension _Today on _WorkspaceState {
         initialData: c.repository.now(),
         builder: (_, now) => c.data.activity.isEmpty
             ? Text(w.noActivity, style: plaster.textTheme.caption)
-            : _Timeline(
-                section: 'feed',
-                label: w.recentActivity,
-                stops: [
-                  for (final (i, e) in c.data.activity.indexed)
-                    (
-                      time: w.timeAgo(e.at, now.data!),
-                      title: w.eventAction(e, c.personName(e.person)),
-                      body: w.text(e.subject),
-                      live: i == 0,
-                    ),
-                ],
+            // The team's last moves down the kit's timeline, newest lit. Its
+            // rail stands 11 in from its start: inset, the dots fall on the
+            // lists' leading column.
+            : Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: _slot / 2 - 11,
+                ),
+                child: NeumorphicTimeline(
+                  key: const ValueKey('today-feed'),
+                  semanticLabel: w.recentActivity,
+                  stops: [
+                    for (final (i, e) in c.data.activity.indexed)
+                      NeumorphicTimelineStop(
+                        time: Text(w.timeAgo(e.at, now.data!)),
+                        title: Text(w.eventAction(e, c.personName(e.person))),
+                        body: Text(w.text(e.subject)),
+                        state: i == 0
+                            ? NeumorphicStepStatus.live
+                            : NeumorphicStepStatus.past,
+                      ),
+                  ],
+                ),
               ),
       ),
     ],

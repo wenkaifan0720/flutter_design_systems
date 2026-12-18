@@ -1,4 +1,5 @@
 import 'package:civic_ui/civic_ui.dart';
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -65,7 +66,7 @@ class _StintCivicState extends State<StintCivic> {
         debugShowCheckedModeBanner: false,
         locale: p.language.locale,
         supportedLocales: StintLanguage.locales,
-
+        localizationsDelegates: const [_CivicWordsDelegate()],
         home: _Service(key: home, controller: service),
         builder: (ctx, child) => StintTapTargets(
           settings: p,
@@ -97,6 +98,41 @@ class _StintCivicState extends State<StintCivic> {
       );
     },
   );
+}
+
+/// Civic's own words in Stint's languages, over ui_core's where it has them.
+class _CivicWordsDelegate extends LocalizationsDelegate<CivicLocalizations> {
+  const _CivicWordsDelegate();
+  @override
+  bool isSupported(Locale l) =>
+      StintLanguage.locales.any((s) => s.languageCode == l.languageCode);
+  @override
+  Future<CivicLocalizations> load(Locale l) => SynchronousFuture(
+    l.languageCode == 'en'
+        ? const CivicLocalizations()
+        : _StintCivicWords(
+            StintWords(StintLanguage.forCode(l.languageCode)),
+            RawWidgetsLocalizations.forLocale(l),
+          ),
+  );
+  @override
+  bool shouldReload(_CivicWordsDelegate old) => false;
+}
+
+class _StintCivicWords extends CivicLocalizations {
+  const _StintCivicWords(this.words, this.shared);
+  final StintWords words;
+  final RawWidgetsLocalizations shared;
+  @override
+  String get reorderGripHint => words.dragToMove;
+  @override
+  String pageOf(int page, int count) => shared.positionLabel(page, count);
+  @override
+  String stepOf(int step, int count) => shared.tourStepLabel(step, count);
+  @override
+  String avatarsLabel(List<String> shown, int others) => others == 0
+      ? shown.join(shared.listSeparator)
+      : super.avatarsLabel(shown, others);
 }
 
 final _palettes = [

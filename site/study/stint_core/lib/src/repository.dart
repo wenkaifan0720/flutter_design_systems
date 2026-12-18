@@ -12,6 +12,10 @@ typedef WorkspaceData = ({
 
   /// The minutes tracked on each task, by its ID.
   Map<String, int> tracked,
+
+  /// The IDs of today's tasks in the order Maya put them; tasks she hasn't
+  /// placed follow by due time.
+  List<String> plan,
 });
 
 /// A single in-memory source of truth. Empty starts a writable, empty workspace.
@@ -42,6 +46,7 @@ class StintRepository {
   final List<StudioEvent> _activity;
   final List<Comment> _comments;
   final Map<String, int> _tracked;
+  final List<String> _plan = [];
   int _nextEntry = 1;
 
   WorkspaceData get snapshot => (
@@ -51,6 +56,7 @@ class StintRepository {
     activity: List.unmodifiable(_activity),
     comments: List.unmodifiable(_comments),
     tracked: Map.unmodifiable(_tracked),
+    plan: List.unmodifiable(_plan),
   );
 
   Future<WorkspaceData> load() async {
@@ -92,6 +98,11 @@ class StintRepository {
   }
 
   void stopTimer() => _stop(now());
+
+  /// Puts today's plan in the order of [ids].
+  void orderPlan(List<String> ids) => _plan
+    ..clear()
+    ..addAll(ids);
 
   /// Posts [text] on a task as Maya: [snapshot] holds it at once, on its way,
   /// and as sent when this completes.

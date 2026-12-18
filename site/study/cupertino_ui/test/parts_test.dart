@@ -14,5 +14,6 @@ void main() => checkParts(
     Without.toolbar,
     Without.report,
     Without.tour,
+    Without.todayParts,
   },
 );

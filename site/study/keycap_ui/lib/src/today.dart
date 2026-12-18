@@ -25,22 +25,30 @@ extension _Today on _WorkspaceState {
         builder: (ctx, box) {
           final scale = MediaQuery.textScalerOf(ctx).scale(1);
           final wide = box.maxWidth >= 590 * scale;
-          // Each activity time keeps its own line wherever a subtitle and
-          // its time would not share one: at large text, and in the narrow
-          // tablet column, so no row wraps on its own and strands its time.
-          final feedWidth = wide
-              ? (box.maxWidth - KeycapSpacing.large) / 2
-              : box.maxWidth;
-          final timeSeparator = scale >= 1.5 || feedWidth / scale < 330
-              ? '\n'
-              : _sep;
           final tasks = c.todayTasks;
+          // The plan in Maya's order: a row moves by its grip, a long press
+          // anywhere on it, or Alt and an arrow.
           final plan = _Section(
-            key: const ValueKey('today-plan'),
+            // The list stands on its own surface, over the section's.
+            lead: tasks.isEmpty
+                ? null
+                : FocusTraversalGroup(
+                    key: const ValueKey('today-plan'),
+                    child: KeycapReorderableList<Task>(
+                      items: tasks,
+                      title: (task) => w.text(task.title),
+                      onReorder: c.movePlan,
+                      itemBuilder: (_, task) => _planRow(task),
+                    ),
+                  ),
+            key: const ValueKey('today-plan-face'),
             header: w.todaysPlan,
             rows: [
-              if (tasks.isEmpty) KeycapListTile(title: Text(w.noTasksToday)),
-              for (final task in tasks) _planRow(task),
+              if (tasks.isEmpty)
+                KeyedSubtree(
+                  key: const ValueKey('today-plan'),
+                  child: KeycapListTile(title: Text(w.noTasksToday)),
+                ),
               KeycapListTile(
                 leading: const _Lead(
                   key: ValueKey('today-plan-lead-all'),
@@ -116,33 +124,40 @@ extension _Today on _WorkspaceState {
                 ),
             ],
           );
+          // The team's last moves down a timeline, newest first.
+          final large = largeText(context);
           final feed = StreamBuilder<DateTime>(
             stream: c.ticks(const Duration(minutes: 1)),
             initialData: c.repository.now(),
             builder: (_, time) => _Section(
-              key: const ValueKey('today-feed'),
               header: w.recentActivity,
               rows: [
                 if (c.data.activity.isEmpty)
-                  KeycapListTile(title: Text(w.noActivity)),
-                for (final (i, event) in c.data.activity.indexed)
-                  KeycapListTile(
-                    leading: _Lead(
-                      key: ValueKey('today-feed-lead-$i'),
-                      child: Icon(switch (event.kind) {
-                        ActivityKind.finished => LucideIcons.check,
-                        ActivityKind.started => LucideIcons.play,
-                        ActivityKind.commented => LucideIcons.messageCircle,
-                        ActivityKind.logged => LucideIcons.clock3,
-                      }),
+                  KeycapListTile(title: Text(w.noActivity))
+                else
+                  Padding(
+                    padding: const EdgeInsets.all(KeycapSpacing.regular),
+                    child: KeycapTimeline(
+                      key: const ValueKey('today-feed'),
+                      entries: [
+                        for (final event in c.data.activity)
+                          KeycapTimelineEntry(
+                            title: Text(
+                              w.eventAction(event, c.personName(event.person)),
+                            ),
+                            // The time stands at the title's end, or under the
+                            // subject where large text leaves it no room there.
+                            time: large
+                                ? null
+                                : Text(w.timeAgo(event.at, time.data!)),
+                            detail: Text(
+                              large
+                                  ? '${w.text(event.subject)}\n${w.timeAgo(event.at, time.data!)}'
+                                  : w.text(event.subject),
+                            ),
+                          ),
+                      ],
                     ),
-                    title: Text(
-                      w.eventAction(event, c.personName(event.person)),
-                    ),
-                    subtitle: Text(
-                      '${w.text(event.subject)}$timeSeparator${w.timeAgo(event.at, time.data!).replaceAll(' ', ' ')}',
-                    ),
-                    maxSubtitleLines: 3,
                   ),
               ],
             ),
@@ -227,11 +242,23 @@ extension _Today on _WorkspaceState {
           KeycapSectionHeader(Text(first.header)),
           KeycapSectionHeader(Text(second.header)),
         ),
-        row(
-          FocusTraversalGroup(key: planSpot, child: first.well()),
-          second.well(),
-          level: together,
-        ),
+        // The frames lay out before they level: the plan's reorderable list
+        // is a scroll view, which can't say how tall it would be.
+        if (together)
+          StintColumns(
+            minWidth: 0,
+            spacing: KeycapSpacing.large,
+            children: [
+              FocusTraversalGroup(key: planSpot, child: first.well()),
+              second.well(),
+            ],
+          )
+        else
+          row(
+            FocusTraversalGroup(key: planSpot, child: first.well()),
+            second.well(),
+            level: false,
+          ),
       ],
     );
   }
@@ -367,6 +394,34 @@ extension _Today on _WorkspaceState {
                 )
               else if (choices.isEmpty)
                 Text(w.noTimerTasks, style: type.secondary),
+              if (active)
+                StreamBuilder<DateTime>(
+                  stream: c.ticks(const Duration(minutes: 1)),
+                  initialData: c.repository.now(),
+                  builder: (_, time) => switch (c.estimateAt(time.data!)) {
+                    final spent? => Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 6,
+                        children: [
+                          KeycapProgressBar(
+                            value: (spent.spent / spent.estimate).clamp(
+                              0.0,
+                              1.0,
+                            ),
+                            semanticLabel: w.againstEstimate,
+                          ),
+                          Text(
+                            w.spentOfEstimate(spent.spent, spent.estimate),
+                            style: type.secondary,
+                          ),
+                        ],
+                      ),
+                    ),
+                    null => const SizedBox.shrink(),
+                  },
+                ),
             ],
           ),
           timer == null
@@ -661,34 +716,57 @@ class _Tick extends CustomPainter {
 /// as [KeycapListGroup] sets them, so a pair can stand its two wells at one
 /// height.
 class _Section extends StatelessWidget {
-  const _Section({super.key, required this.header, required this.rows});
+  const _Section({
+    super.key,
+    required this.header,
+    required this.rows,
+    this.lead,
+  });
   final String header;
   final List<Widget> rows;
 
+  /// A part with its own well, set over the section's: the plan's
+  /// reorderable list over the row to every task.
+  final Widget? lead;
+
   /// The well alone, keyed as the section, for a pair under its own
   /// headings.
-  Widget well() => KeycapWell(
-    key: key,
-    page: true,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, row) in rows.indexed) ...[
-          if (i > 0)
-            const KeycapDivider(
-              indent: KeycapSpacing.regular,
-              endIndent: KeycapSpacing.regular,
-            ),
-          row,
+  Widget well() {
+    final well = KeycapWell(
+      key: key,
+      page: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, row) in rows.indexed) ...[
+            if (i > 0)
+              const KeycapDivider(
+                indent: KeycapSpacing.regular,
+                endIndent: KeycapSpacing.regular,
+              ),
+            row,
+          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+    if (lead == null) return well;
+    // Set beside a taller section, the well keeps to the foot.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      spacing: KeycapSpacing.medium,
+      children: [lead!, well],
+    );
+  }
 
   @override
-  Widget build(BuildContext context) =>
-      KeycapListGroup(header: Text(header), children: rows);
+  Widget build(BuildContext context) => lead == null
+      ? KeycapListGroup(header: Text(header), children: rows)
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [KeycapSectionHeader(Text(header)), well()],
+        );
 }
 
 /// The week's hours in a well cut into the case: each day a slot, its hours

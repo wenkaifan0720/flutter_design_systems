@@ -17,7 +17,7 @@ extension _Today on _WorkspaceState {
               blocks = c.todayBlocks,
               later = c.laterThisWeek;
           final agenda = Fluent2ListSection(
-            key: const ValueKey('today-plan'),
+            key: const ValueKey('today-plan-section'),
             title: Text(w.todaysPlan),
             aside: stintText(
               plan.isEmpty
@@ -28,20 +28,35 @@ extension _Today on _WorkspaceState {
                     ),
             ),
             rows: [
-              for (final task in plan)
-                _WorkRow(
-                  key: ValueKey('plan-${task.id}'),
-                  id: 'plan-lead-${task.id}',
-                  title: w.text(task.title),
-                  detail: c.projectName(task.project),
-                  checked: task.done,
-                  lead: _PlanTick(done: task.done),
-                  runningLabel: task.id == c.data.timer?.taskId
-                      ? w.runningTimer
-                      : null,
-                  onTap: () => c.changeTasks([task.id], done: !task.done),
-                ),
-              if (plan.isEmpty) Fluent2ListItem(title: Text(w.noTasksToday)),
+              // The plan in Maya's order: a row moves by its grip, a long press
+              // anywhere on it, or Alt and an arrow. Tab walks the whole list
+              // before the row under it.
+              FocusTraversalGroup(
+                key: const ValueKey('today-plan'),
+                child: plan.isEmpty
+                    ? Fluent2ListItem(title: Text(w.noTasksToday))
+                    : Fluent2ReorderableListView<Task>(
+                        items: plan,
+                        shrinkWrap: true,
+                        labelOf: (task) => w.text(task.title),
+                        onReorder: c.movePlan,
+                        itemBuilder: (_, task) => _WorkRow(
+                          listed: true,
+                          key: ValueKey('plan-${task.id}'),
+                          id: 'plan-lead-${task.id}',
+                          title: w.text(task.title),
+                          detail: c.projectName(task.project),
+                          checked: task.done,
+                          lead: _PlanTick(done: task.done),
+                          runningLabel: task.id == c.data.timer?.taskId
+                              ? w.runningTimer
+                              : null,
+                          onTap: () =>
+                              c.changeTasks([task.id], done: !task.done),
+                        ),
+                      ),
+              ),
+
               _WorkRow(
                 id: 'plan-lead-all',
                 title: w.viewTasks,
@@ -158,39 +173,33 @@ extension _Today on _WorkspaceState {
                 ),
             ],
           );
+          // The team's last moves down a timeline, newest first.
           final feed = StreamBuilder<DateTime>(
             stream: c.ticks(const Duration(minutes: 1)),
             initialData: c.repository.now(),
             builder: (_, snapshot) => Fluent2ListSection(
               title: Text(w.recentActivity),
               rows: [
-                for (final (i, event) in c.data.activity.indexed)
-                  _WorkRow(
-                    id: 'feed-lead-$i',
-                    title: w.eventAction(event, c.personName(event.person)),
-                    detail: w.text(event.subject),
-                    stamp: w.timeAgo(event.at, snapshot.data!),
-                    lead: Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: theme.surfaceAlt,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Icon(
-                        switch (event.kind) {
-                          ActivityKind.finished => Fluent2Icons.checkmarkCircle,
-                          ActivityKind.started => Fluent2Icons.play,
-                          ActivityKind.commented => Fluent2Icons.comment,
-                          ActivityKind.logged => Fluent2Icons.history,
-                        },
-                        size: 18,
-                        color: theme.textSecondary,
-                      ),
+                if (c.data.activity.isEmpty)
+                  Fluent2ListItem(title: Text(w.noActivity))
+                else
+                  Padding(
+                    padding: EdgeInsets.all(context.fluent2Theme.spacing.m),
+                    child: Fluent2Timeline(
+                      key: const ValueKey('today-feed'),
+                      entries: [
+                        for (final event in c.data.activity)
+                          Fluent2TimelineEntry(
+                            title: w.eventAction(
+                              event,
+                              c.personName(event.person),
+                            ),
+                            time: Text(w.timeAgo(event.at, snapshot.data!)),
+                            body: Text(w.text(event.subject)),
+                          ),
+                      ],
                     ),
                   ),
-                if (c.data.activity.isEmpty)
-                  Fluent2ListItem(title: Text(w.noActivity)),
               ],
             ),
           );
@@ -205,25 +214,49 @@ extension _Today on _WorkspaceState {
               box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1);
           final sections = stack([
             if (wide) ...[
-              // The plan and the team stand at one height while both have
-              // rows to show. A day with nothing due keeps its plate to its
-              // two rows, not a tall empty plate beside the team.
-              Table(
-                defaultVerticalAlignment: plan.isEmpty
-                    ? TableCellVerticalAlignment.top
-                    : TableCellVerticalAlignment.intrinsicHeight,
-                columnWidths: const {1: FixedColumnWidth(20)},
+              // The plan and the team under headings on one line, their plates
+              // at one height while both have rows to show. The plates lay out
+              // before they level: the plan's list is a scroll view, which
+              // can't say how tall it would be. A day with nothing due keeps
+              // its plate to its two rows, not a tall empty plate beside the
+              // team.
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TableRow(
+                  StintColumns(
+                    minWidth: 0,
+                    spacing: 20,
                     children: [
-                      KeyedSubtree(
-                        key: planSpot,
-                        child: _pairedList(agenda, 'plan'),
-                      ),
-                      const SizedBox(),
-                      _pairedList(people, 'team'),
+                      Fluent2SectionHeader(agenda.title, aside: agenda.aside),
+                      Fluent2SectionHeader(people.title, aside: people.aside),
                     ],
                   ),
+                  if (plan.isEmpty)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 20,
+                      children: [
+                        Expanded(
+                          child: KeyedSubtree(
+                            key: planSpot,
+                            child: _plate(agenda, 'plan'),
+                          ),
+                        ),
+                        Expanded(child: _plate(people, 'team')),
+                      ],
+                    )
+                  else
+                    StintColumns(
+                      minWidth: 0,
+                      spacing: 20,
+                      children: [
+                        KeyedSubtree(
+                          key: planSpot,
+                          child: _plate(agenda, 'plan'),
+                        ),
+                        _plate(people, 'team'),
+                      ],
+                    ),
                 ],
               ),
               Row(
@@ -310,47 +343,30 @@ extension _Today on _WorkspaceState {
     ),
   );
 
-  Widget _pairedList(Fluent2ListSection section, String id) => Column(
-    key: section.key,
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Fluent2SectionHeader(section.title, aside: section.aside),
-      Flexible(
-        child: LayoutBuilder(
-          builder: (_, room) => Fluent2ListGroup(
-            key: ValueKey('today-$id-face'),
+  /// [section]'s rows on their plate, for a pair that sets the headings
+  /// itself. The group draws its plate at the rows' height, so the rows take
+  /// the height the pair levels to themselves; the last keeps to the top of
+  /// what is left, never floating in its middle.
+  Widget _plate(Fluent2ListSection section, String id) => LayoutBuilder(
+    builder: (_, room) => Fluent2ListGroup(
+      key: ValueKey('today-$id-face'),
+      children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: room.minHeight),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // The plate takes the height of the taller section when the
-              // table supplies it; the last row keeps its own height at the
-              // top of what is left, never floating in its middle.
-              SizedBox(
-                height: room.hasBoundedHeight ? room.maxHeight : null,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final row in section.rows.take(
-                      section.rows.length - 1,
-                    )) ...[row, const Fluent2Divider()],
-                    Flexible(
-                      fit: room.hasBoundedHeight
-                          ? FlexFit.tight
-                          : FlexFit.loose,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [section.rows.last],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              for (final row in section.rows.take(section.rows.length - 1)) ...[
+                row,
+                const Fluent2Divider(),
+              ],
+              section.rows.last,
             ],
           ),
         ),
-      ),
-    ],
+      ],
+    ),
   );
 
   Widget _session() {
@@ -471,7 +487,7 @@ extension _Today on _WorkspaceState {
             ),
             child: Column(
               key: ValueKey(task?.id),
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
                   subject == null ? w.chooseTask : w.text(subject),
@@ -485,6 +501,24 @@ extension _Today on _WorkspaceState {
                   )
                 else if (receipt != null)
                   Text(receipt, style: theme.body1.c(theme.textSecondary)),
+                if (active)
+                  StreamBuilder<DateTime>(
+                    stream: c.ticks(const Duration(minutes: 1)),
+                    initialData: c.repository.now(),
+                    builder: (_, time) => switch (c.estimateAt(time.data!)) {
+                      final spent? => Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Fluent2ProgressBar(
+                          value: (spent.spent / spent.estimate).clamp(0.0, 1.0),
+                          hint: Text(
+                            w.spentOfEstimate(spent.spent, spent.estimate),
+                          ),
+                          semanticLabel: w.againstEstimate,
+                        ),
+                      ),
+                      null => const SizedBox.shrink(),
+                    },
+                  ),
                 if (!active && choices.isEmpty)
                   Text(
                     w.noTimerTasks,
@@ -743,6 +777,7 @@ class _WorkRow extends StatelessWidget {
     this.onTap,
     this.joinsAbove = false,
     this.joinsBelow = false,
+    this.listed = false,
   });
   final String id, title;
   final String? detail, stamp, runningLabel, spokenDetail;
@@ -751,6 +786,11 @@ class _WorkRow extends StatelessWidget {
   final bool? checked;
   final VoidCallback? onTap;
   final bool joinsAbove, joinsBelow;
+
+  /// A row of a reorderable list, which pads its rows itself: the row keeps
+  /// only the inset that sets its lead under the leads of the rows outside
+  /// the list.
+  final bool listed;
 
   @override
   Widget build(BuildContext context) {
@@ -810,7 +850,11 @@ class _WorkRow extends StatelessWidget {
             ),
           ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          padding: listed
+              ? EdgeInsetsDirectional.only(
+                  start: (16 - t.spacing.m).clamp(0.0, 16.0),
+                )
+              : const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
           child: Row(
             spacing: 12,
             children: [
@@ -983,16 +1027,20 @@ class _FluentDay extends StatelessWidget {
                     style: captionStyle.tabular.c(t.textSecondary),
                   ),
                   const SizedBox(height: 3),
-                  AnimatedContainer(
-                    key: ValueKey('today-day-slot-$index'),
-                    duration: Fluent2Motion.of(context, Fluent2Motion.normal),
-                    curve: Fluent2Motion.decelerateMid,
-                    width: (area.maxWidth * .5).clamp(2.0, 26.0),
-                    height: (space * fraction).clamp(2.0, space),
-                    decoration: BoxDecoration(
-                      color: ink,
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(3),
+                  // Loose, so a bar still easing from a taller chart (a window that
+                  // narrowed) keeps to the room this one has.
+                  Flexible(
+                    child: AnimatedContainer(
+                      key: ValueKey('today-day-slot-$index'),
+                      duration: Fluent2Motion.of(context, Fluent2Motion.normal),
+                      curve: Fluent2Motion.decelerateMid,
+                      width: (area.maxWidth * .5).clamp(2.0, 26.0),
+                      height: (space * fraction).clamp(2.0, space),
+                      decoration: BoxDecoration(
+                        color: ink,
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(3),
+                        ),
                       ),
                     ),
                   ),

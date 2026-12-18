@@ -31,24 +31,27 @@ extension _Today on _WorkspaceState {
         builder: (ctx, box) {
           final scale = MediaQuery.textScalerOf(ctx).scale(1);
           final wide = box.maxWidth >= 590 * scale;
-          // Each activity time keeps its own line wherever a subtitle and
-          // its time would not share one: at large text, and in the narrow
-          // tablet column, so no row wraps on its own and strands its time.
-          final feedWidth = wide
-              ? (box.maxWidth - CarbonSpacing.spacing06) / 2
-              : box.maxWidth;
-          final timeSeparator = scale >= 1.5 || feedWidth / scale < 330
-              ? '\n'
-              : _sep;
           final tasks = c.todayTasks;
-          final plan = _Section(
-            key: const ValueKey('today-plan'),
-            header: w.todaysPlan,
-            index: index(1),
-            rows: [
-              if (tasks.isEmpty) (rule) => _plain(w.noTasksToday, rule),
-              for (final task in tasks) (rule) => _planRow(task, rule),
-              (rule) => CarbonListTile(
+          // The plan in Maya's order: drag a row by its grip (or a long press
+          // anywhere on it) to move it; the list of every task closes the
+          // frame.
+          final planFrame = CarbonListGroup(
+            key: const ValueKey('today-plan-face'),
+            children: [
+              // Tab walks the whole list, grips and rows, before the row
+              // under it.
+              FocusTraversalGroup(
+                key: const ValueKey('today-plan'),
+                child: tasks.isEmpty
+                    ? _plain(w.noTasksToday, false)
+                    : CarbonReorderableList<Task>(
+                        items: tasks,
+                        labelOf: (task) => w.text(task.title),
+                        onReorder: c.movePlan,
+                        itemBuilder: (_, task) => _planRow(task),
+                      ),
+              ),
+              CarbonListTile(
                 leading: const _Lead(
                   key: ValueKey('today-plan-lead-all'),
                   child: Icon(CarbonIcons.listChecked),
@@ -65,6 +68,11 @@ extension _Today on _WorkspaceState {
                 onTap: () => go(Place.tasks),
               ),
             ],
+          );
+          final planHeading = CarbonSectionHeader(Text(w.todaysPlan));
+          final plan = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [planHeading, planFrame],
           );
           final entries = c.todayBlocks;
           final blocks = _Section(
@@ -123,34 +131,40 @@ extension _Today on _WorkspaceState {
                 ),
             ],
           );
+          // The team's last moves down a timeline, newest first.
           final feed = StreamBuilder<DateTime>(
             stream: c.ticks(const Duration(minutes: 1)),
             initialData: c.repository.now(),
-            builder: (_, time) => _Section(
-              key: const ValueKey('today-feed'),
-              header: w.recentActivity,
-              index: index(wide ? 5 : 4),
-              rows: [
-                if (c.data.activity.isEmpty)
-                  (rule) => _plain(w.noActivity, rule),
-                for (final (i, event) in c.data.activity.indexed)
-                  (rule) => CarbonListTile(
-                    leading: _Lead(
-                      key: ValueKey('today-feed-lead-$i'),
-                      child: Icon(switch (event.kind) {
-                        ActivityKind.finished => CarbonIcons.checkmark,
-                        ActivityKind.started => CarbonIcons.play,
-                        ActivityKind.commented => CarbonIcons.chat,
-                        ActivityKind.logged => CarbonIcons.time,
-                      }),
-                    ),
-                    title: Text(
-                      w.eventAction(event, c.personName(event.person)),
-                    ),
-                    subtitle: Text(
-                      '${w.text(event.subject)}$timeSeparator${w.timeAgo(event.at, time.data!).replaceAll(' ', ' ')}',
-                    ),
-                  ),
+            builder: (_, time) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                CarbonSectionHeader(Text(w.recentActivity)),
+                CarbonListGroup(
+                  children: [
+                    if (c.data.activity.isEmpty)
+                      _plain(w.noActivity, false)
+                    else
+                      Padding(
+                        padding: const EdgeInsets.all(CarbonSpacing.spacing05),
+                        child: CarbonTimeline(
+                          key: const ValueKey('today-feed'),
+                          entries: [
+                            for (final event in c.data.activity)
+                              CarbonTimelineEntry(
+                                title: w.eventAction(
+                                  event,
+                                  c.personName(event.person),
+                                ),
+                                time: w
+                                    .timeAgo(event.at, time.data!)
+                                    .replaceAll(' ', ' '),
+                                body: w.text(event.subject),
+                              ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
               ],
             ),
           );
@@ -189,7 +203,11 @@ extension _Today on _WorkspaceState {
                   TableRow(children: [timer, const SizedBox.shrink(), week]),
                 ],
               ),
-              _paired(plan, people, together: tasks.isNotEmpty),
+              _paired(
+                (planHeading, planFrame),
+                (people.heading(), people.frame()),
+                together: tasks.isNotEmpty,
+              ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: CarbonSpacing.spacing06,
@@ -218,29 +236,44 @@ extension _Today on _WorkspaceState {
   /// Two sections side by side: their headings on one line, their frames at
   /// one height when [together]. A day with nothing due keeps its plan to its
   /// own rows rather than a frame as tall as the team's.
-  Widget _paired(_Section first, _Section second, {bool together = true}) {
-    // Two one-row tables, not one table of two rows: each row still shares
-    // one height across both columns, but in a second table row Flutter's
-    // table semantics placed the list rows a header's height below where
-    // they paint, so a tap through the semantics tree reached the row above.
-    Widget row(Widget a, Widget b, {bool level = true}) => Table(
-      defaultVerticalAlignment: level
-          ? TableCellVerticalAlignment.intrinsicHeight
-          : TableCellVerticalAlignment.top,
-      columnWidths: const {1: FixedColumnWidth(CarbonSpacing.spacing06)},
-      children: [
-        TableRow(children: [a, const SizedBox.shrink(), b]),
-      ],
-    );
+  Widget _paired(
+    (Widget, Widget) first,
+    (Widget, Widget) second, {
+    bool together = true,
+  }) {
+    // The frames lay out before they level: the plan's reorderable list is
+    // a scroll view, which can't say how tall it would be.
+    final frames = together
+        ? StintColumns(
+            minWidth: 0,
+            spacing: CarbonSpacing.spacing06,
+            children: [
+              FocusTraversalGroup(key: planSpot, child: first.$2),
+              second.$2,
+            ],
+          )
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: CarbonSpacing.spacing06,
+            children: [
+              Expanded(
+                child: FocusTraversalGroup(key: planSpot, child: first.$2),
+              ),
+              Expanded(child: second.$2),
+            ],
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        row(first.heading(), second.heading()),
-        row(
-          FocusTraversalGroup(key: planSpot, child: first.frame()),
-          second.frame(),
-          level: together,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: CarbonSpacing.spacing06,
+          children: [
+            Expanded(child: first.$1),
+            Expanded(child: second.$1),
+          ],
         ),
+        frames,
       ],
     );
   }
@@ -369,6 +402,27 @@ extension _Today on _WorkspaceState {
                     color: colors.textSecondary,
                   ),
                 ),
+              if (active)
+                StreamBuilder<DateTime>(
+                  stream: c.ticks(const Duration(minutes: 1)),
+                  initialData: c.repository.now(),
+                  builder: (_, time) => switch (c.estimateAt(time.data!)) {
+                    final spent? => Padding(
+                      padding: const EdgeInsets.only(
+                        top: CarbonSpacing.spacing03,
+                      ),
+                      child: CarbonProgressBar(
+                        value: spent.spent / spent.estimate,
+                        helperText: w.spentOfEstimate(
+                          spent.spent,
+                          spent.estimate,
+                        ),
+                        semanticLabel: w.againstEstimate,
+                      ),
+                    ),
+                    null => const SizedBox.shrink(),
+                  },
+                ),
             ],
           ),
           timer == null
@@ -485,7 +539,7 @@ extension _Today on _WorkspaceState {
     );
   }
 
-  Widget _planRow(Task task, bool rule) {
+  Widget _planRow(Task task) {
     final tracking = c.data.timer?.taskId == task.id;
     final project = c.projectName(task.project);
     final title = w.text(task.title);

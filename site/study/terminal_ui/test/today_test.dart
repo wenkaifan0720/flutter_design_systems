@@ -184,14 +184,14 @@ void main() {
         double start(Rect r) => ar ? r.right : r.left;
         Rect rect(String key) =>
             tester.getRect(find.byKey(ValueKey('today-$key')));
-        final plan = rect('plan'), week = rect('week');
+        final plan = rect('plan-face'), week = rect('week');
         if (width == 390) {
           expect(week.bottom, lessThanOrEqualTo(plan.top + .5), reason: why);
         } else {
           expect(plan.top, closeTo(week.top, 1), reason: why);
           expectHeadRows([
             for (final k in [
-              'plan',
+              'plan-face',
               'later',
               'team',
               'week',

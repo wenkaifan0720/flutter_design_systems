@@ -99,6 +99,55 @@ class StintWords {
   String get stopTimer => _w('Stop', 'إيقاف', '停止', 'Stoppen');
   String get switchTask =>
       _w('Switch task', 'تبديل المهمة', 'タスクを切り替え', 'Aufgabe wechseln');
+
+  /// What a screen reader hears on a reorderable row's grip.
+  String get dragToMove => _w(
+    'Drag, or press Alt with the up or down arrow, to move it',
+    'اسحبه، أو اضغط Alt مع السهم لأعلى أو لأسفل، لنقله',
+    'ドラッグするか、Altキーを押しながら上下の矢印キーで移動',
+    'Ziehen oder Alt mit Pfeil nach oben oder unten drücken, um es zu verschieben',
+  );
+
+  /// A timeline step that is over, as a screen reader hears it after the
+  /// step's words.
+  String get stepDone => _w('done', 'تمّت', '完了', 'erledigt');
+
+  /// A timeline step under way.
+  String get stepUnderWay => _w('under way', 'جارية', '進行中', 'läuft');
+
+  /// A timeline step still to come.
+  String get stepToCome => _w('to come', 'قادمة', '予定', 'geplant');
+
+  /// What the bar under a running timer measures.
+  String get againstEstimate => _w(
+    'Time against estimate',
+    'الوقت مقابل التقدير',
+    '見積もりに対する時間',
+    'Zeit gegenüber Schätzung',
+  );
+
+  /// The running task's [spent] minutes against its [estimate]: "32m of 45m
+  /// estimate", or once past it, "17m over the 45m estimate".
+  String spentOfEstimate(int spent, int estimate) {
+    final all = duration(estimate);
+    if (spent <= estimate) {
+      final done = duration(spent);
+      return _w(
+        '$done of $all estimate',
+        '$done من تقدير $all',
+        '見積もり$all中$done',
+        '$done von $all geschätzt',
+      );
+    }
+    final over = duration(spent - estimate);
+    return _w(
+      '$over over the $all estimate',
+      'تجاوز تقدير $all بمقدار $over',
+      '見積もり$allを$over超過',
+      '$over über der Schätzung von $all',
+    );
+  }
+
   String get noTimerTasks => _w(
     'No open tasks to track.',
     'لا توجد مهام مفتوحة للتوقيت.',

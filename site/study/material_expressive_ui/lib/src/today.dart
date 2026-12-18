@@ -20,97 +20,118 @@ extension _Today on _WorkspaceState {
           final plan = c.todayTasks,
               blocks = c.todayBlocks,
               later = c.laterThisWeek;
-          final sections = [
-            _section(
-              w.todaysPlan,
-              [
-                for (final task in plan)
-                  ExpressiveListTile.toggleable(
-                    key: ValueKey('plan-${task.id}'),
-                    style: ExpressiveComponentThemeData(
-                      shape: WidgetStateProperty.resolveWith(
-                        (states) =>
-                            states.length == 1 &&
-                                states.contains(WidgetState.selected)
-                            ? RoundedRectangleBorder(
-                                borderRadius: BorderRadius.vertical(
-                                  top: Radius.circular(
-                                    task.id == plan.first.id ? 16 : 4,
-                                  ),
-                                  bottom: const Radius.circular(4),
+          // The plan in Maya's order: a row moves by its grip, or Alt and an
+          // arrow (Compose's list moves a row by its handle alone). Tab walks
+          // the whole list before the row under it.
+          final planList = FocusTraversalGroup(
+            key: const ValueKey('today-plan'),
+            child: ExpressiveReorderableListView(
+              // On the sections' own container: the list leaves its rows
+              // clear.
+              containerColor: theme.colors.surfaceContainer,
+              itemCount: plan.length,
+              onReorder: c.movePlan,
+              itemBuilder: (_, i) {
+                final task = plan[i];
+                return ExpressiveListTile.toggleable(
+                  key: ValueKey('plan-${task.id}'),
+                  style: ExpressiveComponentThemeData(
+                    shape: WidgetStateProperty.resolveWith(
+                      (states) =>
+                          states.length == 1 &&
+                              states.contains(WidgetState.selected)
+                          ? RoundedRectangleBorder(
+                              borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(
+                                  task.id == plan.first.id ? 16 : 4,
                                 ),
-                              )
-                            : null,
-                      ),
-                      backgroundColor: WidgetStateProperty.resolveWith(
-                        (states) => states.contains(WidgetState.selected)
-                            ? theme.colors.surfaceContainer
-                            : null,
+                                bottom: Radius.circular(
+                                  task.id == plan.last.id ? 16 : 4,
+                                ),
+                              ),
+                            )
+                          : null,
+                    ),
+                    backgroundColor: WidgetStateProperty.resolveWith(
+                      (states) => states.contains(WidgetState.selected)
+                          ? theme.colors.surfaceContainer
+                          : null,
+                    ),
+                  ),
+                  title: Text(
+                    w.text(task.title),
+                    style: TextStyle(
+                      color: task.done ? theme.colors.onSurfaceVariant : null,
+                      decoration: task.done ? TextDecoration.lineThrough : null,
+                    ),
+                  ),
+                  // A done row is selected, which would brighten its
+                  // project line past the other rows' at night.
+                  subtitle: Text(
+                    c.projectName(task.project),
+                    style: TextStyle(color: theme.colors.onSurfaceVariant),
+                  ),
+                  value: task.done,
+                  onChanged: (done) => c.changeTasks([task.id], done: done),
+                  leading: _leading(
+                    'plan-lead-${task.id}',
+                    SizedBox(
+                      height: planLineHeight,
+                      child: Center(
+                        child: ExpressiveCheckbox.mark(value: task.done),
                       ),
                     ),
-                    title: Text(
-                      w.text(task.title),
-                      style: TextStyle(
-                        color: task.done ? theme.colors.onSurfaceVariant : null,
-                        decoration: task.done
-                            ? TextDecoration.lineThrough
-                            : null,
-                      ),
-                    ),
-                    // A done row is selected, which would brighten its
-                    // project line past the other rows' at night.
-                    subtitle: Text(
-                      c.projectName(task.project),
-                      style: TextStyle(color: theme.colors.onSurfaceVariant),
-                    ),
-                    value: task.done,
-                    onChanged: (done) => c.changeTasks([task.id], done: done),
-                    leading: _leading(
-                      'plan-lead-${task.id}',
-                      SizedBox(
-                        height: planLineHeight,
-                        child: Center(
-                          child: ExpressiveCheckbox.mark(value: task.done),
-                        ),
-                      ),
-                    ),
-                    // The task the timer runs on carries the timer in a
-                    // filled primary circle, M3's own way to make one glyph
-                    // the one that matters.
-                    trailing: task.id == c.data.timer?.taskId
-                        ? ExpressiveTooltip.plain(
-                            message: Text(w.runningTimer),
-                            child: SizedBox(
-                              height: planLineHeight,
-                              // As wide as the mark: a bare Center took the
-                              // row's whole width from the title on a phone.
-                              child: Center(
-                                widthFactor: 1,
-                                child: DecoratedBox(
-                                  key: const ValueKey('today-plan-running'),
-                                  decoration: ShapeDecoration(
-                                    color: theme.colors.primary,
-                                    shape: const CircleBorder(),
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(5),
-                                    child: ExpressiveIcon(
-                                      ExpressiveSymbols.timer,
-                                      size: 18,
-                                      color: theme.colors.onPrimary,
-                                    ),
+                  ),
+                  // The task the timer runs on carries the timer in a
+                  // filled primary circle, M3's own way to make one glyph
+                  // the one that matters.
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 8,
+                    children: [
+                      if (task.id == c.data.timer?.taskId)
+                        ExpressiveTooltip.plain(
+                          message: Text(w.runningTimer),
+                          child: SizedBox(
+                            height: planLineHeight,
+                            // As wide as the mark: a bare Center took the
+                            // row's whole width from the title on a phone.
+                            child: Center(
+                              widthFactor: 1,
+                              child: DecoratedBox(
+                                key: const ValueKey('today-plan-running'),
+                                decoration: ShapeDecoration(
+                                  color: theme.colors.primary,
+                                  shape: const CircleBorder(),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(5),
+                                  child: ExpressiveIcon(
+                                    ExpressiveSymbols.timer,
+                                    size: 18,
+                                    color: theme.colors.onPrimary,
                                   ),
                                 ),
                               ),
                             ),
-                          )
-                        : null,
-                    semanticLabel: [
-                      w.text(task.title),
-                      c.projectName(task.project),
-                      if (task.id == c.data.timer?.taskId) w.runningTimer,
-                    ].join(', '),
+                          ),
+                        ),
+                      ExpressiveReorderHandle(index: i),
+                    ],
                   ),
+                  semanticLabel: [
+                    w.text(task.title),
+                    c.projectName(task.project),
+                    if (task.id == c.data.timer?.taskId) w.runningTimer,
+                  ].join(', '),
+                );
+              },
+            ),
+          );
+          final sections = [
+            _section(
+              w.todaysPlan,
+              [
                 if (plan.isEmpty)
                   ExpressiveListTile(title: Text(w.noTasksToday)),
                 ExpressiveListTile(
@@ -130,7 +151,7 @@ extension _Today on _WorkspaceState {
                   onTap: () => go(Place.tasks),
                 ),
               ],
-              sectionKey: const ValueKey('today-plan'),
+              lead: plan.isEmpty ? null : planList,
               pairedFace: wide && plan.isNotEmpty ? 'plan' : null,
               detail: plan.isEmpty
                   ? null
@@ -182,41 +203,66 @@ extension _Today on _WorkspaceState {
                 }),
               ),
           ], pairedFace: wide && plan.isNotEmpty ? 'team' : null);
+          // The team's last moves down a timeline, newest first.
           final feed = StreamBuilder<DateTime>(
             stream: c.ticks(const Duration(minutes: 1)),
             initialData: c.repository.now(),
-            builder: (_, snapshot) => _section(w.recentActivity, [
-              for (final (i, event) in c.data.activity.indexed)
-                ExpressiveListTile(
-                  leading: _leading(
-                    'feed-lead-$i',
-                    Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        color: theme.colors.surfaceContainerHighest,
-                        shape: BoxShape.circle,
-                      ),
-                      child: ExpressiveIcon(
-                        switch (event.kind) {
-                          ActivityKind.finished =>
-                            ExpressiveSymbols.checkCircle,
-                          ActivityKind.started => ExpressiveSymbols.playArrow,
-                          ActivityKind.commented => ExpressiveSymbols.chat,
-                          ActivityKind.logged => ExpressiveSymbols.history,
-                        },
-                        size: 18,
-                        color: theme.colors.onSurfaceVariant,
-                      ),
+            builder: (ctx, snapshot) {
+              final large = largeText(ctx);
+              return _section(w.recentActivity, [
+                if (c.data.activity.isEmpty)
+                  ExpressiveListTile(title: Text(w.noActivity))
+                else
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: LayoutBuilder(
+                      builder: (ctx, box) {
+                        // The words' room beside the timeline's marks.
+                        final room =
+                            box.maxWidth -
+                            ExpressiveSpacing.s24 -
+                            ExpressiveSpacing.s16;
+                        // The time beside the title where the two fit on one
+                        // line, else under the subject: the timeline would
+                        // stack them in a row measured one line short.
+                        bool beside(String title, String time) =>
+                            !large &&
+                            textWidth(ctx, title, theme.type.titleSmall) +
+                                    ExpressiveSpacing.s8 +
+                                    textWidth(
+                                      ctx,
+                                      time,
+                                      theme.type.labelMedium,
+                                    ) <=
+                                room;
+                        return ExpressiveTimeline(
+                          key: const ValueKey('today-feed'),
+                          entries: [
+                            for (final event in c.data.activity)
+                              if ((
+                                    w.eventAction(
+                                      event,
+                                      c.personName(event.person),
+                                    ),
+                                    w.timeAgo(event.at, snapshot.data!),
+                                  )
+                                  case (final title, final time))
+                                ExpressiveTimelineEntry(
+                                  title: Text(title),
+                                  time: beside(title, time) ? Text(time) : null,
+                                  description: Text(
+                                    beside(title, time)
+                                        ? w.text(event.subject)
+                                        : '${w.text(event.subject)}\n$time',
+                                  ),
+                                ),
+                          ],
+                        );
+                      },
                     ),
                   ),
-                  overline: Text(w.timeAgo(event.at, snapshot.data!)),
-                  title: Text(w.eventAction(event, c.personName(event.person))),
-                  subtitle: Text(w.text(event.subject)),
-                ),
-              if (c.data.activity.isEmpty)
-                ExpressiveListTile(title: Text(w.noActivity)),
-            ]),
+              ]);
+            },
           );
           final hero = KeyedSubtree(key: timerSpot, child: _focusPanel());
           final week = KeyedSubtree(key: weekSpot, child: _weekPanel());
@@ -260,13 +306,26 @@ extension _Today on _WorkspaceState {
                   matchHeight: true,
                 ),
                 // Levelled only while the plan has rows: an empty plan's
-                // two lines would stretch into a slab beside the team.
-                _Columns(
-                  first: KeyedSubtree(key: planSpot, child: sections.first),
-                  second: people,
-                  breakpoint: 0,
-                  matchHeight: plan.isNotEmpty,
-                ),
+                // two lines would stretch into a slab beside the team. The
+                // sections lay out before they level: the plan's list is a
+                // scroll view, which can't say how tall it would be.
+                if (plan.isEmpty)
+                  _Columns(
+                    first: KeyedSubtree(key: planSpot, child: sections.first),
+                    second: people,
+                    breakpoint: 0,
+                  )
+                else
+                  StintColumns(
+                    minWidth: 0,
+                    spacing: 16,
+                    children: [
+                      _level(
+                        KeyedSubtree(key: planSpot, child: sections.first),
+                      ),
+                      _level(people),
+                    ],
+                  ),
                 _Columns(
                   first: _stack(sections.sublist(1)),
                   second: feed,
@@ -309,6 +368,17 @@ extension _Today on _WorkspaceState {
     ),
   );
 
+  /// [section] at the height its pair levels it to, so its last row can
+  /// take what is left; at its own height while the pair measures it.
+  /// One shape either way, so the section keeps its state (a drag in the
+  /// plan) as the pair measures and levels it.
+  Widget _level(Widget section) => LayoutBuilder(
+    builder: (_, box) => SizedBox(
+      height: box.minHeight > 0 ? box.minHeight : null,
+      child: section,
+    ),
+  );
+
   Widget _stack(List<Widget> children) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 20,
@@ -319,15 +389,17 @@ extension _Today on _WorkspaceState {
     String title,
     List<Widget> rows, {
     String? detail,
-    Key? sectionKey,
+    Widget? lead,
     String? pairedFace,
   }) => Column(
-    key: sectionKey,
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 8,
     children: [
       _sectionTitle(title, detail),
+      // Rows that draw their own segments (the plan's reorderable list),
+      // over the section's own.
+      ?lead,
       if (pairedFace == null)
         ExpressiveListSection(children: rows)
       else
@@ -648,12 +720,47 @@ extension _Today on _WorkspaceState {
                         key: const ValueKey('today-timer-title'),
                         style: type.titleLargeEmphasized.copyWith(color: ink),
                       ),
-                      if (active)
+                      if (active) ...[
                         Text(
                           c.projectName(task.project),
                           style: type.bodyMedium.copyWith(color: ink),
-                        )
-                      else if (receipt != null)
+                        ),
+                        StreamBuilder<DateTime>(
+                          stream: c.ticks(const Duration(minutes: 1)),
+                          initialData: c.repository.now(),
+                          builder: (_, time) => switch (c.estimateAt(
+                            time.data!,
+                          )) {
+                            final spent? => Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: 6,
+                                children: [
+                                  ExpressiveLinearProgressIndicator(
+                                    value: (spent.spent / spent.estimate).clamp(
+                                      0.0,
+                                      1.0,
+                                    ),
+                                    expand: true,
+                                    semanticLabel: w.againstEstimate,
+                                  ),
+                                  Text(
+                                    w.spentOfEstimate(
+                                      spent.spent,
+                                      spent.estimate,
+                                    ),
+                                    style: type.labelMedium.copyWith(
+                                      color: ink,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            null => const SizedBox.shrink(),
+                          },
+                        ),
+                      ] else if (receipt != null)
                         Text(
                           receipt,
                           style: type.bodyMedium.copyWith(color: ink),

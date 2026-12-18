@@ -31,23 +31,31 @@ extension _Today on _WorkspaceState {
         builder: (ctx, box) {
           final scale = MediaQuery.textScalerOf(ctx).scale(1);
           final wide = box.maxWidth >= 590 * scale;
-          // Each activity time keeps its own line wherever a subtitle and
-          // its time would not share one: at large text, and in the narrow
-          // tablet column, so no row wraps on its own and strands its time.
-          final feedWidth = wide
-              ? (box.maxWidth - LacquerSpacing.large) / 2
-              : box.maxWidth;
-          final timeSeparator = scale >= 1.5 || feedWidth / scale < 330
-              ? '\n'
-              : _sep;
           final tasks = c.todayTasks;
+          // The plan in Maya's order: a row moves by its grip, a long press
+          // anywhere on it, or Alt and an arrow.
           final plan = _Section(
-            key: const ValueKey('today-plan'),
+            // The list stands on its own surface, over the section's.
+            lead: tasks.isEmpty
+                ? null
+                : FocusTraversalGroup(
+                    key: const ValueKey('today-plan'),
+                    child: LacquerReorderableList<Task>(
+                      items: tasks,
+                      labelOf: (task) => w.text(task.title),
+                      onReorder: c.movePlan,
+                      itemBuilder: (_, task) => _planRow(task, false),
+                    ),
+                  ),
+            key: const ValueKey('today-plan-face'),
             header: w.todaysPlan,
             index: index(1),
             rows: [
-              if (tasks.isEmpty) (rule) => _plain(w.noTasksToday, rule),
-              for (final task in tasks) (rule) => _planRow(task, rule),
+              if (tasks.isEmpty)
+                (rule) => KeyedSubtree(
+                  key: const ValueKey('today-plan'),
+                  child: _plain(w.noTasksToday, rule),
+                ),
               (rule) => LacquerListTile(
                 leading: const _Lead(
                   key: ValueKey('today-plan-lead-all'),
@@ -123,32 +131,31 @@ extension _Today on _WorkspaceState {
                 ),
             ],
           );
+          // The team's last moves down a timeline, newest first.
           final feed = StreamBuilder<DateTime>(
             stream: c.ticks(const Duration(minutes: 1)),
             initialData: c.repository.now(),
             builder: (_, time) => _Section(
-              key: const ValueKey('today-feed'),
               header: w.recentActivity,
               index: index(wide ? 5 : 4),
               rows: [
                 if (c.data.activity.isEmpty)
-                  (rule) => _plain(w.noActivity, rule),
-                for (final (i, event) in c.data.activity.indexed)
-                  (rule) => LacquerListTile(
-                    leading: _Lead(
-                      key: ValueKey('today-feed-lead-$i'),
-                      child: Icon(switch (event.kind) {
-                        ActivityKind.finished => LucideIcons.check,
-                        ActivityKind.started => LucideIcons.play,
-                        ActivityKind.commented => LucideIcons.messageCircle,
-                        ActivityKind.logged => LucideIcons.clock3,
-                      }),
-                    ),
-                    title: Text(
-                      w.eventAction(event, c.personName(event.person)),
-                    ),
-                    subtitle: Text(
-                      '${w.text(event.subject)}$timeSeparator${w.timeAgo(event.at, time.data!).replaceAll(' ', ' ')}',
+                  (rule) => _plain(w.noActivity, rule)
+                else
+                  (rule) => Padding(
+                    padding: const EdgeInsets.all(LacquerSpacing.medium),
+                    child: LacquerTimeline(
+                      key: const ValueKey('today-feed'),
+                      entries: [
+                        for (final event in c.data.activity)
+                          LacquerTimelineEntry(
+                            title: Text(
+                              w.eventAction(event, c.personName(event.person)),
+                            ),
+                            time: Text(w.timeAgo(event.at, time.data!)),
+                            body: Text(w.text(event.subject)),
+                          ),
+                      ],
                     ),
                   ),
               ],
@@ -235,11 +242,23 @@ extension _Today on _WorkspaceState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         row(first.heading(), second.heading()),
-        row(
-          FocusTraversalGroup(key: planSpot, child: first.frame()),
-          second.frame(),
-          level: together,
-        ),
+        // The frames lay out before they level: the plan's reorderable list
+        // is a scroll view, which can't say how tall it would be.
+        if (together)
+          StintColumns(
+            minWidth: 0,
+            spacing: LacquerSpacing.large,
+            children: [
+              FocusTraversalGroup(key: planSpot, child: first.frame()),
+              second.frame(),
+            ],
+          )
+        else
+          row(
+            FocusTraversalGroup(key: planSpot, child: first.frame()),
+            second.frame(),
+            level: false,
+          ),
       ],
     );
   }
@@ -370,6 +389,34 @@ extension _Today on _WorkspaceState {
                 )
               else if (choices.isEmpty)
                 Text(w.noTimerTasks, style: type.secondary),
+              if (active)
+                StreamBuilder<DateTime>(
+                  stream: c.ticks(const Duration(minutes: 1)),
+                  initialData: c.repository.now(),
+                  builder: (_, time) => switch (c.estimateAt(time.data!)) {
+                    final spent? => Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 6,
+                        children: [
+                          LacquerProgressBar(
+                            value: (spent.spent / spent.estimate).clamp(
+                              0.0,
+                              1.0,
+                            ),
+                            semanticLabel: w.againstEstimate,
+                          ),
+                          Text(
+                            w.spentOfEstimate(spent.spent, spent.estimate),
+                            style: type.secondary,
+                          ),
+                        ],
+                      ),
+                    ),
+                    null => const SizedBox.shrink(),
+                  },
+                ),
             ],
           ),
           timer == null
@@ -654,18 +701,33 @@ class _Section extends StatelessWidget {
     required this.header,
     required this.index,
     required this.rows,
+    this.lead,
   });
   final String header, index;
   final List<_Row> rows;
+
+  /// A part with its own card, set over the section's: the plan's
+  /// reorderable list over the row to every task.
+  final Widget? lead;
 
   Widget heading() => LacquerSectionHeader(Text(header));
 
   /// The frame alone, keyed as the section when [keyed], for a pair under
   /// its own headings; in a pair's row it takes the row's height.
-  Widget frame({bool keyed = true}) => LacquerListGroup(
-    key: keyed ? key : null,
-    children: [for (final (i, row) in rows.indexed) row(i < rows.length - 1)],
-  );
+  Widget frame({bool keyed = true}) {
+    final group = LacquerListGroup(
+      key: keyed ? key : null,
+      children: [for (final (i, row) in rows.indexed) row(i < rows.length - 1)],
+    );
+    if (lead == null) return group;
+    // Set beside a taller section, the group keeps to the foot.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      spacing: LacquerSpacing.medium,
+      children: [lead!, group],
+    );
+  }
 
   @override
   Widget build(BuildContext context) => Column(

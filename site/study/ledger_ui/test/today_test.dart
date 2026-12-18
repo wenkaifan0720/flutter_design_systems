@@ -167,7 +167,9 @@ void main() {
         // One column on a phone; from a tablet's page two, sharing a top
         // line: the plan heads the first (the team under it), the week the
         // second.
-        final plan = rect('plan'), roster = rect('team'), week = rect('week');
+        final plan = rect('plan-face'),
+            roster = rect('team'),
+            week = rect('week');
         if (width == 390) {
           expect(week.bottom, lessThan(plan.top), reason: why);
           expect(plan.bottom, lessThan(roster.top), reason: why);
@@ -182,7 +184,7 @@ void main() {
           expect(roster.top, greaterThan(plan.bottom), reason: why);
           expectHeadRows([
             for (final k in [
-              'plan',
+              'plan-face',
               'later',
               'team',
               'week',

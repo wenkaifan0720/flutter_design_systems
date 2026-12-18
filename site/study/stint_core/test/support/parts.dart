@@ -16,6 +16,10 @@ enum Without {
   toolbar,
   report,
   tour,
+
+  /// Today's bar of the running time against the estimate, a plan put in
+  /// order and the activity as a timeline.
+  todayParts,
 }
 
 /// Walks what an edition does with its look's parts: the week's target, the
@@ -160,7 +164,7 @@ void checkParts({
       // Names that stay as they are: the app's, a task's number, a language's
       // own and a key's.
       final names = RegExp(
-        r'\b(Stint|ST-\d+|ID|English|Deutsch|Control|Command|Ctrl|Cmd)\b',
+        r'\b(Stint|ST-\d+|ID|English|Deutsch|Control|Command|Ctrl|Cmd|Alt)\b',
         caseSensitive: false,
       );
       // This test listens. The test font draws Arabic an em wide, so rows that
@@ -428,6 +432,119 @@ void checkParts({
       expect(words(tester), isNot(contains(w.tour.last.$1)));
       expect(words(tester), contains(w.greeting));
     });
+  }
+
+  if (has(Without.todayParts)) {
+    // What the workspace holds now, read as an app's controller reads it.
+    T read<T>(StintRepository repository, T Function(StintController) of) {
+      final fixture = StintController(repository)..data = repository.snapshot;
+      try {
+        return of(fixture);
+      } finally {
+        fixture.dispose();
+      }
+    }
+
+    for (final width in [390.0, 1440.0]) {
+      testWidgets('a bar reads the running time against the estimate, and '
+          'goes with the clock, at ${width.round()}', (tester) async {
+        final repository = StintRepository(clock: () => studyMorning);
+        await open(tester, 'page=today', width: width, repository: repository);
+        final spent = read(repository, (c) => c.estimateAt(studyMorning))!;
+        expect(words(tester), contains(w.againstEstimate));
+        expect(
+          words(tester),
+          contains(w.spentOfEstimate(spent.spent, spent.estimate)),
+        );
+        fits(tester, 'the timer');
+
+        await tap(tester, w.stopTimer);
+        expect(repository.snapshot.timer, isNull);
+        expect(words(tester), isNot(contains(w.againstEstimate)));
+      });
+
+      testWidgets('a drag puts the plan in order, and the activity reads '
+          'down a timeline, at ${width.round()}', (tester) async {
+        final repository = StintRepository(clock: () => studyMorning);
+        await open(tester, 'page=today', width: width, repository: repository);
+        final plan = read(repository, (c) => c.todayTasks);
+        Finder lead(Task task) =>
+            find.byKey(ValueKey('today-plan-lead-${task.id}'));
+        // The first row mid-screen, so the drag stays clear of the edges,
+        // where it would scroll the page under the row.
+        Scrollable.ensureVisible(
+          tester.element(lead(plan.first)),
+          alignment: 0.5,
+        );
+        await tester.pumpAndSettle();
+        // Every edition's rows move by their grip, some by a long press
+        // anywhere on the row too: the plan's first grip is its first row's,
+        // ui_core's drag listener or a kit's own drag named for it.
+        final listener = find.descendant(
+          of: find.byKey(const ValueKey('today-plan')),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is ReorderableDragStartListener &&
+                widget is! ReorderableDelayedDragStartListener,
+          ),
+        );
+        final grip = listener.evaluate().isNotEmpty
+            ? listener
+            : find.descendant(
+                of: find.byKey(const ValueKey('today-plan')),
+                matching: find.byWidgetPredicate(
+                  (widget) =>
+                      widget is Semantics &&
+                      widget.properties.label == w.dragToMove,
+                ),
+              );
+        final from = tester.getCenter(grip.first);
+        // ui_core's list moves the row once its end passes the middle of the
+        // row under it: the row travels from the second row's mark to the
+        // third's, short of the next one's middle whatever the rows'
+        // heights. A kit's own drag follows the pointer: it travels just
+        // past the second row's middle.
+        double mark(Task task) => tester.getCenter(lead(task)).dy;
+        final step = listener.evaluate().isNotEmpty
+            ? mark(plan[2]) - mark(plan[1])
+            : mark(plan[1]) - mark(plan.first) + 4;
+        // Held, then moved, the row lands one row down.
+        final drag = await tester.startGesture(from);
+        await tester.pump(const Duration(milliseconds: 600));
+        for (var i = 0; i < 6; i++) {
+          await drag.moveBy(Offset(0, step / 6));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await drag.up();
+        await tester.pumpAndSettle();
+        expect(
+          read(repository, (c) => c.todayTasks.map((t) => t.id).toList()),
+          [plan[1].id, plan.first.id, ...plan.skip(2).map((t) => t.id)],
+        );
+        expect(
+          plan.first.done,
+          repository.snapshot.tasks
+              .firstWhere((t) => t.id == plan.first.id)
+              .done,
+          reason: 'a drag is not a press',
+        );
+
+        expect(find.byKey(const ValueKey('today-feed')), findsOneWidget);
+        final event = repository.snapshot.activity.first;
+        await tester.ensureVisible(find.byKey(const ValueKey('today-feed')));
+        await tester.pumpAndSettle();
+        expect(
+          words(tester),
+          contains(
+            w.eventAction(
+              event,
+              read(repository, (c) => c.personName(event.person)),
+            ),
+          ),
+        );
+        fits(tester, 'the plan');
+      });
+    }
   }
 
   if (has(Without.report)) {

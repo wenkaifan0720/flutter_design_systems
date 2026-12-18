@@ -135,6 +135,7 @@ class _StintControls extends LocalizationsDelegate<ExpressiveLocalizations> {
 }
 
 final _arabic = ExpressiveLocalizations(
+  reorder: const StintWords(StintLanguage.ar).dragToMove,
   cancelSearch: 'إلغاء البحث',
   messageFromYou: const StintWords(StintLanguage.ar).you,
   messageRead: const StintWords(StintLanguage.ar).read,
@@ -169,6 +170,7 @@ final _arabic = ExpressiveLocalizations(
 );
 
 final _japanese = ExpressiveLocalizations(
+  reorder: const StintWords(StintLanguage.ja).dragToMove,
   cancelSearch: '検索をキャンセル',
   messageFromYou: const StintWords(StintLanguage.ja).you,
   messageRead: const StintWords(StintLanguage.ja).read,
@@ -203,6 +205,7 @@ final _japanese = ExpressiveLocalizations(
 );
 
 final _german = ExpressiveLocalizations(
+  reorder: const StintWords(StintLanguage.de).dragToMove,
   cancelSearch: 'Suche abbrechen',
   messageFromYou: const StintWords(StintLanguage.de).you,
   messageRead: const StintWords(StintLanguage.de).read,

@@ -35,13 +35,7 @@ void main() {
     final plan = find.byKey(const ValueKey('today-plan'));
     // One paragraph carries the title and its count, so they share a baseline.
     final count = w.progress(1, 4).replaceAll(' ', '\u00a0');
-    expect(
-      find.descendant(
-        of: plan,
-        matching: find.text('${w.todaysPlan}\u2003$count'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('${w.todaysPlan}\u2003$count'), findsOneWidget);
     // Print attendance sheets is done, so its row is selected; Confirm the
     // print workshop is open in the same project.
     final projects = find.descendant(

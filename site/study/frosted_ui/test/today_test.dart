@@ -222,10 +222,11 @@ Rect rectOf(WidgetTester tester, String key) =>
 /// centre the same distance in from its card's start edge.
 void checkLists(WidgetTester tester, {required bool rtl}) {
   final insets = <String, double>{};
-  for (final list in ['plan', 'later', 'team', 'blocks', 'feed']) {
+  // The feed is the kit's timeline, which sets its own dots.
+  for (final list in ['plan', 'later', 'team', 'blocks']) {
     final card = rectOf(
       tester,
-      list == 'feed' ? 'today-activity' : 'today-$list',
+      list == 'plan' ? 'today-plan-face' : 'today-$list',
     );
     // A plan check's key stands on the kit's whole target (the painted
     // check measures its face); the layout check keeps the 'all' row.

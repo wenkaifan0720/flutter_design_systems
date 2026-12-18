@@ -20,30 +20,47 @@ extension _Today on _WorkspaceState {
         // A desk gives the timer and the plan the wider share; a tablet halves.
         final spans = t.desk ? const [7, 5] : const [1, 1];
         final tasks = c.todayTasks;
+        // The plan in Maya's order: a row moves by its grip, a long press
+        // anywhere on it, or Alt and an arrow.
         final plan = ComicPanel(
-          key: const ValueKey('today-plan'),
+          key: const ValueKey('today-plan-face'),
           caption: Text(w.todaysPlan),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (tasks.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: ComicSpace.close),
-                  child: Text(w.noTasksToday, style: t.type.body),
-                ),
-              for (final (i, task) in tasks.indexed)
-                _PlanRow(
-                  key: ValueKey('plan-${task.id}'),
-                  lead: ValueKey('today-plan-lead-${task.id}'),
-                  title: w.text(task.title),
-                  subtitle: c.projectName(task.project),
-                  done: task.done,
-                  first: i == 0,
-                  running: c.data.timer?.taskId == task.id
-                      ? w.runningTimer
-                      : null,
-                  onChanged: (done) => c.changeTasks([task.id], done: done),
-                ),
+              // Tab walks the whole list, grips and rows, before the row
+              // under it.
+              FocusTraversalGroup(
+                key: const ValueKey('today-plan'),
+                child: tasks.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: ComicSpace.close,
+                        ),
+                        child: Text(w.noTasksToday, style: t.type.body),
+                      )
+                    : ComicReorderableListView<Task>(
+                        items: tasks,
+                        shrinkWrap: true,
+                        labelOf: (task) => w.text(task.title),
+                        onReorder: c.movePlan,
+                        itemBuilder: (_, task) => _PlanRow(
+                          key: ValueKey('plan-${task.id}'),
+                          lead: ValueKey('today-plan-lead-${task.id}'),
+                          title: w.text(task.title),
+                          subtitle: c.projectName(task.project),
+                          done: task.done,
+                          // The list rules its rows itself.
+                          first: true,
+                          running: c.data.timer?.taskId == task.id
+                              ? w.runningTimer
+                              : null,
+                          onChanged: (done) =>
+                              c.changeTasks([task.id], done: done),
+                        ),
+                      ),
+              ),
+
               _PlanRow(
                 key: const ValueKey('today-view-tasks'),
                 lead: const ValueKey('today-plan-lead-all'),
@@ -130,36 +147,22 @@ extension _Today on _WorkspaceState {
                   ],
                 ),
         );
+        // The team's last moves down a timeline, newest first.
         final feed = ComicPanel(
-          key: const ValueKey('today-feed'),
           caption: Text(w.recentActivity),
           child: StreamBuilder<DateTime>(
             stream: c.ticks(const Duration(minutes: 1)),
             initialData: c.repository.now(),
             builder: (_, now) => c.data.activity.isEmpty
                 ? Text(w.noActivity, style: t.type.body)
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final (i, e) in c.data.activity.indexed)
-                        ComicListTile(
-                          title: Text(w.eventAction(e, c.personName(e.person))),
-                          subtitle: Text(w.text(e.subject)),
-                          trailing: Text(
-                            w.timeAgo(e.at, now.data!),
-                            style: t.type.data,
-                          ),
-                          isFirst: i == 0,
-                          leading: _lead(
-                            ExcludeSemantics(
-                              child: ComicPerson.seeded(
-                                c.personName(e.person),
-                                key: ValueKey('today-feed-lead-$i'),
-                                size: 30,
-                                isCurrentUser: e.person == 'maya',
-                              ),
-                            ),
-                          ),
+                : ComicTimeline(
+                    key: const ValueKey('today-feed'),
+                    entries: [
+                      for (final e in c.data.activity)
+                        ComicTimelineEntry(
+                          Text(w.eventAction(e, c.personName(e.person))),
+                          time: Text(w.timeAgo(e.at, now.data!)),
+                          body: Text(w.text(e.subject)),
                         ),
                     ],
                   ),
@@ -265,7 +268,7 @@ extension _Today on _WorkspaceState {
 
     final info = Column(
       key: const ValueKey('today-timer-title'),
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: ComicSpace.tight,
       children: [
         Text(
@@ -287,6 +290,31 @@ extension _Today on _WorkspaceState {
               style: t.type.meta,
               maxLines: choices.isEmpty ? null : 1,
             ),
+          ),
+        if (active)
+          StreamBuilder<DateTime>(
+            stream: c.ticks(const Duration(minutes: 1)),
+            initialData: c.repository.now(),
+            builder: (_, time) => switch (c.estimateAt(time.data!)) {
+              final spent? => Padding(
+                padding: const EdgeInsets.only(top: ComicSpace.tight),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: ComicSpace.tight,
+                  children: [
+                    ComicLinearProgressIndicator(
+                      value: (spent.spent / spent.estimate).clamp(0.0, 1.0),
+                      semanticLabel: w.againstEstimate,
+                    ),
+                    Text(
+                      w.spentOfEstimate(spent.spent, spent.estimate),
+                      style: t.type.meta,
+                    ),
+                  ],
+                ),
+              ),
+              null => const SizedBox.shrink(),
+            },
           ),
       ],
     );

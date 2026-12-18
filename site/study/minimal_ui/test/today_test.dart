@@ -1,4 +1,5 @@
-import 'package:minimal_ui/minimal_ui.dart' show minimalLoadFonts;
+import 'package:minimal_ui/minimal_ui.dart'
+    show MinimalTimeline, minimalLoadFonts;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -139,15 +140,21 @@ void main() {
           words.hoursThisWeek.toUpperCase(),
           for (final task in fixture.laterThisWeek) words.text(task.title),
         ]) {
-          // The words' own paragraphs: a label heard in other words (OPEN
-          // TASKS as "Open tasks") stands under its Semantics.
-          final paragraphs = tester.renderObjectList<RenderParagraph>(
-            find.descendant(
-              of: find.text(text),
-              matching: find.byType(RichText),
-              matchRoot: true,
-            ),
-          );
+          // The words where they are read whole, not the feed's mention of a
+          // task.
+          final paragraphs = [
+            for (final element in find.text(text).evaluate())
+              if (element.findAncestorWidgetOfExactType<MinimalTimeline>() ==
+                  null)
+                // The text's paragraph, under any semantics of its own.
+                ...tester.renderObjectList<RenderParagraph>(
+                  find.descendant(
+                    of: find.byElementPredicate((e) => e == element),
+                    matching: find.byType(RichText),
+                    matchRoot: true,
+                  ),
+                ),
+          ];
           expect(paragraphs, isNotEmpty, reason: text);
           expect(
             paragraphs.every((p) => !p.didExceedMaxLines),

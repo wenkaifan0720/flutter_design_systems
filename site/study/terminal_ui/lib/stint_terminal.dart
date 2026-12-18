@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:terminal_ui/terminal_parts.dart'
-    show termKeyLabel, termKeysShown, termStrokeWidth;
+    show termKeyLabel, termKeysShown, termMinTapTargetSize, termStrokeWidth;
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 

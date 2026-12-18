@@ -256,6 +256,7 @@ class StintController extends ChangeNotifier {
     activity: const [],
     comments: const [],
     tracked: const {},
+    plan: const [],
   );
   DateTime week = mondayOf(studyToday);
   TaskDraft? draft;
@@ -291,9 +292,46 @@ class StintController extends ChangeNotifier {
   List<Task> get openTasks =>
       data.tasks.where((t) => !t.done).toList()..sort(_dueOrder);
 
-  List<Task> get todayTasks =>
-      data.tasks.where((t) => calendarDay(t.due) == studyToday).toList()
-        ..sort(_dueOrder);
+  /// The tasks due today, in the order Maya gave them ([movePlan]); those
+  /// she hasn't placed follow by due time.
+  List<Task> get todayTasks {
+    final plan = data.plan;
+    int place(Task task) {
+      final at = plan.indexOf(task.id);
+      return at < 0 ? plan.length : at;
+    }
+
+    return data.tasks.where((t) => calendarDay(t.due) == studyToday).toList()
+      ..sort((a, b) {
+        final order = place(a).compareTo(place(b));
+        return order != 0 ? order : _dueOrder(a, b);
+      });
+  }
+
+  /// Moves the plan's task at [from] to [to], counted once it has left its
+  /// place, as a reorderable list reports a move.
+  void movePlan(int from, int to) {
+    final ids = [for (final task in todayTasks) task.id];
+    if (from < 0 || from >= ids.length) return;
+    final id = ids.removeAt(from);
+    ids.insert(to.clamp(0, ids.length), id);
+    repository.orderPlan(ids);
+    _sync();
+  }
+
+  /// The running task's minutes at [now], its earlier sessions and this one,
+  /// against its estimate; null while no timer runs.
+  ({int spent, int estimate})? estimateAt(DateTime now) {
+    final timer = data.timer;
+    if (timer == null) return null;
+    final task = data.tasks.where((t) => t.id == timer.taskId).firstOrNull;
+    if (task == null) return null;
+    final run = now.difference(timer.start).inMinutes;
+    return (
+      spent: (data.tracked[task.id] ?? 0) + (run < 0 ? 0 : run),
+      estimate: task.estimate,
+    );
+  }
 
   List<Task> get laterThisWeek {
     final tomorrow = addDays(studyToday, 1),

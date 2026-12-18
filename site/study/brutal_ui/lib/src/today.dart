@@ -58,31 +58,54 @@ extension _Today on _StudioState {
                   ),
               ],
             );
-            final agenda = BrutalListGroup(
-              key: const ValueKey('today-plan'),
-              header: Text(w.todaysPlan),
+            // The plan is Maya's to order: its rows move by their grips, the
+            // way to every task stands under them.
+            final agenda = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
               children: [
-                if (plan.isEmpty)
-                  BrutalListTile(
-                    title: Text(w.noTasks),
-                    subtitle: Text(w.noTasksToday),
-                  ),
-                for (final task in plan) _planTask(task),
-                BrutalListTile(
-                  leading: const Icon(
-                    LucideIcons.listChecks,
-                    key: ValueKey('today-plan-lead-all'),
-                  ),
-                  title: Text(w.viewTasks),
-                  subtitle: stintText(
-                    plan.isEmpty
-                        ? null
-                        : w.progress(
-                            plan.where((t) => t.done).length,
-                            plan.length,
+                Column(
+                  key: const ValueKey('today-plan'),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    BrutalSectionHeader(Text(w.todaysPlan)),
+                    if (plan.isEmpty)
+                      BrutalListGroup(
+                        children: [
+                          BrutalListTile(
+                            title: Text(w.noTasks),
+                            subtitle: Text(w.noTasksToday),
                           ),
-                  ),
-                  onTap: () => go(Place.tasks),
+                        ],
+                      )
+                    else
+                      BrutalReorderableList<Task>(
+                        items: plan,
+                        labelOf: (task) => w.text(task.title),
+                        onReorder: c.movePlan,
+                        itemBuilder: (_, task) => _planTask(task),
+                      ),
+                  ],
+                ),
+                BrutalListGroup(
+                  children: [
+                    BrutalListTile(
+                      leading: const Icon(
+                        LucideIcons.listChecks,
+                        key: ValueKey('today-plan-lead-all'),
+                      ),
+                      title: Text(w.viewTasks),
+                      subtitle: stintText(
+                        plan.isEmpty
+                            ? null
+                            : w.progress(
+                                plan.where((t) => t.done).length,
+                                plan.length,
+                              ),
+                      ),
+                      onTap: () => go(Place.tasks),
+                    ),
+                  ],
                 ),
               ],
             );
@@ -126,24 +149,33 @@ extension _Today on _StudioState {
             final feed = StreamBuilder<DateTime>(
               stream: c.ticks(const Duration(minutes: 1)),
               initialData: c.repository.now(),
+              // The activity reads down one rail, newest first.
               builder: (_, snapshot) => BrutalListGroup(
                 header: Text(w.recentActivity),
                 children: [
                   if (c.data.activity.isEmpty)
-                    BrutalListTile(title: Text(w.noActivity)),
-                  for (final (i, event) in c.data.activity.indexed)
-                    BrutalListTile(
-                      leading: Icon(switch (event.kind) {
-                        ActivityKind.finished => LucideIcons.check,
-                        ActivityKind.started => LucideIcons.play,
-                        ActivityKind.commented => LucideIcons.messageSquare,
-                        ActivityKind.logged => LucideIcons.clock3,
-                      }, key: ValueKey('today-feed-lead-$i')),
-                      title: Text(
-                        w.eventAction(event, c.personName(event.person)),
-                      ),
-                      subtitle: Text(
-                        '${w.text(event.subject)}${w.dot}${_whole(w.timeAgo(event.at, snapshot.data!))}',
+                    BrutalListTile(title: Text(w.noActivity))
+                  else
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+                      child: BrutalTimeline(
+                        key: const ValueKey('today-feed'),
+                        entries: [
+                          for (final event in c.data.activity)
+                            BrutalTimelineEntry(
+                              title: Text(
+                                w.eventAction(
+                                  event,
+                                  c.personName(event.person),
+                                ),
+                              ),
+                              time: Text(
+                                _whole(w.timeAgo(event.at, snapshot.data!)),
+                              ),
+                              body: Text(w.text(event.subject)),
+                              done: true,
+                            ),
+                        ],
                       ),
                     ),
                 ],
@@ -188,7 +220,14 @@ extension _Today on _StudioState {
                 figures,
               ],
               if (wide) ...[
-                _BrutalPair(first: planned, second: roster, gap: 24),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 24,
+                  children: [
+                    Expanded(child: planned),
+                    Expanded(child: roster),
+                  ],
+                ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 24,
@@ -219,13 +258,12 @@ extension _Today on _StudioState {
     // The task the timer runs on says so at its end, as Brutal labels a
     // state: a tag set in paper on ink, never more than a third of the row.
     // Large text sets it under the project, so the title keeps the row.
-    final tag = running
+    // A third of the row it stands in, beside the grip that moves it.
+    Widget? tagIn(double row) => running
         ? ConstrainedBox(
             key: const ValueKey('today-plan-running'),
             constraints: BoxConstraints(
-              maxWidth: large
-                  ? double.infinity
-                  : MediaQuery.sizeOf(context).width / 3,
+              maxWidth: large ? double.infinity : row / 3,
             ),
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -236,53 +274,62 @@ extension _Today on _StudioState {
             ),
           )
         : null;
-    return RawButton(
-      key: ValueKey('plan-${task.id}'),
-      checked: task.done,
-      role: RawButtonRole.checkbox,
-      semanticLabel: [name, project, if (running) w.runningTimer].join(', '),
-      excludeSemantics: true,
-      onPressed: () => c.changeTasks([task.id], done: !task.done),
-      builder: (_, states, _) {
-        final depressed = states.contains(WidgetState.pressed);
-        final focused = states.contains(WidgetState.focused);
-        final ticked = task.done != depressed;
-        return BrutalListTile(
-          title: Text(name),
-          subtitle: large && tag != null
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 4,
-                  children: [Text(project), tag],
-                )
-              : Text(project),
-          trailing: large ? null : tag,
-          style: BrutalStyle(
-            textStyle: WidgetStatePropertyAll(
-              TextStyle(
-                decoration: task.done
-                    ? TextDecoration.lineThrough
-                    : TextDecoration.none,
+    return LayoutBuilder(
+      builder: (context, row) {
+        final tag = tagIn(row.maxWidth);
+        return RawButton(
+          key: ValueKey('plan-${task.id}'),
+          checked: task.done,
+          role: RawButtonRole.checkbox,
+          semanticLabel: [
+            name,
+            project,
+            if (running) w.runningTimer,
+          ].join(', '),
+          excludeSemantics: true,
+          onPressed: () => c.changeTasks([task.id], done: !task.done),
+          builder: (_, states, _) {
+            final depressed = states.contains(WidgetState.pressed);
+            final focused = states.contains(WidgetState.focused);
+            final ticked = task.done != depressed;
+            return BrutalListTile(
+              title: Text(name),
+              subtitle: large && tag != null
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 4,
+                      children: [Text(project), tag],
+                    )
+                  : Text(project),
+              trailing: large ? null : tag,
+              style: BrutalStyle(
+                textStyle: WidgetStatePropertyAll(
+                  TextStyle(
+                    decoration: task.done
+                        ? TextDecoration.lineThrough
+                        : TextDecoration.none,
+                  ),
+                ),
               ),
-            ),
-          ),
-          leading: AnimatedBrutalSurface(
-            key: ValueKey('today-plan-lead-${task.id}'),
-            decoration: BrutalSurfaceDecoration(
-              fill: ticked ? colors.foreground : colors.surface,
-              foreground: ticked ? colors.paper : colors.foreground,
-              border: colors.foreground,
-              shadow: focused || states.contains(WidgetState.hovered)
-                  ? _controlSignal(colors)
-                  : const Color(0x00000000),
-              travel: depressed ? 1 : 0,
-            ),
-            child: Center(
-              child: ticked
-                  ? Icon(LucideIcons.check, size: 17, color: colors.paper)
-                  : null,
-            ),
-          ),
+              leading: AnimatedBrutalSurface(
+                key: ValueKey('today-plan-lead-${task.id}'),
+                decoration: BrutalSurfaceDecoration(
+                  fill: ticked ? colors.foreground : colors.surface,
+                  foreground: ticked ? colors.paper : colors.foreground,
+                  border: colors.foreground,
+                  shadow: focused || states.contains(WidgetState.hovered)
+                      ? _controlSignal(colors)
+                      : const Color(0x00000000),
+                  travel: depressed ? 1 : 0,
+                ),
+                child: Center(
+                  child: ticked
+                      ? Icon(LucideIcons.check, size: 17, color: colors.paper)
+                      : null,
+                ),
+              ),
+            );
+          },
         );
       },
     );
@@ -523,6 +570,31 @@ extension _Today on _StudioState {
                   Text(
                     w.noTimerTasks,
                     style: type.secondary.copyWith(color: ink),
+                  ),
+                if (active)
+                  StreamBuilder<DateTime>(
+                    stream: c.ticks(const Duration(minutes: 1)),
+                    initialData: c.repository.now(),
+                    builder: (_, snapshot) {
+                      final spent = c.estimateAt(snapshot.data!);
+                      if (spent == null) return const SizedBox.shrink();
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 6,
+                        children: [
+                          const SizedBox(height: 4),
+                          BrutalProgressBar(
+                            value: (spent.spent / spent.estimate).clamp(0, 1),
+                            color: ink,
+                            semanticLabel: w.againstEstimate,
+                          ),
+                          Text(
+                            w.spentOfEstimate(spent.spent, spent.estimate),
+                            style: type.secondary.copyWith(color: ink),
+                          ),
+                        ],
+                      );
+                    },
                   ),
               ],
             ),

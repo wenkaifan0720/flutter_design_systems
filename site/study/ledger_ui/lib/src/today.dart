@@ -141,6 +141,33 @@ extension _Today on _BookState {
       textWidthBasis: TextWidthBasis.longestLine,
       style: ink.bodySmall.colored(ink.textSecondary),
     );
+    // Running, the time taken against the task's estimate, under its name.
+    final progress = active
+        ? StreamBuilder<DateTime>(
+            stream: c.ticks(const Duration(minutes: 1)),
+            initialData: c.repository.now(),
+            builder: (_, time) => switch (c.estimateAt(time.data!)) {
+              final spent? => Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 6,
+                  children: [
+                    LedgerProgressBar(
+                      label: Text(w.againstEstimate),
+                      value: (spent.spent / spent.estimate).clamp(0.0, 1.0),
+                    ),
+                    Text(
+                      w.spentOfEstimate(spent.spent, spent.estimate),
+                      style: ink.bodySmall.colored(ink.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+              null => const SizedBox.shrink(),
+            },
+          )
+        : null;
     List<Widget> keys({required bool expand}) => [
       if (active)
         LedgerButton.ink(
@@ -217,6 +244,7 @@ extension _Today on _BookState {
                   title: title,
                   project: project,
                   figure: figure,
+                  progress: progress,
                   keys: keys,
                   seal: seal,
                   keyline: keyline == null ? null : keyline - side,
@@ -243,6 +271,7 @@ extension _Today on _BookState {
     required Widget title,
     required Widget project,
     required Widget figure,
+    Widget? progress,
     required List<Widget> Function({required bool expand}) keys,
     required Widget seal,
     double? keyline,
@@ -257,7 +286,7 @@ extension _Today on _BookState {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 4,
-          children: [title, project],
+          children: [title, project, ?progress],
         ),
       );
       if (room >= 560) {
@@ -544,7 +573,7 @@ extension _Today on _BookState {
   Widget _plan() {
     final tasks = c.todayTasks;
     return LedgerSection(
-      key: const ValueKey('today-plan'),
+      key: const ValueKey('today-plan-face'),
       head: LedgerHead(
         Text(w.todaysPlan),
         note: stintText(
@@ -558,7 +587,18 @@ extension _Today on _BookState {
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(w.noTasksToday, style: ink.body),
             )
-          : LedgerRows(children: [for (final task in tasks) _planRow(task)]),
+          // The plan in Maya's order: a row moves by its grip, a long press
+          // anywhere on it, or Alt and an arrow. Tab walks the whole list
+          // before the row under it.
+          : FocusTraversalGroup(
+              key: const ValueKey('today-plan'),
+              child: LedgerReorderableList<Task>(
+                items: tasks,
+                labelOf: (task) => w.text(task.title),
+                onReorder: c.movePlan,
+                itemBuilder: (_, task) => _planRow(task),
+              ),
+            ),
     );
   }
 
@@ -573,57 +613,55 @@ extension _Today on _BookState {
       semanticLabel: [title, project, if (running) w.runningTimer].join(', '),
       child: ColoredBox(
         color: ink.background.withValues(alpha: 0),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Row(
-            spacing: 14,
-            children: [
-              LedgerCheck(
-                key: ValueKey('today-plan-lead-${task.id}'),
-                value: task.done,
+        child: // The list pads its rows.
+        Row(
+          spacing: 14,
+          children: [
+            LedgerCheck(
+              key: ValueKey('today-plan-lead-${task.id}'),
+              value: task.done,
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 3,
+                children: [
+                  AnimatedDefaultTextStyle(
+                    duration: motion,
+                    curve: LedgerMotion.of(context).baseCurve,
+                    style: ink.rowTitle.copyWith(
+                      color: task.done ? ink.textSecondary : ink.textPrimary,
+                      decoration: task.done
+                          ? TextDecoration.lineThrough
+                          : TextDecoration.none,
+                      decorationColor: ink.textSecondary,
+                    ),
+                    child: Text(title),
+                  ),
+                  Text(
+                    project,
+                    style: ink.bodySmall.colored(ink.textSecondary),
+                  ),
+                ],
               ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 3,
-                  children: [
-                    AnimatedDefaultTextStyle(
-                      duration: motion,
-                      curve: LedgerMotion.of(context).baseCurve,
-                      style: ink.rowTitle.copyWith(
-                        color: task.done ? ink.textSecondary : ink.textPrimary,
-                        decoration: task.done
-                            ? TextDecoration.lineThrough
-                            : TextDecoration.none,
-                        decorationColor: ink.textSecondary,
+            ),
+            // The task the timer runs on says so at the row's end, as the
+            // ledger marks a live entry: a word ringed in the green, in
+            // mono capitals. It moves with a switch and lifts on stop.
+            AnimatedSwitcher(
+              duration: motion,
+              switchInCurve: LedgerMotion.of(context).baseCurve,
+              child: running
+                  ? ExcludeSemantics(
+                      key: const ValueKey('today-plan-running'),
+                      child: LedgerTag(
+                        Text(w.runningTimer),
+                        tone: LedgerTagTone.unread,
                       ),
-                      child: Text(title),
-                    ),
-                    Text(
-                      project,
-                      style: ink.bodySmall.colored(ink.textSecondary),
-                    ),
-                  ],
-                ),
-              ),
-              // The task the timer runs on says so at the row's end, as the
-              // ledger marks a live entry: a word ringed in the green, in
-              // mono capitals. It moves with a switch and lifts on stop.
-              AnimatedSwitcher(
-                duration: motion,
-                switchInCurve: LedgerMotion.of(context).baseCurve,
-                child: running
-                    ? ExcludeSemantics(
-                        key: const ValueKey('today-plan-running'),
-                        child: LedgerTag(
-                          Text(w.runningTimer),
-                          tone: LedgerTagTone.unread,
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-              ),
-            ],
-          ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
         ),
       ),
     );
@@ -824,20 +862,22 @@ extension _Today on _BookState {
         : StreamBuilder<DateTime>(
             stream: c.ticks(const Duration(minutes: 1)),
             initialData: c.repository.now(),
-            builder: (_, now) => LedgerRows(
-              children: [
-                for (final (i, e) in c.data.activity.indexed)
-                  LedgerRow(
-                    leading: LedgerMonogram(
-                      c.personName(e.person),
-                      key: ValueKey('today-feed-lead-$i'),
-                      size: LedgerMonogramSize.dense,
+            // The team's last moves down the ledger's timeline, newest first,
+            // each one done.
+            builder: (_, now) => Localizations.override(
+              context: context,
+              delegates: [LedgerLocalizations.delegateOf(_StepWords(w))],
+              child: LedgerTimeline(
+                key: const ValueKey('today-feed'),
+                entries: [
+                  for (final e in c.data.activity)
+                    LedgerTimelineEntry(
+                      when: w.timeAgo(e.at, now.data!),
+                      title: w.eventAction(e, c.personName(e.person)),
+                      note: w.text(e.subject),
                     ),
-                    title: Text(w.eventAction(e, c.personName(e.person))),
-                    subtitle: Text(w.text(e.subject)),
-                    trailingSubtitle: Text(w.timeAgo(e.at, now.data!)),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
   );
@@ -1267,4 +1307,21 @@ class _RenderNudge extends RenderShiftedBox {
     size = child.size;
     (child.parentData! as BoxParentData).offset = _offset;
   }
+}
+
+/// The words the feed's timeline says of an entry's place, in Stint's
+/// language: Ledger's own are English. The timeline reads no other.
+class _StepWords extends LedgerLocalizations {
+  const _StepWords(this.w);
+
+  final StintWords w;
+
+  @override
+  String get timelineDone => w.stepDone;
+
+  @override
+  String get timelineUnderWay => w.stepUnderWay;
+
+  @override
+  String get timelineToCome => w.stepToCome;
 }

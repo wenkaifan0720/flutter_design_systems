@@ -23,6 +23,8 @@ class _StintControls extends MinimalLocalizationsEn {
   @override
   String get sendMessage => words.send;
   @override
+  String get reorder => words.dragToMove;
+  @override
   String get date => words.date;
   @override
   String get time => words.timeOfDay;

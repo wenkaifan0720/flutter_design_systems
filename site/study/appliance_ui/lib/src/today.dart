@@ -25,12 +25,42 @@ extension _Today on _WorkspaceState {
             ),
           );
           final tasks = c.todayTasks;
+          // The plan in Maya's order: a row moves by its grip, a long press
+          // anywhere on it, or Alt and an arrow.
           final plan = ApplianceListGroup(
-            key: const ValueKey('today-plan'),
+            key: const ValueKey('today-plan-face'),
             header: Text(w.todaysPlan),
             children: [
-              if (tasks.isEmpty) ApplianceListTile(title: Text(w.noTasksToday)),
-              for (final task in tasks) _planKey(task),
+              // Tab walks the whole list, grips and rows, before the row under it.
+              FocusTraversalGroup(
+                key: const ValueKey('today-plan'),
+                child: tasks.isEmpty
+                    ? ApplianceListTile(title: Text(w.noTasksToday))
+                    : ApplianceReorderableList<Task>(
+                        items: tasks,
+                        labelOf: (task) => w.text(task.title),
+                        onReorder: c.movePlan,
+                        // The rows stand as the group's own: no inset or
+                        // rule of the list's, the group's divider between
+                        // them.
+                        style: const ApplianceStyle(
+                          padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                          side: WidgetStatePropertyAll(BorderSide.none),
+                        ),
+                        itemBuilder: (_, task) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (task.id != tasks.first.id)
+                              const ApplianceDivider(
+                                indent: ApplianceSpacing.regular,
+                                endIndent: ApplianceSpacing.regular,
+                              ),
+                            _planKey(task),
+                          ],
+                        ),
+                      ),
+              ),
+
               ApplianceListTile(
                 key: const ValueKey('today-plan-all'),
                 title: Text(w.viewTasks),
@@ -314,7 +344,7 @@ extension _Today on _WorkspaceState {
         : Row(children: [Expanded(child: buttons.single)]);
     final taskInfo = Column(
       key: const ValueKey('today-timer-title'),
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 4,
       children: [
         Text(active ? w.text(task.title) : w.chooseTask, style: type.title),
@@ -322,6 +352,31 @@ extension _Today on _WorkspaceState {
           Text(c.projectName(task.project), style: type.secondary)
         else if (choices.isEmpty)
           Text(w.noTimerTasks, style: type.secondary),
+        if (active)
+          StreamBuilder<DateTime>(
+            stream: c.ticks(const Duration(minutes: 1)),
+            initialData: c.repository.now(),
+            builder: (_, time) => switch (c.estimateAt(time.data!)) {
+              final spent? => Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 6,
+                  children: [
+                    ApplianceProgressBar(
+                      value: (spent.spent / spent.estimate).clamp(0.0, 1.0),
+                      semanticLabel: w.againstEstimate,
+                    ),
+                    Text(
+                      w.spentOfEstimate(spent.spent, spent.estimate),
+                      style: type.secondary,
+                    ),
+                  ],
+                ),
+              ),
+              null => const SizedBox.shrink(),
+            },
+          ),
       ],
     );
     return Column(
@@ -568,7 +623,10 @@ extension _Today on _WorkspaceState {
         AppliancePanel(
           child: entries.isEmpty
               ? Text(empty, style: type.body)
-              : LayoutBuilder(builder: timeline),
+              : LayoutBuilder(
+                  key: ValueKey('today-$section'),
+                  builder: timeline,
+                ),
         ),
       ],
     );

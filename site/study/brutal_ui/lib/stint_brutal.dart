@@ -146,6 +146,8 @@ class _StintControls extends BrutalLocalizations {
   final StintWords words;
   @override
   String rowCount(int count) => words.rowCount(count);
+  @override
+  String get doneLabel => words.done;
 }
 
 final _palettes = [

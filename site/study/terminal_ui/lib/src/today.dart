@@ -172,6 +172,32 @@ extension _ConsoleToday on _ConsoleState {
               style: ink.dimStyle,
             ),
             if (timer != null) Text(w.since(timer.start), style: ink.dimStyle),
+            // The time taken against the task's estimate: a bar of cells,
+            // the words after it.
+            if (active)
+              StreamBuilder<DateTime>(
+                stream: c.ticks(const Duration(minutes: 1)),
+                initialData: c.repository.now(),
+                builder: (_, time) => switch (c.estimateAt(time.data!)) {
+                  final spent? => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TermProgressBar(
+                        value: (spent.spent / spent.estimate).clamp(0.0, 1.0),
+                        showPercent: false,
+                        semanticLabel: w.againstEstimate,
+                      ),
+                      Text(
+                        w.spentOfEstimate(spent.spent, spent.estimate),
+                        textWidthBasis: TextWidthBasis.longestLine,
+                        style: ink.dimStyle,
+                      ),
+                    ],
+                  ),
+                  null => const SizedBox.shrink(),
+                },
+              ),
           ],
         ),
       ),
@@ -594,19 +620,23 @@ extension _ConsoleToday on _ConsoleState {
   Widget _plan() {
     final tasks = c.todayTasks;
     return _pane(
-      key: const ValueKey('today-plan'),
+      key: const ValueKey('today-plan-face'),
       title: w.todaysPlan,
       trailing: tasks.isEmpty
           ? null
           : w.progress(tasks.where((t) => t.done).length, tasks.length),
       child: tasks.isEmpty
           ? Text(w.noTasksToday, style: ink.dimStyle)
-          : LayoutBuilder(
-              builder: (ctx, box) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final task in tasks) _planRow(task, box.maxWidth),
-                ],
+          // The plan in Maya's order: a row moves by its grip, or by Alt and
+          // an arrow. Tab walks the whole list before the pane after it.
+          : FocusTraversalGroup(
+              key: const ValueKey('today-plan'),
+              child: TermReorderableList<Task>(
+                items: tasks,
+                labelOf: (task) => w.text(task.title),
+                onReorder: c.movePlan,
+                shrinkWrap: true,
+                itemBuilder: (_, task) => _planRow(task),
               ),
             ),
     );
@@ -614,67 +644,75 @@ extension _ConsoleToday on _ConsoleState {
 
   /// A task of the plan: its box, and its words beside it (wrapping
   /// whole where they don't fit one line); pressing the words checks it
-  /// too. The box alone is the list's leading mark.
-  Widget _planRow(Task task, double width) {
+  /// too. The box alone is the row's leading mark, after the list's grip.
+  Widget _planRow(Task task) {
     final grid = context.termGrid;
     final title = w.text(task.title);
     final running = c.data.timer?.taskId == task.id;
     void toggle() => c.changeTasks([task.id], done: !task.done);
-    return Column(
+    // Under a finger the box's target stands taller than a line, its face
+    // at the middle: the words step down to meet it.
+    final lift =
+        math.max(0.0, termMinTapTargetSize(context).height - grid.lineHeight) /
+        2;
+    return Row(
       key: ValueKey('plan-${task.id}'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TermCheckbox(
-              key: ValueKey('today-plan-lead-${task.id}'),
-              value: task.done,
-              semanticLabel: [
-                title,
-                c.projectName(task.project),
-                if (running) w.runningTimer,
-              ].join(', '),
-              style: task.done
-                  ? TermStyle(foregroundColor: WidgetStatePropertyAll(ink.dim))
-                  : null,
-              onChanged: (_) => toggle(),
-            ),
-            SizedBox(width: grid.cellWidth),
-            Expanded(
-              child: ExcludeSemantics(
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: GestureDetector(
-                    onTap: toggle,
-                    child: Text(
-                      title,
-                      style: task.done ? ink.dimStyle : ink.textStyle,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            // The task the timer runs on carries the timer's green lamp at
-            // the end of its line; it moves with a switch and goes on stop.
-            if (running) ...[
-              SizedBox(width: grid.cellWidth),
-              ExcludeSemantics(
-                child: Text(
-                  '●',
-                  key: const ValueKey('today-plan-running'),
-                  style: ink.boldStyle.copyWith(color: ink.success),
-                ),
-              ),
-            ],
-          ],
+        TermCheckbox(
+          key: ValueKey('today-plan-lead-${task.id}'),
+          value: task.done,
+          semanticLabel: [
+            title,
+            c.projectName(task.project),
+            if (running) w.runningTimer,
+          ].join(', '),
+          style: task.done
+              ? TermStyle(foregroundColor: WidgetStatePropertyAll(ink.dim))
+              : null,
+          onChanged: (_) => toggle(),
         ),
-        // The project stands under the task's words, past the box's four
-        // cells: `[x] `.
-        Padding(
-          padding: EdgeInsetsDirectional.only(start: grid.cols(4)),
-          child: ExcludeSemantics(
-            child: Text(c.projectName(task.project), style: ink.dimStyle),
+        SizedBox(width: grid.cellWidth),
+        // The task's words on the box's line, its project under them.
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(top: lift),
+            child: ExcludeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: MouseRegion(
+                          cursor: SystemMouseCursors.click,
+                          child: GestureDetector(
+                            onTap: toggle,
+                            child: Text(
+                              title,
+                              style: task.done ? ink.dimStyle : ink.textStyle,
+                            ),
+                          ),
+                        ),
+                      ),
+                      // The task the timer runs on carries the timer's green
+                      // lamp at the end of its line; it moves with a switch
+                      // and goes on stop.
+                      if (running) ...[
+                        SizedBox(width: grid.cellWidth),
+                        Text(
+                          '●',
+                          key: const ValueKey('today-plan-running'),
+                          style: ink.boldStyle.copyWith(color: ink.success),
+                        ),
+                      ],
+                    ],
+                  ),
+                  Text(c.projectName(task.project), style: ink.dimStyle),
+                ],
+              ),
+            ),
           ),
         ),
       ],
@@ -941,30 +979,22 @@ extension _ConsoleToday on _ConsoleState {
     title: Text(w.recentActivity),
     child: c.data.activity.isEmpty
         ? Text(w.noActivity, style: ink.dimStyle)
+        // The team's last moves down the terminal's log, newest first.
         : StreamBuilder<DateTime>(
             stream: c.ticks(const Duration(minutes: 1)),
             initialData: c.repository.now(),
-            builder: (_, now) {
-              final times = [
-                for (final e in c.data.activity) w.timeAgo(e.at, now.data!),
-              ];
-              final width = times.fold(
-                0,
-                (most, t) => math.max(most, t.characters.length),
-              );
-              return _rows([
+            builder: (_, now) => TermTimeline(
+              key: const ValueKey('today-feed'),
+              entries: [
                 for (final (i, e) in c.data.activity.indexed)
-                  _Row(
-                    // A log's graph: one mark for each event.
-                    mark: '*',
-                    leadKey: ValueKey('today-feed-lead-$i'),
-                    lead: times[i].padRight(width),
-                    leadStyle: ink.dimStyle,
-                    title: w.eventAction(e, c.personName(e.person)),
-                    meta: w.text(e.subject),
+                  TermTimelineEntry(
+                    title: Text(w.eventAction(e, c.personName(e.person))),
+                    time: w.timeAgo(e.at, now.data!),
+                    detail: w.text(e.subject),
+                    tone: i == 0 ? TermTone.success : TermTone.neutral,
                   ),
-              ]);
-            },
+              ],
+            ),
           ),
   );
 }

@@ -23,16 +23,26 @@ extension _Today on _WorkspaceState {
     // Side by side the page takes two columns of whole pixels.
     final wide = width >= 560 * em;
     final col = wide ? ((width - 16) / 2).floorToDouble() : width;
-    // Each activity time keeps its own line wherever a subtitle and its time
-    // would not share one: at large text, and in a narrow column.
-    final timeSeparator = large || col / em < 330 ? '\n' : _sep;
     final tasks = c.todayTasks;
+    // The plan in Maya's order: a row moves by its grip, a long press
+    // anywhere on it, or Alt and an arrow.
     final plan = _Group(
-      key: const ValueKey('today-plan'),
+      key: const ValueKey('today-plan-face'),
       header: w.todaysPlan,
       rows: [
-        if (tasks.isEmpty) StreamlineListTile(title: Text(w.noTasksToday)),
-        for (final task in tasks) _planRow(task),
+        // Tab walks the whole list, grips and rows, before the row
+        // under it.
+        FocusTraversalGroup(
+          key: const ValueKey('today-plan'),
+          child: tasks.isEmpty
+              ? StreamlineListTile(title: Text(w.noTasksToday))
+              : StreamlineReorderableList<Task>(
+                  items: tasks,
+                  labelOf: (task) => w.text(task.title),
+                  onReorder: c.movePlan,
+                  itemBuilder: (_, task) => _planRow(task),
+                ),
+        ),
         StreamlineListTile(
           // As wide as a row's check box (a 44 latch), so the titles share
           // their edge.
@@ -117,31 +127,28 @@ extension _Today on _WorkspaceState {
           ),
       ],
     );
+    // The team's last moves down a timeline, newest first.
     final feed = StreamBuilder<DateTime>(
       stream: c.ticks(const Duration(minutes: 1)),
       initialData: c.repository.now(),
       builder: (_, time) => _Group(
-        key: const ValueKey('today-feed'),
         header: w.recentActivity,
         rows: [
           if (c.data.activity.isEmpty)
-            StreamlineListTile(title: Text(w.noActivity)),
-          for (final (i, event) in c.data.activity.indexed)
-            StreamlineListTile(
-              // Each event a stamp: its glyph printed on a small disc, so the
-              // marks share a centre whatever their glyph's shape.
-              leading: _Lead(
-                key: ValueKey('today-feed-lead-$i'),
-                child: _Stamp(switch (event.kind) {
-                  ActivityKind.finished => StreamlineIcons.check,
-                  ActivityKind.started => StreamlineIcons.play,
-                  ActivityKind.commented => StreamlineIcons.comment,
-                  ActivityKind.logged => StreamlineIcons.clock,
-                }),
-              ),
-              title: Text(w.eventAction(event, c.personName(event.person))),
-              subtitle: Text(
-                '${w.text(event.subject)}$timeSeparator${w.timeAgo(event.at, time.data!).replaceAll(' ', '\u{a0}')}',
+            StreamlineListTile(title: Text(w.noActivity))
+          else
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: StreamlineTimeline(
+                key: const ValueKey('today-feed'),
+                entries: [
+                  for (final event in c.data.activity)
+                    StreamlineTimelineEntry(
+                      title: w.eventAction(event, c.personName(event.person)),
+                      time: w.timeAgo(event.at, time.data!),
+                      subtitle: w.text(event.subject),
+                    ),
+                ],
               ),
             ),
         ],
@@ -232,16 +239,29 @@ extension _Today on _WorkspaceState {
             // The plan and the team under headings on one line, their windows at
             // one height; a day with nothing due keeps its plan to its rows.
             pair(_SectionHead(plan.header!), _SectionHead(people.header!)),
-            pair(
-              FocusTraversalGroup(
-                child: KeyedSubtree(
+            // The faces lay out before they level: the plan's reorderable list is
+            // a scroll view, which can't say how tall it would be.
+            if (tasks.isNotEmpty)
+              StintColumns(
+                minWidth: 0,
+                spacing: 16,
+                children: [
+                  KeyedSubtree(
+                    key: planSpot,
+                    child: plan.face(key: plan.key),
+                  ),
+                  people.face(key: people.key),
+                ],
+              )
+            else
+              pair(
+                KeyedSubtree(
                   key: planSpot,
                   child: plan.face(key: plan.key),
                 ),
+                people.face(key: people.key),
+                level: false,
               ),
-              people.face(key: people.key),
-              level: tasks.isNotEmpty,
-            ),
             const SizedBox(height: 20),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -358,6 +378,34 @@ extension _Today on _WorkspaceState {
               ),
               if (meta != null)
                 Text(meta, style: type.small.copyWith(color: colors.inkSoft)),
+              if (active)
+                StreamBuilder<DateTime>(
+                  stream: c.ticks(const Duration(minutes: 1)),
+                  initialData: c.repository.now(),
+                  builder: (_, time) => switch (c.estimateAt(time.data!)) {
+                    final spent? => Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 6,
+                        children: [
+                          StreamlineProgressBar(
+                            value: (spent.spent / spent.estimate).clamp(
+                              0.0,
+                              1.0,
+                            ),
+                            semanticLabel: w.againstEstimate,
+                          ),
+                          Text(
+                            w.spentOfEstimate(spent.spent, spent.estimate),
+                            style: type.small.copyWith(color: colors.inkSoft),
+                          ),
+                        ],
+                      ),
+                    ),
+                    null => const SizedBox.shrink(),
+                  },
+                ),
             ],
           ),
           Padding(
@@ -622,16 +670,4 @@ class _WeekChart extends StatelessWidget {
       },
     );
   }
-}
-
-/// An event's stamp: its glyph in a small seat in the enamel.
-class _Stamp extends StatelessWidget {
-  const _Stamp(this.glyph);
-  final StreamlineIconData glyph;
-
-  @override
-  Widget build(BuildContext context) => StreamlineSocket(
-    StreamlineIcon(glyph, size: 18, applyTextScaling: false),
-    color: StreamlineTheme.of(context).colors.accent,
-  );
 }

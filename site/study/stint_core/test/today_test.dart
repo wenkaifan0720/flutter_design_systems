@@ -173,4 +173,56 @@ void main() {
     expect(team.every((p) => empty.currentTask(p.id) == null), isTrue);
     empty.dispose();
   });
+
+  test(
+    'the plan keeps the order it was given, through a refresh and a finish',
+    () async {
+      final before = [for (final t in c.todayTasks) t.id];
+      expect(before.length, greaterThan(2));
+      c.movePlan(0, 2);
+      final moved = [...before]..removeAt(0);
+      moved.insert(2, before.first);
+      expect([for (final t in c.todayTasks) t.id], moved);
+      await c.refresh();
+      expect([for (final t in c.todayTasks) t.id], moved);
+      c.changeTasks([moved.first], done: true);
+      expect(
+        c.todayTasks.first.id,
+        moved.first,
+        reason: 'a done task keeps its place',
+      );
+      c.movePlan(moved.length - 1, 0);
+      expect(c.todayTasks.first.id, moved.last);
+      c.movePlan(99, 0);
+      expect(
+        c.todayTasks.first.id,
+        moved.last,
+        reason: 'a move from nowhere changes nothing',
+      );
+    },
+  );
+
+  test('a running task reads its earlier sessions and this one against its estimate', () {
+    final timer = c.data.timer!;
+    final task = c.data.tasks.firstWhere((t) => t.id == timer.taskId);
+    final earlier = c.data.tracked[task.id] ?? 0;
+    expect(c.estimateAt(now), (
+      spent: earlier + now.difference(timer.start).inMinutes,
+      estimate: task.estimate,
+    ));
+    expect(
+      c.estimateAt(timer.start.subtract(const Duration(minutes: 5)))?.spent,
+      earlier,
+    );
+    c.stopTimer();
+    expect(c.estimateAt(now), isNull);
+    const w = StintWords();
+    expect(w.spentOfEstimate(32, 45), '32m of 45m estimate');
+    expect(w.spentOfEstimate(62, 45), '17m over the 45m estimate');
+    for (final language in StintLanguage.values) {
+      final words = StintWords(language);
+      expect(words.spentOfEstimate(32, 45), contains(words.duration(45)));
+      expect(words.spentOfEstimate(62, 45), contains(words.duration(17)));
+    }
+  });
 }

@@ -7,7 +7,7 @@ extension _Today on _WorkspaceState {
 
   /// The separator inside a list or timer meta line. At 200% text such a
   /// line wraps anyway, so its two parts take a line each rather than one
-  /// breaking at the separator, as the activity feed's times already do.
+  /// breaking at the separator, as the time blocks' times already do.
   String get _metaSep =>
       MediaQuery.textScalerOf(context).scale(1) >= 1.5 ? '\n' : _sep;
 
@@ -21,13 +21,30 @@ extension _Today on _WorkspaceState {
           final avatarSize =
               32.0 * MediaQuery.textScalerOf(ctx).scale(1).clamp(1, 1.25);
           final today = c.todayTasks;
+          // The plan in Maya's order, on a glass of its own over the row to every
+          // task: a row moves by its grip, a long press anywhere on it, or Alt
+          // and an arrow. Tab walks the whole list before what follows.
           final plan = _ConsoleGroup(
-            key: const ValueKey('today-plan'),
+            key: const ValueKey('today-plan-face'),
+            lead: today.isEmpty
+                ? null
+                : FocusTraversalGroup(
+                    key: const ValueKey('today-plan'),
+                    child: StudioReorderableList<Task>(
+                      items: today,
+                      labelOf: (task) => w.text(task.title),
+                      onReorder: c.movePlan,
+                      itemBuilder: (_, task) => _planKey(task),
+                    ),
+                  ),
             header: w.todaysPlan,
             dividerIndent: 48,
             children: [
-              if (today.isEmpty) StudioListTile(title: Text(w.noTasksToday)),
-              for (final task in today) _planKey(task),
+              if (today.isEmpty)
+                KeyedSubtree(
+                  key: const ValueKey('today-plan'),
+                  child: StudioListTile(title: Text(w.noTasksToday)),
+                ),
               StudioListTile(
                 key: const ValueKey('today-view-tasks'),
                 leading: const Icon(
@@ -128,24 +145,33 @@ extension _Today on _WorkspaceState {
                 ),
             ],
           );
-          final events = c.data.activity;
+          // The team's last moves down a timeline, newest first.
           final feed = StreamBuilder<DateTime>(
             stream: c.ticks(const Duration(minutes: 1)),
             initialData: c.repository.now(),
-            builder: (_, tick) => _ConsoleGroup(
-              key: const ValueKey('today-feed'),
+            builder: (_, time) => _ConsoleGroup(
+              key: const ValueKey('today-feed-group'),
               header: w.recentActivity,
               dividerIndent: 48,
               children: [
-                if (events.isEmpty) StudioListTile(title: Text(w.noActivity)),
-                for (final (i, event) in events.indexed)
-                  _logLine(
-                    mark: 'today-feed-lead-$i',
-                    first: i == 0,
-                    last: i == events.length - 1,
-                    stamp: w.timeAgo(event.at, tick.data!),
-                    title: w.eventAction(event, c.personName(event.person)),
-                    note: w.text(event.subject),
+                if (c.data.activity.isEmpty)
+                  StudioListTile(title: Text(w.noActivity))
+                else
+                  Padding(
+                    padding: const EdgeInsets.all(StudioMetrics.recessInset),
+                    child: StudioTimeline(
+                      key: const ValueKey('today-feed'),
+                      entries: [
+                        for (final event in c.data.activity)
+                          StudioTimelineEntry(
+                            title: Text(
+                              w.eventAction(event, c.personName(event.person)),
+                            ),
+                            time: Text(w.timeAgo(event.at, time.data!)),
+                            detail: Text(w.text(event.subject)),
+                          ),
+                      ],
+                    ),
                   ),
               ],
             ),
@@ -225,6 +251,73 @@ extension _Today on _WorkspaceState {
     ],
   );
 
+  Widget _logLine({
+    required String mark,
+    required bool first,
+    required bool last,
+    required String stamp,
+    required String title,
+    required String note,
+  }) {
+    final colors = rack.colors, type = rack.textTheme;
+    const inset = StudioSpacing.regular - StudioMetrics.recessInset;
+    return Semantics(
+      container: true,
+      label: '$stamp, $title, $note',
+      excludeSemantics: true,
+      child: Stack(
+        children: [
+          PositionedDirectional(
+            start: inset + 11,
+            top: first ? 20 : 0,
+            bottom: last ? null : 0,
+            height: last ? (first ? 0 : 20) : null,
+            width: 2,
+            child: ColoredBox(color: colors.displayLine),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: inset,
+              vertical: 10,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: StudioSpacing.medium,
+              children: [
+                SizedBox(
+                  width: 24,
+                  height: 20,
+                  child: Center(
+                    child: StudioLamp(key: ValueKey(mark), on: false, size: 9),
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 2,
+                    children: [
+                      Text(
+                        stamp,
+                        style: type.caption.copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      Text(
+                        title,
+                        style: type.label.copyWith(color: colors.onDisplay),
+                      ),
+                      Text(note, style: type.secondary),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// The plan and the team side by side, their glass one height while
   /// [level] (the plan has rows): an empty plan's two rows would otherwise
   /// part into a tall, empty pane beside the team.
@@ -258,6 +351,15 @@ extension _Today on _WorkspaceState {
         ],
       ),
     );
+    Widget face(_ConsoleGroup group) => switch (group.lead) {
+      null => glass(group),
+      final lead => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        spacing: StudioSpacing.small,
+        children: [lead, glass(group)],
+      ),
+    };
     // Two one-row tables, not one table of two rows: each row still shares
     // one height across both columns, but in a second table row Flutter's
     // table semantics placed the list rows a header's height below where
@@ -275,13 +377,29 @@ extension _Today on _WorkspaceState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         row(_ConsoleHeader(first.header), _ConsoleHeader(second.header)),
-        row(
-          FocusTraversalGroup(
-            child: KeyedSubtree(key: planSpot, child: glass(first)),
+        // The plan's list, on a glass of its own, stands over its other
+        // rows; set beside a taller glass, they keep to the foot. The glasses
+        // lay out before they level: the list is a scroll view, which can't
+        // say how tall it would be.
+        if (level)
+          StintColumns(
+            minWidth: 0,
+            spacing: 20,
+            children: [
+              FocusTraversalGroup(
+                child: KeyedSubtree(key: planSpot, child: face(first)),
+              ),
+              glass(second),
+            ],
+          )
+        else
+          row(
+            FocusTraversalGroup(
+              child: KeyedSubtree(key: planSpot, child: face(first)),
+            ),
+            glass(second),
+            level: false,
           ),
-          glass(second),
-          level: level,
-        ),
       ],
     );
   }
@@ -491,6 +609,36 @@ extension _Today on _WorkspaceState {
                   w.noTimerTasks,
                   style: type.secondary.copyWith(color: colors.onReadoutMuted),
                 ),
+              if (active)
+                StreamBuilder<DateTime>(
+                  stream: c.ticks(const Duration(minutes: 1)),
+                  initialData: c.repository.now(),
+                  builder: (_, time) => switch (c.estimateAt(time.data!)) {
+                    final spent? => Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 6,
+                        children: [
+                          StudioProgressBar(
+                            value: (spent.spent / spent.estimate).clamp(
+                              0.0,
+                              1.0,
+                            ),
+                            semanticLabel: w.againstEstimate,
+                          ),
+                          Text(
+                            w.spentOfEstimate(spent.spent, spent.estimate),
+                            style: type.secondary.copyWith(
+                              color: colors.onReadoutMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    null => const SizedBox.shrink(),
+                  },
+                ),
             ],
           ),
         ],
@@ -688,73 +836,6 @@ extension _Today on _WorkspaceState {
           ),
         );
       },
-    );
-  }
-
-  Widget _logLine({
-    required String mark,
-    required bool first,
-    required bool last,
-    required String stamp,
-    required String title,
-    required String note,
-  }) {
-    final colors = rack.colors, type = rack.textTheme;
-    const inset = StudioSpacing.regular - StudioMetrics.recessInset;
-    return Semantics(
-      container: true,
-      label: '$stamp, $title, $note',
-      excludeSemantics: true,
-      child: Stack(
-        children: [
-          PositionedDirectional(
-            start: inset + 11,
-            top: first ? 20 : 0,
-            bottom: last ? null : 0,
-            height: last ? (first ? 0 : 20) : null,
-            width: 2,
-            child: ColoredBox(color: colors.displayLine),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: inset,
-              vertical: 10,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: StudioSpacing.medium,
-              children: [
-                SizedBox(
-                  width: 24,
-                  height: 20,
-                  child: Center(
-                    child: StudioLamp(key: ValueKey(mark), on: false, size: 9),
-                  ),
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 2,
-                    children: [
-                      Text(
-                        stamp,
-                        style: type.caption.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                      Text(
-                        title,
-                        style: type.label.copyWith(color: colors.onDisplay),
-                      ),
-                      Text(note, style: type.secondary),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

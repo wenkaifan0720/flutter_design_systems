@@ -219,13 +219,14 @@ Rect rectOf(WidgetTester tester, String key) =>
     tester.getRect(find.byKey(ValueKey(key)));
 
 /// Every list's leading column shares one centre, and every list stands that
-/// centre the same distance in from its card's start edge.
+/// centre the same distance in from its card's start edge. The feed is the
+/// kit's timeline, its rail on the kit's own gutter.
 void checkLists(WidgetTester tester, {required bool rtl}) {
   final insets = <String, double>{};
-  for (final list in ['plan', 'later', 'team', 'blocks', 'feed']) {
+  for (final list in ['plan', 'later', 'team', 'blocks']) {
     final card = rectOf(
       tester,
-      list == 'feed' ? 'today-activity' : 'today-$list',
+      list == 'plan' ? 'today-plan-face' : 'today-$list',
     );
     // A plan check's key stands on the kit's whole target (the painted
     // check measures its face); the layout check keeps the 'all' row.

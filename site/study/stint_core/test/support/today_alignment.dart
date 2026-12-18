@@ -480,7 +480,12 @@ void checkTodayAlignment({
           'blocks': [for (var i = 0; i < fixture.todayBlocks.length; i++) '$i'],
           'later': [for (final t in fixture.laterThisWeek) t.id],
           'team': [for (final p in team) p.id],
-          'feed': [for (var i = 0; i < fixture.data.activity.length; i++) '$i'],
+          // A feed drawn as the look's timeline draws its own marks on one
+          // rail; a feed of rows keys each row's mark.
+          if (find.byKey(const ValueKey('today-feed')).evaluate().isEmpty)
+            'feed': [
+              for (var i = 0; i < fixture.data.activity.length; i++) '$i',
+            ],
         };
         for (final section in leads.entries) {
           double? centre;

@@ -31,23 +31,25 @@ extension _Today on _WorkspaceState {
         builder: (ctx, box) {
           final scale = MediaQuery.textScalerOf(ctx).scale(1);
           final wide = box.maxWidth >= 590 * scale;
-          // Each activity time keeps its own line wherever a subtitle and
-          // its time would not share one: at large text, and in the narrow
-          // tablet column, so no row wraps on its own and strands its time.
-          final feedWidth = wide
-              ? (box.maxWidth - CyberdeckSpacing.large) / 2
-              : box.maxWidth;
-          final timeSeparator = scale >= 1.5 || feedWidth / scale < 330
-              ? '\n'
-              : _sep;
           final tasks = c.todayTasks;
+          // The plan in Maya's order: a row moves by its grip, a long press
+          // anywhere on it, or Alt and an arrow.
           final plan = _Section(
-            key: const ValueKey('today-plan'),
+            key: const ValueKey('today-plan-face'),
             header: w.todaysPlan,
             index: index(1),
             rows: [
-              if (tasks.isEmpty) (rule) => _plain(w.noTasksToday, rule),
-              for (final task in tasks) (rule) => _planRow(task, rule),
+              (rule) => FocusTraversalGroup(
+                key: const ValueKey('today-plan'),
+                child: tasks.isEmpty
+                    ? _plain(w.noTasksToday, rule)
+                    : CyberdeckReorderableList<Task>(
+                        items: tasks,
+                        labelOf: (task) => w.text(task.title),
+                        onReorder: c.movePlan,
+                        itemBuilder: (_, task, _) => _planRow(task, false),
+                      ),
+              ),
               (rule) => CyberdeckListTile(
                 leading: const _Lead(
                   key: ValueKey('today-plan-lead-all'),
@@ -127,34 +129,32 @@ extension _Today on _WorkspaceState {
                 ),
             ],
           );
+          // The team's last moves down a timeline, newest first.
           final feed = StreamBuilder<DateTime>(
             stream: c.ticks(const Duration(minutes: 1)),
             initialData: c.repository.now(),
             builder: (_, time) => _Section(
-              key: const ValueKey('today-feed'),
               header: w.recentActivity,
               index: index(wide ? 5 : 4),
               rows: [
                 if (c.data.activity.isEmpty)
-                  (rule) => _plain(w.noActivity, rule),
-                for (final (i, event) in c.data.activity.indexed)
-                  (rule) => CyberdeckListTile(
-                    leading: _Lead(
-                      key: ValueKey('today-feed-lead-$i'),
-                      child: Icon(switch (event.kind) {
-                        ActivityKind.finished => LucideIcons.check,
-                        ActivityKind.started => LucideIcons.play,
-                        ActivityKind.commented => LucideIcons.messageCircle,
-                        ActivityKind.logged => LucideIcons.clock3,
-                      }),
+                  (rule) => _plain(w.noActivity, rule)
+                else
+                  (rule) => Padding(
+                    padding: const EdgeInsets.all(CyberdeckSpacing.medium),
+                    child: CyberdeckTimeline(
+                      key: const ValueKey('today-feed'),
+                      items: [
+                        for (final event in c.data.activity)
+                          CyberdeckTimelineItem(
+                            title: Text(
+                              w.eventAction(event, c.personName(event.person)),
+                            ),
+                            time: Text(w.timeAgo(event.at, time.data!)),
+                            detail: Text(w.text(event.subject)),
+                          ),
+                      ],
                     ),
-                    title: Text(
-                      w.eventAction(event, c.personName(event.person)),
-                    ),
-                    subtitle: Text(
-                      '${w.text(event.subject)}$timeSeparator${w.timeAgo(event.at, time.data!).replaceAll(' ', ' ')}',
-                    ),
-                    showRule: rule,
                   ),
               ],
             ),
@@ -243,11 +243,23 @@ extension _Today on _WorkspaceState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         row(first.heading(), second.heading()),
-        row(
-          FocusTraversalGroup(key: planSpot, child: first.frame()),
-          second.frame(),
-          level: together,
-        ),
+        // The frames lay out before they level: the plan's reorderable list
+        // is a scroll view, which can't say how tall it would be.
+        if (together)
+          StintColumns(
+            minWidth: 0,
+            spacing: CyberdeckSpacing.large,
+            children: [
+              FocusTraversalGroup(key: planSpot, child: first.frame()),
+              second.frame(),
+            ],
+          )
+        else
+          row(
+            FocusTraversalGroup(key: planSpot, child: first.frame()),
+            second.frame(),
+            level: false,
+          ),
       ],
     );
   }
@@ -375,6 +387,34 @@ extension _Today on _WorkspaceState {
                 )
               else if (choices.isEmpty)
                 Text(w.noTimerTasks, style: type.secondary),
+              if (active)
+                StreamBuilder<DateTime>(
+                  stream: c.ticks(const Duration(minutes: 1)),
+                  initialData: c.repository.now(),
+                  builder: (_, time) => switch (c.estimateAt(time.data!)) {
+                    final spent? => Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 6,
+                        children: [
+                          CyberdeckProgressBar(
+                            value: (spent.spent / spent.estimate).clamp(
+                              0.0,
+                              1.0,
+                            ),
+                            semanticLabel: w.againstEstimate,
+                          ),
+                          Text(
+                            w.spentOfEstimate(spent.spent, spent.estimate),
+                            style: type.secondary,
+                          ),
+                        ],
+                      ),
+                    ),
+                    null => const SizedBox.shrink(),
+                  },
+                ),
             ],
           ),
           timer == null

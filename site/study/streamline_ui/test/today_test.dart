@@ -141,7 +141,14 @@ void main() {
       }
     }
     for (final (index, row) in rows.indexed) {
-      if (index > 0) {
+      // Each row's grip, its second stop, comes before the next row.
+      for (
+        var stop = 0;
+        index > 0 &&
+            stop < 2 &&
+            !isSemantics(isFocused: true).matches(tester.getSemantics(row), {});
+        stop++
+      ) {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pumpAndSettle();
       }
@@ -173,7 +180,9 @@ void main() {
       await tester.pumpAndSettle();
       Rect face(String key) =>
           tester.getRect(find.byKey(ValueKey('today-$key')));
-      final plan = face('plan'), team = face('team');
+      // The plan's frame holds its reorderable list and the row to every
+      // task.
+      final plan = face('plan-face'), team = face('team');
       expect(plan.left, greaterThan(team.right));
       expect(plan.top, closeTo(team.top, 1));
       expect(plan.bottom, closeTo(team.bottom, 1));

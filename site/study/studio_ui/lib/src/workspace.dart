@@ -466,15 +466,24 @@ class _ConsoleGroup extends StatelessWidget {
     required this.header,
     required this.children,
     this.dividerIndent = StudioSpacing.regular,
+    this.lead,
   });
   final String header;
   final List<Widget> children;
   final double dividerIndent;
+
+  /// A part on a glass of its own, set over the group's rows: the plan's
+  /// reorderable list over the row to every task.
+  final Widget? lead;
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       _ConsoleHeader(header),
+      if (lead case final lead?) ...[
+        lead,
+        const SizedBox(height: StudioSpacing.small),
+      ],
       StudioListGroup(dividerIndent: dividerIndent, children: children),
     ],
   );

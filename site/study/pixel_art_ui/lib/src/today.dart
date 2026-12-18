@@ -24,16 +24,26 @@ extension _Today on _WorkspaceState {
     // halves again on the grid: the timer's keys, the week's readings.
     final wide = grid.art(width) >= 560 * em;
     final col = wide ? (width - 8) ~/ 4 * 2 : width;
-    // Each activity time keeps its own line wherever a subtitle and its time
-    // would not share one: at large text, and in a narrow column.
-    final timeSeparator = large || col / em < 165 ? '\n' : _sep;
     final tasks = c.todayTasks;
+    // The plan in Maya's order: a row moves by its grip, a long press
+    // anywhere on it, or Alt and an arrow.
     final plan = _Group(
-      key: const ValueKey('today-plan'),
+      key: const ValueKey('today-plan-face'),
       header: w.todaysPlan,
       rows: [
-        if (tasks.isEmpty) PixelListTile(title: Text(w.noTasksToday)),
-        for (final task in tasks) _planRow(task),
+        // Tab walks the whole list, grips and rows, before the row
+        // under it.
+        FocusTraversalGroup(
+          key: const ValueKey('today-plan'),
+          child: tasks.isEmpty
+              ? PixelListTile(title: Text(w.noTasksToday))
+              : PixelReorderableList<Task>(
+                  items: tasks,
+                  labelOf: (task) => w.text(task.title),
+                  onReorder: c.movePlan,
+                  itemBuilder: (_, task) => _planRow(task),
+                ),
+        ),
         PixelListTile(
           leading: const _Lead(
             key: ValueKey('today-plan-lead-all'),
@@ -116,28 +126,53 @@ extension _Today on _WorkspaceState {
           ),
       ],
     );
+    // The team's last moves down a timeline, newest first.
     final feed = StreamBuilder<DateTime>(
       stream: c.ticks(const Duration(minutes: 1)),
       initialData: c.repository.now(),
       builder: (_, time) => _Group(
-        key: const ValueKey('today-feed'),
         header: w.recentActivity,
         rows: [
-          if (c.data.activity.isEmpty) PixelListTile(title: Text(w.noActivity)),
-          for (final (i, event) in c.data.activity.indexed)
-            PixelListTile(
-              leading: _Lead(
-                key: ValueKey('today-feed-lead-$i'),
-                child: PixelIcon(switch (event.kind) {
-                  ActivityKind.finished => PixelIcons.check,
-                  ActivityKind.started => PixelIcons.play,
-                  ActivityKind.commented => PixelIcons.comment,
-                  ActivityKind.logged => PixelIcons.clock,
-                }),
-              ),
-              title: Text(w.eventAction(event, c.personName(event.person))),
-              subtitle: Text(
-                '${w.text(event.subject)}$timeSeparator${w.timeAgo(event.at, time.data!).replaceAll(' ', '\u{a0}')}',
+          if (c.data.activity.isEmpty)
+            PixelListTile(title: Text(w.noActivity))
+          else
+            Padding(
+              padding: const EdgeInsets.all(8),
+              // Pixel sets its own type sizes, so the time is measured: past a third
+              // of the column it goes under the subject.
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final caption = PixelTheme.of(context).textTheme.caption;
+                  final large =
+                      c.data.activity
+                          .map(
+                            (e) => textWidth(
+                              context,
+                              w.timeAgo(e.at, time.data!),
+                              caption,
+                            ),
+                          )
+                          .fold<double>(0, (a, b) => a > b ? a : b) >
+                      box.maxWidth / 3;
+                  return PixelTimeline(
+                    key: const ValueKey('today-feed'),
+                    entries: [
+                      for (final event in c.data.activity)
+                        PixelTimelineEntry(
+                          title: w.eventAction(
+                            event,
+                            c.personName(event.person),
+                          ),
+                          // The time stands at the title's end, or under the
+                          // subject where large text leaves it no room there.
+                          time: large ? null : w.timeAgo(event.at, time.data!),
+                          subtitle: large
+                              ? '${w.text(event.subject)}\n${w.timeAgo(event.at, time.data!)}'
+                              : w.text(event.subject),
+                        ),
+                    ],
+                  );
+                },
               ),
             ),
         ],
@@ -222,16 +257,29 @@ extension _Today on _WorkspaceState {
             // The plan and the team under headings on one line, their windows at
             // one height; a day with nothing due keeps its plan to its rows.
             pair(_SectionHead(plan.header!), _SectionHead(people.header!)),
-            pair(
-              FocusTraversalGroup(
-                child: KeyedSubtree(
+            // The faces lay out before they level: the plan's reorderable list is
+            // a scroll view, which can't say how tall it would be.
+            if (tasks.isNotEmpty)
+              StintColumns(
+                minWidth: 0,
+                spacing: 16,
+                children: [
+                  KeyedSubtree(
+                    key: planSpot,
+                    child: plan.face(key: plan.key),
+                  ),
+                  people.face(key: people.key),
+                ],
+              )
+            else
+              pair(
+                KeyedSubtree(
                   key: planSpot,
                   child: plan.face(key: plan.key),
                 ),
+                people.face(key: people.key),
+                level: false,
               ),
-              people.face(key: people.key),
-              level: tasks.isNotEmpty,
-            ),
             const PixelGapY(10),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -368,6 +416,36 @@ extension _Today on _WorkspaceState {
                 PixelText(
                   meta,
                   style: type.caption.copyWith(color: colors.textMuted),
+                ),
+              if (active)
+                StreamBuilder<DateTime>(
+                  stream: c.ticks(const Duration(minutes: 1)),
+                  initialData: c.repository.now(),
+                  builder: (_, time) => switch (c.estimateAt(time.data!)) {
+                    final spent? => Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 6,
+                        children: [
+                          PixelProgressBar(
+                            value: (spent.spent / spent.estimate).clamp(
+                              0.0,
+                              1.0,
+                            ),
+                            semanticLabel: w.againstEstimate,
+                          ),
+                          Text(
+                            w.spentOfEstimate(spent.spent, spent.estimate),
+                            style: type.caption.copyWith(
+                              color: colors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    null => const SizedBox.shrink(),
+                  },
                 ),
             ],
           ),

@@ -6,7 +6,11 @@ import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:retro_desktop_ui/retro_desktop_parts.dart'
-    show RetroDesktopColumn, RetroDesktopEqualRow, RetroDesktopGrow;
+    show
+        RetroDesktopColumn,
+        RetroDesktopEqualRow,
+        RetroDesktopFlush,
+        RetroDesktopGrow;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:ui_core/ui_core.dart';

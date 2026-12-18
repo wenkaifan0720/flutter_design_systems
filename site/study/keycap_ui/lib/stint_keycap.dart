@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show SynchronousFuture;
+
 import 'dart:math' show max;
 
 import 'package:flutter/services.dart';
@@ -77,6 +79,7 @@ class _StintKeycapState extends State<StintKeycap> {
         debugShowCheckedModeBanner: false,
         locale: settings.language.locale,
         supportedLocales: StintLanguage.locales,
+        localizationsDelegates: const [_KeycapWordsDelegate()],
         // A pushed page (a task on a phone) is laid over the keyboard as
         // Keycap lays its pages.
 
@@ -131,3 +134,34 @@ final _palettes = [
   for (final palette in sitePalettes)
     StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
+
+// Keycap's own words in Stint's languages: a timeline step's state.
+class _KeycapWordsDelegate extends LocalizationsDelegate<KeycapLocalizations> {
+  const _KeycapWordsDelegate();
+  @override
+  bool isSupported(Locale l) =>
+      StintLanguage.locales.any((s) => s.languageCode == l.languageCode);
+  @override
+  Future<KeycapLocalizations> load(Locale l) => SynchronousFuture(
+    l.languageCode == 'en'
+        ? const KeycapLocalizations()
+        : _StintKeycapWords(StintWords(StintLanguage.forCode(l.languageCode))),
+  );
+  @override
+  bool shouldReload(_KeycapWordsDelegate old) => false;
+}
+
+class _StintKeycapWords extends KeycapLocalizations {
+  const _StintKeycapWords(this.words);
+  final StintWords words;
+  @override
+  String get doneLabel => words.stepDone;
+  @override
+  String get underWayLabel => words.stepUnderWay;
+  @override
+  String get toComeLabel => words.stepToCome;
+  // A row's box is named by its row alone, as Keycap does in a language it
+  // has no words for.
+  @override
+  String? selectRowLabel(String? row) => row;
+}

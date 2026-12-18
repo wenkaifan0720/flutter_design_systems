@@ -32,27 +32,31 @@ extension _Today on _WorkspaceState {
                 box.maxWidth >= 590 * MediaQuery.textScalerOf(ctx).scale(1);
             final avatarSize =
                 32.0 * MediaQuery.textScalerOf(ctx).scale(1).clamp(1, 1.25);
-            // Each activity time keeps its own line wherever a subtitle and its
-            // time would not share one: at large text, and in the narrow
-            // tablet column, so no row wraps on its own and strands its time.
-            final textScale = MediaQuery.textScalerOf(ctx).scale(1);
-            final feedWidth = wide
-                ? (box.maxWidth - GlossSpacing.large) / 2
-                : box.maxWidth;
-            final timeSeparator =
-                textScale >= 1.5 || feedWidth / textScale < 330
-                ? '\n'
-                : w.arabic
-                ? '\u060c\u00a0'
-                : '\u00a0·\u00a0';
             final tasks = c.todayTasks;
+            // The plan in Maya's order, in a well of its own over the row to every
+            // task: a row moves by its grip, a long press anywhere on it, or
+            // Alt and an arrow. Tab walks the whole list before what follows.
+            final planList = tasks.isEmpty
+                ? null
+                : FocusTraversalGroup(
+                    key: const ValueKey('today-plan'),
+                    child: GlossReorderableList<Task>(
+                      items: tasks,
+                      labelOf: (task) => w.text(task.title),
+                      onReorder: c.movePlan,
+                      itemBuilder: (_, task) => _planRow(task),
+                    ),
+                  );
             final plan = GlossWell(
-              key: const ValueKey('today-plan'),
+              key: const ValueKey('today-plan-face'),
               header: w.todaysPlan,
               dividerIndent: GlossListTile.leadingExtent,
               children: [
-                if (tasks.isEmpty) GlossListTile(title: Text(w.noTasksToday)),
-                for (final task in tasks) _planRow(task),
+                if (tasks.isEmpty)
+                  KeyedSubtree(
+                    key: const ValueKey('today-plan'),
+                    child: GlossListTile(title: Text(w.noTasksToday)),
+                  ),
                 GlossListTile(
                   leading: const Icon(
                     LucideIcons.listChecks,
@@ -147,33 +151,45 @@ extension _Today on _WorkspaceState {
                   ),
               ],
             );
+            // The team's last moves down a timeline, newest first.
+            final large = largeText(context);
             final feed = StreamBuilder<DateTime>(
               stream: c.ticks(const Duration(minutes: 1)),
               initialData: c.repository.now(),
               builder: (_, time) => GlossWell(
-                key: const ValueKey('today-feed'),
+                key: const ValueKey('today-feed-well'),
                 header: w.recentActivity,
                 dividerIndent: GlossListTile.leadingExtent,
                 children: [
                   if (c.data.activity.isEmpty)
-                    GlossListTile(title: Text(w.noActivity)),
-                  for (final (i, event) in c.data.activity.indexed)
-                    GlossListTile(
-                      leading: Icon(
-                        switch (event.kind) {
-                          ActivityKind.finished => LucideIcons.check,
-                          ActivityKind.started => LucideIcons.play,
-                          ActivityKind.commented => LucideIcons.messageCircle,
-                          ActivityKind.logged => LucideIcons.clock3,
-                        },
-                        key: ValueKey('today-feed-lead-$i'),
-                        size: 18,
-                      ),
-                      title: Text(
-                        w.eventAction(event, c.personName(event.person)),
-                      ),
-                      subtitle: Text(
-                        '${w.text(event.subject)}$timeSeparator${w.timeAgo(event.at, time.data!).replaceAll(' ', '\u00a0')}',
+                    GlossListTile(title: Text(w.noActivity))
+                  else
+                    Padding(
+                      padding: const EdgeInsets.all(GlossSpacing.regular),
+                      child: GlossTimeline(
+                        key: const ValueKey('today-feed'),
+                        entries: [
+                          for (final event in c.data.activity)
+                            GlossTimelineEntry(
+                              title: Text(
+                                w.eventAction(
+                                  event,
+                                  c.personName(event.person),
+                                ),
+                              ),
+                              // The time stands at the title's end, or under the
+                              // subject where large text leaves it no room there.
+                              time: large
+                                  ? null
+                                  : Text(w.timeAgo(event.at, time.data!)),
+                              body: Text(
+                                large
+                                    // The time keeps to one line.
+                                    ? '${w.text(event.subject)}\n${w.timeAgo(event.at, time.data!).replaceAll(' ', '\u00a0')}'
+                                    : w.text(event.subject),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                 ],
@@ -212,7 +228,12 @@ extension _Today on _WorkspaceState {
                     TableRow(children: [timer, const SizedBox.shrink(), week]),
                   ],
                 ),
-                _pairedWells(plan, people, together: tasks.isNotEmpty),
+                _pairedWells(
+                  plan,
+                  people,
+                  together: tasks.isNotEmpty,
+                  lead: planList,
+                ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: GlossSpacing.large,
@@ -224,7 +245,29 @@ extension _Today on _WorkspaceState {
               ] else ...[
                 timer,
                 week,
-                FocusTraversalGroup(key: planSpot, child: plan),
+                FocusTraversalGroup(
+                  key: planSpot,
+                  child: planList == null
+                      ? plan
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: GlossSpacing.medium,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                GlossSectionHeader(child: Text(w.todaysPlan)),
+                                planList,
+                              ],
+                            ),
+                            GlossWell(
+                              key: plan.key,
+                              dividerIndent: plan.dividerIndent,
+                              children: plan.children,
+                            ),
+                          ],
+                        ),
+                ),
                 blocks,
                 people,
                 feed,
@@ -275,6 +318,7 @@ extension _Today on _WorkspaceState {
     GlossWell first,
     GlossWell second, {
     bool together = true,
+    Widget? lead,
   }) {
     Widget floor(GlossWell well) => GlossSurface(
       key: well.key,
@@ -323,11 +367,44 @@ extension _Today on _WorkspaceState {
           GlossSectionHeader(child: Text(first.header!)),
           GlossSectionHeader(child: Text(second.header!)),
         ),
-        row(
-          FocusTraversalGroup(key: planSpot, child: floor(first)),
-          floor(second),
-          level: together,
-        ),
+        // The plan's list, in a well of its own, stands over its other
+        // rows; set beside a taller well, they keep to the foot. The wells
+        // lay out before they level: the list is a scroll view, which can't
+        // say how tall it would be.
+        if (together)
+          StintColumns(
+            minWidth: 0,
+            spacing: GlossSpacing.large,
+            children: [
+              FocusTraversalGroup(
+                key: planSpot,
+                child: lead == null
+                    ? floor(first)
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        spacing: GlossSpacing.medium,
+                        children: [lead, floor(first)],
+                      ),
+              ),
+              floor(second),
+            ],
+          )
+        else
+          row(
+            FocusTraversalGroup(
+              key: planSpot,
+              child: lead == null
+                  ? floor(first)
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: GlossSpacing.medium,
+                      children: [lead, floor(first)],
+                    ),
+            ),
+            floor(second),
+            level: false,
+          ),
       ],
     );
   }
@@ -543,6 +620,34 @@ extension _Today on _WorkspaceState {
                   )
                 else if (choices.isEmpty)
                   Text(w.noTimerTasks, style: type.secondary),
+                if (active)
+                  StreamBuilder<DateTime>(
+                    stream: c.ticks(const Duration(minutes: 1)),
+                    initialData: c.repository.now(),
+                    builder: (_, time) => switch (c.estimateAt(time.data!)) {
+                      final spent? => Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 6,
+                          children: [
+                            GlossProgressBar(
+                              value: (spent.spent / spent.estimate).clamp(
+                                0.0,
+                                1.0,
+                              ),
+                              semanticLabel: w.againstEstimate,
+                            ),
+                            Text(
+                              w.spentOfEstimate(spent.spent, spent.estimate),
+                              style: type.secondary,
+                            ),
+                          ],
+                        ),
+                      ),
+                      null => const SizedBox.shrink(),
+                    },
+                  ),
               ],
             ),
             timer == null

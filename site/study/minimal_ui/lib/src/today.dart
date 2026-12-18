@@ -37,7 +37,7 @@ extension _Today on _WorkspaceState {
             final plan = KeyedSubtree(
               key: planSpot,
               child: MinimalSection(
-                key: const ValueKey('today-plan'),
+                key: const ValueKey('today-plan-face'),
                 title: w.todaysPlan,
                 count: stintText(
                   tasks.isEmpty
@@ -49,9 +49,17 @@ extension _Today on _WorkspaceState {
                 ),
                 child: tasks.isEmpty
                     ? Text(w.noTasksToday, style: t.body)
-                    : MinimalListSection(
-                        gutter: false,
-                        children: [for (final task in tasks) _planRow(task)],
+                    // The plan in Maya's order: a row moves by its grip, a
+                    // long press anywhere on it, or Alt and an arrow. Tab
+                    // walks the whole list before the row under it.
+                    : FocusTraversalGroup(
+                        key: const ValueKey('today-plan'),
+                        child: MinimalReorderableListView<Task>(
+                          items: tasks,
+                          labelOf: (task) => w.text(task.title),
+                          onReorder: c.movePlan,
+                          itemBuilder: (_, task) => _planRow(task),
+                        ),
                       ),
               ),
             );
@@ -107,14 +115,24 @@ extension _Today on _WorkspaceState {
               child: StreamBuilder<DateTime>(
                 stream: c.ticks(const Duration(minutes: 1)),
                 initialData: c.repository.now(),
-                builder: (_, snapshot) => _timeline('feed', w.noActivity, [
-                  for (final event in c.data.activity)
-                    (
-                      w.timeAgo(event.at, snapshot.data!),
-                      w.eventAction(event, c.personName(event.person)),
-                      w.text(event.subject),
-                    ),
-                ]),
+                // The team's last moves down a timeline, newest first.
+                builder: (_, snapshot) => c.data.activity.isEmpty
+                    ? Text(w.noActivity, style: t.bodySmall)
+                    : MinimalTimeline(
+                        key: const ValueKey('today-feed'),
+                        entries: [
+                          for (final event in c.data.activity)
+                            MinimalActivity(
+                              at: event.at,
+                              text: w.eventAction(
+                                event,
+                                c.personName(event.person),
+                              ),
+                              detail: w.text(event.subject),
+                              stamp: w.timeAgo(event.at, snapshot.data!),
+                            ),
+                        ],
+                      ),
               ),
             );
             Widget column(List<Widget> children) => Column(
@@ -244,12 +262,37 @@ extension _Today on _WorkspaceState {
             style: t.h2,
           ),
         ),
-        if (active)
+        if (active) ...[
           Text(
             c.projectName(task.project),
             style: t.bodySmall.copyWith(color: t.mutedForeground),
-          )
-        else if (choices.isEmpty)
+          ),
+          // The time taken against the task's estimate.
+          StreamBuilder<DateTime>(
+            stream: c.ticks(const Duration(minutes: 1)),
+            initialData: c.repository.now(),
+            builder: (_, time) => switch (c.estimateAt(time.data!)) {
+              final spent? => Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 6,
+                  children: [
+                    MinimalLinearProgressIndicator(
+                      value: spent.spent / spent.estimate,
+                      semanticLabel: w.againstEstimate,
+                    ),
+                    Text(
+                      w.spentOfEstimate(spent.spent, spent.estimate),
+                      style: t.caption.copyWith(color: t.mutedForeground),
+                    ),
+                  ],
+                ),
+              ),
+              null => const SizedBox.shrink(),
+            },
+          ),
+        ] else if (choices.isEmpty)
           Text(w.noTimerTasks, style: t.bodySmall),
       ],
     );
@@ -299,7 +342,7 @@ extension _Today on _WorkspaceState {
           );
     // Balance the ink of the mono numerals and caption against the key faces.
     final display = Padding(
-      padding: const EdgeInsets.only(bottom: 1.5),
+      padding: const EdgeInsets.only(bottom: 2),
       child: clockFace,
     );
     final controls = Wrap(

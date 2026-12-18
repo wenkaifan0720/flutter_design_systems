@@ -90,26 +90,73 @@ extension _TodayService on _ServiceState {
                     onTap: open,
                   ),
                 );
-                final plan = <Widget>[
-                  if (tasks.isEmpty)
-                    CivicListRow(
-                      title: Text(w.noTasks),
-                      subtitle: Text(w.noTasksToday),
+                // The plan in Maya's order: each row moves by its grip, or by
+                // its Move up and Move down links.
+                final plan = FocusTraversalGroup(
+                  key: const ValueKey('today-plan'),
+                  child: tasks.isEmpty
+                      ? CivicListGroup(
+                          children: [
+                            CivicListRow(
+                              title: Text(w.noTasks),
+                              subtitle: Text(w.noTasksToday),
+                            ),
+                          ],
+                        )
+                      : LayoutBuilder(
+                          builder: (ctx, room) {
+                            final list = CivicReorderableList<Task>(
+                              items: tasks,
+                              labelOf: (task) => w.text(task.title),
+                              onReorder: c.movePlan,
+                              itemBuilder: (_, task) => _planOption(task),
+                            );
+                            // From 480 wide Civic's list sets a row's Move
+                            // links beside its words, on one line at any
+                            // text size: where large text leaves them no
+                            // room there, the list keeps under 480 and sets
+                            // them under the words.
+                            final moves = WidgetsLocalizations.of(ctx);
+                            final style = ctx.civicText.body;
+                            final links =
+                                textWidth(ctx, moves.reorderItemUp, style) +
+                                textWidth(ctx, moves.reorderItemDown, style) +
+                                CivicSpacing.s16;
+                            final words =
+                                room.maxWidth -
+                                ctx.civicTheme.controlHeight -
+                                CivicSpacing.s16 * 2 -
+                                links;
+                            if (room.maxWidth < 480 || words >= 240) {
+                              return list;
+                            }
+                            return Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: SizedBox(width: 479, child: list),
+                            );
+                          },
+                        ),
+                );
+                final allTasks = CivicListGroup(
+                  children: [
+                    linkRow(
+                      rowLead(
+                        'plan',
+                        'all',
+                        const Icon(LucideIcons.listChecks),
+                      ),
+                      w.viewTasks,
+                      tasks.isEmpty
+                          ? null
+                          : w.progress(
+                              tasks.where((t) => t.done).length,
+                              tasks.length,
+                            ),
+                      () => enter(Place.tasks),
+                      textLink: !CivicLayout.isApp(width),
                     ),
-                  for (final task in tasks) _planOption(task),
-                  linkRow(
-                    rowLead('plan', 'all', const Icon(LucideIcons.listChecks)),
-                    w.viewTasks,
-                    tasks.isEmpty
-                        ? null
-                        : w.progress(
-                            tasks.where((t) => t.done).length,
-                            tasks.length,
-                          ),
-                    () => enter(Place.tasks),
-                    textLink: !CivicLayout.isApp(width),
-                  ),
-                ];
+                  ],
+                );
                 final people = <Widget>[
                   for (final person in team)
                     CivicListRow(
@@ -125,42 +172,6 @@ extension _TodayService on _ServiceState {
                       }),
                     ),
                 ];
-                if (wide && tasks.length + 1 == team.length) {
-                  final colWidth = (box.maxWidth - 24) / 2;
-                  for (final (i, member) in team.indexed) {
-                    final task = i < tasks.length ? tasks[i] : null;
-                    final teammateTask = c.currentTask(member.id);
-                    final personHeight = _registerHeight(
-                      colWidth,
-                      w.text(member.name),
-                      teammateTask == null
-                          ? w.notTracking
-                          : w.text(teammateTask.title),
-                    );
-                    final taskHeight = _registerHeight(
-                      colWidth,
-                      task == null ? w.viewTasks : w.text(task.title),
-                      task == null
-                          ? w.progress(
-                              tasks.where((t) => t.done).length,
-                              tasks.length,
-                            )
-                          : c.projectName(task.project),
-                      opens: task == null && CivicLayout.isApp(width),
-                      marked: task != null && c.data.timer?.taskId == task.id,
-                    );
-                    final size = BoxConstraints(
-                      minHeight: personHeight > taskHeight
-                          ? personHeight
-                          : taskHeight,
-                    );
-                    plan[i] = ConstrainedBox(constraints: size, child: plan[i]);
-                    people[i] = ConstrainedBox(
-                      constraints: size,
-                      child: people[i],
-                    );
-                  }
-                }
                 final times = _section(w.timeBlocks, [
                   if (blocks.isEmpty) CivicListRow(title: Text(w.noBlocks)),
                   for (final (i, entry) in blocks.indexed)
@@ -193,32 +204,35 @@ extension _TodayService on _ServiceState {
                       textLink: !CivicLayout.isApp(width),
                     ),
                 ]);
+                // The team's last moves as Civic tells a history: newest
+                // first, down a rule.
                 final feed = StreamBuilder<DateTime>(
                   stream: c.ticks(const Duration(minutes: 1)),
                   initialData: c.repository.now(),
-                  builder: (_, snapshot) => _section(w.recentActivity, [
-                    if (c.data.activity.isEmpty)
-                      CivicListRow(title: Text(w.noActivity)),
-                    for (final (i, event) in c.data.activity.indexed)
-                      CivicListRow(
-                        leading: rowLead(
-                          'feed',
-                          i,
-                          Icon(switch (event.kind) {
-                            ActivityKind.logged => LucideIcons.clock3,
-                            ActivityKind.commented => LucideIcons.messageCircle,
-                            ActivityKind.finished => LucideIcons.circleCheck,
-                            ActivityKind.started => LucideIcons.play,
-                          }),
+                  builder: (_, snapshot) => c.data.activity.isEmpty
+                      ? _section(w.recentActivity, [
+                          CivicListRow(title: Text(w.noActivity)),
+                        ])
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            CivicSectionHeader(title: Text(w.recentActivity)),
+                            CivicTimeline(
+                              key: const ValueKey('today-feed'),
+                              entries: [
+                                for (final event in c.data.activity)
+                                  CivicTimelineEntry(
+                                    title: w.eventAction(
+                                      event,
+                                      c.personName(event.person),
+                                    ),
+                                    date: w.timeAgo(event.at, snapshot.data!),
+                                    child: Text(w.text(event.subject)),
+                                  ),
+                              ],
+                            ),
+                          ],
                         ),
-                        title: Text(
-                          w.eventAction(event, c.personName(event.person)),
-                        ),
-                        subtitle: Text(
-                          '${w.text(event.subject)}\n${w.timeAgo(event.at, snapshot.data!)}',
-                        ),
-                      ),
-                  ]),
                 );
                 Widget sections(List<Widget> items) => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -227,7 +241,14 @@ extension _TodayService on _ServiceState {
                 );
                 final planned = KeyedSubtree(
                   key: planSpot,
-                  child: _section(w.todaysPlan, plan),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      CivicSectionHeader(title: Text(w.todaysPlan)),
+                      plan,
+                      allTasks,
+                    ],
+                  ),
                 );
                 return sections([
                   Align(
@@ -268,10 +289,12 @@ extension _TodayService on _ServiceState {
                     ),
                   ),
                   if (wide) ...[
-                    _CivicColumns(
-                      start: planned,
-                      end: _section(w.teamActivity, people),
-                      gutter: 24,
+                    // Laid out before they level: the plan's list is a scroll
+                    // view, which can't say how tall it would be.
+                    StintColumns(
+                      minWidth: 0,
+                      spacing: 24,
+                      children: [planned, _section(w.teamActivity, people)],
                     ),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -298,7 +321,6 @@ extension _TodayService on _ServiceState {
   }
 
   Widget _section(String name, List<Widget> rows, {String? scope}) => Column(
-    key: name == w.todaysPlan ? const ValueKey('today-plan') : null,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       CivicSectionHeader(
@@ -311,100 +333,12 @@ extension _TodayService on _ServiceState {
     ],
   );
 
-  // Keep the two native lists in reading order. Give corresponding rows
-  // the same minimum height, including the actual wrapping of both labels.
-  double _registerHeight(
-    double width,
-    String title,
-    String detail, {
-    bool opens = false,
-    bool marked = false,
-  }) {
-    final text = context.civicText, scaler = MediaQuery.textScalerOf(context);
-    final wordsWidth =
-        width -
-        2 * CivicSpacing.s16 -
-        _leadingWidth -
-        CivicSpacing.s12 -
-        (opens
-            ? scaler.clamp(maxScaleFactor: 1.25).scale(24) + CivicSpacing.s12
-            : 0);
-    Size measure(String value, TextStyle style, [double beside = 0]) {
-      final painter = TextPainter(
-        text: TextSpan(text: value, style: style),
-        textDirection: Directionality.of(context),
-        locale: Localizations.localeOf(context),
-        textScaler: scaler,
-      )..layout(maxWidth: wordsWidth - beside);
-      final size = painter.size;
-      painter.dispose();
-      return size;
-    }
-
-    final titleStyle = text.label.merge(_rowTitle());
-    if (!marked) {
-      return (measure(title, titleStyle).height +
-                  CivicSpacing.s4 +
-                  measure(detail, text.bodySmall).height)
-              .clamp(CivicMetrics.controlHeight, double.infinity) +
-          2 * CivicSpacing.s16;
-    }
-    // The running task's tag stands as CivicListRow stands a status: beside
-    // the words on a row at least 440 wide (at the body's size) where it takes
-    // at most 0.4 of the row and the title and meta line each keep one line
-    // beside it; otherwise on its own line under the title, 8 round it.
-    final tag = _runningTagSize();
-    final room = wordsWidth - tag.width - CivicSpacing.s12;
-    bool oneLine(String value, TextStyle style) =>
-        measure(value, style, wordsWidth - room).height <=
-        measure('M', style).height;
-    final stacks =
-        wordsWidth / (scaler.scale(16) / 16) < 440 ||
-        tag.width > wordsWidth * 0.4 ||
-        !oneLine(title, titleStyle) ||
-        !oneLine(detail, text.bodySmall);
-    final words = stacks
-        ? measure(title, titleStyle).height +
-              CivicSpacing.s8 +
-              tag.height +
-              CivicSpacing.s8 +
-              measure(detail, text.bodySmall).height
-        : measure(title, titleStyle, wordsWidth - room).height +
-              CivicSpacing.s4 +
-              measure(detail, text.bodySmall, wordsWidth - room).height;
-    return words.clamp(CivicMetrics.controlHeight, double.infinity) +
-        2 * CivicSpacing.s16;
-  }
-
-  /// The size of the plan's running-timer tag, as CivicTag pads its words.
-  Size _runningTagSize() {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: w.runningTimer,
-        style: context.civicText.bodySmall.copyWith(
-          fontWeight: FontWeight.w700,
-          height: 1.25,
-        ),
-      ),
-      textDirection: Directionality.of(context),
-      locale: Localizations.localeOf(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    final size = painter.size;
-    painter.dispose();
-    return Size(
-      size.width + 2 * CivicSpacing.s8,
-      size.height + 2 * CivicSpacing.s4,
-    );
-  }
-
   Widget _planOption(Task task) {
     void toggle() => c.changeTasks([task.id], done: !task.done);
     final title = Text(
       w.text(task.title),
-      style: _rowTitle(
-        task.done ? TextDecoration.lineThrough : TextDecoration.none,
+      style: context.civicText.label.merge(
+        _rowTitle(task.done ? TextDecoration.lineThrough : TextDecoration.none),
       ),
     );
     // The wording and the native checkbox activate the same option. The
@@ -428,27 +362,45 @@ extension _TodayService on _ServiceState {
               behavior: HitTestBehavior.opaque,
               onTap: toggle,
               excludeFromSemantics: true,
-              child: CivicListRow(
-                leading: SizedBox(
-                  width: _leadingWidth,
-                  child: CivicCheckbox(
-                    key: ValueKey('today-plan-lead-${task.id}'),
-                    value: task.done,
-                    onChanged: (_) => toggle(),
+              // The row's words beside its checkbox, inside the list's row:
+              // the list gives the room round them and the rule between.
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: CivicSpacing.s12,
+                children: [
+                  SizedBox(
+                    width: _leadingWidth,
+                    child: CivicCheckbox(
+                      key: ValueKey('today-plan-lead-${task.id}'),
+                      value: task.done,
+                      onChanged: (_) => toggle(),
+                    ),
                   ),
-                ),
-                title: title,
-                subtitle: Text(c.projectName(task.project)),
-                // The task the timer runs on says so in words, as Civic says a
-                // status: a tag at the row's end, as a task list marks the step
-                // in progress.
-                trailing: c.data.timer?.taskId == task.id
-                    ? CivicTag(
-                        key: const ValueKey('today-plan-running'),
-                        label: Text(w.runningTimer),
-                        tone: CivicTone.info,
-                      )
-                    : null,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: CivicSpacing.s4,
+                      children: [
+                        title,
+                        // The task the timer runs on says so in words, as
+                        // Civic says a status: a tag, as a task list marks
+                        // the step in progress.
+                        if (c.data.timer?.taskId == task.id)
+                          CivicTag(
+                            key: const ValueKey('today-plan-running'),
+                            label: Text(w.runningTimer),
+                            tone: CivicTone.info,
+                          ),
+                        Text(
+                          c.projectName(task.project),
+                          style: context.civicText.bodySmall.copyWith(
+                            color: context.civicTheme.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -664,6 +616,25 @@ extension _TodayService on _ServiceState {
                   ),
                 if (!active && choices.isEmpty)
                   Text(w.noTimerTasks, style: text.bodySmall),
+                if (active)
+                  StreamBuilder<DateTime>(
+                    stream: c.ticks(const Duration(minutes: 1)),
+                    initialData: c.repository.now(),
+                    builder: (_, time) => switch (c.estimateAt(time.data!)) {
+                      final spent? => Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: CivicProgressBar(
+                          label: Text(w.againstEstimate),
+                          value: (spent.spent / spent.estimate).clamp(0, 1),
+                          valueLabel: w.spentOfEstimate(
+                            spent.spent,
+                            spent.estimate,
+                          ),
+                        ),
+                      ),
+                      null => const SizedBox.shrink(),
+                    },
+                  ),
               ],
             ),
           ),
