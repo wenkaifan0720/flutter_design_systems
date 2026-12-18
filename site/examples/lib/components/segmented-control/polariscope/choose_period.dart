@@ -14,7 +14,7 @@ class _ChoosePeriodState extends State<ChoosePeriod> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        PolariscopeSegmented<String>(
+        PolariscopeSegmentedButton<String>(
           options: const [
             PolariscopeToggleOption(value: 'Week', label: 'Week'),
             PolariscopeToggleOption(value: 'Month', label: 'Month'),

@@ -16,7 +16,7 @@ class _ChoosePeriodState extends State<ChoosePeriod> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        PixelSegmented<String>(
+        PixelSegmentedButton<String>(
           options: const [
             PixelToggleOption(value: 'Week', label: 'Week'),
             PixelToggleOption(value: 'Month', label: 'Month'),

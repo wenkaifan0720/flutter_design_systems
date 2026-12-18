@@ -14,7 +14,7 @@ class _ChoosePeriodState extends State<ChoosePeriod> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        StreamlineSegmented<String>(
+        StreamlineSegmentedButton<String>(
           options: const [
             StreamlineToggleOption(value: 'Week', label: 'Week'),
             StreamlineToggleOption(value: 'Month', label: 'Month'),

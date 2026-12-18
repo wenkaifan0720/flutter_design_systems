@@ -21,7 +21,7 @@ Future<void>? _site;
 /// Sora and the light's program, for a host whose font manifest leaves the
 /// look's fonts out to load them on demand, as the docs site does: once.
 Future<void> loadHologramSite() =>
-    _site ??= Future.wait([loadHologramFonts(), warmUpHologram()]);
+    _site ??= Future.wait([hologramLoadFonts(), warmUpHologram()]);
 
 /// Opens the standalone app and the documentation site's embed with Sora
 /// loaded and Hologram's light already compiled, so both paint the same

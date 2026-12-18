@@ -238,7 +238,7 @@ class _EditorState extends State<_Editor> {
                     HologramField(
                       labelText: w.priority,
                       mergeSemantics: false,
-                      child: HologramSegmented<Priority>(
+                      child: HologramSegmentedButton<Priority>(
                         semanticLabel: w.priority,
                         value: t.priority,
                         options: [

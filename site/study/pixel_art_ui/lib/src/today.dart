@@ -510,10 +510,17 @@ extension _Today on _WorkspaceState {
           // own press sets.
           leading: _Lead(
             key: ValueKey('today-plan-lead-${task.id}'),
-            child: ExcludeSemantics(
-              child: ExcludeFocus(
-                child: IgnorePointer(
-                  child: PixelCheckbox(value: task.done, onChanged: (_) {}),
+            // The box drawn without a target of its own.
+            child: RawTapTargetScope(
+              targets: const RawTapTargets(
+                touch: Size.zero,
+                pointer: Size.zero,
+              ),
+              child: ExcludeSemantics(
+                child: ExcludeFocus(
+                  child: IgnorePointer(
+                    child: PixelCheckbox(value: task.done, onChanged: (_) {}),
+                  ),
                 ),
               ),
             ),

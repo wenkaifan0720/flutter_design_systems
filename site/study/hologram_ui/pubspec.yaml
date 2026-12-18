@@ -7,7 +7,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  hologram_ui: ^0.2.0
+  hologram_ui: ^5.0.0
   ui_core: ^3.5.0
   stint_core:
     path: ../stint_core

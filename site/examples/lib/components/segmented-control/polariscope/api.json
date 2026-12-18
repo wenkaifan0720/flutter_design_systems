@@ -1,5 +1,5 @@
 {
-  "widget": "PolariscopeSegmented",
+  "widget": "PolariscopeSegmentedButton",
   "parameters": {
     "options": "The choices: each a `PolariscopeToggleOption` with a value and a label.",
     "value": "The chosen value.",

@@ -1,5 +1,5 @@
 {
-  "widget": "PixelSegmented",
+  "widget": "PixelSegmentedButton",
   "parameters": {
     "options": "The segments.",
     "value": "The one chosen.",

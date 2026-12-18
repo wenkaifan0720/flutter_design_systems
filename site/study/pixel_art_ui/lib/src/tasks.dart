@@ -260,10 +260,17 @@ extension _Tasks on _WorkspaceState {
         // One box for either mark, so the titles keep their edge.
         child: _Lead(
           size: 24,
+          // The box drawn without a target of its own: the row selects.
           child: c.selecting
-              ? ExcludeFocus(
-                  child: IgnorePointer(
-                    child: PixelCheckbox(value: selected, onChanged: (_) {}),
+              ? RawTapTargetScope(
+                  targets: const RawTapTargets(
+                    touch: Size.zero,
+                    pointer: Size.zero,
+                  ),
+                  child: ExcludeFocus(
+                    child: IgnorePointer(
+                      child: PixelCheckbox(value: selected, onChanged: (_) {}),
+                    ),
                   ),
                 )
               : PixelAvatar(

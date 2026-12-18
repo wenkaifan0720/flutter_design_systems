@@ -27,7 +27,7 @@ dependencies:
   fluent2_design_ui: ^5.2.0
   frosted_ui: ^5.3.0
   gloss_ui: ^5.2.0
-  hologram_ui: ^0.2.0
+  hologram_ui: ^5.0.0
   keycap_ui: ^5.2.0
   lacquer_ui: ^5.4.0
   ledger_ui: ^5.2.0
@@ -36,12 +36,12 @@ dependencies:
   neumorphism_ui: ^5.3.0
   retro_desktop_ui: ^5.3.0
   sketch_ui: ^5.2.0
-  streamline_ui: ^0.2.0
+  streamline_ui: ^5.0.0
   studio_ui: ^5.2.0
   terminal_ui: ^5.2.0
   carbon_ui: ^5.2.0
-  pixel_art_ui: ^0.1.0
-  polariscope_ui: ^0.2.0
+  pixel_art_ui: ^5.0.0
+  polariscope_ui: ^5.0.0
   stint_material:
     path: ../study/material_ui
   stint_cupertino:

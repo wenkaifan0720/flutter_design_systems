@@ -179,7 +179,7 @@ class _EditorState extends State<_Editor> {
             PixelField(
               labelText: w.priority,
               mergeSemantics: false,
-              child: PixelSegmented<Priority>(
+              child: PixelSegmentedButton<Priority>(
                 semanticLabel: w.priority,
                 expanded: true,
                 value: t.priority,

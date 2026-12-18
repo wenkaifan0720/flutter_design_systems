@@ -7,7 +7,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  pixel_art_ui: ^0.1.0
+  pixel_art_ui: ^5.0.0
   ui_core: ^3.5.0
   stint_core:
     path: ../stint_core

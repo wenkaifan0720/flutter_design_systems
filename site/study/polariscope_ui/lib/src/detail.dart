@@ -174,7 +174,7 @@ class _EditorState extends State<_Editor> {
             ),
             _Field(
               label: w.priority,
-              child: PolariscopeSegmented<Priority>(
+              child: PolariscopeSegmentedButton<Priority>(
                 semanticLabel: w.priority,
                 expanded: true,
                 value: t.priority,
@@ -375,11 +375,6 @@ class _Field extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => FieldFrame(
-    label: label,
-    window: child,
-    helperText: null,
-    errorText: null,
-    enabled: true,
-  );
+  Widget build(BuildContext context) =>
+      PolariscopeField(labelText: label, child: child);
 }

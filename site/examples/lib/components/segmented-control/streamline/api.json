@@ -1,5 +1,5 @@
 {
-  "widget": "StreamlineSegmented",
+  "widget": "StreamlineSegmentedButton",
   "parameters": {
     "options": "The choices: each a `StreamlineToggleOption` with a value and a label.",
     "value": "The chosen value.",

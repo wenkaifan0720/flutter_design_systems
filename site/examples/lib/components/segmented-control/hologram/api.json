@@ -1,5 +1,5 @@
 {
-  "widget": "HologramSegmented",
+  "widget": "HologramSegmentedButton",
   "parameters": {
     "options": "The options: `HologramToggleOption`s, each a value with its words and glyph.",
     "value": "The option chosen.",

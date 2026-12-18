@@ -183,7 +183,7 @@ class _EditorState extends State<_Editor> {
             ),
             _Field(
               label: w.priority,
-              child: StreamlineSegmented<Priority>(
+              child: StreamlineSegmentedButton<Priority>(
                 semanticLabel: w.priority,
                 expanded: true,
                 value: t.priority,

@@ -1087,7 +1087,7 @@
     "fontLoader": "loadHologramSite",
     "theme": "HologramThemeData",
     "stintDensity": false,
-    "version": "0.2.0",
+    "version": "5.0.0",
     "styles": {
       "default": "Default",
       "full_projection": "Full projection",
@@ -1841,7 +1841,7 @@
     "fontLoader": "pixelLoadFonts",
     "theme": "PixelThemeData",
     "sheetOnBar": true,
-    "version": "0.1.1",
+    "version": "5.0.0",
     "styles": {
       "default": "Default",
       "quiet": "Quiet",
@@ -1946,7 +1946,7 @@
     "fontLoader": "polariscopeLoadFonts",
     "theme": "PolariscopeThemeData",
     "sheetOnBar": true,
-    "version": "0.2.0",
+    "version": "5.0.0",
     "styles": {
       "default": "Default",
       "vivid": "Vivid",
@@ -2282,7 +2282,7 @@
     "fontLoader": "streamlineLoadFonts",
     "theme": "StreamlineThemeData",
     "sheetOnBar": true,
-    "version": "0.2.0",
+    "version": "5.0.0",
     "styles": {
       "default": "Default",
       "vivid": "Vivid",

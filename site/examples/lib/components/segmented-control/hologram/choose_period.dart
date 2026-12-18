@@ -16,7 +16,7 @@ class _ChoosePeriodState extends State<ChoosePeriod> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        HologramSegmented<String>(
+        HologramSegmentedButton<String>(
           options: const [
             HologramToggleOption(value: 'Week', label: 'Week'),
             HologramToggleOption(value: 'Month', label: 'Month'),
