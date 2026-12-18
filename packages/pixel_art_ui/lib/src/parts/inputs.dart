@@ -1054,22 +1054,25 @@ class PixelFileUpload extends StatelessWidget {
                 effects: theme.effects,
                 corner: PixelCorners.small,
               ),
+              // The room above and below is the name's: the row is 20 high
+              // and its key reaches Pixel's floor inside it.
               child: Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  grid.art(5),
-                  grid.art(3),
-                  grid.art(4),
-                  grid.art(3),
+                padding: EdgeInsetsDirectional.only(
+                  start: grid.art(5),
+                  end: grid.art(4),
                 ),
                 child: Row(
                   children: [
                     PixelIcon(PixelIcons.file, color: c.textMuted),
                     const PixelGapX(3),
                     Expanded(
-                      child: pixelLabel(
-                        Text(name),
-                        style: theme.textTheme.body,
-                        color: c.text,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: grid.art(3)),
+                        child: pixelLabel(
+                          Text(name),
+                          style: theme.textTheme.body,
+                          color: c.text,
+                        ),
                       ),
                     ),
                     if (remove != null)

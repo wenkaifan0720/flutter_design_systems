@@ -1380,6 +1380,19 @@ class PixelTheme extends StatelessWidget {
   /// The subtree.
   final Widget child;
 
+  /// Pixel's minimum tap targets: 32 by 32 for a finger, the height of its menu, navigation and menu bar rows, and
+  /// 24 by 24 for a pointer. A part drawn smaller (a checkbox's box, a page
+  /// dot, a field's key, a wheel's column) takes a tap over that much round
+  /// its face; a part drawn at least that size keeps its size and spacing.
+  /// [PixelTheme] declares them round the app unless a `RawTapTargetScope` above it
+  /// declares the app's own, so an app raises them to a platform's
+  /// guideline round its app:
+  ///
+  /// ```dart
+  /// RawTapTargetScope(targets: RawTapTargets.material, child: PixelApp(...))
+  /// ```
+  static const RawTapTargets tapTargets = RawTapTargets(touch: Size.square(32));
+
   /// The theme in [context], its type made for the view; Pixel's by day when
   /// none is given.
   static PixelThemeData of(BuildContext context) =>
@@ -1445,7 +1458,7 @@ class PixelTheme extends StatelessWidget {
       reference.textTheme.resolve(grid, scale, locale: locale),
     );
     final colors = reference.colors;
-    return _PixelThemeScope(
+    final themed = _PixelThemeScope(
       resolved: resolved,
       scale: scale,
       child: PixelGridScope(
@@ -1466,6 +1479,10 @@ class PixelTheme extends StatelessWidget {
         ),
       ),
     );
+    // Pixel's floors, unless the app declared its own.
+    return RawTapTargets.maybeOf(context) == null
+        ? RawTapTargetScope(targets: tapTargets, child: themed)
+        : themed;
   }
 
   @override

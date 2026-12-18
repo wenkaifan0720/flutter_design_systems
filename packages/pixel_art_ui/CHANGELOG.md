@@ -8,15 +8,17 @@ a Pixel app moves with the others from here on, and a change that breaks one wai
 Run `dart fix --apply` first: it renames `PixelSegmented` to `PixelSegmentedButton`. The old name stays, deprecated,
 until the family's next major. Then:
 
-- **Controls take a finger's reach.** A control under the floor the family declares (40 by 40 for a finger, 24 by 24 for
-  a pointer, from ui_core's `RawTapTargets`) takes a tap over the whole of it, through ui_core's `RawTapTargetPadding`:
-  the faces are drawn as before, and only the layout round them grows, where a control needs the room. On a phone a
-  button, an icon button, a link, a chip, a checkbox, a radio and a switch with their labels, a segmented control's and
-  a toggle group's segments, a page key, a rail's or a sidebar's destination, a tree or table row, a sort heading, a
-  menu bar item, a tab, a tag, a date and time segment and a carousel's dots are at least 40 high; on a desk, 24. A
-  segment is at least as wide as the floor, and a radio or checkbox group spaces its rows by what their targets leave. A
-  calendar's day is no narrower than the floor; above it, its square fits its column. A layout that counted on a
-  control's old size (a row of fixed height, a stack placed by hand) may need the room now.
+- **Controls take a finger's reach, at Pixel's own size.** Pixel declares its tap targets round the app
+  (`PixelTheme.tapTargets`): 32 by 32 for a finger, the height of its menu, navigation and menu bar rows, and 24 by 24
+  for a pointer, unless the app puts its own `RawTapTargetScope` round it (`RawTapTargets.material` for Android's 48,
+  `RawTapTargets.cupertino` for Apple's 44). A control drawn under that takes a tap over the whole of it, through
+  ui_core's `RawTapTargetPadding`: the faces are drawn as before, and only the layout round them grows, where a control
+  needs the room. On a phone a checkbox's, a radio's and a switch's box, a link, a field's key, a page key, a carousel's
+  dots, a date and time segment and a wheel's column take 32, a file's remove key inside its row's own height; a control
+  drawn at least that size keeps its size and spacing. A segment is at least as wide as the floor, and a radio or
+  checkbox group spaces its rows by what their targets leave. A calendar's day is no narrower than the floor; above it,
+  its square fits its column. A layout that counted on a control's old size (a row of fixed height, a stack placed by
+  hand) may need the room now.
 
 ### Fixed
 
