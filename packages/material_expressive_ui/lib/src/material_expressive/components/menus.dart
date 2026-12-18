@@ -1949,7 +1949,9 @@ Future<bool?> _showMenuRoute(
     ),
   );
   onRoute?.call(route);
-  return navigator.push<bool>(route);
+  // From a control in a popover (a select in a filter popover), the popover
+  // stays open under it.
+  return RawPopover.stayOpenWhile(context, navigator.push<bool>(route));
 }
 
 /// The items of an open menu under [root], top to bottom: each item's own
@@ -3062,10 +3064,14 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
           onShown: _shown,
           clearOfAnchor: clearOfAnchor,
           onEscape: _escape,
-          child: TapRegion(
-            groupId: this,
-            onTapOutside: (_) => _close(),
-            child: Builder(builder: popupContent),
+          // In a popover's group too: a pick in it leaves a popover the
+          // menu's anchor is in open.
+          child: RawPopoverTapRegion(
+            child: TapRegion(
+              groupId: this,
+              onTapOutside: (_) => _close(),
+              child: Builder(builder: popupContent),
+            ),
           ),
         ),
       ),
