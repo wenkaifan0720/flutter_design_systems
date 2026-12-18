@@ -1765,42 +1765,47 @@ Future<T?> showRetroDesktopMenu<T>(
       local.bottom + clear,
     );
   }
-  return _show<T>(
+  // From a control in a popover (a select in a filter popover), the popover
+  // stays open under it.
+  return RawPopover.stayOpenWhile(
     context,
-    (context) {
-      final media = MediaQuery.of(context);
-      final inset =
-          media.padding + EdgeInsets.only(bottom: media.viewInsets.bottom);
-      return Padding(
-        padding: inset,
-        child: CustomSingleChildLayout(
-          // A field's list: at least as wide as the field, on its leading
-          // edge, as wide as its longest item up to 320.
-          delegate: _AnchorLayout(
-            local.shift(-Offset(inset.left, inset.top)),
-            direction,
-            width: matchWidth ? math.max(anchor.width, 320) : width,
-            least: matchWidth ? anchor.width : null,
-          ),
-          child: _hugIf(
-            matchWidth,
-            _FieldList(
-              on: matchWidth,
-              child: RetroDesktopMenu<T>(
-                items: items,
-                semanticLabel: label,
-                style: style,
-                onSelected: (value) => Navigator.pop(context, value),
+    _show<T>(
+      context,
+      (context) {
+        final media = MediaQuery.of(context);
+        final inset =
+            media.padding + EdgeInsets.only(bottom: media.viewInsets.bottom);
+        return Padding(
+          padding: inset,
+          child: CustomSingleChildLayout(
+            // A field's list: at least as wide as the field, on its leading
+            // edge, as wide as its longest item up to 320.
+            delegate: _AnchorLayout(
+              local.shift(-Offset(inset.left, inset.top)),
+              direction,
+              width: matchWidth ? math.max(anchor.width, 320) : width,
+              least: matchWidth ? anchor.width : null,
+            ),
+            child: _hugIf(
+              matchWidth,
+              _FieldList(
+                on: matchWidth,
+                child: RetroDesktopMenu<T>(
+                  items: items,
+                  semanticLabel: label,
+                  style: style,
+                  onSelected: (value) => Navigator.pop(context, value),
+                ),
               ),
             ),
           ),
-        ),
-      );
-    },
-    root: useRootNavigator,
-    // A menu leaves the window it drops from active.
-    modal: false,
-    label: closeLabel,
+        );
+      },
+      root: useRootNavigator,
+      // A menu leaves the window it drops from active.
+      modal: false,
+      label: closeLabel,
+    ),
   );
 }
 
