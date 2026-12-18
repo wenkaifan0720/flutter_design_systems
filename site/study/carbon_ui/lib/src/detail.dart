@@ -81,6 +81,143 @@ class _EditorState extends State<_Editor> {
     if (await widget.studio.mayLeave() && mounted) c.openTask(null);
   }
 
+  /// Up from the task, as its breadcrumb goes: to Tasks, or with [project]
+  /// to that project's tasks.
+  Future<void> up([String? project]) async {
+    if (!await widget.studio.mayLeave() || !mounted) return;
+    project == null ? c.openTask(null) : c.showProject(project);
+  }
+
+  /// A file's thumbnail: its picture, the frame's picture glyph for a photo
+  /// the app cannot show, a document's glyph for a document.
+  Widget _thumb(Attachment a) {
+    final theme = CarbonTheme.of(context);
+    return SizedBox(
+      width: 64,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // A document sits in the same frame as a picture, its own glyph
+          // in place of the frame's.
+          CarbonMedia(
+            image: a.picture,
+            semanticLabel: w.text(a.name),
+            style: a.kind == AttachmentKind.document
+                ? const CarbonStyle(
+                    iconColor: WidgetStatePropertyAll(Color(0x00000000)),
+                  )
+                : null,
+          ),
+          if (a.kind == AttachmentKind.document && !a.uploading)
+            Icon(
+              CarbonIcons.document,
+              size: 20,
+              color: theme.colors.textSecondary,
+            ),
+          if (a.uploading) CarbonSpinner(value: a.sent, size: 24),
+        ],
+      ),
+    );
+  }
+
+  /// A file of the task: on its way, how far it has got and a key to stop
+  /// it; there, a row that opens it in the viewer.
+  Widget _file(Attachment a, List<Attachment> shown) => CarbonListTile(
+    // The row's thumbnail stands on the section's edge, with the label,
+    // the well and the facts.
+    style: const CarbonStyle(
+      padding: WidgetStatePropertyAll(
+        EdgeInsetsDirectional.only(
+          end: CarbonSpacing.spacing05,
+          top: 14,
+          bottom: 14,
+        ),
+      ),
+    ),
+    leading: ExcludeSemantics(child: _thumb(a)),
+    title: Text(w.text(a.name)),
+    subtitle: Text(
+      a.uploading
+          ? w.uploading(a.sent)
+          : '${w.fileSize(a.size)}${w.dot}${c.personName(a.person)}',
+    ),
+    trailing: a.uploading
+        ? CarbonIconButton(
+            icon: const Icon(CarbonIcons.close),
+            semanticLabel: w.cancelUpload,
+            onPressed: () => c.removeAttachment(a.id),
+          )
+        : null,
+    showChevron: !a.uploading,
+    onTap: a.uploading ? null : () => _view(shown, shown.indexOf(a)),
+  );
+
+  /// The task's files and the place to add more: the key opens the
+  /// device's chooser, and on the web files can be let go on it.
+  Widget _attachments(Task t, {required bool phone}) {
+    final files = c.attachments(t.id);
+    final shown = [
+      for (final a in files)
+        if (!a.uploading) a,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: CarbonSpacing.spacing03,
+      children: [
+        FileDropTarget(
+          onDrop: (dropped) => c.attach(t.id, dropped),
+          builder: (_, over) => CarbonFileUpload(
+            dragging: over,
+            labelText: w.attachments,
+            helperText: takesDroppedFiles && !phone
+                ? w.dropFiles
+                : w.attachHelp,
+            buttonLabel: Text(w.addFiles),
+            onPressed: () => c.addFiles(t.id),
+          ),
+        ),
+        for (final a in files) _file(a, shown),
+      ],
+    );
+  }
+
+  /// The task's facts, to look up rather than edit.
+  Widget _facts(Task t) {
+    final now = c.repository.now();
+    final tracked = c.trackedOn(t.id, now);
+    return CarbonDescriptionList(
+      entries: [
+        CarbonDescription(w.createdBy, c.personName(t.createdBy)),
+        CarbonDescription(w.created, w.stamp(t.created, now)),
+        CarbonDescription(w.lastEdited, w.stamp(t.edited, now)),
+        CarbonDescription(
+          w.timeTracked,
+          tracked == 0 ? w.noTimeYet : w.duration(tracked),
+        ),
+      ],
+    );
+  }
+
+  /// Opens the viewer on [shown]'s file at [index].
+  Future<void> _view(List<Attachment> shown, int index) =>
+      showCarbonDialog<void>(
+        context: context,
+        builder: (_) =>
+            _Viewer(c: c, files: shown, start: index, onRemove: _remove),
+      );
+
+  /// Takes [a] off the task, with a notice that puts it back.
+  void _remove(Attachment a) {
+    final removed = c.removeAttachment(a.id);
+    if (removed == null || !mounted) return;
+    showCarbonToast(
+      widget.studio.notices.forDetail(context),
+      w.fileRemoved(w.text(a.name)),
+      actionLabel: w.undo,
+      onAction: () => c.restoreAttachment(removed),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
@@ -90,7 +227,8 @@ class _EditorState extends State<_Editor> {
       return ListenableBuilder(
         listenable: d,
         builder: (ctx, _) {
-          final thread = c.thread(d.task.id);
+          final unread = c.unread(d.task.id);
+          final phone = MediaQuery.sizeOf(ctx).width < 600;
           final commenting = !d.isNew && c.taskView == TaskView.comments;
           final t = d.task,
               errors = d.submitted ? d.errors(w) : const <String, String>{};
@@ -123,6 +261,18 @@ class _EditorState extends State<_Editor> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: CarbonSpacing.spacing06,
                 children: [
+                  if (!d.isNew && !phone)
+                    CarbonBreadcrumb(
+                      crumbs: [
+                        CarbonCrumb(label: w.tasks, onPressed: up),
+                        CarbonCrumb(
+                          label: c.projectName(d.original.project),
+                          onPressed: () => up(d.original.project),
+                        ),
+                        CarbonCrumb(label: w.text(d.original.title)),
+                      ],
+                      trailingSlash: false,
+                    ),
                   if (!d.isNew)
                     CarbonTabBar<TaskView>(
                       semanticLabel: w.taskDetail,
@@ -133,9 +283,15 @@ class _EditorState extends State<_Editor> {
                           value: TaskView.details,
                           label: w.details,
                         ),
+                        // A tab's words are plain: the count of what is
+                        // unread stands before them.
                         CarbonSegment(
                           value: TaskView.comments,
-                          label: w.commentsTab(thread.length),
+                          label: w.comments,
+                          icon: unread == 0 ? null : CarbonBadge(count: unread),
+                          semanticLabel: unread == 0
+                              ? null
+                              : '${w.comments}${w.unreadSuffix(unread)}',
                         ),
                       ],
                     ),
@@ -305,6 +461,10 @@ class _EditorState extends State<_Editor> {
                           },
                         ),
                       ),
+                    if (!d.isNew) ...[
+                      _attachments(d.original, phone: phone),
+                      _facts(d.original),
+                    ],
                   ],
                 ],
               ),
@@ -318,3 +478,130 @@ class _EditorState extends State<_Editor> {
 
 /// The widest the task's form stands: Carbon's `md` breakpoint.
 const double _formWidth = 672;
+
+/// A task's files, one at a time: a swipe, the arrow keys or the keys
+/// under them turn to the next, the dots say where it is. A file there is
+/// no picture of shows what it is.
+class _Viewer extends StatefulWidget {
+  const _Viewer({
+    required this.c,
+    required this.files,
+    required this.start,
+    required this.onRemove,
+  });
+  final StintController c;
+  final List<Attachment> files;
+  final int start;
+  final ValueChanged<Attachment> onRemove;
+
+  @override
+  State<_Viewer> createState() => _ViewerState();
+}
+
+class _ViewerState extends State<_Viewer> {
+  late final pager = RawCarouselController(initialPage: widget.start);
+
+  @override
+  void dispose() {
+    pager.dispose();
+    super.dispose();
+  }
+
+  Widget _slide(Attachment a) {
+    final theme = CarbonTheme.of(context);
+    final w = widget.c.words;
+    if (a.picture != null) {
+      return CarbonMedia(
+        image: a.picture,
+        semanticLabel: w.text(a.name),
+        fit: BoxFit.contain,
+      );
+    }
+    return Semantics(
+      label: w.text(a.name),
+      child: ColoredBox(
+        color: theme.colors.layer01,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: CarbonSpacing.spacing03,
+            children: [
+              Icon(
+                a.kind == AttachmentKind.document
+                    ? CarbonIcons.document
+                    : CarbonIcons.image,
+                size: 40,
+                color: theme.colors.iconSecondary,
+              ),
+              Text('${fileType(a)}${w.dot}${w.noPreview}'),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.c;
+    final w = c.words;
+    final files = widget.files;
+    // Carbon's modal sets its own width; the picture keeps to what fits
+    // the window's height.
+    final width = viewerWidth(context, chrome: 300, inset: 32, widest: 960);
+    return ViewerKeys(
+      pager: pager,
+      count: widget.files.length,
+      child: ListenableBuilder(
+        listenable: pager,
+        builder: (ctx, _) {
+          final a = files[pager.page.clamp(0, files.length - 1)];
+          return CarbonDialog(
+            size: CarbonModalSize.md,
+            label: Text(w.fileOf(pager.page + 1, files.length)),
+            title: Text(w.text(a.name)),
+            onClose: () => Navigator.pop(ctx),
+            content: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: width),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: CarbonSpacing.spacing04,
+                  children: [
+                    CarbonCarousel(
+                      controller: pager,
+                      itemCount: files.length,
+                      aspectRatio: 4 / 3,
+                      semanticLabel: w.attachments,
+                      itemBuilder: (_, i) => _slide(files[i]),
+                    ),
+                    Text(
+                      '${w.fileSize(a.size)}${w.dot}'
+                      '${w.addedBy(c.personName(a.person), a.at, c.repository.now())}',
+                      style: CarbonTheme.of(ctx).textTheme.helperText01,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              CarbonButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(w.close),
+              ),
+              CarbonButton.primary(
+                isDestructiveAction: true,
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  widget.onRemove(a);
+                },
+                child: Text(w.removeFile),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

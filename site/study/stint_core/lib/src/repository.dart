@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart' show ImageProvider;
 import 'package:ui_core/ui_core.dart' show RawChatStatus;
 
 import 'fixtures.dart';
@@ -16,6 +17,12 @@ typedef WorkspaceData = ({
   /// The IDs of today's tasks in the order Maya put them; tasks she hasn't
   /// placed follow by due time.
   List<String> plan,
+
+  /// The files on the tasks, in the order they were added.
+  List<Attachment> attachments,
+
+  /// When Maya last read each task's comments, by the task's ID.
+  Map<String, DateTime> readAt,
 });
 
 /// A single in-memory source of truth. Empty starts a writable, empty workspace.
@@ -26,6 +33,7 @@ class StintRepository {
     bool empty = false,
     this.failNext = false,
     DateTime Function()? clock,
+    this.chooseFiles,
   }) : now = clock ?? studyClock(),
        _timer = empty ? null : seedTimer,
        _activity = empty ? [] : seedActivity(),
@@ -35,10 +43,16 @@ class StintRepository {
        },
        _entries = empty ? [] : seedEntries(),
        _comments = empty ? [] : seedComments(),
-       _tracked = empty ? {} : {...seedTracked};
+       _tracked = empty ? {} : {...seedTracked},
+       _attachments = empty ? [] : seedAttachments(),
+       _readAt = empty ? {} : seedReadAt();
 
   Duration latency;
   bool failNext;
+
+  /// Where files to attach come from in place of the device's chooser, as
+  /// [now] stands in for its clock: a test hands its own.
+  final Future<List<PickedFile>> Function()? chooseFiles;
   final Map<String, Task> _tasks;
   final List<TimeEntry> _entries;
   final DateTime Function() now;
@@ -47,7 +61,9 @@ class StintRepository {
   final List<Comment> _comments;
   final Map<String, int> _tracked;
   final List<String> _plan = [];
-  int _nextEntry = 1;
+  final List<Attachment> _attachments;
+  final Map<String, DateTime> _readAt;
+  int _nextEntry = 1, _nextFile = 1;
 
   WorkspaceData get snapshot => (
     tasks: List.unmodifiable(_tasks.values),
@@ -57,6 +73,8 @@ class StintRepository {
     comments: List.unmodifiable(_comments),
     tracked: Map.unmodifiable(_tracked),
     plan: List.unmodifiable(_plan),
+    attachments: List.unmodifiable(_attachments),
+    readAt: Map.unmodifiable(_readAt),
   );
 
   Future<WorkspaceData> load() async {
@@ -67,15 +85,59 @@ class StintRepository {
     return snapshot;
   }
 
-  void put(Task task) {
+  /// Saves [task], stamped as edited now, and returns it as saved.
+  Task put(Task task) {
+    final at = now();
     final finished = task.done && _tasks[task.id]?.done == false;
-    _tasks[task.id] = task;
+    final saved = _tasks[task.id] = task.copyWith(edited: at);
     if (finished) {
-      final at = now();
       if (_timer?.taskId == task.id) _stop(at);
       _record(ActivityKind.finished, task.title, at);
     }
+    return saved;
   }
+
+  /// Adds [file] to a task as Maya's, none of it sent yet ([send] sends it).
+  Attachment attach(String taskId, PickedFile file, ImageProvider? picture) {
+    final attachment = Attachment(
+      id: 'upload-${_nextFile++}',
+      task: taskId,
+      name: TranslatedText.asEntered(file.name),
+      size: file.size,
+      person: 'maya',
+      at: now(),
+      picture: picture,
+      sent: 0,
+    );
+    _attachments.add(attachment);
+    return attachment;
+  }
+
+  /// Marks [share] more of the attachment [id] as sent, up to all of it;
+  /// false once it is all there, or gone.
+  bool send(String id, double share) {
+    final at = _attachments.indexWhere((a) => a.id == id);
+    if (at < 0) return false;
+    final sent = (_attachments[at].sent + share).clamp(0.0, 1.0);
+    _attachments[at] = _attachments[at].sending(sent);
+    return sent < 1;
+  }
+
+  /// Takes the attachment [id] off its task, and returns it.
+  Attachment? detach(String id) {
+    final at = _attachments.indexWhere((a) => a.id == id);
+    return at < 0 ? null : _attachments.removeAt(at);
+  }
+
+  /// Puts back an attachment [detach] took, where it was.
+  void reattach(Attachment attachment) {
+    if (_attachments.any((a) => a.id == attachment.id)) return;
+    final at = _attachments.indexWhere((a) => a.at.isAfter(attachment.at));
+    _attachments.insert(at < 0 ? _attachments.length : at, attachment);
+  }
+
+  /// Notes that Maya has read the task's comments as of now.
+  void markRead(String taskId) => _readAt[taskId] = now();
 
   List<Task> remove(Iterable<String> ids) {
     final removed = <Task>[];

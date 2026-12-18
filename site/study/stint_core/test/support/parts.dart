@@ -198,6 +198,7 @@ void checkParts({
         for (final page in [
           'today',
           'time',
+          'detail',
           'comments',
           'settings',
           'tasks&layout=table&status=done',
@@ -213,6 +214,8 @@ void checkParts({
           ('tasks', own.filters),
           ('tasks', own.select),
           ('tasks', own.newTask),
+          // The viewer, on a picture.
+          ('detail', own.text(seedAttachments()[1].name)),
           if (has(Without.tour)) ('today', own.takeTour),
         ]) {
           await open(tester, 'page=$page$options', width: width);
@@ -240,7 +243,8 @@ void checkParts({
       // Names that stay as they are: the app's, a task's number, a language's
       // own and a key's.
       final names = RegExp(
-        r'\b(Stint|ST-\d+|ID|English|Deutsch|Control|Command|Ctrl|Cmd|Alt)\b',
+        r'\b(Stint|ST-\d+|ID|English|Deutsch|Control|Command|Ctrl|Cmd|Alt|'
+        r'PDF|HEIC|KB|MB)\b|\.(png|jpe?g|heic|pdf)\b|_v\d',
         caseSensitive: false,
       );
       // This test listens. The test font draws Arabic an em wide, so rows that
@@ -276,6 +280,7 @@ void checkParts({
           ('tasks', own.filters),
           ('tasks', own.select),
           ('tasks', own.newTask),
+          ('detail', own.text(seedAttachments()[1].name)),
           if (has(Without.tour)) ('today', own.takeTour),
         ]) {
           await open(tester, 'page=$page&lang=$language', width: width);
@@ -552,6 +557,82 @@ void checkParts({
     expect(words(tester), contains('On the map now.'));
     await tap(tester, starting(w.details));
     expect(words(tester), contains(w.estimate));
+  });
+
+  testWidgets('a file is added, uploads, opens in the viewer, and comes back '
+      'after Remove', (tester) async {
+    final repository = StintRepository(
+      clock: () => studyMorning,
+      chooseFiles: () async => [
+        (name: 'canal-path.heic', size: 200000, data: null),
+      ],
+    );
+    for (final width in [390.0, 1440.0]) {
+      await open(tester, 'page=detail', width: width, repository: repository);
+      final before = repository.snapshot.attachments.length;
+      // The key in the place to drop files, whatever word its kit gives it
+      // ("Add files", "Choose files"). Settling would wait out the upload.
+      final zone = find.byType(FileDropTarget).last;
+      await tester.ensureVisible(zone);
+      await tester.pumpAndSettle();
+      SemanticsNode? key;
+      for (final part
+          in find
+              .descendant(
+                of: zone,
+                matching: find.byWidgetPredicate((_) => true),
+              )
+              .evaluate()) {
+        final node = part.renderObject?.debugSemantics;
+        if (node != null &&
+            !node.isMergedIntoParent &&
+            node.getSemanticsData().hasAction(SemanticsAction.tap)) {
+          key = node;
+          break;
+        }
+      }
+      expect(key, isNotNull, reason: 'a key to choose files');
+      tester.semantics.tap(find.semantics.byPredicate((n) => n == key));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(repository.snapshot.attachments.length, before + 1);
+      // The row on its way has a key to stop it.
+      expect(control(RegExp(RegExp.escape(w.cancelUpload))), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(repository.snapshot.attachments.last.uploading, isFalse);
+      expect(words(tester), isNot(contains(w.cancelUpload)));
+      await tap(tester, starting('canal-path.heic'));
+      expect(words(tester), contains(w.noPreview));
+      await tap(tester, starting(w.removeFile));
+      expect(repository.snapshot.attachments.length, before);
+      expect(words(tester), contains(w.fileRemoved('canal-path.heic')));
+      await tap(tester, w.undo);
+      expect(repository.snapshot.attachments.length, before + 1);
+      // The next round starts from the files as they were.
+      repository.detach(repository.snapshot.attachments.last.id);
+    }
+  });
+
+  testWidgets('the Comments tab counts what is unread until it opens', (
+    tester,
+  ) async {
+    final repository = StintRepository(clock: () => studyMorning);
+    await open(tester, 'page=detail', repository: repository);
+    expect(words(tester), contains(w.unreadCount(2)));
+    await tap(tester, starting(w.comments));
+    await tap(tester, starting(w.details));
+    expect(words(tester), isNot(contains(w.unreadCount(2))));
+  });
+
+  testWidgets('on a wide window, a breadcrumb goes up to the task’s project', (
+    tester,
+  ) async {
+    await open(tester, 'page=detail', width: 1440);
+    expect(words(tester), contains('Edit the walking route'));
+    await tap(tester, 'Open studio');
+    expect(words(tester), contains('Frame the entryway prints'));
+    expect(words(tester), isNot(contains('Edit the walking route')));
   });
 
   testWidgets('the field for a comment is as wide as a line of it', (

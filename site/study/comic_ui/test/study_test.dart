@@ -422,7 +422,8 @@ void main() {
       await tester.ensureVisible(person);
       await tester.enterText(person, 'Noor');
       await tester.pumpAndSettle();
-      expect(lettered('Noor Haddad'), findsOneWidget);
+      // The choice in the list, and the task's facts name its author.
+      expect(lettered('Noor Haddad'), findsWidgets);
       await tester.tap(lettered('Noor Haddad').hitTestable().last);
       await tester.pumpAndSettle();
       Future<void> tap(Finder f) async {

@@ -3,7 +3,9 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+export 'src/attachments.dart';
 export 'src/controller.dart';
+export 'src/files.dart';
 export 'src/fit.dart';
 export 'src/focus.dart';
 export 'src/fixtures.dart';

@@ -25,6 +25,12 @@ class _ArabicPlasterWords extends NeumorphicLocalizationsEn {
   const _ArabicPlasterWords() : super(localeName: 'ar');
   static const words = StintWords(StintLanguage.ar);
   @override
+  String pageOf(int page, int count) => words.pageOf(page, count);
+  @override
+  String get breadcrumbs => words.breadcrumb;
+  @override
+  String get chooseFiles => words.addFiles;
+  @override
   String get done => words.done;
   @override
   String get reorder => words.dragToMove;
@@ -58,6 +64,10 @@ class _ArabicPlasterWords extends NeumorphicLocalizationsEn {
   String get previousMonth => 'الشهر السابق';
   @override
   String get nextMonth => 'الشهر التالي';
+  @override
+  String get previous => 'السابق';
+  @override
+  String get next => 'التالي';
   @override
   String get chooseTime => 'اختر وقتًا';
   @override
@@ -130,6 +140,12 @@ class _JapanesePlasterWords extends NeumorphicLocalizationsEn {
   const _JapanesePlasterWords() : super(localeName: 'ja');
   static const words = StintWords(StintLanguage.ja);
   @override
+  String pageOf(int page, int count) => words.pageOf(page, count);
+  @override
+  String get breadcrumbs => words.breadcrumb;
+  @override
+  String get chooseFiles => words.addFiles;
+  @override
   String get done => words.done;
   @override
   String get reorder => words.dragToMove;
@@ -163,6 +179,10 @@ class _JapanesePlasterWords extends NeumorphicLocalizationsEn {
   String get previousMonth => '前の月';
   @override
   String get nextMonth => '次の月';
+  @override
+  String get previous => '前へ';
+  @override
+  String get next => '次へ';
   @override
   String get chooseTime => '時刻を選択';
   @override
@@ -235,6 +255,12 @@ class _GermanPlasterWords extends NeumorphicLocalizationsEn {
   const _GermanPlasterWords() : super(localeName: 'de');
   static const words = StintWords(StintLanguage.de);
   @override
+  String pageOf(int page, int count) => words.pageOf(page, count);
+  @override
+  String get breadcrumbs => words.breadcrumb;
+  @override
+  String get chooseFiles => words.addFiles;
+  @override
   String get done => words.done;
   @override
   String get reorder => words.dragToMove;
@@ -268,6 +294,10 @@ class _GermanPlasterWords extends NeumorphicLocalizationsEn {
   String get previousMonth => 'Vorheriger Monat';
   @override
   String get nextMonth => 'Nächster Monat';
+  @override
+  String get previous => 'Zurück';
+  @override
+  String get next => 'Weiter';
   @override
   String get chooseTime => 'Uhrzeit auswählen';
   @override

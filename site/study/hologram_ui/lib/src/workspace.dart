@@ -335,7 +335,14 @@ class _ScreenState extends State<_Screen> {
             controller: scroller,
             child: SingleChildScrollView(
               controller: scroller,
-              padding: EdgeInsets.fromLTRB(margin, margin, margin, 96),
+              // Room at the end for a floating key; a page with a foot strip
+              // has its keys there, and none floats over it.
+              padding: EdgeInsets.fromLTRB(
+                margin,
+                margin,
+                margin,
+                widget.footer == null ? 96 : margin,
+              ),
               child: measured(widget.body),
             ),
           )

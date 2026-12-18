@@ -1,4 +1,4 @@
-import 'dart:math' show max;
+import 'dart:math' show max, min;
 
 import 'package:cyberdeck_ui/cyberdeck_parts.dart' show CyberdeckCheckIndicator;
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';

@@ -21,6 +21,15 @@ class _StintControls extends MinimalLocalizationsEn {
   @override
   String get done => shared.doneButtonLabel;
   @override
+  String get breadcrumb => words.breadcrumb;
+  @override
+  String pageOf(int page, int count) => words.pageOf(page, count);
+  // Stint's one carousel turns a task's files.
+  @override
+  String get previousSlide => words.previousFile;
+  @override
+  String get nextSlide => words.nextFile;
+  @override
   String get sendMessage => words.send;
   @override
   String get reorder => words.dragToMove;

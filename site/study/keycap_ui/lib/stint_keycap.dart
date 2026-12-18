@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 
 import 'dart:math' show max;
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:keycap_ui/keycap_parts.dart' show KeycapToggleKey;

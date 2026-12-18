@@ -1,4 +1,5 @@
 import 'dart:math' show max;
+import 'dart:math' as math;
 
 import 'package:clay_ui/clay_parts.dart' show ClayCheckMark, clayChosenFill;
 import 'package:clay_ui/clay_ui.dart';

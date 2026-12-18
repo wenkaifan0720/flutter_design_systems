@@ -1,4 +1,5 @@
 import 'dart:math' show max;
+import 'dart:math' as math;
 
 import 'package:fluent2_design_ui/fluent2_design_parts.dart'
     show Fluent2MenuRowSurface, fluent2Initials;

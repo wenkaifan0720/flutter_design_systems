@@ -433,7 +433,7 @@ void main() {
       await tester.pumpAndSettle();
       await press(tester, find.text('Noor Haddad').hitTestable().last);
       expect(find.bySemanticsLabel('Planning'), findsOneWidget);
-      await press(tester, find.widgetWithText(FrostedPickerRow, 'Due date'));
+      await press(tester, find.byType(FrostedDateField));
       expect(find.byType(FrostedDatePicker), findsOneWidget);
       await press(tester, find.text('24').hitTestable().last);
       await press(tester, find.widgetWithText(FrostedButton, 'OK'));
@@ -491,7 +491,7 @@ void main() {
         ),
       );
       // At 2x the frosted action bar covers the row's middle; press its value.
-      final due = find.widgetWithText(FrostedPickerRow, words.due);
+      final due = find.byType(FrostedDateField);
       await Scrollable.ensureVisible(tester.element(due), alignment: .3);
       await tester.pumpAndSettle();
       await tester.tapAt(
@@ -597,7 +597,9 @@ void main() {
           const StintLaunch(place: Place.tasks, detail: true),
         );
         final field = find.text('Maya Reed').first;
-        await tester.ensureVisible(field);
+        // Centred: scrolled to the top, the field would sit under the bar
+        // that floats over the page.
+        Scrollable.ensureVisible(tester.element(field), alignment: 0.5);
         await tester.pumpAndSettle();
         await tester.tap(field);
         await tester.pumpAndSettle();

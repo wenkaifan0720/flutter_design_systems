@@ -167,43 +167,35 @@ extension _Tasks on _WorkspaceState {
                                       top: BorderSide(color: t.colors.divider),
                                     ),
                             ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: _InkRow(
-                                    title: w.text(task.title),
-                                    subtitle:
-                                        '${c.projectName(task.project)}${w.dot}${w.shortDate(task.due)}',
-                                    first: true,
-                                    checked: c.selecting
-                                        ? c.selected.contains(task.id)
-                                        : null,
-                                    chosen: c.selecting
-                                        ? c.selected.contains(task.id)
-                                        : c.draft?.task.id == task.id,
-                                    leading: c.selecting
-                                        ? Icon(
-                                            c.selected.contains(task.id)
-                                                ? ComicGlyphs.circleCheck
-                                                : ComicGlyphs.plus,
-                                            color: t.colors.primaryText,
-                                          )
-                                        : null,
-                                    onPressed: c.selecting
-                                        ? () => c.toggleSelection(task.id)
-                                        : () => open(task),
-                                  ),
-                                ),
-                                if (!c.selecting)
-                                  Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      end: 4,
-                                    ),
-                                    child: actions({
+                            child: _InkRow(
+                              title: w.text(task.title),
+                              subtitle:
+                                  '${c.projectName(task.project)}${w.dot}${w.shortDate(task.due)}',
+                              first: true,
+                              checked: c.selecting
+                                  ? c.selected.contains(task.id)
+                                  : null,
+                              chosen: c.selecting
+                                  ? c.selected.contains(task.id)
+                                  : c.draft?.task.id == task.id,
+                              leading: c.selecting
+                                  ? Icon(
+                                      c.selected.contains(task.id)
+                                          ? ComicGlyphs.circleCheck
+                                          : ComicGlyphs.plus,
+                                      color: t.colors.primaryText,
+                                    )
+                                  : null,
+                              onPressed: c.selecting
+                                  ? () => c.toggleSelection(task.id)
+                                  : () => open(task),
+                              // The row's key stands in the row, so its
+                              // highlight takes the key in.
+                              action: c.selecting
+                                  ? null
+                                  : actions({
                                       task.id,
                                     }, '${w.actions}${w.dot}${task.id}'),
-                                  ),
-                              ],
                             ),
                           ),
                       ],

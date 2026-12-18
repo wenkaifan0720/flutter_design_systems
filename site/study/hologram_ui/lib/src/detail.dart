@@ -78,6 +78,177 @@ class _EditorState extends State<_Editor> {
     if (await widget.studio.mayLeave() && mounted) c.openTask(null);
   }
 
+  /// Up from the task, as its breadcrumb goes: to Tasks, or with [project]
+  /// to that project's tasks.
+  Future<void> up([String? project]) async {
+    if (!await widget.studio.mayLeave() || !mounted) return;
+    project == null ? c.openTask(null) : c.showProject(project);
+  }
+
+  /// Where the task sits, over it on a wide window: Tasks, its project, its
+  /// title.
+  Widget _crumbs(Task t) => HologramBreadcrumb(
+    crumbs: [
+      HologramCrumb(label: w.tasks, onPressed: up),
+      HologramCrumb(
+        label: c.projectName(t.project),
+        onPressed: () => up(t.project),
+      ),
+      HologramCrumb(label: w.text(t.title)),
+    ],
+  );
+
+  /// The Comments tab, with a badge for the comments not yet read.
+  Widget _commentsTab(int unread) => unread == 0
+      ? Text(w.comments)
+      : Text.rich(
+          TextSpan(
+            text: w.comments,
+            children: [
+              BadgeSpan(
+                semanticsLabel: w.unreadSuffix(unread),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 8),
+                  child: HologramBadge(label: w.number(unread)),
+                ),
+              ),
+            ],
+          ),
+        );
+
+  /// A file's thumbnail: its picture, or a glyph of what it is for a file
+  /// there is no picture of.
+  Widget _thumb(Attachment a) {
+    final theme = HologramTheme.of(context);
+    final glyph = Icon(
+      a.kind == AttachmentKind.document
+          ? LucideIcons.fileText
+          : LucideIcons.image,
+    );
+    // In a row of a list group, the frame holds a glyph where there is no
+    // picture, not a plane of its own.
+    return HologramMedia(
+      aspectRatio: 4 / 3,
+      child: AttachmentPicture(
+        a,
+        fallback: Center(
+          child: IconTheme.merge(
+            data: IconThemeData(color: theme.colors.inkMuted, size: 20),
+            child: glyph,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// A file of the task: on its way, how far it has got and a key to stop
+  /// it; there, a row that opens it in the viewer.
+  Widget _file(Attachment a, List<Attachment> shown) => HologramListRow(
+    leading: ExcludeSemantics(
+      child: SizedBox(
+        width: 64,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            _thumb(a),
+            if (a.uploading) HologramSpinner(value: a.sent, size: 28),
+          ],
+        ),
+      ),
+    ),
+    title: Text(w.text(a.name), maxLines: 2, overflow: TextOverflow.ellipsis),
+    subtitle: Text(
+      a.uploading
+          ? w.uploading(a.sent)
+          : '${w.fileSize(a.size)}${w.dot}${c.personName(a.person)}',
+    ),
+    trailing: a.uploading
+        ? HologramIconButton(
+            icon: const Icon(LucideIcons.x),
+            semanticLabel: w.cancelUpload,
+            onPressed: () => c.removeAttachment(a.id),
+          )
+        : null,
+    onTap: a.uploading ? null : () => _view(shown, shown.indexOf(a)),
+  );
+
+  /// The task's files and the place to add more: a press opens the
+  /// device's chooser, and on the web files can be let go on it.
+  Widget _attachments(Task t, {required bool phone}) {
+    final files = c.attachments(t.id);
+    final shown = [
+      for (final a in files)
+        if (!a.uploading) a,
+    ];
+    return HologramField(
+      labelText: w.attachments,
+      mergeSemantics: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          if (files.isNotEmpty)
+            HologramListGroup(
+              children: [for (final a in files) _file(a, shown)],
+            ),
+          FileDropTarget(
+            onDrop: (dropped) => c.attach(t.id, dropped),
+            builder: (_, over) => HologramFileUpload(
+              dragging: over,
+              onPressed: () => c.addFiles(t.id),
+              buttonLabel: Text(w.addFiles),
+              message: Text(
+                takesDroppedFiles && !phone ? w.dropFiles : w.attachHelp,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The task's facts, to look up rather than edit.
+  Widget _facts(Task t) {
+    final now = c.repository.now();
+    final tracked = c.trackedOn(t.id, now);
+    return HologramDescriptionList(
+      items: [
+        HologramDescription(w.createdBy, Text(c.personName(t.createdBy))),
+        HologramDescription(w.created, Text(w.stamp(t.created, now))),
+        HologramDescription(w.lastEdited, Text(w.stamp(t.edited, now))),
+        HologramDescription(
+          w.timeTracked,
+          Text(tracked == 0 ? w.noTimeYet : w.duration(tracked)),
+        ),
+      ],
+    );
+  }
+
+  /// Opens the viewer on [shown]'s file at [index].
+  Future<void> _view(List<Attachment> shown, int index) =>
+      showHologramDialog<void>(
+        context: context,
+        semanticLabel: w.attachments,
+        builder: (_) => _Viewer(
+          studio: widget.studio,
+          files: shown,
+          start: index,
+          onRemove: _remove,
+        ),
+      );
+
+  /// Takes [a] off the task, with a notice that puts it back.
+  void _remove(Attachment a) {
+    final removed = c.removeAttachment(a.id);
+    if (removed == null || !mounted) return;
+    showHologramToast(
+      widget.studio.notices.forDetail(context),
+      Text(w.fileRemoved(w.text(a.name))),
+      actionLabel: Text(w.undo),
+      onAction: () => c.restoreAttachment(removed),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
@@ -87,7 +258,6 @@ class _EditorState extends State<_Editor> {
       return ListenableBuilder(
         listenable: d,
         builder: (ctx, _) {
-          final thread = c.thread(d.task.id);
           final commenting = !d.isNew && c.taskView == TaskView.comments;
           final phone = MediaQuery.sizeOf(ctx).width < 600;
           final t = d.task,
@@ -132,6 +302,7 @@ class _EditorState extends State<_Editor> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: _section,
                 children: [
+                  if (!d.isNew && !phone) _crumbs(d.original),
                   if (!d.isNew)
                     HologramTabs(
                       semanticLabel: w.taskDetail,
@@ -142,7 +313,7 @@ class _EditorState extends State<_Editor> {
                       onChanged: (i) => c.showTask(TaskView.values[i]),
                       tabs: [
                         Text(w.details),
-                        Text(w.commentsTab(thread.length)),
+                        _commentsTab(c.unread(d.task.id)),
                       ],
                     ),
                   if (commenting)
@@ -274,34 +445,56 @@ class _EditorState extends State<_Editor> {
                         ),
                       ),
                     ),
+                    // One row form: each title at the row's start, its
+                    // control at the end, the control naming itself.
                     HologramListGroup(
                       children: [
-                        _Padded(
-                          HologramCheckbox(
-                            label: Text(w.done),
+                        HologramListRow(
+                          title: ExcludeSemantics(child: Text(w.done)),
+                          trailing: HologramCheckbox(
+                            semanticLabel: w.done,
                             value: t.done,
                             onChanged: (v) =>
                                 d.edit(t.copyWith(done: v ?? false)),
                           ),
                         ),
-                        _Padded(
-                          HologramSwitch(
-                            label: Text(w.reminder),
+                        HologramListRow(
+                          title: ExcludeSemantics(child: Text(w.reminder)),
+                          trailing: HologramSwitch(
+                            semanticLabel: w.reminder,
                             value: t.reminder,
                             onChanged: (v) => d.edit(t.copyWith(reminder: v)),
                           ),
                         ),
                         if (t.reminder)
-                          _Padded(
-                            _ClockField(
-                              label: w.reminderTime,
-                              minute: t.reminderMinute,
-                              onChanged: (v) =>
-                                  d.edit(d.task.copyWith(reminderMinute: v)),
+                          HologramListRow(
+                            title: ExcludeSemantics(
+                              child: Text(w.reminderTime),
+                            ),
+                            trailing: HologramTimeField(
+                              value: RawTimeOfDay(
+                                hour: t.reminderMinute ~/ 60,
+                                minute: t.reminderMinute % 60,
+                              ),
+                              alwaysUse24HourFormat: true,
+                              semanticLabel: w.reminderTime,
+                              onChanged: (v) {
+                                if (v != null) {
+                                  d.edit(
+                                    d.task.copyWith(
+                                      reminderMinute: v.hour * 60 + v.minute,
+                                    ),
+                                  );
+                                }
+                              },
                             ),
                           ),
                       ],
                     ),
+                    if (!d.isNew) ...[
+                      _attachments(d.original, phone: phone),
+                      _facts(d.original),
+                    ],
                   ],
                 ],
               ),
@@ -325,40 +518,171 @@ class _Padded extends StatelessWidget {
   );
 }
 
-/// A time typed in its hour and minute, its [label] beside it.
-class _ClockField extends StatelessWidget {
-  const _ClockField({
-    required this.label,
-    required this.minute,
-    required this.onChanged,
+/// A task's files, one at a time: a swipe, the arrow keys or, on a wide
+/// window, the keys under them turn to the next; on a phone the dots under
+/// them say where it is. A file there is no picture of shows what it is.
+class _Viewer extends StatefulWidget {
+  const _Viewer({
+    required this.studio,
+    required this.files,
+    required this.start,
+    required this.onRemove,
   });
-  final String label;
-  final int minute;
-  final ValueChanged<int> onChanged;
+  final _WorkspaceState studio;
+  final List<Attachment> files;
+  final int start;
+  final ValueChanged<Attachment> onRemove;
+
+  @override
+  State<_Viewer> createState() => _ViewerState();
+}
+
+class _ViewerState extends State<_Viewer> {
+  late final pager = HologramCarouselController(initialPage: widget.start);
+
+  @override
+  void dispose() {
+    pager.dispose();
+    super.dispose();
+  }
+
+  Widget _slide(Attachment a) {
+    final theme = HologramTheme.of(context);
+    final w = widget.studio.c.words;
+    final none = Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: [
+        Icon(
+          a.kind == AttachmentKind.document
+              ? LucideIcons.fileText
+              : LucideIcons.image,
+          size: 40,
+          color: theme.colors.inkMuted,
+        ),
+        Text(fileType(a), style: theme.textTheme.label),
+        Text(
+          w.noPreview,
+          style: theme.textTheme.caption.copyWith(color: theme.colors.inkMuted),
+        ),
+      ],
+    );
+    return Semantics(
+      label: w.text(a.name),
+      image: a.picture != null,
+      child: AttachmentPicture(
+        a,
+        fit: BoxFit.contain,
+        fallback: Center(child: none),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final c = widget.studio.c;
+    final w = c.words;
     final theme = HologramTheme.of(context);
-    return Row(
-      spacing: 12,
-      children: [
-        Expanded(
-          child: ExcludeSemantics(
-            child: Text(
-              label,
-              style: theme.textTheme.body.copyWith(color: theme.colors.ink),
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    final files = widget.files;
+    return ViewerKeys(
+      pager: pager,
+      count: widget.files.length,
+      child: ListenableBuilder(
+        listenable: pager,
+        builder: (ctx, _) {
+          final a = files[pager.page.clamp(0, files.length - 1)];
+          final close = HologramButton.primary(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(w.close),
+          );
+          final remove = HologramButton(
+            isDestructiveAction: true,
+            // Half a phone's row has room for the words alone.
+            icon: phone ? null : const Icon(LucideIcons.trash2),
+            onPressed: () {
+              Navigator.pop(ctx);
+              widget.onRemove(a);
+            },
+            child: Text(w.removeFile),
+          );
+          return HologramDialog(
+            style: RawStyle(
+              maximumSize: WidgetStatePropertyAll(
+                Size(viewerWidth(ctx), double.infinity),
+              ),
             ),
-          ),
-        ),
-        HologramTimeField(
-          value: RawTimeOfDay(hour: minute ~/ 60, minute: minute % 60),
-          alwaysUse24HourFormat: true,
-          semanticLabel: label,
-          onChanged: (v) {
-            if (v != null) onChanged(v.hour * 60 + v.minute);
-          },
-        ),
-      ],
+            title: Text(
+              w.text(a.name),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                HologramCarousel(
+                  controller: pager,
+                  itemCount: files.length,
+                  aspectRatio: 4 / 3,
+                  showControls: false,
+                  semanticLabel: w.attachments,
+                  itemBuilder: (_, i) => _slide(files[i]),
+                ),
+                // The look's page dots, which tell a screen reader the file
+                // shown (the carousel's own lights it only); a wide window has
+                // keys either side, off at the ends.
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (!phone)
+                      HologramIconButton(
+                        icon: const Icon(LucideIcons.chevronLeftDir),
+                        semanticLabel: w.previousFile,
+                        onPressed: pager.page > 0
+                            ? () => pager.animateToPage(pager.page - 1)
+                            : null,
+                      ),
+                    Flexible(
+                      child: HologramPageDots(
+                        pageCount: files.length,
+                        page: pager.page,
+                        onPageChanged: pager.animateToPage,
+                      ),
+                    ),
+                    if (!phone)
+                      HologramIconButton(
+                        icon: const Icon(LucideIcons.chevronRightDir),
+                        semanticLabel: w.nextFile,
+                        onPressed: pager.page < files.length - 1
+                            ? () => pager.animateToPage(pager.page + 1)
+                            : null,
+                      ),
+                  ],
+                ),
+                Text(
+                  '${w.fileSize(a.size)}${w.dot}'
+                  '${w.addedBy(c.personName(a.person), a.at, c.repository.now())}',
+                  style: theme.textTheme.caption.copyWith(
+                    color: theme.colors.inkMuted,
+                  ),
+                ),
+                // A phone's two keys share the row under the thumb.
+                if (phone)
+                  Row(
+                    spacing: 10,
+                    children: [
+                      Expanded(child: remove),
+                      Expanded(child: close),
+                    ],
+                  ),
+              ],
+            ),
+            actions: phone ? const [] : [remove, close],
+          );
+        },
+      ),
     );
   }
 }

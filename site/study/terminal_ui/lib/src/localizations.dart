@@ -61,4 +61,8 @@ class _JapaneseTerminal extends DefaultTermLocalizations {
   String pagePositionLabel(int page, int count) => '$countページ中$pageページ';
   @override
   String get selectPageLabel => 'ページを選択';
+  @override
+  String get browseLabel => '参照';
+  @override
+  String get breadcrumbLabel => 'パス';
 }

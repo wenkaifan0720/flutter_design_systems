@@ -596,16 +596,73 @@ class _Pane extends StatelessWidget {
           10,
           MediaQuery.sizeOf(context).width >= 1040 ? 24 : 12,
           10,
-          12,
+          scroll ? 12 : 0,
         ),
-        child: RetroDesktopWindowScope(
-          active: active,
-          compact: true,
-          child: window,
-        ),
+        child: scroll
+            ? RetroDesktopWindowScope(
+                active: active,
+                compact: true,
+                child: window,
+              )
+            // A window that fills the pane: the desk under it and its side
+            // frames are kept clear, so a notice stands inside the window,
+            // off its frame on every side, on the content's keyline.
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: RetroDesktopWindowScope(
+                            active: active,
+                            compact: true,
+                            child: window,
+                          ),
+                        ),
+                        // On a desk a notice stands centred in its pane.
+                        if (!RetroDesktopTheme.of(context).desk)
+                          for (final edge in const [
+                            RawKeepClearEdge.start,
+                            RawKeepClearEdge.end,
+                          ])
+                            PositionedDirectional(
+                              start: edge == RawKeepClearEdge.start ? 0 : null,
+                              end: edge == RawKeepClearEdge.end ? 0 : null,
+                              top: 0,
+                              bottom: 0,
+                              width: _keptClear(context),
+                              child: RawToasterKeepClear(
+                                edge: edge,
+                                child: const SizedBox.expand(),
+                              ),
+                            ),
+                      ],
+                    ),
+                  ),
+                  const RawToasterKeepClear(child: SizedBox(height: 12)),
+                ],
+              ),
       ),
     ),
   );
+}
+
+/// How far in from a filling window's side a notice is kept: its outline (a
+/// rule and a bevel, 2), its frame (5), and as much of its body as the
+/// window's content keyline stands further in than the 12 a phone's notice
+/// keeps from what it clears. A notice then stands on the content's keyline.
+double _keptClear(BuildContext context) {
+  const notice = RetroDesktopSpacing.s12;
+  final keyline = RetroDesktopTheme.of(context).density
+      .apply(
+        const EdgeInsets.symmetric(horizontal: RetroDesktopSpacing.s12),
+        Directionality.of(context),
+      )
+      .left;
+  const outline = RetroDesktopSpacing.s2;
+  const frame = RetroDesktopSpacing.s4 + RetroDesktopSpacing.px;
+  return outline + frame + keyline - notice;
 }
 
 /// Stands the empty detail pane's placeholder in the middle of the pane, both

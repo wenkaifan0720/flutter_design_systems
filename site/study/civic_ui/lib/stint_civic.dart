@@ -1,3 +1,4 @@
+import 'package:civic_ui/civic_parts.dart' show CivicSpinnerArc;
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/rendering.dart' show RenderProxyBox;

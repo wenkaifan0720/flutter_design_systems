@@ -230,8 +230,7 @@ extension _Timesheet on _Desk {
         (ctx) => _EntryForm(this, draft),
       );
       if (mounted && saved == true) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(w.entrySaved)));
+        _say(context, w.entrySaved);
       }
     } finally {
       draft.dispose();

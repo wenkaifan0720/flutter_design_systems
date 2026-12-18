@@ -151,7 +151,8 @@ class _ConsoleState extends State<_Console> {
       final width = MediaQuery.sizeOf(ctx).width;
       final phone = width < 600;
       final enlarged = MediaQuery.textScalerOf(ctx).scale(1) > 1.45;
-      const glyphs = ['~', '#', '◷', '='];
+      // Each mark is in the bundled faces: a clock's quarter for Time.
+      const glyphs = ['~', '#', '◔', '='];
       final grid = ctx.termGrid;
       // The native bar drops the number and colon before shortening a name.
       // A fully named cell then needs only its mark and two inset cells.

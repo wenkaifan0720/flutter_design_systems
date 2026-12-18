@@ -78,6 +78,172 @@ class _EditorState extends State<_Editor> {
     if (await widget.studio.mayLeave() && mounted) c.openTask(null);
   }
 
+  /// Up from the task, as its breadcrumb goes: to Tasks, or with [project]
+  /// to that project's tasks.
+  Future<void> up([String? project]) async {
+    if (!await widget.studio.mayLeave() || !mounted) return;
+    project == null ? c.openTask(null) : c.showProject(project);
+  }
+
+  /// The Comments tab's name, with the count of what is unread after it.
+  Widget _commentsTab(int unread) => unread == 0
+      ? Text(w.comments)
+      : Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: w.comments),
+              BadgeSpan(
+                semanticsLabel: w.unreadSuffix(unread),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 8),
+                  child: CyberdeckBadge(count: unread),
+                ),
+              ),
+            ],
+          ),
+        );
+
+  /// A file's thumbnail, and while it is on its way, the spinner over it.
+  Widget _thumb(Attachment a) => SizedBox(
+    width: 64,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        // A file with no picture shows its kind's glyph: the frame's own
+        // placeholder is written for a picture still to come.
+        if (a.picture == null)
+          AspectRatio(
+            aspectRatio: 4 / 3,
+            child: Icon(
+              a.kind == AttachmentKind.document
+                  ? LucideIcons.fileText
+                  : LucideIcons.image,
+              size: 20,
+              color: CyberdeckTheme.of(context).colors.textMuted,
+            ),
+          )
+        else
+          CyberdeckMedia(
+            semanticLabel: w.text(a.name),
+            image: a.picture,
+            aspectRatio: 4 / 3,
+          ),
+        if (a.uploading) const CyberdeckSpinner(size: 20),
+      ],
+    ),
+  );
+
+  /// A file of the task: on its way, how far it has got and a key to stop
+  /// it; there, a row that opens it in the viewer.
+  Widget _file(Attachment a, List<Attachment> shown, {required bool last}) =>
+      CyberdeckListTile(
+        leading: ExcludeSemantics(child: _thumb(a)),
+        title: Text(w.text(a.name)),
+        subtitle: Text(
+          a.uploading
+              ? w.uploading(a.sent)
+              : '${w.fileSize(a.size)}${w.dot}${c.personName(a.person)}',
+        ),
+        showRule: !last,
+        trailing: a.uploading
+            ? CyberdeckIconButton(
+                icon: const Icon(LucideIcons.x),
+                semanticLabel: w.cancelUpload,
+                onPressed: () => c.removeAttachment(a.id),
+              )
+            : null,
+        onTap: a.uploading ? null : () => _view(shown, shown.indexOf(a)),
+      );
+
+  /// The task's files and the place to add more: the key opens the
+  /// device's chooser, and on the web files can be let go on it.
+  Widget _attachments(Task t, {required bool phone}) {
+    final files = c.attachments(t.id);
+    final shown = [
+      for (final a in files)
+        if (!a.uploading) a,
+    ];
+    return CyberdeckFormField(
+      label: Text(w.attachments),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: CyberdeckSpacing.small,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, a) in files.indexed)
+                _file(a, shown, last: i == files.length - 1),
+            ],
+          ),
+          FileDropTarget(
+            onDrop: (dropped) => c.attach(t.id, dropped),
+            builder: (_, over) => CyberdeckFileUpload(
+              dragging: over,
+              title: Text(
+                takesDroppedFiles && !phone ? w.dropFiles : w.addFiles,
+              ),
+              subtitle: Text(w.attachHelp),
+              buttonLabel: Text(w.addFiles),
+              onPick: () => c.addFiles(t.id),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The task's facts, to look up rather than edit.
+  Widget _facts(Task t) {
+    final now = c.repository.now();
+    final tracked = c.trackedOn(t.id, now);
+    // The list sets a value on one line at its end; held to a share of
+    // the row, a long one wraps there instead of running off it.
+    return LayoutBuilder(
+      builder: (_, box) {
+        CyberdeckDescriptionEntry entry(String term, String value) =>
+            CyberdeckDescriptionEntry(
+              term: Text(term),
+              value: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: box.maxWidth * 0.55),
+                child: Text(value, textAlign: TextAlign.end),
+              ),
+            );
+        return CyberdeckDescriptionList(
+          entries: [
+            entry(w.createdBy, c.personName(t.createdBy)),
+            entry(w.created, w.stamp(t.created, now)),
+            entry(w.lastEdited, w.stamp(t.edited, now)),
+            entry(
+              w.timeTracked,
+              tracked == 0 ? w.noTimeYet : w.duration(tracked),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Opens the viewer on [shown]'s file at [index].
+  Future<void> _view(List<Attachment> shown, int index) =>
+      showCyberdeckDialog<void>(
+        context: context,
+        builder: (_) =>
+            _Viewer(c: c, files: shown, start: index, onRemove: _remove),
+      );
+
+  /// Takes [a] off the task, with a notice that puts it back.
+  void _remove(Attachment a) {
+    final removed = c.removeAttachment(a.id);
+    if (removed == null || !mounted) return;
+    showCyberdeckToast(
+      widget.studio.notices.forDetail(context),
+      Text(w.fileRemoved(w.text(a.name))),
+      actionLabel: Text(w.undo),
+      onAction: () => c.restoreAttachment(removed),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
@@ -87,7 +253,8 @@ class _EditorState extends State<_Editor> {
       return ListenableBuilder(
         listenable: d,
         builder: (ctx, _) {
-          final thread = c.thread(d.task.id);
+          final unread = c.unread(d.task.id);
+          final phone = MediaQuery.sizeOf(ctx).width < 600;
           final commenting = !d.isNew && c.taskView == TaskView.comments;
           final t = d.task,
               errors = d.submitted ? d.errors(w) : const <String, String>{};
@@ -133,22 +300,39 @@ class _EditorState extends State<_Editor> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: CyberdeckSpacing.large,
                 children: [
+                  if (!d.isNew && !phone)
+                    CyberdeckBreadcrumb(
+                      items: [
+                        CyberdeckBreadcrumbItem(
+                          label: Text(w.tasks),
+                          onPressed: up,
+                        ),
+                        CyberdeckBreadcrumbItem(
+                          label: Text(c.projectName(d.original.project)),
+                          onPressed: () => up(d.original.project),
+                        ),
+                        CyberdeckBreadcrumbItem(
+                          label: Text(w.text(d.original.title)),
+                        ),
+                      ],
+                    ),
                   if (!d.isNew)
                     CyberdeckTabBar(
                       semanticLabel: w.taskDetail,
                       selectedIndex: c.taskView.index,
                       onChanged: (i) => c.showTask(TaskView.values[i]),
-                      tabs: [
-                        Text(w.details),
-                        Text(w.commentsTab(thread.length)),
-                      ],
+                      tabs: [Text(w.details), _commentsTab(unread)],
                     ),
                   if (commenting)
                     _comments()
                   else ...[
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: CyberdeckTag(label: Text(t.id)),
+                    // The task's number, read as one: a neutral tag's dash
+                    // mark would read as a minus before it.
+                    Text(
+                      '#${t.id}',
+                      style: CyberdeckTheme.of(context).textTheme.tag.copyWith(
+                        color: CyberdeckTheme.of(context).colors.textMuted,
+                      ),
                     ),
                     CyberdeckTextField(
                       labelText: w.title,
@@ -309,6 +493,10 @@ class _EditorState extends State<_Editor> {
                           ),
                       ],
                     ),
+                    if (!d.isNew) ...[
+                      _attachments(d.original, phone: phone),
+                      _facts(d.original),
+                    ],
                   ],
                 ],
               ),
@@ -401,6 +589,228 @@ class _ClockRow extends StatelessWidget {
           if (result != null && context.mounted) {
             onChanged(result.hour * 60 + result.minute);
           }
+        },
+      ),
+    );
+  }
+}
+
+/// A task's files, one at a time: a swipe, the arrow keys or the keys
+/// beside them turn to the next, the dots say where it is. A file there is
+/// no picture of shows what it is.
+class _Viewer extends StatefulWidget {
+  const _Viewer({
+    required this.c,
+    required this.files,
+    required this.start,
+    required this.onRemove,
+  });
+  final StintController c;
+  final List<Attachment> files;
+  final int start;
+  final ValueChanged<Attachment> onRemove;
+
+  @override
+  State<_Viewer> createState() => _ViewerState();
+}
+
+class _ViewerState extends State<_Viewer> {
+  late final pager = RawCarouselController(initialPage: widget.start);
+
+  @override
+  void dispose() {
+    pager.dispose();
+    super.dispose();
+  }
+
+  Widget _slide(Attachment a) {
+    final theme = CyberdeckTheme.of(context);
+    final w = widget.c.words;
+    return Semantics(
+      label: w.text(a.name),
+      image: a.picture != null,
+      child: AttachmentPicture(
+        a,
+        fit: BoxFit.contain,
+        fallback: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: CyberdeckSpacing.small,
+            children: [
+              Icon(
+                a.kind == AttachmentKind.document
+                    ? LucideIcons.fileText
+                    : LucideIcons.image,
+                size: 40,
+                color: theme.colors.textMuted,
+              ),
+              Text(
+                '${fileType(a)}${w.dot}${w.noPreview}',
+                style: theme.textTheme.mono.copyWith(
+                  color: theme.colors.textMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.c;
+    final w = c.words;
+    final files = widget.files;
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    // As wide as the window allows; the picture as tall as its height
+    // leaves room for, letterboxed in the frame when that is less.
+    // On a phone the whole width: the carousel's keys and a dot a file
+    // need it.
+    final window = MediaQuery.sizeOf(context).width;
+    final width = phone ? window : min(window - 80, 720.0);
+    final tall = viewerWidth(context, chrome: 330, inset: 80) * 3 / 4;
+    final theme = CyberdeckTheme.of(context);
+    return ViewerKeys(
+      pager: pager,
+      count: widget.files.length,
+      child: ListenableBuilder(
+        listenable: pager,
+        builder: (ctx, _) {
+          final a = files[pager.page.clamp(0, files.length - 1)];
+          void remove() {
+            Navigator.pop(ctx);
+            widget.onRemove(a);
+          }
+
+          void shut() => Navigator.pop(ctx);
+          return CyberdeckDialog(
+            style: RawStyle(
+              maximumSize: WidgetStatePropertyAll(
+                Size(phone ? width : width + 48, double.infinity),
+              ),
+            ),
+            // A file's name is data: shown as written, not in capitals.
+            title: Text(w.text(a.name)),
+            capitals: false,
+            // A short window scrolls the file rather than cut it off.
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: CyberdeckSpacing.small,
+                children: [
+                  // ui_core's carousel under Cyberdeck's keys and dots: the
+                  // kit's own gives every dot a finger's width in a row that
+                  // cannot shrink, so a phone runs out of room at six files.
+                  // Where the dots do not fit, the row says which file it is.
+                  LayoutBuilder(
+                    builder: (_, box) => RawCarousel(
+                      controller: pager,
+                      itemCount: files.length,
+                      semanticLabel: w.attachments,
+                      itemBuilder: (_, i) => _slide(files[i]),
+                      layoutBuilder: (ctx, viewport, controls) => Column(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: CyberdeckSpacing.small,
+                        children: [
+                          SizedBox(
+                            height: min(box.maxWidth * 3 / 4, tall),
+                            child: viewport,
+                          ),
+                          Row(
+                            children: [
+                              CyberdeckIconButton(
+                                icon: Icon(
+                                  Directionality.of(ctx) == TextDirection.rtl
+                                      ? LucideIcons.chevronRight
+                                      : LucideIcons.chevronLeft,
+                                ),
+                                semanticLabel: w.previousFile,
+                                onPressed: controls.previous,
+                              ),
+                              Expanded(
+                                child: Center(
+                                  child:
+                                      box.maxWidth - 96 >= controls.count * 40
+                                      ? CyberdeckPageDots(
+                                          count: controls.count,
+                                          selectedIndex: controls.page,
+                                          onChanged: controls.goToPage,
+                                        )
+                                      : Text(
+                                          w.fileOf(
+                                            controls.page + 1,
+                                            controls.count,
+                                          ),
+                                          style: theme.textTheme.mono,
+                                        ),
+                                ),
+                              ),
+                              CyberdeckIconButton(
+                                icon: Icon(
+                                  Directionality.of(ctx) == TextDirection.rtl
+                                      ? LucideIcons.chevronLeft
+                                      : LucideIcons.chevronRight,
+                                ),
+                                semanticLabel: w.nextFile,
+                                onPressed: controls.next,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${w.fileSize(a.size)}${w.dot}'
+                    '${w.addedBy(c.personName(a.person), a.at, c.repository.now())}',
+                    style: theme.textTheme.caption.copyWith(
+                      color: theme.colors.textMuted,
+                    ),
+                  ),
+                  if (phone)
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        top: CyberdeckSpacing.small,
+                      ),
+                      child: Row(
+                        spacing: CyberdeckSpacing.small,
+                        children: [
+                          Expanded(
+                            child: CyberdeckButton(
+                              isDestructiveAction: true,
+                              onPressed: remove,
+                              child: Text(w.removeFile),
+                            ),
+                          ),
+                          Expanded(
+                            child: CyberdeckButton.primary(
+                              onPressed: shut,
+                              child: Text(w.close),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            actions: phone
+                ? const []
+                : [
+                    CyberdeckButton(
+                      isDestructiveAction: true,
+                      icon: const Icon(LucideIcons.trash2),
+                      onPressed: remove,
+                      child: Text(w.removeFile),
+                    ),
+                    CyberdeckButton.primary(
+                      onPressed: shut,
+                      child: Text(w.close),
+                    ),
+                  ],
+          );
         },
       ),
     );

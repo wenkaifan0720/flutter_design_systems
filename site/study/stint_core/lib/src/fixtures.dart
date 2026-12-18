@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart' show AssetImage;
 import 'package:ui_core/ui_core.dart' show RawChatStatus;
 
 import 'models.dart';
@@ -295,17 +296,25 @@ const _notes = <TeamText>[
 
 List<Task> seedTasks() => [..._planned(), ..._finished()];
 
-List<Task> _planned() => List.generate(
-  _titles.length,
-  (i) => Task(
+List<Task> _planned() => List.generate(_titles.length, (i) {
+  final due = i == 38
+      ? studyToday
+      : addDays(studyToday, i ~/ 3 - (i >= 30 ? 16 : 0));
+  // Added a few days before it was planned for, and saved once or twice
+  // since.
+  final ago = addDays(studyToday, -(3 + i % 6));
+  final created = atMinute(
+    due.isBefore(ago) ? addDays(due, -2) : ago,
+    9 * 60 + (i * 37) % 420,
+  );
+  final edited = created.add(Duration(days: 1 + i % 3, minutes: 50 * (i % 5)));
+  return Task(
     id: 'ST-${101 + i}',
     title: _titles[i],
     notes: _notes[i % 3],
     project: projects[i % 3].id,
     assignee: team[i % 5].id,
-    due: i == 38
-        ? studyToday
-        : addDays(studyToday, i ~/ 3 - (i >= 30 ? 16 : 0)),
+    due: due,
     estimate: [45, 90, 30, 60, 120][i % 5],
     priority: [
       Priority.high,
@@ -317,8 +326,13 @@ List<Task> _planned() => List.generate(
     done: i >= 30,
     reminder: i % 4 == 0,
     reminderMinute: 9 * 60 + 30,
-  ),
-);
+    createdBy: team[(i + 2) % 5].id,
+    created: created,
+    edited: edited.isBefore(studyMorning)
+        ? edited
+        : created.add(const Duration(hours: 2)),
+  );
+});
 
 /// The routine work of the six weeks before the study's, all done: done
 /// tasks pile up, so Tasks pages them.
@@ -338,6 +352,15 @@ List<Task> _finished() => [
         done: true,
         reminder: false,
         reminderMinute: 9 * 60 + 30,
+        createdBy: team[(week + i + 1) % 5].id,
+        created: atMinute(
+          addDays(mondayOf(studyToday), -7 * week + i % 5 - 3),
+          9 * 60 + 30,
+        ),
+        edited: atMinute(
+          addDays(mondayOf(studyToday), -7 * week + i % 5),
+          17 * 60,
+        ),
       ),
 ];
 
@@ -492,6 +515,30 @@ List<Comment> seedComments() => [
           ),
         ),
         (
+          'ST-101',
+          'noor',
+          1,
+          17 * 60 + 10,
+          (
+            'I’ve added a drawing of the courtyard door and a photo of the stair landing.',
+            'أضفتُ رسمًا لباب الفناء وصورة لبسطة السلّم.',
+            '中庭の入口の図面と、階段の踊り場の写真を追加しました。',
+            'Ich habe eine Zeichnung der Hoftür und ein Foto vom Treppenabsatz angehängt.',
+          ),
+        ),
+        (
+          'ST-101',
+          'sam',
+          1,
+          17 * 60 + 32,
+          (
+            'Proof 3 is attached too. The route is on page 2.',
+            'أرفقتُ النموذج الثالث أيضًا. المسار في الصفحة الثانية.',
+            '第3校も添付しました。ルートは2ページ目です。',
+            'Korrektur 3 hängt auch an. Die Route ist auf Seite 2.',
+          ),
+        ),
+        (
           'ST-102',
           'sam',
           0,
@@ -549,5 +596,94 @@ List<StudioEvent> seedActivity() => [
       subject: _titles[title],
       at: atMinute(studyToday, time),
       minutes: minutes,
+    ),
+];
+
+/// When Maya last read each task's comments: those written since are
+/// unread. She read the map's thread as she answered it.
+Map<String, DateTime> seedReadAt() => {
+  'ST-101': atMinute(addDays(studyToday, -1), 15 * 60 + 41),
+};
+
+/// The files on the tasks so far: the studio map's drawings, photos and
+/// proof. Two of them have no picture the app can show: a PDF, and a photo
+/// in HEIC, which a browser cannot read.
+List<Attachment> seedAttachments() => [
+  for (final (i, (person, daysAgo, minute, name, size, picture))
+      in <(String, int, int, TeamText, int, String?)>[
+        (
+          'maya',
+          3,
+          11 * 60 + 20,
+          (
+            'studio-map-v3.png',
+            'خريطة-الاستوديو-٣.png',
+            'スタジオマップ_v3.png',
+            'atelierplan-v3.png',
+          ),
+          884736,
+          'studio_map',
+        ),
+        (
+          'sam',
+          1,
+          15 * 60 + 23,
+          (
+            'step-free-route.jpg',
+            'المسار-الخالي-من-الدرج.jpg',
+            '段差のないルート.jpg',
+            'stufenlose-route.jpg',
+          ),
+          2306867,
+          'marked_copy',
+        ),
+        (
+          'noor',
+          1,
+          17 * 60 + 8,
+          ('courtyard-door.png', 'باب-الفناء.png', '中庭の入口.png', 'hoftuer.png'),
+          1258291,
+          'courtyard_door',
+        ),
+        (
+          'noor',
+          1,
+          17 * 60 + 9,
+          (
+            'stair-landing.heic',
+            'بسطة-السلم.heic',
+            '階段の踊り場.heic',
+            'treppenabsatz.heic',
+          ),
+          3250586,
+          null,
+        ),
+        (
+          'sam',
+          1,
+          17 * 60 + 31,
+          (
+            'studio-map-proof-3.pdf',
+            'نموذج-خريطة-الاستوديو-٣.pdf',
+            'スタジオマップ_第3校.pdf',
+            'atelierplan-korrektur-3.pdf',
+          ),
+          2516582,
+          null,
+        ),
+      ].indexed)
+    Attachment(
+      id: 'file-${i + 1}',
+      task: 'ST-101',
+      name: name,
+      size: size,
+      person: person,
+      at: atMinute(addDays(studyToday, -daysAgo), minute),
+      picture: picture == null
+          ? null
+          : AssetImage(
+              'assets/attachments/$picture.webp',
+              package: 'stint_core',
+            ),
     ),
 ];

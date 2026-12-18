@@ -25,6 +25,11 @@ class _Fluent2Arabic extends Fluent2LocalizationsEn {
   const _Fluent2Arabic();
 
   @override
+  String get previousSlide => 'الشريحة السابقة';
+  @override
+  String get nextSlide => 'الشريحة التالية';
+
+  @override
   String backTo(String where) => 'العودة إلى $where';
   @override
   String get dismiss => 'تجاهل';
@@ -177,6 +182,11 @@ class _Fluent2Japanese extends Fluent2LocalizationsEn {
   @override
   String currentPage(String label) => '$label、現在のページ';
   const _Fluent2Japanese();
+
+  @override
+  String get previousSlide => '前のスライド';
+  @override
+  String get nextSlide => '次のスライド';
   static const words = StintWords(StintLanguage.ja);
   @override
   String backTo(String where) => '$whereに戻る';
@@ -315,6 +325,11 @@ class _Fluent2German extends Fluent2LocalizationsEn {
   @override
   String currentPage(String label) => '$label, aktuelle Seite';
   const _Fluent2German();
+
+  @override
+  String get previousSlide => 'Vorherige Folie';
+  @override
+  String get nextSlide => 'Nächste Folie';
   static const words = StintWords(StintLanguage.de);
   @override
   String backTo(String where) => 'Zurück zu $where';

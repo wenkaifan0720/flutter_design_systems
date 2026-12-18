@@ -406,7 +406,7 @@ void main() {
       await tester.enterText(assignee, 'Noor');
       await tester.pumpAndSettle();
       await press(tester, find.text('Noor Haddad').hitTestable().last);
-      await press(tester, find.byType(KeycapDatePicker));
+      await press(tester, find.byType(KeycapDateField));
       expect(find.byType(KeycapCalendar), findsOneWidget);
       await press(tester, find.text('24').hitTestable().last);
       await press(tester, find.text('Reminder time'));

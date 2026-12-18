@@ -1,8 +1,11 @@
+import 'dart:async' show Timer;
 import 'dart:math' show max, min;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart' show MemoryImage;
 import 'package:ui_core/ui_core.dart' show RawChatMessage, RawTapTargets;
 
+import 'files.dart';
 import 'fixtures.dart';
 import 'forms.dart';
 import 'models.dart';
@@ -306,6 +309,8 @@ class StintController extends ChangeNotifier {
     comments: const [],
     tracked: const {},
     plan: const [],
+    attachments: const [],
+    readAt: const {},
   );
   DateTime week = mondayOf(studyToday);
   TaskDraft? draft;
@@ -329,6 +334,10 @@ class StintController extends ChangeNotifier {
       state = DataState.ready;
       if (_initialDetail && result.tasks.isNotEmpty) {
         _setDraft(result.tasks.first);
+        if (taskView == TaskView.comments) {
+          repository.markRead(result.tasks.first.id);
+          data = repository.snapshot;
+        }
       }
       _initialDetail = false;
     } on StintLoadFailure {
@@ -454,6 +463,94 @@ class StintController extends ChangeNotifier {
     if (!_disposed) _sync();
   }
 
+  /// The teammates' comments on a task that Maya hasn't read: those written
+  /// since she last opened its comments.
+  int unread(String taskId) {
+    final read = data.readAt[taskId];
+    return data.comments
+        .where(
+          (c) =>
+              c.task == taskId &&
+              c.person != 'maya' &&
+              (read == null || c.at.isAfter(read)),
+        )
+        .length;
+  }
+
+  /// The minutes tracked on a task by [now]: its sessions so far, and the
+  /// one running on it.
+  int trackedOn(String taskId, DateTime now) {
+    final timer = data.timer;
+    final run = timer?.taskId == taskId ? now.difference(timer!.start) : null;
+    return (data.tracked[taskId] ?? 0) + max(0, run?.inMinutes ?? 0);
+  }
+
+  /// The files on a task, in the order they were added.
+  List<Attachment> attachments(String taskId) =>
+      data.attachments.where((a) => a.task == taskId).toList();
+
+  /// Asks for files to attach: the device's chooser, or the repository's
+  /// stand-in for it. A test hands its own.
+  late FilePicking pickFiles = repository.chooseFiles ?? chooseFiles;
+
+  /// Asks for files ([pickFiles]) and attaches them to the task [taskId].
+  Future<void> addFiles(String taskId) async {
+    final files = await pickFiles();
+    if (!_disposed) attach(taskId, files);
+  }
+
+  final _uploads = <String, Timer>{};
+
+  /// Attaches [files] to the task [taskId] as Maya's. Each shows at once and
+  /// fills in as it uploads, at about half a megabyte a second, as from a
+  /// phone in the field; a small one takes a second or so all the same, so
+  /// that its progress shows.
+  void attach(String taskId, List<PickedFile> files) {
+    if (files.isEmpty) return;
+    for (final file in files) {
+      final bytes = file.data;
+      final attachment = repository.attach(
+        taskId,
+        file,
+        bytes != null && showsPicture(file.name) ? MemoryImage(bytes) : null,
+      );
+      final share = min(0.08, 51200 / max(file.size, 1));
+      _uploads[attachment.id] = Timer.periodic(
+        const Duration(milliseconds: 100),
+        (timer) {
+          if (!repository.send(attachment.id, share)) {
+            timer.cancel();
+            _uploads.remove(attachment.id);
+          }
+          _sync();
+        },
+      );
+    }
+    _sync();
+  }
+
+  /// Takes the attachment [id] off its task, stopping its upload if it is
+  /// still on its way, and returns it for [restoreAttachment].
+  Attachment? removeAttachment(String id) {
+    _uploads.remove(id)?.cancel();
+    final removed = repository.detach(id);
+    _sync();
+    return removed;
+  }
+
+  /// Puts back an attachment [removeAttachment] took off.
+  void restoreAttachment(Attachment attachment) {
+    repository.reattach(attachment);
+    _sync();
+  }
+
+  /// Goes up from the open task to the tasks of its project, as a
+  /// breadcrumb does: Tasks, filtered to [project] alone.
+  void showProject(String project) {
+    filters.projects = {project};
+    openTask(null);
+  }
+
   /// Only the visible clock and relative dates subscribe, at their own cadence.
   Stream<DateTime> ticks(Duration interval) =>
       Stream.periodic(interval, (_) => repository.now());
@@ -559,6 +656,9 @@ class StintController extends ChangeNotifier {
         done: false,
         reminder: false,
         reminderMinute: 9 * 60 + 30,
+        createdBy: 'maya',
+        created: repository.now(),
+        edited: repository.now(),
       ),
       isNew: true,
     );
@@ -588,8 +688,7 @@ class StintController extends ChangeNotifier {
   bool saveTask() {
     final d = draft;
     if (d == null || !d.validate(words)) return false;
-    repository.put(d.task);
-    _setDraft(d.task);
+    _setDraft(repository.put(d.task));
     _sync();
     return true;
   }
@@ -597,8 +696,7 @@ class StintController extends ChangeNotifier {
   void changeTasks(Iterable<String> ids, {bool? done, String? project}) {
     final changing = ids.toSet();
     for (final t in data.tasks.where((t) => changing.contains(t.id))) {
-      final updated = t.copyWith(done: done, project: project);
-      repository.put(updated);
+      final updated = repository.put(t.copyWith(done: done, project: project));
       if (t.id == draft?.task.id) _setDraft(updated);
     }
     _selected.clear();
@@ -688,8 +786,14 @@ class StintController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Shows the open task's [view]; its comments are read as they show.
   void showTask(TaskView view) {
     taskView = view;
+    final open = draft;
+    if (view == TaskView.comments && open != null && !open.isNew) {
+      repository.markRead(open.task.id);
+      data = repository.snapshot;
+    }
     notifyListeners();
   }
 
@@ -743,6 +847,9 @@ class StintController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    for (final upload in _uploads.values) {
+      upload.cancel();
+    }
     _setDraft(null);
     _table?.dispose();
     if (_ownsSettings) settings.dispose();

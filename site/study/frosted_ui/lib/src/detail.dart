@@ -54,6 +54,150 @@ class _EditorState extends State<_Editor> {
     if (await widget.host.mayLeave() && mounted) c.openTask(null);
   }
 
+  /// Up from the task, as its breadcrumb goes: to Tasks, or with [project]
+  /// to that project's tasks.
+  Future<void> up([String? project]) async {
+    if (!await widget.host.mayLeave() || !mounted) return;
+    project == null ? c.openTask(null) : c.showProject(project);
+  }
+
+  /// A file's thumbnail, and while it is on its way, how far it has got over it.
+  Widget _thumb(Attachment a) => SizedBox(
+    width: 48,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        // A file with no picture shows its kind's glyph: the frame's own
+        // placeholder is written for a picture still to come.
+        if (a.picture == null)
+          AspectRatio(
+            aspectRatio: 4 / 3,
+            child: Icon(
+              a.kind == AttachmentKind.document
+                  ? LucideIcons.fileText
+                  : LucideIcons.image,
+              size: 20,
+              color: context.frostedTheme.colorScheme.textSecondary,
+            ),
+          )
+        else
+          FrostedMedia(
+            image: a.picture,
+            aspect: 4 / 3,
+            radius: 6,
+            label: w.text(a.name),
+          ),
+        if (a.uploading)
+          FrostedCircularProgressIndicator(value: a.sent, size: 24),
+      ],
+    ),
+  );
+
+  /// A file of the task: on its way, how far it has got and a key to stop
+  /// it; there, a row that opens it in the viewer.
+  Widget _file(Attachment a, List<Attachment> shown) => FrostedListTile(
+    leading: ExcludeSemantics(child: _thumb(a)),
+    title: Text(w.text(a.name)),
+    meta: Text(
+      a.uploading
+          ? w.uploading(a.sent)
+          : '${w.fileSize(a.size)}${w.dot}${c.personName(a.person)}',
+    ),
+    trailing: a.uploading
+        ? FrostedIconButton(
+            const Icon(LucideIcons.x),
+            semanticLabel: w.cancelUpload,
+            onPressed: () => c.removeAttachment(a.id),
+          )
+        : null,
+    onPressed: a.uploading ? null : () => _view(shown, shown.indexOf(a)),
+  );
+
+  /// The task's files and the place to add more: the key opens the
+  /// device's chooser, and on the web files can be let go on it.
+  Widget _attachments(Task t, {required bool phone}) {
+    final files = c.attachments(t.id);
+    final shown = [
+      for (final a in files)
+        if (!a.uploading) a,
+    ];
+    final drop = FileDropTarget(
+      onDrop: (dropped) => c.attach(t.id, dropped),
+      builder: (_, over) => FrostedFileUpload(
+        labelText: w.attachments,
+        // The well invites a drop itself where one is taken; under it, what
+        // the files are for.
+        hintText: w.attachHelp,
+        acceptsDrops: takesDroppedFiles && !phone,
+        dragging: over,
+        onPressed: () => c.addFiles(t.id),
+      ),
+    );
+    return FrostedCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [drop, for (final a in files) _file(a, shown)],
+      ),
+    );
+  }
+
+  /// The task's facts, to look up rather than edit.
+  Widget _facts(Task t) {
+    final now = c.repository.now();
+    final tracked = c.trackedOn(t.id, now);
+    // A term keeps to under half the line, so a long one in large text wraps
+    // rather than pushing its fact off the end.
+    return LayoutBuilder(
+      builder: (_, box) {
+        Widget term(String words) => ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: box.maxWidth * 0.45),
+          child: Text(words),
+        );
+        return FrostedDescriptionList(
+          children: [
+            FrostedKeyValue(
+              label: term(w.createdBy),
+              value: Text(c.personName(t.createdBy)),
+            ),
+            FrostedKeyValue(
+              label: term(w.created),
+              value: Text(w.stamp(t.created, now)),
+            ),
+            FrostedKeyValue(
+              label: term(w.lastEdited),
+              value: Text(w.stamp(t.edited, now)),
+            ),
+            FrostedKeyValue(
+              label: term(w.timeTracked),
+              value: Text(tracked == 0 ? w.noTimeYet : w.duration(tracked)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Opens the viewer on [shown]'s file at [index].
+  Future<void> _view(List<Attachment> shown, int index) =>
+      showFrostedDialog<void>(
+        context,
+        builder: (_) =>
+            _Viewer(c: c, files: shown, start: index, onRemove: _remove),
+      );
+
+  /// Takes [a] off the task, with a notice that puts it back.
+  void _remove(Attachment a) {
+    final removed = c.removeAttachment(a.id);
+    if (removed == null || !mounted) return;
+    FrostedToast.show(
+      context,
+      Text(w.fileRemoved(w.text(a.name))),
+      actionLabel: Text(w.undo),
+      onAction: () => c.restoreAttachment(removed),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
@@ -66,7 +210,8 @@ class _EditorState extends State<_Editor> {
           final task = d.task,
               errors = d.submitted ? d.errors(w) : const <String, String>{};
           final theme = ctx.frostedTheme;
-          final thread = c.thread(d.task.id);
+          final unread = c.unread(d.task.id);
+          final wide = MediaQuery.sizeOf(ctx).width >= 600;
           final commenting = !d.isNew && c.taskView == TaskView.comments;
           return PopScope<Object?>(
             canPop: false,
@@ -89,15 +234,31 @@ class _EditorState extends State<_Editor> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 16,
                   children: [
+                    if (!d.isNew && wide)
+                      FrostedBreadcrumb(
+                        semanticLabel: w.breadcrumb,
+                        items: [
+                          FrostedBreadcrumbItem(Text(w.tasks), onPressed: up),
+                          FrostedBreadcrumbItem(
+                            Text(c.projectName(d.original.project)),
+                            onPressed: () => up(d.original.project),
+                          ),
+                          FrostedBreadcrumbItem(Text(w.text(d.original.title))),
+                        ],
+                      ),
                     if (!d.isNew)
                       FrostedTabBar(
                         selectedIndex: c.taskView.index,
                         expand: true,
                         onChanged: (i) => c.showTask(TaskView.values[i]),
-                        tabs: [
-                          Text(w.details),
-                          Text(w.commentsTab(thread.length)),
-                        ],
+                        tabs: [Text(w.details), Text(w.comments)],
+                        badges: {
+                          if (unread > 0)
+                            1: FrostedBadge(
+                              unread,
+                              label: w.unreadCount(unread),
+                            ),
+                        },
                       ),
                     if (commenting)
                       _comments()
@@ -190,22 +351,13 @@ class _EditorState extends State<_Editor> {
                                 );
                               },
                             ),
-                            FrostedPickerRow(
-                              label: Text(w.due),
-                              title: Text(w.dueDate(task.due)),
-                              trailing: const Icon(
-                                LucideIcons.calendarDays,
-                                size: 18,
-                              ),
-                              onPressed: () async {
-                                final chosen = await _datePicker(
-                                  ctx,
-                                  w.due,
-                                  task.due,
-                                );
-                                if (mounted &&
-                                    identical(d, c.draft) &&
-                                    chosen != null) {
+                            FrostedDateField(
+                              labelText: w.due,
+                              value: task.due,
+                              firstDate: DateTime(2020),
+                              lastDate: DateTime(2040, 12, 31),
+                              onChanged: (chosen) {
+                                if (mounted && identical(d, c.draft)) {
                                   d.setDue(chosen);
                                 }
                               },
@@ -262,21 +414,12 @@ class _EditorState extends State<_Editor> {
                       ),
                       FrostedSettingsGroup(
                         children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  w.done,
-                                  style: theme.textTheme.bodyMedium,
-                                ),
-                              ),
-                              FrostedCheckbox(
-                                semanticLabel: w.done,
-                                value: task.done,
-                                onChanged: (v) =>
-                                    d.edit(task.copyWith(done: v ?? false)),
-                              ),
-                            ],
+                          // A yes-or-no setting in a settings group is a
+                          // switch row here, as Reminder beside it is.
+                          FrostedSwitchRow(
+                            label: Text(w.done),
+                            value: task.done,
+                            onChanged: (v) => d.edit(task.copyWith(done: v)),
                           ),
                           FrostedSwitchRow(
                             label: Text(w.reminder),
@@ -294,6 +437,10 @@ class _EditorState extends State<_Editor> {
                             ),
                         ],
                       ),
+                      if (!d.isNew) ...[
+                        _attachments(d.original, phone: !wide),
+                        _facts(d.original),
+                      ],
                     ],
                   ],
                 ),
@@ -316,19 +463,6 @@ class _EditorState extends State<_Editor> {
     },
   );
 }
-
-Future<DateTime?> _datePicker(
-  BuildContext context,
-  String label,
-  DateTime chosen,
-) => showFrostedDatePicker(
-  context,
-  initialDate: chosen,
-  first: DateTime(2020),
-  last: DateTime(2040, 12, 31),
-  currentDate: studyToday,
-  title: label,
-);
 
 class _TimeRow extends StatelessWidget {
   const _TimeRow({
@@ -357,4 +491,201 @@ class _TimeRow extends StatelessWidget {
       }
     },
   );
+}
+
+/// A task's files, one at a time: a swipe, the arrow keys or the keys
+/// beside them turn to the next, and the marks under them say where it is.
+/// A file there is no picture of shows what it is.
+class _Viewer extends StatefulWidget {
+  const _Viewer({
+    required this.c,
+    required this.files,
+    required this.start,
+    required this.onRemove,
+  });
+  final StintController c;
+  final List<Attachment> files;
+  final int start;
+  final ValueChanged<Attachment> onRemove;
+
+  @override
+  State<_Viewer> createState() => _ViewerState();
+}
+
+class _ViewerState extends State<_Viewer> {
+  late final pager = RawCarouselController(initialPage: widget.start);
+
+  @override
+  void dispose() {
+    pager.dispose();
+    super.dispose();
+  }
+
+  Widget _slide(Attachment a) {
+    final theme = context.frostedTheme;
+    final w = widget.c.words;
+    return Semantics(
+      label: w.text(a.name),
+      image: a.picture != null,
+      child: AttachmentPicture(
+        a,
+        fit: BoxFit.contain,
+        fallback: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              Icon(
+                a.kind == AttachmentKind.document
+                    ? LucideIcons.fileText
+                    : LucideIcons.image,
+                size: 40,
+                color: theme.colorScheme.textSecondary,
+              ),
+              Text(
+                '${fileType(a)}${w.dot}${w.noPreview}',
+                style: theme.textTheme.labelSmall.copyWith(
+                  color: theme.colorScheme.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.c;
+    final w = c.words;
+    final files = widget.files;
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    // The picture as large as the window leaves room for; a desktop's
+    // keeps room for its keys under it, scrolling when it must.
+    final width = phone
+        ? viewerWidth(context, chrome: 360, inset: 96, widest: 720)
+        : math.max(
+            viewerWidth(context, chrome: 360, inset: 96, widest: 720),
+            math.min(480.0, MediaQuery.sizeOf(context).width - 96),
+          );
+    final theme = context.frostedTheme;
+    return ViewerKeys(
+      pager: pager,
+      count: widget.files.length,
+      child: ListenableBuilder(
+        listenable: pager,
+        builder: (ctx, _) {
+          final a = files[pager.page.clamp(0, files.length - 1)];
+          void remove() {
+            Navigator.pop(ctx);
+            widget.onRemove(a);
+          }
+
+          void shut() => Navigator.pop(ctx);
+          final removeKey = FrostedButton.destructive(
+            expand: phone,
+            onPressed: remove,
+            child: Text(w.removeFile),
+          );
+          final closeKey = FrostedButton(
+            expand: phone,
+            onPressed: shut,
+            child: Text(w.close),
+          );
+          final body = Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              LayoutBuilder(
+                builder: (_, box) => phone
+                    ? RawCarousel(
+                        controller: pager,
+                        itemCount: files.length,
+                        semanticLabel: w.attachments,
+                        itemBuilder: (_, i) => _slide(files[i]),
+                        // A phone swipes; the look's dots say where it is, or, when
+                        // they cannot all fit, the words do.
+                        layoutBuilder: (_, viewport, controls) => Column(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 8,
+                          children: [
+                            SizedBox(
+                              height: math.min(box.maxWidth, width) * 3 / 4,
+                              child: viewport,
+                            ),
+                            if (controls.count * 48 <= box.maxWidth)
+                              FrostedPageDots(
+                                semanticLabel: w.attachments,
+                                pageCount: controls.count,
+                                selectedIndex: controls.page,
+                                onChanged: controls.goToPage,
+                              )
+                            else
+                              Text(
+                                w.fileOf(controls.page + 1, controls.count),
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.labelSmall.copyWith(
+                                  color: theme.colorScheme.textSecondary,
+                                ),
+                              ),
+                          ],
+                        ),
+                      )
+                    : FrostedCarouselView(
+                        controller: pager,
+                        // The keys beside the dots, off the picture.
+                        stepsBesideDots: true,
+                        height: math.min(box.maxWidth, width) * 3 / 4,
+                        semanticLabel: w.attachments,
+                        children: [for (final f in files) _slide(f)],
+                      ),
+              ),
+              Text(
+                '${w.fileSize(a.size)}${w.dot}'
+                '${w.addedBy(c.personName(a.person), a.at, c.repository.now())}',
+                style: theme.textTheme.labelSmall.copyWith(
+                  color: theme.colorScheme.textSecondary,
+                ),
+              ),
+              if (phone)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      Expanded(child: removeKey),
+                      Expanded(child: closeKey),
+                    ],
+                  ),
+                ),
+            ],
+          );
+          return FrostedDialog(
+            style: FrostedStyle(
+              maximumSize: WidgetStatePropertyAll(
+                Size(phone ? double.infinity : width + 48, double.infinity),
+              ),
+            ),
+            title: Text(w.text(a.name)),
+            // The look's dialog gives its content no less than it asks, so the
+            // content keeps to the window and scrolls when large text needs it.
+            content: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: math.max(
+                  160,
+                  MediaQuery.sizeOf(context).height -
+                      80 -
+                      MediaQuery.textScalerOf(context).scale(184),
+                ),
+              ),
+              child: SingleChildScrollView(child: body),
+            ),
+            actions: phone ? const [] : [removeKey, closeKey],
+          );
+        },
+      ),
+    );
+  }
 }

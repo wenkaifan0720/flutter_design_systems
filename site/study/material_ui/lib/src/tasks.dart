@@ -40,31 +40,13 @@ extension _Tasks on _Desk {
           );
     if (!wide) return draft == null ? taskList() : editor;
     if (table) {
-      return draft == null
-          ? taskList(wide: true, table: true)
-          : Align(
-              alignment: AlignmentDirectional.topStart,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: editor,
-              ),
-            );
+      return draft == null ? taskList(wide: true, table: true) : editor;
     }
     return Row(
       children: [
         SizedBox(width: 355, child: taskList(wide: true)),
         const VerticalDivider(width: 1),
-        Expanded(
-          child: draft == null
-              ? editor
-              : Align(
-                  alignment: AlignmentDirectional.topStart,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 720),
-                    child: editor,
-                  ),
-                ),
-        ),
+        Expanded(child: editor),
       ],
     );
   }
@@ -380,13 +362,12 @@ extension _Tasks on _Desk {
         MenuItemButton(
           onPressed: () => operate(ids, () {
             final deleted = c.deleteTasks(ids);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(w.deleted),
-                action: SnackBarAction(
-                  label: w.undo,
-                  onPressed: () => c.undoDelete(deleted),
-                ),
+            _say(
+              context,
+              w.deleted,
+              action: SnackBarAction(
+                label: w.undo,
+                onPressed: () => c.undoDelete(deleted),
               ),
             );
           }),
@@ -521,9 +502,12 @@ class _TaskRows extends DataTableSource {
 
 /// A task's details and its comments, on M3's tabs.
 class _TaskTabs extends StatefulWidget {
-  const _TaskTabs({required this.labels, required this.view});
+  const _TaskTabs({required this.labels, required this.view, this.unread = 0});
   final List<String> labels;
   final StintController view;
+
+  /// The comments not yet read, counted on the last tab.
+  final int unread;
   @override
   State<_TaskTabs> createState() => _TaskTabsState();
 }
@@ -542,11 +526,35 @@ class _TaskTabsState extends State<_TaskTabs>
   }
 
   @override
-  Widget build(BuildContext context) => TabBar(
-    controller: tabs,
-    onTap: (i) => widget.view.showTask(TaskView.values[i]),
-    tabs: [for (final label in widget.labels) Tab(text: label)],
-  );
+  Widget build(BuildContext context) {
+    final w = widget.view.words, unread = widget.unread;
+    return TabBar(
+      controller: tabs,
+      onTap: (i) => widget.view.showTask(TaskView.values[i]),
+      tabs: [
+        for (final (i, label) in widget.labels.indexed)
+          // Material's tabs carry a badge after their label: here, the
+          // count of comments not yet read.
+          if (i == TaskView.comments.index && unread > 0)
+            Tab(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 6,
+                children: [
+                  Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+                  Semantics(
+                    label: w.unreadCount(unread),
+                    excludeSemantics: true,
+                    child: Badge(label: Text(w.number(unread))),
+                  ),
+                ],
+              ),
+            )
+          else
+            Tab(text: label),
+      ],
+    );
+  }
 }
 
 /// A teammate's comment as a list row: who and when over what they said, the
@@ -582,6 +590,63 @@ class _CommentRow extends StatelessWidget {
   }
 }
 
+// A form's rows line up with its outlined fields: their words start where a
+// field's do, and what stands at their end ends with the fields' icons. A
+// field's icon stands in a 48 box at its end, 24 in; a checkbox's 40 box
+// stands there too (4 in, its 18 box ending 15 in), and a switch's track ends
+// with that box (its 60 box, the track 4 inside it, 11 in).
+const _checkInset = EdgeInsetsDirectional.only(start: 16, end: 4);
+const _switchInset = EdgeInsetsDirectional.only(start: 16, end: 11);
+
+/// A date as M3's outlined date field: its label in the outline, the date as
+/// its value and a calendar at its end. A press anywhere on it, or Enter,
+/// opens the picker, as Project's select opens its menu.
+class _DateField extends StatefulWidget {
+  const _DateField({
+    required this.label,
+    required this.value,
+    required this.onPressed,
+  });
+  final String label;
+  final String value;
+  final VoidCallback onPressed;
+  @override
+  State<_DateField> createState() => _DateFieldState();
+}
+
+class _DateFieldState extends State<_DateField> {
+  bool focused = false, hovered = false;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 7),
+    child: Semantics(
+      button: true,
+      label: widget.label,
+      value: widget.value,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: widget.onPressed,
+        onFocusChange: (on) => setState(() => focused = on),
+        onHover: (on) => setState(() => hovered = on),
+        // The field's own outline shows hover and focus, as a select's does.
+        focusColor: const Color(0x00000000),
+        hoverColor: const Color(0x00000000),
+        borderRadius: BorderRadius.circular(4),
+        child: InputDecorator(
+          isFocused: focused,
+          isHovering: hovered,
+          decoration: InputDecoration(
+            labelText: widget.label,
+            border: const OutlineInputBorder(),
+            suffixIcon: const Icon(Icons.calendar_today),
+          ),
+          child: Text(widget.value),
+        ),
+      ),
+    ),
+  );
+}
+
 class _Editor extends StatelessWidget {
   const _Editor(this.desk, this.draft, {this.titled = false, super.key});
   final _Desk desk;
@@ -589,203 +654,488 @@ class _Editor extends StatelessWidget {
 
   /// Whether it names a new task over its form, where no bar does.
   final bool titled;
+
+  /// The widest the form and the comments stand: the tabs and their rule
+  /// cross the whole pane, the words keep to a line one can read.
+  static const double _measure = 720;
+
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: draft,
-    builder: (context, _) {
-      final c = desk.c,
-          w = c.words,
-          t = draft.task,
-          errors = draft.submitted ? draft.errors(w) : const <String, String>{};
-      final commenting = !draft.isNew && c.taskView == TaskView.comments;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // A new task has nothing to say yet: its form alone.
-          if (!draft.isNew)
-            _TaskTabs(
-              labels: [w.details, w.commentsTab(c.thread(t.id).length)],
-              view: c,
-            ),
-          Expanded(
-            child: commenting
-                ? _comments(context)
-                : ListView(
-                    padding: const EdgeInsets.all(18),
-                    children: [
-                      if (titled && draft.isNew) ...[
-                        desk.heading(w.newTask),
-                        const SizedBox(height: 8),
-                      ],
-                      Text(t.id, style: Theme.of(context).textTheme.labelLarge),
-                      const SizedBox(height: 12),
-                      TextFormField(
-                        initialValue: w.text(t.title),
-                        decoration: InputDecoration(
-                          labelText: w.title,
-                          errorText: errors['title'],
-                          border: const OutlineInputBorder(),
-                        ),
-                        onChanged: (v) => draft.title(v, w.language),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => ListenableBuilder(
+      listenable: draft,
+      builder: (context, _) {
+        final c = desk.c,
+            w = c.words,
+            t = draft.task,
+            errors = draft.submitted
+                ? draft.errors(w)
+                : const <String, String>{};
+        final commenting = !draft.isNew && c.taskView == TaskView.comments;
+        final spare = math.max(0.0, box.maxWidth - _measure);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!draft.isNew && MediaQuery.sizeOf(context).width >= 600)
+              _crumbs(context, draft.original),
+            // A new task has nothing to say yet: its form alone.
+            if (!draft.isNew)
+              _TaskTabs(
+                labels: [w.details, w.comments],
+                view: c,
+                unread: c.unread(t.id),
+              ),
+            Expanded(
+              child: commenting
+                  ? _comments(context, spare)
+                  : SingleChildScrollView(
+                      // Every row built at once, as a form's are, so a screen
+                      // reader finds the files at the foot without scrolling.
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        18,
+                        18,
+                        18 + spare,
+                        18,
                       ),
-                      const SizedBox(height: 14),
-                      TextFormField(
-                        initialValue: w.text(t.notes),
-                        minLines: 3,
-                        maxLines: 8,
-                        decoration: InputDecoration(
-                          labelText: w.notes,
-                          border: const OutlineInputBorder(),
-                        ),
-                        onChanged: (v) => draft.notes(v, w.language),
-                      ),
-                      // One rhythm down the form: 14 between fields (a select stands 7
-                      // inside its own room), so no floating label sits on the row above.
-                      const SizedBox(height: 7),
-                      _Option(w.project, t.project, {
-                        for (final p in projects) p.id: w.text(p.name),
-                      }, (v) => draft.edit(t.copyWith(project: v))),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 7),
-                        child: Autocomplete<Person>(
-                          initialValue: TextEditingValue(
-                            text: c.personName(t.assignee),
-                          ),
-                          displayStringForOption: (p) => w.text(p.name),
-                          // The field still holding the chosen name lists the whole team:
-                          // opened, it is a choice; only typed words narrow it.
-                          optionsBuilder: (q) =>
-                              q.text == c.personName(t.assignee)
-                              ? team
-                              : team.where(
-                                  (p) => w
-                                      .text(p.name)
-                                      .toLowerCase()
-                                      .contains(q.text.toLowerCase()),
-                                ),
-                          fieldViewBuilder: (ctx, ctl, focus, submit) =>
-                              TextField(
-                                controller: ctl,
-                                focusNode: focus,
-                                // M3's editable exposed dropdown: the arrow Project's select
-                                // draws, so the two pickers read as one kind of field.
-                                decoration: InputDecoration(
-                                  labelText: w.assignee,
-                                  border: const OutlineInputBorder(),
-                                  suffixIcon: const Icon(Icons.arrow_drop_down),
-                                ),
-                                onSubmitted: (_) => submit(),
-                              ),
-                          onSelected: (p) =>
-                              draft.edit(t.copyWith(assignee: p.id)),
-                        ),
-                      ),
-                      ListTile(
-                        title: Text(w.due),
-                        subtitle: Text(w.shortDate(t.due)),
-                        trailing: const Icon(Icons.calendar_today),
-                        onTap: () async {
-                          final v = await showDatePicker(
-                            context: context,
-                            firstDate: DateTime(2000),
-                            lastDate: DateTime(2100),
-                            initialDate: t.due,
-                            // The study's day, not the machine's: the app runs on a
-                            // fixed morning, and the picker rings the day it calls today.
-                            currentDate: studyToday,
-                          );
-                          if (context.mounted && v != null) draft.setDue(v);
-                        },
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 14, bottom: 7),
-                        child: TextFormField(
-                          initialValue: w.number(t.estimate),
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(
-                              RegExp('[0-9٠-٩０-９]'),
-                            ),
-                          ],
-                          decoration: InputDecoration(
-                            labelText: w.estimate,
-                            errorText: errors['estimate'],
-                            border: const OutlineInputBorder(),
-                          ),
-                          onChanged: (v) => draft.edit(
-                            t.copyWith(estimate: w.parseMinutes(v) ?? 0),
-                          ),
-                        ),
-                      ),
-                      _Option(w.priority, t.priority, {
-                        for (final p in Priority.values) p: w.priorityName(p),
-                      }, (v) => draft.edit(t.copyWith(priority: v))),
-                      Text(w.labels),
-                      Wrap(
-                        spacing: 8,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          for (final label in Label.values)
-                            FilterChip(
-                              label: Text(w.labelName(label)),
-                              selected: t.labels.contains(label),
-                              onSelected: (_) => draft.toggle(label),
+                          if (titled && draft.isNew) ...[
+                            desk.heading(w.newTask),
+                            const SizedBox(height: 8),
+                          ],
+                          Text(
+                            t.id,
+                            style: Theme.of(context).textTheme.labelLarge,
+                          ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            initialValue: w.text(t.title),
+                            decoration: InputDecoration(
+                              labelText: w.title,
+                              errorText: errors['title'],
+                              border: const OutlineInputBorder(),
                             ),
+                            onChanged: (v) => draft.title(v, w.language),
+                          ),
+                          const SizedBox(height: 14),
+                          TextFormField(
+                            initialValue: w.text(t.notes),
+                            minLines: 3,
+                            maxLines: 8,
+                            decoration: InputDecoration(
+                              labelText: w.notes,
+                              border: const OutlineInputBorder(),
+                            ),
+                            onChanged: (v) => draft.notes(v, w.language),
+                          ),
+                          // One rhythm down the form: 14 between fields (a select stands 7
+                          // inside its own room), so no floating label sits on the row above.
+                          const SizedBox(height: 7),
+                          _Option(w.project, t.project, {
+                            for (final p in projects) p.id: w.text(p.name),
+                          }, (v) => draft.edit(t.copyWith(project: v))),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 7),
+                            child: Autocomplete<Person>(
+                              initialValue: TextEditingValue(
+                                text: c.personName(t.assignee),
+                              ),
+                              displayStringForOption: (p) => w.text(p.name),
+                              // The field still holding the chosen name lists the whole team:
+                              // opened, it is a choice; only typed words narrow it.
+                              optionsBuilder: (q) =>
+                                  q.text == c.personName(t.assignee)
+                                  ? team
+                                  : team.where(
+                                      (p) => w
+                                          .text(p.name)
+                                          .toLowerCase()
+                                          .contains(q.text.toLowerCase()),
+                                    ),
+                              fieldViewBuilder: (ctx, ctl, focus, submit) =>
+                                  TextField(
+                                    controller: ctl,
+                                    focusNode: focus,
+                                    // M3's editable exposed dropdown: the arrow Project's select
+                                    // draws, so the two pickers read as one kind of field.
+                                    decoration: InputDecoration(
+                                      labelText: w.assignee,
+                                      border: const OutlineInputBorder(),
+                                      suffixIcon: const Icon(
+                                        Icons.arrow_drop_down,
+                                      ),
+                                    ),
+                                    onSubmitted: (_) => submit(),
+                                  ),
+                              onSelected: (p) =>
+                                  draft.edit(t.copyWith(assignee: p.id)),
+                            ),
+                          ),
+                          _DateField(
+                            label: w.due,
+                            value: w.shortDate(t.due),
+                            onPressed: () async {
+                              final v = await showDatePicker(
+                                context: context,
+                                firstDate: DateTime(2000),
+                                lastDate: DateTime(2100),
+                                initialDate: t.due,
+                                // The study's day, not the machine's: the app runs on a
+                                // fixed morning, and the picker rings the day it calls today.
+                                currentDate: studyToday,
+                              );
+                              if (context.mounted && v != null) draft.setDue(v);
+                            },
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 7),
+                            child: TextFormField(
+                              initialValue: w.number(t.estimate),
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.allow(
+                                  RegExp('[0-9٠-٩０-９]'),
+                                ),
+                              ],
+                              decoration: InputDecoration(
+                                labelText: w.estimate,
+                                errorText: errors['estimate'],
+                                border: const OutlineInputBorder(),
+                              ),
+                              onChanged: (v) => draft.edit(
+                                t.copyWith(estimate: w.parseMinutes(v) ?? 0),
+                              ),
+                            ),
+                          ),
+                          _Option(w.priority, t.priority, {
+                            for (final p in Priority.values)
+                              p: w.priorityName(p),
+                          }, (v) => draft.edit(t.copyWith(priority: v))),
+                          Text(w.labels),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              for (final label in Label.values)
+                                FilterChip(
+                                  label: Text(w.labelName(label)),
+                                  selected: t.labels.contains(label),
+                                  onSelected: (_) => draft.toggle(label),
+                                ),
+                            ],
+                          ),
+                          CheckboxListTile(
+                            contentPadding: _checkInset,
+                            title: Text(w.done),
+                            value: t.done,
+                            onChanged: (v) => draft.edit(t.copyWith(done: v)),
+                          ),
+                          SwitchListTile(
+                            contentPadding: _switchInset,
+                            title: Text(w.reminder),
+                            value: t.reminder,
+                            onChanged: (v) =>
+                                draft.edit(t.copyWith(reminder: v)),
+                          ),
+                          if (t.reminder)
+                            ListTile(
+                              contentPadding: _checkInset,
+                              title: Text(w.reminderTime),
+                              subtitle: Text(w.clock(t.reminderMinute)),
+                              onTap: () async {
+                                final v = await showTimePicker(
+                                  context: context,
+                                  initialTime: TimeOfDay(
+                                    hour: t.reminderMinute ~/ 60,
+                                    minute: t.reminderMinute % 60,
+                                  ),
+                                );
+                                if (context.mounted && v != null) {
+                                  draft.edit(
+                                    t.copyWith(
+                                      reminderMinute: v.hour * 60 + v.minute,
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: FilledButton.icon(
+                              onPressed: draft.dirty ? desk.save : null,
+                              icon: const Icon(Icons.check),
+                              label: Text(w.save),
+                            ),
+                          ),
+                          if (!draft.isNew) ...[
+                            const SizedBox(height: 24),
+                            _attachments(context, draft.original),
+                            const SizedBox(height: 16),
+                            _facts(context, draft.original),
+                          ],
                         ],
                       ),
-                      CheckboxListTile(
-                        title: Text(w.done),
-                        value: t.done,
-                        onChanged: (v) => draft.edit(t.copyWith(done: v)),
-                      ),
-                      SwitchListTile(
-                        title: Text(w.reminder),
-                        value: t.reminder,
-                        onChanged: (v) => draft.edit(t.copyWith(reminder: v)),
-                      ),
-                      if (t.reminder)
-                        ListTile(
-                          title: Text(w.reminderTime),
-                          subtitle: Text(w.clock(t.reminderMinute)),
-                          onTap: () async {
-                            final v = await showTimePicker(
-                              context: context,
-                              initialTime: TimeOfDay(
-                                hour: t.reminderMinute ~/ 60,
-                                minute: t.reminderMinute % 60,
-                              ),
-                            );
-                            if (context.mounted && v != null) {
-                              draft.edit(
-                                t.copyWith(
-                                  reminderMinute: v.hour * 60 + v.minute,
-                                ),
-                              );
-                            }
-                          },
-                        ),
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: FilledButton.icon(
-                          onPressed: draft.dirty ? desk.save : null,
-                          icon: const Icon(Icons.check),
-                          label: Text(w.save),
-                        ),
-                      ),
-                    ],
-                  ),
-          ),
-          if (commenting) _writeComment(context),
-        ],
-      );
-    },
+                    ),
+            ),
+            if (commenting) _writeComment(context, spare),
+          ],
+        );
+      },
+    ),
   );
 
-  Widget _comments(BuildContext context) {
+  /// Up from the task, as its breadcrumb goes: to Tasks, or with [project]
+  /// to that project's tasks.
+  Future<void> _up([String? project]) async {
+    if (!await desk.mayLeave() || !desk.mounted) return;
+    final c = desk.c;
+    project == null ? c.openTask(null) : c.showProject(project);
+  }
+
+  /// Where the task is: Tasks, its project, its title. Material has no
+  /// breadcrumb of its own: text buttons and chevrons make one.
+  Widget _crumbs(BuildContext context, Task t) {
+    final c = desk.c, w = c.words, theme = Theme.of(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final step = Icon(
+      rtl ? Icons.chevron_left : Icons.chevron_right,
+      size: 18,
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final title = w.text(t.title);
+    return Semantics(
+      container: true,
+      label: w.breadcrumb,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(6, 8, 18, 0),
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            TextButton(onPressed: _up, child: Text(w.tasks)),
+            step,
+            TextButton(
+              onPressed: () => _up(t.project),
+              child: Text(c.projectName(t.project)),
+            ),
+            step,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text(
+                title,
+                semanticsLabel: '$title${w.listSeparator}${w.currentPage}',
+                style: theme.textTheme.labelLarge,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// A file's thumbnail, and while it is on its way, how far it has got
+  /// over it.
+  Widget _thumb(BuildContext context, Attachment a) {
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: 56,
+      height: 42,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: a.picture == null
+                // A file with no picture shows its kind's glyph.
+                ? ColoredBox(
+                    color: scheme.surfaceContainerHighest,
+                    child: Icon(
+                      a.kind == AttachmentKind.document
+                          ? Icons.description_outlined
+                          : Icons.hide_image_outlined,
+                      size: 22,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  )
+                : Image(image: a.picture!, fit: BoxFit.cover),
+          ),
+          if (a.uploading)
+            Center(
+              child: SizedBox.square(
+                dimension: 26,
+                child: CircularProgressIndicator(
+                  value: a.sent,
+                  strokeWidth: 3,
+                  backgroundColor: scheme.surfaceContainerHighest,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// A file of the task: on its way, how far it has got and a key to stop
+  /// it; there, a row that opens it in the viewer.
+  Widget _file(BuildContext context, Attachment a, List<Attachment> shown) {
+    final c = desk.c, w = c.words;
+    final tile = ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: ExcludeSemantics(child: _thumb(context, a)),
+      title: Text(w.text(a.name)),
+      subtitle: Text(
+        a.uploading
+            ? w.uploading(a.sent)
+            : '${w.fileSize(a.size)}${w.dot}${c.personName(a.person)}',
+      ),
+      trailing: a.uploading
+          ? IconButton(
+              icon: const Icon(Icons.close),
+              tooltip: w.cancelUpload,
+              onPressed: () => c.removeAttachment(a.id),
+            )
+          : null,
+      onTap: a.uploading ? null : () => _view(context, shown, shown.indexOf(a)),
+    );
+    // One row to a screen reader, the file's name and then what it says of
+    // it; while it goes up, the key that stops it stands apart.
+    return a.uploading ? tile : MergeSemantics(child: tile);
+  }
+
+  /// The task's files and the place to add more: the key opens the
+  /// device's chooser, and on the web files can be let go on the card.
+  Widget _attachments(BuildContext context, Task t) {
+    final c = desk.c, w = c.words, theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    final files = c.attachments(t.id);
+    final shown = [
+      for (final a in files)
+        if (!a.uploading) a,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(w.attachments, style: theme.textTheme.titleMedium),
+        ),
+        FileDropTarget(
+          onDrop: (dropped) => c.attach(t.id, dropped),
+          builder: (_, over) => Card.outlined(
+            margin: EdgeInsets.zero,
+            color: over ? scheme.secondaryContainer : null,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                spacing: 12,
+                children: [
+                  Text(
+                    takesDroppedFiles && !phone ? w.dropFiles : w.attachHelp,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () => c.addFiles(t.id),
+                    icon: const Icon(Icons.attach_file),
+                    label: Text(w.addFiles),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        for (final a in files) _file(context, a, shown),
+      ],
+    );
+  }
+
+  /// The task's facts, to look up rather than edit: each term beside its
+  /// value, or over it where large text leaves the term too little room.
+  Widget _facts(BuildContext context, Task t) {
+    final c = desk.c, w = c.words, theme = Theme.of(context);
+    final now = c.repository.now();
+    final tracked = c.trackedOn(t.id, now);
+    final rows = [
+      (w.createdBy, c.personName(t.createdBy)),
+      (w.created, w.stamp(t.created, now)),
+      (w.lastEdited, w.stamp(t.edited, now)),
+      (w.timeTracked, tracked == 0 ? w.noTimeYet : w.duration(tracked)),
+    ];
+    final term = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final value = theme.textTheme.bodyLarge;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final beside =
+            box.maxWidth >= MediaQuery.textScalerOf(context).scale(360);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (name, said) in rows)
+              MergeSemantics(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: beside
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 16,
+                          children: [
+                            Expanded(flex: 2, child: Text(name, style: term)),
+                            Expanded(flex: 3, child: Text(said, style: value)),
+                          ],
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 2,
+                          children: [
+                            Text(name, style: term),
+                            Text(said, style: value),
+                          ],
+                        ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Opens the viewer on [shown]'s file at [index].
+  Future<void> _view(BuildContext context, List<Attachment> shown, int index) =>
+      showDialog<void>(
+        context: context,
+        builder: (_) => _Viewer(
+          c: desk.c,
+          files: shown,
+          start: index,
+          onRemove: (a) => _remove(context, a),
+        ),
+      );
+
+  /// Takes [a] off the task, with a snackbar that puts it back.
+  void _remove(BuildContext context, Attachment a) {
+    final c = desk.c, w = c.words;
+    final removed = c.removeAttachment(a.id);
+    if (removed == null || !context.mounted) return;
+    _say(
+      context,
+      w.fileRemoved(w.text(a.name)),
+      action: SnackBarAction(
+        label: w.undo,
+        onPressed: () => c.restoreAttachment(removed),
+      ),
+    );
+  }
+
+  Widget _comments(BuildContext context, double spare) {
     final c = desk.c, w = c.words, id = draft.task.id;
     final theme = Theme.of(context);
     if (c.thread(id).isEmpty) return Center(child: Text(w.noComments));
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: EdgeInsetsDirectional.only(top: 12, bottom: 12, end: spare),
       child: TaskThread(
         model: c,
         task: id,
@@ -802,10 +1152,10 @@ class _Editor extends StatelessWidget {
     );
   }
 
-  Widget _writeComment(BuildContext context) {
+  Widget _writeComment(BuildContext context, double spare) {
     final c = desk.c, w = c.words;
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsetsDirectional.fromSTEB(16, 16, 16 + spare, 16),
       child: CommentField(
         onSend: (text) => c.comment(draft.task.id, text),
         builder: (_, text, send) => TextField(
@@ -819,6 +1169,239 @@ class _Editor extends StatelessWidget {
               tooltip: w.send,
               onPressed: send,
               icon: const Icon(Icons.send),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A task's files, one at a time: a swipe, the arrow keys or the keys
+/// beside them turn to the next, and the marks under them say where it is.
+/// A file there is no picture of shows what it is.
+class _Viewer extends StatefulWidget {
+  const _Viewer({
+    required this.c,
+    required this.files,
+    required this.start,
+    required this.onRemove,
+  });
+  final StintController c;
+  final List<Attachment> files;
+  final int start;
+  final ValueChanged<Attachment> onRemove;
+
+  @override
+  State<_Viewer> createState() => _ViewerState();
+}
+
+class _ViewerState extends State<_Viewer> with SingleTickerProviderStateMixin {
+  late final pages = PageController(initialPage: widget.start);
+  // Material marks a run of pages with TabPageSelector's dots, which
+  // follow a tab controller.
+  late final marks = TabController(
+    length: widget.files.length,
+    initialIndex: widget.start,
+    vsync: this,
+  );
+  late int page = widget.start;
+
+  @override
+  void dispose() {
+    pages.dispose();
+    marks.dispose();
+    super.dispose();
+  }
+
+  void go(int to) {
+    if (to < 0 || to >= widget.files.length) return;
+    pages.animateToPage(
+      to,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeInOutCubicEmphasized,
+    );
+  }
+
+  Widget _slide(Attachment a) {
+    final w = widget.c.words, scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      label: w.text(a.name),
+      image: a.picture != null,
+      child: AttachmentPicture(
+        a,
+        fit: BoxFit.contain,
+        fallback: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              Icon(
+                a.kind == AttachmentKind.document
+                    ? Icons.description_outlined
+                    : Icons.hide_image_outlined,
+                size: 40,
+                color: scheme.onSurfaceVariant,
+              ),
+              Text(
+                '${fileType(a)}${w.dot}${w.noPreview}',
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: scheme.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.c, w = c.words, files = widget.files;
+    final theme = Theme.of(context), scheme = theme.colorScheme;
+    final size = MediaQuery.sizeOf(context);
+    final phone = size.width < 600;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    // The picture as large as the window leaves room for, past the
+    // dialog's margins and its padding.
+    final fit = viewerWidth(context, chrome: 360, inset: 96, widest: 720);
+    final width = phone ? fit : math.max(fit, math.min(480.0, size.width - 96));
+    final a = files[page.clamp(0, files.length - 1)];
+    void remove() {
+      Navigator.pop(context);
+      widget.onRemove(a);
+    }
+
+    // One removal, one treatment on a phone and a desktop: a dialog's text
+    // button, in the error colour.
+    final removal = TextButton.styleFrom(foregroundColor: scheme.error);
+
+    void shut() => Navigator.pop(context);
+    final small = theme.textTheme.bodySmall?.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
+    final where = files.length * 24 <= width
+        ? Semantics(
+            label: w.fileOf(page + 1, files.length),
+            child: ExcludeSemantics(
+              child: TabPageSelector(
+                controller: marks,
+                indicatorSize: 8,
+                color: scheme.outlineVariant,
+                selectedColor: scheme.primary,
+                borderStyle: BorderStyle.none,
+              ),
+            ),
+          )
+        : Text(
+            w.fileOf(page + 1, files.length),
+            textAlign: TextAlign.center,
+            style: small,
+          );
+    return CallbackShortcuts(
+      // Wherever the focus is in the viewer (the picture, a key), the arrows
+      // turn the files the way the words read.
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+            go(rtl ? page + 1 : page - 1),
+        const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+            go(rtl ? page - 1 : page + 1),
+      },
+      child: Dialog(
+        insetPadding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: size.height - 48),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: SizedBox(
+              width: width,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 16,
+                children: [
+                  Text(w.text(a.name), style: theme.textTheme.headlineSmall),
+                  Focus(
+                    autofocus: true,
+                    child: SizedBox(
+                      height: width * 3 / 4,
+                      child: PageView.builder(
+                        controller: pages,
+                        itemCount: files.length,
+                        onPageChanged: (i) => setState(() {
+                          page = i;
+                          marks.index = i;
+                        }),
+                        itemBuilder: (_, i) => _slide(files[i]),
+                      ),
+                    ),
+                  ),
+                  // A phone swipes; a desktop has keys either side.
+                  if (phone)
+                    Center(child: where)
+                  else
+                    Row(
+                      children: [
+                        IconButton(
+                          icon: Icon(
+                            rtl ? Icons.chevron_right : Icons.chevron_left,
+                          ),
+                          tooltip: w.previousFile,
+                          onPressed: page > 0 ? () => go(page - 1) : null,
+                        ),
+                        Expanded(child: Center(child: where)),
+                        IconButton(
+                          icon: Icon(
+                            rtl ? Icons.chevron_left : Icons.chevron_right,
+                          ),
+                          tooltip: w.nextFile,
+                          onPressed: page < files.length - 1
+                              ? () => go(page + 1)
+                              : null,
+                        ),
+                      ],
+                    ),
+                  Text(
+                    '${w.fileSize(a.size)}${w.dot}'
+                    '${w.addedBy(c.personName(a.person), a.at, c.repository.now())}',
+                    style: small,
+                  ),
+                  if (phone)
+                    Row(
+                      spacing: 8,
+                      children: [
+                        Expanded(
+                          child: TextButton(
+                            style: removal,
+                            onPressed: remove,
+                            child: Text(w.removeFile),
+                          ),
+                        ),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: shut,
+                            child: Text(w.close),
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    OverflowBar(
+                      alignment: MainAxisAlignment.end,
+                      overflowAlignment: OverflowBarAlignment.end,
+                      spacing: 8,
+                      overflowSpacing: 8,
+                      children: [
+                        TextButton(
+                          style: removal,
+                          onPressed: remove,
+                          child: Text(w.removeFile),
+                        ),
+                        FilledButton(onPressed: shut, child: Text(w.close)),
+                      ],
+                    ),
+                ],
+              ),
             ),
           ),
         ),

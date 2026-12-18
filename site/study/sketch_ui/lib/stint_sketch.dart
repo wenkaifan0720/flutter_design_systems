@@ -1,4 +1,5 @@
 import 'dart:math' show max;
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

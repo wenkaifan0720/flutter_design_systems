@@ -150,8 +150,7 @@ class _Desk extends State<_Workspace> {
   void save() {
     if (c.draft?.dirty == true && c.saveTask()) {
       releaseSaveFocus();
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(w.saved)));
+      _say(context, w.saved);
     }
   }
 
@@ -488,21 +487,26 @@ class _Option<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 7),
-    child: DropdownButtonFormField<T>(
-      key: ValueKey(value),
-      initialValue: value,
-      isExpanded: true,
-      decoration: InputDecoration(
-        labelText: label,
-        border: const OutlineInputBorder(),
+    // Its menu opens over the field at the field's width, as Assignee's
+    // does, not the field and a margin clamped to the screen.
+    child: ButtonTheme(
+      alignedDropdown: true,
+      child: DropdownButtonFormField<T>(
+        key: ValueKey(value),
+        initialValue: value,
+        isExpanded: true,
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+        ),
+        items: [
+          for (final item in values.entries)
+            DropdownMenuItem(value: item.key, child: Text(item.value)),
+        ],
+        onChanged: (v) {
+          if (v != null) apply(v);
+        },
       ),
-      items: [
-        for (final item in values.entries)
-          DropdownMenuItem(value: item.key, child: Text(item.value)),
-      ],
-      onChanged: (v) {
-        if (v != null) apply(v);
-      },
     ),
   );
 }
@@ -587,6 +591,21 @@ Future<T?> _raise<T>(BuildContext context, WidgetBuilder body) {
 /// Stint's five seeds, for a host's palette menu.
 const _own = StintPalette('look', Color(0xff415f91), label: 'Look’s own');
 final stintMaterialPalettes = StintAccent.palettesAfter(_own);
+
+/// Tells the reader [message] in a snack bar, with [action] if any: fixed
+/// across a phone's bottom; wider than a phone, floating at Material's width
+/// (344 to 672) rather than the window's.
+void _say(BuildContext context, String message, {SnackBarAction? action}) {
+  final wide = MediaQuery.sizeOf(context).width >= 600;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(message),
+      action: action,
+      behavior: wide ? SnackBarBehavior.floating : null,
+      width: wide ? 400 : null,
+    ),
+  );
+}
 
 /// The theme for palette [accent], one of [stintMaterialPalettes] (the
 /// look's own seed for any other id).

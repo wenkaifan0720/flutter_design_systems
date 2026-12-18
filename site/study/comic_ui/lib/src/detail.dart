@@ -73,6 +73,156 @@ class _EditorState extends State<_Editor> {
     if (await studio.mayLeave() && mounted) c.openTask(null);
   }
 
+  /// Up from the task, as its breadcrumb goes: to Tasks, or with [project]
+  /// to that project's tasks.
+  Future<void> up([String? project]) async {
+    if (!await studio.mayLeave() || !mounted) return;
+    project == null ? c.openTask(null) : c.showProject(project);
+  }
+
+  /// A file's thumbnail, and while it is on its way, the ring over it.
+  Widget _thumb(Attachment a) => SizedBox(
+    width: 56,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        // A file with no picture shows its kind's glyph: the frame's own
+        // placeholder is written for a picture still to come.
+        if (a.picture == null)
+          AspectRatio(
+            aspectRatio: 4 / 3,
+            child: Icon(
+              a.kind == AttachmentKind.document
+                  ? LucideIcons.fileText
+                  : LucideIcons.image,
+              size: 20,
+              color: context.comicTheme.colors.textSecondary,
+            ),
+          )
+        else
+          ComicMedia(image: a.picture, semanticLabel: w.text(a.name)),
+        if (a.uploading)
+          ComicCircularProgressIndicator(value: a.sent, size: 28),
+      ],
+    ),
+  );
+
+  /// A file of the task: on its way, how far it has got and a key to stop
+  /// it; there, a row that opens it in the viewer.
+  Widget _file(Attachment a, List<Attachment> shown, {required bool first}) =>
+      ComicListTile(
+        isFirst: first,
+        leading: ExcludeSemantics(child: _thumb(a)),
+        title: Text(w.text(a.name)),
+        subtitle: Text(
+          a.uploading
+              ? w.uploading(a.sent)
+              : '${w.fileSize(a.size)}${w.dot}${c.personName(a.person)}',
+        ),
+        trailing: a.uploading
+            ? ComicIconButton(
+                const Icon(LucideIcons.x),
+                semanticLabel: w.cancelUpload,
+                onPressed: () => c.removeAttachment(a.id),
+              )
+            : null,
+        onTap: a.uploading ? null : () => _view(shown, shown.indexOf(a)),
+      );
+
+  /// The task's files and the place to add more: the well's key opens the
+  /// device's chooser, and on the web files can be let go on it.
+  Widget _attachments(Task t, {required bool phone}) {
+    final files = c.attachments(t.id);
+    final shown = [
+      for (final a in files)
+        if (!a.uploading) a,
+    ];
+    return ComicPanel(
+      caption: Text(w.attachments),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          for (final (i, a) in files.indexed) _file(a, shown, first: i == 0),
+          // A phone has nothing to let go on a well that says to drop files
+          // there: the look's key opens the chooser, under what they're for.
+          if (phone)
+            FileDropTarget(
+              onDrop: (dropped) => c.attach(t.id, dropped),
+              builder: (_, _) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 10,
+                children: [
+                  Text(w.attachHelp, style: context.comicTheme.type.small),
+                  ComicButton(
+                    onPressed: () => c.addFiles(t.id),
+                    child: Text(w.addFiles),
+                  ),
+                ],
+              ),
+            )
+          else
+            FileDropTarget(
+              onDrop: (dropped) => c.attach(t.id, dropped),
+              // The well's own title says to drop files: the help line says
+              // what they are for.
+              builder: (_, over) => ComicFileUpload(
+                labelText: w.addFiles,
+                hintText: w.attachHelp,
+                onChoose: () => c.addFiles(t.id),
+                dragging: over,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// The task's facts, to look up rather than edit.
+  Widget _facts(Task t) {
+    final now = c.repository.now();
+    final tracked = c.trackedOn(t.id, now);
+    return ComicPanel(
+      child: ComicDescriptionList(
+        entries: [
+          ComicDescriptionItem(
+            Text(w.createdBy),
+            Text(c.personName(t.createdBy)),
+          ),
+          ComicDescriptionItem(Text(w.created), Text(w.stamp(t.created, now))),
+          ComicDescriptionItem(
+            Text(w.lastEdited),
+            Text(w.stamp(t.edited, now)),
+          ),
+          ComicDescriptionItem(
+            Text(w.timeTracked),
+            Text(tracked == 0 ? w.noTimeYet : w.duration(tracked)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Opens the viewer on [shown]'s file at [index].
+  Future<void> _view(List<Attachment> shown, int index) =>
+      showComicDialog<void>(
+        context,
+        builder: (_) =>
+            _Viewer(c: c, files: shown, start: index, onRemove: _remove),
+      );
+
+  /// Takes [a] off the task, with a notice that puts it back.
+  void _remove(Attachment a) {
+    final removed = c.removeAttachment(a.id);
+    if (removed == null || !mounted) return;
+    showComicSnackBar(
+      context,
+      w.fileRemoved(w.text(a.name)),
+      actionLabel: w.undo,
+      onAction: () => c.restoreAttachment(removed),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
@@ -82,7 +232,7 @@ class _EditorState extends State<_Editor> {
       return ListenableBuilder(
         listenable: d,
         builder: (ctx, _) {
-          final thread = c.thread(d.task.id);
+          final unread = c.unread(d.task.id);
           final commenting = !d.isNew && c.taskView == TaskView.comments;
           // A wide page's foot is only as long as a key, so there the field stands
           // under the thread.
@@ -106,12 +256,65 @@ class _EditorState extends State<_Editor> {
                   constraints: const BoxConstraints(maxWidth: 740),
                   child: ComicSections(
                     children: [
+                      if (!d.isNew && wide)
+                        // A step cannot wrap in Comic's trail, so a long
+                        // one is cut short to the row.
+                        LayoutBuilder(
+                          builder: (_, box) {
+                            ComicCrumb crumb(
+                              String label, [
+                              VoidCallback? go,
+                            ]) => ComicCrumb(
+                              label,
+                              onPressed: go,
+                              labelWidget: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: box.maxWidth - 48,
+                                ),
+                                child: Text(
+                                  label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            );
+                            return ComicBreadcrumb([
+                              crumb(w.tasks, up),
+                              crumb(
+                                c.projectName(d.original.project),
+                                () => up(d.original.project),
+                              ),
+                              crumb(w.text(d.original.title)),
+                            ]);
+                          },
+                        ),
                       if (!d.isNew)
                         ComicTabBar(
                           semanticLabel: w.taskDetail,
                           selectedIndex: c.taskView.index,
                           onTap: (i) => c.showTask(TaskView.values[i]),
-                          tabs: [w.details, w.commentsTab(thread.length)],
+                          // The words a screen reader hears; the count of
+                          // what is unread is drawn as the look's badge.
+                          tabs: [
+                            w.details,
+                            unread == 0
+                                ? w.comments
+                                : '${w.comments}${w.unreadSuffix(unread)}',
+                          ],
+                          tabWidgets: [
+                            Text(w.details),
+                            if (unread == 0)
+                              Text(w.comments)
+                            else
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: 6,
+                                children: [
+                                  Text(w.comments),
+                                  ComicBadge(unread),
+                                ],
+                              ),
+                          ],
                         ),
                       if (commenting) ...[
                         _comments(),
@@ -273,17 +476,24 @@ class _EditorState extends State<_Editor> {
                             ],
                           ),
                         ),
+                        if (!d.isNew) ...[
+                          _attachments(d.original, phone: !wide),
+                          _facts(d.original),
+                        ],
                         Align(
                           alignment: AlignmentDirectional.centerStart,
                           child: _tip(
                             '${w.save}  ${studio.shortcut(LogicalKeyboardKey.keyS)}',
                             ComicButton.filled(
                               icon: Icon(ComicGlyphs.check),
-                              onPressed: () {
-                                if (c.saveTask()) {
-                                  showComicSnackBar(context, w.saved);
-                                }
-                              },
+                              // Nothing to save on an untouched form.
+                              onPressed: d.dirty
+                                  ? () {
+                                      if (c.saveTask()) {
+                                        showComicSnackBar(context, w.saved);
+                                      }
+                                    }
+                                  : null,
                               child: Text(w.save),
                             ),
                           ),
@@ -479,3 +689,139 @@ Iterable<String> Function(String) _offer(
   if (words.isEmpty || words == chosen.toLowerCase()) return ids;
   return ids.where((id) => name(id).toLowerCase().contains(words));
 };
+
+/// A task's files, one at a time: a swipe, the arrow keys or, on a wide
+/// window, the steps at its ends turn to the next; the dots say where it
+/// is. A file there is no picture of shows what it is.
+class _Viewer extends StatefulWidget {
+  const _Viewer({
+    required this.c,
+    required this.files,
+    required this.start,
+    required this.onRemove,
+  });
+  final StintController c;
+  final List<Attachment> files;
+  final int start;
+  final ValueChanged<Attachment> onRemove;
+
+  @override
+  State<_Viewer> createState() => _ViewerState();
+}
+
+class _ViewerState extends State<_Viewer> {
+  late final pager = RawCarouselController(initialPage: widget.start);
+
+  @override
+  void dispose() {
+    pager.dispose();
+    super.dispose();
+  }
+
+  Widget _slide(Attachment a) {
+    final theme = context.comicTheme;
+    final w = widget.c.words;
+    return Semantics(
+      label: w.text(a.name),
+      image: a.picture != null,
+      child: AttachmentPicture(
+        a,
+        fit: BoxFit.contain,
+        fallback: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              Icon(
+                a.kind == AttachmentKind.document
+                    ? LucideIcons.fileText
+                    : LucideIcons.image,
+                size: 40,
+                color: theme.colors.textSecondary,
+              ),
+              Text(
+                '${fileType(a)}${w.dot}${w.noPreview}',
+                style: theme.type.meta,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.c;
+    final w = c.words;
+    final files = widget.files;
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    final width = viewerWidth(context, chrome: 360, inset: 96);
+    return ViewerKeys(
+      pager: pager,
+      count: widget.files.length,
+      child: ListenableBuilder(
+        listenable: pager,
+        builder: (ctx, _) {
+          final a = files[pager.page.clamp(0, files.length - 1)];
+          void remove() {
+            Navigator.pop(ctx);
+            widget.onRemove(a);
+          }
+
+          void shut() => Navigator.pop(ctx);
+          final removeKey = ComicButton(
+            icon: const Icon(ComicGlyphs.delete),
+            isDestructiveAction: true,
+            onPressed: remove,
+            child: Text(w.removeFile),
+          );
+          final closeKey = ComicButton.filled(
+            onPressed: shut,
+            child: Text(w.close),
+          );
+          return ComicDialog(
+            // A file's name is shown as written.
+            lettered: false,
+            title: Text(w.text(a.name)),
+            content: [
+              LayoutBuilder(
+                builder: (_, box) {
+                  // One file to the frame, as tall as the window leaves room
+                  // for, on the title's and the keys' edges: no gap at its
+                  // end, as a peeking neighbour would need.
+                  return ComicCarouselView(
+                    controller: pager,
+                    semanticLabel: w.attachments,
+                    itemWidth: box.maxWidth,
+                    height: math.min(box.maxWidth, width) * 3 / 4,
+                    style: const ComicStyle(
+                      padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                    ),
+                    children: [for (final f in files) _slide(f)],
+                  );
+                },
+              ),
+              Text(
+                '${w.fileSize(a.size)}${w.dot}'
+                '${w.addedBy(c.personName(a.person), a.at, c.repository.now())}',
+                style: ctx.comicTheme.type.meta,
+              ),
+              if (phone)
+                Row(
+                  spacing: 8,
+                  children: [
+                    Expanded(child: removeKey),
+                    Expanded(child: closeKey),
+                  ],
+                ),
+            ],
+            // A phone's pair stands in the panel's column, each half its width;
+            // the action bar would set a row at its keys' own width.
+            actions: phone ? const [] : [removeKey, closeKey],
+          );
+        },
+      ),
+    );
+  }
+}

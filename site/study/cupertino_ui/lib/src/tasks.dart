@@ -749,6 +749,295 @@ class _EditorState extends State<_Editor> {
   _Desk get desk => widget.desk;
   TaskDraft get draft => widget.draft;
 
+  /// Up from the task, as its breadcrumb goes: to Tasks, or with [project]
+  /// to that project's tasks.
+  Future<void> _up([String? project]) async {
+    if (!await desk.mayLeave() || !mounted) return;
+    final c = desk.c;
+    project == null ? c.openTask(null) : c.showProject(project);
+  }
+
+  /// Where the task is: Tasks, its project, its title, as a path of links.
+  Widget _crumbs(Task t) {
+    final c = desk.c, w = c.words;
+    final dim = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final title = w.text(t.title);
+    Widget link(String label, VoidCallback go) => CupertinoButton(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      minimumSize: const Size(0, 36),
+      onPressed: go,
+      child: Text(label, style: const TextStyle(fontSize: 15)),
+    );
+    final step = Icon(CupertinoIcons.chevron_forward, size: 14, color: dim);
+    return Semantics(
+      container: true,
+      label: w.breadcrumb,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 8, 16, 0),
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            link(w.tasks, _up),
+            step,
+            link(c.projectName(t.project), () => _up(t.project)),
+            step,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Text(
+                title,
+                semanticsLabel: '$title${w.listSeparator}${w.currentPage}',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: CupertinoColors.label.resolveFrom(context),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The Comments segment: its name, and the count of what is unread in the
+  /// red capsule iOS counts with.
+  Widget _commentsLabel(int unread) {
+    final w = desk.c.words;
+    if (unread == 0) return Text(w.comments, textAlign: TextAlign.center);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        Flexible(child: Text(w.comments, overflow: TextOverflow.ellipsis)),
+        Semantics(
+          label: w.unreadCount(unread),
+          excludeSemantics: true,
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: CupertinoColors.systemRed.resolveFrom(context),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Text(
+              w.number(unread),
+              style: const TextStyle(
+                color: CupertinoColors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// A file's thumbnail, and while it is on its way, how far it has got
+  /// over it.
+  Widget _thumb(Attachment a) {
+    final dim = CupertinoColors.secondaryLabel.resolveFrom(context);
+    return SizedBox(
+      width: 48,
+      height: 36,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: a.picture == null
+                // A file with no picture shows its kind's glyph.
+                ? ColoredBox(
+                    color: CupertinoColors.tertiarySystemFill.resolveFrom(
+                      context,
+                    ),
+                    child: Icon(
+                      a.kind == AttachmentKind.document
+                          ? CupertinoIcons.doc_text
+                          : CupertinoIcons.eye_slash,
+                      size: 20,
+                      color: dim,
+                    ),
+                  )
+                : Image(image: a.picture!, fit: BoxFit.cover),
+          ),
+          if (a.uploading)
+            Center(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: CupertinoColors.systemBackground
+                      .resolveFrom(context)
+                      .withValues(alpha: 0.85),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: CupertinoActivityIndicator.partiallyRevealed(
+                    progress: a.sent,
+                    radius: 9,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// A file of the task: on its way, how far it has got and a key to stop
+  /// it; there, a row that opens it in the viewer.
+  Widget _file(Attachment a, List<Attachment> shown) {
+    final c = desk.c, w = c.words;
+    final tile = CupertinoListTile(
+      leadingSize: 48,
+      leading: ExcludeSemantics(child: _thumb(a)),
+      title: Text(w.text(a.name)),
+      subtitle: Text(
+        a.uploading
+            ? w.uploading(a.sent)
+            : '${w.fileSize(a.size)}${w.dot}${c.personName(a.person)}',
+      ),
+      trailing: a.uploading
+          ? CupertinoButton(
+              padding: EdgeInsets.zero,
+              minimumSize: const Size(44, 44),
+              onPressed: () => c.removeAttachment(a.id),
+              child: Icon(
+                CupertinoIcons.xmark_circle_fill,
+                color: CupertinoColors.systemGrey.resolveFrom(context),
+                semanticLabel: w.cancelUpload,
+              ),
+            )
+          : const CupertinoListTileChevron(),
+      onTap: a.uploading ? null : () => _view(shown, shown.indexOf(a)),
+    );
+    // One row to a screen reader, the file's name and then what it says of
+    // it; while it goes up, the key that stops it stands apart.
+    return a.uploading
+        ? tile
+        : MergeSemantics(child: Semantics(button: true, child: tile));
+  }
+
+  /// The file taken off last, with its task, for the row that puts it back.
+  ({String task, Attachment file})? removed;
+
+  /// The task's files and the row to add more: it opens the device's
+  /// chooser, and on the web files can be let go on the group.
+  Widget _attachments(Task t) {
+    final c = desk.c, w = c.words;
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    final files = c.attachments(t.id);
+    final shown = [
+      for (final a in files)
+        if (!a.uploading) a,
+    ];
+    final tint = CupertinoTheme.of(context).primaryColor;
+    return FileDropTarget(
+      onDrop: (dropped) => c.attach(t.id, dropped),
+      builder: (_, over) => CupertinoListSection.insetGrouped(
+        margin: const EdgeInsets.only(bottom: 16),
+        header: Text(w.attachments),
+        // A footnote, as iOS sets one under a group.
+        footer: Text(
+          takesDroppedFiles && !phone ? w.dropFiles : w.attachHelp,
+          style: TextStyle(
+            fontSize: 13,
+            color: CupertinoColors.secondaryLabel.resolveFrom(context),
+          ),
+        ),
+        children: [
+          MergeSemantics(
+            child: Semantics(
+              button: true,
+              child: CupertinoListTile(
+                backgroundColor: over
+                    ? CupertinoColors.systemFill.resolveFrom(context)
+                    : null,
+                leading: Icon(CupertinoIcons.paperclip, color: tint),
+                title: Text(w.addFiles, style: TextStyle(color: tint)),
+                onTap: () => c.addFiles(t.id),
+              ),
+            ),
+          ),
+          for (final a in files) _file(a, shown),
+          if (removed case (:final task, :final file) when task == t.id)
+            Semantics(
+              liveRegion: true,
+              child: CupertinoListTile(
+                title: Text(w.fileRemoved(w.text(file.name))),
+                // A key of its own, apart from the words before it.
+                trailing: Semantics(
+                  container: true,
+                  child: CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: () {
+                      c.restoreAttachment(file);
+                      setState(() => removed = null);
+                    },
+                    child: Text(w.undo),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// The task's facts, to look up rather than edit, as iOS lists them: the
+  /// term, and its value at the row's end.
+  Widget _facts(Task t) {
+    final c = desk.c, w = c.words;
+    final now = c.repository.now();
+    final tracked = c.trackedOn(t.id, now);
+    // The value at the row's end while both fit; under the term where large
+    // text leaves the row too narrow.
+    final under =
+        MediaQuery.sizeOf(context).width <
+        MediaQuery.textScalerOf(context).scale(330);
+    return CupertinoListSection.insetGrouped(
+      margin: const EdgeInsets.only(bottom: 16),
+      hasLeading: false,
+      children: [
+        for (final (name, said) in [
+          (w.createdBy, c.personName(t.createdBy)),
+          (w.created, w.stamp(t.created, now)),
+          (w.lastEdited, w.stamp(t.edited, now)),
+          (w.timeTracked, tracked == 0 ? w.noTimeYet : w.duration(tracked)),
+        ])
+          under
+              ? CupertinoListTile(title: Text(name), subtitle: Text(said))
+              : CupertinoListTile(
+                  title: Text(name),
+                  additionalInfo: Text(said),
+                ),
+      ],
+    );
+  }
+
+  /// Opens the viewer on [shown]'s file at [index], as iOS presents a
+  /// sheet at this width.
+  Future<void> _view(List<Attachment> shown, int index) => _present<void>(
+    context,
+    height: 620,
+    (ctx, scroll) => _Viewer(
+      c: desk.c,
+      files: shown,
+      start: index,
+      scroll: scroll,
+      onRemove: _remove,
+    ),
+  );
+
+  /// Takes [a] off the task; a row in its group puts it back.
+  void _remove(Attachment a) {
+    final gone = desk.c.removeAttachment(a.id);
+    if (gone != null && mounted) {
+      setState(() => removed = (task: draft.task.id, file: gone));
+    }
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: draft,
@@ -772,224 +1061,244 @@ class _EditorState extends State<_Editor> {
                 ),
               ),
             ),
+          if (!draft.isNew && MediaQuery.sizeOf(context).width >= 600)
+            _crumbs(draft.original),
           // A new task has nothing to say yet: its form alone.
           if (!draft.isNew)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: CupertinoSlidingSegmentedControl<TaskView>(
-                groupValue: c.taskView,
-                children: {
-                  for (final view in TaskView.values)
-                    view: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Text(switch (view) {
-                        TaskView.details => w.details,
-                        TaskView.comments => w.commentsTab(
-                          c.thread(t.id).length,
-                        ),
-                      }, textAlign: TextAlign.center),
-                    ),
-                },
-                onValueChanged: (view) {
-                  if (view case final view?) c.showTask(view);
-                },
+              // A phone's control spans the screen; in a wide pane it takes
+              // its segments' width, centred, as iPadOS sets one in content.
+              child: _segmentsPlace(
+                context,
+                CupertinoSlidingSegmentedControl<TaskView>(
+                  groupValue: c.taskView,
+                  children: {
+                    for (final view in TaskView.values)
+                      view: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: switch (view) {
+                          TaskView.details => Text(
+                            w.details,
+                            textAlign: TextAlign.center,
+                          ),
+                          TaskView.comments => _commentsLabel(c.unread(t.id)),
+                        },
+                      ),
+                  },
+                  onValueChanged: (view) {
+                    if (view case final view?) c.showTask(view);
+                  },
+                ),
               ),
             ),
           Expanded(
             child: commenting
                 ? _comments(context)
-                : ListView(
+                : SingleChildScrollView(
                     controller: scroll,
                     primary: false,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 12,
                     ),
-                    children: [
-                      CupertinoListSection.insetGrouped(
-                        margin: const EdgeInsets.only(bottom: 16),
-                        hasLeading: false,
-                        header: Text(t.id),
-                        children: [
-                          _Input(
-                            w.title,
-                            w.text(t.title),
-                            (v) => draft.title(v, w.language),
-                            error: errors['title'],
-                          ),
-                          _Input(
-                            w.notes,
-                            w.text(t.notes),
-                            (v) => draft.notes(v, w.language),
-                            lines: 3,
-                          ),
-                          _SettingRow(
-                            w.project,
-                            c.projectName(t.project),
-                            () async {
-                              final v = await desk.choose(w.project, {
-                                for (final p in projects) p.id: w.text(p.name),
-                              }, value: t.project);
-                              if (context.mounted && v != null) {
-                                draft.edit(t.copyWith(project: v));
-                              }
-                            },
-                          ),
-                          _SettingRow(
-                            w.assignee,
-                            c.personName(t.assignee),
-                            () async {
-                              final v = await desk.choose(
-                                w.assignee,
-                                {for (final p in team) p.id: w.text(p.name)},
-                                value: t.assignee,
-                                searchable: true,
-                              );
-                              if (context.mounted && v != null) {
-                                draft.edit(t.copyWith(assignee: v));
-                              }
-                            },
-                          ),
-                          _SettingRow(w.due, w.shortDate(t.due), () async {
-                            final v = await _pick(context, w, t.due);
-                            if (context.mounted && v != null) draft.setDue(v);
-                          }),
-                          _Input(
-                            w.estimate,
-                            w.number(t.estimate),
-                            (v) => draft.edit(
-                              t.copyWith(estimate: w.parseMinutes(v) ?? 0),
+                    // Every row built at once, as a form's are, so a screen
+                    // reader finds the files at the foot without scrolling.
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        CupertinoListSection.insetGrouped(
+                          margin: const EdgeInsets.only(bottom: 16),
+                          hasLeading: false,
+                          header: Text(t.id),
+                          children: [
+                            _Input(
+                              w.title,
+                              w.text(t.title),
+                              (v) => draft.title(v, w.language),
+                              error: errors['title'],
                             ),
-                            numeric: true,
-                            error: errors['estimate'],
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 12,
+                            _Input(
+                              w.notes,
+                              w.text(t.notes),
+                              (v) => draft.notes(v, w.language),
+                              lines: 3,
                             ),
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                spacing: 8,
-                                children: [
-                                  Text(w.priority),
-                                  CupertinoSlidingSegmentedControl<Priority>(
-                                    groupValue: t.priority,
-                                    children: {
-                                      for (final v in Priority.values)
-                                        v: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 4,
-                                          ),
-                                          child: Text(w.priorityName(v)),
-                                        ),
-                                    },
-                                    onValueChanged: (v) {
-                                      if (v != null) {
-                                        draft.edit(t.copyWith(priority: v));
-                                      }
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      CupertinoListSection.insetGrouped(
-                        margin: const EdgeInsets.only(bottom: 16),
-                        header: Text(w.labels),
-                        hasLeading: false,
-                        children: [
-                          for (final l in Label.values)
-                            _RowTile(
-                              title: Text(w.labelName(l)),
-                              checked: t.labels.contains(l),
-                              trailing: t.labels.contains(l)
-                                  ? Icon(
-                                      CupertinoIcons.check_mark,
-                                      color: CupertinoTheme.of(context)
-                                          .primaryColor,
-                                    )
-                                  : null,
-                              onTap: () => draft.toggle(l),
-                            ),
-                        ],
-                      ),
-                      CupertinoListSection.insetGrouped(
-                        margin: const EdgeInsets.only(bottom: 16),
-                        hasLeading: false,
-                        children: [
-                          _RowTile(
-                            title: Text(w.done),
-                            trailing: CupertinoSwitch(
-                              value: t.done,
-                              onChanged: (v) => draft.edit(t.copyWith(done: v)),
-                            ),
-                          ),
-                          _RowTile(
-                            title: Text(w.reminder),
-                            trailing: CupertinoSwitch(
-                              value: t.reminder,
-                              onChanged: (v) =>
-                                  draft.edit(t.copyWith(reminder: v)),
-                            ),
-                          ),
-                          if (t.reminder)
                             _SettingRow(
-                              w.reminderTime,
-                              w.clock(t.reminderMinute),
+                              w.project,
+                              c.projectName(t.project),
                               () async {
-                                final v = await _pick(
-                                  context,
-                                  w,
-                                  DateTime(
-                                    2026,
-                                    11,
-                                    20,
-                                    t.reminderMinute ~/ 60,
-                                    t.reminderMinute % 60,
-                                  ),
-                                  mode: CupertinoDatePickerMode.time,
-                                );
+                                final v = await desk.choose(w.project, {
+                                  for (final p in projects)
+                                    p.id: w.text(p.name),
+                                }, value: t.project);
                                 if (context.mounted && v != null) {
-                                  draft.edit(
-                                    t.copyWith(
-                                      reminderMinute: v.hour * 60 + v.minute,
-                                    ),
-                                  );
+                                  draft.edit(t.copyWith(project: v));
                                 }
                               },
                             ),
-                        ],
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: draft.dirty
-                            ? CupertinoButton.filled(
-                                onPressed: desk.save,
-                                child: Text(w.save),
-                              )
-                            : Semantics(
-                                liveRegion: true,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 12,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    spacing: 6,
-                                    children: [
-                                      const Icon(CupertinoIcons.check_mark),
-                                      Flexible(child: Text(w.saved)),
-                                    ],
-                                  ),
+                            _SettingRow(
+                              w.assignee,
+                              c.personName(t.assignee),
+                              () async {
+                                final v = await desk.choose(
+                                  w.assignee,
+                                  {for (final p in team) p.id: w.text(p.name)},
+                                  value: t.assignee,
+                                  searchable: true,
+                                );
+                                if (context.mounted && v != null) {
+                                  draft.edit(t.copyWith(assignee: v));
+                                }
+                              },
+                            ),
+                            _SettingRow(w.due, w.shortDate(t.due), () async {
+                              final v = await _pick(context, w, t.due);
+                              if (context.mounted && v != null) draft.setDue(v);
+                            }),
+                            _Input(
+                              w.estimate,
+                              w.number(t.estimate),
+                              (v) => draft.edit(
+                                t.copyWith(estimate: w.parseMinutes(v) ?? 0),
+                              ),
+                              numeric: true,
+                              error: errors['estimate'],
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 12,
+                              ),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  spacing: 8,
+                                  children: [
+                                    Text(w.priority),
+                                    CupertinoSlidingSegmentedControl<Priority>(
+                                      groupValue: t.priority,
+                                      children: {
+                                        for (final v in Priority.values)
+                                          v: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 4,
+                                            ),
+                                            child: Text(w.priorityName(v)),
+                                          ),
+                                      },
+                                      onValueChanged: (v) {
+                                        if (v != null) {
+                                          draft.edit(t.copyWith(priority: v));
+                                        }
+                                      },
+                                    ),
+                                  ],
                                 ),
                               ),
-                      ),
-                    ],
+                            ),
+                          ],
+                        ),
+                        CupertinoListSection.insetGrouped(
+                          margin: const EdgeInsets.only(bottom: 16),
+                          header: Text(w.labels),
+                          hasLeading: false,
+                          children: [
+                            for (final l in Label.values)
+                              _RowTile(
+                                title: Text(w.labelName(l)),
+                                checked: t.labels.contains(l),
+                                trailing: t.labels.contains(l)
+                                    ? Icon(
+                                        CupertinoIcons.check_mark,
+                                        color: CupertinoTheme.of(context)
+                                            .primaryColor,
+                                      )
+                                    : null,
+                                onTap: () => draft.toggle(l),
+                              ),
+                          ],
+                        ),
+                        CupertinoListSection.insetGrouped(
+                          margin: const EdgeInsets.only(bottom: 16),
+                          hasLeading: false,
+                          children: [
+                            _RowTile(
+                              title: Text(w.done),
+                              trailing: CupertinoSwitch(
+                                value: t.done,
+                                onChanged: (v) =>
+                                    draft.edit(t.copyWith(done: v)),
+                              ),
+                            ),
+                            _RowTile(
+                              title: Text(w.reminder),
+                              trailing: CupertinoSwitch(
+                                value: t.reminder,
+                                onChanged: (v) =>
+                                    draft.edit(t.copyWith(reminder: v)),
+                              ),
+                            ),
+                            if (t.reminder)
+                              _SettingRow(
+                                w.reminderTime,
+                                w.clock(t.reminderMinute),
+                                () async {
+                                  final v = await _pick(
+                                    context,
+                                    w,
+                                    DateTime(
+                                      2026,
+                                      11,
+                                      20,
+                                      t.reminderMinute ~/ 60,
+                                      t.reminderMinute % 60,
+                                    ),
+                                    mode: CupertinoDatePickerMode.time,
+                                  );
+                                  if (context.mounted && v != null) {
+                                    draft.edit(
+                                      t.copyWith(
+                                        reminderMinute: v.hour * 60 + v.minute,
+                                      ),
+                                    );
+                                  }
+                                },
+                              ),
+                          ],
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: draft.dirty
+                              ? CupertinoButton.filled(
+                                  onPressed: desk.save,
+                                  child: Text(w.save),
+                                )
+                              : Semantics(
+                                  liveRegion: true,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      spacing: 6,
+                                      children: [
+                                        const Icon(CupertinoIcons.check_mark),
+                                        Flexible(child: Text(w.saved)),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                        ),
+                        if (!draft.isNew) ...[
+                          _attachments(draft.original),
+                          _facts(draft.original),
+                        ],
+                      ],
+                    ),
                   ),
           ),
           if (commenting) _writeComment(),
@@ -1157,3 +1466,259 @@ class _InputState extends State<_Input> {
     ),
   );
 }
+
+/// A task's files, one at a time, in a sheet: a swipe, the arrow keys or
+/// the keys beside them turn to the next, and the dots under them say where
+/// it is. A file there is no picture of shows what it is.
+class _Viewer extends StatefulWidget {
+  const _Viewer({
+    required this.c,
+    required this.files,
+    required this.start,
+    required this.scroll,
+    required this.onRemove,
+  });
+  final StintController c;
+  final List<Attachment> files;
+  final int start;
+  final ScrollController? scroll;
+  final ValueChanged<Attachment> onRemove;
+
+  @override
+  State<_Viewer> createState() => _ViewerState();
+}
+
+class _ViewerState extends State<_Viewer> {
+  late final pages = PageController(initialPage: widget.start);
+  late int page = widget.start;
+
+  @override
+  void dispose() {
+    pages.dispose();
+    super.dispose();
+  }
+
+  void go(int to) {
+    if (to < 0 || to >= widget.files.length) return;
+    pages.animateToPage(
+      to,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  Widget _slide(Attachment a) {
+    final w = widget.c.words;
+    final dim = CupertinoColors.secondaryLabel.resolveFrom(context);
+    return Semantics(
+      label: w.text(a.name),
+      image: a.picture != null,
+      child: AttachmentPicture(
+        a,
+        fit: BoxFit.contain,
+        fallback: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              Icon(
+                a.kind == AttachmentKind.document
+                    ? CupertinoIcons.doc_text
+                    : CupertinoIcons.eye_slash,
+                size: 40,
+                color: dim,
+              ),
+              Text(
+                '${fileType(a)}${w.dot}${w.noPreview}',
+                style: TextStyle(fontSize: 13, color: dim),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The dots of iOS's page control: the current one solid, the rest dim;
+  /// where they can't all fit, the words.
+  Widget _where(double width) {
+    final w = widget.c.words, n = widget.files.length;
+    if (n * 16 > width) {
+      return Text(
+        w.fileOf(page + 1, n),
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 13,
+          color: CupertinoColors.secondaryLabel.resolveFrom(context),
+        ),
+      );
+    }
+    final on = CupertinoColors.label.resolveFrom(context);
+    final off = CupertinoColors.tertiaryLabel.resolveFrom(context);
+    return Semantics(
+      label: w.fileOf(page + 1, n),
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 9,
+          children: [
+            for (var i = 0; i < n; i++)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: i == page ? on : off,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.c, w = c.words, files = widget.files;
+    final wide = _wide(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final a = files[page.clamp(0, files.length - 1)];
+    void remove() {
+      Navigator.pop(context);
+      widget.onRemove(a);
+    }
+
+    void shut() => Navigator.pop(context);
+    final dim = CupertinoColors.secondaryLabel.resolveFrom(context);
+    return CallbackShortcuts(
+      // Wherever the focus is in the viewer (the picture, a key), the arrows
+      // turn the files the way the words read.
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+            go(rtl ? page + 1 : page - 1),
+        const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+            go(rtl ? page - 1 : page + 1),
+      },
+      child: CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.systemGroupedBackground,
+        navigationBar: CupertinoNavigationBar(
+          automaticallyImplyLeading: false,
+          middle: Text(w.text(a.name)),
+        ),
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final width = box.maxWidth - 32;
+              // The picture as large as the sheet leaves room for beside the
+              // dots, the line under them and the keys.
+              final height = math.min(
+                width * 3 / 4,
+                math.max(
+                  160.0,
+                  box.maxHeight - MediaQuery.textScalerOf(context).scale(200),
+                ),
+              );
+              return SingleChildScrollView(
+                controller: widget.scroll,
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 14,
+                  children: [
+                    Focus(
+                      autofocus: true,
+                      child: SizedBox(
+                        height: height,
+                        child: PageView.builder(
+                          controller: pages,
+                          itemCount: files.length,
+                          onPageChanged: (i) => setState(() => page = i),
+                          itemBuilder: (_, i) => _slide(files[i]),
+                        ),
+                      ),
+                    ),
+                    // A phone swipes; a wide window has keys either side.
+                    if (wide)
+                      Row(
+                        children: [
+                          // Off at the first file, and heard so: CupertinoButton
+                          // tells a screen reader only that it is a button.
+                          MergeSemantics(
+                            child: Semantics(
+                              enabled: page > 0,
+                              child: CupertinoButton(
+                                onPressed: page > 0 ? () => go(page - 1) : null,
+                                child: Icon(
+                                  CupertinoIcons.chevron_back,
+                                  semanticLabel: w.previousFile,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Expanded(child: Center(child: _where(width - 120))),
+                          MergeSemantics(
+                            child: Semantics(
+                              enabled: page < files.length - 1,
+                              child: CupertinoButton(
+                                onPressed: page < files.length - 1
+                                    ? () => go(page + 1)
+                                    : null,
+                                child: Icon(
+                                  CupertinoIcons.chevron_forward,
+                                  semanticLabel: w.nextFile,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    else
+                      Center(child: _where(width)),
+                    Text(
+                      '${w.fileSize(a.size)}${w.dot}'
+                      '${w.addedBy(c.personName(a.person), a.at, c.repository.now())}',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, color: dim),
+                    ),
+                    Row(
+                      spacing: 12,
+                      children: [
+                        Expanded(
+                          // iOS's bordered destructive button: red on a
+                          // red tint, not on the accent's.
+                          child: CupertinoButton.tinted(
+                            color: CupertinoColors.systemRed,
+                            foregroundColor: CupertinoColors.systemRed
+                                .resolveFrom(context),
+                            onPressed: remove,
+                            child: Text(
+                              w.removeFile,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: CupertinoButton.filled(
+                            onPressed: shut,
+                            child: Text(w.close, textAlign: TextAlign.center),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Where a task's Details and Comments control stands: across a phone, as
+/// iOS sets one under a bar; in a wide pane at its segments' width, centred,
+/// as iPadOS sets one in content.
+Widget _segmentsPlace(BuildContext context, Widget control) =>
+    MediaQuery.sizeOf(context).width >= 600 ? Center(child: control) : control;

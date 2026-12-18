@@ -25,6 +25,11 @@ class _EnglishGlass extends FrostedLocalizationsEn {
 
 class _ArabicGlass extends FrostedLocalizationsEn {
   const _ArabicGlass();
+
+  @override
+  String get chooseFile => 'اختر ملفًا';
+  @override
+  String get dropFile => 'أو أفلته هنا';
   static const w = StintWords(StintLanguage.ar);
   @override
   String page(int page, int count) => w.pageOf(page, count);
@@ -89,6 +94,11 @@ class _ArabicGlass extends FrostedLocalizationsEn {
 
 class _JapaneseGlass extends FrostedLocalizationsEn {
   const _JapaneseGlass();
+
+  @override
+  String get chooseFile => 'ファイルを選択';
+  @override
+  String get dropFile => 'またはここにドロップ';
   static const words = StintWords(StintLanguage.ja);
   @override
   String page(int page, int count) => words.pageOf(page, count);
@@ -152,6 +162,11 @@ class _JapaneseGlass extends FrostedLocalizationsEn {
 
 class _GermanGlass extends FrostedLocalizationsEn {
   const _GermanGlass();
+
+  @override
+  String get chooseFile => 'Datei auswählen';
+  @override
+  String get dropFile => 'oder hier ablegen';
   static const words = StintWords(StintLanguage.de);
   @override
   String page(int page, int count) => words.pageOf(page, count);

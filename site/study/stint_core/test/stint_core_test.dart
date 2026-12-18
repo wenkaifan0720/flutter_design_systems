@@ -355,10 +355,12 @@ void main() {
         RawChatRunPosition.first,
         RawChatRunPosition.last,
         RawChatRunPosition.single,
+        RawChatRunPosition.single,
+        RawChatRunPosition.single,
       ]);
-      expect(thread.map((t) => t.opensDay), [true, false, false]);
+      expect(thread.map((t) => t.opensDay), [true, false, false, false, false]);
       await c.comment('ST-101', '   ');
-      expect(c.thread('ST-101').length, 3);
+      expect(c.thread('ST-101').length, 5);
       final posting = c.comment('ST-101', ' On the map now. ');
       expect(c.thread('ST-101').last.comment.status, RawChatStatus.sending);
       expect(c.thread('ST-101').last.opensDay, isTrue);

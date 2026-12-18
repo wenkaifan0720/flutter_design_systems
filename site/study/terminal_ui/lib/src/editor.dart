@@ -85,6 +85,126 @@ class _EditorState extends State<_Editor> {
     if (await widget.console.leave() && mounted) c.openTask(null);
   }
 
+  StintWords get w => c.words;
+
+  /// Up from the task, as its breadcrumb goes: to Tasks, or with [project]
+  /// to that project's tasks.
+  Future<void> up([String? project]) async {
+    if (!await widget.console.leave() || !mounted) return;
+    project == null ? c.openTask(null) : c.showProject(project);
+  }
+
+  /// A file's thumbnail in a frame of its own: the picture, or for a file
+  /// there is none of, its type in the shade; while it is on its way, the
+  /// spinner in the type's place.
+  /// Three lines tall, its frame's half lines in them: the picture two
+  /// lines, a line clear between one file and the next.
+  Widget _thumb(Attachment a) => SizedBox(
+    width: context.termGrid.cols(9),
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        // Uploading, the spinner stands where the type is printed, not on it.
+        TermMedia(
+          image: a.picture,
+          alt: a.uploading ? '' : fileType(a),
+          lines: 3,
+        ),
+        if (a.uploading) const TermSpinner(),
+      ],
+    ),
+  );
+
+  /// A file of the task: on its way, how far it has got and a key to stop
+  /// it; there, a row that opens it in the viewer. Terminal's rows lead
+  /// with a glyph, not a picture: the thumbnail stands before the row.
+  Widget _file(Attachment a, List<Attachment> shown) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      ExcludeSemantics(child: _thumb(a)),
+      Expanded(
+        child: TermListTile(
+          title: Text(w.text(a.name)),
+          subtitle: Text(
+            a.uploading
+                ? w.uploading(a.sent)
+                : '${w.fileSize(a.size)}${w.dot}${c.personName(a.person)}',
+          ),
+          action: a.uploading
+              ? TermIconButton(
+                  glyph: const Text('×'),
+                  semanticLabel: w.cancelUpload,
+                  onPressed: () => c.removeAttachment(a.id),
+                )
+              : null,
+          onTap: a.uploading ? null : () => _view(shown, shown.indexOf(a)),
+        ),
+      ),
+    ],
+  );
+
+  /// The task's files and the place to add more: the key opens the
+  /// device's chooser, and on the web files can be let go on it.
+  Widget _attachments(Task t, {required bool phone}) {
+    final files = c.attachments(t.id);
+    final shown = [
+      for (final a in files)
+        if (!a.uploading) a,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FileDropTarget(
+          onDrop: (dropped) => c.attach(t.id, dropped),
+          builder: (_, over) => TermFileField(
+            labelText: w.attachments,
+            // The rows below list the files: the box says what they are for
+            // rather than "no file chosen".
+            hintText: w.attachHelp,
+            helperText: takesDroppedFiles && !phone ? w.dropFiles : null,
+            files: const [],
+            onBrowse: () => c.addFiles(t.id),
+            dragging: over,
+          ),
+        ),
+        for (final a in files) _file(a, shown),
+      ],
+    );
+  }
+
+  /// The task's facts, to look up rather than edit.
+  Widget _facts(Task t) {
+    final now = c.repository.now();
+    final tracked = c.trackedOn(t.id, now);
+    return TermDescriptionList(
+      items: [
+        (w.createdBy, c.personName(t.createdBy)),
+        (w.created, w.stamp(t.created, now)),
+        (w.lastEdited, w.stamp(t.edited, now)),
+        (w.timeTracked, tracked == 0 ? w.noTimeYet : w.duration(tracked)),
+      ],
+    );
+  }
+
+  /// Opens the viewer on [shown]'s file at [index].
+  Future<void> _view(List<Attachment> shown, int index) => showTermDialog<void>(
+    context: context,
+    builder: (_) =>
+        _Viewer(c: c, files: shown, start: index, onRemove: _remove),
+  );
+
+  /// Takes [a] off the task, with a notice that puts it back.
+  void _remove(Attachment a) {
+    final removed = c.removeAttachment(a.id);
+    if (removed == null || !mounted) return;
+    showTermToast(
+      widget.console.notices.forDetail(context),
+      message: w.fileRemoved(w.text(a.name)),
+      actionLabel: w.undo,
+      onAction: () => c.restoreAttachment(removed),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
@@ -99,6 +219,8 @@ class _EditorState extends State<_Editor> {
           final t = draft.task,
               w = c.words,
               g = ctx.termGrid,
+              wide = MediaQuery.sizeOf(ctx).width >= 600,
+              unread = c.unread(t.id),
               commenting = !draft.isNew && c.taskView == TaskView.comments,
               err = {
                 if (draft.submitted) ...draft.errors(w),
@@ -134,15 +256,40 @@ class _EditorState extends State<_Editor> {
                           ),
                         ],
                       ),
-                      if (!draft.isNew)
-                        TermTabBar(
-                          showNumbers: false,
-                          tabs: [
-                            Text(w.details),
-                            Text(w.commentsTab(c.thread(t.id).length)),
+                      if (!draft.isNew && wide)
+                        TermBreadcrumb(
+                          crumbs: [
+                            (label: w.tasks, onPressed: up),
+                            (
+                              label: c.projectName(draft.original.project),
+                              onPressed: () => up(draft.original.project),
+                            ),
+                            (
+                              label: w.text(draft.original.title),
+                              onPressed: null,
+                            ),
                           ],
-                          selectedIndex: c.taskView.index,
-                          onTap: (i) => c.showTask(TaskView.values[i]),
+                        ),
+                      if (!draft.isNew)
+                        // Terminal's tabs print their names as plain words:
+                        // the count of what is unread follows the last one.
+                        Row(
+                          children: [
+                            Flexible(
+                              child: TermTabBar(
+                                showNumbers: false,
+                                tabs: [Text(w.details), Text(w.comments)],
+                                selectedIndex: c.taskView.index,
+                                onTap: (i) => c.showTask(TaskView.values[i]),
+                              ),
+                            ),
+                            if (unread > 0)
+                              Semantics(
+                                label: w.unreadCount(unread),
+                                excludeSemantics: true,
+                                child: TermBadge(count: unread),
+                              ),
+                          ],
                         ),
                       if (commenting)
                         TermPane(title: Text(t.id), child: _comments())
@@ -266,7 +413,15 @@ class _EditorState extends State<_Editor> {
                                 ),
                               ),
                               TermCheckbox(
-                                label: Text(w.done),
+                                // The box is three cells, the switch under it
+                                // four: one cell in, the labels share a column.
+                                label: Padding(
+                                  padding: EdgeInsetsDirectional.only(
+                                    start: context.termGrid.cellWidth,
+                                  ),
+                                  child: Text(w.done),
+                                ),
+                                semanticLabel: w.done,
                                 value: t.done,
                                 onChanged: (v) =>
                                     draft.edit(t.copyWith(done: v)),
@@ -288,6 +443,12 @@ class _EditorState extends State<_Editor> {
                             ],
                           ),
                         ),
+                        // The files and facts stand under the form's pane, not
+                        // in it: a frame in a frame is no terminal's.
+                        if (!draft.isNew) ...[
+                          _attachments(draft.original, phone: !wide),
+                          _facts(draft.original),
+                        ],
                       ],
                     ],
                   ),
@@ -437,5 +598,237 @@ class _ClockLine extends StatelessWidget {
             onChanged: changed,
           )
         : TermTimeField(labelText: label, value: value, onChanged: changed);
+  }
+}
+
+/// A task's files, one at a time: a swipe, the arrow keys or the keys
+/// beside them turn to the next, and the marks under them say where it is.
+/// A file there is no picture of shows what it is.
+class _Viewer extends StatefulWidget {
+  const _Viewer({
+    required this.c,
+    required this.files,
+    required this.start,
+    required this.onRemove,
+  });
+  final StintController c;
+  final List<Attachment> files;
+  final int start;
+  final ValueChanged<Attachment> onRemove;
+
+  @override
+  State<_Viewer> createState() => _ViewerState();
+}
+
+class _ViewerState extends State<_Viewer> {
+  late final pager = RawCarouselController(initialPage: widget.start);
+
+  @override
+  void dispose() {
+    pager.dispose();
+    super.dispose();
+  }
+
+  Widget _slide(Attachment a) {
+    final theme = TermTheme.of(context);
+    final w = widget.c.words;
+    return Semantics(
+      label: w.text(a.name),
+      image: a.picture != null,
+      child: AttachmentPicture(
+        a,
+        fit: BoxFit.contain,
+        fallback: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              Text(
+                '${fileType(a)}${w.dot}${w.noPreview}',
+                style: theme.textStyle.copyWith(color: theme.dim),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.c;
+    final w = c.words;
+    final files = widget.files;
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    // The picture as large as the window leaves room for; a desktop's
+    // keeps room for its keys under it, scrolling when it must.
+    final width = phone
+        ? viewerWidth(context, chrome: 360, inset: 96, widest: 720)
+        : math.max(
+            viewerWidth(context, chrome: 360, inset: 96, widest: 720),
+            math.min(480.0, MediaQuery.sizeOf(context).width - 96),
+          );
+    final theme = TermTheme.of(context);
+    return ViewerKeys(
+      pager: pager,
+      count: widget.files.length,
+      child: ListenableBuilder(
+        listenable: pager,
+        builder: (ctx, _) {
+          final a = files[pager.page.clamp(0, files.length - 1)];
+          void remove() {
+            Navigator.pop(ctx);
+            widget.onRemove(a);
+          }
+
+          void shut() => Navigator.pop(ctx);
+          final removeKey = TermButton(
+            label: Text(w.removeFile),
+            isDestructiveAction: true,
+            onPressed: remove,
+          );
+          final closeKey = TermButton.filled(
+            label: Text(w.close),
+            onPressed: shut,
+          );
+          final body = Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [
+              LayoutBuilder(
+                builder: (_, box) => phone
+                    ? RawCarousel(
+                        controller: pager,
+                        itemCount: files.length,
+                        semanticLabel: w.attachments,
+                        itemBuilder: (_, i) => _slide(files[i]),
+                        // A phone swipes; the look's dots say where it is, or, when
+                        // they cannot all fit, the words do.
+                        layoutBuilder: (_, viewport, controls) => Column(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 8,
+                          children: [
+                            SizedBox(
+                              height: math.min(box.maxWidth, width) * 3 / 4,
+                              child: viewport,
+                            ),
+                            // Each of Terminal's dots is a touch target 54 wide, or two
+                            // cells where large text makes those wider.
+                            if (controls.count *
+                                    math.max(54.0, context.termGrid.cols(2)) <=
+                                box.maxWidth)
+                              TermPageDots(
+                                count: controls.count,
+                                index: controls.page,
+                                onChanged: controls.goToPage,
+                              )
+                            else
+                              Text(
+                                w.fileOf(controls.page + 1, controls.count),
+                                textAlign: TextAlign.center,
+                                style: theme.textStyle.copyWith(
+                                  color: theme.dim,
+                                ),
+                              ),
+                          ],
+                        ),
+                      )
+                    : RawCarousel(
+                        controller: pager,
+                        itemCount: files.length,
+                        semanticLabel: w.attachments,
+                        itemBuilder: (_, i) => _slide(files[i]),
+                        // Keys either side of the marks turn the files; the arrow
+                        // keys and a swipe do too.
+                        layoutBuilder: (_, viewport, controls) {
+                          final rtl =
+                              Directionality.of(context) == TextDirection.rtl;
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 8,
+                            children: [
+                              SizedBox(
+                                height: math.min(box.maxWidth, width) * 3 / 4,
+                                child: viewport,
+                              ),
+                              Row(
+                                children: [
+                                  TermIconButton(
+                                    glyph: Text(rtl ? '→' : '←'),
+                                    semanticLabel: w.previousFile,
+                                    onPressed: controls.page > 0
+                                        ? controls.previous
+                                        : null,
+                                  ),
+                                  Expanded(
+                                    child: Center(
+                                      child: TermPageDots(
+                                        count: controls.count,
+                                        index: controls.page,
+                                        onChanged: controls.goToPage,
+                                      ),
+                                    ),
+                                  ),
+                                  TermIconButton(
+                                    glyph: Text(rtl ? '←' : '→'),
+                                    semanticLabel: w.nextFile,
+                                    onPressed:
+                                        controls.page < controls.count - 1
+                                        ? controls.next
+                                        : null,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+              ),
+              Text(
+                '${w.fileSize(a.size)}${w.dot}'
+                '${w.addedBy(c.personName(a.person), a.at, c.repository.now())}',
+                style: theme.textStyle.copyWith(color: theme.dim),
+              ),
+              if (phone)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  // Each key as wide as its label, at the row's end; they stack
+                  // only when the two don't fit side by side.
+                  child: RawActionBar(children: [removeKey, closeKey]),
+                ),
+            ],
+          );
+          return TermDialog(
+            // As many cells as the picture and the frame's take.
+            cols: (width / context.termGrid.cellWidth).ceil() + 4,
+            title: Text(w.text(a.name)),
+            // The look's dialog gives its content no less than it asks, so the
+            // content keeps to the window and scrolls when large text needs it.
+            content: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: math.max(
+                  160,
+                  MediaQuery.sizeOf(context).height -
+                      80 -
+                      MediaQuery.textScalerOf(context).scale(184),
+                ),
+              ),
+              child: SingleChildScrollView(child: body),
+            ),
+            actions: phone
+                ? const <Widget>[]
+                : [
+                    TermButton(
+                      label: Text(w.removeFile),
+                      isDestructiveAction: true,
+                      onPressed: remove,
+                    ),
+                    TermButton.filled(label: Text(w.close), onPressed: shut),
+                  ],
+          );
+        },
+      ),
+    );
   }
 }

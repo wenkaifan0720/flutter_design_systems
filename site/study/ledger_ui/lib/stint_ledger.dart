@@ -2,6 +2,7 @@ import 'design/theme.dart';
 
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:ledger_ui/ledger_parts.dart'
@@ -24,6 +25,7 @@ part 'src/register.dart';
 part 'src/record.dart';
 part 'src/time_preferences.dart';
 part 'src/report.dart';
+part 'src/localizations.dart';
 
 /// Opens the studio register with Ledger's bundled typefaces.
 Future<Widget> openStintLedger(StintLaunch launch) async {
@@ -87,6 +89,7 @@ class _LedgerAppState extends State<StintLedger> {
         debugShowCheckedModeBanner: false,
         locale: p.language.locale,
         supportedLocales: StintLanguage.locales,
+        localizationsDelegates: const [_StintControlsDelegate()],
         home: _Book(
           key: book,
           controller: c,

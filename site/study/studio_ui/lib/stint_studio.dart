@@ -176,6 +176,10 @@ class _StintStudioWords extends DefaultStudioLocalizations {
   String rowCount(int n) => words.totalTasks(n);
   @override
   String get paginationLabel => words.pages;
+  @override
+  String get previousSlideLabel => words.previousFile;
+  @override
+  String get nextSlideLabel => words.nextFile;
 }
 
 final _palettes = [

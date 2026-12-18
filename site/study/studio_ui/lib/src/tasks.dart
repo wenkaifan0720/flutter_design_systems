@@ -239,25 +239,41 @@ extension _TaskDesk on _WorkspaceState {
                                     child: Row(
                                       children: [
                                         Expanded(
-                                          child: StudioListTile(
-                                            title: Text(w.text(t.title)),
-                                            subtitle: Text(
-                                              '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due).replaceAll(' ', '\u00a0')}',
-                                            ),
-                                            leading: c.selecting
-                                                ? Icon(
-                                                    c.selected.contains(t.id)
-                                                        ? LucideIcons
-                                                              .squareCheck
-                                                        : LucideIcons.square,
-                                                    size: 18,
-                                                  )
-                                                : StudioLamp(on: !t.done),
-                                            showChevron: false,
-                                            onTap: () => c.selecting
-                                                ? c.toggleSelection(t.id)
-                                                : open(t),
-                                          ),
+                                          child: // The open task's row is the current one, and its key
+                                              // says so, not only the row around it.
+                                              MergeSemantics(
+                                                child: Semantics(
+                                                  selected: selected,
+                                                  child: StudioListTile(
+                                                    title: Text(
+                                                      w.text(t.title),
+                                                    ),
+                                                    subtitle: Text(
+                                                      '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due).replaceAll(' ', '\u00a0')}',
+                                                    ),
+                                                    leading: c.selecting
+                                                        ? Icon(
+                                                            c.selected.contains(
+                                                                  t.id,
+                                                                )
+                                                                ? LucideIcons
+                                                                      .squareCheck
+                                                                : LucideIcons
+                                                                      .square,
+                                                            size: 18,
+                                                          )
+                                                        : StudioLamp(
+                                                            on: !t.done,
+                                                          ),
+                                                    showChevron: false,
+                                                    onTap: () => c.selecting
+                                                        ? c.toggleSelection(
+                                                            t.id,
+                                                          )
+                                                        : open(t),
+                                                  ),
+                                                ),
+                                              ),
                                         ),
                                         rowMenu({
                                           t.id,

@@ -276,7 +276,9 @@ void main() {
       const w = StintWords();
       await launch(tester, const StintLaunch(place: Place.tasks), repo: repo);
       Future<void> tap(Finder f) async {
-        await tester.ensureVisible(f);
+        // Centred, clear of the bar over the page's top.
+        Scrollable.ensureVisible(tester.element(f), alignment: 0.5);
+        await tester.pumpAndSettle();
         await tester.tap(f);
         await tester.pumpAndSettle();
       }
@@ -347,7 +349,9 @@ void main() {
       const w = StintWords(), ar = StintWords(StintLanguage.ar);
       await launch(tester, const StintLaunch(place: Place.settings));
       Future<void> tap(Finder f) async {
-        await tester.ensureVisible(f);
+        // Centred, clear of the bar over the page's top.
+        Scrollable.ensureVisible(tester.element(f), alignment: 0.5);
+        await tester.pumpAndSettle();
         await tester.tap(f);
         await tester.pumpAndSettle();
       }
@@ -402,11 +406,14 @@ void main() {
       await tester.ensureVisible(person);
       await tester.enterText(person, 'Noor');
       await tester.pumpAndSettle();
-      expect(find.text('Noor Haddad'), findsOneWidget);
+      // The choice in the list, and the task's facts name its author.
+      expect(find.text('Noor Haddad'), findsWidgets);
       await tester.tap(find.text('Noor Haddad').hitTestable().last);
       await tester.pumpAndSettle();
       Future<void> tap(Finder f) async {
-        await tester.ensureVisible(f);
+        // Centred, clear of the bar over the page's top.
+        Scrollable.ensureVisible(tester.element(f), alignment: 0.5);
+        await tester.pumpAndSettle();
         await tester.tap(f);
         await tester.pumpAndSettle();
       }

@@ -89,7 +89,7 @@ void main() {
                 for (final field in [
                   find.byType(LedgerCombobox<String>).first,
                   find.byType(LedgerCombobox<String>).last,
-                  find.text(w.due).first,
+                  find.byType(LedgerDateField),
                   find.byType(LedgerStepper),
                 ])
                   measure(field),
@@ -439,7 +439,7 @@ void main() {
         ),
         matching: find.textContaining(part),
       );
-      await tap(pill('Due date', '2026'));
+      await tap(find.byType(LedgerDateField));
       await tap(find.text('24').hitTestable().last);
       await tap(find.widgetWithText(LedgerButton, 'Done'));
       await tap(pill('Reminder time', ':'));

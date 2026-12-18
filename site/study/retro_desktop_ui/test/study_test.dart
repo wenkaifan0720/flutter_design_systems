@@ -422,14 +422,11 @@ void main() {
       await tester.pumpAndSettle();
       await press(tester, find.text('Noor Haddad').hitTestable().last);
       expect(find.bySemanticsLabel('Planning'), findsOneWidget);
-      await press(
-        tester,
-        find.widgetWithText(RetroDesktopListTile, 'Due date'),
-      );
+      await press(tester, find.byType(RetroDesktopDateField));
       expect(find.byType(RetroDesktopDatePicker), findsOneWidget);
       await press(tester, find.text('24').hitTestable().last);
       await press(tester, find.widgetWithText(RetroDesktopButton, 'Choose'));
-      await press(tester, find.text('Reminder time'));
+      await press(tester, find.byType(RetroDesktopTimeField));
       expect(find.byType(RetroDesktopTimePicker), findsOneWidget);
       await press(tester, find.widgetWithText(RetroDesktopButton, 'Choose'));
       await press(

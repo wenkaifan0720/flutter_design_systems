@@ -4,7 +4,8 @@
 // checks, switches, steppers, fields, pickers and menu triggers. Each is clicked with a mouse at
 // 1440 px and tapped with a finger at 390 px, at its centre, the way a person would. It passes when
 // something in the app changes: its own state (checked, selected, pressed, expanded, value), the
-// screen, a menu, sheet or dialog that opens, or focus moving into a text field. When it opens a
+// screen, a menu, sheet or dialog that opens, or focus moving into a text field; or the browser's
+// file chooser opens. When it opens a
 // menu, sheet or dialog, one control inside it is clicked too and must respond in turn. A choice
 // that is already selected may stay as it is.
 //
@@ -282,6 +283,10 @@ async function run(browser, edition, width) {
   await context.addInitScript(`(${installWatch})(${readPrint}, ${STALL_MS})`);
   const page = await context.newPage();
   page.setDefaultTimeout(STALL_MS);
+  // A key that opens the device's file chooser responds, though nothing in the page changes: the
+  // chooser is the browser's own. Listening takes it from the browser, so none is left open.
+  let choosers = 0;
+  page.on('filechooser', () => choosers++);
   const results = [];
   const tested = new Set();
   const screensRead = new Set();
@@ -422,9 +427,11 @@ async function run(browser, edition, width) {
 
   async function clicked(c, before) {
     await arm();
+    const chose = choosers;
     // A slider under its own field's input is reached the way a screen reader reaches it.
     if (!(c.role === 'slider' && c.underInput)) await press(c);
     let after = await changed(before, c.role === 'slider' ? 600 : RESPONSE_MS);
+    if (!after && choosers > chose) return {...before, change: ['the file chooser opened']};
     // A press that left the slider's value as it was (it reached the stepper's figure under it):
     // step it the way a screen reader does.
     const own = a => a && find(a, c);

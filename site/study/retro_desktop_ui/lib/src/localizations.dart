@@ -25,6 +25,10 @@ class _ArabicDesktopWords extends RetroDesktopLocalizationsEn {
   const _ArabicDesktopWords() : super(localeName: 'ar');
   static const words = StintWords(StintLanguage.ar);
   @override
+  String get dropFiles => 'أفلت الملفات هنا';
+  @override
+  String get chooseFiles => 'اختيار ملفات';
+  @override
   String get pages => words.pages;
   @override
   String pageOf(int page, int total) => words.pageOf(page, total);
@@ -88,6 +92,10 @@ class _JapaneseDesktopWords extends RetroDesktopLocalizationsEn {
   const _JapaneseDesktopWords() : super(localeName: 'ja');
   static const words = StintWords(StintLanguage.ja);
   @override
+  String get dropFiles => 'ここにファイルをドロップ';
+  @override
+  String get chooseFiles => 'ファイルを選択';
+  @override
   String get pages => words.pages;
   @override
   String pageOf(int page, int total) => words.pageOf(page, total);
@@ -150,6 +158,10 @@ class _JapaneseDesktopWords extends RetroDesktopLocalizationsEn {
 class _GermanDesktopWords extends RetroDesktopLocalizationsEn {
   const _GermanDesktopWords() : super(localeName: 'de');
   static const words = StintWords(StintLanguage.de);
+  @override
+  String get dropFiles => 'Dateien hier ablegen';
+  @override
+  String get chooseFiles => 'Dateien auswählen';
   @override
   String get pages => words.pages;
   @override

@@ -1029,6 +1029,152 @@ class StintWords {
     'Noch keine Kommentare zu dieser Aufgabe.',
   );
 
+  /// The badge on the Comments tab: how many Maya hasn't read.
+  String unreadCount(int count) => _w(
+    '${number(count)} unread',
+    '${number(count)} غير مقروءة',
+    '未読${number(count)}件',
+    '${number(count)} ungelesen',
+  );
+
+  /// What the Comments tab's badge adds to its name: ", 2 unread".
+  String unreadSuffix(int count) => '$listSeparator${unreadCount(count)}';
+
+  /// What the badge counts, for a screen reader: "unread comment".
+  String unreadNoun({required bool many}) => many
+      ? _w(
+          'unread comments',
+          'تعليقات غير مقروءة',
+          '未読コメント',
+          'ungelesene Kommentare',
+        )
+      : _w(
+          'unread comment',
+          'تعليق غير مقروء',
+          '未読コメント',
+          'ungelesener Kommentar',
+        );
+
+  /// How many files a task has: "5 files".
+  String fileCount(int count) => switch (language) {
+    StintLanguage.en => count == 1 ? '1 file' : '${number(count)} files',
+    StintLanguage.ar => switch (count) {
+      1 => 'ملف واحد',
+      2 => 'ملفان',
+      _ when count % 100 >= 3 && count % 100 <= 10 => '${number(count)} ملفات',
+      _ => '${number(count)} ملفًا',
+    },
+    StintLanguage.ja => '${number(count)}件のファイル',
+    StintLanguage.de => count == 1 ? '1 Datei' : '${number(count)} Dateien',
+  };
+
+  /// The heading over a task's files.
+  String get attachments => _w('Attachments', 'المرفقات', '添付ファイル', 'Anhänge');
+
+  /// What a file upload says while a task has none.
+  String get noAttachments =>
+      _w('No files yet', 'لا ملفات بعد', 'ファイルはまだありません', 'Noch keine Dateien');
+
+  /// The key that opens the file chooser.
+  String get addFiles =>
+      _w('Add files', 'إضافة ملفات', 'ファイルを追加', 'Dateien hinzufügen');
+
+  /// What a drop zone says where files can be let go on it.
+  String get dropFiles => _w(
+    'Drop files here, or add them from your device.',
+    'أفلت الملفات هنا أو أضفها من جهازك.',
+    'ここにファイルをドロップするか、デバイスから追加してください。',
+    'Dateien hier ablegen oder vom Gerät hinzufügen.',
+  );
+
+  /// What it says where they can't: a phone.
+  String get attachHelp => _w(
+    'Proofs, photos from the site: whatever the task needs.',
+    'نماذج وصور من الموقع وكل ما تحتاجه المهمة.',
+    '校正刷りや現地の写真など、タスクに必要なもの。',
+    'Korrekturen, Fotos vom Ort: was die Aufgabe braucht.',
+  );
+
+  /// A file on its way, and how far it has got.
+  String uploading(double sent) => _w(
+    'Uploading, ${percent(sent)}',
+    'جارٍ الرفع، ${percent(sent)}',
+    'アップロード中、${percent(sent)}',
+    'Wird hochgeladen, ${percent(sent)}',
+  );
+  String get cancelUpload =>
+      _w('Cancel upload', 'إلغاء الرفع', 'アップロードを中止', 'Hochladen abbrechen');
+
+  /// In place of the picture of a file the app can't show.
+  String get noPreview =>
+      _w('No preview', 'لا توجد معاينة', 'プレビューなし', 'Keine Vorschau');
+
+  /// A file's size: "864 KB", "2.4 MB".
+  String fileSize(int bytes) {
+    final kb = bytes / 1024, mb = kb / 1024;
+    final (value, unit) = mb >= 1
+        ? (mb < 10 ? (mb * 10).round() / 10 : mb.round(), 'MB')
+        : (kb < 1 ? 1 : kb.round(), 'KB');
+    // 2 MB, not 2.0.
+    final n = number(value == value.roundToDouble() ? value.round() : value);
+    return _w(
+      '$n $unit',
+      '$n ${unit == 'MB' ? 'ميغابايت' : 'كيلوبايت'}',
+      '$n $unit',
+      '$n $unit',
+    );
+  }
+
+  /// When something happened: "Yesterday, 17:32"; a date further back.
+  String stamp(DateTime at, DateTime now) {
+    final days = calendarDay(at).difference(calendarDay(now)).inDays;
+    final day = days.abs() > 1 ? shortDate(at) : relativeDay(days);
+    final time = clock(minuteOfDay(at));
+    return _w('$day, $time', '$day، $time', '$day $time', '$day, $time');
+  }
+
+  /// Who added a file and when.
+  String addedBy(String name, DateTime at, DateTime now) =>
+      '$name$dot${stamp(at, now)}';
+
+  /// The viewer's place among a task's files.
+  String fileOf(int index, int count) => _w(
+    'File ${number(index)} of ${number(count)}',
+    'الملف ${number(index)} من ${number(count)}',
+    '${number(count)}件中${number(index)}件目',
+    'Datei ${number(index)} von ${number(count)}',
+  );
+  String get previousFile =>
+      _w('Previous file', 'الملف السابق', '前のファイル', 'Vorherige Datei');
+  String get nextFile =>
+      _w('Next file', 'الملف التالي', '次のファイル', 'Nächste Datei');
+  String get close => _w('Close', 'إغلاق', '閉じる', 'Schließen');
+  String get removeFile =>
+      _w('Remove file', 'إزالة الملف', 'ファイルを削除', 'Datei entfernen');
+
+  /// The notice once a file is off its task, with Undo.
+  String fileRemoved(String name) =>
+      _w('Removed $name', 'أُزيل $name', '$nameを削除しました', '$name entfernt');
+
+  /// The facts of a task, under its fields.
+  String get createdBy => _w('Created by', 'أنشأها', '作成者', 'Erstellt von');
+  String get created => _w('Created', 'تاريخ الإنشاء', '作成日時', 'Erstellt');
+  String get lastEdited =>
+      _w('Last edited', 'آخر تعديل', '最終更新', 'Zuletzt bearbeitet');
+  String get timeTracked =>
+      _w('Time tracked', 'الوقت المسجّل', '記録した時間', 'Erfasste Zeit');
+
+  /// [timeTracked] on a task with none yet.
+  String get noTimeYet => _w('None yet', 'لا شيء بعد', 'まだありません', 'Noch keine');
+
+  /// What a screen reader calls the trail above an open task.
+  String get breadcrumb =>
+      _w('Breadcrumb', 'مسار التنقل', 'パンくずリスト', 'Navigationspfad');
+
+  /// What a screen reader adds to the trail's last step: the page it is on.
+  String get currentPage =>
+      _w('Current page', 'الصفحة الحالية', '現在のページ', 'Aktuelle Seite');
+
   /// The heading over a day's comments: "Yesterday", "Today", else its date.
   String commentDay(DateTime at, DateTime now) {
     final days = calendarDay(at).difference(calendarDay(now)).inDays;

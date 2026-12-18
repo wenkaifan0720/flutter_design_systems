@@ -460,11 +460,12 @@ class _InkRow extends StatelessWidget {
     this.onPressed,
     this.chosen = false,
     this.checked,
+    this.action,
   });
   final String title, subtitle;
   final bool first, chosen;
   final bool? checked;
-  final Widget? leading;
+  final Widget? leading, action;
   final VoidCallback? onPressed;
   @override
   Widget build(BuildContext ctx) => ComicListTile(
@@ -475,6 +476,7 @@ class _InkRow extends StatelessWidget {
     semanticLabel: '$title, $subtitle',
     selected: checked ?? chosen,
     onTap: onPressed,
+    action: action,
   );
 }
 

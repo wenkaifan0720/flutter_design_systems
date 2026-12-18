@@ -331,11 +331,13 @@ extension _Tasks on _WorkspaceState {
       selected: selected,
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
-    if (c.selecting) {
-      tile = MergeSemantics(
-        child: Semantics(checked: selected, child: tile),
-      );
-    }
+    // Checked while selecting; otherwise the open task's row is the current
+    // one, and says so (the tile draws it chosen without telling).
+    tile = MergeSemantics(
+      child: c.selecting
+          ? Semantics(checked: selected, child: tile)
+          : Semantics(selected: selected, child: tile),
+    );
     // Swipe actions merge their child's semantics. Keep the row's own menu
     // key beside the swipe target so screen readers can open it.
     return Row(

@@ -1,4 +1,5 @@
 import 'dart:math' show max;
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:gloss_ui/gloss_parts.dart'

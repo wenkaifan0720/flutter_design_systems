@@ -1,6 +1,7 @@
 import 'dart:ui' show Color;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart' show ImageProvider;
 import 'package:ui_core/ui_core.dart' show RawChatRunPosition, RawChatStatus;
 
 import 'words.dart' show StintLanguage;
@@ -120,6 +121,9 @@ class Task {
     required this.done,
     required this.reminder,
     required this.reminderMinute,
+    required this.createdBy,
+    required this.created,
+    required this.edited,
   });
 
   final String id;
@@ -134,6 +138,13 @@ class Task {
   final bool done, reminder;
   final int reminderMinute;
 
+  /// Who added the task, by ID, and when.
+  final String createdBy;
+  final DateTime created;
+
+  /// When it was last saved.
+  final DateTime edited;
+
   Task copyWith({
     TeamText? title,
     TeamText? notes,
@@ -146,6 +157,7 @@ class Task {
     bool? done,
     bool? reminder,
     int? reminderMinute,
+    DateTime? edited,
   }) => Task(
     id: id,
     title: title ?? this.title,
@@ -159,8 +171,99 @@ class Task {
     done: done ?? this.done,
     reminder: reminder ?? this.reminder,
     reminderMinute: reminderMinute ?? this.reminderMinute,
+    createdBy: createdBy,
+    created: created,
+    edited: edited ?? this.edited,
   );
 }
+
+/// What an attachment holds: what its thumbnail shows when there is no
+/// picture of it.
+enum AttachmentKind {
+  /// A photo or a drawing.
+  picture,
+
+  /// A PDF or another document.
+  document;
+
+  /// The kind a file's [name] says it is, by its extension.
+  static AttachmentKind of(String name) =>
+      _pictures.contains(name.split('.').last.toLowerCase())
+      ? picture
+      : document;
+
+  static const _pictures = {
+    'jpg',
+    'jpeg',
+    'png',
+    'webp',
+    'gif',
+    'heic',
+    'heif',
+    'avif',
+    'bmp',
+  };
+}
+
+/// A file on a task: a proof, photos from the site. It shows as soon as
+/// Maya adds it, and fills in as it uploads.
+@immutable
+class Attachment {
+  const Attachment({
+    required this.id,
+    required this.task,
+    required this.name,
+    required this.size,
+    required this.person,
+    required this.at,
+    this.picture,
+    this.sent = 1,
+  });
+
+  final String id;
+
+  /// The task it is on, by ID.
+  final String task;
+
+  /// Its file name, as the teammate who added it named it.
+  final TeamText name;
+
+  /// Its size in bytes.
+  final int size;
+
+  /// Who added it, by ID, and when.
+  final String person;
+  final DateTime at;
+
+  /// What its thumbnail and the viewer show. Null for a file the app cannot
+  /// show (a PDF, or a HEIC photo, which a browser cannot read): it shows its
+  /// fallback, as a picture that fails to load does.
+  final ImageProvider? picture;
+
+  /// How much of it has reached the studio, from 0 to 1.
+  final double sent;
+
+  /// Whether it is still on its way.
+  bool get uploading => sent < 1;
+
+  AttachmentKind get kind => AttachmentKind.of(name.$1);
+
+  /// This attachment with [sent] of it uploaded.
+  Attachment sending(double sent) => Attachment(
+    id: id,
+    task: task,
+    name: name,
+    size: size,
+    person: person,
+    at: at,
+    picture: picture,
+    sent: sent,
+  );
+}
+
+/// A file Maya picked to attach: its name, its size in bytes and, for a
+/// picture the app can show, its bytes.
+typedef PickedFile = ({String name, int size, Uint8List? data});
 
 typedef TimeEntry = ({
   String id,

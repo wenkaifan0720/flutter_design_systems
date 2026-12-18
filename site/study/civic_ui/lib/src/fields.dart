@@ -215,6 +215,8 @@ class _Choices<T> extends StatelessWidget {
         )
       : CivicRadioGroup<T>(
           labelText: label,
+          // A legend, as the checkbox fieldset's beside it is.
+          isQuestion: true,
           groupValue: selected.firstOrNull,
           onChanged: (v) {
             if (v != null) changed({v});
