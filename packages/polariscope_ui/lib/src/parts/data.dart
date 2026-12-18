@@ -819,7 +819,8 @@ class PolariscopeTimelineEntry {
   /// A line under it.
   final String? subtitle;
 
-  /// When, as words ("09:40", "Yesterday").
+  /// When, as words ("09:40", "Yesterday"): at the title's end, or under the
+  /// title where both do not fit on its line.
   final String? time;
 
   /// Where it stands.
@@ -888,12 +889,16 @@ class PolariscopeTimeline extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.baseline,
-                              textBaseline: TextBaseline.alphabetic,
-                              children: [
-                                Expanded(
-                                  child: Text(
+                            // The time at the title's end, on its baseline,
+                            // while both fit on its line, else on a line of its
+                            // own under it.
+                            SizedBox(
+                              width: double.infinity,
+                              child: Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                spacing: 12,
+                                children: [
+                                  Text(
                                     e.title,
                                     style: theme.textTheme.label.copyWith(
                                       color:
@@ -912,12 +917,19 @@ class PolariscopeTimeline extends StatelessWidget {
                                       ],
                                     ),
                                   ),
-                                ),
-                                if (e.time != null) ...[
-                                  const Gap(12),
-                                  Text(e.time!, style: theme.textTheme.caption),
+                                  if (e.time != null)
+                                    Text(
+                                      e.time!,
+                                      style: theme.textTheme.caption,
+                                      // On the title's line: the two share its
+                                      // baseline.
+                                      strutStyle: StrutStyle.fromTextStyle(
+                                        theme.textTheme.label,
+                                        forceStrutHeight: true,
+                                      ),
+                                    ),
                                 ],
-                              ],
+                              ),
                             ),
                             if (e.subtitle != null)
                               Padding(

@@ -29,6 +29,8 @@ family's next major. Then:
 
 - A carousel at a fixed height no longer overflows by its keys' 4 px.
 - A one-time code field takes a tap on the whole of its row, as a screen reader outlines it, not on its cells alone.
+- A timeline entry's time goes under its title where the two do not fit on one line (a long time, large text, a phone),
+  where it ran past the entry's edge. Beside the title, it stays on the title's baseline.
 
 ## 0.2.0
 
