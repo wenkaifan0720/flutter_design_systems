@@ -78,6 +78,16 @@ const _drawn = <({String? sheet, String check, String problem})>[
     check: 'DesignLabelCheck',
     problem: 'the chosen ground fills the cell',
   ),
+  // A range's days between its ends stand on its band, lined like every
+  // Hologram surface, the band all but the cell's height. Under a day's
+  // figures the check can take one line's colour for the ground and stop at
+  // the next line: it does under 17 on Linux, whose glyphs cover other lines
+  // than macOS's. Only a desk calendar's day cell, 40 by 40.
+  (
+    sheet: 'dates',
+    check: 'DesignLabelCheck',
+    problem: 'in its cell of 40 by 40; the chosen ground fills the cell',
+  ),
 ];
 
 /// The ways each sheet is seen: on a desk by day and by night (and by night
@@ -287,4 +297,56 @@ void main() {
       }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
     }
   }
+
+  // A timeline at twice the text, in Arabic, on a phone: a long title, and a
+  // time too wide to stand beside it, which goes under it.
+  testWidgets('timeline, a long entry, phone night rtl 200% in Arabic', (
+    tester,
+  ) async {
+    final v = _variants.firstWhere((v) => v.name == 'phone night rtl 200%');
+    await _show(
+      tester,
+      HologramApp(
+        brightness: v.b,
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(v.ts)),
+          child: Directionality(textDirection: v.dir, child: child!),
+        ),
+        home: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            HologramCard(
+              child: HologramTimeline(
+                entries: [
+                  HologramTimelineEntry(
+                    title: 'مراجعة أخطاء الاختبار التجريبي مع المعلّم',
+                    subtitle: 'الفصول من الثالث إلى السابع',
+                    time: 'الخميس، ١٧ ديسمبر، ٤:٣٠ م',
+                  ),
+                  HologramTimelineEntry(
+                    title: 'الامتحان النهائي',
+                    time: 'الجمعة ٩:٠٠',
+                    status: HologramTimelineStatus.upcoming,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      desk: false,
+    );
+    expect(tester.takeException(), isNull);
+    final semantics = tester.ensureSemantics();
+    final faults = <String>[];
+    for (final check in _checks(v)) {
+      final report = await tester.runDesignCheck(check);
+      faults.addAll(report.problems);
+    }
+    semantics.dispose();
+    DesignReport('$_label, timeline, ${v.name}', faults).verify();
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }

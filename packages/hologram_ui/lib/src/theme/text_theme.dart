@@ -11,7 +11,8 @@ const String hologramFontPackage = 'hologram_ui';
 const String hologramFontFamily = 'Sora';
 
 /// Loads Sora, the typeface Hologram bundles, under the family the text
-/// theme names.
+/// theme names, and the Lucide icon font its parts draw their glyphs from
+/// ([HologramThemeData.lucide]).
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts.
 /// `flutter_test` doesn't, and draws text in its test font until a test loads
@@ -27,6 +28,10 @@ const String hologramFontFamily = 'Sora';
 Future<void> hologramLoadFonts() => rawLoadFonts({
   'packages/$hologramFontPackage/$hologramFontFamily': [
     'packages/$hologramFontPackage/assets/fonts/Sora.ttf',
+  ],
+  // The family Lucide's icons name, as Flutter registers a package's font.
+  'packages/lucide_icons_flutter/Lucide': const [
+    'packages/lucide_icons_flutter/assets/lucide.ttf',
   ],
 });
 

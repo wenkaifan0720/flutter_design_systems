@@ -26,6 +26,10 @@ Run `dart fix --apply` first: it renames `HologramSegmented` to `HologramSegment
 - A time field's label is read once to a screen reader, where it was read twice.
 - A multi-select's label is read once: its key is named as its field, and what is chosen is its value, where the label
   was read twice.
+- A timeline entry's time goes under its title where the two do not fit on one line (a long time, large text, a phone),
+  where it ran past the entry's edge.
+- `hologramLoadFonts` loads the Lucide icon font Hologram's parts draw their glyphs from, as well as Sora, so a widget
+  test, or an app that loads its fonts on demand, draws each glyph where it drew an empty box.
 
 ## 0.2.0
 

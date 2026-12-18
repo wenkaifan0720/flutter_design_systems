@@ -833,7 +833,8 @@ class HologramTimelineEntry {
   /// Words under the title.
   final String? subtitle;
 
-  /// When, at the title's end.
+  /// When, at the title's end, or under the title where both do not fit on
+  /// its line.
   final String? time;
 
   /// How far it has come.
@@ -990,23 +991,23 @@ class HologramTimeline extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        // The time at the title's end while both fit on its
+                        // line, else on a line of its own under it.
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          spacing: 12,
                           children: [
-                            Expanded(
-                              child: Text(
-                                entry.title,
-                                style: title.copyWith(
-                                  color:
-                                      entry.status ==
-                                          HologramTimelineStatus.upcoming
-                                      ? c.inkMuted
-                                      : look.foregroundColor ?? c.ink,
-                                ),
+                            Text(
+                              entry.title,
+                              style: title.copyWith(
+                                color:
+                                    entry.status ==
+                                        HologramTimelineStatus.upcoming
+                                    ? c.inkMuted
+                                    : look.foregroundColor ?? c.ink,
                               ),
                             ),
-                            if (entry.time case final time?) ...[
-                              const SizedBox(width: 12),
+                            if (entry.time case final time?)
                               Padding(
                                 padding: const EdgeInsets.only(top: 2),
                                 child: Text(
@@ -1016,7 +1017,6 @@ class HologramTimeline extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                            ],
                           ],
                         ),
                         if (entry.subtitle case final subtitle?)
