@@ -1354,30 +1354,35 @@ Future<T?> showComicMenu<T>(
   final local = anchor.shift(-box.localToGlobal(Offset.zero));
   // Opened from the keys, it lights its first item (or the chosen one); opened by the pointer, none until it moves.
   final quiet = !_openedByKeys();
-  return _raise<T>(
+  // From a control in a popover (a select in a filter popover), the popover
+  // stays open under it.
+  return RawPopover.stayOpenWhile(
     context,
-    (context) => CustomSingleChildLayout(
-      delegate: _AnchorLayout(
-        local,
-        Directionality.of(context),
-        matchAnchorWidth: matchAnchorWidth,
+    _raise<T>(
+      context,
+      (context) => CustomSingleChildLayout(
+        delegate: _AnchorLayout(
+          local,
+          Directionality.of(context),
+          matchAnchorWidth: matchAnchorWidth,
+        ),
+        // The menu scrolls inside its own rim when the window is short: its frame stays whole.
+        child: ComicMenu<T>._raised(
+          style: style,
+          autofocus: true,
+          quiet: quiet,
+          items: items,
+          // A select's list sets its words on the field's (a list that opens from a field).
+          textStart: matchAnchorWidth
+              ? comicFieldInset(ComicTheme.of(context)).start
+              : null,
+          onSelected: (value) => Navigator.of(context).pop(value),
+        ),
       ),
-      // The menu scrolls inside its own rim when the window is short: its frame stays whole.
-      child: ComicMenu<T>._raised(
-        style: style,
-        autofocus: true,
-        quiet: quiet,
-        items: items,
-        // A select's list sets its words on the field's (a list that opens from a field).
-        textStart: matchAnchorWidth
-            ? comicFieldInset(ComicTheme.of(context)).start
-            : null,
-        onSelected: (value) => Navigator.of(context).pop(value),
-      ),
+      useRootNavigator: useRootNavigator,
+      closeLabel: closeLabel,
+      dimBackground: false,
     ),
-    useRootNavigator: useRootNavigator,
-    closeLabel: closeLabel,
-    dimBackground: false,
   );
 }
 

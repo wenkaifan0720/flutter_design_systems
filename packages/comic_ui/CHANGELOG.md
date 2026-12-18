@@ -1,3 +1,9 @@
+## 5.2.2
+
+- A `ComicSelect`, or any menu `showComicMenu` opens, in a popover (a filter popover's select) leaves the popover
+  open under its panel, and the choice holds. Picking closed the popover and the select with it, so the choice was
+  lost. Asks for ui_core ^3.8.0.
+
 ## 5.2.1
 
 - Lettering, tags, heads and initials printed in capitals follow the language in force: a Turkish or Azerbaijani i keeps
