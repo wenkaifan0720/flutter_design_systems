@@ -427,24 +427,29 @@ class FrostedMenu<T> extends StatelessWidget {
     );
     final opener = keyed ? FocusManager.instance.primaryFocus : null;
     final motion = FrostedMotion.of(context);
-    final picked = navigator.push(
-      _MenuRoute<T>(
-        duration: motion.base,
-        reverseDuration: motion.fast,
-        anchor: rect,
-        wide: wide,
-        start: fitAnchor,
-        label: RawWidgetsLocalizations.of(context).modalBarrierDismissLabel,
-        builder: (menuContext) => themes.wrap(
-          _MenuKeys<T>(
-            items: items,
-            title: title == null ? null : Text(title),
-            label: semanticLabel,
-            keyed: keyed,
-            width: fitAnchor
-                ? math.max(FrostedChromeMetrics.menuWidth, rect.width)
-                : null,
-            onSelected: (value) => Navigator.of(menuContext).pop(value),
+    // From a control in a popover (a select in a filter popover), the popover
+    // stays open under it.
+    final picked = RawPopover.stayOpenWhile(
+      context,
+      navigator.push(
+        _MenuRoute<T>(
+          duration: motion.base,
+          reverseDuration: motion.fast,
+          anchor: rect,
+          wide: wide,
+          start: fitAnchor,
+          label: RawWidgetsLocalizations.of(context).modalBarrierDismissLabel,
+          builder: (menuContext) => themes.wrap(
+            _MenuKeys<T>(
+              items: items,
+              title: title == null ? null : Text(title),
+              label: semanticLabel,
+              keyed: keyed,
+              width: fitAnchor
+                  ? math.max(FrostedChromeMetrics.menuWidth, rect.width)
+                  : null,
+              onSelected: (value) => Navigator.of(menuContext).pop(value),
+            ),
           ),
         ),
       ),

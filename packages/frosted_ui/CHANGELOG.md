@@ -1,3 +1,9 @@
+## 5.3.2
+
+- A `FrostedSelect`, or any menu `FrostedMenu.show` opens, in a popover (a filter popover's select) leaves the popover
+  open under it, and the choice holds. Picking closed the popover and the select with it, so the choice was lost. Asks
+  for ui_core ^3.8.0.
+
 ## 5.3.1
 
 - `FrostedTimeline`: a moment's time stands at the end of its title's line while the title keeps room there for its
