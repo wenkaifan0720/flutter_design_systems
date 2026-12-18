@@ -1,3 +1,12 @@
+## 5.3.1
+
+- `FrostedTimeline`: a moment's time stands at the end of its title's line while the title keeps room there for its
+  longest word, and goes under the title when it doesn't (a time in words, Arabic at twice the text). It stood beside
+  the title and its meta at its own width and ran up to 6 px past the row. The meta now runs the row's width under
+  them.
+- `FrostedSplitButton.menuLabel`: what a screen reader calls the chevron and the menu it opens. Null says "More
+  options" in the reader's language (ui_core's words); it was always "More".
+
 ## 5.3.0
 
 - Every glass face tells what stands on it that it is glass, and which: `FrostedOnGlass.maybeOf(context)` gives a card's

@@ -422,7 +422,7 @@ class _ToggleRadioState<T> extends State<_ToggleRadio<T>> {
 /// A button with a second half that opens more ways to do it (Save | Save
 /// as…, Save all): the ink act and, past a hairline, a narrow half with a
 /// chevron that drops [actions] on the look's panel. Each half is its own
-/// Tab stop and target (the chevron's named "More"); the menu walks
+/// Tab stop and target (the chevron named by [menuLabel]); the menu walks
 /// with the arrows and closes on Escape, focus going back to the chevron.
 /// ui_core's [RawSplitButton] is the behaviour.
 ///
@@ -435,6 +435,7 @@ class FrostedSplitButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     required this.actions,
+    this.menuLabel,
     this.glass = false,
     this.style,
     super.key,
@@ -448,6 +449,11 @@ class FrostedSplitButton extends StatelessWidget {
 
   /// The menu's actions.
   final List<FrostedSplitAction> actions;
+
+  /// What a screen reader calls the chevron and the menu it opens: what the
+  /// menu offers, as "Save options". Null says "More options" in the
+  /// reader's language (ui_core's words).
+  final String? menuLabel;
 
   /// Whether both halves stand on the glass (a quieter act) in place of
   /// the text colour.
@@ -485,7 +491,7 @@ class FrostedSplitButton extends StatelessWidget {
     return RawSplitButton(
       label: frostedPlainText(label) ?? '',
       onPressed: onPressed,
-      menuLabel: RawWidgetsLocalizations.of(context).moreButtonTooltip,
+      menuLabel: menuLabel,
       // Frosted's rows follow a moving pointer (FrostedPanelRow, woken by
       // FrostedMenuWake), as the menu bar's: ui_core's follow would light the
       // row a key-opened menu appears under.
@@ -633,6 +639,7 @@ class FrostedSplitButton extends StatelessWidget {
       ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(IterableProperty<FrostedSplitAction>('actions', actions))
+      ..add(StringProperty('menuLabel', menuLabel, defaultValue: null))
       ..add(FlagProperty('glass', value: glass, ifTrue: 'glass'));
   }
 }

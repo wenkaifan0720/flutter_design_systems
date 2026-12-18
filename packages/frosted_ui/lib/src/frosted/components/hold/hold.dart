@@ -1,4 +1,13 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart'
+    show
+        BoxHitTestResult,
+        ContainerBoxParentData,
+        ContainerRenderObjectMixin,
+        RenderBoxContainerDefaultsMixin;
+
+import 'dart:math' as math;
+
 import 'package:ui_core/ui_core.dart';
 import 'package:flutter/widgets.dart';
 
@@ -837,12 +846,21 @@ class FrostedTimeline extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          frostedText(
-                            context,
-                            e.title,
-                            e.current
-                                ? t.textTheme.titleMedium.semibold
-                                : t.textTheme.titleMedium,
+                          _titleWithTime(
+                            frostedText(
+                              context,
+                              e.title,
+                              e.current
+                                  ? t.textTheme.titleMedium.semibold
+                                  : t.textTheme.titleMedium,
+                            ),
+                            e.time == null
+                                ? null
+                                : frostedText(
+                                    context,
+                                    e.time!,
+                                    t.textTheme.bodySmall.tabular,
+                                  ),
                           ),
                           if (e.meta case final meta?)
                             frostedText(context, meta, t.textTheme.bodySmall),
@@ -850,10 +868,6 @@ class FrostedTimeline extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (e.time case final time?) ...[
-                    const SizedBox(width: FrostedSpacing.s12),
-                    frostedText(context, time, t.textTheme.bodySmall.tabular),
-                  ],
                 ],
               ),
             ),
@@ -870,6 +884,195 @@ class FrostedTimeline extends StatelessWidget {
     );
     properties.add(IterableProperty<FrostedTimelineEntry>('entries', entries));
   }
+}
+
+// [title], and [time] at the end of its line, or under it where it doesn't fit.
+Widget _titleWithTime(Widget title, Widget? time) => time == null
+    ? title
+    : _TitleTime(title: title, time: time, gap: FrostedSpacing.s12, drop: 0);
+
+/// A timeline moment's [title] with its [time] at the end of its line, their
+/// tops level, while the title keeps room there for its longest word; when it
+/// doesn't, the time on a line of its own under the title, at its start, so a
+/// long time (a date in words, at twice the text) never runs past the row.
+class _TitleTime extends MultiChildRenderObjectWidget {
+  _TitleTime({
+    required Widget title,
+    required Widget time,
+    required this.gap,
+    required this.drop,
+  }) : super(children: [title, time]);
+
+  /// The room between the two beside each other.
+  final double gap;
+
+  /// The room between the two, one under the other.
+  final double drop;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderTitleTime(gap, drop, Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderTitleTime renderObject) {
+    renderObject
+      ..gap = gap
+      ..drop = drop
+      ..direction = Directionality.of(context);
+  }
+}
+
+class _TitleTimeSlot extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderTitleTime extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _TitleTimeSlot>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _TitleTimeSlot> {
+  _RenderTitleTime(this._gap, this._drop, this._direction);
+
+  double _gap;
+  set gap(double value) {
+    if (value == _gap) return;
+    _gap = value;
+    markNeedsLayout();
+  }
+
+  double _drop;
+  set drop(double value) {
+    if (value == _drop) return;
+    _drop = value;
+    markNeedsLayout();
+  }
+
+  TextDirection _direction;
+  set direction(TextDirection value) {
+    if (value == _direction) return;
+    _direction = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _TitleTimeSlot) {
+      child.parentData = _TitleTimeSlot();
+    }
+  }
+
+  RenderBox get _first => firstChild!;
+  RenderBox get _second => lastChild!;
+
+  // Whether the second stands beside the first at [width]: while the first
+  // keeps room there for its longest word.
+  bool _beside(double width) =>
+      _first.getMinIntrinsicWidth(double.infinity) +
+          _gap +
+          _second.getMaxIntrinsicWidth(double.infinity) <=
+      width;
+
+  @override
+  double computeMinIntrinsicWidth(double height) => math.max(
+    _first.getMinIntrinsicWidth(double.infinity),
+    _second.getMinIntrinsicWidth(double.infinity),
+  );
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _first.getMaxIntrinsicWidth(double.infinity) +
+      _gap +
+      _second.getMaxIntrinsicWidth(double.infinity);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _arrange(BoxConstraints(maxWidth: width), dry: true).size.height;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      computeMinIntrinsicHeight(width);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _arrange(constraints, dry: true).size;
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) => _arrange(constraints, dry: true, baselineOf: baseline).baseline;
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      defaultComputeDistanceToFirstActualBaseline(baseline);
+
+  @override
+  void performLayout() {
+    size = _arrange(constraints, dry: false).size;
+  }
+
+  // The two at [constraints], laid out and placed, or, [dry], measured: beside,
+  // the second at its own width and the first in the rest; else a line each,
+  // at the start; with [baselineOf], the first's baseline from the top, dry.
+  ({Size size, double? baseline}) _arrange(
+    BoxConstraints constraints, {
+    required bool dry,
+    TextBaseline? baselineOf,
+  }) {
+    final baseline = baselineOf ?? TextBaseline.alphabetic;
+    Size lay(RenderBox child, BoxConstraints at) => dry
+        ? child.getDryLayout(at)
+        : (child..layout(at, parentUsesSize: true)).size;
+    double? line(RenderBox child, BoxConstraints at) => dry
+        ? child.getDryBaseline(at, baseline)
+        : child.getDistanceToBaseline(baseline, onlyReal: true);
+    final width = constraints.maxWidth;
+    final bounded = width.isFinite;
+    final ltr = _direction == TextDirection.ltr;
+    final BoxConstraints firstAt;
+    final Offset firstTo, secondTo;
+    final Size box;
+    if (!bounded || _beside(width)) {
+      final secondAt = BoxConstraints(maxWidth: width);
+      final second = lay(_second, secondAt);
+      firstAt = bounded
+          ? BoxConstraints.tightFor(
+              width: math.max(0, width - _gap - second.width),
+            )
+          : const BoxConstraints();
+      final first = lay(_first, firstAt);
+      final double firstY, secondY;
+      firstY = 0;
+      secondY = 0;
+      box = Size(
+        bounded ? width : first.width + _gap + second.width,
+        math.max(firstY + first.height, secondY + second.height),
+      );
+      firstTo = Offset(ltr ? 0 : box.width - first.width, firstY);
+      secondTo = Offset(ltr ? box.width - second.width : 0, secondY);
+    } else {
+      firstAt = BoxConstraints(maxWidth: width);
+      final first = lay(_first, firstAt);
+      final second = lay(_second, BoxConstraints(maxWidth: width));
+      box = Size(width, first.height + _drop + second.height);
+      firstTo = Offset(ltr ? 0 : width - first.width, 0);
+      secondTo = Offset(ltr ? 0 : width - second.width, first.height + _drop);
+    }
+    if (!dry) {
+      (_first.parentData! as _TitleTimeSlot).offset = firstTo;
+      (_second.parentData! as _TitleTimeSlot).offset = secondTo;
+    }
+    final firstLine = dry && baselineOf != null ? line(_first, firstAt) : null;
+    return (
+      size: constraints.constrain(box),
+      baseline: firstLine == null ? null : firstLine + firstTo.dy,
+    );
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 }
 
 class _RailPainter extends CustomPainter {

@@ -325,7 +325,7 @@ void main() {
       final mouse = await _mouse(tester);
       await mouse.moveTo(tester.getCenter(toggle));
       await tester.pump();
-      tester.semantics.tap(find.semantics.byLabel('More'));
+      tester.semantics.tap(find.semantics.byLabel('More options'));
       await tester.pumpAndSettle();
       expect(find.text('Export'), findsOneWidget, reason: 'open');
       expect(_lit(tester, rows), isEmpty, reason: 'nothing lit');
