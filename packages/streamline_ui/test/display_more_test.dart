@@ -68,10 +68,11 @@ void main() {
           )
           .toSet();
       expect(faces, {28});
-      // The layout grows round the face to the key's reach.
+      // The layout grows round the face to the key's reach, Streamline's
+      // floor for a finger.
       expect(
         tester.getSize(find.byType(StreamlineTag).first).height,
-        greaterThanOrEqualTo(40),
+        StreamlineTheme.tapTargets.touch.height,
       );
     });
   });

@@ -9,14 +9,16 @@ major.
 Run `dart fix --apply` first: it renames `StreamlineSegmented` to `StreamlineSegmentedButton`. The old name stays,
 deprecated, until the family's next major. Then:
 
-- **Controls take a finger's reach.** A control under the floor the family declares (40 by 40 for a finger, 24 by 24 for
-  a pointer, from ui_core's `RawTapTargets`) takes a tap over the whole of it, through ui_core's `RawTapTargetPadding`:
-  the faces are drawn as before, and only the layout round them grows, where a control needs the room. A chip's and a
-  tag's delete key, a menu bar item, a page key, a carousel's lamps and the words line of a tag input take the floor;
-  the lamps keep their spacing and stand a target apart. A layout that counted on a control's old size (a row of fixed
-  height, a stack placed by hand) may need the room now. A typed date or time field's parts stay drawn touching, so a
-  typed time reads as a picked one ("10:00"): a part is as wide as its figures, and a tap off the parts starts typing at
-  the first empty one.
+- **Controls take a finger's reach, at Streamline's own size.** Streamline declares its tap targets round the app
+  (`StreamlineTheme.tapTargets`, which `StreamlineHost` puts there): 36 by 36 for a finger, the height of its small
+  button and its chips, and 24 by 24 for a pointer, unless the app puts its own `RawTapTargetScope` round it
+  (`RawTapTargets.material` for Android's 48, `RawTapTargets.cupertino` for Apple's 44). A control drawn under that
+  takes a tap over the whole of it, through ui_core's `RawTapTargetPadding`: the faces are drawn as before, and only the
+  layout round them grows, where a control needs the room. A chip's and a tag's delete key and a carousel's lamps take
+  the floor; the lamps keep their spacing and stand a target apart, and a control drawn at least that size keeps its
+  size and spacing. A layout that counted on a control's old size (a row of fixed height, a stack placed by hand) may
+  need the room now. A typed date or time field's parts stay drawn touching, so a typed time reads as a picked one
+  ("10:00"): a part is as wide as its figures, and a tap off the parts starts typing at the first empty one.
 
 ### Fixed
 

@@ -108,6 +108,20 @@ StreamlineApp(
 `enamel`, `page` and `ink` can be given too. The words on the accent take the darker or the lighter of `ink` and
 `page`, whichever reads better.
 
+## Tap targets
+
+A finger's tap reaches 36 by 36 at the least, the height of Streamline's small button and its chips, and a pointer's 24
+by 24 (`StreamlineTheme.tapTargets`). A control drawn smaller (a chip's or a tag's delete key, a carousel's lamp) takes
+a tap over that much round its face; the rest keep their drawn size and spacing. For a platform's guideline put
+ui_core's `RawTapTargetScope` round the app, and Streamline keeps it:
+
+```dart
+RawTapTargetScope(
+  targets: RawTapTargets.material, // 48 for a finger; RawTapTargets.cupertino is 44
+  child: StreamlineApp(theme: StreamlineThemeData.day(), home: const Today()),
+)
+```
+
 ## What's inside
 
 | Group | Parts |

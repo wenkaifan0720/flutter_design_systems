@@ -389,6 +389,19 @@ class StreamlineTheme extends InheritedTheme
   /// The theme.
   final StreamlineThemeData data;
 
+  /// Streamline's minimum tap targets: 36 by 36 for a finger, the height of its small button and its chips, and
+  /// 24 by 24 for a pointer. A part drawn smaller (a checkbox's box, a page
+  /// dot, a field's key, a wheel's column) takes a tap over that much round
+  /// its face; a part drawn at least that size keeps its size and spacing.
+  /// [StreamlineHost] (in [StreamlineApp]) declares them round the app unless a `RawTapTargetScope` above it
+  /// declares the app's own, so an app raises them to a platform's
+  /// guideline round its app:
+  ///
+  /// ```dart
+  /// RawTapTargetScope(targets: RawTapTargets.material, child: StreamlineApp(...))
+  /// ```
+  static const RawTapTargets tapTargets = RawTapTargets(touch: Size.square(36));
+
   static final StreamlineThemeData _fallback = StreamlineThemeData();
 
   /// The nearest theme, or Streamline's day theme when there is none.

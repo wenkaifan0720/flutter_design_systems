@@ -52,7 +52,7 @@ class StreamlineHost extends StatelessWidget {
         : theme ?? StreamlineThemeData.day();
     final dial = effects;
     if (dial != null) data = data.copyWith(effects: dial);
-    return StreamlineTheme(
+    final themed = StreamlineTheme(
       data: data,
       child: ColoredBox(
         color: data.colors.page,
@@ -72,6 +72,10 @@ class StreamlineHost extends StatelessWidget {
         ),
       ),
     );
+    // Streamline's floors, unless the app declared its own.
+    return RawTapTargets.maybeOf(context) == null
+        ? RawTapTargetScope(targets: StreamlineTheme.tapTargets, child: themed)
+        : themed;
   }
 
   @override

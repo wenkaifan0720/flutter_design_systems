@@ -218,8 +218,9 @@ class _RangePainter extends CustomPainter {
       old.enabled != enabled;
 }
 
-// The window's room above and below a tag field's tags and line.
-const double _tagRoom = 5;
+// The window's room above and below a tag field's tags and line: a text
+// field's, less what the line takes to stand Streamline's floor high.
+const double _tagRoom = 7;
 
 /// A field that gathers words as tags: each tag a small catalin lozenge
 /// seated in the window, with a cross that removes it; the [options] that
@@ -328,9 +329,10 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
           semanticLabel: label,
           fieldBuilder: (context, field) {
             line = field.focusNode;
-            // The line stands 40 high at the text's own size, the window's
-            // room above and below it its own (5 less each side): a finger
-            // reaches it, and the field is as high as a text field.
+            // The line stands 36 high at the text's own size, Streamline's
+            // floor, the window's room above and below it its own (2 less
+            // each side): a finger reaches it, and the field is as high as a
+            // text field.
             return RawTapTargetPadding(
               alignment: AlignmentDirectional.centerStart,
               child: FieldList(
