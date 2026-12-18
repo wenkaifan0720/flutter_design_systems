@@ -396,6 +396,12 @@ class _PixelTextFieldState extends State<PixelTextField> {
         final end = error
             ? PixelIcon(PixelIcons.error, color: c.danger.face)
             : widget.trailing;
+        final oneLine = widget.maxLines == 1;
+        // The well's room above and below what it holds.
+        Widget inRoom(Widget child) => Padding(
+          padding: EdgeInsets.only(top: room.top * u, bottom: room.bottom * u),
+          child: child,
+        );
         return PixelFocusMark(
           shown: states.contains(WidgetState.focused),
           child: PixelPaint(
@@ -410,47 +416,53 @@ class _PixelTextFieldState extends State<PixelTextField> {
               edge: look.sideColor,
             ),
             child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                room.left * u,
-                room.top * u,
-                room.right * u,
-                room.bottom * u,
+              padding: EdgeInsets.only(
+                left: room.left * u,
+                right: room.right * u,
               ),
               // One line: its glyphs centred beside it; more: on the first.
               child: Row(
-                crossAxisAlignment: widget.maxLines == 1
+                crossAxisAlignment: oneLine
                     ? CrossAxisAlignment.center
                     : CrossAxisAlignment.start,
                 children: [
                   if (widget.leading case final lead?) ...[
-                    IconTheme.merge(
-                      data: IconThemeData(color: glyphInk),
-                      child: lead,
+                    inRoom(
+                      IconTheme.merge(
+                        data: IconThemeData(color: glyphInk),
+                        child: lead,
+                      ),
                     ),
                     const PixelGapX(3),
                   ],
                   if (widget.prefixText case final prefix?) ...[
-                    pixelLabel(
-                      Text(_isolated(prefix)),
-                      style: style,
-                      color: c.textMuted,
+                    inRoom(
+                      pixelLabel(
+                        Text(_isolated(prefix)),
+                        style: style,
+                        color: c.textMuted,
+                      ),
                     ),
                     const PixelGapX(2),
                   ],
-                  Expanded(child: text),
+                  Expanded(child: inRoom(text)),
                   if (widget.suffixText case final suffix?) ...[
                     const PixelGapX(2),
-                    pixelLabel(
-                      Text(_isolated(suffix)),
-                      style: style,
-                      color: c.textMuted,
+                    inRoom(
+                      pixelLabel(
+                        Text(_isolated(suffix)),
+                        style: style,
+                        color: c.textMuted,
+                      ),
                     ),
                   ],
                   if (end != null) ...[
                     const PixelGapX(2),
+                    // On one line a key at the end takes the well's room
+                    // above and below for its target, as tall as the well.
                     IconTheme.merge(
                       data: IconThemeData(color: glyphInk),
-                      child: end,
+                      child: oneLine ? end : inRoom(end),
                     ),
                   ],
                 ],

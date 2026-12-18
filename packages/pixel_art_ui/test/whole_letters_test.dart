@@ -147,7 +147,7 @@ final _controls = <String, Widget Function(_Reader)>{
     ],
     onChanged: (_) {},
   ),
-  'segmented control': (r) => PixelSegmented<int>(
+  'segmented control': (r) => PixelSegmentedButton<int>(
     options: [
       for (final (i, word) in r.trio.indexed)
         PixelToggleOption(value: i, label: word),
@@ -156,7 +156,7 @@ final _controls = <String, Widget Function(_Reader)>{
     onChanged: (_) {},
     expanded: true,
   ),
-  'segmented pair': (r) => PixelSegmented<int>(
+  'segmented pair': (r) => PixelSegmentedButton<int>(
     options: [
       for (final (i, word) in r.pair.indexed)
         PixelToggleOption(value: i, label: word),

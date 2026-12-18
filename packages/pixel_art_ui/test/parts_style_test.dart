@@ -34,7 +34,7 @@ final _cases = <String, _Case>{
     (slot) => PixelThemeData(toggleGroupStyle: slot),
   ),
   'segmented': (
-    (style) => PixelSegmented<int>(
+    (style) => PixelSegmentedButton<int>(
       style: style,
       options: const [
         PixelToggleOption(value: 1, label: 'Studio'),

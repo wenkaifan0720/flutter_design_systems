@@ -1,3 +1,37 @@
+## 5.0.0
+
+Pixel joins the family's numbering: pixel_art_ui goes from 0.1.1 to 5.0.0, the major every look of the family takes, so
+a Pixel app moves with the others from here on, and a change that breaks one waits for the family's next major.
+
+### Moving from 0.1.x
+
+Run `dart fix --apply` first: it renames `PixelSegmented` to `PixelSegmentedButton`. The old name stays, deprecated,
+until the family's next major. Then:
+
+- **Controls take a finger's reach.** A control under the floor the family declares (40 by 40 for a finger, 24 by 24 for
+  a pointer, from ui_core's `RawTapTargets`) takes a tap over the whole of it, through ui_core's `RawTapTargetPadding`:
+  the faces are drawn as before, and only the layout round them grows, where a control needs the room. On a phone a
+  button, an icon button, a link, a chip, a checkbox, a radio and a switch with their labels, a segmented control's and
+  a toggle group's segments, a page key, a rail's or a sidebar's destination, a tree or table row, a sort heading, a
+  menu bar item, a tab, a tag, a date and time segment and a carousel's dots are at least 40 high; on a desk, 24. A
+  segment is at least as wide as the floor, and a radio or checkbox group spaces its rows by what their targets leave. A
+  calendar's day is no narrower than the floor; above it, its square fits its column. A layout that counted on a
+  control's old size (a row of fixed height, a stack placed by hand) may need the room now.
+
+### Fixed
+
+- A carousel's dots said "Slide 4 of 3" for the third slide: each says the slide it shows.
+- Words keep 4.5:1 where they read less: by day the info and success tones are a step deeper (`#2779BC`, `#267F3D`),
+  under their white words (an avatar's initials, a badge) and as words on the page; by night the muted ink is `#B4B8E2`,
+  for muted words on a row under a pointer; and a key under a pointer lightens only as far as its words keep their
+  contrast (a primary key's white words read 3.3:1 there).
+- A time field's label is read once to a screen reader, where it was read twice.
+- A carousel's keys and dots wrap in a width too narrow for them, where they overflowed at large text.
+- A checkbox group's long labels wrap inside the group, where at large text they ran past its edge and out of a tap's
+  reach.
+- A calendar narrower than seven days' squares (a long weekday line, a large text size) draws each day to fit its
+  column, where neighbouring days overlapped and a tap on a day's edge went to the next.
+
 ## 0.1.1
 
 - `PixelLocalizations`: Pixel's own words an app gives in its language: a carousel's play and pause keys and a data

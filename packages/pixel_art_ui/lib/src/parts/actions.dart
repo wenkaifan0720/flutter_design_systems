@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -66,48 +68,56 @@ class _Segment extends StatelessWidget {
     final room =
         look.artPadding(grid, Directionality.of(context)) ??
         (left: pad, top: 3, right: pad, bottom: 3);
-    final least = look.artMinimumSize(grid) ?? (minWidth, 0);
+    // A segment's neighbours stand against it, so its target can't reach
+    // past its face across the bar: a narrow one (a glyph alone) is as wide
+    // as the reach itself, and the bar's height reaches above and below.
+    final reach = RawTapTargets.of(context).sizeOn();
+    final own = look.artMinimumSize(grid) ?? (minWidth, 0);
+    final least = (math.max(own.$1, grid.ceil(reach.width)), own.$2);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final first = index == 0, last = index == count - 1;
     final leftEnd = rtl ? last : first, rightEnd = rtl ? first : last;
-    return PixelFocusMark(
-      shown: states.contains(WidgetState.focused),
-      gap: -3,
-      insets: EdgeInsets.only(
-        top: sink.toDouble(),
-        bottom: (band - sink).toDouble(),
-      ),
-      child: PixelPaint(
-        minSize: least,
-        painter: (canvas) {
-          final join = leftEnd ? 0 : 1;
-          canvas.keyShape(
-            pixelSegmentShape(
-              canvas.width + join,
-              canvas.height - band,
-              look.cornerSteps(
-                PixelCorners.medium,
-                height: canvas.height - band,
+    return RawTapTargetPadding(
+      minSize: Size(0, reach.height),
+      child: PixelFocusMark(
+        shown: states.contains(WidgetState.focused),
+        gap: -3,
+        insets: EdgeInsets.only(
+          top: sink.toDouble(),
+          bottom: (band - sink).toDouble(),
+        ),
+        child: PixelPaint(
+          minSize: least,
+          painter: (canvas) {
+            final join = leftEnd ? 0 : 1;
+            canvas.keyShape(
+              pixelSegmentShape(
+                canvas.width + join,
+                canvas.height - band,
+                look.cornerSteps(
+                  PixelCorners.medium,
+                  height: canvas.height - band,
+                ),
+                left: leftEnd,
+                right: rightEnd,
               ),
-              left: leftEnd,
-              right: rightEnd,
+              r,
+              colors: c,
+              effects: effects,
+              state: state,
+              front: band,
+              x: -join,
+            );
+          },
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              room.left * u,
+              (room.top + sink) * u,
+              room.right * u,
+              (room.bottom + band - sink) * u,
             ),
-            r,
-            colors: c,
-            effects: effects,
-            state: state,
-            front: band,
-            x: -join,
-          );
-        },
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            room.left * u,
-            (room.top + sink) * u,
-            room.right * u,
-            (room.bottom + band - sink) * u,
+            child: Center(widthFactor: 1, child: child(context, ink, look)),
           ),
-          child: Center(widthFactor: 1, child: child(context, ink, look)),
         ),
       ),
     );
@@ -276,7 +286,7 @@ class PixelButtonGroup extends StatelessWidget {
   }
 }
 
-/// One choice of a [PixelToggleGroup] or a [PixelSegmented].
+/// One choice of a [PixelToggleGroup] or a [PixelSegmentedButton].
 ///
 /// {@category Buttons}
 @immutable
@@ -413,12 +423,22 @@ class PixelToggleGroup<T> extends StatelessWidget {
   }
 }
 
+/// [PixelSegmentedButton] under the name it had before 5.0.0.
+///
+/// `dart fix --apply` renames it.
+///
+/// {@category Buttons}
+@Deprecated(
+  'Use PixelSegmentedButton. This was deprecated in pixel_art_ui 5.0.0.',
+)
+typedef PixelSegmented<T> = PixelSegmentedButton<T>;
+
 /// One choice of a few, set in a well: the chosen one is a raised key in
 /// the fill colour, the others words on the well's floor (day, week,
 /// month). All four arrows move the choice, as a radio group's do.
 ///
 /// ```dart
-/// PixelSegmented<String>(
+/// PixelSegmentedButton<String>(
 ///   options: const [PixelToggleOption(value: 'day', label: 'Day'), PixelToggleOption(value: 'week', label: 'Week')],
 ///   value: span,
 ///   onChanged: (v) => setState(() => span = v),
@@ -426,9 +446,9 @@ class PixelToggleGroup<T> extends StatelessWidget {
 /// ```
 ///
 /// {@category Buttons}
-class PixelSegmented<T> extends StatelessWidget {
+class PixelSegmentedButton<T> extends StatelessWidget {
   /// A well of [options] with [value] chosen.
-  const PixelSegmented({
+  const PixelSegmentedButton({
     super.key,
     required this.options,
     required this.value,
@@ -510,61 +530,66 @@ class PixelSegmented<T> extends StatelessWidget {
         final ink = off
             ? c.textFaint
             : look.words(on ? ramp.onFace : (hovered ? c.text : c.textMuted));
-        return PixelFocusMark(
-          shown: states.contains(WidgetState.focused),
-          gap: on ? -3 : -2,
-          insets: on
-              ? EdgeInsets.only(
-                  top: sink.toDouble(),
-                  bottom: (band - sink).toDouble(),
-                )
-              : EdgeInsets.zero,
-          child: PixelPaint(
-            minSize: (20, 0),
-            painter: (canvas) {
-              if (on) {
-                canvas.key(
-                  ramp,
-                  colors: c,
-                  effects: effects,
-                  front: band,
-                  corner: PixelCorners.small,
-                  state: off
-                      ? PixelKeyState.disabled
-                      : (pressed
-                            ? PixelKeyState.pressed
-                            : (hovered
-                                  ? PixelKeyState.hover
-                                  : PixelKeyState.rest)),
-                );
-              } else if (!off && (hovered || pressed)) {
-                canvas.ditherShape(
-                  PixelShape.box(
-                    canvas.width,
-                    canvas.height,
-                    PixelCorners.small,
+        // The well's row stands at least as high as a finger's or a
+        // pointer's reach.
+        return RawTapTargetPadding(
+          minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
+          child: PixelFocusMark(
+            shown: states.contains(WidgetState.focused),
+            gap: on ? -3 : -2,
+            insets: on
+                ? EdgeInsets.only(
+                    top: sink.toDouble(),
+                    bottom: (band - sink).toDouble(),
+                  )
+                : EdgeInsets.zero,
+            child: PixelPaint(
+              minSize: (20, 0),
+              painter: (canvas) {
+                if (on) {
+                  canvas.key(
+                    ramp,
+                    colors: c,
+                    effects: effects,
+                    front: band,
+                    corner: PixelCorners.small,
+                    state: off
+                        ? PixelKeyState.disabled
+                        : (pressed
+                              ? PixelKeyState.pressed
+                              : (hovered
+                                    ? PixelKeyState.hover
+                                    : PixelKeyState.rest)),
+                  );
+                } else if (!off && (hovered || pressed)) {
+                  canvas.ditherShape(
+                    PixelShape.box(
+                      canvas.width,
+                      canvas.height,
+                      PixelCorners.small,
+                    ),
+                    c.key.shade,
+                    pressed ? 8 : 4,
+                  );
+                }
+              },
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  5 * u,
+                  (2 + sink) * u,
+                  5 * u,
+                  (2 + band - sink) * u,
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  child: _segmentWords(
+                    context,
+                    ink,
+                    look,
+                    label: option.label,
+                    icon: option.icon,
+                    wraps: true,
                   ),
-                  c.key.shade,
-                  pressed ? 8 : 4,
-                );
-              }
-            },
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                5 * u,
-                (2 + sink) * u,
-                5 * u,
-                (2 + band - sink) * u,
-              ),
-              child: Center(
-                widthFactor: 1,
-                child: _segmentWords(
-                  context,
-                  ink,
-                  look,
-                  label: option.label,
-                  icon: option.icon,
-                  wraps: true,
                 ),
               ),
             ),
@@ -797,36 +822,40 @@ class PixelLink extends StatelessWidget {
         final look = PixelStyleOf(layers, states);
         final ink = off ? c.textFaint : look.words(c.linkText);
         final rule = off ? ink : look.outline(ink);
-        return PixelFocusMark(
-          shown: states.contains(WidgetState.focused),
-          child: PixelPaint(
-            painter: (canvas) {
-              if (pressed) {
-                canvas.dither(
-                  0,
-                  0,
-                  canvas.width,
-                  canvas.height - 1,
-                  c.key.shade,
-                  8,
-                );
-              }
-            },
-            foregroundPainter: (canvas) {
-              if (off) return;
-              final y = canvas.height - 1;
-              if (hovered || pressed) {
-                canvas.rect(0, y, canvas.width, 1, rule);
-              } else {
-                canvas.dots(0, y, canvas.width, rule);
-              }
-            },
-            child: Padding(
-              padding: EdgeInsets.only(bottom: u),
-              child: pixelLabel(
-                label,
-                style: look.text(theme.textTheme.body),
-                color: ink,
+        // A line of words is shorter than a finger's reach: the link takes
+        // a tap over the whole target, its words where they were.
+        return RawTapTargetPadding(
+          child: PixelFocusMark(
+            shown: states.contains(WidgetState.focused),
+            child: PixelPaint(
+              painter: (canvas) {
+                if (pressed) {
+                  canvas.dither(
+                    0,
+                    0,
+                    canvas.width,
+                    canvas.height - 1,
+                    c.key.shade,
+                    8,
+                  );
+                }
+              },
+              foregroundPainter: (canvas) {
+                if (off) return;
+                final y = canvas.height - 1;
+                if (hovered || pressed) {
+                  canvas.rect(0, y, canvas.width, 1, rule);
+                } else {
+                  canvas.dots(0, y, canvas.width, rule);
+                }
+              },
+              child: Padding(
+                padding: EdgeInsets.only(bottom: u),
+                child: pixelLabel(
+                  label,
+                  style: look.text(theme.textTheme.body),
+                  color: ink,
+                ),
               ),
             ),
           ),

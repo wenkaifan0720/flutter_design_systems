@@ -228,7 +228,7 @@ void main() {
 
   group('segmented', () {
     Widget segmented(ValueChanged<String> onChanged, String value) =>
-        PixelSegmented<String>(
+        PixelSegmentedButton<String>(
           options: const [
             PixelToggleOption(value: 'day', label: 'Day'),
             PixelToggleOption(value: 'week', label: 'Week'),
@@ -290,7 +290,11 @@ void main() {
           await tester.pumpWidget(
             host(textScale: scale, segmented((_) {}, 'week')),
           );
-          expectWholeArt(tester, find.byType(PixelSegmented<String>), dpr);
+          expectWholeArt(
+            tester,
+            find.byType(PixelSegmentedButton<String>),
+            dpr,
+          );
           expect(tester.takeException(), isNull);
         }
       }

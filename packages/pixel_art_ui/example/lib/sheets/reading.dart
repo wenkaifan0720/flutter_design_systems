@@ -65,6 +65,9 @@ class ReadingSheet extends StatelessWidget {
       );
     }
 
+    // The chosen row is lit in the fill colour, as a table's chosen row.
+    TextStyle ink(int row) =>
+        row == 2 ? body.copyWith(color: c.fill.onFace) : body;
     const flex = [50, 30, 20, 20, 14, 20];
     Widget row(List<Widget> cells, {Color? fill}) => PixelPaint(
       painter: fill == null
@@ -106,52 +109,57 @@ class ReadingSheet extends StatelessWidget {
           ),
         ),
         const PixelGapY(10),
-        SizedBox(
-          width: grid.art(520),
-          child: PixelCard(
-            padding: 2,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                row([
-                  Row(
-                    children: [
-                      PixelText('Task', style: cap),
-                      const PixelGapX(2),
-                      PixelIcon(PixelIcons.sortDescending, color: c.text),
-                    ],
-                  ),
-                  PixelText('Project', style: cap),
-                  PixelText('Owner', style: cap),
-                  PixelText('Due', style: cap),
-                  PixelText('Hours', style: cap, textAlign: TextAlign.end),
-                  PixelText('Status', style: cap),
-                ]),
-                PixelPaint(
-                  minSize: (0, 1),
-                  painter: (canvas) =>
-                      canvas.rect(0, 0, canvas.width, 1, c.edge),
-                ),
-                for (final (i, r) in _rows.indexed) ...[
-                  if (i > 0) const PixelDivider(),
+        // Wider than a phone, and wider with the reader's text: the table
+        // keeps its columns and scrolls sideways.
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(
+            width: MediaQuery.textScalerOf(context).scale(grid.art(520)),
+            child: PixelCard(
+              padding: 2,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                   row([
-                    PixelText(r.$1, style: body, maxLines: 1),
-                    PixelText(r.$2, style: body, maxLines: 1),
-                    PixelText(r.$3, style: body, maxLines: 1),
-                    PixelText(r.$4, style: body, maxLines: 1),
-                    PixelText(
-                      r.$5,
-                      style: body,
-                      maxLines: 1,
-                      textAlign: TextAlign.end,
+                    Row(
+                      children: [
+                        PixelText('Task', style: cap),
+                        const PixelGapX(2),
+                        PixelIcon(PixelIcons.sortDescending, color: c.text),
+                      ],
                     ),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: tag(r.$6),
-                    ),
-                  ], fill: i == 2 ? c.selection : null),
+                    PixelText('Project', style: cap),
+                    PixelText('Owner', style: cap),
+                    PixelText('Due', style: cap),
+                    PixelText('Hours', style: cap, textAlign: TextAlign.end),
+                    PixelText('Status', style: cap),
+                  ]),
+                  PixelPaint(
+                    minSize: (0, 1),
+                    painter: (canvas) =>
+                        canvas.rect(0, 0, canvas.width, 1, c.edge),
+                  ),
+                  for (final (i, r) in _rows.indexed) ...[
+                    if (i > 0) const PixelDivider(),
+                    row([
+                      PixelText(r.$1, style: ink(i), maxLines: 1),
+                      PixelText(r.$2, style: ink(i), maxLines: 1),
+                      PixelText(r.$3, style: ink(i), maxLines: 1),
+                      PixelText(r.$4, style: ink(i), maxLines: 1),
+                      PixelText(
+                        r.$5,
+                        style: ink(i),
+                        maxLines: 1,
+                        textAlign: TextAlign.end,
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: tag(r.$6),
+                      ),
+                    ], fill: i == 2 ? c.fill.face : null),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

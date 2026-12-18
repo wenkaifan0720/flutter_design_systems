@@ -4,7 +4,8 @@
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
-import 'package:ui_core/ui_core.dart' show RawButton, rawShortcutLabel;
+import 'package:ui_core/ui_core.dart'
+    show RawButton, RawTapTargetPadding, RawTapTargets, rawShortcutLabel;
 
 import 'words.dart';
 
@@ -599,48 +600,53 @@ class _NavItem extends StatelessWidget {
       onPressed: onTap,
       selected: selected,
       semanticLabel: label,
-      builder: (context, states, _) => PixelFocusMark(
-        shown: states.contains(WidgetState.focused),
-        child: PixelPaint(
-          painter: (canvas) {
-            if (!selected) return;
-            final s = PixelShape.box(
-              canvas.width - 2,
-              canvas.height,
-              PixelCorners.medium,
-            );
-            canvas.shape(s, c.isDark ? c.key.face : c.surface.light, dx: 1);
-            if (theme.effects.bevels) {
-              final (light, shade) = s.erode().bevel(rtl: canvas.rtl);
-              canvas
-                ..runs(
-                  light,
-                  c.isDark ? c.key.light : const Color(0xFFFFFFFF),
-                  dx: 1,
-                )
-                ..runs(shade, c.isDark ? c.key.shade : c.well.band, dx: 1);
-            }
-            canvas.runs(s.outline(), c.well.edge, dx: 1);
-          },
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              vertical: PixelGrid.of(context).art(2),
-            ),
-            child: ExcludeSemantics(
-              child: Column(
-                children: [
-                  PixelIcon(icon, color: selected ? c.linkText : c.textMuted),
-                  if (showLabel) ...[
-                    const PixelGapY(1),
-                    PixelText(
-                      label,
-                      style: theme.textTheme.caption.copyWith(
-                        color: selected ? c.text : c.textMuted,
+      // An icon alone (its label hidden at a large text size) still stands
+      // as high as a finger's reach.
+      builder: (context, states, _) => RawTapTargetPadding(
+        minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
+        child: PixelFocusMark(
+          shown: states.contains(WidgetState.focused),
+          child: PixelPaint(
+            painter: (canvas) {
+              if (!selected) return;
+              final s = PixelShape.box(
+                canvas.width - 2,
+                canvas.height,
+                PixelCorners.medium,
+              );
+              canvas.shape(s, c.isDark ? c.key.face : c.surface.light, dx: 1);
+              if (theme.effects.bevels) {
+                final (light, shade) = s.erode().bevel(rtl: canvas.rtl);
+                canvas
+                  ..runs(
+                    light,
+                    c.isDark ? c.key.light : const Color(0xFFFFFFFF),
+                    dx: 1,
+                  )
+                  ..runs(shade, c.isDark ? c.key.shade : c.well.band, dx: 1);
+              }
+              canvas.runs(s.outline(), c.well.edge, dx: 1);
+            },
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                vertical: PixelGrid.of(context).art(2),
+              ),
+              child: ExcludeSemantics(
+                child: Column(
+                  children: [
+                    PixelIcon(icon, color: selected ? c.linkText : c.textMuted),
+                    if (showLabel) ...[
+                      const PixelGapY(1),
+                      PixelText(
+                        label,
+                        style: theme.textTheme.caption.copyWith(
+                          color: selected ? c.text : c.textMuted,
+                        ),
+                        maxLines: 1,
                       ),
-                      maxLines: 1,
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

@@ -415,8 +415,10 @@ class PixelCarousel extends StatelessWidget {
           ),
           if (showControls) ...[
             const PixelGapY(3),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            // The keys and dots wrap where a narrow width can't hold them.
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 PixelIconButton(
                   icon: const PixelIcon(PixelIcons.chevronStart),
@@ -427,10 +429,7 @@ class PixelCarousel extends StatelessWidget {
                 for (var i = 0; i < controls.count; i++)
                   RawButton(
                     onPressed: () => controls.goToPage(i),
-                    semanticLabel: words.carouselSlideLabel(
-                      i + 1,
-                      controls.count,
-                    ),
+                    semanticLabel: words.carouselSlideLabel(i, controls.count),
                     selected: i == controls.page,
                     mouseCursor: const WidgetStateMouseCursor.resolveWith(
                       pixelClickCursor,
@@ -438,28 +437,34 @@ class PixelCarousel extends StatelessWidget {
                     builder: (context, states, _) {
                       final on = i == controls.page;
                       final lit = states.contains(WidgetState.hovered);
-                      return PixelFocusMark(
-                        shown: states.contains(WidgetState.focused),
-                        gap: -1,
-                        child: PixelPaint(
-                          size: (10, 12),
-                          painter: (canvas) {
-                            final s = PixelShape.box(6, 6, PixelCorners.small);
-                            canvas.shape(
-                              s,
-                              on
-                                  ? look.words(c.fill.face)
-                                  : (lit ? c.well.light : c.well.face),
-                              dx: 2,
-                              dy: 3,
-                            );
-                            canvas.runs(
-                              s.outline(),
-                              on ? c.fill.edge : c.well.edge,
-                              dx: 2,
-                              dy: 3,
-                            );
-                          },
+                      return RawTapTargetPadding(
+                        child: PixelFocusMark(
+                          shown: states.contains(WidgetState.focused),
+                          gap: -1,
+                          child: PixelPaint(
+                            size: (10, 12),
+                            painter: (canvas) {
+                              final s = PixelShape.box(
+                                6,
+                                6,
+                                PixelCorners.small,
+                              );
+                              canvas.shape(
+                                s,
+                                on
+                                    ? look.words(c.fill.face)
+                                    : (lit ? c.well.light : c.well.face),
+                                dx: 2,
+                                dy: 3,
+                              );
+                              canvas.runs(
+                                s.outline(),
+                                on ? c.fill.edge : c.well.edge,
+                                dx: 2,
+                                dy: 3,
+                              );
+                            },
+                          ),
                         ),
                       );
                     },

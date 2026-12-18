@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../grid/canvas.dart';
@@ -73,7 +75,7 @@ extension PixelMaterials on PixelCanvas {
       runs(s.outline(), line, dx: x, dy: y + band);
     }
     final face = switch (state) {
-      PixelKeyState.hover => Color.lerp(ramp.face, ramp.light, 0.5)!,
+      PixelKeyState.hover => _hoverFace(ramp),
       PixelKeyState.pressed || PixelKeyState.latched => ramp.shade,
       _ => ramp.face,
     };
@@ -88,6 +90,23 @@ extension PixelMaterials on PixelCanvas {
       }
     }
     runs(s.outline(), line, dx: x, dy: y + sink);
+  }
+
+  /// A key's face under a pointer: halfway to its light, or as near as keeps
+  /// the words on it as readable as at rest (4.5:1, or the rest's own when
+  /// that is less).
+  static Color _hoverFace(PixelRamp ramp) {
+    double contrast(Color a, Color b) {
+      final (x, y) = (a.computeLuminance(), b.computeLuminance());
+      return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
+    }
+
+    final floor = math.min(4.5, contrast(ramp.onFace, ramp.face));
+    for (var t = 0.5; t > 0; t -= 0.1) {
+      final face = Color.lerp(ramp.face, ramp.light, t)!;
+      if (contrast(ramp.onFace, face) >= floor) return face;
+    }
+    return ramp.face;
   }
 
   /// A sunken well (a field, a track, an empty box): the shade on its top

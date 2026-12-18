@@ -180,7 +180,7 @@ void main() {
     testWidgets('segments $name show every word of a choice', (tester) async {
       await _everywhere(
         tester,
-        (long) => PixelSegmented<int>(
+        (long) => PixelSegmentedButton<int>(
           options: [
             PixelToggleOption(value: 0, label: long ? 'Einzelheiten' : 'Tag'),
             PixelToggleOption(
@@ -204,7 +204,7 @@ void main() {
     const names = ['Niedrig', 'Normal', 'Hoch'];
     await _everywhere(
       tester,
-      (long) => PixelSegmented<int>(
+      (long) => PixelSegmentedButton<int>(
         options: [
           for (final (i, name) in names.indexed)
             PixelToggleOption(value: i, label: long ? name : '$i'),

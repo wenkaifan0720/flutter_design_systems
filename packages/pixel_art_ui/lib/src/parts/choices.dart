@@ -339,14 +339,16 @@ class PixelSwitch extends StatelessWidget {
       semanticLabel: semanticLabel,
       statesController: statesController,
       mouseCursor: pixelPressCursor(layers),
-      builder: (context, states, _) => PixelFocusMark(
-        shown: states.contains(WidgetState.focused),
-        child: PixelFrames(
-          value: value,
-          frames: 4,
-          motion: theme.motion,
-          builder: (context, frame) =>
-              PixelSwitchFace(frame: frame, states: states, style: style),
+      builder: (context, states, _) => RawTapTargetPadding(
+        child: PixelFocusMark(
+          shown: states.contains(WidgetState.focused),
+          child: PixelFrames(
+            value: value,
+            frames: 4,
+            motion: theme.motion,
+            builder: (context, frame) =>
+                PixelSwitchFace(frame: frame, states: states, style: style),
+          ),
         ),
       ),
     );
@@ -530,64 +532,66 @@ class PixelChip extends StatelessWidget {
             look.artPadding(grid, Directionality.of(context)) ??
             pixelInsetsFor(Directionality.of(context), 4, 2, 5, 2);
         final glyph = icon;
-        return PixelFocusMark(
-          shown: states.contains(WidgetState.focused),
-          child: PixelPaint(
-            painter: (canvas) {
-              final s = PixelShape.box(
-                canvas.width,
-                canvas.height,
-                look.cornerSteps(PixelCorners.small, height: canvas.height),
-              );
-              if (disabled) {
-                canvas
-                  ..shape(s, c.well.face)
-                  ..ditherShape(s, c.background, 8)
-                  ..runs(s.outline(), c.textFaint);
-                return;
-              }
-              canvas.shape(
-                s,
-                pressed
-                    ? r.shade
-                    : hovered
-                    ? Color.lerp(r.face, r.light, 0.5)!
-                    : r.face,
-              );
-              _bevel(canvas, s, r, theme.effects, sunk: pressed);
-              canvas.runs(s.outline(), r.edge);
-            },
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                room.left * u,
-                room.top * u,
-                room.right * u,
-                room.bottom * u,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (selected) ...[
-                    PixelPaint(
-                      size: (7, 6),
-                      painter: (canvas) => canvas.bitmap(_check, 0, 0, ink),
+        return RawTapTargetPadding(
+          child: PixelFocusMark(
+            shown: states.contains(WidgetState.focused),
+            child: PixelPaint(
+              painter: (canvas) {
+                final s = PixelShape.box(
+                  canvas.width,
+                  canvas.height,
+                  look.cornerSteps(PixelCorners.small, height: canvas.height),
+                );
+                if (disabled) {
+                  canvas
+                    ..shape(s, c.well.face)
+                    ..ditherShape(s, c.background, 8)
+                    ..runs(s.outline(), c.textFaint);
+                  return;
+                }
+                canvas.shape(
+                  s,
+                  pressed
+                      ? r.shade
+                      : hovered
+                      ? Color.lerp(r.face, r.light, 0.5)!
+                      : r.face,
+                );
+                _bevel(canvas, s, r, theme.effects, sunk: pressed);
+                canvas.runs(s.outline(), r.edge);
+              },
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  room.left * u,
+                  room.top * u,
+                  room.right * u,
+                  room.bottom * u,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (selected) ...[
+                      PixelPaint(
+                        size: (7, 6),
+                        painter: (canvas) => canvas.bitmap(_check, 0, 0, ink),
+                      ),
+                      const PixelGapX(2),
+                    ] else if (glyph != null) ...[
+                      IconTheme.merge(
+                        data: IconThemeData(color: glyphInk),
+                        child: glyph,
+                      ),
+                      const PixelGapX(2),
+                    ],
+                    Flexible(
+                      child: pixelLabel(
+                        label,
+                        style: look.text(theme.textTheme.label),
+                        color: ink,
+                      ),
                     ),
-                    const PixelGapX(2),
-                  ] else if (glyph != null) ...[
-                    IconTheme.merge(
-                      data: IconThemeData(color: glyphInk),
-                      child: glyph,
-                    ),
-                    const PixelGapX(2),
                   ],
-                  Flexible(
-                    child: pixelLabel(
-                      label,
-                      style: look.text(theme.textTheme.label),
-                      color: ink,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -655,26 +659,37 @@ Widget _labelled(
   Widget box,
 ) {
   final shown = states.contains(WidgetState.focused);
-  if (label == null) return PixelFocusMark(shown: shown, child: box);
+  // A bare box takes a tap over the reach round it; a row with words over
+  // the row, at least that tall.
+  if (label == null) {
+    return RawTapTargetPadding(
+      child: PixelFocusMark(shown: shown, child: box),
+    );
+  }
   final theme = PixelTheme.of(context);
   final c = theme.colors;
-  return PixelFocusMark(
-    shown: shown,
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        pixelFirstLine(context, theme.textTheme.body, box),
-        const PixelGapX(4),
-        Flexible(
-          child: pixelLabel(
-            label,
-            style: theme.textTheme.body,
-            color: states.contains(WidgetState.disabled) ? c.textFaint : c.text,
-            maxLines: null,
+  return RawTapTargetPadding(
+    alignment: AlignmentDirectional.centerStart,
+    child: PixelFocusMark(
+      shown: shown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          pixelFirstLine(context, theme.textTheme.body, box),
+          const PixelGapX(4),
+          Flexible(
+            child: pixelLabel(
+              label,
+              style: theme.textTheme.body,
+              color: states.contains(WidgetState.disabled)
+                  ? c.textFaint
+                  : c.text,
+              maxLines: null,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 }
@@ -730,15 +745,21 @@ class PixelCheckboxGroup extends StatelessWidget {
     required: required,
     enabled: enabled,
     mergeSemantics: false,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final (i, child) in children.indexed) ...[
-          if (i > 0) const PixelGapY(4),
-          child,
+    // 4 art pixels between the rows' words; their targets reach into it.
+    // A column hands its rows no width of its own: each takes the group's,
+    // so long words wrap in it.
+    child: LayoutBuilder(
+      builder: (context, box) => RawChipGroup(
+        direction: Axis.vertical,
+        spacing: PixelGrid.of(context).art(4),
+        children: [
+          for (final child in children)
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: box.maxWidth),
+              child: child,
+            ),
         ],
-      ],
+      ),
     ),
   );
 
@@ -848,14 +869,19 @@ class PixelRadioGroup<T> extends StatelessWidget {
           ),
         ),
     ];
+    // The spacing stands between the rows' words; their targets reach into
+    // it.
     final laidOut = direction == Axis.vertical
-        ? Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+        ? RawChipGroup(
+            direction: Axis.vertical,
             spacing: grid.art(4),
             children: rows,
           )
-        : Wrap(spacing: grid.art(8), runSpacing: grid.art(4), children: rows);
+        : RawChipGroup(
+            spacing: grid.art(8),
+            runSpacing: grid.art(4),
+            children: rows,
+          );
     final group = RadioGroup<T>(
       groupValue: groupValue,
       onChanged: (choice) {

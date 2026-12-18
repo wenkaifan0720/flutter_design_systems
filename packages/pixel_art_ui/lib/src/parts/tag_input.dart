@@ -248,57 +248,59 @@ class _InputTag extends StatelessWidget {
         PixelStyleOf(layers, const {}).slot(PixelStyleSlots.ramp) ?? c.fill;
     final delete = onDeleted;
     final ink = delete == null ? c.textFaint : ramp.onFace;
-    return PixelFocusMark(
-      shown: focused,
-      child: PixelPaint(
-        minSize: (0, 14),
-        painter: (canvas) {
-          final s = PixelShape.box(
-            canvas.width,
-            canvas.height,
-            PixelCorners.small,
-          );
-          if (delete == null) {
+    return RawTapTargetPadding(
+      child: PixelFocusMark(
+        shown: focused,
+        child: PixelPaint(
+          minSize: (0, 14),
+          painter: (canvas) {
+            final s = PixelShape.box(
+              canvas.width,
+              canvas.height,
+              PixelCorners.small,
+            );
+            if (delete == null) {
+              canvas
+                ..shape(s, c.well.face)
+                ..runs(s.outline(), c.textFaint);
+              return;
+            }
             canvas
-              ..shape(s, c.well.face)
-              ..runs(s.outline(), c.textFaint);
-            return;
-          }
-          canvas
-            ..shape(s, ramp.face)
-            ..runs(s.outline(), ramp.edge);
-        },
-        child: Padding(
-          // Over and under the words, so no letter's tail meets the edge.
-          padding: EdgeInsetsDirectional.fromSTEB(
-            grid.art(3),
-            grid.art(2),
-            grid.art(delete == null ? 3 : 1),
-            grid.art(2),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: pixelLabel(
-                  Text(label),
-                  style: theme.textTheme.label,
-                  color: ink,
-                ),
-              ),
-              if (delete != null) ...[
-                const PixelGapX(1),
-                ExcludeSemantics(
-                  child: MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: GestureDetector(
-                      onTap: delete,
-                      child: PixelIcon(PixelIcons.close, color: ink),
-                    ),
+              ..shape(s, ramp.face)
+              ..runs(s.outline(), ramp.edge);
+          },
+          child: Padding(
+            // Over and under the words, so no letter's tail meets the edge.
+            padding: EdgeInsetsDirectional.fromSTEB(
+              grid.art(3),
+              grid.art(2),
+              grid.art(delete == null ? 3 : 1),
+              grid.art(2),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: pixelLabel(
+                    Text(label),
+                    style: theme.textTheme.label,
+                    color: ink,
                   ),
                 ),
+                if (delete != null) ...[
+                  const PixelGapX(1),
+                  ExcludeSemantics(
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        onTap: delete,
+                        child: PixelIcon(PixelIcons.close, color: ink),
+                      ),
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

@@ -128,14 +128,18 @@ class PixelButton extends StatelessWidget {
       semanticLabel: semanticLabel,
       statesController: statesController,
       mouseCursor: pixelPressCursor(layers),
-      builder: (context, states, _) => _ButtonFace(
-        kind: _kind,
-        states: states,
-        theme: theme,
-        look: PixelStyleOf(layers, states),
-        destructive: isDestructiveAction,
-        icon: icon,
-        child: child,
+      // The face where it is drawn, the target round it at least the reach
+      // a finger or a pointer needs.
+      builder: (context, states, _) => RawTapTargetPadding(
+        child: _ButtonFace(
+          kind: _kind,
+          states: states,
+          theme: theme,
+          look: PixelStyleOf(layers, states),
+          destructive: isDestructiveAction,
+          icon: icon,
+          child: child,
+        ),
       ),
     );
   }
@@ -359,36 +363,38 @@ class PixelIconButton extends StatelessWidget {
           18,
           pixelLineArt(context, look.text(theme.textTheme.label)) + 6,
         );
-        return PixelFocusMark(
-          shown: states.contains(WidgetState.focused),
-          child: PixelPaint(
-            size: (face, face + band),
-            painter: (canvas) {
-              // A flat key shows its plate only under a pointer, a press or
-              // a latch: off, it is its glyph alone, faded.
-              if (flat &&
-                  (state == PixelKeyState.rest ||
-                      state == PixelKeyState.disabled)) {
-                return;
-              }
-              canvas.key(
-                ramp,
-                colors: c,
-                effects: theme.effects,
-                corner: look.cornerSteps(PixelCorners.small, height: face),
-                state: state,
-                front: band,
-              );
-            },
-            child: Padding(
-              padding: EdgeInsets.only(
-                top: PixelGrid.of(context).art((face - 12) ~/ 2 + sink),
-              ),
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: IconTheme.merge(
-                  data: IconThemeData(color: ink),
-                  child: icon,
+        return RawTapTargetPadding(
+          child: PixelFocusMark(
+            shown: states.contains(WidgetState.focused),
+            child: PixelPaint(
+              size: (face, face + band),
+              painter: (canvas) {
+                // A flat key shows its plate only under a pointer, a press or
+                // a latch: off, it is its glyph alone, faded.
+                if (flat &&
+                    (state == PixelKeyState.rest ||
+                        state == PixelKeyState.disabled)) {
+                  return;
+                }
+                canvas.key(
+                  ramp,
+                  colors: c,
+                  effects: theme.effects,
+                  corner: look.cornerSteps(PixelCorners.small, height: face),
+                  state: state,
+                  front: band,
+                );
+              },
+              child: Padding(
+                padding: EdgeInsets.only(
+                  top: PixelGrid.of(context).art((face - 12) ~/ 2 + sink),
+                ),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: IconTheme.merge(
+                    data: IconThemeData(color: ink),
+                    child: icon,
+                  ),
                 ),
               ),
             ),

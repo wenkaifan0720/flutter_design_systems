@@ -549,8 +549,13 @@ class PixelNavigationRail extends StatelessWidget {
           onDestinationSelected,
           layers,
           (context, d, states, current) => extended
-              ? _rowPlace(context, d, states, current, layers)
-              : _stackedPlace(context, d, states, current, layers),
+              ? RawTapTargetPadding(
+                  minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
+                  child: _rowPlace(context, d, states, current, layers),
+                )
+              : RawTapTargetPadding(
+                  child: _stackedPlace(context, d, states, current, layers),
+                ),
         );
     final media = MediaQuery.paddingOf(context);
     final Widget rail = PixelPaint(
@@ -747,19 +752,12 @@ class PixelScaffold extends StatelessWidget {
         RawNavigationMode.bar => RawTapTargetPadding(
           child: _stackedPlace(context, d, details.states, current, layers),
         ),
-        RawNavigationMode.rail || RawNavigationMode.top => _stackedPlace(
-          context,
-          d,
-          details.states,
-          current,
-          layers,
+        RawNavigationMode.rail || RawNavigationMode.top => RawTapTargetPadding(
+          child: _stackedPlace(context, d, details.states, current, layers),
         ),
-        RawNavigationMode.sidebar => _rowPlace(
-          context,
-          d,
-          details.states,
-          current,
-          layers,
+        RawNavigationMode.sidebar => RawTapTargetPadding(
+          minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
+          child: _rowPlace(context, d, details.states, current, layers),
         ),
       },
     );
@@ -1012,30 +1010,32 @@ class _PageKey extends StatelessWidget {
         : PixelKeyState.rest;
     final sink = off ? band : pixelSink(state, band);
     final ink = off ? c.textFaint : look.words(ramp.onFace);
-    return PixelFocusMark(
-      shown: states.contains(WidgetState.focused),
-      child: PixelPaint(
-        minSize: (13, math.max(8, line) + 4 + band),
-        painter: (canvas) => canvas.keyShape(
-          PixelShape.box(
-            canvas.width,
-            canvas.height - band,
-            PixelCorners.small,
+    return RawTapTargetPadding(
+      child: PixelFocusMark(
+        shown: states.contains(WidgetState.focused),
+        child: PixelPaint(
+          minSize: (13, math.max(8, line) + 4 + band),
+          painter: (canvas) => canvas.keyShape(
+            PixelShape.box(
+              canvas.width,
+              canvas.height - band,
+              PixelCorners.small,
+            ),
+            ramp,
+            colors: c,
+            effects: theme.effects,
+            state: state,
+            front: band,
           ),
-          ramp,
-          colors: c,
-          effects: theme.effects,
-          state: state,
-          front: band,
-        ),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            grid.art(3),
-            grid.art(2 + sink),
-            grid.art(3),
-            grid.art(2 + band - sink),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              grid.art(3),
+              grid.art(2 + sink),
+              grid.art(3),
+              grid.art(2 + band - sink),
+            ),
+            child: Center(widthFactor: 1, heightFactor: 1, child: child(ink)),
           ),
-          child: Center(widthFactor: 1, heightFactor: 1, child: child(ink)),
         ),
       ),
     );
@@ -1596,38 +1596,40 @@ class PixelMenuBar extends StatelessWidget {
             states.contains(WidgetState.pressed);
         final plate = look.ramp(c.fill);
         final off = states.contains(WidgetState.disabled);
-        return PixelFocusMark(
-          shown: states.contains(WidgetState.focused) && !open,
-          child: PixelPaint(
-            minSize: (0, 13),
-            painter: (canvas) {
-              if (open) {
-                canvas.rect(0, 0, canvas.width, canvas.height, plate.face);
-              } else if (states.contains(WidgetState.hovered) && !off) {
-                canvas.dither(
-                  0,
-                  0,
-                  canvas.width,
-                  canvas.height,
-                  c.well.band,
-                  8,
-                );
-              }
-            },
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: grid.art(5),
-                vertical: grid.art(2),
-              ),
-              child: pixelLabel(
-                Text(entry.label),
-                style: look.text(theme.textTheme.label),
-                color: off
-                    ? c.textFaint
-                    : open
-                    ? plate.onFace
-                    : look.words(c.text),
-                maxLines: 1,
+        return RawTapTargetPadding(
+          child: PixelFocusMark(
+            shown: states.contains(WidgetState.focused) && !open,
+            child: PixelPaint(
+              minSize: (0, 13),
+              painter: (canvas) {
+                if (open) {
+                  canvas.rect(0, 0, canvas.width, canvas.height, plate.face);
+                } else if (states.contains(WidgetState.hovered) && !off) {
+                  canvas.dither(
+                    0,
+                    0,
+                    canvas.width,
+                    canvas.height,
+                    c.well.band,
+                    8,
+                  );
+                }
+              },
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: grid.art(5),
+                  vertical: grid.art(2),
+                ),
+                child: pixelLabel(
+                  Text(entry.label),
+                  style: look.text(theme.textTheme.label),
+                  color: off
+                      ? c.textFaint
+                      : open
+                      ? plate.onFace
+                      : look.words(c.text),
+                  maxLines: 1,
+                ),
               ),
             ),
           ),

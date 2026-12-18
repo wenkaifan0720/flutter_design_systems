@@ -197,7 +197,7 @@ class PixelColors with Diagnosticable {
     surface: const Color(0xFF262F78),
     edge: const Color(0xFFDFE4FF),
     text: const Color(0xFFEEF0FF),
-    textMuted: const Color(0xFFA9AEDC),
+    textMuted: const Color(0xFFB4B8E2),
     fill: const Color(0xFFFFCC3D),
     onFill: const Color(0xFF2A1405),
     focus: const Color(0xFFFFE066),
@@ -286,7 +286,7 @@ class PixelColors with Diagnosticable {
         danger ?? (night ? const Color(0xFFFF7A85) : const Color(0xFFC2302C)),
       ),
       success: status(
-        success ?? (night ? const Color(0xFF4CC35E) : const Color(0xFF2E9A4A)),
+        success ?? (night ? const Color(0xFF4CC35E) : const Color(0xFF267F3D)),
       ),
       warning: PixelRamp(
         light: _shift(warn, light: 0.14),
@@ -297,7 +297,7 @@ class PixelColors with Diagnosticable {
         onFace: const Color(0xFF2A1404),
       ),
       info: status(
-        info ?? (night ? const Color(0xFF4AB0F0) : const Color(0xFF2A84CC)),
+        info ?? (night ? const Color(0xFF4AB0F0) : const Color(0xFF2779BC)),
       ),
     );
   }

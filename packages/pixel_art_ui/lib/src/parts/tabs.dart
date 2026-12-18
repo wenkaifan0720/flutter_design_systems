@@ -84,48 +84,54 @@ class PixelTabSurface extends StatelessWidget {
         look.artPadding(grid, Directionality.of(context)) ??
         (left: 6, top: 2, right: 6, bottom: 3);
     final bar = look.ramp(c.fill);
-    return PixelFocusMark(
-      shown: states.contains(WidgetState.focused),
-      child: PixelPaint(
-        painter: (canvas) {
-          final s = PixelShape.box(
-            canvas.width,
-            canvas.height,
-            PixelCorners.small,
-          );
-          if (selected) {
-            final face = c.isDark ? c.key.face : c.surface.light;
-            canvas.shape(s, face);
-            if (theme.effects.bevels) {
-              final (light, shade) = s.erode().bevel(rtl: canvas.rtl);
-              canvas
-                ..runs(light, c.isDark ? c.key.light : const Color(0xFFFFFFFF))
-                ..runs(shade, c.isDark ? c.key.shade : c.well.band);
-            }
-            canvas
-              ..runs(s.outline(), c.well.edge)
-              ..rect(3, canvas.height - 3, canvas.width - 6, 1, bar.face);
-          } else if (hovered || pressed) {
-            canvas.ditherShape(
-              s,
-              pressed ? c.well.band : c.well.light,
-              pressed ? 16 : 8,
+    return RawTapTargetPadding(
+      minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
+      child: PixelFocusMark(
+        shown: states.contains(WidgetState.focused),
+        child: PixelPaint(
+          painter: (canvas) {
+            final s = PixelShape.box(
+              canvas.width,
+              canvas.height,
+              PixelCorners.small,
             );
-          }
-          if (disabled) canvas.ditherShape(s, c.well.face, 8);
-        },
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            grid.art(room.left),
-            grid.art(room.top),
-            grid.art(room.right),
-            grid.art(room.bottom),
-          ),
-          child: pixelLabel(
-            label,
-            style: look.text(theme.textTheme.label),
-            color: ink,
-            alignment: AlignmentDirectional.center,
+            if (selected) {
+              final face = c.isDark ? c.key.face : c.surface.light;
+              canvas.shape(s, face);
+              if (theme.effects.bevels) {
+                final (light, shade) = s.erode().bevel(rtl: canvas.rtl);
+                canvas
+                  ..runs(
+                    light,
+                    c.isDark ? c.key.light : const Color(0xFFFFFFFF),
+                  )
+                  ..runs(shade, c.isDark ? c.key.shade : c.well.band);
+              }
+              canvas
+                ..runs(s.outline(), c.well.edge)
+                ..rect(3, canvas.height - 3, canvas.width - 6, 1, bar.face);
+            } else if (hovered || pressed) {
+              canvas.ditherShape(
+                s,
+                pressed ? c.well.band : c.well.light,
+                pressed ? 16 : 8,
+              );
+            }
+            if (disabled) canvas.ditherShape(s, c.well.face, 8);
+          },
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              grid.art(room.left),
+              grid.art(room.top),
+              grid.art(room.right),
+              grid.art(room.bottom),
+            ),
+            child: pixelLabel(
+              label,
+              style: look.text(theme.textTheme.label),
+              color: ink,
+              alignment: AlignmentDirectional.center,
+            ),
           ),
         ),
       ),

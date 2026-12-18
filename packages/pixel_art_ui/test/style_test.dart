@@ -153,7 +153,14 @@ void main() {
       await tester.pumpWidget(
         _host(PixelButton(onPressed: () {}, child: const Text('Save'))),
       );
-      final raised = tester.getSize(find.byType(PixelButton)).height;
+      // The key as drawn: its target round it is the reach a finger needs.
+      Finder key() => find
+          .descendant(
+            of: find.byType(PixelButton),
+            matching: find.byType(PixelPaint),
+          )
+          .first;
+      final raised = tester.getSize(key()).height;
       await tester.pumpWidget(
         _host(
           PixelButton(
@@ -163,7 +170,7 @@ void main() {
           ),
         ),
       );
-      final flat = tester.getSize(find.byType(PixelButton)).height;
+      final flat = tester.getSize(key()).height;
       expect(raised - flat, 2 * 2.0);
     });
 

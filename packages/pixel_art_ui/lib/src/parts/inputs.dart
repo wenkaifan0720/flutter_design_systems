@@ -122,8 +122,9 @@ class PixelFieldButton extends StatelessWidget {
     selected: selected ?? false,
     semanticSelected: selected,
     mouseCursor: pixelPressCursor([style]),
-    builder: (context, states, _) =>
-        _GlyphKeyFace(icon: icon, states: states, layers: [style]),
+    builder: (context, states, _) => RawTapTargetPadding(
+      child: _GlyphKeyFace(icon: icon, states: states, layers: [style]),
+    ),
   );
 
   @override

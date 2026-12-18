@@ -1,0 +1,13 @@
+# pixel_art_ui's data-driven fixes: `dart fix --apply` moves a caller to each name 5.0.0 renames. test_fixes/ holds
+# their before and after (`dart fix --compare-to-golden test_fixes`).
+version: 1
+transforms:
+  # 5.0.0: the family's names
+  - title: "Rename to 'PixelSegmentedButton'"
+    date: 2026-12-17
+    element:
+      uris: ['pixel_art_ui.dart']
+      typedef: 'PixelSegmented'
+    changes:
+      - kind: 'rename'
+        newName: 'PixelSegmentedButton'

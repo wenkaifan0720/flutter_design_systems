@@ -174,49 +174,52 @@ class PixelDisclosure extends StatelessWidget {
             color: ink,
             maxLines: 2,
           );
-          return PixelFocusMark(
-            shown: states.contains(WidgetState.focused),
-            gap: -2,
-            child: PixelPaint(
-              minSize: (0, 20),
-              painter: (canvas) => pixelRowGround(
-                canvas,
-                theme,
-                states.difference(const {WidgetState.disabled}),
-              ),
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  room.left * u,
-                  room.top * u,
-                  room.right * u,
-                  room.bottom * u,
+          return RawTapTargetPadding(
+            minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
+            child: PixelFocusMark(
+              shown: states.contains(WidgetState.focused),
+              gap: -2,
+              child: PixelPaint(
+                minSize: (0, 20),
+                painter: (canvas) => pixelRowGround(
+                  canvas,
+                  theme,
+                  states.difference(const {WidgetState.disabled}),
                 ),
-                child: IconTheme.merge(
-                  data: IconThemeData(color: glyph),
-                  child: Row(
-                    children: [
-                      PixelIcon(
-                        details.isExpanded
-                            ? PixelIcons.expand
-                            : PixelIcons.chevronEnd,
-                      ),
-                      const PixelGapX(3),
-                      if (lead != null) ...[lead, const PixelGapX(3)],
-                      Expanded(
-                        child: trail == null
-                            ? words
-                            : PixelTitleLine(
-                                gap: grid.art(3),
-                                title: words,
-                                end: DefaultTextStyle.merge(
-                                  style: theme.textTheme.caption.copyWith(
-                                    color: off ? c.textFaint : c.textMuted,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    room.left * u,
+                    room.top * u,
+                    room.right * u,
+                    room.bottom * u,
+                  ),
+                  child: IconTheme.merge(
+                    data: IconThemeData(color: glyph),
+                    child: Row(
+                      children: [
+                        PixelIcon(
+                          details.isExpanded
+                              ? PixelIcons.expand
+                              : PixelIcons.chevronEnd,
+                        ),
+                        const PixelGapX(3),
+                        if (lead != null) ...[lead, const PixelGapX(3)],
+                        Expanded(
+                          child: trail == null
+                              ? words
+                              : PixelTitleLine(
+                                  gap: grid.art(3),
+                                  title: words,
+                                  end: DefaultTextStyle.merge(
+                                    style: theme.textTheme.caption.copyWith(
+                                      color: off ? c.textFaint : c.textMuted,
+                                    ),
+                                    child: trail,
                                   ),
-                                  child: trail,
                                 ),
-                              ),
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -695,9 +698,11 @@ class PixelDataTable<R> extends StatelessWidget {
                       mixed:
                           controller.pageSelection ==
                           RawDataTableSelection.some,
-                      builder: (context, states, _) => PixelFocusMark(
-                        shown: states.contains(WidgetState.focused),
-                        child: box(controller.pageSelection),
+                      builder: (context, states, _) => RawTapTargetPadding(
+                        child: PixelFocusMark(
+                          shown: states.contains(WidgetState.focused),
+                          child: box(controller.pageSelection),
+                        ),
                       ),
                     ),
                   ),
@@ -718,48 +723,51 @@ class PixelDataTable<R> extends StatelessWidget {
               states.contains(WidgetState.hovered) ||
               states.contains(WidgetState.pressed);
           final ink = sort != null || lit ? c.text : c.textMuted;
-          return PixelFocusMark(
-            shown: states.contains(WidgetState.focused),
-            gap: -2,
-            child: PixelPaint(
-              painter: (canvas) {
-                if (states.contains(WidgetState.pressed)) {
-                  canvas.dither(
-                    0,
-                    0,
-                    canvas.width,
-                    canvas.height,
-                    c.key.shade,
-                    6,
-                  );
-                }
-              },
-              child: Padding(
-                padding: pad,
-                child: Row(
-                  mainAxisAlignment: column.numeric
-                      ? MainAxisAlignment.end
-                      : MainAxisAlignment.start,
-                  children: [
-                    Flexible(
-                      child:
-                          column.labelWidget ??
-                          pixelLabel(
-                            Text(column.label),
-                            style: base.text(theme.textTheme.caption),
-                            color: ink,
-                          ),
-                    ),
-                    if (column.sortable) ...[
-                      const PixelGapX(2),
-                      PixelIcon(switch (sort) {
-                        RawSortDirection.ascending => PixelIcons.sortAscending,
-                        RawSortDirection.descending =>
-                          PixelIcons.sortDescending,
-                        null => PixelIcons.sortable,
-                      }, color: sort == null ? c.textFaint : c.linkText),
+          return RawTapTargetPadding(
+            child: PixelFocusMark(
+              shown: states.contains(WidgetState.focused),
+              gap: -2,
+              child: PixelPaint(
+                painter: (canvas) {
+                  if (states.contains(WidgetState.pressed)) {
+                    canvas.dither(
+                      0,
+                      0,
+                      canvas.width,
+                      canvas.height,
+                      c.key.shade,
+                      6,
+                    );
+                  }
+                },
+                child: Padding(
+                  padding: pad,
+                  child: Row(
+                    mainAxisAlignment: column.numeric
+                        ? MainAxisAlignment.end
+                        : MainAxisAlignment.start,
+                    children: [
+                      Flexible(
+                        child:
+                            column.labelWidget ??
+                            pixelLabel(
+                              Text(column.label),
+                              style: base.text(theme.textTheme.caption),
+                              color: ink,
+                            ),
+                      ),
+                      if (column.sortable) ...[
+                        const PixelGapX(2),
+                        PixelIcon(switch (sort) {
+                          RawSortDirection.ascending =>
+                            PixelIcons.sortAscending,
+                          RawSortDirection.descending =>
+                            PixelIcons.sortDescending,
+                          null => PixelIcons.sortable,
+                        }, color: sort == null ? c.textFaint : c.linkText),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -784,53 +792,61 @@ class PixelDataTable<R> extends StatelessWidget {
           final ramp = look.ramp(c.fill);
           final ink = row.selected ? ramp.onFace : look.words(c.text);
           final last = row.index == controller.pageRows.length - 1;
-          return PixelFocusMark(
-            shown: row.states.contains(WidgetState.focused),
-            gap: -2,
-            child: PixelPaint(
-              painter: (canvas) => pixelRowGround(
-                canvas,
-                theme,
-                row.states,
-                selected: row.selected,
-                selectedRamp: ramp,
-              ),
-              foregroundPainter: (canvas) {
-                if (!last && !row.selected) {
-                  canvas.dots(0, canvas.height - 1, canvas.width, c.textFaint);
-                }
-              },
-              child: Padding(
-                padding: EdgeInsets.only(bottom: u),
-                child: DefaultTextStyle.merge(
-                  style: TextStyle(color: ink),
-                  child: Row(
-                    children: [
-                      if (selectable)
-                        Padding(
-                          padding: EdgeInsetsDirectional.only(
-                            start: 3 * u,
-                            end: 2 * u,
-                          ),
-                          child: ExcludeSemantics(
-                            child: box(
-                              row.selected
-                                  ? RawDataTableSelection.all
-                                  : RawDataTableSelection.none,
-                              onFill: row.selected,
+          return RawTapTargetPadding(
+            minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
+            child: PixelFocusMark(
+              shown: row.states.contains(WidgetState.focused),
+              gap: -2,
+              child: PixelPaint(
+                painter: (canvas) => pixelRowGround(
+                  canvas,
+                  theme,
+                  row.states,
+                  selected: row.selected,
+                  selectedRamp: ramp,
+                ),
+                foregroundPainter: (canvas) {
+                  if (!last && !row.selected) {
+                    canvas.dots(
+                      0,
+                      canvas.height - 1,
+                      canvas.width,
+                      c.textFaint,
+                    );
+                  }
+                },
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: u),
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(color: ink),
+                    child: Row(
+                      children: [
+                        if (selectable)
+                          Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              start: 3 * u,
+                              end: 2 * u,
+                            ),
+                            child: ExcludeSemantics(
+                              child: box(
+                                row.selected
+                                    ? RawDataTableSelection.all
+                                    : RawDataTableSelection.none,
+                                onFill: row.selected,
+                              ),
                             ),
                           ),
+                        Expanded(
+                          child: PixelFlexRow(
+                            flexes: [
+                              for (final column in controller.columns)
+                                flex(column),
+                            ],
+                            children: cells,
+                          ),
                         ),
-                      Expanded(
-                        child: PixelFlexRow(
-                          flexes: [
-                            for (final column in controller.columns)
-                              flex(column),
-                          ],
-                          children: cells,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -923,51 +939,54 @@ class PixelTree<T extends Object> extends StatelessWidget {
             ? c.textFaint
             : (item.selected ? ramp.onFace : look.glyph(c.textMuted));
         final icon = iconOf?.call(item.row.node, expanded: item.expanded);
-        return PixelFocusMark(
-          shown: item.states.contains(WidgetState.focused),
-          gap: -2,
-          child: PixelPaint(
-            minSize: (0, 16),
-            painter: (canvas) => pixelRowGround(
-              canvas,
-              theme,
-              item.states,
-              selected: item.selected,
-              selectedRamp: ramp,
-            ),
-            child: Padding(
-              padding: EdgeInsetsDirectional.fromSTEB(
-                (3 + item.row.depth * 8) * u,
-                2 * u,
-                3 * u,
-                2 * u,
+        return RawTapTargetPadding(
+          minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
+          child: PixelFocusMark(
+            shown: item.states.contains(WidgetState.focused),
+            gap: -2,
+            child: PixelPaint(
+              minSize: (0, 16),
+              painter: (canvas) => pixelRowGround(
+                canvas,
+                theme,
+                item.states,
+                selected: item.selected,
+                selectedRamp: ramp,
               ),
-              child: IconTheme.merge(
-                data: IconThemeData(color: glyph),
-                child: Row(
-                  children: [
-                    if (item.hasChildren)
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: item.toggle,
-                        child: PixelIcon(
-                          item.expanded
-                              ? PixelIcons.expand
-                              : PixelIcons.chevronEnd,
+              child: Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  (3 + item.row.depth * 8) * u,
+                  2 * u,
+                  3 * u,
+                  2 * u,
+                ),
+                child: IconTheme.merge(
+                  data: IconThemeData(color: glyph),
+                  child: Row(
+                    children: [
+                      if (item.hasChildren)
+                        GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: item.toggle,
+                          child: PixelIcon(
+                            item.expanded
+                                ? PixelIcons.expand
+                                : PixelIcons.chevronEnd,
+                          ),
+                        )
+                      else
+                        const PixelGapX(12),
+                      const PixelGapX(2),
+                      if (icon != null) ...[icon, const PixelGapX(3)],
+                      Expanded(
+                        child: pixelLabel(
+                          Text(labelOf(item.row.node)),
+                          style: look.text(theme.textTheme.label),
+                          color: ink,
                         ),
-                      )
-                    else
-                      const PixelGapX(12),
-                    const PixelGapX(2),
-                    if (icon != null) ...[icon, const PixelGapX(3)],
-                    Expanded(
-                      child: pixelLabel(
-                        Text(labelOf(item.row.node)),
-                        style: look.text(theme.textTheme.label),
-                        color: ink,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

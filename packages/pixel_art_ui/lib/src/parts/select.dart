@@ -372,58 +372,61 @@ class PixelMenuRow extends StatelessWidget {
         : isDestructiveAction
         ? c.danger.face
         : look.words(c.text);
-    return PixelPaint(
-      minSize: (0, 16),
-      painter: (canvas) {
-        if (!lit || disabled) return;
-        canvas
-          ..rect(2, 0, canvas.width - 4, canvas.height, litFace)
-          ..rect(2, 0, 1, canvas.height, c.focus)
-          ..rect(canvas.width - 3, 0, 1, canvas.height, c.focus);
-      },
-      child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(6 * u, 2 * u, 5 * u, 2 * u),
-        // Glyphs stand on the label's first line when it wraps.
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (leading case final glyph?) ...[
-              pixelFirstLine(
-                context,
-                theme.textTheme.label,
-                IconTheme.merge(
-                  data: IconThemeData(color: ink),
-                  child: glyph,
+    return RawTapTargetPadding(
+      minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
+      child: PixelPaint(
+        minSize: (0, 16),
+        painter: (canvas) {
+          if (!lit || disabled) return;
+          canvas
+            ..rect(2, 0, canvas.width - 4, canvas.height, litFace)
+            ..rect(2, 0, 1, canvas.height, c.focus)
+            ..rect(canvas.width - 3, 0, 1, canvas.height, c.focus);
+        },
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(6 * u, 2 * u, 5 * u, 2 * u),
+          // Glyphs stand on the label's first line when it wraps.
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (leading case final glyph?) ...[
+                pixelFirstLine(
+                  context,
+                  theme.textTheme.label,
+                  IconTheme.merge(
+                    data: IconThemeData(color: ink),
+                    child: glyph,
+                  ),
+                ),
+                const PixelGapX(3),
+              ],
+              Expanded(
+                child: pixelLabel(
+                  label,
+                  style: theme.textTheme.label,
+                  color: ink,
+                  maxLines: maxLines,
                 ),
               ),
-              const PixelGapX(3),
-            ],
-            Expanded(
-              child: pixelLabel(
-                label,
-                style: theme.textTheme.label,
-                color: ink,
-                maxLines: maxLines,
-              ),
-            ),
-            if (trailing case final end?) ...[
-              const PixelGapX(4),
-              pixelFirstLine(
-                context,
-                theme.textTheme.label,
-                IconTheme.merge(
-                  data: IconThemeData(color: ink),
-                  child: end,
+              if (trailing case final end?) ...[
+                const PixelGapX(4),
+                pixelFirstLine(
+                  context,
+                  theme.textTheme.label,
+                  IconTheme.merge(
+                    data: IconThemeData(color: ink),
+                    child: end,
+                  ),
                 ),
-              ),
+              ],
+              if (chosen)
+                pixelFirstLine(
+                  context,
+                  theme.textTheme.label,
+                  PixelIcon(PixelIcons.check, color: c.linkText),
+                ),
             ],
-            if (chosen)
-              pixelFirstLine(
-                context,
-                theme.textTheme.label,
-                PixelIcon(PixelIcons.check, color: c.linkText),
-              ),
-          ],
+          ),
         ),
       ),
     );

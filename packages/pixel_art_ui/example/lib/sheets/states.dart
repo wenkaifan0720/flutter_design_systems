@@ -108,6 +108,7 @@ class StatesSheet extends StatelessWidget {
                     builder: (words) => PixelTextField(
                       controller: words,
                       statesController: sc,
+                      semanticLabel: 'Title',
                       hintText: 'Add a title',
                       autofocus: col == 2,
                       enabled: col != 5,
@@ -246,14 +247,12 @@ class StatesSheet extends StatelessWidget {
                       children: [
                         PixelText(
                           'Field guide',
-                          style: theme.textTheme.body.copyWith(
-                            color: col == 5 ? c.textFaint : c.text,
-                          ),
+                          style: theme.textTheme.body.copyWith(color: c.text),
                         ),
                         PixelText(
                           '12 tasks',
                           style: theme.textTheme.caption.copyWith(
-                            color: col == 5 ? c.textFaint : c.textMuted,
+                            color: c.textMuted,
                           ),
                         ),
                       ],
@@ -310,33 +309,43 @@ class StatesSheet extends StatelessWidget {
           'Pixel · ${c.isDark ? 'night' : 'day'} · ${theme.effects.name}',
           sub: 'Every part in every state. Focus is the corner brackets, never a ring.',
         ),
-        Row(
-          children: [
-            SizedBox(width: grid.art(60)),
-            for (final s in stateColumns)
-              SizedBox(
-                width: cellW,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: grid.art(4)),
-                  child: PixelText(s.toUpperCase(), style: cap),
-                ),
-              ),
-          ],
-        ),
-        for (final (name, build) in rows)
-          Row(
+        // The matrix is wider than a phone, and than a desk by a little: it
+        // scrolls sideways.
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: grid.art(60),
-                child: PixelText(
-                  name,
-                  style: theme.textTheme.label.copyWith(color: c.text),
-                ),
+              Row(
+                children: [
+                  SizedBox(width: grid.art(60)),
+                  for (final s in stateColumns)
+                    SizedBox(
+                      width: cellW,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: grid.art(4)),
+                        child: PixelText(s.toUpperCase(), style: cap),
+                      ),
+                    ),
+                ],
               ),
-              for (var col = 0; col < stateColumns.length; col++)
-                cell(build(col)),
+              for (final (name, build) in rows)
+                Row(
+                  children: [
+                    SizedBox(
+                      width: grid.art(60),
+                      child: PixelText(
+                        name,
+                        style: theme.textTheme.label.copyWith(color: c.text),
+                      ),
+                    ),
+                    for (var col = 0; col < stateColumns.length; col++)
+                      cell(build(col)),
+                  ],
+                ),
             ],
           ),
+        ),
         const PixelGapY(8),
         SheetTitle(
           'Feedback',

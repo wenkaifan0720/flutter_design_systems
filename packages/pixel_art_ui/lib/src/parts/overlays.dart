@@ -779,18 +779,21 @@ class _Grip extends StatelessWidget {
         final lit =
             states.contains(WidgetState.hovered) ||
             states.contains(WidgetState.focused);
-        return PixelFocusMark(
-          shown: states.contains(WidgetState.focused),
-          child: PixelPaint(
-            minSize: (24, 12),
-            painter: (canvas) {
-              final x = (canvas.width - 16) ~/ 2;
-              final y = (canvas.height - 2) ~/ 2;
-              canvas
-                ..rect(x, y, 16, 1, lit ? c.focus : c.surface.edge)
-                ..rect(x, y + 1, 16, 1, lit ? c.focus : c.surface.shade);
-            },
-            child: const SizedBox(width: 40, height: 24),
+        return RawTapTargetPadding(
+          minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
+          child: PixelFocusMark(
+            shown: states.contains(WidgetState.focused),
+            child: PixelPaint(
+              minSize: (24, 12),
+              painter: (canvas) {
+                final x = (canvas.width - 16) ~/ 2;
+                final y = (canvas.height - 2) ~/ 2;
+                canvas
+                  ..rect(x, y, 16, 1, lit ? c.focus : c.surface.edge)
+                  ..rect(x, y + 1, 16, 1, lit ? c.focus : c.surface.shade);
+              },
+              child: const SizedBox(width: 40, height: 24),
+            ),
           ),
         );
       },

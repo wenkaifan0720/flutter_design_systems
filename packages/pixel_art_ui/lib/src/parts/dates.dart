@@ -273,7 +273,9 @@ class _CalendarView extends StatelessWidget {
         months: months,
         autofocus: autofocus,
         onChanged: onChanged,
-        minDayWidth: grid.art(cell),
+        // A day overhangs its seventh only below the reach a finger or a
+        // pointer needs; above it the drawn square fits its column.
+        minDayWidth: RawTapTargets.of(context).sizeOn().width,
         headerBuilder: (context, header) => Padding(
           padding: EdgeInsets.only(bottom: grid.art(4)),
           // The title stands level with the chevrons' faces, not with their
@@ -411,58 +413,65 @@ class _Day extends StatelessWidget {
           Center(
             child: PixelFocusMark(
               shown: states.contains(WidgetState.focused),
-              child: SizedBox.square(
-                dimension: grid.art(cell),
-                child: PixelPaint(
-                  painter: (canvas) {
-                    final s = PixelShape.box(
-                      canvas.width - 2,
-                      canvas.height - 2,
-                      PixelCorners.medium,
-                    );
-                    if (chosen && day.enabled) {
-                      canvas.shape(
-                        s,
-                        pressed
-                            ? ramp.shade
-                            : hovered
-                            ? Color.lerp(ramp.face, ramp.light, 0.5)!
-                            : ramp.face,
-                        dx: 1,
-                        dy: 1,
+              // A narrow month (a long weekday line, a large text size)
+              // gives a day less than its square: the square fits its
+              // column, so what a tap reaches is what is drawn.
+              child: LayoutBuilder(
+                builder: (context, box) => SizedBox.square(
+                  dimension: grid.art(math.min(cell, grid.floor(box.maxWidth))),
+                  child: PixelPaint(
+                    painter: (canvas) {
+                      final s = PixelShape.box(
+                        canvas.width - 2,
+                        canvas.height - 2,
+                        PixelCorners.medium,
                       );
-                      if (theme.effects.bevels && !pressed) {
-                        final (light, shade) = s.erode().bevel(rtl: canvas.rtl);
-                        canvas
-                          ..runs(light, ramp.light, dx: 1, dy: 1)
-                          ..runs(shade, ramp.shade, dx: 1, dy: 1);
+                      if (chosen && day.enabled) {
+                        canvas.shape(
+                          s,
+                          pressed
+                              ? ramp.shade
+                              : hovered
+                              ? Color.lerp(ramp.face, ramp.light, 0.5)!
+                              : ramp.face,
+                          dx: 1,
+                          dy: 1,
+                        );
+                        if (theme.effects.bevels && !pressed) {
+                          final (light, shade) = s.erode().bevel(
+                            rtl: canvas.rtl,
+                          );
+                          canvas
+                            ..runs(light, ramp.light, dx: 1, dy: 1)
+                            ..runs(shade, ramp.shade, dx: 1, dy: 1);
+                        }
+                        canvas.runs(s.outline(), ramp.edge, dx: 1, dy: 1);
+                        return;
                       }
-                      canvas.runs(s.outline(), ramp.edge, dx: 1, dy: 1);
-                      return;
-                    }
-                    if (hovered || pressed) {
-                      canvas.ditherShape(
-                        s,
-                        c.well.band,
-                        pressed ? 16 : 8,
-                        dx: 1,
-                        dy: 1,
-                      );
-                    }
-                    if (day.isToday && day.inMonth) {
-                      canvas.runs(
-                        s.outline(),
-                        look.sideColor ?? c.fill.face,
-                        dx: 1,
-                        dy: 1,
-                      );
-                    }
-                  },
-                  child: pixelLabel(
-                    Text(day.label),
-                    style: look.text(theme.textTheme.body),
-                    color: figure,
-                    alignment: AlignmentDirectional.center,
+                      if (hovered || pressed) {
+                        canvas.ditherShape(
+                          s,
+                          c.well.band,
+                          pressed ? 16 : 8,
+                          dx: 1,
+                          dy: 1,
+                        );
+                      }
+                      if (day.isToday && day.inMonth) {
+                        canvas.runs(
+                          s.outline(),
+                          look.sideColor ?? c.fill.face,
+                          dx: 1,
+                          dy: 1,
+                        );
+                      }
+                    },
+                    child: pixelLabel(
+                      Text(day.label),
+                      style: look.text(theme.textTheme.body),
+                      color: figure,
+                      alignment: AlignmentDirectional.center,
+                    ),
                   ),
                 ),
               ),
@@ -1009,24 +1018,26 @@ Widget _timeSegment(
   final grid = PixelGrid.of(context);
   final look = PixelStyleOf(layers, segment.states);
   final on = segment.states.contains(WidgetState.focused);
-  return PixelPaint(
-    painter: (canvas) {
-      if (!on) return;
-      canvas.shape(
-        PixelShape.box(canvas.width, canvas.height, PixelCorners.small),
-        c.selection,
-      );
-    },
-    child: Padding(
-      padding: EdgeInsets.symmetric(horizontal: grid.art(1)),
-      child: pixelLabel(
-        Text(segment.text),
-        style: look.text(theme.textTheme.body),
-        color: !enabled
-            ? c.textFaint
-            : segment.isPlaceholder
-            ? c.textMuted
-            : look.words(c.text),
+  return RawTapTargetPadding(
+    child: PixelPaint(
+      painter: (canvas) {
+        if (!on) return;
+        canvas.shape(
+          PixelShape.box(canvas.width, canvas.height, PixelCorners.small),
+          c.selection,
+        );
+      },
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: grid.art(1)),
+        child: pixelLabel(
+          Text(segment.text),
+          style: look.text(theme.textTheme.body),
+          color: !enabled
+              ? c.textFaint
+              : segment.isPlaceholder
+              ? c.textMuted
+              : look.words(c.text),
+        ),
       ),
     ),
   );
@@ -1110,7 +1121,6 @@ class PixelTimeField extends StatelessWidget {
       errorText: errorText,
       required: required,
       enabled: enabled,
-      mergeSemantics: false,
       child: Align(
         alignment: AlignmentDirectional.centerStart,
         child: RawTimeField(

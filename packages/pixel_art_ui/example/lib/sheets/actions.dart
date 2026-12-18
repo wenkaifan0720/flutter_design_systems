@@ -158,7 +158,7 @@ class ActionsSheet extends StatelessWidget {
               'One of a few',
               Live<String>(
                 initial: 'week',
-                builder: (context, value, set) => PixelSegmented<String>(
+                builder: (context, value, set) => PixelSegmentedButton<String>(
                   options: _spans,
                   value: value,
                   onChanged: set,
@@ -171,7 +171,7 @@ class ActionsSheet extends StatelessWidget {
               width: 120,
               Live<String>(
                 initial: 'day',
-                builder: (context, value, set) => PixelSegmented<String>(
+                builder: (context, value, set) => PixelSegmentedButton<String>(
                   options: _spans,
                   value: value,
                   onChanged: set,
@@ -181,7 +181,7 @@ class ActionsSheet extends StatelessWidget {
             ),
             const Spec(
               'Disabled',
-              PixelSegmented<String>(
+              PixelSegmentedButton<String>(
                 options: _spans,
                 value: 'month',
                 onChanged: null,

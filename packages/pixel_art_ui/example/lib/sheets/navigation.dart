@@ -177,14 +177,18 @@ class NavigationSheet extends StatelessWidget {
             Spec('Tablet: the rail', shell(200, tall, RawNavigationMode.rail)),
             Spec(
               'Desktop: the column',
-              // Wide enough for the column and a page at every text size.
-              shell(
-                math.max(
-                  260,
-                  30 * grid.ceil(theme.textTheme.caption.fontSize ?? 0),
+              // Wide enough for the column and a page at every text size;
+              // wider than a phone at large text, so it scrolls sideways.
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: shell(
+                  math.max(
+                    260,
+                    30 * grid.ceil(theme.textTheme.caption.fontSize ?? 0),
+                  ),
+                  tall,
+                  RawNavigationMode.sidebar,
                 ),
-                tall,
-                RawNavigationMode.sidebar,
               ),
             ),
           ],

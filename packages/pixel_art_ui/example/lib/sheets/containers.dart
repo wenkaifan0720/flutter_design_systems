@@ -442,8 +442,9 @@ class _ContainersSheetState extends State<ContainersSheet> {
             ),
             Spec(
               'Badges',
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              // A narrow column at large text takes them on more lines.
+              Wrap(
+                runSpacing: 6,
                 children: [
                   PixelBadge(label: 'New', tone: PixelBadgeTone.fill),
                   PixelGapX(3),
