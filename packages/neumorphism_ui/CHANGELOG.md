@@ -1,3 +1,9 @@
+## 5.3.1
+
+- A `NeumorphicSelect`, or any menu `showNeumorphicMenu` opens, in a popover (a filter popover's select) leaves the
+  popover open under it, and the choice holds. Picking closed the popover and the select with it, so the choice was
+  lost. Asks for ui_core ^3.8.0.
+
 ## 5.3.0
 
 - Every surface tells the parts inside it what it is: `NeumorphicHolder.maybeOf(context)` gives what it draws (`drawn`,

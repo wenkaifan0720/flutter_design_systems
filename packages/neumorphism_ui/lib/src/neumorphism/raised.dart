@@ -1603,37 +1603,42 @@ Future<T?> showNeumorphicMenu<T>(
   final box = navigator.context.findRenderObject() as RenderBox;
   final local = anchor.shift(-box.localToGlobal(Offset.zero));
   final carried = _Carried(context, navigator.context);
-  return _push(
+  // From a control in a popover (a select in a filter popover), the popover
+  // stays open under it.
+  return RawPopover.stayOpenWhile(
     context,
-    _RaisedRoute<T>(
-      carried: carried,
-      kind: _RaisedKind.menu,
-      dismissible: true,
-      closeLabel: closeLabel ?? carried.words.close,
-      builder: (context) {
-        final media = MediaQuery.of(context);
-        return CustomSingleChildLayout(
-          delegate: _AnchorLayout(
-            local,
-            carried.direction,
-            media.padding + EdgeInsets.only(bottom: media.viewInsets.bottom),
-            width: matchWidth ? anchor.width : width,
-            widens: matchWidth && textStart != null,
-            // A field's list stands clear of its field, as every field's list does.
-            gap: textStart != null ? neumorphicFieldListGap : 4,
-          ),
-          child: NeumorphicMenu<T>(
-            style: style,
-            textStart: textStart,
-            items: items,
-            width: matchWidth ? anchor.width : width,
-            semanticLabel: label,
-            onSelected: (value) => Navigator.of(context).pop(value),
-          ),
-        );
-      },
+    _push(
+      context,
+      _RaisedRoute<T>(
+        carried: carried,
+        kind: _RaisedKind.menu,
+        dismissible: true,
+        closeLabel: closeLabel ?? carried.words.close,
+        builder: (context) {
+          final media = MediaQuery.of(context);
+          return CustomSingleChildLayout(
+            delegate: _AnchorLayout(
+              local,
+              carried.direction,
+              media.padding + EdgeInsets.only(bottom: media.viewInsets.bottom),
+              width: matchWidth ? anchor.width : width,
+              widens: matchWidth && textStart != null,
+              // A field's list stands clear of its field, as every field's list does.
+              gap: textStart != null ? neumorphicFieldListGap : 4,
+            ),
+            child: NeumorphicMenu<T>(
+              style: style,
+              textStart: textStart,
+              items: items,
+              width: matchWidth ? anchor.width : width,
+              semanticLabel: label,
+              onSelected: (value) => Navigator.of(context).pop(value),
+            ),
+          );
+        },
+      ),
+      useRootNavigator,
     ),
-    useRootNavigator,
   );
 }
 
