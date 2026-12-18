@@ -1893,7 +1893,7 @@ class TermTimeline extends StatelessWidget {
             for (final (i, e) in entries.indexed)
               Semantics(
                 container: true,
-                label: [?e.time, e.title, ?e.detail].join(', '),
+                label: [?e.time, ?termTextOf(e.title), ?e.detail].join(', '),
                 excludeSemantics: true,
                 child: IntrinsicHeight(
                   child: Row(

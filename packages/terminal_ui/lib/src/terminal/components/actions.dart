@@ -674,6 +674,15 @@ class TermSplitButton extends StatelessWidget {
       onPressed: onPressed,
       actions: actions,
       menuLabel: menuLabel,
+      // The label takes what room the arrow leaves, shortening with an
+      // ellipsis in place of running past a narrow screen.
+      layoutBuilder: (context, main, toggle) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: main),
+          toggle,
+        ],
+      ),
       minimumSize: Size(
         math.max(grid.cols(3), asked?.width ?? 0),
         math.max(floor.height, asked?.height ?? 0),

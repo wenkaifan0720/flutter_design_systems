@@ -1,3 +1,10 @@
+## 5.2.2
+
+- `TermSplitButton`: the main half takes the room the arrow leaves, its label shortening with an ellipsis. It kept its
+  label's width and ran 6 px past a 390 px screen in Arabic at twice the text.
+- `TermTimeline`: a screen reader hears an entry's title by its words (`build passed`). It heard the title widget's
+  description, `Text("build passed")`.
+
 ## 5.2.1
 
 - An avatar's initials follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and Greek capitals drop
