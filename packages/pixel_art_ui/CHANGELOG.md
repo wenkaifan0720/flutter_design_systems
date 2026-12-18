@@ -33,6 +33,8 @@ until the family's next major. Then:
   reach.
 - A calendar narrower than seven days' squares (a long weekday line, a large text size) draws each day to fit its
   column, where neighbouring days overlapped and a tap on a day's edge went to the next.
+- A timeline entry's time goes under its title where the two do not fit on one line (a long time, large text, a phone),
+  where it ran past the entry's edge.
 
 ## 0.1.1
 

@@ -558,7 +558,8 @@ class PixelTimelineEntry {
   /// Words under the title.
   final String? subtitle;
 
-  /// When, at the title's end.
+  /// When, at the title's end, or under the title where both do not fit on
+  /// its line.
   final String? time;
 
   /// How far it has come.
@@ -663,28 +664,29 @@ class PixelTimeline extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      // The time at the title's end while both fit on its line,
+                      // else on a line of its own under it.
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: PixelGrid.of(context).art(3),
                         children: [
-                          Expanded(
-                            child: pixelLabel(
-                              Text(entry.title),
-                              style: look.text(theme.textTheme.label),
-                              color:
-                                  entry.status == PixelTimelineStatus.upcoming
-                                  ? c.textMuted
-                                  : look.words(c.text),
-                              maxLines: 2,
-                            ),
+                          pixelLabel(
+                            Text(entry.title),
+                            style: look.text(theme.textTheme.label),
+                            color: entry.status == PixelTimelineStatus.upcoming
+                                ? c.textMuted
+                                : look.words(c.text),
+                            maxLines: 2,
                           ),
-                          if (entry.time case final time?) ...[
-                            const PixelGapX(3),
+                          if (entry.time case final time?)
                             pixelLabel(
                               Text(time),
                               style: theme.textTheme.caption,
                               color: c.textMuted,
+                              // Read whole: on a line of its own it wraps,
+                              // where a title is cut.
+                              maxLines: null,
                             ),
-                          ],
                         ],
                       ),
                       if (entry.subtitle case final sub?)
