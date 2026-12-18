@@ -1,3 +1,9 @@
+## 5.2.2
+
+- `KeycapTimeline`: an entry's time stands at the end of its title's line while the title keeps room there for its
+  longest word, and goes under the title when it doesn't (a time in words, Arabic at twice the text). It stood beside
+  the title at its own width and ran up to 50 px past the entry. A title that wraps beside the time keeps 8 px from it.
+
 ## 5.2.1
 
 - Legends and initials printed in capitals follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and
