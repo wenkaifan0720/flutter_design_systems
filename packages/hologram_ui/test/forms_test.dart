@@ -66,10 +66,12 @@ void main() {
               select(values, (v) => setState(() => values = v)),
         ),
       );
-      expect(
-        find.bySemanticsLabel(RegExp('Clients.*Atlas, Northwind')),
-        findsOneWidget,
-      );
+      // The field names it; what is chosen is its value.
+      final node = tester
+          .getSemantics(find.bySemanticsLabel(RegExp('Clients')).last)
+          .getSemanticsData();
+      expect(node.label, contains('Clients'));
+      expect(node.value, 'Atlas, Northwind');
       await tester.tap(find.text('Atlas'));
       await tester.pumpAndSettle();
       expect(
@@ -243,7 +245,7 @@ void main() {
         tester,
         SizedBox(
           width: 300,
-          child: HologramSegmented<String>(
+          child: HologramSegmentedButton<String>(
             options: const [
               HologramToggleOption(value: 'a', label: 'Low'),
               HologramToggleOption(

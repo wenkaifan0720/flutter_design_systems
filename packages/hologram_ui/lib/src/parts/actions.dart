@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -136,8 +138,10 @@ class _GroupFrame extends StatelessWidget {
       states: {if (!enabled) WidgetState.disabled},
       color: style?.sideColor,
       radius: theme.controlRadius,
+      // The frame's room above and below its keys is theirs to take a tap
+      // over (_Part).
       child: Padding(
-        padding: const EdgeInsets.all(3),
+        padding: const EdgeInsets.symmetric(horizontal: 3),
         child: _Joined(
           expanded: expanded,
           children: [
@@ -150,7 +154,7 @@ class _GroupFrame extends StatelessWidget {
                   child: lit[i - 1] || lit[i]
                       ? null
                       : Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          padding: const EdgeInsets.symmetric(vertical: 11),
                           child: ColoredBox(color: c.rule),
                         ),
                 ),
@@ -402,40 +406,48 @@ class _Part extends StatelessWidget {
                   ? c.ink
                   : c.inkMuted));
     final glyph = icon;
-    return HologramSurface(
-      kind: HologramSurfaceKind.segment,
-      states: lit,
-      color: look.sideColor,
-      radius: theme.controlRadius - 3,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minWidth: iconOnly ? theme.controlHeight - 6 : 48,
-          minHeight: theme.controlHeight - 6,
-        ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: iconOnly ? 6 : 14,
-            vertical: 4,
+    // The key takes a tap over the frame's room above and below it, and a
+    // key of a glyph alone is at least as wide as a finger's reach.
+    final reach = RawTapTargets.of(context).sizeOn();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: HologramSurface(
+        kind: HologramSurfaceKind.segment,
+        states: lit,
+        color: look.sideColor,
+        radius: theme.controlRadius - 3,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: iconOnly
+                ? math.max(theme.controlHeight - 6, reach.width)
+                : 48,
+            minHeight: theme.controlHeight - 6,
           ),
-          child: Center(
-            widthFactor: 1,
-            child: iconOnly && glyph != null
-                ? IconTheme.merge(
-                    data: IconThemeData(
-                      color: look.iconColor ?? ink,
-                      size: hologramGlyphSize(context, 18),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: iconOnly ? 6 : 14,
+              vertical: 4,
+            ),
+            child: Center(
+              widthFactor: 1,
+              child: iconOnly && glyph != null
+                  ? IconTheme.merge(
+                      data: IconThemeData(
+                        color: look.iconColor ?? ink,
+                        size: hologramGlyphSize(context, 18),
+                      ),
+                      child: glyph,
+                    )
+                  : HologramLabel(
+                      label: Text(label, textAlign: TextAlign.center),
+                      icon: glyph,
+                      color: ink,
+                      iconColor: look.iconColor,
+                      style: theme.textTheme.label.merge(look.textStyle),
+                      // Keys that share a narrow row wrap their words.
+                      maxLines: 3,
                     ),
-                    child: glyph,
-                  )
-                : HologramLabel(
-                    label: Text(label, textAlign: TextAlign.center),
-                    icon: glyph,
-                    color: ink,
-                    iconColor: look.iconColor,
-                    style: theme.textTheme.label.merge(look.textStyle),
-                    // Keys that share a narrow row wrap their words.
-                    maxLines: 3,
-                  ),
+            ),
           ),
         ),
       ),
@@ -471,7 +483,7 @@ class HologramButtonGroupItem {
 
 /// Keys that belong together in one frame of light: Previous and Next,
 /// the alignments of a text. Each key does its own thing; for a choice
-/// among them use [HologramToggleGroup] or [HologramSegmented].
+/// among them use [HologramToggleGroup] or [HologramSegmentedButton].
 ///
 /// {@category Actions}
 class HologramButtonGroup extends StatelessWidget {
@@ -538,7 +550,7 @@ class HologramButtonGroup extends StatelessWidget {
   }
 }
 
-/// An option of a [HologramToggleGroup] or a [HologramSegmented].
+/// An option of a [HologramToggleGroup] or a [HologramSegmentedButton].
 ///
 /// {@category Actions}
 @immutable
@@ -651,14 +663,24 @@ class HologramToggleGroup<T> extends StatelessWidget {
   }
 }
 
+/// [HologramSegmentedButton] under the name it had before 5.0.0.
+///
+/// `dart fix --apply` renames it.
+///
+/// {@category Actions}
+@Deprecated(
+  'Use HologramSegmentedButton. This was deprecated in hologram_ui 5.0.0.',
+)
+typedef HologramSegmented<T> = HologramSegmentedButton<T>;
+
 /// One of a few views or modes, as iOS's segmented control: the options in
 /// one frame, the chosen one lit. [expanded] shares the width among them.
 /// Built on ui_core's `RawSegmentedButton`.
 ///
 /// {@category Actions}
-class HologramSegmented<T> extends StatelessWidget {
+class HologramSegmentedButton<T> extends StatelessWidget {
   /// A choice of [options], [value] chosen.
-  const HologramSegmented({
+  const HologramSegmentedButton({
     super.key,
     required this.options,
     required this.value,

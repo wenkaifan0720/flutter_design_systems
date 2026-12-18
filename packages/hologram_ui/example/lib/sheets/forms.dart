@@ -220,7 +220,7 @@ class _FormsSheetState extends State<FormsSheet> {
           ..addAll(v);
       }),
     ),
-    HologramSegmented<String>(
+    HologramSegmentedButton<String>(
       semanticLabel: say(context, 'View', 'العرض'),
       expanded: true,
       options: [

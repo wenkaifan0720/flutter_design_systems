@@ -72,11 +72,17 @@ class HologramColors with Diagnosticable {
       inkMuted: hologramOklch(0.80, 0.03, h),
       inkFaint: hologramOklch(0.67, 0.022, h),
       onSolid: hologramOklch(0.975, 0.012, h),
-      info: hologramOklch(lightL, chroma, h),
+      info: s.info == h
+          ? hologramOklch(lightL, chroma, h)
+          : hologramOklch(
+              hologramNightLightness(s.info, chroma),
+              chroma,
+              s.info,
+            ),
       success: hologramOklch(0.83, 0.15, s.success),
       warning: hologramOklch(0.86, 0.135, s.warning),
       danger: hologramOklch(0.74, 0.16, s.danger),
-      infoCore: hologramOklch(0.97, 0.03, h),
+      infoCore: hologramOklch(0.97, 0.03, s.info),
       successCore: hologramOklch(0.97, 0.03, s.success),
       warningCore: hologramOklch(0.97, 0.03, s.warning),
       dangerCore: hologramOklch(0.97, 0.03, s.danger),
@@ -112,11 +118,11 @@ class HologramColors with Diagnosticable {
         inkMuted: hologramOklch(0.43, 0.035, h),
         inkFaint: hologramOklch(0.50, 0.025, h),
         onSolid: hologramOklch(0.985, 0.01, h),
-        info: hologramOklch(0.45, inkC, h),
+        info: hologramOklch(0.45, inkC, s.info),
         success: hologramOklch(0.45, 0.12, s.success),
         warning: hologramOklch(0.47, 0.11, s.warning - 14),
         danger: hologramOklch(0.48, 0.17, s.danger),
-        infoCore: hologramOklch(0.84, film, h),
+        infoCore: hologramOklch(0.84, film, s.info),
         successCore: hologramOklch(0.86, 0.08, s.success),
         warningCore: hologramOklch(0.88, 0.08, s.warning),
         dangerCore: hologramOklch(0.86, 0.07, s.danger),
@@ -133,11 +139,11 @@ class HologramColors with Diagnosticable {
       inkMuted: hologramOklch(0.43, 0.035, h),
       inkFaint: hologramOklch(0.50, 0.025, h),
       onSolid: hologramOklch(0.23, 0.03, h),
-      info: hologramOklch(0.45, inkC, h),
+      info: hologramOklch(0.45, inkC, s.info),
       success: hologramOklch(0.45, 0.12, s.success),
       warning: hologramOklch(0.47, 0.11, s.warning - 14),
       danger: hologramOklch(0.48, 0.17, s.danger),
-      infoCore: hologramOklch(0.84, vivid, h),
+      infoCore: hologramOklch(0.84, vivid, s.info),
       successCore: hologramOklch(0.84, 0.13, s.success),
       warningCore: hologramOklch(0.87, 0.12, s.warning),
       dangerCore: hologramOklch(0.80, 0.11, s.danger),
@@ -405,16 +411,26 @@ double _min(double a, double b) => a < b ? a : b;
 /// Status hues, each stepped away from the light's hue where they would
 /// collide (a mint palette's success goes yellower, a rose's danger more
 /// orange), so every status reads apart from the light and from each other.
-({double success, double warning, double danger}) _statusHues(double hue) {
+({double info, double success, double warning, double danger}) _statusHues(
+  double hue,
+) {
+  double apart(double a, double b) => (((a - b + 540) % 360) - 180).abs();
   double away(double status, double gap, double step) {
     final d = ((hue - status + 540) % 360) - 180; // signed, -180..180
     if (d.abs() >= gap) return status;
     return status - (d >= 0 ? step : -step);
   }
 
+  final success = away(150, 30, 22);
+  final warning = away(80, 25, 14);
+  final danger = away(25, 40, 5);
+  // Info is the hue's own light, unless the hue is near a status's own:
+  // then it is blue, so that a note never reads as a warning or a fault.
+  final near = [success, warning, danger].any((s) => apart(hue, s) < 45);
   return (
-    success: away(150, 30, 22),
-    warning: away(80, 25, 14),
-    danger: away(25, 40, 5),
+    info: near ? 250 : hue,
+    success: success,
+    warning: warning,
+    danger: danger,
   );
 }

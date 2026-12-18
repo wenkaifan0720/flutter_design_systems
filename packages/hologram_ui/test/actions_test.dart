@@ -185,7 +185,7 @@ void main() {
 
   group('segmented', () {
     Widget segmented(ValueChanged<String> onChanged, String value) =>
-        HologramSegmented<String>(
+        HologramSegmentedButton<String>(
           options: const [
             HologramToggleOption(value: 'day', label: 'Day'),
             HologramToggleOption(value: 'week', label: 'Week'),

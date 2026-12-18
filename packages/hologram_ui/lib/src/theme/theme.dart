@@ -431,7 +431,7 @@ class HologramThemeData with Diagnosticable {
   /// `HologramToggleGroup`.
   final RawStyle? toggleGroupStyle;
 
-  /// `HologramSegmented`.
+  /// `HologramSegmentedButton`.
   final RawStyle? segmentedStyle;
 
   /// `HologramSplitButton`.

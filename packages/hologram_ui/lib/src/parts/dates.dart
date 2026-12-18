@@ -1136,7 +1136,6 @@ class HologramTimeField extends StatelessWidget {
       errorText: errorText,
       required: required,
       enabled: enabled,
-      mergeSemantics: false,
       child: Align(
         alignment: AlignmentDirectional.centerStart,
         child: RawTimeField(

@@ -1,4 +1,4 @@
-// loadHologramFonts: every file it names is in the package, and one that can't be fetched is reported by name while the rest
+// hologramLoadFonts: every file it names is in the package, and one that can't be fetched is reported by name while the rest
 // load, so an app that waits for it before runApp always starts.
 import 'dart:convert';
 
@@ -6,7 +6,7 @@ import 'package:hologram_ui/hologram_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// The files loadHologramFonts asks for and what it reports, [blocked] never arriving.
+// The files hologramLoadFonts asks for and what it reports, [blocked] never arriving.
 Future<(Set<String>, List<FlutterErrorDetails>)> _load(
   WidgetTester tester, {
   String? blocked,
@@ -24,7 +24,7 @@ Future<(Set<String>, List<FlutterErrorDetails>)> _load(
   };
   final onError = FlutterError.onError;
   FlutterError.onError = errors.add;
-  await tester.runAsync(loadHologramFonts);
+  await tester.runAsync(hologramLoadFonts);
   FlutterError.onError = onError;
   messenger.allMessagesHandler = null;
   return (asked, errors);

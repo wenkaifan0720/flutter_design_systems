@@ -701,10 +701,12 @@ class HologramMultiSelect<T> extends StatelessWidget {
         placement: const RawPopoverPlacement(gap: 6, matchAnchorWidth: true),
         anchorBuilder: (context, anchor) => RawButton(
           onPressed: enabled ? anchor.toggle : null,
-          semanticLabel: [
-            ?(semanticLabel ?? labelText),
-            if (chosen.isEmpty) ?hintText else chosen.map(labelOf).join(', '),
-          ].join(words.listSeparator),
+          // Its field names it (a semanticLabel of its own names it outside
+          // one); what is chosen is its value.
+          semanticLabel: semanticLabel,
+          semanticValue: chosen.isEmpty
+              ? hintText
+              : chosen.map(labelOf).join(words.listSeparator),
           expanded: anchor.isOpen,
           excludeSemantics: true,
           mouseCursor: hologramCursor(layers),

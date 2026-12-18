@@ -1,0 +1,21 @@
+# hologram_ui's data-driven fixes: `dart fix --apply` moves a caller to each name 5.0.0 renames. test_fixes/ holds
+# their before and after (`dart fix --compare-to-golden test_fixes`).
+version: 1
+transforms:
+  # 5.0.0: the family's names
+  - title: "Rename to 'HologramSegmentedButton'"
+    date: 2026-12-17
+    element:
+      uris: ['hologram_ui.dart']
+      typedef: 'HologramSegmented'
+    changes:
+      - kind: 'rename'
+        newName: 'HologramSegmentedButton'
+  - title: "Rename to 'hologramLoadFonts'"
+    date: 2026-12-17
+    element:
+      uris: ['hologram_ui.dart']
+      function: 'loadHologramFonts'
+    changes:
+      - kind: 'rename'
+        newName: 'hologramLoadFonts'

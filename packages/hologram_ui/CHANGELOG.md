@@ -1,3 +1,29 @@
+## 5.0.0
+
+Hologram joins the family's numbering: hologram_ui goes from 0.2.0 to 5.0.0, the major every look of the family takes,
+so a Hologram app moves with the others from here on, and a change that breaks one waits for the family's next major.
+
+### Moving from 0.2.x
+
+Run `dart fix --apply` first: it renames `HologramSegmented` to `HologramSegmentedButton` and `loadHologramFonts` to
+`hologramLoadFonts`, the family's word order. The old names stay, deprecated, until the family's next major. Then:
+
+- **Controls take a finger's reach.** A control under the floor the family declares (40 by 40 for a finger, 24 by 24 for
+  a pointer, from ui_core's `RawTapTargets`) takes a tap over the whole of it, through ui_core's `RawTapTargetPadding`:
+  the faces are drawn as before, and only the layout round them grows, where a control needs the room. A toolbar's and a
+  segmented control's parts stand 40 high on a phone (they were 34), an icon-only part as wide, and a menu bar's items
+  take the floor. A layout that counted on a control's old size (a row of fixed height, a stack placed by hand) may need
+  the room now.
+- **Info keeps apart from the statuses.** Info is the hologram's own hue unless that hue lies near success, warning or
+  danger: then info is blue, so a note never reads as a warning or a fault (at a hue of 75, info and warning were all
+  but one colour). An app on the default hue sees no change.
+
+### Fixed
+
+- A time field's label is read once to a screen reader, where it was read twice.
+- A multi-select's label is read once: its key is named as its field, and what is chosen is its value, where the label
+  was read twice.
+
 ## 0.2.0
 
 - A dialog's or a command palette's route materialises the piece of light it opens:

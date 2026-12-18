@@ -163,25 +163,33 @@ class HologramMenuBar extends StatelessWidget {
             states.contains(WidgetState.pressed);
         final look = RawStyleOf(layers, states);
         final off = states.contains(WidgetState.disabled);
-        return HologramSurface(
-          kind: HologramSurfaceKind.segment,
-          states: {...states, if (open) WidgetState.selected},
-          color: look.sideColor,
-          radius: 7,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 32),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Text(
-                entry.label,
-                maxLines: 1,
-                style: theme.textTheme.label
-                    .copyWith(
-                      // A title waits in full ink, as a command does; the
-                      // open one is lit, an off one faint.
-                      color: off ? c.inkFaint : (look.foregroundColor ?? c.ink),
-                    )
-                    .merge(look.textStyle),
+        return RawTapTargetPadding(
+          minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
+          child: HologramSurface(
+            kind: HologramSurfaceKind.segment,
+            states: {...states, if (open) WidgetState.selected},
+            color: look.sideColor,
+            radius: 7,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 32),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                child: Text(
+                  entry.label,
+                  maxLines: 1,
+                  style: theme.textTheme.label
+                      .copyWith(
+                        // A title waits in full ink, as a command does; the
+                        // open one is lit, an off one faint.
+                        color: off
+                            ? c.inkFaint
+                            : (look.foregroundColor ?? c.ink),
+                      )
+                      .merge(look.textStyle),
+                ),
               ),
             ),
           ),

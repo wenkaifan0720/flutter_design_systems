@@ -19,16 +19,22 @@ const String hologramFontFamily = 'Sora';
 /// manifest to load them on demand.
 ///
 /// ```dart
-/// setUpAll(loadHologramFonts);
+/// setUpAll(hologramLoadFonts);
 /// ```
 ///
 /// A font file that can't be loaded is reported by name, and the rest still
 /// load: an app that waits for this before `runApp` always starts.
-Future<void> loadHologramFonts() => rawLoadFonts({
+Future<void> hologramLoadFonts() => rawLoadFonts({
   'packages/$hologramFontPackage/$hologramFontFamily': [
     'packages/$hologramFontPackage/assets/fonts/Sora.ttf',
   ],
 });
+
+/// [hologramLoadFonts] under the name it had before 5.0.0.
+///
+/// `dart fix --apply` renames it.
+@Deprecated('Use hologramLoadFonts. This was deprecated in hologram_ui 5.0.0.')
+Future<void> loadHologramFonts() => hologramLoadFonts();
 
 /// Hologram's type: Sora, a geometric sans drawn for screens, solid and
 /// crisp above the light in every preset.
