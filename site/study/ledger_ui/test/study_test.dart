@@ -315,6 +315,8 @@ void main() {
       Future<void> tap(Finder finder) async {
         await reveal(finder);
         await center(finder.first);
+        // The scroll lands on the next frame; tap where the row is then.
+        await tester.pump();
         await tester.tap(finder.first);
         await tester.pumpAndSettle();
       }
@@ -334,14 +336,33 @@ void main() {
         await tap(find.text(option).hitTestable().last);
       }
 
-      await tap(find.text('Open studio').hitTestable().last);
-      await tap(find.text('Maya Reed').hitTestable().last);
+      // A wide window's filters change the list as they go.
       await choose('Sort by', 'Title');
-      await tap(find.widgetWithText(LedgerButton, 'Apply'));
+      await tap(
+        find.descendant(
+          of: find.byType(LedgerCheckboxGroup<String>),
+          matching: find.text('Open studio'),
+        ),
+      );
+      await tap(find.text('Maya Reed').hitTestable().last);
+      Future<void> leave() async {
+        for (
+          var i = 0;
+          i < 2 &&
+              find.byType(LedgerCheckboxGroup<String>).evaluate().isNotEmpty;
+          i++
+        ) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await tester.pumpAndSettle();
+        }
+      }
+
+      await leave();
       expect(find.text('Proof the studio map'), findsOneWidget);
       expect(find.text('Edit the walking route'), findsNothing);
       await tap(find.widgetWithText(LedgerButton, 'Filters (3)'));
       await tap(find.widgetWithText(LedgerButton, 'Clear filters'));
+      await leave();
       await tap(menu('Task actions · ST-101'));
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
@@ -363,9 +384,9 @@ void main() {
       await reveal(find.text('2 selected'));
       expect(find.text('2 selected'), findsOneWidget);
       await tap(menu('Delete'));
-      expect(repo.snapshot.tasks.length, 38);
+      expect(repo.snapshot.tasks.length, 98);
       await tap(find.text('UNDO'));
-      expect(repo.snapshot.tasks.length, 40);
+      expect(repo.snapshot.tasks.length, 100);
       expect(
         repo.snapshot.tasks.where((t) => t.id == 'ST-101').single.project,
         'workshops',

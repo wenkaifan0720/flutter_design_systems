@@ -22,7 +22,11 @@ extension _TasksService on _ServiceState {
                 builder: (_, panes) {
                   // Side by side, each pane has its own toaster: a notice
                   // stands in the pane it is about, never across the seam.
-                  final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
+                  // A table takes the whole width, and a task opens over it.
+                  final wide = !CivicLayout.isApp(MediaQuery.sizeOf(ctx).width);
+                  final table = wide && c.taskLayout == TaskLayout.table;
+                  final sideBySide =
+                      !table && PaneNotices.sideBySideAt(panes.maxWidth);
                   return RawListDetail<String>(
                     selectedItem: c.draft?.task.id,
                     onSelectedItemChanged: (v) {
@@ -31,11 +35,11 @@ extension _TasksService on _ServiceState {
                     // The page's margins take 80 of it: at 396 a row's title had
                     // about 250 and most wrapped beside a wider empty pane.
                     listWidth: 460,
-                    sideBySide: !CivicLayout.isApp(
-                      MediaQuery.sizeOf(ctx).width,
+                    sideBySide: wide && !table,
+                    listBuilder: (_) => notices.list(
+                      sideBySide: sideBySide,
+                      child: taskList(wide: wide, table: table),
                     ),
-                    listBuilder: (_) =>
-                        notices.list(sideBySide: sideBySide, child: taskList()),
                     // Beside an empty, unmatched or failed list there is nothing to open.
                     emptyDetailBuilder: (_) => Visibility(
                       visible: c.hasRowToOpen,
@@ -95,13 +99,41 @@ extension _TasksService on _ServiceState {
     c.filter((f) => f.reset());
   }
 
-  Widget taskList() {
+  /// Opens a new task, once the open one may be left.
+  Future<void> create() async {
+    if (await canLeave() && mounted) c.newTask();
+  }
+
+  /// A table opens tasks over it: an open one closes first.
+  Future<void> show(TaskLayout layout) async {
+    if (layout == TaskLayout.table && c.draft != null) {
+      if (!await canLeave() || !mounted) return;
+      c.openTask(null);
+    }
+    c.showLayout(layout);
+  }
+
+  /// [wide]: a window that takes a table; [table]: the tasks show as one.
+  /// New task is the page's one button, the rest links.
+  Widget taskList({required bool wide, required bool table}) {
     final f = c.filters,
         results = c.visible,
         noMatches = f.active && c.data.tasks.isNotEmpty;
     return CivicPageBody(
       title: Text(w.tasks),
+      // A table takes the page's full width, as a wide table's page does.
+      maxWidth: table ? double.infinity : null,
       children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: CivicButton(
+            expand: false,
+            icon: const Icon(LucideIcons.plus),
+            onPressed: create,
+            child: Text(w.newTask),
+          ),
+        ),
+        const SizedBox(height: 12),
         CivicSearchField(
           key: const ValueKey('search-tasks'),
           controller: search,
@@ -115,14 +147,7 @@ extension _TasksService on _ServiceState {
           runSpacing: 4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            CivicLink(
-              onPressed: filters,
-              child: Text(
-                f.count == 0
-                    ? w.filters
-                    : '${w.filters} (${w.number(f.count)})',
-              ),
-            ),
+            filtersKey(wide),
             CivicLink(
               onPressed: () => c.toggleSelection(),
               child: Text(c.selecting ? w.stopSelecting : w.select),
@@ -144,8 +169,22 @@ extension _TasksService on _ServiceState {
                 CivicTag(label: Text(c.projectName(id))),
               for (final id in f.assignees)
                 CivicTag(label: Text(c.personName(id))),
+              for (final label in f.labels)
+                CivicTag(label: Text(w.labelName(label))),
             ],
           ),
+        if (wide) ...[
+          const SizedBox(height: 16),
+          CivicSegmentedControl<TaskLayout>(
+            labelText: w.view,
+            segments: [
+              for (final l in TaskLayout.values)
+                CivicSegment(value: l, label: w.layoutName(l)),
+            ],
+            value: c.taskLayout,
+            onChanged: show,
+          ),
+        ],
         const SizedBox(height: 20),
         if (c.selecting) ...[
           Wrap(
@@ -190,6 +229,8 @@ extension _TasksService on _ServiceState {
                   ],
                   children: [Text(noMatches ? w.searchHelp : w.allClear)],
                 )
+              : table
+              ? taskTable(results.length)
               : Column(
                   key: const ValueKey('task-rows'),
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -328,63 +369,177 @@ extension _TasksService on _ServiceState {
     }
   }
 
-  Future<void> filters() async {
-    final f = c.filters;
-    var status = f.status,
-        chosen = f.projects,
-        people = f.assignees,
-        order = f.sort;
-    Widget form(StateSetter set) => Column(
-      mainAxisSize: MainAxisSize.min,
+  /// The tasks as a table: a press on a heading sorts, a row opens its task
+  /// (or, while selecting, picks it), and done tasks come a page at a time
+  /// under it.
+  Widget taskTable(int count) => ListenableBuilder(
+    listenable: c.table,
+    builder: (_, _) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
       children: [
-        StintColumns(
-          minWidth: 180,
-          spacing: 16,
-          children: [
-            CivicSelect(
-              labelText: w.status,
-              value: status,
-              items: [
-                for (final s in TaskStatus.values)
-                  CivicSelectItem(value: s, label: w.statusName(s)),
-              ],
-              onChanged: (v) => set(() => status = v),
-            ),
-            CivicSelect(
-              labelText: w.sort,
-              value: order,
-              items: [
-                for (final s in TaskSort.values)
-                  CivicSelectItem(value: s, label: w.sortName(s)),
-              ],
-              onChanged: (v) => set(() => order = v),
-            ),
-          ],
+        CivicTable<Task>(
+          controller: c.table,
+          caption: Text(w.totalTasks(count)),
+          selectable: c.selecting,
+          onActivate: record,
+          cellBuilder: (_, t, column) => Text(c.table.text(t, column)),
         ),
-        StintColumns(
-          minWidth: 180,
-          spacing: 16,
-          children: [
-            CivicCheckboxGroup<String>(
-              labelText: w.project,
-              options: [for (final p in projects) p.id],
-              labelOf: c.projectName,
-              value: chosen,
-              onChanged: (v) => set(() => chosen = v),
-            ),
-            CivicCheckboxGroup<String>(
-              labelText: w.assignee,
-              options: [for (final p in team) p.id],
-              labelOf: c.personName,
-              value: people,
-              onChanged: (v) => set(() => people = v),
-            ),
-          ],
-        ),
+        if (c.table.pageCount > 1)
+          CivicPagination(
+            pageCount: c.table.pageCount,
+            selectedIndex: c.table.page,
+            onPageChanged: c.table.goToPage,
+          ),
       ],
+    ),
+  );
+
+  /// Filters opens under its link on a wide window, beside the list it
+  /// changes, and changes it as it goes; elsewhere a page or a dialog,
+  /// changed on Apply.
+  Widget filtersKey(bool wide) {
+    final f = c.filters;
+    Widget key(VoidCallback onPressed) => CivicLink(
+      onPressed: onPressed,
+      child: Text(
+        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
+      ),
     );
+    if (!wide) return key(filters);
+    return CivicPopover(
+      title: Text(w.filters),
+      semanticLabel: w.filters,
+      width: 520,
+      builder: (_, anchor) => key(anchor.toggle),
+      content: ListenableBuilder(
+        listenable: c,
+        builder: (_, _) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 16,
+          children: [
+            filterFields(c.filters, c.filter, live: true),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: CivicLink(onPressed: reset, child: Text(w.reset)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The fields of the filters [f]; [change] edits them, a page's copy or
+  /// the list's own. People and labels each take several at once.
+  Widget filterFields(
+    TaskFilters f,
+    void Function(void Function(TaskFilters) edit) change, {
+    bool live = false,
+  }) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 16,
+    children: [
+      StintColumns(
+        minWidth: 180,
+        spacing: 16,
+        children: [
+          CivicSelect(
+            labelText: w.status,
+            value: f.status,
+            items: [
+              for (final s in TaskStatus.values)
+                CivicSelectItem(value: s, label: w.statusName(s)),
+            ],
+            onChanged: (v) => change((f) => f.status = v),
+          ),
+          CivicSelect(
+            labelText: w.sort,
+            value: f.sort,
+            items: [
+              for (final s in TaskSort.values)
+                CivicSelectItem(value: s, label: w.sortName(s)),
+            ],
+            onChanged: (v) => change((f) => f.sort = v),
+          ),
+        ],
+      ),
+      StintColumns(
+        minWidth: 180,
+        spacing: 16,
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: [
+              CivicCheckboxGroup<String>(
+                labelText: w.project,
+                options: [for (final p in projects) p.id],
+                labelOf: c.projectName,
+                value: f.projects,
+                onChanged: (v) => change((f) => f.projects = v),
+              ),
+              // In the panel the labels sit under the projects, so its two
+              // columns run about as long and it fits under its key.
+              if (live)
+                CivicCheckboxGroup<Label>(
+                  labelText: w.labels,
+                  options: Label.values,
+                  labelOf: w.labelName,
+                  value: f.labels,
+                  onChanged: (v) => change((f) => f.labels = v),
+                ),
+            ],
+          ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: [
+              live
+                  ? CivicCheckboxGroup<String>(
+                      labelText: w.assignee,
+                      options: [for (final p in team) p.id],
+                      labelOf: c.personName,
+                      value: f.assignees,
+                      onChanged: (v) => change((f) => f.assignees = v),
+                    )
+                  : CivicMultiSelect<String>(
+                      labelText: w.assignee,
+                      hintText: w.anyone,
+                      options: [for (final p in team) p.id],
+                      displayStringForOption: c.personName,
+                      values: [
+                        for (final p in team)
+                          if (f.assignees.contains(p.id)) p.id,
+                      ],
+                      onChanged: (v) => change((f) => f.assignees = v.toSet()),
+                    ),
+              if (!live)
+                CivicMultiSelect<Label>(
+                  labelText: w.labels,
+                  hintText: w.anyLabel,
+                  options: Label.values,
+                  displayStringForOption: w.labelName,
+                  values: [
+                    for (final l in Label.values)
+                      if (f.labels.contains(l)) l,
+                  ],
+                  onChanged: (v) => change((f) => f.labels = v.toSet()),
+                ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+
+  Future<void> filters() async {
+    final draft = c.filters.copy();
+    Widget form(StateSetter set) =>
+        filterFields(draft, (edit) => set(() => edit(draft)));
     // On a phone the choices are a task of their own, a page as adding an
     // entry is, with Apply held at its foot; a dialog there would scroll its
     // buttons out of sight.
@@ -454,11 +609,6 @@ extension _TasksService on _ServiceState {
       reset();
       return;
     }
-    c.filter((f) {
-      f.status = status;
-      f.projects = chosen;
-      f.assignees = people;
-      f.sort = order;
-    });
+    c.filter((f) => f.take(draft));
   }
 }

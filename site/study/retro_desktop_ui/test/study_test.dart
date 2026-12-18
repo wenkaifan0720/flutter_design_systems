@@ -307,23 +307,22 @@ void main() {
         tester,
         find.widgetWithText(RetroDesktopButton, 'Filters (1)'),
       );
-      for (final choice in [('Status', 'Open'), ('Sort by', 'Title')]) {
-        final previous = choice.$1 == 'Status' ? 'Open' : 'Due date';
-        await press(
-          tester,
-          find
-              .descendant(
-                of: selectField(choice.$1),
-                matching: find.text(previous),
-              )
-              .last,
-        );
-        await press(tester, find.text(choice.$2).hitTestable().last);
-      }
-      for (final choice in ['Open studio', 'Maya Reed']) {
+      // A wide window's filters change the list as they go.
+      for (final choice in ['Title', 'Open studio', 'Maya Reed']) {
         await press(tester, find.text(choice).hitTestable().last);
       }
-      await press(tester, find.widgetWithText(RetroDesktopButton, 'Apply'));
+      for (
+        var i = 0;
+        i < 2 &&
+            find
+                .byType(RetroDesktopCheckboxGroup<String>)
+                .evaluate()
+                .isNotEmpty;
+        i++
+      ) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+      }
       final rows = find.byType(RetroDesktopListTile);
       final titles = tester
           .widgetList<RetroDesktopListTile>(rows)
@@ -338,9 +337,9 @@ void main() {
         await press(tester, find.text(title));
       }
       await press(tester, find.text('Delete').hitTestable().last);
-      expect(repo.snapshot.tasks.length, 38);
+      expect(repo.snapshot.tasks.length, 98);
       await press(tester, find.text('Undo').hitTestable().last);
-      expect(repo.snapshot.tasks.length, 40);
+      expect(repo.snapshot.tasks.length, 100);
       await press(tester, menuKey('Task actions · ST-101'));
       await press(tester, find.text('Move to project').hitTestable().last);
       await press(tester, find.text('Workshop series').hitTestable().last);

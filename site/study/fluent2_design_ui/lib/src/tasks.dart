@@ -14,31 +14,39 @@ extension _Tasks on _WorkspaceState {
         onGenerateRoute: (_) => Fluent2PageRoute<void>(
           builder: (_) => ListenableBuilder(
             listenable: c,
-            builder: (ctx, _) => RawListDetail<String>(
-              selectedItem: c.draft?.task.id,
-              onSelectedItemChanged: (id) {
-                if (id == null) c.openTask(null);
-              },
-              listWidth: 458,
-              listBuilder: (_) => taskList(),
-              detailRouteBuilder: (build) =>
-                  Fluent2PageRoute<void>(builder: build),
-              detailBuilder: (_, id) =>
-                  _Editor(key: ValueKey(id), studio: this, id: id),
-              emptyDetailBuilder: (_) => Fluent2Scaffold(
-                topBar: Fluent2AppBar.none,
-                scroll: false,
-                body: _centred(
-                  Visibility(
-                    visible: c.hasRowToOpen,
-                    child: Fluent2EmptyState(
-                      title: Text(w.chooseTask),
-                      body: Text(w.chooseTaskHelp),
-                      icon: Icon(Fluent2Icons.documentText),
+            builder: (ctx, _) => LayoutBuilder(
+              builder: (_, panes) {
+                // A table takes the whole width, and a task opens over it.
+                final wide = PaneNotices.sideBySideAt(panes.maxWidth);
+                final table = wide && c.taskLayout == TaskLayout.table;
+                return RawListDetail<String>(
+                  selectedItem: c.draft?.task.id,
+                  onSelectedItemChanged: (id) {
+                    if (id == null) c.openTask(null);
+                  },
+                  listWidth: 458,
+                  sideBySide: wide && !table,
+                  listBuilder: (_) => taskList(wide: wide, table: table),
+                  detailRouteBuilder: (build) =>
+                      Fluent2PageRoute<void>(builder: build),
+                  detailBuilder: (_, id) =>
+                      _Editor(key: ValueKey(id), studio: this, id: id),
+                  emptyDetailBuilder: (_) => Fluent2Scaffold(
+                    topBar: Fluent2AppBar.none,
+                    scroll: false,
+                    body: _centred(
+                      Visibility(
+                        visible: c.hasRowToOpen,
+                        child: Fluent2EmptyState(
+                          title: Text(w.chooseTask),
+                          body: Text(w.chooseTaskHelp),
+                          icon: Icon(Fluent2Icons.documentText),
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ),
         ),
@@ -50,7 +58,39 @@ extension _Tasks on _WorkspaceState {
     c.filter((v) => v.reset());
   }
 
-  Widget taskList() {
+  /// Opens a new task, once the open one may be left.
+  Future<void> create() async {
+    if (await mayLeave() && mounted) c.newTask();
+  }
+
+  /// A table opens tasks over it: an open one closes first.
+  Future<void> show(TaskLayout layout) async {
+    if (layout == TaskLayout.table && c.draft != null) {
+      if (!await mayLeave() || !mounted) return;
+      c.openTask(null);
+    }
+    c.showLayout(layout);
+  }
+
+  /// [wide]: a window that takes a table; [table]: the tasks show as one.
+  /// New task floats at the list's foot.
+  Widget taskList({required bool wide, required bool table}) => Stack(
+    children: [
+      Positioned.fill(child: _taskPage(wide, table)),
+      if (!c.selecting)
+        PositionedDirectional(
+          end: 16,
+          bottom: 16,
+          child: Fluent2FloatingActionButton(
+            icon: Icon(Fluent2Icons.add),
+            label: Text(w.newTask),
+            onPressed: create,
+          ),
+        ),
+    ],
+  );
+
+  Widget _taskPage(bool wide, bool table) {
     final tasks = c.visible;
     return Fluent2Scaffold(
       topBar: Fluent2AppBar(
@@ -76,15 +116,7 @@ extension _Tasks on _WorkspaceState {
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Fluent2Button(
-                icon: Icon(Fluent2Icons.filter),
-                onPressed: filters,
-                child: Text(
-                  c.filters.count == 0
-                      ? w.filters
-                      : '${w.filters} (${w.number(c.filters.count)})',
-                ),
-              ),
+              filtersKey(wide),
               Fluent2Button(
                 appearance: Fluent2ButtonAppearance.subtle,
                 icon: Icon(Fluent2Icons.taskListLtr),
@@ -93,6 +125,19 @@ extension _Tasks on _WorkspaceState {
               ),
             ],
           ),
+          if (wide)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Fluent2SegmentedButton<TaskLayout>(
+                semanticLabel: w.view,
+                segments: [
+                  for (final l in TaskLayout.values)
+                    Fluent2ButtonSegment(l, w.layoutName(l)),
+                ],
+                value: c.taskLayout,
+                onChanged: show,
+              ),
+            ),
           if (c.selecting) _selectionBar(),
           data(
             () => tasks.isEmpty
@@ -106,6 +151,8 @@ extension _Tasks on _WorkspaceState {
                     ),
                     onAction: c.data.tasks.isEmpty ? null : resetFilters,
                   )
+                : table
+                ? taskTable(tasks.length)
                 : Fluent2ListGroup(
                     title: Text(w.totalTasks(tasks.length)),
                     children: [
@@ -138,6 +185,8 @@ extension _Tasks on _WorkspaceState {
                     ],
                   ),
           ),
+          // Room under the last row for the floating key.
+          if (!c.selecting) const SizedBox(height: 72),
         ],
       ),
     );
@@ -249,12 +298,209 @@ extension _Tasks on _WorkspaceState {
     }
   }
 
-  Future<void> filters() async {
+  /// The tasks as a table: a press on a heading sorts, a row opens its task
+  /// (or, while selecting, picks it), and done tasks come a page at a time
+  /// under it.
+  Widget taskTable(int count) => ListenableBuilder(
+    listenable: c.table,
+    builder: (_, _) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        Text(w.totalTasks(count), style: theme.body1.strong),
+        Fluent2DataGrid<Task>(
+          controller: c.table,
+          semanticLabel: w.tasks,
+          selectable: c.selecting,
+          onActivate: open,
+          cell: c.table.text,
+        ),
+        if (c.table.pageCount > 1)
+          Center(
+            child: Fluent2Pagination(
+              semanticLabel: w.pages,
+              pages: c.table.pageCount,
+              page: c.table.page + 1,
+              onChanged: (p) => c.table.goToPage(p - 1),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  /// Filters opens under its key on a wide window, beside the list it
+  /// changes, and changes it as it goes; elsewhere a sheet, changed on Apply.
+  Widget filtersKey(bool wide) {
     final f = c.filters;
-    var status = f.status,
-        sort = f.sort,
-        chosen = f.projects,
-        people = f.assignees;
+    Widget key(VoidCallback onPressed) => Fluent2Button(
+      icon: Icon(Fluent2Icons.filter),
+      onPressed: onPressed,
+      child: Text(
+        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
+      ),
+    );
+    if (!wide) return key(filters);
+    return Fluent2Popover(
+      semanticLabel: w.filters,
+      width: 520,
+      trigger: (_, toggle) => key(toggle),
+      content: Builder(
+        builder: (ctx) => ConstrainedBox(
+          constraints: BoxConstraints(
+            // The panel opens under a key near the top of the window: it may
+            // take all but the head and a margin before it scrolls.
+            maxHeight: (MediaQuery.sizeOf(ctx).height - 240).clamp(
+              240.0,
+              double.infinity,
+            ),
+          ),
+          child: ListenableBuilder(
+            listenable: c,
+            builder: (_, _) => SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: [
+                  filterFields(c.filters, c.filter, live: true),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Fluent2Button(
+                      appearance: Fluent2ButtonAppearance.subtle,
+                      onPressed: resetFilters,
+                      child: Text(w.reset),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The fields of the filters [f]; [change] edits them, a sheet's copy or
+  /// the list's own ([live]). People and labels each take several at once.
+  Widget filterFields(
+    TaskFilters f,
+    void Function(void Function(TaskFilters) edit) change, {
+    bool live = false,
+  }) => Fluent2FormSection(
+    children: [
+      // A select's list would close the popover round it, so a popover
+      // offers the same choices as radios, side by side.
+      if (live)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 16,
+          children: [
+            Expanded(
+              child: Fluent2RadioGroup<TaskStatus>(
+                label: Text(w.status),
+                value: f.status,
+                options: [
+                  for (final n in TaskStatus.values)
+                    Fluent2Radio(n, Text(w.statusName(n))),
+                ],
+                onChanged: (v) => change((f) => f.status = v),
+              ),
+            ),
+            Expanded(
+              child: Fluent2RadioGroup<TaskSort>(
+                label: Text(w.sort),
+                value: f.sort,
+                options: [
+                  for (final n in TaskSort.values)
+                    Fluent2Radio(n, Text(w.sortName(n))),
+                ],
+                onChanged: (v) => change((f) => f.sort = v),
+              ),
+            ),
+          ],
+        )
+      else ...[
+        Fluent2FormField(
+          labelText: w.status,
+          child: Fluent2Select(
+            value: f.status,
+            options: [
+              for (final n in TaskStatus.values)
+                Fluent2Option(n, w.statusName(n)),
+            ],
+            onChanged: (v) => change((f) => f.status = v),
+          ),
+        ),
+        Fluent2FormField(
+          labelText: w.sort,
+          child: Fluent2Select(
+            value: f.sort,
+            options: [
+              for (final n in TaskSort.values) Fluent2Option(n, w.sortName(n)),
+            ],
+            onChanged: (v) => change((f) => f.sort = v),
+          ),
+        ),
+      ],
+      Fluent2CheckboxGroup<String>(
+        labelText: w.project,
+        options: [for (final p in projects) p.id],
+        labelOf: c.projectName,
+        value: f.projects,
+        onChanged: (v) => change((f) => f.projects = v),
+      ),
+      live
+          ? Fluent2CheckboxGroup<String>(
+              labelText: w.assignee,
+              options: [for (final p in team) p.id],
+              labelOf: c.personName,
+              value: f.assignees,
+              onChanged: (v) => change((f) => f.assignees = v),
+            )
+          : Fluent2FormField(
+              labelText: w.assignee,
+              child: Fluent2MultiSelect<String>(
+                semanticLabel: w.assignee,
+                hintText: w.anyone,
+                options: [
+                  for (final p in team) Fluent2Option(p.id, c.personName(p.id)),
+                ],
+                selected: [
+                  for (final p in team)
+                    if (f.assignees.contains(p.id)) p.id,
+                ],
+                onChanged: (v) => change((f) => f.assignees = v.toSet()),
+              ),
+            ),
+      live
+          ? Fluent2CheckboxGroup<Label>(
+              labelText: w.labels,
+              options: Label.values,
+              labelOf: w.labelName,
+              value: f.labels,
+              onChanged: (v) => change((f) => f.labels = v),
+            )
+          : Fluent2FormField(
+              labelText: w.labels,
+              child: Fluent2MultiSelect<Label>(
+                semanticLabel: w.labels,
+                hintText: w.anyLabel,
+                options: [
+                  for (final l in Label.values)
+                    Fluent2Option(l, w.labelName(l)),
+                ],
+                selected: [
+                  for (final l in Label.values)
+                    if (f.labels.contains(l)) l,
+                ],
+                onChanged: (v) => change((f) => f.labels = v.toSet()),
+              ),
+            ),
+    ],
+  );
+
+  Future<void> filters() async {
+    final draft = c.filters.copy();
     await _drawer<void>(
       context,
       (ctx) => StatefulBuilder(
@@ -271,57 +517,13 @@ extension _Tasks on _WorkspaceState {
             Fluent2Button(
               appearance: Fluent2ButtonAppearance.primary,
               onPressed: () {
-                c.filter((f) {
-                  f.status = status;
-                  f.projects = chosen;
-                  f.assignees = people;
-                  f.sort = sort;
-                });
+                c.filter((f) => f.take(draft));
                 Navigator.pop(ctx);
               },
               child: Text(w.apply),
             ),
           ],
-          child: Fluent2FormSection(
-            children: [
-              Fluent2FormField(
-                labelText: w.status,
-                child: Fluent2Select(
-                  value: status,
-                  options: [
-                    for (final n in TaskStatus.values)
-                      Fluent2Option(n, w.statusName(n)),
-                  ],
-                  onChanged: (v) => set(() => status = v),
-                ),
-              ),
-              Fluent2FormField(
-                labelText: w.sort,
-                child: Fluent2Select(
-                  value: sort,
-                  options: [
-                    for (final n in TaskSort.values)
-                      Fluent2Option(n, w.sortName(n)),
-                  ],
-                  onChanged: (v) => set(() => sort = v),
-                ),
-              ),
-              Fluent2CheckboxGroup<String>(
-                labelText: w.project,
-                options: [for (final p in projects) p.id],
-                labelOf: c.projectName,
-                value: chosen,
-                onChanged: (v) => set(() => chosen = v),
-              ),
-              Fluent2CheckboxGroup<String>(
-                labelText: w.assignee,
-                options: [for (final p in team) p.id],
-                labelOf: c.personName,
-                value: people,
-                onChanged: (v) => set(() => people = v),
-              ),
-            ],
-          ),
+          child: filterFields(draft, (edit) => set(() => edit(draft))),
         ),
       ),
       width: MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 460 : 380,

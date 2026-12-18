@@ -18,15 +18,21 @@ extension _Tasks on _WorkspaceState {
               builder: (_, panes) {
                 // Side by side, each pane has its own toaster: a notice
                 // stands in the pane it is about, never across the seam.
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
+                final wide = PaneNotices.sideBySideAt(panes.maxWidth);
+                // A table takes the whole width, and a task opens over it.
+                final table = wide && c.taskLayout == TaskLayout.table;
+                final sideBySide = wide && !table;
                 return RawListDetail<String>(
+                  sideBySide: sideBySide,
                   selectedItem: c.draft?.task.id,
                   onSelectedItemChanged: (id) {
                     if (id == null) c.openTask(null);
                   },
                   listWidth: 462,
-                  listBuilder: (_) =>
-                      notices.list(sideBySide: sideBySide, child: taskList()),
+                  listBuilder: (_) => notices.list(
+                    sideBySide: sideBySide,
+                    child: taskList(wide: wide, table: table),
+                  ),
                   detailRouteBuilder: (builder) =>
                       SketchPageRoute<void>(builder: builder),
                   detailBuilder: (_, id) => notices.detail(
@@ -68,12 +74,31 @@ extension _Tasks on _WorkspaceState {
     c.filter((f) => f.reset());
   }
 
-  Widget taskList() {
+  /// Opens a new task, once the open one may be left.
+  Future<void> create() async {
+    if (await mayLeave() && mounted) c.newTask();
+  }
+
+  /// A table opens tasks over it: an open one closes first.
+  Future<void> show(TaskLayout layout) async {
+    if (layout == TaskLayout.table && c.draft != null) {
+      if (!await mayLeave() || !mounted) return;
+      c.openTask(null);
+    }
+    c.showLayout(layout);
+  }
+
+  /// [wide]: a window that takes a table; [table]: the tasks show as one.
+  Widget taskList({required bool wide, required bool table}) {
     final f = c.filters, result = c.visible;
     final noMatches = c.data.tasks.isNotEmpty && f.active;
     final topBar = SketchAppBar(
       title: Text(w.tasks),
-      actions: [glyphKey(LucideIcons.refreshCw, w.refresh, c.refresh), command],
+      actions: [
+        glyphKey(LucideIcons.listPlus, w.newTask, create),
+        glyphKey(LucideIcons.refreshCw, w.refresh, c.refresh),
+        command,
+      ],
     );
     Widget chip(String label, VoidCallback clear) => SketchChip(
       label: Text(label),
@@ -91,13 +116,7 @@ extension _Tasks on _WorkspaceState {
       ),
       // Side by side while each key's words fit its half on one line.
       StintPair(
-        first: SketchButton(
-          icon: const Icon(LucideIcons.listFilter),
-          onPressed: filterSheet,
-          child: Text(
-            f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
-          ),
-        ),
+        first: filtersKey(wide),
         second: SketchButton(
           icon: Icon(c.selecting ? LucideIcons.x : LucideIcons.squareCheck),
           onPressed: () => c.toggleSelection(),
@@ -106,6 +125,20 @@ extension _Tasks on _WorkspaceState {
         spacing: SketchSpacing.small,
         runSpacing: SketchSpacing.small,
       ),
+      if (wide)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: SketchSegmentedButton<TaskLayout>(
+            semanticLabel: w.view,
+            expand: false,
+            segments: [
+              for (final l in TaskLayout.values)
+                SketchSegment(value: l, label: w.layoutName(l)),
+            ],
+            selected: {c.taskLayout},
+            onSelectionChanged: (next) => show(next.first),
+          ),
+        ),
       if (f.count > 0)
         RawChipGroup(
           spacing: 8,
@@ -126,6 +159,11 @@ extension _Tasks on _WorkspaceState {
                 c.personName(id),
                 () =>
                     c.filter((f) => f.assignees = f.assignees.difference({id})),
+              ),
+            for (final label in f.labels)
+              chip(
+                w.labelName(label),
+                () => c.filter((f) => f.labels = f.labels.difference({label})),
               ),
           ],
         ),
@@ -184,13 +222,23 @@ extension _Tasks on _WorkspaceState {
                 ],
               ),
             ),
-            SliverList.builder(
-              itemCount: result.length,
-              itemBuilder: (_, i) => KeyedSubtree(
-                key: ValueKey('task-frame-row-${result[i].id}'),
-                child: _taskRow(result[i], i < result.length - 1),
+            if (table && result.isNotEmpty)
+              SliverToBoxAdapter(
+                child: SketchDataTable<Task>(
+                  controller: tasksTable,
+                  cell: tasksTable.textOf,
+                  selectable: c.selecting,
+                  onActivate: open,
+                ),
+              )
+            else
+              SliverList.builder(
+                itemCount: result.length,
+                itemBuilder: (_, i) => KeyedSubtree(
+                  key: ValueKey('task-frame-row-${result[i].id}'),
+                  child: _taskRow(result[i], i < result.length - 1),
+                ),
               ),
-            ),
             const SliverToBoxAdapter(
               child: SizedBox(height: SketchSpacing.large),
             ),
@@ -393,81 +441,182 @@ extension _Tasks on _WorkspaceState {
     }
   }
 
-  Future<void> filterSheet() async {
+  /// Filters opens under its key on a wide window, beside the list it
+  /// changes, and changes it as it goes; elsewhere a window, changed on
+  /// Apply.
+  Widget filtersKey(bool wide) {
     final f = c.filters;
-    var status = f.status, sort = f.sort;
-    var chosen = f.projects, people = f.assignees;
+    Widget key(VoidCallback onPressed) => SketchButton(
+      icon: const Icon(LucideIcons.listFilter),
+      onPressed: onPressed,
+      child: Text(
+        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
+      ),
+    );
+    if (!wide) return key(filterSheet);
+    return SketchPopover(
+      semanticLabel: w.filters,
+      width: 520,
+      builder: (_, toggle, _) => key(toggle),
+      content: (ctx, _) => ConstrainedBox(
+        constraints: BoxConstraints(
+          // The panel opens under a key near the top of the window: it may
+          // take all but the head and a margin before it scrolls.
+          maxHeight: (MediaQuery.sizeOf(ctx).height - 240).clamp(
+            240.0,
+            double.infinity,
+          ),
+        ),
+        child: ListenableBuilder(
+          listenable: c,
+          builder: (_, _) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: SketchSpacing.regular,
+              children: [
+                filterFields(c.filters, c.filter, live: true),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SketchButton.text(
+                    onPressed: reset,
+                    child: Text(w.reset),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The fields of the filters [f], two to a row where both fit; [change]
+  /// edits them, a window's copy or the list's own. People and labels each
+  /// take several at once: [live], in the popover, as groups of checks,
+  /// since a field's list would close the popover it opens from.
+  Widget filterFields(
+    TaskFilters f,
+    void Function(void Function(TaskFilters) edit) change, {
+    bool live = false,
+  }) => LayoutBuilder(
+    builder: (ctx, box) {
+      final paired =
+          MediaQuery.sizeOf(ctx).width >= 600 &&
+          box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 350;
+      const gap = SketchSpacing.large;
+      final width = paired ? (box.maxWidth - gap) / 2 : box.maxWidth;
+      final project = SketchCheckboxGroup<String>(
+        labelText: w.project,
+        options: [for (final p in projects) p.id],
+        labelOf: c.projectName,
+        value: f.projects,
+        onChanged: (v) => change((f) => f.projects = v),
+      );
+      return Wrap(
+        spacing: gap,
+        runSpacing: SketchSpacing.regular,
+        children: [
+          SizedBox(
+            width: width,
+            child: SketchSelect<TaskStatus>(
+              labelText: w.status,
+              value: f.status,
+              items: [
+                for (final s in TaskStatus.values)
+                  SketchSelectItem(value: s, label: w.statusName(s)),
+              ],
+              onChanged: (v) => change((f) => f.status = v),
+            ),
+          ),
+          SizedBox(
+            width: width,
+            child: SketchSelect<TaskSort>(
+              labelText: w.sort,
+              value: f.sort,
+              items: [
+                for (final s in TaskSort.values)
+                  SketchSelectItem(value: s, label: w.sortName(s)),
+              ],
+              onChanged: (v) => change((f) => f.sort = v),
+            ),
+          ),
+          if (live) ...[
+            SizedBox(
+              width: width,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: SketchSpacing.regular,
+                children: [
+                  project,
+                  SketchCheckboxGroup<Label>(
+                    labelText: w.labels,
+                    options: Label.values,
+                    labelOf: w.labelName,
+                    value: f.labels,
+                    onChanged: (v) => change((f) => f.labels = v),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(
+              width: width,
+              child: SketchCheckboxGroup<String>(
+                labelText: w.assignee,
+                options: [for (final p in team) p.id],
+                labelOf: c.personName,
+                value: f.assignees,
+                onChanged: (v) => change((f) => f.assignees = v),
+              ),
+            ),
+          ] else ...[
+            SizedBox(width: width, child: project),
+            SizedBox(
+              width: width,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: SketchSpacing.regular,
+                children: [
+                  SketchTagInput<String>(
+                    labelText: w.assignee,
+                    hintText: w.anyone,
+                    options: [for (final p in team) p.id],
+                    displayStringForOption: c.personName,
+                    values: [
+                      for (final p in team)
+                        if (f.assignees.contains(p.id)) p.id,
+                    ],
+                    onChanged: (v) => change((f) => f.assignees = v.toSet()),
+                  ),
+                  SketchTagInput<Label>(
+                    labelText: w.labels,
+                    hintText: w.anyLabel,
+                    options: Label.values,
+                    displayStringForOption: w.labelName,
+                    values: [
+                      for (final l in Label.values)
+                        if (f.labels.contains(l)) l,
+                    ],
+                    onChanged: (v) => change((f) => f.labels = v.toSet()),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      );
+    },
+  );
+
+  Future<void> filterSheet() async {
+    final draft = c.filters.copy();
     await _raise<void>(
       context: context,
       cancel: w.cancel,
       title: w.filters,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, change) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: SketchSpacing.large,
-          children: [
-            LayoutBuilder(
-              builder: (ctx, box) {
-                final paired =
-                    MediaQuery.sizeOf(ctx).width >= 600 &&
-                    box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 350;
-                const gap = SketchSpacing.large;
-                final width = paired ? (box.maxWidth - gap) / 2 : box.maxWidth;
-                return Wrap(
-                  spacing: gap,
-                  runSpacing: SketchSpacing.regular,
-                  children: [
-                    SizedBox(
-                      width: width,
-                      child: SketchSelect<TaskStatus>(
-                        labelText: w.status,
-                        value: status,
-                        items: [
-                          for (final s in TaskStatus.values)
-                            SketchSelectItem(value: s, label: w.statusName(s)),
-                        ],
-                        onChanged: (v) => change(() => status = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: SketchSelect<TaskSort>(
-                        labelText: w.sort,
-                        value: sort,
-                        items: [
-                          for (final s in TaskSort.values)
-                            SketchSelectItem(value: s, label: w.sortName(s)),
-                        ],
-                        onChanged: (v) => change(() => sort = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: SketchCheckboxGroup<String>(
-                        labelText: w.project,
-                        options: [for (final p in projects) p.id],
-                        labelOf: c.projectName,
-                        value: chosen,
-                        onChanged: (v) => change(() => chosen = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: SketchCheckboxGroup<String>(
-                        labelText: w.assignee,
-                        options: [for (final p in team) p.id],
-                        labelOf: c.personName,
-                        value: people,
-                        onChanged: (v) => change(() => people = v),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
+        builder: (ctx, set) =>
+            filterFields(draft, (edit) => set(() => edit(draft))),
       ),
       actions: (close) => [
         SketchButton.text(
@@ -479,12 +628,7 @@ extension _Tasks on _WorkspaceState {
         ),
         SketchButton.primary(
           onPressed: () {
-            c.filter((f) {
-              f.status = status;
-              f.sort = sort;
-              f.projects = chosen;
-              f.assignees = people;
-            });
+            c.filter((f) => f.take(draft));
             close();
           },
           child: Text(w.apply),
@@ -546,4 +690,38 @@ Future<T?> _raise<T>({
       );
     },
   );
+}
+
+/// The Tasks table on Sketch's own controller.
+class _TaskTable extends SketchTableController<Task> with TaskRows {
+  _TaskTable(this.c)
+    : super(
+        rows: c.visible,
+        rowKey: (t) => t.id,
+        pageSize: TaskRows.pageSizeOf(c),
+        columns: [for (final id in taskColumnIds) _TaskColumn(c, id)],
+      ) {
+    follow();
+  }
+
+  @override
+  final StintController c;
+}
+
+/// A column whose heading follows the app's language; the title takes the
+/// most room.
+class _TaskColumn extends SketchDataColumn<Task> {
+  _TaskColumn(this.c, String id)
+    : super(
+        id: id,
+        label: '',
+        sortKey: taskSortKey(c, id),
+        numeric: id == 'estimate',
+        flex: id == 'title' ? 3 : 2,
+      );
+
+  final StintController c;
+
+  @override
+  String get label => taskHeading(c.words, id);
 }

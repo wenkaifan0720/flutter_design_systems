@@ -19,9 +19,13 @@ extension _Tasks on _StudioState {
             builder: (_, _) => LayoutBuilder(
               builder: (_, panes) {
                 // Side by side, each pane has its own toaster: a notice
-                // stands in the pane it is about, never across the seam.
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
+                // stands in the pane it is about, never across the seam. A
+                // table takes the whole width, and a task opens over it.
+                final wide = PaneNotices.sideBySideAt(panes.maxWidth);
+                final table = wide && c.taskLayout == TaskLayout.table;
+                final sideBySide = wide && !table;
                 return RawListDetail<String>(
+                  sideBySide: sideBySide,
                   selectedItem: c.draft?.task.id,
                   onSelectedItemChanged: (id) {
                     if (id == null) c.openTask(null);
@@ -30,9 +34,7 @@ extension _Tasks on _StudioState {
                   // Beside the detail the list closes on a rule, as the rail does.
                   listBuilder: (ctx) => notices.list(
                     sideBySide: sideBySide,
-                    child:
-                        RawWindowSizeClass.of(ctx).index >=
-                            RawWindowSizeClass.expanded.index
+                    child: sideBySide
                         ? DecoratedBox(
                             position: DecorationPosition.foreground,
                             decoration: BoxDecoration(
@@ -43,9 +45,9 @@ extension _Tasks on _StudioState {
                                 ),
                               ),
                             ),
-                            child: taskList(),
+                            child: taskList(wide: wide, table: table),
                           )
-                        : taskList(),
+                        : taskList(wide: wide, table: table),
                   ),
                   detailRouteBuilder: (build) =>
                       BrutalPageRoute<void>(builder: build),
@@ -105,122 +107,190 @@ extension _Tasks on _StudioState {
     ),
   );
 
-  Widget taskList() {
+  /// Opens a new task, once the open one may be left.
+  Future<void> create() async {
+    if (await mayLeave() && mounted) c.newTask();
+  }
+
+  /// A table opens tasks over it: an open one closes first.
+  Future<void> show(TaskLayout layout) async {
+    if (layout == TaskLayout.table && c.draft != null) {
+      if (!await mayLeave() || !mounted) return;
+      c.openTask(null);
+    }
+    c.showLayout(layout);
+  }
+
+  /// [wide]: a window that takes a table; [table]: the tasks show as one.
+  /// New task floats at the list's foot, the look's one floating key.
+  Widget taskList({required bool wide, required bool table}) {
     final result = c.visible, f = c.filters;
     final filtered = c.data.tasks.isNotEmpty && f.active;
     return BrutalPullToRefresh(
       onRefresh: c.refresh,
-      child: BrutalScreen(
-        topBar: bar(w.tasks, refresh: true),
-        body: Column(
-          key: const ValueKey('task-column'),
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            BrutalSearchField(
-              controller: search,
-              hintText: w.titleOrId,
-              semanticLabel: w.search,
-              clearLabel: w.clear,
-              onChanged: (q) => c.filter((f) => f.search = q),
-            ),
-            Wrap(
-              spacing: 12,
-              runSpacing: 8,
-              children: [
-                BrutalButton(
-                  onPressed: filters,
-                  child: Text(
-                    f.count == 0
-                        ? w.filters
-                        : '${w.filters} (${w.number(f.count)})',
-                  ),
-                ),
-                BrutalButton(
-                  child: Text(c.selecting ? w.stopSelecting : w.select),
-                  onPressed: () => c.toggleSelection(),
-                ),
-              ],
-            ),
-            if (c.selecting)
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      w.selected(c.selected.length),
-                      style: context.brutalTheme.textTheme.label,
-                    ),
-                  ),
-                  BrutalButton.text(
-                    onPressed: c.selectResults,
-                    child: Text(w.selectAll),
-                  ),
-                  // Off until a row is picked.
-                  BrutalButtonGroup(
-                    semanticLabel: w.actions,
-                    items: [
-                      for (final act in acts(c.selected))
-                        BrutalButtonGroupItem(
-                          icon: Icon(act.glyph),
-                          tooltip: act.name,
-                          onPressed: c.selected.isEmpty ? null : act.run,
-                        ),
-                    ],
-                  ),
-                ],
+      child: Stack(
+        children: [
+          Positioned.fill(child: _taskScreen(wide, table, result, filtered)),
+          if (!c.selecting)
+            PositionedDirectional(
+              end: 16,
+              bottom: 16,
+              child: BrutalFloatingButton(
+                icon: const Icon(LucideIcons.plus),
+                tooltip: w.newTask,
+                label: Text(w.newTask),
+                onPressed: create,
               ),
-            if (f.count > 0)
-              RawChipGroup(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  if (f.status != TaskStatus.all)
-                    filterChip(
-                      w.statusName(f.status),
-                      () => c.filter((f) => f.status = TaskStatus.all),
-                    ),
-                  for (final id in f.projects)
-                    filterChip(
-                      c.projectName(id),
-                      () => c.filter(
-                        (f) => f.projects = {...f.projects}..remove(id),
-                      ),
-                    ),
-                  for (final id in f.assignees)
-                    filterChip(
-                      c.personName(id),
-                      () => c.filter(
-                        (f) => f.assignees = {...f.assignees}..remove(id),
-                      ),
-                    ),
-                ],
-              ),
-            loaded(
-              () => result.isEmpty
-                  ? BrutalStateView(
-                      state: BrutalState.empty,
-                      title: Text(filtered ? w.noMatches : w.noTasks),
-                      message: Text(filtered ? w.searchHelp : w.allClear),
-                      actions: [
-                        if (filtered)
-                          BrutalButton(onPressed: reset, child: Text(w.reset)),
-                      ],
-                    )
-                  : BrutalListGroup(
-                      key: const ValueKey('task-rows'),
-                      header: Text(w.totalTasks(result.length)),
-                      children: [for (final t in result) row(t)],
-                    ),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
+
+  Widget _taskScreen(bool wide, bool table, List<Task> result, bool filtered) {
+    final f = c.filters;
+    return BrutalScreen(
+      topBar: bar(w.tasks, refresh: true),
+      body: Column(
+        key: const ValueKey('task-column'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          BrutalSearchField(
+            controller: search,
+            hintText: w.titleOrId,
+            semanticLabel: w.search,
+            clearLabel: w.clear,
+            onChanged: (q) => c.filter((f) => f.search = q),
+          ),
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              filtersKey(wide),
+              BrutalButton(
+                child: Text(c.selecting ? w.stopSelecting : w.select),
+                onPressed: () => c.toggleSelection(),
+              ),
+              if (wide)
+                BrutalSegmentedButton<TaskLayout>(
+                  semanticLabel: w.view,
+                  segments: [
+                    for (final l in TaskLayout.values)
+                      BrutalSegment(value: l, label: Text(w.layoutName(l))),
+                  ],
+                  value: c.taskLayout,
+                  onChanged: show,
+                ),
+            ],
+          ),
+          if (c.selecting)
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    w.selected(c.selected.length),
+                    style: context.brutalTheme.textTheme.label,
+                  ),
+                ),
+                BrutalButton.text(
+                  onPressed: c.selectResults,
+                  child: Text(w.selectAll),
+                ),
+                // Off until a row is picked.
+                BrutalButtonGroup(
+                  semanticLabel: w.actions,
+                  items: [
+                    for (final act in acts(c.selected))
+                      BrutalButtonGroupItem(
+                        icon: Icon(act.glyph),
+                        tooltip: act.name,
+                        onPressed: c.selected.isEmpty ? null : act.run,
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          if (f.count > 0)
+            RawChipGroup(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (f.status != TaskStatus.all)
+                  filterChip(
+                    w.statusName(f.status),
+                    () => c.filter((f) => f.status = TaskStatus.all),
+                  ),
+                for (final id in f.projects)
+                  filterChip(
+                    c.projectName(id),
+                    () => c.filter(
+                      (f) => f.projects = {...f.projects}..remove(id),
+                    ),
+                  ),
+                for (final id in f.assignees)
+                  filterChip(
+                    c.personName(id),
+                    () => c.filter(
+                      (f) => f.assignees = {...f.assignees}..remove(id),
+                    ),
+                  ),
+                for (final label in f.labels)
+                  filterChip(
+                    w.labelName(label),
+                    () => c.filter(
+                      (f) => f.labels = {...f.labels}..remove(label),
+                    ),
+                  ),
+              ],
+            ),
+          loaded(
+            () => result.isEmpty
+                ? BrutalStateView(
+                    state: BrutalState.empty,
+                    title: Text(filtered ? w.noMatches : w.noTasks),
+                    message: Text(filtered ? w.searchHelp : w.allClear),
+                    actions: [
+                      if (filtered)
+                        BrutalButton(onPressed: reset, child: Text(w.reset)),
+                    ],
+                  )
+                : table
+                ? taskTable(result.length)
+                : BrutalListGroup(
+                    key: const ValueKey('task-rows'),
+                    header: Text(w.totalTasks(result.length)),
+                    children: [for (final t in result) row(t)],
+                  ),
+          ),
+          // Room for New task, floating over the list's foot, so the last
+          // row scrolls clear of it.
+          if (!c.selecting) const SizedBox(height: 72),
+        ],
+      ),
+    );
+  }
+
+  /// The tasks as a table: a press on a heading sorts, a row opens its task
+  /// (or, while selecting, picks it), and done tasks come a page at a time
+  /// under it.
+  Widget taskTable(int count) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 12,
+    children: [
+      Text(w.totalTasks(count), style: context.brutalTheme.textTheme.label),
+      BrutalDataTable<Task>(
+        controller: tasksTable,
+        selectable: c.selecting,
+        onActivate: open,
+        cell: tasksTable.textOf,
+      ),
+    ],
+  );
 
   BrutalChip filterChip(String value, VoidCallback remove) => BrutalChip(
     label: Text(value),
@@ -370,12 +440,138 @@ extension _Tasks on _StudioState {
     ],
   );
 
-  Future<void> filters() async {
+  /// Filters opens under its key on a wide window, beside the list it
+  /// changes, and changes it as it goes; elsewhere a sheet, changed on Apply.
+  Widget filtersKey(bool wide) {
     final f = c.filters;
-    var status = f.status,
-        chosen = f.projects,
-        people = f.assignees,
-        sort = f.sort;
+    Widget key(VoidCallback onPressed) => BrutalButton(
+      onPressed: onPressed,
+      child: Text(
+        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
+      ),
+    );
+    if (!wide) return key(filters);
+    return BrutalPopover(
+      semanticLabel: w.filters,
+      width: 520,
+      builder: (_, toggle, _) => key(toggle),
+      content: (_, close) => ListenableBuilder(
+        listenable: c,
+        builder: (_, _) => SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: [
+              filterFields(c.filters, c.filter, live: true),
+              Wrap(
+                children: [
+                  BrutalButton(onPressed: reset, child: Text(w.reset)),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The fields of the filters [f]; [change] edits them, a sheet's copy or
+  /// the list's own. People and labels each take several at once.
+  Widget filterFields(
+    TaskFilters f,
+    void Function(void Function(TaskFilters) edit) change, {
+    bool live = false,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 16,
+    children: [
+      StintColumns(
+        minWidth: 180,
+        spacing: 16,
+        children: [
+          BrutalSelect(
+            labelText: w.status,
+            items: [
+              for (final s in TaskStatus.values)
+                BrutalSelectItem(value: s, label: Text(w.statusName(s))),
+            ],
+            value: f.status,
+            onChanged: (v) => change((f) => f.status = v),
+          ),
+          BrutalSelect(
+            labelText: w.sort,
+            items: [
+              for (final s in TaskSort.values)
+                BrutalSelectItem(value: s, label: Text(w.sortName(s))),
+            ],
+            value: f.sort,
+            onChanged: (v) => change((f) => f.sort = v),
+          ),
+        ],
+      ),
+      StintColumns(
+        minWidth: 180,
+        spacing: 16,
+        children: [
+          BrutalCheckboxGroup<String>(
+            labelText: w.project,
+            options: [for (final p in projects) p.id],
+            labelOf: c.projectName,
+            value: f.projects,
+            onChanged: (v) => change((f) => f.projects = v),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: [
+              live
+                  ? BrutalCheckboxGroup<String>(
+                      labelText: w.assignee,
+                      options: [for (final p in team) p.id],
+                      labelOf: c.personName,
+                      value: f.assignees,
+                      onChanged: (v) => change((f) => f.assignees = v),
+                    )
+                  : BrutalTagInput<String>(
+                      labelText: w.assignee,
+                      hintText: w.anyone,
+                      options: [for (final p in team) p.id],
+                      displayStringForOption: c.personName,
+                      values: [
+                        for (final p in team)
+                          if (f.assignees.contains(p.id)) p.id,
+                      ],
+                      onChanged: (v) => change((f) => f.assignees = v.toSet()),
+                    ),
+              live
+                  ? BrutalCheckboxGroup<Label>(
+                      labelText: w.labels,
+                      options: Label.values,
+                      labelOf: w.labelName,
+                      value: f.labels,
+                      onChanged: (v) => change((f) => f.labels = v),
+                    )
+                  : BrutalTagInput<Label>(
+                      labelText: w.labels,
+                      hintText: w.anyLabel,
+                      options: Label.values,
+                      displayStringForOption: w.labelName,
+                      values: [
+                        for (final l in Label.values)
+                          if (f.labels.contains(l)) l,
+                      ],
+                      onChanged: (v) => change((f) => f.labels = v.toSet()),
+                    ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+
+  Future<void> filters() async {
+    final draft = c.filters.copy();
     await _raise<void>(
       context,
       (ctx) => BrutalSheet(
@@ -386,53 +582,7 @@ extension _Tasks on _StudioState {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 16,
             children: [
-              StintColumns(
-                minWidth: 180,
-                spacing: 16,
-                children: [
-                  BrutalSelect(
-                    labelText: w.status,
-                    items: [
-                      for (final s in TaskStatus.values)
-                        BrutalSelectItem(
-                          value: s,
-                          label: Text(w.statusName(s)),
-                        ),
-                    ],
-                    value: status,
-                    onChanged: (v) => set(() => status = v),
-                  ),
-                  BrutalSelect(
-                    labelText: w.sort,
-                    items: [
-                      for (final s in TaskSort.values)
-                        BrutalSelectItem(value: s, label: Text(w.sortName(s))),
-                    ],
-                    value: sort,
-                    onChanged: (v) => set(() => sort = v),
-                  ),
-                ],
-              ),
-              StintColumns(
-                minWidth: 180,
-                spacing: 16,
-                children: [
-                  BrutalCheckboxGroup<String>(
-                    labelText: w.project,
-                    options: [for (final p in projects) p.id],
-                    labelOf: c.projectName,
-                    value: chosen,
-                    onChanged: (v) => set(() => chosen = v),
-                  ),
-                  BrutalCheckboxGroup<String>(
-                    labelText: w.assignee,
-                    options: [for (final p in team) p.id],
-                    labelOf: c.personName,
-                    value: people,
-                    onChanged: (v) => set(() => people = v),
-                  ),
-                ],
-              ),
+              filterFields(draft, (edit) => set(() => edit(draft))),
               Wrap(
                 spacing: 12,
                 runSpacing: 8,
@@ -440,12 +590,7 @@ extension _Tasks on _StudioState {
                   BrutalButton.filled(
                     child: Text(w.apply),
                     onPressed: () {
-                      c.filter((f) {
-                        f.status = status;
-                        f.projects = chosen;
-                        f.assignees = people;
-                        f.sort = sort;
-                      });
+                      c.filter((f) => f.take(draft));
                       Navigator.pop(ctx);
                     },
                   ),
@@ -464,6 +609,40 @@ extension _Tasks on _StudioState {
       ),
     );
   }
+}
+
+/// The Tasks table on Brutal's own controller.
+class _TaskTable extends BrutalTableController<Task> with TaskRows {
+  _TaskTable(this.c)
+    : super(
+        rows: c.visible,
+        rowKey: (t) => t.id,
+        pageSize: TaskRows.pageSizeOf(c),
+        columns: [for (final id in taskColumnIds) _TaskColumn(c, id)],
+      ) {
+    follow();
+  }
+
+  @override
+  final StintController c;
+}
+
+/// A column whose heading follows the app's language; the title takes the
+/// most room.
+class _TaskColumn extends BrutalDataColumn<Task> {
+  _TaskColumn(this.c, String id)
+    : super(
+        id: id,
+        label: '',
+        sortKey: taskSortKey(c, id),
+        numeric: id == 'estimate',
+        flex: id == 'title' ? 3 : 2,
+      );
+
+  final StintController c;
+
+  @override
+  String get label => taskHeading(c.words, id);
 }
 
 /// A short task sheet (Start a timer, Filters, Add entry): on a phone it

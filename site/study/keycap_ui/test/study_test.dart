@@ -292,10 +292,23 @@ void main() {
         await press(tester, selectField(choice.$1));
         await press(tester, find.text(choice.$2).hitTestable().last);
       }
-      for (final choice in ['Open studio', 'Maya Reed']) {
-        await press(tester, find.text(choice).hitTestable().last);
+      // A wide window's filters change the list as they go.
+      await press(
+        tester,
+        find.descendant(
+          of: find.byType(KeycapCheckboxGroup<String>),
+          matching: find.text('Open studio'),
+        ),
+      );
+      await press(tester, find.text('Maya Reed').hitTestable().last);
+      for (
+        var i = 0;
+        i < 2 && find.text('Sort by').evaluate().isNotEmpty;
+        i++
+      ) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
       }
-      await press(tester, find.widgetWithText(KeycapButton, 'Apply'));
       final rows = find.byType(KeycapSwipeActions);
       expect(rows, findsNWidgets(2));
       final titles = tester
@@ -312,9 +325,9 @@ void main() {
       // The list's pane has no room for every command; the rest are under More.
       await press(tester, ball('More'));
       await press(tester, find.text('Delete').hitTestable().last);
-      expect(repo.snapshot.tasks.length, 38);
+      expect(repo.snapshot.tasks.length, 98);
       await press(tester, find.text('Undo').hitTestable().last);
-      expect(repo.snapshot.tasks.length, 40);
+      expect(repo.snapshot.tasks.length, 100);
       await press(tester, ball('Task actions · ST-101'));
       await press(tester, find.text('Move to project').hitTestable().last);
       await press(tester, find.text('Workshop series').hitTestable().last);

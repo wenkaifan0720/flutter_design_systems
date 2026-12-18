@@ -148,6 +148,10 @@ class _StintControls extends BrutalLocalizations {
   String rowCount(int count) => words.rowCount(count);
   @override
   String get doneLabel => words.done;
+  @override
+  String get paginationLabel => words.pages;
+  @override
+  String get selectPageLabel => words.selectPage;
 }
 
 final _palettes = [

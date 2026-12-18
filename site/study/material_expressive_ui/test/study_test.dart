@@ -332,19 +332,23 @@ void main() {
       }
 
       await choose(w.sort, w.title);
-      for (final choice in ['Open studio', 'Maya Reed']) {
-        await tap(find.text(choice).hitTestable().last);
+      await tap(find.text('Open studio').hitTestable().last);
+      await tap(find.text('Maya Reed').hitTestable().last);
+      // A wide window's filters change the list as they go: Escape leaves
+      // the popover.
+      for (var i = 0; i < 2 && find.text(w.status).evaluate().isNotEmpty; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
       }
-      await tap(find.text(w.apply));
       expect(find.text('2 tasks'), findsOneWidget);
       await tap(find.text(w.select));
       await tap(find.text('Label the display shelves'));
       await tap(find.text('Proof the studio map'));
       expect(find.text('2 selected'), findsOneWidget);
       await tap(find.bySemanticsLabel(w.delete));
-      expect(repo.snapshot.tasks, hasLength(38));
+      expect(repo.snapshot.tasks, hasLength(98));
       await tap(find.text(w.undo));
-      expect(repo.snapshot.tasks, hasLength(40));
+      expect(repo.snapshot.tasks, hasLength(100));
       expect(find.text('Proof the studio map'), findsOneWidget);
       expect(find.text('Label the display shelves'), findsOneWidget);
     },

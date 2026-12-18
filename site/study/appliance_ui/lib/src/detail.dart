@@ -89,7 +89,7 @@ class _EditorState extends State<_TaskEditor> {
         listenable: draft,
         builder: (context, _) {
           final t = draft.task, thread = c.thread(draft.task.id);
-          final commenting = c.taskView == TaskView.comments;
+          final commenting = !draft.isNew && c.taskView == TaskView.comments;
           // A wide footer holds one button's width: the comment field stands
           // under the thread there instead.
           final wide = MediaQuery.sizeOf(context).width >= 600;
@@ -102,27 +102,31 @@ class _EditorState extends State<_TaskEditor> {
               if (!didPop) close();
             },
             child: ApplianceScreen(
-              topBar: ApplianceAppBar(title: Text(w.taskDetail), onBack: close),
+              topBar: ApplianceAppBar(
+                title: Text(draft.isNew ? w.newTask : w.taskDetail),
+                onBack: close,
+              ),
               footer: commenting && !wide ? _writeComment() : null,
               body: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 14,
                 children: [
-                  ApplianceTabBar(
-                    value: c.taskView,
-                    expand: true,
-                    onChanged: c.showTask,
-                    tabs: [
-                      ApplianceSegment(
-                        value: TaskView.details,
-                        label: Text(w.details),
-                      ),
-                      ApplianceSegment(
-                        value: TaskView.comments,
-                        label: Text(w.commentsTab(thread.length)),
-                      ),
-                    ],
-                  ),
+                  if (!draft.isNew)
+                    ApplianceTabBar(
+                      value: c.taskView,
+                      expand: true,
+                      onChanged: c.showTask,
+                      tabs: [
+                        ApplianceSegment(
+                          value: TaskView.details,
+                          label: Text(w.details),
+                        ),
+                        ApplianceSegment(
+                          value: TaskView.comments,
+                          label: Text(w.commentsTab(thread.length)),
+                        ),
+                      ],
+                    ),
                   if (commenting) ...[
                     _comments(),
                     if (wide) _writeComment(),

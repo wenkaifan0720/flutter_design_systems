@@ -26,15 +26,21 @@ extension _TaskList on _WorkspaceState {
     builder: (_, panes) {
       // Side by side, each pane has its own toaster: a notice
       // stands in the pane it is about, never across the seam.
-      final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
+      final wide = PaneNotices.sideBySideAt(panes.maxWidth);
+      // A table takes the whole width, and a task opens over it.
+      final table = wide && c.taskLayout == TaskLayout.table;
+      final sideBySide = wide && !table;
       return RawListDetail<String>(
+        sideBySide: sideBySide,
         selectedItem: c.draft?.task.id,
         onSelectedItemChanged: (id) {
           if (id == null) c.openTask(null);
         },
         listWidth: 440,
-        listBuilder: (_) =>
-            notices.list(sideBySide: sideBySide, child: _list()),
+        listBuilder: (_) => notices.list(
+          sideBySide: sideBySide,
+          child: _list(wide: wide, table: table),
+        ),
         detailRouteBuilder: (builder) =>
             MinimalPageRoute<void>(builder: builder),
         detailBuilder: (_, id) => notices.detail(
@@ -67,7 +73,23 @@ extension _TaskList on _WorkspaceState {
     icon: Icon(LucideIcons.x),
     onPressed: remove,
   );
-  Widget _list() {
+
+  /// Opens a new task, once the open one may be left.
+  Future<void> create() async {
+    if (await mayLeave() && mounted) c.newTask();
+  }
+
+  /// A table opens tasks over it: an open one closes first.
+  Future<void> show(TaskLayout layout) async {
+    if (layout == TaskLayout.table && c.draft != null) {
+      if (!await mayLeave() || !mounted) return;
+      c.openTask(null);
+    }
+    c.showLayout(layout);
+  }
+
+  /// [wide]: a window that takes a table; [table]: the tasks show as one.
+  Widget _list({required bool wide, required bool table}) {
     final result = c.visible, f = c.filters;
     final filtered = c.data.tasks.isNotEmpty && f.active;
     return MinimalRefreshIndicator(
@@ -81,6 +103,10 @@ extension _TaskList on _WorkspaceState {
               : null,
           large: false,
           actions: [
+            MinimalTooltip(
+              message: w.newTask,
+              child: icon(LucideIcons.listPlus, w.newTask, create),
+            ),
             MinimalTooltip(
               message: w.refresh,
               child: icon(LucideIcons.refreshCw, w.refresh, c.refresh),
@@ -102,16 +128,7 @@ extension _TaskList on _WorkspaceState {
               spacing: 6,
               runSpacing: 4,
               children: [
-                MinimalButton(
-                  icon: Icon(LucideIcons.listFilter),
-                  variant: MinimalButtonVariant.secondary,
-                  onPressed: filterSheet,
-                  child: Text(
-                    f.count == 0
-                        ? w.filters
-                        : '${w.filters} (${w.number(f.count)})',
-                  ),
-                ),
+                filtersKey(wide),
                 MinimalButton(
                   icon: Icon(LucideIcons.listChecks),
                   variant: MinimalButtonVariant.ghost,
@@ -120,6 +137,20 @@ extension _TaskList on _WorkspaceState {
                 ),
               ],
             ),
+            if (wide)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: MinimalSegmentedButton<TaskLayout>(
+                  semanticLabel: w.view,
+                  expand: false,
+                  segments: [
+                    for (final l in TaskLayout.values)
+                      MinimalButtonSegment(l, Text(w.layoutName(l))),
+                  ],
+                  value: c.taskLayout,
+                  onChanged: show,
+                ),
+              ),
             if (f.count > 0)
               RawChipGroup(
                 spacing: 8,
@@ -144,6 +175,13 @@ extension _TaskList on _WorkspaceState {
                         (f) => f.assignees = f.assignees.difference({id}),
                       ),
                     ),
+                  for (final label in f.labels)
+                    _filterChip(
+                      w.labelName(label),
+                      () => c.filter(
+                        (f) => f.labels = f.labels.difference({label}),
+                      ),
+                    ),
                 ],
               ),
             if (c.selecting) _selectionBar(),
@@ -160,6 +198,8 @@ extension _TaskList on _WorkspaceState {
                       actionLabel: stintText(filtered ? w.reset : null),
                       onAction: filtered ? _reset : null,
                     )
+                  : table
+                  ? taskTable(result)
                   : MinimalListSection(
                       gutter: false,
                       children: [for (final t in result) _row(t)],
@@ -319,59 +359,234 @@ extension _TaskList on _WorkspaceState {
     }
   }
 
-  Future<void> filterSheet() async {
+  /// The tasks as a table: a press on a heading sorts, a row opens its task
+  /// (or, while selecting, picks it), and done tasks come a page at a time,
+  /// the table's own page keys under it. Its picks are the list's.
+  Widget taskTable(List<Task> rows) => MinimalDataTable<Task>(
+    // A table starts afresh when selecting starts or ends, or the filters
+    // change: no picks left over, back to its first page.
+    key: ValueKey((
+      c.selecting,
+      c.filters.count,
+      c.filters.status,
+      c.filters.sort,
+    )),
+    rows: rows,
+    rowKey: (t) => t.id,
+    pageSize: TaskRows.pageSizeOf(c),
+    selectable: c.selecting,
+    onSelectionChanged: (picked) {
+      final ids = {for (final t in picked) t.id};
+      c.pick(c.selected.difference(ids), on: false);
+      c.pick(ids);
+    },
+    onRowActivated: open,
+    columns: [
+      for (final id in taskColumnIds)
+        MinimalDataColumn(
+          taskHeading(w, id),
+          value: (t) => c.table.textOf(t, id),
+          sortKey: taskSortKey(c, id),
+          sortable: true,
+          numeric: id == 'estimate',
+          flex: id == 'title' ? 3 : 2,
+        ),
+    ],
+  );
+
+  /// Filters opens under its key on a wide window, beside the list it
+  /// changes, and changes it as it goes; elsewhere a sheet or a dialog,
+  /// changed on Apply.
+  Widget filtersKey(bool wide) {
     final f = c.filters;
-    var status = f.status, sort = f.sort;
-    var chosen = f.projects, people = f.assignees;
+    Widget key(VoidCallback onPressed) => MinimalButton(
+      icon: Icon(LucideIcons.listFilter),
+      variant: MinimalButtonVariant.secondary,
+      onPressed: onPressed,
+      child: Text(
+        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
+      ),
+    );
+    if (!wide) return key(filterSheet);
+    return MinimalPopover(
+      semanticLabel: w.filters,
+      width: 360,
+      anchor: (_, toggle, _) => key(toggle),
+      content: (ctx, _) => ConstrainedBox(
+        constraints: BoxConstraints(
+          // The panel opens under a key near the top of the window: it may
+          // take all but the head and a margin before it scrolls.
+          maxHeight: (MediaQuery.sizeOf(ctx).height - 240).clamp(
+            240.0,
+            double.infinity,
+          ),
+        ),
+        child: ListenableBuilder(
+          listenable: c,
+          builder: (_, _) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                filterFields(c.filters, c.filter, live: true),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: MinimalButton(
+                    variant: MinimalButtonVariant.ghost,
+                    onPressed: _reset,
+                    child: Text(w.reset),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The fields of the filters [f], one column at the controls' measure;
+  /// [change] edits them, a sheet's copy or the list's own. People and
+  /// labels each take several at once. [live]: in the popover, where status
+  /// and sort stand as radios side by side, since a select's menu would
+  /// close the popover it opens from.
+  Widget filterFields(
+    TaskFilters f,
+    void Function(void Function(TaskFilters) edit) change, {
+    bool live = false,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 12,
+    children: [
+      if (live)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 16,
+          children: [
+            Expanded(
+              child: MinimalFieldset(
+                labelText: w.status,
+                children: [
+                  MinimalRadioGroup<TaskStatus>(
+                    semanticLabel: w.status,
+                    options: [
+                      for (final s in TaskStatus.values)
+                        MinimalRadioOption(
+                          value: s,
+                          label: Text(w.statusName(s)),
+                        ),
+                    ],
+                    value: f.status,
+                    onChanged: (v) => change((f) => f.status = v),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: MinimalFieldset(
+                labelText: w.sort,
+                children: [
+                  MinimalRadioGroup<TaskSort>(
+                    semanticLabel: w.sort,
+                    options: [
+                      for (final s in TaskSort.values)
+                        MinimalRadioOption(
+                          value: s,
+                          label: Text(w.sortName(s)),
+                        ),
+                    ],
+                    value: f.sort,
+                    onChanged: (v) => change((f) => f.sort = v),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        )
+      else
+        MinimalSelect(
+          labelText: w.status,
+          value: f.status,
+          options: [
+            for (final s in TaskStatus.values)
+              MinimalSelectOption(s, w.statusName(s)),
+          ],
+          onChanged: (v) => change((f) => f.status = v),
+        ),
+      MinimalCheckboxGroup<String>(
+        labelText: w.project,
+        options: [for (final p in projects) p.id],
+        labelOf: c.projectName,
+        value: f.projects,
+        onChanged: (v) => change((f) => f.projects = v),
+      ),
+      live
+          ? MinimalCheckboxGroup<String>(
+              labelText: w.assignee,
+              options: [for (final p in team) p.id],
+              labelOf: c.personName,
+              value: f.assignees,
+              onChanged: (v) => change((f) => f.assignees = v),
+            )
+          : MinimalMultiSelect<String>(
+              labelText: w.assignee,
+              hintText: w.anyone,
+              options: [for (final p in team) p.id],
+              displayStringForOption: c.personName,
+              values: [
+                for (final p in team)
+                  if (f.assignees.contains(p.id)) p.id,
+              ],
+              onChanged: (v) => change((f) => f.assignees = v.toSet()),
+            ),
+      live
+          ? MinimalCheckboxGroup<Label>(
+              labelText: w.labels,
+              options: Label.values,
+              labelOf: w.labelName,
+              value: f.labels,
+              onChanged: (v) => change((f) => f.labels = v),
+            )
+          : MinimalMultiSelect<Label>(
+              labelText: w.labels,
+              hintText: w.anyLabel,
+              options: Label.values,
+              displayStringForOption: w.labelName,
+              values: [
+                for (final l in Label.values)
+                  if (f.labels.contains(l)) l,
+              ],
+              onChanged: (v) => change((f) => f.labels = v.toSet()),
+            ),
+      if (!live)
+        MinimalSelect(
+          labelText: w.sort,
+          value: f.sort,
+          options: [
+            for (final s in TaskSort.values)
+              MinimalSelectOption(s, w.sortName(s)),
+          ],
+          onChanged: (v) => change((f) => f.sort = v),
+        ),
+    ],
+  );
+
+  Future<void> filterSheet() async {
+    final draft = c.filters.copy();
     Widget fields(BuildContext ctx) => StatefulBuilder(
-      builder: (ctx, change) => Column(
+      builder: (ctx, set) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          MinimalSelect(
-            labelText: w.status,
-            value: status,
-            options: [
-              for (final s in TaskStatus.values)
-                MinimalSelectOption(s, w.statusName(s)),
-            ],
-            onChanged: (v) => change(() => status = v),
-          ),
-          MinimalCheckboxGroup<String>(
-            labelText: w.project,
-            options: [for (final p in projects) p.id],
-            labelOf: c.projectName,
-            value: chosen,
-            onChanged: (v) => change(() => chosen = v),
-          ),
-          MinimalCheckboxGroup<String>(
-            labelText: w.assignee,
-            options: [for (final p in team) p.id],
-            labelOf: c.personName,
-            value: people,
-            onChanged: (v) => change(() => people = v),
-          ),
-          MinimalSelect(
-            labelText: w.sort,
-            value: sort,
-            options: [
-              for (final s in TaskSort.values)
-                MinimalSelectOption(s, w.sortName(s)),
-            ],
-            onChanged: (v) => change(() => sort = v),
-          ),
+          filterFields(draft, (edit) => set(() => edit(draft))),
           Wrap(
             spacing: 8,
             children: [
               MinimalButton(
                 child: Text(w.apply),
                 onPressed: () {
-                  c.filter((f) {
-                    f.status = status;
-                    f.projects = chosen;
-                    f.assignees = people;
-                    f.sort = sort;
-                  });
+                  c.filter((f) => f.take(draft));
                   Navigator.pop(ctx);
                 },
               ),

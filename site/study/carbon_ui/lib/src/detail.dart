@@ -91,7 +91,7 @@ class _EditorState extends State<_Editor> {
         listenable: d,
         builder: (ctx, _) {
           final thread = c.thread(d.task.id);
-          final commenting = c.taskView == TaskView.comments;
+          final commenting = !d.isNew && c.taskView == TaskView.comments;
           final t = d.task,
               errors = d.submitted ? d.errors(w) : const <String, String>{};
           // A control under its label, its error under it.
@@ -103,7 +103,10 @@ class _EditorState extends State<_Editor> {
               if (!didPop) close();
             },
             child: CarbonScreen(
-              topBar: CarbonAppBar(title: Text(w.taskDetail), onBack: close),
+              topBar: CarbonAppBar(
+                title: Text(d.isNew ? w.newTask : w.taskDetail),
+                onBack: close,
+              ),
               maxWidth: _formWidth,
               // Save is the page's primary key, at its foot.
               footer: commenting
@@ -120,18 +123,22 @@ class _EditorState extends State<_Editor> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: CarbonSpacing.spacing06,
                 children: [
-                  CarbonTabBar<TaskView>(
-                    semanticLabel: w.taskDetail,
-                    value: c.taskView,
-                    onChanged: c.showTask,
-                    tabs: [
-                      CarbonSegment(value: TaskView.details, label: w.details),
-                      CarbonSegment(
-                        value: TaskView.comments,
-                        label: w.commentsTab(thread.length),
-                      ),
-                    ],
-                  ),
+                  if (!d.isNew)
+                    CarbonTabBar<TaskView>(
+                      semanticLabel: w.taskDetail,
+                      value: c.taskView,
+                      onChanged: c.showTask,
+                      tabs: [
+                        CarbonSegment(
+                          value: TaskView.details,
+                          label: w.details,
+                        ),
+                        CarbonSegment(
+                          value: TaskView.comments,
+                          label: w.commentsTab(thread.length),
+                        ),
+                      ],
+                    ),
                   if (commenting)
                     _comments()
                   else ...[

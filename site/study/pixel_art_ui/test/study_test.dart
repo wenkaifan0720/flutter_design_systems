@@ -279,14 +279,19 @@ void main() {
       final repo = StintRepository();
       await launch(tester, const StintLaunch(place: Place.tasks), repo: repo);
       await press(tester, find.widgetWithText(PixelButton, 'Filters (1)'));
-      for (final name in ['Open studio', 'Maya Reed']) {
-        await press(tester, find.widgetWithText(PixelCheckbox, name));
+      // A wide window's filters change the list as they go.
+      await press(tester, selectField('Sort by'));
+      await press(tester, find.text('Title').hitTestable().last);
+      await press(tester, find.widgetWithText(PixelCheckbox, 'Open studio'));
+      await press(tester, find.text('Maya Reed').hitTestable().last);
+      for (
+        var i = 0;
+        i < 3 && find.byType(PixelCheckboxGroup).evaluate().isNotEmpty;
+        i++
+      ) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
       }
-      for (final choice in [('Status', 'Open'), ('Sort by', 'Title')]) {
-        await press(tester, selectField(choice.$1));
-        await press(tester, find.text(choice.$2).hitTestable().last);
-      }
-      await press(tester, find.widgetWithText(PixelButton, 'Apply'));
       final rows = find.byType(PixelSwipeActions);
       expect(rows, findsNWidgets(2));
       final titles = tester
@@ -301,9 +306,9 @@ void main() {
         await press(tester, find.text(title));
       }
       await press(tester, ball('Delete'));
-      expect(repo.snapshot.tasks.length, 38);
+      expect(repo.snapshot.tasks.length, 98);
       await press(tester, find.text('Undo').hitTestable().last);
-      expect(repo.snapshot.tasks.length, 40);
+      expect(repo.snapshot.tasks.length, 100);
       await press(tester, ball('Task actions · ST-101'));
       await press(tester, find.text('Move to project').hitTestable().last);
       await press(tester, find.text('Workshop series').hitTestable().last);

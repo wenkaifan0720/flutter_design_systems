@@ -81,7 +81,7 @@ class _TaskEditorState extends State<_TaskEditor> {
         listenable: draft,
         builder: (ctx, _) {
           final thread = c.thread(draft.task.id);
-          final commenting = c.taskView == TaskView.comments;
+          final commenting = !draft.isNew && c.taskView == TaskView.comments;
           final t = draft.task,
               e = draft.submitted ? draft.errors(w) : const <String, String>{};
           final desk = RetroDesktopTheme.of(ctx).desk;
@@ -106,22 +106,23 @@ class _TaskEditorState extends State<_TaskEditor> {
               // default button does.
               footer: desk ? null : (commenting ? _writeComment() : save),
               window: RetroDesktopWindow(
-                title: Text(w.taskDetail),
+                title: Text(draft.isNew ? w.newTask : w.taskDetail),
                 onClose: close,
                 info: Text(t.id),
                 infoEnd: Text(c.projectName(t.project)),
                 icon: Icon(RetroDesktopGlyphs.fileText),
                 child: RetroDesktopSections(
                   children: [
-                    RetroDesktopTabBar(
-                      semanticLabel: w.taskDetail,
-                      tabs: [
-                        Text(w.details),
-                        Text(w.commentsTab(thread.length)),
-                      ],
-                      selectedIndex: c.taskView.index,
-                      onChanged: (i) => c.showTask(TaskView.values[i]),
-                    ),
+                    if (!draft.isNew)
+                      RetroDesktopTabBar(
+                        semanticLabel: w.taskDetail,
+                        tabs: [
+                          Text(w.details),
+                          Text(w.commentsTab(thread.length)),
+                        ],
+                        selectedIndex: c.taskView.index,
+                        onChanged: (i) => c.showTask(TaskView.values[i]),
+                      ),
                     if (commenting) ...[
                       _comments(),
                       if (desk) _writeComment(),

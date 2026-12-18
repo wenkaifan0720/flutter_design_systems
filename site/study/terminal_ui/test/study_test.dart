@@ -269,7 +269,15 @@ void main() {
       ),
     );
     await tap(t, find.text('Title').hitTestable().last);
-    await tap(t, text('Apply'));
+    // A wide window's filters change the list as they go.
+    for (
+      var i = 0;
+      i < 2 && find.byType(TermCheckboxGroup<String>).evaluate().isNotEmpty;
+      i++
+    ) {
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await t.pumpAndSettle();
+    }
     expect(
       find.byWidgetPredicate(
         (v) => v is TermPane && (v.title as Text?)?.data == '2 tasks',
@@ -279,14 +287,22 @@ void main() {
     expect(text('Edit the walking route'), findsNothing);
     await tap(t, text('Filters (3)'));
     await tap(t, text('Clear filters'));
+    for (
+      var i = 0;
+      i < 2 && find.byType(TermCheckboxGroup<String>).evaluate().isNotEmpty;
+      i++
+    ) {
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await t.pumpAndSettle();
+    }
     await tap(t, text('Select tasks'));
     await tap(t, find.bySemanticsLabel('Proof the studio map').first);
     await tap(t, find.bySemanticsLabel('Edit the walking route').first);
     expect(text('2 selected'), findsOneWidget);
     await tap(t, text('Delete'));
-    expect(repo.snapshot.tasks.length, 38);
+    expect(repo.snapshot.tasks.length, 98);
     await tap(t, text('Undo'));
-    expect(repo.snapshot.tasks.length, 40);
+    expect(repo.snapshot.tasks.length, 100);
   });
   testWidgets('Tablet rail, retry, empty overview and localized sign-out', (
     t,

@@ -98,7 +98,7 @@ class _EditorState extends State<_Editor> {
           final t = d.task,
               errors = d.submitted ? d.errors(w) : const <String, String>{};
           final em = widget.studio.em;
-          final commenting = c.taskView == TaskView.comments;
+          final commenting = !d.isNew && c.taskView == TaskView.comments;
           final fields = <Widget>[
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -274,7 +274,7 @@ class _EditorState extends State<_Editor> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 StreamlineAppBar(
-                  title: Text(w.taskDetail),
+                  title: Text(d.isNew ? w.newTask : w.taskDetail),
                   leading: StreamlineIconButton(
                     flat: true,
                     icon: const StreamlineIcon(StreamlineIcons.back),
@@ -288,17 +288,18 @@ class _EditorState extends State<_Editor> {
                     (_) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        StreamlineTabBar(
-                          semanticLabel: w.taskDetail,
-                          tabs: [
-                            StreamlineTab(label: w.details),
-                            StreamlineTab(
-                              label: w.commentsTab(c.thread(t.id).length),
-                            ),
-                          ],
-                          selectedIndex: c.taskView.index,
-                          onChanged: (i) => c.showTask(TaskView.values[i]),
-                        ),
+                        if (!d.isNew)
+                          StreamlineTabBar(
+                            semanticLabel: w.taskDetail,
+                            tabs: [
+                              StreamlineTab(label: w.details),
+                              StreamlineTab(
+                                label: w.commentsTab(c.thread(t.id).length),
+                              ),
+                            ],
+                            selectedIndex: c.taskView.index,
+                            onChanged: (i) => c.showTask(TaskView.values[i]),
+                          ),
                         const SizedBox(height: 12),
                         if (commenting)
                           _comments()

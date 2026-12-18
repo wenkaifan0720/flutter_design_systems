@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -84,6 +86,7 @@ class _Desk extends State<_Workspace> {
   StintController get c => widget.model;
   StintWords get w => c.words;
   final search = TextEditingController();
+  late final taskRows = _TaskRows(this);
   bool deciding = false;
   static const icons = [
     Icons.today_outlined,
@@ -94,6 +97,7 @@ class _Desk extends State<_Workspace> {
   @override
   void dispose() {
     search.dispose();
+    taskRows.dispose();
     super.dispose();
   }
 
@@ -228,7 +232,9 @@ class _Desk extends State<_Workspace> {
         );
       }
       final detail = c.place == Place.tasks && c.draft != null;
-      final editorOnly = detail && !wide;
+      // A table takes the whole width, and a task opens over it.
+      final table = wide && c.taskLayout == TaskLayout.table;
+      final editorOnly = detail && (!wide || table);
       final content = switch (c.place) {
         Place.today => state(today),
         Place.tasks => state(() => workspaceTasks(wide)),
@@ -264,8 +270,18 @@ class _Desk extends State<_Workspace> {
                 centerTitle: false,
                 automaticallyImplyLeading: false,
                 leading: editorOnly ? BackButton(onPressed: closeEditor) : null,
-                title: Text(editorOnly ? w.taskDetail : w.place(c.place)),
+                title: Text(
+                  editorOnly
+                      ? (c.draft?.isNew == true ? w.newTask : w.taskDetail)
+                      : w.place(c.place),
+                ),
                 actions: [
+                  if (c.place == Place.tasks && !editorOnly)
+                    IconButton(
+                      tooltip: w.newTask,
+                      onPressed: create,
+                      icon: const Icon(Icons.add_task),
+                    ),
                   IconButton(
                     tooltip: '${w.commands} · ${_commandsKeys(context)}',
                     onPressed: commands,

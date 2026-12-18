@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart'
     show
+        ComicRadioGroup,
+        ComicCheckboxGroup,
         ComicBar,
         ComicButton,
         ComicDialog,
@@ -309,29 +311,33 @@ void main() {
       }
 
       await tap(lettered('Filters (1)'));
-      Future<void> choose(String field, String value) async {
-        await tap(
-          find.byWidgetPredicate(
-            (v) => v is ComicSelect && v.labelText == field,
-          ),
-        );
-        await tap(lettered(value).hitTestable().last);
+      await tap(
+        find.descendant(
+          of: find.byType(ComicRadioGroup<TaskSort>),
+          matching: lettered(w.title),
+        ),
+      );
+      // A wide window's filters change the list as they go.
+      await tap(
+        find.descendant(
+          of: find.byType(ComicCheckboxGroup<String>),
+          matching: lettered('Open studio'),
+        ),
+      );
+      await tap(lettered('Maya Reed').hitTestable().last);
+      for (var i = 0; i < 2 && lettered(w.sort).evaluate().isNotEmpty; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
       }
-
-      await choose(w.sort, w.title);
-      for (final choice in ['Open studio', 'Maya Reed']) {
-        await tap(lettered(choice).hitTestable().last);
-      }
-      await tap(lettered(w.apply));
       expect(lettered('2 tasks'), findsOneWidget);
       await tap(lettered(w.select));
       await tap(lettered('Label the display shelves'));
       await tap(lettered('Proof the studio map'));
       expect(lettered('2 selected'), findsOneWidget);
       await tap(find.bySemanticsLabel(w.delete));
-      expect(repo.snapshot.tasks, hasLength(38));
+      expect(repo.snapshot.tasks, hasLength(98));
       await tap(lettered(w.undo));
-      expect(repo.snapshot.tasks, hasLength(40));
+      expect(repo.snapshot.tasks, hasLength(100));
       expect(lettered('Proof the studio map'), findsOneWidget);
       expect(lettered('Label the display shelves'), findsOneWidget);
     },

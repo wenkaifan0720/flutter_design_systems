@@ -16,56 +16,64 @@ extension _Register on _BookState {
           reverseTransitionDuration: Duration.zero,
           pageBuilder: (ctx, _, _) => ListenableBuilder(
             listenable: c,
-            builder: (ctx, _) => RawListDetail<String>(
-              selectedItem: c.draft?.task.id,
-              onSelectedItemChanged: (id) {
-                if (id == null) c.openTask(null);
-              },
-              listWidth: 470,
-              listBuilder: (_) => taskRegister(),
-              detailRouteBuilder: (build) =>
-                  LedgerPageRoute<void>(builder: build),
-              detailBuilder: (_, id) =>
-                  _Record(key: ValueKey(id), book: this, id: id),
-              emptyDetailBuilder: (_) => LedgerScreen(
-                body: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 22,
-                  children: [
-                    // The ask stands only beside a row to open; the projects
-                    // stay, as a way back from a search that matched none.
-                    if (c.hasRowToOpen) ...[
-                      Text(w.chooseTask, style: ink.title),
-                      Text(w.chooseTaskHelp, style: ink.body),
-                    ],
-                    if (c.state == DataState.ready &&
-                        c.data.tasks.isNotEmpty) ...[
-                      LedgerHead(Text(w.byProject)),
-                      LedgerRows(
-                        children: [
-                          for (final p in projects)
-                            LedgerRow(
-                              title: Text(w.text(p.name)),
-                              value: Text(
-                                w.number(
-                                  c.openTasks
-                                      .where((t) => t.project == p.id)
-                                      .length,
-                                ),
-                                style: ink.amount,
-                              ),
-                              subtitle: Text(w.openTasks),
-                              onTap: () => c.filter((f) {
-                                f.projects = {p.id};
-                                f.status = TaskStatus.open;
-                              }),
-                            ),
+            builder: (ctx, _) => LayoutBuilder(
+              builder: (_, panes) {
+                // A table takes the whole width, and a task opens over it.
+                final wide = PaneNotices.sideBySideAt(panes.maxWidth);
+                final table = wide && c.taskLayout == TaskLayout.table;
+                return RawListDetail<String>(
+                  selectedItem: c.draft?.task.id,
+                  onSelectedItemChanged: (id) {
+                    if (id == null) c.openTask(null);
+                  },
+                  listWidth: 470,
+                  sideBySide: wide && !table,
+                  listBuilder: (_) => taskRegister(wide: wide, table: table),
+                  detailRouteBuilder: (build) =>
+                      LedgerPageRoute<void>(builder: build),
+                  detailBuilder: (_, id) =>
+                      _Record(key: ValueKey(id), book: this, id: id),
+                  emptyDetailBuilder: (_) => LedgerScreen(
+                    body: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 22,
+                      children: [
+                        // The ask stands only beside a row to open; the projects
+                        // stay, as a way back from a search that matched none.
+                        if (c.hasRowToOpen) ...[
+                          Text(w.chooseTask, style: ink.title),
+                          Text(w.chooseTaskHelp, style: ink.body),
                         ],
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+                        if (c.state == DataState.ready &&
+                            c.data.tasks.isNotEmpty) ...[
+                          LedgerHead(Text(w.byProject)),
+                          LedgerRows(
+                            children: [
+                              for (final p in projects)
+                                LedgerRow(
+                                  title: Text(w.text(p.name)),
+                                  value: Text(
+                                    w.number(
+                                      c.openTasks
+                                          .where((t) => t.project == p.id)
+                                          .length,
+                                    ),
+                                    style: ink.amount,
+                                  ),
+                                  subtitle: Text(w.openTasks),
+                                  onTap: () => c.filter((f) {
+                                    f.projects = {p.id};
+                                    f.status = TaskStatus.open;
+                                  }),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
           ),
         ),
@@ -73,9 +81,24 @@ extension _Register on _BookState {
     ),
   );
 
-  Widget taskRegister() {
+  /// Opens a new task, once the open one may be left.
+  Future<void> create() async {
+    if (await mayLeave() && mounted) c.newTask();
+  }
+
+  /// A table opens tasks over it: an open one closes first.
+  Future<void> show(TaskLayout layout) async {
+    if (layout == TaskLayout.table && c.draft != null) {
+      if (!await mayLeave() || !mounted) return;
+      c.openTask(null);
+    }
+    c.showLayout(layout);
+  }
+
+  /// [wide]: a window that takes a table; [table]: the tasks show as one.
+  Widget taskRegister({required bool wide, required bool table}) {
     final f = c.filters, result = c.visible;
-    final top = bar(w.tasks, refresh: true);
+    final top = bar(w.tasks, refresh: true, add: create);
     // Beside the side bar the masthead stands where every other page's
     // does (the wide screen's 56 from the start, 40 from the top), so the
     // header holds still between pages; the list keeps 20 to the pane.
@@ -135,14 +158,7 @@ extension _Register on _BookState {
         spacing: 8,
         runSpacing: 6,
         children: [
-          LedgerButton(
-            Text(
-              f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
-            ),
-            icon: Icon(LucideIcons.listFilter),
-            size: LedgerButtonSize.medium,
-            onPressed: filter,
-          ),
+          filtersKey(wide),
           LedgerButton(
             Text(c.selecting ? w.stopSelecting : w.select),
             size: LedgerButtonSize.medium,
@@ -150,6 +166,20 @@ extension _Register on _BookState {
           ),
         ],
       ),
+      if (wide)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Semantics(
+            container: true,
+            label: w.view,
+            child: LedgerSegmentedControl<TaskLayout>(
+              options: TaskLayout.values,
+              labelOf: w.layoutName,
+              value: c.taskLayout,
+              onChanged: show,
+            ),
+          ),
+        ),
       if (f.count > 0)
         RawChipGroup(
           spacing: 8,
@@ -174,6 +204,13 @@ extension _Register on _BookState {
                 selected: true,
                 onTap: () =>
                     c.filter((f) => f.assignees = {...f.assignees}..remove(id)),
+              ),
+            for (final label in f.labels)
+              LedgerChip(
+                Text(w.labelName(label)),
+                selected: true,
+                onTap: () =>
+                    c.filter((f) => f.labels = {...f.labels}..remove(label)),
               ),
           ],
         ),
@@ -225,7 +262,7 @@ extension _Register on _BookState {
     // masthead scrolls with it, 28 above the first section; beside a rail
     // or side bar the masthead heads the page. The register ends the
     // shell's reserve under its last row.
-    final wide = LedgerLayout.isWide(context);
+    final desk = LedgerLayout.isWide(context);
     return LedgerPullToRefresh(
       onRefresh: c.refresh,
       child: LedgerScreen(
@@ -234,7 +271,7 @@ extension _Register on _BookState {
         scrollable: false,
         body: Builder(
           builder: (inner) {
-            final strip = !wide && !LedgerSideInset.besideOf(inner);
+            final strip = !desk && !LedgerSideInset.besideOf(inner);
             return Stack(
               children: [
                 Positioned.fill(
@@ -260,7 +297,7 @@ extension _Register on _BookState {
                                     slot: LedgerBarSlot.masthead,
                                     child: top,
                                   ),
-                                  if (!wide)
+                                  if (!desk)
                                     const SizedBox(
                                       height:
                                           LedgerChromeMetrics.firstSectionGap,
@@ -286,19 +323,22 @@ extension _Register on _BookState {
                                 ],
                               ),
                             ),
-                            SliverList.separated(
-                              itemCount: result.length,
-                              itemBuilder: (_, i) => KeyedSubtree(
-                                key: ValueKey('task-row-${result[i].id}'),
-                                child: taskRow(result[i]),
-                              ),
-                              separatorBuilder: (_, _) => ColoredBox(
-                                color: ink.hairline,
-                                child: const SizedBox(
-                                  height: LedgerLayout.hairline,
+                            if (table && result.isNotEmpty)
+                              SliverToBoxAdapter(child: taskTable())
+                            else
+                              SliverList.separated(
+                                itemCount: result.length,
+                                itemBuilder: (_, i) => KeyedSubtree(
+                                  key: ValueKey('task-row-${result[i].id}'),
+                                  child: taskRow(result[i]),
+                                ),
+                                separatorBuilder: (_, _) => ColoredBox(
+                                  color: ink.hairline,
+                                  child: const SizedBox(
+                                    height: LedgerLayout.hairline,
+                                  ),
                                 ),
                               ),
-                            ),
                           ],
                         ),
                       ),
@@ -437,67 +477,189 @@ extension _Register on _BookState {
     c.filter((f) => f.reset());
   }
 
-  Future<void> filter() async {
+  /// The tasks as a table: a press on a heading sorts, a row opens its task
+  /// (or, while selecting, picks it), and done tasks come a page at a time
+  /// under it.
+  Widget taskTable() => ListenableBuilder(
+    listenable: c.table,
+    builder: (_, _) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        LedgerDataTable<Task>(
+          controller: c.table,
+          selectable: c.selecting,
+          onActivate: open,
+          cellText: c.table.text,
+        ),
+        if (c.table.pageCount > 1)
+          Semantics(
+            container: true,
+            label: w.pages,
+            child: Center(
+              child: LedgerPagination(
+                page: c.table.page + 1,
+                pageCount: c.table.pageCount,
+                onChanged: (p) => c.table.goToPage(p - 1),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  /// Filters opens under its key on a wide window, beside the list it
+  /// changes, and changes it as it goes; elsewhere a sheet, changed on Apply.
+  Widget filtersKey(bool wide) {
     final f = c.filters;
-    var status = f.status,
-        chosen = f.projects,
-        people = f.assignees,
-        sort = f.sort;
+    Widget key(VoidCallback onPressed) => LedgerButton(
+      Text(f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})'),
+      icon: Icon(LucideIcons.listFilter),
+      size: LedgerButtonSize.medium,
+      onPressed: onPressed,
+    );
+    if (!wide) return key(filter);
+    return LedgerPopover(
+      semanticLabel: w.filters,
+      width: 520,
+      anchor: (_, anchor) => key(anchor.toggle),
+      child: Builder(
+        builder: (ctx) => ConstrainedBox(
+          constraints: BoxConstraints(
+            // The panel opens under a key near the top of the window: it may
+            // take all but the head and a margin before it scrolls.
+            maxHeight: (MediaQuery.sizeOf(ctx).height - 240).clamp(
+              240.0,
+              double.infinity,
+            ),
+          ),
+          child: ListenableBuilder(
+            listenable: c,
+            builder: (_, _) => SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 14,
+                children: [
+                  filterFields(c.filters, c.filter, live: true),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: LedgerButton(Text(w.reset), onPressed: reset),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The fields of the filters [f]; [change] edits them, a sheet's copy or
+  /// the list's own. People and labels each take several at once.
+  Widget filterFields(
+    TaskFilters f,
+    void Function(void Function(TaskFilters) edit) change, {
+    bool live = false,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 14,
+    children: [
+      StintColumns(
+        minWidth: 180,
+        spacing: 16,
+        children: [
+          LedgerSelect(
+            labelText: w.status,
+            value: f.status,
+            items: [
+              for (final s in TaskStatus.values)
+                LedgerSelectItem(value: s, label: w.statusName(s)),
+            ],
+            onChanged: (v) => change((f) => f.status = v),
+          ),
+          LedgerSelect(
+            labelText: w.sort,
+            value: f.sort,
+            items: [
+              for (final s in TaskSort.values)
+                LedgerSelectItem(value: s, label: w.sortName(s)),
+            ],
+            onChanged: (v) => change((f) => f.sort = v),
+          ),
+        ],
+      ),
+      // People and labels keep a field's width for their tags: beside the
+      // projects only where both fit.
+      StintColumns(
+        minWidth: 200,
+        spacing: 16,
+        children: [
+          LedgerCheckboxGroup<String>(
+            labelText: w.project,
+            options: [for (final p in projects) p.id],
+            labelOf: c.projectName,
+            value: f.projects,
+            onChanged: (v) => change((f) => f.projects = v),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 14,
+            children: [
+              live
+                  ? LedgerCheckboxGroup<String>(
+                      labelText: w.assignee,
+                      options: [for (final p in team) p.id],
+                      labelOf: c.personName,
+                      value: f.assignees,
+                      onChanged: (v) => change((f) => f.assignees = v),
+                    )
+                  : LedgerMultiSelect<String>(
+                      labelText: w.assignee,
+                      hintText: w.anyone,
+                      options: [for (final p in team) p.id],
+                      displayStringForOption: c.personName,
+                      values: [
+                        for (final p in team)
+                          if (f.assignees.contains(p.id)) p.id,
+                      ],
+                      onChanged: (v) => change((f) => f.assignees = v.toSet()),
+                    ),
+              live
+                  ? LedgerCheckboxGroup<Label>(
+                      labelText: w.labels,
+                      options: Label.values,
+                      labelOf: w.labelName,
+                      value: f.labels,
+                      onChanged: (v) => change((f) => f.labels = v),
+                    )
+                  : LedgerMultiSelect<Label>(
+                      labelText: w.labels,
+                      hintText: w.anyLabel,
+                      options: Label.values,
+                      displayStringForOption: w.labelName,
+                      values: [
+                        for (final l in Label.values)
+                          if (f.labels.contains(l)) l,
+                      ],
+                      onChanged: (v) => change((f) => f.labels = v.toSet()),
+                    ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+
+  Future<void> filter() async {
+    final draft = c.filters.copy();
     await LedgerSheet.show<void>(
       context,
       title: w.filters,
       builder: (sheet) => [
         StatefulBuilder(
-          builder: (ctx, set) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
-            children: [
-              StintColumns(
-                minWidth: 180,
-                spacing: 16,
-                children: [
-                  LedgerSelect(
-                    labelText: w.status,
-                    value: status,
-                    items: [
-                      for (final s in TaskStatus.values)
-                        LedgerSelectItem(value: s, label: w.statusName(s)),
-                    ],
-                    onChanged: (v) => set(() => status = v),
-                  ),
-                  LedgerSelect(
-                    labelText: w.sort,
-                    value: sort,
-                    items: [
-                      for (final s in TaskSort.values)
-                        LedgerSelectItem(value: s, label: w.sortName(s)),
-                    ],
-                    onChanged: (v) => set(() => sort = v),
-                  ),
-                ],
-              ),
-              StintColumns(
-                minWidth: 150,
-                spacing: 16,
-                children: [
-                  LedgerCheckboxGroup<String>(
-                    labelText: w.project,
-                    options: [for (final p in projects) p.id],
-                    labelOf: c.projectName,
-                    value: chosen,
-                    onChanged: (v) => set(() => chosen = v),
-                  ),
-                  LedgerCheckboxGroup<String>(
-                    labelText: w.assignee,
-                    options: [for (final p in team) p.id],
-                    labelOf: c.personName,
-                    value: people,
-                    onChanged: (v) => set(() => people = v),
-                  ),
-                ],
-              ),
-            ],
-          ),
+          builder: (ctx, set) =>
+              filterFields(draft, (edit) => set(() => edit(draft))),
         ),
       ],
       foot: (sheet) => [
@@ -511,12 +673,7 @@ extension _Register on _BookState {
         LedgerButton.filled(
           Text(w.apply),
           onPressed: () {
-            c.filter((f) {
-              f.status = status;
-              f.projects = chosen;
-              f.assignees = people;
-              f.sort = sort;
-            });
+            c.filter((f) => f.take(draft));
             Navigator.pop(sheet);
           },
         ),

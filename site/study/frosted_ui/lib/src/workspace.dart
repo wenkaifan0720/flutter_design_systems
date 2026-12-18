@@ -388,8 +388,10 @@ class _WorkspaceState extends State<_Workspace> {
     Widget body, {
     String? caption,
     List<Widget>? actions,
+    Widget? footer,
   }) => FrostedScaffold(
     lights: true,
+    footer: footer,
     topBar: title == w.greeting
         ? FrostedAppBar.greeting(
             // Large type gives the reader's name a line of its own.

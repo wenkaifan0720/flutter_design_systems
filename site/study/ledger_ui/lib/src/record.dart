@@ -71,7 +71,7 @@ class _RecordState extends State<_Record> {
         builder: (ctx, _) {
           final w = c.words, t = d.task, ink = ctx.ledgerTheme;
           final errors = d.submitted ? d.errors(w) : const <String, String>{};
-          final commenting = c.taskView == TaskView.comments;
+          final commenting = !d.isNew && c.taskView == TaskView.comments;
           final largePhone =
               MediaQuery.sizeOf(ctx).width < 600 &&
               MediaQuery.textScalerOf(ctx).scale(1) > 1.4;
@@ -91,7 +91,7 @@ class _RecordState extends State<_Record> {
               topBar: largePhone
                   ? LedgerTopBar.none
                   : LedgerTopBar(
-                      title: Text(w.taskDetail),
+                      title: Text(d.isNew ? w.newTask : w.taskDetail),
                       meta: Text(t.id),
                       leading: back,
                     ),
@@ -114,21 +114,25 @@ class _RecordState extends State<_Record> {
                         Expanded(
                           child: Semantics(
                             header: true,
-                            child: Text(w.taskDetail, style: ink.sheetTitle),
+                            child: Text(
+                              d.isNew ? w.newTask : w.taskDetail,
+                              style: ink.sheetTitle,
+                            ),
                           ),
                         ),
                       ],
                     ),
                     const LedgerDivider(strong: true),
                   ],
-                  LedgerTabs(
-                    tabs: [
-                      Text(w.details),
-                      Text(w.commentsTab(c.thread(t.id).length)),
-                    ],
-                    selectedIndex: c.taskView.index,
-                    onSelected: (i) => c.showTask(TaskView.values[i]),
-                  ),
+                  if (!d.isNew)
+                    LedgerTabs(
+                      tabs: [
+                        Text(w.details),
+                        Text(w.commentsTab(c.thread(t.id).length)),
+                      ],
+                      selectedIndex: c.taskView.index,
+                      onSelected: (i) => c.showTask(TaskView.values[i]),
+                    ),
                   if (commenting)
                     _comments()
                   else ...[

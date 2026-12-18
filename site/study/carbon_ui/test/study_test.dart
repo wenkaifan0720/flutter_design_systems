@@ -289,10 +289,19 @@ void main() {
         await press(tester, selectField(choice.$1));
         await press(tester, say(choice.$2).hitTestable().last);
       }
-      for (final choice in ['Open studio', 'Maya Reed']) {
-        await press(tester, say(choice).hitTestable().last);
+      // A wide window's filters change the list as they go.
+      await press(
+        tester,
+        find.descendant(
+          of: find.byType(CarbonCheckboxOptions<String>),
+          matching: say('Open studio'),
+        ),
+      );
+      await press(tester, say('Maya Reed').hitTestable().last);
+      for (var i = 0; i < 2 && say('Sort by').evaluate().isNotEmpty; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
       }
-      await press(tester, key('Apply'));
       final rows = find.byType(CarbonSwipeRow);
       expect(rows, findsNWidgets(2));
       final titles = tester
@@ -307,9 +316,9 @@ void main() {
         await press(tester, say(title));
       }
       await press(tester, ball('Delete'));
-      expect(repo.snapshot.tasks.length, 38);
+      expect(repo.snapshot.tasks.length, 98);
       await press(tester, say('Undo').hitTestable().last);
-      expect(repo.snapshot.tasks.length, 40);
+      expect(repo.snapshot.tasks.length, 100);
       await press(tester, ball('Task actions · ST-101'));
       await press(tester, say('Move to project').hitTestable().last);
       await press(tester, say('Workshop series').hitTestable().last);

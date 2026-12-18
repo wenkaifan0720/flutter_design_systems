@@ -9,6 +9,7 @@ import 'models.dart';
 import 'repository.dart';
 import 'tap_targets.dart' show largerTouchFloor;
 import 'words.dart';
+import 'task_table.dart';
 
 /// A link to the documentation site can pass these options to any study's
 /// public widget.
@@ -18,6 +19,8 @@ class StintLaunch {
     this.detail = false,
     this.timeView = TimeView.timesheet,
     this.taskView = TaskView.details,
+    this.taskLayout = TaskLayout.list,
+    this.status,
     this.appearance = Appearance.system,
     this.language = StintLanguage.en,
     this.scale,
@@ -44,6 +47,8 @@ class StintLaunch {
       detail: page == 'detail' || page == 'comments',
       timeView: page == 'report' ? TimeView.report : TimeView.timesheet,
       taskView: page == 'comments' ? TaskView.comments : TaskView.details,
+      taskLayout: p['layout'] == 'table' ? TaskLayout.table : TaskLayout.list,
+      status: TaskStatus.values.asNameMap()[p['status']],
       appearance: switch (p['brightness'] ?? p['theme']) {
         'day' || 'light' => Appearance.day,
         'night' || 'dark' => Appearance.night,
@@ -71,6 +76,12 @@ class StintLaunch {
 
   /// The view an opened task starts on.
   final TaskView taskView;
+
+  /// How Tasks shows on a wide window.
+  final TaskLayout taskLayout;
+
+  /// The status Tasks filters by at first; null: open tasks.
+  final TaskStatus? status;
   final Appearance appearance;
   final StintLanguage language;
   final double? scale;
@@ -94,6 +105,8 @@ class StintLaunch {
     detail: detail,
     timeView: timeView,
     taskView: taskView,
+    taskLayout: taskLayout,
+    status: status,
     appearance: appearance,
     language: language,
     scale: scale,
@@ -211,15 +224,40 @@ class TaskFilters {
 
   /// The projects and teammates to show, by ID; none shows them all.
   Set<String> projects = const {}, assignees = const {};
+
+  /// The labels to show; none shows them all.
+  Set<Label> labels = const {};
   int get count =>
-      (status == TaskStatus.all ? 0 : 1) + projects.length + assignees.length;
+      (status == TaskStatus.all ? 0 : 1) +
+      projects.length +
+      assignees.length +
+      labels.length;
   bool get active => count != 0 || search.trim().isNotEmpty;
   void reset() {
     status = TaskStatus.all;
     sort = TaskSort.due;
     projects = const {};
     assignees = const {};
+    labels = const {};
     search = '';
+  }
+
+  /// A copy to change, as a sheet does until Apply.
+  TaskFilters copy() => TaskFilters()
+    ..status = status
+    ..sort = sort
+    ..search = search
+    ..projects = projects
+    ..assignees = assignees
+    ..labels = labels;
+
+  /// Takes [other]'s choices; the search stays.
+  void take(TaskFilters other) {
+    status = other.status;
+    sort = other.sort;
+    projects = other.projects;
+    assignees = other.assignees;
+    labels = other.labels;
   }
 }
 
@@ -235,8 +273,10 @@ class StintController extends ChangeNotifier {
        place = launch.place,
        timeView = launch.timeView,
        taskView = launch.taskView,
+       taskLayout = launch.taskLayout,
        _initialDetail = launch.detail {
     settings.palettes = palettes;
+    if (launch.status case final status?) filters.status = status;
   }
 
   final StintRepository repository;
@@ -248,6 +288,15 @@ class StintController extends ChangeNotifier {
   Place place;
   TimeView timeView;
   TaskView taskView;
+
+  /// How Tasks shows on a wide window: a list beside the open task, or a
+  /// table across the window that opens a task over it. A phone shows the
+  /// list.
+  TaskLayout taskLayout;
+
+  /// The Tasks table's model, made on first use.
+  TaskTable get table => _table ??= TaskTable(this);
+  TaskTable? _table;
   DataState state = DataState.loading;
   WorkspaceData data = (
     tasks: const [],
@@ -427,6 +476,7 @@ class StintController extends ChangeNotifier {
                   t.done == (f.status == TaskStatus.done)) &&
               (f.projects.isEmpty || f.projects.contains(t.project)) &&
               (f.assignees.isEmpty || f.assignees.contains(t.assignee)) &&
+              (f.labels.isEmpty || t.labels.any(f.labels.contains)) &&
               (search.isEmpty ||
                   [
                     words.text(t.title),
@@ -442,7 +492,9 @@ class StintController extends ChangeNotifier {
         TaskSort.priority => b.priority.index.compareTo(a.priority.index),
         TaskSort.title => words.text(a.title).compareTo(words.text(b.title)),
       };
-      return order != 0 ? order : _dueOrder(a, b);
+      // Done work reads back from the latest.
+      if (order != 0) return order;
+      return f.status == TaskStatus.done ? _dueOrder(b, a) : _dueOrder(a, b);
     });
     return tasks;
   }
@@ -466,6 +518,50 @@ class StintController extends ChangeNotifier {
   void selectResults() {
     selecting = true;
     _selected.addAll(visible.map((t) => t.id));
+    notifyListeners();
+  }
+
+  /// Picks the tasks [ids], or with [on] false drops them, as a table's box
+  /// for its page or a Shift press across rows does.
+  void pick(Iterable<String> ids, {bool on = true}) {
+    selecting = true;
+    on ? _selected.addAll(ids) : _selected.removeAll(ids);
+    notifyListeners();
+  }
+
+  void showLayout(TaskLayout layout) {
+    taskLayout = layout;
+    notifyListeners();
+  }
+
+  /// Opens the task form on a new task, empty but for what a planner would
+  /// pick anyway: hers, due today, an hour, in the project she is filtering
+  /// by. Save adds it; leaving it untouched drops it.
+  void newTask() {
+    final last = data.tasks
+        .map((t) => int.tryParse(t.id.substring(3)) ?? 0)
+        .fold(100, (a, b) => a > b ? a : b);
+    final only = filters.projects.length == 1 ? filters.projects.single : null;
+    place = Place.tasks;
+    taskView = TaskView.details;
+    draft?.dispose();
+    draft = TaskDraft(
+      Task(
+        id: 'ST-${last + 1}',
+        title: TranslatedText.asEntered(''),
+        notes: TranslatedText.asEntered(''),
+        project: only ?? projects.first.id,
+        assignee: 'maya',
+        due: studyToday,
+        estimate: 60,
+        priority: Priority.normal,
+        labels: const {},
+        done: false,
+        reminder: false,
+        reminderMinute: 9 * 60 + 30,
+      ),
+      isNew: true,
+    );
     notifyListeners();
   }
 
@@ -648,6 +744,7 @@ class StintController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _setDraft(null);
+    _table?.dispose();
     if (_ownsSettings) settings.dispose();
     super.dispose();
   }

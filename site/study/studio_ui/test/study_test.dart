@@ -381,7 +381,15 @@ void main() {
       for (final choice in ['Open studio', 'Maya Reed']) {
         await press(tester, find.text(choice).hitTestable().last);
       }
-      await press(tester, find.widgetWithText(StudioButton, 'Apply'));
+      // A wide window's filters change the list as they go.
+      for (
+        var i = 0;
+        i < 2 && find.byType(StudioCheckboxGroup<String>).evaluate().isNotEmpty;
+        i++
+      ) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+      }
       final rows = find.byType(StudioListTile);
       final titles = tester
           .widgetList<StudioListTile>(rows)
@@ -395,9 +403,9 @@ void main() {
       // The list's pane has no room for every command; the rest are under More.
       await press(tester, menuKey('More'));
       await press(tester, find.text('Delete').hitTestable().last);
-      expect(repo.snapshot.tasks.length, 38);
+      expect(repo.snapshot.tasks.length, 98);
       await press(tester, find.text('Undo').hitTestable().last);
-      expect(repo.snapshot.tasks.length, 40);
+      expect(repo.snapshot.tasks.length, 100);
       await press(tester, menuKey('Task actions · ST-101'));
       await press(tester, find.text('Move to project').hitTestable().last);
       await press(tester, find.text('Workshop series').hitTestable().last);

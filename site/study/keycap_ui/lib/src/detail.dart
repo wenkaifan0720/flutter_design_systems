@@ -88,7 +88,7 @@ class _EditorState extends State<_Editor> {
         listenable: d,
         builder: (ctx, _) {
           final thread = c.thread(d.task.id);
-          final commenting = c.taskView == TaskView.comments;
+          final commenting = !d.isNew && c.taskView == TaskView.comments;
           final t = d.task,
               errors = d.submitted ? d.errors(w) : const <String, String>{};
           return PopScope<Object?>(
@@ -97,7 +97,10 @@ class _EditorState extends State<_Editor> {
               if (!didPop) close();
             },
             child: KeycapScreen(
-              topBar: KeycapAppBar(title: Text(w.taskDetail), onBack: close),
+              topBar: KeycapAppBar(
+                title: Text(d.isNew ? w.newTask : w.taskDetail),
+                onBack: close,
+              ),
               maxWidth: KeycapMetrics.readingWidth,
               // Save is the page's accent key, at its foot.
               footer: commenting
@@ -114,21 +117,22 @@ class _EditorState extends State<_Editor> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: KeycapSpacing.large,
                 children: [
-                  KeycapTabBar<TaskView>(
-                    semanticLabel: w.taskDetail,
-                    value: c.taskView,
-                    onChanged: c.showTask,
-                    tabs: [
-                      KeycapSegment(
-                        value: TaskView.details,
-                        label: Text(w.details),
-                      ),
-                      KeycapSegment(
-                        value: TaskView.comments,
-                        label: Text(w.commentsTab(thread.length)),
-                      ),
-                    ],
-                  ),
+                  if (!d.isNew)
+                    KeycapTabBar<TaskView>(
+                      semanticLabel: w.taskDetail,
+                      value: c.taskView,
+                      onChanged: c.showTask,
+                      tabs: [
+                        KeycapSegment(
+                          value: TaskView.details,
+                          label: Text(w.details),
+                        ),
+                        KeycapSegment(
+                          value: TaskView.comments,
+                          label: Text(w.commentsTab(thread.length)),
+                        ),
+                      ],
+                    ),
                   if (commenting)
                     _comments()
                   else ...[

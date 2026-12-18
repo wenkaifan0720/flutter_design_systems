@@ -17,16 +17,22 @@ extension _Tasks on _WorkspaceState {
             builder: (context, _) => LayoutBuilder(
               builder: (_, panes) {
                 // Side by side, each pane has a toaster of its own: a notice stands in
-                // the pane it is about, never across the seam.
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
+                // the pane it is about, never across the seam. A table takes the
+                // whole width, and a task opens over it.
+                final wide = PaneNotices.sideBySideAt(panes.maxWidth);
+                final table = wide && c.taskLayout == TaskLayout.table;
+                final sideBySide = wide && !table;
                 return RawListDetail<String>(
+                  sideBySide: sideBySide,
                   selectedItem: c.draft?.task.id,
                   onSelectedItemChanged: (id) {
                     if (id == null) c.openTask(null);
                   },
                   listWidth: 462,
-                  listBuilder: (_) =>
-                      notices.list(sideBySide: sideBySide, child: _taskList()),
+                  listBuilder: (_) => notices.list(
+                    sideBySide: sideBySide,
+                    child: _taskList(wide: wide, table: table),
+                  ),
                   detailRouteBuilder: (build) =>
                       ExpressivePageRoute<void>(builder: build),
                   detailBuilder: (_, id) => notices.detail(
@@ -60,8 +66,23 @@ extension _Tasks on _WorkspaceState {
     c.filter((v) => v.reset());
   }
 
-  Widget _taskList() {
-    final rows = c.visible, f = c.filters;
+  /// Opens a new task, once the open one may be left.
+  Future<void> _create() async {
+    if (await mayLeave() && mounted) c.newTask();
+  }
+
+  /// A table opens tasks over it: an open one closes first.
+  Future<void> _show(TaskLayout layout) async {
+    if (layout == TaskLayout.table && c.draft != null) {
+      if (!await mayLeave() || !mounted) return;
+      c.openTask(null);
+    }
+    c.showLayout(layout);
+  }
+
+  /// [wide]: a window that takes a table; [table]: the tasks show as one.
+  Widget _taskList({required bool wide, required bool table}) {
+    final rows = c.visible;
     return ExpressiveScaffold(
       topBar: ExpressiveAppBar(
         title: Text(w.tasks),
@@ -70,7 +91,13 @@ extension _Tasks on _WorkspaceState {
           commandKey,
         ],
       ),
-      floating: c.selecting ? _selectionTools() : null,
+      floating: c.selecting
+          ? _selectionTools()
+          : ExpressiveFloatingActionButton.extended(
+              icon: Icon(ExpressiveSymbols.add),
+              label: Text(w.newTask),
+              onPressed: _create,
+            ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
@@ -85,20 +112,21 @@ extension _Tasks on _WorkspaceState {
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              ExpressiveOutlinedButton(
-                icon: Icon(ExpressiveSymbols.filterList),
-                onPressed: _filters,
-                child: Text(
-                  f.count == 0
-                      ? w.filters
-                      : '${w.filters} (${w.number(f.count)})',
-                ),
-              ),
+              _filtersKey(wide),
               ExpressiveTextButton(
                 icon: Icon(ExpressiveSymbols.checklist),
                 onPressed: () => c.toggleSelection(),
                 child: Text(c.selecting ? w.stopSelecting : w.select),
               ),
+              if (wide)
+                ExpressiveSegmentedButton<TaskLayout>(
+                  segments: [
+                    for (final l in TaskLayout.values)
+                      ExpressiveButtonSegment(l, Text(w.layoutName(l))),
+                  ],
+                  value: c.taskLayout,
+                  onChanged: _show,
+                ),
             ],
           ),
           if (c.selecting)
@@ -123,6 +151,8 @@ extension _Tasks on _WorkspaceState {
                     ),
                     onAction: c.data.tasks.isEmpty ? null : resetFilters,
                   )
+                : table
+                ? _table()
                 : ExpressiveListSection(
                     children: [for (final task in rows) _row(task)],
                   ),
@@ -131,6 +161,43 @@ extension _Tasks on _WorkspaceState {
       ),
     );
   }
+
+  /// The tasks as a table: a press on a heading sorts, a row opens its task
+  /// (or, while selecting, picks it), and done tasks come a page at a time.
+  Widget _table() => ListenableBuilder(
+    listenable: c.table,
+    builder: (_, _) {
+      final table = c.table;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          ExpressiveDataTable<Task>(
+            controller: table,
+            selectable: c.selecting,
+            onActivate: open,
+            columnFlex: const {
+              'title': 4,
+              'project': 2,
+              'assignee': 2,
+              'due': 2,
+              'estimate': 2,
+            },
+            cellBuilder: (_, t, column) => Text(table.text(t, column)),
+          ),
+          if (table.pageCount > 1)
+            Center(
+              child: ExpressivePagination(
+                page: table.page + 1,
+                pageCount: table.pageCount,
+                onChanged: (page) => table.goToPage(page - 1),
+                semanticLabel: w.pages,
+              ),
+            ),
+        ],
+      );
+    },
+  );
 
   Widget _row(Task t) {
     final title = Text(w.text(t.title));
@@ -284,12 +351,175 @@ extension _Tasks on _WorkspaceState {
     ],
   );
 
-  Future<void> _filters() async {
+  /// Filters opens under its key on a wide window, beside the list it
+  /// changes, and changes it as it goes; elsewhere a sheet (or a dialog),
+  /// changed on Apply.
+  Widget _filtersKey(bool wide) {
     final f = c.filters;
-    var status = f.status,
-        sort = f.sort,
-        chosen = f.projects,
-        people = f.assignees;
+    Widget key(VoidCallback onPressed) => ExpressiveOutlinedButton(
+      icon: Icon(ExpressiveSymbols.filterList),
+      onPressed: onPressed,
+      child: Text(
+        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
+      ),
+    );
+    if (!wide) return key(_filters);
+    return ExpressivePopover(
+      label: w.filters,
+      builder: (_, popover) => key(popover.toggle),
+      content: (_) => ListenableBuilder(
+        listenable: c,
+        builder: (_, _) => SizedBox(
+          width: 520,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 14,
+            children: [
+              _Heading(w.filters),
+              _filterFields(c.filters, c.filter, live: true),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: ExpressiveTextButton(
+                  onPressed: resetFilters,
+                  child: Text(w.reset),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The fields of the filters [f]; [change] edits them, a sheet's copy or
+  /// the list's own. People and labels each take several at once.
+  Widget _filterFields(
+    TaskFilters f,
+    void Function(void Function(TaskFilters) edit) change, {
+    bool live = false,
+  }) => LayoutBuilder(
+    builder: (ctx, box) {
+      final paired =
+          box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 480;
+      final gap = ExpressiveSpacing.s16;
+      final width = paired ? (box.maxWidth - gap) / 2 : box.maxWidth;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          SizedBox(
+            width: width,
+            child: ExpressiveSelect(
+              labelText: w.status,
+              value: f.status,
+              options: [
+                for (final s in TaskStatus.values)
+                  ExpressiveSelectOption(s, w.statusName(s)),
+              ],
+              onChanged: (v) => change((f) => f.status = v),
+            ),
+          ),
+          SizedBox(
+            width: width,
+            child: ExpressiveSelect(
+              labelText: w.sort,
+              value: f.sort,
+              options: [
+                for (final s in TaskSort.values)
+                  ExpressiveSelectOption(s, w.sortName(s)),
+              ],
+              onChanged: (v) => change((f) => f.sort = v),
+            ),
+          ),
+          SizedBox(
+            width: width,
+            child: ExpressiveCheckboxGroup<String>(
+              labelText: w.project,
+              options: [for (final p in projects) p.id],
+              labelOf: c.projectName,
+              value: f.projects,
+              onChanged: (v) => change((f) => f.projects = v),
+            ),
+          ),
+          SizedBox(
+            width: width,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: gap,
+              children: [
+                live
+                    ? ExpressiveCheckboxGroup<String>(
+                        labelText: w.assignee,
+                        options: [for (final p in team) p.id],
+                        labelOf: c.personName,
+                        value: f.assignees,
+                        onChanged: (v) => change((f) => f.assignees = v),
+                      )
+                    : _labelled(
+                        w.assignee,
+                        ExpressiveMultiSelect<String>(
+                          labelText: w.assignee,
+                          hintText: w.anyone,
+                          options: [
+                            for (final p in team)
+                              ExpressiveSelectOption(p.id, c.personName(p.id)),
+                          ],
+                          values: [
+                            for (final p in team)
+                              if (f.assignees.contains(p.id)) p.id,
+                          ],
+                          onChanged: (v) =>
+                              change((f) => f.assignees = v.toSet()),
+                        ),
+                      ),
+                live
+                    ? ExpressiveCheckboxGroup<Label>(
+                        labelText: w.labels,
+                        options: Label.values,
+                        labelOf: w.labelName,
+                        value: f.labels,
+                        onChanged: (v) => change((f) => f.labels = v),
+                      )
+                    : _labelled(
+                        w.labels,
+                        ExpressiveMultiSelect<Label>(
+                          labelText: w.labels,
+                          hintText: w.anyLabel,
+                          options: [
+                            for (final l in Label.values)
+                              ExpressiveSelectOption(l, w.labelName(l)),
+                          ],
+                          values: [
+                            for (final l in Label.values)
+                              if (f.labels.contains(l)) l,
+                          ],
+                          onChanged: (v) => change((f) => f.labels = v.toSet()),
+                        ),
+                      ),
+              ],
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
+  /// A field the kit draws without its name: the name over it, as a group of
+  /// checks has; a screen reader hears the field's own.
+  Widget _labelled(String name, Widget field) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 8,
+    children: [
+      ExcludeSemantics(
+        child: ExpressiveText(name, role: ExpressiveTextRole.label),
+      ),
+      field,
+    ],
+  );
+
+  Future<void> _filters() async {
+    final draft = c.filters.copy();
     await _raise<void>(
       context,
       cancel: w.cancel,
@@ -297,64 +527,7 @@ extension _Tasks on _WorkspaceState {
         builder: (_, set) => _Sheet(
           title: w.filters,
           children: [
-            LayoutBuilder(
-              builder: (ctx, box) {
-                final paired =
-                    box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 480;
-                final gap = ExpressiveSpacing.s16;
-                final width = paired ? (box.maxWidth - gap) / 2 : box.maxWidth;
-                return Wrap(
-                  spacing: gap,
-                  runSpacing: gap,
-                  children: [
-                    SizedBox(
-                      width: width,
-                      child: ExpressiveSelect(
-                        labelText: w.status,
-                        value: status,
-                        options: [
-                          for (final s in TaskStatus.values)
-                            ExpressiveSelectOption(s, w.statusName(s)),
-                        ],
-                        onChanged: (v) => set(() => status = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: ExpressiveSelect(
-                        labelText: w.sort,
-                        value: sort,
-                        options: [
-                          for (final s in TaskSort.values)
-                            ExpressiveSelectOption(s, w.sortName(s)),
-                        ],
-                        onChanged: (v) => set(() => sort = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: ExpressiveCheckboxGroup<String>(
-                        labelText: w.project,
-                        options: [for (final p in projects) p.id],
-                        labelOf: c.projectName,
-                        value: chosen,
-                        onChanged: (v) => set(() => chosen = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: ExpressiveCheckboxGroup<String>(
-                        labelText: w.assignee,
-                        options: [for (final p in team) p.id],
-                        labelOf: c.personName,
-                        value: people,
-                        onChanged: (v) => set(() => people = v),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
+            _filterFields(draft, (edit) => set(() => edit(draft))),
             ?keys,
           ],
         ),
@@ -370,12 +543,7 @@ extension _Tasks on _WorkspaceState {
         (
           label: w.apply,
           run: () {
-            c.filter((v) {
-              v.status = status;
-              v.sort = sort;
-              v.projects = chosen;
-              v.assignees = people;
-            });
+            c.filter((v) => v.take(draft));
             close();
           },
         ),

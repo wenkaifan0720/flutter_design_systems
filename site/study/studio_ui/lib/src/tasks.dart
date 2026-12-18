@@ -20,15 +20,21 @@ extension _TaskDesk on _WorkspaceState {
               builder: (_, panes) {
                 // Side by side, each pane has its own toaster: a notice
                 // stands in the pane it is about, never across the seam.
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
+                final wide = PaneNotices.sideBySideAt(panes.maxWidth);
+                // A table takes the whole width, and a task opens over it.
+                final table = wide && c.taskLayout == TaskLayout.table;
+                final sideBySide = wide && !table;
                 return RawListDetail<String>(
+                  sideBySide: sideBySide,
                   selectedItem: c.draft?.task.id,
                   onSelectedItemChanged: (id) {
                     if (id == null) c.openTask(null);
                   },
                   listWidth: 454,
-                  listBuilder: (_) =>
-                      notices.list(sideBySide: sideBySide, child: taskList()),
+                  listBuilder: (_) => notices.list(
+                    sideBySide: sideBySide,
+                    child: taskList(wide: wide, table: table),
+                  ),
                   detailRouteBuilder: (builder) =>
                       StudioPageRoute<void>(builder: builder),
                   detailBuilder: (_, id) => notices.detail(
@@ -76,156 +82,214 @@ extension _TaskDesk on _WorkspaceState {
     c.filter((f) => f.reset());
   }
 
-  Widget taskList() {
+  /// Opens a new task, once the open one may be left.
+  Future<void> create() async {
+    if (await mayLeave() && mounted) c.newTask();
+  }
+
+  /// A table opens tasks over it: an open one closes first.
+  Future<void> show(TaskLayout layout) async {
+    if (layout == TaskLayout.table && c.draft != null) {
+      if (!await mayLeave() || !mounted) return;
+      c.openTask(null);
+    }
+    c.showLayout(layout);
+  }
+
+  /// [wide]: a window that takes a table; [table]: the tasks show as one.
+  Widget taskList({required bool wide, required bool table}) {
     final rows = c.visible,
         selected = c.selected,
         matches = c.filters.active && c.data.tasks.isNotEmpty;
-    return StudioScreen(
-      topBar: StudioAppBar(
-        title: Text(w.tasks),
-        automaticallyImplyLeading: false,
-        actions: [
-          StudioIconButton(
-            icon: const Icon(LucideIcons.refreshCw),
-            tooltip: w.refresh,
-            onPressed: c.refresh,
+    return Stack(
+      children: [
+        StudioScreen(
+          topBar: StudioAppBar(
+            title: Text(w.tasks),
+            automaticallyImplyLeading: false,
+            actions: [
+              StudioIconButton(
+                icon: const Icon(LucideIcons.refreshCw),
+                tooltip: w.refresh,
+                onPressed: c.refresh,
+              ),
+              command,
+            ],
           ),
-          command,
-        ],
-      ),
-      body: data(
-        () => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 10,
-          children: [
-            StudioSearchField(
-              controller: search,
-              hintText: w.titleOrId,
-              clearLabel: w.clear,
-              semanticLabel: w.search,
-              onChanged: (v) => c.filter((f) => f.search = v),
-            ),
-            _Keys(
-              actions: [
-                if (!c.selecting)
-                  (
-                    label: '${w.filters} (${w.number(c.filters.count)})',
-                    act: filters,
-                  ),
-                (
-                  label: c.selecting ? w.stopSelecting : w.select,
-                  act: () => c.toggleSelection(),
+          body: data(
+            () => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 10,
+              children: [
+                StudioSearchField(
+                  controller: search,
+                  hintText: w.titleOrId,
+                  clearLabel: w.clear,
+                  semanticLabel: w.search,
+                  onChanged: (v) => c.filter((f) => f.search = v),
                 ),
-                if (c.selecting) (label: w.selectAll, act: c.selectResults),
-              ],
-            ),
-            Semantics(
-              liveRegion: c.selecting,
-              child: Text(
-                c.selecting
-                    ? w.selected(selected.length)
-                    : w.totalTasks(rows.length),
-                style: rack.textTheme.label.copyWith(color: rack.colors.legend),
-              ),
-            ),
-            // The bank is as wide as its keys.
-            if (c.selecting)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                heightFactor: 1,
-                child: _selectionKeys(),
-              ),
-            // The status view is a pane of glass of its own: one pane, not
-            // one set in a display.
-            if (rows.isEmpty)
-              StudioStatusView(
-                title: Text(matches ? w.noMatches : w.noTasks),
-                message: Text(matches ? w.searchHelp : w.allClear),
-                actionLabel: stintText(matches ? w.reset : null),
-                onAction: matches ? resetFilters : null,
-              )
-            else
-              StudioDisplay(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final t in rows) ...[
-                      const StudioGroove(),
-                      Builder(
-                        builder: (context) {
-                          final selected =
-                              c.selected.contains(t.id) ||
-                              c.draft?.task.id == t.id;
-                          final colors = rack.colors;
-                          return Semantics(
-                            selected: selected,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: selected
-                                    ? Color.alphaBlend(
-                                        colors.indicator.withValues(alpha: .12),
-                                        colors.display,
-                                      )
-                                    : null,
-                                border: BorderDirectional(
-                                  start: BorderSide(
-                                    width: 3,
-                                    color: selected
-                                        ? colors.litLegend
-                                        : const Color(0x00000000),
-                                  ),
-                                ),
-                              ),
-                              child: Padding(
-                                // The menu key stands as far in from the
-                                // panel's edge as the row's mark does.
-                                padding: const EdgeInsetsDirectional.only(
-                                  start: 3,
-                                  end:
-                                      3 +
-                                      StudioSpacing.regular -
-                                      StudioMetrics.recessInset,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: StudioListTile(
-                                        title: Text(w.text(t.title)),
-                                        subtitle: Text(
-                                          '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due).replaceAll(' ', '\u00a0')}',
-                                        ),
-                                        leading: c.selecting
-                                            ? Icon(
-                                                c.selected.contains(t.id)
-                                                    ? LucideIcons.squareCheck
-                                                    : LucideIcons.square,
-                                                size: 18,
-                                              )
-                                            : StudioLamp(on: !t.done),
-                                        showChevron: false,
-                                        onTap: () => c.selecting
-                                            ? c.toggleSelection(t.id)
-                                            : open(t),
-                                      ),
-                                    ),
-                                    rowMenu({
-                                      t.id,
-                                    }, '${w.actions}${w.dot}${t.id}'),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        },
+                _Keys(
+                  anchor: wide && !c.selecting ? filtersPopover : null,
+                  actions: [
+                    if (!c.selecting)
+                      (
+                        label: '${w.filters} (${w.number(c.filters.count)})',
+                        act: filters,
                       ),
-                    ],
+                    (
+                      label: c.selecting ? w.stopSelecting : w.select,
+                      act: () => c.toggleSelection(),
+                    ),
+                    if (c.selecting) (label: w.selectAll, act: c.selectResults),
                   ],
                 ),
-              ),
-          ],
+                if (wide)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: StudioSegmentedButton<TaskLayout>(
+                      semanticLabel: w.view,
+                      expand: false,
+                      segments: [
+                        for (final l in TaskLayout.values)
+                          StudioSegment(value: l, label: Text(w.layoutName(l))),
+                      ],
+                      value: c.taskLayout,
+                      onChanged: show,
+                    ),
+                  ),
+                Semantics(
+                  liveRegion: c.selecting,
+                  child: Text(
+                    c.selecting
+                        ? w.selected(selected.length)
+                        : w.totalTasks(rows.length),
+                    style: rack.textTheme.label.copyWith(
+                      color: rack.colors.legend,
+                    ),
+                  ),
+                ),
+                // The bank is as wide as its keys.
+                if (c.selecting)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    heightFactor: 1,
+                    child: _selectionKeys(),
+                  ),
+                // The status view is a pane of glass of its own: one pane, not
+                // one set in a display.
+                if (rows.isEmpty)
+                  StudioStatusView(
+                    title: Text(matches ? w.noMatches : w.noTasks),
+                    message: Text(matches ? w.searchHelp : w.allClear),
+                    actionLabel: stintText(matches ? w.reset : null),
+                    onAction: matches ? resetFilters : null,
+                  )
+                else if (table)
+                  StudioDataTable<Task>(
+                    controller: tasksTable,
+                    cell: tasksTable.textOf,
+                    selectable: c.selecting,
+                    onActivate: open,
+                  )
+                else
+                  StudioDisplay(
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final t in rows) ...[
+                          const StudioGroove(),
+                          Builder(
+                            builder: (context) {
+                              final selected =
+                                  c.selected.contains(t.id) ||
+                                  c.draft?.task.id == t.id;
+                              final colors = rack.colors;
+                              return Semantics(
+                                selected: selected,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: selected
+                                        ? Color.alphaBlend(
+                                            colors.indicator.withValues(
+                                              alpha: .12,
+                                            ),
+                                            colors.display,
+                                          )
+                                        : null,
+                                    border: BorderDirectional(
+                                      start: BorderSide(
+                                        width: 3,
+                                        color: selected
+                                            ? colors.litLegend
+                                            : const Color(0x00000000),
+                                      ),
+                                    ),
+                                  ),
+                                  child: Padding(
+                                    // The menu key stands as far in from the
+                                    // panel's edge as the row's mark does.
+                                    padding: const EdgeInsetsDirectional.only(
+                                      start: 3,
+                                      end:
+                                          3 +
+                                          StudioSpacing.regular -
+                                          StudioMetrics.recessInset,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: StudioListTile(
+                                            title: Text(w.text(t.title)),
+                                            subtitle: Text(
+                                              '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due).replaceAll(' ', '\u00a0')}',
+                                            ),
+                                            leading: c.selecting
+                                                ? Icon(
+                                                    c.selected.contains(t.id)
+                                                        ? LucideIcons
+                                                              .squareCheck
+                                                        : LucideIcons.square,
+                                                    size: 18,
+                                                  )
+                                                : StudioLamp(on: !t.done),
+                                            showChevron: false,
+                                            onTap: () => c.selecting
+                                                ? c.toggleSelection(t.id)
+                                                : open(t),
+                                          ),
+                                        ),
+                                        rowMenu({
+                                          t.id,
+                                        }, '${w.actions}${w.dot}${t.id}'),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                // Room under the last row for the New task key.
+                if (!c.selecting) const SizedBox(height: 56),
+              ],
+            ),
+          ),
         ),
-      ),
+        if (!c.selecting)
+          PositionedDirectional(
+            end: 16,
+            bottom: 16 + MediaQuery.paddingOf(context).bottom,
+            child: StudioFloatingKey.extended(
+              icon: const Icon(LucideIcons.plus),
+              label: Text(w.newTask),
+              onPressed: create,
+            ),
+          ),
+      ],
     );
   }
 
@@ -331,66 +395,157 @@ extension _TaskDesk on _WorkspaceState {
     }
   }
 
-  Future<void> filters() async {
-    final f = c.filters;
-    var status = f.status,
-        sort = f.sort,
-        chosen = f.projects,
-        people = f.assignees;
-    await formSheet<void>(
-      title: w.filters,
-      builder: (_) => StatefulBuilder(
-        builder: (_, change) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+  /// Filters opens under its [key] on a wide window, beside the list it
+  /// changes, and changes it as it goes.
+  Widget filtersPopover(Widget Function(VoidCallback act) key) => StudioPopover(
+    semanticLabel: w.filters,
+    width: 520,
+    builder: (_, toggle, _) => key(toggle),
+    content: (ctx, _) => ConstrainedBox(
+      constraints: BoxConstraints(
+        // The panel opens under a key near the top of the window: it may
+        // take all but the head and a margin before it scrolls.
+        maxHeight: (MediaQuery.sizeOf(ctx).height - 240).clamp(
+          240.0,
+          double.infinity,
+        ),
+      ),
+      child: ListenableBuilder(
+        listenable: c,
+        builder: (_, _) => SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              filterFields(c.filters, c.filter, live: true),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: StudioButton(Text(w.reset), onPressed: resetFilters),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  /// The fields of the filters [f]; [change] edits them, a window's copy or
+  /// the list's own. People and labels each take several at once: [live],
+  /// in the popover, as groups of checks, since a field's list would close
+  /// the popover it opens from.
+  Widget filterFields(
+    TaskFilters f,
+    void Function(void Function(TaskFilters) edit) change, {
+    bool live = false,
+  }) {
+    final project = StudioCheckboxGroup<String>(
+      labelText: w.project,
+      options: [for (final p in projects) p.id],
+      labelOf: c.projectName,
+      value: f.projects,
+      onChanged: (v) => change((f) => f.projects = v),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        StintColumns(
+          minWidth: 180,
           spacing: 12,
           children: [
-            StintColumns(
-              minWidth: 180,
-              spacing: 12,
-              children: [
-                StudioSelect(
-                  labelText: w.status,
-                  value: status,
-                  items: [
-                    for (final s in TaskStatus.values)
-                      StudioSelectItem(value: s, label: w.statusName(s)),
-                  ],
-                  onChanged: (v) => change(() => status = v),
-                ),
-                StudioSelect(
-                  labelText: w.sort,
-                  value: sort,
-                  items: [
-                    for (final s in TaskSort.values)
-                      StudioSelectItem(value: s, label: w.sortName(s)),
-                  ],
-                  onChanged: (v) => change(() => sort = v),
-                ),
+            StudioSelect(
+              labelText: w.status,
+              value: f.status,
+              items: [
+                for (final s in TaskStatus.values)
+                  StudioSelectItem(value: s, label: w.statusName(s)),
               ],
+              onChanged: (v) => change((f) => f.status = v),
             ),
-            StintColumns(
-              minWidth: 180,
-              spacing: 12,
-              children: [
-                StudioCheckboxGroup<String>(
-                  labelText: w.project,
-                  options: [for (final p in projects) p.id],
-                  labelOf: c.projectName,
-                  value: chosen,
-                  onChanged: (v) => change(() => chosen = v),
-                ),
-                StudioCheckboxGroup<String>(
-                  labelText: w.assignee,
-                  options: [for (final p in team) p.id],
-                  labelOf: c.personName,
-                  value: people,
-                  onChanged: (v) => change(() => people = v),
-                ),
+            StudioSelect(
+              labelText: w.sort,
+              value: f.sort,
+              items: [
+                for (final s in TaskSort.values)
+                  StudioSelectItem(value: s, label: w.sortName(s)),
               ],
+              onChanged: (v) => change((f) => f.sort = v),
             ),
           ],
         ),
+        StintColumns(
+          minWidth: 180,
+          spacing: 12,
+          children: live
+              ? [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      project,
+                      StudioCheckboxGroup<Label>(
+                        labelText: w.labels,
+                        options: Label.values,
+                        labelOf: w.labelName,
+                        value: f.labels,
+                        onChanged: (v) => change((f) => f.labels = v),
+                      ),
+                    ],
+                  ),
+                  StudioCheckboxGroup<String>(
+                    labelText: w.assignee,
+                    options: [for (final p in team) p.id],
+                    labelOf: c.personName,
+                    value: f.assignees,
+                    onChanged: (v) => change((f) => f.assignees = v),
+                  ),
+                ]
+              : [
+                  project,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      StudioTagInput<String>(
+                        labelText: w.assignee,
+                        hintText: w.anyone,
+                        options: [for (final p in team) p.id],
+                        labelOf: c.personName,
+                        values: [
+                          for (final p in team)
+                            if (f.assignees.contains(p.id)) p.id,
+                        ],
+                        onChanged: (v) =>
+                            change((f) => f.assignees = v.toSet()),
+                      ),
+                      StudioTagInput<Label>(
+                        labelText: w.labels,
+                        hintText: w.anyLabel,
+                        options: Label.values,
+                        labelOf: w.labelName,
+                        values: [
+                          for (final l in Label.values)
+                            if (f.labels.contains(l)) l,
+                        ],
+                        onChanged: (v) => change((f) => f.labels = v.toSet()),
+                      ),
+                    ],
+                  ),
+                ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> filters() async {
+    final draft = c.filters.copy();
+    await formSheet<void>(
+      title: w.filters,
+      builder: (_) => StatefulBuilder(
+        builder: (_, set) =>
+            filterFields(draft, (edit) => set(() => edit(draft))),
       ),
       actions: (close) => [
         (
@@ -403,12 +558,7 @@ extension _TaskDesk on _WorkspaceState {
         (
           label: w.apply,
           act: () {
-            c.filter((f) {
-              f.status = status;
-              f.sort = sort;
-              f.projects = chosen;
-              f.assignees = people;
-            });
+            c.filter((f) => f.take(draft));
             close();
           },
         ),
@@ -418,9 +568,13 @@ extension _TaskDesk on _WorkspaceState {
 }
 
 class _Keys extends StatelessWidget {
-  const _Keys({required this.actions, this.litLast = false});
+  const _Keys({required this.actions, this.litLast = false, this.anchor});
   final List<({String label, VoidCallback act})> actions;
   final bool litLast;
+
+  /// Builds round the first key, given how to draw it doing an act of its
+  /// own: Filters' popover on a wide window.
+  final Widget Function(Widget Function(VoidCallback act) key)? anchor;
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (ctx, b) {
@@ -436,12 +590,17 @@ class _Keys extends StatelessWidget {
                 48 >
             share,
       );
+      Widget keyOf(int i, String label, VoidCallback act) =>
+          litLast && i == actions.length - 1
+          ? StudioButton.lit(Text(label), onPressed: act)
+          : StudioButton(Text(label), onPressed: act);
+      final anchor = this.anchor;
       final keys = [
         for (final (i, a) in actions.indexed)
-          if (litLast && i == actions.length - 1)
-            StudioButton.lit(Text(a.label), onPressed: a.act)
+          if (i == 0 && anchor != null)
+            anchor((act) => keyOf(i, a.label, act))
           else
-            StudioButton(Text(a.label), onPressed: a.act),
+            keyOf(i, a.label, a.act),
       ];
       return stack
           ? Column(
@@ -467,3 +626,37 @@ Widget _centred(Widget child) => LayoutBuilder(
     ),
   ),
 );
+
+/// The Tasks table on Studio's own controller.
+class _TaskTable extends StudioTableController<Task> with TaskRows {
+  _TaskTable(this.c)
+    : super(
+        rows: c.visible,
+        rowKey: (t) => t.id,
+        pageSize: TaskRows.pageSizeOf(c),
+        columns: [for (final id in taskColumnIds) _TaskColumn(c, id)],
+      ) {
+    follow();
+  }
+
+  @override
+  final StintController c;
+}
+
+/// A column whose heading follows the app's language; the title takes the
+/// most room.
+class _TaskColumn extends StudioDataColumn<Task> {
+  _TaskColumn(this.c, String id)
+    : super(
+        id: id,
+        label: '',
+        sortKey: taskSortKey(c, id),
+        numeric: id == 'estimate',
+        flex: id == 'title' ? 3 : 2,
+      );
+
+  final StintController c;
+
+  @override
+  String get label => taskHeading(c.words, id);
+}

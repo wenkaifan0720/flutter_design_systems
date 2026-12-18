@@ -27,9 +27,13 @@ extension _Queue on _ConsoleState {
               builder: (_, panes) {
                 // Side by side, each pane has its own toaster: a notice
                 // stands in the pane it is about, never across the seam.
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
+                final wide = MediaQuery.sizeOf(ctx).width >= 1100;
+                // A table takes the whole width, and a task opens over it.
+                final table = wide && c.taskLayout == TaskLayout.table;
+                final sideBySide =
+                    !table && PaneNotices.sideBySideAt(panes.maxWidth);
                 return RawListDetail<String>(
-                  sideBySide: MediaQuery.sizeOf(ctx).width >= 1100,
+                  sideBySide: wide && !table,
                   // At 1380 and up the list takes a row's whole line: the title in
                   // its 30 cells (the longest, 27, and its mark) and the project
                   // and date beside it (24), neither cut. At 520 the row's three
@@ -44,8 +48,10 @@ extension _Queue on _ConsoleState {
                   onSelectedItemChanged: (id) {
                     if (id == null) c.openTask(null);
                   },
-                  listBuilder: (_) =>
-                      notices.list(sideBySide: sideBySide, child: queueList()),
+                  listBuilder: (_) => notices.list(
+                    sideBySide: sideBySide,
+                    child: queueList(wide: wide, table: table),
+                  ),
                   detailBuilder: (_, id) => notices.detail(
                     sideBySide: sideBySide,
                     child: _Editor(key: ValueKey(id), console: this, id: id),
@@ -101,7 +107,22 @@ extension _Queue on _ConsoleState {
     c.filter((f) => f.reset());
   }
 
-  Widget queueList() {
+  /// Opens a new task, once the open one may be left.
+  Future<void> create() async {
+    if (await leave() && mounted) c.newTask();
+  }
+
+  /// A table opens tasks over it: an open one closes first.
+  Future<void> show(TaskLayout layout) async {
+    if (layout == TaskLayout.table && c.draft != null) {
+      if (!await leave() || !mounted) return;
+      c.openTask(null);
+    }
+    c.showLayout(layout);
+  }
+
+  /// [wide]: a window that takes a table; [table]: the tasks show as one.
+  Widget queueList({required bool wide, required bool table}) {
     final f = c.filters,
         list = c.visible,
         empty = f.active && c.data.tasks.isNotEmpty;
@@ -123,14 +144,9 @@ extension _Queue on _ConsoleState {
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              TermButton(
-                label: Text(
-                  f.count == 0
-                      ? w.filters
-                      : '${w.filters} (${w.number(f.count)})',
-                ),
-                onPressed: filterQueue,
-              ),
+              if (!c.selecting)
+                TermButton(label: Text(w.newTask), onPressed: create),
+              filtersKey(wide),
               TermButton(
                 label: Text(c.selecting ? w.stopSelecting : w.select),
                 onPressed: () => c.toggleSelection(),
@@ -138,6 +154,17 @@ extension _Queue on _ConsoleState {
               TermButton(label: Text(w.refresh), onPressed: c.refresh),
             ],
           ),
+          if (wide)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TermToggleGroup<TaskLayout>(
+                semanticLabel: w.view,
+                options: TaskLayout.values,
+                selected: {c.taskLayout},
+                labelOf: w.layoutName,
+                onSelectionChanged: (next) => show(next.first),
+              ),
+            ),
           if (f.count > 0)
             RawChipGroup(
               spacing: context.termGrid.cellWidth,
@@ -161,6 +188,13 @@ extension _Queue on _ConsoleState {
                     c.personName(id),
                     () => c.filter(
                       (v) => v.assignees = {...v.assignees}..remove(id),
+                    ),
+                  ),
+                for (final label in f.labels)
+                  filterTag(
+                    w.labelName(label),
+                    () => c.filter(
+                      (v) => v.labels = {...v.labels}..remove(label),
                     ),
                   ),
               ],
@@ -187,6 +221,12 @@ extension _Queue on _ConsoleState {
                           ? TermButton(label: Text(w.reset), onPressed: reset)
                           : null,
                     ),
+                  )
+                : table
+                ? TermPane(
+                    key: const ValueKey('task-table'),
+                    title: Text(w.totalTasks(list.length)),
+                    child: taskTable(),
                   )
                 : TermPane(
                     key: const ValueKey('task-rows'),
@@ -315,12 +355,193 @@ extension _Queue on _ConsoleState {
     );
   }
 
-  Future<void> filterQueue() async {
+  /// The tasks as a table, with their pages under it when there are more
+  /// than one.
+  Widget taskTable() => ListenableBuilder(
+    listenable: c.table,
+    builder: (ctx, _) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: ctx.termGrid.lineHeight / 2,
+      children: [
+        TermDataTable<Task>(
+          controller: c.table,
+          // The title takes the room the others leave.
+          widths: const {
+            'project': 16,
+            'assignee': 14,
+            'due': 8,
+            'estimate': 9,
+          },
+          cellBuilder: (_, task, column) => Text(c.table.text(task, column)),
+          selectable: c.selecting,
+          onActivate: open,
+        ),
+        if (c.table.pageCount > 1)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TermPagination(
+              page: c.table.page + 1,
+              pageCount: c.table.pageCount,
+              onChanged: (page) => c.table.goToPage(page - 1),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  /// Filters opens under its key on a wide window, beside the list it
+  /// changes, and changes it as it goes; elsewhere a panel, changed on
+  /// Apply.
+  Widget filtersKey(bool wide) {
     final f = c.filters;
-    var status = f.status,
-        chosen = f.projects,
-        people = f.assignees,
-        sort = f.sort;
+    Widget key(VoidCallback onPressed) => TermButton(
+      label: Text(
+        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
+      ),
+      onPressed: onPressed,
+    );
+    if (!wide) return key(filterQueue);
+    return TermPopover(
+      semanticLabel: w.filters,
+      cols: 56,
+      anchorBuilder: (_, anchor) => key(anchor.toggle),
+      builder: (ctx) => ConstrainedBox(
+        constraints: BoxConstraints(
+          // Its lines run a full row tall: it takes more of the window
+          // than half, so the fields fit without a scroll.
+          maxHeight: MediaQuery.sizeOf(ctx).height * .6,
+        ),
+        child: ListenableBuilder(
+          listenable: c,
+          builder: (ctx, _) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: ctx.termGrid.lineHeight / 2,
+              children: [
+                filterFields(c.filters, c.filter, live: true),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TermButton(label: Text(w.reset), onPressed: reset),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The fields of the filters [f]; [change] edits them, a panel's copy or
+  /// the list's own. People and labels each take several at once: [live],
+  /// in the popover, as groups of checks, since a field's list would close
+  /// the popover it opens from.
+  Widget filterFields(
+    TaskFilters f,
+    void Function(void Function(TaskFilters) edit) change, {
+    bool live = false,
+  }) => Builder(
+    builder: (ctx) {
+      final project = TermCheckboxGroup<String>(
+        labelText: w.project,
+        options: [for (final p in projects) p.id],
+        labelOf: c.projectName,
+        value: f.projects,
+        onChanged: (v) => change((f) => f.projects = v),
+      );
+      final gap = ctx.termGrid.lineHeight / 2;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: gap,
+        children: [
+          TermSelect.inline(
+            labelCols: 11,
+            labelText: w.status,
+            value: f.status,
+            items: [
+              for (final s in TaskStatus.values)
+                TermSelectItem(value: s, label: w.statusName(s)),
+            ],
+            onChanged: (v) => change((f) => f.status = v),
+          ),
+          TermSelect.inline(
+            labelCols: 11,
+            labelText: w.sort,
+            value: f.sort,
+            items: [
+              for (final s in TaskSort.values)
+                TermSelectItem(value: s, label: w.sortName(s)),
+            ],
+            onChanged: (v) => change((f) => f.sort = v),
+          ),
+          StintColumns(
+            minWidth: 180,
+            spacing: ctx.termGrid.cellWidth,
+            children: live
+                ? [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: gap,
+                      children: [
+                        project,
+                        TermCheckboxGroup<Label>(
+                          labelText: w.labels,
+                          options: Label.values,
+                          labelOf: w.labelName,
+                          value: f.labels,
+                          onChanged: (v) => change((f) => f.labels = v),
+                        ),
+                      ],
+                    ),
+                    TermCheckboxGroup<String>(
+                      labelText: w.assignee,
+                      options: [for (final p in team) p.id],
+                      labelOf: c.personName,
+                      value: f.assignees,
+                      onChanged: (v) => change((f) => f.assignees = v),
+                    ),
+                  ]
+                : [
+                    project,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: gap,
+                      children: [
+                        TermTagInput<String>(
+                          labelText: w.assignee,
+                          hintText: w.anyone,
+                          options: [for (final p in team) p.id],
+                          displayStringForOption: c.personName,
+                          values: [
+                            for (final p in team)
+                              if (f.assignees.contains(p.id)) p.id,
+                          ],
+                          onChanged: (v) =>
+                              change((f) => f.assignees = v.toSet()),
+                        ),
+                        TermTagInput<Label>(
+                          labelText: w.labels,
+                          hintText: w.anyLabel,
+                          options: Label.values,
+                          displayStringForOption: w.labelName,
+                          values: [
+                            for (final l in Label.values)
+                              if (f.labels.contains(l)) l,
+                          ],
+                          onChanged: (v) => change((f) => f.labels = v.toSet()),
+                        ),
+                      ],
+                    ),
+                  ],
+          ),
+        ],
+      );
+    },
+  );
+
+  Future<void> filterQueue() async {
+    final draft = c.filters.copy();
     final result = await _raise<bool>(
       context: context,
       semanticLabel: w.filters,
@@ -338,53 +559,7 @@ extension _Queue on _ConsoleState {
               onPressed: () => Navigator.pop(ctx, false),
             ),
           ],
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            spacing: ctx.termGrid.lineHeight / 2,
-            children: [
-              TermSelect.inline(
-                labelCols: 11,
-                labelText: w.status,
-                value: status,
-                items: [
-                  for (final s in TaskStatus.values)
-                    TermSelectItem(value: s, label: w.statusName(s)),
-                ],
-                onChanged: (v) => set(() => status = v),
-              ),
-              TermSelect.inline(
-                labelCols: 11,
-                labelText: w.sort,
-                value: sort,
-                items: [
-                  for (final s in TaskSort.values)
-                    TermSelectItem(value: s, label: w.sortName(s)),
-                ],
-                onChanged: (v) => set(() => sort = v),
-              ),
-              StintColumns(
-                minWidth: 180,
-                spacing: ctx.termGrid.cellWidth,
-                children: [
-                  TermCheckboxGroup<String>(
-                    labelText: w.project,
-                    options: [for (final p in projects) p.id],
-                    labelOf: c.projectName,
-                    value: chosen,
-                    onChanged: (v) => set(() => chosen = v),
-                  ),
-                  TermCheckboxGroup<String>(
-                    labelText: w.assignee,
-                    options: [for (final p in team) p.id],
-                    labelOf: c.personName,
-                    value: people,
-                    onChanged: (v) => set(() => people = v),
-                  ),
-                ],
-              ),
-            ],
-          ),
+          child: filterFields(draft, (edit) => set(() => edit(draft))),
         ),
       ),
     );
@@ -393,11 +568,6 @@ extension _Queue on _ConsoleState {
       reset();
       return;
     }
-    c.filter((f) {
-      f.status = status;
-      f.projects = chosen;
-      f.assignees = people;
-      f.sort = sort;
-    });
+    c.filter((f) => f.take(draft));
   }
 }

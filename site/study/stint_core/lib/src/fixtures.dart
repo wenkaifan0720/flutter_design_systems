@@ -293,7 +293,9 @@ const _notes = <TeamText>[
   ),
 ];
 
-List<Task> seedTasks() => List.generate(
+List<Task> seedTasks() => [..._planned(), ..._finished()];
+
+List<Task> _planned() => List.generate(
   _titles.length,
   (i) => Task(
     id: 'ST-${101 + i}',
@@ -317,6 +319,85 @@ List<Task> seedTasks() => List.generate(
     reminderMinute: 9 * 60 + 30,
   ),
 );
+
+/// The routine work of the six weeks before the study's, all done: done
+/// tasks pile up, so Tasks pages them.
+List<Task> _finished() => [
+  for (var week = 1; week <= 6; week++)
+    for (var i = 0; i < _routine.length; i++)
+      Task(
+        id: 'ST-${41 + (week - 1) * _routine.length + i}',
+        title: _routine[i],
+        notes: const ('', '', '', ''),
+        project: projects[(week + i) % 3].id,
+        assignee: team[(week * 2 + i) % 5].id,
+        due: addDays(mondayOf(studyToday), -7 * week + i % 5),
+        estimate: const [30, 45, 60, 90][(week + i) % 4],
+        priority: Priority.values[(week + i) % 3],
+        labels: Set.unmodifiable({Label.values[(week + i) % 3]}),
+        done: true,
+        reminder: false,
+        reminderMinute: 9 * 60 + 30,
+      ),
+];
+
+const _routine = <TeamText>[
+  (
+    'Send the weekly update',
+    'إرسال التحديث الأسبوعي',
+    '週次報告を送る',
+    'Wochenbericht verschicken',
+  ),
+  (
+    'Back up the shared drive',
+    'نسخ المجلد المشترك احتياطيًا',
+    '共有ドライブをバックアップする',
+    'Gemeinsames Laufwerk sichern',
+  ),
+  (
+    'Review the timesheets',
+    'مراجعة سجلات الوقت',
+    'タイムシートを確認する',
+    'Stundenzettel prüfen',
+  ),
+  (
+    'Order studio supplies',
+    'طلب مستلزمات الاستوديو',
+    'スタジオの備品を発注する',
+    'Ateliermaterial bestellen',
+  ),
+  (
+    'Check the room bookings',
+    'مراجعة حجوزات القاعات',
+    '部屋の予約を確認する',
+    'Raumbuchungen prüfen',
+  ),
+  (
+    'Tidy the project board',
+    'ترتيب لوحة المشروع',
+    'プロジェクトボードを整理する',
+    'Projektboard aufräumen',
+  ),
+  (
+    'Answer workshop sign-ups',
+    'الرد على طلبات التسجيل في الورش',
+    'ワークショップの申込みに返信する',
+    'Workshop-Anmeldungen beantworten',
+  ),
+  ('File the receipts', 'حفظ الإيصالات', '領収書を整理する', 'Belege ablegen'),
+  (
+    'Update the field notes',
+    'تحديث الملاحظات الميدانية',
+    'フィールドノートを更新する',
+    'Feldnotizen aktualisieren',
+  ),
+  (
+    'Plan next week',
+    'التخطيط للأسبوع القادم',
+    '来週の計画を立てる',
+    'Nächste Woche planen',
+  ),
+];
 
 /// The minutes tracked on each finished task, beside its estimate.
 const seedTracked = {

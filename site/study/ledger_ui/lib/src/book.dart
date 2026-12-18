@@ -190,6 +190,7 @@ class _BookState extends State<_Book> {
   Widget bar(
     String title, {
     bool refresh = false,
+    VoidCallback? add,
     bool tour = false,
     String? meta,
     String? italic,
@@ -199,6 +200,7 @@ class _BookState extends State<_Book> {
       final strip = LedgerBarSlotScope.of(ctx) == LedgerBarSlot.strip;
       final actions = <Widget>[
         if (strip || !narrow) ...[
+          if (add != null) action(LucideIcons.listPlus, w.newTask, add),
           if (refresh) action(LucideIcons.rotateCw, w.refresh, c.refresh),
           if (tour)
             action(LucideIcons.circleQuestionMark, w.takeTour, takeTour),

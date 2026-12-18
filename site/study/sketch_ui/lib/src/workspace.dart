@@ -14,6 +14,7 @@ class _WorkspaceState extends State<_Workspace> {
   StintWords get w => c.words;
   SketchThemeData get theme => SketchTheme.of(context);
   final search = TextEditingController();
+  late final tasksTable = _TaskTable(c);
   final taskNavigator = GlobalKey<NavigatorState>();
   bool deciding = false;
 
@@ -30,6 +31,7 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   void dispose() {
     search.dispose();
+    tasksTable.dispose();
     super.dispose();
   }
 

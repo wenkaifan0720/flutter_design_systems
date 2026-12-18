@@ -27,6 +27,8 @@ class _ArabicGlass extends FrostedLocalizationsEn {
   const _ArabicGlass();
   static const w = StintWords(StintLanguage.ar);
   @override
+  String page(int page, int count) => w.pageOf(page, count);
+  @override
   String get reorder => w.dragToMove;
   @override
   String get done => w.done;
@@ -89,6 +91,8 @@ class _JapaneseGlass extends FrostedLocalizationsEn {
   const _JapaneseGlass();
   static const words = StintWords(StintLanguage.ja);
   @override
+  String page(int page, int count) => words.pageOf(page, count);
+  @override
   String get reorder => words.dragToMove;
   @override
   String get done => words.done;
@@ -149,6 +153,8 @@ class _JapaneseGlass extends FrostedLocalizationsEn {
 class _GermanGlass extends FrostedLocalizationsEn {
   const _GermanGlass();
   static const words = StintWords(StintLanguage.de);
+  @override
+  String page(int page, int count) => words.pageOf(page, count);
   @override
   String get reorder => words.dragToMove;
   @override

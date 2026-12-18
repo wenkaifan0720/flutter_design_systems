@@ -18,15 +18,21 @@ extension _Tasks on _WorkspaceState {
               builder: (_, panes) {
                 // Side by side, each pane has its own toaster: a notice
                 // stands in the pane it is about, never across the seam.
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
+                // A table takes the whole width, and a task opens over it.
+                final wide = PaneNotices.sideBySideAt(panes.maxWidth);
+                final table = wide && c.taskLayout == TaskLayout.table;
+                final sideBySide = wide && !table;
                 return RawListDetail<String>(
+                  sideBySide: sideBySide,
                   selectedItem: c.draft?.task.id,
                   onSelectedItemChanged: (id) {
                     if (id == null) c.openTask(null);
                   },
                   listWidth: 462,
-                  listBuilder: (_) =>
-                      notices.list(sideBySide: sideBySide, child: taskList()),
+                  listBuilder: (_) => notices.list(
+                    sideBySide: sideBySide,
+                    child: taskList(wide: wide, table: table),
+                  ),
                   detailRouteBuilder: (builder) =>
                       ClayPageRoute<void>(builder: builder),
                   detailBuilder: (_, id) => notices.detail(
@@ -68,12 +74,32 @@ extension _Tasks on _WorkspaceState {
     c.filter((f) => f.reset());
   }
 
-  Widget taskList() {
+  /// Opens a new task, once the open one may be left.
+  Future<void> create() async {
+    if (await mayLeave() && mounted) c.newTask();
+  }
+
+  /// A table opens tasks over it: an open one closes first.
+  Future<void> show(TaskLayout layout) async {
+    if (layout == TaskLayout.table && c.draft != null) {
+      if (!await mayLeave() || !mounted) return;
+      c.openTask(null);
+    }
+    c.showLayout(layout);
+  }
+
+  /// [wide]: a window that takes a table; [table]: the tasks show as one.
+  Widget taskList({required bool wide, required bool table}) {
     final f = c.filters, result = c.visible;
     final noMatches = c.data.tasks.isNotEmpty && f.active;
     final topBar = ClayTopBar(
       title: Text(w.tasks),
       actions: [
+        ClayIconButton(
+          tooltip: w.newTask,
+          icon: const Icon(LucideIcons.listPlus),
+          onPressed: create,
+        ),
         ClayIconButton(
           tooltip: w.refresh,
           icon: const Icon(LucideIcons.refreshCw),
@@ -92,15 +118,7 @@ extension _Tasks on _WorkspaceState {
       Builder(
         builder: (_) {
           final keys = [
-            ClayButton(
-              icon: const Icon(LucideIcons.listFilter),
-              onPressed: filterSheet,
-              child: Text(
-                f.count == 0
-                    ? w.filters
-                    : '${w.filters} (${w.number(f.count)})',
-              ),
-            ),
+            filtersKey(wide),
             ClayButton(
               icon: Icon(c.selecting ? LucideIcons.x : LucideIcons.squareCheck),
               onPressed: () => c.toggleSelection(),
@@ -116,6 +134,20 @@ extension _Tasks on _WorkspaceState {
           );
         },
       ),
+      if (wide)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ClaySegmentedButton<TaskLayout>(
+            semanticLabel: w.view,
+            expanded: false,
+            segments: [
+              for (final l in TaskLayout.values)
+                ClaySegment(value: l, label: Text(w.layoutName(l))),
+            ],
+            selected: c.taskLayout,
+            onChanged: show,
+          ),
+        ),
       if (f.count > 0)
         RawChipGroup(
           spacing: 8,
@@ -141,6 +173,13 @@ extension _Tasks on _WorkspaceState {
                 onSelected: (_) =>
                     c.filter((f) => f.assignees = f.assignees.difference({id})),
               ),
+            for (final label in f.labels)
+              ClayChip(
+                label: Text(w.labelName(label)),
+                selected: true,
+                onSelected: (_) =>
+                    c.filter((f) => f.labels = f.labels.difference({label})),
+              ),
           ],
         ),
       if (c.selecting) _selectionBar(),
@@ -156,7 +195,8 @@ extension _Tasks on _WorkspaceState {
         ],
       ),
     );
-    if (c.state != DataState.ready) {
+    // A table pages its rows, so the page holds them all at once.
+    if (c.state != DataState.ready || table) {
       return ClayPullToRefresh(
         onRefresh: c.refresh,
         child: ClayScreen(
@@ -164,7 +204,15 @@ extension _Tasks on _WorkspaceState {
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: ClaySpacing.regular,
-            children: [...controls, dataBody(() => empty)],
+            children: [
+              ...controls,
+              if (c.state != DataState.ready)
+                dataBody(() => empty)
+              else if (result.isEmpty)
+                empty
+              else
+                taskTable(result.length),
+            ],
           ),
         ),
       );
@@ -417,87 +465,184 @@ extension _Tasks on _WorkspaceState {
     }
   }
 
-  Future<void> filterSheet() async {
+  /// The tasks as a table: a press on a heading sorts, a row opens its task
+  /// (or, while selecting, picks it), and done tasks come a page at a time.
+  Widget taskTable(int count) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: ClaySpacing.regular,
+    children: [
+      ClaySectionHeader(Text(w.totalTasks(count))),
+      ClayDataTable<Task>(
+        controller: tasksTable,
+        selectable: c.selecting,
+        onActivate: open,
+        cell: tasksTable.textOf,
+      ),
+    ],
+  );
+
+  /// Filters opens under its key on a wide window, beside the list it
+  /// changes, and changes it as it goes; elsewhere a sheet, changed on Apply.
+  Widget filtersKey(bool wide) {
     final f = c.filters;
-    var status = f.status, sort = f.sort;
-    var chosen = f.projects, people = f.assignees;
+    Widget key(VoidCallback onPressed) => ClayButton(
+      icon: const Icon(LucideIcons.listFilter),
+      onPressed: onPressed,
+      child: Text(
+        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
+      ),
+    );
+    if (!wide) return key(filterSheet);
+    return ClayPopover(
+      semanticLabel: w.filters,
+      width: 520,
+      builder: (_, toggle, _) => key(toggle),
+      content: (ctx, close) => ConstrainedBox(
+        constraints: BoxConstraints(
+          // The panel opens under a key near the top of the window: it may
+          // take all but the head and a margin before it scrolls.
+          maxHeight: (MediaQuery.sizeOf(ctx).height - 240).clamp(
+            240.0,
+            double.infinity,
+          ),
+        ),
+        child: ListenableBuilder(
+          listenable: c,
+          builder: (_, _) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: ClaySpacing.regular,
+              children: [
+                filterFields(c.filters, c.filter, live: true),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ClayButton.text(
+                    onPressed: reset,
+                    child: Text(w.reset),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The fields of the filters [f]; [change] edits them, a sheet's copy or
+  /// the list's own. People and labels each take several at once.
+  Widget filterFields(
+    TaskFilters f,
+    void Function(void Function(TaskFilters) edit) change, {
+    bool live = false,
+  }) => LayoutBuilder(
+    builder: (ctx, box) {
+      final paired =
+          MediaQuery.sizeOf(ctx).width >= 600 &&
+          box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 350;
+      const gap = ClaySpacing.large;
+      final width = paired ? (box.maxWidth - gap) / 2 : box.maxWidth;
+      return Wrap(
+        spacing: gap,
+        runSpacing: ClaySpacing.regular,
+        children: [
+          SizedBox(
+            width: width,
+            child: ClaySelect(
+              labelText: w.status,
+              value: f.status,
+              items: [
+                for (final s in TaskStatus.values)
+                  ClaySelectItem(value: s, label: Text(w.statusName(s))),
+              ],
+              onChanged: (v) => change((f) => f.status = v),
+            ),
+          ),
+          SizedBox(
+            width: width,
+            child: ClaySelect(
+              labelText: w.sort,
+              value: f.sort,
+              items: [
+                for (final s in TaskSort.values)
+                  ClaySelectItem(value: s, label: Text(w.sortName(s))),
+              ],
+              onChanged: (v) => change((f) => f.sort = v),
+            ),
+          ),
+          SizedBox(
+            width: width,
+            child: ClayCheckboxGroup<String>(
+              labelText: w.project,
+              options: [for (final p in projects) p.id],
+              labelOf: c.projectName,
+              value: f.projects,
+              onChanged: (v) => change((f) => f.projects = v),
+            ),
+          ),
+          SizedBox(
+            width: width,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: ClaySpacing.regular,
+              children: [
+                live
+                    ? ClayCheckboxGroup<String>(
+                        labelText: w.assignee,
+                        options: [for (final p in team) p.id],
+                        labelOf: c.personName,
+                        value: f.assignees,
+                        onChanged: (v) => change((f) => f.assignees = v),
+                      )
+                    : ClayTagInput<String>(
+                        labelText: w.assignee,
+                        hintText: w.anyone,
+                        options: [for (final p in team) p.id],
+                        displayStringForOption: c.personName,
+                        values: [
+                          for (final p in team)
+                            if (f.assignees.contains(p.id)) p.id,
+                        ],
+                        onChanged: (v) =>
+                            change((f) => f.assignees = v.toSet()),
+                      ),
+                live
+                    ? ClayCheckboxGroup<Label>(
+                        labelText: w.labels,
+                        options: Label.values,
+                        labelOf: w.labelName,
+                        value: f.labels,
+                        onChanged: (v) => change((f) => f.labels = v),
+                      )
+                    : ClayTagInput<Label>(
+                        labelText: w.labels,
+                        hintText: w.anyLabel,
+                        options: Label.values,
+                        displayStringForOption: w.labelName,
+                        values: [
+                          for (final l in Label.values)
+                            if (f.labels.contains(l)) l,
+                        ],
+                        onChanged: (v) => change((f) => f.labels = v.toSet()),
+                      ),
+              ],
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
+  Future<void> filterSheet() async {
+    final draft = c.filters.copy();
     await _raise<void>(
       context: context,
       cancel: w.cancel,
       title: w.filters,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, change) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: ClaySpacing.large,
-          children: [
-            LayoutBuilder(
-              builder: (ctx, box) {
-                final paired =
-                    MediaQuery.sizeOf(ctx).width >= 600 &&
-                    box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 350;
-                const gap = ClaySpacing.large;
-                final width = paired ? (box.maxWidth - gap) / 2 : box.maxWidth;
-                return Wrap(
-                  spacing: gap,
-                  runSpacing: ClaySpacing.regular,
-                  children: [
-                    SizedBox(
-                      width: width,
-                      child: ClaySelect(
-                        labelText: w.status,
-                        value: status,
-                        items: [
-                          for (final s in TaskStatus.values)
-                            ClaySelectItem(
-                              value: s,
-                              label: Text(w.statusName(s)),
-                            ),
-                        ],
-                        onChanged: (v) => change(() => status = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: ClaySelect(
-                        labelText: w.sort,
-                        value: sort,
-                        items: [
-                          for (final s in TaskSort.values)
-                            ClaySelectItem(
-                              value: s,
-                              label: Text(w.sortName(s)),
-                            ),
-                        ],
-                        onChanged: (v) => change(() => sort = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: ClayCheckboxGroup<String>(
-                        labelText: w.project,
-                        options: [for (final p in projects) p.id],
-                        labelOf: c.projectName,
-                        value: chosen,
-                        onChanged: (v) => change(() => chosen = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: ClayCheckboxGroup<String>(
-                        labelText: w.assignee,
-                        options: [for (final p in team) p.id],
-                        labelOf: c.personName,
-                        value: people,
-                        onChanged: (v) => change(() => people = v),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
+        builder: (ctx, change) =>
+            filterFields(draft, (edit) => change(() => edit(draft))),
       ),
       actions: (close) => [
         (
@@ -510,18 +655,47 @@ extension _Tasks on _WorkspaceState {
         (
           label: w.apply,
           run: () {
-            c.filter((f) {
-              f.status = status;
-              f.sort = sort;
-              f.projects = chosen;
-              f.assignees = people;
-            });
+            c.filter((f) => f.take(draft));
             close();
           },
         ),
       ],
     );
   }
+}
+
+/// The Tasks table on Clay's own controller.
+class _TaskTable extends ClayTableController<Task> with TaskRows {
+  _TaskTable(this.c)
+    : super(
+        rows: c.visible,
+        rowKey: (t) => t.id,
+        pageSize: TaskRows.pageSizeOf(c),
+        columns: [for (final id in taskColumnIds) _TaskColumn(c, id)],
+      ) {
+    follow();
+  }
+
+  @override
+  final StintController c;
+}
+
+/// A column whose heading follows the app's language; the title takes the
+/// most room.
+class _TaskColumn extends ClayDataColumn<Task> {
+  _TaskColumn(this.c, String id)
+    : super(
+        id: id,
+        label: '',
+        sortKey: taskSortKey(c, id),
+        numeric: id == 'estimate',
+        flex: id == 'title' ? 3 : 2,
+      );
+
+  final StintController c;
+
+  @override
+  String get label => taskHeading(c.words, id);
 }
 
 /// Stands the empty detail pane's placeholder in the middle of the pane, both

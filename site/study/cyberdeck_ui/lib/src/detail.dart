@@ -88,7 +88,7 @@ class _EditorState extends State<_Editor> {
         listenable: d,
         builder: (ctx, _) {
           final thread = c.thread(d.task.id);
-          final commenting = c.taskView == TaskView.comments;
+          final commenting = !d.isNew && c.taskView == TaskView.comments;
           final t = d.task,
               errors = d.submitted ? d.errors(w) : const <String, String>{};
           // A field's own label, said by the control it names.
@@ -113,7 +113,7 @@ class _EditorState extends State<_Editor> {
             },
             child: CyberdeckScreen(
               topBar: CyberdeckAppBar(
-                title: Text(w.taskDetail),
+                title: Text(d.isNew ? w.newTask : w.taskDetail),
                 onBack: close,
                 backLabel: RawWidgetsLocalizations.of(ctx).backButtonTooltip,
               ),
@@ -133,12 +133,16 @@ class _EditorState extends State<_Editor> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: CyberdeckSpacing.large,
                 children: [
-                  CyberdeckTabBar(
-                    semanticLabel: w.taskDetail,
-                    selectedIndex: c.taskView.index,
-                    onChanged: (i) => c.showTask(TaskView.values[i]),
-                    tabs: [Text(w.details), Text(w.commentsTab(thread.length))],
-                  ),
+                  if (!d.isNew)
+                    CyberdeckTabBar(
+                      semanticLabel: w.taskDetail,
+                      selectedIndex: c.taskView.index,
+                      onChanged: (i) => c.showTask(TaskView.values[i]),
+                      tabs: [
+                        Text(w.details),
+                        Text(w.commentsTab(thread.length)),
+                      ],
+                    ),
                   if (commenting)
                     _comments()
                   else ...[

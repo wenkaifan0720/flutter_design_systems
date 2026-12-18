@@ -314,23 +314,30 @@ void main() {
       final repo = StintRepository();
       await launch(tester, const StintLaunch(place: Place.tasks), repo: repo);
       await press(tester, find.widgetWithText(FrostedButton, 'Filters (1)'));
-      for (final choice in [('Status', 'Open'), ('Sort by', 'Title')]) {
-        final previous = choice.$1 == 'Status' ? 'Open' : 'Due date';
-        await press(
-          tester,
-          find
-              .descendant(
-                of: selectField(choice.$1),
-                matching: find.text(previous),
-              )
-              .last,
-        );
-        await press(tester, find.text(choice.$2).hitTestable().last);
+      // A wide window's filters change the list as they go.
+      await press(
+        tester,
+        find.descendant(
+          of: find.byType(FrostedRadioGroup<TaskSort>),
+          matching: find.text('Title'),
+        ),
+      );
+      await press(
+        tester,
+        find.descendant(
+          of: find.byType(FrostedCheckboxGroup<String>),
+          matching: find.text('Open studio'),
+        ),
+      );
+      await press(tester, find.text('Maya Reed').hitTestable().last);
+      for (
+        var i = 0;
+        i < 2 && find.text('Sort by').evaluate().isNotEmpty;
+        i++
+      ) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
       }
-      for (final choice in ['Open studio', 'Maya Reed']) {
-        await press(tester, find.text(choice).hitTestable().last);
-      }
-      await press(tester, find.widgetWithText(FrostedButton, 'Apply'));
       final rows = find.byType(FrostedListTile);
       final titles = tester
           .widgetList<FrostedListTile>(rows)
@@ -342,9 +349,9 @@ void main() {
         await press(tester, find.text(title));
       }
       await press(tester, find.bySemanticsLabel('Delete'));
-      expect(repo.snapshot.tasks.length, 38);
+      expect(repo.snapshot.tasks.length, 98);
       await press(tester, find.text('Undo').hitTestable().last);
-      expect(repo.snapshot.tasks.length, 40);
+      expect(repo.snapshot.tasks.length, 100);
       await press(tester, menuKey('Task actions · ST-101'));
       await press(tester, find.text('Move to project').hitTestable().last);
       await press(tester, find.text('Workshop series').hitTestable().last);

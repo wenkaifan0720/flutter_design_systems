@@ -1,18 +1,58 @@
 part of '../stint_material.dart';
 
 extension _Tasks on _Desk {
+  /// Opens a new task, once the open one may be left.
+  Future<void> create() async {
+    if (await mayLeave() && mounted) c.newTask();
+  }
+
+  /// A table opens tasks over it: an open one closes first.
+  Future<void> show(TaskLayout layout) async {
+    if (layout == TaskLayout.table && c.draft != null) {
+      if (!await mayLeave() || !mounted) return;
+      c.openTask(null);
+    }
+    c.showLayout(layout);
+  }
+
+  /// Clears every filter and the search.
+  void resetFilters() {
+    search.clear();
+    c.filter((f) => f.reset());
+  }
+
+  /// [wide]: the list and the open task side by side, or the tasks as a
+  /// table, a task opening over it.
   Widget workspaceTasks(bool wide) {
     final draft = c.draft;
+    final table = wide && c.taskLayout == TaskLayout.table;
     final editor = draft == null
         ? Visibility(
             visible: c.hasRowToOpen,
             child: Center(child: Text(w.chooseTask)),
           )
-        : _Editor(this, draft, key: ValueKey(draft.task.id));
+        : _Editor(
+            this,
+            draft,
+            // Beside the list the pane has no bar to name it.
+            titled: wide && !table,
+            key: ValueKey(draft.task.id),
+          );
     if (!wide) return draft == null ? taskList() : editor;
+    if (table) {
+      return draft == null
+          ? taskList(wide: true, table: true)
+          : Align(
+              alignment: AlignmentDirectional.topStart,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: editor,
+              ),
+            );
+    }
     return Row(
       children: [
-        SizedBox(width: 355, child: taskList()),
+        SizedBox(width: 355, child: taskList(wide: true)),
         const VerticalDivider(width: 1),
         Expanded(
           child: draft == null
@@ -29,7 +69,7 @@ extension _Tasks on _Desk {
     );
   }
 
-  Widget taskList() {
+  Widget taskList({bool wide = false, bool table = false}) {
     final tasks = c.visible;
     return RefreshIndicator(
       onRefresh: c.refresh,
@@ -59,11 +99,7 @@ extension _Tasks on _Desk {
             spacing: 6,
             runSpacing: 4,
             children: [
-              OutlinedButton.icon(
-                onPressed: filters,
-                icon: const Icon(Icons.tune),
-                label: Text(w.filters),
-              ),
+              filtersKey(wide),
               TextButton(
                 onPressed: () => c.toggleSelection(),
                 child: Text(c.selecting ? w.stopSelecting : w.select),
@@ -75,6 +111,25 @@ extension _Tasks on _Desk {
               ),
             ],
           ),
+          if (wide) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Semantics(
+                container: true,
+                label: w.view,
+                child: SegmentedButton<TaskLayout>(
+                  showSelectedIcon: false,
+                  segments: [
+                    for (final l in TaskLayout.values)
+                      ButtonSegment(value: l, label: Text(w.layoutName(l))),
+                  ],
+                  selected: {c.taskLayout},
+                  onSelectionChanged: (next) => show(next.first),
+                ),
+              ),
+            ),
+          ],
           if (c.selecting)
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -92,49 +147,164 @@ extension _Tasks on _Desk {
               title: Text(c.data.tasks.isEmpty ? w.noTasks : w.noMatches),
               subtitle: Text(c.data.tasks.isEmpty ? w.allClear : w.searchHelp),
               trailing: c.filters.active && c.data.tasks.isNotEmpty
-                  ? TextButton(
-                      onPressed: () {
-                        search.clear();
-                        c.filter((f) => f.reset());
-                      },
-                      child: Text(w.reset),
-                    )
+                  ? TextButton(onPressed: resetFilters, child: Text(w.reset))
                   : null,
             ),
-          for (final task in tasks)
-            // M3's selected row: the secondary container behind it, not a
-            // tint on its words alone.
-            ListTile(
-              selectedTileColor: Theme.of(context)
-                  .colorScheme
-                  .secondaryContainer,
-              selectedColor: Theme.of(context).colorScheme.onSecondaryContainer,
-              selected: c.selecting
-                  ? c.selected.contains(task.id)
-                  : c.draft?.task.id == task.id,
-              leading: c.selecting
-                  ? Checkbox(
-                      value: c.selected.contains(task.id),
-                      onChanged: (_) => c.toggleSelection(task.id),
-                    )
-                  : null,
-              title: Text(w.text(task.title)),
-              subtitle: Text(
-                '${c.projectName(task.project)}${w.dot}${w.shortDate(task.due)}',
+          if (table && tasks.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            taskTable(),
+          ] else
+            for (final task in tasks)
+              // M3's selected row: the secondary container behind it, not a
+              // tint on its words alone.
+              ListTile(
+                selectedTileColor: Theme.of(context)
+                    .colorScheme
+                    .secondaryContainer,
+                selectedColor: Theme.of(context)
+                    .colorScheme
+                    .onSecondaryContainer,
+                selected: c.selecting
+                    ? c.selected.contains(task.id)
+                    : c.draft?.task.id == task.id,
+                leading: c.selecting
+                    ? Checkbox(
+                        value: c.selected.contains(task.id),
+                        onChanged: (_) => c.toggleSelection(task.id),
+                      )
+                    : null,
+                title: Text(w.text(task.title)),
+                subtitle: Text(
+                  '${c.projectName(task.project)}${w.dot}${w.shortDate(task.due)}',
+                ),
+                trailing: c.selecting ? null : menu({task.id}),
+                onTap: () =>
+                    c.selecting ? c.toggleSelection(task.id) : open(task),
               ),
-              trailing: c.selecting ? null : menu({task.id}),
-              onTap: () =>
-                  c.selecting ? c.toggleSelection(task.id) : open(task),
-            ),
         ],
       ),
     );
   }
 
+  /// The tasks as Material's paged table: a heading sorts, the pages turn
+  /// at its foot, a row opens its task.
+  Widget taskTable() {
+    final t = c.table, columns = t.columns, sorted = t.sortColumn;
+    return PaginatedDataTable(
+      key: ValueKey((c.selecting, c.filters.status, c.filters.sort)),
+      rowsPerPage: t.pageSize ?? math.max(1, t.filteredRows.length),
+      showCheckboxColumn: c.selecting,
+      sortColumnIndex: sorted == null
+          ? null
+          : columns.indexWhere((column) => column.id == sorted),
+      sortAscending: t.ascending,
+      columns: [
+        for (final column in columns)
+          DataColumn(
+            label: Text(column.label),
+            numeric: column.numeric,
+            // A new heading sorts smallest first; the sorted one turns.
+            onSort: column.sortable ? (_, _) => t.sort(column.id) : null,
+          ),
+      ],
+      source: taskRows,
+    );
+  }
+
+  /// Filters: on a wide window a menu's surface under the key, beside the
+  /// list it changes, changing it as it goes; elsewhere a sheet or a dialog,
+  /// changed on Apply.
+  Widget filtersKey(bool wide) {
+    Widget key(VoidCallback onPressed) => OutlinedButton.icon(
+      onPressed: onPressed,
+      icon: const Icon(Icons.tune),
+      label: Text(w.filters),
+    );
+    if (!wide) return key(filters);
+    // Escape or a press outside closes it; what is pressed inside keeps it
+    // open.
+    return MenuAnchor(
+      builder: (_, menu, _) =>
+          key(() => menu.isOpen ? menu.close() : menu.open()),
+      menuChildren: [
+        ListenableBuilder(
+          listenable: c,
+          builder: (_, _) => SizedBox(
+            width: 520,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  filterFields(c.filters, c.filter, live: true),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      onPressed: resetFilters,
+                      child: Text(w.reset),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The fields of the filters [f]; [change] edits them, a sheet's copy or
+  /// the list's own. [live], in the menu, status and order are radios: a
+  /// dropdown's list is a route of its own, and would close the menu.
+  Widget filterFields(
+    TaskFilters f,
+    void Function(void Function(TaskFilters) edit) change, {
+    bool live = false,
+  }) {
+    Widget one<T>(
+      String label,
+      T value,
+      Map<T, String> names,
+      ValueChanged<T> apply,
+    ) => live
+        ? _Radios<T>(label, value, names, apply)
+        : _Option<T>(label, value, names, apply);
+    final pair = [
+      one(w.status, f.status, {
+        for (final v in TaskStatus.values) v: w.statusName(v),
+      }, (v) => change((f) => f.status = v)),
+      one(w.sort, f.sort, {
+        for (final v in TaskSort.values) v: w.sortName(v),
+      }, (v) => change((f) => f.sort = v)),
+    ];
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (live)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 16,
+            children: [for (final field in pair) Expanded(child: field)],
+          )
+        else
+          ...pair,
+        _Choices(w.project, f.projects, {
+          for (final p in projects) p.id: w.text(p.name),
+        }, (ids) => change((f) => f.projects = ids)),
+        _Choices(w.assignee, f.assignees, {
+          for (final p in team) p.id: w.text(p.name),
+        }, (ids) => change((f) => f.assignees = ids)),
+        _Choices(w.labels, f.labels, {
+          for (final l in Label.values) l: w.labelName(l),
+        }, (labels) => change((f) => f.labels = labels)),
+      ],
+    );
+  }
+
   Future<void> filters() async {
-    final f = c.filters;
-    var status = f.status, order = f.sort;
-    var chosen = f.projects, people = f.assignees;
+    final draft = c.filters.copy();
     final applied = await _raise<bool>(
       context,
       (ctx) => StatefulBuilder(
@@ -149,18 +319,7 @@ extension _Tasks on _Desk {
                 // The title stands clear of the first field (it sat 8 px
                 // over Status's label, under the sheet's taller head).
                 const SizedBox(height: 16),
-                _Option(w.status, status, {
-                  for (final v in TaskStatus.values) v: w.statusName(v),
-                }, (v) => update(() => status = v)),
-                _Option(w.sort, order, {
-                  for (final v in TaskSort.values) v: w.sortName(v),
-                }, (v) => update(() => order = v)),
-                _Choices(w.project, chosen, {
-                  for (final p in projects) p.id: w.text(p.name),
-                }, (ids) => update(() => chosen = ids)),
-                _Choices(w.assignee, people, {
-                  for (final p in team) p.id: w.text(p.name),
-                }, (ids) => update(() => people = ids)),
+                filterFields(draft, (edit) => update(() => edit(draft))),
                 const SizedBox(height: 8),
                 // Its keys as Add entry's: at the end, with a Cancel to
                 // leave by (the dialog has no other).
@@ -169,12 +328,7 @@ extension _Tasks on _Desk {
                   spacing: 8,
                   children: [
                     TextButton(
-                      onPressed: () => update(() {
-                        status = TaskStatus.all;
-                        chosen = {};
-                        people = {};
-                        order = TaskSort.due;
-                      }),
+                      onPressed: () => update(draft.reset),
                       child: Text(w.reset),
                     ),
                     TextButton(
@@ -193,14 +347,7 @@ extension _Tasks on _Desk {
         ),
       ),
     );
-    if (mounted && applied == true) {
-      c.filter((f) {
-        f.status = status;
-        f.projects = chosen;
-        f.assignees = people;
-        f.sort = order;
-      });
-    }
+    if (mounted && applied == true) c.filter((f) => f.take(draft));
   }
 
   Widget menu(Set<String> ids) {
@@ -256,12 +403,12 @@ extension _Tasks on _Desk {
 }
 
 /// Choices of which several can hold at once, as M3's filter chips.
-class _Choices extends StatelessWidget {
+class _Choices<T> extends StatelessWidget {
   const _Choices(this.label, this.chosen, this.names, this.apply);
   final String label;
-  final Set<String> chosen;
-  final Map<String, String> names;
-  final ValueChanged<Set<String>> apply;
+  final Set<T> chosen;
+  final Map<T, String> names;
+  final ValueChanged<Set<T>> apply;
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 7),
@@ -286,6 +433,90 @@ class _Choices extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// One of a few, as radios: where a dropdown's list, a route of its own,
+/// would close the menu it opens from.
+class _Radios<T> extends StatelessWidget {
+  const _Radios(this.label, this.value, this.values, this.apply);
+  final String label;
+  final T value;
+  final Map<T, String> values;
+  final ValueChanged<T> apply;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 7),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.labelLarge),
+        RadioGroup<T>(
+          groupValue: value,
+          onChanged: (v) {
+            if (v != null) apply(v);
+          },
+          child: Column(
+            children: [
+              for (final item in values.entries)
+                RadioListTile<T>(
+                  value: item.key,
+                  title: Text(item.value),
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// The table's rows from the tasks' controller, a page at a time, told
+/// again when the tasks, their order or what is picked change.
+class _TaskRows extends DataTableSource {
+  _TaskRows(this.desk) {
+    desk.c.addListener(notifyListeners);
+    desk.c.table.addListener(notifyListeners);
+  }
+
+  final _Desk desk;
+  StintController get c => desk.c;
+
+  @override
+  DataRow? getRow(int index) {
+    final rows = c.table.filteredRows;
+    if (index >= rows.length) return null;
+    final task = rows[index];
+    return DataRow.byIndex(
+      index: index,
+      selected: c.selecting
+          ? c.selected.contains(task.id)
+          : c.draft?.task.id == task.id,
+      onSelectChanged: (_) =>
+          c.selecting ? c.toggleSelection(task.id) : desk.open(task),
+      cells: [
+        for (final column in c.table.columns)
+          DataCell(Text(c.table.text(task, column))),
+      ],
+    );
+  }
+
+  @override
+  bool get isRowCountApproximate => false;
+
+  @override
+  int get rowCount => c.table.filteredRows.length;
+
+  @override
+  int get selectedRowCount => c.selecting ? c.selected.length : 0;
+
+  @override
+  void dispose() {
+    c.removeListener(notifyListeners);
+    c.table.removeListener(notifyListeners);
+    super.dispose();
+  }
 }
 
 /// A task's details and its comments, on M3's tabs.
@@ -352,9 +583,12 @@ class _CommentRow extends StatelessWidget {
 }
 
 class _Editor extends StatelessWidget {
-  const _Editor(this.desk, this.draft, {super.key});
+  const _Editor(this.desk, this.draft, {this.titled = false, super.key});
   final _Desk desk;
   final TaskDraft draft;
+
+  /// Whether it names a new task over its form, where no bar does.
+  final bool titled;
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: draft,
@@ -363,20 +597,26 @@ class _Editor extends StatelessWidget {
           w = c.words,
           t = draft.task,
           errors = draft.submitted ? draft.errors(w) : const <String, String>{};
-      final commenting = c.taskView == TaskView.comments;
+      final commenting = !draft.isNew && c.taskView == TaskView.comments;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _TaskTabs(
-            labels: [w.details, w.commentsTab(c.thread(t.id).length)],
-            view: c,
-          ),
+          // A new task has nothing to say yet: its form alone.
+          if (!draft.isNew)
+            _TaskTabs(
+              labels: [w.details, w.commentsTab(c.thread(t.id).length)],
+              view: c,
+            ),
           Expanded(
             child: commenting
                 ? _comments(context)
                 : ListView(
                     padding: const EdgeInsets.all(18),
                     children: [
+                      if (titled && draft.isNew) ...[
+                        desk.heading(w.newTask),
+                        const SizedBox(height: 8),
+                      ],
                       Text(t.id, style: Theme.of(context).textTheme.labelLarge),
                       const SizedBox(height: 12),
                       TextFormField(

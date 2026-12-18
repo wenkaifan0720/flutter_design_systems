@@ -6,8 +6,12 @@ import 'words.dart';
 
 /// A draft lives outside the detail route, so resizing keeps in-progress edits.
 class TaskDraft extends ChangeNotifier {
-  TaskDraft(this.original) : task = original;
+  TaskDraft(this.original, {this.isNew = false}) : task = original;
   final Task original;
+
+  /// Whether it is a new task, not yet saved: it has no comments, and
+  /// leaving it untouched drops it.
+  final bool isNew;
   Task task;
   bool submitted = false;
 

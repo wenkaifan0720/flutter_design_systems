@@ -93,7 +93,7 @@ class _EditorState extends State<_Editor> {
         listenable: d,
         builder: (ctx, _) {
           final thread = c.thread(d.task.id);
-          final commenting = c.taskView == TaskView.comments;
+          final commenting = !d.isNew && c.taskView == TaskView.comments;
           // A wide page's foot is only as long as a key, so there the field stands
           // under the thread.
           final wide = MediaQuery.sizeOf(context).width >= 600;
@@ -105,7 +105,10 @@ class _EditorState extends State<_Editor> {
               if (!didPop) close();
             },
             child: ClayScreen(
-              topBar: ClayTopBar(title: Text(w.taskDetail), onBack: close),
+              topBar: ClayTopBar(
+                title: Text(d.isNew ? w.newTask : w.taskDetail),
+                onBack: close,
+              ),
               footer: commenting
                   ? (wide ? null : _writeComment())
                   : ClayTooltip(
@@ -120,11 +123,15 @@ class _EditorState extends State<_Editor> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: ClaySpacing.roomy,
                 children: [
-                  ClayTabBar(
-                    selectedIndex: c.taskView.index,
-                    onTap: (i) => c.showTask(TaskView.values[i]),
-                    tabs: [Text(w.details), Text(w.commentsTab(thread.length))],
-                  ),
+                  if (!d.isNew)
+                    ClayTabBar(
+                      selectedIndex: c.taskView.index,
+                      onTap: (i) => c.showTask(TaskView.values[i]),
+                      tabs: [
+                        Text(w.details),
+                        Text(w.commentsTab(thread.length)),
+                      ],
+                    ),
                   if (commenting) ...[
                     _comments(),
                     if (wide) _writeComment(),

@@ -29,11 +29,12 @@ void main() {
       expect(ar.weekRange(newYear, compact: true), '٢٨ ديسمبر – ٣ يناير');
     },
   );
-  test('a fresh studio has the same forty tasks, related team, projects and two weeks of entries', () async {
+  test('a fresh studio has the same forty planned tasks, sixty done before them, related team, projects and two weeks of entries', () async {
     await c.refresh();
     expect(team.length, 5);
     expect(projects.length, 3);
-    expect(c.data.tasks.map((t) => t.id).toSet().length, 40);
+    expect(c.data.tasks.map((t) => t.id).toSet().length, 100);
+    expect(c.data.tasks.where((t) => t.done).length, 70);
     expect(c.data.tasks.map((t) => t.title), seedTasks().map((t) => t.title));
     for (final t in c.data.tasks) {
       expect(team.any((p) => p.id == t.assignee), isTrue);
@@ -105,10 +106,10 @@ void main() {
     c.selectResults();
     expect(c.selected.length, 28);
     final deleted = c.deleteTasks(c.selected);
-    expect(c.data.tasks.length, 12);
+    expect(c.data.tasks.length, 72);
     c.undoDelete(deleted);
     c.undoDelete(deleted);
-    expect(c.data.tasks.length, 40);
+    expect(c.data.tasks.length, 100);
   });
   test('drafts validate in both languages, reverting clears dirty, material edits survive a refresh', () async {
     await c.refresh();
@@ -324,7 +325,7 @@ void main() {
         expect(t.assignee, anyOf('maya', 'leo'));
       }
       c.filter((f) => f.reset());
-      expect(c.visible.length, 40);
+      expect(c.visible.length, 100);
     },
   );
 

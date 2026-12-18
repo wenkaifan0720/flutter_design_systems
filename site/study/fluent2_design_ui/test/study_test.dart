@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluent2_design_ui/fluent2_design_ui.dart'
     show
         Fluent2Button,
+        Fluent2CheckboxGroup,
+        Fluent2RadioGroup,
         Fluent2DatePicker,
         Fluent2Dialog,
         Fluent2FormField,
@@ -280,20 +282,24 @@ void main() {
       }
 
       await tap(find.text('Filters (1)'));
-      Future<void> choose(String field, String value) async {
-        await tap(
-          find.byWidgetPredicate(
-            (v) => v is Fluent2FormField && v.labelText == field,
-          ),
-        );
-        await tap(find.text(value).hitTestable().last);
+      // A wide window's filters change the list as they go.
+      await tap(
+        find.descendant(
+          of: find.byType(Fluent2RadioGroup<TaskSort>),
+          matching: find.text(w.title),
+        ),
+      );
+      await tap(
+        find.descendant(
+          of: find.byType(Fluent2CheckboxGroup<String>),
+          matching: find.text('Open studio'),
+        ),
+      );
+      await tap(find.text('Maya Reed').hitTestable().last);
+      for (var i = 0; i < 2 && find.text(w.sort).evaluate().isNotEmpty; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
       }
-
-      await choose(w.sort, w.title);
-      for (final choice in ['Open studio', 'Maya Reed']) {
-        await tap(find.text(choice).hitTestable().last);
-      }
-      await tap(find.text(w.apply));
       expect(find.text('2 tasks'), findsOneWidget);
       await tap(find.text(w.select));
       await tap(find.text('Label the display shelves'));
@@ -302,9 +308,9 @@ void main() {
       // The list's pane has no room for every command; the rest are under More.
       await tap(find.bySemanticsLabel(w.more).hitTestable().last);
       await tap(find.text(w.delete).hitTestable().last);
-      expect(repo.snapshot.tasks, hasLength(38));
+      expect(repo.snapshot.tasks, hasLength(98));
       await tap(find.text(w.undo));
-      expect(repo.snapshot.tasks, hasLength(40));
+      expect(repo.snapshot.tasks, hasLength(100));
       expect(find.text('Proof the studio map'), findsOneWidget);
       expect(find.text('Label the display shelves'), findsOneWidget);
     },

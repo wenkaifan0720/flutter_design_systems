@@ -72,7 +72,7 @@ class _EditorState extends State<_TaskEditor> {
         listenable: draft,
         builder: (context, _) {
           final t = draft.task, thread = c.thread(t.id);
-          final commenting = c.taskView == TaskView.comments;
+          final commenting = !draft.isNew && c.taskView == TaskView.comments;
           final errors = draft.submitted
               ? draft.errors(w)
               : const <String, String>{};
@@ -86,7 +86,7 @@ class _EditorState extends State<_TaskEditor> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   MinimalAppBar(
-                    title: w.taskDetail,
+                    title: draft.isNew ? w.newTask : w.taskDetail,
                     subtitle: t.id,
                     large: false,
                     // Lucide's arrows don't turn with the text, so right to left
@@ -97,13 +97,14 @@ class _EditorState extends State<_TaskEditor> {
                       close,
                     ),
                   ),
-                  MinimalTabBar(
-                    tabs: [Text(w.details), Text(w.comments)],
-                    counts: [null, thread.isEmpty ? null : thread.length],
-                    selectedIndex: c.taskView.index,
-                    onChanged: (i) => c.showTask(TaskView.values[i]),
-                    padding: MinimalInsets.gutter,
-                  ),
+                  if (!draft.isNew)
+                    MinimalTabBar(
+                      tabs: [Text(w.details), Text(w.comments)],
+                      counts: [null, thread.isEmpty ? null : thread.length],
+                      selectedIndex: c.taskView.index,
+                      onChanged: (i) => c.showTask(TaskView.values[i]),
+                      padding: MinimalInsets.gutter,
+                    ),
                 ],
               ),
               // Save stands on the page's foot, which Minimal keeps its

@@ -20,15 +20,21 @@ extension _TaskDesk on _WorkspaceState {
               builder: (_, panes) {
                 // Side by side, each pane has its own toaster: a notice
                 // stands in the pane it is about, never across the seam.
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
+                final wide = PaneNotices.sideBySideAt(panes.maxWidth);
+                // A table takes the whole width, and a task opens over it.
+                final table = wide && c.taskLayout == TaskLayout.table;
+                final sideBySide = wide && !table;
                 return RawListDetail<String>(
+                  sideBySide: sideBySide,
                   selectedItem: c.draft?.task.id,
                   onSelectedItemChanged: (id) {
                     if (id == null) c.openTask(null);
                   },
                   listWidth: 456,
-                  listBuilder: (_) =>
-                      notices.list(sideBySide: sideBySide, child: taskList()),
+                  listBuilder: (_) => notices.list(
+                    sideBySide: sideBySide,
+                    child: taskList(wide: wide, table: table),
+                  ),
                   detailRouteBuilder: (builder) =>
                       RetroDesktopPageRoute<void>(builder: builder),
                   detailBuilder: (_, id) => notices.detail(
@@ -77,7 +83,22 @@ extension _TaskDesk on _WorkspaceState {
     c.filter((f) => f.reset());
   }
 
-  Widget taskList() {
+  /// Opens a new task, once the open one may be left.
+  Future<void> create() async {
+    if (await mayLeave() && mounted) c.newTask();
+  }
+
+  /// A table opens tasks over it: an open one closes first.
+  Future<void> show(TaskLayout layout) async {
+    if (layout == TaskLayout.table && c.draft != null) {
+      if (!await mayLeave() || !mounted) return;
+      c.openTask(null);
+    }
+    c.showLayout(layout);
+  }
+
+  /// [wide]: a window that takes a table; [table]: the tasks show as one.
+  Widget taskList({required bool wide, required bool table}) {
     final rows = c.visible,
         selected = c.selected,
         matches = c.filters.active && c.data.tasks.isNotEmpty;
@@ -125,12 +146,7 @@ extension _TaskDesk on _WorkspaceState {
                         share,
                   );
                   final actions = [
-                    if (!c.selecting)
-                      RetroDesktopButton(
-                        Text(filterName),
-                        wide: true,
-                        onPressed: filters,
-                      ),
+                    if (!c.selecting) filtersKey(filterName, popover: wide),
                     RetroDesktopButton(
                       Text(c.selecting ? w.stopSelecting : w.select),
                       wide: true,
@@ -160,6 +176,20 @@ extension _TaskDesk on _WorkspaceState {
                   );
                 },
               ),
+              if (wide)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: RetroDesktopSegmentedButton<TaskLayout>(
+                    label: Text(w.view),
+                    showLabel: false,
+                    segments: [
+                      for (final l in TaskLayout.values)
+                        RetroDesktopButtonSegment(l, w.layoutName(l)),
+                    ],
+                    value: c.taskLayout,
+                    onChanged: show,
+                  ),
+                ),
               Row(
                 children: [
                   Expanded(
@@ -173,12 +203,18 @@ extension _TaskDesk on _WorkspaceState {
                       ),
                     ),
                   ),
-                  if (!c.selecting)
+                  if (!c.selecting) ...[
+                    _ToolButton(
+                      RetroDesktopGlyphs.add,
+                      label: w.newTask,
+                      onPressed: create,
+                    ),
                     _ToolButton(
                       RetroDesktopGlyphs.refresh,
                       label: w.refresh,
                       onPressed: c.refresh,
                     ),
+                  ],
                 ],
               ),
               if (rows.isEmpty)
@@ -191,6 +227,14 @@ extension _TaskDesk on _WorkspaceState {
                           onPressed: resetFilters,
                         )
                       : null,
+                )
+              else if (table)
+                RetroDesktopDataTable<Task>(
+                  controller: c.table,
+                  cellText: c.table.text,
+                  selectable: c.selecting,
+                  selectAllLabel: w.selectPage,
+                  onActivate: open,
                 )
               else
                 Column(
@@ -337,12 +381,154 @@ extension _TaskDesk on _WorkspaceState {
     }
   }
 
+  /// Filters opens under its key on a wide window ([popover]), beside the
+  /// list it changes, and changes it as it goes; elsewhere a sheet, changed
+  /// on Apply.
+  Widget filtersKey(String name, {required bool popover}) {
+    Widget key(VoidCallback onPressed) =>
+        RetroDesktopButton(Text(name), wide: true, onPressed: onPressed);
+    if (!popover) return key(filters);
+    return RetroDesktopPopover(
+      semanticLabel: w.filters,
+      width: 520,
+      anchorBuilder: (_, toggle, _) => key(toggle),
+      content: (ctx) => ConstrainedBox(
+        constraints: BoxConstraints(
+          // The panel opens under a key near the top of the window: it may
+          // take all but the head and a margin before it scrolls.
+          maxHeight: (MediaQuery.sizeOf(ctx).height - 240).clamp(
+            240.0,
+            double.infinity,
+          ),
+        ),
+        child: ListenableBuilder(
+          listenable: c,
+          builder: (_, _) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                filterFields(c.filters, c.filter, live: true),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: RetroDesktopButton(
+                    Text(w.reset),
+                    onPressed: resetFilters,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The fields of the filters [f], two to a row where both fit; [change]
+  /// edits them, a sheet's copy or the list's own. Projects, people and
+  /// labels each take several at once, as groups of checks. [live]: in the
+  /// popover, where status and sort stand as radios, since a select's list
+  /// would close the popover it opens from.
+  Widget filterFields(
+    TaskFilters f,
+    void Function(void Function(TaskFilters) edit) change, {
+    bool live = false,
+  }) => LayoutBuilder(
+    builder: (ctx, box) {
+      final paired =
+          MediaQuery.sizeOf(ctx).width >= 600 &&
+          box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 350;
+      const gap = 16.0;
+      final width = paired ? (box.maxWidth - gap) / 2 : box.maxWidth;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          SizedBox(
+            width: width,
+            child: live
+                ? RetroDesktopRadioGroup<TaskStatus>(
+                    labelText: w.status,
+                    value: f.status,
+                    options: [
+                      for (final s in TaskStatus.values)
+                        RetroDesktopRadio(s, w.statusName(s)),
+                    ],
+                    onChanged: (v) => change((f) => f.status = v),
+                  )
+                : RetroDesktopSelect(
+                    labelText: w.status,
+                    value: f.status,
+                    options: [
+                      for (final s in TaskStatus.values)
+                        RetroDesktopOption(s, w.statusName(s)),
+                    ],
+                    onChanged: (v) => change((f) => f.status = v),
+                  ),
+          ),
+          SizedBox(
+            width: width,
+            child: live
+                ? RetroDesktopRadioGroup<TaskSort>(
+                    labelText: w.sort,
+                    value: f.sort,
+                    options: [
+                      for (final s in TaskSort.values)
+                        RetroDesktopRadio(s, w.sortName(s)),
+                    ],
+                    onChanged: (v) => change((f) => f.sort = v),
+                  )
+                : RetroDesktopSelect(
+                    labelText: w.sort,
+                    value: f.sort,
+                    options: [
+                      for (final s in TaskSort.values)
+                        RetroDesktopOption(s, w.sortName(s)),
+                    ],
+                    onChanged: (v) => change((f) => f.sort = v),
+                  ),
+          ),
+          SizedBox(
+            width: width,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: gap,
+              children: [
+                RetroDesktopCheckboxGroup<String>(
+                  labelText: w.project,
+                  options: [for (final p in projects) p.id],
+                  labelOf: c.projectName,
+                  value: f.projects,
+                  onChanged: (v) => change((f) => f.projects = v),
+                ),
+                RetroDesktopCheckboxGroup<Label>(
+                  labelText: w.labels,
+                  options: Label.values,
+                  labelOf: w.labelName,
+                  value: f.labels,
+                  onChanged: (v) => change((f) => f.labels = v),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(
+            width: width,
+            child: RetroDesktopCheckboxGroup<String>(
+              labelText: w.assignee,
+              options: [for (final p in team) p.id],
+              labelOf: c.personName,
+              value: f.assignees,
+              onChanged: (v) => change((f) => f.assignees = v),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
   Future<void> filters() async {
-    final f = c.filters;
-    var status = f.status,
-        sort = f.sort,
-        chosen = f.projects,
-        people = f.assignees;
+    final draft = c.filters.copy();
     await showRetroDesktopBottomSheet<void>(
       context,
       builder: (sheet) => Align(
@@ -353,7 +539,7 @@ extension _TaskDesk on _WorkspaceState {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 390),
           child: StatefulBuilder(
-            builder: (_, change) => RetroDesktopBottomSheet(
+            builder: (_, set) => RetroDesktopBottomSheet(
               title: Text(w.filters),
               actions: [
                 RetroDesktopButton(
@@ -367,81 +553,14 @@ extension _TaskDesk on _WorkspaceState {
                   Text(w.apply),
                   isDefaultAction: true,
                   onPressed: () {
-                    c.filter((f) {
-                      f.status = status;
-                      f.sort = sort;
-                      f.projects = chosen;
-                      f.assignees = people;
-                    });
+                    c.filter((f) => f.take(draft));
                     Navigator.pop(sheet);
                   },
                 ),
               ],
               child: RetroDesktopSections(
                 children: [
-                  LayoutBuilder(
-                    builder: (ctx, box) {
-                      final paired =
-                          MediaQuery.sizeOf(ctx).width >= 600 &&
-                          box.maxWidth /
-                                  MediaQuery.textScalerOf(ctx).scale(1) >=
-                              350;
-                      const gap = 16.0;
-                      final width = paired
-                          ? (box.maxWidth - gap) / 2
-                          : box.maxWidth;
-                      return Wrap(
-                        spacing: gap,
-                        runSpacing: gap,
-                        children: [
-                          SizedBox(
-                            width: width,
-                            child: RetroDesktopSelect(
-                              labelText: w.status,
-                              value: status,
-                              options: [
-                                for (final s in TaskStatus.values)
-                                  RetroDesktopOption(s, w.statusName(s)),
-                              ],
-                              onChanged: (v) => change(() => status = v),
-                            ),
-                          ),
-                          SizedBox(
-                            width: width,
-                            child: RetroDesktopSelect(
-                              labelText: w.sort,
-                              value: sort,
-                              options: [
-                                for (final s in TaskSort.values)
-                                  RetroDesktopOption(s, w.sortName(s)),
-                              ],
-                              onChanged: (v) => change(() => sort = v),
-                            ),
-                          ),
-                          SizedBox(
-                            width: width,
-                            child: RetroDesktopCheckboxGroup<String>(
-                              labelText: w.project,
-                              options: [for (final p in projects) p.id],
-                              labelOf: c.projectName,
-                              value: chosen,
-                              onChanged: (v) => change(() => chosen = v),
-                            ),
-                          ),
-                          SizedBox(
-                            width: width,
-                            child: RetroDesktopCheckboxGroup<String>(
-                              labelText: w.assignee,
-                              options: [for (final p in team) p.id],
-                              labelOf: c.personName,
-                              value: people,
-                              onChanged: (v) => change(() => people = v),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
+                  filterFields(draft, (edit) => set(() => edit(draft))),
                 ],
               ),
             ),

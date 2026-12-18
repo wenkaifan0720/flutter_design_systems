@@ -23,8 +23,12 @@ extension _Tasks on _WorkspaceState {
                 builder: (_, panes) {
                   // Side by side, each pane has its own toaster: a notice
                   // stands in the pane it is about, never across the seam.
-                  final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
+                  final wide = PaneNotices.sideBySideAt(panes.maxWidth);
+                  // A table takes the whole width, and a task opens over it.
+                  final table = wide && c.taskLayout == TaskLayout.table;
+                  final sideBySide = wide && !table;
                   return RawListDetail<String>(
+                    sideBySide: sideBySide,
                     selectedItem: c.draft?.task.id,
                     onSelectedItemChanged: (id) {
                       if (id == null) c.openTask(null);
@@ -32,7 +36,10 @@ extension _Tasks on _WorkspaceState {
                     listWidth: 464.0,
                     listBuilder: (_) => notices.list(
                       sideBySide: sideBySide,
-                      child: _Seam(shown: sideBySide, child: taskList()),
+                      child: _Seam(
+                        shown: sideBySide,
+                        child: taskList(wide: wide, table: table),
+                      ),
                     ),
                     detailRouteBuilder: (builder) =>
                         PolariscopePageRoute<void>(builder: builder),
@@ -74,7 +81,22 @@ extension _Tasks on _WorkspaceState {
     c.filter((f) => f.reset());
   }
 
-  Widget taskList() {
+  /// Opens a new task, once the open one may be left.
+  Future<void> create() async {
+    if (await mayLeave() && mounted) c.newTask();
+  }
+
+  /// A table opens tasks over it: an open one closes first.
+  Future<void> show(TaskLayout layout) async {
+    if (layout == TaskLayout.table && c.draft != null) {
+      if (!await mayLeave() || !mounted) return;
+      c.openTask(null);
+    }
+    c.showLayout(layout);
+  }
+
+  /// [wide]: a window that takes a table; [table]: the tasks show as one.
+  Widget taskList({required bool wide, required bool table}) {
     final f = c.filters, result = c.visible;
     final noMatches = c.data.tasks.isNotEmpty && f.active;
     final barKeys = [
@@ -90,13 +112,7 @@ extension _Tasks on _WorkspaceState {
       ),
       // Side by side while each key's words fit its half on one line.
       StintPair(
-        first: PolariscopeButton(
-          icon: const PolariscopeIcon(PolariscopeIcons.filter),
-          onPressed: filterSheet,
-          child: Text(
-            f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
-          ),
-        ),
+        first: filtersKey(wide),
         second: PolariscopeButton(
           icon: PolariscopeIcon(
             c.selecting ? PolariscopeIcons.close : PolariscopeIcons.success,
@@ -107,6 +123,19 @@ extension _Tasks on _WorkspaceState {
         spacing: 8.0,
         runSpacing: 6.0,
       ),
+      if (wide)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: PolariscopeSegmentedButton<TaskLayout>(
+            semanticLabel: w.view,
+            options: [
+              for (final l in TaskLayout.values)
+                PolariscopeToggleOption(value: l, label: w.layoutName(l)),
+            ],
+            value: c.taskLayout,
+            onChanged: show,
+          ),
+        ),
       if (f.count > 0)
         RawChipGroup(
           spacing: 8.0,
@@ -131,6 +160,13 @@ extension _Tasks on _WorkspaceState {
                 selected: true,
                 onSelected: (_) =>
                     c.filter((f) => f.assignees = {...f.assignees}..remove(id)),
+              ),
+            for (final label in f.labels)
+              PolariscopeChip(
+                label: w.labelName(label),
+                selected: true,
+                onSelected: (_) =>
+                    c.filter((f) => f.labels = {...f.labels}..remove(label)),
               ),
           ],
         ),
@@ -203,55 +239,83 @@ extension _Tasks on _WorkspaceState {
     return screen(
       w.tasks,
       actions: barKeys,
-      PolariscopeRefreshIndicator(
-        onRefresh: c.refresh,
-        child: LayoutBuilder(
-          builder: (_, box) {
-            final room = math
-                .max(0.0, math.min(box.maxWidth - 2 * margin, _reading))
-                .floorToDouble();
-            return CustomScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              slivers: [
-                SliverPadding(
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    margin,
-                    phone ? 8 : margin,
-                    box.maxWidth - margin - room,
-                    (phone ? 16 : margin) +
-                        MediaQuery.paddingOf(context).bottom,
-                  ),
-                  sliver: SliverMainAxisGroup(
-                    slivers: [
-                      SliverToBoxAdapter(
-                        // An empty list stands in the same page as a full
-                        // one, so the search field the reader is typing in
-                        // stays put (rebuilt elsewhere, it would lose the
-                        // keys on the web).
-                        child: column([
-                          ...controls,
-                          if (result.isEmpty)
-                            empty
+      Stack(
+        children: [
+          PolariscopeRefreshIndicator(
+            onRefresh: c.refresh,
+            child: LayoutBuilder(
+              builder: (_, box) {
+                final room = math
+                    .max(
+                      0.0,
+                      // A table runs the pane's width.
+                      math.min(
+                        box.maxWidth - 2 * margin,
+                        table ? box.maxWidth : _reading,
+                      ),
+                    )
+                    .floorToDouble();
+                return CustomScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  slivers: [
+                    SliverPadding(
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        margin,
+                        phone ? 8 : margin,
+                        box.maxWidth - margin - room,
+                        (phone ? 16 : margin) +
+                            MediaQuery.paddingOf(context).bottom +
+                            // Room under the last row for the New task key.
+                            (c.selecting ? 0 : 72),
+                      ),
+                      sliver: SliverMainAxisGroup(
+                        slivers: [
+                          SliverToBoxAdapter(
+                            // An empty list stands in the same page as a full
+                            // one, so the search field the reader is typing in
+                            // stays put (rebuilt elsewhere, it would lose the
+                            // keys on the web).
+                            child: column([
+                              ...controls,
+                              if (result.isEmpty)
+                                empty
+                              else
+                                _SectionHead(w.totalTasks(result.length)),
+                            ]),
+                          ),
+                          if (table && result.isNotEmpty)
+                            SliverToBoxAdapter(child: taskTable())
                           else
-                            _SectionHead(w.totalTasks(result.length)),
-                        ]),
+                            SliverList.builder(
+                              itemCount: result.length,
+                              itemBuilder: (_, i) => _Band(
+                                key: ValueKey('task-well-row-${result[i].id}'),
+                                first: i == 0,
+                                last: i == result.length - 1,
+                                child: _taskRow(result[i]),
+                              ),
+                            ),
+                        ],
                       ),
-                      SliverList.builder(
-                        itemCount: result.length,
-                        itemBuilder: (_, i) => _Band(
-                          key: ValueKey('task-well-row-${result[i].id}'),
-                          first: i == 0,
-                          last: i == result.length - 1,
-                          child: _taskRow(result[i]),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+          if (!c.selecting)
+            PositionedDirectional(
+              end: margin,
+              bottom:
+                  (phone ? 16 : margin) + MediaQuery.paddingOf(context).bottom,
+              child: PolariscopeFloatingActionButton(
+                icon: const PolariscopeIcon(PolariscopeIcons.plus),
+                label: Text(w.newTask),
+                onPressed: create,
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -407,70 +471,202 @@ extension _Tasks on _WorkspaceState {
     }
   }
 
-  Future<void> filterSheet() async {
+  /// The tasks as a table: a press on a heading sorts, a row opens its task
+  /// (or, while selecting, picks it), and the pages step under it.
+  Widget taskTable() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      PolariscopeDataTable<Task>(
+        controller: c.table,
+        cellBuilder: (_, task, column) => Text(c.table.text(task, column)),
+        flexOf: (column) => column.id == 'title' ? 3 : 2,
+        selectable: c.selecting,
+        selectAllLabel: w.selectPage,
+        onActivate: open,
+      ),
+      if (c.table.pageCount > 1) ...[
+        const SizedBox(height: 12),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: PolariscopePagination(
+            semanticLabel: w.pages,
+            page: c.table.page,
+            count: c.table.pageCount,
+            onChanged: c.table.goToPage,
+          ),
+        ),
+      ],
+    ],
+  );
+
+  /// Filters opens under its key on a wide window, beside the list it
+  /// changes, and changes it as it goes; elsewhere a window, changed on
+  /// Apply.
+  Widget filtersKey(bool wide) {
     final f = c.filters;
-    var status = f.status, sort = f.sort;
-    var chosen = f.projects, people = f.assignees;
+    Widget key(VoidCallback onPressed) => PolariscopeButton(
+      icon: const PolariscopeIcon(PolariscopeIcons.filter),
+      onPressed: onPressed,
+      child: Text(
+        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
+      ),
+    );
+    if (!wide) return key(filterSheet);
+    return PolariscopePopover(
+      semanticLabel: w.filters,
+      width: 520,
+      builder: (_, anchor) => key(anchor.toggle),
+      content: (ctx, _) => ConstrainedBox(
+        constraints: BoxConstraints(
+          // The panel opens under a key near the top of the window: it may
+          // take all but the head and a margin before it scrolls.
+          maxHeight: (MediaQuery.sizeOf(ctx).height - 240).clamp(
+            240.0,
+            double.infinity,
+          ),
+        ),
+        child: ListenableBuilder(
+          listenable: c,
+          builder: (_, _) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                filterFields(c.filters, c.filter, live: true),
+                const SizedBox(height: 12),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: PolariscopeButton.text(
+                    onPressed: reset,
+                    child: Text(w.reset),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The fields of the filters [f], two to a row where both fit; [change]
+  /// edits them, a window's copy or the list's own. People and labels each
+  /// take several at once: [live], in the popover, as groups of checks,
+  /// since a field's list would close the popover it opens from.
+  Widget filterFields(
+    TaskFilters f,
+    void Function(void Function(TaskFilters) edit) change, {
+    bool live = false,
+  }) {
+    final project = PolariscopeCheckboxGroup<String>(
+      legendText: w.project,
+      options: [for (final p in projects) p.id],
+      labelOf: c.projectName,
+      value: f.projects,
+      onChanged: (v) => change((f) => f.projects = v),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        StintColumns(
+          minWidth: 160 * em,
+          spacing: 10.0,
+          children: [
+            PolariscopeSelect<TaskStatus>(
+              label: w.status,
+              value: f.status,
+              items: [
+                for (final s in TaskStatus.values)
+                  PolariscopeSelectItem(value: s, label: w.statusName(s)),
+              ],
+              onChanged: (v) => change((f) => f.status = v),
+            ),
+            PolariscopeSelect<TaskSort>(
+              label: w.sort,
+              value: f.sort,
+              items: [
+                for (final s in TaskSort.values)
+                  PolariscopeSelectItem(value: s, label: w.sortName(s)),
+              ],
+              onChanged: (v) => change((f) => f.sort = v),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        StintColumns(
+          minWidth: 160 * em,
+          spacing: 10.0,
+          children: live
+              ? [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      project,
+                      PolariscopeCheckboxGroup<Label>(
+                        legendText: w.labels,
+                        options: Label.values,
+                        labelOf: w.labelName,
+                        value: f.labels,
+                        onChanged: (v) => change((f) => f.labels = v),
+                      ),
+                    ],
+                  ),
+                  PolariscopeCheckboxGroup<String>(
+                    legendText: w.assignee,
+                    options: [for (final p in team) p.id],
+                    labelOf: c.personName,
+                    value: f.assignees,
+                    onChanged: (v) => change((f) => f.assignees = v),
+                  ),
+                ]
+              : [
+                  project,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      PolariscopeTagInput<String>(
+                        label: w.assignee,
+                        hintText: w.anyone,
+                        options: [for (final p in team) p.id],
+                        displayStringForOption: c.personName,
+                        values: [
+                          for (final p in team)
+                            if (f.assignees.contains(p.id)) p.id,
+                        ],
+                        onChanged: (v) =>
+                            change((f) => f.assignees = v.toSet()),
+                      ),
+                      PolariscopeTagInput<Label>(
+                        label: w.labels,
+                        hintText: w.anyLabel,
+                        options: Label.values,
+                        displayStringForOption: w.labelName,
+                        values: [
+                          for (final l in Label.values)
+                            if (f.labels.contains(l)) l,
+                        ],
+                        onChanged: (v) => change((f) => f.labels = v.toSet()),
+                      ),
+                    ],
+                  ),
+                ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> filterSheet() async {
+    final draft = c.filters.copy();
     await _raise<void>(
       context: context,
       cancel: w.cancel,
       title: w.filters,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, change) {
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              StintColumns(
-                minWidth: 160 * em,
-                spacing: 10.0,
-                children: [
-                  PolariscopeSelect<TaskStatus>(
-                    label: w.status,
-                    value: status,
-                    items: [
-                      for (final s in TaskStatus.values)
-                        PolariscopeSelectItem(value: s, label: w.statusName(s)),
-                    ],
-                    onChanged: (v) => change(() => status = v),
-                  ),
-                  PolariscopeSelect<TaskSort>(
-                    label: w.sort,
-                    value: sort,
-                    items: [
-                      for (final s in TaskSort.values)
-                        PolariscopeSelectItem(value: s, label: w.sortName(s)),
-                    ],
-                    onChanged: (v) => change(() => sort = v),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              StintColumns(
-                minWidth: 160 * em,
-                spacing: 10.0,
-                children: [
-                  PolariscopeCheckboxGroup<String>(
-                    legendText: w.project,
-                    options: [for (final p in projects) p.id],
-                    labelOf: (id) =>
-                        w.text(projects.firstWhere((p) => p.id == id).name),
-                    value: chosen,
-                    onChanged: (v) => change(() => chosen = v),
-                  ),
-                  PolariscopeCheckboxGroup<String>(
-                    legendText: w.assignee,
-                    options: [for (final p in team) p.id],
-                    labelOf: (id) =>
-                        w.text(team.firstWhere((p) => p.id == id).name),
-                    value: people,
-                    onChanged: (v) => change(() => people = v),
-                  ),
-                ],
-              ),
-            ],
-          );
-        },
+        builder: (ctx, set) =>
+            filterFields(draft, (edit) => set(() => edit(draft))),
       ),
       actions: (close) => [
         PolariscopeButton.text(
@@ -482,12 +678,7 @@ extension _Tasks on _WorkspaceState {
         ),
         PolariscopeButton.primary(
           onPressed: () {
-            c.filter((f) {
-              f.status = status;
-              f.sort = sort;
-              f.projects = chosen;
-              f.assignees = people;
-            });
+            c.filter((f) => f.take(draft));
             close();
           },
           child: Text(w.apply),

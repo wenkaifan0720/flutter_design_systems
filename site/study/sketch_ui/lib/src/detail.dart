@@ -90,7 +90,7 @@ class _EditorState extends State<_Editor> {
         listenable: d,
         builder: (ctx, _) {
           final thread = c.thread(d.task.id);
-          final commenting = c.taskView == TaskView.comments;
+          final commenting = !d.isNew && c.taskView == TaskView.comments;
           final t = d.task,
               errors = d.submitted ? d.errors(w) : const <String, String>{};
           // A control under its handwritten label, its error under it.
@@ -102,7 +102,10 @@ class _EditorState extends State<_Editor> {
               if (!didPop) close();
             },
             child: SketchScreen(
-              topBar: SketchAppBar(title: Text(w.taskDetail), onBack: close),
+              topBar: SketchAppBar(
+                title: Text(d.isNew ? w.newTask : w.taskDetail),
+                onBack: close,
+              ),
               maxWidth: _readingWidth,
               // Save is the page's primary key, at its foot.
               footer: commenting
@@ -119,18 +122,22 @@ class _EditorState extends State<_Editor> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: SketchSpacing.large,
                 children: [
-                  SketchTabBar<TaskView>(
-                    semanticLabel: w.taskDetail,
-                    value: c.taskView,
-                    onChanged: c.showTask,
-                    tabs: [
-                      SketchSegment(value: TaskView.details, label: w.details),
-                      SketchSegment(
-                        value: TaskView.comments,
-                        label: w.commentsTab(thread.length),
-                      ),
-                    ],
-                  ),
+                  if (!d.isNew)
+                    SketchTabBar<TaskView>(
+                      semanticLabel: w.taskDetail,
+                      value: c.taskView,
+                      onChanged: c.showTask,
+                      tabs: [
+                        SketchSegment(
+                          value: TaskView.details,
+                          label: w.details,
+                        ),
+                        SketchSegment(
+                          value: TaskView.comments,
+                          label: w.commentsTab(thread.length),
+                        ),
+                      ],
+                    ),
                   if (commenting)
                     _comments()
                   else ...[

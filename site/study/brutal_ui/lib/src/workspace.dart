@@ -28,6 +28,7 @@ class _StudioState extends State<_Studio> {
   StintWords get w => c.words;
   final navigator = GlobalKey<NavigatorState>();
   final search = TextEditingController();
+  late final tasksTable = _TaskTable(c);
   bool prompting = false;
 
   // What the tour points at on Today.
@@ -43,6 +44,7 @@ class _StudioState extends State<_Studio> {
   @override
   void dispose() {
     search.dispose();
+    tasksTable.dispose();
     super.dispose();
   }
 

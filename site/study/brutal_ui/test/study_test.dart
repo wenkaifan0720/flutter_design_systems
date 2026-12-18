@@ -208,13 +208,32 @@ void main() {
       }
 
       await choose('Sort by', 'Title');
-      await tap(find.text('Open studio').hitTestable().last);
+      await tap(
+        find.descendant(
+          of: find.byWidgetPredicate((v) => v is BrutalCheckboxGroup<String>),
+          matching: find.text('Open studio'),
+        ),
+      );
       await tap(find.text('Maya Reed').hitTestable().last);
-      await tap(find.widgetWithText(BrutalButton, 'Apply'));
+      // A wide window's filters change the list as they go: Escape leaves
+      // the list of people, then the popover.
+      Future<void> leave() async {
+        for (
+          var i = 0;
+          i < 2 && find.text('Sort by').evaluate().isNotEmpty;
+          i++
+        ) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await tester.pumpAndSettle();
+        }
+      }
+
+      await leave();
       expect(find.text('Proof the studio map'), findsOneWidget);
       expect(find.text('Edit the walking route'), findsNothing);
       await tap(find.widgetWithText(BrutalButton, 'Filters (3)'));
       await tap(find.widgetWithText(BrutalButton, 'Clear filters'));
+      await leave();
       await tap(menu('Task actions · ST-101'));
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
@@ -235,9 +254,9 @@ void main() {
       }
       expect(find.text('2 selected'), findsOneWidget);
       await tap(find.bySemanticsLabel('Delete'));
-      expect(repo.snapshot.tasks.length, 38);
+      expect(repo.snapshot.tasks.length, 98);
       await tap(find.text('Undo'));
-      expect(repo.snapshot.tasks.length, 40);
+      expect(repo.snapshot.tasks.length, 100);
       expect(
         repo.snapshot.tasks.where((t) => t.id == 'ST-101').single.project,
         'workshops',

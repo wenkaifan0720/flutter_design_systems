@@ -318,6 +318,47 @@ class StintWords {
   String get done => _w('Done', 'مكتملة', '完了', 'Erledigt');
   String get project => _w('Project', 'المشروع', 'プロジェクト', 'Projekt');
   String get assignee => _w('Assignee', 'المكلّف', '担当者', 'Zuständig');
+
+  /// An empty filter of people or labels, which takes them all.
+  String get anyone => _w('Anyone', 'أي شخص', '全員', 'Alle');
+  String get anyLabel => _w('Any label', 'أي وسم', 'すべてのラベル', 'Alle Labels');
+  String get newTask => _w('New task', 'مهمة جديدة', '新しいタスク', 'Neue Aufgabe');
+
+  /// The choice of how Tasks shows on a wide window, and its two ways.
+  String get view => _w('View', 'طريقة العرض', '表示', 'Ansicht');
+  String get list => _w('List', 'قائمة', 'リスト', 'Liste');
+  String get table => _w('Table', 'جدول', '表', 'Tabelle');
+
+  /// The estimate's heading in the Tasks table, where minutes read as
+  /// hours and minutes.
+  String get estimateHeading => _w('Estimate', 'التقدير', '見積もり', 'Schätzung');
+
+  /// A pager's name for a screen reader, and its keys.
+  String get pages => _w('Pages', 'الصفحات', 'ページ', 'Seiten');
+  String goToPage(int page) => _w(
+    'Go to page ${number(page)}',
+    'الانتقال إلى الصفحة ${number(page)}',
+    '${number(page)} ページへ移動',
+    'Zu Seite ${number(page)}',
+  );
+  String pageOf(int page, int count) => _w(
+    'Page ${number(page)} of ${number(count)}',
+    'الصفحة ${number(page)} من ${number(count)}',
+    '${number(count)} ページ中 ${number(page)} ページ',
+    'Seite ${number(page)} von ${number(count)}',
+  );
+
+  /// A table's box that picks its page's rows.
+  String get selectPage => _w(
+    'Select every row on this page',
+    'تحديد كل صفوف هذه الصفحة',
+    'このページの行をすべて選択',
+    'Alle Zeilen dieser Seite auswählen',
+  );
+
+  /// A chip's key that takes [name] off a field of several choices.
+  String remove(String name) =>
+      _w('Remove $name', 'إزالة $name', '$name を削除', '$name entfernen');
   String get sort => _w('Sort by', 'ترتيب حسب', '並べ替え', 'Sortieren nach');
   String get dateError => _w(
     'Enter the day, month and year.',
@@ -610,6 +651,7 @@ class StintWords {
   String labelName(Label l) => [planning, review, fieldwork][l.index];
   String statusName(TaskStatus s) => [all, open, done][s.index];
   String sortName(TaskSort s) => [due, priority, title][s.index];
+  String layoutName(TaskLayout l) => [list, table][l.index];
   String appearanceName(Appearance a) => [system, day, night][a.index];
 
   /// [value] in the language's digits: Arabic-Indic in Arabic, and a decimal

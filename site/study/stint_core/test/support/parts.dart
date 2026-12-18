@@ -118,6 +118,75 @@ void checkParts({
 
   RegExp starting(String label) => RegExp('^${RegExp.escape(label)}');
 
+  /// Opens the field named [label] by its own tap, or by a press where it
+  /// stands when the name sits on a group round it or on a read-only field
+  /// with no tap of its own.
+  Future<void> openField(WidgetTester tester, String label) async {
+    if (control(starting(label)).evaluate().isNotEmpty) {
+      await tap(tester, starting(label));
+    } else {
+      final field = find.descendant(
+        of: find.bySemanticsLabel(starting(label)),
+        matching: find.byType(EditableText),
+      );
+      if (field.evaluate().isNotEmpty) {
+        await tester.tap(field.last);
+      } else {
+        // The name heard on its own, then the field it names.
+        final order = <SemanticsNode>[];
+        void visit(SemanticsNode node) {
+          if (!node.isMergedIntoParent) order.add(node);
+          node
+              .debugListChildrenInOrder(DebugSemanticsDumpOrder.traversalOrder)
+              .forEach(visit);
+        }
+
+        visit(
+          tester
+              .binding
+              .renderViews
+              .first
+              .owner!
+              .semanticsOwner!
+              .rootSemanticsNode!,
+        );
+        final at = order.lastIndexWhere(
+          (n) => n.getSemanticsData().label.startsWith(label),
+        );
+        final next = order
+            .skip(at)
+            .firstWhere(
+              (n) => n.getSemanticsData().hasAction(SemanticsAction.tap),
+            );
+        tester.semantics.tap(find.semantics.byPredicate((n) => n == next));
+      }
+      await tester.pumpAndSettle();
+    }
+  }
+
+  // A pager's key to the second page, by number or as the next.
+  final pageTwo = RegExp(
+    r'^(go to )?(page )?2$|^next( page)?$',
+    caseSensitive: false,
+  );
+
+  /// Picks [options] in the field of several choices named [field] (or, with
+  /// no such field, in its group of checks), then leaves its list.
+  Future<void> choose(
+    WidgetTester tester,
+    String field,
+    List<String> options,
+  ) async {
+    for (final option in options) {
+      if (control(option).evaluate().isEmpty) await openField(tester, field);
+      await tap(tester, option);
+    }
+    if (control(w.apply).evaluate().isEmpty) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+    }
+  }
+
   for (final width in [390.0, 820.0, 1440.0]) {
     for (final (name, options) in [
       ('day', ''),
@@ -126,7 +195,13 @@ void checkParts({
       ('Japanese, compact', '&lang=ja&density=compact'),
     ]) {
       testWidgets('the parts fit ${width.round()}, $name', (tester) async {
-        for (final page in ['today', 'time', 'comments', 'settings']) {
+        for (final page in [
+          'today',
+          'time',
+          'comments',
+          'settings',
+          'tasks&layout=table&status=done',
+        ]) {
           await open(tester, 'page=$page$options', width: width);
           fits(tester, page);
         }
@@ -137,6 +212,7 @@ void checkParts({
           ('time', own.addEntry),
           ('tasks', own.filters),
           ('tasks', own.select),
+          ('tasks', own.newTask),
           if (has(Without.tour)) ('today', own.takeTour),
         ]) {
           await open(tester, 'page=$page$options', width: width);
@@ -185,6 +261,7 @@ void checkParts({
         for (final page in [
           'today',
           'tasks',
+          'tasks&layout=table&status=done',
           'detail',
           'comments',
           'time',
@@ -198,6 +275,7 @@ void checkParts({
           ('time', own.addEntry),
           ('tasks', own.filters),
           ('tasks', own.select),
+          ('tasks', own.newTask),
           if (has(Without.tour)) ('today', own.takeTour),
         ]) {
           await open(tester, 'page=$page&lang=$language', width: width);
@@ -332,22 +410,112 @@ void checkParts({
     });
   }
 
-  testWidgets('filters take several projects and people', (tester) async {
+  testWidgets('filters take several projects, people and labels', (
+    tester,
+  ) async {
     final repository = StintRepository(clock: () => studyMorning);
     await open(tester, 'page=tasks', repository: repository);
     await tap(tester, starting(w.filters));
-    for (final name in ['Open studio', 'Field guide', 'Maya Reed']) {
+    for (final name in ['Open studio', 'Field guide']) {
       await tap(tester, name);
     }
+    await choose(tester, w.assignee, ['Maya Reed', 'Sam Okafor']);
+    await choose(tester, w.labels, [w.labelName(Label.review)]);
     await tap(tester, w.apply);
+    bool kept(Task t) =>
+        {'studio', 'guide'}.contains(t.project) &&
+        {'maya', 'sam'}.contains(t.assignee) &&
+        t.labels.contains(Label.review);
     final open_ = repository.snapshot.tasks.where((t) => !t.done);
-    final kept = open_.where(
-      (t) => {'studio', 'guide'}.contains(t.project) && t.assignee == 'maya',
+    expect(open_.where(kept), isNotEmpty);
+    final heard = words(tester);
+    for (final t in open_) {
+      expect(heard.contains(w.text(t.title)), kept(t), reason: t.id);
+    }
+  });
+
+  testWidgets('a wide window opens Filters under their key, and they change '
+      'the list as they go', (tester) async {
+    await open(tester, 'page=tasks', width: 1440);
+    const workshop = 'Confirm the print workshop';
+    expect(words(tester), contains(workshop));
+    await tap(tester, starting(w.filters));
+    expect(control(w.apply), findsNothing);
+    // An order picked there keeps them open: a select's list that stood as
+    // a page of its own would close them.
+    final byTitle = w.sortName(TaskSort.title);
+    if (control(byTitle).evaluate().isEmpty) await openField(tester, w.sort);
+    // Picked by pointer, as a hand picks it: a list that floats outside the
+    // popover must not close it.
+    await tester.tap(find.bySemanticsLabel(byTitle).hitTestable().last);
+    await tester.pumpAndSettle();
+    expect(control(w.reset), findsOneWidget);
+    // So does a person picked from the people field's list.
+    if (control('Maya Reed').evaluate().isEmpty) {
+      await openField(tester, w.assignee);
+    }
+    await tester.tap(find.bySemanticsLabel('Maya Reed').hitTestable().last);
+    await tester.pumpAndSettle();
+    expect(control(w.reset), findsOneWidget);
+    await tap(tester, 'Open studio');
+    // Escape leaves the popover; nothing was applied, and the list is changed.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(words(tester), isNot(contains(workshop)));
+    // The studio's tasks for Maya, by title.
+    expect(words(tester), contains('Proof the studio map'));
+    expect(words(tester), isNot(contains('Check the evening lighting')));
+  });
+
+  testWidgets('a wide window shows tasks as a table: a heading sorts, done '
+      'tasks come a page at a time, and a row opens its task', (tester) async {
+    await open(
+      tester,
+      'page=tasks&layout=table&status=done',
+      width: 1440,
+      height: 6000,
     );
-    expect(kept.map((t) => t.project).toSet().length, 2);
-    expect(words(tester), contains(w.text(kept.first.title)));
-    final dropped = open_.firstWhere((t) => t.assignee != 'maya');
-    expect(words(tester), isNot(contains(w.text(dropped.title))));
+    final done = {
+      for (final t in seedTasks())
+        if (t.done) w.text(t.title),
+    };
+    List<String> rows() => [
+      for (final line in words(tester).split('\n'))
+        ...done.where(line.contains).take(1),
+    ];
+    expect(rows().length, TaskTable.donePageSize);
+    await tap(tester, w.title);
+    expect(rows().first, 'Answer workshop sign-ups');
+    // A long page's pager stands at its foot, where a reader scrolls to.
+    for (final e in find.byType(Scrollable).evaluate()) {
+      final position = (e as StatefulElement).state as ScrollableState;
+      position.position.jumpTo(position.position.maxScrollExtent);
+    }
+    await tester.pumpAndSettle();
+    await tap(tester, pageTwo);
+    expect(rows().length, 70 - TaskTable.donePageSize);
+    await open(tester, 'page=tasks&layout=table', width: 1440);
+    await tap(tester, starting('Proof the studio map'));
+    expect(words(tester), contains(w.taskDetail));
+  });
+
+  testWidgets('a new task opens empty, and joins the list once saved', (
+    tester,
+  ) async {
+    final repository = StintRepository(clock: () => studyMorning);
+    await open(tester, 'page=tasks', width: 1440, repository: repository);
+    await tap(tester, w.newTask);
+    expect(words(tester), contains(w.newTask));
+    await tap(tester, starting(w.title));
+    tester.testTextInput.enterText('Hang the guide proofs');
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    final added = repository.snapshot.tasks.last;
+    expect((added.id, added.title.$1), ('ST-141', 'Hang the guide proofs'));
+    expect(words(tester), contains('Hang the guide proofs'));
   });
 
   if (has(Without.toolbar)) {
@@ -362,7 +530,7 @@ void checkParts({
       expect(control(w.complete), findsOne);
       if (control(w.delete).evaluate().isEmpty) await tap(tester, w.more);
       await tap(tester, w.delete);
-      expect(repository.snapshot.tasks.length, 39);
+      expect(repository.snapshot.tasks.length, 99);
     });
   }
 

@@ -20,8 +20,12 @@ extension _Tasks on _WorkspaceState {
               builder: (_, panes) {
                 // Side by side, each pane has its own toaster: a notice
                 // stands in the pane it is about, never across the seam.
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
+                final wide = PaneNotices.sideBySideAt(panes.maxWidth);
+                // A table takes the whole width, and a task opens over it.
+                final table = wide && c.taskLayout == TaskLayout.table;
+                final sideBySide = wide && !table;
                 return RawListDetail<String>(
+                  sideBySide: sideBySide,
                   selectedItem: c.draft?.task.id,
                   onSelectedItemChanged: (id) {
                     if (id == null) c.openTask(null);
@@ -29,7 +33,10 @@ extension _Tasks on _WorkspaceState {
                   listWidth: grid.art(232),
                   listBuilder: (_) => notices.list(
                     sideBySide: sideBySide,
-                    child: _Seam(shown: sideBySide, child: taskList()),
+                    child: _Seam(
+                      shown: sideBySide,
+                      child: taskList(wide: wide, table: table),
+                    ),
                   ),
                   detailRouteBuilder: (builder) =>
                       PixelPageRoute<void>(builder: builder),
@@ -70,10 +77,26 @@ extension _Tasks on _WorkspaceState {
     c.filter((f) => f.reset());
   }
 
-  Widget taskList() {
+  /// Opens a new task, once the open one may be left.
+  Future<void> create() async {
+    if (await mayLeave() && mounted) c.newTask();
+  }
+
+  /// A table opens tasks over it: an open one closes first.
+  Future<void> show(TaskLayout layout) async {
+    if (layout == TaskLayout.table && c.draft != null) {
+      if (!await mayLeave() || !mounted) return;
+      c.openTask(null);
+    }
+    c.showLayout(layout);
+  }
+
+  /// [wide]: a window that takes a table; [table]: the tasks show as one.
+  Widget taskList({required bool wide, required bool table}) {
     final f = c.filters, result = c.visible;
     final noMatches = c.data.tasks.isNotEmpty && f.active;
     final barKeys = [
+      glyphKey(PixelIcons.add, w.newTask, create, flat: true),
       glyphKey(PixelIcons.refresh, w.refresh, c.refresh, flat: true),
       command,
     ];
@@ -86,13 +109,7 @@ extension _Tasks on _WorkspaceState {
       ),
       // Side by side while each key's words fit its half on one line.
       StintPair(
-        first: PixelButton(
-          icon: const PixelIcon(PixelIcons.filter),
-          onPressed: filterSheet,
-          child: Text(
-            f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
-          ),
-        ),
+        first: filtersKey(wide),
         second: PixelButton(
           icon: PixelIcon(c.selecting ? PixelIcons.close : PixelIcons.success),
           onPressed: () => c.toggleSelection(),
@@ -101,6 +118,19 @@ extension _Tasks on _WorkspaceState {
         spacing: grid.art(4),
         runSpacing: grid.art(3),
       ),
+      if (wide)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: PixelSegmentedButton<TaskLayout>(
+            semanticLabel: w.view,
+            options: [
+              for (final l in TaskLayout.values)
+                PixelToggleOption(value: l, label: w.layoutName(l)),
+            ],
+            value: c.taskLayout,
+            onChanged: show,
+          ),
+        ),
       if (f.count > 0)
         RawChipGroup(
           spacing: grid.art(4),
@@ -125,6 +155,13 @@ extension _Tasks on _WorkspaceState {
                 selected: true,
                 onSelected: (_) =>
                     c.filter((f) => f.assignees = {...f.assignees}..remove(id)),
+              ),
+            for (final label in f.labels)
+              PixelChip(
+                label: Text(w.labelName(label)),
+                selected: true,
+                onSelected: (_) =>
+                    c.filter((f) => f.labels = {...f.labels}..remove(label)),
               ),
           ],
         ),
@@ -201,7 +238,11 @@ extension _Tasks on _WorkspaceState {
           builder: (_, box) {
             final room = math.max(
               0,
-              math.min(grid.floor(box.maxWidth) - 2 * margin, _reading),
+              math.min(
+                grid.floor(box.maxWidth) - 2 * margin,
+                // A table runs the pane's width.
+                table ? grid.floor(box.maxWidth) : _reading,
+              ),
             );
             return CustomScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -229,15 +270,18 @@ extension _Tasks on _WorkspaceState {
                             _SectionHead(w.totalTasks(result.length)),
                         ]),
                       ),
-                      SliverList.builder(
-                        itemCount: result.length,
-                        itemBuilder: (_, i) => _Band(
-                          key: ValueKey('task-well-row-${result[i].id}'),
-                          first: i == 0,
-                          last: i == result.length - 1,
-                          child: _taskRow(result[i]),
+                      if (table && result.isNotEmpty)
+                        SliverToBoxAdapter(child: taskTable())
+                      else
+                        SliverList.builder(
+                          itemCount: result.length,
+                          itemBuilder: (_, i) => _Band(
+                            key: ValueKey('task-well-row-${result[i].id}'),
+                            first: i == 0,
+                            last: i == result.length - 1,
+                            child: _taskRow(result[i]),
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -407,85 +451,218 @@ extension _Tasks on _WorkspaceState {
     }
   }
 
-  Future<void> filterSheet() async {
+  /// The tasks as a table: a press on a heading sorts, a row opens its task
+  /// (or, while selecting, picks it), and the pages step under it.
+  Widget taskTable() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      PixelDataTable<Task>(
+        controller: c.table,
+        cellBuilder: (_, task, column) => Text(c.table.text(task, column)),
+        flexOf: (column) => column.id == 'title' ? 3 : 2,
+        selectable: c.selecting,
+        onActivate: open,
+      ),
+      if (c.table.pageCount > 1) ...[
+        const PixelGapY(6),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: PixelPagination(
+            semanticLabel: w.pages,
+            page: c.table.page,
+            pageCount: c.table.pageCount,
+            onPageChanged: c.table.goToPage,
+          ),
+        ),
+      ],
+    ],
+  );
+
+  /// Filters opens under its key on a wide window, beside the list it
+  /// changes, and changes it as it goes; elsewhere a window, changed on
+  /// Apply.
+  Widget filtersKey(bool wide) {
     final f = c.filters;
-    var status = f.status, sort = f.sort;
-    var chosen = f.projects, people = f.assignees;
+    Widget key(VoidCallback onPressed) => PixelButton(
+      icon: const PixelIcon(PixelIcons.filter),
+      onPressed: onPressed,
+      child: Text(
+        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
+      ),
+    );
+    if (!wide) return key(filterSheet);
+    return PixelPopover(
+      semanticLabel: w.filters,
+      width: 260,
+      builder: (_, anchor) => key(anchor.toggle),
+      content: (ctx, _) => ConstrainedBox(
+        constraints: BoxConstraints(
+          // The panel opens under a key near the top of the window: it may
+          // take all but the head and a margin before it scrolls.
+          maxHeight: (MediaQuery.sizeOf(ctx).height - 240).clamp(
+            240.0,
+            double.infinity,
+          ),
+        ),
+        child: ListenableBuilder(
+          listenable: c,
+          builder: (_, _) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                filterFields(c.filters, c.filter, live: true),
+                const PixelGapY(6),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: PixelButton.text(
+                    onPressed: reset,
+                    child: Text(w.reset),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The fields of the filters [f], two to a row where both fit; [change]
+  /// edits them, a window's copy or the list's own. People and labels each
+  /// take several at once.
+  Widget filterFields(
+    TaskFilters f,
+    void Function(void Function(TaskFilters) edit) change, {
+    bool live = false,
+  }) => Builder(
+    builder: (ctx) {
+      final grid = PixelGrid.of(ctx);
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          StintColumns(
+            minWidth: 160 * em,
+            spacing: grid.art(5),
+            children: [
+              PixelSelect<TaskStatus>(
+                labelText: w.status,
+                value: f.status,
+                items: [
+                  for (final s in TaskStatus.values)
+                    PixelSelectItem(value: s, label: w.statusName(s)),
+                ],
+                onChanged: (v) => change((f) => f.status = v),
+              ),
+              PixelSelect<TaskSort>(
+                labelText: w.sort,
+                value: f.sort,
+                items: [
+                  for (final s in TaskSort.values)
+                    PixelSelectItem(value: s, label: w.sortName(s)),
+                ],
+                onChanged: (v) => change((f) => f.sort = v),
+              ),
+            ],
+          ),
+          const PixelGapY(6),
+          StintColumns(
+            minWidth: 160 * em,
+            spacing: grid.art(5),
+            children: [
+              PixelCheckboxGroup(
+                legendText: w.project,
+                children: [
+                  for (final p in projects)
+                    PixelCheckbox(
+                      label: Text(w.text(p.name)),
+                      value: f.projects.contains(p.id),
+                      onChanged: (on) => change(
+                        (f) => f.projects = on ?? false
+                            ? {...f.projects, p.id}
+                            : ({...f.projects}..remove(p.id)),
+                      ),
+                    ),
+                ],
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  live
+                      ? PixelCheckboxGroup(
+                          legendText: w.assignee,
+                          children: [
+                            for (final p in team)
+                              PixelCheckbox(
+                                label: Text(w.text(p.name)),
+                                value: f.assignees.contains(p.id),
+                                onChanged: (on) => change(
+                                  (f) => f.assignees = on ?? false
+                                      ? {...f.assignees, p.id}
+                                      : ({...f.assignees}..remove(p.id)),
+                                ),
+                              ),
+                          ],
+                        )
+                      : PixelTagInput<String>(
+                          labelText: w.assignee,
+                          hintText: w.anyone,
+                          options: [for (final p in team) p.id],
+                          displayStringForOption: c.personName,
+                          values: [
+                            for (final p in team)
+                              if (f.assignees.contains(p.id)) p.id,
+                          ],
+                          onChanged: (v) =>
+                              change((f) => f.assignees = v.toSet()),
+                        ),
+                  const PixelGapY(5),
+                  live
+                      ? PixelCheckboxGroup(
+                          legendText: w.labels,
+                          children: [
+                            for (final l in Label.values)
+                              PixelCheckbox(
+                                label: Text(w.labelName(l)),
+                                value: f.labels.contains(l),
+                                onChanged: (on) => change(
+                                  (f) => f.labels = on ?? false
+                                      ? {...f.labels, l}
+                                      : ({...f.labels}..remove(l)),
+                                ),
+                              ),
+                          ],
+                        )
+                      : PixelTagInput<Label>(
+                          labelText: w.labels,
+                          hintText: w.anyLabel,
+                          options: Label.values,
+                          displayStringForOption: w.labelName,
+                          values: [
+                            for (final l in Label.values)
+                              if (f.labels.contains(l)) l,
+                          ],
+                          onChanged: (v) => change((f) => f.labels = v.toSet()),
+                        ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      );
+    },
+  );
+
+  Future<void> filterSheet() async {
+    final draft = c.filters.copy();
     await _raise<void>(
       context: context,
       cancel: w.cancel,
       title: w.filters,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, change) {
-          final grid = PixelGrid.of(ctx);
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              StintColumns(
-                minWidth: 160 * em,
-                spacing: grid.art(5),
-                children: [
-                  PixelSelect<TaskStatus>(
-                    labelText: w.status,
-                    value: status,
-                    items: [
-                      for (final s in TaskStatus.values)
-                        PixelSelectItem(value: s, label: w.statusName(s)),
-                    ],
-                    onChanged: (v) => change(() => status = v),
-                  ),
-                  PixelSelect<TaskSort>(
-                    labelText: w.sort,
-                    value: sort,
-                    items: [
-                      for (final s in TaskSort.values)
-                        PixelSelectItem(value: s, label: w.sortName(s)),
-                    ],
-                    onChanged: (v) => change(() => sort = v),
-                  ),
-                ],
-              ),
-              const PixelGapY(6),
-              StintColumns(
-                minWidth: 160 * em,
-                spacing: grid.art(5),
-                children: [
-                  PixelCheckboxGroup(
-                    legendText: w.project,
-                    children: [
-                      for (final p in projects)
-                        PixelCheckbox(
-                          label: Text(w.text(p.name)),
-                          value: chosen.contains(p.id),
-                          onChanged: (on) => change(
-                            () => chosen = on ?? false
-                                ? {...chosen, p.id}
-                                : ({...chosen}..remove(p.id)),
-                          ),
-                        ),
-                    ],
-                  ),
-                  PixelCheckboxGroup(
-                    legendText: w.assignee,
-                    children: [
-                      for (final p in team)
-                        PixelCheckbox(
-                          label: Text(w.text(p.name)),
-                          value: people.contains(p.id),
-                          onChanged: (on) => change(
-                            () => people = on ?? false
-                                ? {...people, p.id}
-                                : ({...people}..remove(p.id)),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          );
-        },
+        builder: (ctx, set) =>
+            filterFields(draft, (edit) => set(() => edit(draft))),
       ),
       actions: (close) => [
         PixelButton.text(
@@ -497,12 +674,7 @@ extension _Tasks on _WorkspaceState {
         ),
         PixelButton.primary(
           onPressed: () {
-            c.filter((f) {
-              f.status = status;
-              f.sort = sort;
-              f.projects = chosen;
-              f.assignees = people;
-            });
+            c.filter((f) => f.take(draft));
             close();
           },
           child: Text(w.apply),

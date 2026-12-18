@@ -14,38 +14,46 @@ extension _Tasks on _WorkspaceState {
         onGenerateRoute: (_) => ComicPageRoute<void>(
           builder: (_) => ListenableBuilder(
             listenable: c,
-            builder: (ctx, _) => RawListDetail<String>(
-              selectedItem: c.draft?.task.id,
-              onSelectedItemChanged: (id) {
-                if (id == null) c.openTask(null);
-              },
-              listWidth: 470,
-              listBuilder: (_) => taskList(),
-              detailRouteBuilder: (builder) =>
-                  ComicPageRoute<void>(builder: builder),
-              detailBuilder: (_, id) =>
-                  _Editor(key: ValueKey(id), studio: this, id: id),
-              // The pane keeps its bar with no task open, so the header's rule
-              // runs the window's width; its panel stands only beside a row
-              // to open.
-              emptyDetailBuilder: (_) => ComicScaffold(
-                topBar: ComicAppBar(title: Text(w.taskDetail)),
-                scroll: false,
-                body: _centred(
-                  Visibility(
-                    visible: c.hasRowToOpen,
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: ComicPanel(
-                        child: ComicEmptyState(
-                          title: Text(w.chooseTask),
-                          body: Text(w.chooseTaskHelp),
+            builder: (ctx, _) => LayoutBuilder(
+              builder: (_, panes) {
+                // A table takes the whole width, and a task opens over it.
+                final wide = PaneNotices.sideBySideAt(panes.maxWidth);
+                final table = wide && c.taskLayout == TaskLayout.table;
+                return RawListDetail<String>(
+                  selectedItem: c.draft?.task.id,
+                  onSelectedItemChanged: (id) {
+                    if (id == null) c.openTask(null);
+                  },
+                  listWidth: 470,
+                  sideBySide: wide && !table,
+                  listBuilder: (_) => taskList(wide: wide, table: table),
+                  detailRouteBuilder: (builder) =>
+                      ComicPageRoute<void>(builder: builder),
+                  detailBuilder: (_, id) =>
+                      _Editor(key: ValueKey(id), studio: this, id: id),
+                  // The pane keeps its bar with no task open, so the header's rule
+                  // runs the window's width; its panel stands only beside a row
+                  // to open.
+                  emptyDetailBuilder: (_) => ComicScaffold(
+                    topBar: ComicAppBar(title: Text(w.taskDetail)),
+                    scroll: false,
+                    body: _centred(
+                      Visibility(
+                        visible: c.hasRowToOpen,
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: ComicPanel(
+                            child: ComicEmptyState(
+                              title: Text(w.chooseTask),
+                              body: Text(w.chooseTaskHelp),
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ),
         ),
@@ -57,12 +65,31 @@ extension _Tasks on _WorkspaceState {
     c.filter((f) => f.reset());
   }
 
-  Widget taskList() {
+  /// Opens a new task, once the open one may be left.
+  Future<void> create() async {
+    if (await mayLeave() && mounted) c.newTask();
+  }
+
+  /// A table opens tasks over it: an open one closes first.
+  Future<void> show(TaskLayout layout) async {
+    if (layout == TaskLayout.table && c.draft != null) {
+      if (!await mayLeave() || !mounted) return;
+      c.openTask(null);
+    }
+    c.showLayout(layout);
+  }
+
+  /// [wide]: a window that takes a table; [table]: the tasks show as one.
+  Widget taskList({required bool wide, required bool table}) {
     final rows = c.visible;
     return ComicScaffold(
       topBar: ComicAppBar(
         title: Text(w.tasks),
-        actions: [icon(ComicGlyphs.refresh, w.refresh, c.refresh), commands],
+        actions: [
+          icon(ComicGlyphs.plus, w.newTask, create),
+          icon(ComicGlyphs.refresh, w.refresh, c.refresh),
+          commands,
+        ],
       ),
       body: ComicSections(
         children: [
@@ -82,14 +109,7 @@ extension _Tasks on _WorkspaceState {
                   spacing: 8,
                   runSpacing: 5,
                   children: [
-                    ComicButton(
-                      onPressed: filters,
-                      child: Text(
-                        c.filters.count == 0
-                            ? w.filters
-                            : '${w.filters} (${w.number(c.filters.count)})',
-                      ),
-                    ),
+                    filtersKey(wide),
                     ComicButton(
                       icon: Icon(ComicGlyphs.check),
                       onPressed: () => c.toggleSelection(),
@@ -97,6 +117,16 @@ extension _Tasks on _WorkspaceState {
                     ),
                   ],
                 ),
+                if (wide)
+                  ComicSegmentedButton<TaskLayout>(
+                    semanticLabel: w.view,
+                    segments: [
+                      for (final l in TaskLayout.values)
+                        ComicButtonSegment(l, w.layoutName(l)),
+                    ],
+                    value: c.taskLayout,
+                    onChanged: show,
+                  ),
                 if (c.selecting) _selectionBar(),
               ],
             ),
@@ -119,6 +149,8 @@ extension _Tasks on _WorkspaceState {
                             ),
                     ),
                   )
+                : table
+                ? taskTable(rows.length)
                 : ComicPanel(
                     caption: Text(w.totalTasks(rows.length)),
                     child: Column(
@@ -273,12 +305,223 @@ extension _Tasks on _WorkspaceState {
     }
   }
 
-  Future<void> filters() async {
+  /// The tasks as a table: a press on a heading sorts, a row opens its task
+  /// (or, while selecting, picks it), and done tasks come a page at a time
+  /// under it.
+  Widget taskTable(int count) => ComicPanel(
+    caption: Text(w.totalTasks(count)),
+    child: ListenableBuilder(
+      listenable: c.table,
+      builder: (_, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          ComicDataTable<Task>(
+            controller: c.table,
+            selectable: c.selecting,
+            onActivate: open,
+            cellBuilder: (_, t, column) => Text(c.table.text(t, column)),
+          ),
+          if (c.table.pageCount > 1)
+            Center(
+              child: ComicPagination(
+                semanticLabel: w.pages,
+                pageCount: c.table.pageCount,
+                page: c.table.page,
+                onPageChanged: c.table.goToPage,
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+
+  /// Filters opens under its key on a wide window, beside the list it
+  /// changes, and changes it as it goes; elsewhere a panel, changed on Apply.
+  Widget filtersKey(bool wide) {
     final f = c.filters;
-    var status = f.status,
-        sort = f.sort,
-        chosen = f.projects,
-        people = f.assignees;
+    Widget key(VoidCallback onPressed) => ComicButton(
+      onPressed: onPressed,
+      child: Text(
+        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
+      ),
+    );
+    if (!wide) return key(filters);
+    return ComicPopover(
+      semanticLabel: w.filters,
+      width: 520,
+      anchorBuilder: (_, anchor) => key(anchor.toggle),
+      builder: (ctx, close) => ConstrainedBox(
+        constraints: BoxConstraints(
+          // The panel opens under a key near the top of the window: it may
+          // take all but the head and a margin before it scrolls.
+          maxHeight: (MediaQuery.sizeOf(ctx).height - 240).clamp(
+            240.0,
+            double.infinity,
+          ),
+        ),
+        child: ListenableBuilder(
+          listenable: c,
+          builder: (_, _) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                filterFields(c.filters, c.filter, live: true),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ComicButton.text(
+                    onPressed: resetFilters,
+                    child: Text(w.reset),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The fields of the filters [f]; [change] edits them, a panel's copy or
+  /// the list's own. People and labels each take several at once. [live]:
+  /// they stand in a popover, where a select's menu (a page of its own)
+  /// would close it, so status and order are radios there.
+  Widget filterFields(
+    TaskFilters f,
+    void Function(void Function(TaskFilters) edit) change, {
+    bool live = false,
+  }) => LayoutBuilder(
+    builder: (ctx, box) {
+      final paired =
+          MediaQuery.sizeOf(ctx).width >= 600 &&
+          box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 350;
+      const gap = 16.0;
+      final width = paired ? (box.maxWidth - gap) / 2 : box.maxWidth;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          if (live) ...[
+            SizedBox(
+              width: width,
+              child: ComicRadioGroup<TaskStatus>(
+                labelText: w.status,
+                groupValue: f.status,
+                options: [
+                  for (final n in TaskStatus.values)
+                    ComicRadio(n, w.statusName(n)),
+                ],
+                onChanged: (v) => change((f) => f.status = v),
+              ),
+            ),
+            SizedBox(
+              width: width,
+              child: ComicRadioGroup<TaskSort>(
+                labelText: w.sort,
+                groupValue: f.sort,
+                options: [
+                  for (final n in TaskSort.values) ComicRadio(n, w.sortName(n)),
+                ],
+                onChanged: (v) => change((f) => f.sort = v),
+              ),
+            ),
+          ] else ...[
+            SizedBox(
+              width: width,
+              child: MergeSemantics(
+                child: ComicSelect(
+                  labelText: w.status,
+                  value: f.status,
+                  options: [
+                    for (final n in TaskStatus.values)
+                      ComicSelectOption(n, w.statusName(n)),
+                  ],
+                  onChanged: (v) => change((f) => f.status = v),
+                ),
+              ),
+            ),
+            SizedBox(
+              width: width,
+              child: MergeSemantics(
+                child: ComicSelect(
+                  labelText: w.sort,
+                  value: f.sort,
+                  options: [
+                    for (final n in TaskSort.values)
+                      ComicSelectOption(n, w.sortName(n)),
+                  ],
+                  onChanged: (v) => change((f) => f.sort = v),
+                ),
+              ),
+            ),
+          ],
+          SizedBox(
+            width: width,
+            child: ComicCheckboxGroup<String>(
+              label: Text(w.project),
+              options: [for (final p in projects) p.id],
+              labelOf: c.projectName,
+              value: f.projects,
+              onChanged: (v) => change((f) => f.projects = v),
+            ),
+          ),
+          SizedBox(
+            width: width,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: gap,
+              children: [
+                live
+                    ? ComicCheckboxGroup<String>(
+                        label: Text(w.assignee),
+                        options: [for (final p in team) p.id],
+                        labelOf: c.personName,
+                        value: f.assignees,
+                        onChanged: (v) => change((f) => f.assignees = v),
+                      )
+                    : ComicMultiSelect<String>(
+                        labelText: w.assignee,
+                        hintText: w.anyone,
+                        options: [for (final p in team) p.id],
+                        displayStringForOption: c.personName,
+                        values: [
+                          for (final p in team)
+                            if (f.assignees.contains(p.id)) p.id,
+                        ],
+                        onChanged: (v) =>
+                            change((f) => f.assignees = v.toSet()),
+                      ),
+                live
+                    ? ComicCheckboxGroup<Label>(
+                        label: Text(w.labels),
+                        options: Label.values,
+                        labelOf: w.labelName,
+                        value: f.labels,
+                        onChanged: (v) => change((f) => f.labels = v),
+                      )
+                    : ComicMultiSelect<Label>(
+                        labelText: w.labels,
+                        hintText: w.anyLabel,
+                        options: Label.values,
+                        displayStringForOption: w.labelName,
+                        values: [
+                          for (final l in Label.values)
+                            if (f.labels.contains(l)) l,
+                        ],
+                        onChanged: (v) => change((f) => f.labels = v.toSet()),
+                      ),
+              ],
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
+  Future<void> filters() async {
+    final draft = c.filters.copy();
     await _raise<void>(
       context,
       (ctx) => StatefulBuilder(
@@ -297,88 +540,12 @@ extension _Tasks on _WorkspaceState {
             ComicButton.filled(
               child: Text(w.apply),
               onPressed: () {
-                c.filter((f) {
-                  f.status = status;
-                  f.sort = sort;
-                  f.projects = chosen;
-                  f.assignees = people;
-                });
+                c.filter((f) => f.take(draft));
                 Navigator.pop(ctx);
               },
             ),
           ],
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              LayoutBuilder(
-                builder: (ctx, box) {
-                  final paired =
-                      MediaQuery.sizeOf(ctx).width >= 600 &&
-                      box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >=
-                          350;
-                  const gap = 16.0;
-                  final width = paired
-                      ? (box.maxWidth - gap) / 2
-                      : box.maxWidth;
-                  return Wrap(
-                    spacing: gap,
-                    runSpacing: gap,
-                    children: [
-                      SizedBox(
-                        width: width,
-                        child: MergeSemantics(
-                          child: ComicSelect(
-                            labelText: w.status,
-                            value: status,
-                            options: [
-                              for (final n in TaskStatus.values)
-                                ComicSelectOption(n, w.statusName(n)),
-                            ],
-                            onChanged: (v) => set(() => status = v),
-                          ),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: MergeSemantics(
-                          child: ComicSelect(
-                            labelText: w.sort,
-                            value: sort,
-                            options: [
-                              for (final n in TaskSort.values)
-                                ComicSelectOption(n, w.sortName(n)),
-                            ],
-                            onChanged: (v) => set(() => sort = v),
-                          ),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: ComicCheckboxGroup<String>(
-                          label: Text(w.project),
-                          options: [for (final p in projects) p.id],
-                          labelOf: c.projectName,
-                          value: chosen,
-                          onChanged: (v) => set(() => chosen = v),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: ComicCheckboxGroup<String>(
-                          label: Text(w.assignee),
-                          options: [for (final p in team) p.id],
-                          labelOf: c.personName,
-                          value: people,
-                          onChanged: (v) => set(() => people = v),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ],
-          ),
+          child: filterFields(draft, (edit) => set(() => edit(draft))),
         ),
       ),
     );

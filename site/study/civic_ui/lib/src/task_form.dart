@@ -106,7 +106,7 @@ class _TaskFormState extends State<_TaskForm> {
         listenable: d,
         builder: (ctx, _) {
           final thread = c.thread(d.task.id);
-          final commenting = c.taskView == TaskView.comments;
+          final commenting = !d.isNew && c.taskView == TaskView.comments;
           final t = d.task,
               errors = d.submitted ? d.errors(w) : const <String, String>{};
           return PopScope<Object?>(
@@ -117,7 +117,7 @@ class _TaskFormState extends State<_TaskForm> {
             child: CivicPageBody(
               backLink: CivicBackLink(label: Text(w.back), onPressed: close),
               caption: Text(t.id),
-              title: Text(w.taskDetail),
+              title: Text(d.isNew ? w.newTask : w.taskDetail),
               errorSummary: errors.isEmpty
                   ? null
                   : CivicErrorSummary(
@@ -150,14 +150,15 @@ class _TaskFormState extends State<_TaskForm> {
                       ],
                     ),
               children: [
-                CivicTabBar(
-                  selectedIndex: c.taskView.index,
-                  onTap: (i) => c.showTask(TaskView.values[i]),
-                  tabs: [
-                    CivicTab(label: Text(w.details)),
-                    CivicTab(label: Text(w.commentsTab(thread.length))),
-                  ],
-                ),
+                if (!d.isNew)
+                  CivicTabBar(
+                    selectedIndex: c.taskView.index,
+                    onTap: (i) => c.showTask(TaskView.values[i]),
+                    tabs: [
+                      CivicTab(label: Text(w.details)),
+                      CivicTab(label: Text(w.commentsTab(thread.length))),
+                    ],
+                  ),
                 const SizedBox(height: 24),
                 if (commenting)
                   _comments()

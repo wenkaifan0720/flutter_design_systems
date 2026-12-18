@@ -14,6 +14,7 @@ export 'src/report.dart';
 export 'src/repository.dart';
 export 'src/shortcuts.dart';
 export 'src/tap_targets.dart';
+export 'src/task_table.dart';
 export 'src/thread.dart';
 export 'src/words.dart';
 

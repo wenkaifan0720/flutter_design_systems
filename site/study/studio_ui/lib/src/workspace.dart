@@ -15,6 +15,7 @@ class _WorkspaceState extends State<_Workspace> {
   StudioThemeData get rack => StudioTheme.of(context);
   final search = TextEditingController(),
       taskNavigator = GlobalKey<NavigatorState>();
+  late final tasksTable = _TaskTable(c);
   bool asking = false;
 
   // What the tour points at on Today.
@@ -25,6 +26,7 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   void dispose() {
     search.dispose();
+    tasksTable.dispose();
     super.dispose();
   }
 

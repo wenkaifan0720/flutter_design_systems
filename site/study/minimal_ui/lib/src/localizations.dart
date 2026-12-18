@@ -39,6 +39,17 @@ class _StintControls extends MinimalLocalizationsEn {
   @override
   String clear(String? name) => [shared.clearButtonTooltip, ?name].join(' ');
   @override
+  String rowsOf(int first, int last, int count) {
+    final range = '${words.number(first)}–${words.number(last)}';
+    return switch (words.language) {
+      StintLanguage.ar => '$range من ${words.number(count)}',
+      StintLanguage.ja => '${words.number(count)}件中 $range件',
+      StintLanguage.de => '$range von ${words.number(count)}',
+      _ => super.rowsOf(first, last, count),
+    };
+  }
+
+  @override
   String nothingMatches(String query) => switch (words.language) {
     StintLanguage.ja => '${shared.noResultsLabel}「$query」',
     StintLanguage.de => '${shared.noResultsLabel}: „$query“',

@@ -291,10 +291,17 @@ void main() {
         await press(tester, selectField(choice.$1));
         await press(tester, say(choice.$2).hitTestable().last);
       }
-      for (final choice in ['Open studio', 'Maya Reed']) {
-        await press(tester, say(choice).hitTestable().last);
+      // A wide window's filters change the list as they go.
+      await press(tester, say('Open studio').hitTestable().last);
+      await press(tester, say('Maya Reed').hitTestable().last);
+      for (
+        var i = 0;
+        i < 2 && find.text('Sort by').evaluate().isNotEmpty;
+        i++
+      ) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
       }
-      await press(tester, key('Apply'));
       final rows = find.byWidgetPredicate(
         (w) =>
             w.key is ValueKey<String> &&
@@ -317,9 +324,9 @@ void main() {
         await press(tester, ball(const StintWords().more));
       }
       await press(tester, say('Delete').hitTestable().last);
-      expect(repo.snapshot.tasks.length, 38);
+      expect(repo.snapshot.tasks.length, 98);
       await press(tester, say('Undo').hitTestable().last);
-      expect(repo.snapshot.tasks.length, 40);
+      expect(repo.snapshot.tasks.length, 100);
       await press(tester, ball('Task actions · ST-101'));
       await press(tester, say('Move to project').hitTestable().last);
       await press(tester, say('Workshop series').hitTestable().last);
@@ -368,9 +375,7 @@ void main() {
     },
   );
 
-  testWidgets("a desk's Report ends its two chart cards level", (
-    tester,
-  ) async {
+  testWidgets("a desk's Report ends its two chart cards level", (tester) async {
     window(tester, 1440);
     await launch(
       tester,

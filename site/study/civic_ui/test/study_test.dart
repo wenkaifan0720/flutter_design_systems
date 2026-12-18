@@ -230,11 +230,11 @@ void main() {
     expect(repo.snapshot.entries.last.note.$1, 'Light the entry');
     expect(text('16h 45m'), findsOneWidget);
   });
-  testWidgets('Leaving discards pending filter choices on phone and desktop', (
+  testWidgets('Leaving discards pending filter choices on phone and tablet', (
     t,
   ) async {
     final studio = find.widgetWithText(CivicCheckbox, 'Open studio');
-    for (final width in [390.0, 1440.0]) {
+    for (final width in [390.0, 820.0]) {
       window(t, width);
       await show(t, const StintLaunch(place: Place.tasks));
       await tap(t, text('Filters (1)'));
@@ -257,9 +257,21 @@ void main() {
     window(t, 1440);
     final repo = StintRepository();
     await show(t, const StintLaunch(place: Place.tasks), repo: repo);
+    // Beside the list the choices change it as they are made; Escape leaves
+    // a list of people, then the filters.
+    Future<void> leave() async {
+      for (var i = 0; i < 2 && text('Sort by').evaluate().isNotEmpty; i++) {
+        await t.sendKeyEvent(LogicalKeyboardKey.escape);
+        await t.pumpAndSettle();
+      }
+    }
+
     await tap(t, text('Filters (1)'));
     await tap(t, find.widgetWithText(CivicCheckbox, 'Open studio'));
-    await tap(t, find.widgetWithText(CivicCheckbox, 'Maya Reed'));
+    expect(text('Filters (2)'), findsOneWidget);
+    await tap(t, text('Maya Reed').hitTestable().last);
+    await leave();
+    await tap(t, text('Filters (3)'));
     await tap(
       t,
       find.byWidgetPredicate(
@@ -267,19 +279,20 @@ void main() {
       ),
     );
     await tap(t, text('Title').hitTestable().last);
-    await tap(t, text('Apply'));
+    await leave();
     expect(text('2 tasks'), findsOneWidget);
     expect(text('Edit the walking route'), findsNothing);
     await tap(t, text('Filters (3)'));
     await tap(t, text('Clear filters'));
+    await leave();
     await tap(t, text('Select tasks'));
     await tap(t, find.bySemanticsLabel('Proof the studio map').first);
     await tap(t, find.bySemanticsLabel('Edit the walking route').first);
     expect(text('2 selected'), findsOneWidget);
     await tap(t, text('Delete'));
-    expect(repo.snapshot.tasks.length, 38);
+    expect(repo.snapshot.tasks.length, 98);
     await tap(t, text('Undo'));
-    expect(repo.snapshot.tasks.length, 40);
+    expect(repo.snapshot.tasks.length, 100);
   });
   testWidgets('Tablet rail, retry, empty overview and localized sign-out', (
     t,

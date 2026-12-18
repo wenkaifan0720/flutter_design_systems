@@ -89,7 +89,7 @@ class _EditorState extends State<_Editor> {
               errors = d.submitted ? d.errors(w) : const <String, String>{};
           final grid = PixelGrid.of(ctx);
           final em = widget.studio.em;
-          final commenting = c.taskView == TaskView.comments;
+          final commenting = !d.isNew && c.taskView == TaskView.comments;
           final fields = <Widget>[
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -277,7 +277,7 @@ class _EditorState extends State<_Editor> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 PixelAppBar(
-                  title: Text(w.taskDetail),
+                  title: Text(d.isNew ? w.newTask : w.taskDetail),
                   leading: PixelIconButton(
                     flat: true,
                     icon: const PixelIcon(PixelIcons.back),
@@ -291,18 +291,21 @@ class _EditorState extends State<_Editor> {
                     (_) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        PixelTabBar(
-                          semanticLabel: w.taskDetail,
-                          expand: true,
-                          tabs: [
-                            PixelTab(label: Text(w.details)),
-                            PixelTab(
-                              label: Text(w.commentsTab(c.thread(t.id).length)),
-                            ),
-                          ],
-                          selectedIndex: c.taskView.index,
-                          onChanged: (i) => c.showTask(TaskView.values[i]),
-                        ),
+                        if (!d.isNew)
+                          PixelTabBar(
+                            semanticLabel: w.taskDetail,
+                            expand: true,
+                            tabs: [
+                              PixelTab(label: Text(w.details)),
+                              PixelTab(
+                                label: Text(
+                                  w.commentsTab(c.thread(t.id).length),
+                                ),
+                              ),
+                            ],
+                            selectedIndex: c.taskView.index,
+                            onChanged: (i) => c.showTask(TaskView.values[i]),
+                          ),
                         const PixelGapY(6),
                         if (commenting)
                           _comments()

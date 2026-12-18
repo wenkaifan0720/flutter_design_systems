@@ -87,7 +87,7 @@ class _TaskEditorState extends State<_TaskEditor> {
         listenable: draft,
         builder: (ctx, _) {
           final thread = c.thread(draft.task.id);
-          final commenting = c.taskView == TaskView.comments;
+          final commenting = !draft.isNew && c.taskView == TaskView.comments;
           // A wide page's foot is only as long as a key, so there the field stands
           // under the thread.
           final wide = MediaQuery.sizeOf(context).width >= 600;
@@ -125,7 +125,7 @@ class _TaskEditorState extends State<_TaskEditor> {
                             Semantics(
                               header: true,
                               child: Text(
-                                w.taskDetail,
+                                draft.isNew ? w.newTask : w.taskDetail,
                                 style: NeumorphicTheme.of(ctx).textTheme.title,
                               ),
                             ),
@@ -138,12 +138,16 @@ class _TaskEditorState extends State<_TaskEditor> {
                       ),
                     ],
                   ),
-                  NeumorphicTabBar(
-                    semanticLabel: w.taskDetail,
-                    selectedIndex: c.taskView.index,
-                    onChanged: (i) => c.showTask(TaskView.values[i]),
-                    tabs: [Text(w.details), Text(w.commentsTab(thread.length))],
-                  ),
+                  if (!draft.isNew)
+                    NeumorphicTabBar(
+                      semanticLabel: w.taskDetail,
+                      selectedIndex: c.taskView.index,
+                      onChanged: (i) => c.showTask(TaskView.values[i]),
+                      tabs: [
+                        Text(w.details),
+                        Text(w.commentsTab(thread.length)),
+                      ],
+                    ),
                   if (commenting) ...[
                     _comments(),
                     if (wide) _writeComment(),

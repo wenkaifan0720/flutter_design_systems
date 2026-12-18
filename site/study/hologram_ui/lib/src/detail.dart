@@ -88,7 +88,7 @@ class _EditorState extends State<_Editor> {
         listenable: d,
         builder: (ctx, _) {
           final thread = c.thread(d.task.id);
-          final commenting = c.taskView == TaskView.comments;
+          final commenting = !d.isNew && c.taskView == TaskView.comments;
           final phone = MediaQuery.sizeOf(ctx).width < 600;
           final t = d.task,
               errors = d.submitted ? d.errors(w) : const <String, String>{};
@@ -99,7 +99,7 @@ class _EditorState extends State<_Editor> {
             },
             child: _Screen(
               topBar: HologramAppBar(
-                title: Text(w.taskDetail),
+                title: Text(d.isNew ? w.newTask : w.taskDetail),
                 leading: HologramIconButton(
                   icon: const Icon(LucideIcons.chevronLeftDir),
                   semanticLabel: RawWidgetsLocalizations.of(ctx)
@@ -132,15 +132,19 @@ class _EditorState extends State<_Editor> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: _section,
                 children: [
-                  HologramTabs(
-                    semanticLabel: w.taskDetail,
-                    // Large text scrolls the tabs rather than cut the count.
-                    isScrollable:
-                        MediaQuery.textScalerOf(context).scale(1) > 1.4,
-                    selectedIndex: c.taskView.index,
-                    onChanged: (i) => c.showTask(TaskView.values[i]),
-                    tabs: [Text(w.details), Text(w.commentsTab(thread.length))],
-                  ),
+                  if (!d.isNew)
+                    HologramTabs(
+                      semanticLabel: w.taskDetail,
+                      // Large text scrolls the tabs rather than cut the count.
+                      isScrollable:
+                          MediaQuery.textScalerOf(context).scale(1) > 1.4,
+                      selectedIndex: c.taskView.index,
+                      onChanged: (i) => c.showTask(TaskView.values[i]),
+                      tabs: [
+                        Text(w.details),
+                        Text(w.commentsTab(thread.length)),
+                      ],
+                    ),
                   if (commenting)
                     _comments()
                   else ...[

@@ -86,7 +86,7 @@ class _TaskEditorState extends State<_TaskEditor> {
         listenable: d,
         builder: (ctx, _) {
           final thread = c.thread(d.task.id);
-          final commenting = c.taskView == TaskView.comments;
+          final commenting = !d.isNew && c.taskView == TaskView.comments;
           // A wide footer holds one button's width: the comment field stands
           // under the thread there instead.
           final wide = MediaQuery.sizeOf(context).width >= 600;
@@ -100,7 +100,7 @@ class _TaskEditorState extends State<_TaskEditor> {
             child: StudioScreen(
               topBar: StudioAppBar(
                 automaticallyImplyLeading: false,
-                title: Text(w.taskDetail),
+                title: Text(d.isNew ? w.newTask : w.taskDetail),
                 leading: StudioIconButton(
                   icon: const Icon(LucideIcons.chevronLeftDir),
                   tooltip: w.back,
@@ -121,11 +121,15 @@ class _TaskEditorState extends State<_TaskEditor> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 14,
                 children: [
-                  StudioTabBar(
-                    selectedIndex: c.taskView.index,
-                    onChanged: (i) => c.showTask(TaskView.values[i]),
-                    tabs: [Text(w.details), Text(w.commentsTab(thread.length))],
-                  ),
+                  if (!d.isNew)
+                    StudioTabBar(
+                      selectedIndex: c.taskView.index,
+                      onChanged: (i) => c.showTask(TaskView.values[i]),
+                      tabs: [
+                        Text(w.details),
+                        Text(w.commentsTab(thread.length)),
+                      ],
+                    ),
                   if (commenting) ...[
                     _comments(),
                     if (wide) _writeComment(),

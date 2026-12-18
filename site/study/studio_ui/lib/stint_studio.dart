@@ -174,6 +174,8 @@ class _StintStudioWords extends DefaultStudioLocalizations {
   final StintWords words;
   @override
   String rowCount(int n) => words.totalTasks(n);
+  @override
+  String get paginationLabel => words.pages;
 }
 
 final _palettes = [

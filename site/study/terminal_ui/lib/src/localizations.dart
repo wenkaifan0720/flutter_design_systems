@@ -49,4 +49,16 @@ class _JapaneseTerminal extends DefaultTermLocalizations {
   String get noMatchLabel => '一致なし';
   @override
   String get commandsLabel => 'コマンド';
+  @override
+  String get paginationLabel => 'ページ';
+  @override
+  String get previousPageLabel => '前のページ';
+  @override
+  String get nextPageLabel => '次のページ';
+  @override
+  String pageLabel(int page) => '$pageページ';
+  @override
+  String pagePositionLabel(int page, int count) => '$countページ中$pageページ';
+  @override
+  String get selectPageLabel => 'ページを選択';
 }

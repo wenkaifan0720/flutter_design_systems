@@ -25,16 +25,22 @@ extension _Jobs on _WorkspaceState {
   Widget _panes(BuildContext context) => LayoutBuilder(
     builder: (_, panes) {
       // Side by side, each pane has its own toaster: a notice
-      // stands in the pane it is about, never across the seam.
-      final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
+      // stands in the pane it is about, never across the seam. A table
+      // takes the whole width, and a task opens over it.
+      final wide = PaneNotices.sideBySideAt(panes.maxWidth);
+      final table = wide && c.taskLayout == TaskLayout.table;
+      final sideBySide = wide && !table;
       return RawListDetail<String>(
+        sideBySide: sideBySide,
         selectedItem: c.draft?.task.id,
         onSelectedItemChanged: (id) {
           if (id == null) c.openTask(null);
         },
         listWidth: 458,
-        listBuilder: (_) =>
-            notices.list(sideBySide: sideBySide, child: _list()),
+        listBuilder: (_) => notices.list(
+          sideBySide: sideBySide,
+          child: _list(wide: wide, table: table),
+        ),
         detailRouteBuilder: (builder) =>
             AppliancePageRoute<void>(builder: builder),
         detailBuilder: (_, id) => notices.detail(
@@ -72,7 +78,23 @@ extension _Jobs on _WorkspaceState {
     onDeleted: remove,
     deleteLabel: w.clear,
   );
-  Widget _list() {
+
+  /// Opens a new task, once the open one may be left.
+  Future<void> _create() async {
+    if (await mayLeave() && mounted) c.newTask();
+  }
+
+  /// A table opens tasks over it: an open one closes first.
+  Future<void> _show(TaskLayout layout) async {
+    if (layout == TaskLayout.table && c.draft != null) {
+      if (!await mayLeave() || !mounted) return;
+      c.openTask(null);
+    }
+    c.showLayout(layout);
+  }
+
+  /// [wide]: a window that takes a table; [table]: the tasks show as one.
+  Widget _list({required bool wide, required bool table}) {
     final f = c.filters, result = c.visible;
     final filtered = c.data.tasks.isNotEmpty && f.active;
     return ApplianceRefresh(
@@ -81,6 +103,7 @@ extension _Jobs on _WorkspaceState {
         topBar: ApplianceAppBar(
           title: Text(w.tasks),
           actions: [
+            keyButton(LucideIcons.plus, w.newTask, _create),
             keyButton(LucideIcons.refreshCw, w.refresh, c.refresh),
             commandKey,
           ],
@@ -100,19 +123,24 @@ extension _Jobs on _WorkspaceState {
               spacing: 8,
               runSpacing: 4,
               children: [
-                ApplianceButton(
-                  icon: const Icon(LucideIcons.slidersHorizontal, size: 16),
-                  onPressed: filterSheet,
-                  child: Text(
-                    f.count == 0
-                        ? w.filters
-                        : '${w.filters} (${w.number(f.count)})',
-                  ),
-                ),
+                _filtersKey(wide),
                 ApplianceButton(
                   child: Text(c.selecting ? w.stopSelecting : w.select),
                   onPressed: () => c.toggleSelection(),
                 ),
+                if (wide)
+                  ApplianceSegmentedButton<TaskLayout>(
+                    semanticLabel: w.view,
+                    segments: [
+                      for (final l in TaskLayout.values)
+                        ApplianceSegment(
+                          value: l,
+                          label: Text(w.layoutName(l)),
+                        ),
+                    ],
+                    value: c.taskLayout,
+                    onChanged: _show,
+                  ),
               ],
             ),
             if (f.count > 0)
@@ -137,6 +165,13 @@ extension _Jobs on _WorkspaceState {
                       c.personName(id),
                       () => c.filter(
                         (f) => f.assignees = {...f.assignees}..remove(id),
+                      ),
+                    ),
+                  for (final label in f.labels)
+                    _filterChip(
+                      w.labelName(label),
+                      () => c.filter(
+                        (f) => f.labels = {...f.labels}..remove(label),
                       ),
                     ),
                 ],
@@ -181,6 +216,8 @@ extension _Jobs on _WorkspaceState {
                             )
                           : null,
                     )
+                  : table
+                  ? _table(result.length)
                   : ApplianceListGroup(
                       header: Text(w.totalTasks(result.length)),
                       children: [for (final task in result) _row(task)],
@@ -311,86 +348,188 @@ extension _Jobs on _WorkspaceState {
     c.filter((f) => f.reset());
   }
 
-  Future<void> filterSheet() async {
+  /// The tasks as a table: a press on a heading sorts, a row opens its task
+  /// (or, while selecting, picks it), and done tasks come a page at a time.
+  Widget _table(int count) => ListenableBuilder(
+    listenable: c.table,
+    builder: (_, _) {
+      final table = c.table;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Text(w.totalTasks(count)),
+          ApplianceDataTable<Task>(
+            controller: table,
+            selectable: c.selecting,
+            onActivate: open,
+            cellText: table.text,
+          ),
+          if (table.pageCount > 1)
+            Center(
+              child: AppliancePagination(
+                page: table.page + 1,
+                pageCount: table.pageCount,
+                onChanged: (page) => table.goToPage(page - 1),
+                semanticLabel: w.pages,
+              ),
+            ),
+        ],
+      );
+    },
+  );
+
+  /// Filters opens under its key on a wide window, beside the list it
+  /// changes, and changes it as it goes; elsewhere a sheet (or a lid),
+  /// changed on Apply.
+  Widget _filtersKey(bool wide) {
     final f = c.filters;
-    var status = f.status, sort = f.sort;
-    var chosen = f.projects, people = f.assignees;
+    Widget key(VoidCallback onPressed) => ApplianceButton(
+      icon: const Icon(LucideIcons.slidersHorizontal, size: 16),
+      onPressed: onPressed,
+      child: Text(
+        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
+      ),
+    );
+    if (!wide) return key(filterSheet);
+    return AppliancePopover(
+      semanticLabel: w.filters,
+      width: 520,
+      builder: (_, anchor) => key(anchor.toggle),
+      content: (_, close) => ListenableBuilder(
+        listenable: c,
+        builder: (_, _) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            _filterFields(c.filters, c.filter, live: true),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: ApplianceButton.text(
+                onPressed: _reset,
+                child: Text(w.reset),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The fields of the filters [f]; [change] edits them, a sheet's copy or
+  /// the list's own. People and labels each take several at once.
+  Widget _filterFields(
+    TaskFilters f,
+    void Function(void Function(TaskFilters) edit) change, {
+    bool live = false,
+  }) => LayoutBuilder(
+    builder: (ctx, box) {
+      final paired =
+          MediaQuery.sizeOf(ctx).width >= 600 &&
+          box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 350;
+      const gap = 16.0;
+      final width = paired ? (box.maxWidth - gap) / 2 : box.maxWidth;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          SizedBox(
+            width: width,
+            child: ApplianceSelect(
+              labelText: w.status,
+              value: f.status,
+              items: [
+                for (final s in TaskStatus.values)
+                  ApplianceSelectItem(value: s, label: Text(w.statusName(s))),
+              ],
+              onChanged: (v) => change((f) => f.status = v),
+            ),
+          ),
+          SizedBox(
+            width: width,
+            child: ApplianceSelect(
+              labelText: w.sort,
+              value: f.sort,
+              items: [
+                for (final s in TaskSort.values)
+                  ApplianceSelectItem(value: s, label: Text(w.sortName(s))),
+              ],
+              onChanged: (v) => change((f) => f.sort = v),
+            ),
+          ),
+          SizedBox(
+            width: width,
+            child: ApplianceCheckboxGroup<String>(
+              labelText: w.project,
+              options: [for (final p in projects) p.id],
+              labelOf: c.projectName,
+              value: f.projects,
+              onChanged: (v) => change((f) => f.projects = v),
+            ),
+          ),
+          SizedBox(
+            width: width,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: gap,
+              children: [
+                live
+                    ? ApplianceCheckboxGroup<String>(
+                        labelText: w.assignee,
+                        options: [for (final p in team) p.id],
+                        labelOf: c.personName,
+                        value: f.assignees,
+                        onChanged: (v) => change((f) => f.assignees = v),
+                      )
+                    : ApplianceTagInput<String>(
+                        labelText: w.assignee,
+                        hintText: w.anyone,
+                        options: [for (final p in team) p.id],
+                        displayStringForOption: c.personName,
+                        values: [
+                          for (final p in team)
+                            if (f.assignees.contains(p.id)) p.id,
+                        ],
+                        onChanged: (v) =>
+                            change((f) => f.assignees = v.toSet()),
+                      ),
+                live
+                    ? ApplianceCheckboxGroup<Label>(
+                        labelText: w.labels,
+                        options: Label.values,
+                        labelOf: w.labelName,
+                        value: f.labels,
+                        onChanged: (v) => change((f) => f.labels = v),
+                      )
+                    : ApplianceTagInput<Label>(
+                        labelText: w.labels,
+                        hintText: w.anyLabel,
+                        options: Label.values,
+                        displayStringForOption: w.labelName,
+                        values: [
+                          for (final l in Label.values)
+                            if (f.labels.contains(l)) l,
+                        ],
+                        onChanged: (v) => change((f) => f.labels = v.toSet()),
+                      ),
+              ],
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
+  Future<void> filterSheet() async {
+    final draft = c.filters.copy();
     await _raise<void>(
       context: context,
       title: w.filters,
       cancel: w.cancel,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, change) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            LayoutBuilder(
-              builder: (ctx, box) {
-                final paired =
-                    MediaQuery.sizeOf(ctx).width >= 600 &&
-                    box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 350;
-                const gap = 16.0;
-                final width = paired ? (box.maxWidth - gap) / 2 : box.maxWidth;
-                return Wrap(
-                  spacing: gap,
-                  runSpacing: gap,
-                  children: [
-                    SizedBox(
-                      width: width,
-                      child: ApplianceSelect(
-                        labelText: w.status,
-                        value: status,
-                        items: [
-                          for (final s in TaskStatus.values)
-                            ApplianceSelectItem(
-                              value: s,
-                              label: Text(w.statusName(s)),
-                            ),
-                        ],
-                        onChanged: (v) => change(() => status = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: ApplianceSelect(
-                        labelText: w.sort,
-                        value: sort,
-                        items: [
-                          for (final s in TaskSort.values)
-                            ApplianceSelectItem(
-                              value: s,
-                              label: Text(w.sortName(s)),
-                            ),
-                        ],
-                        onChanged: (v) => change(() => sort = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: ApplianceCheckboxGroup<String>(
-                        labelText: w.project,
-                        options: [for (final p in projects) p.id],
-                        labelOf: c.projectName,
-                        value: chosen,
-                        onChanged: (v) => change(() => chosen = v),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: ApplianceCheckboxGroup<String>(
-                        labelText: w.assignee,
-                        options: [for (final p in team) p.id],
-                        labelOf: c.personName,
-                        value: people,
-                        onChanged: (v) => change(() => people = v),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
+        builder: (ctx, set) =>
+            _filterFields(draft, (edit) => set(() => edit(draft))),
       ),
       actions: (close) => [
         ApplianceButton.text(
@@ -403,12 +542,7 @@ extension _Jobs on _WorkspaceState {
         ApplianceButton.filled(
           child: Text(w.apply),
           onPressed: () {
-            c.filter((f) {
-              f.status = status;
-              f.projects = chosen;
-              f.assignees = people;
-              f.sort = sort;
-            });
+            c.filter((f) => f.take(draft));
             close();
           },
         ),

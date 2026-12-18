@@ -99,7 +99,7 @@ class _EditorState extends State<_Editor> {
           final t = draft.task,
               w = c.words,
               g = ctx.termGrid,
-              commenting = c.taskView == TaskView.comments,
+              commenting = !draft.isNew && c.taskView == TaskView.comments,
               err = {
                 if (draft.submitted) ...draft.errors(w),
                 if (identical(rejectedTitle, draft) && titleFocus.hasFocus)
@@ -127,18 +127,23 @@ class _EditorState extends State<_Editor> {
                           // The id is the pane's title, cut into its top
                           // line below; over the heading too it was printed
                           // twice, and the back key stood between two lines.
-                          Expanded(child: _Heading(w.taskDetail)),
+                          Expanded(
+                            child: _Heading(
+                              draft.isNew ? w.newTask : w.taskDetail,
+                            ),
+                          ),
                         ],
                       ),
-                      TermTabBar(
-                        showNumbers: false,
-                        tabs: [
-                          Text(w.details),
-                          Text(w.commentsTab(c.thread(t.id).length)),
-                        ],
-                        selectedIndex: c.taskView.index,
-                        onTap: (i) => c.showTask(TaskView.values[i]),
-                      ),
+                      if (!draft.isNew)
+                        TermTabBar(
+                          showNumbers: false,
+                          tabs: [
+                            Text(w.details),
+                            Text(w.commentsTab(c.thread(t.id).length)),
+                          ],
+                          selectedIndex: c.taskView.index,
+                          onTap: (i) => c.showTask(TaskView.values[i]),
+                        ),
                       if (commenting)
                         TermPane(title: Text(t.id), child: _comments())
                       else ...[

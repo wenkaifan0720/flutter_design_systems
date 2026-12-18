@@ -67,7 +67,7 @@ class _EditorState extends State<_Editor> {
               errors = d.submitted ? d.errors(w) : const <String, String>{};
           final theme = ctx.frostedTheme;
           final thread = c.thread(d.task.id);
-          final commenting = c.taskView == TaskView.comments;
+          final commenting = !d.isNew && c.taskView == TaskView.comments;
           return PopScope<Object?>(
             canPop: false,
             onPopInvokedWithResult: (didPop, _) {
@@ -78,7 +78,7 @@ class _EditorState extends State<_Editor> {
               child: FrostedScaffold(
                 lights: true,
                 topBar: FrostedAppBar(
-                  title: Text(w.taskDetail),
+                  title: Text(d.isNew ? w.newTask : w.taskDetail),
                   leading: _IconAct(
                     icon: LucideIcons.chevronLeftDir,
                     label: w.back,
@@ -89,15 +89,16 @@ class _EditorState extends State<_Editor> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 16,
                   children: [
-                    FrostedTabBar(
-                      selectedIndex: c.taskView.index,
-                      expand: true,
-                      onChanged: (i) => c.showTask(TaskView.values[i]),
-                      tabs: [
-                        Text(w.details),
-                        Text(w.commentsTab(thread.length)),
-                      ],
-                    ),
+                    if (!d.isNew)
+                      FrostedTabBar(
+                        selectedIndex: c.taskView.index,
+                        expand: true,
+                        onChanged: (i) => c.showTask(TaskView.values[i]),
+                        tabs: [
+                          Text(w.details),
+                          Text(w.commentsTab(thread.length)),
+                        ],
+                      ),
                     if (commenting)
                       _comments()
                     else ...[

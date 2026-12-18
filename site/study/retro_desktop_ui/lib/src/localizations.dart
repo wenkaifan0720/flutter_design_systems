@@ -25,6 +25,10 @@ class _ArabicDesktopWords extends RetroDesktopLocalizationsEn {
   const _ArabicDesktopWords() : super(localeName: 'ar');
   static const words = StintWords(StintLanguage.ar);
   @override
+  String get pages => words.pages;
+  @override
+  String pageOf(int page, int total) => words.pageOf(page, total);
+  @override
   List<String> get months => words.monthNames;
   @override
   List<String> get weekdaysShort => const ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح'];
@@ -84,6 +88,10 @@ class _JapaneseDesktopWords extends RetroDesktopLocalizationsEn {
   const _JapaneseDesktopWords() : super(localeName: 'ja');
   static const words = StintWords(StintLanguage.ja);
   @override
+  String get pages => words.pages;
+  @override
+  String pageOf(int page, int total) => words.pageOf(page, total);
+  @override
   List<String> get months => words.monthNames;
   @override
   List<String> get weekdaysShort => words.weekdayNames;
@@ -142,6 +150,10 @@ class _JapaneseDesktopWords extends RetroDesktopLocalizationsEn {
 class _GermanDesktopWords extends RetroDesktopLocalizationsEn {
   const _GermanDesktopWords() : super(localeName: 'de');
   static const words = StintWords(StintLanguage.de);
+  @override
+  String get pages => words.pages;
+  @override
+  String pageOf(int page, int total) => words.pageOf(page, total);
   @override
   List<String> get months => words.monthNames;
   @override

@@ -167,6 +167,11 @@ final _arabic = ExpressiveLocalizations(
   hours: (n) => '${const StintWords(StintLanguage.ar).number(n)} ساعة',
   minutes: (n) => '${const StintWords(StintLanguage.ar).number(n)} دقيقة',
   oClock: (n) => 'الساعة ${const StintWords(StintLanguage.ar).number(n)}',
+  pagination: const StintWords(StintLanguage.ar).pages,
+  goToPage: const StintWords(StintLanguage.ar).goToPage,
+  pageOf: const StintWords(StintLanguage.ar).pageOf,
+  selectPage: const StintWords(StintLanguage.ar).selectPage,
+  removeChip: const StintWords(StintLanguage.ar).remove,
 );
 
 final _japanese = ExpressiveLocalizations(
@@ -202,6 +207,11 @@ final _japanese = ExpressiveLocalizations(
   hours: (n) => '$n時間',
   minutes: (n) => '$n分',
   oClock: (n) => '$n時',
+  pagination: const StintWords(StintLanguage.ja).pages,
+  goToPage: const StintWords(StintLanguage.ja).goToPage,
+  pageOf: const StintWords(StintLanguage.ja).pageOf,
+  selectPage: const StintWords(StintLanguage.ja).selectPage,
+  removeChip: const StintWords(StintLanguage.ja).remove,
 );
 
 final _german = ExpressiveLocalizations(
@@ -237,6 +247,11 @@ final _german = ExpressiveLocalizations(
   hours: (n) => n == 1 ? '1 Stunde' : '$n Stunden',
   minutes: (n) => n == 1 ? '1 Minute' : '$n Minuten',
   oClock: (n) => '$n Uhr',
+  pagination: const StintWords(StintLanguage.de).pages,
+  goToPage: const StintWords(StintLanguage.de).goToPage,
+  pageOf: const StintWords(StintLanguage.de).pageOf,
+  selectPage: const StintWords(StintLanguage.de).selectPage,
+  removeChip: const StintWords(StintLanguage.de).remove,
 );
 
 class _Workspace extends StatefulWidget {

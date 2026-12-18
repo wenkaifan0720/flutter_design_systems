@@ -84,6 +84,8 @@ class _Desk extends State<_Workspace> {
   StintController get c => widget.c;
   StintWords get w => c.words;
   final search = TextEditingController();
+  final filtersMenu = MenuController();
+  final filtersFocus = FocusNode(debugLabel: 'filters');
   List<Task> removed = [];
   bool modal = false;
   static const icons = [
@@ -95,6 +97,7 @@ class _Desk extends State<_Workspace> {
   @override
   void dispose() {
     search.dispose();
+    filtersFocus.dispose();
     super.dispose();
   }
 
@@ -220,8 +223,14 @@ class _Desk extends State<_Workspace> {
       final width = MediaQuery.sizeOf(context).width,
           phone = width < 650,
           wide = width >= 1050,
-          detail = c.place == Place.tasks && c.draft != null && width < 1050;
-      final title = detail ? w.taskDetail : w.place(c.place);
+              // A table takes the whole width, and a task opens over it.
+              detail =
+              c.place == Place.tasks &&
+              c.draft != null &&
+              (width < 1050 || c.taskLayout == TaskLayout.table);
+      final title = detail
+          ? (c.draft?.isNew == true ? w.newTask : w.taskDetail)
+          : w.place(c.place);
       final background = CupertinoColors.systemGroupedBackground.resolveFrom(
         context,
       );
@@ -282,10 +291,13 @@ class _Desk extends State<_Workspace> {
                     ? CupertinoNavigationBarBackButton(onPressed: back)
                     : null,
                 middle: Text(title),
-                trailing: _IconButton(
-                  w.commands,
-                  CupertinoIcons.search,
-                  commands,
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (c.place == Place.tasks && !detail)
+                      _IconButton(w.newTask, CupertinoIcons.add, create),
+                    _IconButton(w.commands, CupertinoIcons.search, commands),
+                  ],
                 ),
               ),
               child: SafeArea(

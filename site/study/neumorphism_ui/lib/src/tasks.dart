@@ -20,15 +20,21 @@ extension _TaskDesk on _WorkspaceState {
               builder: (_, panes) {
                 // Side by side, each pane has its own toaster: a notice
                 // stands in the pane it is about, never across the seam.
-                final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
+                final wide = PaneNotices.sideBySideAt(panes.maxWidth);
+                // A table takes the whole width, and a task opens over it.
+                final table = wide && c.taskLayout == TaskLayout.table;
+                final sideBySide = wide && !table;
                 return RawListDetail<String>(
+                  sideBySide: sideBySide,
                   selectedItem: c.draft?.task.id,
                   onSelectedItemChanged: (id) {
                     if (id == null) c.openTask(null);
                   },
                   listWidth: 476,
-                  listBuilder: (_) =>
-                      notices.list(sideBySide: sideBySide, child: taskList()),
+                  listBuilder: (_) => notices.list(
+                    sideBySide: sideBySide,
+                    child: taskList(wide: wide, table: table),
+                  ),
                   detailRouteBuilder: (page) =>
                       NeumorphicPageRoute<void>(builder: page),
                   detailBuilder: (_, id) => notices.detail(
@@ -73,7 +79,23 @@ extension _TaskDesk on _WorkspaceState {
     c.filter((f) => f.reset());
   }
 
-  Widget taskList() {
+  /// Opens a new task, once the open one may be left.
+  Future<void> create() async {
+    if (await mayLeave() && mounted) c.newTask();
+  }
+
+  /// A table opens tasks over it: an open one closes first.
+  Future<void> show(TaskLayout layout) async {
+    if (layout == TaskLayout.table && c.draft != null) {
+      if (!await mayLeave() || !mounted) return;
+      c.openTask(null);
+    }
+    c.showLayout(layout);
+  }
+
+  /// [wide]: a window that takes a table; [table]: the tasks show as one.
+  Widget taskList({required bool wide, required bool table}) {
+    final listWide = wide;
     final rows = c.visible;
     final matches = c.filters.active && c.data.tasks.isNotEmpty;
     final topBar = NeumorphicAppBar(
@@ -94,42 +116,56 @@ extension _TaskDesk on _WorkspaceState {
         clearLabel: w.clear,
         onChanged: (v) => c.filter((f) => f.search = v),
       ),
-      Builder(
-        builder: (_) {
-          List<Widget> keys({required bool wide}) => [
-            if (!c.selecting)
-              NeumorphicButton(
-                icon: Icon(LucideIcons.listFilter),
-                onPressed: filters,
-                wide: wide,
-                child: Text('${w.filters} (${w.number(c.filters.count)})'),
-              ),
-            NeumorphicButton(
-              icon: Icon(LucideIcons.listChecks),
-              onPressed: () => c.toggleSelection(),
-              wide: wide,
-              child: Text(c.selecting ? w.stopSelecting : w.select),
-            ),
-            if (c.selecting)
-              NeumorphicButton(
-                onPressed: c.selectResults,
-                wide: wide,
-                child: Text(w.selectAll),
-              ),
-          ];
-          // Side by side while each key's words fit its half on one line,
-          // measured on the keys at their own width.
-          final shown = keys(wide: true), measured = keys(wide: false);
-          return StintPair(
-            first: shown.first,
-            second: shown.last,
-            measureFirst: measured.first,
-            measureSecond: measured.last,
-            spacing: 10,
-            runSpacing: 6,
-          );
-        },
+      // A table's page is wide: its keys keep the list pane's measure.
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: table ? 380 : double.infinity),
+          child: Builder(
+            builder: (_) {
+              List<Widget> keys({required bool wide}) => [
+                if (!c.selecting) filtersKey(wide, popover: listWide),
+                NeumorphicButton(
+                  icon: Icon(LucideIcons.listChecks),
+                  onPressed: () => c.toggleSelection(),
+                  wide: wide,
+                  child: Text(c.selecting ? w.stopSelecting : w.select),
+                ),
+                if (c.selecting)
+                  NeumorphicButton(
+                    onPressed: c.selectResults,
+                    wide: wide,
+                    child: Text(w.selectAll),
+                  ),
+              ];
+              // Side by side while each key's words fit its half on one line,
+              // measured on the keys at their own width.
+              final shown = keys(wide: true), measured = keys(wide: false);
+              return StintPair(
+                first: shown.first,
+                second: shown.last,
+                measureFirst: measured.first,
+                measureSecond: measured.last,
+                spacing: 10,
+                runSpacing: 6,
+              );
+            },
+          ),
+        ),
       ),
+      if (wide)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: NeumorphicSegmentedButton<TaskLayout>(
+            semanticLabel: w.view,
+            segments: [
+              for (final l in TaskLayout.values)
+                NeumorphicButtonSegment(l, label: Text(w.layoutName(l))),
+            ],
+            value: c.taskLayout,
+            onChanged: show,
+          ),
+        ),
       if (c.selecting) _selectionBar(),
     ];
     if (c.state != DataState.ready) {
@@ -165,68 +201,98 @@ extension _TaskDesk on _WorkspaceState {
     final inset = t.desk
         ? const EdgeInsets.fromLTRB(48, 40, 48, 56)
         : const EdgeInsets.fromLTRB(20, 16, 20, 32);
-    return NeumorphicScaffold(
-      scroll: false,
-      fullBleed: true,
-      body: ScrollConfiguration(
-        behavior: ScrollConfiguration.of(context).copyWith(scrollbars: t.desk),
-        child: LayoutBuilder(
-          builder: (_, box) {
-            final side = math.max(0.0, (box.maxWidth - 1264) / 2);
-            return CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: inset.copyWith(
-                    left: inset.left + side,
-                    right: inset.right + side,
-                  ),
-                  sliver: SliverMainAxisGroup(
-                    slivers: [
-                      SliverToBoxAdapter(
-                        child: NeumorphicColumn(
-                          gap: 28,
-                          children: [
-                            topBar,
-                            NeumorphicSections(
+    // The page's head has room for two keys on a phone: New task stands at
+    // the foot's end, over the rows, as a raised key the thumb reaches.
+    return Stack(
+      children: [
+        NeumorphicScaffold(
+          scroll: false,
+          fullBleed: true,
+          body: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: t.desk),
+            child: LayoutBuilder(
+              builder: (_, box) {
+                final side = math.max(0.0, (box.maxWidth - 1264) / 2);
+                return CustomScrollView(
+                  slivers: [
+                    SliverPadding(
+                      padding: inset.copyWith(
+                        left: inset.left + side,
+                        right: inset.right + side,
+                        // Room under the last row for the New task key.
+                        bottom: inset.bottom + (c.selecting ? 0 : 64),
+                      ),
+                      sliver: SliverMainAxisGroup(
+                        slivers: [
+                          SliverToBoxAdapter(
+                            child: NeumorphicColumn(
+                              gap: 28,
                               children: [
-                                ...controls,
-                                if (rows.isEmpty)
-                                  ...empty
-                                else
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      Text(
-                                        w.totalTasks(rows.length),
-                                        style: plaster.textTheme.caption,
+                                topBar,
+                                NeumorphicSections(
+                                  children: [
+                                    ...controls,
+                                    if (rows.isEmpty)
+                                      ...empty
+                                    else
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          Text(
+                                            w.totalTasks(rows.length),
+                                            style: plaster.textTheme.caption,
+                                          ),
+                                          const SizedBox(height: 12),
+                                        ],
                                       ),
-                                      const SizedBox(height: 12),
-                                    ],
-                                  ),
+                                  ],
+                                ),
                               ],
                             ),
-                          ],
-                        ),
+                          ),
+                          if (table && rows.isNotEmpty)
+                            SliverToBoxAdapter(
+                              child: NeumorphicDataTable<Task>(
+                                semanticLabel: w.tasks,
+                                controller: c.table,
+                                cell: c.table.text,
+                                selectable: c.selecting,
+                                onActivate: open,
+                              ),
+                            )
+                          else
+                            SliverList.builder(
+                              itemCount: rows.length,
+                              itemBuilder: (_, i) => Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  const NeumorphicDivider(space: 2),
+                                  _taskRow(rows[i]),
+                                ],
+                              ),
+                            ),
+                        ],
                       ),
-                      SliverList.builder(
-                        itemCount: rows.length,
-                        itemBuilder: (_, i) => Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const NeumorphicDivider(space: 2),
-                            _taskRow(rows[i]),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
         ),
-      ),
+        if (!c.selecting)
+          PositionedDirectional(
+            end: t.desk ? 48 : 20,
+            bottom: t.desk ? 32 : 20,
+            child: NeumorphicButton.filled(
+              icon: Icon(LucideIcons.listPlus),
+              onPressed: create,
+              child: Text(w.newTask),
+            ),
+          ),
+      ],
     );
   }
 
@@ -375,16 +441,199 @@ extension _TaskDesk on _WorkspaceState {
     }
   }
 
+  /// Filters opens under its key on a wide window ([popover]), beside the
+  /// list it changes, and changes it as it goes; elsewhere a sheet, changed
+  /// on Apply. [wide]: the key spans its half of the row.
+  Widget filtersKey(bool wide, {required bool popover}) {
+    Widget key(VoidCallback onPressed) => NeumorphicButton(
+      icon: Icon(LucideIcons.listFilter),
+      onPressed: onPressed,
+      wide: wide,
+      child: Text('${w.filters} (${w.number(c.filters.count)})'),
+    );
+    if (!popover) return key(filters);
+    return NeumorphicPopover(
+      semanticLabel: w.filters,
+      width: 520,
+      trigger: (_, toggle) => key(toggle),
+      content: Builder(
+        builder: (ctx) => ConstrainedBox(
+          constraints: BoxConstraints(
+            // The panel opens under a key near the top of the window: it may
+            // take all but the head and a margin before it scrolls.
+            maxHeight: (MediaQuery.sizeOf(ctx).height - 240).clamp(
+              240.0,
+              double.infinity,
+            ),
+          ),
+          child: ListenableBuilder(
+            listenable: c,
+            builder: (_, _) => SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 16,
+                children: [
+                  filterFields(c.filters, c.filter, live: true),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: NeumorphicButton.text(
+                      onPressed: resetFilters,
+                      child: Text(w.reset),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The fields of the filters [f], two to a row where both fit; [change]
+  /// edits them, a sheet's copy or the list's own. People and labels each
+  /// take several at once. [live]: in the popover, where status and sort
+  /// stand as radios, since a select's list would close the popover it
+  /// opens from.
+  Widget filterFields(
+    TaskFilters f,
+    void Function(void Function(TaskFilters) edit) change, {
+    bool live = false,
+  }) => LayoutBuilder(
+    builder: (ctx, box) {
+      final paired =
+          MediaQuery.sizeOf(ctx).width >= 600 &&
+          box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 350;
+      const gap = 16.0;
+      final width = paired ? (box.maxWidth - gap) / 2 : box.maxWidth;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          SizedBox(
+            width: width,
+            child: live
+                ? NeumorphicFieldset(
+                    labelText: w.status,
+                    children: [
+                      NeumorphicRadioGroup<TaskStatus>(
+                        semanticLabel: w.status,
+                        options: [
+                          for (final s in TaskStatus.values)
+                            NeumorphicRadio(s, label: Text(w.statusName(s))),
+                        ],
+                        value: f.status,
+                        onChanged: (v) => change((f) => f.status = v),
+                      ),
+                    ],
+                  )
+                : NeumorphicSelect(
+                    labelText: w.status,
+                    value: f.status,
+                    options: [
+                      for (final s in TaskStatus.values)
+                        NeumorphicMenuItem(s, label: Text(w.statusName(s))),
+                    ],
+                    onChanged: (v) => change((f) => f.status = v),
+                  ),
+          ),
+          SizedBox(
+            width: width,
+            child: live
+                ? NeumorphicFieldset(
+                    labelText: w.sort,
+                    children: [
+                      NeumorphicRadioGroup<TaskSort>(
+                        semanticLabel: w.sort,
+                        options: [
+                          for (final s in TaskSort.values)
+                            NeumorphicRadio(s, label: Text(w.sortName(s))),
+                        ],
+                        value: f.sort,
+                        onChanged: (v) => change((f) => f.sort = v),
+                      ),
+                    ],
+                  )
+                : NeumorphicSelect(
+                    labelText: w.sort,
+                    value: f.sort,
+                    options: [
+                      for (final s in TaskSort.values)
+                        NeumorphicMenuItem(s, label: Text(w.sortName(s))),
+                    ],
+                    onChanged: (v) => change((f) => f.sort = v),
+                  ),
+          ),
+          SizedBox(
+            width: width,
+            child: NeumorphicCheckboxGroup<String>(
+              labelText: w.project,
+              options: [for (final p in projects) p.id],
+              labelOf: c.projectName,
+              value: f.projects,
+              onChanged: (v) => change((f) => f.projects = v),
+            ),
+          ),
+          SizedBox(
+            width: width,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: gap,
+              children: [
+                live
+                    ? NeumorphicCheckboxGroup<String>(
+                        labelText: w.assignee,
+                        options: [for (final p in team) p.id],
+                        labelOf: c.personName,
+                        value: f.assignees,
+                        onChanged: (v) => change((f) => f.assignees = v),
+                      )
+                    : NeumorphicMultiSelect<String>(
+                        labelText: w.assignee,
+                        hintText: w.anyone,
+                        options: [for (final p in team) p.id],
+                        displayStringForOption: c.personName,
+                        values: [
+                          for (final p in team)
+                            if (f.assignees.contains(p.id)) p.id,
+                        ],
+                        onChanged: (v) =>
+                            change((f) => f.assignees = v.toSet()),
+                      ),
+                live
+                    ? NeumorphicCheckboxGroup<Label>(
+                        labelText: w.labels,
+                        options: Label.values,
+                        labelOf: w.labelName,
+                        value: f.labels,
+                        onChanged: (v) => change((f) => f.labels = v),
+                      )
+                    : NeumorphicMultiSelect<Label>(
+                        labelText: w.labels,
+                        hintText: w.anyLabel,
+                        options: Label.values,
+                        displayStringForOption: w.labelName,
+                        values: [
+                          for (final l in Label.values)
+                            if (f.labels.contains(l)) l,
+                        ],
+                        onChanged: (v) => change((f) => f.labels = v.toSet()),
+                      ),
+              ],
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
   Future<void> filters() async {
-    final f = c.filters;
-    var status = f.status,
-        sort = f.sort,
-        chosen = f.projects,
-        people = f.assignees;
+    final draft = c.filters.copy();
     await showNeumorphicBottomSheet<void>(
       context,
       builder: (sheet) => StatefulBuilder(
-        builder: (ctx, change) => NeumorphicBottomSheet(
+        builder: (ctx, set) => NeumorphicBottomSheet(
           title: Text(w.filters),
           actions: [
             NeumorphicButton.text(
@@ -397,87 +646,12 @@ extension _TaskDesk on _WorkspaceState {
             NeumorphicButton.filled(
               child: Text(w.apply),
               onPressed: () {
-                c.filter((f) {
-                  f.status = status;
-                  f.sort = sort;
-                  f.projects = chosen;
-                  f.assignees = people;
-                });
+                c.filter((f) => f.take(draft));
                 Navigator.pop(sheet);
               },
             ),
           ],
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              LayoutBuilder(
-                builder: (ctx, box) {
-                  final paired =
-                      MediaQuery.sizeOf(ctx).width >= 600 &&
-                      box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >=
-                          350;
-                  const gap = 16.0;
-                  final width = paired
-                      ? (box.maxWidth - gap) / 2
-                      : box.maxWidth;
-                  return Wrap(
-                    spacing: gap,
-                    runSpacing: gap,
-                    children: [
-                      SizedBox(
-                        width: width,
-                        child: NeumorphicSelect(
-                          labelText: w.status,
-                          value: status,
-                          options: [
-                            for (final s in TaskStatus.values)
-                              NeumorphicMenuItem(
-                                s,
-                                label: Text(w.statusName(s)),
-                              ),
-                          ],
-                          onChanged: (v) => change(() => status = v),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: NeumorphicSelect(
-                          labelText: w.sort,
-                          value: sort,
-                          options: [
-                            for (final s in TaskSort.values)
-                              NeumorphicMenuItem(s, label: Text(w.sortName(s))),
-                          ],
-                          onChanged: (v) => change(() => sort = v),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: NeumorphicCheckboxGroup<String>(
-                          labelText: w.project,
-                          options: [for (final p in projects) p.id],
-                          labelOf: c.projectName,
-                          value: chosen,
-                          onChanged: (v) => change(() => chosen = v),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: NeumorphicCheckboxGroup<String>(
-                          labelText: w.assignee,
-                          options: [for (final p in team) p.id],
-                          labelOf: c.personName,
-                          value: people,
-                          onChanged: (v) => change(() => people = v),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ],
-          ),
+          child: filterFields(draft, (edit) => set(() => edit(draft))),
         ),
       ),
     );

@@ -246,16 +246,13 @@ class _WorkspaceState extends State<_Workspace> {
           onDestinationSelected: (i) => go(Place.values[i]),
           showNavigation: c.draft == null,
           header: const _StintMark(),
-          // The one main action, a new time entry: a floating key on a
-          // phone and over the rail, a key with words in the side column.
-          // On a phone it floats only where the page has no key of its own
-          // for it: Time has Add entry under its week, Settings has nothing
-          // to add, and a task's own page keeps its foot clear.
-          action:
-              bar &&
-                  (c.draft != null ||
-                      c.place == Place.time ||
-                      c.place == Place.settings)
+          // The one main action, a new time entry: a key over the rail's
+          // places, a key with words in the side column. A phone's shell
+          // would float it over the page, where it covers what lies under it
+          // at any scroll (on Today, the week's hours). There each page has
+          // its own key instead: Today its timer, Time Add entry under its
+          // week, Tasks a floating New task; Settings has nothing to add.
+          action: bar
               ? null
               : HologramTooltip(
                   message: w.addEntry,

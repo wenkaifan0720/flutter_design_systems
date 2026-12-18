@@ -34,6 +34,9 @@ enum TaskStatus { all, open, done }
 
 enum TaskSort { due, priority, title }
 
+/// How Tasks shows on a wide window.
+enum TaskLayout { list, table }
+
 enum Appearance { system, day, night }
 
 /// The seed colours the Material and Cupertino reference editions offer

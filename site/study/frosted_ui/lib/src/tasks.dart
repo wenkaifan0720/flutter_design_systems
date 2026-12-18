@@ -17,38 +17,46 @@ extension _TaskPages on _WorkspaceState {
           reverseTransitionDuration: Duration.zero,
           pageBuilder: (_, _, _) => ListenableBuilder(
             listenable: c,
-            builder: (_, _) => RawListDetail<String>(
-              selectedItem: c.draft?.task.id,
-              onSelectedItemChanged: (id) {
-                if (id == null) c.openTask(null);
-              },
-              listWidth: 478,
-              listBuilder: (_) => list(),
-              detailRouteBuilder: (builder) =>
-                  FrostedPageRoute<void>(builder: builder),
-              detailBuilder: (_, id) => LayoutBuilder(
-                builder: (_, b) => b.maxWidth < 96
-                    ? const SizedBox.shrink()
-                    : _Editor(key: ValueKey(id), host: this, id: id),
-              ),
-              emptyDetailBuilder: (_) => FrostedScaffold(
-                lights: true,
-                topBar: FrostedAppBar.none,
-                scroll: false,
-                // The empty state is a pane of glass of its own: no card round it.
-                body: _centred(
-                  SizedBox(
-                    width: double.infinity,
-                    child: Visibility(
-                      visible: c.hasRowToOpen,
-                      child: FrostedEmptyState(
-                        title: Text(w.chooseTask),
-                        body: Text(w.chooseTaskHelp),
+            builder: (_, _) => LayoutBuilder(
+              builder: (_, panes) {
+                // A table takes the whole width, and a task opens over it.
+                final wide = PaneNotices.sideBySideAt(panes.maxWidth);
+                final table = wide && c.taskLayout == TaskLayout.table;
+                return RawListDetail<String>(
+                  selectedItem: c.draft?.task.id,
+                  onSelectedItemChanged: (id) {
+                    if (id == null) c.openTask(null);
+                  },
+                  listWidth: 478,
+                  sideBySide: wide && !table,
+                  listBuilder: (_) => list(wide: wide, table: table),
+                  detailRouteBuilder: (builder) =>
+                      FrostedPageRoute<void>(builder: builder),
+                  detailBuilder: (_, id) => LayoutBuilder(
+                    builder: (_, b) => b.maxWidth < 96
+                        ? const SizedBox.shrink()
+                        : _Editor(key: ValueKey(id), host: this, id: id),
+                  ),
+                  emptyDetailBuilder: (_) => FrostedScaffold(
+                    lights: true,
+                    topBar: FrostedAppBar.none,
+                    scroll: false,
+                    // The empty state is a pane of glass of its own: no card round it.
+                    body: _centred(
+                      SizedBox(
+                        width: double.infinity,
+                        child: Visibility(
+                          visible: c.hasRowToOpen,
+                          child: FrostedEmptyState(
+                            title: Text(w.chooseTask),
+                            body: Text(w.chooseTaskHelp),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ),
         ),
@@ -60,7 +68,22 @@ extension _TaskPages on _WorkspaceState {
     c.filter((f) => f.reset());
   }
 
-  Widget list() {
+  /// Opens a new task, once the open one may be left.
+  Future<void> create() async {
+    if (await mayLeave() && mounted) c.newTask();
+  }
+
+  /// A table opens tasks over it: an open one closes first.
+  Future<void> show(TaskLayout layout) async {
+    if (layout == TaskLayout.table && c.draft != null) {
+      if (!await mayLeave() || !mounted) return;
+      c.openTask(null);
+    }
+    c.showLayout(layout);
+  }
+
+  /// [wide]: a window that takes a table; [table]: the tasks show as one.
+  Widget list({required bool wide, required bool table}) {
     final rows = c.visible, ids = c.selected;
     return page(
       w.tasks,
@@ -78,15 +101,27 @@ extension _TaskPages on _WorkspaceState {
               // onChanged): a button, where an onClear made it a link.
               onChanged: (v) => c.filter((f) => f.search = v),
             ),
-            _Actions([
-              if (!c.selecting)
-                ('${w.filters} (${w.number(c.filters.count)})', filters),
-              (
-                c.selecting ? w.stopSelecting : w.select,
-                () => c.toggleSelection(),
+            if (table)
+              // A table's page is wide; the keys keep a list's width.
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 446),
+                  child: filtersRow(wide),
+                ),
+              )
+            else
+              filtersRow(wide),
+            if (wide)
+              FrostedSegmentedButton<TaskLayout>(
+                label: w.view,
+                segments: [
+                  for (final l in TaskLayout.values)
+                    FrostedButtonSegment(l, Text(w.layoutName(l))),
+                ],
+                value: c.taskLayout,
+                onChanged: show,
               ),
-              if (c.selecting) (w.selectAll, c.selectResults),
-            ]),
             if (c.selecting)
               _selectionBar(ids)
             else
@@ -116,6 +151,8 @@ extension _TaskPages on _WorkspaceState {
                     ? resetFilters
                     : null,
               )
+            else if (table)
+              taskTable()
             else
               FrostedCard(
                 padding: EdgeInsets.zero,
@@ -168,8 +205,100 @@ extension _TaskPages on _WorkspaceState {
         _IconAct(icon: LucideIcons.refreshCw, label: w.refresh, act: c.refresh),
         command,
       ],
+      // A top bar holds two keys; New task stands at the list's foot.
+      footer: c.selecting
+          ? null
+          : Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FrostedButton.glass(
+                icon: Icon(LucideIcons.plus),
+                onPressed: create,
+                child: Text(w.newTask),
+              ),
+            ),
     );
   }
+
+  /// The list's keys: Filters, and Select (or, while selecting, Done and
+  /// Select all). On a wide window Filters opens under the row, beside the
+  /// list it changes, and changes it as it goes; elsewhere a sheet, changed
+  /// on Apply.
+  Widget filtersRow(bool wide) {
+    Widget row(VoidCallback openFilters) => _Actions([
+      if (!c.selecting)
+        ('${w.filters} (${w.number(c.filters.count)})', openFilters),
+      (c.selecting ? w.stopSelecting : w.select, () => c.toggleSelection()),
+      if (c.selecting) (w.selectAll, c.selectResults),
+    ]);
+    if (!wide || c.selecting) return row(filters);
+    return FrostedPopover(
+      semanticLabel: w.filters,
+      width: 520,
+      builder: (_, controller, _) =>
+          row(() => controller.isOpen ? controller.close() : controller.open()),
+      content: Builder(
+        builder: (ctx) => ConstrainedBox(
+          constraints: BoxConstraints(
+            // The panel opens under a key near the top of the window: it may
+            // take all but the head and a margin before it scrolls.
+            maxHeight: (MediaQuery.sizeOf(ctx).height - 240).clamp(
+              240.0,
+              double.infinity,
+            ),
+          ),
+          child: ListenableBuilder(
+            listenable: c,
+            builder: (_, _) => SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 14,
+                children: [
+                  filterFields(c.filters, c.filter, live: true),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: FrostedButton.glass(
+                      onPressed: resetFilters,
+                      child: Text(w.reset),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The tasks as a table: a press on a heading sorts, a row opens its task
+  /// (or, while selecting, picks it), and done tasks come a page at a time
+  /// under it.
+  Widget taskTable() => ListenableBuilder(
+    listenable: c.table,
+    builder: (_, _) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        FrostedDataTable<Task>(
+          controller: c.table,
+          semanticLabel: w.tasks,
+          selectable: c.selecting,
+          onActivate: open,
+          cellBuilder: (_, task, column) => Text(c.table.text(task, column)),
+        ),
+        if (c.table.pageCount > 1)
+          Center(
+            child: FrostedPagination(
+              semanticLabel: w.pages,
+              pageCount: c.table.pageCount,
+              selectedIndex: c.table.page,
+              onChanged: c.table.goToPage,
+            ),
+          ),
+      ],
+    ),
+  );
 
   /// How many rows are picked, beside the commands on them, which are off
   /// while none is.
@@ -274,84 +403,153 @@ extension _TaskPages on _WorkspaceState {
     ),
   );
 
+  /// The fields of the filters [f], two to a row where they fit; [change]
+  /// edits them, a sheet's copy or the list's own ([live]). People and
+  /// labels each take several at once.
+  Widget filterFields(
+    TaskFilters f,
+    void Function(void Function(TaskFilters) edit) change, {
+    bool live = false,
+  }) => LayoutBuilder(
+    builder: (ctx, box) {
+      final paired =
+          MediaQuery.sizeOf(ctx).width >= 600 &&
+          box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >= 350;
+      const gap = 16.0;
+      final width = paired ? (box.maxWidth - gap) / 2 : box.maxWidth;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          // A select's menu would close the popover round it, so a popover
+          // offers the same choices as radios.
+          if (live) ...[
+            SizedBox(
+              width: width,
+              child: FrostedRadioGroup<TaskStatus>(
+                labelText: w.status,
+                value: f.status,
+                options: [
+                  for (final s in TaskStatus.values)
+                    FrostedRadio(s, Text(w.statusName(s))),
+                ],
+                onChanged: (v) => change((f) => f.status = v),
+              ),
+            ),
+            SizedBox(
+              width: width,
+              child: FrostedRadioGroup<TaskSort>(
+                labelText: w.sort,
+                value: f.sort,
+                options: [
+                  for (final s in TaskSort.values)
+                    FrostedRadio(s, Text(w.sortName(s))),
+                ],
+                onChanged: (v) => change((f) => f.sort = v),
+              ),
+            ),
+          ] else ...[
+            SizedBox(
+              width: width,
+              child: FrostedSelect(
+                labelText: w.status,
+                value: f.status,
+                options: [
+                  for (final s in TaskStatus.values)
+                    FrostedSelectOption(s, Text(w.statusName(s))),
+                ],
+                onChanged: (v) => change((f) => f.status = v),
+              ),
+            ),
+            SizedBox(
+              width: width,
+              child: FrostedSelect(
+                labelText: w.sort,
+                value: f.sort,
+                options: [
+                  for (final s in TaskSort.values)
+                    FrostedSelectOption(s, Text(w.sortName(s))),
+                ],
+                onChanged: (v) => change((f) => f.sort = v),
+              ),
+            ),
+          ],
+          SizedBox(
+            width: width,
+            child: FrostedCheckboxGroup<String>(
+              labelText: w.project,
+              options: [for (final p in projects) p.id],
+              labelOf: c.projectName,
+              value: f.projects,
+              onChanged: (v) => change((f) => f.projects = v),
+            ),
+          ),
+          SizedBox(
+            width: width,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: gap,
+              children: [
+                live
+                    ? FrostedCheckboxGroup<String>(
+                        labelText: w.assignee,
+                        options: [for (final p in team) p.id],
+                        labelOf: c.personName,
+                        value: f.assignees,
+                        onChanged: (v) => change((f) => f.assignees = v),
+                      )
+                    : FrostedMultiSelect<String>(
+                        labelText: w.assignee,
+                        hintText: w.anyone,
+                        options: [for (final p in team) p.id],
+                        displayStringForOption: c.personName,
+                        values: [
+                          for (final p in team)
+                            if (f.assignees.contains(p.id)) p.id,
+                        ],
+                        onChanged: (v) =>
+                            change((f) => f.assignees = v.toSet()),
+                      ),
+                live
+                    ? FrostedCheckboxGroup<Label>(
+                        labelText: w.labels,
+                        options: Label.values,
+                        labelOf: w.labelName,
+                        value: f.labels,
+                        onChanged: (v) => change((f) => f.labels = v),
+                      )
+                    : FrostedMultiSelect<Label>(
+                        labelText: w.labels,
+                        hintText: w.anyLabel,
+                        options: Label.values,
+                        displayStringForOption: w.labelName,
+                        values: [
+                          for (final l in Label.values)
+                            if (f.labels.contains(l)) l,
+                        ],
+                        onChanged: (v) => change((f) => f.labels = v.toSet()),
+                      ),
+              ],
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
   Future<void> filters() async {
-    final f = c.filters;
-    var status = f.status,
-        chosen = f.projects,
-        people = f.assignees,
-        sort = f.sort;
+    final draft = c.filters.copy();
     await FrostedSheet.show<void>(
       context,
       title: w.filters,
       builder: (sheet) => [
         StatefulBuilder(
-          builder: (_, change) => Column(
+          builder: (_, set) => Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 14,
             children: [
-              LayoutBuilder(
-                builder: (ctx, box) {
-                  final paired =
-                      MediaQuery.sizeOf(ctx).width >= 600 &&
-                      box.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) >=
-                          350;
-                  const gap = 16.0;
-                  final width = paired
-                      ? (box.maxWidth - gap) / 2
-                      : box.maxWidth;
-                  return Wrap(
-                    spacing: gap,
-                    runSpacing: gap,
-                    children: [
-                      SizedBox(
-                        width: width,
-                        child: FrostedSelect(
-                          labelText: w.status,
-                          value: status,
-                          options: [
-                            for (final s in TaskStatus.values)
-                              FrostedSelectOption(s, Text(w.statusName(s))),
-                          ],
-                          onChanged: (v) => change(() => status = v),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: FrostedSelect(
-                          labelText: w.sort,
-                          value: sort,
-                          options: [
-                            for (final s in TaskSort.values)
-                              FrostedSelectOption(s, Text(w.sortName(s))),
-                          ],
-                          onChanged: (v) => change(() => sort = v),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: FrostedCheckboxGroup<String>(
-                          labelText: w.project,
-                          options: [for (final p in projects) p.id],
-                          labelOf: c.projectName,
-                          value: chosen,
-                          onChanged: (v) => change(() => chosen = v),
-                        ),
-                      ),
-                      SizedBox(
-                        width: width,
-                        child: FrostedCheckboxGroup<String>(
-                          labelText: w.assignee,
-                          options: [for (final p in team) p.id],
-                          labelOf: c.personName,
-                          value: people,
-                          onChanged: (v) => change(() => people = v),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
+              filterFields(draft, (edit) => set(() => edit(draft))),
               _Actions([
                 (
                   w.reset,
@@ -363,12 +561,7 @@ extension _TaskPages on _WorkspaceState {
                 (
                   w.apply,
                   () {
-                    c.filter((f) {
-                      f.status = status;
-                      f.projects = chosen;
-                      f.assignees = people;
-                      f.sort = sort;
-                    });
+                    c.filter((f) => f.take(draft));
                     Navigator.pop(sheet);
                   },
                 ),
