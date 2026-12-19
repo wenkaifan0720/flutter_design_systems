@@ -5,6 +5,10 @@
 - `FrostedTabBar.badges`: a badge after a tab's name, beside it, by the tab's index (a `FrostedBadge` counting what is
   new there). The tab keeps the width it takes chosen, and a screen reader hears the badge's label after the tab's name.
   An app had to pin a count over the bar's outer corner, far from the tab it counts.
+- `FrostedCarouselView.stepsBesideDots`: previous and next stand either side of the dots under the slides, clear of
+  them, for slides that are what is looked at (a picture in a viewer), which a key over their sides would cover. They
+  stay at the ends, faded where no slide lies beyond, so the dots never move. By default the keys stand over the slides'
+  sides as before.
 
 ## 5.3.2
 

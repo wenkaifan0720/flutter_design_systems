@@ -383,6 +383,7 @@ class FrostedCarouselView extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.stepsBesideDots = false,
     this.style,
     super.key,
   }) : itemCount = null,
@@ -401,6 +402,7 @@ class FrostedCarouselView extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.stepsBesideDots = false,
     this.style,
     super.key,
   }) : children = null;
@@ -454,6 +456,17 @@ class FrostedCarouselView extends StatelessWidget {
 
   /// {@macro frosted.autofocus}
   final bool autofocus;
+
+  /// Whether previous and next stand either side of the dots under the
+  /// slides rather than over the slides' sides: for slides that are what
+  /// is looked at (a picture in a viewer), which a key over them would
+  /// cover. There they stay at the ends, a key with no slide beyond it
+  /// faded, so the dots never move.
+  ///
+  /// ```dart
+  /// FrostedCarouselView(stepsBesideDots: true, height: 360, children: [for (final p in photos) Image.asset(p)])
+  /// ```
+  final bool stepsBesideDots;
 
   /// This part's style, over the theme's `components.carousel`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
@@ -547,24 +560,26 @@ class FrostedCarouselView extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 slides,
-                if (controls.previous case final back?)
-                  PositionedDirectional(
-                    start: 8,
-                    child: step(
-                      const FrostedGlyph(RawGlyph.chevronStart),
-                      words.previous,
-                      back,
+                if (!stepsBesideDots)
+                  if (controls.previous case final back?)
+                    PositionedDirectional(
+                      start: 8,
+                      child: step(
+                        const FrostedGlyph(RawGlyph.chevronStart),
+                        words.previous,
+                        back,
+                      ),
                     ),
-                  ),
-                if (controls.next case final on?)
-                  PositionedDirectional(
-                    end: 8,
-                    child: step(
-                      const FrostedGlyph(RawGlyph.chevronEnd),
-                      words.next,
-                      on,
+                if (!stepsBesideDots)
+                  if (controls.next case final on?)
+                    PositionedDirectional(
+                      end: 8,
+                      child: step(
+                        const FrostedGlyph(RawGlyph.chevronEnd),
+                        words.next,
+                        on,
+                      ),
                     ),
-                  ),
               ],
             ),
             // No slides, no dots.
@@ -573,6 +588,12 @@ class FrostedCarouselView extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: FrostedSpacing.s8,
                 children: [
+                  if (stepsBesideDots)
+                    step(
+                      const FrostedGlyph(RawGlyph.chevronStart),
+                      words.previous,
+                      controls.previous,
+                    ),
                   FrostedPageDots(
                     pageCount: controls.count,
                     selectedIndex: controls.page,
@@ -594,6 +615,12 @@ class FrostedCarouselView extends StatelessWidget {
                       ),
                       controls.playing ? words.pause : words.play,
                       toggle,
+                    ),
+                  if (stepsBesideDots)
+                    step(
+                      const FrostedGlyph(RawGlyph.chevronEnd),
+                      words.next,
+                      controls.next,
                     ),
                 ],
               ),
@@ -647,7 +674,14 @@ class FrostedCarouselView extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        FlagProperty(
+          'stepsBesideDots',
+          value: stepsBesideDots,
+          ifTrue: 'steps beside dots',
+        ),
+      );
   }
 }
 
