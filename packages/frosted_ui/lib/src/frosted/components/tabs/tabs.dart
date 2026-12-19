@@ -16,6 +16,7 @@ import '../../parts/panel.dart' show frostedRingFor;
 import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../../parts/words.dart';
+import '../hold/hold.dart' show FrostedBadge;
 
 // How far past a scrolling strip's line its viewport stands.
 const double _stripReach = FrostedChromeMetrics.stripReach;
@@ -46,6 +47,7 @@ class FrostedTabBar extends StatefulWidget {
     this.onChanged,
     this.semanticLabel,
     this.expand = false,
+    this.badges = const {},
     this.style,
     super.key,
   }) : assert(
@@ -69,6 +71,17 @@ class FrostedTabBar extends StatefulWidget {
   /// evenly, but a longer name takes the room it needs from the others; names
   /// too long for the row together scroll along it.
   final bool expand;
+
+  /// A badge after a tab's name, beside it, by the tab's index: a
+  /// [FrostedBadge] counting what is new there, say. The tab keeps the
+  /// width it takes chosen with it, so choosing one moves nothing. A screen
+  /// reader hears a [FrostedBadge]'s label (else its count) after the tab's
+  /// name; any other badge is not heard.
+  ///
+  /// ```dart
+  /// FrostedTabBar(tabs: const [Text('Details'), Text('Comments')], badges: {1: FrostedBadge(2, label: '2 unread')}, selectedIndex: tab, onChanged: setTab)
+  /// ```
+  final Map<int, Widget> badges;
 
   /// This bar's own style, over `FrostedThemeData.components.tabBar`: each
   /// tab's fill (selected for the chosen one), words, edge or side, overlay,
@@ -108,6 +121,13 @@ class FrostedTabBar extends StatefulWidget {
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(FlagProperty('expand', value: expand, ifTrue: 'expand'))
+      ..add(
+        DiagnosticsProperty<Map<int, Widget>>(
+          'badges',
+          badges,
+          defaultValue: const <int, Widget>{},
+        ),
+      )
       ..add(
         DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
       );
@@ -223,11 +243,9 @@ class _FrostedTabBarState extends State<FrostedTabBar>
     final corner = FrostedStyleLayers.radiusOf(cut, height, height / 2);
     final inert = widget.onChanged == null;
 
-    // How wide [name]'s tab stands chosen: its words to the whole pixel, the
-    // room round them and its edge.
-    double chosenWidth(String name) {
+    // How wide [name]'s words stand chosen, to the whole pixel.
+    double chosenWords(String name) {
       final s = layers.at(const {WidgetState.selected});
-      final (edge, edges) = s.edgeOf(t.glass.edge, FrostedStrokes.regular);
       var words = DefaultTextStyle.of(context).style
           .merge(s.resolveTextStyle(t.textTheme.labelLarge.line(_line)));
       if (MediaQuery.boldTextOf(context)) {
@@ -242,12 +260,53 @@ class _FrostedTabBarState extends State<FrostedTabBar>
       )..layout();
       final width = painter.width.ceilToDouble();
       painter.dispose();
-      return width +
-          (s.padding?.horizontal ?? 2 * FrostedChromeMetrics.tabInset) +
-          (edge == null ? 0 : edges.horizontal);
+      return width;
     }
 
-    Widget draw(String name, Set<WidgetState> states) {
+    // The chosen tab's edge, which a badged tab keeps room for unchosen.
+    EdgeInsets chosenEdges() {
+      final (edge, edges) = layers
+          .at(const {WidgetState.selected})
+          .edgeOf(t.glass.edge, FrostedStrokes.regular);
+      return edge == null ? EdgeInsets.zero : edges;
+    }
+
+    // How wide [name]'s tab stands chosen: its words, the room round them
+    // and its edge.
+    double chosenWidth(String name) {
+      final s = layers.at(const {WidgetState.selected});
+      return chosenWords(name) +
+          (s.padding?.horizontal ?? 2 * FrostedChromeMetrics.tabInset) +
+          chosenEdges().horizontal;
+    }
+
+    // [words] with [badge] after them: the words at least as wide as they
+    // stand chosen, and unchosen the chosen edge's room kept, so the tab is
+    // as wide either way.
+    Widget badged(String name, bool on, Widget? badge, Widget words) {
+      if (badge == null) return words;
+      final row = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: chosenWords(name)),
+              child: words,
+            ),
+          ),
+          const SizedBox(width: FrostedSpacing.s6),
+          badge,
+        ],
+      );
+      if (on) return row;
+      final edges = chosenEdges();
+      return Padding(
+        padding: EdgeInsets.only(left: edges.left, right: edges.right),
+        child: row,
+      );
+    }
+
+    Widget draw(String name, Set<WidgetState> states, Widget? badge) {
       final on = states.contains(WidgetState.selected);
       final s = layers.at(states);
       final (edge, edges) = s.edgeOf(
@@ -274,24 +333,29 @@ class _FrostedTabBarState extends State<FrostedTabBar>
                   horizontal: FrostedChromeMetrics.tabInset,
                 ),
             child: Center(
-              child: FrostedEase<TextStyle>(
-                value: s.resolveTextStyle(
-                  on
-                      ? t.textTheme.labelLarge
-                            .line(_line)
-                            .c(FrostedChosenPlate.foregroundOf(t))
-                      : t.textTheme.link.line(_line),
-                ),
-                lerp: FrostedEase.textStyle,
-                // In the ink of where the word stands: the page's off the
-                // plate (FrostedPageForeground), the plate's own on it.
-                builder: (context, words) => frostedCapCentred(
-                  Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: FrostedPageForegroundScope.reink(context, words),
+              child: badged(
+                name,
+                on,
+                badge,
+                FrostedEase<TextStyle>(
+                  value: s.resolveTextStyle(
+                    on
+                        ? t.textTheme.labelLarge
+                              .line(_line)
+                              .c(FrostedChosenPlate.foregroundOf(t))
+                        : t.textTheme.link.line(_line),
+                  ),
+                  lerp: FrostedEase.textStyle,
+                  // In the ink of where the word stands: the page's off the
+                  // plate (FrostedPageForeground), the plate's own on it.
+                  builder: (context, words) => frostedCapCentred(
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: FrostedPageForegroundScope.reink(context, words),
+                    ),
                   ),
                 ),
               ),
@@ -301,12 +365,27 @@ class _FrostedTabBarState extends State<FrostedTabBar>
       );
     }
 
+    final names = [for (final tab in widget.tabs) frostedPlainText(tab) ?? ''];
+    final digits = RawWidgetsLocalizations.of(context);
+    // A tab's name, and after it what its badge says (its label, else its
+    // count), as the badge reads elsewhere.
+    String spoken(int i, String name) {
+      final said = switch (widget.badges[i]) {
+        FrostedBadge(:final label?) => label,
+        FrostedBadge(:final count?) when count > 0 => digits.formatDecimal(
+          count,
+        ),
+        _ => null,
+      };
+      return said == null ? name : '$name, $said';
+    }
+
     final bar = RawTabBar(
       controller: _controller,
       semanticLabel: label,
       tabs: [
-        for (final name in widget.tabs)
-          RawTab(label: frostedPlainText(name) ?? '', enabled: !inert),
+        for (final (i, name) in names.indexed)
+          RawTab(label: spoken(i, name), enabled: !inert),
       ],
       // The face is 40 tall; the tab stands in a row a target tall (the
       // floor, 40, or an app's higher one), so its tap reaches the box a
@@ -315,9 +394,12 @@ class _FrostedTabBarState extends State<FrostedTabBar>
       // cuts its name nor moves the others.
       tabBuilder: (context, tab, details) => ConstrainedBox(
         key: _keys[details.index],
-        constraints: BoxConstraints.tightFor(
-          height: math.max(height, FrostedBreakpoints.hitTargetOf(context)),
-        ).copyWith(minWidth: widget.expand ? chosenWidth(tab.label) : 0),
+        constraints:
+            BoxConstraints.tightFor(
+              height: math.max(height, FrostedBreakpoints.hitTargetOf(context)),
+            ).copyWith(
+              minWidth: widget.expand ? chosenWidth(names[details.index]) : 0,
+            ),
         child: Center(
           widthFactor: 1,
           child: frostedRingFor(
@@ -327,8 +409,9 @@ class _FrostedTabBarState extends State<FrostedTabBar>
               opacity: details.states.contains(WidgetState.pressed) ? 0.7 : 1,
               // An inert row shows its choice as it stands, undimmed.
               child: draw(
-                tab.label,
+                names[details.index],
                 {...details.states}..remove(WidgetState.disabled),
+                widget.badges[details.index],
               ),
             ),
             radius: corner,
