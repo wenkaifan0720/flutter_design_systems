@@ -2,6 +2,8 @@
 
 - `NeumorphicPageDots`: an idle dot's well is shaded far enough toward the quiet ink to read at 3:1 on the ground by day
   and by night (it stood at 1.7:1 and 1.5:1).
+- `NeumorphicCarouselView.stepsBesideDots`: stands the step back and on either side of the dots, at any width, for a
+  strip a pointer turns where it is narrow, such as a viewer in a dialog on a desktop.
 
 ## 5.3.1
 

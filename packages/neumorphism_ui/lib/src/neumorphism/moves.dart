@@ -1303,7 +1303,8 @@ class _StepKey extends StatelessWidget {
 }
 
 /// A paged strip of cards or pictures, one in view at a time with its whole cast, with page dots under it and, at
-/// wide widths, a step back and on beside it. Reduced motion jumps instead of sliding.
+/// wide widths, a step back and on beside it ([stepsBesideDots] stands them either side of the dots instead, at any
+/// width). Reduced motion jumps instead of sliding.
 ///
 /// ```dart
 /// NeumorphicCarouselView(semanticLabel: 'Rooms', height: 220, children: [for (final room in rooms) NeumorphicPictureCard(title: Text(room))])
@@ -1321,6 +1322,7 @@ class NeumorphicCarouselView extends StatefulWidget {
     this.onChanged,
     this.focusNode,
     this.autofocus = false,
+    this.stepsBesideDots = false,
   }) : assert(initialPage >= 0),
        assert(height > 0);
 
@@ -1333,6 +1335,13 @@ class NeumorphicCarouselView extends StatefulWidget {
 
   /// Whether the strip takes focus when it first shows.
   final bool autofocus;
+
+  /// Stands the step back and on either side of the dots, at any width, with
+  /// the strip across the whole width: for a strip a pointer turns where it
+  /// is narrow, as in a dialog on a desktop, which has no swipe. When false
+  /// the steps stand beside the strip from 600 wide, and a narrower strip has
+  /// none.
+  final bool stepsBesideDots;
 
   /// The accessible name of the strip and its dots.
   final String semanticLabel;
@@ -1398,7 +1407,14 @@ class NeumorphicCarouselView extends StatefulWidget {
       )
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(DoubleProperty('height', height, defaultValue: 220))
-      ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged));
+      ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged))
+      ..add(
+        FlagProperty(
+          'stepsBesideDots',
+          value: stepsBesideDots,
+          ifTrue: 'steps beside the dots',
+        ),
+      );
   }
 }
 
@@ -1482,7 +1498,19 @@ class _NeumorphicCarouselState extends State<NeumorphicCarouselView> {
               );
         return LayoutBuilder(
           builder: (context, box) {
-            final wide = box.hasBoundedWidth && box.maxWidth >= 600;
+            final wide =
+                !widget.stepsBesideDots &&
+                box.hasBoundedWidth &&
+                box.maxWidth >= 600;
+            Widget step({required bool back}) => _StepKey(
+              neumorphicGlyph(
+                context,
+                back ? RawGlyph.chevronStart : RawGlyph.chevronEnd,
+                size: look.iconSize,
+              ),
+              label: back ? words.previous : words.next,
+              onPressed: back ? controls.previous : controls.next,
+            );
             return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1490,29 +1518,11 @@ class _NeumorphicCarouselState extends State<NeumorphicCarouselView> {
                 if (wide)
                   Row(
                     children: [
-                      _StepKey(
-                        neumorphicGlyph(
-                          context,
-                          RawGlyph.chevronStart,
-                          size: look.iconSize,
-                        ),
-                        label: words.previous,
-                        onPressed: controls.previous,
-                      ),
+                      step(back: true),
                       const SizedBox(width: 8),
                       Expanded(child: strip),
                       const SizedBox(width: 8),
-                      neumorphicAtEnd(
-                        _StepKey(
-                          neumorphicGlyph(
-                            context,
-                            RawGlyph.chevronEnd,
-                            size: look.iconSize,
-                          ),
-                          label: words.next,
-                          onPressed: controls.next,
-                        ),
-                      ),
+                      neumorphicAtEnd(step(back: false)),
                     ],
                   )
                 else
@@ -1528,17 +1538,27 @@ class _NeumorphicCarouselState extends State<NeumorphicCarouselView> {
                   ),
                 if (count > 1) ...[
                   const SizedBox(height: 4),
-                  _DotsFollow(
-                    position: controls.position,
-                    // Close together, as one adjustable control: the slides themselves are the large target.
-                    child: NeumorphicPageDots(
-                      count: count,
-                      selectedIndex: controls.page,
-                      semanticLabel: widget.semanticLabel,
-                      onChanged: controls.goToPage,
-                      individualTargets: false,
-                    ),
-                  ),
+                  () {
+                    final dots = _DotsFollow(
+                      position: controls.position,
+                      // Close together, as one adjustable control: the slides themselves are the large target.
+                      child: NeumorphicPageDots(
+                        count: count,
+                        selectedIndex: controls.page,
+                        semanticLabel: widget.semanticLabel,
+                        onChanged: controls.goToPage,
+                        individualTargets: false,
+                      ),
+                    );
+                    if (!widget.stepsBesideDots) return dots;
+                    return Row(
+                      children: [
+                        step(back: true),
+                        Expanded(child: Center(child: dots)),
+                        neumorphicAtEnd(step(back: false)),
+                      ],
+                    );
+                  }(),
                 ],
               ],
             );
