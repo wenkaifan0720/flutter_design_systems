@@ -18,7 +18,9 @@ import '../link/link.dart';
 /// platform's picker) and, once one is chosen, its name with a link to
 /// remove it. The file's name is words, so it reads at any size and in
 /// either direction. In error the control stands in the error's doubled
-/// edge, as a field's box does; the button keeps its own look.
+/// edge, as a field's box does; the button keeps its own look. The package
+/// takes no drops itself: an app that does sets [dragging] while a file is
+/// over the row, and an outline in the link colour stands round it.
 ///
 /// ```dart
 /// CivicFileUpload(
@@ -49,6 +51,7 @@ class CivicFileUpload extends StatelessWidget {
     this.helper,
     this.error,
     this.isError = false,
+    this.dragging = false,
     this.focusNode,
     this.style,
   });
@@ -95,6 +98,11 @@ class CivicFileUpload extends StatelessWidget {
   /// Whether it takes the error edge with no words of its own: an upload
   /// under a fieldset's question, which says what is wrong.
   final bool isError;
+
+  /// Whether a dragged file is over the row: a doubled edge in the link
+  /// colour stands round it, a step out, taking no room, until the file
+  /// leaves or is let go. An upload that is off stays as it is.
+  final bool dragging;
 
   /// The choose button's focus; an error summary's link focuses it.
   final FocusNode? focusNode;
@@ -170,6 +178,13 @@ class CivicFileUpload extends StatelessWidget {
             ),
           );
           final choose = onChoose;
+          // A dragged file's outline, a step out from the row.
+          final target = CustomPaint(
+            foregroundPainter: dragging && choose != null
+                ? _DragOutline(t.action)
+                : null,
+            child: control,
+          );
           return CivicFieldFrame(
             parts: civicFieldSlots(
               context,
@@ -182,7 +197,7 @@ class CivicFileUpload extends StatelessWidget {
             // input takes one on its words too: the row is the one button a
             // screen reader hears. The remove link keeps its own press.
             control: choose == null
-                ? control
+                ? target
                 : MouseRegion(
                     cursor: SystemMouseCursors.click,
                     // A finger's hover (the web sends one as it lifts) is no
@@ -198,7 +213,7 @@ class CivicFileUpload extends StatelessWidget {
                       onTapCancel: () =>
                           held.update(WidgetState.pressed, false),
                       onTap: choose,
-                      child: control,
+                      child: target,
                     ),
                   ),
           );
@@ -309,4 +324,28 @@ class _RowStatesState extends State<_RowStates> {
 
   @override
   Widget build(BuildContext context) => widget.builder(context, _held);
+}
+
+/// The outline a dragged file draws round a [CivicFileUpload]'s row: a
+/// doubled edge a step out from it, painted over what lies there, so the row
+/// keeps its place.
+class _DragOutline extends CustomPainter {
+  const _DragOutline(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const width = CivicMetrics.edge * 2;
+    canvas.drawRect(
+      (Offset.zero & size).inflate(CivicSpacing.s8 - width / 2),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_DragOutline oldDelegate) => oldDelegate.color != color;
 }
