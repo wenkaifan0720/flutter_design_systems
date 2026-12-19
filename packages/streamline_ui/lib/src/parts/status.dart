@@ -127,6 +127,7 @@ class StreamlineBadge extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 7),
                   child: Center(
                     widthFactor: 1,
+                    heightFactor: 1,
                     child: Text(
                       words,
                       maxLines: 1,

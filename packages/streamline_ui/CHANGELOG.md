@@ -12,6 +12,8 @@
   and by night (was 1.1:1).
 - `StreamlineDialog.maxWidth` (440 by default): a dialog that shows a picture or a wide form takes more; the window
   still bounds it.
+- `StreamlineBadge`: a count keeps its own 22 high disc in a row taller than it, rather than stretching to the row's
+  height.
 
 ## 5.0.0
 
