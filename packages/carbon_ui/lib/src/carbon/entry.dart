@@ -1741,7 +1741,10 @@ class _CarbonTagInputState<T extends Object> extends State<CarbonTagInput<T>> {
 /// the link colour, inside a 96 high dashed box that is itself the key
 /// opening the app's own file chooser ([onPressed]: the picking is the
 /// app's, through `file_selector` or the like); a pointer over it or the
-/// keys' focus draws Carbon's focus border and underlines the text.
+/// keys' focus draws Carbon's focus border and underlines the text. The
+/// package takes no drops itself: an app that does sets [dragging] while a
+/// file is over the box, and it draws the focus border, as Carbon's drop
+/// container does on a drag.
 /// [message] stands over it as Carbon's description, and the chosen [files]
 /// under it by name, each on a layer row with a key that takes it away.
 ///
@@ -1765,6 +1768,7 @@ class CarbonFileUpload extends StatelessWidget {
     this.helper,
     this.errorText,
     this.error,
+    this.dragging = false,
     this.style,
   });
 
@@ -1804,6 +1808,11 @@ class CarbonFileUpload extends StatelessWidget {
   /// What is wrong, under it, in place of [errorText]; given, the field is
   /// wrong.
   final Widget? error;
+
+  /// Whether a dragged file is over the box: it draws Carbon's 2 px focus
+  /// border inside its edge until the file leaves or is let go. An off box
+  /// stays as it is.
+  final bool dragging;
 
   /// Overrides, over [CarbonThemeData.fileUploadStyle], for the box: its
   /// fill ([RawStyle.backgroundColor]), its dashed line ([RawStyle.side], else
@@ -1892,7 +1901,7 @@ class CarbonFileUpload extends StatelessWidget {
                   child: SizedBox(
                     width: double.infinity,
                     child: CarbonFocusBorder(
-                      shown: lit,
+                      shown: lit || (enabled && dragging),
                       child: CustomPaint(
                         painter: _DashedBox(
                           color: side?.style == BorderStyle.none

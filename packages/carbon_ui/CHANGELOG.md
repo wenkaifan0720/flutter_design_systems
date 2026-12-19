@@ -5,6 +5,8 @@
 - `CarbonBadge` is Red 60 in every theme, the danger button's fill: Carbon's badge indicator takes `support-error`, Red
   50 in Gray 90 and Gray 100, where the white figure read 3.4:1. A count is text and now reads 5.0:1. The README notes
   the departure.
+- `CarbonFileUpload.dragging`: an app that takes drops sets it while a file is over the box, and it draws Carbon's 2 px
+  focus border inside its edge, as Carbon's drop container does on a drag.
 
 ## 5.2.2
 
