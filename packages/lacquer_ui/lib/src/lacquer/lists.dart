@@ -334,8 +334,11 @@ class LacquerListGroup extends StatelessWidget {
 }
 
 /// A row: an optional [leading] part, its [title] (and [subtitle] under
-/// it), a [value] or a [trailing] part at its end. With [onTap] the row is
-/// a button: a hover lifts the lacquer, a press polishes it toward brass,
+/// it), a [value] or a [trailing] part at its end. A row that only shows a
+/// [value] draws its title as a quiet key; one pressed to change it is a
+/// setting, drawn as the switch and check rows are (its title in the body,
+/// at least 56 tall), so they stand in one list as one form. With [onTap]
+/// the row is a button: a hover lifts the lacquer, a press polishes it toward brass,
 /// keyboard focus raises inlaid lines at its ends. The [selected] row
 /// stands a step apart (up in dark mode, down in light mode, [LacquerColors.chosen]),
 /// and a [LacquerMonogram] at its start turns eggshell.
@@ -371,7 +374,9 @@ class LacquerListTile extends StatelessWidget {
   /// A part at its end (a menu button, a chevron).
   final Widget? trailing;
 
-  /// A value at its end, in its own text ("Fiction").
+  /// A value at its end, in its own text ("Fiction"). Without [onTap] the
+  /// title beside it turns a quiet key (a fact); with it, the row is a
+  /// setting pressed to change, its title and height a switch row's.
   final Widget? value;
 
   /// A part under the text (a tag).
@@ -402,6 +407,10 @@ class LacquerListTile extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final names = [title, ?subtitle, ?value].map(lacquerTextOf).toList();
     final spoken = !names.contains(null);
+    // A value only shown is a fact: its title a quiet key. Pressed to
+    // change, it is a setting, drawn as a switch or check row is.
+    final keyed = value != null && onTap == null;
+    final setting = value != null && onTap != null;
     Widget face(Set<WidgetState> states, LacquerStateValues? v) {
       final c = theme.colors;
       final layered = RawStyleOf([style, theme.listTileStyle], states);
@@ -434,15 +443,17 @@ class LacquerListTile extends StatelessWidget {
                     child: lacquerText(
                       title,
                       style:
-                          (value != null
+                          (keyed
                                   ? theme.textTheme.secondary
+                                  : setting
+                                  ? theme.textTheme.body
                                   : theme.textTheme.body.copyWith(
                                       fontWeight: FontWeight.w500,
                                     ))
                               .copyWith(
                                 color: off
                                     ? c.textDisabled
-                                    : value != null
+                                    : keyed
                                     ? c.textMuted
                                     : c.text,
                               )
@@ -496,7 +507,7 @@ class LacquerListTile extends StatelessWidget {
           ],
         ),
       );
-      final box = lacquerConstraints(layered, minHeight: 52);
+      final box = lacquerConstraints(layered, minHeight: setting ? 56 : 52);
       // The row's plate: square and edge to edge, or the style's outline.
       // In a group that draws the rows' outline, only the row's own.
       final drawn =
