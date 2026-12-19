@@ -11,6 +11,7 @@ import '../../format.dart';
 import '../../parts/cap_center.dart';
 import '../../parts/corners.dart';
 import '../../parts/face.dart';
+import '../../parts/pointer_wash.dart';
 import '../../localizations.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
@@ -53,7 +54,8 @@ class LedgerFile {
 /// of its own, its name in the medium and its size in the mono, a rule
 /// filling under it in the text colour as it goes up, its error in the vermilion,
 /// and the cross that takes it off ([onRemove]). Its [labelText] in the small
-/// capitals over the slip. [onPick] null holds the slip in the tertiary text colour.
+/// capitals over the slip. [onPick] null holds the slip in the tertiary text colour. An app that takes drops sets
+/// [dragging] while a file is over the slip, and it reads as under a pointer.
 ///
 /// ```dart
 /// LedgerFileUpload(labelText: 'Receipts', note: Text('Up to 10 MB each'), files: const [LedgerFile('Blue Fern.jpg', bytes: 182000)], onPick: () {}, onRemove: (f) {})
@@ -69,6 +71,7 @@ class LedgerFileUpload extends StatelessWidget {
     this.note,
     this.style,
     this.errorText,
+    this.dragging = false,
     super.key,
   });
 
@@ -105,12 +108,18 @@ class LedgerFileUpload extends StatelessWidget {
   /// hint. A file's own trouble is its [LedgerFile.errorText].
   final String? errorText;
 
+  /// Whether a dragged file is over the slip: its paper takes the pointer's
+  /// wash and its rule and words turn to the text colour, as under a pointer,
+  /// until the file leaves or is let go. A held slip stays as it is.
+  final bool dragging;
+
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(ObjectFlagProperty<VoidCallback>.has('onPick', onPick))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('dragging', value: dragging, ifTrue: 'dragging'))
       ..add(IterableProperty<LedgerFile>('files', files))
       ..add(
         ObjectFlagProperty<ValueChanged<LedgerFile>>.has('onRemove', onRemove),
@@ -153,7 +162,9 @@ class LedgerFileUpload extends StatelessWidget {
           hint: errorText,
           child: Builder(
             builder: (context) {
-              final hot = LedgerPressStates.isHot(context);
+              // A dragged file over it reads as a pointer does.
+              final hot =
+                  LedgerPressStates.isHot(context) || (dragging && live);
               final so = LedgerStyleOf(
                 [style, t.components.fileUpload],
                 {
@@ -162,60 +173,82 @@ class LedgerFileUpload extends StatelessWidget {
                   if (wrong) WidgetState.error,
                 },
               );
-              return LedgerSurface(
-                style: LedgerSurfaceStyle(
-                  foregroundColor:
-                      so.foregroundColor ??
-                      (!live
-                          ? t.textTertiary
-                          : hot
-                          ? t.textPrimary
-                          : t.textSecondary),
-                  rule:
-                      so.side?.color ??
-                      so.sideColor ??
-                      (!live
-                          ? t.border
-                          : wrong
-                          ? t.danger
-                          : hot
-                          ? t.textPrimary
-                          : t.borderStrong),
-                ),
-                builder: (context, s, _) => Container(
-                  constraints: so.sized(const BoxConstraints()),
-                  decoration: BoxDecoration(
-                    color: so.backgroundColor,
-                    borderRadius: corners,
-                    boxShadow: so.lift(null),
+              // A dragged file washes the paper as a pointer does; under a
+              // pointer the pressable lays that wash itself.
+              return LedgerPointerWash(
+                states: {
+                  if (dragging && live && !LedgerPressStates.isHot(context))
+                    WidgetState.hovered,
+                },
+                borderRadius: corners,
+                child: LedgerSurface(
+                  style: LedgerSurfaceStyle(
+                    foregroundColor:
+                        so.foregroundColor ??
+                        (!live
+                            ? t.textTertiary
+                            : hot
+                            ? t.textPrimary
+                            : t.textSecondary),
+                    rule:
+                        so.side?.color ??
+                        so.sideColor ??
+                        (!live
+                            ? t.border
+                            : wrong
+                            ? t.danger
+                            : hot
+                            ? t.textPrimary
+                            : t.borderStrong),
                   ),
-                  child: CustomPaint(
-                    painter: _Dashed(color: s.rule!, radius: corners.topLeft.x),
-                    child: Padding(
-                      padding:
-                          so.padding(direction) ??
-                          const EdgeInsets.symmetric(
-                            horizontal: LedgerSpacing.s16,
-                            vertical: LedgerSpacing.s20,
-                          ),
-                      child: Row(
-                        spacing: LedgerSpacing.s12,
-                        children: [
-                          Icon(
-                            LucideIcons.paperclip,
-                            size: so.iconSize ?? _glyph,
-                            color: s.foregroundColor,
-                          ),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              spacing: LedgerSpacing.s2,
-                              children: [
-                                // Alone on its line, its capitals stand on the
-                                // clip's middle, level with the clip.
-                                if (note == null)
-                                  ledgerCapCenter(
-                                    t.rowTitle,
+                  builder: (context, s, _) => Container(
+                    constraints: so.sized(const BoxConstraints()),
+                    decoration: BoxDecoration(
+                      color: so.backgroundColor,
+                      borderRadius: corners,
+                      boxShadow: so.lift(null),
+                    ),
+                    child: CustomPaint(
+                      painter: _Dashed(
+                        color: s.rule!,
+                        radius: corners.topLeft.x,
+                      ),
+                      child: Padding(
+                        padding:
+                            so.padding(direction) ??
+                            const EdgeInsets.symmetric(
+                              horizontal: LedgerSpacing.s16,
+                              vertical: LedgerSpacing.s20,
+                            ),
+                        child: Row(
+                          spacing: LedgerSpacing.s12,
+                          children: [
+                            Icon(
+                              LucideIcons.paperclip,
+                              size: so.iconSize ?? _glyph,
+                              color: s.foregroundColor,
+                            ),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: LedgerSpacing.s2,
+                                children: [
+                                  // Alone on its line, its capitals stand on the
+                                  // clip's middle, level with the clip.
+                                  if (note == null)
+                                    ledgerCapCenter(
+                                      t.rowTitle,
+                                      Text(
+                                        hintText ??
+                                            LedgerLocalizations.of(context)
+                                                .attachHint,
+                                        style: so.textStyleIn(
+                                          t.rowTitle,
+                                          s.foregroundColor,
+                                        ),
+                                      ),
+                                    )
+                                  else
                                     Text(
                                       hintText ??
                                           LedgerLocalizations.of(context)
@@ -225,27 +258,17 @@ class LedgerFileUpload extends StatelessWidget {
                                         s.foregroundColor,
                                       ),
                                     ),
-                                  )
-                                else
-                                  Text(
-                                    hintText ??
-                                        LedgerLocalizations.of(context)
-                                            .attachHint,
-                                    style: so.textStyleIn(
-                                      t.rowTitle,
-                                      s.foregroundColor,
+                                  if (note case final n?)
+                                    ledgerText(
+                                      n,
+                                      upper: true,
+                                      style: t.meta.colored(t.textTertiary),
                                     ),
-                                  ),
-                                if (note case final n?)
-                                  ledgerText(
-                                    n,
-                                    upper: true,
-                                    style: t.meta.colored(t.textTertiary),
-                                  ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

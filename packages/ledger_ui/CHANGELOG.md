@@ -9,6 +9,8 @@
   its slash, against 12 elsewhere).
 - `LedgerPageDots`: a page not shown is a mark in the third text colour, at least 3:1 on the paper and on a sheet, day
   and night. The rule's colour read 1.3:1 by day and 1.5:1 by night.
+- `LedgerFileUpload.dragging`: an app that takes drops sets it while a file is over the slip, and its paper takes the
+  pointer's wash and its rule and words turn to the text colour, as under a pointer.
 
 ## 5.2.1
 
