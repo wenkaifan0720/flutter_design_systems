@@ -494,7 +494,7 @@ class PixelChip extends StatelessWidget {
   /// `WidgetState.selected`): the face (`backgroundColor`, or a whole
   /// `PixelStyleSlots.ramp`), the words and glyph (`foregroundColor`,
   /// `iconColor`, `textStyle`), the outline (`sideColor`), the corners
-  /// (`corners`), the room inside (`padding`, 4, 2, 5, 2 art pixels of its
+  /// (`corners`), the room inside (`padding`, 6, 2, 6, 2 art pixels of its
   /// own) and the cursor (`mouseCursor`).
   ///
   /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
@@ -530,7 +530,7 @@ class PixelChip extends StatelessWidget {
         final u = grid.unit;
         final room =
             look.artPadding(grid, Directionality.of(context)) ??
-            pixelInsetsFor(Directionality.of(context), 4, 2, 5, 2);
+            pixelInsetsFor(Directionality.of(context), 6, 2, 6, 2);
         final glyph = icon;
         return RawTapTargetPadding(
           child: PixelFocusMark(
@@ -575,13 +575,13 @@ class PixelChip extends StatelessWidget {
                         size: (7, 6),
                         painter: (canvas) => canvas.bitmap(_check, 0, 0, ink),
                       ),
-                      const PixelGapX(2),
+                      const PixelGapX(3),
                     ] else if (glyph != null) ...[
                       IconTheme.merge(
                         data: IconThemeData(color: glyphInk),
                         child: glyph,
                       ),
-                      const PixelGapX(2),
+                      const PixelGapX(3),
                     ],
                     Flexible(
                       child: pixelLabel(

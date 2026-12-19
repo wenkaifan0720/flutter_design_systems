@@ -7,6 +7,8 @@
   count goes.
 - `PixelDescriptionList`: side by side, a term stands on its details' baseline; it sat 2 px above it, its caption type
   set from the row's top.
+- `PixelChip`: 6 art pixels either side of its words (was 4 and 5) and 3 after its check or glyph (was 2), so its words
+  keep clear of the frame and the check.
 
 ## 5.0.0
 
