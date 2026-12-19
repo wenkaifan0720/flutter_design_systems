@@ -10,6 +10,8 @@
   key), so it reads as unavailable as it does by night.
 - `StreamlineListTile`: the chosen row latches fully in and takes the accent's tint, 1.4:1 off the rows round it by day
   and by night (was 1.1:1).
+- `StreamlineDialog.maxWidth` (440 by default): a dialog that shows a picture or a wide form takes more; the window
+  still bounds it.
 
 ## 5.0.0
 

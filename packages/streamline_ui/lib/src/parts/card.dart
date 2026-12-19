@@ -73,6 +73,7 @@ class StreamlineDialog extends StatelessWidget {
     this.title,
     this.content,
     this.actions = const [],
+    this.maxWidth = 440,
   });
 
   /// Its heading.
@@ -84,13 +85,17 @@ class StreamlineDialog extends StatelessWidget {
   /// Its buttons, the leading action last.
   final List<Widget> actions;
 
+  /// Its widest: 440, a message's measure. A dialog that shows a picture or
+  /// a wide form takes more; the window still bounds it.
+  final double maxWidth;
+
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 440),
+      constraints: BoxConstraints(maxWidth: maxWidth),
       child: InkPaint(
         painter: _DialogPainter(m, theme.shapes.dialog),
         child: StreamlineSeat(
