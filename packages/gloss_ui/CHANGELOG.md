@@ -5,6 +5,8 @@
 - `GlossDialog` takes its width from its style: a `fixedSize` or `maximumSize` width sets how wide it stands (a picture
   in a viewer, say), still a margin in from the screen's edges; `maxWidth` (440) stays the default. Its style read those
   sizes but stood 440 wide whatever they said.
+- `GlossListTile.leadingSize` (default 24, a glyph's): the square `leading` stands in, larger for a thumbnail to make
+  out. The title starts after it, and a `GlossWell` of such rows starts its rules where their titles do.
 
 ## 5.2.2
 

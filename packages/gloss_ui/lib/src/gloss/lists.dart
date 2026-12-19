@@ -171,7 +171,7 @@ class GlossWell extends StatelessWidget {
     final indent =
         dividerIndent ??
         (first is GlossListTile && first.leading != null
-            ? GlossListTile.leadingExtent
+            ? GlossListTile.leadingExtent - 24 + first.leadingSize
             : GlossSpacing.regular);
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -275,8 +275,9 @@ class GlossListTile extends StatelessWidget {
     this.isDestructiveAction = false,
     this.enabled = true,
     this.semanticLabel,
+    this.leadingSize = 24,
     this.style,
-  });
+  }) : assert(leadingSize > 0, 'A leading slot has a size.');
 
   /// The row's name.
   final Widget title;
@@ -320,6 +321,15 @@ class GlossListTile extends StatelessWidget {
   /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
   /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
+
+  /// The square [leading] stands in: a glyph's, 24, by default; larger for
+  /// a picture to make out (a file's thumbnail, 40 or more). The title
+  /// starts after it, and a [GlossWell] of such rows starts its rules there.
+  ///
+  /// ```dart
+  /// GlossListTile(leadingSize: 48, leading: GlossMedia(image: photo, aspectRatio: 1), title: Text('step-free-route.jpg'))
+  /// ```
+  final double leadingSize;
 
   /// Where a row's words start when it has a leading glyph.
   static const double leadingExtent =
@@ -426,7 +436,7 @@ class GlossListTile extends StatelessWidget {
                           color: layered.iconColor ?? glyph,
                         ),
                         child: SizedBox.square(
-                          dimension: 24,
+                          dimension: leadingSize,
                           // An avatar at the start pictures what the title
                           // names: it stays out of the row's name, which
                           // would say the name twice.
@@ -597,7 +607,8 @@ class GlossListTile extends StatelessWidget {
           value: isDestructiveAction,
           ifTrue: 'destructive',
         ),
-      );
+      )
+      ..add(DoubleProperty('leadingSize', leadingSize, defaultValue: 24));
   }
 }
 
