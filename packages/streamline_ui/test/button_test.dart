@@ -113,10 +113,13 @@ void main() {
       final (one, short) = await at(600, 1);
       expect(one.didExceedMaxLines, isFalse);
       final line = one.size.height;
+      // Narrow enough that the legend wraps once the key's ends have
+      // narrowed as far as they go (to 8 a side from 16 on a small key, to
+      // 10 from 22 on the others).
       final (two, tall) = await at(switch (name) {
-        'a small key' => 230,
-        'a key of a group' => 440,
-        _ => 290,
+        'a small key' => 214,
+        'a key of a group' => 416,
+        _ => 266,
       }, 2);
       expect(two.didExceedMaxLines, isFalse);
       expect(two.size.height, moreOrLessEquals(line * 4, epsilon: 3));

@@ -259,13 +259,12 @@ class _Key extends StatelessWidget {
             states: states,
             paint: paint,
             travel: travel,
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: kind == _Kind.text
-                    ? (small ? 12 : 18)
-                    : (small ? 16 : 22),
-                vertical: legendRoom / 2,
-              ),
+            // The ends narrow to 10 (a small key's 8) before the legend
+            // takes a second line.
+            child: _Ends(
+              most: kind == _Kind.text ? (small ? 12 : 18) : (small ? 16 : 22),
+              least: small ? 8 : 10,
+              vertical: legendRoom / 2,
               child: kind == _Kind.chrome
                   ? _AboveHorizon(letters: _foot(context), child: row)
                   : Center(widthFactor: 1, heightFactor: 1, child: row),
@@ -454,6 +453,124 @@ class StreamlineIconButton extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// [child] with [most] room at either end, the room narrowing to [least]
+/// before [child] has to wrap, and [vertical] above and below.
+class _Ends extends SingleChildRenderObjectWidget {
+  const _Ends({
+    required this.most,
+    required this.least,
+    required this.vertical,
+    super.child,
+  });
+
+  final double most;
+  final double least;
+  final double vertical;
+
+  @override
+  _RenderEnds createRenderObject(BuildContext context) =>
+      _RenderEnds(most, least, vertical);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderEnds renderObject) {
+    renderObject
+      ..most = most
+      ..least = least
+      ..vertical = vertical;
+  }
+}
+
+class _RenderEnds extends RenderShiftedBox {
+  _RenderEnds(this._most, this._least, this._vertical) : super(null);
+
+  double _most;
+  set most(double value) {
+    if (value == _most) return;
+    _most = value;
+    markNeedsLayout();
+  }
+
+  double _least;
+  set least(double value) {
+    if (value == _least) return;
+    _least = value;
+    markNeedsLayout();
+  }
+
+  double _vertical;
+  set vertical(double value) {
+    if (value == _vertical) return;
+    _vertical = value;
+    markNeedsLayout();
+  }
+
+  // Each end: [_most] while the child's one line fits between them, less
+  // as the width closes in, never under [_least].
+  double _end(BoxConstraints constraints) {
+    final c = child;
+    if (c == null || !constraints.hasBoundedWidth) return _most;
+    final line = c.getMaxIntrinsicWidth(double.infinity);
+    return ((constraints.maxWidth - line) / 2).clamp(_least, _most);
+  }
+
+  EdgeInsets _room(BoxConstraints constraints) =>
+      EdgeInsets.symmetric(horizontal: _end(constraints), vertical: _vertical);
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      (child?.getMinIntrinsicWidth(math.max(0, height - 2 * _vertical)) ?? 0) +
+      2 * _least;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      (child?.getMaxIntrinsicWidth(math.max(0, height - 2 * _vertical)) ?? 0) +
+      2 * _most;
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      (child?.getMinIntrinsicHeight(math.max(0, width - 2 * _least)) ?? 0) +
+      2 * _vertical;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      (child?.getMaxIntrinsicHeight(math.max(0, width - 2 * _least)) ?? 0) +
+      2 * _vertical;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final room = _room(constraints);
+    final inner = child?.getDryLayout(constraints.deflate(room)) ?? Size.zero;
+    return constraints.constrain(
+      Size(inner.width + room.horizontal, inner.height + room.vertical),
+    );
+  }
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) {
+    final room = _room(constraints);
+    final b = child?.getDryBaseline(constraints.deflate(room), baseline);
+    return b == null ? null : b + room.top;
+  }
+
+  @override
+  void performLayout() {
+    final room = _room(constraints);
+    final c = child;
+    if (c == null) {
+      size = constraints.constrain(Size(room.horizontal, room.vertical));
+      return;
+    }
+    c.layout(constraints.deflate(room), parentUsesSize: true);
+    (c.parentData! as BoxParentData).offset = Offset(room.left, room.top);
+    size = constraints.constrain(
+      Size(c.size.width + room.horizontal, c.size.height + room.vertical),
     );
   }
 }

@@ -4,6 +4,8 @@
   bank's; a screen reader hears it after the tab's name.
 - `StreamlineIcons.image` and `StreamlineIcons.document`: a picture (a frame round a sun over hills) and a page of text,
   for a file that is a photo or a document where `StreamlineIcons.file` would say only "a file".
+- `StreamlineButton`: a key's ends narrow from 22 to 10 (a small key's 16 to 8) before its legend takes a second line,
+  so "REMOVE FILE" keeps one line in half a phone's dialog.
 
 ## 5.0.0
 
