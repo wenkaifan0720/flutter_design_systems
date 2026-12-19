@@ -11,6 +11,8 @@
   sides as before.
 - `FrostedButton`'s ink act out of use sets its word and glyph in the text colour at half strength on its faint glass
   (at least 3:1), in place of the quiet ink at full strength, which read as a glass act still in use.
+- `FrostedFileUpload.acceptsDrops`: an app that takes no drops there (on a phone, say) sets it false, and the well
+  offers Choose a file alone, with no "or drop it here".
 
 ## 5.3.2
 

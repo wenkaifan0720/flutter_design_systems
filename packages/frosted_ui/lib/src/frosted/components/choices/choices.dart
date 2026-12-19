@@ -1090,8 +1090,10 @@ class FrostedUploadFile {
 /// package picks no files itself: [onPressed] opens the app's picker, and an
 /// app that takes drops sets [dragging] while one is over it (the well's
 /// rim brightens and glows in light mode, takes the accent in dark mode, as a field
-/// holding focus does; with an [errorText] it warms to the over hue). Read
-/// aloud as [labelText].
+/// holding focus does; with an [errorText] it warms to the over hue). An
+/// app that takes no drops there (on a phone, say) sets [acceptsDrops]
+/// false, and the well offers Choose a file alone. Read aloud as
+/// [labelText].
 ///
 /// ```dart
 /// FrostedFileUpload(labelText: 'Attachments', hintText: 'PDF or images, up to 10 MB', onPressed: pick, files: files, onRemoved: (f) => setState(() => files.remove(f)))
@@ -1107,6 +1109,7 @@ class FrostedFileUpload extends StatelessWidget {
     this.hintText,
     this.hint,
     this.dragging = false,
+    this.acceptsDrops = true,
     this.errorText,
     this.error,
     this.style,
@@ -1142,6 +1145,12 @@ class FrostedFileUpload extends StatelessWidget {
 
   /// Whether a dragged file is over it.
   final bool dragging;
+
+  /// Whether the app takes files dropped on it: the well then invites a drop
+  /// beside Choose a file ("or drop it here"). False, where none is taken (a
+  /// phone, a platform with no drops), leaves the invitation out, and
+  /// [hintText] says what the files are for.
+  final bool acceptsDrops;
 
   /// What is wrong, under it in the over text colour.
   final String? errorText;
@@ -1210,7 +1219,8 @@ class FrostedFileUpload extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Text(words.dropFile, style: t.textTheme.bodySmall),
+                  if (acceptsDrops)
+                    Text(words.dropFile, style: t.textTheme.bodySmall),
                 ],
               ),
               if (hint case final shown?)
@@ -1294,6 +1304,13 @@ class FrostedFileUpload extends StatelessWidget {
       ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(FlagProperty('dragging', value: dragging, ifTrue: 'dragging'))
+      ..add(
+        FlagProperty(
+          'acceptsDrops',
+          value: acceptsDrops,
+          ifFalse: 'takes no drops',
+        ),
+      )
       ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null));
   }
