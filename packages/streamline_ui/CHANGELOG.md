@@ -8,6 +8,8 @@
   so "REMOVE FILE" keeps one line in half a phone's dialog.
 - `StreamlineButton`: by day a key that takes no press sinks its legend toward its face (7:1 to 2.7:1 for a primary
   key), so it reads as unavailable as it does by night.
+- `StreamlineListTile`: the chosen row latches fully in and takes the accent's tint, 1.4:1 off the rows round it by day
+  and by night (was 1.1:1).
 
 ## 5.0.0
 

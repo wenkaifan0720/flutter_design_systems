@@ -113,12 +113,20 @@ class StreamlineListTile extends StatelessWidget {
         on: selected ? 1 : 0,
         onCurve: Curves.easeOutCubic,
         travel: (v) => v.press + 0.6 * v.on,
-        paint: (cv, s, v) => m.flush(
-          cv,
-          rr(Offset.zero & s, theme.shapes.row),
-          v,
-          latch: 0.6 * v.on,
-        ),
+        paint: (cv, s, v) {
+          final r = rr(Offset.zero & s, theme.shapes.row);
+          m.flush(cv, r, v, latch: v.on);
+          // Chosen, the plate takes the accent's tint, as the sidebar's
+          // current place takes its ink: apart from the rows round it by
+          // day and by night.
+          if (v.on > 0) {
+            cv.rrect(
+              r,
+              Ink(withA(m.accent, (m.night ? 0.3 : 0.12) * v.on)),
+              within: r,
+            );
+          }
+        },
         child: content,
       ),
     );
