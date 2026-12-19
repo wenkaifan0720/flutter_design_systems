@@ -876,6 +876,40 @@ abstract final class PixelIcons {
     '............',
   ]);
 
+  /// Our own: a picture, a frame round a sun over two hills. For a file that
+  /// is an image (a photo, a scan) where [file] would say only "a file".
+  static const PixelIconData image = PixelIconData('image', [
+    '............',
+    '.##########.',
+    '.#........#.',
+    '.#.....##.#.',
+    '.#.....##.#.',
+    '.#........#.',
+    '.#........#.',
+    '.#...#....#.',
+    '.#..###..##.',
+    '.#.########.',
+    '.##########.',
+    '............',
+  ]);
+
+  /// Our own: [file] with lines of text on it, for a document (a PDF, a
+  /// letter).
+  static const PixelIconData document = PixelIconData('document', [
+    '............',
+    '...#####....',
+    '..#...#.#...',
+    '..#...#..#..',
+    '..#...####..',
+    '..#......#..',
+    '..#.####.#..',
+    '..#......#..',
+    '..#.####.#..',
+    '..#......#..',
+    '...######...',
+    '............',
+  ]);
+
   /// Pixelarticons' `chart-bar-big`.
   static const PixelIconData chart = PixelIconData('chart', [
     '............',
@@ -1108,6 +1142,8 @@ abstract final class PixelIcons {
     'lock': lock,
     'folder': folder,
     'file': file,
+    'image': image,
+    'document': document,
     'chart': chart,
     'moon': moon,
     'sun': sun,

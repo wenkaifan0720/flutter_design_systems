@@ -1,3 +1,8 @@
+## Unreleased
+
+- `PixelIcons.image` and `PixelIcons.document`: a picture (a frame round a sun over two hills) and a page of text, for a
+  file that is a photo or a document where `PixelIcons.file` would say only "a file".
+
 ## 5.0.0
 
 Pixel joins the family's numbering: pixel_art_ui goes from 0.1.1 to 5.0.0, the major every look of the family takes, so
