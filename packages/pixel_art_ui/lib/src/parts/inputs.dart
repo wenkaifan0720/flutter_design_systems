@@ -872,7 +872,8 @@ class _PixelComboboxState<T extends Object> extends State<PixelCombobox<T>> {
 /// is the app's, through `file_selector` or the like). A pointer over it
 /// dithers it; the keyboard's focus puts the corner brackets round it. The
 /// chosen [files] sit under it by name, each in a small well with a key
-/// that takes it away.
+/// that takes it away. An app that takes drops sets [dragging] while a file
+/// is over the box, and it dithers as under a pointer.
 ///
 /// ```dart
 /// PixelFileUpload(buttonLabel: const Text('Choose a cover'), files: names, onPressed: chooseFiles, onRemoved: removeFile)
@@ -891,6 +892,7 @@ class PixelFileUpload extends StatelessWidget {
     this.message,
     this.helperText,
     this.errorText,
+    this.dragging = false,
     this.style,
   });
 
@@ -918,6 +920,11 @@ class PixelFileUpload extends StatelessWidget {
 
   /// What is wrong, under it.
   final String? errorText;
+
+  /// Whether a dragged file is over the box: it dithers, as under a
+  /// pointer, until the file leaves or is let go. A box that is off stays
+  /// as it is.
+  final bool dragging;
 
   /// Overrides, over [PixelThemeData.fileUploadStyle], for the box in each
   /// state: its face (`backgroundColor`), its dotted line (`sideColor`; an
@@ -972,7 +979,8 @@ class PixelFileUpload extends StatelessWidget {
                 ...states,
                 if (wrong) WidgetState.error,
               });
-              final hovered = states.contains(WidgetState.hovered);
+              // A dragged file over it dithers it as a pointer does.
+              final hovered = states.contains(WidgetState.hovered) || dragging;
               final pressed = states.contains(WidgetState.pressed);
               final ink = !enabled
                   ? c.textFaint

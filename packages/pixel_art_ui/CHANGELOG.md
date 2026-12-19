@@ -9,6 +9,8 @@
   set from the row's top.
 - `PixelChip`: 6 art pixels either side of its words (was 4 and 5) and 3 after its check or glyph (was 2), so its words
   keep clear of the frame and the check.
+- `PixelFileUpload.dragging`: an app that takes drops sets it while a file is over the box, and it dithers, as under a
+  pointer.
 
 ## 5.0.0
 
