@@ -2020,6 +2020,7 @@ class CyberdeckFileUpload extends StatelessWidget {
                         title,
                         caps: true,
                         inherit: false,
+                        textAlign: TextAlign.center,
                         style: cyberdeckTextOf(
                           cyberdeckLabelStyle(context, theme.textTheme.label),
                           layered.textStyle,
@@ -2027,10 +2028,13 @@ class CyberdeckFileUpload extends StatelessWidget {
                       ),
                       if (subtitle case final detail?) ...[
                         const SizedBox(height: CyberdeckSpacing.tight),
+                        // Centred under the centred heading and key: a
+                        // second line keeps to the middle, not the start.
                         cyberdeckText(
                           context,
                           detail,
                           style: theme.textTheme.secondary,
+                          textAlign: TextAlign.center,
                         ),
                       ],
                       const SizedBox(height: CyberdeckSpacing.regular),
