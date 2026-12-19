@@ -1,4 +1,5 @@
-// StreamlineFileUpload's lamp lights while a file is dragged over it.
+// StreamlineFileUpload's lamp lights while a file is dragged over it, and
+// the whole well answers: its rim lights and the lamp pools in its face.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:streamline_ui/streamline_ui.dart';
@@ -49,5 +50,20 @@ void main() {
     expect(over, isNot(equals(rest)));
     final (_, again) = await _paint(tester, dragging: false);
     expect(again, equals(rest));
+  });
+
+  testWidgets('the whole well answers, not only its lamp', (tester) async {
+    final (_, rest) = await _paint(tester, dragging: false);
+    final (_, over) = await _paint(tester, dragging: true);
+    var changed = 0;
+    for (var i = 0; i < rest.length; i += 4) {
+      final d =
+          (rest[i] - over[i]).abs() +
+          (rest[i + 1] - over[i + 1]).abs() +
+          (rest[i + 2] - over[i + 2]).abs();
+      if (d > 12) changed++;
+    }
+    // The corner lamp alone is under 1% of the well.
+    expect(changed / (rest.length / 4), greaterThan(0.2));
   });
 }

@@ -16,6 +16,8 @@
   height.
 - `StreamlineFileUpload.dragging`: an app that takes drops sets it while a file is over the plate, and the lamp in its
   corner, where an error's jewel stands, lights.
+- `StreamlineFileUpload`: while a file is over it, the whole well answers: its rim takes the lamp's light as a focused
+  part's does and the lamp pools in its face, beside the corner lamp, which alone was too small to see during a drag.
 
 ## 5.0.0
 

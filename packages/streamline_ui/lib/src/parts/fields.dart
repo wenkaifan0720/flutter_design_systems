@@ -690,14 +690,18 @@ class _DropPainter extends CustomPainter {
   final double radius;
   final bool error;
 
-  /// A dragged file is over the plate: its lamp lights.
+  /// A dragged file is over the plate: its lamp lights, the lamp pools in
+  /// its face and its rim lights as a focused part's does.
   final bool lit;
 
   @override
   void paint(Canvas c, Size s) {
-    final face = m.seat(c, rr(Offset.zero & s, radius), ground: m.enamel);
+    final outer = rr(Offset.zero & s, radius);
+    final face = m.seat(c, outer, ground: m.enamel);
     c.rrect(face, Ink(m.enamel));
+    if (lit) m.pool(c, face, 0, lamp: 1);
     innerShadowAll(c, face, 3, const Color(0x40000000), dy: 1.6);
+    if (lit) m.rimLamp(c, outer, face, 1);
     if (error) {
       m.jewel(
         c,
