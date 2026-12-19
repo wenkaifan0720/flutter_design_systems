@@ -5,6 +5,8 @@
   disabled `StudioIconButton`'s glyph was 1.2:1 there).
 - `StudioBadge.child` is optional: with none the badge stands alone, as beside a tab's words. A badge on a child
   narrower than itself was clipped on its start side.
+- `StudioFileDrop.dragging`: an app that takes drops sets it while a file is over the tray, and its engraved dashed edge
+  lights in the indicator, as a lit legend does.
 
 ## 5.2.1
 

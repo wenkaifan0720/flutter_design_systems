@@ -2996,7 +2996,8 @@ class StudioFile {
 ///
 /// Studio does not read the platform's files: [onChoose] does (with
 /// `file_selector` or the like) and hands them back in [files]. A null
-/// [onChoose] disables it.
+/// [onChoose] disables it. An app that takes drops sets [dragging] while a
+/// file is over the tray, and its engraved edge lights in the indicator.
 ///
 /// Reads [style]'s `fill` (the tray), then [StudioComponentThemes.fileDrop].
 ///
@@ -3019,6 +3020,7 @@ class StudioFileDrop extends StatelessWidget {
     this.chooseLabel,
     this.removeLabel,
     this.multiple = true,
+    this.dragging = false,
     this.style,
   });
 
@@ -3062,6 +3064,11 @@ class StudioFileDrop extends StatelessWidget {
   /// when null, the localized [RawWidgetsLocalizations.tagInputDeleteLabel]
   /// ("Remove").
   final String? removeLabel;
+
+  /// Whether a dragged file is over the tray: its engraved dashed edge
+  /// lights in the indicator, as a lit legend does, until the file leaves or
+  /// is let go. A tray that is off, or wrong, keeps its edge.
+  final bool dragging;
 
   /// Its style, over [StudioComponentThemes.fileDrop].
   ///
@@ -3114,6 +3121,8 @@ class StudioFileDrop extends StatelessWidget {
                       painter: _DashedEdge(
                         errorText != null || error != null
                             ? c.danger
+                            : dragging && enabled
+                            ? c.litLegend
                             : c.groove,
                         c.edgeLight,
                         theme.radiusBank,
