@@ -5,18 +5,36 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// [child] in capitals when it is a [Text] of a string and the theme's
-/// lettering sets capitals ([CyberdeckLettering.capitals]), in either reading
-/// direction (a script without capitals, as Arabic and Hebrew, keeps its
-/// letters); a screen reader still hears the text as written. The capitals
-/// are those of the text's own locale, else the app's ([upperCaseFor]). Any
-/// other widget is laid out as given.
+/// [child] in capitals when it is a [Text] and the theme's lettering sets
+/// capitals ([CyberdeckLettering.capitals]), in either reading direction (a
+/// script without capitals, as Arabic and Hebrew, keeps its letters); a
+/// screen reader still hears the text as written. The capitals are those of
+/// the text's own locale, else the app's ([upperCaseFor]). A [Text.rich]'s
+/// words are set in capitals span by span, its widgets (a badge after a
+/// tab's name) as given, so a name reads in one case with or without one.
+/// Any other widget is laid out as given.
 Widget cyberdeckCaps(BuildContext context, Widget child) {
-  if (child is! Text || child.data == null) return child;
+  if (child is! Text) return child;
   if (!CyberdeckTheme.of(context).textTheme.lettering.capitals) return child;
+  final locale = child.locale ?? Localizations.maybeLocaleOf(context);
+  final span = child.textSpan;
+  if (child.data == null) {
+    if (span == null) return child;
+    return Text.rich(
+      _capsOf(span, locale),
+      key: child.key,
+      style: child.style,
+      textAlign: child.textAlign,
+      maxLines: child.maxLines,
+      overflow: child.overflow,
+      softWrap: child.softWrap,
+      textScaler: child.textScaler,
+      semanticsLabel: child.semanticsLabel,
+    );
+  }
   final words = child.data!;
   return Text(
-    upperCaseFor(words, child.locale ?? Localizations.maybeLocaleOf(context)),
+    upperCaseFor(words, locale),
     key: child.key,
     style: child.style,
     textAlign: child.textAlign,
@@ -27,6 +45,27 @@ Widget cyberdeckCaps(BuildContext context, Widget child) {
     semanticsLabel: child.semanticsLabel ?? words,
   );
 }
+
+// [span]'s words in capitals, each span heard as written; its widgets as
+// given.
+InlineSpan _capsOf(InlineSpan span, Locale? locale) => switch (span) {
+  TextSpan(:final text, :final children) => TextSpan(
+    text: text == null ? null : upperCaseFor(text, locale),
+    children: children == null
+        ? null
+        : [for (final c in children) _capsOf(c, locale)],
+    style: span.style,
+    recognizer: span.recognizer,
+    mouseCursor: span.mouseCursor,
+    onEnter: span.onEnter,
+    onExit: span.onExit,
+    semanticsLabel: span.semanticsLabel ?? text,
+    semanticsIdentifier: span.semanticsIdentifier,
+    locale: span.locale,
+    spellOut: span.spellOut,
+  ),
+  _ => span,
+};
 
 /// An entry's words ([label]) in [style], or its own widget ([own], a
 /// ui_core entry's `labelWidget`) with [style] the default for any [Text]

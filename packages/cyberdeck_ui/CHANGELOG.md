@@ -1,3 +1,9 @@
+## Unreleased
+
+- `cyberdeckCaps` sets a `Text.rich` in capitals span by span, its widgets as given, so a tab's name with a badge after
+  it (`CyberdeckTabBar`) reads in the same capitals as one without, selected or not. A screen reader still hears each
+  span as written.
+
 ## 5.2.3
 
 - `CyberdeckTagInput`'s field carries its label: on the field a screen reader hears what it is for (`labelText`,
