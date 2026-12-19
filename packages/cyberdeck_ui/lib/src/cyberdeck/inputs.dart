@@ -1921,7 +1921,9 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
 }
 
 /// A dashed chamfered schematic file-upload / drop zone with an upload button
-/// and optional selected file list.
+/// and optional selected file list. The package takes no drops itself: an
+/// app that does sets [dragging] while a file is over the zone, and its
+/// dashes take the rail colour.
 ///
 /// ```dart
 /// CyberdeckFileUpload(title: const Text('Import shelf CSV'), buttonLabel: const Text('Choose file'), onPick: () {})
@@ -1936,6 +1938,7 @@ class CyberdeckFileUpload extends StatelessWidget {
     this.errorText,
     this.files = const [],
     this.onPick,
+    this.dragging = false,
     this.style,
   });
 
@@ -1960,6 +1963,11 @@ class CyberdeckFileUpload extends StatelessWidget {
 
   /// Callback to open a file picker; null disables the zone.
   final VoidCallback? onPick;
+
+  /// Whether a dragged file is over the zone: its dashes take the rail
+  /// colour, as its glyph has, until the file leaves or is let go. A zone
+  /// that is off stays as it is.
+  final bool dragging;
 
   /// Overrides, over [CyberdeckThemeData.fileUploadStyle] and
   /// [CyberdeckThemeData.cardStyle]: `fill`, `edge` or `side` for the
@@ -2004,11 +2012,13 @@ class CyberdeckFileUpload extends StatelessWidget {
               child: CustomPaint(
                 foregroundPainter: _UploadDashPainter(
                   border: border,
-                  color: cyberdeckStateEdge(
-                    layered,
-                    wrong ? c.danger : c.edge,
-                    errorColor: c.danger,
-                  ),
+                  color: dragging && onPick != null && !wrong
+                      ? cyberdeckRailColor(c)
+                      : cyberdeckStateEdge(
+                          layered,
+                          wrong ? c.danger : c.edge,
+                          errorColor: c.danger,
+                        ),
                   strokeWidth: layered.side?.width ?? theme.stroke * 1.5,
                   direction: dir,
                 ),

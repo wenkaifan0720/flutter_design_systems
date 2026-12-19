@@ -10,6 +10,8 @@
 - `CyberdeckSelect`, `CyberdeckDatePicker`, `CyberdeckDateRangePicker` and `CyberdeckTimePicker` wear the corner clamps
   `CyberdeckTextField` wears when `CyberdeckEffects.frameBrackets` is on, as its documentation says fields do, so the
   fields of one form share one frame.
+- `CyberdeckFileUpload.dragging`: an app that takes drops sets it while a file is over the zone, and its dashes take the
+  rail colour.
 
 ## 5.2.3
 
