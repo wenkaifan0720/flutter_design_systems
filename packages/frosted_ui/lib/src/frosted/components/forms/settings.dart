@@ -116,15 +116,20 @@ class _SetRow extends StatelessWidget {
               ),
             )
           : null,
-      padding: const EdgeInsets.symmetric(
-        vertical: FrostedChromeMetrics.settingInset,
-      ),
+      // The 8 above and below keep the words off the hairlines; a control's
+      // target at the end may reach into them, so a switch row stands at the
+      // row height as a value row beside it does.
       child: FrostedRowContent(
         child: Row(
           spacing: FrostedChromeMetrics.settingGap,
           children: [
             Expanded(
-              child: excludeWords ? ExcludeSemantics(child: words) : words,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: FrostedChromeMetrics.settingInset,
+                ),
+                child: excludeWords ? ExcludeSemantics(child: words) : words,
+              ),
             ),
             // Its controls' faces keep to the row's end keyline, their
             // targets growing inward.

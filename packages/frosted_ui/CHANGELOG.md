@@ -13,6 +13,8 @@
   (at least 3:1), in place of the quiet ink at full strength, which read as a glass act still in use.
 - `FrostedFileUpload.acceptsDrops`: an app that takes no drops there (on a phone, say) sets it false, and the well
   offers Choose a file alone, with no "or drop it here".
+- `FrostedSwitchRow`: stands at the row height, as a `FrostedValueRow` beside it does; the 8 px above and below stay
+  round its words and the switch's target reaches into them (it stood 56 beside 52).
 
 ## 5.3.2
 
