@@ -112,9 +112,13 @@ class CivicSummaryList extends StatelessWidget {
     // In an app the answers stand on a card, white on the ground, hairlines
     // between them; on the site, and in a summary card, on rules.
     final card = CivicCardScope.cards(context);
+    // On a card the hairlines run from the words' start to the card's end
+    // edge, as a list group's do; the words keep the card's room at the end.
+    final end = card ? CivicSpacing.s16 : 0.0;
+    final ltr = Directionality.of(context) == TextDirection.ltr;
     final list = LayoutBuilder(
       builder: (context, constraints) {
-        final wide = constraints.maxWidth >= 560;
+        final wide = constraints.maxWidth - end >= 560;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -141,6 +145,8 @@ class CivicSummaryList extends StatelessWidget {
                   padding: pad.copyWith(
                     top: wide ? pad.top - take : pad.top,
                     bottom: wide || _acts(row) ? pad.bottom - take : pad.bottom,
+                    left: pad.left + (ltr ? 0 : end),
+                    right: pad.right + (ltr ? end : 0),
                   ),
                   child: _row(row, wide, text, half, take),
                 ),
@@ -157,7 +163,7 @@ class CivicSummaryList extends StatelessWidget {
         child: ColoredBox(
           color: t.background,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: CivicSpacing.s16),
+            padding: const EdgeInsetsDirectional.only(start: CivicSpacing.s16),
             child: CivicCardScope(child: list),
           ),
         ),
