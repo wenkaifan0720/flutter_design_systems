@@ -1,3 +1,8 @@
+## Unreleased
+
+- `StreamlineTab.badge`: a count or lamp after a tab's name on its key, so it reads as that tab's rather than the whole
+  bank's; a screen reader hears it after the tab's name.
+
 ## 5.0.0
 
 Streamline joins the family's numbering: streamline_ui goes from 0.2.0 to 5.0.0, the major every look of the family

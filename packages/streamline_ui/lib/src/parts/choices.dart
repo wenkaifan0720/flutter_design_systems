@@ -10,6 +10,7 @@ import '../material/part.dart';
 import '../material/touch.dart';
 import '../theme/fonts.dart';
 import 'common.dart';
+import 'status.dart' show StreamlineBadge;
 
 /// One choice of a [StreamlineSegmentedButton].
 ///
@@ -49,6 +50,7 @@ class _PianoKey extends StatelessWidget {
     required this.on,
     required this.label,
     required this.icon,
+    this.badge,
     required this.first,
     required this.last,
   });
@@ -57,6 +59,7 @@ class _PianoKey extends StatelessWidget {
   final bool on;
   final String label;
   final Widget? icon;
+  final StreamlineBadge? badge;
   final bool first;
   final bool last;
 
@@ -107,6 +110,10 @@ class _PianoKey extends StatelessWidget {
                     caps: theme.textTheme.capitals,
                   ),
                 ),
+                if (badge case final badge?) ...[
+                  const Gap(6),
+                  ExcludeSemantics(child: badge),
+                ],
               ],
             ),
           ),
@@ -415,13 +422,23 @@ class StreamlineToggleGroup<T> extends StatelessWidget {
 @immutable
 class StreamlineTab {
   /// A tab named [label].
-  const StreamlineTab({required this.label, this.icon, this.enabled = true});
+  const StreamlineTab({
+    required this.label,
+    this.icon,
+    this.badge,
+    this.enabled = true,
+  });
 
   /// Its name, engraved on its key.
   final String label;
 
   /// An icon before the name.
   final Widget? icon;
+
+  /// A count or a lamp of its own, after its name on its key, so it reads
+  /// as this tab's and not the whole bank's. A screen reader hears it after
+  /// the tab's name: its `semanticLabel`, else its label.
+  final StreamlineBadge? badge;
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -514,7 +531,14 @@ class _TabBarState extends State<StreamlineTabBar>
           semanticLabel: widget.semanticLabel,
           tabs: [
             for (final t in widget.tabs)
-              RawTab(label: t.label, icon: t.icon, enabled: t.enabled),
+              RawTab(
+                label: switch (t.badge?.semanticLabel ?? t.badge?.label) {
+                  null => t.label,
+                  final said => '${t.label}, $said',
+                },
+                icon: t.icon,
+                enabled: t.enabled,
+              ),
           ],
           tabBuilder: (context, tab, details) {
             final i = details.index;
@@ -529,6 +553,7 @@ class _TabBarState extends State<StreamlineTabBar>
                 on: details.index == _controller.index,
                 label: t.label,
                 icon: t.icon,
+                badge: t.badge,
                 first: i == 0,
                 last: i == n - 1,
               ),
