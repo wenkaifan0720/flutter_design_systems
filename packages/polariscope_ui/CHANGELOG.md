@@ -1,3 +1,8 @@
+## Unreleased
+
+- `PolariscopeIcons.image` and `PolariscopeIcons.document`: a picture (a frame round a sun over hills) and a page of
+  text, for a file that is a photo or a document where `PolariscopeIcons.file` would say only "a file".
+
 ## 5.0.1
 
 ### Fixed

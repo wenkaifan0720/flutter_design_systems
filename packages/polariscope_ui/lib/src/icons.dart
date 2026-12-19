@@ -285,6 +285,17 @@ abstract final class PolariscopeIcons {
   /// A file.
   static const file = PolariscopeIconData('M6 3h8l5 5v13H6ZM14 3v5h5');
 
+  /// A picture: a frame round a sun over hills. For a file that is an image,
+  /// where [file] would say only "a file".
+  static const image = PolariscopeIconData(
+    'M4 5h16v14H4ZM4 16l5-5 5 5 2-2 4 4M17 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
+  );
+
+  /// A document: [file] with lines of text on it.
+  static const document = PolariscopeIconData(
+    'M6 3h8l5 5v13H6ZM14 3v5h5M9 13h6M9 17h6',
+  );
+
   /// The command key.
   static const command = PolariscopeIconData(
     'M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3',
