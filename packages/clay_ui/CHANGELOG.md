@@ -5,6 +5,8 @@
   dividers with them. The slot was 36 for every row, so a thumbnail could not be larger than a glyph.
 - - `ClayScreen`: once the page scrolls, it fades into the ground under its top bar, as it does over a footer; it
   stopped at an unseen line under the bar.
+- - `ClayPageDots` by night: another page's dot is a deeper grey of the text, so its shaded bead reads 3:1 on the clay;
+  in the groove's grey it read 2.8:1.
 
 ## 5.3.0
 

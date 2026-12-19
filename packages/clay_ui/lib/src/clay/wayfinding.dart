@@ -642,6 +642,13 @@ class _Run extends StatelessWidget {
 /// ClayPageDots(pageCount: 4, page: 1, onPageChanged: (page) {})
 /// ```
 class ClayPageDots extends StatelessWidget {
+  // Another page's dot: the groove's grey, deep enough by night as by day
+  // that its shaded bead reads 3:1 on the clay round it (the groove's own
+  // read 2.8:1 by night).
+  static Color _rest(ClayColors c) => c.brightness == Brightness.dark
+      ? Color.lerp(c.well, c.text, 0.55)!
+      : c.track;
+
   /// [pageCount] dots, [page] current.
   const ClayPageDots({
     super.key,
@@ -697,7 +704,7 @@ class ClayPageDots extends StatelessWidget {
             ).copyWith(elevation: 0.5)
           : hovered || pressed
           ? ClaySurfaceDecoration.flat(c, radius: 4)
-          : ClaySurfaceDecoration.well(c, color: c.track, radius: 4);
+          : ClaySurfaceDecoration.well(c, color: _rest(c), radius: 4);
       return AnimatedContainer(
         duration: const Duration(milliseconds: 260),
         curve: Curves.easeOutCubic,
