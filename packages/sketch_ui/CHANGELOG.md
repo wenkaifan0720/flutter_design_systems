@@ -2,6 +2,8 @@
 
 - `SketchBadge`: its count reads at 15 (was 12, about 6.5 pt of ink), cap-centred down the disc and set back by the
   hand's lean so it stands in the disc's middle; it no longer stretches to the height it is given.
+- `SketchTag.icon`: a glyph in place of the tone's pip, in its colour at 12 by default: a hash before an ID, where the
+  neutral pip's dash would read as a minus.
 
 ## 5.2.1
 

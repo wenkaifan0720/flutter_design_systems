@@ -50,12 +50,18 @@ class SketchTag extends StatelessWidget {
     super.key,
     required this.label,
     this.tone = SketchTone.neutral,
+    this.icon,
     this.semanticLabel,
     this.style,
   });
 
   /// Its text, in the small hand on one line (a [Text] takes it).
   final Widget label;
+
+  /// A glyph in place of its tone's pip, in the pip's colour and
+  /// [RawStyle.iconSize] (12 by default): a hash before an ID, where the
+  /// neutral pip's dash would read as a minus.
+  final Widget? icon;
 
   /// Its name to a screen reader; null: [label]'s text.
   final String? semanticLabel;
@@ -138,16 +144,28 @@ class SketchTag extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CustomPaint(
-                      size: Size.square(layered.iconSize ?? 8),
-                      painter: _PipPainter(
-                        tone: tone,
-                        color:
-                            layered.iconColor ?? (neutral ? c.textMuted : hue),
-                        seed: sketchSeed('pip$said'),
-                        roughness: theme.effects.line,
+                    if (icon case final glyph?)
+                      IconTheme.merge(
+                        data: IconThemeData(
+                          color:
+                              layered.iconColor ??
+                              (neutral ? c.textMuted : hue),
+                          size: layered.iconSize ?? 12,
+                        ),
+                        child: glyph,
+                      )
+                    else
+                      CustomPaint(
+                        size: Size.square(layered.iconSize ?? 8),
+                        painter: _PipPainter(
+                          tone: tone,
+                          color:
+                              layered.iconColor ??
+                              (neutral ? c.textMuted : hue),
+                          seed: sketchSeed('pip$said'),
+                          roughness: theme.effects.line,
+                        ),
                       ),
-                    ),
                     const SizedBox(width: 5),
                     Flexible(
                       child: RawCapCenter(
