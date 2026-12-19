@@ -7,6 +7,7 @@
   stopped at an unseen line under the bar.
 - - `ClayPageDots` by night: another page's dot is a deeper grey of the text, so its shaded bead reads 3:1 on the clay;
   in the groove's grey it read 2.8:1.
+- `ClayCarousel`: where the row under the slides can't hold each dot at the platform's tap size beside the arrows (six pages in a phone's dialog), the dots show the page only and the arrows, a swipe and the keys turn it; the row no longer overflows.
 
 ## 5.3.0
 

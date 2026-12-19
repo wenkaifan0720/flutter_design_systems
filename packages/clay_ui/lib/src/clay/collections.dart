@@ -903,12 +903,34 @@ class ClayCarousel extends StatelessWidget {
                   icon: clayGlyph(context, RawGlyph.chevronStart),
                 ),
                 Expanded(
-                  child: Center(
-                    child: ClayPageDots(
-                      pageCount: controls.count,
-                      page: controls.page,
-                      onPageChanged: controls.goToPage,
-                    ),
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      // Each dot a key at the platform's tap size where the
+                      // row holds them all; else the dots show the page only,
+                      // and the arrows, a swipe and the keys turn it.
+                      final reach = RawTapTargets.of(context).sizeOn().width;
+                      final pad =
+                          RawStyleOf(
+                            [theme.pageDotsStyle],
+                            const {},
+                          ).padding(Directionality.of(context))?.horizontal ??
+                          ClaySpacing.tight * 2;
+                      // The shown page's pill is 22 wide, another's dot 8.
+                      final needed =
+                          (controls.count - 1) * math.max(8 + pad, reach) +
+                          math.max(22 + pad, reach);
+                      final keys = needed <= box.maxWidth;
+                      final dots = ClayPageDots(
+                        pageCount: controls.count,
+                        page: controls.page,
+                        onPageChanged: keys ? controls.goToPage : null,
+                      );
+                      return Center(
+                        child: keys
+                            ? dots
+                            : FittedBox(fit: BoxFit.scaleDown, child: dots),
+                      );
+                    },
                   ),
                 ),
                 ClayIconButton(
