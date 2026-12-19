@@ -7,6 +7,8 @@
 - `ExpressiveListTile.toggleable` with an `ExpressiveSwitch.mark` at its end is heard as a switch, on or off, as
   `ExpressiveSwitchRow` is. `ExpressiveListSection`'s docs say a control row draws no segment: in a segmented section a
   setting is a toggleable item with the control's mark at its end.
+- `ExpressiveFileUpload`: while files are over it, the browse key takes the primary fill; its tonal container all but
+  vanished into the drag's primary container.
 
 ## 5.2.2
 

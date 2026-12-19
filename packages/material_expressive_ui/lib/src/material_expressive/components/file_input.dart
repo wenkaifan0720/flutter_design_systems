@@ -229,6 +229,14 @@ class ExpressiveFileUpload extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: ExpressiveSpacing.s8),
                 child: ExpressiveFilledButton.tonal(
+                  // Over the drag's primary container the tonal key's own
+                  // container would all but vanish: it takes the primary.
+                  style: dragging
+                      ? ExpressiveFilledButton.styleFrom(
+                          backgroundColor: colors.primary,
+                          foregroundColor: colors.onPrimary,
+                        )
+                      : null,
                   icon: const Icon(ExpressiveSymbols.attachFile),
                   focusNode: focusNode,
                   autofocus: autofocus,
