@@ -7,6 +7,9 @@
   narrower than itself was clipped on its start side.
 - `StudioFileDrop.dragging`: an app that takes drops sets it while a file is over the tray, and its engraved dashed edge
   lights in the indicator, as a lit legend does.
+- `StudioListTile.check`: a row that is a checkbox, its box where a toggle row's switch stands. Toggle and check rows
+  stand at the row height under a finger (the switch's own target grew them to 68 beside 59), and a chevron's tip ends
+  where a switch row's switch ends.
 
 ## 5.2.1
 

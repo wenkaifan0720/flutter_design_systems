@@ -210,7 +210,7 @@ class StudioListGroup extends StatelessWidget {
   }
 }
 
-enum _RowKind { plain, toggle }
+enum _RowKind { plain, toggle, check }
 
 /// A row on a pane of glass: an optional [leading] glyph or picture, a
 /// [title] with an optional [subtitle], and a value ([trailingText]) or a
@@ -223,6 +223,9 @@ enum _RowKind { plain, toggle }
 ///
 /// [StudioListTile.toggle] is a row that is a switch: the whole row turns
 /// it, and a screen reader hears one switch named by the title.
+/// [StudioListTile.check] is the same row as a checkbox, its box where the
+/// switch stands. Every row stands at the row height, its switch, box or
+/// chevron ending on one edge.
 ///
 /// Reads [style]'s `fill`, `foreground`, `padding` and `minimumSize`, then
 /// [StudioComponentThemes.listTile].
@@ -269,6 +272,26 @@ class StudioListTile extends StatelessWidget {
        isDestructiveAction = false,
        _kind = _RowKind.toggle;
 
+  /// A row that is a checkbox showing [value]; the whole row ticks it, its
+  /// box at the end where a toggle row's switch stands.
+  const StudioListTile.check({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.onChanged,
+    this.subtitle,
+    this.leading,
+    this.enabled = true,
+    this.semanticLabel,
+    this.style,
+  }) : trailing = null,
+       trailingText = null,
+       onTap = null,
+       selected = false,
+       showChevron = false,
+       isDestructiveAction = false,
+       _kind = _RowKind.check;
+
   /// What it is.
   final Widget title;
 
@@ -313,10 +336,10 @@ class StudioListTile extends StatelessWidget {
   /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
-  /// A toggle row's value.
+  /// A toggle or check row's value.
   final bool value;
 
-  /// Called with a toggle row's new value; null disables it.
+  /// Called with a toggle or check row's new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
   final _RowKind _kind;
@@ -329,7 +352,9 @@ class StudioListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    final toggle = _kind == _RowKind.toggle;
+    // A toggle or check row is its control: the one drawn in it only shows it.
+    final toggle = _kind != _RowKind.plain;
+    final check = _kind == _RowKind.check;
     final action = toggle
         ? (enabled && onChanged != null ? () => onChanged!(!value) : null)
         : (enabled ? onTap : null);
@@ -502,13 +527,27 @@ class StudioListTile extends StatelessWidget {
                   ],
                   if (toggle) ...[
                     const SizedBox(width: StudioSpacing.medium),
-                    // The row is the switch: the one in it only shows it.
+                    // The row is the switch or the checkbox: the one in it
+                    // only shows it, at its drawn size on the row's end edge.
+                    // The row is its target, so it keeps no target of its
+                    // own, and every row stands at the row height.
                     ExcludeSemantics(
                       child: ExcludeFocus(
                         child: IgnorePointer(
-                          child: StudioSwitch(
-                            value: value,
-                            onChanged: disabled ? null : (_) {},
+                          child: RawTapTargetScope(
+                            targets: const RawTapTargets(
+                              touch: Size.zero,
+                              pointer: Size.zero,
+                            ),
+                            child: check
+                                ? StudioCheckbox(
+                                    value: value,
+                                    onChanged: disabled ? null : (_) {},
+                                  )
+                                : StudioSwitch(
+                                    value: value,
+                                    onChanged: disabled ? null : (_) {},
+                                  ),
                           ),
                         ),
                       ),
@@ -569,7 +608,11 @@ class StudioListTile extends StatelessWidget {
       onPressed: action,
       selected: selected,
       semanticSelected: selected ? true : null,
-      role: toggle ? RawButtonRole.toggleSwitch : RawButtonRole.button,
+      role: check
+          ? RawButtonRole.checkbox
+          : toggle
+          ? RawButtonRole.toggleSwitch
+          : RawButtonRole.button,
       checked: toggle ? value : null,
       semanticLabel: label,
       // A control at the end keeps its own node beside the row's.
@@ -597,16 +640,21 @@ class _ChevronPainter extends CustomPainter {
 
   final Color color;
 
+  static const double _stroke = 1.8;
+
   @override
   void paint(Canvas canvas, Size size) {
+    // Its tip on the box's end edge, where a switch row's switch ends.
+    final tip = size.width - _stroke / 2;
+    final back = tip - size.width * 0.28;
     canvas.drawPath(
       Path()
-        ..moveTo(size.width * 0.38, size.height * 0.22)
-        ..lineTo(size.width * 0.66, size.height * 0.5)
-        ..lineTo(size.width * 0.38, size.height * 0.78),
+        ..moveTo(back, size.height * 0.22)
+        ..lineTo(tip, size.height * 0.5)
+        ..lineTo(back, size.height * 0.78),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.8
+        ..strokeWidth = _stroke
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
         ..color = color,
