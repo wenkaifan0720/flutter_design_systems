@@ -1,3 +1,8 @@
+## Unreleased
+
+- `HologramFileUpload.dragging`: an app that takes drops sets it while a file is over the frame, and its plane and
+  dashes light as under a pointer.
+
 ## 5.0.0
 
 Hologram joins the family's numbering: hologram_ui goes from 0.2.0 to 5.0.0, the major every look of the family takes,

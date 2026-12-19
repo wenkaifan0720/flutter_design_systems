@@ -827,7 +827,8 @@ class _HologramComboboxState<T extends Object>
 
 /// A place to add files: a dashed frame of light to press (the app opens
 /// the platform's picker in [onPressed]), and the files added, each with a
-/// key to take it away.
+/// key to take it away. An app that takes drops sets [dragging] while a file
+/// is over the frame, which lights as under a pointer.
 ///
 /// {@category Inputs}
 class HologramFileUpload extends StatelessWidget {
@@ -842,6 +843,7 @@ class HologramFileUpload extends StatelessWidget {
     this.message,
     this.helperText,
     this.errorText,
+    this.dragging = false,
     this.style,
   });
 
@@ -868,6 +870,11 @@ class HologramFileUpload extends StatelessWidget {
 
   /// What is wrong, under it in the danger light.
   final String? errorText;
+
+  /// Whether a dragged file is over the frame: its plane and dashes light
+  /// as under a pointer, until the file leaves or is let go. A frame that is
+  /// off stays as it is.
+  final bool dragging;
 
   /// Its style over [HologramThemeData.fileUploadStyle]: `sideColor`,
   /// `foregroundColor`, `padding`, `minimumSize`.
@@ -910,7 +917,12 @@ class HologramFileUpload extends StatelessWidget {
             isError: wrong && enabled,
             mouseCursor: hologramCursor(layers),
             builder: (context, states, _) {
-              final all = {...states, if (wrong) WidgetState.error};
+              final all = {
+                ...states,
+                if (wrong) WidgetState.error,
+                // A dragged file over it lights it as a pointer does.
+                if (dragging && enabled) WidgetState.hovered,
+              };
               final look = RawStyleOf(layers, all);
               final ink = !enabled
                   ? c.inkFaint
