@@ -2,6 +2,8 @@
 
 - `StreamlineTab.badge`: a count or lamp after a tab's name on its key, so it reads as that tab's rather than the whole
   bank's; a screen reader hears it after the tab's name.
+- `StreamlineIcons.image` and `StreamlineIcons.document`: a picture (a frame round a sun over hills) and a page of text,
+  for a file that is a photo or a document where `StreamlineIcons.file` would say only "a file".
 
 ## 5.0.0
 
