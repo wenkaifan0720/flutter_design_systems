@@ -164,6 +164,10 @@ What is drawn wrong, from the painted pixels where only they show it (each check
   AA, for an app that must meet it). A disabled control is left out, as is text over a background the read boundary holds
   translucent. Its `sweep` reads a screen in each of `DesignPalette.common`, the palettes people name most, by day and
   by night.
+- `DesignPageDotsCheck` reads each dot of a row of page dots (a carousel's, a paged view's; `dots` names the
+  design system's widget) against the background it is drawn on, as the colour of its drawing that stands out most, and
+  fails under 3:1, WCAG 2's level for the graphics a control needs (1.4.11): a dot that isn't the current page shows no
+  mark of its state, so only its own drawing tells a page is there.
 - `DesignWordBreakCheck` names a word broken across two lines ("Groce" over "ries"): a box too narrow for its longest
   word.
 - `DesignClipCheck` names a control a clip round it cuts (a month's Saturday cut by the room it is in), giving how much

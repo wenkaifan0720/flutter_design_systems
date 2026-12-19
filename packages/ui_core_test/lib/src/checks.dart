@@ -55,6 +55,7 @@ part 'checks/list_side_check.dart';
 part 'checks/node_check.dart';
 part 'checks/overflow_check.dart';
 part 'checks/overlay_check.dart';
+part 'checks/page_dots_check.dart';
 part 'checks/radio_group_check.dart';
 part 'checks/shadow_clip_check.dart';
 part 'checks/shared/reading.dart';

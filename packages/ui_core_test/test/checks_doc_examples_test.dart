@@ -59,6 +59,15 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) => home;
 }
 
+/// The page dots [DesignPageDotsCheck]'s example reads.
+class MyPageDots extends StatelessWidget {
+  /// A row of page dots.
+  const MyPageDots({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
 /// The form [DesignListSideCheck]'s example checks.
 class TaskForm extends StatelessWidget {
   /// A form.
@@ -159,6 +168,15 @@ void _toneCheck() {
           tones: MyTones.of(palette, brightness),
         ),
   ]).verify();
+}
+
+/// [DesignPageDotsCheck]'s example: it takes a tester, so it is compiled here
+/// and run by page_dots_check_test.dart's shapes.
+Future<void> _pageDotsCheck(WidgetTester tester) async {
+  final report = await tester.runDesignCheck(
+    const DesignPageDotsCheck(label: 'Mine', dots: MyPageDots),
+  );
+  report.verify();
 }
 
 /// [DesignFieldNodesCheck]'s example: it types, so field_nodes_check_test.dart
@@ -405,6 +423,7 @@ void main() {
     expect(_overlayOverflowChecks, isNotNull);
     expect(_nodeChecks, isNotNull);
     expect(_toneCheck, isNotNull);
+    expect(_pageDotsCheck, isNotNull);
     expect(_textFieldNameCheck, isNotNull);
     expect(_guideline, isNotNull);
     expect(_testerChecks, isNotNull);

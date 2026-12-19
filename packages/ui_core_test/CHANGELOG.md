@@ -1,3 +1,14 @@
+## Unreleased
+
+### Added
+
+- `DesignPageDotsCheck`: each dot of a row of page dots (a carousel's, a paged view's) against the background it is
+  drawn on, failing under 3:1, the contrast WCAG 2 holds the graphics a control needs to (1.4.11): a dot that isn't the
+  current page shows no mark of its state, so only its own drawing tells a page is there. `dots` names the design
+  system's page dots widget; each row's background is the commonest colour in its box, each dot a run of pixels apart
+  from it, read as the colour that stands out most over at least a line a pixel wide and four long: `page dot 3 of 5:
+  #c8c8c8 on #ffffff reads 1.66:1`.
+
 ## 2.3.0
 
 ### Added
