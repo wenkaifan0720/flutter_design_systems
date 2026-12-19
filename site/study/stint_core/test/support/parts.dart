@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'dates.dart';
+
 /// Something an edition's library has no part for.
 enum Without {
   dayFolds,
@@ -32,6 +34,7 @@ void checkParts({
 }) {
   const w = StintWords();
   bool has(Without part) => !without.contains(part);
+  checkDateOrder(app: app);
 
   Future<StintSettings> open(
     WidgetTester tester,
