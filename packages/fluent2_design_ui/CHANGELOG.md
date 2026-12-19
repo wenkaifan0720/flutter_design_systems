@@ -1,3 +1,10 @@
+## Unreleased
+
+- On Fluent's own light page, where its `neutralBackground3` well is the page's grey (#F5F5F5 on #F5F5F5), a segmented
+  control's track, a filled tag and an unchosen circular tab are outlined in `neutralStroke1` (its hover and pressed
+  steps on a tag and a tab), the stroke of Fluent's outline tag and default button, so they read as parts, not loose
+  words. The track's outline takes no room. In dark mode and on a tinted page they draw as before.
+
 ## 5.2.2
 
 - A `Fluent2Select` in a popover (a filter popover's select) leaves the popover open under its list, and under its

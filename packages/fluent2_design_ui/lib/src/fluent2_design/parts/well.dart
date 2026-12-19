@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:ui_core/ui_core.dart' show RawPalette;
+
 import '../components/pressable/pressable.dart';
 import '../theme.dart';
 
@@ -39,6 +41,31 @@ Color fluent2Well(
       ? const Color(0x1AFFFFFF)
       : const Color(0x14000000);
   return Color.alphaBlend(fluent2WellOverlay(t, press), rest);
+}
+
+/// The outline a neutral well ([fluent2Well]) takes where its grey is the
+/// page's own, in its [press] step: Fluent's `neutralStroke1`,
+/// `neutralStroke1Hover` and `neutralStroke1Pressed`, the stroke of its
+/// outline tag and default button. Fluent's `neutralBackground3` well on
+/// its own light page (#F5F5F5 on #F5F5F5, the web's; #F5F5F5 on #F3F3F3,
+/// Windows') would leave a segmented control's track, a filled tag or an
+/// unchosen pill as loose words; with the stroke it reads as the part it is.
+/// Null where the well stands clear of the page (dark mode, a tinted page).
+Color? fluent2WellRim(
+  Fluent2ThemeData t, [
+  Fluent2Press press = Fluent2Press.rest,
+]) {
+  if (fluent2OnTintedBackground(t) ||
+      RawPalette.contrastRatio(fluent2Well(t), t.background) >= 1.1) {
+    return null;
+  }
+  final c = t.colors;
+  return press.pick(
+    c.neutralStroke1,
+    c.neutralStroke1Hover,
+    c.neutralStroke1Pressed,
+    c.neutralStroke1,
+  );
 }
 
 /// What a part laid in a well paints over it in its [press] step (an

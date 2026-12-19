@@ -191,10 +191,11 @@ final class Fluent2TagColors with Diagnosticable {
           c.neutralForeground2Pressed,
         );
         // Fluent's neutralBackground3 step laid over the ground, so a tag
-        // shows on the tinted page as on a card.
+        // shows on the tinted page as on a card; on the page's own grey,
+        // outlined as Fluent's outline tag is.
         return Fluent2TagColors(
           fill: fluent2Well(t, press),
-          stroke: c.transparentStroke,
+          stroke: fluent2WellRim(t, press) ?? c.transparentStroke,
           foreground: ink,
           glyph: ink,
           divider: c.neutralStroke1,

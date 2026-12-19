@@ -955,8 +955,14 @@ class _Tab extends StatelessWidget {
           c.neutralForeground2Pressed,
         );
         // Fluent's neutralBackground3 step laid over the ground, so an
-        // unchosen pill shows on the tinted page as on a card.
-        return _TabFace(fluent2Well(t, press), c.transparentStroke, ink, ink);
+        // unchosen pill shows on the tinted page as on a card; on the
+        // page's own grey, outlined as Fluent's outline tag is.
+        return _TabFace(
+          fluent2Well(t, press),
+          fluent2WellRim(t, press) ?? c.transparentStroke,
+          ink,
+          ink,
+        );
     }
   }
 }

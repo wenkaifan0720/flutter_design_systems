@@ -168,6 +168,10 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
     // A style's side rims the strip; a disabled strip keeps its own colour
     // on an app's plain side.
     final rim = trackLook.side;
+    // Without one, a live strip on the page's own grey is outlined in
+    // Fluent's neutral stroke, so its track shows there: drawn under the
+    // segments and the thumb, it takes no room, so the strip keeps its size.
+    final pageRim = rim == null && live ? fluent2WellRim(t) : null;
     final rimInk =
         fluent2KeepsSignal(
           layers,
@@ -308,7 +312,11 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
     }
 
     final x = n == 1 || at < 0 ? -1.0 : -1 + 2 * at / (n - 1);
-    final track = Container(
+    Widget trackBox({required Decoration decoration, required Widget child}) =>
+        pageRim != null
+        ? DecoratedBox(decoration: decoration, child: child)
+        : Container(decoration: decoration, child: child);
+    final track = trackBox(
       decoration: BoxDecoration(
         color:
             trackLook.backgroundColor ??
@@ -317,7 +325,9 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
             ? BorderRadius.circular(corner)
             : fluent2CornerRadii(t, held, height),
         border: rim == null
-            ? null
+            ? (pageRim == null
+                  ? null
+                  : Border.all(color: pageRim, width: t.strokes.thin))
             : Border.all(color: rimInk ?? rim.color, width: rim.width),
       ),
       child: Stack(
