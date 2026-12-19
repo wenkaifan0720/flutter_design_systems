@@ -533,7 +533,8 @@ class _ClayAppState extends State<ClayApp> {
 ///
 /// Under a [topBar] the body starts a small step below the bar, which holds
 /// the space under its title itself; with no bar it starts below the status
-/// bar, a large step down.
+/// bar, a large step down. Once the page scrolls, it fades into the ground
+/// under the bar as it does over a footer.
 ///
 /// ```dart
 /// ClayScreen(topBar: ClayTopBar(title: const Text('Drink water'), leading: ClayTopBar.autoLeading(context)), body: const Text('Eight glasses a day.'))
@@ -674,6 +675,11 @@ class ClayScreen extends StatelessWidget {
               ),
             ],
           );
+    // Under the bar the page fades into the ground once it scrolls, as it
+    // does over a footer, rather than stopping at an unseen line.
+    final Widget under = bar == null || !scroll || sheet
+        ? above
+        : _FadeUnderBar(ground: ground, child: above);
     final Widget laid = Padding(
       padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
       child: Column(
@@ -682,9 +688,9 @@ class ClayScreen extends StatelessWidget {
         children: [
           if (bar != null) ClayPageColumn(maxWidth: own, child: bar),
           if (sheet || follows)
-            Flexible(child: above)
+            Flexible(child: under)
           else
-            Expanded(child: above),
+            Expanded(child: under),
           if (foot != null)
             // Toasts stand above the foot, as above the dock, which is kept
             // clear on the page's column (its own, when it has one). On a
@@ -743,6 +749,63 @@ class ClayScreen extends StatelessWidget {
         ),
       );
   }
+}
+
+// The page's fade under its bar: none at the top of the page, the full
+// fade once the page has scrolled its height.
+class _FadeUnderBar extends StatefulWidget {
+  const _FadeUnderBar({required this.ground, required this.child});
+
+  final Color ground;
+  final Widget child;
+
+  @override
+  State<_FadeUnderBar> createState() => _FadeUnderBarState();
+}
+
+class _FadeUnderBarState extends State<_FadeUnderBar> {
+  double _shade = 0;
+
+  bool _read(ScrollMetrics metrics, int depth) {
+    if (depth != 0 || metrics.axis != Axis.vertical) return false;
+    final shade = (metrics.pixels / ClaySpacing.large).clamp(0.0, 1.0);
+    if (shade != _shade) setState(() => _shade = shade);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (n) => _read(n.metrics, n.depth),
+        child: NotificationListener<ScrollUpdateNotification>(
+          onNotification: (n) => _read(n.metrics, n.depth),
+          child: Stack(
+            children: [
+              widget.child,
+              PositionedDirectional(
+                start: 0,
+                end: 0,
+                top: 0,
+                height: ClaySpacing.large,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          widget.ground.withValues(alpha: _shade),
+                          widget.ground.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
 }
 
 /// The router's page for a route pushed over a root: its screen on the
