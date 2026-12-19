@@ -1,3 +1,8 @@
+## Unreleased
+
+- `LacquerBreadcrumb`: the current place stands in the room a link's plate takes round its words, so the lozenges stand
+  evenly between the places. The current place stood 8 nearer its lozenge than the links did.
+
 ## 5.4.1
 
 - `lacquerLoadFonts` loads the Lucide icon font Lacquer's parts draw their glyphs in, as well as its faces, as

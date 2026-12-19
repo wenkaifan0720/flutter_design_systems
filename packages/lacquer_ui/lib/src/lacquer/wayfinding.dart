@@ -87,16 +87,28 @@ class LacquerBreadcrumb extends StatelessWidget {
               LacquerLink(crumb.label, onPressed: crumb.onPressed)
             else
               Semantics(
-                // The place the reader is: said as the current page.
+                // The place the reader is: said as the current page. It
+                // stands in the room a link's plate takes round its words, so
+                // the lozenges stand evenly between the places.
                 selected: i == crumbs.length - 1,
-                child: lacquerText(
-                  crumb.label,
-                  style: theme.textTheme.body
-                      .copyWith(
-                        color: layered.foregroundColor ?? c.text,
-                        fontWeight: FontWeight.w500,
-                      )
-                      .merge(layered.textStyle),
+                child: Padding(
+                  padding:
+                      RawStyleOf([
+                        theme.textButtonStyle,
+                      ], const {}).padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(
+                        horizontal: LacquerSpacing.small,
+                        vertical: 2,
+                      ),
+                  child: lacquerText(
+                    crumb.label,
+                    style: theme.textTheme.body
+                        .copyWith(
+                          color: layered.foregroundColor ?? c.text,
+                          fontWeight: FontWeight.w500,
+                        )
+                        .merge(layered.textStyle),
+                  ),
                 ),
               ),
           ],
