@@ -979,8 +979,10 @@ class PixelFileUpload extends StatelessWidget {
                 ...states,
                 if (wrong) WidgetState.error,
               });
-              // A dragged file over it dithers it as a pointer does.
-              final hovered = states.contains(WidgetState.hovered) || dragging;
+              // A dragged file over it dithers it as a pointer does, and its
+              // dotted line goes solid in the key's ink: the box is ready.
+              final over = dragging && enabled;
+              final hovered = states.contains(WidgetState.hovered) || over;
               final pressed = states.contains(WidgetState.pressed);
               final ink = !enabled
                   ? c.textFaint
@@ -989,6 +991,8 @@ class PixelFileUpload extends StatelessWidget {
                   ? c.textFaint
                   : wrong
                   ? c.danger.face
+                  : over
+                  ? look.words(c.linkText)
                   : look.outline(c.well.edge);
               final room =
                   look.artPadding(grid, Directionality.of(context)) ??
@@ -1012,13 +1016,15 @@ class PixelFileUpload extends StatelessWidget {
                         pressed ? 16 : 8,
                       );
                     }
-                    // The dotted line: every other art pixel round it.
-                    for (var x = 0; x < w; x += 2) {
+                    // The dotted line: every other art pixel round it; solid
+                    // while a file is over it.
+                    final step = over ? 1 : 2;
+                    for (var x = 0; x < w; x += step) {
                       canvas
                         ..rect(x, 0, 1, 1, line)
                         ..rect(x, h - 1, 1, 1, line);
                     }
-                    for (var y = 2; y < h - 1; y += 2) {
+                    for (var y = step; y < h - 1; y += step) {
                       canvas
                         ..rect(0, y, 1, 1, line)
                         ..rect(w - 1, y, 1, 1, line);

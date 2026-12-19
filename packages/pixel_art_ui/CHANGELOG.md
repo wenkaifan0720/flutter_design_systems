@@ -11,6 +11,8 @@
   keep clear of the frame and the check.
 - `PixelFileUpload.dragging`: an app that takes drops sets it while a file is over the box, and it dithers, as under a
   pointer.
+- `PixelFileUpload`: while a file is over it, its dotted line goes solid in the key's ink over the pointer's dither, so
+  a file over the box shows plainly; the dither alone was as faint as a resting pointer's.
 
 ## 5.0.0
 
