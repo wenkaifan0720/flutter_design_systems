@@ -10,6 +10,8 @@
   does, so two cards on a page rule alike; its hairlines stopped 16 short of the end.
 - `CivicFileUpload.dragging`: an app that takes drops sets it while a file is over the row, and a doubled edge in the
   link colour stands a step out round it, taking no room.
+- `CivicListRow.opensInPlace`: a row whose `onTap` opens something on the page (a dialog, a viewer) is heard as a
+  button, not a link.
 
 ## 5.2.2
 

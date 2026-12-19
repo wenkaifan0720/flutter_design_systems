@@ -61,6 +61,7 @@ class CivicListRow extends StatelessWidget {
     this.leading,
     this.trailing,
     this.onTap,
+    this.opensInPlace = false,
     this.showRule = true,
     this.showChevron = true,
     this.endIcon,
@@ -96,6 +97,11 @@ class CivicListRow extends StatelessWidget {
 
   /// Called on a press; null leaves it a row of words.
   final VoidCallback? onTap;
+
+  /// Whether [onTap] opens something on this page (a dialog, a sheet, a
+  /// viewer) rather than going somewhere: a screen reader then hears the row
+  /// as a button, not a link. It looks and presses the same.
+  final bool opensInPlace;
 
   /// Whether a rule stands under it, on its own; in a [CivicListGroup] the
   /// group draws the hairlines.
@@ -230,7 +236,7 @@ class CivicListRow extends StatelessWidget {
             // A control before the words keeps a node of its own, which a
             // screen reader reaches apart; the words still name the row.
             mergeSemantics: !heard,
-            role: RawButtonRole.link,
+            role: opensInPlace ? RawButtonRole.button : RawButtonRole.link,
             semanticSelected: selected ? true : null,
             mouseCursor: SystemMouseCursors.click,
             // A pointer over the row greys it, a press a step deeper, so a
@@ -325,6 +331,13 @@ class CivicListRow extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
+      ..add(
+        FlagProperty(
+          'opensInPlace',
+          value: opensInPlace,
+          ifTrue: 'opens in place',
+        ),
+      )
       ..add(FlagProperty('showRule', value: showRule, ifFalse: 'no rule'))
       ..add(
         FlagProperty('showChevron', value: showChevron, ifFalse: 'no chevron'),
