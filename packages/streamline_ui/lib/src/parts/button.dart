@@ -200,10 +200,13 @@ class _Key extends StatelessWidget {
       _Kind.chrome => (c.neutral, destructive ? c.error : c.engraved),
       _Kind.text => (c.enamel, destructive ? c.error : c.accent),
     };
+    // A key that takes no press: its legend sinks toward its face, so it
+    // reads as unavailable by day as by night.
+    final off = states.contains(WidgetState.disabled);
     final style = kind == _Kind.chrome
         ? m.engraved(size: small ? 12.5 : null)
         : theme.textTheme.legend.copyWith(
-            color: ink,
+            color: off ? Color.lerp(ink, base, m.night ? 0 : 0.55)! : ink,
             fontSize: small ? 12.5 : null,
           );
     final height = small ? 36.0 : 46.0;

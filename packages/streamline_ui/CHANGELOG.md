@@ -6,6 +6,8 @@
   for a file that is a photo or a document where `StreamlineIcons.file` would say only "a file".
 - `StreamlineButton`: a key's ends narrow from 22 to 10 (a small key's 16 to 8) before its legend takes a second line,
   so "REMOVE FILE" keeps one line in half a phone's dialog.
+- `StreamlineButton`: by day a key that takes no press sinks its legend toward its face (7:1 to 2.7:1 for a primary
+  key), so it reads as unavailable as it does by night.
 
 ## 5.0.0
 
