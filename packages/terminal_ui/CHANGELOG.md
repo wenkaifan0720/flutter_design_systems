@@ -2,6 +2,8 @@
 
 - `TermPageDots`: another page's dot is the `hollow` ring, as wide as the shown page's disc (it was the `dot`, a 3 px
   speck). `TermGlyphs.dot` is a neutral note only.
+- `TermBreadcrumb` prints its path evenly, a cell either side of each `/`: a short crumb's tap target, wider than its
+  words, pushed only its own neighbour aside (`Tasks /Open studio/…`).
 
 ## 5.2.2
 

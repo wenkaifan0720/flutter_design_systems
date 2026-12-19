@@ -29,8 +29,9 @@ import 'pane.dart';
 /// (null for the last, where you are).
 typedef TermCrumb = ({String label, VoidCallback? onPressed});
 
-/// Where you are, as a path: `~/atlas-api/runs/#1482`, each step back a
-/// link, the last one bold, where you are. It reads left to right in any
+/// Where you are, as a path: `~ / atlas-api / runs / #1482`, a cell either
+/// side of each `/`, each step back a link, the last one bold, where you
+/// are. It reads left to right in any
 /// app, as a path does.
 ///
 /// ```dart
@@ -64,7 +65,11 @@ class TermBreadcrumb extends StatelessWidget {
       explicitChildNodes: true,
       child: Directionality(
         textDirection: TextDirection.ltr,
+        // A cell either side of each '/': a short crumb's target, wider
+        // than its words, takes the cells round it rather than pushing one
+        // neighbour away.
         child: RawChipGroup(
+          spacing: context.termGrid.cellWidth,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             for (final (i, crumb) in crumbs.indexed) ...[
