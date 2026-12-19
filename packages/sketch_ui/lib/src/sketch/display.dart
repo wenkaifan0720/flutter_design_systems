@@ -792,6 +792,12 @@ class SketchBadge extends StatelessWidget {
     final text = count > maxCount
         ? '${words.formatDecimal(maxCount)}+'
         : words.formatDecimal(count);
+    final figure = theme.textTheme.labelSmall
+        .copyWith(color: c.onDanger, fontSize: 15, height: 1.1)
+        .merge(layered.textStyle)
+        .copyWith(color: layered.foregroundColor);
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.4);
+    final figureSize = scaler.scale(figure.fontSize ?? 15);
     final badge = Semantics(
       label: semanticLabel ?? text,
       excludeSemantics: true,
@@ -817,16 +823,19 @@ class SketchBadge extends StatelessWidget {
               context,
               const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
             ),
+            // The figure at a size the hand's small figures read at, its
+            // capitals on the disc's middle. The hand's figures lean: their
+            // ink stands an eighth of their size past their advance's
+            // middle, so they are set back by that much.
             child: Center(
               widthFactor: 1,
-              child: Text(
-                text,
-                textScaler: MediaQuery.textScalerOf(context)
-                    .clamp(maxScaleFactor: 1.4),
-                style: theme.textTheme.labelSmall
-                    .copyWith(color: c.onDanger, fontSize: 12, height: 1.1)
-                    .merge(layered.textStyle)
-                    .copyWith(color: layered.foregroundColor),
+              heightFactor: 1,
+              child: RawCapCenter(
+                capHeightFactor: theme.textTheme.handCapHeightFactor,
+                child: Transform.translate(
+                  offset: Offset(-figureSize / 8, 0),
+                  child: Text(text, textScaler: scaler, style: figure),
+                ),
               ),
             ),
           ),

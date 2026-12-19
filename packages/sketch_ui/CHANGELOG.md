@@ -1,3 +1,8 @@
+## Unreleased
+
+- `SketchBadge`: its count reads at 15 (was 12, about 6.5 pt of ink), cap-centred down the disc and set back by the
+  hand's lean so it stands in the disc's middle; it no longer stretches to the height it is given.
+
 ## 5.2.1
 
 - An avatar's initials follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and Greek capitals drop
