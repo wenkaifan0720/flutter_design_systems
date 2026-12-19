@@ -2,6 +2,8 @@
 
 - `HologramFileUpload.dragging`: an app that takes drops sets it while a file is over the frame, and its plane and
   dashes light as under a pointer.
+- `HologramListRow`: a checkbox, radio or switch in the trailing slot stands its box on the row's end edge, where a
+  switch's track ends, its tap target growing toward the words; it stood 6 px short of that edge in its target's middle.
 
 ## 5.0.0
 

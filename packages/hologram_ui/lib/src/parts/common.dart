@@ -22,6 +22,32 @@ Color hologramWords(
     ? theme.colors.inkFaint.withValues(alpha: theme.isNight ? 0.62 : 0.7)
     : rest;
 
+/// Where a control under [child] stands its box in its tap target: a row's
+/// trailing slot stands it on the row's end edge, the target growing toward
+/// the words, where alone it stands in the target's middle. Not exported.
+class HologramControlPlace extends InheritedWidget {
+  /// Stands the controls under [child] by [alignment].
+  const HologramControlPlace({
+    super.key,
+    required this.alignment,
+    required super.child,
+  });
+
+  /// Where a control's box stands in its target.
+  final AlignmentDirectional alignment;
+
+  /// The place set round [context]; the target's middle when none is.
+  static AlignmentDirectional of(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<HologramControlPlace>()
+          ?.alignment ??
+      AlignmentDirectional.center;
+
+  @override
+  bool updateShouldNotify(HologramControlPlace oldWidget) =>
+      alignment != oldWidget.alignment;
+}
+
 /// A pointer over an enabled part shows the hand. Not exported.
 WidgetStateMouseCursor hologramCursor(List<RawStyle?> layers) =>
     WidgetStateMouseCursor.resolveWith(

@@ -200,7 +200,12 @@ class HologramListRow extends StatelessWidget {
                     ),
                     child: IconTheme.merge(
                       data: IconThemeData(color: c.inkMuted, size: 18),
-                      child: tail,
+                      // A control here stands its box on the row's end edge,
+                      // where a switch's track and a value end.
+                      child: HologramControlPlace(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: tail,
+                      ),
                     ),
                   ),
                 ],

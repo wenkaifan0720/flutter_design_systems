@@ -17,7 +17,12 @@ Widget _beside(
   Widget? label,
   TextStyle? own,
 ) {
-  if (label == null) return RawTapTargetPadding(child: control);
+  if (label == null) {
+    return RawTapTargetPadding(
+      alignment: HologramControlPlace.of(context),
+      child: control,
+    );
+  }
   final theme = HologramTheme.of(context);
   return ConstrainedBox(
     constraints: const BoxConstraints(minHeight: 40),
@@ -543,7 +548,12 @@ class HologramSwitch extends StatelessWidget {
           states: states,
           color: look.sideColor,
         );
-        if (label == null) return RawTapTargetPadding(child: indicator);
+        if (label == null) {
+          return RawTapTargetPadding(
+            alignment: HologramControlPlace.of(context),
+            child: indicator,
+          );
+        }
         return ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 40),
           child: Row(
