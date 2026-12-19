@@ -15,7 +15,11 @@ import 'glyphs.dart';
 import 'parts/face.dart';
 import 'localizations.dart';
 import 'parts/layout.dart';
-import 'pickers.dart' show showRetroDesktopDatePicker;
+import 'pickers.dart'
+    show
+        RetroDesktopTime,
+        showRetroDesktopDatePicker,
+        showRetroDesktopTimePicker;
 import 'pixels.dart';
 import 'press.dart';
 import 'raised.dart';
@@ -309,125 +313,423 @@ class _DateFieldState extends State<RetroDesktopDateField> {
     String? errorText,
     ValueChanged<DateTime>? changed,
   ) {
-    final error = errorText ?? retroDesktopPlainText(widget.error);
-    final errorWords = retroDesktopTextOr(widget.error, errorText);
-    final t = RetroDesktopTheme.of(context);
-    final c = t.colors;
     final day = widget.value;
-    final shown = day == null
-        ? null
-        : RetroDesktopFormat.mediumDate(context, day);
-    final hint =
-        widget.hintText ??
-        retroDesktopPlainText(widget.hint) ??
-        RetroDesktopLocalizations.of(context).chooseDate;
-    final style = t.textTheme.body;
-    // As tall as a one-line text field beside it: its line and 6 above and below, and under a finger the whole reach,
-    // as the field's.
-    final lineHeight =
-        MediaQuery.textScalerOf(context).scale(style.fontSize ?? 14) *
-        (style.height ?? 1.3);
-    final tall = RetroDesktopReach.padsAcross(context)
-        ? math.max(lineHeight + 12, RetroDesktopReach.least(context))
-        : lineHeight + 12;
-    final shape = t.shapes.styled(
-      t.textFieldTheme.shape?.resolve(const {}),
-      t.shapes.small,
-      radius: t.textFieldTheme.borderRadius?.resolve(const {}),
-      corners: t.textFieldTheme.corners?.resolve(const {}),
-      textDirection: Directionality.of(context),
-    );
-    final press = RetroDesktopPressable(
-      focusNode: _focus,
+    return _pickedField(
+      context,
+      focus: _focus,
       autofocus: widget.autofocus,
-      label:
-          widget.labelText ??
-          retroDesktopPlainText(widget.label) ??
-          widget.semanticLabel,
-      value: shown ?? hint,
-      hint: error ?? widget.helperText ?? retroDesktopPlainText(widget.helper),
-      isError: errorWords != null || RawInputDecorator.isErrorOf(context),
-      focusShape: shape,
+      shown: day == null ? null : RetroDesktopFormat.mediumDate(context, day),
+      hintText:
+          widget.hintText ??
+          retroDesktopPlainText(widget.hint) ??
+          RetroDesktopLocalizations.of(context).chooseDate,
+      hint: widget.hint,
+      glyph: RawGlyph.calendar,
+      labelText: widget.labelText,
+      label: widget.label,
+      semanticLabel: widget.semanticLabel,
+      helperText: widget.helperText,
+      helper: widget.helper,
+      errorText: errorText,
+      error: widget.error,
+      style: widget.style,
       onPressed: changed == null ? null : () => _open(changed),
-      builder: (context, states) {
-        final face = retroDesktopSurface(
-          states: states,
-          sunken: true,
-          component: t.textFieldTheme.over(
-            RetroDesktopStyle(backgroundColor: WidgetStatePropertyAll(c.paper)),
-          ),
-          style: widget.style,
-          // Its words start where a field's do (8 in).
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            RetroDesktopSpacing.s8,
-            RetroDesktopSpacing.s6,
-            RetroDesktopSpacing.s6,
-            RetroDesktopSpacing.s6,
-          ),
-          child: SizedBox(
-            height: tall - 12,
-            child: Row(
-              children: [
-                Expanded(
-                  child: RetroDesktopSlotText(
-                    shown == null ? widget.hint ?? Text(hint) : Text(shown),
+    );
+  }
+}
+
+/// A field whose value is chosen in a dialog: its box sunk as a text field's, [shown] (or the hint, dim) and [glyph] at
+/// its end, the whole box one target that [onPressed] opens; the label above and the note under it as a text field's.
+/// The date and time fields' one box.
+Widget _pickedField(
+  BuildContext context, {
+  required FocusNode focus,
+  required bool autofocus,
+  required String? shown,
+  required String hintText,
+  required Widget? hint,
+  required RawGlyph glyph,
+  required String? labelText,
+  required Widget? label,
+  required String? semanticLabel,
+  required String? helperText,
+  required Widget? helper,
+  required String? errorText,
+  required Widget? error,
+  required RetroDesktopStyle? style,
+  required VoidCallback? onPressed,
+}) {
+  final errorSaid = errorText ?? retroDesktopPlainText(error);
+  final errorWords = retroDesktopTextOr(error, errorText);
+  final t = RetroDesktopTheme.of(context);
+  final c = t.colors;
+  final body = t.textTheme.body;
+  // As tall as a one-line text field beside it: its line and 6 above and below, and under a finger the whole reach,
+  // as the field's.
+  final lineHeight =
+      MediaQuery.textScalerOf(context).scale(body.fontSize ?? 14) *
+      (body.height ?? 1.3);
+  final tall = RetroDesktopReach.padsAcross(context)
+      ? math.max(lineHeight + 12, RetroDesktopReach.least(context))
+      : lineHeight + 12;
+  final shape = t.shapes.styled(
+    t.textFieldTheme.shape?.resolve(const {}),
+    t.shapes.small,
+    radius: t.textFieldTheme.borderRadius?.resolve(const {}),
+    corners: t.textFieldTheme.corners?.resolve(const {}),
+    textDirection: Directionality.of(context),
+  );
+  final wrong = errorWords != null || RawInputDecorator.isErrorOf(context);
+  final press = RetroDesktopPressable(
+    focusNode: focus,
+    autofocus: autofocus,
+    label: labelText ?? retroDesktopPlainText(label) ?? semanticLabel,
+    value: shown ?? hintText,
+    hint: errorSaid ?? helperText ?? retroDesktopPlainText(helper),
+    isError: wrong,
+    focusShape: shape,
+    onPressed: onPressed,
+    builder: (context, states) {
+      final face = retroDesktopSurface(
+        states: states,
+        sunken: true,
+        component: t.textFieldTheme.over(
+          RetroDesktopStyle(backgroundColor: WidgetStatePropertyAll(c.paper)),
+        ),
+        style: style,
+        // Its words start where a field's do (8 in).
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          RetroDesktopSpacing.s8,
+          RetroDesktopSpacing.s6,
+          RetroDesktopSpacing.s6,
+          RetroDesktopSpacing.s6,
+        ),
+        child: SizedBox(
+          height: tall - 12,
+          child: Row(
+            children: [
+              // Its capitals on the box's middle, as a text field's line.
+              Expanded(
+                child: RetroDesktopCaps(
+                  RetroDesktopSlotText(
+                    shown == null ? hint ?? Text(hintText) : Text(shown),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: shown == null
-                        ? style.copyWith(color: c.textTertiary)
-                        : style.copyWith(color: c.text),
+                        ? body.copyWith(color: c.textTertiary)
+                        : body.copyWith(color: c.text),
                   ),
                 ),
-                const SizedBox(width: RetroDesktopSpacing.s8),
-                RetroDesktopGlyph(
-                  RawGlyph.calendar,
-                  size: MediaQuery.textScalerOf(context).scale(15),
-                  color: c.text,
+              ),
+              const SizedBox(width: RetroDesktopSpacing.s8),
+              RetroDesktopGlyph(
+                glyph,
+                size: MediaQuery.textScalerOf(context).scale(15),
+                color: c.text,
+              ),
+            ],
+          ),
+        ),
+      );
+      return Opacity(
+        opacity: onPressed == null ? .5 : 1,
+        child: retroDesktopErrorEdge(t, shape, on: wrong, child: face),
+      );
+    },
+  );
+  final above = retroDesktopTextOr(label, labelText);
+  final note = errorWords ?? retroDesktopTextOr(helper, helperText);
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      // The box speaks its name, so the line above it is drawn only.
+      if (above != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
+          child: ExcludeSemantics(
+            child: RetroDesktopSlotText(above, style: t.textTheme.body),
+          ),
+        ),
+      press,
+      if (note != null)
+        Padding(
+          padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
+          child: errorWords != null
+              ? Semantics(
+                  liveRegion: true,
+                  child: retroDesktopFieldNote(t, errorWords, error: true),
+                )
+              : ExcludeSemantics(
+                  child: retroDesktopFieldNote(t, note, error: false),
                 ),
-              ],
-            ),
-          ),
-        );
-        return Opacity(
-          opacity: changed == null ? .5 : 1,
-          child: retroDesktopErrorEdge(
-            t,
-            shape,
-            on: errorWords != null || RawInputDecorator.isErrorOf(context),
-            child: face,
-          ),
-        );
-      },
+        ),
+    ],
+  );
+}
+
+/// A time of day in a form. Its box, sunk as a text field's, shows the time on the device's clock ("9:30 AM", or
+/// "09:30" on a 24-hour clock, by the locale and the device's 24-hour setting), or [hintText] while [value] is null,
+/// the clock glyph at its end; a press, Enter or Space opens the clock dialog ([showRetroDesktopTimePicker]) on the time
+/// shown. [labelText] stands above the box and is its spoken name. In a `RawForm` a [validator] checks the time, as a
+/// text field's checks its text; an error draws the field's heavier edge and the warning sign before its text.
+///
+/// ```dart
+/// RetroDesktopTimeField(labelText: 'Reminder', value: reminder, onChanged: (time) => setState(() => reminder = time))
+/// ```
+class RetroDesktopTimeField extends StatefulWidget {
+  /// Creates a time field showing [value], or [hintText] while it is null.
+  const RetroDesktopTimeField({
+    super.key,
+    required this.value,
+    this.onChanged,
+    this.use24Hour,
+    this.labelText,
+    this.label,
+    this.hintText,
+    this.hint,
+    this.helperText,
+    this.helper,
+    this.errorText,
+    this.error,
+    this.semanticLabel,
+    this.validator,
+    this.onSaved,
+    this.autovalidateMode,
+    this.focusNode,
+    this.autofocus = false,
+    this.style,
+  });
+
+  /// The time shown; null: none yet, and [hintText] stands in the box.
+  final RetroDesktopTime? value;
+
+  /// Called with the time chosen in the dialog. Null: the field is disabled.
+  final ValueChanged<RetroDesktopTime>? onChanged;
+
+  /// Whether the box and the dialog run to 24 hours; null follows the device's setting and the locale.
+  final bool? use24Hour;
+
+  /// The field's name, drawn above its box and spoken as its name. Null: no line above the box.
+  final String? labelText;
+
+  /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
+  /// given.
+  final Widget? label;
+
+  /// What the box says while [value] is null. Null: the localized "Choose a time".
+  final String? hintText;
+
+  /// The hint as a widget, drawn in its place; it wins over [hintText].
+  final Widget? hint;
+
+  /// Supporting text under the box; an error takes their place.
+  final String? helperText;
+
+  /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
+  final Widget? helper;
+
+  /// What is wrong, under the box after the warning sign, the box's edge heavier. With a [validator], the form's error
+  /// shows while this is null.
+  final String? errorText;
+
+  /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
+  /// [errorText].
+  final Widget? error;
+
+  /// The name a screen reader speaks when there is no [labelText].
+  final String? semanticLabel;
+
+  /// Checks [value] in the `RawForm` above; it is given the time shown, or null.
+  final FormFieldValidator<RetroDesktopTime>? validator;
+
+  /// Called with the time shown when the `RawForm` above saves.
+  final FormFieldSetter<RetroDesktopTime>? onSaved;
+
+  /// When [validator] runs before the form is submitted; null: as the form says.
+  final AutovalidateMode? autovalidateMode;
+
+  /// Optional externally owned focus.
+  final FocusNode? focusNode;
+
+  /// Requests focus when mounted.
+  final bool autofocus;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
+  final RetroDesktopStyle? style;
+
+  @override
+  State<RetroDesktopTimeField> createState() => _TimeFieldState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        StringProperty(
+          'value',
+          value == null
+              ? null
+              : '${value!.hour}:${value!.minute.toString().padLeft(2, '0')}',
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<RetroDesktopTime>>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<bool>('use24Hour', use24Hour, defaultValue: null),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<FormFieldValidator<RetroDesktopTime>>.has(
+          'validator',
+          validator,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<FormFieldSetter<RetroDesktopTime>>.has(
+          'onSaved',
+          onSaved,
+        ),
+      )
+      ..add(
+        EnumProperty<AutovalidateMode>(
+          'autovalidateMode',
+          autovalidateMode,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<RetroDesktopStyle>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
+  }
+}
+
+class _TimeFieldState extends State<RetroDesktopTimeField> {
+  FocusNode? _ownFocus;
+  bool _opening = false;
+
+  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
+
+  @override
+  void dispose() {
+    _ownFocus?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _open(ValueChanged<RetroDesktopTime> changed) async {
+    if (_opening) return;
+    _opening = true;
+    try {
+      final time = await showRetroDesktopTimePicker(
+        context,
+        value: widget.value,
+        use24Hour: widget.use24Hour,
+        title: widget.labelText ?? retroDesktopPlainText(widget.label),
+      );
+      if (mounted && time != null) changed(time);
+    } finally {
+      _opening = false;
+    }
+  }
+
+  @override
+  // At most a field's measure, at the start of a wider room.
+  Widget build(BuildContext context) => retroDesktopMeasured(_build(context));
+
+  Widget _build(BuildContext context) {
+    final validator = widget.validator;
+    final changed = widget.onChanged;
+    if (validator == null && widget.onSaved == null) {
+      return _field(context, widget.errorText, changed);
+    }
+    // In a RawForm: the form's submit checks the time shown, shows its error under the box and puts the focus on the
+    // first wrong field; a given errorText wins.
+    return RawFormField<RetroDesktopTime>(
+      focusNode: _focus,
+      initialValue: widget.value,
+      validator: validator == null ? null : (_) => validator(widget.value),
+      onSaved: widget.onSaved == null
+          ? null
+          : (_) => widget.onSaved!(widget.value),
+      autovalidateMode: widget.autovalidateMode,
+      enabled: changed != null,
+      builder: (state) => _field(
+        context,
+        widget.errorText ?? state.errorText,
+        changed == null
+            ? null
+            : (time) {
+                state.didChange(time);
+                changed(time);
+              },
+      ),
     );
-    final label = retroDesktopTextOr(widget.label, widget.labelText);
-    final note =
-        errorWords ?? retroDesktopTextOr(widget.helper, widget.helperText);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // The box speaks its name, so the line above it is drawn only.
-        if (label != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
-            child: ExcludeSemantics(
-              child: RetroDesktopSlotText(label, style: t.textTheme.body),
+  }
+
+  Widget _field(
+    BuildContext context,
+    String? errorText,
+    ValueChanged<RetroDesktopTime>? changed,
+  ) {
+    final time = widget.value;
+    return _pickedField(
+      context,
+      focus: _focus,
+      autofocus: widget.autofocus,
+      // On the device's clock, as the dialog it opens runs.
+      shown: time == null
+          ? null
+          : RawWidgetsLocalizations.of(context).formatTimeOfDay(
+              RawTimeOfDay(hour: time.hour, minute: time.minute),
+              alwaysUse24HourFormat:
+                  widget.use24Hour ??
+                  MediaQuery.alwaysUse24HourFormatOf(context),
             ),
-          ),
-        press,
-        if (note != null)
-          Padding(
-            padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
-            child: errorWords != null
-                ? Semantics(
-                    liveRegion: true,
-                    child: retroDesktopFieldNote(t, errorWords, error: true),
-                  )
-                : ExcludeSemantics(
-                    child: retroDesktopFieldNote(t, note, error: false),
-                  ),
-          ),
-      ],
+      hintText:
+          widget.hintText ??
+          retroDesktopPlainText(widget.hint) ??
+          RetroDesktopLocalizations.of(context).chooseTime,
+      hint: widget.hint,
+      glyph: RawGlyph.clock,
+      labelText: widget.labelText,
+      label: widget.label,
+      semanticLabel: widget.semanticLabel,
+      helperText: widget.helperText,
+      helper: widget.helper,
+      errorText: errorText,
+      error: widget.error,
+      style: widget.style,
+      onPressed: changed == null ? null : () => _open(changed),
     );
   }
 }

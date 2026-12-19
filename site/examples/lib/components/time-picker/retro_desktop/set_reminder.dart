@@ -17,7 +17,8 @@ class _SetReminderState extends State<SetReminder> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            RetroDesktopTimePicker(
+            RetroDesktopTimeField(
+              labelText: 'Reminder',
               value: reminder,
               onChanged: (next) => setState(() => reminder = next),
             ),

@@ -1,3 +1,9 @@
+## Unreleased
+
+- `RetroDesktopTimeField`: a time of day in a form, its box sunk as a text field's and as tall, the time on the device's
+  clock with the clock glyph at its end; a press, Enter or Space opens the clock dialog. It checks itself in a
+  `RawForm`. It and `RetroDesktopDateField` share one box.
+
 ## 5.3.2
 
 - A `RetroDesktopSelect`, or any menu `showRetroDesktopMenu` opens, in a popover (a filter popover's select) leaves

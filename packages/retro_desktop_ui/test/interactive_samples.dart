@@ -38,6 +38,12 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     value: null,
     onChanged: hit == null ? null : (_) => hit(),
   ),
+  'RetroDesktopTimeField': (hit) => RetroDesktopTimeField(
+    labelText: 'Reminder',
+    hintText: 'None',
+    value: null,
+    onChanged: hit == null ? null : (_) => hit(),
+  ),
   'RetroDesktopCheckbox': (hit) => RetroDesktopCheckbox(
     value: true,
     onChanged: hit == null ? null : (_) => hit(),

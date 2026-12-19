@@ -1,7 +1,9 @@
 {
-  "widget": "RetroDesktopTimePicker",
+  "widget": "RetroDesktopTimeField",
   "parameters": {
     "value": "Hour and minute of the reminder.",
-    "onChanged": "Receives the updated reminder time."
+    "onChanged": "Receives the time chosen in the clock dialog; null turns the field off.",
+    "labelText": "The label above the field, and its spoken name.",
+    "use24Hour": "Whether the field and its dialog run to 24 hours; null follows the device."
   }
 }

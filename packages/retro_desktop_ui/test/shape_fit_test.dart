@@ -32,6 +32,7 @@ final shapeSpecimens = <String, Widget Function()>{
     value: null,
     onChanged: (_) {},
   ),
+  'kitSpecimenTimeField': kitSpecimenTimeField,
   'kitSpecimenThumbGauge': kitSpecimenThumbGauge,
   'kitSpecimenGaugeBlock': kitSpecimenGaugeBlock,
   'kitSpecimenMonthGrid': kitSpecimenMonthGrid,

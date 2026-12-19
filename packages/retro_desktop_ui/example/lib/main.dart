@@ -600,6 +600,7 @@ class _AddBookPageState extends State<AddBookPage> {
   final form = GlobalKey<RawFormState>();
   final title = TextEditingController(), author = TextEditingController();
   DateTime? started;
+  RetroDesktopTime? reminder;
 
   @override
   void dispose() {
@@ -665,6 +666,12 @@ class _AddBookPageState extends State<AddBookPage> {
             firstDate: DateTime(1900),
             lastDate: DateTime.now(),
             onChanged: (day) => setState(() => started = day),
+          ),
+          RetroDesktopTimeField(
+            labelText: 'Reminder',
+            hintText: 'None',
+            value: reminder,
+            onChanged: (time) => setState(() => reminder = time),
           ),
         ],
       ),

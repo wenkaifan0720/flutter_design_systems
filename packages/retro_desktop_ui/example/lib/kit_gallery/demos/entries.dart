@@ -20,7 +20,10 @@ Widget kitEntriesDemo(Brightness brightness) => kitScreen(
     kitSection('Segments', children: [kitSpecimenSegmentedButton()]),
     kitSection('Slider', children: [kitSpecimenSlider()]),
     kitSection('Calendar', children: [kitSpecimenDatePicker()]),
-    kitSection('Time', children: [kitSpecimenTimePicker()]),
+    kitSection(
+      'Time',
+      children: [kitSpecimenTimeField(), kitSpecimenTimePicker()],
+    ),
   ],
 );
 Widget kitSpecimenSearchField() => const RetroDesktopSearchField(
@@ -104,6 +107,14 @@ Widget kitSpecimenDatePicker() => kitValue(
     onChanged: change,
     firstDate: DateTime(2026),
     lastDate: DateTime(2027),
+  ),
+);
+Widget kitSpecimenTimeField() => kitValue(
+  const RetroDesktopTime(9, 30),
+  (value, change) => RetroDesktopTimeField(
+    labelText: 'Reminder',
+    value: value,
+    onChanged: change,
   ),
 );
 Widget kitSpecimenTimePicker() => kitValue(
