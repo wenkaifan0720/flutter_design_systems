@@ -1238,6 +1238,32 @@ class _ToastLook {
   final bool lowContrast;
 }
 
+// A toast's keys on its high-contrast plane: Carbon's tertiary key in the
+// plane's `text-inverse` (its edge and words, its fill under a pointer, the
+// words then `text-primary`), and the inverse focus. On the low-contrast
+// plane the keys stand as on the page.
+Widget _inverseKeys(
+  CarbonThemeData theme, {
+  required bool inverse,
+  required Widget child,
+}) {
+  if (!inverse) return child;
+  final c = theme.colors;
+  return CarbonTheme(
+    data: theme.copyWith(
+      colors: c.copyWith(
+        buttonTertiary: c.textInverse,
+        buttonTertiaryHover: c.textInverse,
+        buttonTertiaryActive: c.textInverse,
+        textInverse: c.textPrimary,
+        iconInverse: c.iconPrimary,
+        focus: c.focusInverse,
+      ),
+    ),
+    child: child,
+  );
+}
+
 // Carbon's toast notification (`ToastNotification`): 288 wide (352 at
 // `max`), Carbon's 0 2 6 shadow at 20 %, a 3 px start rule and the 20
 // status icon in the tone's `support` colour, the title in
@@ -1371,11 +1397,21 @@ class _Toast extends StatelessWidget {
                                   padding: const EdgeInsets.only(
                                     top: CarbonSpacing.spacing05,
                                   ),
-                                  child: CarbonButton.tertiary(
-                                    small: true,
-                                    onPressed: details.runAction!,
-                                    child:
-                                        t.actionWidget ?? Text(t.actionLabel!),
+                                  // On the high-contrast (inverse) plane the
+                                  // action takes the plane's ink: its words
+                                  // and edge in `text-inverse`, filled with
+                                  // it under a pointer, the words then the
+                                  // page's, and the inverse focus.
+                                  child: _inverseKeys(
+                                    theme,
+                                    inverse: !look.lowContrast,
+                                    child: CarbonButton.tertiary(
+                                      small: true,
+                                      onPressed: details.runAction!,
+                                      child:
+                                          t.actionWidget ??
+                                          Text(t.actionLabel!),
+                                    ),
                                   ),
                                 ),
                             ],

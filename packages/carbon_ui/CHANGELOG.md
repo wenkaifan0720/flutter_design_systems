@@ -7,6 +7,7 @@
   the departure.
 - `CarbonFileUpload.dragging`: an app that takes drops sets it while a file is over the box, and it draws Carbon's 2 px
   focus border inside its edge, as Carbon's drop container does on a drag.
+A high-contrast toast's action takes the toast's ink (`text-inverse`, filled with it under a pointer, the inverse focus) in both themes; the page's tertiary ink all but vanished on the inverse plane. Low-contrast toasts are unchanged.
 
 ## 5.2.2
 
