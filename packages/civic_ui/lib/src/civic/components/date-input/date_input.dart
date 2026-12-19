@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawInputDecorator;
+import 'package:ui_core/ui_core.dart'
+    show RawInputDecorator, RawWidgetsLocalizations;
 
 import '../../theme.dart';
 import '../fieldset/fieldset.dart';
@@ -20,8 +21,10 @@ enum CivicDatePart {
 }
 
 /// A date the reader knows (a birthday, a date on a document), as three
-/// boxes sized for what they take: day, month, year, each with its own
-/// label, under the question. A picker is for a date the reader chooses;
+/// boxes sized for what they take, each with its own label, under the
+/// question, in the order the reader writes a date ([partsOf]): month, day,
+/// year in American English, as USWDS's memorable date stands; day, month,
+/// year in British, as GOV.UK's. A picker is for a date the reader chooses;
 /// a date they know is quicker typed.
 ///
 /// [errorText] says what is wrong with the date; [errorParts] names the
@@ -137,6 +140,25 @@ class CivicDateInput extends StatelessWidget {
   /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
+  /// The boxes in the order the reader writes a date, as
+  /// [RawWidgetsLocalizations.dateFieldPattern] gives it: month, day, year
+  /// in American English (`M/d/y`), day, month, year in British (`dd/MM/y`).
+  static List<CivicDatePart> partsOf(RawWidgetsLocalizations words) {
+    final pattern = words.dateFieldPattern;
+    int at(String letters) {
+      final i = pattern.indexOf(RegExp('[$letters]'));
+      return i < 0 ? pattern.length : i;
+    }
+
+    final place = {
+      CivicDatePart.day: at('d'),
+      CivicDatePart.month: at('ML'),
+      CivicDatePart.year: at('y'),
+    };
+    return [...CivicDatePart.values]
+      ..sort((a, b) => place[a]!.compareTo(place[b]!));
+  }
+
   @override
   Widget build(BuildContext context) {
     // Where no box is named, an error marks all three; a field's round it
@@ -189,7 +211,8 @@ class CivicDateInput extends StatelessWidget {
           LengthLimitingTextInputFormatter(width),
         ],
         autofillHints: autofill,
-        textInputAction: part == CivicDatePart.year
+        textInputAction:
+            part == partsOf(RawWidgetsLocalizations.of(context)).last
             ? TextInputAction.done
             : TextInputAction.next,
         onChanged: onChanged == null ? null : (v) => onChanged!(part, v),
@@ -206,25 +229,33 @@ class CivicDateInput extends StatelessWidget {
       isPageHeading: isPageHeading,
       direction: Axis.horizontal,
       children: [
-        box(CivicDatePart.day, dayLabel, 2, dayController, dayFocusNode, const [
-          AutofillHints.birthdayDay,
-        ]),
-        box(
-          CivicDatePart.month,
-          monthLabel,
-          2,
-          monthController,
-          monthFocusNode,
-          const [AutofillHints.birthdayMonth],
-        ),
-        box(
-          CivicDatePart.year,
-          yearLabel,
-          4,
-          yearController,
-          yearFocusNode,
-          const [AutofillHints.birthdayYear],
-        ),
+        for (final part in partsOf(RawWidgetsLocalizations.of(context)))
+          switch (part) {
+            CivicDatePart.day => box(
+              part,
+              dayLabel,
+              2,
+              dayController,
+              dayFocusNode,
+              const [AutofillHints.birthdayDay],
+            ),
+            CivicDatePart.month => box(
+              part,
+              monthLabel,
+              2,
+              monthController,
+              monthFocusNode,
+              const [AutofillHints.birthdayMonth],
+            ),
+            CivicDatePart.year => box(
+              part,
+              yearLabel,
+              4,
+              yearController,
+              yearFocusNode,
+              const [AutofillHints.birthdayYear],
+            ),
+          },
       ],
     );
   }

@@ -1,3 +1,10 @@
+## Unreleased
+
+- - `CivicDateInput` stands its day, month and year boxes in the order the reader writes a date, as
+  `RawWidgetsLocalizations.dateFieldPattern` gives it (`CivicDateInput.partsOf`): month first in American English, as
+  USWDS's memorable date, day first in British. They stood day, month, year for everyone, so an American page wrote a
+  day two ways.
+
 ## 5.2.2
 
 - `CivicReorderableList` from 480 wide: "Move up" and "Move down" stand beside an item's words while the words keep
