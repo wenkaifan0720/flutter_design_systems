@@ -1510,6 +1510,14 @@ class _RoundCheck extends StatelessWidget {
   }
 }
 
+/// The checkbox's box alone, answering the states of the control round it: [NeumorphicSwitchRow.check] draws it in the
+/// switch's place, checked when [value]; a box not [enabled] stays moulded and quiet. Kept out of the package's exports.
+Widget neumorphicRowCheckMark({
+  required bool value,
+  required bool enabled,
+  NeumorphicStyle? style,
+}) => _CheckMark(value: value, enabled: enabled, style: style);
+
 class _CheckMark extends StatelessWidget {
   const _CheckMark({
     required this.value,

@@ -9,6 +9,9 @@
 - A carousel's steps back and on say ui_core's page words in the reader's language ("Previous" and "Next" stay in English).
 - `NeumorphicFileUpload.acceptsDrops`: an app that takes no drops there (on a phone, say) sets it false, and the well
   leaves out its default 'Drop files here' title; a title the app gives still shows.
+- `NeumorphicSwitchRow.check`: the switch row with the checkbox's box in the switch's place: its words in the title
+  type, its box on the row's end edge where a switch's slot ends, the whole row one target heard as one checkbox. A
+  thing ticked off stands among switch rows as one more row of the same form.
 
 ## 5.3.1
 

@@ -57,7 +57,7 @@ export 'neumorphism/glyphs.dart';
 
 export 'neumorphism/raised.dart';
 
-export 'neumorphism/entries.dart';
+export 'neumorphism/entries.dart' hide neumorphicRowCheckMark;
 
 export 'neumorphism/pickers.dart';
 

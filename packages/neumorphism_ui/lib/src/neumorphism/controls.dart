@@ -20,6 +20,7 @@ import 'component_themes.dart';
 import 'styled.dart';
 import 'shapes.dart';
 import 'editing.dart';
+import 'entries.dart' show neumorphicRowCheckMark;
 import 'localizations.dart';
 import 'helpers/corners.dart';
 import 'helpers/cell_bank.dart';
@@ -5986,6 +5987,7 @@ class NeumorphicSwitch extends StatelessWidget {
 }
 
 /// A line of text and its switch: a setting. The text says on or off; the switch doesn't have to say it alone.
+/// [NeumorphicSwitchRow.check] is its twin for a thing ticked off: the same row with a check in the switch's place.
 ///
 /// ```dart
 /// NeumorphicSwitchRow(label: Text('Reminders'), subtitle: Text('On, at 09:00'), value: true, onChanged: (v) {})
@@ -6002,7 +6004,29 @@ class NeumorphicSwitchRow extends StatelessWidget {
     this.focusNode,
     this.leading,
     this.style,
-  });
+  }) : _check = false;
+
+  /// The switch row with the checkbox's box in the switch's place: its words in the title type, the box on the row's
+  /// end edge where a switch stands, and the whole row one target heard as one checkbox. Among switch rows, a thing
+  /// ticked off (done, read, paid) stands as one more row of the same form, where [NeumorphicCheckRow] leads with its
+  /// box.
+  ///
+  /// ```dart
+  /// NeumorphicSwitchRow.check(label: Text('Done'), value: done, onChanged: (v) {})
+  /// ```
+  const NeumorphicSwitchRow.check({
+    super.key,
+    this.autofocus = false,
+    required this.label,
+    this.subtitle,
+    required this.value,
+    this.onChanged,
+    this.focusNode,
+    this.leading,
+    this.style,
+  }) : _check = true;
+
+  final bool _check;
 
   /// Switch surface and setting text before the switch theme.
   ///
@@ -6046,7 +6070,8 @@ class NeumorphicSwitchRow extends StatelessWidget {
       themeStyle: neumorphicUnsized(t.switchStyle),
       semanticLabel: neumorphicStringOf(label),
       semanticHint: neumorphicStringOf(subtitle),
-      toggled: value,
+      toggled: _check ? null : value,
+      checked: _check ? value : null,
       button: false,
       // A row that holds a control passes its press to the control: the row stays flat and the control moves.
       pressRelief: false,
@@ -6116,15 +6141,34 @@ class NeumorphicSwitchRow extends StatelessWidget {
                   ExcludeFocus(
                     child: ExcludeSemantics(
                       child: IgnorePointer(
-                        child: _SwitchRowFocus(
-                          focused: rowFocus,
-                          hovered: rowHover,
-                          child: NeumorphicSwitch(
-                            value: value,
-                            style: style,
-                            onChanged: onChanged == null ? null : (_) {},
-                          ),
-                        ),
+                        child: _check
+                            // The box answers the row as the switch does: a press, and the focus and pointer of a
+                            // row with no band of its own.
+                            ? NeumorphicStatesScope(
+                                states: {
+                                  for (final s in NeumorphicStatesScope.of(
+                                    context,
+                                  ))
+                                    if (cell == null ||
+                                        (s != WidgetState.focused &&
+                                            s != WidgetState.hovered))
+                                      s,
+                                },
+                                child: neumorphicRowCheckMark(
+                                  value: value,
+                                  enabled: onChanged != null,
+                                  style: style,
+                                ),
+                              )
+                            : _SwitchRowFocus(
+                                focused: rowFocus,
+                                hovered: rowHover,
+                                child: NeumorphicSwitch(
+                                  value: value,
+                                  style: style,
+                                  onChanged: onChanged == null ? null : (_) {},
+                                ),
+                              ),
                       ),
                     ),
                   ),
@@ -6154,6 +6198,7 @@ class NeumorphicSwitchRow extends StatelessWidget {
         DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
       )
       ..add(DiagnosticsProperty<bool>('value', value))
+      ..add(FlagProperty('check', value: _check, ifTrue: 'check'))
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
