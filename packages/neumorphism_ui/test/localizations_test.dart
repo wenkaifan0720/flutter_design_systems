@@ -44,6 +44,19 @@ void main() {
     });
   }
 
+  for (final lang in const ['ar', 'de', 'ja']) {
+    testWidgets("$lang: a carousel's steps are ui_core's page words", (
+      tester,
+    ) async {
+      final words = await _words(tester, Locale(lang));
+      final shared = RawWidgetsLocalizations.forLocale(Locale(lang));
+      expect(words.previous, shared.previousPageTooltip);
+      expect(words.next, shared.nextPageTooltip);
+      expect(words.previous, isNot('Previous'));
+      expect(words.next, isNot('Next'));
+    });
+  }
+
   testWidgets("ar: numbers are in the reader's digits", (tester) async {
     final words = await _words(tester, const Locale('ar'));
     final shared = RawWidgetsLocalizations.forLocale(const Locale('ar'));
@@ -82,6 +95,8 @@ void main() {
     final words = await _words(tester, const Locale('en'));
     expect(words.chooseDate, 'Choose a date');
     expect(words.chooseTime, 'Choose a time');
+    expect(words.previous, 'Previous');
+    expect(words.next, 'Next');
     expect(words.formatNumber(1240.54), '1,240.5');
     expect(words.formatNumber(3.0), '3');
     expect(words.formatPercent(.4), '40%');

@@ -602,6 +602,11 @@ class _FallbackLocalizations extends NeumorphicLocalizationsEn {
   String get previousPage => design.previousPageTooltip;
   @override
   String get nextPage => design.nextPageTooltip;
+  // A carousel's steps: another language reads ui_core's page words.
+  @override
+  String get previous => english ? super.previous : design.previousPageTooltip;
+  @override
+  String get next => english ? super.next : design.nextPageTooltip;
   @override
   String get expand => design.collapsedIconTapHint;
   @override

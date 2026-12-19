@@ -6,6 +6,7 @@
   strip a pointer turns where it is narrow, such as a viewer in a dialog on a desktop.
 - `NeumorphicTabBar.badges`: a count after a tab's name, beside it, the tabs measured with it and a screen reader
   hearing it after the name. `NeumorphicBadge.plateSize` gives the room a part keeps for a badge.
+- A carousel's steps back and on say ui_core's page words in the reader's language ("Previous" and "Next" stay in English).
 
 ## 5.3.1
 
