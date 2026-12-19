@@ -1647,7 +1647,9 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
 /// A box to attach files: a dashed pencil line round a glyph, a line of
 /// text and a key that opens the app's own file chooser ([onPressed]: the
 /// picking is the app's, through `file_selector` or the like). The chosen
-/// [files] stand under it by name, each with a key that takes it away.
+/// [files] stand under it by name, each with a key that takes it away. An
+/// app that takes drops sets [dragging] while a file is over the box, and
+/// its dashed line goes over in the accent pencil, heavier.
 ///
 /// ```dart
 /// SketchFileUpload(buttonLabel: const Text('Choose a file'), files: names, onPressed: chooseFiles, onRemoved: removeFile)
@@ -1669,6 +1671,7 @@ class SketchFileUpload extends StatelessWidget {
     this.helper,
     this.errorText,
     this.error,
+    this.dragging = false,
     this.style,
   });
 
@@ -1707,6 +1710,11 @@ class SketchFileUpload extends StatelessWidget {
   /// wrong.
   final Widget? error;
 
+  /// Whether a dragged file is over the box: its dashed line goes over in
+  /// the accent pencil, half again as heavy, until the file leaves or is let
+  /// go. A box that is off, or wrong, keeps its line.
+  final bool dragging;
+
   /// Overrides, over [SketchThemeData.fileUploadStyle], for the box: its
   /// paper ([RawStyle.backgroundColor]), its dashed line ([RawStyle.side], else
   /// [RawStyle.sideColor]; the danger colour stays when it is wrong, and the faint
@@ -1735,6 +1743,7 @@ class SketchFileUpload extends StatelessWidget {
     );
     final side = layered.side;
     final paper = layered.backgroundColor;
+    final lit = dragging && enabled && errorText == null && error == null;
     return SketchField(
       labelText: labelText,
       label: label,
@@ -1759,11 +1768,13 @@ class SketchFileUpload extends StatelessWidget {
                           layered,
                           errorText != null || error != null
                               ? c.danger
+                              : lit
+                              ? c.accent
                               : enabled
                               ? c.pencil
                               : c.disabledLine,
                         )!,
-                  stroke: side?.width ?? theme.stroke,
+                  stroke: (side?.width ?? theme.stroke) * (lit ? 1.5 : 1),
                   roughness: theme.effects.line,
                   fill: paper,
                 ),

@@ -4,6 +4,8 @@
   hand's lean so it stands in the disc's middle; it no longer stretches to the height it is given.
 - `SketchTag.icon`: a glyph in place of the tone's pip, in its colour at 12 by default: a hash before an ID, where the
   neutral pip's dash would read as a minus.
+- `SketchFileUpload.dragging`: an app that takes drops sets it while a file is over the box, and its dashed line goes
+  over in the accent pencil, half again as heavy.
 
 ## 5.2.1
 
