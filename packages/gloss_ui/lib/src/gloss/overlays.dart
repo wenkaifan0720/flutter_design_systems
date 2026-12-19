@@ -93,7 +93,13 @@ class GlossDialog extends StatelessWidget {
   /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
-  /// The widest it stands.
+  /// The widest it stands unless its style says otherwise: a style's
+  /// `fixedSize` or `maximumSize` width sets it, wider for a picture in a
+  /// viewer, still a margin in from the screen's edges.
+  ///
+  /// ```dart
+  /// GlossDialog(style: const GlossStyle(maximumSize: WidgetStatePropertyAll(Size(760, double.infinity))), title: Text(name), content: picture)
+  /// ```
   static const double maxWidth = 440;
 
   @override
@@ -112,8 +118,17 @@ class GlossDialog extends StatelessWidget {
     // In its route a dialog stands a margin in from the screen's edges,
     // centred; shown at rest in a page it stands at its column's start with
     // no margin, as a card does. Either way it is as wide as it may be (up to
-    // [maxWidth]), never shrunk to its words.
+    // [maxWidth], or a style's fixedSize or maximumSize width), never shrunk
+    // to its words.
     final routed = ModalRoute.of(context) is RawModalDialogRoute;
+    final widest = switch ((
+      layered.fixedSize?.width,
+      layered.maximumSize?.width,
+    )) {
+      (final w?, _) when w.isFinite => w,
+      (_, final w?) when w.isFinite => w,
+      _ => maxWidth,
+    };
     // ui_core's dialog lays it out, focuses its safe key and stacks its
     // keys; Gloss paints the panel, the words and the keys.
     final dialog = RawAlertDialog(
@@ -144,7 +159,7 @@ class GlossDialog extends StatelessWidget {
       insetPadding: routed
           ? const EdgeInsets.all(GlossSpacing.large)
           : EdgeInsets.zero,
-      constraints: const BoxConstraints.tightFor(width: maxWidth),
+      constraints: BoxConstraints.tightFor(width: widest),
       actionSpacing: GlossSpacing.small,
       stackedActionSpacing: GlossSpacing.small,
       actionsBuilder: (context, details, child) => Padding(
@@ -194,7 +209,7 @@ class GlossDialog extends StatelessWidget {
       widthFactor: 1,
       heightFactor: 1,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: maxWidth),
+        constraints: BoxConstraints(maxWidth: widest),
         child: dialog,
       ),
     );

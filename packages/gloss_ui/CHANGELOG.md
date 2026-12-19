@@ -2,6 +2,9 @@
 
 - `GlossPageDots`: by night a page not shown is a socket with a lighter floor, at least 3:1 on the page and on a
   porcelain sheet such as a dialog's face (2.6:1 there before).
+- `GlossDialog` takes its width from its style: a `fixedSize` or `maximumSize` width sets how wide it stands (a picture
+  in a viewer, say), still a margin in from the screen's edges; `maxWidth` (440) stays the default. Its style read those
+  sizes but stood 440 wide whatever they said.
 
 ## 5.2.2
 
