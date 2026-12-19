@@ -23,12 +23,20 @@ class PixelTab {
   /// A tab reading [label].
   const PixelTab({
     required this.label,
+    this.badge,
     this.enabled = true,
     this.statesController,
   });
 
   /// Its words: usually a [Text].
   final Widget label;
+
+  /// A count or a mark of its own, at the end of its words: usually a
+  /// [PixelBadge] (`PixelBadge(label: '2', semanticLabel: '2 unread')`), so
+  /// it reads as the tab's and not the whole bar's. The tab is as wide as its
+  /// words and it, and no taller for it (the bar keeps its height when the
+  /// count goes); a screen reader hears it after the tab's name.
+  final Widget? badge;
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -47,6 +55,7 @@ class PixelTabSurface extends StatelessWidget {
   const PixelTabSurface({
     super.key,
     required this.label,
+    this.badge,
     this.states = const {},
     this.selected = false,
     this.style,
@@ -54,6 +63,9 @@ class PixelTabSurface extends StatelessWidget {
 
   /// Its words.
   final Widget label;
+
+  /// A count or a mark at the end of its words, as [PixelTab.badge].
+  final Widget? badge;
 
   /// The states it is drawn in.
   final Set<WidgetState> states;
@@ -84,6 +96,12 @@ class PixelTabSurface extends StatelessWidget {
         look.artPadding(grid, Directionality.of(context)) ??
         (left: 6, top: 2, right: 6, bottom: 3);
     final bar = look.ramp(c.fill);
+    Widget words(AlignmentGeometry alignment) => pixelLabel(
+      label,
+      style: look.text(theme.textTheme.label),
+      color: ink,
+      alignment: alignment,
+    );
     return RawTapTargetPadding(
       minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
       child: PixelFocusMark(
@@ -126,12 +144,21 @@ class PixelTabSurface extends StatelessWidget {
               grid.art(room.right),
               grid.art(room.bottom),
             ),
-            child: pixelLabel(
-              label,
-              style: look.text(theme.textTheme.label),
-              color: ink,
-              alignment: AlignmentDirectional.center,
-            ),
+            child: switch (badge) {
+              null => words(AlignmentDirectional.center),
+              final badge => Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(child: words(AlignmentDirectional.centerStart)),
+                  const PixelGapX(3),
+                  // On the words' line, its extra height in the tab's own
+                  // room: the tab stands as tall with a count as without, so
+                  // the bar keeps its height when the count goes.
+                  Align(heightFactor: 0, child: badge),
+                ],
+              ),
+            },
           ),
         ),
       ),
@@ -285,6 +312,7 @@ class _PixelTabBarState extends State<PixelTabBar> {
         ).cursor(on ? SystemMouseCursors.click : SystemMouseCursors.basic),
         builder: (context, states, _) => PixelTabSurface(
           label: t.label,
+          badge: t.badge,
           states: states,
           selected: i == widget.selectedIndex,
           style: style,

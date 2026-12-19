@@ -2,6 +2,9 @@
 
 - `PixelIcons.image` and `PixelIcons.document`: a picture (a frame round a sun over two hills) and a page of text, for a
   file that is a photo or a document where `PixelIcons.file` would say only "a file".
+- `PixelTab.badge` (and `PixelTabSurface.badge`): a count or mark at the end of a tab's words, heard after its name, so
+  it reads as that tab's rather than the whole bar's. The tab is no taller for it, so the bar keeps its height when the
+  count goes.
 
 ## 5.0.0
 
