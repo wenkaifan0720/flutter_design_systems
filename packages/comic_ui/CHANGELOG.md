@@ -3,6 +3,9 @@
 - - A disabled `ComicIconButton` or outlined `ComicButton` draws its rim and its glyph or words in the disabled ink,
   flat, as a disabled filled button's words are. With no print and its own black rim, a disabled key read as one held
   down.
+- - `ComicDialog.lettered`: whether the title is set in capitals in the Bangers display face (the default). Pass false
+  to show the title as written in the body font, for names such as file names; the dialog turned every title into
+  capitals.
 
 ## 5.2.2
 

@@ -302,10 +302,16 @@ class ComicDialog extends StatelessWidget {
     this.actions = const [],
     this.tone,
     this.icon,
+    this.lettered = true,
   });
 
   /// Its heading and route name.
   final Widget title;
+
+  /// Whether the title is set in capitals in the Bangers display face. Pass
+  /// false to show the title as written in the body font, for names such as
+  /// file names.
+  final bool lettered;
 
   /// An optional semantic status mark above the message.
   final ComicTone? tone;
@@ -333,6 +339,7 @@ class ComicDialog extends StatelessWidget {
   Widget build(BuildContext context) => _ModalPanel(
     style: style,
     title: comicTextOf(title),
+    lettered: lettered,
     children: [
       if (icon != null || tone != null)
         ExcludeSemantics(child: icon ?? ComicToneMark(tone!)),
@@ -355,6 +362,14 @@ class ComicDialog extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        FlagProperty(
+          'lettered',
+          value: lettered,
+          ifFalse: 'as written',
+          defaultValue: true,
+        ),
+      )
       ..add(EnumProperty<ComicTone>('tone', tone, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
       ..add(
@@ -364,9 +379,15 @@ class ComicDialog extends StatelessWidget {
 }
 
 class _ModalPanel extends StatelessWidget {
-  const _ModalPanel({this.title, required this.children, this.style});
+  const _ModalPanel({
+    this.title,
+    required this.children,
+    this.style,
+    this.lettered = true,
+  });
   final ComicStyle? style;
   final String? title;
+  final bool lettered;
   final List<Widget> children;
   @override
   Widget build(BuildContext context) {
@@ -414,16 +435,29 @@ class _ModalPanel extends StatelessWidget {
                         Semantics(
                           namesRoute: true,
                           header: true,
-                          child: ComicCapLabel(
-                            child: Text(
-                              title!,
-                              style: comicDisplayFor(
-                                title!,
-                                t.type.panel,
-                                locale: Localizations.maybeLocaleOf(context),
-                              ),
-                            ),
-                          ),
+                          child: lettered
+                              ? ComicCapLabel(
+                                  child: Text(
+                                    title!,
+                                    style: comicDisplayFor(
+                                      title!,
+                                      t.type.panel,
+                                      locale: Localizations.maybeLocaleOf(
+                                        context,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              // As written, in the text face at a heading's
+                              // weight: a name keeps its own letters.
+                              : Text(
+                                  title!,
+                                  style: t.type.text(
+                                    t.desk ? 24 : 20,
+                                    1.25,
+                                    weight: FontWeight.w800,
+                                  ),
+                                ),
                         ),
                       ...children,
                     ],
