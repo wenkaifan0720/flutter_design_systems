@@ -1,3 +1,8 @@
+## Unreleased
+
+- `ExpressiveBreadcrumb`: a trail that fits stands at the start of its space. It scrolls from its end so a trail too
+  wide keeps the current page in view, and that pushed a narrow trail to the end of its space.
+
 ## 5.2.2
 
 - An `ExpressiveSelect` or `ExpressiveCombobox` in a popover (a filter popover's select), or any

@@ -276,10 +276,22 @@ class ExpressiveBreadcrumb extends StatelessWidget {
           while (shown > 3 && widthOf(shown) > constraints.maxWidth) {
             shown--;
           }
+          // Scrolled from its end, so a trail too wide keeps the current
+          // page in view; one that fits stands at its start, where a reversed
+          // scroll would push it to the end of its space.
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             reverse: true,
-            child: trail(shown),
+            child: constraints.hasBoundedWidth
+                ? ConstrainedBox(
+                    constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: 1,
+                      child: trail(shown),
+                    ),
+                  )
+                : trail(shown),
           );
         },
       ),
