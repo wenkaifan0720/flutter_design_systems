@@ -67,6 +67,15 @@ class LedgerBreadcrumb extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.topBar], const {});
+    final slash = ExcludeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: LedgerSpacing.s4),
+        child: Text(
+          '/',
+          style: so.textStyleIn(t.meta, so.sideColor ?? t.textFaint),
+        ),
+      ),
+    );
     final group = Semantics(
       container: true,
       explicitChildNodes: true,
@@ -76,19 +85,7 @@ class LedgerBreadcrumb extends StatelessWidget {
       child: RawChipGroup(
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          for (final (i, c) in crumbs.indexed) ...[
-            if (i > 0)
-              ExcludeSemantics(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: LedgerSpacing.s4,
-                  ),
-                  child: Text(
-                    '/',
-                    style: so.textStyleIn(t.meta, so.sideColor ?? t.textFaint),
-                  ),
-                ),
-              ),
+          for (final (i, c) in crumbs.indexed)
             if (i == crumbs.length - 1 || c.onTap == null)
               Semantics(
                 label: c.label,
@@ -96,15 +93,31 @@ class LedgerBreadcrumb extends StatelessWidget {
                     ? LedgerLocalizations.of(context).currentPage
                     : null,
                 excludeSemantics: true,
-                child: Text(
-                  upperCaseFor(c.label, Localizations.maybeLocaleOf(context)),
-                  style: so.textStyleIn(
-                    t.meta.medium,
-                    so.foregroundColor ?? t.textPrimary,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // A long step wraps in its run rather than overflow it.
+                    Flexible(
+                      child: Text(
+                        upperCaseFor(
+                          c.label,
+                          Localizations.maybeLocaleOf(context),
+                        ),
+                        style: so.textStyleIn(
+                          t.meta.medium,
+                          so.foregroundColor ?? t.textPrimary,
+                        ),
+                      ),
+                    ),
+                    if (i < crumbs.length - 1) slash,
+                  ],
                 ),
               )
             else
+              // A way back carries the slash after it inside its target, so
+              // the room a short step's target needs past its words falls
+              // after the slash, never between the step and its slash: the
+              // slashes stand evenly between the steps.
               RawTapTargetPadding(
                 minSize: so.tapTargetSize,
                 alignment: i == 0
@@ -117,33 +130,40 @@ class LedgerBreadcrumb extends StatelessWidget {
                   child: Builder(
                     builder: (context) {
                       final hot = LedgerPressStates.isHot(context);
-                      return LedgerSurface(
-                        style: LedgerSurfaceStyle(
-                          foregroundColor: hot
-                              ? t.textPrimary
-                              : so.foregroundColor ?? t.textSecondary,
-                        ),
-                        builder: (context, s, _) => Text(
-                          upperCaseFor(
-                            c.label,
-                            Localizations.maybeLocaleOf(context),
-                          ),
-                          semanticsLabel: c.label,
-                          style: so
-                              .textStyleIn(t.meta, s.foregroundColor)
-                              .copyWith(
-                                decoration: hot
-                                    ? TextDecoration.underline
-                                    : TextDecoration.none,
-                                decorationColor: s.foregroundColor,
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: LedgerSurface(
+                              style: LedgerSurfaceStyle(
+                                foregroundColor: hot
+                                    ? t.textPrimary
+                                    : so.foregroundColor ?? t.textSecondary,
                               ),
-                        ),
+                              builder: (context, s, _) => Text(
+                                upperCaseFor(
+                                  c.label,
+                                  Localizations.maybeLocaleOf(context),
+                                ),
+                                semanticsLabel: c.label,
+                                style: so
+                                    .textStyleIn(t.meta, s.foregroundColor)
+                                    .copyWith(
+                                      decoration: hot
+                                          ? TextDecoration.underline
+                                          : TextDecoration.none,
+                                      decorationColor: s.foregroundColor,
+                                    ),
+                              ),
+                            ),
+                          ),
+                          slash,
+                        ],
                       );
                     },
                   ),
                 ),
               ),
-          ],
         ],
       ),
     );

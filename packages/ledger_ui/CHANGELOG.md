@@ -4,6 +4,9 @@
   words on the line with a calendar glyph at its end, ruled under as a field is. A press raises the month in a sheet, as
   the picker's day pill does, and Done sets the day. Among text fields it stands as one of them, where the compact
   picker's dot leader and pill read as a line of another kind.
+- `LedgerBreadcrumb`: a way back carries the slash after it inside its target. The room a short step's target needs past
+  its words now falls after the slash, so the slashes stand evenly between the steps (a short first step stood 22 from
+  its slash, against 12 elsewhere).
 
 ## 5.2.1
 
