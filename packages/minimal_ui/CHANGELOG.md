@@ -2,6 +2,9 @@
 
 - `MinimalTextField`, `MinimalTextArea`: the band that brings a box up to a finger's height reckons its air from one
   line's height, so a text area's label and help stand as far from its box as a field's do (6 against 10 at a touch).
+- `MinimalFormRow`: a row holding a switch or a checkbox stands at the row height under a finger, as a row of words and
+  a time row do: its air above and below stays round its words, and the control's target reaches into it (the row grew
+  to 48 beside 44).
 
 ## 5.2.2
 

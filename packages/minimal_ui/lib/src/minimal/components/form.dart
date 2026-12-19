@@ -173,7 +173,8 @@ class MinimalFormRow extends StatelessWidget {
   /// action and a control): `fill` its surface (none unless given), `side` (or
   /// `edge`) the rule under it, `shape`, `borderRadius` and `corners` the
   /// surface's and the pressed overlay's outline, `shadows` and `depth` a lift,
-  /// `padding` its space (4 above and below unless given), `minimumSize`,
+  /// `padding` its space (unless given, 4 above and below its words, which a
+  /// control's target at its end may reach into), `minimumSize`,
   /// `maximumSize` and `fixedSize` its height (the row height at least
   /// unless given), `foreground` and `textStyle` the label's colour and text style,
   /// `iconColor` and `iconSize` the glyph, and `tapTargetSize` the press
@@ -226,11 +227,14 @@ class MinimalFormRow extends StatelessWidget {
         this.trailing != null &&
         MediaQuery.textScalerOf(context).scale(10) / 10 >=
             MinimalChromeMetrics.rowStackScale;
+    // The room above and below keeps the words off the rule; a control's
+    // target at the end may reach into it, so a row holding a switch or a
+    // checkbox stands at the row height as a row of words and a value does.
+    final own = so.paddingIn(context);
+    const air = EdgeInsets.symmetric(vertical: MinimalSpacing.s4);
     final row = Container(
       constraints: so.boxConstraints(BoxConstraints(minHeight: t.rowHeight)),
-      padding:
-          so.paddingIn(context) ??
-          const EdgeInsets.symmetric(vertical: MinimalSpacing.s4),
+      padding: own ?? (stacked && trailing != null ? air : EdgeInsets.zero),
       decoration: so.backgroundColor == null && lift == null && face == null
           ? null
           : minimalFrame(
@@ -267,7 +271,11 @@ class MinimalFormRow extends StatelessWidget {
             )
           : Row(
               children: [
-                Expanded(child: head),
+                Expanded(
+                  child: own == null
+                      ? Padding(padding: air, child: head)
+                      : head,
+                ),
                 if (trailing != null) ...[
                   const SizedBox.square(dimension: MinimalSpacing.s12),
                   // Its face on the end keyline, its target reaching in.
