@@ -7,6 +7,8 @@
   sizes but stood 440 wide whatever they said.
 - `GlossListTile.leadingSize` (default 24, a glyph's): the square `leading` stands in, larger for a thumbnail to make
   out. The title starts after it, and a `GlossWell` of such rows starts its rules where their titles do.
+- `GlossFileDrop.dragging`: an app that takes drops sets it while a file is over the tray, and its well takes a focused
+  field's edge and glow.
 
 ## 5.2.2
 

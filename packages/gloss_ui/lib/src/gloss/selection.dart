@@ -627,7 +627,8 @@ String _size(BuildContext context, int bytes) {
 /// A file drop: a deep tray pressed into the page, a glyph and a key to
 /// choose files in it, and the chosen files listed under it, each with its
 /// progress and a bead to take it out. The app does the choosing
-/// ([onChoose]).
+/// ([onChoose]), and an app that takes drops sets [dragging] while a file is
+/// over the tray, which takes a focused field's edge and glow.
 ///
 /// ```dart
 /// GlossFileDrop(labelText: 'Photos', chooseLabel: 'Choose photos', onChoose: () {}, files: const [GlossFile(name: 'risotto.jpg', bytes: 240000)])
@@ -655,6 +656,7 @@ class GlossFileDrop extends StatelessWidget {
     this.labelText,
     this.hintText,
     this.chooseLabel,
+    this.dragging = false,
   });
 
   /// Opens the app's chooser; null disables it.
@@ -680,6 +682,11 @@ class GlossFileDrop extends StatelessWidget {
   /// colour, its well holding the ruby gel as a wrong field's does; null when
   /// nothing is. A GlossFormField round it in error marks it as well.
   final String? errorText;
+
+  /// Whether a dragged file is over the tray: its well takes the edge and
+  /// glow a focused field's has, until the file leaves or is let go. A tray that is
+  /// off stays as it is.
+  final bool dragging;
 
   @override
   Widget build(BuildContext context) => glossPartBody(
@@ -713,6 +720,7 @@ class GlossFileDrop extends StatelessWidget {
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
     final enabled = onChoose != null;
+    final lit = dragging && enabled;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -722,13 +730,18 @@ class GlossFileDrop extends StatelessWidget {
           // Wrong, the well takes the ruby gel under its glaze, as a wrong
           // field's does.
           decoration: glossErrorWell(
+            // A dragged file over it gives it a focused field's edge and
+            // glow.
             GlossSurfaceDecoration.well(
               c,
               radius: glossCorner(theme, RawCorner.medium),
+            ).copyWith(
+              edge: lit && !wrong ? c.focus : null,
+              glow: lit && !wrong ? glossFocusGlow(c) : null,
             ),
             c,
             error: wrong,
-            focused: false,
+            focused: lit,
           ),
           child: Padding(
             padding: const EdgeInsets.all(GlossSpacing.large),
