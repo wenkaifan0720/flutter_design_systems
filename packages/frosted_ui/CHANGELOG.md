@@ -15,6 +15,8 @@
   offers Choose a file alone, with no "or drop it here".
 - `FrostedSwitchRow`: stands at the row height, as a `FrostedValueRow` beside it does; the 8 px above and below stay
   round its words and the switch's target reaches into them (it stood 56 beside 52).
+- `FrostedListTile.opensInPlace`: a row whose `onPressed` opens something on the page (a dialog, a viewer) is heard as a
+  button, not a link.
 
 ## 5.3.2
 

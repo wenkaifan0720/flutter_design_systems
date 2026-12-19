@@ -839,6 +839,7 @@ class FrostedListTile extends StatelessWidget {
     this.mid,
     this.action,
     this.onPressed,
+    this.opensInPlace = false,
     this.enabled = true,
     this.selected = false,
     this.titleLines = 2,
@@ -879,6 +880,11 @@ class FrostedListTile extends StatelessWidget {
 
   /// What a press does; null leaves the row still.
   final VoidCallback? onPressed;
+
+  /// Whether [onPressed] opens something on this page (a dialog, a sheet, a
+  /// viewer) rather than going somewhere: a screen reader then hears the row
+  /// as a button, not a link. It looks and presses the same.
+  final bool opensInPlace;
 
   /// {@macro frosted.focusNode}
   final FocusNode? focusNode;
@@ -1099,7 +1105,9 @@ class FrostedListTile extends StatelessWidget {
               focusNode: focusNode,
               autofocus: autofocus,
               onPressed: enabled ? onPressed : null,
-              role: FrostedPressRole.link,
+              role: opensInPlace
+                  ? FrostedPressRole.button
+                  : FrostedPressRole.link,
               // The ring traces the chosen row's plate, which bleeds past
               // the row on both sides, chosen or not.
               radius: FrostedStyleLayers.radiusOf(plate, 0, plateCorner),
@@ -1121,6 +1129,13 @@ class FrostedListTile extends StatelessWidget {
       ..add(DiagnosticsProperty<Widget>('meta', meta, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('action', action, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
+      ..add(
+        FlagProperty(
+          'opensInPlace',
+          value: opensInPlace,
+          ifTrue: 'opens in place',
+        ),
+      )
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
