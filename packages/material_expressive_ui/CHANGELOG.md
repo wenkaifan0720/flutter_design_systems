@@ -4,6 +4,9 @@
   wide keeps the current page in view, and that pushed a narrow trail to the end of its space.
 - `ExpressiveDialog`: a dialog without actions ends its content on its own 24 padding. The 24 gap that stands above
   actions no longer adds a blank band under the content.
+- `ExpressiveListTile.toggleable` with an `ExpressiveSwitch.mark` at its end is heard as a switch, on or off, as
+  `ExpressiveSwitchRow` is. `ExpressiveListSection`'s docs say a control row draws no segment: in a segmented section a
+  setting is a toggleable item with the control's mark at its end.
 
 ## 5.2.2
 

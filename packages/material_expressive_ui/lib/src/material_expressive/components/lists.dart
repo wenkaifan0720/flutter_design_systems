@@ -37,6 +37,8 @@ import '../parts/style_layers.dart';
 import '../parts/child_widgets.dart';
 
 import '../glyphs.dart';
+import 'selection.dart'
+    show ExpressiveCheckboxRow, ExpressiveSwitch, ExpressiveSwitchRow;
 
 // ---------------------------------------------------------------------------
 // Where an item sits
@@ -372,7 +374,9 @@ class ExpressiveListTile extends StatefulWidget {
 
   /// An item that is checked or not (Compose's `ListItem(checked,
   /// onCheckedChange)`): [onChanged] is told the next value; selected
-  /// colours and shape while checked, checkbox semantics.
+  /// colours and shape while checked, checkbox semantics. With an
+  /// [ExpressiveSwitch] at its end (`ExpressiveSwitch.mark`) it is heard as
+  /// a switch, on or off, as [ExpressiveSwitchRow] is.
   const ExpressiveListTile.toggleable({
     required this.title,
     this.style,
@@ -752,7 +756,11 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
       lerp: _Palette.lerp,
       builder: (context, p, _) {
         if (_interactive) {
-          return ExpressivePressable(
+          // A switch at a toggled item's end: heard as a switch, on or off.
+          final switched =
+              widget._kind == _ItemKind.toggle &&
+              widget.trailing is ExpressiveSwitch;
+          final pressable = ExpressivePressable(
             style: widget.style,
             componentStyle: component,
             shapes: shapes,
@@ -769,7 +777,10 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
             role: switch (widget._kind) {
               _ItemKind.click => ExpressivePressRole.button,
               _ItemKind.select => ExpressivePressRole.radio,
-              _ItemKind.toggle => ExpressivePressRole.checkbox,
+              _ItemKind.toggle =>
+                switched
+                    ? ExpressivePressRole.none
+                    : ExpressivePressRole.checkbox,
             },
             elevation: elevation,
             elevationMotion: ExpressiveListItemBehavior.elevationMotion,
@@ -781,6 +792,11 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
             onLongPress: enabled ? widget.onLongPress : null,
             child: Semantics(expanded: widget.expanded, child: content(p)),
           );
+          return switched
+              ? MergeSemantics(
+                  child: Semantics(toggled: widget.selected, child: pressable),
+                )
+              : pressable;
         }
         WidgetStatePropertyAll<T>? now<T>(WidgetStateProperty<T?>? slot) {
           final value = slot?.resolve(states);
@@ -1305,7 +1321,11 @@ enum ExpressiveDividerInset {
 /// plain list: items flush, optionally split by [divider]s.
 ///
 /// Its children are [ExpressiveListTile]s (or accordions, swipe wrappers
-/// around items): the section hands each its place, so no item names it.
+/// around items): the section hands each its place, so no item names it. A
+/// control row ([ExpressiveCheckboxRow], [ExpressiveSwitchRow]) is not a list
+/// item and draws no segment: in a segmented section, a setting is an
+/// [ExpressiveListTile.toggleable] with the control's mark at its end
+/// (`ExpressiveCheckbox.mark`, `ExpressiveSwitch.mark`).
 /// [header] titles the group ([ExpressiveSectionHeader]) and [footer]
 /// explains it beneath.
 ///
