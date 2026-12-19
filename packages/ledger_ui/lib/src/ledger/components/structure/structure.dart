@@ -574,6 +574,7 @@ class LedgerRow extends StatelessWidget {
     this.tag,
     this.trailing,
     this.onTap,
+    this.opensInPlace = false,
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
@@ -613,6 +614,11 @@ class LedgerRow extends StatelessWidget {
 
   /// Makes the whole row one link.
   final VoidCallback? onTap;
+
+  /// Whether [onTap] opens something on this page (a dialog, a sheet, a
+  /// viewer) rather than going somewhere: a screen reader then hears the row
+  /// as a button, not a link. It looks and presses the same.
+  final bool opensInPlace;
 
   /// {@macro ledger.focusNode}
   final FocusNode? focusNode;
@@ -655,6 +661,13 @@ class LedgerRow extends StatelessWidget {
         EnumProperty<LedgerTone>('trailingSubtitleTone', trailingSubtitleTone),
       )
       ..add(ObjectFlagProperty<VoidCallback>.has('onTap', onTap))
+      ..add(
+        FlagProperty(
+          'opensInPlace',
+          value: opensInPlace,
+          ifTrue: 'opens in place',
+        ),
+      )
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
@@ -748,7 +761,7 @@ class LedgerRow extends StatelessWidget {
           focusNode: focusNode,
           autofocus: autofocus,
           onTap: onTap,
-          role: LedgerPressRole.link,
+          role: opensInPlace ? LedgerPressRole.button : LedgerPressRole.link,
           semanticLabel: semanticLabel,
           excludeChild: semanticLabel != null,
           child: ColoredBox(

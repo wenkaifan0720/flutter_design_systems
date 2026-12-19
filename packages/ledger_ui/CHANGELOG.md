@@ -13,6 +13,8 @@
   pointer's wash and its rule and words turn to the text colour, as under a pointer.
 - `LedgerToggleRow.check`: the switch row with a `LedgerCheck` at its end in the switch's place, the whole row ticking
   it, heard as one checkbox, so a thing ticked off stands among switch rows as one form.
+- `LedgerRow.opensInPlace`: a row whose `onTap` opens something on the page (a dialog, a viewer) is heard as a button,
+  not a link.
 
 ## 5.2.1
 
