@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'actions.dart';
+import 'finish.dart' show ApplianceLampForm;
 import 'localizations.dart';
 import 'material.dart';
 import 'menus.dart';
@@ -657,7 +658,8 @@ class ApplianceStepProgress extends StatelessWidget {
   }
 }
 
-/// Page dots: a lamp for each page, the one shown lit. With [onChanged]
+/// Page dots: a lamp for each page in a ring printed round it, the one shown
+/// lit. With [onChanged]
 /// each lamp is a target that turns to its page.
 ///
 /// ```dart
@@ -685,7 +687,8 @@ class AppliancePageDots extends StatelessWidget {
   /// Its style, over [ApplianceThemeData.progressStyle]: foreground (the lamps).
   ///
   /// `side`, `shape`, `borderRadius` and `corners` don't apply: each dot is a
-  /// lamp, its light blooming round it while focused.
+  /// lamp in a ring printed round it, its light blooming round it while
+  /// focused.
   ///
   /// Reads only `foreground`, `padding` and `tapTargetSize`.
   final ApplianceStyle? style;
@@ -708,9 +711,11 @@ class AppliancePageDots extends StatelessWidget {
                   const EdgeInsets.symmetric(
                     horizontal: ApplianceSpacing.tight,
                   ),
-              child: ApplianceLamp(
-                lit: i == index,
-                color: look.foregroundColor,
+              child: _PrintedRing(
+                child: ApplianceLamp(
+                  lit: i == index,
+                  color: look.foregroundColor,
+                ),
               ),
             )
           else
@@ -752,14 +757,16 @@ class AppliancePageDots extends StatelessWidget {
                                   circle: true,
                                 ),
                           child: Center(
-                            child: ApplianceControlLamp(
-                              lit: i == index,
-                              color: look.foregroundColor,
-                              // The pilot light a focused key's lamp takes.
-                              states: {
-                                if (states.contains(WidgetState.pressed))
-                                  WidgetState.focused,
-                              },
+                            child: _PrintedRing(
+                              child: ApplianceControlLamp(
+                                lit: i == index,
+                                color: look.foregroundColor,
+                                // The pilot light a focused key's lamp takes.
+                                states: {
+                                  if (states.contains(WidgetState.pressed))
+                                    WidgetState.focused,
+                                },
+                              ),
                             ),
                           ),
                         ),
@@ -785,6 +792,50 @@ class AppliancePageDots extends StatelessWidget {
       ..add(IntProperty('count', count))
       ..add(IntProperty('index', index));
   }
+}
+
+// A page's lamp in the ring printed round it on the plate, as a panel prints
+// one round each indicator: an unlit lens is dark on a dark plate, and the
+// ring keeps every page in sight in either mode. It follows the lamp's form.
+class _PrintedRing extends StatelessWidget {
+  const _PrintedRing({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ApplianceTheme.of(context);
+    return CustomPaint(
+      painter: _RingPainter(
+        theme.lamp.form,
+        theme.colors.textMuted.withValues(alpha: 0.7),
+      ),
+      child: Padding(padding: const EdgeInsets.all(3), child: child),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  const _RingPainter(this.form, this.color);
+
+  final ApplianceLampForm form;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(0.5);
+    canvas.drawPath(
+      applianceLampShape(form, rect.shortestSide).getOuterPath(rect),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) =>
+      old.form != form || old.color != color;
 }
 
 /// A menubar: the menus' names on flat keys in a moulded strip; each opens

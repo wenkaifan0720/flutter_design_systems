@@ -1,3 +1,9 @@
+## Unreleased
+
+- `AppliancePageDots`: each page's lamp stands in a ring printed round it, in the panel's print. An unlit lens is dark,
+  near the dark lid's own colour (1.5:1), and the ring keeps every page in sight at 3:1 or more in either mode; it
+  follows the lamp's form.
+
 ## 5.3.0
 
 - A part reads its host: `ApplianceGroundScope.maybeOf(context)` gives what it stands on (a panel, a card or a lid is
