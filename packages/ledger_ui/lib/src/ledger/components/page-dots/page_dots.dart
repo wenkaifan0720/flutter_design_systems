@@ -15,7 +15,8 @@ import '../../parts/styled.dart';
 import '../../parts/corners.dart';
 
 /// Which of a few pages shows (a welcome's cards, a carousel's slips): a
-/// short rule for each page in the light rule, the page shown a longer one
+/// short rule for each page in the third text colour (3:1 at least on the
+/// paper and on a sheet), the page shown a longer one
 /// in the text colour that runs to the next in Ledger's one motion, as a ruler marks
 /// its place. With [onChanged] each mark is a key laid out at the minimum tap target
 /// that turns to its page, darkening under a pointer; without, the marks
@@ -85,7 +86,10 @@ class LedgerPageDots extends StatelessWidget {
           constraints: box,
           decoration: BoxDecoration(
             color: Color.lerp(
-              so.sideColor ?? (hot ? t.textSecondary : t.border),
+              // A page not shown in the third text colour, at 3:1 at least
+              // on the paper and on a sheet, day and night: the rule's colour
+              // read 1.3:1 and the marks were lost.
+              so.sideColor ?? (hot ? t.textSecondary : t.textTertiary),
               picked.foregroundColor ?? t.textPrimary,
               at.clamp(0.0, 1.0),
             ),

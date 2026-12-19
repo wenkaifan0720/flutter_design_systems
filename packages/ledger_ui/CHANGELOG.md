@@ -7,6 +7,8 @@
 - `LedgerBreadcrumb`: a way back carries the slash after it inside its target. The room a short step's target needs past
   its words now falls after the slash, so the slashes stand evenly between the steps (a short first step stood 22 from
   its slash, against 12 elsewhere).
+- `LedgerPageDots`: a page not shown is a mark in the third text colour, at least 3:1 on the paper and on a sheet, day
+  and night. The rule's colour read 1.3:1 by day and 1.5:1 by night.
 
 ## 5.2.1
 
