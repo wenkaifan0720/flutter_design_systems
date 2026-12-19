@@ -14,6 +14,8 @@
   still bounds it.
 - `StreamlineBadge`: a count keeps its own 22 high disc in a row taller than it, rather than stretching to the row's
   height.
+- `StreamlineFileUpload.dragging`: an app that takes drops sets it while a file is over the plate, and the lamp in its
+  corner, where an error's jewel stands, lights.
 
 ## 5.0.0
 

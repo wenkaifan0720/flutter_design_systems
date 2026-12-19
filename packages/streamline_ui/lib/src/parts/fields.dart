@@ -522,7 +522,9 @@ class _Tag extends StatelessWidget {
 
 /// A place to add files: an enamel plate seated in the page, with a key
 /// that opens the system's picker (the app's [onPressed]) and the files
-/// chosen so far listed below it, each with a key that removes it.
+/// chosen so far listed below it, each with a key that removes it. An app
+/// that takes drops sets [dragging] while a file is over the plate, and the
+/// lamp in its corner lights.
 ///
 /// ```dart
 /// StreamlineFileUpload(
@@ -548,6 +550,7 @@ class StreamlineFileUpload extends StatelessWidget {
     this.message,
     this.helperText,
     this.errorText,
+    this.dragging = false,
   });
 
   /// Opens the picker; null turns the plate off.
@@ -575,6 +578,11 @@ class StreamlineFileUpload extends StatelessWidget {
   /// An error below it, in place of the note.
   final String? errorText;
 
+  /// Whether a dragged file is over the plate: the lamp in its corner, where
+  /// an error's jewel stands, lights until the file leaves or is let go. A
+  /// plate that is off, or wrong, keeps its corner as it is.
+  final bool dragging;
+
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
@@ -592,7 +600,12 @@ class StreamlineFileUpload extends StatelessWidget {
         container: true,
         label: label,
         child: InkPaint(
-          painter: _DropPainter(m, theme.shapes.card, errorText != null),
+          painter: _DropPainter(
+            m,
+            theme.shapes.card,
+            errorText != null,
+            lit: dragging && enabled,
+          ),
           child: StreamlineSeat(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
@@ -665,16 +678,20 @@ class StreamlineFileUpload extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('buttonLabel', buttonLabel))
-      ..add(IntProperty('files', files.length));
+      ..add(IntProperty('files', files.length))
+      ..add(FlagProperty('dragging', value: dragging, ifTrue: 'dragging'));
   }
 }
 
 class _DropPainter extends CustomPainter {
-  _DropPainter(this.m, this.radius, this.error);
+  _DropPainter(this.m, this.radius, this.error, {this.lit = false});
 
   final Metal m;
   final double radius;
   final bool error;
+
+  /// A dragged file is over the plate: its lamp lights.
+  final bool lit;
 
   @override
   void paint(Canvas c, Size s) {
@@ -689,10 +706,21 @@ class _DropPainter extends CustomPainter {
         1,
         color: m.colors.error,
       );
+    } else if (lit) {
+      m.jewel(
+        c,
+        Offset(face.right - 16, face.top + 16),
+        4.6,
+        1,
+        color: m.colors.lamp,
+      );
     }
   }
 
   @override
   bool shouldRepaint(_DropPainter old) =>
-      old.m != m || old.radius != radius || old.error != error;
+      old.m != m ||
+      old.radius != radius ||
+      old.error != error ||
+      old.lit != lit;
 }
