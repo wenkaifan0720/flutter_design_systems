@@ -3,6 +3,8 @@
 - `KeycapDateField`: a day in a form's well. It takes the text field's well, height and words' start and shows the day
   as `KeycapDatePicker` writes it with a calendar glyph at the end. A press opens the same calendar (a sheet on a
   phone). Among text fields it stands as one of them, where the picker's raised key stood out.
+- `KeycapPageDots`: a page not showing is a well with a floor in the quiet ink's tone, at least 3:1 on the case and on a
+  panel, day and night. The well's own shades vanished there (1.2:1 by night on a dialog, 2:1 by day).
 
 ## 5.2.2
 

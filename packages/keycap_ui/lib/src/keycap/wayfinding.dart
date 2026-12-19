@@ -667,8 +667,8 @@ class KeycapStepProgress extends StatelessWidget {
 }
 
 /// Which of a few pages shows (a carousel's, a first run's): small wells
-/// in a row, the current page's stretched and holding a tab of accent
-/// plastic. With [onPageChanged] the row is one control, at least 44 high: a
+/// in a row, each at 3:1 at least on the case and on a panel, the current
+/// page's stretched and holding a tab of accent plastic. With [onPageChanged] the row is one control, at least 44 high: a
 /// tap on either side steps a page that way, the arrow keys (and Home and
 /// End) step it, and a screen reader adjusts it.
 ///
@@ -707,11 +707,11 @@ class KeycapPageDots extends StatelessWidget {
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
     final layered = RawStyleOf([style, theme.pageDotsStyle], const {});
-    // A page not showing is a small well. By night a well is lighter than
-    // the case (the plastic's wall shade): a darker one vanished into it.
+    // A page not showing is a small well, its floor in the quiet ink's
+    // tone so it reads at 3:1 on the case and on a panel (a dialog's), day
+    // and night: the well's own shades vanished there (1.2:1 by night).
     final rest =
-        layered.sideColor ??
-        (c.brightness == Brightness.dark ? c.alpha.wall : c.wellPressed);
+        layered.sideColor ?? Color.lerp(c.textDisabled, c.textMuted, 0.4)!;
     final shown = layered.backgroundColor ?? c.accent.top;
     final face = keycapControlSize(layered, const Size.square(8));
     final outline = keycapStyledOutline(theme, layered, RawCorner.full);
