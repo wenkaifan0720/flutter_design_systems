@@ -141,6 +141,9 @@ final theme = CarbonThemeData.white().copyWith(
   the field and the message below.
 - **Focus and accessibility.** Carbon's 2 px `focus` border inside the part, shown after a key. Every part answers its
   keys, pointer and screen reader, holds up at 200% text, and stays still under Reduce Motion.
+- **Where it departs from Carbon.** A badge's square is Red 60 in every theme: Carbon's badge indicator takes
+  `support-error`, Red 50 in Gray 90 and Gray 100, where its white figure reads 3.4:1; a count is text and keeps
+  4.5:1.
 - **Languages and right to left.** Give `CarbonApp` `supportedLocales: RawWidgetsLocalizations.supportedLocales`: it
   brings ui_core's words, dates and digits in its 30 languages and reads Arabic, Hebrew, Persian and Urdu right to
   left.

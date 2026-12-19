@@ -2,6 +2,9 @@
 
 - `CarbonCombobox`'s value starts 16 in, as a text field's does (Carbon's `.cds--list-box__field`): it stood 2 px left
   of the other values in a form.
+- `CarbonBadge` is Red 60 in every theme, the danger button's fill: Carbon's badge indicator takes `support-error`, Red
+  50 in Gray 90 and Gray 100, where the white figure read 3.4:1. A count is text and now reads 5.0:1. The README notes
+  the departure.
 
 ## 5.2.2
 

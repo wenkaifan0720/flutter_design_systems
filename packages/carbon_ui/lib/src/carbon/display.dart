@@ -640,8 +640,9 @@ class CarbonAvatarGroup extends StatelessWidget {
   }
 }
 
-/// A badge: a count on a small square of the danger text colour at the top end of [child] (a
-/// glyph, an avatar); past [maxCount] it reads "99+"; at 0 it hides.
+/// A badge: a count on a small square of Red 60 at the top end of [child] (a glyph, an
+/// avatar); past [maxCount] it reads "99+"; at 0 it hides. In the dark themes it keeps Red 60
+/// where Carbon's badge indicator takes `support-error` (Red 50), so its figure reads 5.0:1.
 ///
 /// ```dart
 /// CarbonBadge(count: 3, semanticLabel: '3 new notes', child: CarbonIcon(CarbonIcons.notification))
@@ -702,7 +703,11 @@ class CarbonBadge extends StatelessWidget {
             theme,
             layered,
             CarbonDecoration(
-              fill: c.supportError,
+              // Red 60, the danger button's fill, in every theme: Carbon's
+              // badge indicator takes `support-error`, Red 50 in the dark
+              // themes, where its white figure reads 3.4:1. A count is text,
+              // so it keeps 4.5:1 (5.0:1).
+              fill: c.buttonDangerPrimary,
               radii: theme.radiiFor(
                 const RawCorners.all(RawCorner.extraSmall),
                 const Size(28, 20),
