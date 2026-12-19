@@ -264,7 +264,8 @@ class BrutalRule extends StatelessWidget {
   }
 }
 
-/// One row of a [BrutalListGroup]: an optional [leading] glyph, a [title]
+/// One row of a [BrutalListGroup]: an optional [leading] glyph (or a
+/// thumbnail, in a [leadingSize] square), a [title]
 /// and a [subtitle], and at the end a [trailingText] value, a [trailing]
 /// control or, when it opens something, a chevron.
 ///
@@ -287,6 +288,7 @@ class BrutalListTile extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.leading,
+    this.leadingSize = 24,
     this.trailing,
     this.trailingText,
     this.onTap,
@@ -304,9 +306,15 @@ class BrutalListTile extends StatelessWidget {
   /// A second line under [title].
   final Widget? subtitle;
 
-  /// A glyph or a person's monogram at the start, 24 px: decoration, kept
-  /// out of the row's name ([title] and [semanticLabel] name it).
+  /// A glyph or a person's monogram at the start, seated in a [leadingSize]
+  /// square: decoration, kept out of the row's name ([title] and
+  /// [semanticLabel] name it).
   final Widget? leading;
+
+  /// The side of the square [leading] is seated in: 24 for a glyph or a
+  /// monogram, more for a thumbnail a person makes out (40 or more), its
+  /// words moving along with it.
+  final double leadingSize;
 
   /// A control at the end: a switch, a checkbox, a tag.
   final Widget? trailing;
@@ -426,7 +434,7 @@ class BrutalListTile extends StatelessWidget {
                           color: ink,
                         ),
                         child: SizedBox.square(
-                          dimension: 24,
+                          dimension: leadingSize,
                           // Decoration: the title names the row (a monogram
                           // would say its title again).
                           child: ExcludeSemantics(
@@ -557,6 +565,7 @@ class BrutalListTile extends StatelessWidget {
       ..add(
         DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
       )
+      ..add(DoubleProperty('leadingSize', leadingSize, defaultValue: 24))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }

@@ -1,3 +1,8 @@
+## Unreleased
+
+- `BrutalListTile.leadingSize`: the side of the square its leading is seated in, 24 by default. A row of files gives a
+  thumbnail 40 or more, which a person can make out; the 24 square drew one about 24 by 18.
+
 ## 5.2.1
 
 - Legends and initials printed in capitals follow the app's language: a Turkish or Azerbaijani i keeps its dot (İ), and
