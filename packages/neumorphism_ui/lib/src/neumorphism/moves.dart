@@ -5,7 +5,8 @@ import 'helpers/icon_slot.dart';
 
 import 'dart:math' as math;
 
-import 'package:flutter/rendering.dart' show RenderAbstractViewport;
+import 'package:flutter/rendering.dart'
+    show OverflowBoxFit, RenderAbstractViewport;
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:flutter/widgets.dart';
@@ -19,7 +20,7 @@ import 'frames.dart';
 import 'helpers/part_layout.dart' show neumorphicOwnSize;
 import 'localizations.dart';
 import 'shapes.dart';
-import 'tell.dart' show NeumorphicLinearProgressIndicator;
+import 'tell.dart' show NeumorphicBadge, NeumorphicLinearProgressIndicator;
 import 'theme.dart';
 import 'styled.dart';
 import 'helpers/reach.dart' show neumorphicAtEnd, NeumorphicTargetOutside;
@@ -43,6 +44,7 @@ class NeumorphicTabBar extends StatefulWidget {
     this.selectedIndex = 0,
     this.onChanged,
     this.semanticLabel,
+    this.badges = const {},
     this.style,
   }) : assert(selectedIndex >= 0),
        assert(tabs.length == 0 || selectedIndex < tabs.length);
@@ -66,6 +68,16 @@ class NeumorphicTabBar extends StatefulWidget {
 
   /// The text identifying this item or control.
   final String? semanticLabel;
+
+  /// A count after a tab's name, beside it, by the tab's index: what is new
+  /// there, say. The tabs are measured with it, so a badged name never
+  /// shortens, and a screen reader hears its label (else its count) after
+  /// the tab's name.
+  ///
+  /// ```dart
+  /// NeumorphicTabBar(tabs: const [Text('Details'), Text('Comments')], badges: {1: NeumorphicBadge(2, semanticLabel: '2 unread')}, selectedIndex: tab, onChanged: setTab)
+  /// ```
+  final Map<int, NeumorphicBadge> badges;
   @override
   State<NeumorphicTabBar> createState() => _NeumorphicTabBarState();
 
@@ -83,7 +95,14 @@ class NeumorphicTabBar extends StatefulWidget {
       ..add(IterableProperty<Widget>('tabs', tabs))
       ..add(IntProperty('selectedIndex', selectedIndex, defaultValue: 0))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Map<int, NeumorphicBadge>>(
+          'badges',
+          badges,
+          defaultValue: const <int, NeumorphicBadge>{},
+        ),
+      );
   }
 }
 
@@ -157,18 +176,31 @@ class _NeumorphicTabBarState extends State<NeumorphicTabBar>
     );
     // A cell's least width, and the width that shows every label whole, which the cells take where the column has it.
     var least = 64.0, own = 64.0;
-    for (final tab in widget.tabs) {
+    for (final (i, tab) in widget.tabs.indexed) {
       final painter = TextPainter(
         text: TextSpan(text: neumorphicStringOf(tab) ?? '', style: words(true)),
         textDirection: dir,
         textScaler: scaler,
         maxLines: 1,
       )..layout();
-      final around = padding.horizontal + 2;
+      // A badge stands after the name, its gap and plate kept whole.
+      final badge = widget.badges[i]?.plateSize(context).width ?? 0;
+      final around =
+          padding.horizontal + 2 + (badge == 0 ? 0 : _badgeGap + badge);
       least = math.max(least, math.min(painter.width, 240) + around);
       own = math.max(own, painter.width + around);
       painter.dispose();
     }
+    final numbers = NeumorphicLocalizations.of(context);
+    // A tab's name, and after it what its badge says: its label, else its
+    // count.
+    String spoken(int i) {
+      final name = neumorphicStringOf(widget.tabs[i]) ?? '';
+      final badge = widget.badges[i];
+      if (badge == null || badge.count <= 0) return name;
+      return '$name, ${badge.semanticLabel ?? numbers.formatNumber(badge.count)}';
+    }
+
     final semanticLabel =
         widget.semanticLabel ?? NeumorphicLocalizations.of(context).tabs;
     // The bar's own outline and a tab's size, from a style: the tabs nest in the one, each takes the other.
@@ -244,8 +276,8 @@ class _NeumorphicTabBarState extends State<NeumorphicTabBar>
         controller: controller,
         semanticLabel: semanticLabel,
         tabs: [
-          for (final tab in widget.tabs)
-            RawTab(label: neumorphicStringOf(tab) ?? '', enabled: !off),
+          for (var i = 0; i < widget.tabs.length; i++)
+            RawTab(label: spoken(i), enabled: !off),
         ],
         tabBuilder: (context, tab, details) => cell(
           details.index,
@@ -278,17 +310,36 @@ class _NeumorphicTabBarState extends State<NeumorphicTabBar>
         padding: look.padding(Directionality.of(context)) ?? padding,
         // Centred by its capitals, as every label of the look is.
         child: Center(
-          child: neumorphicLabel(
-            neumorphicText(
-              widget.tabs[i],
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: words(selected)
-                  .merge(look.textStyle)
-                  .copyWith(color: look.foregroundColor),
-            ),
-          ),
+          child: () {
+            final name = neumorphicLabel(
+              neumorphicText(
+                widget.tabs[i],
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: words(selected)
+                    .merge(look.textStyle)
+                    .copyWith(color: look.foregroundColor),
+              ),
+            );
+            final badge = widget.badges[i];
+            if (badge == null || badge.count <= 0) return name;
+            // The tab's name says the count; the plate only shows it.
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(child: name),
+                const SizedBox(width: _badgeGap),
+                // Its own height, standing into the tab's air above and
+                // below the line: the face leaves its words a line's.
+                OverflowBox(
+                  maxHeight: double.infinity,
+                  fit: OverflowBoxFit.deferToChild,
+                  child: ExcludeSemantics(child: badge),
+                ),
+              ],
+            );
+          }(),
         ),
       ),
     );
@@ -306,6 +357,9 @@ class _NeumorphicTabBarState extends State<NeumorphicTabBar>
     return face;
   }
 }
+
+// The room between a tab's name and its badge.
+const double _badgeGap = 6;
 
 // A tab the keys reach and the page does not choose is kept wholly in view where the bar scrolls: the bank's faded
 // scroll shows only its chosen tab. Only that scroll moves, and the least way (ui_core's `_reveal`): the page around

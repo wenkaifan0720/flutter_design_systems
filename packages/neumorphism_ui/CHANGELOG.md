@@ -4,6 +4,8 @@
   and by night (it stood at 1.7:1 and 1.5:1).
 - `NeumorphicCarouselView.stepsBesideDots`: stands the step back and on either side of the dots, at any width, for a
   strip a pointer turns where it is narrow, such as a viewer in a dialog on a desktop.
+- `NeumorphicTabBar.badges`: a count after a tab's name, beside it, the tabs measured with it and a screen reader
+  hearing it after the name. `NeumorphicBadge.plateSize` gives the room a part keeps for a badge.
 
 ## 5.3.1
 

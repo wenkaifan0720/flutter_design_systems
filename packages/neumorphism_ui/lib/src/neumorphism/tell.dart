@@ -1084,9 +1084,24 @@ class NeumorphicBadge extends StatelessWidget {
 
   /// Optional content carrying the badge.
   final Widget? child;
-  @override
-  Widget build(BuildContext context) {
-    if (count <= 0) return child ?? const SizedBox.shrink();
+
+  /// The count's plate in [context]: how wide and tall it stands. A part
+  /// that sets the badge beside words, a tab's name say, keeps this much
+  /// room for it. Nothing while [count] is 0, which shows no plate.
+  Size plateSize(BuildContext context) =>
+      count <= 0 ? Size.zero : _plate(context).plate;
+
+  // What the plate shows and how it is cut, and its size.
+  ({
+    String number,
+    RawStyleOf look,
+    OutlinedBorder shape,
+    TextStyle text,
+    EdgeInsets padding,
+    double? diameter,
+    Size plate,
+  })
+  _plate(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final words = NeumorphicLocalizations.of(context);
     final number = count > max
@@ -1141,6 +1156,25 @@ class NeumorphicBadge extends StatelessWidget {
             plateHeight,
           );
     measure.dispose();
+    return (
+      number: number,
+      look: look,
+      shape: shape,
+      text: text,
+      padding: padding,
+      diameter: diameter,
+      plate: plate,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (count <= 0) return child ?? const SizedBox.shrink();
+    final t = NeumorphicTheme.of(context);
+    final words = NeumorphicLocalizations.of(context);
+    final (:number, :look, :shape, :text, :padding, :diameter, :plate) = _plate(
+      context,
+    );
     final badge = Semantics(
       label: semanticLabel ?? words.formatNumber(count),
       child: ExcludeSemantics(
