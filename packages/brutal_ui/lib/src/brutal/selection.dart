@@ -845,7 +845,9 @@ class BrutalFile {
 
 /// Where files go: a box in a dashed rule that a press opens the picker
 /// from ([onChoose]), then a row for each file it holds, each with its size
-/// (or how far up it is) and a button that takes it out ([onRemove]).
+/// (or how far up it is) and a button that takes it out ([onRemove]). The
+/// package takes no drops itself: an app that does sets [dragging] while a
+/// file is over the box, and its rule goes heavy, as under a pointer.
 ///
 /// Reads [style]'s `fill` (the box at rest; pressed, it goes text colour), `edge`
 /// (the dashed rule and each file's), `foreground`, `padding`, `textStyle`
@@ -866,6 +868,7 @@ class BrutalFileDrop extends StatelessWidget {
     this.labelText,
     this.hintText,
     this.errorText,
+    this.dragging = false,
     this.style,
   });
 
@@ -894,6 +897,10 @@ class BrutalFileDrop extends StatelessWidget {
   /// words stand elsewhere). A [BrutalFormField] round it does the same
   /// with its own error.
   final String? errorText;
+
+  /// Whether a dragged file is over the box: its rule goes heavy, as under a
+  /// pointer, until the file leaves or is let go. An off box stays as it is.
+  final bool dragging;
 
   /// Its style, over [BrutalThemeData.fileDropStyle].
   ///
@@ -974,10 +981,10 @@ class BrutalFileDrop extends StatelessWidget {
                           : (layered.backgroundColor ?? c.surface),
                     )
                   : null,
-              // Under a pointer its rule goes heavy.
+              // Under a pointer, or a dragged file, its rule goes heavy.
               width:
                   layered.ruleWidth(theme.borderWidth) *
-                  (brutalPointed(states) ? 2 : 1),
+                  (brutalPointed(states) || (dragging && !disabled) ? 2 : 1),
             ),
             child: Padding(
               padding:

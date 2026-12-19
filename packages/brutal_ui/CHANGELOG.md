@@ -2,6 +2,8 @@
 
 - `BrutalListTile.leadingSize`: the side of the square its leading is seated in, 24 by default. A row of files gives a
   thumbnail 40 or more, which a person can make out; the 24 square drew one about 24 by 18.
+- `BrutalFileDrop.dragging`: an app that takes drops sets it while a file is over the box, and its rule goes heavy, as
+  under a pointer.
 
 ## 5.2.1
 
