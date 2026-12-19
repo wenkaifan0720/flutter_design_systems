@@ -5,6 +5,8 @@
   span as written.
 - `CyberdeckFileUpload` centres its heading and help line as its glyph and key are: a help line that wraps keeps each
   line to the middle instead of the start.
+- `CyberdeckDialog.capitals` (default true): false shows a `Text` title as written, for a name such as a file's, which
+  is data and keeps its own case.
 
 ## 5.2.3
 

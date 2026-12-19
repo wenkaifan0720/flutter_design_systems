@@ -43,12 +43,19 @@ class CyberdeckDialog extends StatelessWidget {
     this.content,
     this.actions = const [],
     this.isDestructiveAction = false,
+    this.capitals = true,
     this.style,
   });
 
   /// What the dialog asks or says: a [Text] is set in condensed capitals,
-  /// Cyberdeck's lettering; any other widget is laid out as given.
+  /// Cyberdeck's lettering ([capitals]); any other widget is laid out as
+  /// given.
   final Widget title;
+
+  /// Whether a [Text] title is set in capitals, as the theme's lettering
+  /// sets them. Pass false to show the title as written, for names such as
+  /// file names.
+  final bool capitals;
 
   /// What a screen reader calls the dialog: [title]'s words when null.
   final String? semanticLabel;
@@ -235,7 +242,7 @@ class CyberdeckDialog extends StatelessWidget {
                                   child: cyberdeckText(
                                     context,
                                     title,
-                                    caps: true,
+                                    caps: capitals,
                                     inherit: false,
                                     style: titleStyle,
                                   ),
