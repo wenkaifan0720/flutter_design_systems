@@ -666,8 +666,11 @@ class PolariscopeFileUpload extends StatelessWidget {
               16,
               16,
             ),
+            // Centred down the well's least height, so a well with no files
+            // has no empty band under its key.
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Wrap(

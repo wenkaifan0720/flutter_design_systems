@@ -4,6 +4,8 @@
   text, for a file that is a photo or a document where `PolariscopeIcons.file` would say only "a file".
 - `PolariscopeTab.badge`: a count or dot at the end of a tab's words, inside the tab, so it reads as that tab's rather
   than the whole bar's; a screen reader hears it after the tab's name.
+- `PolariscopeFileUpload`: its glyph, message and key stand in the middle of the well's least height rather than at its
+  top over an empty band.
 
 ## 5.0.1
 
