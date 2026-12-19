@@ -235,7 +235,9 @@ class TermStatusView extends StatelessWidget {
 
 /// A field for files: a framed box titled [labelText] saying where they
 /// come from, a `browse` button that calls [onBrowse] (the app opens its
-/// own picker), and each file chosen as a tag with `×` to take it away.
+/// own picker), and each file chosen as a tag with `×` to take it away. An
+/// app that takes drops sets [dragging] while a file is over the box, and
+/// its frame doubles in the accent, as a field's does with focus.
 ///
 /// ```dart
 /// TermFileField(
@@ -260,6 +262,7 @@ class TermFileField extends StatelessWidget {
     this.helper,
     this.style,
     this.errorText,
+    this.dragging = false,
   });
 
   /// The files' names.
@@ -307,6 +310,11 @@ class TermFileField extends StatelessWidget {
   /// turns it the same, its message the field's.
   final String? errorText;
 
+  /// Whether a dragged file is over the box: its frame doubles in the
+  /// accent, as a field's does with focus, until the file leaves or is let
+  /// go. A field that is off stays as it is.
+  final bool dragging;
+
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
@@ -333,6 +341,8 @@ class TermFileField extends StatelessWidget {
           TermPane(
             title: label ?? (labelText == null ? null : Text(labelText!)),
             style: layered,
+            // A dragged file over it shows it as focus does.
+            focused: dragging && onBrowse != null ? true : null,
             child: Wrap(
               spacing: grid.cellWidth,
               runSpacing: grid.lineHeight / 2,
@@ -401,6 +411,7 @@ class TermFileField extends StatelessWidget {
     properties
       ..add(IntProperty('files', files.length))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
-      ..add(StringProperty('errorText', errorText, defaultValue: null));
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('dragging', value: dragging, ifTrue: 'dragging'));
   }
 }

@@ -4,6 +4,8 @@
   speck). `TermGlyphs.dot` is a neutral note only.
 - `TermBreadcrumb` prints its path evenly, a cell either side of each `/`: a short crumb's tap target, wider than its
   words, pushed only its own neighbour aside (`Tasks /Open studio/…`).
+- `TermFileField.dragging`: an app that takes drops sets it while a file is over the box, and its frame doubles in the
+  accent, as a field's does with focus.
 
 ## 5.2.2
 
