@@ -171,6 +171,16 @@ class _PickersState extends State<_Pickers> {
             helperText: 'No deliveries on Sundays',
             onChanged: (d) => setState(() => _day = d),
           ),
+          // The same day in a form's well, among text fields.
+          ApplianceDateField(
+            labelText: 'Delivery day (form)',
+            value: _day,
+            firstDate: DateTime(2026, 11, 16),
+            lastDate: DateTime(2027, 2, 28),
+            currentDate: DateTime(2026, 11, 16),
+            selectable: (d) => d.weekday != DateTime.sunday,
+            onChanged: (d) => setState(() => _day = d),
+          ),
           ApplianceDateRangePicker(
             labelText: 'Away',
             value: _away,

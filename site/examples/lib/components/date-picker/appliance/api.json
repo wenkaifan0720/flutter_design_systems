@@ -1,5 +1,5 @@
 {
-  "widget": "ApplianceDatePicker",
+  "widget": "ApplianceDateField",
   "parameters": {
     "value": "Selected due date.",
     "firstDate": "Earliest available date.",

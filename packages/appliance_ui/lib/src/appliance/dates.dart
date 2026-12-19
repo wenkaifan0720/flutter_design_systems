@@ -19,6 +19,7 @@ import 'localizations.dart';
 import 'material.dart';
 import 'overlays.dart' show ApplianceSheet, showApplianceSheet;
 import 'select.dart';
+import 'shared/control_light.dart';
 import 'shared/field_frame.dart';
 import 'shared/glyphs.dart';
 import 'shared/slot.dart';
@@ -521,6 +522,7 @@ class _PickerKey extends StatefulWidget {
     this.label,
     this.textWidget,
     this.focusNode,
+    this.well = false,
   });
 
   /// The text over the key, drawn with it: a plate that opens above stands
@@ -542,6 +544,10 @@ class _PickerKey extends StatefulWidget {
   final Widget Function(BuildContext context, VoidCallback close) plate;
   final ApplianceStyle? style;
   final FocusNode? focusNode;
+
+  /// Whether it is drawn as a text field's well, sunk in the panel, rather
+  /// than a raised key.
+  final bool well;
 
   @override
   State<_PickerKey> createState() => _PickerKeyState();
@@ -607,25 +613,41 @@ class _PickerKeyState extends State<_PickerKey> {
         excludeSemantics: true,
         builder: (context, states, _) {
           final layered = RawStyleOf(
-            [style, theme.selectStyle],
+            [style, widget.well ? theme.textFieldStyle : theme.selectStyle],
             {...states, if (error) WidgetState.error},
           );
           final down = states.contains(WidgetState.pressed) || open;
-          final base = !enabled
-              ? ApplianceSurfaceDecoration.key(
-                  c,
-                  radius: theme.radiusKey,
-                ).asDisabled(c)
-              : down
-              ? ApplianceSurfaceDecoration.keyDown(c, radius: theme.radiusKey)
-              : ApplianceSurfaceDecoration.key(c, radius: theme.radiusKey);
+          final ApplianceSurfaceDecoration base;
+          if (widget.well) {
+            // A text field's well: its backlight lights while the keys are
+            // on it or its calendar is open, as a field's does while typed
+            // in.
+            base = ApplianceSurfaceDecoration.well(c, radius: theme.radiusWell)
+                .copyWith(
+                  lift: enabled ? -1 : -0.5,
+                  focus: c.signal.withValues(
+                    alpha: open ? 1 : applianceControlLight(states),
+                  ),
+                );
+          } else {
+            base = !enabled
+                ? ApplianceSurfaceDecoration.key(
+                    c,
+                    radius: theme.radiusKey,
+                  ).asDisabled(c)
+                : down
+                ? ApplianceSurfaceDecoration.keyDown(c, radius: theme.radiusKey)
+                : ApplianceSurfaceDecoration.key(c, radius: theme.radiusKey);
+          }
           final f = layered.on(
-            base.copyWith(
-              foreground: enabled ? c.text : c.textDisabled,
-              focus: states.contains(WidgetState.focused) && !open
-                  ? c.focus
-                  : c.focus.withValues(alpha: 0),
-            ),
+            widget.well
+                ? base.copyWith(foreground: enabled ? c.text : c.textDisabled)
+                : base.copyWith(
+                    foreground: enabled ? c.text : c.textDisabled,
+                    focus: states.contains(WidgetState.focused) && !open
+                        ? c.focus
+                        : c.focus.withValues(alpha: 0),
+                  ),
             colors: c,
           );
           // The key's height, or taller as the text grows: the date wraps
@@ -642,10 +664,13 @@ class _PickerKeyState extends State<_PickerKey> {
               child: AnimatedApplianceSurface(
                 decoration: f,
                 child: Padding(
+                  // A well's words start where a text field's do.
                   padding:
                       layered.padding(Directionality.of(context)) ??
-                      const EdgeInsetsDirectional.only(
-                        start: ApplianceSpacing.regular,
+                      EdgeInsetsDirectional.only(
+                        start: widget.well
+                            ? ApplianceSpacing.medium
+                            : ApplianceSpacing.regular,
                         end: ApplianceSpacing.medium,
                         top: ApplianceSpacing.tight,
                         bottom: ApplianceSpacing.tight,
@@ -905,53 +930,27 @@ class ApplianceDatePicker extends StatelessWidget {
   final ApplianceStyle? style;
 
   @override
-  Widget build(BuildContext context) {
-    final enabled = onChanged != null;
-    final chosen = value;
-    final words = RawWidgetsLocalizations.of(context);
-    return applianceFieldFrame(
-      // The key draws the label: the plate opens from both.
-      semanticLabel: semanticLabel ?? labelText ?? applianceTextOf(label),
-      helperText: helperText,
-      errorText: errorText,
-      helper: helper,
-      error: error,
-      enabled: enabled,
-      control: _PickerKey(
-        labelText: labelText,
-        label: label,
-        textWidget: chosen == null ? hint : null,
-        text: chosen == null
-            ? hintText ?? words.datePickerHelpText
-            : _dateLabel(words, chosen),
-        empty: chosen == null,
-        enabled: enabled,
-        error:
-            errorText != null ||
-            error != null ||
-            RawInputDecorator.isErrorOf(context),
-        semanticLabel: semanticLabel ?? labelText ?? applianceTextOf(label),
-        semanticValue: chosen == null ? null : words.formatFullDate(chosen),
-        style: style,
-        focusNode: focusNode,
-        plate: (context, close) => _CalendarPlate(
-          make: () => RawCalendarController(
-            firstDate: firstDate,
-            lastDate: lastDate,
-            selectedDate: chosen,
-            selectable: selectable,
-            currentDate: currentDate,
-          ),
-          onChanged: (controller) {
-            final day = controller.selectedDate;
-            if (day == null) return;
-            close();
-            onChanged?.call(day);
-          },
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _dateFrame(
+    context,
+    well: false,
+    value: value,
+    onChanged: onChanged,
+    firstDate: firstDate,
+    lastDate: lastDate,
+    labelText: labelText,
+    hintText: hintText,
+    helperText: helperText,
+    errorText: errorText,
+    label: label,
+    hint: hint,
+    helper: helper,
+    error: error,
+    semanticLabel: semanticLabel,
+    selectable: selectable,
+    currentDate: currentDate,
+    focusNode: focusNode,
+    style: style,
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -967,6 +966,210 @@ class ApplianceDatePicker extends StatelessWidget {
         ),
       );
   }
+}
+
+/// A day in a form's field: the label over a well sunk as a text field's,
+/// the day in it as the reader's medium date ("Nov 20, 2026"), or the hint
+/// in the muted print while there is none, and the calendar glyph at its
+/// end. A press opens the month on a plate under it (in a sheet on a
+/// phone), as [ApplianceDatePicker]'s key does; choosing a day closes it.
+/// Among text fields it stands as one of them, where the date picker's key
+/// stands among keys.
+///
+/// A screen reader hears a button named by the label, the day its value.
+///
+/// ```dart
+/// ApplianceDateField(labelText: 'Due date', value: DateTime(2026, 11, 20), firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (day) {})
+/// ```
+class ApplianceDateField extends StatelessWidget {
+  /// A field for a day between [firstDate] and [lastDate].
+  const ApplianceDateField({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.firstDate,
+    required this.lastDate,
+    this.labelText,
+    this.hintText,
+    this.helperText,
+    this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
+    this.semanticLabel,
+    this.selectable,
+    this.currentDate,
+    this.focusNode,
+    this.style,
+  });
+
+  /// The day chosen.
+  final DateTime? value;
+
+  /// Called with the day chosen; null disables the field.
+  final ValueChanged<DateTime>? onChanged;
+
+  /// The earliest day it offers.
+  final DateTime firstDate;
+
+  /// The latest day it offers.
+  final DateTime lastDate;
+
+  /// The label over the well.
+  final String? labelText;
+
+  /// What the well says before a day is chosen; null reads the reader's
+  /// words for it ("Select date").
+  final String? hintText;
+
+  /// Help under the well.
+  final String? helperText;
+
+  /// What is wrong, under the well.
+  final String? errorText;
+
+  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
+  /// label's lettering, any other widget is drawn as given. A [Text]'s words
+  /// name the field when [labelText] is null.
+  final Widget? label;
+
+  /// The hint as a widget, drawn over [hintText] while the field is empty: a
+  /// [Text] in the hint's print, any other widget as given.
+  final Widget? hint;
+
+  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
+  /// print, any other widget as given.
+  final Widget? helper;
+
+  /// The error as a widget, drawn over [errorText] beside the fault lamp;
+  /// given, the field is in error. A screen reader hears [errorText], else a
+  /// [Text]'s words.
+  final Widget? error;
+
+  /// The field's name for a screen reader, when [labelText] is not shown.
+  final String? semanticLabel;
+
+  /// Whether a day can be chosen; null: every day between the two.
+  final bool Function(DateTime day)? selectable;
+
+  /// Today, for the calendar's mark; the clock's otherwise.
+  final DateTime? currentDate;
+
+  /// The field's focus, for a caller that moves focus to it: a
+  /// `RawFormField` round it, which a failed submit focuses; null keeps one
+  /// of its own.
+  final FocusNode? focusNode;
+
+  /// The well's style, over [ApplianceThemeData.textFieldStyle], as a text
+  /// field's.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  final ApplianceStyle? style;
+
+  @override
+  Widget build(BuildContext context) => _dateFrame(
+    context,
+    well: true,
+    value: value,
+    onChanged: onChanged,
+    firstDate: firstDate,
+    lastDate: lastDate,
+    labelText: labelText,
+    hintText: hintText,
+    helperText: helperText,
+    errorText: errorText,
+    label: label,
+    hint: hint,
+    helper: helper,
+    error: error,
+    semanticLabel: semanticLabel,
+    selectable: selectable,
+    currentDate: currentDate,
+    focusNode: focusNode,
+    style: style,
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null));
+  }
+}
+
+// The field round a date picker's key or a date field's well ([well]), and
+// the month a press opens: on a plate under it, or in a sheet on a phone.
+Widget _dateFrame(
+  BuildContext context, {
+  required bool well,
+  required DateTime? value,
+  required ValueChanged<DateTime>? onChanged,
+  required DateTime firstDate,
+  required DateTime lastDate,
+  required String? labelText,
+  required String? hintText,
+  required String? helperText,
+  required String? errorText,
+  required Widget? label,
+  required Widget? hint,
+  required Widget? helper,
+  required Widget? error,
+  required String? semanticLabel,
+  required bool Function(DateTime day)? selectable,
+  required DateTime? currentDate,
+  required FocusNode? focusNode,
+  required ApplianceStyle? style,
+}) {
+  final enabled = onChanged != null;
+  final words = RawWidgetsLocalizations.of(context);
+  final named = semanticLabel ?? labelText ?? applianceTextOf(label);
+  return applianceFieldFrame(
+    // The key draws the label: the plate opens from both.
+    semanticLabel: named,
+    helperText: helperText,
+    errorText: errorText,
+    helper: helper,
+    error: error,
+    enabled: enabled,
+    control: _PickerKey(
+      well: well,
+      labelText: labelText,
+      label: label,
+      textWidget: value == null ? hint : null,
+      text: value == null
+          ? hintText ?? words.datePickerHelpText
+          : _dateLabel(words, value),
+      empty: value == null,
+      enabled: enabled,
+      error:
+          errorText != null ||
+          error != null ||
+          RawInputDecorator.isErrorOf(context),
+      semanticLabel: named,
+      semanticValue: value == null ? null : words.formatFullDate(value),
+      style: style,
+      focusNode: focusNode,
+      plate: (context, close) => _CalendarPlate(
+        make: () => RawCalendarController(
+          firstDate: firstDate,
+          lastDate: lastDate,
+          selectedDate: value,
+          selectable: selectable,
+          currentDate: currentDate,
+        ),
+        onChanged: (controller) {
+          final day = controller.selectedDate;
+          if (day == null) return;
+          close();
+          onChanged?.call(day);
+        },
+      ),
+    ),
+  );
 }
 
 /// A date range picker: a key reading the two days, which opens a calendar
