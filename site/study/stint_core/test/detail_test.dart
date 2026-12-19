@@ -147,8 +147,9 @@ void main() {
     expect(de.fileSize(2516582), '2,4 MB');
     expect(ar.fileSize(2516582), '٢٫٤ ميغابايت');
     final yesterday = atMinute(addDays(studyToday, -1), 17 * 60 + 32);
-    expect(en.stamp(yesterday, studyMorning), 'Yesterday, 17:32');
-    expect(ja.stamp(yesterday, studyMorning), '昨日 17:32');
+    // A no-break space keeps the time on its day's line.
+    expect(en.stamp(yesterday, studyMorning), 'Yesterday,\u00a017:32');
+    expect(ja.stamp(yesterday, studyMorning), '昨日\u00a017:32');
     expect(en.uploading(0.4), 'Uploading, 40%');
   });
 }

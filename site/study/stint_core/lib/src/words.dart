@@ -1125,12 +1125,18 @@ class StintWords {
     );
   }
 
-  /// When something happened: "Yesterday, 17:32"; a date further back.
+  /// When something happened: "Yesterday, 17:32"; a date further back. A
+  /// no-break space keeps the time on its day's line.
   String stamp(DateTime at, DateTime now) {
     final days = calendarDay(at).difference(calendarDay(now)).inDays;
     final day = days.abs() > 1 ? shortDate(at) : relativeDay(days);
     final time = clock(minuteOfDay(at));
-    return _w('$day, $time', '$day، $time', '$day $time', '$day, $time');
+    return _w(
+      '$day,\u00a0$time',
+      '$day،\u00a0$time',
+      '$day\u00a0$time',
+      '$day,\u00a0$time',
+    );
   }
 
   /// Who added a file and when.
