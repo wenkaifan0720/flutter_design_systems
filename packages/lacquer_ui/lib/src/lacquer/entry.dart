@@ -975,11 +975,13 @@ class LacquerNumberField extends StatelessWidget {
             LacquerButtonKind.lacquer,
             off: off,
           );
+          // A key as tall as the well beside it (48, taller as its figures
+          // grow): a control-height key stood 4 short of it.
           return SizedBox.square(
-            dimension: side,
+            dimension: height,
             child: Center(
               child: SizedBox.square(
-                dimension: LacquerTheme.of(context).metrics.controlHeight,
+                dimension: height,
                 child: CustomPaint(
                   painter: LacquerPlatePainter(
                     LacquerPlate(
