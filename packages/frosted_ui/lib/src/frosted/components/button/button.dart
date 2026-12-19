@@ -51,7 +51,9 @@ const LinearGradient _shadedLight = LinearGradient(
 /// density, [FrostedThemeData.controlHeights]) and as wide as its word; with
 /// [expand] it takes all the width there is, the large height (48) with its
 /// word 16 (a sheet's foot); a small one ([size]) takes the small height (32). A null [onPressed] draws it at the
-/// disabled share without its lift, and makes it inert.
+/// disabled share without its lift, and makes it inert; the ink act out of
+/// use is faint glass instead, its word and glyph in the text colour at half
+/// strength (3:1 at least), so it reads off beside one in use.
 ///
 /// ```dart
 /// FrostedButton(expand: true, onPressed: review, child: Text('Review transfer'))
@@ -253,9 +255,11 @@ class FrostedButton extends StatelessWidget {
     // the ink act too, a square one among them.
     OutlinedBorder? cutOf(FrostedStyleLayers s) => s.cut(FrostedCorners.full);
 
-    // Out of use, the ink act is faint glass, its word in the quiet ink at
-    // full strength: dimmed, the ink pill read as a grey smudge and took its
-    // white word under 3:1.
+    // Out of use, the ink act is faint glass, its word in the text colour at
+    // half strength: dimmed whole, the ink pill read as a grey smudge and
+    // took its white word under 3:1; in the quiet ink at full strength it
+    // read as a glass act still in use. At half strength it reads off and
+    // still at 3:1.
     final faint = _face == _Face.ink && !enabled;
     // The destructive act's tint, over the page, and its word in the danger
     // ink.
@@ -269,7 +273,9 @@ class FrostedButton extends StatelessWidget {
       final ink =
           s.foreground ??
           (faint
-              ? t.colorScheme.textSecondary
+              ? t.colorScheme.textPrimary.withValues(
+                  alpha: t.colorScheme.textPrimary.a * .5,
+                )
               : switch (_face) {
                   _Face.ink => t.colorScheme.onButton,
                   _Face.glass || _Face.quiet => t.colorScheme.textPrimary,

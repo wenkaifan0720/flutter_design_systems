@@ -9,6 +9,8 @@
   them, for slides that are what is looked at (a picture in a viewer), which a key over their sides would cover. They
   stay at the ends, faded where no slide lies beyond, so the dots never move. By default the keys stand over the slides'
   sides as before.
+- `FrostedButton`'s ink act out of use sets its word and glyph in the text colour at half strength on its faint glass
+  (at least 3:1), in place of the quiet ink at full strength, which read as a glass act still in use.
 
 ## 5.3.2
 
