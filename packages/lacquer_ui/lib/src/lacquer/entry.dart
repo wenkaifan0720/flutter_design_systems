@@ -1686,7 +1686,9 @@ class _Tag extends StatelessWidget {
 /// files chosen stand under it, each with a key that removes it.
 ///
 /// Picking a file is the app's (`file_selector` or its platform's): the
-/// well calls [onChoose] and shows the names the app gives back.
+/// well calls [onChoose] and shows the names the app gives back. An app that
+/// takes drops sets [dragging] while a file is over the well, and its brass
+/// rule comes up whole and heavier.
 ///
 /// ```dart
 /// LacquerFileDrop(labelText: 'Cover', hintText: 'A JPEG or PNG, up to 5 MB', chooseLabel: const Text('Choose a file'), onChoose: pickCover)
@@ -1704,6 +1706,7 @@ class LacquerFileDrop extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.icon,
+    this.dragging = false,
     this.style,
   });
 
@@ -1736,6 +1739,11 @@ class LacquerFileDrop extends StatelessWidget {
   /// The glyph in the well: the theme's upload glyph when null.
   final Widget? icon;
 
+  /// Whether a dragged file is over the well: its dashed brass rule comes
+  /// up to full strength and half again as heavy, until the file leaves or
+  /// is let go. A well that is off, or wrong, keeps its rule.
+  final bool dragging;
+
   /// Overrides for the well at its states (disabled without [onChoose]): `fill`
   /// its background, `edge` its dashed border, `iconColor` its glyph, `foreground` and
   /// `textStyle` its hint.
@@ -1765,6 +1773,7 @@ class LacquerFileDrop extends StatelessWidget {
           )
         : null;
     final words = RawWidgetsLocalizations.of(context);
+    final lit = dragging && enabled && !wrong;
     return LacquerField(
       labelText: labelText,
       helperText: helperText,
@@ -1788,11 +1797,11 @@ class LacquerFileDrop extends StatelessWidget {
                         ? c.line
                         : wrong
                         ? c.danger
-                        : c.metal.withValues(alpha: 0.7)),
+                        : c.metal.withValues(alpha: lit ? 1 : 0.7)),
                 fill: look.backgroundColor ?? (enabled ? c.sunk : c.disabled),
                 stroke: side?.style == BorderStyle.none
                     ? 0
-                    : side?.width ?? theme.stroke,
+                    : (side?.width ?? theme.stroke) * (lit ? 1.5 : 1),
                 radius: theme.shapeScheme.corners.small,
               ),
               child: Padding(

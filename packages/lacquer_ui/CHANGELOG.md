@@ -4,6 +4,8 @@
   evenly between the places. The current place stood 8 nearer its lozenge than the links did.
 - `LacquerNumberField`: the − and + plates stand as tall as the well between them (48, taller as its figures grow). They
   stood at the control height, 4 short of the well.
+- `LacquerFileDrop.dragging`: an app that takes drops sets it while a file is over the well, and its dashed brass rule
+  comes up to full strength and half again as heavy.
 
 ## 5.4.1
 
