@@ -17,6 +17,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'finish.dart';
 import 'material.dart';
+import 'navigation.dart' show ApplianceBadge;
 import 'shared/control_light.dart';
 import 'shared/corners.dart';
 import 'shared/field_frame.dart';
@@ -1318,6 +1319,7 @@ class ApplianceSegment<T> {
     required this.value,
     required this.label,
     this.icon,
+    this.badge,
     this.semanticLabel,
   });
 
@@ -1332,9 +1334,43 @@ class ApplianceSegment<T> {
   /// A glyph before the text.
   final Widget? icon;
 
+  /// A short figure after the words, beside them: an [ApplianceBadge]
+  /// counting what is new there, say. An [ApplianceBadge] of a [Text] is
+  /// measured with the words for the positions' width; any other widget is
+  /// given a 24 px square's room.
+  final Widget? badge;
+
   /// What a screen reader says for it when its text does not name it alone,
-  /// or when [label] is not a [Text]; null says [label]'s words.
+  /// or when [label] is not a [Text]; null says [label]'s words. A [badge]'s
+  /// figure is not heard: say what it counts here.
   final String? semanticLabel;
+}
+
+// The room a segment's [ApplianceSegment.badge] takes beside its words, the
+// gap before it included: an [ApplianceBadge]'s figure measured in the
+// window's print, else a 24 px square.
+double _badgeRoom(
+  ApplianceThemeData theme,
+  Widget? badge,
+  TextScaler scale,
+  TextDirection direction,
+) {
+  if (badge == null) return 0;
+  final words = badge is ApplianceBadge ? applianceTextOf(badge.text) : null;
+  if (words == null) return 24 + ApplianceSpacing.small;
+  final painter = TextPainter(
+    text: TextSpan(
+      text: words,
+      style: theme.textTheme.figure.copyWith(fontSize: 12, height: 16 / 12),
+    ),
+    textDirection: direction,
+    textScaler: scale,
+    maxLines: 1,
+  )..layout();
+  final room =
+      painter.width + 2 * ApplianceMetrics.windowInset + ApplianceSpacing.small;
+  painter.dispose();
+  return room;
 }
 
 // A segment's lamp, a little smaller than a key's.
@@ -1445,7 +1481,10 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
       )..layout();
       widest = math.max(
         widest,
-        painter.width + lampRoom + (segment.icon == null ? 0 : iconGap),
+        painter.width +
+            lampRoom +
+            (segment.icon == null ? 0 : iconGap) +
+            _badgeRoom(theme, segment.badge, scale, direction),
       );
       lineHeight = math.max(lineHeight, painter.height);
       painter.dispose();
@@ -1497,7 +1536,12 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
                   textDirection: direction,
                   textScaler: scale,
                 )..layout(
-                  maxWidth: math.max(0.0, each - 2 * ApplianceSpacing.hair),
+                  maxWidth: math.max(
+                    0.0,
+                    each -
+                        2 * ApplianceSpacing.hair -
+                        _badgeRoom(theme, segment.badge, scale, direction),
+                  ),
                 );
             // Stacked, the lamp stands beside the glyph, or over the words.
             final extra =
@@ -1740,6 +1784,17 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
             data: IconThemeData(size: layered.iconSize ?? 18),
             child: s.icon!,
           );
+    // A badge stands beside the words, wherever they go.
+    final badged = s.badge == null
+        ? legend
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: legend),
+              const SizedBox(width: ApplianceSpacing.small),
+              s.badge!,
+            ],
+          );
     // Stacked over the words, the lamp stands a small gap above their
     // capitals, not above the room their line leaves over them, and the
     // lamp and words are centred as one.
@@ -1784,7 +1839,7 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: ApplianceSpacing.tight),
-                          legend,
+                          badged,
                         ],
                       )
                     : Transform.translate(
@@ -1796,7 +1851,7 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
                             const SizedBox(height: ApplianceSpacing.tight),
                             Transform.translate(
                               offset: Offset(0, -rise),
-                              child: legend,
+                              child: badged,
                             ),
                           ],
                         ),
@@ -1810,7 +1865,7 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
                       icon,
                       const SizedBox(width: ApplianceSpacing.small),
                     ],
-                    Flexible(child: legend),
+                    Flexible(child: badged),
                   ],
                 ),
         ),

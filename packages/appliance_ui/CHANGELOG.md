@@ -3,6 +3,8 @@
 - `AppliancePageDots`: each page's lamp stands in a ring printed round it, in the panel's print. An unlit lens is dark,
   near the dark lid's own colour (1.5:1), and the ring keeps every page in sight at 3:1 or more in either mode; it
   follows the lamp's form.
+- `ApplianceSegment.badge`: a short figure (an `ApplianceBadge`) beside a segment's or tab's words, measured with them
+  for the positions' width. A tab's count stands beside its name rather than over the selector's corner.
 
 ## 5.3.0
 
