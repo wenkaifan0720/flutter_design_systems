@@ -6,6 +6,8 @@
 - - `ComicDialog.lettered`: whether the title is set in capitals in the Bangers display face (the default). Pass false
   to show the title as written in the body font, for names such as file names; the dialog turned every title into
   capitals.
+- `ComicFileUpload.dragging`: an app that wires its platform's drop sets it while files are over the well, which takes
+  the fill an in-app drag gives.
 
 ## 5.2.2
 

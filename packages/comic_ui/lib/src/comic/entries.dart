@@ -1700,7 +1700,8 @@ class ComicDroppedFile {
 /// Where files come in: a well that invites a drop, a button that opens the caller's picker, and the files chosen so
 /// far, each with its progress, its error and a way to take it off. The package reads no file system: [onChoose] opens
 /// the app's own picker, and [onDrop] takes whatever an in-app drag lets go over the well (a desktop or web app wires
-/// its platform's drop to it).
+/// its platform's drop to it, and sets [dragging] while its files are over the well, which lights as for an in-app
+/// drag).
 ///
 /// ```dart
 /// ComicFileUpload(labelText: 'Cover art', files: files, onChoose: pick, onRemove: remove)
@@ -1717,6 +1718,7 @@ class ComicFileUpload extends StatefulWidget {
     this.onDrop,
     this.onRemove,
     this.errorText,
+    this.dragging = false,
   });
 
   /// This file upload's style, over [ComicComponentThemes.fileUploadStyle]: fill (the drop zone; at hovered, a file held over it), edge (its border), shape, padding, foreground and textStyle (its title).
@@ -1747,6 +1749,11 @@ class ComicFileUpload extends StatefulWidget {
   /// What's wrong with the whole drop.
   final String? errorText;
 
+  /// Whether the platform's dragged files are over the well: it takes the
+  /// fill an in-app drag over it gives, until they leave or are let go. A
+  /// well that is off stays as it is.
+  final bool dragging;
+
   @override
   State<ComicFileUpload> createState() => _ComicFileDropState();
 
@@ -1767,7 +1774,8 @@ class ComicFileUpload extends StatefulWidget {
       ..add(ObjectFlagProperty<VoidCallback>.has('onChoose', onChoose))
       ..add(ObjectFlagProperty<ValueChanged<Object>>.has('onDrop', onDrop))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onRemove', onRemove))
-      ..add(StringProperty('errorText', errorText, defaultValue: null));
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('dragging', value: dragging, ifTrue: 'dragging'));
   }
 }
 
@@ -1789,6 +1797,7 @@ class _ComicFileDropState extends State<ComicFileUpload> {
     final words = ComicLocalizations.of(context);
     final rim = comicBorderSide(t, look, wrong ? c.tones.danger : c.nightLine);
     final corner = comicCornerInset(t.shapes.small, Directionality.of(context));
+    final over = _over || (widget.dragging && widget.onChoose != null);
     final well = DragTarget<Object>(
       onWillAcceptWithDetails: (_) {
         if (widget.onDrop == null) return false;
@@ -1802,7 +1811,7 @@ class _ComicFileDropState extends State<ComicFileUpload> {
       },
       builder: (context, _, _) => DecoratedBox(
         decoration: ShapeDecoration(
-          color: _over
+          color: over
               ? look.at({WidgetState.hovered}).backgroundColor ??
                     c.currentUserBackground
               : look.backgroundColor ?? c.inset,
