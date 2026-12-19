@@ -8,6 +8,8 @@
   top over an empty band.
 - `PolariscopeDialog.maxWidth` (400 by default): a dialog that shows a picture or a wide form takes more; the window
   still bounds it.
+- `PolariscopeFileUpload.dragging`: an app that takes drops sets it while a file is over the box, and its window takes a
+  focused field's light.
 
 ## 5.0.1
 

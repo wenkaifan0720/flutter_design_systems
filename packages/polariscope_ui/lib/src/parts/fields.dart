@@ -597,7 +597,9 @@ class _Tag extends StatelessWidget {
 /// take it away.
 ///
 /// The picking itself is the app's (a file_picker plugin or a platform
-/// channel): this part shows the request and the result.
+/// channel): this part shows the request and the result. An app that takes
+/// drops sets [dragging] while a file is over the box, and its window takes
+/// the light a focused field's has.
 ///
 /// {@category Inputs}
 class PolariscopeFileUpload extends StatelessWidget {
@@ -612,6 +614,7 @@ class PolariscopeFileUpload extends StatelessWidget {
     this.message,
     this.helperText,
     this.errorText,
+    this.dragging = false,
   });
 
   /// Opens the picker; null disables the box.
@@ -638,6 +641,11 @@ class PolariscopeFileUpload extends StatelessWidget {
   /// An error under it.
   final String? errorText;
 
+  /// Whether a dragged file is over the box: its window takes the light a
+  /// focused field's has, until the file leaves or is let go. A box that is
+  /// off stays as it is.
+  final bool dragging;
+
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
@@ -655,7 +663,10 @@ class PolariscopeFileUpload extends StatelessWidget {
         label: label,
         child: FieldWindow(
           kind: PolariscopeFileUpload,
-          focused: false,
+          // A dragged file over it lights it as focus does, from a pointer
+          // as much as from a key.
+          focused: dragging && enabled,
+          typing: dragging && enabled,
           enabled: enabled,
           error: error,
           minHeight: 96,
