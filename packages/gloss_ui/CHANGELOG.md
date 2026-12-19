@@ -1,3 +1,8 @@
+## Unreleased
+
+- `GlossPageDots`: by night a page not shown is a socket with a lighter floor, at least 3:1 on the page and on a
+  porcelain sheet such as a dialog's face (2.6:1 there before).
+
 ## 5.2.2
 
 - `GlossTimeline`: an event's time stands at the end of its title's line while the title keeps room there for its
