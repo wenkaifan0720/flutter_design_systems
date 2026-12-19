@@ -2,6 +2,8 @@
 
 - `ExpressiveBreadcrumb`: a trail that fits stands at the start of its space. It scrolls from its end so a trail too
   wide keeps the current page in view, and that pushed a narrow trail to the end of its space.
+- `ExpressiveDialog`: a dialog without actions ends its content on its own 24 padding. The 24 gap that stands above
+  actions no longer adds a blank band under the content.
 
 ## 5.2.2
 

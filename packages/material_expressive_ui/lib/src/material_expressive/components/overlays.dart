@@ -567,9 +567,13 @@ class ExpressiveDialog extends StatelessWidget {
                     if (body != null)
                       text(
                         Padding(
-                          padding: const EdgeInsets.only(
-                            bottom:
-                                ExpressiveAlertDialogBehavior.textPaddingBottom,
+                          // The gap to the actions: with none, the
+                          // dialog's own padding ends it.
+                          padding: EdgeInsets.only(
+                            bottom: actions.isEmpty
+                                ? 0
+                                : ExpressiveAlertDialogBehavior
+                                      .textPaddingBottom,
                           ),
                           child: SingleChildScrollView(
                             child: DefaultTextStyle.merge(
