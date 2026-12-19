@@ -1,3 +1,8 @@
+## Unreleased
+
+- `NeumorphicPageDots`: an idle dot's well is shaded far enough toward the quiet ink to read at 3:1 on the ground by day
+  and by night (it stood at 1.7:1 and 1.5:1).
+
 ## 5.3.1
 
 - A `NeumorphicSelect`, or any menu `showNeumorphicMenu` opens, in a popover (a filter popover's select) leaves the
