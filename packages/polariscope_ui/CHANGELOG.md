@@ -6,6 +6,8 @@
   than the whole bar's; a screen reader hears it after the tab's name.
 - `PolariscopeFileUpload`: its glyph, message and key stand in the middle of the well's least height rather than at its
   top over an empty band.
+- `PolariscopeDialog.maxWidth` (400 by default): a dialog that shows a picture or a wide form takes more; the window
+  still bounds it.
 
 ## 5.0.1
 

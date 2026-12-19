@@ -34,6 +34,7 @@ class PolariscopeDialog extends StatelessWidget {
     this.title,
     this.content,
     this.actions = const [],
+    this.maxWidth = 400,
   });
 
   /// Its title, usually a [Text].
@@ -45,12 +46,16 @@ class PolariscopeDialog extends StatelessWidget {
   /// Its buttons; they stack when a row would not fit.
   final List<Widget> actions;
 
+  /// Its widest: 400, a message's measure. A dialog that shows a picture or
+  /// a wide form takes more; the window still bounds it.
+  final double maxWidth;
+
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 400),
+      constraints: BoxConstraints(maxWidth: maxWidth),
       child: Moulding(
         mould: Mould(
           ground: c.raised,
