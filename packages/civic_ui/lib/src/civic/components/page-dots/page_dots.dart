@@ -11,7 +11,7 @@ import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
 /// Which of [pageCount] pages shows ([selectedIndex], from 0): a row of square marks,
-/// the shown one a longer bar in the text colour, the others on the rule, then the
+/// the shown one a longer bar in the text colour, the others in the secondary text colour, then the
 /// place in words ("2 of 5"), so no one has to count marks. Where the row
 /// has no space (a phone at large text, many pages) the text goes below the
 /// marks, and the marks take another line, rather than run off the edge.
@@ -177,7 +177,10 @@ class _Mark extends StatelessWidget {
           role: CivicMotionRole.focus,
           effects: true,
           builder: (context, focus, _) {
-            final rest = Color.lerp(t.rule, t.textSecondary, w)!;
+            // At rest a mark stands in the secondary text colour, 3:1 or
+            // more on either ground (the rule's grey read 2:1 by day, 1.6:1
+            // by night); a pointer over it darkens it toward the shown one.
+            final rest = Color.lerp(t.textSecondary, fill, w * 0.6)!;
             final mark = Color.lerp(
               Color.lerp(rest, fill, on)!,
               t.onFocus,

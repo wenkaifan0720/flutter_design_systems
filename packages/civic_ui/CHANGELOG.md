@@ -4,6 +4,8 @@
   `RawWidgetsLocalizations.dateFieldPattern` gives it (`CivicDateInput.partsOf`): month first in American English, as
   USWDS's memorable date, day first in British. They stood day, month, year for everyone, so an American page wrote a
   day two ways.
+- - `CivicPageDots`: a mark that isn't the page shown stands in the secondary text colour, 3:1 or more on either ground;
+  on the rule's grey it read 2.0:1 by day and 1.6:1 by night. A pointer over it darkens it toward the shown one.
 
 ## 5.2.2
 
