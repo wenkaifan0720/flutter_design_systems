@@ -1,3 +1,8 @@
+## Unreleased
+
+- `FrostedPageDots` draws the dots not shown in the text colour at half strength, at least 3:1 on the page and on a
+  surface in light and dark, in place of the strong hairline (1.3:1 in light).
+
 ## 5.3.2
 
 - A `FrostedSelect`, or any menu `FrostedMenu.show` opens, in a popover (a filter popover's select) leaves the popover

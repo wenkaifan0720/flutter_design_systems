@@ -509,7 +509,8 @@ class FrostedStepProgress extends StatelessWidget {
 }
 
 /// Which of a few pages is shown: [pageCount] dots, the selected one a short
-/// capsule in the text colour, the rest small rounds of the strong hairline. With
+/// capsule in the text colour, the rest small rounds of the text colour at
+/// half strength, 3:1 at least on the page and on a surface. With
 /// [onChanged] each dot takes a press (in a target of the base, 40) and
 /// the arrow keys move along them; read aloud as [semanticLabel] and the page's
 /// place. Given a [position], the capsule moves with the pages as they
@@ -592,7 +593,11 @@ class FrostedPageDots extends StatelessWidget {
           ? t.colorScheme.textPrimary
           : frostedPointed(states)
           ? t.colorScheme.textSecondary
-          : t.colorScheme.borderStrong;
+          // Half the text colour: a dot to find, 3:1 on the page and a
+          // surface, quieter than the capsule.
+          : t.colorScheme.textPrimary.withValues(
+              alpha: t.colorScheme.textPrimary.a * .5,
+            );
       final lit = pressed
           ? t.colorScheme.textSecondary
           : t.colorScheme.textPrimary;
