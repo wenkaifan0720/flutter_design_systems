@@ -4,6 +4,8 @@
   control's track, a filled tag and an unchosen circular tab are outlined in `neutralStroke1` (its hover and pressed
   steps on a tag and a tab), the stroke of Fluent's outline tag and default button, so they read as parts, not loose
   words. The track's outline takes no room. In dark mode and on a tinted page they draw as before.
+- `Fluent2FileUpload.dragging`: an app that takes drops sets it while a file is over the zone, and the plane takes its
+  hover shade and the hairline Fluent's brand stroke.
 
 ## 5.2.2
 

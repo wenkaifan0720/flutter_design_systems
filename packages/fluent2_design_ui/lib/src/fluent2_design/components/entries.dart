@@ -666,7 +666,8 @@ class _RailPainter extends CustomPainter {
 /// background, a shade darker under the pointer and pressed) met by its solid
 /// 1 hairline, its corners 8, the upload glyph over [label] in body1 strong
 /// and the [hint] in caption1, with the browse link at its foot. A press anywhere on it calls [onPressed]; null
-/// draws it out of use. The app reads the files; the zone is only the place.
+/// draws it out of use. The app reads the files; the zone is only the place, and an app that takes drops sets
+/// [dragging] while one is over it: the plane takes its hover shade and the hairline the brand stroke.
 ///
 /// ```dart
 /// Fluent2FileUpload(label: Text('Upload the contract'), hint: Text('PDF or DOCX, up to 10 MB'), onPressed: pick)
@@ -683,6 +684,7 @@ class Fluent2FileUpload extends StatelessWidget {
     this.hint,
     this.browseLabel,
     this.invalid = false,
+    this.dragging = false,
   });
 
   /// What a press does: open the platform's file chooser.
@@ -699,6 +701,11 @@ class Fluent2FileUpload extends StatelessWidget {
 
   /// The last file was refused: the danger stroke.
   final bool invalid;
+
+  /// Whether a dragged file is over it: the plane takes its hover shade and
+  /// the hairline Fluent's brand stroke, until the file leaves or is let go.
+  /// A zone out of use stays as it is.
+  final bool dragging;
 
   /// {@macro fluent2.focusNode}
   final FocusNode? focusNode;
@@ -739,6 +746,7 @@ class Fluent2FileUpload extends StatelessWidget {
       builder: (context, states) {
         final live = states.enabled;
         final press = states.press;
+        final over = live && dragging && !states.error;
         return Container(
           width: double.infinity,
           constraints: const BoxConstraints(minHeight: 120),
@@ -750,6 +758,8 @@ class Fluent2FileUpload extends StatelessWidget {
                   ? fluent2Step(t, c.neutralStrokeDisabled)
                   : states.error
                   ? c.statusDangerBorder2
+                  : over
+                  ? c.brandStroke1
                   : press.pick(
                       c.neutralStroke1,
                       c.neutralStroke1Hover,
@@ -758,6 +768,8 @@ class Fluent2FileUpload extends StatelessWidget {
             ),
             color: !live
                 ? fluent2WellDisabled(t)
+                : over
+                ? c.neutralBackground2Hover
                 : press.pick(
                     c.neutralBackground2,
                     c.neutralBackground2Hover,
@@ -818,6 +830,7 @@ class Fluent2FileUpload extends StatelessWidget {
         fluent2WidgetProperty('browseLabel', browseLabel, defaultValue: null),
       )
       ..add(FlagProperty('invalid', value: invalid, ifTrue: 'invalid'))
+      ..add(FlagProperty('dragging', value: dragging, ifTrue: 'dragging'))
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
