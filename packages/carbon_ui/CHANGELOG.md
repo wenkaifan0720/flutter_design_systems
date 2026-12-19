@@ -1,3 +1,8 @@
+## Unreleased
+
+- `CarbonCombobox`'s value starts 16 in, as a text field's does (Carbon's `.cds--list-box__field`): it stood 2 px left
+  of the other values in a form.
+
 ## 5.2.2
 
 - A `CarbonPopover` with a caret taller than the room beside its key (long words, large text) fits the room and

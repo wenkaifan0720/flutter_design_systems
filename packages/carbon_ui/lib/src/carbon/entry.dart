@@ -1369,7 +1369,12 @@ class _CarbonComboboxState<T extends Object> extends State<CarbonCombobox<T>> {
                 focusShown: shown,
                 hovered: _hovered,
                 isError: wrong,
-                padding: const EdgeInsetsDirectional.only(start: 14, end: 10),
+                // The value 16 in, as a text field's (`.cds--list-box__field`):
+                // in a form the values stand on one line.
+                padding: const EdgeInsetsDirectional.only(
+                  start: CarbonSpacing.spacing05,
+                  end: 10,
+                ),
                 child: Row(
                   children: [
                     Expanded(
