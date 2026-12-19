@@ -3115,7 +3115,8 @@ class _StarPainter extends CustomPainter {
 /// Where files are dropped or chosen: a pressed well with an upload mark, a title and a hint, and a button that
 /// opens the chooser. The host listens for drags (a drop package on the web and desktop) and sets [active] while
 /// files are held over it; the well then lifts its edge and says to let go. Chosen files list under it as chips
-/// that [onRemove] takes away.
+/// that [onRemove] takes away. Where no drop is taken (a phone), [acceptsDrops] false leaves out the 'Drop files
+/// here' title: the well offers its button under the hint.
 ///
 /// ```dart
 /// NeumorphicFileUpload(hint: Text('PDF or image, up to 10 MB'), onPressed: pick, files: names, onRemove: remove)
@@ -3130,6 +3131,7 @@ class NeumorphicFileUpload extends StatelessWidget {
     this.buttonLabel,
     this.onPressed,
     this.active = false,
+    this.acceptsDrops = true,
     this.files = const [],
     this.onRemove,
     this.errorText,
@@ -3140,7 +3142,8 @@ class NeumorphicFileUpload extends StatelessWidget {
   /// the field the error.
   final String? errorText;
 
-  /// The well's title; null says 'Drop files here'.
+  /// The well's title; null says 'Drop files here' where [acceptsDrops], and
+  /// shows none where not.
   final Widget? title;
 
   /// What the well takes: kinds and sizes.
@@ -3154,6 +3157,12 @@ class NeumorphicFileUpload extends StatelessWidget {
 
   /// Whether files are being held over the well.
   final bool active;
+
+  /// Whether the app takes files dropped on the well. False (a phone, a
+  /// platform with no drops) leaves out the default 'Drop files here' title,
+  /// so the well never asks for a drop it can't take; a [title] given still
+  /// shows.
+  final bool acceptsDrops;
 
   /// The names of the files chosen so far.
   final List<String> files;
@@ -3191,16 +3200,16 @@ class NeumorphicFileUpload extends StatelessWidget {
       style,
       t.fileUploadStyle,
     ], NeumorphicStatesScope.of(context));
-    final Widget heading = active
+    final Widget? heading = active
         ? Text(words.releaseToAdd)
-        : (title ?? Text(words.dropFiles));
+        : title ?? (acceptsDrops ? Text(words.dropFiles) : null);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(
           container: true,
-          label: neumorphicStringOf(heading),
+          label: heading == null ? null : neumorphicStringOf(heading),
           hint: neumorphicStringOf(hint),
           explicitChildNodes: true,
           child: neumorphicSized(
@@ -3230,18 +3239,20 @@ class NeumorphicFileUpload extends StatelessWidget {
                       live: active,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  ExcludeSemantics(
-                    child: neumorphicText(
-                      heading,
-                      style: t.textTheme.title
-                          .merge(look.textStyle)
-                          .copyWith(color: look.foregroundColor),
-                      textAlign: TextAlign.center,
+                  if (heading != null) ...[
+                    const SizedBox(height: 12),
+                    ExcludeSemantics(
+                      child: neumorphicText(
+                        heading,
+                        style: t.textTheme.title
+                            .merge(look.textStyle)
+                            .copyWith(color: look.foregroundColor),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
-                  ),
+                  ],
                   if (hint != null) ...[
-                    const SizedBox(height: 4),
+                    SizedBox(height: heading == null ? 12 : 4),
                     ExcludeSemantics(
                       child: neumorphicText(
                         hint!,
@@ -3291,6 +3302,13 @@ class NeumorphicFileUpload extends StatelessWidget {
     );
     properties
       ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'acceptsDrops',
+          value: acceptsDrops,
+          ifFalse: 'takes no drops',
+        ),
+      )
       ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(
         DiagnosticsProperty<Widget>(
