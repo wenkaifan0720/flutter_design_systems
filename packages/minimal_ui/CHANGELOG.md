@@ -1,3 +1,8 @@
+## Unreleased
+
+- `MinimalTextField`, `MinimalTextArea`: the band that brings a box up to a finger's height reckons its air from one
+  line's height, so a text area's label and help stand as far from its box as a field's do (6 against 10 at a touch).
+
 ## 5.2.2
 
 - A `MinimalSelect` in a popover (a filter popover's select) leaves the popover open under its list or its sheet,

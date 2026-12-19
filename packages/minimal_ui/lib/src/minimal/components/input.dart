@@ -706,7 +706,9 @@ class _MinimalTextFieldState extends State<MinimalTextField>
         // land).
         // At a finger the box stands in a band as tall as the floor, laid
         // out: a tap in it lands on the box's nearest edge.
-        child: MinimalTapBand(child: box),
+        // Its air is reckoned from one line's height, so a text area's
+        // label and help stand as far from its box as a field's do.
+        child: MinimalTapBand(childHeight: height, child: box),
         builder: (context, parts) {
           // A widget the app gave stands in the words' place: the label's a tap
           // that focuses the field, the error's announced as it appears.
