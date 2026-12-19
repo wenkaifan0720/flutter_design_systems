@@ -1198,61 +1198,73 @@ class CyberdeckSelect<T> extends StatelessWidget {
                     ? c.textFaint
                     : layered.foregroundColor ?? c.text,
                 border: border,
-                builder: (context, fg) => cyberdeckSized(
-                  layered,
-                  RawControlBox(
-                    minHeight: cyberdeckGrownHeight(
-                      context,
-                      layered.minimumSize?.height ?? theme.controlHeight,
-                    ),
-                    child: Stack(
-                      fit: StackFit.passthrough,
-                      children: [
-                        if (isError) cyberdeckErrorCap(context, border),
-                        Padding(
-                          padding:
-                              layered.padding(dir) ??
-                              const EdgeInsets.symmetric(
-                                horizontal: CyberdeckSpacing.medium,
-                              ),
-                          child: Row(
-                            children: [
-                              if (chosen?.leading case final lead?) ...[
-                                IconTheme.merge(
-                                  data: IconThemeData(
-                                    size: layered.iconSize ?? 16,
-                                    color: layered.iconColor ?? fg,
+                builder: (context, fg) => CustomPaint(
+                  foregroundPainter: cyberdeckFieldClamps(
+                    theme,
+                    states,
+                    border: border,
+                    direction: Directionality.of(context),
+                    isError: isError,
+                    enabled: enabled,
+                  ),
+                  child: cyberdeckSized(
+                    layered,
+                    RawControlBox(
+                      minHeight: cyberdeckGrownHeight(
+                        context,
+                        layered.minimumSize?.height ?? theme.controlHeight,
+                      ),
+                      child: Stack(
+                        fit: StackFit.passthrough,
+                        children: [
+                          if (isError) cyberdeckErrorCap(context, border),
+                          Padding(
+                            padding:
+                                layered.padding(dir) ??
+                                const EdgeInsets.symmetric(
+                                  horizontal: CyberdeckSpacing.medium,
+                                ),
+                            child: Row(
+                              children: [
+                                if (chosen?.leading case final lead?) ...[
+                                  IconTheme.merge(
+                                    data: IconThemeData(
+                                      size: layered.iconSize ?? 16,
+                                      color: layered.iconColor ?? fg,
+                                    ),
+                                    child: lead,
                                   ),
-                                  child: lead,
+                                  const SizedBox(width: CyberdeckSpacing.small),
+                                ],
+                                Expanded(
+                                  child: cyberdeckText(
+                                    context,
+                                    chosen?.label ??
+                                        shownHint ??
+                                        const Text(''),
+                                    overflow: TextOverflow.ellipsis,
+                                    style: cyberdeckTextOf(
+                                      theme.textTheme.body.copyWith(color: fg),
+                                      layered.textStyle,
+                                    ),
+                                  ),
                                 ),
                                 const SizedBox(width: CyberdeckSpacing.small),
-                              ],
-                              Expanded(
-                                child: cyberdeckText(
+                                cyberdeckGlyph(
                                   context,
-                                  chosen?.label ?? shownHint ?? const Text(''),
-                                  overflow: TextOverflow.ellipsis,
-                                  style: cyberdeckTextOf(
-                                    theme.textTheme.body.copyWith(color: fg),
-                                    layered.textStyle,
-                                  ),
+                                  anchor.isOpen
+                                      ? RawGlyph.collapse
+                                      : RawGlyph.dropdown,
+                                  size: layered.iconSize ?? 16,
+                                  color: enabled ? c.textMuted : c.textFaint,
                                 ),
-                              ),
-                              const SizedBox(width: CyberdeckSpacing.small),
-                              cyberdeckGlyph(
-                                context,
-                                anchor.isOpen
-                                    ? RawGlyph.collapse
-                                    : RawGlyph.dropdown,
-                                size: layered.iconSize ?? 16,
-                                color: enabled ? c.textMuted : c.textFaint,
-                              ),
-                              if (isError)
-                                const SizedBox(width: cyberdeckErrorCapWidth),
-                            ],
+                                if (isError)
+                                  const SizedBox(width: cyberdeckErrorCapWidth),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),

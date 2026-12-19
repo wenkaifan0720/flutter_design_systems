@@ -1600,6 +1600,33 @@ Color cyberdeckRailColor(CyberdeckColors colors, {bool destructive = false}) {
   return colors.line == colors.fill ? colors.focus : colors.line;
 }
 
+/// The corner clamps a field wears when [CyberdeckEffects.frameBrackets]
+/// is on, the same on a text field, a select and a date or time field: in
+/// the danger colour when [isError], the line's ink under a hover, else the
+/// rail colour. Null when the theme draws no frame brackets or the field is
+/// off (an off field draws its dashed bevel instead).
+CustomPainter? cyberdeckFieldClamps(
+  CyberdeckThemeData theme,
+  Set<WidgetState> states, {
+  required OutlinedBorder border,
+  required TextDirection direction,
+  required bool isError,
+  bool enabled = true,
+}) {
+  if (!enabled || !theme.effects.frameBrackets) return null;
+  final c = theme.colors;
+  return CyberdeckCornerClampsPainter(
+    border: border,
+    color: isError
+        ? c.danger
+        : (states.contains(WidgetState.hovered)
+              ? c.line
+              : cyberdeckRailColor(c)),
+    direction: direction,
+    inset: 0.75,
+  );
+}
+
 /// Paints a pixel-sharp 4-point diamond centred at [center] with half-width
 /// [radius].
 void paintCyberdeckDiamond(

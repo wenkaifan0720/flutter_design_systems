@@ -535,11 +535,6 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
         );
         final glyph = layered.iconSize ?? 20;
         const cap = cyberdeckErrorCapWidth;
-        final clampInk = wrong
-            ? c.danger
-            : (states.contains(WidgetState.hovered)
-                  ? c.line
-                  : cyberdeckRailColor(c));
         final fieldEdge = cyberdeckStateEdge(
           layered,
           (!widget.enabled
@@ -596,16 +591,13 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
                             : layered.side?.width ?? 1,
                         direction: dir,
                       )
-                    : (theme.effects.frameBrackets
-                          ? CyberdeckCornerClampsPainter(
-                              border: border,
-                              color: clampInk,
-                              direction: dir,
-                              strokeWidth: 2,
-                              wing: 6,
-                              inset: 0.75,
-                            )
-                          : null),
+                    : cyberdeckFieldClamps(
+                        theme,
+                        states,
+                        border: border,
+                        direction: dir,
+                        isError: wrong,
+                      ),
                 child: Stack(
                   children: [
                     if (wrong) cyberdeckErrorCap(context, border),

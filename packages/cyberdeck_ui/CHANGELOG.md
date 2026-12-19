@@ -7,6 +7,9 @@
   line to the middle instead of the start.
 - `CyberdeckDialog.capitals` (default true): false shows a `Text` title as written, for a name such as a file's, which
   is data and keeps its own case.
+- `CyberdeckSelect`, `CyberdeckDatePicker`, `CyberdeckDateRangePicker` and `CyberdeckTimePicker` wear the corner clamps
+  `CyberdeckTextField` wears when `CyberdeckEffects.frameBrackets` is on, as its documentation says fields do, so the
+  fields of one form share one frame.
 
 ## 5.2.3
 

@@ -445,55 +445,71 @@ class CyberdeckDatePicker extends StatelessWidget {
                         ? c.textFaint
                         : layered.foregroundColor ?? c.text,
                     border: border,
-                    builder: (context, fg) => cyberdeckSized(
-                      layered,
-                      RawControlBox(
-                        minHeight: cyberdeckGrownHeight(
-                          context,
-                          layered.minimumSize?.height ?? theme.controlHeight,
-                        ),
-                        child: Stack(
-                          fit: StackFit.passthrough,
-                          children: [
-                            if (isError) cyberdeckErrorCap(context, border),
-                            Padding(
-                              padding:
-                                  layered.padding(Directionality.of(context)) ??
-                                  const EdgeInsets.symmetric(
-                                    horizontal: CyberdeckSpacing.medium,
-                                  ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: cyberdeckText(
-                                      context,
-                                      formatted == null
-                                          ? hint ?? Text(hintWords)
-                                          : Text(formatted),
-                                      overflow: TextOverflow.ellipsis,
-                                      style: cyberdeckTextOf(
-                                        theme.textTheme.body.copyWith(
-                                          color: fg,
+                    builder: (context, fg) => CustomPaint(
+                      foregroundPainter: cyberdeckFieldClamps(
+                        theme,
+                        states,
+                        border: border,
+                        direction: Directionality.of(context),
+                        isError: isError,
+                        enabled: enabled,
+                      ),
+                      child: cyberdeckSized(
+                        layered,
+                        RawControlBox(
+                          minHeight: cyberdeckGrownHeight(
+                            context,
+                            layered.minimumSize?.height ?? theme.controlHeight,
+                          ),
+                          child: Stack(
+                            fit: StackFit.passthrough,
+                            children: [
+                              if (isError) cyberdeckErrorCap(context, border),
+                              Padding(
+                                padding:
+                                    layered.padding(
+                                      Directionality.of(context),
+                                    ) ??
+                                    const EdgeInsets.symmetric(
+                                      horizontal: CyberdeckSpacing.medium,
+                                    ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: cyberdeckText(
+                                        context,
+                                        formatted == null
+                                            ? hint ?? Text(hintWords)
+                                            : Text(formatted),
+                                        overflow: TextOverflow.ellipsis,
+                                        style: cyberdeckTextOf(
+                                          theme.textTheme.body.copyWith(
+                                            color: fg,
+                                          ),
+                                          layered.textStyle,
                                         ),
-                                        layered.textStyle,
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(width: CyberdeckSpacing.small),
-                                  cyberdeckGlyph(
-                                    context,
-                                    RawGlyph.calendar,
-                                    size: layered.iconSize ?? 16,
-                                    color: enabled ? c.textMuted : c.textFaint,
-                                  ),
-                                  if (isError)
                                     const SizedBox(
-                                      width: cyberdeckErrorCapWidth,
+                                      width: CyberdeckSpacing.small,
                                     ),
-                                ],
+                                    cyberdeckGlyph(
+                                      context,
+                                      RawGlyph.calendar,
+                                      size: layered.iconSize ?? 16,
+                                      color: enabled
+                                          ? c.textMuted
+                                          : c.textFaint,
+                                    ),
+                                    if (isError)
+                                      const SizedBox(
+                                        width: cyberdeckErrorCapWidth,
+                                      ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -694,55 +710,71 @@ class CyberdeckDateRangePicker extends StatelessWidget {
                         ? c.textFaint
                         : layered.foregroundColor ?? c.text,
                     border: border,
-                    builder: (context, fg) => cyberdeckSized(
-                      layered,
-                      RawControlBox(
-                        minHeight: cyberdeckGrownHeight(
-                          context,
-                          layered.minimumSize?.height ?? theme.controlHeight,
-                        ),
-                        child: Stack(
-                          fit: StackFit.passthrough,
-                          children: [
-                            if (isError) cyberdeckErrorCap(context, border),
-                            Padding(
-                              padding:
-                                  layered.padding(Directionality.of(context)) ??
-                                  const EdgeInsets.symmetric(
-                                    horizontal: CyberdeckSpacing.medium,
-                                  ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: cyberdeckText(
-                                      context,
-                                      formatted == null
-                                          ? shownHint ?? const Text('')
-                                          : Text(formatted),
-                                      overflow: TextOverflow.ellipsis,
-                                      style: cyberdeckTextOf(
-                                        theme.textTheme.body.copyWith(
-                                          color: fg,
+                    builder: (context, fg) => CustomPaint(
+                      foregroundPainter: cyberdeckFieldClamps(
+                        theme,
+                        states,
+                        border: border,
+                        direction: Directionality.of(context),
+                        isError: isError,
+                        enabled: enabled,
+                      ),
+                      child: cyberdeckSized(
+                        layered,
+                        RawControlBox(
+                          minHeight: cyberdeckGrownHeight(
+                            context,
+                            layered.minimumSize?.height ?? theme.controlHeight,
+                          ),
+                          child: Stack(
+                            fit: StackFit.passthrough,
+                            children: [
+                              if (isError) cyberdeckErrorCap(context, border),
+                              Padding(
+                                padding:
+                                    layered.padding(
+                                      Directionality.of(context),
+                                    ) ??
+                                    const EdgeInsets.symmetric(
+                                      horizontal: CyberdeckSpacing.medium,
+                                    ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: cyberdeckText(
+                                        context,
+                                        formatted == null
+                                            ? shownHint ?? const Text('')
+                                            : Text(formatted),
+                                        overflow: TextOverflow.ellipsis,
+                                        style: cyberdeckTextOf(
+                                          theme.textTheme.body.copyWith(
+                                            color: fg,
+                                          ),
+                                          layered.textStyle,
                                         ),
-                                        layered.textStyle,
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(width: CyberdeckSpacing.small),
-                                  cyberdeckGlyph(
-                                    context,
-                                    CyberdeckGlyph.dateRange,
-                                    size: layered.iconSize ?? 16,
-                                    color: enabled ? c.textMuted : c.textFaint,
-                                  ),
-                                  if (isError)
                                     const SizedBox(
-                                      width: cyberdeckErrorCapWidth,
+                                      width: CyberdeckSpacing.small,
                                     ),
-                                ],
+                                    cyberdeckGlyph(
+                                      context,
+                                      CyberdeckGlyph.dateRange,
+                                      size: layered.iconSize ?? 16,
+                                      color: enabled
+                                          ? c.textMuted
+                                          : c.textFaint,
+                                    ),
+                                    if (isError)
+                                      const SizedBox(
+                                        width: cyberdeckErrorCapWidth,
+                                      ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -884,32 +916,43 @@ class CyberdeckTimePicker extends StatelessWidget {
                 theme.stroke * (focused || wrong ? 1.5 : 1),
             foreground: enabled ? c.text : c.textFaint,
             border: border,
-            builder: (context, _) => Stack(
-              fit: StackFit.passthrough,
-              children: [
-                if (wrong) cyberdeckErrorCap(context, border),
-                Padding(
-                  padding:
-                      layered.padding(Directionality.of(context)) ??
-                      const EdgeInsets.symmetric(
-                        horizontal: CyberdeckSpacing.small,
-                      ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      segments,
-                      const SizedBox(width: CyberdeckSpacing.small),
-                      cyberdeckGlyph(
-                        context,
-                        RawGlyph.clock,
-                        size: layered.iconSize ?? 16,
-                        color: enabled ? c.textMuted : c.textFaint,
-                      ),
-                      if (wrong) const SizedBox(width: cyberdeckErrorCapWidth),
-                    ],
+            builder: (context, _) => CustomPaint(
+              foregroundPainter: cyberdeckFieldClamps(
+                theme,
+                states,
+                border: border,
+                direction: Directionality.of(context),
+                isError: wrong,
+                enabled: enabled,
+              ),
+              child: Stack(
+                fit: StackFit.passthrough,
+                children: [
+                  if (wrong) cyberdeckErrorCap(context, border),
+                  Padding(
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          horizontal: CyberdeckSpacing.small,
+                        ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        segments,
+                        const SizedBox(width: CyberdeckSpacing.small),
+                        cyberdeckGlyph(
+                          context,
+                          RawGlyph.clock,
+                          size: layered.iconSize ?? 16,
+                          color: enabled ? c.textMuted : c.textFaint,
+                        ),
+                        if (wrong)
+                          const SizedBox(width: cyberdeckErrorCapWidth),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
