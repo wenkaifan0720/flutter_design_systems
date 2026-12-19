@@ -7,6 +7,8 @@
   for the positions' width. A tab's count stands beside its name rather than over the selector's corner.
 - A disabled key's legend takes the disabled print (`textDisabled`). It was halfway to the live print and read as
   enabled beside a live key; the key itself stays level and matte.
+- `ApplianceDropZone` shows the upload glyph beside its lamp when it is given no `icon`, as its documentation says it
+  holds a glyph; the lamp alone read as a stray dot.
 
 ## 5.3.0
 

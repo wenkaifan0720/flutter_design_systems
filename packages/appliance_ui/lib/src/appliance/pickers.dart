@@ -1139,7 +1139,7 @@ class ApplianceDropZone extends StatelessWidget {
   /// What it takes ("PNG or JPG, up to 10 MB").
   final Widget? hint;
 
-  /// A glyph over the text.
+  /// The glyph beside the lamp, over the text; null: the upload glyph.
   final Widget? icon;
 
   /// Whether a file is being dragged over it.
@@ -1243,16 +1243,14 @@ class ApplianceDropZone extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   ApplianceLamp(lit: active),
-                  if (icon != null) ...[
-                    const SizedBox(width: ApplianceSpacing.small),
-                    IconTheme.merge(
-                      data: IconThemeData(
-                        size: look.iconSize ?? 24,
-                        color: enabled ? c.textMuted : c.textDisabled,
-                      ),
-                      child: icon!,
+                  const SizedBox(width: ApplianceSpacing.small),
+                  IconTheme.merge(
+                    data: IconThemeData(
+                      size: look.iconSize ?? 24,
+                      color: enabled ? c.textMuted : c.textDisabled,
                     ),
-                  ],
+                    child: icon ?? applianceUploadGlyph(context),
+                  ),
                 ],
               ),
               const SizedBox(height: ApplianceSpacing.small),
