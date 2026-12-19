@@ -159,6 +159,8 @@ class _TaskFormState extends State<_TaskForm> {
       ),
       showChevron: !a.uploading,
       onTap: a.uploading ? null : () => _view(shown, shown.indexOf(a)),
+      // The viewer opens over the page: a button, not a link.
+      opensInPlace: true,
     );
     if (!a.uploading) return row;
     // The stop key stands at the row's end, as a task row's menu does: the

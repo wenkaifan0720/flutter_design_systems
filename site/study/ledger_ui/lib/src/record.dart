@@ -132,6 +132,8 @@ class _RecordState extends State<_Record> {
           )
         : null,
     onTap: a.uploading ? null : () => _view(shown, shown.indexOf(a)),
+    // The viewer opens over the page: a button, not a link.
+    opensInPlace: true,
   );
 
   /// The task's files and the place to add more: the key opens the
