@@ -5,6 +5,8 @@
   follows the lamp's form.
 - `ApplianceSegment.badge`: a short figure (an `ApplianceBadge`) beside a segment's or tab's words, measured with them
   for the positions' width. A tab's count stands beside its name rather than over the selector's corner.
+- A disabled key's legend takes the disabled print (`textDisabled`). It was halfway to the live print and read as
+  enabled beside a live key; the key itself stays level and matte.
 
 ## 5.3.0
 

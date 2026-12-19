@@ -322,7 +322,10 @@ ApplianceSurfaceDecoration _keyFace(
   final disabled = states.contains(WidgetState.disabled);
   final pressed = states.contains(WidgetState.pressed);
   final focus = c.focus.withValues(alpha: applianceControlLight(states));
-  final disabledInk = Color.lerp(c.textDisabled, c.text, 0.5)!;
+  // Disabled, the key stands level and matte and its legend takes the
+  // disabled print, so it reads unavailable beside a live key in either
+  // mode.
+  final disabledInk = c.textDisabled;
   final legend = disabled
       ? disabledInk
       : destructive
