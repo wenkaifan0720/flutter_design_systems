@@ -10,6 +10,7 @@
 - `StudioListTile.check`: a row that is a checkbox, its box where a toggle row's switch stands. Toggle and check rows
   stand at the row height under a finger (the switch's own target grew them to 68 beside 59), and a chevron's tip ends
   where a switch row's switch ends.
+- StudioListTile's trailing value is centred on its capitals, as the title is, so the two stand on one line.
 
 ## 5.2.1
 

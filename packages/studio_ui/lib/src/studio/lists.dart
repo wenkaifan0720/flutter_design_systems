@@ -502,13 +502,18 @@ class StudioListTile extends StatelessWidget {
                             ? box.maxWidth * 0.45
                             : double.infinity,
                       ),
-                      child: StudioSlotText(
-                        trailingText!,
-                        semanticsLabel: control ? '' : null,
-                        textAlign: TextAlign.end,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.body.copyWith(color: muted),
+                      // Centred on its capitals, as the title is, so the two
+                      // stand on one line.
+                      child: RawCapCenter(
+                        capHeightFactor: theme.capHeightFactor,
+                        child: StudioSlotText(
+                          trailingText!,
+                          semanticsLabel: control ? '' : null,
+                          textAlign: TextAlign.end,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.body.copyWith(color: muted),
+                        ),
                       ),
                     ),
                   ],
