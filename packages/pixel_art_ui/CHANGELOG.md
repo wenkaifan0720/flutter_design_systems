@@ -5,6 +5,8 @@
 - `PixelTab.badge` (and `PixelTabSurface.badge`): a count or mark at the end of a tab's words, heard after its name, so
   it reads as that tab's rather than the whole bar's. The tab is no taller for it, so the bar keeps its height when the
   count goes.
+- `PixelDescriptionList`: side by side, a term stands on its details' baseline; it sat 2 px above it, its caption type
+  set from the row's top.
 
 ## 5.0.0
 

@@ -1264,8 +1264,11 @@ class PixelDescriptionList extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [term, details],
                               )
+                            // The term on its details' first line: smaller
+                            // type, on the same baseline.
                             : Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.baseline,
+                                textBaseline: TextBaseline.alphabetic,
                                 children: [
                                   Expanded(flex: termFlex, child: term),
                                   const PixelGapX(4),
