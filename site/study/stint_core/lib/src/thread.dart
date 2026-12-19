@@ -6,8 +6,9 @@ import 'controller.dart';
 import 'models.dart';
 
 /// A task's comments, oldest first, each in the look's own [bubble] and the
-/// first of a day under its [day] line. Opened, it shows the latest; one that
-/// joins the end is brought into view.
+/// first of a day under its [day] line. Opened, it starts at its first day's
+/// line and leaves the page where it stands (the page above it may hold the
+/// tabs that opened it); one that joins the end is brought into view.
 class TaskThread extends StatefulWidget {
   const TaskThread({
     super.key,
@@ -38,21 +39,17 @@ class TaskThread extends StatefulWidget {
 
 class _TaskThreadState extends State<TaskThread> {
   final _latest = GlobalKey();
-  late var _count = _thread.length;
+
+  /// The comments shown so far; counted as the thread opens, so the first
+  /// that joins is seen to join.
+  late int _count;
 
   List<ThreadComment> get _thread => widget.model.thread(widget.task);
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_latest.currentContext case final comment?) {
-        Scrollable.ensureVisible(
-          comment,
-          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-        );
-      }
-    });
+    _count = _thread.length;
   }
 
   @override
