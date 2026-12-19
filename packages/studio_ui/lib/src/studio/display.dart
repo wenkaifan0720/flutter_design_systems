@@ -982,10 +982,10 @@ class StudioAvatarGroup extends StatelessWidget {
 /// StudioBadge(count: 3, child: const Icon(LucideIcons.bell))
 /// ```
 class StudioBadge extends StatelessWidget {
-  /// [child] badged with [count].
+  /// [child] badged with [count]; with no [child], the badge alone.
   const StudioBadge({
     super.key,
-    required this.child,
+    this.child,
     this.count,
     this.show = true,
     this.semanticLabel,
@@ -1000,8 +1000,10 @@ class StudioBadge extends StatelessWidget {
   /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
-  /// What it is on.
-  final Widget child;
+  /// What it is on, its badge at its top end; null for the badge alone, as
+  /// beside a tab's words. A child narrower than the badge is better left
+  /// out, the badge beside it: the badge stands over its corner.
+  final Widget? child;
 
   /// The count; null for a lamp alone.
   final int? count;
@@ -1023,7 +1025,7 @@ class StudioBadge extends StatelessWidget {
   Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    if (!show) return child;
+    if (!show) return child ?? const SizedBox.shrink();
     final n = count;
     // The count in the reader's digits.
     final words = RawWidgetsLocalizations.of(context);
@@ -1050,42 +1052,42 @@ class StudioBadge extends StatelessWidget {
         ? 8.0
         : math.max(18.0, painter.height.ceilToDouble() + 6);
     painter.dispose();
+    final mark = ExcludeSemantics(
+      child: n == null
+          ? const StudioLamp(on: true, size: 8)
+          : Container(
+              width: width,
+              height: height,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: c.readout,
+                borderRadius: BorderRadius.circular(5),
+                border: Border.all(color: c.panel, width: 1.5),
+              ),
+              child: Text(label, style: style, maxLines: 1),
+            ),
+    );
+    final on = child;
     return Semantics(
       value:
           semanticLabel ??
           (n == null
               ? StudioLocalizations.of(context).newLabel
               : words.formatDecimal(n)),
-      child: Stack(
-        children: [
-          Padding(
-            padding: EdgeInsetsDirectional.only(
-              end: n == null ? 2 : math.max(width / 2, width - 12),
-              top: n == null ? 2 : height / 2,
+      child: on == null
+          ? mark
+          : Stack(
+              children: [
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    end: n == null ? 2 : math.max(width / 2, width - 12),
+                    top: n == null ? 2 : height / 2,
+                  ),
+                  child: on,
+                ),
+                PositionedDirectional(top: 0, end: 0, child: mark),
+              ],
             ),
-            child: child,
-          ),
-          PositionedDirectional(
-            top: 0,
-            end: 0,
-            child: ExcludeSemantics(
-              child: n == null
-                  ? const StudioLamp(on: true, size: 8)
-                  : Container(
-                      width: width,
-                      height: height,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: c.readout,
-                        borderRadius: BorderRadius.circular(5),
-                        border: Border.all(color: c.panel, width: 1.5),
-                      ),
-                      child: Text(label, style: style, maxLines: 1),
-                    ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 

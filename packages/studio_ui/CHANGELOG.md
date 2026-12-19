@@ -3,6 +3,8 @@
 - A key that takes no press reads as one in both modes: its legend is about 2.5:1 on its face by day as by night (by day
   it was 6:1, as strong as a live key's), and on a plate, where its socket shades its faded face, it stays in sight (a
   disabled `StudioIconButton`'s glyph was 1.2:1 there).
+- `StudioBadge.child` is optional: with none the badge stands alone, as beside a tab's words. A badge on a child
+  narrower than itself was clipped on its start side.
 
 ## 5.2.1
 
