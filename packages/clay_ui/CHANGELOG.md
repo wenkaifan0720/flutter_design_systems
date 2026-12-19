@@ -1,3 +1,9 @@
+## Unreleased
+
+- - `ClayListTile.leadingSize`: the width of the leading slot, 36 by default (a glyph's badge). A file's or a photo's
+  thumbnail takes more (48) to be made out; the words start after it, and a `ClayGroup` led by the row starts its
+  dividers with them. The slot was 36 for every row, so a thumbnail could not be larger than a glyph.
+
 ## 5.3.0
 
 - A group's slab tells the rows on it where they stand: `ClaySlabCorner.maybeOf(context)` gives its corner (`radius`)

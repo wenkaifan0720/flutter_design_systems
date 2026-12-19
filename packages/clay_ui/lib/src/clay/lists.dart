@@ -137,7 +137,7 @@ class ClayGroup extends StatelessWidget {
     final indent =
         dividerIndent ??
         (first is ClayListTile && first.leading != null
-            ? ClayListTile.leadingExtent
+            ? ClayListTile.leadingExtent - 36 + first.leadingSize
             : ClayListTile.inset);
     final radius = clayCornerRadius(theme, layered, RawCorner.large);
     final slab = clayStyledDecoration(
@@ -318,6 +318,7 @@ class ClayListTile extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.leading,
+    this.leadingSize = 36,
     this.trailing,
     this.trailingText,
     this.onTap,
@@ -342,6 +343,12 @@ class ClayListTile extends StatelessWidget {
   /// monogram would say the title again); words that matter go in [title]
   /// or [subtitle].
   final Widget? leading;
+
+  /// The width of the [leading] slot: 36, a glyph's badge; a file's or
+  /// a photo's thumbnail takes more (48) to be made out. The words start
+  /// this much further in, and a [ClayGroup] led by the row starts its
+  /// dividers with them.
+  final double leadingSize;
 
   /// A control at the row's end (a switch, a checkbox, a key). On a row
   /// that opens something it keeps a node of its own, which a screen reader
@@ -519,7 +526,7 @@ class ClayListTile extends StatelessWidget {
                           // Decoration: it stays out of the row's name.
                           child: ExcludeSemantics(
                             child: SizedBox(
-                              width: 36,
+                              width: leadingSize,
                               child: Center(child: leading),
                             ),
                           ),
@@ -565,7 +572,9 @@ class ClayListTile extends StatelessWidget {
                     )..layout();
                     final w = painter.width;
                     painter.dispose();
-                    final lead = leading == null ? 0 : 36 + ClaySpacing.medium;
+                    final lead = leading == null
+                        ? 0
+                        : leadingSize + ClaySpacing.medium;
                     return math.min(lead + w + 1, width / 2);
                   }
 
@@ -759,6 +768,7 @@ class ClayListTile extends StatelessWidget {
       ..add(
         DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
       )
+      ..add(DoubleProperty('leadingSize', leadingSize, defaultValue: 36))
       ..add(StringProperty('trailingText', trailingText, defaultValue: null))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(DiagnosticsProperty<bool>('checked', checked, defaultValue: null))
