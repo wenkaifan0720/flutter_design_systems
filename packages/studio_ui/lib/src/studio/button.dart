@@ -132,7 +132,13 @@ class StudioButton extends StatelessWidget {
       excludeSemantics: true,
       builder: (context, states, _) {
         final layered = RawStyleOf(_layers(theme), states);
-        final face = layered.on(_face(theme, states));
+        final face = layered.on(
+          _face(
+            theme,
+            states,
+            onPlate: StudioGroundScope.of(context) == StudioGround.plate,
+          ),
+        );
         final text = _kind == _KeyKind.text;
         final lit = _kind == _KeyKind.lit;
         final disabled = states.contains(WidgetState.disabled);
@@ -233,12 +239,18 @@ class StudioButton extends StatelessWidget {
     },
   ];
 
-  StudioDecoration _face(StudioThemeData theme, Set<WidgetState> states) {
+  StudioDecoration _face(
+    StudioThemeData theme,
+    Set<WidgetState> states, {
+    bool onPlate = false,
+  }) {
     final c = theme.colors;
     final disabled = states.contains(WidgetState.disabled);
-    final disabledInk = c.brightness == Brightness.light
-        ? c.legendMuted
-        : c.disabled;
+    // A capped key on a plate stands in its socket; a legend alone has none.
+    final disabledInk = studioUnpoweredInk(
+      c,
+      seated: onPlate && _kind != _KeyKind.text,
+    );
     final pressed = states.contains(WidgetState.pressed);
     final cue = studioControlLight(states);
     Color legend(Color ink) => Color.lerp(ink, c.litLegend, cue)!;
@@ -404,7 +416,11 @@ class StudioIconButton extends StatelessWidget {
                 fill: disabled ? Color.lerp(c.key, c.panelLow, 0.5) : null,
                 presence: disabled ? studioUnpowered : 1,
                 foreground: disabled
-                    ? c.disabled
+                    ? studioUnpoweredInk(
+                        c,
+                        seated:
+                            StudioGroundScope.of(context) == StudioGround.plate,
+                      )
                     : latched
                     ? c.litLegend
                     : c.onKey,

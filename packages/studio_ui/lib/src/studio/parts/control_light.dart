@@ -5,9 +5,17 @@ import '../theme.dart';
 
 /// How much of a key's body shows once it has no power: it no longer stands
 /// proud of the metal (its cap, its lift and its shadow fade into the panel),
-/// so it reads as a key that can't be pressed. Its legend takes the disabled
-/// text colour.
+/// so it reads as a key that can't be pressed. Its legend takes
+/// [studioUnpoweredInk].
 const double studioUnpowered = 0.4;
+
+/// The legend of a key that takes no press: the disabled text colour, about
+/// 2.5:1 on its faded face in either mode, well apart from a live legend.
+/// By day a capped key [seated] on a plate shows its socket's shade through
+/// its faded body, a face mid-grey, so there its legend takes the muted
+/// legend to stay in sight.
+Color studioUnpoweredInk(StudioColors c, {bool seated = false}) =>
+    seated && c.brightness == Brightness.light ? c.legendMuted : c.disabled;
 
 /// Intensity of the pilot light for the control's current state: lit while the keyboard is on it, warming up under
 /// a pointer.

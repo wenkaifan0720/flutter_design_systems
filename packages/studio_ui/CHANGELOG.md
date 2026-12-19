@@ -1,3 +1,9 @@
+## Unreleased
+
+- A key that takes no press reads as one in both modes: its legend is about 2.5:1 on its face by day as by night (by day
+  it was 6:1, as strong as a live key's), and on a plate, where its socket shades its faded face, it stays in sight (a
+  disabled `StudioIconButton`'s glyph was 1.2:1 there).
+
 ## 5.2.1
 
 - Legends, a pie chart's picked slice and an avatar's initials, printed in capitals, follow the app's language: a
