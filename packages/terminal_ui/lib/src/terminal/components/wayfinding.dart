@@ -345,7 +345,7 @@ class TermPagination extends StatelessWidget {
   }
 }
 
-/// Where you are in a short run of pages: `· · ● · ·`, a cell each, the
+/// Where you are in a short run of pages: `○ ○ ● ○ ○`, a cell each, the
 /// current one solid in the accent. With [onChanged] each dot is a target.
 ///
 /// ```dart
@@ -404,9 +404,11 @@ class TermPageDots extends StatelessWidget {
               child: ColoredBox(
                 color: ink.withValues(alpha: ink.a * press),
                 child: Text(
+                  // The others a ring as wide as the shown page's disc: a
+                  // dot of a cell's width is a speck.
                   i == index
                       ? context.termGlyphs.filled
-                      : context.termGlyphs.dot,
+                      : context.termGlyphs.hollow,
                   style: theme.textStyle
                       .merge(own.textStyle)
                       .copyWith(

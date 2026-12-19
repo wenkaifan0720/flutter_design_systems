@@ -1,3 +1,8 @@
+## Unreleased
+
+- `TermPageDots`: another page's dot is the `hollow` ring, as wide as the shown page's disc (it was the `dot`, a 3 px
+  speck). `TermGlyphs.dot` is a neutral note only.
+
 ## 5.2.2
 
 - `TermSplitButton`: the main half takes the room the arrow leaves, its label shortening with an ellipsis. It kept its

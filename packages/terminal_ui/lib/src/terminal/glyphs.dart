@@ -114,10 +114,10 @@ class TermGlyphs with Diagnosticable {
   /// The current step, the current page's dot, a chart legend's mark.
   final String filled;
 
-  /// A step not reached yet.
+  /// A step not reached yet, another page's dot.
   final String hollow;
 
-  /// Another page's dot, a neutral note.
+  /// A neutral note.
   final String dot;
 
   /// An informing note.
