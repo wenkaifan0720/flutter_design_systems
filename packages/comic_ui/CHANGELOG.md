@@ -1,3 +1,9 @@
+## Unreleased
+
+- - A disabled `ComicIconButton` or outlined `ComicButton` draws its rim and its glyph or words in the disabled ink,
+  flat, as a disabled filled button's words are. With no print and its own black rim, a disabled key read as one held
+  down.
+
 ## 5.2.2
 
 - A `ComicSelect`, or any menu `showComicMenu` opens, in a popover (a filter popover's select) leaves the popover

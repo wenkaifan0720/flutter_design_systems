@@ -27,7 +27,8 @@ export 'comic/press.dart'
         comicStateCurve,
         ComicPlated,
         ComicPressMarks,
-        ComicScreened;
+        ComicScreened,
+        comicDisabledInk;
 export 'comic/print.dart'
     hide ComicScreenGrid, ComicDotFade, RenderComicLettering;
 export 'comic/ink.dart' hide comicPenDecoration;

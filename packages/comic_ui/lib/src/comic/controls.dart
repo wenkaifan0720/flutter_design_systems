@@ -525,7 +525,13 @@ class _Outlined extends StatelessWidget {
       plate: true,
       builder: (context, states) {
         final look = comicStyleOf(layers, states);
-        final ink = look.foregroundColor ?? (c.dark ? c.text : c.onPaper);
+        // Disabled: the words and the rim in the disabled ink, flat, as a
+        // disabled filled button's words are; with no print and its own ink
+        // it would read as a key held down.
+        final off = !states.enabled;
+        final ink =
+            look.foregroundColor ??
+            (off ? comicDisabledInk(c) : (c.dark ? c.text : c.onPaper));
         final text = comicDisplayFor(
           (comicTextOf(label) ?? ''),
           small ? t.type.buttonSmall : t.type.button,
@@ -545,7 +551,10 @@ class _Outlined extends StatelessWidget {
                 vertical: ComicSpace.near,
               ),
             );
-        final rim = comicBorderSide(t, look, c.nightLine);
+        final given = comicBorderSide(t, look, c.nightLine);
+        final rim = off && look.side == null && look.sideColor == null
+            ? given.copyWith(color: comicDisabledInk(c))
+            : given;
         return AnimatedComicShape(
           shape: comicPartShape(t, look, RawCorner.small),
           builder: (context, shape) {
@@ -730,10 +739,17 @@ class ComicIconButton extends StatelessWidget {
         builder: (context, states) {
           final look = comicStyleOf(layers, states);
           final fill = look.backgroundColor;
-          final rim =
+          // A disabled key is drawn flat in the disabled ink, its rim and its
+          // glyph, as a disabled filled button's words are: with no print and
+          // its own ink it would read as a key held down.
+          final off = !states.enabled;
+          final given =
               fill != null && fill.a == 1 && fill != c.card && fill != c.control
               ? comicFilledBorderSide(t, look, c.nightLine)
               : comicBorderSide(t, look, c.nightLine);
+          final rim = off && look.side == null && look.sideColor == null
+              ? given.copyWith(color: comicDisabledInk(c))
+              : given;
           return AnimatedComicShape(
             shape: comicPartShape(t, look, RawCorner.small),
             builder: (context, shape) => comicOwnSize(
@@ -786,7 +802,9 @@ class ComicIconButton extends StatelessWidget {
                             color:
                                 look.iconColor ??
                                 look.foregroundColor ??
-                                (isSelected
+                                (off
+                                    ? comicDisabledInk(c)
+                                    : isSelected
                                     ? c.onCaption
                                     : c.dark
                                     ? c.text

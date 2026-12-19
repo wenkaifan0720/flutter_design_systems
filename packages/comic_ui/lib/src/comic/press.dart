@@ -1171,6 +1171,12 @@ const double comicDisabledScreen = .5;
 /// Amount of paper in a screened solid fill.
 const double comicDisabledFillScreen = .85;
 
+/// The ink a disabled part on paper is drawn in, its rim and its words: the
+/// text screened half way to the card, as a disabled filled button's words
+/// are. Hidden from the barrel.
+Color comicDisabledInk(ComicColors colors) =>
+    Color.lerp(colors.text, colors.card, comicDisabledScreen)!;
+
 /// A raised part with a fixed shadow. When [down] is true, the part moves
 /// toward the shadow. [shape] defines both outlines.
 ///
