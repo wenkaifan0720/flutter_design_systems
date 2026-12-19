@@ -831,7 +831,9 @@ String _size(BuildContext context, int bytes) {
 
 /// The tray files are chosen into: a broad well with a key that opens the
 /// picker, and the files chosen listed under it, each with its progress
-/// while it goes up and a key that takes it out.
+/// while it goes up and a key that takes it out. The package takes no drops
+/// itself: an app that does sets [dragging] while a file is over the tray,
+/// and the well takes its focused face.
 ///
 /// ```dart
 /// ClayFileDrop(labelText: 'Photo', hintText: 'A picture for this habit, up to 5 MB', onChoose: () {})
@@ -847,6 +849,7 @@ class ClayFileDrop extends StatelessWidget {
     this.hintText,
     this.chooseLabel,
     this.errorText,
+    this.dragging = false,
     this.style,
   });
 
@@ -875,6 +878,11 @@ class ClayFileDrop extends StatelessWidget {
   ///
   /// Null says [ClayLocalizations.chooseFilesLabel] ("Choose files").
   final String? chooseLabel;
+
+  /// Whether a dragged file is over the tray: the well takes the face a
+  /// focused field's well has, until the file leaves or is let go. A tray
+  /// that is off stays as it is.
+  final bool dragging;
 
   /// This tray's own style, over [ClayThemeData.fileDropStyle].
   ///
@@ -929,7 +937,7 @@ class ClayFileDrop extends StatelessWidget {
                   c,
                   error:
                       errorText != null || RawInputDecorator.isErrorOf(context),
-                  focused: false,
+                  focused: dragging && enabled,
                 ),
                 child: Padding(
                   padding:

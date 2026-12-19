@@ -8,6 +8,8 @@
 - - `ClayPageDots` by night: another page's dot is a deeper grey of the text, so its shaded bead reads 3:1 on the clay;
   in the groove's grey it read 2.8:1.
 - `ClayCarousel`: where the row under the slides can't hold each dot at the platform's tap size beside the arrows (six pages in a phone's dialog), the dots show the page only and the arrows, a swipe and the keys turn it; the row no longer overflows.
+- `ClayFileDrop.dragging`: an app that takes drops sets it while a file is over the tray, and the well takes a focused
+  field's face.
 
 ## 5.3.0
 
