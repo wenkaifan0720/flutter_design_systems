@@ -9,6 +9,7 @@ import '../material/selection.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'feedback.dart' show PolariscopeBadge;
 
 /// One choice of a [PolariscopeSegmentedButton].
 ///
@@ -267,13 +268,23 @@ class _SegmentedState<T> extends State<PolariscopeSegmentedButton<T>> {
 @immutable
 class PolariscopeTab {
   /// A tab reading [label].
-  const PolariscopeTab({required this.label, this.icon, this.enabled = true});
+  const PolariscopeTab({
+    required this.label,
+    this.icon,
+    this.badge,
+    this.enabled = true,
+  });
 
   /// Its words.
   final String label;
 
   /// An icon before the words.
   final Widget? icon;
+
+  /// A count or a dot of its own, at the end of its words, so it reads as
+  /// this tab's and not the whole bar's. A screen reader hears it after the
+  /// tab's name: its `semanticLabel`, else its label.
+  final PolariscopeBadge? badge;
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -361,11 +372,20 @@ class _TabBarState extends State<PolariscopeTabBar>
             semanticLabel: widget.semanticLabel,
             tabs: [
               for (final t in widget.tabs)
-                RawTab(label: t.label, icon: t.icon, enabled: t.enabled),
+                RawTab(
+                  label: switch (t.badge?.semanticLabel ?? t.badge?.label) {
+                    null => t.label,
+                    final said => '${t.label}, $said',
+                  },
+                  icon: t.icon,
+                  enabled: t.enabled,
+                  data: t,
+                ),
             ],
             indicatorBuilder: (context, details) =>
                 SelectionPrint(radius: radius),
             tabBuilder: (context, tab, details) {
+              final own = tab.data! as PolariscopeTab;
               final on = details.selection;
               final printed = on > 0.5;
               final ink = !tab.enabled
@@ -381,15 +401,24 @@ class _TabBarState extends State<PolariscopeTabBar>
                   widthFactor: 1,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: ReliefText(
-                      tab.label,
-                      style: theme.textTheme.label.copyWith(
-                        color: ink,
-                        fontVariations: [
-                          FontVariation.weight(on > 0.5 ? 600 : 500),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ReliefText(
+                          own.label,
+                          style: theme.textTheme.label.copyWith(
+                            color: ink,
+                            fontVariations: [
+                              FontVariation.weight(on > 0.5 ? 600 : 500),
+                            ],
+                          ),
+                          maxLines: 1,
+                        ),
+                        if (own.badge case final badge?) ...[
+                          const SizedBox(width: 6),
+                          ExcludeSemantics(child: badge),
                         ],
-                      ),
-                      maxLines: 1,
+                      ],
                     ),
                   ),
                 ),
