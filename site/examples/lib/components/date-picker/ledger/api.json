@@ -1,5 +1,5 @@
 {
-  "widget": "LedgerDatePicker",
+  "widget": "LedgerDateField",
   "parameters": {
     "value": "Selected due date.",
     "firstDate": "Earliest available date.",

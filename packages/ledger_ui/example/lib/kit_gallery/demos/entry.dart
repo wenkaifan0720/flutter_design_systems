@@ -43,6 +43,14 @@ class _LiveState extends State<_Live> {
         onChanged: (v) => setState(() => _due = v),
       ),
       const SizedBox.square(dimension: LedgerSpacing.s16),
+      // The day on a form's line, among text fields.
+      LedgerDateField(
+        labelText: 'Due date (form)',
+        value: _due,
+        currentDate: kitNow,
+        onChanged: (v) => setState(() => _due = v),
+      ),
+      const SizedBox.square(dimension: LedgerSpacing.s16),
       LedgerDatePicker(
         labelText: 'Remind me',
         value: _due,

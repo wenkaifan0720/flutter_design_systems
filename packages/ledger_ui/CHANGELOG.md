@@ -1,3 +1,10 @@
+## Unreleased
+
+- `LedgerDateField`: a day on a form's line, written as a text field is. Its label sits above, the day in the field's
+  words on the line with a calendar glyph at its end, ruled under as a field is. A press raises the month in a sheet, as
+  the picker's day pill does, and Done sets the day. Among text fields it stands as one of them, where the compact
+  picker's dot leader and pill read as a line of another kind.
+
 ## 5.2.1
 
 - Rubrics, legends and initials printed in capitals follow the language in force: a Turkish or Azerbaijani i keeps its
