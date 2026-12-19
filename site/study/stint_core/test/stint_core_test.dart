@@ -532,4 +532,15 @@ void main() {
     expect(settings.words.language, StintLanguage.de);
     settings.dispose();
   });
+
+  test('a test can see the app as the web build does, then as before', () {
+    final platform = takesDroppedFiles;
+    addTearDown(() => debugTakesDroppedFiles = null);
+    debugTakesDroppedFiles = true;
+    expect(takesDroppedFiles, isTrue);
+    debugTakesDroppedFiles = false;
+    expect(takesDroppedFiles, isFalse);
+    debugTakesDroppedFiles = null;
+    expect(takesDroppedFiles, platform);
+  });
 }

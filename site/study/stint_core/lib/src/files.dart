@@ -13,8 +13,16 @@ typedef FilePicking = Future<List<PickedFile>> Function();
 Future<List<PickedFile>> chooseFiles() => platform.chooseFiles();
 
 /// Whether files dragged from the desktop can be let go on a
-/// [FileDropTarget]: on the web, where the browser hands them over.
-bool get takesDroppedFiles => platform.takesDroppedFiles;
+/// [FileDropTarget]: on the web, where the browser hands them over, unless
+/// [debugTakesDroppedFiles] says otherwise.
+bool get takesDroppedFiles =>
+    debugTakesDroppedFiles ?? platform.takesDroppedFiles;
+
+/// Stands in for the platform in [takesDroppedFiles] while a test runs: true
+/// shows the app as the web build does, false as it does away from the web.
+/// Null, as it starts, asks the platform. A test that sets it resets it.
+@visibleForTesting
+bool? debugTakesDroppedFiles;
 
 /// Whether the app can show a picture of the file [name]: the formats a
 /// browser reads, not HEIC.
