@@ -11,6 +11,8 @@
   and night. The rule's colour read 1.3:1 by day and 1.5:1 by night.
 - `LedgerFileUpload.dragging`: an app that takes drops sets it while a file is over the slip, and its paper takes the
   pointer's wash and its rule and words turn to the text colour, as under a pointer.
+- `LedgerToggleRow.check`: the switch row with a `LedgerCheck` at its end in the switch's place, the whole row ticking
+  it, heard as one checkbox, so a thing ticked off stands among switch rows as one form.
 
 ## 5.2.1
 

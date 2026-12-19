@@ -22,6 +22,7 @@ import '../../parts/text_input.dart';
 import '../../localizations.dart';
 import '../../style.dart';
 import '../../theme.dart';
+import '../check/check.dart';
 import '../marks/marks.dart';
 import '../money/money.dart';
 import '../pressable/pressable.dart';
@@ -650,6 +651,9 @@ class _SwitchPainter extends CustomPainter {
 /// A switch's row: its glyph, its [title] and [subtitle],
 /// the [LedgerSwitch] at the end; the whole row flips it. A null
 /// [onChanged] dims it (the tertiary text colour). Says its title and whether it is on.
+/// [LedgerToggleRow.check] is its twin for a thing ticked off: the same row
+/// with a [LedgerCheck] at the end, so the two stand in one list as one
+/// form.
 ///
 /// ```dart
 /// LedgerToggleRow(icon: Icon(LucideIcons.receipt), title: Text('Bills'), subtitle: Text('A reminder before each bill is due'), value: true, onChanged: (on) {})
@@ -667,7 +671,31 @@ class LedgerToggleRow extends StatelessWidget {
     this.autofocus = false,
     this.style,
     super.key,
-  });
+  }) : _check = false;
+
+  /// A row that ticks [value] off with [onChanged]: the same row, its title
+  /// on the same start, with a [LedgerCheck] at the end in the switch's
+  /// place (a task's Done over its switch rows); the whole row ticks it. Says
+  /// its title and whether it is checked.
+  ///
+  /// ```dart
+  /// LedgerToggleRow.check(title: Text('Done'), value: done, onChanged: (v) => setState(() => done = v))
+  /// ```
+  const LedgerToggleRow.check({
+    required this.title,
+    required this.value,
+    this.subtitle,
+    this.icon,
+    this.semanticLabel,
+    this.onChanged,
+    this.focusNode,
+    this.autofocus = false,
+    this.style,
+    super.key,
+  }) : _check = true;
+
+  // A check at the end in the switch's place.
+  final bool _check;
 
   /// The setting's name.
   final Widget title;
@@ -717,7 +745,8 @@ class LedgerToggleRow extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(FlagProperty('check', value: _check, ifTrue: 'check'));
     properties.add(
       DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
     );
@@ -740,7 +769,8 @@ class LedgerToggleRow extends StatelessWidget {
       autofocus: autofocus,
       onTap: off ? null : () => onChanged!(!value),
       semanticLabel: semanticLabel ?? ledgerTextOf(title),
-      toggled: value,
+      toggled: _check ? null : value,
+      checked: _check ? value : null,
       child: Container(
         constraints: so.sized(const BoxConstraints()),
         padding:
@@ -794,17 +824,21 @@ class LedgerToggleRow extends StatelessWidget {
                 ],
               ),
             ),
-            // The row is the one target and focus stop; its switch is
-            // drawn, not a second control.
+            // The row is the one target and focus stop; its switch (or
+            // check) is drawn, not a second control.
             ExcludeFocus(
               child: IgnorePointer(
                 child: ExcludeSemantics(
                   child: Opacity(
                     opacity: off ? LedgerSwitch._off : 1,
-                    child: LedgerSwitch._drawn(
-                      value: value,
-                      semanticLabel: semanticLabel ?? ledgerTextOf(title),
-                    ),
+                    child: _check
+                        // A mark (no callback): drawn, undimmed, taps let
+                        // through to the row.
+                        ? LedgerCheck(value: value)
+                        : LedgerSwitch._drawn(
+                            value: value,
+                            semanticLabel: semanticLabel ?? ledgerTextOf(title),
+                          ),
                   ),
                 ),
               ),
