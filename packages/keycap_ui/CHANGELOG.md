@@ -1,3 +1,9 @@
+## Unreleased
+
+- `KeycapDateField`: a day in a form's well. It takes the text field's well, height and words' start and shows the day
+  as `KeycapDatePicker` writes it with a calendar glyph at the end. A press opens the same calendar (a sheet on a
+  phone). Among text fields it stands as one of them, where the picker's raised key stood out.
+
 ## 5.2.2
 
 - `KeycapTimeline`: an entry's time stands at the end of its title's line while the title keeps room there for its

@@ -394,6 +394,7 @@ class _PickerKey extends StatefulWidget {
     required this.semanticValue,
     required this.panel,
     required this.style,
+    this.well = false,
   });
 
   final String text;
@@ -410,6 +411,8 @@ class _PickerKey extends StatefulWidget {
   final String? semanticValue;
   final Widget Function(BuildContext context, VoidCallback close) panel;
   final KeycapStyle? style;
+  // Whether it is drawn as a text field's well, not a key.
+  final bool well;
 
   @override
   State<_PickerKey> createState() => _PickerKeyState();
@@ -447,6 +450,75 @@ class _PickerKeyState extends State<_PickerKey> {
     if (mounted) setState(() => _sheetOpen = false);
   }
 
+  // A text field's well: its outline, its height and its words' start, the
+  // day in the field's words and the glyph at the end; focused or open, the
+  // field's focus band.
+  Widget _well(Set<WidgetState> states, {required bool open}) {
+    final theme = KeycapTheme.of(context);
+    final c = theme.colors;
+    final enabled = widget.enabled;
+    final layered = RawStyleOf(
+      [widget.style, theme.textFieldStyle],
+      {...states, if (widget.error || widget.hasErrorWidget) WidgetState.error},
+    );
+    final pad = KeycapSpacing.medium + theme.density.paddingDelta / 2;
+    return RawTapTargetPadding(
+      minSize: layered.tapTargetSize,
+      child: SizedBox(
+        height: KeycapMetrics.grown(
+          context,
+          layered.minimumSize?.height ?? theme.controlHeight,
+          theme.textTheme.body,
+        ),
+        child: KeycapWell(
+          outlineStyle: layered,
+          radius: BorderRadius.circular(theme.radius(RawCorner.small)),
+          backgroundColor:
+              layered.backgroundColor ??
+              (enabled ? null : Color.lerp(c.well, c.background, 0.6)),
+          borderColor: enabled && (open || states.contains(WidgetState.focused))
+              ? keycapFocusLight(c)
+              : null,
+          clip: false,
+          child: Padding(
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                EdgeInsets.symmetric(horizontal: pad),
+            child: Row(
+              children: [
+                Expanded(
+                  child: RawCapCenter(
+                    child: Text(
+                      widget.text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.body
+                          .merge(layered.textStyle)
+                          .copyWith(
+                            color: !enabled
+                                ? c.textDisabled
+                                : widget.empty
+                                ? c.textMuted
+                                : layered.foregroundColor ?? c.text,
+                          ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: KeycapSpacing.small),
+                keycapGlyph(
+                  context,
+                  widget.icon,
+                  size: 20,
+                  color: enabled ? c.textMuted : c.textDisabled,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = widget.text;
@@ -469,6 +541,7 @@ class _PickerKeyState extends State<_PickerKey> {
         excludeSemantics: true,
         isError: error || widget.hasErrorWidget,
         builder: (context, states, _) {
+          if (widget.well) return _well(states, open: open);
           final layered = RawStyleOf(
             [style, theme.selectStyle],
             {...states, if (error || widget.hasErrorWidget) WidgetState.error},
@@ -695,52 +768,25 @@ class KeycapDatePicker extends StatelessWidget {
   final KeycapStyle? style;
 
   @override
-  Widget build(BuildContext context) {
-    final enabled = onChanged != null;
-    final chosen = value;
-    final words = RawWidgetsLocalizations.of(context);
-    return KeycapField(
-      labelText: labelText,
-      helperText: helperText,
-      errorText: errorText,
-      label: label,
-      helper: helper,
-      error: error,
-      enabled: enabled,
-      child: _PickerKey(
-        text: chosen == null
-            ? hintText ??
-                  (_english(context)
-                      ? 'Choose a day'
-                      : words.datePickerHelpText)
-            : _dateLabel(words, chosen),
-        empty: chosen == null,
-        enabled: enabled,
-        error: errorText != null || RawInputDecorator.isErrorOf(context),
-        hasErrorWidget: error != null,
-        icon: RawGlyph.calendar,
-        semanticLabel: semanticLabel,
-        title: semanticLabel ?? labelText ?? keycapTextOf(label),
-        semanticValue: chosen == null ? null : words.formatFullDate(chosen),
-        style: style,
-        panel: (context, close) => _CalendarPanel(
-          make: () => RawCalendarController(
-            firstDate: firstDate,
-            lastDate: lastDate,
-            selectedDate: chosen,
-            selectable: selectable,
-            currentDate: currentDate,
-          ),
-          onChanged: (controller) {
-            final day = controller.selectedDate;
-            if (day == null) return;
-            close();
-            onChanged?.call(day);
-          },
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _dayField(
+    context,
+    value: value,
+    onChanged: onChanged,
+    firstDate: firstDate,
+    lastDate: lastDate,
+    labelText: labelText,
+    label: label,
+    helper: helper,
+    error: error,
+    hintText: hintText,
+    helperText: helperText,
+    errorText: errorText,
+    semanticLabel: semanticLabel,
+    selectable: selectable,
+    currentDate: currentDate,
+    style: style,
+    well: false,
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -749,6 +795,189 @@ class KeycapDatePicker extends StatelessWidget {
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null));
   }
+}
+
+/// A day in a form's well: the [KeycapTextField]'s well, label and words'
+/// start, the day as [KeycapDatePicker] writes it with a calendar glyph at
+/// the end. A press lays the same [KeycapCalendar] over the keyboard (in a
+/// sheet on a phone); choosing a day closes it. Among text fields it stands
+/// as one of them, where the picker's raised key would stand out.
+///
+/// ```dart
+/// KeycapDateField(labelText: 'Due date', value: due, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (d) => setState(() => due = d))
+/// ```
+class KeycapDateField extends StatelessWidget {
+  /// A field for a day between [firstDate] and [lastDate].
+  const KeycapDateField({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.firstDate,
+    required this.lastDate,
+    this.labelText,
+    this.label,
+    this.helper,
+    this.error,
+    this.hintText,
+    this.helperText,
+    this.errorText,
+    this.semanticLabel,
+    this.selectable,
+    this.currentDate,
+    this.style,
+  });
+
+  /// The day chosen, or null.
+  final DateTime? value;
+
+  /// Called with the day chosen; null turns the field off.
+  final ValueChanged<DateTime>? onChanged;
+
+  /// The first day that can be chosen.
+  final DateTime firstDate;
+
+  /// The last.
+  final DateTime lastDate;
+
+  /// The text over the well.
+  final String? labelText;
+
+  /// The label as a widget, in place of [labelText]'s text.
+  final Widget? label;
+
+  /// Help as a widget, in place of [helperText]'s.
+  final Widget? helper;
+
+  /// What is wrong as a widget, in place of [errorText]'s.
+  final Widget? error;
+
+  /// What the well says before a day is chosen; null says "Choose a day" in
+  /// English and ui_core's `datePickerHelpText` in another language.
+  final String? hintText;
+
+  /// Help under it.
+  final String? helperText;
+
+  /// What is wrong, under it.
+  final String? errorText;
+
+  /// Its name, for a screen reader, when there is no [labelText].
+  final String? semanticLabel;
+
+  /// Which days can be chosen; every day when null.
+  final bool Function(DateTime day)? selectable;
+
+  /// Today; the clock's when null.
+  final DateTime? currentDate;
+
+  /// Overrides for the well, over [KeycapThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
+  /// `mouseCursor` and `tapTargetSize`.
+  final KeycapStyle? style;
+
+  @override
+  Widget build(BuildContext context) => _dayField(
+    context,
+    value: value,
+    onChanged: onChanged,
+    firstDate: firstDate,
+    lastDate: lastDate,
+    labelText: labelText,
+    label: label,
+    helper: helper,
+    error: error,
+    hintText: hintText,
+    helperText: helperText,
+    errorText: errorText,
+    semanticLabel: semanticLabel,
+    selectable: selectable,
+    currentDate: currentDate,
+    style: style,
+    well: true,
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<DateTime>('value', value, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<ValueChanged<DateTime>>(
+          'onChanged',
+          onChanged,
+          ifNull: 'disabled',
+        ),
+      );
+  }
+}
+
+// A day picked from a month, as a key ([KeycapDatePicker]) or in a form's
+// well ([KeycapDateField]).
+Widget _dayField(
+  BuildContext context, {
+  required DateTime? value,
+  required ValueChanged<DateTime>? onChanged,
+  required DateTime firstDate,
+  required DateTime lastDate,
+  required String? labelText,
+  required Widget? label,
+  required Widget? helper,
+  required Widget? error,
+  required String? hintText,
+  required String? helperText,
+  required String? errorText,
+  required String? semanticLabel,
+  required bool Function(DateTime day)? selectable,
+  required DateTime? currentDate,
+  required KeycapStyle? style,
+  required bool well,
+}) {
+  final enabled = onChanged != null;
+  final chosen = value;
+  final words = RawWidgetsLocalizations.of(context);
+  return KeycapField(
+    labelText: labelText,
+    helperText: helperText,
+    errorText: errorText,
+    label: label,
+    helper: helper,
+    error: error,
+    enabled: enabled,
+    child: _PickerKey(
+      text: chosen == null
+          ? hintText ??
+                (_english(context) ? 'Choose a day' : words.datePickerHelpText)
+          : _dateLabel(words, chosen),
+      empty: chosen == null,
+      enabled: enabled,
+      error: errorText != null || RawInputDecorator.isErrorOf(context),
+      hasErrorWidget: error != null,
+      icon: RawGlyph.calendar,
+      semanticLabel: semanticLabel,
+      title: semanticLabel ?? labelText ?? keycapTextOf(label),
+      semanticValue: chosen == null ? null : words.formatFullDate(chosen),
+      style: style,
+      well: well,
+      panel: (context, close) => _CalendarPanel(
+        make: () => RawCalendarController(
+          firstDate: firstDate,
+          lastDate: lastDate,
+          selectedDate: chosen,
+          selectable: selectable,
+          currentDate: currentDate,
+        ),
+        onChanged: (controller) {
+          final day = controller.selectedDate;
+          if (day == null) return;
+          close();
+          onChanged?.call(day);
+        },
+      ),
+    ),
+  );
 }
 
 /// A day and a time typed in one well, as a text field is, a small

@@ -441,13 +441,29 @@ final Map<String, ({String name, WidgetBuilder build})> kitParts = {
     name: 'Date picker',
     build: (_) => _Held<DateTime?>(
       DateTime(2026, 11, 20),
-      (context, v, set) => KeycapDatePicker(
-        labelText: 'Remind me on',
-        value: v,
-        firstDate: DateTime(2026, 11, 16),
-        lastDate: DateTime(2027, 2, 28),
-        currentDate: DateTime(2026, 11, 16),
-        onChanged: set,
+      (context, v, set) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: KeycapSpacing.medium,
+        children: [
+          KeycapDatePicker(
+            labelText: 'Remind me on',
+            value: v,
+            firstDate: DateTime(2026, 11, 16),
+            lastDate: DateTime(2027, 2, 28),
+            currentDate: DateTime(2026, 11, 16),
+            onChanged: set,
+          ),
+          // The same day in a form's well, among text fields.
+          KeycapDateField(
+            labelText: 'Due date (form)',
+            value: v,
+            firstDate: DateTime(2026, 11, 16),
+            lastDate: DateTime(2027, 2, 28),
+            currentDate: DateTime(2026, 11, 16),
+            onChanged: set,
+          ),
+        ],
       ),
     ),
   ),

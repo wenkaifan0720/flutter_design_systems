@@ -17,7 +17,7 @@ class _SetDueDateState extends State<SetDueDate> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          KeycapDatePicker(
+          KeycapDateField(
             firstDate: DateTime(2026, 11),
             lastDate: DateTime(2026, 12, 31),
             labelText: 'Due date',

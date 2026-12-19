@@ -1,11 +1,11 @@
 {
-  "widget": "KeycapDatePicker",
+  "widget": "KeycapDateField",
   "parameters": {
     "value": "The day chosen.",
     "firstDate": "The first day that can be chosen.",
     "lastDate": "The last.",
     "onChanged": "Called with the day chosen; null turns it off.",
-    "labelText": "The label above the key.",
+    "labelText": "The label above the well.",
     "currentDate": "Today; the clock's when null."
   }
 }
