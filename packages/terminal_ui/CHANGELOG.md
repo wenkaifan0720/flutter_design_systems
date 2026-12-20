@@ -1,3 +1,8 @@
+## Unreleased
+
+- `TermMeter` fits a line too narrow for its label beside the bar (larger text on a phone): the label takes a line of
+  its own, the bar the next, and a reading longer than the line wraps.
+
 ## 5.3.0
 
 - `TermMessageBubble`: the sender's name and the time and status under it stand on the bubble's line, half a cell inside

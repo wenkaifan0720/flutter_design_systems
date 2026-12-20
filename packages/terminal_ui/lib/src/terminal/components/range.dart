@@ -508,21 +508,30 @@ class TermMeter extends StatelessWidget {
     final own = RawStyleOf([style, theme.components.meter], const {});
     // The reading, and past [high] the tone's glyph after it in its ink.
     final warned = tone != TermTone.success;
-    final readout = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        termLabel(context, said, style: theme.textStyle.merge(own.textStyle)),
-        if (warned) ...[
-          SizedBox(width: grid.cellWidth),
-          Text(
-            tone.glyphOf(context.termGlyphs),
-            style: theme.boldStyle
-                .merge(own.textStyle)
-                .copyWith(color: own.backgroundColor ?? tone.colorIn(theme)),
-          ),
+    // On a line of its own [wraps]: a reading longer than the line wraps.
+    Widget readout({bool wraps = false}) {
+      final reading = termLabel(
+        context,
+        said,
+        style: theme.textStyle.merge(own.textStyle),
+      );
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (wraps) Flexible(child: reading) else reading,
+          if (warned) ...[
+            SizedBox(width: grid.cellWidth),
+            Text(
+              tone.glyphOf(context.termGlyphs),
+              style: theme.boldStyle
+                  .merge(own.textStyle)
+                  .copyWith(color: own.backgroundColor ?? tone.colorIn(theme)),
+            ),
+          ],
         ],
-      ],
-    );
+      );
+    }
+
     final first = [
       termLabel(context, label, style: theme.dimStyle.merge(own.textStyle)),
       SizedBox(width: grid.cellWidth),
@@ -571,18 +580,29 @@ class TermMeter extends StatelessWidget {
                 children: [
                   ...first,
                   SizedBox(width: grid.cellWidth),
-                  readout,
+                  readout(),
                 ],
               );
             }
             // Too narrow for them on one line (a phone at large text): the
             // reading takes the line under the label and the bar, whole.
+            // Where the label would leave the bar fewer than four cells, the
+            // label takes a line of its own, and the bar the next.
+            const least = 4;
+            final beside =
+                grid.widthOf(termTextOf(label) ?? '') + grid.cols(1 + least) <=
+                box.maxWidth + 0.5;
             return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(mainAxisSize: MainAxisSize.min, children: first),
-                readout,
+                if (beside)
+                  Row(mainAxisSize: MainAxisSize.min, children: first)
+                else ...[
+                  first.first,
+                  Row(children: [first.last]),
+                ],
+                readout(wraps: true),
               ],
             );
           },
