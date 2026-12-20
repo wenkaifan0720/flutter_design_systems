@@ -289,13 +289,11 @@ class LedgerScreen extends StatelessWidget {
                     color: t.background,
                     border: Border(top: BorderSide(color: t.hairline)),
                   ),
+                  // Its sides are the page's, so its acts stand on the
+                  // column's edges (a page's own padding included).
                   padding: footerInsets.copyWith(
-                    left:
-                        (rtl ? 0 : side) +
-                        (wide ? room.left : footerInsets.left),
-                    right:
-                        (rtl ? side : 0) +
-                        (wide ? room.right : footerInsets.right),
+                    left: (rtl ? 0 : side) + room.left,
+                    right: (rtl ? side : 0) + room.right,
                     bottom: math.max(
                       footerInsets.bottom,
                       // An open keyboard swallows the home-indicator
