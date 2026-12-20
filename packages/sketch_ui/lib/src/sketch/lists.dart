@@ -721,9 +721,11 @@ class SketchSwitchListTile extends StatelessWidget {
                 padding: sketchPadding(
                   layered,
                   context,
+                  // A row's sides, so the switch ends where another row's
+                  // trailing control does.
                   const EdgeInsetsDirectional.only(
                     start: SketchSpacing.regular,
-                    end: SketchSpacing.medium,
+                    end: SketchSpacing.regular,
                     top: 6,
                     bottom: 6,
                   ),
