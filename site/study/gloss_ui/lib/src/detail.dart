@@ -63,10 +63,25 @@ class _EditorState extends State<_Editor> {
             maxLines: 4,
           ),
         ),
-        GlossIconButton(
-          icon: const Icon(LucideIcons.arrowUp),
-          tooltip: w.send,
-          onPressed: send,
+        // In the middle of a one-line field, and by its last line as it
+        // grows.
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: RawControlBox.grownHeight(
+              context,
+              GlossTheme.of(context).controlHeight,
+              GlossTheme.of(context).textTheme.body,
+            ),
+          ),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: GlossIconButton(
+              icon: const Icon(LucideIcons.arrowUp),
+              tooltip: w.send,
+              onPressed: send,
+            ),
+          ),
         ),
       ],
     ),
