@@ -105,6 +105,15 @@ class GlossMessageBubble extends StatelessWidget {
               .copyWith(side: layered.side);
       final ink = layered.foregroundColor ?? bead.foreground;
       final quiet = type.caption.copyWith(color: c.textSecondary);
+      final inset =
+          layered.padding(Directionality.of(context)) ??
+          const EdgeInsets.symmetric(
+            horizontal: GlossSpacing.regular,
+            vertical: GlossSpacing.small + 2,
+          );
+      // The name over a run and the time under it stand on the bubble
+      // text's edge: one edge for the words round a run.
+      final words = inset.resolve(Directionality.of(context));
       return Padding(
         padding: EdgeInsets.only(
           bottom: d.closesRun ? GlossSpacing.large : GlossSpacing.small,
@@ -118,8 +127,9 @@ class GlossMessageBubble extends StatelessWidget {
             children: [
               if (!d.isOutgoing && d.opensRun && sender != null)
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: GlossSpacing.medium,
+                  padding: EdgeInsets.only(
+                    left: words.left,
+                    right: words.right,
                     bottom: GlossSpacing.tight,
                   ),
                   child: Text(sender!, style: quiet),
@@ -135,12 +145,7 @@ class GlossMessageBubble extends StatelessWidget {
                   child: GlossSurface(
                     decoration: bead,
                     child: Padding(
-                      padding:
-                          layered.padding(Directionality.of(context)) ??
-                          const EdgeInsets.symmetric(
-                            horizontal: GlossSpacing.regular,
-                            vertical: GlossSpacing.small + 2,
-                          ),
+                      padding: inset,
                       child: DefaultTextStyle.merge(
                         style: type.body.copyWith(color: ink),
                         child: child ?? Text(text),
@@ -152,10 +157,10 @@ class GlossMessageBubble extends StatelessWidget {
               if (d.closesRun || d.isFailed)
                 if (d.timeLabel != null || d.statusLabel != null)
                   Padding(
-                    padding: const EdgeInsets.only(
+                    padding: EdgeInsets.only(
                       top: GlossSpacing.tight,
-                      left: GlossSpacing.medium,
-                      right: GlossSpacing.medium,
+                      left: words.left,
+                      right: words.right,
                     ),
                     child: Wrap(
                       spacing: GlossSpacing.tight,
