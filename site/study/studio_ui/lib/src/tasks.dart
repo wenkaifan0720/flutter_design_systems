@@ -209,102 +209,110 @@ extension _TaskDesk on _WorkspaceState {
                 else
                   StudioDisplay(
                     padding: EdgeInsets.zero,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final t in rows) ...[
-                          const StudioGroove(),
-                          Builder(
-                            builder: (context) {
-                              final selected =
-                                  c.selected.contains(t.id) ||
-                                  c.draft?.task.id == t.id;
-                              final colors = rack.colors;
-                              return Semantics(
-                                selected: selected,
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: selected
-                                        ? Color.alphaBlend(
-                                            colors.indicator.withValues(
-                                              alpha: .12,
-                                            ),
-                                            colors.display,
-                                          )
-                                        : null,
-                                    border: BorderDirectional(
-                                      start: BorderSide(
-                                        width: 3,
-                                        color: selected
-                                            ? colors.litLegend
-                                            : const Color(0x00000000),
+                    // The chosen row's plate keeps to the pane's round
+                    // corners.
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(
+                        StudioTheme.of(context).radiusDisplay,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final t in rows) ...[
+                            const StudioGroove(),
+                            Builder(
+                              builder: (context) {
+                                final selected =
+                                    c.selected.contains(t.id) ||
+                                    c.draft?.task.id == t.id;
+                                final colors = rack.colors;
+                                return Semantics(
+                                  selected: selected,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: selected
+                                          ? Color.alphaBlend(
+                                              colors.indicator.withValues(
+                                                alpha: .12,
+                                              ),
+                                              colors.display,
+                                            )
+                                          : null,
+                                      border: BorderDirectional(
+                                        start: BorderSide(
+                                          width: 3,
+                                          color: selected
+                                              ? colors.litLegend
+                                              : const Color(0x00000000),
+                                        ),
+                                      ),
+                                    ),
+                                    child: Padding(
+                                      // The menu key stands as far in from the
+                                      // panel's edge as the row's mark does.
+                                      padding: const EdgeInsetsDirectional.only(
+                                        start: 3,
+                                        end:
+                                            3 +
+                                            StudioSpacing.regular -
+                                            StudioMetrics.recessInset,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: // The open task's row is the current one, and its key
+                                                // says so, not only the row around it.
+                                                MergeSemantics(
+                                                  child: Semantics(
+                                                    selected: selected,
+                                                    child: StudioListTile(
+                                                      title: Text(
+                                                        w.text(t.title),
+                                                      ),
+                                                      subtitle: Text(
+                                                        '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due).replaceAll(' ', '\u00a0')}',
+                                                      ),
+                                                      leading: c.selecting
+                                                          ? Icon(
+                                                              c.selected
+                                                                      .contains(
+                                                                        t.id,
+                                                                      )
+                                                                  ? LucideIcons
+                                                                        .squareCheck
+                                                                  : LucideIcons
+                                                                        .square,
+                                                              size: 18,
+                                                            )
+                                                          // Lit on the chosen row only, as Studio
+                                                          // lights its chosen place and segment:
+                                                          // amber is its "selected" light.
+                                                          : StudioLamp(
+                                                              on: selected,
+                                                            ),
+                                                      showChevron: false,
+                                                      onTap: () => c.selecting
+                                                          ? c.toggleSelection(
+                                                              t.id,
+                                                            )
+                                                          : open(t),
+                                                    ),
+                                                  ),
+                                                ),
+                                          ),
+                                          rowMenu({
+                                            t.id,
+                                          }, '${w.actions}${w.dot}${t.id}'),
+                                        ],
                                       ),
                                     ),
                                   ),
-                                  child: Padding(
-                                    // The menu key stands as far in from the
-                                    // panel's edge as the row's mark does.
-                                    padding: const EdgeInsetsDirectional.only(
-                                      start: 3,
-                                      end:
-                                          3 +
-                                          StudioSpacing.regular -
-                                          StudioMetrics.recessInset,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          child: // The open task's row is the current one, and its key
-                                              // says so, not only the row around it.
-                                              MergeSemantics(
-                                                child: Semantics(
-                                                  selected: selected,
-                                                  child: StudioListTile(
-                                                    title: Text(
-                                                      w.text(t.title),
-                                                    ),
-                                                    subtitle: Text(
-                                                      '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due).replaceAll(' ', '\u00a0')}',
-                                                    ),
-                                                    leading: c.selecting
-                                                        ? Icon(
-                                                            c.selected.contains(
-                                                                  t.id,
-                                                                )
-                                                                ? LucideIcons
-                                                                      .squareCheck
-                                                                : LucideIcons
-                                                                      .square,
-                                                            size: 18,
-                                                          )
-                                                        // Lit on the chosen row only, as Studio
-                                                        // lights its chosen place and segment:
-                                                        // amber is its "selected" light.
-                                                        : StudioLamp(
-                                                            on: selected,
-                                                          ),
-                                                    showChevron: false,
-                                                    onTap: () => c.selecting
-                                                        ? c.toggleSelection(
-                                                            t.id,
-                                                          )
-                                                        : open(t),
-                                                  ),
-                                                ),
-                                              ),
-                                        ),
-                                        rowMenu({
-                                          t.id,
-                                        }, '${w.actions}${w.dot}${t.id}'),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
+                                );
+                              },
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 // Room under the last row for the New task key.
