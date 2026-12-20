@@ -85,17 +85,30 @@ class _RecordState extends State<_Record> {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        // A file with no picture shows its kind's glyph: the frame's own
-        // placeholder is written for a picture still to come.
+        // A file with no picture shows its kind's glyph in the frame a
+        // picture stands in, so the thumbnails keep one column.
         if (a.picture == null)
           AspectRatio(
             aspectRatio: 4 / 3,
-            child: Icon(
-              a.kind == AttachmentKind.document
-                  ? LucideIcons.fileText
-                  : LucideIcons.image,
-              size: 20,
-              color: context.ledgerTheme.textSecondary,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: context.ledgerTheme.surfaceAlt,
+                borderRadius: BorderRadius.circular(
+                  context.ledgerTheme.shapeScheme.corners.radius(
+                    RawCorner.small,
+                  ),
+                ),
+                border: Border.all(color: context.ledgerTheme.border),
+              ),
+              child: Center(
+                child: Icon(
+                  a.kind == AttachmentKind.document
+                      ? LucideIcons.fileText
+                      : LucideIcons.image,
+                  size: 20,
+                  color: context.ledgerTheme.textSecondary,
+                ),
+              ),
             ),
           )
         else
@@ -294,9 +307,17 @@ class _RecordState extends State<_Record> {
               // On a desk the wide screen's room, as the empty pane and every
               // page keep (its 20 ran the rules to the window's edge and set
               // the header 24 above the list's).
+              // On a phone the form starts the 24 under its bar Ledger sets
+              // a form's column (`.form-col`); 16 more over that left a band
+              // over the tabs. With no bar, the back row keeps its 16.
               padding: LedgerLayout.isWide(ctx)
                   ? const EdgeInsetsDirectional.fromSTEB(56, 40, 56, 24)
-                  : const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 24),
+                  : EdgeInsetsDirectional.fromSTEB(
+                      20,
+                      largePhone ? 16 : 0,
+                      20,
+                      24,
+                    ),
               topBar: largePhone
                   ? LedgerTopBar.none
                   : LedgerTopBar(
