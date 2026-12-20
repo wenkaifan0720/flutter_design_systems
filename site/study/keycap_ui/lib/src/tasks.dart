@@ -351,6 +351,10 @@ extension _Tasks on _WorkspaceState {
       ),
       selected: selected,
       showChevron: false,
+      // The menu key stands on the row's floor, so the chosen row's lit
+      // floor runs under it to the well's end; a control there keeps its own
+      // node.
+      trailing: c.selecting ? null : actions(ids, t.id),
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
     if (c.selecting) {
@@ -358,45 +362,19 @@ extension _Tasks on _WorkspaceState {
         child: Semantics(checked: selected, child: tile),
       );
     }
-    // Swipe actions merge their child's semantics. Keep the row's own menu
-    // key beside the swipe target so screen readers can open it. The chosen
-    // row's lit floor runs on under the key, one row to the well's end, as
-    // the tile's own floor is lit.
-    final lit = theme.colors.pageSelected;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
-      curve: Curves.easeOut,
-      color: selected ? lit : lit.withValues(alpha: 0),
-      child: Row(
-        children: [
-          Expanded(
-            child: KeycapSwipeActions(
-              endActions: [
-                RawSwipeAction(
-                  label: t.done ? w.reopen : w.complete,
-                  onPressed: () =>
-                      act(ids, () => c.changeTasks(ids, done: !t.done)),
-                ),
-                RawSwipeAction(
-                  label: w.delete,
-                  isDestructiveAction: true,
-                  onPressed: () => remove(ids),
-                ),
-              ],
-              child: tile,
-            ),
-          ),
-          // The key keeps the row's own inset from the well's end, as the
-          // avatar does from its start.
-          if (!c.selecting)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                end: KeycapSpacing.regular,
-              ),
-              child: actions(ids, t.id),
-            ),
-        ],
-      ),
+    return KeycapSwipeActions(
+      endActions: [
+        RawSwipeAction(
+          label: t.done ? w.reopen : w.complete,
+          onPressed: () => act(ids, () => c.changeTasks(ids, done: !t.done)),
+        ),
+        RawSwipeAction(
+          label: w.delete,
+          isDestructiveAction: true,
+          onPressed: () => remove(ids),
+        ),
+      ],
+      child: tile,
     );
   }
 

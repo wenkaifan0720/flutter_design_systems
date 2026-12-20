@@ -85,15 +85,19 @@ class _EditorState extends State<_Editor> {
     project == null ? c.openTask(null) : c.showProject(project);
   }
 
-  /// The Comments tab's name, with the count of what is unread after it.
+  /// The Comments tab's legend, with the count of what is unread after it
+  /// as the look's badge. A plain [WidgetSpan], so the legend's words alone
+  /// size the key: the words a screen reader hears ([_commentsHeard]) made it
+  /// wider than its share, and the bar hugged its keys only while a count
+  /// showed.
   Widget _commentsTab(int unread) => unread == 0
       ? Text(w.comments)
       : Text.rich(
           TextSpan(
             children: [
               TextSpan(text: w.comments),
-              BadgeSpan(
-                semanticsLabel: w.unreadSuffix(unread),
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
                 child: Padding(
                   padding: const EdgeInsetsDirectional.only(start: 6),
                   child: KeycapBadge(count: unread),
@@ -103,18 +107,23 @@ class _EditorState extends State<_Editor> {
           ),
         );
 
+  /// What a screen reader hears for the Comments tab: its name and the count.
+  String? _commentsHeard(int unread) =>
+      unread == 0 ? null : '${w.comments}${w.unreadSuffix(unread)}';
+
   /// A file's thumbnail, and while it is on its way, how far it has got over it.
   Widget _thumb(Attachment a) => SizedBox(
     width: 48,
     child: Stack(
       alignment: Alignment.center,
       children: [
-        // A file with no picture shows its kind's glyph: the frame's own
-        // placeholder is written for a picture still to come.
+        // A file with no picture shows its kind's glyph in the frame a
+        // picture stands in, so the thumbnails keep one column.
         if (a.picture == null)
-          AspectRatio(
+          KeycapMedia(
+            semanticLabel: w.text(a.name),
             aspectRatio: 4 / 3,
-            child: Icon(
+            placeholder: Icon(
               a.kind == AttachmentKind.document
                   ? LucideIcons.fileText
                   : LucideIcons.image,
@@ -245,14 +254,20 @@ class _EditorState extends State<_Editor> {
               ),
               maxWidth: KeycapMetrics.readingWidth,
               // Save is the page's accent key, at its foot.
+              // A phone's foot is the key's whole row, as its other bars are.
               footer: commenting
                   ? _writeComment()
-                  : KeycapTooltip(
-                      message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
-                      child: KeycapButton.accent(
-                        icon: const Icon(LucideIcons.check),
-                        onPressed: d.dirty ? widget.studio.save : null,
-                        child: Text(w.save),
+                  : SizedBox(
+                      width: wide ? null : double.infinity,
+                      child: KeycapTooltip(
+                        message: widget.studio.shortcut(
+                          LogicalKeyboardKey.keyS,
+                        ),
+                        child: KeycapButton.accent(
+                          icon: const Icon(LucideIcons.check),
+                          onPressed: d.dirty ? widget.studio.save : null,
+                          child: Text(w.save),
+                        ),
                       ),
                     ),
               body: Column(
@@ -294,6 +309,7 @@ class _EditorState extends State<_Editor> {
                         KeycapSegment(
                           value: TaskView.comments,
                           label: _commentsTab(unread),
+                          semanticLabel: _commentsHeard(unread),
                         ),
                       ],
                     ),
