@@ -201,7 +201,8 @@ extension _Tasks on _Desk {
                 horizontal: c.settings.compact ? 8 : 16,
                 vertical: c.settings.compact ? 4 : 10,
               ),
-              children: [
+              separatorColor: const Color(0x00000000),
+              children: _ruledRows([
                 if (tasks.isEmpty)
                   _RowTile(
                     title: Text(c.data.tasks.isEmpty ? w.noTasks : w.noMatches),
@@ -230,7 +231,7 @@ extension _Tasks on _Desk {
                     onTap: () =>
                         c.selecting ? c.toggleSelection(task.id) : open(task),
                   ),
-              ],
+              ]),
             ),
           ),
       ],
@@ -580,6 +581,8 @@ extension _Tasks on _Desk {
             children: [
               CupertinoListSection.insetGrouped(
                 hasLeading: false,
+                dividerMargin: _ruleMargin,
+                additionalDividerMargin: 0,
                 children: [
                   _SettingRow(w.status, w.statusName(draft.status), () async {
                     final v = await choose(w.status, {
@@ -683,6 +686,8 @@ class _Checks<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CupertinoListSection.insetGrouped(
     hasLeading: false,
+    dividerMargin: _ruleMargin,
+    additionalDividerMargin: 0,
     header: Text(label),
     children: [
       for (final MapEntry(key: id, value: name) in names.entries)
@@ -949,58 +954,63 @@ class _EditorState extends State<_Editor> {
     final tint = CupertinoTheme.of(context).primaryColor;
     return FileDropTarget(
       onDrop: (dropped) => c.attach(t.id, dropped),
-      builder: (_, over) => CupertinoListSection.insetGrouped(
-        margin: const EdgeInsets.only(bottom: 16),
-        // The rules start under the names, past the thumbnails: the tile's
-        // 20 inset, the 48 thumbnail and its 16 gap, less the 14 iOS starts
-        // every rule at.
-        additionalDividerMargin: 70,
-        header: Text(w.attachments),
-        // A footnote, as iOS sets one under a group.
-        footer: Text(
-          takesDroppedFiles && !phone ? w.dropFiles : w.attachHelp,
-          style: TextStyle(
-            fontSize: 13,
-            color: CupertinoColors.secondaryLabel.resolveFrom(context),
-          ),
-        ),
-        children: [
-          MergeSemantics(
-            child: Semantics(
-              button: true,
-              child: CupertinoListTile(
-                backgroundColor: over
-                    ? CupertinoColors.systemFill.resolveFrom(context)
-                    : null,
-                // In the thumbnails' column, its words on the names' line.
-                leadingSize: 48,
-                leading: Icon(CupertinoIcons.paperclip, color: tint),
-                title: Text(w.addFiles, style: TextStyle(color: tint)),
-                onTap: () => c.addFiles(t.id),
-              ),
+      // The footnote keeps close under its own group (6), the next group
+      // further on (16 under the footnote), so it reads as this group's.
+      builder: (_, over) => Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: CupertinoListSection.insetGrouped(
+          margin: const EdgeInsets.only(bottom: 6),
+          // The rules start under the names, past the thumbnails: the tile's
+          // 20 inset, the 48 thumbnail and its 16 gap, less the 14 iOS starts
+          // every rule at.
+          additionalDividerMargin: 70,
+          header: Text(w.attachments),
+          // A footnote, as iOS sets one under a group.
+          footer: Text(
+            takesDroppedFiles && !phone ? w.dropFiles : w.attachHelp,
+            style: TextStyle(
+              fontSize: 13,
+              color: CupertinoColors.secondaryLabel.resolveFrom(context),
             ),
           ),
-          for (final a in files) _file(a, shown),
-          if (removed case (:final task, :final file) when task == t.id)
-            Semantics(
-              liveRegion: true,
-              child: CupertinoListTile(
-                title: Text(w.fileRemoved(w.text(file.name))),
-                // A key of its own, apart from the words before it.
-                trailing: Semantics(
-                  container: true,
-                  child: CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: () {
-                      c.restoreAttachment(file);
-                      setState(() => removed = null);
-                    },
-                    child: Text(w.undo),
-                  ),
+          children: [
+            MergeSemantics(
+              child: Semantics(
+                button: true,
+                child: CupertinoListTile(
+                  backgroundColor: over
+                      ? CupertinoColors.systemFill.resolveFrom(context)
+                      : null,
+                  // In the thumbnails' column, its words on the names' line.
+                  leadingSize: 48,
+                  leading: Icon(CupertinoIcons.paperclip, color: tint),
+                  title: Text(w.addFiles, style: TextStyle(color: tint)),
+                  onTap: () => c.addFiles(t.id),
                 ),
               ),
             ),
-        ],
+            for (final a in files) _file(a, shown),
+            if (removed case (:final task, :final file) when task == t.id)
+              Semantics(
+                liveRegion: true,
+                child: CupertinoListTile(
+                  title: Text(w.fileRemoved(w.text(file.name))),
+                  // A key of its own, apart from the words before it.
+                  trailing: Semantics(
+                    container: true,
+                    child: CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () {
+                        c.restoreAttachment(file);
+                        setState(() => removed = null);
+                      },
+                      child: Text(w.undo),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -1019,6 +1029,8 @@ class _EditorState extends State<_Editor> {
     return CupertinoListSection.insetGrouped(
       margin: const EdgeInsets.only(bottom: 16),
       hasLeading: false,
+      dividerMargin: _ruleMargin,
+      additionalDividerMargin: 0,
       children: [
         for (final (name, said) in [
           (w.createdBy, c.personName(t.createdBy)),
@@ -1135,6 +1147,8 @@ class _EditorState extends State<_Editor> {
                         CupertinoListSection.insetGrouped(
                           margin: const EdgeInsets.only(bottom: 16),
                           hasLeading: false,
+                          dividerMargin: _ruleMargin,
+                          additionalDividerMargin: 0,
                           header: Text(t.id),
                           children: [
                             _Input(
@@ -1229,6 +1243,8 @@ class _EditorState extends State<_Editor> {
                           margin: const EdgeInsets.only(bottom: 16),
                           header: Text(w.labels),
                           hasLeading: false,
+                          dividerMargin: _ruleMargin,
+                          additionalDividerMargin: 0,
                           children: [
                             for (final l in Label.values)
                               _RowTile(
@@ -1248,6 +1264,8 @@ class _EditorState extends State<_Editor> {
                         CupertinoListSection.insetGrouped(
                           margin: const EdgeInsets.only(bottom: 16),
                           hasLeading: false,
+                          dividerMargin: _ruleMargin,
+                          additionalDividerMargin: 0,
                           children: [
                             _RowTile(
                               title: Text(w.done),
@@ -1352,6 +1370,8 @@ class _EditorState extends State<_Editor> {
             margin: EdgeInsets.zero,
             topMargin: 0,
             hasLeading: false,
+            dividerMargin: _ruleMargin,
+            additionalDividerMargin: 0,
             children: [
               _RowTile(
                 title: Text(w.text(comment.text)),

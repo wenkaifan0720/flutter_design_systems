@@ -357,8 +357,11 @@ class _Desk extends State<_Workspace> {
                           if (split)
                             SizedBox(
                               width: width >= 1050 ? 224 : 160,
+                              // The sidebar's title stands in its own bar, as
+                              // the list column's does: at its height, in its
+                              // style, as an iPad's split view sets them.
                               child: barred(
-                                columnBar(),
+                                columnBar(title: w.workspace),
                                 ListView(
                                   children: [
                                     CupertinoListSection.insetGrouped(
@@ -369,8 +372,8 @@ class _Desk extends State<_Workspace> {
                                             6,
                                             12,
                                           ),
-                                      header: Text(w.workspace),
-                                      children: [
+                                      separatorColor: const Color(0x00000000),
+                                      children: _ruledRows([
                                         for (final p in Place.values)
                                           _RowTile(
                                             leading: Icon(icons[p.index]),
@@ -380,7 +383,7 @@ class _Desk extends State<_Workspace> {
                                             selected: c.place == p,
                                             onTap: () => go(p),
                                           ),
-                                      ],
+                                      ]),
                                     ),
                                   ],
                                 ),
@@ -771,6 +774,7 @@ class _ChoicesState<T> extends State<_Choices<T>> {
 
 class _RowTile extends StatefulWidget {
   const _RowTile({
+    super.key,
     required this.title,
     this.subtitle,
     this.leading,
@@ -781,6 +785,7 @@ class _RowTile extends StatefulWidget {
     this.onTap,
     this.checked,
     this.selected = false,
+    this.rule = false,
   });
   final Widget title;
   final Widget? subtitle, leading, trailing, additionalInfo, rowAction;
@@ -788,6 +793,10 @@ class _RowTile extends StatefulWidget {
   final VoidCallback? onTap;
   final bool? checked;
   final bool selected;
+
+  /// A hairline under the row from its words' start, for a section that
+  /// leaves out its own beside a chosen row, as UIKit does ([_ruledRows]).
+  final bool rule;
   @override
   State<_RowTile> createState() => _RowTileState();
 }
@@ -861,11 +870,27 @@ class _RowTileState extends State<_RowTile> {
       ),
     );
     final action = widget.rowAction;
-    if (action == null) return primary;
+    final ruled = !widget.rule
+        ? primary
+        : Stack(
+            children: [
+              primary,
+              PositionedDirectional(
+                start: _ruleMargin + (widget.leading == null ? 0 : _glyphRule),
+                end: 0,
+                bottom: 0,
+                child: Container(
+                  height: 1 / MediaQuery.devicePixelRatioOf(context),
+                  color: CupertinoColors.separator.resolveFrom(context),
+                ),
+              ),
+            ],
+          );
+    if (action == null) return ruled;
     return Stack(
       alignment: AlignmentDirectional.centerEnd,
       children: [
-        primary,
+        ruled,
         Padding(
           padding: const EdgeInsetsDirectional.only(end: 8),
           child: action,
@@ -874,6 +899,34 @@ class _RowTileState extends State<_RowTile> {
     );
   }
 }
+
+// Where a row's hairline starts in an inset-grouped section: under its
+// words, as iOS draws it. Flutter's defaults (14 and 14 more, or 42 more
+// beside a glyph) ran 8 past a plain row's words and stopped 8 short of
+// them beside a glyph. The tile's own start, and a glyph with its gap.
+const double _ruleMargin = 20;
+const double _glyphRule = 28 + 16;
+
+/// [rows] in an inset-grouped section with no hairline beside a chosen row,
+/// as UIKit hides a selected cell's separators: each row draws its own
+/// ([_RowTile.rule]) unless it or the next is chosen.
+List<Widget> _ruledRows(List<_RowTile> rows) => [
+  for (final (i, r) in rows.indexed)
+    _RowTile(
+      key: r.key,
+      title: r.title,
+      subtitle: r.subtitle,
+      leading: r.leading,
+      trailing: r.trailing,
+      additionalInfo: r.additionalInfo,
+      rowAction: r.rowAction,
+      padding: r.padding,
+      onTap: r.onTap,
+      checked: r.checked,
+      selected: r.selected,
+      rule: i < rows.length - 1 && !r.selected && !rows[i + 1].selected,
+    ),
+];
 
 /// Whether the window is wide enough for iOS to present sheets as iPad form
 /// sheets rather than from the foot of the screen.
