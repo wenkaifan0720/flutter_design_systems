@@ -193,10 +193,12 @@ class _EditorState extends State<_Editor> {
             onDrop: (dropped) => c.attach(t.id, dropped),
             builder: (_, over) => CyberdeckFileUpload(
               dragging: over,
+              // Where nothing can be dropped the zone names what it takes,
+              // over its key; it never says the key's words twice.
               title: Text(
-                takesDroppedFiles && !phone ? w.dropFiles : w.addFiles,
+                takesDroppedFiles && !phone ? w.dropFiles : w.attachHelp,
               ),
-              subtitle: Text(w.attachHelp),
+              subtitle: takesDroppedFiles && !phone ? Text(w.attachHelp) : null,
               buttonLabel: Text(w.addFiles),
               onPick: () => c.addFiles(t.id),
             ),
