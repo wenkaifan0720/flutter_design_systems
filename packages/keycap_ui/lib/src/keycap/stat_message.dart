@@ -411,11 +411,10 @@ class KeycapMessageBubble extends StatelessWidget {
               ),
               if (d.closesRun && (meta.isNotEmpty || glyph != null))
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    top: 4.0,
-                    start: 4.0,
-                    end: 4.0,
-                  ),
+                  // On the bubble's edge, under its start (its end for one
+                  // sent): set in, it lined up with neither the bubble nor the
+                  // sender's name.
+                  padding: const EdgeInsets.only(top: 4.0),
                   child: Wrap(
                     spacing: 4.0,
                     crossAxisAlignment: WrapCrossAlignment.center,
