@@ -1,3 +1,8 @@
+## Unreleased
+
+- `LacquerMeter` puts its figure under its label where the two don't fit side by side; a long figure (German at twice
+  the text) overflowed the label's line.
+
 ## 5.5.0
 
 - `LacquerTabBar`'s chosen plaque stands on the bar's rule, as its arch trim (open at its foot) means; it floated 7

@@ -1603,15 +1603,18 @@ class LacquerMeter extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
+            // The figure stands at the end of the label's line, or under
+            // it where the two don't fit beside each other.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: LacquerSpacing.small,
               children: [
-                Expanded(
-                  child: lacquerText(
-                    label,
-                    style: theme.textTheme.body
-                        .copyWith(color: layered.foregroundColor ?? c.text)
-                        .merge(layered.textStyle),
-                  ),
+                lacquerText(
+                  label,
+                  style: theme.textTheme.body
+                      .copyWith(color: layered.foregroundColor ?? c.text)
+                      .merge(layered.textStyle),
                 ),
                 Text(
                   said,
