@@ -1,3 +1,9 @@
+## Unreleased
+
+- `ComicTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
+  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
+  the caret, and a Mac drawn on an iPhone shows none.
+
 ## 5.3.0
 
 - `ComicFormField` reads a `ComicNumberField` as ui_core's field reads a stepper: its less and more keys keep a node

@@ -79,7 +79,7 @@ class Fluent2TextMagnifier extends StatelessWidget {
     BuildContext context,
     MagnifierController controller,
     ValueNotifier<MagnifierInfo> magnifierInfo,
-  ) => switch (defaultTargetPlatform) {
+  ) => switch (RawPlatformScope.of(context)) {
     TargetPlatform.android || TargetPlatform.iOS => Fluent2TextMagnifier(
       magnifierInfo: magnifierInfo,
       controller: controller,

@@ -267,7 +267,7 @@ class CarbonTextMagnifier extends StatelessWidget {
     BuildContext context,
     MagnifierController controller,
     ValueNotifier<MagnifierInfo> magnifierInfo,
-  ) => switch (defaultTargetPlatform) {
+  ) => switch (RawPlatformScope.of(context)) {
     TargetPlatform.android || TargetPlatform.iOS => CarbonTextMagnifier(
       magnifierInfo: magnifierInfo,
       controller: controller,

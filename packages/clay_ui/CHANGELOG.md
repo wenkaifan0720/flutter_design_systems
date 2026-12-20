@@ -1,3 +1,9 @@
+## Unreleased
+
+- `ClayTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
+  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
+  the caret, and a Mac drawn on an iPhone shows none.
+
 ## 5.4.0
 
 - `ClayCombobox` stands its chevron in the middle of the field's round end, where a date field's calendar stands; it

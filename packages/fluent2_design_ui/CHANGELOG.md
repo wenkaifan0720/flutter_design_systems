@@ -1,3 +1,9 @@
+## Unreleased
+
+- `Fluent2TextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
+  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
+  the caret, and a Mac drawn on an iPhone shows none.
+
 ## 5.3.0
 
 - `Fluent2Composer`: Enter on a word still being composed (as Japanese is typed) ends the word, as the input method

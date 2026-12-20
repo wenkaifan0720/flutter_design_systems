@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'anchored_overlay.dart' show RawPopoverTapRegion;
 import 'form_field.dart';
 import 'internal/text_field_scope.dart';
+import 'internal/text_selection_gestures.dart';
 import 'localizations.dart';
 import 'platform.dart';
 import 'text_selection.dart';
@@ -387,10 +388,12 @@ typedef RawTextFieldBuilder = Widget Function(
 /// plain default.
 ///
 /// The platform is [RawPlatformScope.of]'s, as `TextField`'s is
-/// `ThemeData.platform`: the caret, the handles, the menu and the default
-/// [maxLengthEnforcement] follow it. The gestures and editing keys
-/// (Flutter's own), the magnifier, spell check and iOS's own menu are the
-/// device's ([defaultTargetPlatform]), as `TextField`'s are.
+/// `ThemeData.platform`: the caret, the handles, the menu, the default
+/// [maxLengthEnforcement], the taps, long presses and drags (an iPhone drawn
+/// on a Mac puts the caret at a word's edge on a tap, and shows its lens as
+/// a finger drags it) and the lens follow it. The editing keys (Flutter's
+/// own), spell check and iOS's own menu are the device's
+/// ([defaultTargetPlatform]), as `TextField`'s are.
 ///
 /// ```dart
 /// RawTextField(
@@ -806,7 +809,7 @@ class RawTextField extends StatefulWidget {
 
   /// The lens of the platforms that show one, as `TextField`'s: a
   /// [RawTextMagnifier] on Android and iOS, none on macOS, Windows, Linux
-  /// and Fuchsia.
+  /// and Fuchsia; the platform the field presents ([RawPlatformScope.of]).
   static const TextMagnifierConfiguration defaultMagnifierConfiguration =
       _AdaptiveMagnifierConfiguration();
 
@@ -1259,16 +1262,21 @@ class RawTextField extends StatefulWidget {
 }
 
 // The lens of TextField's platforms: a RawTextMagnifier on Android and iOS,
-// with the handles drawn in it on iOS; none elsewhere. Read as the field
-// builds, so a test that changes the platform gets that platform's.
+// with the handles drawn in it on iOS; none elsewhere. The platform the
+// field presents ([RawPlatformScope.of] at its context), read as the lens
+// opens; the handles in it by [platform], the field's as it built, or the
+// device's for the shared default.
 class _AdaptiveMagnifierConfiguration extends TextMagnifierConfiguration {
-  const _AdaptiveMagnifierConfiguration() : super(magnifierBuilder: _build);
+  const _AdaptiveMagnifierConfiguration([this.platform])
+    : super(magnifierBuilder: _build);
+
+  final TargetPlatform? platform;
 
   static Widget? _build(
     BuildContext context,
     MagnifierController controller,
     ValueNotifier<MagnifierInfo> magnifierInfo,
-  ) => switch (defaultTargetPlatform) {
+  ) => switch (RawPlatformScope.of(context)) {
     TargetPlatform.iOS => RawTextMagnifier(
       controller: controller,
       magnifierInfo: magnifierInfo,
@@ -1282,15 +1290,24 @@ class _AdaptiveMagnifierConfiguration extends TextMagnifierConfiguration {
 
   @override
   bool get shouldDisplayHandlesInMagnifier =>
-      defaultTargetPlatform == TargetPlatform.iOS;
+      (platform ?? defaultTargetPlatform) == TargetPlatform.iOS;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _AdaptiveMagnifierConfiguration && other.platform == platform;
+
+  @override
+  int get hashCode => platform.hashCode;
 }
 
+// The field's taps, long presses and drags, as the platform it presents
+// ([RawPlatformScope.of]) has them, read as each gesture comes.
 class _RawTextFieldSelectionGestureDetectorBuilder
-    extends TextSelectionGestureDetectorBuilder {
+    extends SelectionGestureBuilder {
   _RawTextFieldSelectionGestureDetectorBuilder({
     required _RawTextFieldState state,
   }) : _state = state,
-       super(delegate: state);
+       super(delegate: state, platform: () => state._platform);
 
   final _RawTextFieldState _state;
 
@@ -1334,6 +1351,9 @@ class _RawTextFieldState extends State<RawTextField>
 
   late _RawTextFieldSelectionGestureDetectorBuilder
   _selectionGestureDetectorBuilder;
+
+  // The platform the field presents, as it last built: its gestures'.
+  TargetPlatform _platform = defaultTargetPlatform;
 
   // What a builder's frame follows: the focus and the text. Made again only
   // when the focus node or the controller is another one, not at each build:
@@ -1663,7 +1683,7 @@ class _RawTextFieldState extends State<RawTextField>
       'inherit false style must supply fontSize and textBaseline',
     );
 
-    final platform = RawPlatformScope.of(context);
+    final platform = _platform = RawPlatformScope.of(context);
     final states = _states;
     final selectionStyle = DefaultSelectionStyle.of(context);
     final providedStyle = WidgetStateProperty.resolveAs<TextStyle?>(
@@ -1839,7 +1859,9 @@ class _RawTextFieldState extends State<RawTextField>
             spellCheckConfiguration: spellCheckConfiguration,
             magnifierConfiguration:
                 widget.magnifierConfiguration ??
-                RawTextField.defaultMagnifierConfiguration,
+                (platform == defaultTargetPlatform
+                    ? RawTextField.defaultMagnifierConfiguration
+                    : _AdaptiveMagnifierConfiguration(platform)),
             hintLocales: widget.hintLocales,
           ),
         ),

@@ -1,3 +1,9 @@
+## Unreleased
+
+- `TermTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
+  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
+  the caret, and a Mac drawn on an iPhone shows none.
+
 ## 5.3.0
 
 - `TermMessageBubble`: the sender's name and the time and status under it stand on the bubble's line, half a cell inside

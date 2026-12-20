@@ -1,3 +1,9 @@
+## Unreleased
+
+- `GlossTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
+  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
+  the caret, and a Mac drawn on an iPhone shows none.
+
 ## 5.3.0
 
 - `GlossMessageBubble` sets its sender's name and its time on the bubble text's edge (its padding, the style's when it

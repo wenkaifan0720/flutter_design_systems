@@ -1711,7 +1711,8 @@ class _PlainEntry extends StatelessWidget {
 }
 
 /// A lens over the text under a drag, placed and moved as the platform's
-/// own: on Android as Material's `TextMagnifier` (kept over the line and
+/// own, the platform its field presents ([RawPlatformScope.of]): on Android
+/// as Material's `TextMagnifier` (kept over the line and
 /// within it, a move to another line taking 70 ms, the focal point shifted
 /// at the field's edges), on iOS as `CupertinoTextMagnifier` (it follows
 /// the touch above the line, fades in and out with [controller], and leaves
@@ -1833,7 +1834,12 @@ class _RawTextMagnifierState extends State<RawTextMagnifier>
   AnimationController? _inOut;
   CurvedAnimation? _inOutCurve;
 
-  bool get _apple => defaultTargetPlatform == TargetPlatform.iOS;
+  // The platform its field presents ([RawPlatformScope], which reaches the
+  // overlay it shows in), read as it opens.
+  late final bool _apple =
+      (context.getInheritedWidgetOfExactType<RawPlatformScope>()?.platform ??
+          defaultTargetPlatform) ==
+      TargetPlatform.iOS;
 
   Size get _size => widget.size ?? (_apple ? _appleSize : _materialSize);
 

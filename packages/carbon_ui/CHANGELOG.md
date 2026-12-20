@@ -1,3 +1,9 @@
+## Unreleased
+
+- `CarbonTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
+  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
+  the caret, and a Mac drawn on an iPhone shows none.
+
 ## 5.3.0
 
 - `CarbonCombobox` stands its chevron's middle 24 from the field's end, a 16 glyph 16 in, on a date field's calendar's

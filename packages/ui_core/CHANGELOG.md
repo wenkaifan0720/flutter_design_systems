@@ -8,6 +8,12 @@
 
 ### Fixed
 
+- `RawTextField`'s taps, long presses and drags, and its lens, follow the platform it presents (`RawPlatformScope`), as
+  its caret, handles and menu do. They followed the device's, so an iPhone drawn on a Mac put the caret where a tap
+  fell, where iOS puts it at the word's edge, and showed no lens as a finger dragged the caret; a Mac drawn on an
+  iPhone selected as iOS. `RawTextMagnifier` places and animates itself as its field's platform, and
+  `RawTextField.defaultMagnifierConfiguration` shows the lens of the field's platform. The gestures are Flutter 3.47's,
+  copied to read the field's platform (BSD-3, in THIRD_PARTY_NOTICES).
 - `RawAdaptiveShell` takes no focus as it opens. A navigator in it (each branch's, or one in `body`) took the focus for
   its first page, so the first Tab from a fresh load went into that page, past the navigation and anything above the
   shell, and a shell shown inside a page took the page's focus. The first Tab now goes in reading order from the top:

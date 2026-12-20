@@ -2,13 +2,15 @@
 // widgets follow ThemeData.platform. The scope itself (of, maybeOf, the
 // device's by default, a dependent rebuilt, carried into an overlay), then
 // each part that follows it on a device of another platform: a text field's
-// caret, handles, length rule, screen-reader focus and drag-hidden menu; the
+// caret, handles, taps and lens, length rule, screen-reader focus and
+// drag-hidden menu; the
 // menu's layout and words; a page's swipe back; tap targets; the long-press
 // haptic.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/src/internal/text_selection_gestures.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'behaviour_harness.dart';
@@ -221,11 +223,73 @@ void main() {
         field.selectionControls,
         same(RawTextSelectionControls.platform(TargetPlatform.iOS)),
       );
-      final detector = tester.widget<TextSelectionGestureDetector>(
-        find.byType(TextSelectionGestureDetector),
+      final detector = tester.widget<SelectionGestureDetector>(
+        find.byType(SelectionGestureDetector),
       );
       expect(detector.onForcePressStart, isNotNull);
+      expect(detector.platform, TargetPlatform.iOS);
     }, variant: _android);
+
+    // "hello world" in the test font, 16 px a letter, the field 300 wide in
+    // the middle of an 800 by 600 screen: "world" runs from 96 to 176.
+    Offset inWorld(WidgetTester tester) =>
+        tester.getTopLeft(find.byType(EditableText)) + const Offset(130, 8);
+
+    testWidgets('an iPhone drawn on a Mac: a tap in a word puts the caret at '
+        "its edge, as iOS's does, not at the tap", (tester) async {
+      final controller = _controller('hello world');
+      await tester.pumpWidget(
+        _fieldApp(TargetPlatform.iOS, RawTextField(controller: controller)),
+      );
+      await tester.tapAt(inWorld(tester));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(
+        controller.selection,
+        const TextSelection.collapsed(
+          offset: 11,
+          affinity: TextAffinity.upstream,
+        ),
+      );
+    }, variant: _macOS);
+
+    testWidgets('a Mac drawn on an iPhone: a tap puts the caret at the tap', (
+      tester,
+    ) async {
+      final controller = _controller('hello world');
+      await tester.pumpWidget(
+        _fieldApp(TargetPlatform.macOS, RawTextField(controller: controller)),
+      );
+      await tester.tapAt(inWorld(tester));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(controller.selection.isCollapsed, isTrue);
+      expect(controller.selection.baseOffset, 8);
+    }, variant: _iOS);
+
+    testWidgets("an iPhone drawn on a Mac: a finger's long press and drag "
+        "moves the caret under iOS's lens, the handles drawn in it", (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _fieldApp(
+          TargetPlatform.iOS,
+          RawTextField(controller: _controller('hello world')),
+        ),
+      );
+      expect(
+        _editable(tester)
+            .magnifierConfiguration
+            .shouldDisplayHandlesInMagnifier,
+        isTrue,
+      );
+      final drag = await tester.startGesture(inWorld(tester));
+      await tester.pump(const Duration(milliseconds: 600));
+      await drag.moveBy(const Offset(-40, 0));
+      await tester.pump();
+      expect(find.byType(RawTextMagnifier), findsOneWidget);
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(find.byType(RawTextMagnifier), findsNothing);
+    }, variant: _macOS);
 
     testWidgets("its caret and handles are Android's on an iOS device under "
         'an Android scope', (tester) async {
