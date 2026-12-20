@@ -1426,9 +1426,17 @@ class ClayCombobox<T extends Object> extends StatelessWidget {
                 RawCorner.medium,
               ),
               // The chevron turns as the list opens, as the select's does.
+              // Its middle is the middle of the field's round end, where a
+              // date field's calendar stands.
               trailing: Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  end: ClaySpacing.medium,
+                padding: EdgeInsetsDirectional.only(
+                  // The well already sets its trailing part `tight` in.
+                  end: math.max(
+                    0,
+                    clayGrownHeight(context, theme.controlHeight) / 2 -
+                        10 -
+                        ClaySpacing.tight,
+                  ),
                 ),
                 child: TweenAnimationBuilder<double>(
                   tween: Tween(end: field.isOpen ? 1 : 0),

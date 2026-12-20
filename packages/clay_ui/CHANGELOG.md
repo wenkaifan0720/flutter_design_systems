@@ -1,5 +1,7 @@
 ## Unreleased
 
+- - `ClayCombobox` stands its chevron in the middle of the field's round end, where a date field's calendar stands; it
+  stood 4 further in.
 - ClayPageDots keeps one even gap round every dot: where the dots take a tap, the current page's longer dot had less
   room either side than the others, and the row stood off its centre. ClayCarousel counts the same gaps when it decides
   whether its dots are keys, so five pages in a phone dialog now show the page only.
