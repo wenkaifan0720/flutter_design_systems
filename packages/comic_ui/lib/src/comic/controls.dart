@@ -1004,6 +1004,10 @@ class ComicTextField extends StatelessWidget {
   final int maxLines;
 
   /// The fewest lines the field shows; null shows [maxLines] from the start.
+  ///
+  /// Fewer than [maxLines] makes a field that grows with its words: it starts
+  /// as tall as a one-line field, its words on the same middle, and adds a line
+  /// as each fills, up to [maxLines]. Null, or [maxLines], is a note box.
   final int? minLines;
 
   /// The keyboard requested for editing.
@@ -1178,6 +1182,9 @@ class ComicTextField extends StatelessWidget {
         .copyWith(color: look.foregroundColor ?? inputInk);
     // The editor itself fills the target, including the room above and below
     // its words, so both pointer taps and its semantics use the whole height.
+    // A field that grows from fewer lines than it may show stands, at its fewest, as a one-line field does; only a box
+    // that shows all its lines from the start is a note box.
+    final note = maxLines > 1 && (minLines == null || minLines! >= maxLines);
     final words =
         MediaQuery.textScalerOf(context).scale(textStyle.fontSize ?? 16) *
         (textStyle.height ?? 1.3);
@@ -1189,7 +1196,7 @@ class ComicTextField extends StatelessWidget {
         comicTargetOf(context),
         comicSideOf(look, t.density.height(48), vertical: true),
       ),
-      maxLines > 1
+      note
           ? 0.0
           : comicOneLineHeight(
               context,
@@ -1198,7 +1205,7 @@ class ComicTextField extends StatelessWidget {
               capHeight: t.typeface.text.capHeight ?? .7,
             ),
     );
-    final reach = maxLines > 1 ? 0.0 : math.max(0.0, (tall - words) / 2);
+    final reach = note ? 0.0 : math.max(0.0, (tall - words) / 2);
     // What Material's TextField laid under the look's style (its theme's bodyLarge in Comic's text face): every value
     // Comic's own style sets wins. inherit: false keeps an ambient DefaultTextStyle out, as TextField's theme did.
     final fieldStyle = TextStyle(
@@ -1347,7 +1354,7 @@ class ComicTextField extends StatelessWidget {
                 constraints: BoxConstraints(
                   minWidth: comicWidthsOf(look).min,
                   maxWidth: comicWidthsOf(look).max,
-                  minHeight: maxLines > 1
+                  minHeight: note
                       ? math.max(
                           comicTargetOf(context),
                           comicSideOf(
@@ -1364,9 +1371,9 @@ class ComicTextField extends StatelessWidget {
                               t.density.padding(
                                 EdgeInsets.fromLTRB(
                                   comicFieldTextStart,
-                                  maxLines > 1 ? 12 : 0,
+                                  note ? 12 : 0,
                                   comicFieldTextStart,
-                                  maxLines > 1 ? 12 : 0,
+                                  note ? 12 : 0,
                                 ),
                               ))
                           .add(shape?.dimensions ?? EdgeInsets.zero),

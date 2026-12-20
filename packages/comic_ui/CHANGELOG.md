@@ -1,5 +1,7 @@
 ## Unreleased
 
+- ComicTextField with `minLines` below `maxLines` starts as tall as a one-line field and grows with its words; it stood
+  at the note box's 92 from the start. A field with no `minLines` is still a note box.
 - A chosen `ComicListTile` with an `action` stands on one plate with it: the caption's fill runs under the action to the
   row's end, and the action reads in the plate's letters. The fill stopped at the row's end, clear of the action, so the
   row read as cut in two.
