@@ -229,7 +229,7 @@ extension _TimeAndPreferences on _WorkspaceState {
   Future<void> addTime() async {
     final saved = await _raise<bool>(
       context,
-      title: w.addEntry,
+      title: Text(w.addEntry),
       builder: (_) => SingleChildScrollView(child: _EntryForm(c)),
     );
     if (saved == true && mounted) showMinimalSnackBar(context, w.entrySaved);

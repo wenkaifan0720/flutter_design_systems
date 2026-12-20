@@ -242,13 +242,16 @@ class _EditorState extends State<_TaskEditor> {
     );
   }
 
-  /// Opens the viewer on [shown]'s file at [index].
+  /// Opens the viewer on [shown]'s file at [index]: a phone's sheet, which a
+  /// drag down closes; from 600 px a dialog centred in the window at a
+  /// sheet's measure, as the other task sheets are.
   Future<void> _view(List<Attachment> shown, int index) {
     // The sheet's title names the file in view, on the close key's line, and
     // changes as the files turn. The viewer lets the pager go with the sheet.
     final pager = RawCarouselController(initialPage: index);
-    return showMinimalBottomSheet<void>(
+    return _raise<void>(
       context,
+      width: MinimalBottomSheet.centredWidth,
       title: ListenableBuilder(
         listenable: pager,
         builder: (_, _) =>

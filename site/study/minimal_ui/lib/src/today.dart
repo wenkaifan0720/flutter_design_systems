@@ -199,7 +199,7 @@ extension _Today on _WorkspaceState {
     Future<void> pick() async {
       final selected = await _raise<String>(
         context,
-        title: active ? w.switchTask : w.startTimer,
+        title: Text(active ? w.switchTask : w.startTimer),
         builder: (ctx) => ScrollConfiguration(
           behavior: _TaskPickerScroll(t.textTertiary),
           child: MinimalCommand(

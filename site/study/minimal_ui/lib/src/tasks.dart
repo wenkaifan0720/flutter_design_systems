@@ -636,27 +636,25 @@ Widget _centred(Widget child) => LayoutBuilder(
   ),
 );
 
-/// A short task sheet (Add entry, Start a timer): on a phone Minimal's
-/// bottom sheet; from 600 px a dialog at the filters' measure, centred in
-/// the window as Filters and Sign out are, not riding on its foot.
+/// A task sheet (Add entry, Start a timer, a file's viewer): on a phone
+/// Minimal's bottom sheet; from 600 px a dialog [width] wide (the filters'
+/// measure unless given), centred in the window as Filters and Sign out are,
+/// not riding on its foot.
 Future<T?> _raise<T>(
   BuildContext context, {
-  required String title,
+  required Widget title,
   required WidgetBuilder builder,
+  double width = MinimalLayout.controlMax + 2 * MinimalChromeMetrics.sheetPad,
 }) {
   if (MediaQuery.sizeOf(context).width < 600) {
-    return showMinimalBottomSheet<T>(
-      context,
-      title: Text(title),
-      builder: builder,
-    );
+    return showMinimalBottomSheet<T>(context, title: title, builder: builder);
   }
   return showMinimalDialog<T>(
     context,
     builder: (ctx) => SizedBox(
-      width: MinimalLayout.controlMax + 2 * MinimalChromeMetrics.sheetPad,
+      width: width,
       child: MinimalBottomSheet(
-        title: Text(title),
+        title: title,
         floating: true,
         child: builder(ctx),
       ),
