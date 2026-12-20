@@ -63,8 +63,10 @@ class PixelAppBar extends StatelessWidget {
 
   /// Overrides, over [PixelThemeData.appBarStyle]: the face
   /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), the line under
-  /// it ([PixelStyle.sideColor]) and the title ([PixelStyle.foregroundColor],
-  /// [PixelStyle.textStyle]).
+  /// it ([PixelStyle.sideColor]), the title ([PixelStyle.foregroundColor],
+  /// [PixelStyle.textStyle]) and the room round its row ([PixelStyle.padding],
+  /// rounded to art pixels; by default 4 at the sides, 3 over and 4 under), so
+  /// its title and keys can stand on a page's own margins.
   final PixelStyle? style;
 
   @override
@@ -74,6 +76,9 @@ class PixelAppBar extends StatelessWidget {
     final grid = PixelGrid.of(context);
     final l = RawWidgetsLocalizations.of(context);
     final look = PixelStyleOf([style, theme.appBarStyle], const {});
+    final room =
+        look.artPadding(grid, Directionality.of(context)) ??
+        (left: 4, top: 3, right: 4, bottom: 4);
     final ramp = look.ramp(c.surface);
     final back =
         leading ??
@@ -92,10 +97,11 @@ class PixelAppBar extends StatelessWidget {
         ..rect(0, canvas.height - 1, canvas.width, 1, look.outline(c.edge)),
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-          grid.art(4),
-          grid.art(3) + grid.ceilExtent(MediaQuery.paddingOf(context).top),
-          grid.art(4),
-          grid.art(4),
+          grid.art(room.left),
+          grid.art(room.top) +
+              grid.ceilExtent(MediaQuery.paddingOf(context).top),
+          grid.art(room.right),
+          grid.art(room.bottom),
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: _barBand(context, theme)),
