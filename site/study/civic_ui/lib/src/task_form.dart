@@ -197,9 +197,9 @@ class _TaskFormState extends State<_TaskForm> {
           builder: (_, over) => CivicFileUpload(
             dragging: over,
             labelText: w.attachments,
-            helperText: takesDroppedFiles && !phone
-                ? w.dropFiles
-                : w.attachHelp,
+            // Civic draws no place to drop at rest (only an outline while a
+            // file is over the row), so the hint promises none.
+            helperText: w.attachHelp,
             chooseLabel: w.addFiles,
             emptyLabel: files.isEmpty
                 ? w.noAttachments
