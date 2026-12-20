@@ -465,25 +465,30 @@ class _WorkspaceState extends State<_Workspace> {
                       Padding(
                         padding: EdgeInsetsDirectional.fromSTEB(
                           side ? 18 : 8,
-                          20,
+                          0,
                           8,
                           16,
                         ),
-                        child: Row(
-                          mainAxisAlignment: side
-                              ? MainAxisAlignment.start
-                              : MainAxisAlignment.center,
-                          spacing: 10,
-                          children: [
-                            Fluent2IconTile(
-                              Icon(Fluent2Icons.taskListLtrFilled),
-                              size: 32,
-                            ),
-                            if (side)
-                              Flexible(
-                                child: Text('Stint', style: theme.subtitle1),
+                        // On the page title's line: the bar's title stands 28
+                        // down, its line 36 tall.
+                        child: StintSideName(
+                          middle: 28 + 36 / 2,
+                          child: Row(
+                            mainAxisAlignment: side
+                                ? MainAxisAlignment.start
+                                : MainAxisAlignment.center,
+                            spacing: 10,
+                            children: [
+                              Fluent2IconTile(
+                                Icon(Fluent2Icons.taskListLtrFilled),
+                                size: 32,
                               ),
-                          ],
+                              if (side)
+                                Flexible(
+                                  child: Text('Stint', style: theme.subtitle1),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                       ...nav.destinations,

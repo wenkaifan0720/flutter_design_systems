@@ -439,34 +439,39 @@ class _WorkspaceState extends State<_Workspace> {
                       Padding(
                         padding: EdgeInsetsDirectional.fromSTEB(
                           side ? 22 : 10,
-                          24,
+                          0,
                           10,
                           22,
                         ),
-                        child: Row(
-                          mainAxisAlignment: side
-                              ? MainAxisAlignment.start
-                              : MainAxisAlignment.center,
-                          spacing: 10,
-                          children: [
-                            _Mark(
-                              size: 36,
-                              color: theme.colors.primary,
-                              child: ExpressiveIcon(
-                                ExpressiveSymbols.schedule,
-                                color: theme.colors.onPrimary,
-                                size: 22,
-                              ),
-                            ),
-                            if (side)
-                              const Flexible(
-                                child: ExpressiveText(
-                                  'Stint',
-                                  role: ExpressiveTextRole.title,
-                                  size: ExpressiveTextSize.large,
+                        // On the page title's line, the middle of the 64 top
+                        // app bar.
+                        child: StintSideName(
+                          middle: 64 / 2,
+                          child: Row(
+                            mainAxisAlignment: side
+                                ? MainAxisAlignment.start
+                                : MainAxisAlignment.center,
+                            spacing: 10,
+                            children: [
+                              _Mark(
+                                size: 36,
+                                color: theme.colors.primary,
+                                child: ExpressiveIcon(
+                                  ExpressiveSymbols.schedule,
+                                  color: theme.colors.onPrimary,
+                                  size: 22,
                                 ),
                               ),
-                          ],
+                              if (side)
+                                const Flexible(
+                                  child: ExpressiveText(
+                                    'Stint',
+                                    role: ExpressiveTextRole.title,
+                                    size: ExpressiveTextSize.large,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                       ...nav.destinations,

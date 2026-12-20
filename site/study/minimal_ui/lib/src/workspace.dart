@@ -319,15 +319,22 @@ class _WorkspaceState extends State<_Workspace> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: side ? 18 : 8,
-                                vertical: 22,
+                              padding: EdgeInsets.fromLTRB(
+                                side ? 18 : 8,
+                                0,
+                                side ? 18 : 8,
+                                22,
                               ),
-                              child: side
-                                  ? brand
-                                  : const MinimalIconTile(
-                                      Icon(LucideIcons.timer),
-                                    ),
+                              // On the page title's line, the middle of the
+                              // 52 bar.
+                              child: StintSideName(
+                                middle: 52 / 2,
+                                child: side
+                                    ? brand
+                                    : const MinimalIconTile(
+                                        Icon(LucideIcons.timer),
+                                      ),
+                              ),
                             ),
                             if (side)
                               Padding(

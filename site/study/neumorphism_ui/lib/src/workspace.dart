@@ -315,30 +315,35 @@ class _WorkspaceState extends State<_Workspace> {
                       NeumorphicRoundedBorder(radius: 0),
                     ),
                   ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 18,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 18),
                   child: SafeArea(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 8,
                       children: [
+                        // On the page title's line: the title stands 40
+                        // down, 52 tall.
                         if (full)
                           const Padding(
                             padding: EdgeInsetsDirectional.only(
                               start: 10,
                               bottom: 18,
                             ),
-                            child: NeumorphicBrandRow(
-                              name: Text('Stint'),
-                              mark: Icon(LucideIcons.layers),
+                            child: StintSideName(
+                              middle: 40 + 52 / 2,
+                              child: NeumorphicBrandRow(
+                                name: Text('Stint'),
+                                mark: Icon(LucideIcons.layers),
+                              ),
                             ),
                           )
                         else
                           const Padding(
                             padding: EdgeInsets.only(bottom: 18),
-                            child: Icon(LucideIcons.layers),
+                            child: StintSideName(
+                              middle: 40 + 52 / 2,
+                              child: Icon(LucideIcons.layers),
+                            ),
                           ),
                         ...nav.destinations,
                       ],

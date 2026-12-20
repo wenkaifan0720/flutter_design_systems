@@ -327,17 +327,18 @@ class _WorkspaceState extends State<_Workspace> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 18,
+                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 18),
+                        // On the page title's line, the middle of the 75 bar.
+                        child: StintSideName(
+                          middle: 75 / 2,
+                          child: side
+                              ? ComicLetters('Stint', style: t.type.panel)
+                              : Icon(
+                                  ComicGlyphs.circleCheck,
+                                  color: col.primaryText,
+                                  size: 30,
+                                ),
                         ),
-                        child: side
-                            ? ComicLetters('Stint', style: t.type.panel)
-                            : Icon(
-                                ComicGlyphs.circleCheck,
-                                color: col.primaryText,
-                                size: 30,
-                              ),
                       ),
                       ...nav.destinations,
                       const Spacer(),

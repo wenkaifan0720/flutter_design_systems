@@ -165,14 +165,19 @@ class _BookState extends State<_Book> {
             ),
             padding: EdgeInsetsDirectional.fromSTEB(
               rail ? 0 : 32,
-              24,
+              0,
               rail ? 0 : 18,
               0,
             ),
             alignment: rail
-                ? Alignment.center
-                : AlignmentDirectional.centerStart,
-            child: wordmark(rail: rail, homeLink: true),
+                ? Alignment.topCenter
+                : AlignmentDirectional.topStart,
+            // On the page title's line: the head stands 40 down, its title
+            // (44) under a 16 kicker and an 8 gap.
+            child: StintSideName(
+              middle: 40 + 16 + 8 + 44 / 2,
+              child: wordmark(rail: rail, homeLink: true),
+            ),
           ),
           Expanded(
             child: LedgerSideBar(

@@ -344,9 +344,11 @@ class _WorkspaceState extends State<_Workspace> {
                 return Container(
                   width: rail ? 76 : 232,
                   color: theme.glass.sidebar,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: rail ? 8 : 14,
-                    vertical: 26,
+                  padding: EdgeInsets.fromLTRB(
+                    rail ? 8 : 14,
+                    0,
+                    rail ? 8 : 14,
+                    26,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -357,20 +359,25 @@ class _WorkspaceState extends State<_Workspace> {
                           start: rail ? 0 : 12,
                           bottom: 18,
                         ),
-                        child: rail
-                            ? const Icon(LucideIcons.layers3)
-                            : Row(
-                                spacing: 10,
-                                children: [
-                                  const Icon(LucideIcons.layers3),
-                                  Flexible(
-                                    child: Text(
-                                      'Stint',
-                                      style: theme.textTheme.titleLarge,
+                        // On the page title's line: the bar's row stands 32
+                        // down, as tall as its 44 acts.
+                        child: StintSideName(
+                          middle: 32 + 44 / 2,
+                          child: rail
+                              ? const Icon(LucideIcons.layers3)
+                              : Row(
+                                  spacing: 10,
+                                  children: [
+                                    const Icon(LucideIcons.layers3),
+                                    Flexible(
+                                      child: Text(
+                                        'Stint',
+                                        style: theme.textTheme.titleLarge,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
+                                  ],
+                                ),
+                        ),
                       ),
                       ...n.destinations,
                     ],
