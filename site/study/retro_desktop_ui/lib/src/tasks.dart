@@ -224,6 +224,8 @@ extension _TaskDesk on _WorkspaceState {
                       label: w.newTask,
                       onPressed: create,
                     ),
+                    // Two keys, apart as a toolbar's tools stand.
+                    const SizedBox(width: RetroDesktopSpacing.s8),
                     _ToolButton(
                       RetroDesktopGlyphs.refresh,
                       label: w.refresh,

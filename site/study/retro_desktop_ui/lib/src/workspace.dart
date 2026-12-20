@@ -221,8 +221,10 @@ class _WorkspaceState extends State<_Workspace> {
         ],
       ),
     ],
+    // Two keys, apart as a toolbar's tools stand.
     trailing: Row(
       mainAxisSize: MainAxisSize.min,
+      spacing: RetroDesktopSpacing.s8,
       children: [
         _ToolButton(
           RetroDesktopGlyphs.info,
