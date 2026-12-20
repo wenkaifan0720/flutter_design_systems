@@ -458,19 +458,19 @@ class MinimalMeter extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
+            // The reading stands at the end of the label's line, or under
+            // it where the two don't fit beside each other.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              spacing: MinimalSpacing.s8,
               children: [
-                Expanded(
-                  child: minimalText(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: so.text(t.bodySmall, t.mutedForeground),
-                  ),
+                minimalText(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: so.text(t.bodySmall, t.mutedForeground),
                 ),
-                const SizedBox.square(dimension: MinimalSpacing.s8),
                 Text(reading, style: so.text(t.mono, t.foreground)),
               ],
             ),

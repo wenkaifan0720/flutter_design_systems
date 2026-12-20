@@ -1,3 +1,8 @@
+## Unreleased
+
+- `MinimalMeter` puts its figure under its label where the two don't fit side by side; a long figure (German at twice
+  the text) overflowed the label's line.
+
 ## 5.2.3
 
 - `MinimalDatePicker`'s and `MinimalTimePicker`'s row names itself in the row's own ink, as a switch row does; in the
