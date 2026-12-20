@@ -160,7 +160,10 @@ extension _TaskPages on _WorkspaceState {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final task in rows) ...[
-                      _Hairline(key: ValueKey('rule-${task.id}')),
+                      // A rule between rows only: over the first it ran past
+                      // the card's round top corners.
+                      if (task != rows.first)
+                        _Hairline(key: ValueKey('rule-${task.id}')),
                       // The row's end keeps the inset its start has, so the
                       // menu button and its focus ring stay inside the card.
                       Padding(

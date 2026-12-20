@@ -67,17 +67,26 @@ class _EditorState extends State<_Editor> {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        // A file with no picture shows its kind's glyph: the frame's own
-        // placeholder is written for a picture still to come.
+        // A file with no picture shows its kind's glyph in the frame a
+        // picture stands in, so the thumbnails keep one column.
         if (a.picture == null)
-          AspectRatio(
-            aspectRatio: 4 / 3,
-            child: Icon(
-              a.kind == AttachmentKind.document
-                  ? LucideIcons.fileText
-                  : LucideIcons.image,
-              size: 20,
-              color: context.frostedTheme.colorScheme.textSecondary,
+          FrostedMedia(
+            seed: w.text(a.name),
+            aspect: 4 / 3,
+            radius: 6,
+            label: w.text(a.name),
+            // The glyph in the night's colour the media slot sets: the
+            // page's own grey was dark on the media's dark ground by day.
+            child: Center(
+              child: Builder(
+                builder: (context) => Icon(
+                  a.kind == AttachmentKind.document
+                      ? LucideIcons.fileText
+                      : LucideIcons.image,
+                  size: 20,
+                  color: context.frostedTheme.colorScheme.textSecondary,
+                ),
+              ),
             ),
           )
         else
@@ -220,17 +229,28 @@ class _EditorState extends State<_Editor> {
             onPopInvokedWithResult: (didPop, _) {
               if (!didPop) close();
             },
+            // Beside the list the task is a pane of its own: its title on the
+            // line of the list's, its close at the bar's end. A phone pushes
+            // it, the way back at the bar's start.
             child: RawRoutePresentationScope(
-              presentation: RawRoutePresentation.pushed,
+              presentation: wide
+                  ? RawRoutePresentation.root
+                  : RawRoutePresentation.pushed,
               child: FrostedScaffold(
                 lights: true,
                 topBar: FrostedAppBar(
                   title: Text(d.isNew ? w.newTask : w.taskDetail),
-                  leading: _IconAct(
-                    icon: LucideIcons.chevronLeftDir,
-                    label: w.back,
-                    act: close,
-                  ),
+                  leading: wide
+                      ? null
+                      : _IconAct(
+                          icon: LucideIcons.chevronLeftDir,
+                          label: w.back,
+                          act: close,
+                        ),
+                  actions: [
+                    if (wide)
+                      _IconAct(icon: LucideIcons.x, label: w.close, act: close),
+                  ],
                 ),
                 body: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

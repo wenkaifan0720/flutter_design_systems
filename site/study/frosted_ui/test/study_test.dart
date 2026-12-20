@@ -281,7 +281,17 @@ void main() {
       );
       final words = StintWords(arabic ? StintLanguage.ar : StintLanguage.en);
       final field = tester.getRect(find.byType(FrostedSearchField));
-      final group = tester.getRect(find.byKey(const ValueKey('rule-ST-101')));
+      // A rule stands between rows only, none over the first.
+      expect(find.byKey(const ValueKey('rule-ST-101')), findsNothing);
+      final group = tester.getRect(
+        find
+            .byWidgetPredicate(
+              (w) =>
+                  w.key is ValueKey<String> &&
+                  (w.key! as ValueKey<String>).value.startsWith('rule-'),
+            )
+            .first,
+      );
       final filters = tester.getRect(
         find.widgetWithText(
           FrostedButton,
