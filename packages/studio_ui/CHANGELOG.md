@@ -11,6 +11,8 @@
   stand at the row height under a finger (the switch's own target grew them to 68 beside 59), and a chevron's tip ends
   where a switch row's switch ends.
 - StudioListTile's trailing value is centred on its capitals, as the title is, so the two stand on one line.
+- `StudioMessageBubble`: the time under a run's last message stands on the bubble's edge, under its start for one
+  received and its end for one sent. It stood a few points in, lining up with neither the bubble nor the sender's name.
 
 ## 5.2.1
 
