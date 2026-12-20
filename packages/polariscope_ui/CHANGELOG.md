@@ -10,6 +10,8 @@
   still bounds it.
 - `PolariscopeFileUpload.dragging`: an app that takes drops sets it while a file is over the box, and its window takes a
   focused field's light.
+- `PolariscopeListTile`: a control at the end of a row that presses (its menu key, a switch) keeps a node of its own, so
+  a screen reader reaches it apart from the row and its press runs it, not the row. It was merged into the row's node.
 
 ## 5.0.1
 
