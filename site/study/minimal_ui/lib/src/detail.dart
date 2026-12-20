@@ -243,12 +243,21 @@ class _EditorState extends State<_TaskEditor> {
   }
 
   /// Opens the viewer on [shown]'s file at [index].
-  Future<void> _view(List<Attachment> shown, int index) =>
-      showMinimalBottomSheet<void>(
-        context,
-        builder: (_) =>
-            _Viewer(c: c, files: shown, start: index, onRemove: _remove),
-      );
+  Future<void> _view(List<Attachment> shown, int index) {
+    // The sheet's title names the file in view, on the close key's line, and
+    // changes as the files turn. The viewer lets the pager go with the sheet.
+    final pager = RawCarouselController(initialPage: index);
+    return showMinimalBottomSheet<void>(
+      context,
+      title: ListenableBuilder(
+        listenable: pager,
+        builder: (_, _) =>
+            Text(w.text(shown[pager.page.clamp(0, shown.length - 1)].name)),
+      ),
+      builder: (_) =>
+          _Viewer(c: c, files: shown, pager: pager, onRemove: _remove),
+    );
+  }
 
   /// Takes [a] off the task, with a notice that puts it back.
   void _remove(Attachment a) {
@@ -305,10 +314,11 @@ class _EditorState extends State<_TaskEditor> {
                   ),
                   // The crumbs and tabs stand on the column's measure, as
                   // the bar's title does.
+                  // 16 under the bar's hairline, as the list's search stands.
                   if (!draft.isNew && wide)
                     _OnMeasure(
                       Padding(
-                        padding: MinimalInsets.gutter,
+                        padding: MinimalInsets.gutter.copyWith(top: 8),
                         child: Align(
                           alignment: AlignmentDirectional.centerStart,
                           child: MinimalBreadcrumb(
@@ -569,12 +579,14 @@ class _Viewer extends StatefulWidget {
   const _Viewer({
     required this.c,
     required this.files,
-    required this.start,
+    required this.pager,
     required this.onRemove,
   });
   final StintController c;
   final List<Attachment> files;
-  final int start;
+
+  /// The file in view; the sheet's title follows it. The viewer disposes it.
+  final RawCarouselController pager;
   final ValueChanged<Attachment> onRemove;
 
   @override
@@ -582,7 +594,7 @@ class _Viewer extends StatefulWidget {
 }
 
 class _ViewerState extends State<_Viewer> {
-  late final pager = RawCarouselController(initialPage: widget.start);
+  RawCarouselController get pager => widget.pager;
 
   @override
   void dispose() {
@@ -593,29 +605,47 @@ class _ViewerState extends State<_Viewer> {
   Widget _slide(Attachment a) {
     final theme = context.minimalTheme;
     final w = widget.c.words;
+    // The picture whole, on a frame as wide as the column, as a thumbnail
+    // stands on its own: a picture of another shape leaves no strips of the
+    // sheet beside it.
     return Semantics(
       label: w.text(a.name),
       image: a.picture != null,
-      child: AttachmentPicture(
-        a,
-        fit: BoxFit.contain,
-        fallback: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 8,
-            children: [
-              Icon(
-                a.kind == AttachmentKind.document
-                    ? LucideIcons.fileText
-                    : LucideIcons.image,
-                size: 40,
-                color: theme.mutedForeground,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: theme.muted,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: theme.border),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(1),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(5),
+            child: AttachmentPicture(
+              a,
+              fit: BoxFit.contain,
+              fallback: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 8,
+                  children: [
+                    Icon(
+                      a.kind == AttachmentKind.document
+                          ? LucideIcons.fileText
+                          : LucideIcons.image,
+                      size: 40,
+                      color: theme.mutedForeground,
+                    ),
+                    Text(
+                      '${fileType(a)}${w.dot}${w.noPreview}',
+                      style: theme.caption.copyWith(
+                        color: theme.mutedForeground,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              Text(
-                '${fileType(a)}${w.dot}${w.noPreview}',
-                style: theme.caption.copyWith(color: theme.mutedForeground),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -650,8 +680,13 @@ class _ViewerState extends State<_Viewer> {
           }
 
           void shut() => Navigator.pop(ctx);
+          // One filled key, Close; removing is the quiet key beside it, its
+          // words in the destructive colour.
           final removeKey = MinimalButton(
-            variant: MinimalButtonVariant.destructive,
+            variant: MinimalButtonVariant.secondary,
+            style: MinimalStyle(
+              foregroundColor: WidgetStatePropertyAll(theme.destructiveText),
+            ),
             expand: phone,
             onPressed: remove,
             child: Text(w.removeFile),
@@ -730,12 +765,6 @@ class _ViewerState extends State<_Viewer> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: [
-              // Minimal's sheet names itself once; the file in view changes
-              // as it turns, so the name stands at the top of its content.
-              DefaultTextStyle.merge(
-                style: theme.h3,
-                child: Text(w.text(a.name)),
-              ),
               // The look's dialog gives its content no less than it asks, so the
               // content keeps to the window and scrolls when large text needs it.
               ConstrainedBox(
