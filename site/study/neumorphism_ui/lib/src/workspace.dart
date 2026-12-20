@@ -306,7 +306,15 @@ class _WorkspaceState extends State<_Workspace> {
               final full = nav.mode == RawNavigationMode.sidebar;
               return SizedBox(
                 width: full ? 238 : 76,
+                // Square, flush with the window, as Neumorphism's own
+                // sidebar stands, part of the wall: its round corner showed
+                // its shade beside it, cut where the page starts.
                 child: NeumorphicSlab(
+                  style: const NeumorphicStyle(
+                    shape: WidgetStatePropertyAll(
+                      NeumorphicRoundedBorder(radius: 0),
+                    ),
+                  ),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
                     vertical: 18,

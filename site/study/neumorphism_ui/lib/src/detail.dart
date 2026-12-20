@@ -88,12 +88,13 @@ class _TaskEditorState extends State<_TaskEditor> {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        // A file with no picture shows its kind's glyph: the frame's own
-        // placeholder is written for a picture still to come.
+        // A file with no picture shows its kind's glyph in the frame a
+        // picture stands in, so the thumbnails keep one column.
         if (a.picture == null)
-          AspectRatio(
-            aspectRatio: 4 / 3,
-            child: Icon(
+          NeumorphicMedia(
+            aspect: 4 / 3,
+            semanticLabel: w.text(a.name),
+            glyph: Icon(
               a.kind == AttachmentKind.document
                   ? LucideIcons.fileText
                   : LucideIcons.image,
