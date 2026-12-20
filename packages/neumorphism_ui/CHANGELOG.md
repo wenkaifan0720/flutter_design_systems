@@ -12,6 +12,8 @@
 - `NeumorphicSwitchRow.check`: the switch row with the checkbox's box in the switch's place: its words in the title
   type, its box on the row's end edge where a switch's slot ends, the whole row one target heard as one checkbox. A
   thing ticked off stands among switch rows as one more row of the same form.
+- `NeumorphicMessageBubble`: the time under a run's last message stands on the bubble's edge, under its start for one
+  received and its end for one sent. It stood a few points in, lining up with neither the bubble nor the sender's name.
 
 ## 5.3.1
 
