@@ -174,12 +174,14 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
-      final page = StintPane.body(child: switch (c.place) {
-        Place.today => today(),
-        Place.tasks => tasks(),
-        Place.time => time(),
-        Place.settings => settings(),
-      },);
+      final page = StintPane.body(
+        child: switch (c.place) {
+          Place.today => today(),
+          Place.tasks => tasks(),
+          Place.time => time(),
+          Place.settings => settings(),
+        },
+      );
       return ApplianceTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -318,13 +320,19 @@ class _WorkspaceState extends State<_Workspace> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // Three edges down the column: the keys' faces, their
+                  // lamps (with the name's lamp) and their glyphs (with the
+                  // name and the team's header). A key's lamp stands 14 in
+                  // from its room, its glyph 15 past that.
                   SizedBox(
                     height: ApplianceAppBar.height,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      padding: EdgeInsetsDirectional.symmetric(
+                        horizontal: side ? 0 : 6,
+                      ).add(EdgeInsetsDirectional.only(start: side ? 14 : 0)),
                       child: side
                           ? Row(
-                              spacing: 9,
+                              spacing: 7,
                               children: [
                                 const ApplianceLamp(lit: true),
                                 Flexible(
@@ -343,7 +351,11 @@ class _WorkspaceState extends State<_Workspace> {
                           : const Icon(LucideIcons.timer),
                     ),
                   ),
-                  if (side) ApplianceSectionHeader(Text(w.teamName)),
+                  if (side)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 13),
+                      child: ApplianceSectionHeader(Text(w.teamName)),
+                    ),
                   ...nav.destinations,
                 ],
               ),

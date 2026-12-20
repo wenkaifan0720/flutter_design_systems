@@ -349,7 +349,11 @@ class _WorkspaceState extends State<_Workspace> {
           selectedIndex: c.place.index,
           onDestinationSelected: (i) => go(Place.values[i]),
           showNavigation: c.draft == null,
-          header: const Text('Stint'),
+          // On the places' glyph edge: the plate's inset and its rows'.
+          header: const Padding(
+            padding: EdgeInsetsDirectional.only(start: 12),
+            child: Text('Stint'),
+          ),
           // The one main action, a new time entry, from any place: over the
           // rail a square key, in the side column a key with words.
           action:
@@ -368,8 +372,15 @@ class _WorkspaceState extends State<_Workspace> {
                     onPressed: addTime,
                   ),
                 ),
+          // The avatar where the places' glyphs start (32, the tile sets its
+          // leading at 28) and the name where their words do (64, the tile
+          // keeps 14 before its words).
           footer: PolariscopeListTile(
-            leading: PolariscopeAvatar(initials: _initials(me)),
+            leading: StintSideAvatar(
+              start: 4,
+              width: 18,
+              child: PolariscopeAvatar(initials: _initials(me), size: 24),
+            ),
             title: Text(me),
             subtitle: Text(w.teamName),
             onTap: () => go(Place.settings),

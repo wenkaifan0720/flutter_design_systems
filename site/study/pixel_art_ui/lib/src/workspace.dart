@@ -323,7 +323,15 @@ class _WorkspaceState extends State<_Workspace> {
           selectedIndex: c.place.index,
           onDestinationSelected: (i) => go(Place.values[i]),
           showNavigation: c.draft == null,
-          header: const Text('Stint'),
+          // On the places' glyph edge, 3 art pixels past the head's start.
+          header: Builder(
+            builder: (ctx) => Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: PixelGrid.of(ctx).art(3),
+              ),
+              child: const PixelText('Stint'),
+            ),
+          ),
           // The one main action, a new time entry, from any place: over the
           // rail a square key, in the side column a key with words.
           action: PixelTooltip(
@@ -349,15 +357,34 @@ class _WorkspaceState extends State<_Workspace> {
               child: Text(w.addEntry),
             ),
           ),
-          footer: PixelListTile(
-            leading: PixelAvatar(
-              initials: _initials(me),
-              tone: _tone('maya'),
-              size: _avatar,
-            ),
-            title: Text(me),
-            subtitle: Text(w.teamName),
-            onTap: () => go(Place.settings),
+          // The avatar on the places' glyphs' middle, the tile's room at its
+          // start 2 art pixels: its initials need the disc's 22 art pixels,
+          // wider than the glyphs' 12, so the name follows it rather than
+          // standing on the places' words.
+          footer: Builder(
+            builder: (ctx) {
+              final grid = PixelGrid.of(ctx);
+              return PixelListTile(
+                style: PixelStyle(
+                  padding: WidgetStatePropertyAll(
+                    EdgeInsetsDirectional.fromSTEB(
+                      grid.art(2),
+                      grid.art(3),
+                      grid.art(3),
+                      grid.art(3),
+                    ),
+                  ),
+                ),
+                leading: PixelAvatar(
+                  initials: _initials(me),
+                  tone: _tone('maya'),
+                  size: _avatar,
+                ),
+                title: Text(me),
+                subtitle: Text(w.teamName),
+                onTap: () => go(Place.settings),
+              );
+            },
           ),
           body: StintPane.body(
             child: switch (c.place) {

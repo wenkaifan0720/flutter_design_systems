@@ -237,8 +237,19 @@ class _WorkspaceState extends State<_Workspace> {
             button: true,
             label: '${w.account}, ${c.personName('maya')}',
             excludeSemantics: true,
+            // The avatar where the places' glyphs start (36, the tile sets
+            // its leading at 32) and the name where their words do (68, the
+            // tile keeps 12 before its words).
             child: CyberdeckListTile(
-              leading: _Avatar(id: 'maya', name: c.personName('maya')),
+              leading: StintSideAvatar(
+                start: 4,
+                width: 20,
+                child: _Avatar(
+                  id: 'maya',
+                  name: c.personName('maya'),
+                  size: 24,
+                ),
+              ),
               title: Text(c.personName('maya')),
               subtitle: Text(w.teamName),
               showRule: false,
@@ -272,25 +283,34 @@ class _StintMark extends StatelessWidget {
       label: 'Stint',
       header: true,
       excludeSemantics: true,
-      child: Row(
-        spacing: CyberdeckSpacing.medium,
-        children: [
-          SizedBox.square(
-            dimension: 36,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                color: colors.fill,
-                shape: const BeveledRectangleBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(8)),
+      // The mark where the places' glyphs start, the name where their words
+      // do: the mark's room 20 past the head's start, 32 to the words.
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(start: 20),
+        child: Row(
+          children: [
+            SizedBox.square(
+              dimension: 24,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: colors.fill,
+                  shape: const BeveledRectangleBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(6)),
+                  ),
+                ),
+                child: Center(
+                  child: Icon(
+                    LucideIcons.timer,
+                    size: 14,
+                    color: colors.onFill,
+                  ),
                 ),
               ),
-              child: Center(
-                child: Icon(LucideIcons.timer, size: 18, color: colors.onFill),
-              ),
             ),
-          ),
-          Flexible(child: Text('STINT', style: theme.textTheme.title)),
-        ],
+            const SizedBox(width: 8),
+            Flexible(child: Text('STINT', style: theme.textTheme.title)),
+          ],
+        ),
       ),
     );
   }
@@ -298,12 +318,18 @@ class _StintMark extends StatelessWidget {
 
 /// A teammate's avatar: a cut tile with their initials.
 class _Avatar extends StatelessWidget {
-  const _Avatar({super.key, required this.id, required this.name});
+  const _Avatar({
+    super.key,
+    required this.id,
+    required this.name,
+    this.size = 36,
+  });
   final String id, name;
+  final double size;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: CyberdeckAvatar(initials: _initials(name), size: 36),
+    child: CyberdeckAvatar(initials: _initials(name), size: size),
   );
 }
 

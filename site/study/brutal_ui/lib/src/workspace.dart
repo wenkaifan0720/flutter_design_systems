@@ -264,9 +264,12 @@ class _StudioState extends State<_Studio> {
         step: c.tourStep,
         onStepChanged: c.showTourStep,
         child: BrutalScaffold(
+          // The name on the places' glyph edge, where the brand's room starts.
           brand: LayoutBuilder(
             builder: (ctx, box) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: EdgeInsets.symmetric(
+                horizontal: box.maxWidth < 100 ? 12 : 0,
+              ),
               child: Align(
                 alignment: box.maxWidth < 100
                     ? Alignment.center

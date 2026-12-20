@@ -330,7 +330,21 @@ class _WorkspaceState extends State<_Workspace> {
           selectedIndex: c.place.index,
           onDestinationSelected: (i) => go(Place.values[i]),
           showNavigation: c.draft == null,
-          header: const Text('Stint'),
+          // On the places' glyph edge: their rows' padding past the head's.
+          header: Builder(
+            builder: (ctx) {
+              final type = StreamlineTheme.of(ctx).textTheme;
+              return Padding(
+                padding: const EdgeInsetsDirectional.only(start: 12),
+                child: Text(
+                  type.capitals
+                      ? type.caps('Stint', Localizations.maybeLocaleOf(ctx))
+                      : 'Stint',
+                  maxLines: 1,
+                ),
+              );
+            },
+          ),
           // The one main action, a new time entry, from any place: over the
           // rail a square key, in the side column a key with words.
           action:
@@ -349,8 +363,15 @@ class _WorkspaceState extends State<_Workspace> {
                     onPressed: addTime,
                   ),
                 ),
+          // The avatar where the places' glyphs start (38, the tile sets its
+          // leading at 32) and the name where their words do (71, the tile
+          // keeps 14 before its words).
           footer: StreamlineListTile(
-            leading: StreamlineAvatar(initials: _initials(me)),
+            leading: StintSideAvatar(
+              start: 6,
+              width: 19,
+              child: StreamlineAvatar(initials: _initials(me), size: 24),
+            ),
             title: Text(me),
             subtitle: Text(w.teamName),
             onTap: () => go(Place.settings),

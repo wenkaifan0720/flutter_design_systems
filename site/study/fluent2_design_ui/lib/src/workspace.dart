@@ -462,9 +462,12 @@ class _WorkspaceState extends State<_Workspace> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      // In a sidebar the app's tile stands where the places'
+                      // glyphs start (17) and its name where their words do
+                      // (50), as the account at the foot does.
                       Padding(
                         padding: EdgeInsetsDirectional.fromSTEB(
-                          side ? 18 : 8,
+                          side ? 17 : 8,
                           0,
                           8,
                           16,
@@ -477,11 +480,11 @@ class _WorkspaceState extends State<_Workspace> {
                             mainAxisAlignment: side
                                 ? MainAxisAlignment.start
                                 : MainAxisAlignment.center,
-                            spacing: 10,
+                            spacing: side ? 9 : 10,
                             children: [
                               Fluent2IconTile(
                                 Icon(Fluent2Icons.taskListLtrFilled),
-                                size: 32,
+                                size: side ? 24 : 32,
                               ),
                               if (side)
                                 Flexible(
@@ -493,14 +496,26 @@ class _WorkspaceState extends State<_Workspace> {
                       ),
                       ...nav.destinations,
                       const Spacer(),
+                      // The avatar where the places' glyphs start (17, the item
+                      // sets its leading 12 in) and the name where their words
+                      // do (50, the item keeps 12 before its words).
                       if (side)
                         Padding(
-                          padding: const EdgeInsets.all(10),
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            5,
+                            10,
+                            10,
+                            10,
+                          ),
                           child: Fluent2ListItem(
                             title: Text(c.personName('maya')),
                             subtitle: Text(w.teamName),
-                            leading: _personAvatar(
-                              team.firstWhere((p) => p.id == 'maya'),
+                            leading: StintSideAvatar(
+                              width: 21,
+                              child: _personAvatar(
+                                team.firstWhere((p) => p.id == 'maya'),
+                                size: 24,
+                              ),
                             ),
                           ),
                         )
