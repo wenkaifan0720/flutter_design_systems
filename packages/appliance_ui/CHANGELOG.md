@@ -12,6 +12,9 @@
 - `ApplianceDateField`: a day in a form's well, sunk as a text field's, the medium date in it and the calendar glyph at
   its end; a press opens the month on a plate (a sheet on a phone), as `ApplianceDatePicker`'s key does. Among text
   fields it stands as one of them.
+- `ApplianceTimePicker`: Tab passes a figure's up and down keys. The figures take the arrows and say what the keys do,
+  so the keys are the pointer's, as a screen reader already found them; Tab stopped on each of them, where a screen
+  reader heard nothing.
 
 ## 5.3.0
 

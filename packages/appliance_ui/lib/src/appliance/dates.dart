@@ -1333,7 +1333,9 @@ class ApplianceDateRangePicker extends StatelessWidget {
 }
 
 /// One of a time's figures in the window, with its up and down keys:
-/// arrows change it (wrapping round), and so do the keys.
+/// arrows change it (wrapping round), and so do the keys. The keys are the
+/// pointer's: the figure holds the keyboard and says what they do, so Tab
+/// passes them as a screen reader does.
 class _TimeDigits extends StatelessWidget {
   const _TimeDigits({
     required this.value,
@@ -1404,7 +1406,7 @@ class _TimeDigits extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ExcludeSemantics(child: arrow(up: true)),
+        ExcludeSemantics(child: ExcludeFocus(child: arrow(up: true))),
         const SizedBox(height: ApplianceSpacing.tight),
         RawValueHandle(
           value: value.toDouble(),
@@ -1464,7 +1466,7 @@ class _TimeDigits extends StatelessWidget {
           ),
         ),
         const SizedBox(height: ApplianceSpacing.tight),
-        ExcludeSemantics(child: arrow(up: false)),
+        ExcludeSemantics(child: ExcludeFocus(child: arrow(up: false))),
       ],
     );
   }
