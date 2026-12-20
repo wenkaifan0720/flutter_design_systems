@@ -264,6 +264,11 @@ class _WorkspaceState extends State<_Workspace> {
         );
       }
       final width = MediaQuery.sizeOf(ctx).width;
+      final mode = width < 660
+          ? RawNavigationMode.bar
+          : width < 1040
+          ? RawNavigationMode.rail
+          : RawNavigationMode.sidebar;
       return RetroDesktopTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -285,171 +290,182 @@ class _WorkspaceState extends State<_Workspace> {
           scroll: false,
           fullBleed: true,
           appBar: menuBar,
-          body: RawAdaptiveShell(
-            mode: width < 660
-                ? RawNavigationMode.bar
-                : width < 1040
-                ? RawNavigationMode.rail
-                : RawNavigationMode.sidebar,
-            selectedIndex: c.place.index,
-            showNavigation: c.draft == null,
-            destinations: [
-              for (final p in Place.values)
-                RawNavigationDestination(
-                  label: w.place(p),
-                  icon: Icon(_places[p.index]),
-                ),
-            ],
-            onDestinationSelected: (i) => go(Place.values[i]),
-            destinationBuilder: (ctx, d, s) {
-              final bar = s.mode == RawNavigationMode.bar,
-                  rail = s.mode == RawNavigationMode.rail,
-                  selected = s.states.contains(WidgetState.selected);
-              final style = bar ? desk.textTheme.caption : desk.textTheme.row;
-              final ink = selected ? desk.colors.onHighlight : desk.colors.text;
-              final name = Text(
-                d.label,
-                style: style.copyWith(color: ink),
-                textAlign: bar ? TextAlign.center : TextAlign.start,
-              );
-              final icon = IconTheme(
-                data: IconThemeData(size: bar ? 17 : 20, color: ink),
-                child: d.icon,
-              );
-              final item = Container(
-                key: ValueKey(Place.values[s.index]),
-                constraints: const BoxConstraints(minHeight: 44),
-                padding: EdgeInsets.symmetric(
-                  horizontal: bar ? 1 : 6,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: selected ? desk.colors.highlight : desk.colors.paper,
-                  border: Border.all(
-                    width: s.states.contains(WidgetState.focused) ? 2 : 1,
-                    color: s.states.contains(WidgetState.focused)
-                        ? desk.colors.text
-                        : selected
-                        ? desk.colors.highlightDark
-                        : desk.colors.paper,
+          // On a desk the last window stands as far from the screen's end
+          // as the windows stand apart: a pane's own 10 and 10 more.
+          body: Padding(
+            padding: EdgeInsetsDirectional.only(
+              end: mode == RawNavigationMode.bar ? 0 : 10,
+            ),
+            child: RawAdaptiveShell(
+              mode: mode,
+              selectedIndex: c.place.index,
+              showNavigation: c.draft == null,
+              destinations: [
+                for (final p in Place.values)
+                  RawNavigationDestination(
+                    label: w.place(p),
+                    icon: Icon(_places[p.index]),
                   ),
-                ),
-                child: bar
-                    ? Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [icon, name],
-                      )
-                    : rail
-                    ? icon
-                    : Row(
-                        spacing: 9,
+              ],
+              onDestinationSelected: (i) => go(Place.values[i]),
+              destinationBuilder: (ctx, d, s) {
+                final bar = s.mode == RawNavigationMode.bar,
+                    rail = s.mode == RawNavigationMode.rail,
+                    selected = s.states.contains(WidgetState.selected);
+                final style = bar ? desk.textTheme.caption : desk.textTheme.row;
+                final ink = selected
+                    ? desk.colors.onHighlight
+                    : desk.colors.text;
+                final name = Text(
+                  d.label,
+                  style: style.copyWith(color: ink),
+                  textAlign: bar ? TextAlign.center : TextAlign.start,
+                );
+                final icon = IconTheme(
+                  data: IconThemeData(size: bar ? 17 : 20, color: ink),
+                  child: d.icon,
+                );
+                final item = Container(
+                  key: ValueKey(Place.values[s.index]),
+                  constraints: const BoxConstraints(minHeight: 44),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: bar ? 1 : 6,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected ? desk.colors.highlight : desk.colors.paper,
+                    border: Border.all(
+                      width: s.states.contains(WidgetState.focused) ? 2 : 1,
+                      color: s.states.contains(WidgetState.focused)
+                          ? desk.colors.text
+                          : selected
+                          ? desk.colors.highlightDark
+                          : desk.colors.paper,
+                    ),
+                  ),
+                  child: bar
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [icon, name],
+                        )
+                      : rail
+                      ? icon
+                      : Row(
+                          spacing: 9,
+                          children: [
+                            icon,
+                            Expanded(child: name),
+                          ],
+                        ),
+                );
+                return rail
+                    ? RetroDesktopTooltip(message: d.label, child: item)
+                    : item;
+              },
+              navigationBuilder: (ctx, n) {
+                if (n.mode == RawNavigationMode.bar) {
+                  return RetroDesktopSurface(
+                    padding: const EdgeInsets.all(3),
+                    child: SafeArea(
+                      top: false,
+                      child: Row(
                         children: [
-                          icon,
-                          Expanded(child: name),
+                          for (final p in Place.values)
+                            Expanded(
+                              flex:
+                                  (TextPainter.computeWidth(
+                                            text: TextSpan(
+                                              text: w.place(p),
+                                              style: desk.textTheme.caption,
+                                            ),
+                                            textDirection: Directionality.of(
+                                              ctx,
+                                            ),
+                                            textScaler: MediaQuery.textScalerOf(
+                                              ctx,
+                                            ),
+                                          ) +
+                                          16)
+                                      .ceil(),
+                              child: n.destinations[p.index],
+                            ),
                         ],
                       ),
-              );
-              return rail
-                  ? RetroDesktopTooltip(message: d.label, child: item)
-                  : item;
-            },
-            navigationBuilder: (ctx, n) {
-              if (n.mode == RawNavigationMode.bar) {
-                return RetroDesktopSurface(
-                  padding: const EdgeInsets.all(3),
-                  child: SafeArea(
-                    top: false,
-                    child: Row(
-                      children: [
-                        for (final p in Place.values)
-                          Expanded(
-                            flex:
-                                (TextPainter.computeWidth(
-                                          text: TextSpan(
-                                            text: w.place(p),
-                                            style: desk.textTheme.caption,
+                    ),
+                  );
+                }
+                final full = n.mode == RawNavigationMode.sidebar;
+                return SizedBox(
+                  width: full ? 220 : 72,
+                  child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: Padding(
+                      // The workspace window stands as far from the next as
+                      // the windows stand apart, 20 with the pane's own 10.
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        full ? 20 : 4,
+                        full ? 24 : 12,
+                        full ? 10 : 2,
+                        2,
+                      ),
+                      child: full
+                          // A window of its own, with a window's shadow.
+                          ? RetroDesktopSurface(
+                              floating: true,
+                              padding: const EdgeInsets.all(6),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Semantics(
+                                    header: true,
+                                    child: Padding(
+                                      padding:
+                                          const EdgeInsetsDirectional.fromSTEB(
+                                            4,
+                                            3,
+                                            4,
+                                            7,
                                           ),
-                                          textDirection: Directionality.of(ctx),
-                                          textScaler: MediaQuery.textScalerOf(
-                                            ctx,
-                                          ),
-                                        ) +
-                                        16)
-                                    .ceil(),
-                            child: n.destinations[p.index],
-                          ),
-                      ],
+                                      child: Text(
+                                        w.workspace,
+                                        style: desk.textTheme.chrome,
+                                      ),
+                                    ),
+                                  ),
+                                  RetroDesktopWell(
+                                    padding: EdgeInsets.zero,
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: n.destinations,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : RetroDesktopWell(
+                              padding: const EdgeInsets.all(2),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: n.destinations,
+                              ),
+                            ),
                     ),
                   ),
                 );
-              }
-              final full = n.mode == RawNavigationMode.sidebar;
-              return SizedBox(
-                width: full ? 220 : 72,
-                child: Align(
-                  alignment: AlignmentDirectional.topStart,
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.fromSTEB(
-                      full ? 20 : 4,
-                      full ? 24 : 12,
-                      2,
-                      2,
-                    ),
-                    child: full
-                        ? RetroDesktopSurface(
-                            padding: const EdgeInsets.all(6),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Semantics(
-                                  header: true,
-                                  child: Padding(
-                                    padding:
-                                        const EdgeInsetsDirectional.fromSTEB(
-                                          4,
-                                          3,
-                                          4,
-                                          7,
-                                        ),
-                                    child: Text(
-                                      w.workspace,
-                                      style: desk.textTheme.chrome,
-                                    ),
-                                  ),
-                                ),
-                                RetroDesktopWell(
-                                  padding: EdgeInsets.zero,
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: n.destinations,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
-                        : RetroDesktopWell(
-                            padding: const EdgeInsets.all(2),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: n.destinations,
-                            ),
-                          ),
-                  ),
+              },
+              body: Semantics(
+                container: true,
+                child: StintPane.body(
+                  child: switch (c.place) {
+                    Place.today => today(),
+                    Place.tasks => tasks(),
+                    Place.time => time(),
+                    Place.settings => settings(),
+                  },
                 ),
-              );
-            },
-            body: Semantics(
-              container: true,
-              child: StintPane.body(
-                child: switch (c.place) {
-                  Place.today => today(),
-                  Place.tasks => tasks(),
-                  Place.time => time(),
-                  Place.settings => settings(),
-                },
               ),
             ),
           ),
