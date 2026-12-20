@@ -346,22 +346,30 @@ class _Span extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: t.hairline)),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          spacing: LedgerSpacing.s16,
-          children: [
-            end(words.rangeFrom, r?.start),
-            end(words.rangeTo, r?.end),
-            if (nights != null)
-              Text(
-                upperCaseFor(
-                  span(nights),
-                  Localizations.maybeLocaleOf(context),
+        // The span keeps to a third of the row, its words wrapping there
+        // in large text: at its natural width it ran past the row's end.
+        child: LayoutBuilder(
+          builder: (context, box) => Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            spacing: LedgerSpacing.s16,
+            children: [
+              end(words.rangeFrom, r?.start),
+              end(words.rangeTo, r?.end),
+              if (nights != null)
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth / 3),
+                  child: Text(
+                    upperCaseFor(
+                      span(nights),
+                      Localizations.maybeLocaleOf(context),
+                    ),
+                    semanticsLabel: span(nights),
+                    textAlign: TextAlign.end,
+                    style: t.meta.colored(t.textSecondary),
+                  ),
                 ),
-                semanticsLabel: span(nights),
-                style: t.meta.colored(t.textSecondary),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

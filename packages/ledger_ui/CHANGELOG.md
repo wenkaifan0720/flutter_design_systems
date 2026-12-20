@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `LedgerDateRangePicker`'s span keeps to a third of its row, its words wrapping there: at twice the text size its
+  natural width ran past the row's end.
 - `LedgerDateRangePicker` takes `spanLabel`, the app's words for its span from the nights between its ends ("4 days",
   "عدد الأيام: ٤"). `unit` could only paste an English unit after the figure.
 
