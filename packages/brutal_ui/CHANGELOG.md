@@ -4,6 +4,9 @@
   thumbnail 40 or more, which a person can make out; the 24 square drew one about 24 by 18.
 - `BrutalFileDrop.dragging`: an app that takes drops sets it while a file is over the box, and its rule goes heavy, as
   under a pointer.
+- `BrutalDatePicker`, `BrutalDateRangePicker`: the field stands as tall as a select and a text field beside it at every
+  density (40 at compact, where it stood 44). Its one line keeps inside the control's height rather than adding its
+  padding to it.
 
 ## 5.2.1
 

@@ -724,11 +724,14 @@ class _PickerField extends StatelessWidget {
               children: [
                 Expanded(
                   child: Padding(
+                    // A line's own height and a hair of room keep one line inside
+                    // the field's height, as a select's; a second line at a
+                    // large text size grows it.
                     padding:
                         layered.padding(Directionality.of(context)) ??
                         const EdgeInsets.symmetric(
                           horizontal: BrutalSpacing.medium,
-                          vertical: BrutalSpacing.small,
+                          vertical: BrutalSpacing.tight,
                         ),
                     child: RawCapCenter(
                       capHeightFactor: theme.capHeightFactor,
