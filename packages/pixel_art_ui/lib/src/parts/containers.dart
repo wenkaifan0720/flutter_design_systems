@@ -330,6 +330,8 @@ class PixelListTile extends StatelessWidget {
     return RawButton(
       onPressed: enabled ? tap : null,
       selected: selected,
+      // The chosen row says so, as it shows it.
+      semanticSelected: selected ? true : null,
       statesController: statesController,
       mouseCursor: pixelPressCursor([
         style,
