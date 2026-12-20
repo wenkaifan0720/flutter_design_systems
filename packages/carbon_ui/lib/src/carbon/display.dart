@@ -1446,30 +1446,40 @@ class CarbonMeter extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
+          // The figure stands at the end of the label's line, or under it
+          // where the two don't fit beside each other.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: CarbonSpacing.spacing03,
             children: [
-              Expanded(
-                child: carbonText(
-                  label,
-                  style: theme.textTheme.body01
-                      .merge(layered.textStyle)
-                      .copyWith(color: c.textPrimary),
-                ),
-              ),
-              if (over) ...[
-                carbonGlyph(
-                  context,
-                  RawGlyph.warning,
-                  size: layered.iconSize ?? 16,
-                  color: layered.iconColor ?? c.textPrimary,
-                ),
-                const SizedBox(width: CarbonSpacing.spacing02),
-              ],
               carbonText(
-                valueText ?? Text(percent),
-                style: theme.textTheme.bodyCompact01.tabular.copyWith(
-                  color: c.textSecondary,
-                ),
+                label,
+                style: theme.textTheme.body01
+                    .merge(layered.textStyle)
+                    .copyWith(color: c.textPrimary),
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (over) ...[
+                    carbonGlyph(
+                      context,
+                      RawGlyph.warning,
+                      size: layered.iconSize ?? 16,
+                      color: layered.iconColor ?? c.textPrimary,
+                    ),
+                    const SizedBox(width: CarbonSpacing.spacing02),
+                  ],
+                  Flexible(
+                    child: carbonText(
+                      valueText ?? Text(percent),
+                      style: theme.textTheme.bodyCompact01.tabular.copyWith(
+                        color: c.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

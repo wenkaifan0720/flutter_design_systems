@@ -1,3 +1,8 @@
+## Unreleased
+
+- `CarbonMeter` puts its figure under its label where the two don't fit side by side; a long figure (German at 1.5 times
+  the text) overflowed the label's line.
+
 ## 5.3.0
 
 - `CarbonCombobox` stands its chevron's middle 24 from the field's end, a 16 glyph 16 in, on a date field's calendar's

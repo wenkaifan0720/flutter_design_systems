@@ -156,6 +156,35 @@ void main() {
     expect(tester.getSemantics(find.bySemanticsLabel('Storage')).value, '90%');
   });
 
+  testWidgets('a meter whose figure has no room beside its label puts it '
+      'under the label', (tester) async {
+    await pumpCarbon(
+      tester,
+      const MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(2)),
+        child: Center(
+          child: SizedBox(
+            width: 240,
+            child: CarbonMeter(
+              value: 118,
+              max: 160,
+              high: 160,
+              label: Text('Verbrauchte Stunden'),
+              valueText: Text('118 Std. von 160 Std.'),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(find.text('118 Std. von 160 Std.')).dy,
+      greaterThanOrEqualTo(
+        tester.getBottomLeft(find.text('Verbrauchte Stunden')).dy,
+      ),
+    );
+  });
+
   testWidgets('a banner shows its words and its actions', (tester) async {
     var retried = 0;
     await pumpCarbon(
