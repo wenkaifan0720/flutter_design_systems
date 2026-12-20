@@ -310,6 +310,9 @@ extension _Tasks on _WorkspaceState {
         '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
       ),
       selected: selected,
+      // The actions key stands on the row, so the chosen row's lacquer runs
+      // under it to the row's end; a control there keeps its own node.
+      trailing: c.selecting ? null : actions(ids, t.id),
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
     if (c.selecting) {
@@ -317,7 +320,7 @@ extension _Tasks on _WorkspaceState {
         child: Semantics(checked: selected, child: tile),
       );
     }
-    final swipe = LacquerSwipeRow(
+    final row = LacquerSwipeRow(
       endActions: [
         LacquerSwipeAction(
           label: Text(t.done ? w.reopen : w.complete),
@@ -331,22 +334,6 @@ extension _Tasks on _WorkspaceState {
       ],
       child: tile,
     );
-    // A row with onTap is one button and takes in what it holds, so the
-    // actions key stands beside it, its own node, inset from the page's end
-    // as the avatar is from its start.
-    final row = c.selecting
-        ? swipe
-        : Row(
-            children: [
-              Expanded(child: swipe),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  end: LacquerSpacing.regular,
-                ),
-                child: actions(ids, t.id),
-              ),
-            ],
-          );
     if (!rule) return row;
     return DecoratedBox(
       position: DecorationPosition.foreground,

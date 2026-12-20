@@ -109,20 +109,25 @@ class _EditorState extends State<_Editor> {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        // A file with no picture shows its kind's glyph: the frame's own
-        // placeholder is written for a picture still to come.
-        if (a.picture == null)
-          AspectRatio(
+        // A file with no picture shows its kind's glyph in the frame a
+        // picture stands in, so the thumbnails keep one column.
+        if (a.picture == null) ...[
+          LacquerMedia(
+            image: null,
+            semanticLabel: w.text(a.name),
             aspectRatio: 4 / 3,
-            child: Icon(
-              a.kind == AttachmentKind.document
-                  ? LucideIcons.fileText
-                  : LucideIcons.image,
-              size: 20,
-              color: LacquerTheme.of(context).colors.textMuted,
+            style: const LacquerStyle(
+              iconColor: WidgetStatePropertyAll(Color(0x00000000)),
             ),
-          )
-        else
+          ),
+          Icon(
+            a.kind == AttachmentKind.document
+                ? LucideIcons.fileText
+                : LucideIcons.image,
+            size: 20,
+            color: LacquerTheme.of(context).colors.textMuted,
+          ),
+        ] else
           LacquerMedia(
             image: a.picture,
             semanticLabel: w.text(a.name),
@@ -260,14 +265,20 @@ class _EditorState extends State<_Editor> {
               ),
               maxWidth: LacquerTheme.of(context).metrics.readingWidth,
               // Save is the page's primary key, at its foot.
+              // A phone's foot is the key's whole row, as its other bars are.
               footer: commenting
                   ? _writeComment()
-                  : LacquerTooltip(
-                      message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
-                      child: LacquerButton.primary(
-                        icon: const Icon(LucideIcons.check),
-                        onPressed: d.dirty ? widget.studio.save : null,
-                        child: Text(w.save),
+                  : SizedBox(
+                      width: wide ? null : double.infinity,
+                      child: LacquerTooltip(
+                        message: widget.studio.shortcut(
+                          LogicalKeyboardKey.keyS,
+                        ),
+                        child: LacquerButton.primary(
+                          icon: const Icon(LucideIcons.check),
+                          onPressed: d.dirty ? widget.studio.save : null,
+                          child: Text(w.save),
+                        ),
                       ),
                     ),
               body: Column(
