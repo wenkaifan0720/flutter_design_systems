@@ -8,6 +8,8 @@
   over in the accent pencil, half again as heavy.
 - `SketchListTile`: a control at the end of a row that presses (its menu key, a switch) keeps a node of its own, so a
   screen reader reaches it apart from the row and its press runs it, not the row. It was merged into the row's node.
+- `SketchMessageBubble`: the time under a run's last message stands on the bubble's edge, under its start for one
+  received and its end for one sent. It stood a few points in, lining up with neither the bubble nor the sender's name.
 
 ## 5.2.1
 
