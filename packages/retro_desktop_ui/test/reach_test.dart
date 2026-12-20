@@ -101,9 +101,13 @@ List<(String, Rect)> _reaches(
                 w.onPanStart != null ||
                 w.onHorizontalDragStart != null ||
                 w.onVerticalDragStart != null),
-      TextSelectionGestureDetector() => true,
+      // A field: its gestures take the whole box it lays out, ui_core's
+      // field's own or Flutter's detector round the look's number input.
+      RawTextField() || TextSelectionGestureDetector() => true,
       EditableText() =>
-        e.findAncestorWidgetOfExactType<TextSelectionGestureDetector>() == null,
+        e.findAncestorWidgetOfExactType<RawTextField>() == null &&
+            e.findAncestorWidgetOfExactType<TextSelectionGestureDetector>() ==
+                null,
       _ => false,
     };
     if (!takes) continue;
