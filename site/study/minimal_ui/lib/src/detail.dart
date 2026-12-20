@@ -367,9 +367,15 @@ class _EditorState extends State<_TaskEditor> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 620),
                   child: commenting
-                      ? MinimalComposer(
-                          hintText: w.writeComment,
+                      // Enter sends and Shift+Enter starts a line, as in
+                      // every look; the kit's own Command+Enter sends too.
+                      ? CommentField(
                           onSend: (text) => c.comment(widget.id, text),
+                          builder: (_, text, _) => MinimalComposer(
+                            controller: text,
+                            hintText: w.writeComment,
+                            onSend: (text) => c.comment(widget.id, text),
+                          ),
                         )
                       // At the column's end, as Minimal's own forms end their
                       // actions; a phone's Save is the foot's whole row.

@@ -45,9 +45,15 @@ class _EditorState extends State<_Editor> {
     );
   }
 
-  Widget _writeComment() => FrostedComposer(
-    hintText: w.writeComment,
+  // Enter sends and Shift+Enter starts a line, as in every look; the kit's
+  // own Command+Enter sends too.
+  Widget _writeComment() => CommentField(
     onSend: (text) => c.comment(widget.id, text),
+    builder: (_, text, _) => FrostedComposer(
+      controller: text,
+      hintText: w.writeComment,
+      onSend: (text) => c.comment(widget.id, text),
+    ),
   );
 
   Future<void> close() async {
