@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `CyberdeckScaffold.header` stands in a band as tall as an app bar's row, as far down, on its middle as the bar's title
+  is, so the side column's name reads on one line with the page's title beside it.
 - `cyberdeckCaps` sets a `Text.rich` in capitals span by span, its widgets as given, so a tab's name with a badge after
   it (`CyberdeckTabBar`) reads in the same capitals as one without, selected or not. A screen reader still hears each
   span as written.

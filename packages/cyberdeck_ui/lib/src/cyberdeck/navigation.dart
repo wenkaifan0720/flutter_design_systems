@@ -426,6 +426,12 @@ class _RenderReadoutLine extends RenderBox
       defaultPaint(context, offset);
 }
 
+/// A wide app bar's inset over its row, and the row's height with its keys:
+/// a side column's name stands in a band as tall, as far down, so it reads
+/// on one line with the page's title.
+const double _barTopWide = 14;
+const double _barRowWithKeys = 44;
+
 /// A page's top bar: its [title] in condensed capitals (28 on a phone, 34
 /// from 600), a back button when [onBack] is set, [actions] at its end,
 /// optional [readouts] rendered via [CyberdeckStatusStrip], over a stepped
@@ -545,8 +551,8 @@ class CyberdeckAppBar extends StatelessWidget {
                         ? margin
                         : margin - 8,
                     end: actions.isEmpty ? margin : margin - 8,
-                    top: media.padding.top + (wide ? 14 : 10),
-                    bottom: wide ? 14 : 12,
+                    top: media.padding.top + (wide ? _barTopWide : 10),
+                    bottom: wide ? _barTopWide : 12,
                   ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -941,7 +947,9 @@ class CyberdeckScaffold extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(
                   CyberdeckSpacing.regular,
-                  media.padding.top + CyberdeckSpacing.large,
+                  // A name at the head starts where an app bar's row does.
+                  media.padding.top +
+                      (header != null ? _barTopWide : CyberdeckSpacing.large),
                   0,
                   CyberdeckSpacing.regular + media.padding.bottom,
                 ),
@@ -955,12 +963,24 @@ class CyberdeckScaffold extends StatelessWidget {
                         ),
                         // The app's name in the title style, in capitals as
                         // the app bar sets its title: a plain Text will do.
-                        child: DefaultTextStyle(
-                          style: cyberdeckLabelStyle(
-                            context,
-                            theme.textTheme.title,
+                        // It stands in a band as tall as an app bar's row, on
+                        // its middle as the bar's title is: it reads on one
+                        // line with the page's title beside it.
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: _barRowWithKeys,
                           ),
-                          child: cyberdeckCaps(context, header!),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            widthFactor: 1,
+                            child: DefaultTextStyle(
+                              style: cyberdeckLabelStyle(
+                                context,
+                                theme.textTheme.title,
+                              ),
+                              child: cyberdeckCaps(context, header!),
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(height: CyberdeckSpacing.large),
