@@ -1,5 +1,7 @@
 ## Unreleased
 
+- PolariscopePageDots keep one even gap round every dot: where the dots take a tap, the current page's longer dot had
+  less room either side than the others, and the row stood off its centre.
 - A flat `PolariscopeIconButton` on a printed part (a chosen row's menu key) draws its glyph in the print's ink, as the
   part's words are, at rest, under a load and pressed. In the plastic's own ink it was dark on the dark print, about
   1:1.

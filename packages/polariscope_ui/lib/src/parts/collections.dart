@@ -631,8 +631,11 @@ class _PageDotsState extends State<PolariscopePageDots>
     // must be. The strip stays as drawn, the dots spaced to their cells.
     final reach = tap == null ? Size.zero : RawTapTargets.of(context).sizeOn();
     final h = math.max(_h, reach.height);
+    // Each cell is its dot's length and one gap, the gap at least the
+    // reach round a short dot, so the gaps either side of the current
+    // page's long dot are the others' and the strip is centred on its dots.
     double cellOf(int i) =>
-        math.max((i == widget.page ? _long : _dot) + _gap, reach.width);
+        (i == widget.page ? _long : _dot) + math.max(_gap, reach.width - _dot);
     var x = 6.0;
     final cells = <Rect>[];
     for (var i = 0; i < widget.pageCount; i++) {
