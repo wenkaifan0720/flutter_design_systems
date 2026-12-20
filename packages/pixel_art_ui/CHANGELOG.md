@@ -1,5 +1,8 @@
 ## Unreleased
 
+- - `PixelAppBar`'s title, and a side column's name level with it, stand 2 art pixels higher, so the capitals' middle
+  is
+  level with the back key's and the actions' glyphs; the arrow stood 2 art pixels over the title's capitals.
 - PixelAppBar takes the room round its row from its style's `padding`, as other parts do, so its title and keys can
   stand on a page's own margins; by default it keeps 4 art pixels at the sides.
 - PixelChatBubble writes a sent message's receipt as "15:41 · Read", as the other looks do; it was joined by commas

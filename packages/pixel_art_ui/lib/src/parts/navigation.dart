@@ -31,6 +31,32 @@ double _barBand(BuildContext context, PixelThemeData theme) =>
           theme.effects.band,
     );
 
+/// How far a bar's title stands up off its row's middle, in art pixels, so
+/// its capitals' middle is level with its keys' glyphs: a key centres its
+/// face over its front band, a glyph is drawn on its 12-pixel box's sixth
+/// row, and a face's capitals stand below its line's middle. Without the
+/// lift a back key's arrow stood 2 art pixels over the title's capitals.
+int _titleLift(BuildContext context, PixelThemeData theme, TextStyle title) {
+  final face = PixelFace.ofFamily(title.fontFamily);
+  final size = title.fontSize;
+  if (face == null || size == null) return 0;
+  // Art pixels a font pixel.
+  final k = math.max(
+    1,
+    (size / (face.em * PixelGrid.of(context).unit)).round(),
+  );
+  final line = pixelLineArt(context, title);
+  final key = math.max(18, pixelLineArt(context, theme.textTheme.label) + 6);
+  final band = theme.effects.band;
+  // Both middles below the row's middle, in half art pixels.
+  final glyph = -(key + band) + 2 * ((key - 12) ~/ 2) + 11;
+  final caps =
+      (line - (face.ascent + face.descent) * k) +
+      (2 * face.ascent - face.cap) * k -
+      line;
+  return ((caps - glyph) / 2).round();
+}
+
 /// A page's bar: its [title], a way back at its start and its [actions] at
 /// its end, on the window's face over a hard line.
 ///
@@ -111,13 +137,25 @@ class PixelAppBar extends StatelessWidget {
               Expanded(
                 child: name == null
                     ? const SizedBox.shrink()
-                    : Semantics(
-                        header: true,
-                        child: pixelLabel(
-                          name,
-                          style: look.text(theme.textTheme.title),
-                          color: look.words(c.text),
-                          maxLines: 1,
+                    : Transform.translate(
+                        offset: Offset(
+                          0,
+                          -grid.art(
+                            _titleLift(
+                              context,
+                              theme,
+                              look.text(theme.textTheme.title),
+                            ),
+                          ),
+                        ),
+                        child: Semantics(
+                          header: true,
+                          child: pixelLabel(
+                            name,
+                            style: look.text(theme.textTheme.title),
+                            color: look.words(c.text),
+                            maxLines: 1,
+                          ),
                         ),
                       ),
               ),
@@ -592,18 +630,26 @@ class PixelNavigationRail extends StatelessWidget {
               if (extended && header != null) ...[
                 Padding(
                   padding: EdgeInsetsDirectional.only(start: grid.art(4)),
-                  // The app's name in a band as tall as an app bar's, on its
-                  // middle as the bar's title is: it reads on one line with
-                  // the page's title beside it.
+                  // The app's name in a band as tall as an app bar's, lifted
+                  // as the bar's title is: it reads on one line with the
+                  // page's title beside it.
                   child: SizedBox(
                     height: _barBand(context, theme),
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: pixelLabel(
-                        header!,
-                        style: theme.textTheme.title,
-                        color: look.words(c.text),
-                        maxLines: 1,
+                      child: Transform.translate(
+                        offset: Offset(
+                          0,
+                          -grid.art(
+                            _titleLift(context, theme, theme.textTheme.title),
+                          ),
+                        ),
+                        child: pixelLabel(
+                          header!,
+                          style: theme.textTheme.title,
+                          color: look.words(c.text),
+                          maxLines: 1,
+                        ),
                       ),
                     ),
                   ),
