@@ -1,3 +1,8 @@
+## Unreleased
+
+- `SketchMeter` puts its figure under its label where the two don't fit side by side; a long figure (German at 1.5 times
+  the text) overflowed the label's line.
+
 ## 5.3.0
 
 - `SketchSwitchListTile` keeps a row's 16 at its end, so its switch ends where another row's trailing control does; it

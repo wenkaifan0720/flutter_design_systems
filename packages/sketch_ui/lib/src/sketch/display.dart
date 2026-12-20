@@ -1555,28 +1555,40 @@ class SketchMeter extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
+          // The figure stands at the end of the label's line, or under it
+          // where the two don't fit beside each other.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: SketchSpacing.small,
             children: [
-              Expanded(
-                child: sketchSlotText(
-                  label,
-                  style: theme.textTheme.body
-                      .merge(layered.textStyle)
-                      .copyWith(color: c.text),
-                ),
-              ),
-              if (over) ...[
-                sketchGlyph(
-                  context,
-                  RawGlyph.warning,
-                  size: layered.iconSize ?? 16,
-                  color: layered.iconColor ?? c.text,
-                ),
-                const SizedBox(width: SketchSpacing.tight),
-              ],
               sketchSlotText(
-                valueText ?? Text(percent),
-                style: theme.textTheme.figure.copyWith(color: c.textMuted),
+                label,
+                style: theme.textTheme.body
+                    .merge(layered.textStyle)
+                    .copyWith(color: c.text),
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (over) ...[
+                    sketchGlyph(
+                      context,
+                      RawGlyph.warning,
+                      size: layered.iconSize ?? 16,
+                      color: layered.iconColor ?? c.text,
+                    ),
+                    const SizedBox(width: SketchSpacing.tight),
+                  ],
+                  Flexible(
+                    child: sketchSlotText(
+                      valueText ?? Text(percent),
+                      style: theme.textTheme.figure.copyWith(
+                        color: c.textMuted,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
