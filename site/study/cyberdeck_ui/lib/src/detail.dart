@@ -298,15 +298,21 @@ class _EditorState extends State<_Editor> {
                 backLabel: RawWidgetsLocalizations.of(ctx).backButtonTooltip,
               ),
               maxWidth: CyberdeckMetrics.readingWidth,
-              // Save is the page's fill key, at its foot.
+              // Save is the page's fill key, at its foot: a phone's foot is
+              // the key's whole row, as its other bars are.
               footer: commenting
                   ? _writeComment()
-                  : CyberdeckTooltip(
-                      message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
-                      child: CyberdeckButton.primary(
-                        icon: const Icon(LucideIcons.check),
-                        onPressed: d.dirty ? widget.studio.save : null,
-                        child: Text(w.save),
+                  : SizedBox(
+                      width: phone ? double.infinity : null,
+                      child: CyberdeckTooltip(
+                        message: widget.studio.shortcut(
+                          LogicalKeyboardKey.keyS,
+                        ),
+                        child: CyberdeckButton.primary(
+                          icon: const Icon(LucideIcons.check),
+                          onPressed: d.dirty ? widget.studio.save : null,
+                          child: Text(w.save),
+                        ),
                       ),
                     ),
               body: Column(

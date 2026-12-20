@@ -479,20 +479,26 @@ class _EditorState extends State<_Editor> {
                   ),
                 ),
                 // The page's primary key at its foot: Save, or the field for a
-                // comment and its Send.
+                // comment and its Send. A phone's foot is the key's whole
+                // row, as its other bars are.
                 _Foot(
                   child: widget.studio.atBodyEnd(
                     measure: _reading,
                     commenting
                         ? _writeComment()
-                        : StreamlineTooltip(
-                            message: widget.studio.shortcut(
-                              LogicalKeyboardKey.keyS,
-                            ),
-                            child: StreamlineButton.primary(
-                              icon: const StreamlineIcon(StreamlineIcons.save),
-                              onPressed: d.dirty ? widget.studio.save : null,
-                              child: Text(w.save),
+                        : SizedBox(
+                            width: wide ? null : double.infinity,
+                            child: StreamlineTooltip(
+                              message: widget.studio.shortcut(
+                                LogicalKeyboardKey.keyS,
+                              ),
+                              child: StreamlineButton.primary(
+                                icon: const StreamlineIcon(
+                                  StreamlineIcons.save,
+                                ),
+                                onPressed: d.dirty ? widget.studio.save : null,
+                                child: Text(w.save),
+                              ),
                             ),
                           ),
                   ),

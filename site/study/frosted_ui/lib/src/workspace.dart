@@ -392,7 +392,48 @@ class _WorkspaceState extends State<_Workspace> {
     },
   );
 
+  /// A page: [footer] on the footer's glass; [floating], a key standing on
+  /// the page itself at its foot's start, on no bar (Reminders' New
+  /// Reminder), the body keeping room under its last line for it.
   Widget page(
+    String title,
+    Widget body, {
+    String? caption,
+    List<Widget>? actions,
+    Widget? footer,
+    Widget? floating,
+  }) {
+    if (floating == null) {
+      return _page(
+        title,
+        body,
+        caption: caption,
+        actions: actions,
+        footer: footer,
+      );
+    }
+    final gutter = MediaQuery.sizeOf(context).width >= 600
+        ? FrostedChromeMetrics.gutterWide
+        : FrostedChromeMetrics.gutter;
+    return Stack(
+      children: [
+        _page(
+          title,
+          Padding(padding: const EdgeInsets.only(bottom: 56), child: body),
+          caption: caption,
+          actions: actions,
+          footer: footer,
+        ),
+        PositionedDirectional(
+          start: gutter,
+          bottom: gutter + MediaQuery.paddingOf(context).bottom,
+          child: RawToasterKeepClear(child: floating),
+        ),
+      ],
+    );
+  }
+
+  Widget _page(
     String title,
     Widget body, {
     String? caption,

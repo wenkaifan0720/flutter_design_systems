@@ -358,10 +358,15 @@ class _EditorState extends State<_TaskEditor> {
                           hintText: w.writeComment,
                           onSend: (text) => c.comment(widget.id, text),
                         )
-                      : MinimalButton(
-                          expand: MediaQuery.sizeOf(context).width < 600,
-                          onPressed: draft.dirty ? studio.saveShortcut : null,
-                          child: Text(w.save),
+                      // At the column's end, as Minimal's own forms end their
+                      // actions; a phone's Save is the foot's whole row.
+                      : Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: MinimalButton(
+                            expand: MediaQuery.sizeOf(context).width < 600,
+                            onPressed: draft.dirty ? studio.saveShortcut : null,
+                            child: Text(w.save),
+                          ),
                         ),
                 ),
               ),

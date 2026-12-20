@@ -207,16 +207,15 @@ extension _TaskPages on _WorkspaceState {
         _IconAct(icon: LucideIcons.refreshCw, label: w.refresh, act: c.refresh),
         command,
       ],
-      // A top bar holds two keys; New task stands at the list's foot.
-      footer: c.selecting
+      // A top bar holds two keys; New task stands at the list's foot, on
+      // the page with no bar round it, as Reminders' New Reminder does: on
+      // a footer's glass it left the bar two-thirds empty.
+      floating: c.selecting
           ? null
-          : Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: FrostedButton.glass(
-                icon: Icon(LucideIcons.plus),
-                onPressed: create,
-                child: Text(w.newTask),
-              ),
+          : FrostedButton.glass(
+              icon: Icon(LucideIcons.plus),
+              onPressed: create,
+              child: Text(w.newTask),
             ),
     );
   }
