@@ -1,5 +1,5 @@
 // A chosen row's words stay on the list's line: its yellow plate reaches past them at either side, rather than
-// stepping them in from every other row's.
+// stepping them in from every other row's, and runs on under the row's action.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
 import 'package:comic_ui/src/comic/press.dart' show ComicStateDecoration;
@@ -76,13 +76,13 @@ void main() {
                 : plate.right - chosen.right,
             greaterThanOrEqualTo(8),
           );
-          // And stays clear of the row's action.
+          // And runs on under the row's action, one plate for both.
           final more = tester.getRect(find.byType(ComicIconButton).first);
           expect(
             direction == TextDirection.ltr
-                ? more.left - plate.right
-                : plate.left - more.right,
-            greaterThan(0),
+                ? plate.right - more.right
+                : more.left - plate.left,
+            greaterThanOrEqualTo(0),
           );
         },
       );

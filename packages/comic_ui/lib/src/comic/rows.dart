@@ -709,6 +709,24 @@ class ComicListTile extends StatelessWidget {
   /// {@macro comic.autofocus}
   final bool autofocus;
 
+  // The plate a row stands on: its style's fill, or the caption's tone when it is chosen; none for a plain row.
+  ShapeDecoration? _plate(
+    ComicThemeData t,
+    RawStyleOf look,
+    OutlinedBorder fill,
+  ) {
+    final plateFill =
+        look.backgroundColor ?? (selected ? t.colors.caption : null);
+    if (plateFill == null) return null;
+    final disabledSide = comicDisabledRowSide(t, look, color: t.colors.divider);
+    return ShapeDecoration(
+      color: plateFill,
+      shape: disabledSide == null
+          ? comicShapeWith(comicShapeOr(look, fill, t), look)
+          : comicShapeOr(look, fill, t).copyWith(side: disabledSide),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final first = ComicListPosition.isFirst(context, isFirst);
@@ -742,18 +760,40 @@ class ComicListTile extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
       );
-      // One rule over the row and its action, so the rules of a list reach its action column.
-      return ComicRuled(
-        rule: !first,
-        child: _ListActionRow(
-          minimumContent:
-              (leading == null ? 144 : 212) *
-              MediaQuery.textScalerOf(context).scale(16) /
-              16,
-          content: ComicRowFrame.off(child: _RuleHeld(child: main)),
-          action: action!,
+      Widget line = _ListActionRow(
+        minimumContent:
+            (leading == null ? 144 : 212) *
+            MediaQuery.textScalerOf(context).scale(16) /
+            16,
+        content: ComicRowFrame.off(
+          child: _RuleHeld(child: _PlateHeld(child: main)),
         ),
+        action: action!,
       );
+      // A chosen row's plate runs under its action to the row's end, as it
+      // reaches past its words where nothing stands there; the action reads
+      // in the plate's letters with the row's words.
+      final plate = _plate(t, look, t.shapes.small);
+      if (plate != null) {
+        line = Stack(
+          clipBehavior: Clip.none,
+          children: [
+            PositionedDirectional(
+              start: -ComicSpace.close,
+              end: -ComicSpace.close,
+              top: 0,
+              bottom: 0,
+              child: ComicStateDecoration(decoration: plate),
+            ),
+            if (look.backgroundColor == null)
+              ComicLetteringScope(t.colors.onCaption, child: line)
+            else
+              line,
+          ],
+        );
+      }
+      // One rule over the row and its action, so the rules of a list reach its action column.
+      return ComicRuled(rule: !first, child: line);
     }
     // Read below the selected fill's ComicLetteringScope, so a selected row's words take the fill's letters.
     final words = Builder(
@@ -919,9 +959,9 @@ class ComicListTile extends StatelessWidget {
     );
     // In a group a row reaches past the group's padding to a few pixels inside its rim, as an open menu's rows do:
     // its fill and press marks take the group's corner less that inset, concentric, and its words keep the padding.
-    // The rules beside a lit row (pressed or chosen) stand aside. Alone, a selected row's fill reaches past its words
-    // at either side, so they stay on the list's line, not stepped in from every other row's; beside an action the
-    // fill stops at the row's end, clear of it.
+    // The rules beside a lit row (pressed or chosen) stand aside. A selected row's fill reaches past its words at
+    // either side, so they stay on the list's line, not stepped in from every other row's; beside an action the row
+    // and its action stand on one plate, drawn round both.
     final fill = grouped ?? t.shapes.small;
     final reach = grouped == null
         ? EdgeInsets.zero
@@ -990,16 +1030,10 @@ class ComicListTile extends StatelessWidget {
         child: row,
       );
     }
-    final plateFill =
-        look.backgroundColor ?? (selected ? t.colors.caption : null);
     final disabledSide = comicDisabledRowSide(t, look, color: t.colors.divider);
-    if (plateFill != null) {
-      final plate = ShapeDecoration(
-        color: plateFill,
-        shape: disabledSide == null
-            ? comicShapeWith(comicShapeOr(look, fill, t), look)
-            : comicShapeOr(look, fill, t).copyWith(side: disabledSide),
-      );
+    // Beside an action, the plate round both is drawn there.
+    final plate = _PlateHeld.on(context) ? null : _plate(t, look, fill);
+    if (plate != null) {
       final lettered = look.backgroundColor == null
           ? ComicLetteringScope(t.colors.onCaption, child: row)
           : row;
@@ -1021,7 +1055,7 @@ class ComicListTile extends StatelessWidget {
               ],
             );
     }
-    if (plateFill == null && disabledSide != null && first) {
+    if (plate == null && disabledSide != null && first) {
       row = DecoratedBox(
         position: DecorationPosition.foreground,
         decoration: ShapeDecoration(
@@ -1156,6 +1190,18 @@ class _ShownPart extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) => child;
+}
+
+/// Holds a row's plate: the plate round the row and its action is drawn
+/// round both.
+class _PlateHeld extends InheritedWidget {
+  const _PlateHeld({required super.child});
+
+  static bool on(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_PlateHeld>() != null;
+
+  @override
+  bool updateShouldNotify(_PlateHeld old) => false;
 }
 
 // A row beside its action: the rule over both is drawn round them, not over the row alone.

@@ -1,5 +1,8 @@
 ## Unreleased
 
+- A chosen `ComicListTile` with an `action` stands on one plate with it: the caption's fill runs under the action to the
+  row's end, and the action reads in the plate's letters. The fill stopped at the row's end, clear of the action, so the
+  row read as cut in two.
 - - A disabled `ComicIconButton` or outlined `ComicButton` draws its rim and its glyph or words in the disabled ink,
   flat, as a disabled filled button's words are. With no print and its own black rim, a disabled key read as one held
   down.
