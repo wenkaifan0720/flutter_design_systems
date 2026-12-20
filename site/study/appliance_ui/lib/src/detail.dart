@@ -169,17 +169,23 @@ class _EditorState extends State<_TaskEditor> {
     );
   }
 
-  /// The task's facts, to look up rather than edit.
+  /// The task's facts, to look up rather than edit, on the section
+  /// headers' inset.
   Widget _facts(Task t) {
     final now = c.repository.now();
     final tracked = c.trackedOn(t.id, now);
-    return ApplianceDescriptionList(
-      items: [
-        (w.createdBy, c.personName(t.createdBy)),
-        (w.created, w.stamp(t.created, now)),
-        (w.lastEdited, w.stamp(t.edited, now)),
-        (w.timeTracked, tracked == 0 ? w.noTimeYet : w.duration(tracked)),
-      ],
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: ApplianceSpacing.regular,
+      ),
+      child: ApplianceDescriptionList(
+        items: [
+          (w.createdBy, c.personName(t.createdBy)),
+          (w.created, w.stamp(t.created, now)),
+          (w.lastEdited, w.stamp(t.edited, now)),
+          (w.timeTracked, tracked == 0 ? w.noTimeYet : w.duration(tracked)),
+        ],
+      ),
     );
   }
 
@@ -336,45 +342,59 @@ class _EditorState extends State<_TaskEditor> {
                           ApplianceField(
                             labelText: w.estimate,
                             errorText: errors['estimate'],
-                            child: ApplianceStepper(
-                              value: t.estimate.clamp(5, 480),
-                              min: 5,
-                              max: 480,
-                              step: 5,
-                              semanticLabel: w.estimate,
-                              decreaseLabel: w.decrease,
-                              increaseLabel: w.increase,
-                              onChanged: (v) =>
-                                  draft.edit(t.copyWith(estimate: v)),
+                            // Its keys stand 2 higher in their boxes than a
+                            // field's well: 2 more keeps the label's 12.
+                            child: _UnderLabel(
+                              lift: 2,
+                              child: ApplianceStepper(
+                                value: t.estimate.clamp(5, 480),
+                                min: 5,
+                                max: 480,
+                                step: 5,
+                                semanticLabel: w.estimate,
+                                decreaseLabel: w.decrease,
+                                increaseLabel: w.increase,
+                                onChanged: (v) =>
+                                    draft.edit(t.copyWith(estimate: v)),
+                              ),
                             ),
                           ),
-                          ApplianceFieldLabel(Text(w.priority)),
-                          ApplianceSegmentedButton(
-                            semanticLabel: w.priority,
-                            expand: true,
-                            segments: [
-                              for (final p in Priority.values)
-                                ApplianceSegment(
-                                  value: p,
-                                  label: Text(w.priorityName(p)),
-                                ),
-                            ],
-                            value: t.priority,
-                            onChanged: (v) =>
-                                draft.edit(t.copyWith(priority: v)),
+                          // Each label stands over its control as a field's
+                          // does, 12 over what it names.
+                          ApplianceField(
+                            labelText: w.priority,
+                            child: ApplianceSegmentedButton(
+                              semanticLabel: w.priority,
+                              expand: true,
+                              segments: [
+                                for (final p in Priority.values)
+                                  ApplianceSegment(
+                                    value: p,
+                                    label: Text(w.priorityName(p)),
+                                  ),
+                              ],
+                              value: t.priority,
+                              onChanged: (v) =>
+                                  draft.edit(t.copyWith(priority: v)),
+                            ),
                           ),
-                          ApplianceFieldLabel(Text(w.labels)),
-                          RawChipGroup(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final l in Label.values)
-                                ApplianceChip(
-                                  Text(w.labelName(l)),
-                                  selected: t.labels.contains(l),
-                                  onSelected: (_) => draft.toggle(l),
-                                ),
-                            ],
+                          ApplianceField(
+                            labelText: w.labels,
+                            child: _UnderLabel(
+                              lift: 2,
+                              child: RawChipGroup(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  for (final l in Label.values)
+                                    ApplianceChip(
+                                      Text(w.labelName(l)),
+                                      selected: t.labels.contains(l),
+                                      onSelected: (_) => draft.toggle(l),
+                                    ),
+                                ],
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -458,7 +478,6 @@ class _TimeWell extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 5,
     children: [
       ApplianceFieldLabel(Text(label)),
       // The look's dial keeps its size; on a phone in large text it is
@@ -680,4 +699,19 @@ class _ViewerState extends State<_Viewer> {
       ),
     );
   }
+}
+
+/// [child] [lift] lower under a field's label: a control that stands higher
+/// in its box than a field's well keeps the label's gap.
+class _UnderLabel extends StatelessWidget {
+  const _UnderLabel({required this.lift, required this.child});
+
+  final double lift;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(top: lift),
+    child: child,
+  );
 }

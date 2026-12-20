@@ -118,9 +118,10 @@ extension _Jobs on _WorkspaceState {
               clearLabel: w.clear,
               onChanged: (v) => c.filter((f) => f.search = v),
             ),
+            // Wrapped, the view switch stands the bar's gap under the keys.
             Wrap(
               spacing: 8,
-              runSpacing: 4,
+              runSpacing: 12,
               children: [
                 _filtersKey(wide),
                 ApplianceButton(
