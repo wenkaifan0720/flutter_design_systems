@@ -1130,20 +1130,23 @@ class CyberdeckMeter extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (label != null || valueText != null) ...[
-          Row(
+          // The readout stands at the end of the label's line, or under it
+          // where the two don't fit beside each other.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: CyberdeckSpacing.tight,
             children: [
               if (label case final words?)
-                Expanded(
-                  child: cyberdeckText(
+                cyberdeckText(
+                  context,
+                  words,
+                  caps: true,
+                  inherit: false,
+                  style: cyberdeckLabelStyle(
                     context,
-                    words,
-                    caps: true,
-                    inherit: false,
-                    style: cyberdeckLabelStyle(
-                      context,
-                      theme.textTheme.caption.copyWith(
-                        color: layered.foregroundColor ?? c.textMuted,
-                      ),
+                    theme.textTheme.caption.copyWith(
+                      color: layered.foregroundColor ?? c.textMuted,
                     ),
                   ),
                 ),

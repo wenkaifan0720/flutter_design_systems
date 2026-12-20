@@ -1,3 +1,8 @@
+## Unreleased
+
+- `CyberdeckMeter` puts its readout under its label where the two don't fit side by side; a long readout (German at
+  twice the text) overflowed the label's line.
+
 ## 5.3.0
 
 - `CyberdeckMessageBubble` draws a read message's ticks in the line colour, as the look's links, not the information
