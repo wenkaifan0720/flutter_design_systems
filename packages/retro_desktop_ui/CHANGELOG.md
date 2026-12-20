@@ -1,5 +1,8 @@
 ## Unreleased
 
+- - `RetroDesktopMenuBar` stands its trailing key as far in from the bar's end as its mark stands from its start; it
+  stood 4
+  from the end against 10.
 - - `RetroDesktopMessageBubble` sets its time on the bubble's edge, as the sender's name over the run, rather than 4 in.
 - `RetroDesktopTimeField`: a time of day in a form, its box sunk as a text field's and as tall, the time on the device's
   clock with the clock glyph at its end; a press, Enter or Space opens the clock dialog. It checks itself in a

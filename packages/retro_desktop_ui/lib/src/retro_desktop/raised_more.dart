@@ -148,11 +148,14 @@ class RetroDesktopMenuBar extends StatelessWidget {
                     Expanded(child: Wrap(children: items))
                   else
                     ...items,
-                  // A button in the bar stands off its edges, whatever the text size.
+                  // A button in the bar stands off its edges, whatever the text size,
+                  // as far in from its end as the mark stands from its start.
                   if (trailing case final trailing?)
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: RetroDesktopSpacing.s2,
+                      padding: const EdgeInsetsDirectional.only(
+                        top: RetroDesktopSpacing.s2,
+                        bottom: RetroDesktopSpacing.s2,
+                        end: RetroDesktopSpacing.s6,
                       ),
                       child: trailing,
                     ),
