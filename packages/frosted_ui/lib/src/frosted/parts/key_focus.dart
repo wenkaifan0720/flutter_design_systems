@@ -126,3 +126,45 @@ class _FrostedKeyFocusState extends State<FrostedKeyFocus> {
     );
   }
 }
+
+/// Whether the [FrostedKeyFocus] under it holds the focus, for the control's
+/// node above it to say (`Semantics(focused: ...)`). A node that excludes
+/// what it holds hears nothing of the focus inside it otherwise, and a screen
+/// reader then hears nothing as Tab arrives. Plumbing of the controls; pages
+/// never place one.
+class FrostedFocusHeard extends StatefulWidget {
+  /// Creates a [FrostedFocusHeard].
+  const FrostedFocusHeard({required this.builder, super.key});
+
+  /// The control, told whether the focus is in it.
+  final Widget Function(BuildContext context, bool focused) builder;
+
+  @override
+  State<FrostedFocusHeard> createState() => _FrostedFocusHeardState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      ObjectFlagProperty<
+        Widget Function(BuildContext context, bool focused)
+      >.has('builder', builder),
+    );
+  }
+}
+
+class _FrostedFocusHeardState extends State<FrostedFocusHeard> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    // Hears the focus under it and takes none.
+    canRequestFocus: false,
+    skipTraversal: true,
+    includeSemantics: false,
+    onFocusChange: (on) {
+      if (on != _focused) setState(() => _focused = on);
+    },
+    child: Builder(builder: (context) => widget.builder(context, _focused)),
+  );
+}

@@ -424,54 +424,59 @@ class _Tab extends StatelessWidget {
         ? t.colorScheme.textPrimary
         : t.colorScheme.textTertiary;
     final tap = onTap;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: frostedPlainText(item.label),
-      excludeSemantics: true,
-      onTap: tap,
-      // Tab reaches each destination; Enter or Space goes there. The ring
-      // stands inside the cell, so the slab never clips it.
-      child: FrostedKeyFocus(
-        enabled: tap != null,
-        radius: t.corner(RawCorner.small, FrostedCorners.r10),
-        ringInsets: const EdgeInsets.all(FrostedStrokes.heavy),
-        ringInside: true,
-        keys: {
-          if (tap != null) ...{
-            LogicalKeyboardKey.enter: tap,
-            LogicalKeyboardKey.numpadEnter: tap,
-            LogicalKeyboardKey.space: tap,
+    return FrostedFocusHeard(
+      builder: (context, focused) => Semantics(
+        focusable: tap != null,
+        focused: tap != null ? focused : null,
+
+        button: true,
+        selected: selected,
+        label: frostedPlainText(item.label),
+        excludeSemantics: true,
+        onTap: tap,
+        // Tab reaches each destination; Enter or Space goes there. The ring
+        // stands inside the cell, so the slab never clips it.
+        child: FrostedKeyFocus(
+          enabled: tap != null,
+          radius: t.corner(RawCorner.small, FrostedCorners.r10),
+          ringInsets: const EdgeInsets.all(FrostedStrokes.heavy),
+          ringInside: true,
+          keys: {
+            if (tap != null) ...{
+              LogicalKeyboardKey.enter: tap,
+              LogicalKeyboardKey.numpadEnter: tap,
+              LogicalKeyboardKey.space: tap,
+            },
           },
-        },
-        // The pointer's click cursor over the whole cell while it goes
-        // somewhere.
-        child: MouseRegion(
-          cursor: tap != null ? SystemMouseCursors.click : MouseCursor.defer,
-          // Held, the item fades as a pressable's surface does under a
-          // finger.
-          child: FrostedPressArea(
-            enabled: tap != null,
-            child: GestureDetector(
-              key: item.key,
-              behavior: HitTestBehavior.opaque,
-              onTap: tap,
-              child: FrostedPressedSurface(
-                child: FrostedEase<(Color, TextStyle)>(
-                  value: (
-                    ink,
-                    (selected
-                            ? t.textTheme.tab.semibold.c(ink)
-                            : t.textTheme.tab.c(ink))
-                        .merge(textStyle),
-                  ),
-                  lerp: FrostedEase.colorAndTextStyle,
-                  builder: (context, shown) => _tabFace(
-                    context,
-                    t,
-                    FrostedMotion.of(context),
-                    shown.$1,
-                    shown.$2,
+          // The pointer's click cursor over the whole cell while it goes
+          // somewhere.
+          child: MouseRegion(
+            cursor: tap != null ? SystemMouseCursors.click : MouseCursor.defer,
+            // Held, the item fades as a pressable's surface does under a
+            // finger.
+            child: FrostedPressArea(
+              enabled: tap != null,
+              child: GestureDetector(
+                key: item.key,
+                behavior: HitTestBehavior.opaque,
+                onTap: tap,
+                child: FrostedPressedSurface(
+                  child: FrostedEase<(Color, TextStyle)>(
+                    value: (
+                      ink,
+                      (selected
+                              ? t.textTheme.tab.semibold.c(ink)
+                              : t.textTheme.tab.c(ink))
+                          .merge(textStyle),
+                    ),
+                    lerp: FrostedEase.colorAndTextStyle,
+                    builder: (context, shown) => _tabFace(
+                      context,
+                      t,
+                      FrostedMotion.of(context),
+                      shown.$1,
+                      shown.$2,
+                    ),
                   ),
                 ),
               ),
@@ -626,31 +631,38 @@ class FrostedNavAction extends StatelessWidget {
       end: FrostedChromeMetrics.movePillInsetEnd,
     ).resolve(Directionality.of(context));
     final press = onPressed;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: frostedPlainText(label),
-      excludeSemantics: true,
-      onTap: press,
-      // Tab reaches the act; Enter or Space presses it.
-      child: FrostedKeyFocus(
-        focusNode: focusNode,
-        autofocus: autofocus,
-        enabled: press != null,
-        radius: h / 2,
-        keys: {
-          if (press != null) ...{
-            LogicalKeyboardKey.enter: press,
-            LogicalKeyboardKey.numpadEnter: press,
-            LogicalKeyboardKey.space: press,
+    return FrostedFocusHeard(
+      builder: (context, focused) => Semantics(
+        focusable: press != null,
+        focused: press != null ? focused : null,
+
+        button: true,
+        selected: selected,
+        label: frostedPlainText(label),
+        excludeSemantics: true,
+        onTap: press,
+        // Tab reaches the act; Enter or Space presses it.
+        child: FrostedKeyFocus(
+          focusNode: focusNode,
+          autofocus: autofocus,
+          enabled: press != null,
+          radius: h / 2,
+          keys: {
+            if (press != null) ...{
+              LogicalKeyboardKey.enter: press,
+              LogicalKeyboardKey.numpadEnter: press,
+              LogicalKeyboardKey.space: press,
+            },
           },
-        },
-        child: MouseRegion(
-          cursor: press != null ? SystemMouseCursors.click : MouseCursor.defer,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: press,
-            child: _pill(t, h, rings, padding, words),
+          child: MouseRegion(
+            cursor: press != null
+                ? SystemMouseCursors.click
+                : MouseCursor.defer,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: press,
+              child: _pill(t, h, rings, padding, words),
+            ),
           ),
         ),
       ),

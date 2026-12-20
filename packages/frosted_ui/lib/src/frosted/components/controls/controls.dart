@@ -1107,46 +1107,50 @@ class FrostedSwitch extends StatelessWidget {
     // hugs the track. One that takes no press stands in the same target, so
     // turning it off moves nothing round it.
     return FrostedOwnSize(
-      child: Semantics(
-        container: true,
-        label: semanticLabel,
-        toggled: value,
-        enabled: shown,
-        readOnly: readOnly,
-        focusable: live,
-        onTap: live ? flip : null,
-        excludeSemantics: true,
-        child: GestureDetector(
-          onTap: live ? flip : null,
-          child: FrostedPressArea(
-            enabled: live,
-            child: MouseRegion(
-              cursor: live ? SystemMouseCursors.click : MouseCursor.defer,
-              child: FrostedHitSlop(
-                // A bare one starts on its column's keyline.
-                alignment: AlignmentDirectional.centerStart,
+      child: FrostedFocusHeard(
+        builder: (context, focused) => Semantics(
+          focused: live ? focused : null,
 
-                child: FrostedKeyFocus(
-                  focusNode: focusNode,
-                  autofocus: autofocus,
-                  enabled: live,
-                  radius: radius,
-                  keys: {
-                    if (live) ...{
-                      LogicalKeyboardKey.enter: flip,
-                      LogicalKeyboardKey.space: flip,
+          container: true,
+          label: semanticLabel,
+          toggled: value,
+          enabled: shown,
+          readOnly: readOnly,
+          focusable: live,
+          onTap: live ? flip : null,
+          excludeSemantics: true,
+          child: GestureDetector(
+            onTap: live ? flip : null,
+            child: FrostedPressArea(
+              enabled: live,
+              child: MouseRegion(
+                cursor: live ? SystemMouseCursors.click : MouseCursor.defer,
+                child: FrostedHitSlop(
+                  // A bare one starts on its column's keyline.
+                  alignment: AlignmentDirectional.centerStart,
+
+                  child: FrostedKeyFocus(
+                    focusNode: focusNode,
+                    autofocus: autofocus,
+                    enabled: live,
+                    radius: radius,
+                    keys: {
+                      if (live) ...{
+                        LogicalKeyboardKey.enter: flip,
+                        LogicalKeyboardKey.space: flip,
+                      },
                     },
-                  },
-                  // The pointer's clearing, read round the track, reaches
-                  // the knob too; the keyboard's stays the track's own.
-                  child: FrostedPressedSurface(
-                    child: Builder(
-                      builder: (context) => _KnobClearing(
-                        level: switch (FrostedClearing.of(context)) {
-                          final level when level < 1 => level,
-                          _ => 0,
-                        },
-                        child: control,
+                    // The pointer's clearing, read round the track, reaches
+                    // the knob too; the keyboard's stays the track's own.
+                    child: FrostedPressedSurface(
+                      child: Builder(
+                        builder: (context) => _KnobClearing(
+                          level: switch (FrostedClearing.of(context)) {
+                            final level when level < 1 => level,
+                            _ => 0,
+                          },
+                          child: control,
+                        ),
                       ),
                     ),
                   ),

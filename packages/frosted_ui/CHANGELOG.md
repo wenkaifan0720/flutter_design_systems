@@ -27,6 +27,9 @@
   round its words and the switch's target reaches into them (it stood 56 beside 52).
 - `FrostedListTile.opensInPlace`: a row whose `onPressed` opens something on the page (a dialog, a viewer) is heard as a
   button, not a link.
+- `FrostedSwitch`, `FrostedCheckbox`, `FrostedNavAction` and `FrostedNavigationBar`'s destinations say on their node
+  that Tab is on them, so a screen reader follows the focus there and, on the web, the browser's focus goes there too.
+  They took the focus and said nothing of it.
 
 ## 5.3.2
 

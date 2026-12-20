@@ -882,48 +882,52 @@ class FrostedCheckbox extends StatelessWidget {
     return FrostedOwnSize(
       // Its own node, wherever it stands: a check in a labelled region (a
       // table's select-all) never lends that region its check and its tap.
-      child: Semantics(
-        container: true,
-        label: semanticLabel,
-        checked: value ?? false,
-        mixed: value == null,
-        enabled: live,
-        focusable: live,
-        onTap: live ? flip : null,
-        validationResult: wrong
-            ? SemanticsValidationResult.invalid
-            : SemanticsValidationResult.none,
-        excludeSemantics: true,
-        child: GestureDetector(
-          // The node above takes the tap for assistive tech.
-          excludeFromSemantics: true,
-          onTap: live ? flip : null,
-          child: FrostedPressArea(
-            enabled: live,
-            child: MouseRegion(
-              cursor: live ? SystemMouseCursors.click : MouseCursor.defer,
-              child: FrostedHitSlop(
-                // A bare one starts on its column's keyline.
-                alignment: AlignmentDirectional.centerStart,
+      child: FrostedFocusHeard(
+        builder: (context, focused) => Semantics(
+          focused: live ? focused : null,
 
-                // The bead is read by its box: by day its lit top lip is
-                // near the page's light, so its drawn top is not its edge.
-                child: FrostedKeyFocus(
-                  focusNode: focusNode,
-                  autofocus: autofocus,
-                  enabled: live,
-                  radius: round,
-                  keys: {
-                    if (live) ...{
-                      LogicalKeyboardKey.enter: flip,
-                      LogicalKeyboardKey.space: flip,
+          container: true,
+          label: semanticLabel,
+          checked: value ?? false,
+          mixed: value == null,
+          enabled: live,
+          focusable: live,
+          onTap: live ? flip : null,
+          validationResult: wrong
+              ? SemanticsValidationResult.invalid
+              : SemanticsValidationResult.none,
+          excludeSemantics: true,
+          child: GestureDetector(
+            // The node above takes the tap for assistive tech.
+            excludeFromSemantics: true,
+            onTap: live ? flip : null,
+            child: FrostedPressArea(
+              enabled: live,
+              child: MouseRegion(
+                cursor: live ? SystemMouseCursors.click : MouseCursor.defer,
+                child: FrostedHitSlop(
+                  // A bare one starts on its column's keyline.
+                  alignment: AlignmentDirectional.centerStart,
+
+                  // The bead is read by its box: by day its lit top lip is
+                  // near the page's light, so its drawn top is not its edge.
+                  child: FrostedKeyFocus(
+                    focusNode: focusNode,
+                    autofocus: autofocus,
+                    enabled: live,
+                    radius: round,
+                    keys: {
+                      if (live) ...{
+                        LogicalKeyboardKey.enter: flip,
+                        LogicalKeyboardKey.space: flip,
+                      },
                     },
-                  },
-                  child: FrostedPressedSurface(
-                    child: Builder(
-                      builder: (context) => FrostedDim(
-                        off: !live,
-                        child: disc(FrostedPressArea.isDown(context)),
+                    child: FrostedPressedSurface(
+                      child: Builder(
+                        builder: (context) => FrostedDim(
+                          off: !live,
+                          child: disc(FrostedPressArea.isDown(context)),
+                        ),
                       ),
                     ),
                   ),
