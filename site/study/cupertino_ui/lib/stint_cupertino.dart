@@ -292,20 +292,22 @@ class _Desk extends State<_Workspace> {
           ),
         );
       }
-      final body = switch (c.place) {
-        Place.today => data(today),
-        Place.tasks => data(() => tasks(wide)),
-        Place.time => data(time),
-        // On the page's start line, where Today, Tasks and Time begin:
-        // centred, the column stood 230 px off it beside the sidebar.
-        Place.settings => Align(
-          alignment: AlignmentDirectional.topStart,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: settings(),
+      final body = StintPane.body(
+        child: switch (c.place) {
+          Place.today => data(today),
+          Place.tasks => data(() => tasks(wide)),
+          Place.time => data(time),
+          // On the page's start line, where Today, Tasks and Time begin:
+          // centred, the column stood 230 px off it beside the sidebar.
+          Place.settings => Align(
+            alignment: AlignmentDirectional.topStart,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: settings(),
+            ),
           ),
-        ),
-      };
+        },
+      );
       return CallbackShortcuts(
         bindings: {
           for (final cmd in [false, true]) ...{

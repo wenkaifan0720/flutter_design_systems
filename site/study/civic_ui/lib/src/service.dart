@@ -252,12 +252,14 @@ class _ServiceState extends State<_Service> {
                     child: Semantics(
                       container: true,
                       explicitChildNodes: true,
-                      child: switch (c.place) {
-                        Place.today => overview(),
-                        Place.tasks => taskService(),
-                        Place.time => timePage(),
-                        Place.settings => settingsPage(),
-                      },
+                      child: StintPane.body(
+                        child: switch (c.place) {
+                          Place.today => overview(),
+                          Place.tasks => taskService(),
+                          Place.time => timePage(),
+                          Place.settings => settingsPage(),
+                        },
+                      ),
                     ),
                   ),
                 ),

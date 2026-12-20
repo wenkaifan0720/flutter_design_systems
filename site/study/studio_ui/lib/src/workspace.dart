@@ -247,12 +247,14 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
-      final body = switch (c.place) {
-        Place.today => today(),
-        Place.tasks => tasks(),
-        Place.time => time(),
-        Place.settings => settings(),
-      };
+      final body = StintPane.body(
+        child: switch (c.place) {
+          Place.today => today(),
+          Place.tasks => tasks(),
+          Place.time => time(),
+          Place.settings => settings(),
+        },
+      );
       // The shell's keys have no room for large words on a phone: there the
       // keys are Stint's own, each as wide as its word asks.
       final large =

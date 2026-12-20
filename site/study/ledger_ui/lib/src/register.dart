@@ -28,11 +28,14 @@ extension _Register on _BookState {
                   },
                   listWidth: 470,
                   sideBySide: wide && !table,
-                  listBuilder: (_) => taskRegister(wide: wide, table: table),
+                  listBuilder: (_) => StintPane.list(
+                    child: taskRegister(wide: wide, table: table),
+                  ),
                   detailRouteBuilder: (build) =>
                       LedgerPageRoute<void>(builder: build),
-                  detailBuilder: (_, id) =>
-                      _Record(key: ValueKey(id), book: this, id: id),
+                  detailBuilder: (_, id) => StintPane.detail(
+                    child: _Record(key: ValueKey(id), book: this, id: id),
+                  ),
                   emptyDetailBuilder: (_) => LedgerScreen(
                     body: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,

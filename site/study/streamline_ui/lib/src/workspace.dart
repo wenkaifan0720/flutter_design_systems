@@ -355,12 +355,14 @@ class _WorkspaceState extends State<_Workspace> {
             subtitle: Text(w.teamName),
             onTap: () => go(Place.settings),
           ),
-          body: switch (c.place) {
-            Place.today => today(),
-            Place.tasks => tasks(),
-            Place.time => time(),
-            Place.settings => settings(),
-          },
+          body: StintPane.body(
+            child: switch (c.place) {
+              Place.today => today(),
+              Place.tasks => tasks(),
+              Place.time => time(),
+              Place.settings => settings(),
+            },
+          ),
         ),
       );
     },
@@ -383,6 +385,8 @@ class _Column extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FocusTraversalGroup(
+    // A list in it is walked whole, a key over it before or after its rows.
+    policy: StintPaneTraversalPolicy(),
     child: Semantics(container: true, explicitChildNodes: true, child: child),
   );
 }

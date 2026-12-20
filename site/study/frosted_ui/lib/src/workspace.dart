@@ -170,12 +170,14 @@ class _WorkspaceState extends State<_Workspace> {
       final bar = mode == RawNavigationMode.bar,
           rail = mode == RawNavigationMode.rail;
       final theme = glass, colors = theme.colorScheme;
-      final pane = switch (c.place) {
-        Place.today => today(),
-        Place.tasks => tasks(),
-        Place.time => time(),
-        Place.settings => settings(),
-      };
+      final pane = StintPane.body(
+        child: switch (c.place) {
+          Place.today => today(),
+          Place.tasks => tasks(),
+          Place.time => time(),
+          Place.settings => settings(),
+        },
+      );
       return FrostedTour(
         steps: [
           for (final (i, (spot, side)) in [

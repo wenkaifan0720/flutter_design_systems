@@ -44,9 +44,12 @@ extension _Tasks on _Desk {
     }
     return Row(
       children: [
-        SizedBox(width: 355, child: taskList(wide: true)),
+        SizedBox(
+          width: 355,
+          child: StintPane.list(child: taskList(wide: true)),
+        ),
         const VerticalDivider(width: 1),
-        Expanded(child: editor),
+        Expanded(child: StintPane.detail(child: editor)),
       ],
     );
   }

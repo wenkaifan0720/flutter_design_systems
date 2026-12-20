@@ -293,12 +293,14 @@ class _StudioState extends State<_Studio> {
           showNavigation: c.draft == null,
           selectedIndex: c.place.index,
           onDestinationSelected: (i) => go(Place.values[i]),
-          body: switch (c.place) {
-            Place.today => today(),
-            Place.tasks => tasks(),
-            Place.time => time(),
-            Place.settings => settings(),
-          },
+          body: StintPane.body(
+            child: switch (c.place) {
+              Place.today => today(),
+              Place.tasks => tasks(),
+              Place.time => time(),
+              Place.settings => settings(),
+            },
+          ),
         ),
       );
     },

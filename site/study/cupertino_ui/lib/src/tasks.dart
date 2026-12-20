@@ -56,15 +56,16 @@ extension _Tasks on _Desk {
         // one opened, so the list jumped under the pointer.
         SizedBox(
           width: 342,
-          child: barred(
-            columnBar(title: w.place(Place.tasks), trailing: [newKey()]),
-            FocusTraversalGroup(child: list(wide: true)),
+          child: StintPane.list(
+            child: barred(
+              columnBar(title: w.place(Place.tasks), trailing: [newKey()]),
+              list(wide: true),
+            ),
           ),
         ),
         Expanded(
-          child: barred(
-            columnBar(trailing: [commandsKey()]),
-            FocusTraversalGroup(child: editor),
+          child: StintPane.detail(
+            child: barred(columnBar(trailing: [commandsKey()]), editor),
           ),
         ),
       ],

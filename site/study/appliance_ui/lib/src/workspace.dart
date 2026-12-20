@@ -174,12 +174,12 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
-      final page = switch (c.place) {
+      final page = StintPane.body(child: switch (c.place) {
         Place.today => today(),
         Place.tasks => tasks(),
         Place.time => time(),
         Place.settings => settings(),
-      };
+      },);
       return ApplianceTour(
         steps: [
           for (final (i, (spot, side)) in [

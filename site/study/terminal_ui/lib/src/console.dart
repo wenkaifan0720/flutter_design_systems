@@ -181,12 +181,14 @@ class _ConsoleState extends State<_Console> {
                   ),
                 ],
               )
-            : switch (c.place) {
-                Place.today => home(),
-                Place.tasks => queue(),
-                Place.time => workLog(),
-                Place.settings => configuration(),
-              },
+            : StintPane.body(
+                child: switch (c.place) {
+                  Place.today => home(),
+                  Place.tasks => queue(),
+                  Place.time => workLog(),
+                  Place.settings => configuration(),
+                },
+              ),
       );
       return TermTour(
         steps: [

@@ -332,12 +332,14 @@ class _BookState extends State<_Book> {
             child: LedgerSideInset(
               inset: 0,
               beside: mode != RawNavigationMode.bar,
-              child: switch (c.place) {
-                Place.today => today(),
-                Place.tasks => register(),
-                Place.time => timesheet(),
-                Place.settings => preferences(),
-              },
+              child: StintPane.body(
+                child: switch (c.place) {
+                  Place.today => today(),
+                  Place.tasks => register(),
+                  Place.time => timesheet(),
+                  Place.settings => preferences(),
+                },
+              ),
             ),
           ),
         ),

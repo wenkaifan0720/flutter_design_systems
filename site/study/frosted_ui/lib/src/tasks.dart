@@ -29,13 +29,17 @@ extension _TaskPages on _WorkspaceState {
                   },
                   listWidth: 478,
                   sideBySide: wide && !table,
-                  listBuilder: (_) => list(wide: wide, table: table),
+                  listBuilder: (_) => StintPane.list(
+                    child: list(wide: wide, table: table),
+                  ),
                   detailRouteBuilder: (builder) =>
                       FrostedPageRoute<void>(builder: builder),
-                  detailBuilder: (_, id) => LayoutBuilder(
-                    builder: (_, b) => b.maxWidth < 96
-                        ? const SizedBox.shrink()
-                        : _Editor(key: ValueKey(id), host: this, id: id),
+                  detailBuilder: (_, id) => StintPane.detail(
+                    child: LayoutBuilder(
+                      builder: (_, b) => b.maxWidth < 96
+                          ? const SizedBox.shrink()
+                          : _Editor(key: ValueKey(id), host: this, id: id),
+                    ),
                   ),
                   emptyDetailBuilder: (_) => FrostedScaffold(
                     lights: true,

@@ -26,11 +26,14 @@ extension _Tasks on _WorkspaceState {
                   },
                   listWidth: 470,
                   sideBySide: wide && !table,
-                  listBuilder: (_) => taskList(wide: wide, table: table),
+                  listBuilder: (_) => StintPane.list(
+                    child: taskList(wide: wide, table: table),
+                  ),
                   detailRouteBuilder: (builder) =>
                       ComicPageRoute<void>(builder: builder),
-                  detailBuilder: (_, id) =>
-                      _Editor(key: ValueKey(id), studio: this, id: id),
+                  detailBuilder: (_, id) => StintPane.detail(
+                    child: _Editor(key: ValueKey(id), studio: this, id: id),
+                  ),
                   // The pane keeps its bar with no task open, so the header's rule
                   // runs the window's width; its panel stands only beside a row
                   // to open.

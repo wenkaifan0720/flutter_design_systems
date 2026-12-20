@@ -26,11 +26,14 @@ extension _Tasks on _WorkspaceState {
                   },
                   listWidth: 458,
                   sideBySide: wide && !table,
-                  listBuilder: (_) => taskList(wide: wide, table: table),
+                  listBuilder: (_) => StintPane.list(
+                    child: taskList(wide: wide, table: table),
+                  ),
                   detailRouteBuilder: (build) =>
                       Fluent2PageRoute<void>(builder: build),
-                  detailBuilder: (_, id) =>
-                      _Editor(key: ValueKey(id), studio: this, id: id),
+                  detailBuilder: (_, id) => StintPane.detail(
+                    child: _Editor(key: ValueKey(id), studio: this, id: id),
+                  ),
                   emptyDetailBuilder: (_) => Fluent2Scaffold(
                     topBar: Fluent2AppBar.none,
                     scroll: false,

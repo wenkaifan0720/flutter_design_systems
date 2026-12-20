@@ -391,12 +391,14 @@ class _WorkspaceState extends State<_Workspace> {
           },
           body: Semantics(
             container: true,
-            child: switch (c.place) {
-              Place.today => today(),
-              Place.tasks => tasks(),
-              Place.time => time(),
-              Place.settings => settings(),
-            },
+            child: StintPane.body(
+              child: switch (c.place) {
+                Place.today => today(),
+                Place.tasks => tasks(),
+                Place.time => time(),
+                Place.settings => settings(),
+              },
+            ),
           ),
         ),
       );

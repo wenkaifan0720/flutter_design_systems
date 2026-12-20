@@ -234,18 +234,20 @@ class _Desk extends State<_Workspace> {
       // A table takes the whole width, and a task opens over it.
       final table = wide && c.taskLayout == TaskLayout.table;
       final editorOnly = detail && (!wide || table);
-      final content = switch (c.place) {
-        Place.today => state(today),
-        Place.tasks => state(() => workspaceTasks(wide)),
-        Place.time => state(time),
-        Place.settings => Align(
-          alignment: AlignmentDirectional.topStart,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: settings(),
+      final content = StintPane.body(
+        child: switch (c.place) {
+          Place.today => state(today),
+          Place.tasks => state(() => workspaceTasks(wide)),
+          Place.time => state(time),
+          Place.settings => Align(
+            alignment: AlignmentDirectional.topStart,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: settings(),
+            ),
           ),
-        ),
-      };
+        },
+      );
       return CallbackShortcuts(
         bindings: {
           for (final mod in [false, true]) ...{
