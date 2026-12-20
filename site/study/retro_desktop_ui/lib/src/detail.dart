@@ -95,7 +95,24 @@ class _TaskEditorState extends State<_TaskEditor> {
                     child: OverflowBox(
                       maxHeight: double.infinity,
                       fit: OverflowBoxFit.deferToChild,
-                      child: RetroDesktopBadge(unread),
+                      // A small count in the tab's own face, no taller than
+                      // its words: the look's badge stood a bevelled block
+                      // in the reading face, nearly the tab's height.
+                      child: Builder(
+                        builder: (context) => RetroDesktopBadge(
+                          unread,
+                          style: RetroDesktopStyle(
+                            textStyle: WidgetStatePropertyAll(
+                              DefaultTextStyle.of(context).style,
+                            ),
+                            padding: const WidgetStatePropertyAll(
+                              EdgeInsets.symmetric(
+                                horizontal: RetroDesktopSpacing.s4,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
