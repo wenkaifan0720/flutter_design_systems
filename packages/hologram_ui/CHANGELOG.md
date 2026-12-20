@@ -1,5 +1,7 @@
 ## Unreleased
 
+- HologramPageDots keep one even gap round every dot: where the dots take a tap, the current page's longer dot had less
+  room either side than the others, and the row stood off its centre.
 - `HologramFileUpload.dragging`: an app that takes drops sets it while a file is over the frame, and its plane and
   dashes light as under a pointer.
 - `HologramListRow`: a checkbox, radio or switch in the trailing slot stands its box on the row's end edge, where a

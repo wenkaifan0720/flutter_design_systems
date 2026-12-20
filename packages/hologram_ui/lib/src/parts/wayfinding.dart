@@ -458,6 +458,13 @@ class HologramPageDots extends StatelessWidget {
     final theme = HologramTheme.of(context);
     final l = RawWidgetsLocalizations.of(context);
     final layers = [style, theme.pageDotsStyle];
+    // Each point's room is its length and one gap; where they take a tap,
+    // the gap is as wide as the reach a finger or a pointer needs round a
+    // short point, so the gaps either side of the shown page's long point
+    // are the others' and the row is centred on its points.
+    final gap = onPageChanged == null
+        ? 8.0
+        : math.max(8.0, RawTapTargets.of(context).sizeOn().width - 6);
     Widget dot(int i, Set<WidgetState> states) {
       final on = i == page;
       final hot =
@@ -469,7 +476,7 @@ class HologramPageDots extends StatelessWidget {
         if (on) WidgetState.selected,
       });
       return SizedBox(
-        width: on ? 26 : 14,
+        width: (on ? 18 : 6) + gap,
         height: 14,
         child: Center(
           child: AnimatedContainer(
