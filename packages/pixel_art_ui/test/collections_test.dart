@@ -421,7 +421,8 @@ void main() {
           ),
         ),
       );
-      final node = tester.getSemantics(find.byType(RawSwipeActionsSemantics));
+      // On the row's own node, beside its name.
+      final node = tester.getSemantics(find.text('Draft'));
       final data = node.getSemanticsData();
       expect(data.customSemanticsActionIds, isNotEmpty);
       handle.dispose();

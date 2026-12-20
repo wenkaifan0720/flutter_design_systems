@@ -1303,7 +1303,9 @@ class PixelSwipeActions extends StatelessWidget {
           ),
         );
       },
-      child: RawSwipeActionsSemantics(child: child),
+      // A row that is a button offers the actions on its own node; one with
+      // no node of its own takes the swipe row's.
+      child: child,
     );
   }
 

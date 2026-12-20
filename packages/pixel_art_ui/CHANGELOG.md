@@ -17,6 +17,8 @@
   any other row.
 - `PixelListTile`: a control at the end of a row that presses (its menu key, a switch) keeps a node of its own, so a
   screen reader reaches it apart from the row and its press runs it, not the row. It was merged into the row's node.
+- `PixelSwipeActions`: a row's swipe actions are offered on the row's own node, beside its name and its press, so a
+  screen reader finds them on the row. They stood on a node of their own round it.
 
 ## 5.0.0
 
