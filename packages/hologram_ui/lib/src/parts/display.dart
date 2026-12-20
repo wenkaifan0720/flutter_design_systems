@@ -993,15 +993,14 @@ class HologramChatBubble extends StatelessWidget {
                     : CrossAxisAlignment.start,
                 children: [
                   if (!out && d.opensRun && who != null) ...[
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 14),
-                      child: Text(
-                        who,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.caption.copyWith(
-                          color: c.inkMuted,
-                        ),
+                    // On the bubble's edge, as the time under the run: one
+                    // edge for the words round a run.
+                    Text(
+                      who,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.caption.copyWith(
+                        color: c.inkMuted,
                       ),
                     ),
                     const SizedBox(height: 4),
