@@ -119,7 +119,8 @@ class _EditorState extends State<_Editor> {
   /// it; there, a row that opens it in the viewer. Terminal's rows lead
   /// with a glyph, not a picture: the thumbnail stands before the row.
   Widget _file(Attachment a, List<Attachment> shown) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
+    // The name and its size on the picture's middle line, not its top.
+    crossAxisAlignment: CrossAxisAlignment.center,
     children: [
       ExcludeSemantics(child: _thumb(a)),
       Expanded(
@@ -159,9 +160,15 @@ class _EditorState extends State<_Editor> {
           builder: (_, over) => TermFileField(
             labelText: w.attachments,
             // The rows below list the files: the box says what they are for
-            // rather than "no file chosen".
-            hintText: w.attachHelp,
-            helperText: takesDroppedFiles && !phone ? w.dropFiles : null,
+            // rather than "no file chosen", and, where it takes them, that
+            // files can be let go on it, inside it rather than under it.
+            hint: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(w.attachHelp),
+                if (takesDroppedFiles && !phone) Text(w.dropFiles),
+              ],
+            ),
             files: const [],
             onBrowse: () => c.addFiles(t.id),
             dragging: over,
@@ -474,15 +481,18 @@ class _EditorState extends State<_Editor> {
                                   onPressed: draft.dirty
                                       ? widget.console.save
                                       : null,
-                                  shortcut: SingleActivator(
-                                    LogicalKeyboardKey.keyS,
-                                    control:
-                                        defaultTargetPlatform !=
-                                        TargetPlatform.macOS,
-                                    meta:
-                                        defaultTargetPlatform ==
-                                        TargetPlatform.macOS,
-                                  ),
+                                  // A phone has no keys to press it with.
+                                  shortcut: !wide
+                                      ? null
+                                      : SingleActivator(
+                                          LogicalKeyboardKey.keyS,
+                                          control:
+                                              defaultTargetPlatform !=
+                                              TargetPlatform.macOS,
+                                          meta:
+                                              defaultTargetPlatform ==
+                                              TargetPlatform.macOS,
+                                        ),
                                 ),
                               ),
                       ),
