@@ -223,7 +223,27 @@ class _WorkspaceState extends State<_Workspace> {
             label: '${w.account}, ${c.personName('maya')}',
             excludeSemantics: true,
             child: CarbonListTile(
-              leading: _Avatar(id: 'maya', name: c.personName('maya')),
+              // The avatar on the places' glyphs, the name on their names.
+              style: const CarbonStyle(
+                padding: WidgetStatePropertyAll(
+                  EdgeInsetsDirectional.only(
+                    end: CarbonSpacing.spacing04,
+                    top: 6,
+                    bottom: 6,
+                  ),
+                ),
+              ),
+              leading: SizedBox(
+                width: 26,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _Avatar(
+                    id: 'maya',
+                    name: c.personName('maya'),
+                    size: 24,
+                  ),
+                ),
+              ),
               title: Text(c.personName('maya')),
               subtitle: Text(w.teamName),
               onTap: () => go(Place.settings),
@@ -281,12 +301,34 @@ class _StintMark extends StatelessWidget {
 
 /// A teammate's avatar: Carbon's own, with their initials.
 class _Avatar extends StatelessWidget {
-  const _Avatar({super.key, required this.id, required this.name});
+  const _Avatar({
+    super.key,
+    required this.id,
+    required this.name,
+    this.size = 36,
+    this.onChosen = false,
+  });
   final String id, name;
+  final double size;
+
+  /// Whether it stands on a chosen row: Carbon fills a chosen row and an
+  /// avatar with the same grey, so there it takes the page's ground.
+  final bool onChosen;
 
   @override
-  Widget build(BuildContext context) =>
-      ExcludeSemantics(child: CarbonAvatar(name: name, size: 36));
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CarbonAvatar(
+      name: name,
+      size: size,
+      style: onChosen
+          ? CarbonStyle(
+              backgroundColor: WidgetStatePropertyAll(
+                CarbonTheme.of(context).colors.background,
+              ),
+            )
+          : null,
+    ),
+  );
 }
 
 /// From this width a short sheet opens as a dialog in the middle of the

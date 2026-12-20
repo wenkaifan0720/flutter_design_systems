@@ -92,7 +92,18 @@ extension _Tasks on _WorkspaceState {
   Widget taskList({required bool wide, required bool table}) {
     final f = c.filters, result = c.visible;
     final noMatches = c.data.tasks.isNotEmpty && f.active;
+    final media = MediaQuery.of(context);
     final topBar = CarbonAppBar(
+      // The pane's name stands on the page's margin, over the search field
+      // and the keys under it.
+      style: CarbonStyle(
+        padding: WidgetStatePropertyAll(
+          EdgeInsetsDirectional.only(
+            start: CarbonSpacing.pageMargin(media.size.width),
+            top: media.padding.top,
+          ),
+        ),
+      ),
       title: Text(w.tasks),
       actions: [
         glyphKey(CarbonIcons.add, w.newTask, create),
@@ -302,7 +313,11 @@ extension _Tasks on _WorkspaceState {
       leading: ExcludeSemantics(
         child: c.selecting
             ? _Lead(child: _CheckMark(value: selected))
-            : _Avatar(id: t.assignee, name: c.personName(t.assignee)),
+            : _Avatar(
+                id: t.assignee,
+                name: c.personName(t.assignee),
+                onChosen: selected,
+              ),
       ),
       title: Text(w.text(t.title)),
       subtitle: Text(
