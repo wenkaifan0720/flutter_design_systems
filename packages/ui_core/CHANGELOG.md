@@ -1,3 +1,9 @@
+## Unreleased
+
+- `RawButton` has `WidgetState.focused` in its states only while it holds the focus itself, not while a control inside
+  it does (a row's menu key), so a row and its key never both draw a ring. Given no `focusNode`, it keeps one of its
+  own.
+
 ## 3.8.0
 
 ### Added

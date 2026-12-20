@@ -92,8 +92,9 @@ enum RawButtonRole {
 /// control that is working changes neither its node nor its actions.
 ///
 /// [WidgetState.focused] is in the states only while the focus should show (the
-/// keyboard moved it, not a tap), so a design system draws its ring from it
-/// directly.
+/// keyboard moved it, not a tap) and the control holds it itself, not a
+/// control inside it (a row's menu key), so a design system draws its ring
+/// from it directly and one ring shows.
 ///
 /// [WidgetState.pressed] comes from the pointer itself, as soon as a finger or
 /// a button goes down (a touch or a stylus inside a scroll view waits
@@ -590,17 +591,40 @@ class RawButtonState extends State<RawButton> {
   // until a key.
   late final RawFocusShown _focus;
 
+  // Its own focus node when it is given none: read for whether it holds the
+  // focus itself, as :focus-visible marks the focused element only. A
+  // control inside it (a row's menu key) shows its own focus, and the row
+  // shows none beside it.
+  FocusNode? _ownFocus;
+
+  FocusNode get _focusNode =>
+      widget.focusNode ?? (_ownFocus ??= FocusNode(debugLabel: 'RawButton'));
+
   @override
   void initState() {
     super.initState();
     _focus = RawFocusShown((shown) => _set(WidgetState.focused, shown));
+    _focusNode.addListener(_focusMoved);
     _controller.addListener(_changed);
     _sync();
+  }
+
+  void _focusMoved() {
+    if (!mounted) return;
+    _focus.onFocusChange(_focusNode.hasPrimaryFocus && _enabled);
   }
 
   @override
   void didUpdateWidget(RawButton oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode != widget.focusNode) {
+      (oldWidget.focusNode ?? _ownFocus)?.removeListener(_focusMoved);
+      if (widget.focusNode != null) {
+        _ownFocus?.dispose();
+        _ownFocus = null;
+      }
+      _focusNode.addListener(_focusMoved);
+    }
     if (oldWidget.statesController != widget.statesController) {
       (oldWidget.statesController ?? _own)?.removeListener(_changed);
       if (widget.statesController != null) {
@@ -626,6 +650,8 @@ class RawButtonState extends State<RawButton> {
     _pressDelay?.cancel();
     _hold?.cancel();
     _focus.dispose();
+    _focusNode.removeListener(_focusMoved);
+    _ownFocus?.dispose();
     _controller.removeListener(_changed);
     _own?.dispose();
     super.dispose();
@@ -826,7 +852,7 @@ class RawButtonState extends State<RawButton> {
     );
     node = FocusableActionDetector(
       enabled: enabled,
-      focusNode: widget.focusNode,
+      focusNode: _focusNode,
       autofocus: widget.autofocus,
       // A button that is never focused itself (a calendar's day) does not say
       // it can be.
@@ -836,7 +862,9 @@ class RawButtonState extends State<RawButton> {
       // The focus itself, not the detector's highlight: the detector reads
       // Flutter's highlight mode as it is built, and a mouse that connects
       // before any input turns that mode traditional without telling it.
-      onFocusChange: (on) => _focus.onFocusChange(on && enabled),
+      // Heard from the node (_focusMoved), which also hears the focus move
+      // between the control and one inside it.
+      onFocusChange: (_) => _focusMoved(),
       actions: {
         ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: _activate),
         ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
