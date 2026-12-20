@@ -1,3 +1,8 @@
+## Unreleased
+
+- `ClayMeter` puts its figure under its label where the two don't fit side by side; a long figure (Arabic at twice the
+  text) overflowed the label's line.
+
 ## 5.4.0
 
 - `ClayCombobox` stands its chevron in the middle of the field's round end, where a date field's calendar stands; it

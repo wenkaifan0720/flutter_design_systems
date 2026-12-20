@@ -1964,16 +1964,19 @@ class ClayMeter extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          // The figure stands at the end of the label's line, or under it
+          // where the two don't fit beside each other.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: ClaySpacing.small,
             children: [
-              Expanded(
-                child: claySlot(
-                  label,
-                  theme.textTheme.label
-                      .copyWith(color: c.text)
-                      .merge(layered.textStyle),
-                  (w, s) => Text(w, style: s),
-                ),
+              claySlot(
+                label,
+                theme.textTheme.label
+                    .copyWith(color: c.text)
+                    .merge(layered.textStyle),
+                (w, s) => Text(w, style: s),
               ),
               Text(
                 said,
