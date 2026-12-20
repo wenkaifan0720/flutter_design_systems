@@ -1,5 +1,7 @@
 ## Unreleased
 
+- - `FrostedChip` draws an unchosen choice as an empty opening, its glass a step deeper by day, as a segmented track's;
+   on plain glass the chosen white plate stood apart by its check alone. A chip that is no choice keeps the plain glass.
 - FrostedPageDots keeps one even gap round every dot: where the dots take a tap, the current page's longer dot had less
   room either side than the others, and the row stood off its centre.
 - A `FrostedButton` with `expand` in a footer keeps a control's measure (320) from 600 wide at the footer's end, where a

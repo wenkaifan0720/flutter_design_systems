@@ -5,7 +5,9 @@ import 'package:frosted_ui/src/frosted/parts/face.dart';
 
 // The chosen chip stands on Frosted's chosen plate, as the chosen tab and
 // segment do: brighter glass raised off its neighbours, by day and by night,
-// so it reads apart at a glance and not by its check alone.
+// so it reads apart at a glance and not by its check alone. Its unchosen
+// neighbours are empty openings, a step deeper by day, as a segmented
+// track's: on plain glass the white plate stood apart by its check alone.
 FrostedGlass _face(WidgetTester t, Key key) => t.widget<FrostedGlass>(
   find
       .descendant(of: find.byKey(key), matching: find.byType(FrostedGlass))
@@ -54,7 +56,7 @@ void main() {
       expect(on.color, FrostedChosenPlate.fillOf(theme));
       expect(on.sheen, FrostedChosenPlate.lightOf(theme));
       expect(on.shadows, FrostedChosenPlate.shadowsOf(theme));
-      expect(off.color, isNull);
+      expect(off.color, frostedOpening(theme));
       expect(off.shadows, isEmpty);
     });
   }

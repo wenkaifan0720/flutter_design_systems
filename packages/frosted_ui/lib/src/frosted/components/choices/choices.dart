@@ -601,7 +601,10 @@ class FrostedChip extends StatelessWidget {
           (on ? FrostedChosenPlate.foregroundOf(t) : t.colorScheme.textPrimary);
       // Chosen, the chip, a part of its own, turns to thicker, brighter
       // glass raised a little off the row, with a check printed where its
-      // glyph stands: never a fill of ink.
+      // glyph stands: never a fill of ink. Unchosen, a choice is an empty
+      // opening, its glass a step deeper by day, as a segmented track's: the
+      // white plate would stand on white glass by its check alone. A tag
+      // that is no choice keeps the plain glass.
       final lead = on ? const FrostedGlyph(RawGlyph.check) : icon;
       final fill = s.fill;
       final side = s.side;
@@ -625,7 +628,13 @@ class FrostedChip extends StatelessWidget {
               FrostedStyleLayers.radiusOf(cut, h, h / 2),
             ),
             shape: cut,
-            color: fill ?? (on ? FrostedChosenPlate.fillOf(t) : null),
+            color:
+                fill ??
+                (on
+                    ? FrostedChosenPlate.fillOf(t)
+                    : selected == false
+                    ? frostedOpening(t, enabled: isEnabled)
+                    : null),
             overlayColor: s.overlay,
             edge: edge,
             edges: edges,
