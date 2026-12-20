@@ -1316,7 +1316,9 @@ class PolariscopeChatBubble extends StatelessWidget {
       const r = 18.0;
       final ink = out ? c.onKey : c.ink;
       final who = sender;
-      final meta = [?d.timeLabel, ?d.statusLabel].join(words.listSeparator);
+      // Drawn as the other looks' receipts are, "15:41 · Read"; a screen reader
+      // hears the bubble's own label, joined as a list.
+      final meta = [?d.timeLabel, ?d.statusLabel].join(' · ');
       final retry = d.retry;
       final bubble = Moulding(
         kind: PolariscopeChatBubble,

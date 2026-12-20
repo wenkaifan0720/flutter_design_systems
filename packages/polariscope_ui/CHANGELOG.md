@@ -1,5 +1,7 @@
 ## Unreleased
 
+- PolariscopeChatBubble writes a sent message's receipt as "15:41 · Read", as the other looks do; it was joined by
+  commas ("15:41, Read"). A screen reader still hears the bubble's label.
 - PolariscopePageDots keep one even gap round every dot: where the dots take a tap, the current page's longer dot had
   less room either side than the others, and the row stood off its centre.
 - A flat `PolariscopeIconButton` on a printed part (a chosen row's menu key) draws its glyph in the print's ink, as the
