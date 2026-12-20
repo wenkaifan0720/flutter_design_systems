@@ -9,6 +9,8 @@
   setting is a toggleable item with the control's mark at its end.
 - `ExpressiveFileUpload`: while files are over it, the browse key takes the primary fill; its tonal container all but
   vanished into the drag's primary container.
+- `ExpressiveMessageBubble`: the time under a run's last message stands on the bubble's edge, under its start for one
+  received and its end for one sent. It stood a few points in, lining up with neither the bubble nor the sender's name.
 
 ## 5.2.2
 

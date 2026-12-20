@@ -1400,11 +1400,9 @@ class ExpressiveMessageBubble extends StatelessWidget {
         bubble,
         if (showMeta)
           Padding(
-            padding: const EdgeInsetsDirectional.only(
-              top: ExpressiveSpacing.s4,
-              start: ExpressiveSpacing.s4,
-              end: ExpressiveSpacing.s4,
-            ),
+            // On the bubble's edge, under its start (its end for one sent): set
+            // in, it lined up with neither the bubble nor the sender's name.
+            padding: const EdgeInsets.only(top: ExpressiveSpacing.s4),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               spacing: ExpressiveSpacing.s4,
