@@ -15,6 +15,8 @@
   it, heard as one checkbox, so a thing ticked off stands among switch rows as one form.
 - `LedgerRow.opensInPlace`: a row whose `onTap` opens something on the page (a dialog, a viewer) is heard as a button,
   not a link.
+- `LedgerStepper`: its two rings stand at least 8 apart on any tap floor. On a pointer's floor, smaller
+  than a ring, they met.
 
 ## 5.2.1
 

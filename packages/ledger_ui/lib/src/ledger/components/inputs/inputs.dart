@@ -2102,8 +2102,13 @@ class _StepperFieldState extends State<_StepperField> {
       final pressed = button.states.contains(WidgetState.pressed);
       final hovered = button.states.contains(WidgetState.hovered);
       final line = off ? t.textFaint : t.textPrimary;
+      // However small the floor, the rings stand 8 apart: on a pointer's
+      // floor they met.
       return SizedBox(
-        width: RawTapTargets.of(context).sizeOn().width,
+        width: math.max(
+          RawTapTargets.of(context).sizeOn().width,
+          _ring + LedgerSpacing.s8,
+        ),
         height: height,
         child: Center(
           child: Container(
