@@ -5,6 +5,8 @@
 - `MinimalFormRow`: a row holding a switch or a checkbox stands at the row height under a finger, as a row of words and
   a time row do: its air above and below stays round its words, and the control's target reaches into it (the row grew
   to 48 beside 44).
+- `MinimalMessageBubble`: the time under a run's last message stands on the bubble's edge, under its start for one
+  received and its end for one sent. It stood a few points in, lining up with neither the bubble nor the sender's name.
 
 ## 5.2.2
 
