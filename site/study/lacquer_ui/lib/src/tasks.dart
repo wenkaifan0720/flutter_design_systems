@@ -334,7 +334,9 @@ extension _Tasks on _WorkspaceState {
       ],
       child: tile,
     );
-    if (!rule) return row;
+    // A chosen row carries its own brass rules, their lozenges on its foot:
+    // a divider over them would cut the lozenges and double the rule.
+    if (!rule || selected) return row;
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(

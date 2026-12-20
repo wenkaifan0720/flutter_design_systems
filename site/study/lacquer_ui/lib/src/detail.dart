@@ -53,7 +53,7 @@ class _EditorState extends State<_Editor> {
   Widget _writeComment() => CommentField(
     onSend: (text) => c.comment(widget.id, text),
     builder: (_, text, send) => Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+      // Send stands on the field's middle while it is one line.
       spacing: LacquerSpacing.small,
       children: [
         Expanded(
@@ -454,12 +454,17 @@ class _EditorState extends State<_Editor> {
                     ),
                     LacquerListGroup(
                       children: [
+                        // No card round them: the rows' words start on the
+                        // column's edge and their controls end on the rules'
+                        // end, as the kit sets a form's rows.
                         LacquerCheckboxListTile(
+                          contentPadding: _formRow,
                           title: Text(w.done),
                           value: t.done,
                           onChanged: (v) => d.edit(t.copyWith(done: v)),
                         ),
                         LacquerSwitchListTile(
+                          contentPadding: _formRow,
                           title: Text(w.reminder),
                           value: t.reminder,
                           onChanged: (v) => d.edit(t.copyWith(reminder: v)),
@@ -493,6 +498,9 @@ class _EditorState extends State<_Editor> {
 /// A row that holds a time in figures at its end and, pressed, opens
 /// Lacquer's time picker to change it: on a phone in a sheet from the foot,
 /// from 600 px in a dialog.
+/// A form row's room: a list row's above and below, none at the ends.
+const _formRow = EdgeInsets.symmetric(vertical: LacquerSpacing.medium);
+
 class _ClockRow extends StatelessWidget {
   const _ClockRow({
     required this.words,
@@ -516,6 +524,7 @@ class _ClockRow extends StatelessWidget {
       value: value,
       excludeSemantics: true,
       child: LacquerListTile(
+        style: const LacquerStyle(padding: WidgetStatePropertyAll(_formRow)),
         title: Text(label),
         subtitle: largeText(context) ? Text(value) : null,
         value: largeText(context) ? null : Text(value),
