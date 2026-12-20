@@ -32,8 +32,14 @@ void main() {
       double start(Rect r) => rtl ? box.right - r.right : r.left - box.left;
       double end(Rect r) => rtl ? r.left - box.left : box.right - r.right;
       final grid = PixelGrid.of(tester.element(find.byType(PixelAppBar)));
-      expect(start(tester.getRect(find.text('Tasks'))), grid.art(4));
-      expect(end(tester.getRect(find.byType(PixelIconButton))), grid.art(4));
+      // Within a hair: Linux measures a glyph's advance 9.00006 px where
+      // macOS gives 9, so a title's end falls a few millionths off.
+      Matcher at(double x) => moreOrLessEquals(x, epsilon: 0.01);
+      expect(start(tester.getRect(find.text('Tasks'))), at(grid.art(4)));
+      expect(
+        end(tester.getRect(find.byType(PixelIconButton))),
+        at(grid.art(4)),
+      );
 
       await tester.pumpWidget(
         host(
@@ -47,8 +53,8 @@ void main() {
           rtl: rtl,
         ),
       );
-      expect(start(tester.getRect(find.text('Tasks'))), 24);
-      expect(end(tester.getRect(find.byType(PixelIconButton))), 24);
+      expect(start(tester.getRect(find.text('Tasks'))), at(24));
+      expect(end(tester.getRect(find.byType(PixelIconButton))), at(24));
     });
   }
 }
