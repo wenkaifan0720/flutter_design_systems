@@ -108,6 +108,11 @@ class StreamlineListTile extends StatelessWidget {
       onPressed: enabled ? tap : null,
       selected: selected,
       semanticSelected: selected ? true : null,
+      // A control at the row's end (a "more" key) keeps a node of its own,
+      // which Tab and a screen reader reach apart from the row. Merged into
+      // the row's node, Tab stopped on it while a screen reader and the
+      // browser's focus stayed on the row.
+      mergeSemantics: trailing == null,
       builder: (context, states, _) => MetalPart(
         states: states,
         on: selected ? 1 : 0,
