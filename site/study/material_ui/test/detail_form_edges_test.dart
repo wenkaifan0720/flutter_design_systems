@@ -1,6 +1,7 @@
 // Task details as a Material form: Due date is an outlined field like the
-// fields round it, the rows' controls end with the fields' icons, and on a
-// desktop the tabs and their rule cross the whole pane.
+// fields round it, the rows' controls end with the fields' icons and their
+// words start on the column's edge, and on a desktop the tabs and their rule
+// stand over the form, on its edges.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -36,20 +37,22 @@ void main() {
       expect(box, icon);
       // The switch's track, 4 inside its box, ends with the checkbox's 18.
       expect(tester.getRect(find.byType(Switch)).right - 4, box + 9);
-      // The rows' words start with the fields'.
-      final title = find.byWidgetPredicate(
-        (v) => v is EditableText && v.controller.text == 'Proof the studio map',
-      );
-      expect(
-        tester.getTopLeft(find.text(w.done)).dx,
-        tester.getTopLeft(title).dx,
-      );
+      // With no container drawn round them, the rows' words start on the
+      // column's edge, as the headings do.
+      final edge = tester.getTopLeft(find.byType(TextFormField).first).dx;
+      expect(tester.getTopLeft(find.text(w.done)).dx, edge);
+      expect(tester.getTopLeft(find.text(w.labels)).dx, edge);
     });
   }
 
-  testWidgets('on a desktop the tabs cross the whole pane', (tester) async {
+  testWidgets('on a desktop the tabs stand over the form, on its edges', (
+    tester,
+  ) async {
     await _show(tester, 1440);
-    expect(tester.getRect(find.byType(TabBar)).right, 1440);
+    final form = tester.getRect(find.byType(TextFormField).first);
+    final tabs = tester.getRect(find.byType(TabBar));
+    expect(tabs.left, form.left);
+    expect(tabs.right, form.right);
     // The form keeps to a line one can read.
     expect(
       tester.getSize(find.byType(TextFormField).first).width,

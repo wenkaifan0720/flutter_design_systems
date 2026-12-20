@@ -114,6 +114,9 @@ extension _Tasks on _Desk {
                 ),
               ),
             ),
+            // The rows keep clear of the switch, as the bar's keys keep
+            // clear of each other: a chosen first row's fill met it.
+            const SizedBox(height: 8),
           ],
           if (c.selecting)
             Wrap(
@@ -135,10 +138,9 @@ extension _Tasks on _Desk {
                   ? TextButton(onPressed: resetFilters, child: Text(w.reset))
                   : null,
             ),
-          if (table && tasks.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            taskTable(),
-          ] else
+          if (table && tasks.isNotEmpty)
+            taskTable()
+          else
             for (final task in tasks)
               // M3's selected row: the secondary container behind it, not a
               // tint on its words alone.
@@ -593,13 +595,14 @@ class _CommentRow extends StatelessWidget {
   }
 }
 
-// A form's rows line up with its outlined fields: their words start where a
-// field's do, and what stands at their end ends with the fields' icons. A
-// field's icon stands in a 48 box at its end, 24 in; a checkbox's 40 box
-// stands there too (4 in, its 18 box ending 15 in), and a switch's track ends
-// with that box (its 60 box, the track 4 inside it, 11 in).
-const _checkInset = EdgeInsetsDirectional.only(start: 16, end: 4);
-const _switchInset = EdgeInsetsDirectional.only(start: 16, end: 11);
+// A form's rows have no container of their own: their words start on the
+// column's edge, as the headings and the label chips above them do, and what
+// stands at their end ends with the fields' icons. A field's icon stands in a
+// 48 box at its end, 24 in; a checkbox's 40 box stands there too (4 in, its
+// 18 box ending 15 in), and a switch's track ends with that box (its 60 box,
+// the track 4 inside it, 11 in).
+const _checkInset = EdgeInsetsDirectional.only(end: 4);
+const _switchInset = EdgeInsetsDirectional.only(end: 11);
 
 /// A date as M3's outlined date field: its label in the outline, the date as
 /// its value and a calendar at its end. A press anywhere on it, or Enter,
@@ -662,8 +665,9 @@ class _Editor extends StatelessWidget {
   /// Whether it names a new task over its form, where no bar does.
   final bool titled;
 
-  /// The widest the form and the comments stand: the tabs and their rule
-  /// cross the whole pane, the words keep to a line one can read.
+  /// The widest the form and the comments stand, so the words keep to a
+  /// line one can read; the tabs and their rule stand over them, on the
+  /// form's edges.
   static const double _measure = 720;
 
   @override
@@ -685,11 +689,16 @@ class _Editor extends StatelessWidget {
             if (!draft.isNew && MediaQuery.sizeOf(context).width >= 600)
               _crumbs(context, draft.original),
             // A new task has nothing to say yet: its form alone.
+            // The tabs and their rule end where the fields do: across the
+            // whole pane, Comments' badge stood past the form's edge.
             if (!draft.isNew)
-              _TaskTabs(
-                labels: [w.details, w.comments],
-                view: c,
-                unread: c.unread(t.id),
+              Padding(
+                padding: EdgeInsetsDirectional.only(start: 18, end: 18 + spare),
+                child: _TaskTabs(
+                  labels: [w.details, w.comments],
+                  view: c,
+                  unread: c.unread(t.id),
+                ),
               ),
             Expanded(
               child: commenting
@@ -1172,10 +1181,19 @@ class _Editor extends StatelessWidget {
           decoration: InputDecoration(
             hintText: w.writeComment,
             border: const OutlineInputBorder(),
-            suffixIcon: IconButton(
-              tooltip: w.send,
-              onPressed: send,
-              icon: const Icon(Icons.send),
+            // Off until there are words to send, as M3's icon buttons
+            // show it: on-surface at 38%. The decorator gives its suffix
+            // keys one colour whatever their state, so the key names its
+            // own off colour.
+            suffixIcon: ListenableBuilder(
+              listenable: text,
+              builder: (context, _) => IconButton(
+                tooltip: w.send,
+                onPressed: text.text.trim().isEmpty ? null : send,
+                disabledColor: Theme.of(context).colorScheme.onSurface
+                    .withValues(alpha: 0.38),
+                icon: const Icon(Icons.send),
+              ),
             ),
           ),
         ),
@@ -1373,40 +1391,22 @@ class _ViewerState extends State<_Viewer> with SingleTickerProviderStateMixin {
                     '${w.addedBy(c.personName(a.person), a.at, c.repository.now())}',
                     style: small,
                   ),
-                  if (phone)
-                    Row(
-                      spacing: 8,
-                      children: [
-                        Expanded(
-                          child: TextButton(
-                            style: removal,
-                            onPressed: remove,
-                            child: Text(w.removeFile),
-                          ),
-                        ),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: shut,
-                            child: Text(w.close),
-                          ),
-                        ),
-                      ],
-                    )
-                  else
-                    OverflowBar(
-                      alignment: MainAxisAlignment.end,
-                      overflowAlignment: OverflowBarAlignment.end,
-                      spacing: 8,
-                      overflowSpacing: 8,
-                      children: [
-                        TextButton(
-                          style: removal,
-                          onPressed: remove,
-                          child: Text(w.removeFile),
-                        ),
-                        FilledButton(onPressed: shut, child: Text(w.close)),
-                      ],
-                    ),
+                  // M3's dialog keys: each as wide as its words, at the end,
+                  // on a phone too.
+                  OverflowBar(
+                    alignment: MainAxisAlignment.end,
+                    overflowAlignment: OverflowBarAlignment.end,
+                    spacing: 8,
+                    overflowSpacing: 8,
+                    children: [
+                      TextButton(
+                        style: removal,
+                        onPressed: remove,
+                        child: Text(w.removeFile),
+                      ),
+                      FilledButton(onPressed: shut, child: Text(w.close)),
+                    ],
+                  ),
                 ],
               ),
             ),
