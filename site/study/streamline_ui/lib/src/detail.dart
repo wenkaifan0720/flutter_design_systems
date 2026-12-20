@@ -99,19 +99,22 @@ class _EditorState extends State<_Editor> {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        // A file with no picture shows its kind's glyph: the frame's own
-        // placeholder is written for a picture still to come.
+        // A file with no picture shows its kind's glyph in the frame a
+        // picture stands in, so the thumbnails keep one column.
         if (a.picture == null)
-          AspectRatio(
+          StreamlineMedia(
             aspectRatio: 4 / 3,
-            // Streamline's icon fills a tight box; centred, it keeps its size.
-            child: Center(
-              child: StreamlineIcon(
-                a.kind == AttachmentKind.document
-                    ? StreamlineIcons.document
-                    : StreamlineIcons.image,
-                size: 20,
-                color: StreamlineTheme.of(context).colors.inkSoft,
+            semanticLabel: w.text(a.name),
+            child: ColoredBox(
+              color: StreamlineTheme.of(context).colors.dial,
+              child: Center(
+                child: StreamlineIcon(
+                  a.kind == AttachmentKind.document
+                      ? StreamlineIcons.document
+                      : StreamlineIcons.image,
+                  size: 20,
+                  color: StreamlineTheme.of(context).colors.inkSoft,
+                ),
               ),
             ),
           )
@@ -379,9 +382,14 @@ class _EditorState extends State<_Editor> {
                     ),
                   ),
                 ),
+                // On the rows' 12 inset: its label under Done's and
+                // Reminder's words, its field ending under their controls.
                 if (t.reminder)
                   Padding(
-                    padding: EdgeInsets.all(6.0),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     child: StreamlineTimePicker(
                       label: w.reminderTime,
                       value: StreamlineTimeOfDay(
