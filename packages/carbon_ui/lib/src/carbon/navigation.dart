@@ -1280,7 +1280,8 @@ class CarbonScreen extends StatelessWidget {
   /// ```
   final Widget? footer;
 
-  /// Whether the body scrolls.
+  /// Whether the body scrolls. When false, the body runs to the page's
+  /// foot: a list that scrolls itself fills the page down to it.
   final bool scroll;
 
   /// Whether the body runs edge to edge, with no margin.
@@ -1337,10 +1338,9 @@ class CarbonScreen extends StatelessWidget {
                     start,
                     CarbonSpacing.spacing06 + top,
                     margin,
-                    (scroll
-                            ? CarbonSpacing.spacing07
-                            : CarbonSpacing.spacing06) +
-                        bottom,
+                    // A body that scrolls itself runs to the page's foot: a
+                    // margin there would cut its rows off short of it.
+                    (scroll ? CarbonSpacing.spacing07 : 0) + bottom,
                   )
                 : room + EdgeInsets.only(top: top, bottom: bottom),
             child: body,

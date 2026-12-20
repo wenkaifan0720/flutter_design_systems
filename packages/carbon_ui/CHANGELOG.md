@@ -1,5 +1,7 @@
 ## Unreleased
 
+- - `CarbonScreen(scroll: false)` runs its body down to the page's foot: a list that scrolls itself no longer stops 24
+  short of it, cutting its last row off above a blank band.
 - `CarbonCombobox`'s value starts 16 in, as a text field's does (Carbon's `.cds--list-box__field`): it stood 2 px left
   of the other values in a form.
 - `CarbonBadge` is Red 60 in every theme, the danger button's fill: Carbon's badge indicator takes `support-error`, Red
