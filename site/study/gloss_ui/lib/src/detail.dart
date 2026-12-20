@@ -108,15 +108,23 @@ class _EditorState extends State<_Editor> {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        // A file with no picture shows its kind's glyph: the frame's own
-        // placeholder is written for a picture still to come.
+        // A file with no picture shows its kind's glyph in the frame a
+        // picture stands in, so the thumbnails keep one column.
         if (a.picture == null)
-          Icon(
-            a.kind == AttachmentKind.document
-                ? LucideIcons.fileText
-                : LucideIcons.image,
-            size: 20,
-            color: GlossTheme.of(context).colors.textSecondary,
+          GlossSurface(
+            decoration: GlossSurfaceDecoration.well(
+              GlossTheme.of(context).colors,
+              radius: 8,
+            ),
+            child: Center(
+              child: Icon(
+                a.kind == AttachmentKind.document
+                    ? LucideIcons.fileText
+                    : LucideIcons.image,
+                size: 20,
+                color: GlossTheme.of(context).colors.textSecondary,
+              ),
+            ),
           )
         else
           GlossMedia(

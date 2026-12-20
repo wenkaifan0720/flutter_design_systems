@@ -369,40 +369,26 @@ extension _Tasks on _WorkspaceState {
       ),
       selected: selected,
       showChevron: false,
+      // The menu bead stands in the row's well, so the chosen row's light
+      // runs under it to the row's end; a control there keeps its own node.
+      trailing: c.selecting ? null : actions(ids, t.id),
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
-    // Swipe actions merge their child's semantics. Keep the independent
-    // menu bead beside the swipe target so screen readers can open it.
-    return Row(
-      children: [
-        Expanded(
-          child: GlossSwipeRow(
-            endActions: [
-              GlossSwipeAction(
-                label: Text(t.done ? w.reopen : w.complete),
-                icon: Icon(LucideIcons.check),
-                onPressed: () =>
-                    act(ids, () => c.changeTasks(ids, done: !t.done)),
-              ),
-              GlossSwipeAction(
-                label: Text(w.delete),
-                icon: Icon(LucideIcons.trash2),
-                isDestructiveAction: true,
-                onPressed: () => remove(ids),
-              ),
-            ],
-            child: tile,
-          ),
+    return GlossSwipeRow(
+      endActions: [
+        GlossSwipeAction(
+          label: Text(t.done ? w.reopen : w.complete),
+          icon: Icon(LucideIcons.check),
+          onPressed: () => act(ids, () => c.changeTasks(ids, done: !t.done)),
         ),
-        if (!c.selecting)
-          // The bead keeps the tile's own inset from the card's edge.
-          Padding(
-            padding: const EdgeInsetsDirectional.only(
-              end: GlossSpacing.regular,
-            ),
-            child: actions(ids, t.id),
-          ),
+        GlossSwipeAction(
+          label: Text(w.delete),
+          icon: Icon(LucideIcons.trash2),
+          isDestructiveAction: true,
+          onPressed: () => remove(ids),
+        ),
       ],
+      child: tile,
     );
   }
 
