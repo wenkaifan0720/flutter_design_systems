@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `KeycapSearchField` is one text node, its entry's. The node round the field and its clear key said it was a text field
+  too: a second one, unnamed, which on the web was a disabled input over the field.
 - - `KeycapMessageBubble` sets its sender's name on the bubble's edge, as the time under the run, rather than 12 in.
 - `KeycapDateField`: a day in a form's well. It takes the text field's well, height and words' start and shows the day
   as `KeycapDatePicker` writes it with a calendar glyph at the end. A press opens the same calendar (a sheet on a

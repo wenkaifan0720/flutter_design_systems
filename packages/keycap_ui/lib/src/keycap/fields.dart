@@ -126,8 +126,11 @@ class _KeycapSearchFieldState extends State<KeycapSearchField> {
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final empty = _controller.text.isEmpty;
+    // A node of its own round the field and its clear key, so the entry
+    // keeps its node as the key comes and goes. Not a text field itself:
+    // the entry inside is the one, and on the web a second text node with
+    // no enabled state is a disabled input over the field.
     return Semantics(
-      textField: true,
       container: true,
       child: KeycapTextField(
         controller: _controller,
