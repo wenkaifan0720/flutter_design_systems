@@ -104,7 +104,7 @@ class StreamlineChatBubble extends StatelessWidget {
           seated: streamlineSeated(context, StreamlineChatBubble),
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(17, 11, 17, 12),
+          padding: const EdgeInsets.fromLTRB(_textInset, 11, _textInset, 12),
           child: Text(
             text,
             // A message reads in its own language's direction, whatever the
@@ -144,8 +144,15 @@ class StreamlineChatBubble extends StatelessWidget {
                     : CrossAxisAlignment.start,
                 children: [
                   if (sender case final name? when !out && d.opensRun)
+                    // The name over a run and the time under it stand on the
+                    // plaque text's edge: one edge for the words round a run.
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(6, 0, 6, 5),
+                      padding: const EdgeInsets.fromLTRB(
+                        _textInset,
+                        0,
+                        _textInset,
+                        5,
+                      ),
                       child: Text(name, style: type.small),
                     ),
                   plaque,
@@ -210,6 +217,10 @@ class _Plaque extends CustomPainter {
 }
 
 /// Under a plaque: when it was sent, and the lamp that says where it stands.
+// A plaque's text inset from its edge, which its sender's name and its time
+// keep too.
+const double _textInset = 17;
+
 class _Foot extends StatelessWidget {
   const _Foot(this.d);
 
@@ -240,9 +251,9 @@ class _Foot extends StatelessWidget {
     final row = Padding(
       // The link's words stand 2 px inside it.
       padding: EdgeInsetsDirectional.fromSTEB(
-        6,
+        _textInset,
         math.max(0, under),
-        retry == null ? 6 : 4,
+        retry == null ? _textInset : _textInset - 2,
         0,
       ),
       child: Wrap(
