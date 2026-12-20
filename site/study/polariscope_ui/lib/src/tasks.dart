@@ -349,6 +349,9 @@ extension _Tasks on _WorkspaceState {
         '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
       ),
       selected: selected,
+      // The menu key stands on the row, so the chosen row's print runs under
+      // it to the row's end; a control there keeps its own node.
+      trailing: c.selecting ? null : rowActions(t),
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
     if (c.selecting) {
@@ -356,34 +359,19 @@ extension _Tasks on _WorkspaceState {
         child: Semantics(checked: selected, child: tile),
       );
     }
-    // Swipe actions merge their child's semantics. Keep the row's own menu
-    // key beside the swipe target so screen readers can open it.
-    return Row(
-      children: [
-        Expanded(
-          child: PolariscopeSwipeActions(
-            endActions: [
-              PolariscopeSwipeAction(
-                label: t.done ? w.reopen : w.complete,
-                onPressed: () =>
-                    act(ids, () => c.changeTasks(ids, done: !t.done)),
-              ),
-              PolariscopeSwipeAction(
-                label: w.delete,
-                isDestructiveAction: true,
-                onPressed: () => remove(ids),
-              ),
-            ],
-            child: tile,
-          ),
+    return PolariscopeSwipeActions(
+      endActions: [
+        PolariscopeSwipeAction(
+          label: t.done ? w.reopen : w.complete,
+          onPressed: () => act(ids, () => c.changeTasks(ids, done: !t.done)),
         ),
-        // The key keeps the row's own room from the window's end.
-        if (!c.selecting)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 4),
-            child: rowActions(t),
-          ),
+        PolariscopeSwipeAction(
+          label: w.delete,
+          isDestructiveAction: true,
+          onPressed: () => remove(ids),
+        ),
       ],
+      child: tile,
     );
   }
 

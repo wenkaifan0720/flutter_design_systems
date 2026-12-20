@@ -87,12 +87,12 @@ class _EditorState extends State<_Editor> {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        // A file with no picture shows its kind's glyph: the frame's own
-        // placeholder is written for a picture still to come.
+        // A file with no picture shows its kind's glyph in the frame a
+        // picture stands in, so the thumbnails keep one column.
         if (a.picture == null)
-          AspectRatio(
+          PolariscopeMedia(
             aspectRatio: 4 / 3,
-            // Polariscope's icon fills a tight box; centred, it keeps its size.
+            semanticLabel: w.text(a.name),
             child: Center(
               child: PolariscopeIcon(
                 a.kind == AttachmentKind.document
@@ -428,16 +428,28 @@ class _EditorState extends State<_Editor> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (!d.isNew && wide) ...[
-                          PolariscopeBreadcrumb(
-                            semanticLabel: w.breadcrumb,
-                            crumbs: [
-                              PolariscopeCrumb(label: w.tasks, onPressed: up),
-                              PolariscopeCrumb(
-                                label: c.projectName(d.original.project),
-                                onPressed: () => up(d.original.project),
-                              ),
-                              PolariscopeCrumb(label: w.text(d.original.title)),
-                            ],
+                          // The first crumb's words stand on the pane's edge,
+                          // the plastic round them reaching past it.
+                          Transform.translate(
+                            offset: Offset(
+                              Directionality.of(context) == TextDirection.rtl
+                                  ? 5
+                                  : -5,
+                              0,
+                            ),
+                            child: PolariscopeBreadcrumb(
+                              semanticLabel: w.breadcrumb,
+                              crumbs: [
+                                PolariscopeCrumb(label: w.tasks, onPressed: up),
+                                PolariscopeCrumb(
+                                  label: c.projectName(d.original.project),
+                                  onPressed: () => up(d.original.project),
+                                ),
+                                PolariscopeCrumb(
+                                  label: w.text(d.original.title),
+                                ),
+                              ],
+                            ),
                           ),
                           const SizedBox(height: 8),
                         ],
