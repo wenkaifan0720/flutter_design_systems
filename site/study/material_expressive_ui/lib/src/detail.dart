@@ -106,17 +106,24 @@ class _EditorState extends State<_Editor> {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        // A file with no picture shows its kind's glyph: the frame's own
-        // placeholder is written for a picture still to come.
+        // A file with no picture shows its kind's glyph in the frame a
+        // picture stands in, so the thumbnails keep one column.
         if (a.picture == null)
-          AspectRatio(
+          ExpressiveMedia(
             aspectRatio: 4 / 3,
-            child: Icon(
-              a.kind == AttachmentKind.document
-                  ? ExpressiveSymbols.description
-                  : ExpressiveSymbols.image,
-              size: 20,
-              color: context.expressiveTheme.colors.onSurfaceVariant,
+            corner: ExpressiveCorner.extraSmall,
+            semanticLabel: w.text(a.name),
+            placeholder: ColoredBox(
+              color: context.expressiveTheme.colors.surfaceContainerHighest,
+              child: Center(
+                child: Icon(
+                  a.kind == AttachmentKind.document
+                      ? ExpressiveSymbols.description
+                      : ExpressiveSymbols.image,
+                  size: 20,
+                  color: context.expressiveTheme.colors.onSurfaceVariant,
+                ),
+              ),
             ),
           )
         else
@@ -275,21 +282,32 @@ class _EditorState extends State<_Editor> {
                     spacing: 16,
                     children: [
                       if (!d.isNew && wide)
-                        ExpressiveBreadcrumb(
-                          semanticLabel: w.breadcrumb,
-                          items: [
-                            ExpressiveBreadcrumbItem(
-                              Text(w.tasks),
-                              onPressed: up,
-                            ),
-                            ExpressiveBreadcrumbItem(
-                              Text(c.projectName(d.original.project)),
-                              onPressed: () => up(d.original.project),
-                            ),
-                            ExpressiveBreadcrumbItem(
-                              Text(w.text(d.original.title)),
-                            ),
-                          ],
+                        // The first step's words stand on the page's edge, the
+                        // press round them reaching past it, as a text
+                        // button's label lines up with the words around it.
+                        Transform.translate(
+                          offset: Offset(
+                            Directionality.of(context) == TextDirection.rtl
+                                ? ExpressiveSpacing.s12
+                                : -ExpressiveSpacing.s12,
+                            0,
+                          ),
+                          child: ExpressiveBreadcrumb(
+                            semanticLabel: w.breadcrumb,
+                            items: [
+                              ExpressiveBreadcrumbItem(
+                                Text(w.tasks),
+                                onPressed: up,
+                              ),
+                              ExpressiveBreadcrumbItem(
+                                Text(c.projectName(d.original.project)),
+                                onPressed: () => up(d.original.project),
+                              ),
+                              ExpressiveBreadcrumbItem(
+                                Text(w.text(d.original.title)),
+                              ),
+                            ],
+                          ),
                         ),
                       if (!d.isNew)
                         ExpressiveTabBar(

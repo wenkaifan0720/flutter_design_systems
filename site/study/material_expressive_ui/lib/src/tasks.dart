@@ -219,29 +219,19 @@ extension _Tasks on _WorkspaceState {
         onChanged: (_) => c.toggleSelection(t.id),
       );
     }
-    // The ⋯ stands beside the row, not in its trailing slot: a pressable
-    // row merges a control there into its own node, so on the web (whose
-    // semantics tree takes the clicks) ⋯ opened the task, not its menu.
-    return Row(
+    // The ⋯ stands in the row's trailing slot, so the chosen row's container
+    // runs under it to the row's end; a control there keeps its own node.
+    return ExpressiveListTile.selectable(
       key: ValueKey(t.id),
-      children: [
-        Expanded(
-          child: ExpressiveListTile.selectable(
-            selected: c.draft?.task.id == t.id,
-            title: title,
-            subtitle: subtitle,
-            leading: ExpressiveAvatar(
-              name: c.personName(t.assignee),
-              size: ExpressiveAvatarSize.small,
-            ),
-            onTap: () => open(t),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsetsDirectional.only(end: 8),
-          child: _actions({t.id}, '${w.actions}${w.dot}${t.id}'),
-        ),
-      ],
+      selected: c.draft?.task.id == t.id,
+      title: title,
+      subtitle: subtitle,
+      leading: ExpressiveAvatar(
+        name: c.personName(t.assignee),
+        size: ExpressiveAvatarSize.small,
+      ),
+      trailing: _actions({t.id}, '${w.actions}${w.dot}${t.id}'),
+      onTap: () => open(t),
     );
   }
 
