@@ -1,5 +1,11 @@
 ## Unreleased
 
+### Added
+
+- `RawWidgetsLocalizations.showMenuForLabel(name)`: a button that opens the menu of one thing among several ("Show
+  menu for Report.pdf"), in the 30 languages. A class that implements `RawWidgetsLocalizations` rather than extending
+  `DefaultRawWidgetsLocalizations` adds it.
+
 ### Fixed
 
 - `RawAdaptiveShell` takes no focus as it opens. A navigator in it (each branch's, or one in `body`) took the focus for
@@ -10,6 +16,9 @@
 - `RawTour` scrolls a step's target only when it or its card is cut off: the target past the edge of a scrollable, or
   the card, with no room beside it, over the spotlight. Each step scrolled the target to the middle, so a target and
   card already in full view still moved.
+- On the web, `RawContextMenu`'s "Show menu" button for a screen reader names its region ("Show menu for
+  Report.pdf"): by `regionLabel`, else the region's words, else the first line of the first part in it (a tile's
+  title). It said "Show menu" alone, the same on every row of a list.
 
 ## 3.8.1
 

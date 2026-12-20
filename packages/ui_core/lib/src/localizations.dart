@@ -239,6 +239,11 @@ abstract class RawWidgetsLocalizations {
   /// A button that opens a menu ("Show menu").
   String get showMenuTooltip;
 
+  /// A button that opens the menu of [name], one of several on a page
+  /// ("Show menu for Report.pdf"): what a screen reader on the web hears of
+  /// a context menu's button, named for its region.
+  String showMenuForLabel(String name);
+
   /// A search field's label or hint ("Search").
   String get searchFieldLabel;
 
@@ -903,6 +908,9 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get showMenuTooltip => 'Show menu';
+
+  @override
+  String showMenuForLabel(String name) => 'Show menu for $name';
 
   @override
   String get searchFieldLabel => 'Search';
@@ -1938,6 +1946,13 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String get showMenuTooltip => _word('showMenuTooltip', super.showMenuTooltip);
+
+  @override
+  String showMenuForLabel(String name) => _message(
+    'showMenuForLabel',
+    super.showMenuForLabel(name),
+    {'name': name},
+  );
 
   @override
   String get searchFieldLabel =>

@@ -9,8 +9,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -39,7 +39,11 @@ import 'open_request.dart';
 ///   highlighted.
 /// - A screen reader finds "Show menu" ([RawWidgetsLocalizations.showMenuTooltip])
 ///   among the region's actions, and a long press (Android's double tap and
-///   hold) says it.
+///   hold) says it. On the web, where a screen reader has neither, it is a
+///   button named for the region, one of several on a page ("Show menu for
+///   Report.pdf", [RawWidgetsLocalizations.showMenuForLabel]): by
+///   [regionLabel], else the region's words, else the first line of the
+///   words of the first part in it (a tile's title).
 /// - On the web, the browser's own menu stays shut while a pointer is over
 ///   the region or pressed in it, focus is in it, or its menu is open; it
 ///   works as before elsewhere, and an app that turned it off itself keeps
@@ -146,7 +150,8 @@ class RawContextMenu extends StatefulWidget {
 
   /// What a screen reader calls the region, the node holding "Show menu"
   /// ("Files"), for a [child] of several parts, each heard inside it; null:
-  /// the words of the parts that merge into it. Not used with
+  /// the words of the parts that merge into it. On the web, the name its
+  /// "Show menu" button gives it ("Show menu for Files"). Not used with
   /// [mergeSemantics].
   final String? regionLabel;
 
@@ -517,32 +522,16 @@ class _RawContextMenuState extends State<RawContextMenu> {
     final words = RawWidgetsLocalizations.of(context);
     final merge = widget.mergeSemantics;
     // A screen reader on the web has no long press and no custom actions:
-    // there "Show menu" is a button the size of the region, under the
-    // region's own controls so a touch on one still finds it, or, merged with
+    // there "Show menu" is a button the size of the region, named for it,
+    // under the region's own controls so a touch on one still finds it (the
+    // region's node, round its words and actions, holds it), or, merged with
     // its child, the region's tap (a tap of the child's own wins).
     final web = enabled && RawBrowserMenu.inBrowser;
-    if (web && !merge) {
-      region = Stack(
-        fit: StackFit.passthrough,
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(
-            child: Semantics(
-              container: true,
-              identifier: RawContextMenu.readerButtonIdentifier,
-              button: true,
-              label: words.showMenuTooltip,
-              onTap: _fromReader,
-              child: const SizedBox.expand(),
-            ),
-          ),
-          region,
-        ],
-      );
-    }
+    final reader = web && !merge;
     region = Semantics(
-      // Merged, the MergeSemantics below is the region's one node.
-      container: !merge,
+      // Merged, the MergeSemantics below is the region's one node; with the
+      // web's button, the _ReaderRegion round it.
+      container: !merge && !reader,
       label: merge ? null : widget.regionLabel,
       onTap: web && merge ? _fromReader : null,
       onLongPress: enabled ? _fromReader : null,
@@ -552,6 +541,16 @@ class _RawContextMenuState extends State<RawContextMenu> {
           : null,
       child: region,
     );
+    if (reader) {
+      region = _ReaderRegion(
+        name: widget.regionLabel,
+        label: words.showMenuForLabel,
+        bareLabel: words.showMenuTooltip,
+        textDirection: Directionality.of(context),
+        onShowMenu: _fromReader,
+        child: region,
+      );
+    }
     return merge ? MergeSemantics(child: region) : region;
   }
 
@@ -587,5 +586,179 @@ class _RawContextMenuState extends State<RawContextMenu> {
         ),
       ),
     );
+  }
+}
+
+// On the web, the region's node, holding the button that opens its menu for
+// a screen reader there. The button names the region, as a page's buttons
+// that each open one row's menu must ("Show menu for Report.pdf"): by
+// [name], else the region's own words (the text that merges into it), else
+// the words of the first node in it, a tile's, the first line of them.
+class _ReaderRegion extends SingleChildRenderObjectWidget {
+  const _ReaderRegion({
+    required this.name,
+    required this.label,
+    required this.bareLabel,
+    required this.textDirection,
+    required this.onShowMenu,
+    required super.child,
+  });
+
+  final String? name;
+  final String Function(String name) label;
+  final String bareLabel;
+  final TextDirection textDirection;
+  final VoidCallback onShowMenu;
+
+  @override
+  _RenderReaderRegion createRenderObject(BuildContext context) =>
+      _RenderReaderRegion(
+        name: name,
+        label: label,
+        bareLabel: bareLabel,
+        textDirection: textDirection,
+        onShowMenu: onShowMenu,
+      );
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderReaderRegion renderObject,
+  ) {
+    renderObject
+      ..name = name
+      ..label = label
+      ..bareLabel = bareLabel
+      ..textDirection = textDirection
+      ..onShowMenu = onShowMenu;
+  }
+}
+
+class _RenderReaderRegion extends RenderProxyBox {
+  _RenderReaderRegion({
+    required this._name,
+    required this._label,
+    required this._bareLabel,
+    required this._textDirection,
+    required this.onShowMenu,
+  });
+
+  String? get name => _name;
+  String? _name;
+  set name(String? value) {
+    if (value == _name) return;
+    _name = value;
+    markNeedsSemanticsUpdate();
+  }
+
+  String Function(String name) get label => _label;
+  String Function(String name) _label;
+  set label(String Function(String name) value) {
+    if (value == _label) return;
+    _label = value;
+    markNeedsSemanticsUpdate();
+  }
+
+  String get bareLabel => _bareLabel;
+  String _bareLabel;
+  set bareLabel(String value) {
+    if (value == _bareLabel) return;
+    _bareLabel = value;
+    markNeedsSemanticsUpdate();
+  }
+
+  TextDirection get textDirection => _textDirection;
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsSemanticsUpdate();
+  }
+
+  // Read when the button is tapped: no update needed.
+  VoidCallback onShowMenu;
+
+  SemanticsNode? _button;
+
+  @override
+  void describeSemanticsConfiguration(SemanticsConfiguration config) {
+    super.describeSemanticsConfiguration(config);
+    config.isSemanticBoundary = true;
+  }
+
+  @override
+  void assembleSemanticsNode(
+    SemanticsNode node,
+    SemanticsConfiguration config,
+    Iterable<SemanticsNode> children,
+  ) {
+    final name = _nameOf(config.label, children);
+    final button = _button ??= SemanticsNode();
+    button
+      ..rect = semanticBounds
+      ..updateWith(
+        config: SemanticsConfiguration()
+          ..identifier = RawContextMenu.readerButtonIdentifier
+          ..isButton = true
+          ..label = name == null ? bareLabel : label(name)
+          ..textDirection = textDirection
+          ..onTap = () => onShowMenu(),
+      );
+    // First, under the region's own controls (the list runs from the
+    // bottom), as a widget painted first is.
+    node.updateWith(
+      config: config,
+      childrenInInversePaintOrder: [button, ...children],
+    );
+  }
+
+  String? _nameOf(String words, Iterable<SemanticsNode> children) {
+    final given = name;
+    if (given != null && given.isNotEmpty) return given;
+    if (words.isNotEmpty) return _firstLine(words);
+    // The first in reading order of the nodes in it with words.
+    SemanticsNode? first;
+    Rect? at;
+    for (final child in children) {
+      final named = _named(child);
+      if (named == null) continue;
+      final rect = MatrixUtils.transformRect(
+        child.transform ?? Matrix4.identity(),
+        child.rect,
+      );
+      if (at == null || _before(rect, at)) {
+        first = named;
+        at = rect;
+      }
+    }
+    return first == null ? null : _firstLine(first.label);
+  }
+
+  // [node], or the first node under it with words.
+  static SemanticsNode? _named(SemanticsNode node) {
+    if (node.label.isNotEmpty) return node;
+    SemanticsNode? found;
+    node.visitChildren((child) {
+      found = _named(child);
+      return found == null;
+    });
+    return found;
+  }
+
+  bool _before(Rect a, Rect b) {
+    if ((a.top - b.top).abs() >= 1) return a.top < b.top;
+    return textDirection == TextDirection.rtl
+        ? a.right > b.right
+        : a.left < b.left;
+  }
+
+  // Merged words are a line each: the first names the thing (a tile's
+  // title, above its details).
+  static String _firstLine(String words) => words.split('\n').first.trim();
+
+  @override
+  void clearSemantics() {
+    super.clearSemantics();
+    _button = null;
   }
 }

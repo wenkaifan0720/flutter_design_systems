@@ -15,6 +15,7 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _words = {
   'deleteButtonTooltip': (l) => l.deleteButtonTooltip,
   'moreButtonTooltip': (l) => l.moreButtonTooltip,
   'showMenuTooltip': (l) => l.showMenuTooltip,
+  'showMenuForLabel': (l) => l.showMenuForLabel('Milk'),
   'searchFieldLabel': (l) => l.searchFieldLabel,
   'modalBarrierDismissLabel': (l) => l.modalBarrierDismissLabel,
   'currentDateLabel': (l) => l.currentDateLabel,
@@ -215,6 +216,7 @@ const _filled = {
   'change': '12%',
   'step': 2,
   'size': 2,
+  'name': 'Milk',
 };
 final Map<String, String Function(RawWidgetsLocalizations l, int n)> _counted =
     {
