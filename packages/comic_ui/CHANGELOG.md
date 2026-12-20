@@ -8,6 +8,9 @@
   capitals.
 - `ComicFileUpload.dragging`: an app that wires its platform's drop sets it while files are over the well, which takes
   the fill an in-app drag gives.
+- `ComicTabBar.semanticLabels`: what a screen reader hears for each tab where it says more than the tab's words, such as
+  a count its widget draws as a badge ("Comments, 2 unread"). The words in `tabs` still size the tabs, so a phone's tabs
+  no longer scroll while a count shows.
 
 ## 5.2.2
 

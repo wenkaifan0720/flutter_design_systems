@@ -207,10 +207,16 @@ class ComicTabBar extends StatefulWidget {
     this.selectedIndex = 0,
     this.onTap,
     this.semanticLabel,
-  });
+    this.semanticLabels,
+  }) : assert(semanticLabels == null || semanticLabels.length == tabs.length);
 
-  /// The tabs as widgets, one for each of [tabs], drawn in their place: a [Text] is lettered as the string is; any other widget is laid out as given. The strings stay what a screen reader reads and what sizes a tab.
+  /// The tabs as widgets, one for each of [tabs], drawn in their place: a [Text] is lettered as the string is; any other widget is laid out as given. The strings stay what sizes a tab, and what a screen reader reads unless [semanticLabels] says more.
   final List<Widget>? tabWidgets;
+
+  /// What a screen reader hears for each tab, one for each of [tabs], where it says more than the tab's words: a count
+  /// its widget in [tabWidgets] draws as a badge ("Comments, 2 unread"). Null: [tabs]. The words in [tabs] still size
+  /// the tabs, so a name heard longer than it is drawn doesn't make a phone's tabs scroll.
+  final List<String>? semanticLabels;
 
   /// This tab bar's style, over [ComicComponentThemes.tabBarStyle]: fill (the trough; at selected, the thumb), side or edge (its border), shape, foreground and textStyle (the tabs' words); its size properties set the tabs' height, never under the smallest tap target.
   ///
@@ -244,7 +250,14 @@ class ComicTabBar extends StatefulWidget {
       )
       ..add(IntProperty('selectedIndex', selectedIndex, defaultValue: 0))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onTap', onTap))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        IterableProperty<String>(
+          'semanticLabels',
+          semanticLabels,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -383,8 +396,11 @@ class _ComicTabBarState extends State<ComicTabBar>
                 semanticLabel:
                     widget.semanticLabel ?? ComicLocalizations.of(context).tabs,
                 tabs: [
-                  for (final tab in widget.tabs)
-                    RawTab(label: tab, enabled: enabled),
+                  for (final (i, tab) in widget.tabs.indexed)
+                    RawTab(
+                      label: widget.semanticLabels?[i] ?? tab,
+                      enabled: enabled,
+                    ),
                 ],
                 tabBuilder: (context, tab, at) {
                   // A disabled face is screened back toward its paper, as every Comic press is; the thumb stays.
@@ -402,7 +418,8 @@ class _ComicTabBarState extends State<ComicTabBar>
                             ),
                         child: ComicCapLabel(
                           child: comicText(
-                            widget.tabWidgets?[at.index] ?? Text(tab.label),
+                            widget.tabWidgets?[at.index] ??
+                                Text(widget.tabs[at.index]),
                             t.type.title
                                 .merge(look.textStyle)
                                 .copyWith(
