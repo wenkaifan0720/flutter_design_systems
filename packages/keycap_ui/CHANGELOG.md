@@ -5,6 +5,9 @@
   phone). Among text fields it stands as one of them, where the picker's raised key stood out.
 - `KeycapPageDots`: a page not showing is a well with a floor in the quiet ink's tone, at least 3:1 on the case and on a
   panel, day and night. The well's own shades vanished there (1.2:1 by night on a dialog, 2:1 by day).
+- `KeycapSideNavigation`: the name at a sidebar's head stands in a band as tall as the app bar, on its middle as the
+  bar's title is, so it reads on one line with the title of the page beside it. It stood at the column's top padding,
+  out of line with the title.
 
 ## 5.2.2
 

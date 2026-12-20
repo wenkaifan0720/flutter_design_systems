@@ -844,7 +844,9 @@ class KeycapSideNavigation extends StatelessWidget {
           padding: room == null
               ? EdgeInsets.fromLTRB(
                   KeycapSpacing.regular,
-                  media.padding.top + KeycapSpacing.large,
+                  // A name at the head starts where a desk's app bar does.
+                  media.padding.top +
+                      (header == null ? KeycapSpacing.large : 0),
                   KeycapSpacing.regular,
                   media.padding.bottom + KeycapSpacing.regular,
                 )
@@ -862,7 +864,17 @@ class KeycapSideNavigation extends StatelessWidget {
                     start: KeycapSpacing.medium,
                     bottom: KeycapSpacing.large,
                   ),
-                  child: header,
+                  // The app's name in a band as tall as a desk's app bar,
+                  // its capitals on the band's middle as the bar title's
+                  // are: it reads on one line with the page's title beside
+                  // it.
+                  child: SizedBox(
+                    height: KeycapAppBar.height,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: RawCapCenter(child: header!),
+                    ),
+                  ),
                 ),
               if (action != null) ...[
                 action!,
