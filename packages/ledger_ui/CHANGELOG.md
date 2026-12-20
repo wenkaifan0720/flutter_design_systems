@@ -17,6 +17,8 @@
   not a link.
 - `LedgerStepper`: its two rings stand at least 8 apart on any tap floor. On a pointer's floor, smaller
   than a ring, they met.
+- `LedgerMessageBubble`: the time under a run's last message stands on the bubble's edge, under its start for one
+  received and its end for one sent. It stood a few points in, lining up with neither the bubble nor the sender's name.
 
 ## 5.2.1
 
