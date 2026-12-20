@@ -1,7 +1,6 @@
 // A field that may grow from one line starts as tall as a one-line field and
 // adds lines as its words fill them; a note box keeps its height from the start.
 import 'package:comic_ui/comic_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
