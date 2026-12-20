@@ -1255,6 +1255,10 @@ typedef PolariscopeChatRunPosition = RawChatRunPosition;
 /// Where a sent message stands.
 typedef PolariscopeChatStatus = RawChatStatus;
 
+// A chat bubble's text inset from its edge, which its sender's name and its
+// time keep too.
+const double _textInset = 15;
+
 /// A message of a conversation, moulded as a plate: yours printed in the
 /// key ink at the end of the thread, theirs clear at the start. A failed
 /// one has a notch cut into its edge and offers to send again.
@@ -1332,9 +1336,9 @@ class PolariscopeChatBubble extends StatelessWidget {
         relieve: !out,
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
-            d.isFailed ? 28 : 15,
+            d.isFailed ? 28 : _textInset,
             10,
-            15,
+            _textInset,
             11,
           ),
           child: Relief(
@@ -1367,15 +1371,27 @@ class PolariscopeChatBubble extends StatelessWidget {
                     ? CrossAxisAlignment.end
                     : CrossAxisAlignment.start,
                 children: [
+                  // The name over a run and the time under it stand on the
+                  // bubble text's edge: one edge for the words round a run.
                   if (!out && d.opensRun && who != null)
                     Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 6, 4),
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        _textInset,
+                        0,
+                        _textInset,
+                        4,
+                      ),
                       child: Text(who, style: theme.textTheme.caption),
                     ),
                   bubble,
                   if (d.closesRun && (meta.isNotEmpty || retry != null))
                     Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(6, 4, 6, 0),
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        _textInset,
+                        4,
+                        _textInset,
+                        0,
+                      ),
                       child: Wrap(
                         crossAxisAlignment: WrapCrossAlignment.center,
                         spacing: 6,
