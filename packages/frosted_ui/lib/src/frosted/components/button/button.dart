@@ -159,7 +159,8 @@ class FrostedButton extends StatelessWidget {
   final Widget? icon;
 
   /// Whether the button takes all the width it is given, 48 tall (a
-  /// sheet's foot, a row of two); from 600 wide, at most 320 of it.
+  /// sheet's foot, a row of two); from 600 wide, at most 320 of it, at a
+  /// footer's end.
   final bool expand;
 
   /// What a screen reader calls it where the word alone says too little
@@ -511,12 +512,18 @@ class FrostedButton extends StatelessWidget {
     // (its pressable lays it out there).
     final button = face;
     // From 600 wide a wide button keeps to a control's measure (320): its
-    // column's start, or the middle of its share in a row of acts. Taking a
-    // desktop column's whole width, it read as a banner, not a button.
+    // column's start, the middle of its share in a row of acts, or a
+    // footer's end, where a row's acts and the action bar's one act stand.
+    // Taking a desktop column's whole width, it read as a banner, not a
+    // button.
     if (expand && MediaQuery.sizeOf(context).width >= frostedMeasureFrom) {
       return FrostedOwnSize(
         maxWidth: frostedControlMeasure,
-        along: FrostedActRow.of(context) == null ? -1 : 0,
+        along: FrostedActRow.of(context) != null
+            ? 0
+            : FrostedFooterBand.around(context)
+            ? 1
+            : -1,
         child: button,
       );
     }
