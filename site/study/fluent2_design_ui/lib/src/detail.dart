@@ -93,17 +93,30 @@ class _EditorState extends State<_Editor> {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        // A file with no picture shows its kind's glyph: the frame's own
-        // placeholder is written for a picture still to come.
+        // A file with no picture shows its kind's glyph in the frame a
+        // picture stands in, so the thumbnails keep one column.
         if (a.picture == null)
           AspectRatio(
             aspectRatio: 4 / 3,
-            child: Icon(
-              a.kind == AttachmentKind.document
-                  ? Fluent2Icons.document
-                  : Fluent2Icons.image,
-              size: 20,
-              color: context.fluent2Theme.textSecondary,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: context.fluent2Theme.surfaceAlt,
+                borderRadius: BorderRadius.circular(
+                  context.fluent2Theme.radiusMedium,
+                ),
+                border: Border.all(
+                  color: context.fluent2Theme.colors.neutralStroke1,
+                ),
+              ),
+              child: Center(
+                child: Icon(
+                  a.kind == AttachmentKind.document
+                      ? Fluent2Icons.document
+                      : Fluent2Icons.image,
+                  size: 20,
+                  color: context.fluent2Theme.textSecondary,
+                ),
+              ),
             ),
           )
         else

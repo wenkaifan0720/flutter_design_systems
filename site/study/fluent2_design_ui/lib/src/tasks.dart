@@ -78,8 +78,9 @@ extension _Tasks on _WorkspaceState {
     children: [
       Positioned.fill(child: _taskPage(wide, table)),
       if (!c.selecting)
+        // On the rows' end edge, the page's gutter.
         PositionedDirectional(
-          end: 16,
+          end: Fluent2Layout.gutter(context),
           bottom: 16,
           child: Fluent2FloatingActionButton(
             icon: Icon(Fluent2Icons.add),
