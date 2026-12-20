@@ -360,6 +360,41 @@ class _PlaceNameSize extends InheritedWidget {
   bool updateShouldNotify(_PlaceNameSize oldWidget) => size != oldWidget.size;
 }
 
+// Each place's share of a bar, in art pixels: even, unless a name is wider
+// than an even share at the one size the names take. Then each place takes
+// its name's width and the room left is shared evenly, so no name breaks
+// inside a word while the bar can hold them all on a line.
+List<int> _placeShares(
+  BuildContext context,
+  List<String> names,
+  TextStyle style,
+  double? size,
+  int room,
+  int count,
+) {
+  final even = [for (var i = 0; i < count; i++) 1];
+  if (size == null || names.length != count) return even;
+  final grid = PixelGrid.of(context);
+  final base = DefaultTextStyle.of(context).style
+      .merge(style)
+      .copyWith(fontSize: size);
+  final widths = <int>[];
+  for (final name in names) {
+    final painter = TextPainter(
+      text: TextSpan(text: name, style: base),
+      textDirection: Directionality.of(context),
+      maxLines: 1,
+    )..layout();
+    widths.add(grid.ceil(painter.width));
+    painter.dispose();
+  }
+  if (widths.every((width) => width <= room ~/ count)) return even;
+  final need = widths.fold(0, (sum, width) => sum + width);
+  if (need > room) return even;
+  final rest = (room - need) ~/ count;
+  return [for (final width in widths) width + rest];
+}
+
 // The places as keys of their own, for a bar or a rail outside a scaffold.
 List<Widget> _ownPlaces(
   List<PixelDestination> destinations,
@@ -457,21 +492,34 @@ class PixelNavigationBar extends StatelessWidget {
         // Whole art pixels to each place. Their names step down together,
         // to the one size the longest fits: none stands larger than the rest.
         child: LayoutBuilder(
-          builder: (context, constraints) => _PlaceNameSize(
-            size: destinations.isEmpty
+          builder: (context, constraints) {
+            final names = [for (final d in destinations) d.label];
+            final style = look.text(theme.textTheme.caption);
+            final room = grid.floor(constraints.maxWidth);
+            final size = names.isEmpty
                 ? null
                 : pixelFitSize(
                     context,
-                    [for (final d in destinations) d.label],
-                    look.text(theme.textTheme.caption),
-                    grid.art(grid.floor(constraints.maxWidth) ~/ items.length),
-                  ),
-            child: PixelFlexRow(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              flexes: [for (final _ in items) 1],
-              children: items,
-            ),
-          ),
+                    names,
+                    style,
+                    grid.art(room ~/ items.length),
+                  );
+            return _PlaceNameSize(
+              size: size,
+              child: PixelFlexRow(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                flexes: _placeShares(
+                  context,
+                  names,
+                  style,
+                  size,
+                  room,
+                  items.length,
+                ),
+                children: items,
+              ),
+            );
+          },
         ),
       ),
     );

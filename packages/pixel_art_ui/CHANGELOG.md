@@ -1,3 +1,8 @@
+## Unreleased
+
+- `PixelNavigationBar` (and a `PixelScaffold`'s bar) gives each place its name's width when even shares can't hold the
+  longest name at the smallest pixel size; five places on a phone (Projects, Settings) broke a name inside the word.
+
 ## 5.1.0
 
 - `PixelAppBar`'s title, and a side column's name level with it, stand 2 art pixels higher, so the capitals' middle is
