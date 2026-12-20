@@ -7,6 +7,7 @@
 /// own stack, and back pops the selected one.
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -446,6 +447,14 @@ enum RawBranchBackBehavior {
 /// own, so a page pushed in it covers the pages under it and never the
 /// navigation.
 ///
+/// As it opens, the shell takes no focus: the focus a navigator in it (each
+/// branch's, or one in [body]) takes for its first page goes back to the
+/// page round the shell. The first Tab then goes in reading order from the
+/// top of the page (the navigation, or what stands above the shell), and a
+/// shell shown inside a page takes nothing from it. A control that asks for
+/// the focus (autofocus) keeps it, and a page pushed later takes the focus,
+/// as a pushed page does.
+///
 /// [body] is the app's: an `IndexedStack` of its own, or go_router's
 /// `StatefulNavigationShell`. [RawAdaptiveShell.branches] keeps a stack per
 /// destination itself.
@@ -872,6 +881,43 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
 
   // Where the focus was in each branch it left, to come back to.
   final Map<int, WeakReference<FocusNode>> _lastFocus = {};
+
+  @override
+  void initState() {
+    super.initState();
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      // The first frame's focus requests are applied in microtasks queued as
+      // it built, and the request a first page makes once it is in (its
+      // route's) queues one more: the second hop comes after them all.
+      scheduleMicrotask(() => scheduleMicrotask(_leaveOpeningFocus));
+    });
+  }
+
+  // A navigator in the body (each branch's, or one of the app's own) takes
+  // the focus for its first page as it is made: its own node, or the page's
+  // scope. The first Tab then started inside that page, after the
+  // navigation and anything above the shell, and a shell shown inside a page
+  // took its focus. Given back to the page round the shell, its record of
+  // where the focus was cleared, the first Tab goes in reading order from
+  // the top. A control that asked for the focus (autofocus) keeps it, and a
+  // page pushed later takes the focus as before.
+  void _leaveOpeningFocus() {
+    if (!mounted) return;
+    final focus = FocusManager.instance.primaryFocus;
+    final context = focus?.context;
+    if (focus == null || context == null) return;
+    if (context.findAncestorStateOfType<_RawAdaptiveShellState>() != this) {
+      return;
+    }
+    final navigator = context
+        .findAncestorStateOfType<NavigatorState>()
+        ?.focusNode;
+    if (navigator == null) return;
+    if (focus == navigator ||
+        (focus is FocusScopeNode && focus.parent == navigator)) {
+      focus.unfocus();
+    }
+  }
 
   AnimationController _inOf(int i) =>
       _in[i] ??= AnimationController(vsync: this);

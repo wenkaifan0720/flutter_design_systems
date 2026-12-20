@@ -779,7 +779,13 @@ void main() {
               ),
             );
             await tester.pumpAndSettle();
+            // In reading order: the navigation first, but a bar below the
+            // page.
             await press(tester, LogicalKeyboardKey.tab);
+            if (mode != RawNavigationMode.bar) {
+              expect(place(), 0, reason: 'the navigation first');
+              await press(tester, LogicalKeyboardKey.tab);
+            }
             expect(_fieldFocused('Home'), isTrue);
             await press(tester, LogicalKeyboardKey.tab);
             expect(place(), 0, reason: 'Tab from the field');
@@ -1120,6 +1126,8 @@ void main() {
           } else {
             expect(nav.right, width);
           }
+          // F6 is the shell's: from inside it.
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
           await tester.sendKeyEvent(LogicalKeyboardKey.f6);
           await tester.pumpAndSettle();
           final first = FocusManager.instance.primaryFocus;

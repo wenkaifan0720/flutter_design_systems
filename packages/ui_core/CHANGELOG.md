@@ -1,3 +1,13 @@
+## Unreleased
+
+### Fixed
+
+- `RawAdaptiveShell` takes no focus as it opens. A navigator in it (each branch's, or one in `body`) took the focus for
+  its first page, so the first Tab from a fresh load went into that page, past the navigation and anything above the
+  shell, and a shell shown inside a page took the page's focus. The first Tab now goes in reading order from the top:
+  the navigation first, but a bar below the page. A control that asks for the focus (`autofocus`) keeps it, and a page
+  pushed later takes the focus as before. F6 moves between the shell's panes once the focus is in the shell.
+
 ## 3.8.1
 
 - `RawButton` has `WidgetState.focused` in its states only while it holds the focus itself, not while a control inside

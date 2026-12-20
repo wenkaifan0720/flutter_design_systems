@@ -192,8 +192,7 @@ void main() {
             tester.getRect(find.byKey(const ValueKey('dest Shelves'))).left,
         ltr,
       );
-      // The page's field, then the header's one stop.
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      // The header's one stop, first in reading order.
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pumpAndSettle();
       expect(_focusedOn(tester, 'Books'), isTrue);
