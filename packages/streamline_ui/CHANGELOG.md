@@ -14,7 +14,8 @@
 - `StreamlineButton`: by day a key that takes no press sinks its legend toward its face (7:1 to 2.7:1 for a primary
   key), so it reads as unavailable as it does by night.
 - `StreamlineListTile`: the chosen row latches fully in and takes the accent's tint, 1.4:1 off the rows round it by day
-  and by night (was 1.1:1).
+  and by night (was 1.1:1). Its subtitle takes the ink there, as the title does: the soft ink read 3.96:1 on the tint by
+  day.
 - `StreamlineDialog.maxWidth` (440 by default): a dialog that shows a picture or a wide form takes more; the window
   still bounds it.
 - `StreamlineBadge`: a count keeps its own 22 high disc in a row taller than it, rather than stretching to the row's

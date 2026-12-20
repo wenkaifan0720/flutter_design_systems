@@ -83,7 +83,12 @@ class StreamlineListTile extends StatelessWidget {
                   ),
                   if (subtitle != null)
                     DefaultTextStyle.merge(
-                      style: theme.textTheme.small,
+                      // Chosen, the plate is latched in and tinted, and the
+                      // small type's soft ink fell under 4.5:1 on it by day;
+                      // the subtitle takes the ink, as the title does.
+                      style: selected
+                          ? theme.textTheme.small.copyWith(color: c.ink)
+                          : theme.textTheme.small,
                       child: subtitle!,
                     ),
                 ],
