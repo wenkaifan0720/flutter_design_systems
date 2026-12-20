@@ -1,5 +1,8 @@
 ## Unreleased
 
+- - `RetroDesktopWindow`'s title stripes, on a window that closes but neither zooms nor folds, end as far from the bar's
+  end
+  as the close box starts from its start; they stopped 6 short, an empty slot where no box stands.
 - - `RetroDesktopSegmentedButton` and `RetroDesktopChip` set their words in the face a button's are, the system face;
   they
   stood in the reading face beside buttons and tabs.

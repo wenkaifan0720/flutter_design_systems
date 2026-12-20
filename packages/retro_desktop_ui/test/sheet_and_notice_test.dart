@@ -121,11 +121,12 @@ void main() {
         tester.getRect(stripes.at(0)),
         tester.getRect(stripes.at(1)),
       ]..sort((a, b) => a.left.compareTo(b.left));
-      // The close box stands 2 in from the start, its stripes 6 past it; the end's run on to 2 + 6 from the end.
+      // The close box stands 2 in from the start, its stripes 6 past it; the end's run on to 2 from the end, where
+      // the close box starts at the other.
       final endGap = direction == TextDirection.ltr
           ? bar.right - runs.last.right
           : runs.first.left - bar.left;
-      expect(endGap, closeTo(8, 1));
+      expect(endGap, closeTo(2, 1));
     });
   }
 

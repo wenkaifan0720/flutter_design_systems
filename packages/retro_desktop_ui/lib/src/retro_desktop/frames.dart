@@ -284,7 +284,9 @@ class _BarLayout extends MultiChildLayoutDelegate {
     // With no boxes at the end, the end's stripes run on through the close box's room to the bar's edge, as the
     // start's run from the close box: an empty slot there read as a missing box. The title keeps the window's middle.
     // With no close box either, both runs start at the bar's edges.
-    final endRun = boxes || !close ? 0.0 : box;
+    // They end as far from the bar's end as the close box starts from its
+    // start: the box's room and the gap after it.
+    final endRun = boxes || !close ? 0.0 : box + margin;
     final room = end - start;
     final bars = 2 * (min + 2 * margin);
     // A title that wraps (twice the text size on a phone) keeps whole stripes of at least 12 beside its lines: as 6 px
