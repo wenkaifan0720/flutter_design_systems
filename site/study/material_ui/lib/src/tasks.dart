@@ -640,7 +640,11 @@ class _DateFieldState extends State<_DateField> {
             border: const OutlineInputBorder(),
             suffixIcon: const Icon(Icons.calendar_today),
           ),
-          child: Text(widget.value),
+          // In a text field's type, so it stands as tall as the fields.
+          child: Text(
+            widget.value,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
         ),
       ),
     ),

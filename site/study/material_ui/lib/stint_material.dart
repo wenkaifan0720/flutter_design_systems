@@ -305,22 +305,28 @@ class _Desk extends State<_Workspace> {
                 child: Row(
                   children: [
                     if (!phone && !editorOnly) ...[
-                      NavigationRail(
-                        extended: width >= 1250,
-                        minExtendedWidth: 184,
-                        selectedIndex: c.place.index,
-                        onDestinationSelected: (i) => go(Place.values[i]),
-                        labelType: width >= 1250
-                            ? NavigationRailLabelType.none
-                            : NavigationRailLabelType.all,
-                        destinations: [
-                          for (final p in Place.values)
-                            NavigationRailDestination(
-                              icon: Icon(icons[p.index]),
-                              label: Text(w.place(p)),
-                            ),
-                        ],
-                      ),
+                      if (width >= 1250)
+                        _Places(
+                          places: [
+                            for (final p in Place.values)
+                              (icon: icons[p.index], label: w.place(p)),
+                          ],
+                          selected: c.place.index,
+                          onSelected: (i) => go(Place.values[i]),
+                        )
+                      else
+                        NavigationRail(
+                          selectedIndex: c.place.index,
+                          onDestinationSelected: (i) => go(Place.values[i]),
+                          labelType: NavigationRailLabelType.all,
+                          destinations: [
+                            for (final p in Place.values)
+                              NavigationRailDestination(
+                                icon: Icon(icons[p.index]),
+                                label: Text(w.place(p)),
+                              ),
+                          ],
+                        ),
                       const VerticalDivider(width: 1),
                     ],
                     Expanded(child: content),
@@ -478,6 +484,80 @@ class _Desk extends State<_Workspace> {
   }
 }
 
+/// A wide window's places, set as M3's standard navigation drawer sets its
+/// destinations: each a 56 pill behind its icon and its name, the open one
+/// lit. An extended NavigationRail lights the icon alone. Not a Drawer: one
+/// scopes a route of its own, and these places stand on the page.
+class _Places extends StatelessWidget {
+  const _Places({
+    required this.places,
+    required this.selected,
+    required this.onSelected,
+  });
+  final List<({IconData icon, String label})> places;
+  final int selected;
+  final ValueChanged<int> onSelected;
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final label = Theme.of(context).textTheme.labelLarge;
+    return SizedBox(
+      width: 184,
+      child: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        children: [
+          for (final (i, p) in places.indexed)
+            Semantics(
+              container: true,
+              selected: i == selected,
+              child: Material(
+                color: i == selected
+                    ? scheme.secondaryContainer
+                    : const Color(0x00000000),
+                shape: const StadiumBorder(),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: () => onSelected(i),
+                  child: SizedBox(
+                    height: 56,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: 16,
+                        end: 24,
+                      ),
+                      child: Row(
+                        spacing: 12,
+                        children: [
+                          Icon(
+                            p.icon,
+                            color: i == selected
+                                ? scheme.onSecondaryContainer
+                                : scheme.onSurfaceVariant,
+                          ),
+                          Expanded(
+                            child: Text(
+                              p.label,
+                              overflow: TextOverflow.ellipsis,
+                              style: label?.copyWith(
+                                color: i == selected
+                                    ? scheme.onSecondaryContainer
+                                    : scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Option<T> extends StatelessWidget {
   const _Option(this.label, this.value, this.values, this.apply);
   final String label;
@@ -495,6 +575,9 @@ class _Option<T> extends StatelessWidget {
         key: ValueKey(value),
         initialValue: value,
         isExpanded: true,
+        // Its value in a text field's type, as a select's in M3: the
+        // dropdown's own default is a title's, heavier and tighter.
+        style: Theme.of(context).textTheme.bodyLarge,
         decoration: InputDecoration(
           labelText: label,
           border: const OutlineInputBorder(),
