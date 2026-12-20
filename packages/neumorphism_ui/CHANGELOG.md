@@ -1,3 +1,8 @@
+## Unreleased
+
+- `showNeumorphicDateRangePicker` takes `nightsLabel`, as `NeumorphicDateRangePicker` does: a range raised in a dialog
+  said its span in nights whatever it was a range of.
+
 ## 5.4.0
 
 - NeumorphicPageDots keep one even gap round every dot: where the dots take a tap, the current page's longer dot had

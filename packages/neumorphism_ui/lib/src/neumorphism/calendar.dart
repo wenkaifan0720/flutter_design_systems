@@ -827,7 +827,8 @@ class _NeumorphicDateRangePickerState extends State<NeumorphicDateRangePicker>
   }
 }
 
-/// Raises a [NeumorphicDateRangePicker] in a dialog; completes with the range on Done, or null.
+/// Raises a [NeumorphicDateRangePicker] in a dialog; completes with the range on Done, or null. [nightsLabel] names
+/// the span as the picker's own does.
 ///
 /// ```dart
 /// final stay = await showNeumorphicDateRangePicker(context, firstDate: today, lastDate: nextYear);
@@ -839,6 +840,7 @@ Future<RawDateRange?> showNeumorphicDateRangePicker(
   RawDateRange? initialDateRange,
   String? title,
   String? doneLabel,
+  String Function(int nights)? nightsLabel,
 }) {
   final controller = RawCalendarController(
     firstDate: firstDate,
@@ -851,7 +853,12 @@ Future<RawDateRange?> showNeumorphicDateRangePicker(
     context,
     builder: (context) => NeumorphicDialog(
       title: Text(title ?? words.chooseDate),
-      content: [NeumorphicDateRangePicker(controller: controller)],
+      content: [
+        NeumorphicDateRangePicker(
+          controller: controller,
+          nightsLabel: nightsLabel,
+        ),
+      ],
       actions: [
         NeumorphicButton(
           onPressed: () => Navigator.of(context).pop(),
