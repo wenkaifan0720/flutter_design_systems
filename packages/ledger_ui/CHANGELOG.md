@@ -1,5 +1,8 @@
 ## Unreleased
 
+- `LedgerComposer` and the fields that type in `LedgerTextInput` say on their node that they take typing, as a text
+  field's does. Saying nothing of it, on the web they were a disabled input: with a screen reader on, a click left the
+  browser's focus on the page and typing went nowhere.
 - - `LedgerScreen`'s footer band keeps the page's sides on a phone, a page's own padding included; it kept the 24
   gutter, out of line with a form that sets 20.
 - - `LedgerStepper`'s rings stand at their targets' ends, so the last ends on the line's end as a field's acts do;

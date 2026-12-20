@@ -172,21 +172,28 @@ class _LedgerTextInputState extends State<LedgerTextInput> {
                 ),
               ),
             ),
-          EditableText(
-            controller: _controller,
-            focusNode: _focus,
-            autofocus: widget.autofocus,
-            style: widget.style,
-            cursorColor: t.textPrimary,
-            backgroundCursorColor: t.textFaint,
-            selectionColor: t.accentSubtle,
-            keyboardType: widget.keyboardType,
-            textInputAction: widget.textInputAction,
-            onChanged: widget.onChanged,
-            onSubmitted: widget.onSubmitted,
-            onEditingComplete: widget.onEditingComplete,
-            minLines: 1,
-            maxLines: widget.maxLines,
+          // Says it takes typing, as a text field's node does: on the web a
+          // text node that says nothing of it is a disabled input, which a
+          // click or Tab leaves the browser's focus beside, typing going
+          // nowhere while a screen reader is on.
+          Semantics(
+            enabled: true,
+            child: EditableText(
+              controller: _controller,
+              focusNode: _focus,
+              autofocus: widget.autofocus,
+              style: widget.style,
+              cursorColor: t.textPrimary,
+              backgroundCursorColor: t.textFaint,
+              selectionColor: t.accentSubtle,
+              keyboardType: widget.keyboardType,
+              textInputAction: widget.textInputAction,
+              onChanged: widget.onChanged,
+              onSubmitted: widget.onSubmitted,
+              onEditingComplete: widget.onEditingComplete,
+              minLines: 1,
+              maxLines: widget.maxLines,
+            ),
           ),
         ],
       ),
