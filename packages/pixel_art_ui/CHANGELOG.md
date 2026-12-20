@@ -15,6 +15,8 @@
   a file over the box shows plainly; the dither alone was as faint as a resting pointer's.
 - `PixelListTile`: a chosen row (`selected`) is heard as selected, as it is drawn chosen. A screen reader heard it as
   any other row.
+- `PixelListTile`: a control at the end of a row that presses (its menu key, a switch) keeps a node of its own, so a
+  screen reader reaches it apart from the row and its press runs it, not the row. It was merged into the row's node.
 
 ## 5.0.0
 
