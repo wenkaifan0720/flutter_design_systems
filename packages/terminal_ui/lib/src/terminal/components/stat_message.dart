@@ -316,8 +316,14 @@ class TermMessageBubble extends StatelessWidget {
                 ? CrossAxisAlignment.end
                 : CrossAxisAlignment.start,
             children: [
+              // The name and the time stand on the bubble's line, half a
+              // cell inside its box, where its fill starts and ends: at the
+              // box's edge the read mark ran past the fill.
               if (!d.isOutgoing && d.opensRun && name != null)
-                Text(name, style: theme.boldStyle),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: cell / 2),
+                  child: Text(name, style: theme.boldStyle),
+                ),
               TermPane(
                 style: d.isOutgoing
                     ? TermStyle(
@@ -329,29 +335,32 @@ class TermMessageBubble extends StatelessWidget {
                 child: Text(text, style: theme.textStyle.copyWith(color: ink)),
               ),
               if (d.closesRun && (meta.isNotEmpty || glyph != null))
-                Wrap(
-                  spacing: cell,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    if (meta.isNotEmpty)
-                      Text(
-                        meta.join(' · '),
-                        style: theme.dimStyle.copyWith(color: quiet),
-                      ),
-                    if (glyph != null)
-                      Text(
-                        glyph == RawGlyph.clock
-                            ? '…'
-                            : glyph == RawGlyph.error
-                            ? theme.glyphs.cross
-                            : theme.glyphs.check,
-                        style: theme.textStyle.copyWith(
-                          color: d.status == RawChatStatus.read
-                              ? theme.accent
-                              : quiet,
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: cell / 2),
+                  child: Wrap(
+                    spacing: cell,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (meta.isNotEmpty)
+                        Text(
+                          meta.join(' · '),
+                          style: theme.dimStyle.copyWith(color: quiet),
                         ),
-                      ),
-                  ],
+                      if (glyph != null)
+                        Text(
+                          glyph == RawGlyph.clock
+                              ? '…'
+                              : glyph == RawGlyph.error
+                              ? theme.glyphs.cross
+                              : theme.glyphs.check,
+                          style: theme.textStyle.copyWith(
+                            color: d.status == RawChatStatus.read
+                                ? theme.accent
+                                : quiet,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               if (retry != null)
                 TermButton(

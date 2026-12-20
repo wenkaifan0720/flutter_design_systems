@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `TermMessageBubble`: the sender's name and the time and status under it stand on the bubble's line, half a cell inside
+  its box, where its fill starts and ends; at the box's edge a sent message's read mark ran half a cell past the fill.
 - `TermTimeField`: its default help names the arrow keys that step it (`· ↑↓`) only where keys are shown
   (`termKeysShown`); under touch it gives the times it takes alone, as the look leaves keys out everywhere else.
 - `TermPageDots`: another page's dot is the `hollow` ring, as wide as the shown page's disc (it was the `dot`, a 3 px
