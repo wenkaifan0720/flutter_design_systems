@@ -1,13 +1,13 @@
 ## Unreleased
 
-- - `CivicDateInput` stands its day, month and year boxes in the order the reader writes a date, as
+- `CivicDateInput` stands its day, month and year boxes in the order the reader writes a date, as
   `RawWidgetsLocalizations.dateFieldPattern` gives it (`CivicDateInput.partsOf`): month first in American English, as
   USWDS's memorable date, day first in British. They stood day, month, year for everyone, so an American page wrote a
   day two ways.
-- - `CivicPageDots`: a mark that isn't the page shown stands in the secondary text colour, 3:1 or more on either ground;
+- `CivicPageDots`: a mark that isn't the page shown stands in the secondary text colour, 3:1 or more on either ground;
   on the rule's grey it read 2.0:1 by day and 1.6:1 by night. A pointer over it darkens it toward the shown one.
-- - `CivicSummaryList` on a card rules its rows from the words' start to the card's end edge, as a `CivicListGroup`
-  does, so two cards on a page rule alike; its hairlines stopped 16 short of the end.
+- `CivicSummaryList` on a card rules its rows from the words' start to the card's end edge, as a `CivicListGroup` does,
+  so two cards on a page rule alike; its hairlines stopped 16 short of the end.
 - `CivicFileUpload.dragging`: an app that takes drops sets it while a file is over the row, and a doubled edge in the
   link colour stands a step out round it, taking no room.
 - `CivicListRow.opensInPlace`: a row whose `onTap` opens something on the page (a dialog, a viewer) is heard as a

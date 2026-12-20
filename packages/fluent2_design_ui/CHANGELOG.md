@@ -4,8 +4,8 @@
   does, and sends nothing. It sent the unfinished word.
 - `Fluent2SpinButton` keeps its editor as it takes the focus. With a `format`, the editor was built anew as the field
   took the focus, with a new node, and on the web the browser's focus left the field for the page.
-- - A chosen filled or brand tag (`Fluent2Tag`, `Fluent2TagGroup`, `Fluent2InteractionTag`) is the brand fill alone,
-  as a chosen segment is; its brand stroke drew a lighter ring round it by night. An outline tag keeps its stroke.
+- A chosen filled or brand tag (`Fluent2Tag`, `Fluent2TagGroup`, `Fluent2InteractionTag`) is the brand fill alone, as a
+  chosen segment is; its brand stroke drew a lighter ring round it by night. An outline tag keeps its stroke.
 - On Fluent's own light page, where its `neutralBackground3` well is the page's grey (#F5F5F5 on #F5F5F5), a segmented
   control's track, a filled tag and an unchosen circular tab are outlined in `neutralStroke1` (its hover and pressed
   steps on a tag and a tab), the stroke of Fluent's outline tag and default button, so they read as parts, not loose
@@ -53,10 +53,10 @@
   so colour is not the only channel; the nearest point is picked, Up and Down go between series; its series are ui_core's
   `RawChartSeries` (exported). Both take Fluent's focus ring after a key, `interaction` (`dragOnly` leaves a tap to a
   card) and `onShowTable`.
-- - New `Fluent2Tour` and `Fluent2TourStep` on ui_core's `RawTour`: a tour walks a screen a step at a time in Fluent's
-  teaching popover on the brand fill, beside each part it points at, lit in a hole in the dialog's smoke (no arrow:
-  the spotlight points). The dismiss at the title's end skips, Back and Next or Done stand at the end, and the step's
-  place at the start; Next takes the first focus. `Fluent2TeachingPopover` keeps its look.
+- New `Fluent2Tour` and `Fluent2TourStep` on ui_core's `RawTour`: a tour walks a screen a step at a time in Fluent's
+  teaching popover on the brand fill, beside each part it points at, lit in a hole in the dialog's smoke (no arrow: the
+  spotlight points). The dismiss at the title's end skips, Back and Next or Done stand at the end, and the step's place
+  at the start; Next takes the first focus. `Fluent2TeachingPopover` keeps its look.
 - New `Fluent2RulerPicker`, `Fluent2DialPicker` and `Fluent2DateTimePicker` on ui_core's `RawRulerPicker`,
   `RawDialPicker`, `RawDateTimePicker` and `RawDateTimeField`. The ruler slides a scale along an outline input's
   frame under the brand's selection pill: hairline ticks in the neutral strokes, a figure in Caption 1 under each long

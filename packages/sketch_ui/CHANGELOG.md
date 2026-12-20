@@ -1,7 +1,6 @@
 ## Unreleased
 
-- - `SketchSwitchListTile` keeps a row's 16 at its end, so its switch ends where another row's trailing control does;
-  it
+- `SketchSwitchListTile` keeps a row's 16 at its end, so its switch ends where another row's trailing control does; it
   kept 12.
 - `SketchBadge`: its count reads at 15 (was 12, about 6.5 pt of ink), cap-centred down the disc and set back by the
   hand's lean so it stands in the disc's middle; it no longer stretches to the height it is given.

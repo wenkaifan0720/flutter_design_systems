@@ -1,7 +1,6 @@
 ## Unreleased
 
-- - `GlossMessageBubble` sets its sender's name and its time on the bubble text's edge (its padding, the style's when
-  it
+- `GlossMessageBubble` sets its sender's name and its time on the bubble text's edge (its padding, the style's when it
   gives one); set 12 in, they stood 4 short of its words.
 - GlossPageDots keeps one even gap round every dot: where the dots take a tap, the current page's longer dot had less
   room either side than the others, and the row stood off its centre.

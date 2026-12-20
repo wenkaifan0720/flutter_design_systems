@@ -1,6 +1,6 @@
 ## Unreleased
 
-- - `StudioMessageBubble` sets its sender's name on the bubble's edge, as the time under the run, rather than 12 in.
+- `StudioMessageBubble` sets its sender's name on the bubble's edge, as the time under the run, rather than 12 in.
 - A key that takes no press reads as one in both modes: its legend is about 2.5:1 on its face by day as by night (by day
   it was 6:1, as strong as a live key's), and on a plate, where its socket shades its faded face, it stays in sight (a
   disabled `StudioIconButton`'s glyph was 1.2:1 there).

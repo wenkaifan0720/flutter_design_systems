@@ -3,15 +3,14 @@
 - `LedgerComposer` and the fields that type in `LedgerTextInput` say on their node that they take typing, as a text
   field's does. Saying nothing of it, on the web they were a disabled input: with a screen reader on, a click left the
   browser's focus on the page and typing went nowhere.
-- - `LedgerScreen`'s footer band keeps the page's sides on a phone, a page's own padding included; it kept the 24
-  gutter, out of line with a form that sets 20.
-- - `LedgerStepper`'s rings stand at their targets' ends, so the last ends on the line's end as a field's acts do;
+- `LedgerScreen`'s footer band keeps the page's sides on a phone, a page's own padding included; it kept the 24 gutter,
+  out of line with a form that sets 20.
+- `LedgerStepper`'s rings stand at their targets' ends, so the last ends on the line's end as a field's acts do;
   centred, it fell 4 to 6 short.
-- - `LedgerTextArea`'s first line stands as far under its label as a text field's line; its paper began 8 higher,
-  the
+- `LedgerTextArea`'s first line stands as far under its label as a text field's line; its paper began 8 higher, the
   label tight on the words.
-- - `LedgerComposer`'s send ring stands on its one line's middle; it sat 3 low, at the foot of the box. As the words
-  grow it keeps to the last line.
+- `LedgerComposer`'s send ring stands on its one line's middle; it sat 3 low, at the foot of the box. As the words grow
+  it keeps to the last line.
 - LedgerPageDots keeps one even gap round every dot: where the dots take a tap, the current page's longer dot had less
   room either side than the others, and the row stood off its centre.
 - `LedgerDateField`: a day on a form's line, written as a text field is. Its label sits above, the day in the field's

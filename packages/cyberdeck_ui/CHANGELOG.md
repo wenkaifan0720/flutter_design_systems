@@ -1,6 +1,6 @@
 ## Unreleased
 
-- - `CyberdeckMessageBubble` draws a read message's ticks in the line colour, as the look's links, not the information
+- `CyberdeckMessageBubble` draws a read message's ticks in the line colour, as the look's links, not the information
   blue the palette uses nowhere else.
 - CyberdeckPageDots keeps one even gap round every dot: where the dots take a tap, the current page's longer dot had
   less room either side than the others, and the row stood off its centre.

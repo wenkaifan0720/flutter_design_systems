@@ -1,6 +1,6 @@
 ## Unreleased
 
-- - `HologramChatBubble` sets its sender's name on the bubble's edge, as the time under the run, rather than 14 in.
+- `HologramChatBubble` sets its sender's name on the bubble's edge, as the time under the run, rather than 14 in.
 - HologramChatBubble writes a sent message's receipt as "15:41 · Read", as the other looks do; it was joined by commas
   ("15:41, Read"). A screen reader still hears the bubble's label.
 - HologramPageDots keep one even gap round every dot: where the dots take a tap, the current page's longer dot had less

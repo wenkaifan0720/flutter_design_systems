@@ -8,7 +8,8 @@
   strip a pointer turns where it is narrow, such as a viewer in a dialog on a desktop.
 - `NeumorphicTabBar.badges`: a count after a tab's name, beside it, the tabs measured with it and a screen reader
   hearing it after the name. `NeumorphicBadge.plateSize` gives the room a part keeps for a badge.
-- A carousel's steps back and on say ui_core's page words in the reader's language ("Previous" and "Next" stay in English).
+- A carousel's steps back and on say ui_core's page words in the reader's language ("Previous" and "Next" stay in
+  English).
 - `NeumorphicFileUpload.acceptsDrops`: an app that takes no drops there (on a phone, say) sets it false, and the well
   leaves out its default 'Drop files here' title; a title the app gives still shows.
 - `NeumorphicSwitchRow.check`: the switch row with the checkbox's box in the switch's place: its words in the title

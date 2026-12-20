@@ -3,12 +3,12 @@
 - `FrostedComposer` sends from the keyboard: ⌘Enter or Ctrl+Enter hands the text to `onSend` as the send seat does, and
   Return still starts a line. A word still being composed (as Japanese is typed) stays with the input method. Only the
   mouse or a tap could send before.
-- - `FrostedDialog(actions: [])` ends at its content, its edge there as at its sides; it kept the gap over an empty act
-   bar.
-- - `FrostedSwitch` reads as on by night: its knob is lit whole at the track's end over the act's tint at 40%, where at
-   the glass's milk over a fifth of the tint it read as a switch turned off.
-- - `FrostedChip` draws an unchosen choice as an empty opening, its glass a step deeper by day, as a segmented track's;
-   on plain glass the chosen white plate stood apart by its check alone. A chip that is no choice keeps the plain glass.
+- `FrostedDialog(actions: [])` ends at its content, its edge there as at its sides; it kept the gap over an empty act
+  bar.
+- `FrostedSwitch` reads as on by night: its knob is lit whole at the track's end over the act's tint at 40%, where at
+  the glass's milk over a fifth of the tint it read as a switch turned off.
+- `FrostedChip` draws an unchosen choice as an empty opening, its glass a step deeper by day, as a segmented track's; on
+  plain glass the chosen white plate stood apart by its check alone. A chip that is no choice keeps the plain glass.
 - FrostedPageDots keeps one even gap round every dot: where the dots take a tap, the current page's longer dot had less
   room either side than the others, and the row stood off its centre.
 - A `FrostedButton` with `expand` in a footer keeps a control's measure (320) from 600 wide at the footer's end, where a

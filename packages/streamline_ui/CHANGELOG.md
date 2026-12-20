@@ -3,8 +3,8 @@
 - `StreamlineListTile`: a control at the row's end (a "more" key) keeps a node of its own, so Tab, a screen reader and,
   on the web, the browser's focus reach it apart from the row. It was merged into the row's node: Tab stopped on it
   while a screen reader and the browser stayed on the row.
-- - `StreamlineChatBubble` sets its sender's name and its time on the plaque text's edge; set 6 in, they stood 11 short
-   of its words.
+- `StreamlineChatBubble` sets its sender's name and its time on the plaque text's edge; set 6 in, they stood 11 short of
+  its words.
 - `StreamlineTab.badge`: a count or lamp after a tab's name on its key, so it reads as that tab's rather than the whole
   bank's; a screen reader hears it after the tab's name.
 - `StreamlineIcons.image` and `StreamlineIcons.document`: a picture (a frame round a sun over hills) and a page of text,

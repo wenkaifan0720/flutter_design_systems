@@ -1,18 +1,20 @@
 ## Unreleased
 
-- - `ClayCombobox` stands its chevron in the middle of the field's round end, where a date field's calendar stands; it
+- `ClayCombobox` stands its chevron in the middle of the field's round end, where a date field's calendar stands; it
   stood 4 further in.
 - ClayPageDots keeps one even gap round every dot: where the dots take a tap, the current page's longer dot had less
   room either side than the others, and the row stood off its centre. ClayCarousel counts the same gaps when it decides
   whether its dots are keys, so five pages in a phone dialog now show the page only.
-- - `ClayListTile.leadingSize`: the width of the leading slot, 36 by default (a glyph's badge). A file's or a photo's
+- `ClayListTile.leadingSize`: the width of the leading slot, 36 by default (a glyph's badge). A file's or a photo's
   thumbnail takes more (48) to be made out; the words start after it, and a `ClayGroup` led by the row starts its
   dividers with them. The slot was 36 for every row, so a thumbnail could not be larger than a glyph.
-- - `ClayScreen`: once the page scrolls, it fades into the ground under its top bar, as it does over a footer; it
-  stopped at an unseen line under the bar.
-- - `ClayPageDots` by night: another page's dot is a deeper grey of the text, so its shaded bead reads 3:1 on the clay;
-  in the groove's grey it read 2.8:1.
-- `ClayCarousel`: where the row under the slides can't hold each dot at the platform's tap size beside the arrows (six pages in a phone's dialog), the dots show the page only and the arrows, a swipe and the keys turn it; the row no longer overflows.
+- `ClayScreen`: once the page scrolls, it fades into the ground under its top bar, as it does over a footer; it stopped
+  at an unseen line under the bar.
+- `ClayPageDots` by night: another page's dot is a deeper grey of the text, so its shaded bead reads 3:1 on the clay; in
+  the groove's grey it read 2.8:1.
+- `ClayCarousel`: where the row under the slides can't hold each dot at the platform's tap size beside the arrows (six
+  pages in a phone's dialog), the dots show the page only and the arrows, a swipe and the keys turn it; the row no
+  longer overflows.
 - `ClayFileDrop.dragging`: an app that takes drops sets it while a file is over the tray, and the well takes a focused
   field's face.
 

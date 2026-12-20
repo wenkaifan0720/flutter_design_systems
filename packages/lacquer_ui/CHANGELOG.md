@@ -1,14 +1,12 @@
 ## Unreleased
 
-- - `LacquerTabBar`'s chosen plaque stands on the bar's rule, as its arch trim (open at its foot) means; it floated 7
+- `LacquerTabBar`'s chosen plaque stands on the bar's rule, as its arch trim (open at its foot) means; it floated 7
   above it.
-- - `LacquerSegmentedButton` draws a hairline between two plain segments side by side; without it two labels read as
-  one
+- `LacquerSegmentedButton` draws a hairline between two plain segments side by side; without it two labels read as one
   ("Low Normal"). The chosen plaque is its own edge, so none stands beside it.
-- - `LacquerMessageBubble` sets the sender's name on the bubble's edge, as the time under the run, rather than in line
+- `LacquerMessageBubble` sets the sender's name on the bubble's edge, as the time under the run, rather than in line
   with the text.
-- - A `LacquerScreen` whose body holds its own scroll view (`scroll: false`) runs it down to the page's foot; 24 of
-  page
+- A `LacquerScreen` whose body holds its own scroll view (`scroll: false`) runs it down to the page's foot; 24 of page
   under it cut its last row off above a blank band.
 - `LacquerBreadcrumb`: the current place stands in the room a link's plate takes round its words, so the lozenges stand
   evenly between the places. The current place stood 8 nearer its lozenge than the links did.
@@ -16,7 +14,8 @@
   stood at the control height, 4 short of the well.
 - `LacquerFileDrop.dragging`: an app that takes drops sets it while a file is over the well, and its dashed brass rule
   comes up to full strength and half again as heavy.
-A `LacquerListTile` with a `value` and `onTap` is a setting pressed to change: its title stays in the body, not a fact row's quiet key, and it stands 56 tall, as the switch and checkbox list tiles do.
+- A `LacquerListTile` with a `value` and `onTap` is a setting pressed to change: its title stays in the body, not a fact
+  row's quiet key, and it stands 56 tall, as the switch and checkbox list tiles do.
 - `LacquerListTile`: a control at the end of a row that presses (its menu key, a switch) keeps a node of its own, so a
   screen reader reaches it apart from the row and its press runs it, not the row. It was merged into the row's node.
 - `LacquerMessageBubble`: the time under a run's last message stands on the bubble's edge, under its start for one

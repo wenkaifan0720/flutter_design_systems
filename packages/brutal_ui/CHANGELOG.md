@@ -1,7 +1,6 @@
 ## Unreleased
 
-- - `BrutalCombobox` stands its mark in the middle of a square cell at the field's end, where a select's mark and a
-  date
+- `BrutalCombobox` stands its mark in the middle of a square cell at the field's end, where a select's mark and a date
   field's calendar stand; on a desk it stood 4 further in.
 - `BrutalListTile.leadingSize`: the side of the square its leading is seated in, 24 by default. A row of files gives a
   thumbnail 40 or more, which a person can make out; the 24 square drew one about 24 by 18.
