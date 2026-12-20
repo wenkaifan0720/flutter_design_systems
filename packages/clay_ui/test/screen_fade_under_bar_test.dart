@@ -1,7 +1,6 @@
 // Once the page scrolls, it fades into the ground under its bar rather
 // than stopping at an unseen line; at the top of the page there is no fade.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // The fade's colour at its top edge.

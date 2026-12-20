@@ -2,7 +2,6 @@
 // stands whole, the words start after it, and the group's dividers with
 // them.
 import 'package:clay_ui/clay_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
