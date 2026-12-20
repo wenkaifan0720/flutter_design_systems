@@ -16,6 +16,10 @@ import 'choices.dart';
 import 'common.dart';
 import 'field.dart';
 
+// An app bar's band, as tall as a bar with keys; a sidebar's name stands in
+// one as tall.
+const double _barHeight = 48;
+
 /// A page's bar on the stage: a way back at its start, the page's [title]
 /// and its [actions] at its end. It is no part of its own: the page's
 /// words and keys stand on the stage.
@@ -90,7 +94,7 @@ class PolariscopeAppBar extends StatelessWidget {
       child: ConstrainedBox(
         // As tall as a bar with keys, so a root page's bar and a pushed
         // page's are one height.
-        constraints: const BoxConstraints(minHeight: 48),
+        constraints: const BoxConstraints(minHeight: _barHeight),
         child: Row(
           children: [
             if (back != null) ...[back, const Gap(6)],
@@ -482,18 +486,33 @@ class _RailColumn extends StatelessWidget {
     return SizedBox(
       width: wide ? 248 + 56 * (grow - 1) : 92,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(12, 12 + top, 12, 12 + bottom),
+        // A name at the head starts where an app bar's band does.
+        padding: EdgeInsets.fromLTRB(
+          12,
+          (head != null ? 8 : 12) + top,
+          12,
+          12 + bottom,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (head != null)
               Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 8, 12),
-                child: DefaultTextStyle.merge(
-                  style: theme.textTheme.title.copyWith(
-                    color: theme.colors.ink,
+                padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 8, 8),
+                // The app's name in a band as tall as an app bar's, on its
+                // middle as the bar's title is: it reads on one line with
+                // the page's title beside it.
+                child: SizedBox(
+                  height: _barHeight,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: DefaultTextStyle.merge(
+                      style: theme.textTheme.title.copyWith(
+                        color: theme.colors.ink,
+                      ),
+                      child: head,
+                    ),
                   ),
-                  child: head,
                 ),
               ),
             if (action != null) ...[

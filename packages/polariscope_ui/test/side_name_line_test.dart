@@ -1,0 +1,45 @@
+// A side column's name stands in a band as tall as an app bar, so it reads on
+// one line with the title of the page beside it.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:polariscope_ui/polariscope_ui.dart';
+
+import 'support.dart';
+
+void main() {
+  testWidgets("a side column's name reads on one line with the page's title", (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(1440, 900)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      host(
+        PolariscopeScaffold(
+          header: const Text('Stint'),
+          destinations: const [
+            PolariscopeDestination(
+              icon: PolariscopeIcon(PolariscopeIcons.home),
+              label: 'Today',
+            ),
+            PolariscopeDestination(
+              icon: PolariscopeIcon(PolariscopeIcons.list),
+              label: 'Notes',
+            ),
+          ],
+          selectedIndex: 0,
+          onDestinationSelected: (_) {},
+          body: const Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [PolariscopeAppBar(title: Text('Inbox'))],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final name = tester.getCenter(find.text('Stint'));
+    final title = tester.getCenter(find.text('Inbox'));
+    expect(name.dx, lessThan(title.dx));
+    expect(name.dy, moreOrLessEquals(title.dy, epsilon: 0.5));
+  });
+}

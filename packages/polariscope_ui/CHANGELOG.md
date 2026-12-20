@@ -12,6 +12,9 @@
   focused field's light.
 - `PolariscopeListTile`: a control at the end of a row that presses (its menu key, a switch) keeps a node of its own, so
   a screen reader reaches it apart from the row and its press runs it, not the row. It was merged into the row's node.
+- `PolariscopeScaffold`: the name at a sidebar's head stands in a band as tall as the app bar, on its middle as the
+  bar's title is, so it reads on one line with the title of the page beside it. It stood at the column's top padding,
+  out of line with the title.
 
 ## 5.0.1
 
