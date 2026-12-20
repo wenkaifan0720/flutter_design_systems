@@ -109,17 +109,36 @@ class _TaskEditorState extends State<_TaskEditor> {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        // A file with no picture shows its kind's glyph: the frame's own
-        // placeholder is written for a picture still to come.
+        // A file with no picture shows its kind's glyph in the frame a
+        // picture stands in, so the thumbnails keep one column.
         if (a.picture == null)
           AspectRatio(
             aspectRatio: 4 / 3,
-            child: Icon(
-              a.kind == AttachmentKind.document
-                  ? LucideIcons.fileText
-                  : LucideIcons.image,
-              size: 20,
-              color: StudioTheme.of(context).colors.legendMuted,
+            child: StudioSurface(
+              decoration: StudioTheme.of(context).colors.recessDecoration
+                  .copyWith(radius: StudioTheme.of(context).radiusDisplay),
+              child: Padding(
+                padding: const EdgeInsets.all(StudioMetrics.recessInset - 1),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(
+                    StudioTheme.of(context).radiusDisplay -
+                        StudioMetrics.recessInset +
+                        1,
+                  ),
+                  child: ColoredBox(
+                    color: StudioTheme.of(context).colors.readout,
+                    child: Center(
+                      child: Icon(
+                        a.kind == AttachmentKind.document
+                            ? LucideIcons.fileText
+                            : LucideIcons.image,
+                        size: 20,
+                        color: StudioTheme.of(context).colors.legendMuted,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           )
         else
