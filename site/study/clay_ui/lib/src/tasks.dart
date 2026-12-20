@@ -355,37 +355,26 @@ extension _Tasks on _WorkspaceState {
       selected: selected,
       checked: c.selecting ? selected : null,
       showChevron: false,
+      // The menu ball stands on the row's plate, so the chosen plate runs
+      // under it to the row's end; a control there keeps its own node.
+      trailing: c.selecting ? null : actions(ids, t.id),
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
-    // Swipe actions merge their child's semantics. Keep the row's own menu
-    // ball beside the swipe target so screen readers can open it.
-    return Row(
-      children: [
-        Expanded(
-          child: ClaySwipeRow(
-            endActions: [
-              ClaySwipeAction(
-                label: Text(t.done ? w.reopen : w.complete),
-                icon: Icon(LucideIcons.check),
-                onPressed: () =>
-                    act(ids, () => c.changeTasks(ids, done: !t.done)),
-              ),
-              ClaySwipeAction(
-                label: Text(w.delete),
-                icon: Icon(LucideIcons.trash2),
-                isDestructiveAction: true,
-                onPressed: () => remove(ids),
-              ),
-            ],
-            child: Semantics(selected: selected, child: tile),
-          ),
+    return ClaySwipeRow(
+      endActions: [
+        ClaySwipeAction(
+          label: Text(t.done ? w.reopen : w.complete),
+          icon: Icon(LucideIcons.check),
+          onPressed: () => act(ids, () => c.changeTasks(ids, done: !t.done)),
         ),
-        if (!c.selecting)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: ClaySpacing.small),
-            child: actions(ids, t.id),
-          ),
+        ClaySwipeAction(
+          label: Text(w.delete),
+          icon: Icon(LucideIcons.trash2),
+          isDestructiveAction: true,
+          onPressed: () => remove(ids),
+        ),
       ],
+      child: Semantics(selected: selected, child: tile),
     );
   }
 
