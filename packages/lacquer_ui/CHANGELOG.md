@@ -9,6 +9,8 @@
 A `LacquerListTile` with a `value` and `onTap` is a setting pressed to change: its title stays in the body, not a fact row's quiet key, and it stands 56 tall, as the switch and checkbox list tiles do.
 - `LacquerListTile`: a control at the end of a row that presses (its menu key, a switch) keeps a node of its own, so a
   screen reader reaches it apart from the row and its press runs it, not the row. It was merged into the row's node.
+- `LacquerMessageBubble`: the time under a run's last message stands on the bubble's edge, under its start for one
+  received and its end for one sent. It stood a few points in, lining up with neither the bubble nor the sender's name.
 
 ## 5.4.1
 
