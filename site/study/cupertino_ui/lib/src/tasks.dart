@@ -56,9 +56,17 @@ extension _Tasks on _Desk {
         // one opened, so the list jumped under the pointer.
         SizedBox(
           width: 342,
-          child: FocusTraversalGroup(child: list(wide: true)),
+          child: barred(
+            columnBar(title: w.place(Place.tasks), trailing: [newKey()]),
+            FocusTraversalGroup(child: list(wide: true)),
+          ),
         ),
-        Expanded(child: FocusTraversalGroup(child: editor)),
+        Expanded(
+          child: barred(
+            columnBar(trailing: [commandsKey()]),
+            FocusTraversalGroup(child: editor),
+          ),
+        ),
       ],
     );
   }
@@ -800,7 +808,7 @@ class _EditorState extends State<_Editor> {
   }
 
   /// The Comments segment: its name, and the count of what is unread in the
-  /// red capsule iOS counts with.
+  /// red badge iOS counts with: round for one figure, a capsule for more.
   Widget _commentsLabel(int unread) {
     final w = desk.c.words;
     if (unread == 0) return Text(w.comments, textAlign: TextAlign.center);
@@ -812,20 +820,25 @@ class _EditorState extends State<_Editor> {
         Semantics(
           label: w.unreadCount(unread),
           excludeSemantics: true,
-          child: Container(
-            constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: CupertinoColors.systemRed.resolveFrom(context),
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Text(
-              w.number(unread),
-              style: const TextStyle(
-                color: CupertinoColors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
+          // Centred on the line, 18 high: given the segment's height, it
+          // stretched into a tall capsule.
+          child: Center(
+            child: Container(
+              height: 18,
+              constraints: const BoxConstraints(minWidth: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: CupertinoColors.systemRed.resolveFrom(context),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Text(
+                w.number(unread),
+                style: const TextStyle(
+                  color: CupertinoColors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -855,7 +868,7 @@ class _EditorState extends State<_Editor> {
                     child: Icon(
                       a.kind == AttachmentKind.document
                           ? CupertinoIcons.doc_text
-                          : CupertinoIcons.eye_slash,
+                          : CupertinoIcons.photo,
                       size: 20,
                       color: dim,
                     ),
@@ -937,6 +950,10 @@ class _EditorState extends State<_Editor> {
       onDrop: (dropped) => c.attach(t.id, dropped),
       builder: (_, over) => CupertinoListSection.insetGrouped(
         margin: const EdgeInsets.only(bottom: 16),
+        // The rules start under the names, past the thumbnails: the tile's
+        // 20 inset, the 48 thumbnail and its 16 gap, less the 14 iOS starts
+        // every rule at.
+        additionalDividerMargin: 70,
         header: Text(w.attachments),
         // A footnote, as iOS sets one under a group.
         footer: Text(
@@ -954,6 +971,8 @@ class _EditorState extends State<_Editor> {
                 backgroundColor: over
                     ? CupertinoColors.systemFill.resolveFrom(context)
                     : null,
+                // In the thumbnails' column, its words on the names' line.
+                leadingSize: 48,
                 leading: Icon(CupertinoIcons.paperclip, color: tint),
                 title: Text(w.addFiles, style: TextStyle(color: tint)),
                 onTap: () => c.addFiles(t.id),
@@ -1017,18 +1036,23 @@ class _EditorState extends State<_Editor> {
   }
 
   /// Opens the viewer on [shown]'s file at [index], as iOS presents a
-  /// sheet at this width.
-  Future<void> _view(List<Attachment> shown, int index) => _present<void>(
-    context,
-    height: 620,
-    (ctx, scroll) => _Viewer(
+  /// sheet at this width: a form sheet on a wide window; on a phone a sheet
+  /// as tall as the picture and its keys.
+  Future<void> _view(List<Attachment> shown, int index) {
+    Widget viewer(ScrollController? scroll) => _Viewer(
       c: desk.c,
       files: shown,
       start: index,
       scroll: scroll,
       onRemove: _remove,
-    ),
-  );
+    );
+    return _wide(context)
+        ? _present<void>(context, height: 620, (ctx, scroll) => viewer(scroll))
+        : showCupertinoModalPopup<void>(
+            context: context,
+            builder: (ctx) => _FittedSheet(child: viewer(null)),
+          );
+  }
 
   /// Takes [a] off the task; a row in its group puts it back.
   void _remove(Attachment a) {
@@ -1524,7 +1548,7 @@ class _ViewerState extends State<_Viewer> {
               Icon(
                 a.kind == AttachmentKind.document
                     ? CupertinoIcons.doc_text
-                    : CupertinoIcons.eye_slash,
+                    : CupertinoIcons.photo,
                 size: 40,
                 color: dim,
               ),

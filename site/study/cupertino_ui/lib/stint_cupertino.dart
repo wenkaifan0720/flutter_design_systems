@@ -216,6 +216,40 @@ class _Desk extends State<_Workspace> {
       ),
     ),
   };
+  Widget newKey() => _IconButton(w.newTask, CupertinoIcons.add, create);
+  Widget commandsKey() =>
+      _IconButton(w.commands, CupertinoIcons.search, commands);
+
+  /// A column's own bar beside the sidebar: its [title] centred over the
+  /// column, its [trailing] keys at the column's end.
+  Widget columnBar({String? title, List<Widget> trailing = const []}) =>
+      CupertinoNavigationBar(
+        backgroundColor: CupertinoColors.systemBackground.resolveFrom(context),
+        automaticallyImplyLeading: false,
+        // Several bars stand on one page; only a page's own bar flies.
+        transitionBetweenRoutes: false,
+        middle: title == null ? null : Text(title),
+        trailing: trailing.isEmpty
+            ? null
+            : Row(mainAxisSize: MainAxisSize.min, children: trailing),
+      );
+
+  /// [child] under its column's [bar], the bar taking the window's top
+  /// inset.
+  Widget barred(Widget bar, Widget child) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      bar,
+      Expanded(
+        child: MediaQuery.removePadding(
+          context: context,
+          removeTop: true,
+          child: child,
+        ),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
@@ -231,6 +265,14 @@ class _Desk extends State<_Workspace> {
       final title = detail
           ? (c.draft?.isNew == true ? w.newTask : w.taskDetail)
           : w.place(c.place);
+      final split = !phone && !detail,
+              // The list and the task beside it bar their own columns.
+              splitTasks =
+              split &&
+              wide &&
+              c.state == DataState.ready &&
+              c.place == Place.tasks &&
+              c.taskLayout != TaskLayout.table;
       final background = CupertinoColors.systemGroupedBackground.resolveFrom(
         context,
       );
@@ -282,60 +324,80 @@ class _Desk extends State<_Workspace> {
             },
             child: CupertinoPageScaffold(
               backgroundColor: background,
-              navigationBar: CupertinoNavigationBar(
-                backgroundColor: CupertinoColors.systemBackground.resolveFrom(
-                  context,
-                ),
-                automaticallyImplyLeading: false,
-                leading: detail
-                    ? CupertinoNavigationBarBackButton(onPressed: back)
-                    : null,
-                middle: Text(title),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (c.place == Place.tasks && !detail)
-                      _IconButton(w.newTask, CupertinoIcons.add, create),
-                    _IconButton(w.commands, CupertinoIcons.search, commands),
-                  ],
-                ),
-              ),
+              // One column has the window's bar; beside the sidebar each
+              // column has a bar of its own, its title centred over it, as a
+              // split view's columns do.
+              navigationBar: split
+                  ? null
+                  : CupertinoNavigationBar(
+                      backgroundColor: CupertinoColors.systemBackground
+                          .resolveFrom(context),
+                      automaticallyImplyLeading: false,
+                      leading: detail
+                          ? CupertinoNavigationBarBackButton(onPressed: back)
+                          : null,
+                      middle: Text(title),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (c.place == Place.tasks && !detail) newKey(),
+                          commandsKey(),
+                        ],
+                      ),
+                    ),
               child: SafeArea(
+                top: !split,
                 child: Column(
                   children: [
                     Expanded(
                       child: Row(
                         children: [
-                          if (!phone && !detail)
+                          if (split)
                             SizedBox(
                               width: width >= 1050 ? 224 : 160,
-                              child: ListView(
-                                children: [
-                                  CupertinoListSection.insetGrouped(
-                                    margin:
-                                        const EdgeInsetsDirectional.fromSTEB(
-                                          6,
-                                          12,
-                                          6,
-                                          12,
-                                        ),
-                                    header: Text(w.workspace),
-                                    children: [
-                                      for (final p in Place.values)
-                                        _RowTile(
-                                          leading: Icon(icons[p.index]),
-                                          title: Text(w.place(p)),
-                                          // Lit and said as selected: the
-                                          // place that is open.
-                                          selected: c.place == p,
-                                          onTap: () => go(p),
-                                        ),
-                                    ],
-                                  ),
-                                ],
+                              child: barred(
+                                columnBar(),
+                                ListView(
+                                  children: [
+                                    CupertinoListSection.insetGrouped(
+                                      margin:
+                                          const EdgeInsetsDirectional.fromSTEB(
+                                            6,
+                                            12,
+                                            6,
+                                            12,
+                                          ),
+                                      header: Text(w.workspace),
+                                      children: [
+                                        for (final p in Place.values)
+                                          _RowTile(
+                                            leading: Icon(icons[p.index]),
+                                            title: Text(w.place(p)),
+                                            // Lit and said as selected: the
+                                            // place that is open.
+                                            selected: c.place == p,
+                                            onTap: () => go(p),
+                                          ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          Expanded(child: body),
+                          Expanded(
+                            child: !split || splitTasks
+                                ? body
+                                : barred(
+                                    columnBar(
+                                      title: title,
+                                      trailing: [
+                                        if (c.place == Place.tasks) newKey(),
+                                        commandsKey(),
+                                      ],
+                                    ),
+                                    body,
+                                  ),
+                          ),
                         ],
                       ),
                     ),
@@ -828,6 +890,33 @@ Future<T?> _present<T>(
         builder: (ctx) => _FormSheet(height: height, child: builder(ctx, null)),
       )
     : showCupertinoSheet<T>(context: context, scrollableBuilder: builder);
+
+/// A phone's sheet as tall as what it holds, from the screen's foot: its top
+/// corners rounded, the app dimmed above it, never higher than a full sheet
+/// stands. A short sheet leaves the app in place, unscaled, as iOS does.
+class _FittedSheet extends StatelessWidget {
+  const _FittedSheet({required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight:
+            size.height -
+            math.max(MediaQuery.paddingOf(context).top, size.height * 0.08),
+      ),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+        child: MediaQuery.removePadding(
+          context: context,
+          removeTop: true,
+          child: child,
+        ),
+      ),
+    );
+  }
+}
 
 /// An iPad form sheet: centred, at most 540 wide, its corners rounded.
 class _FormSheet extends StatelessWidget {
