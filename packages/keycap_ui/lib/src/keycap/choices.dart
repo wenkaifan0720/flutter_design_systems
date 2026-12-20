@@ -1375,8 +1375,11 @@ class KeycapSwitchListTile extends StatelessWidget {
             showChevron: false,
             enabled: change != null,
             onTap: change == null ? null : () => change(!value),
-            trailing: ExcludeSemantics(
-              child: KeycapSwitch(value: value, onChanged: change),
+            // The row is the switch: Tab and a screen reader stop on it once.
+            trailing: ExcludeFocus(
+              child: ExcludeSemantics(
+                child: KeycapSwitch(value: value, onChanged: change),
+              ),
             ),
           ),
         ),

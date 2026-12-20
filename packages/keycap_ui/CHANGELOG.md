@@ -11,6 +11,8 @@
   out of line with the title.
 - `KeycapMessageBubble`: the time under a run's last message stands on the bubble's edge, under its start for one
   received and its end for one sent. It stood a few points in, lining up with neither the bubble nor the sender's name.
+- `KeycapSwitchListTile` is one Tab stop: the row, which a screen reader hears as the switch. The switch at its end took
+  the focus as a second stop that said nothing.
 
 ## 5.2.2
 
