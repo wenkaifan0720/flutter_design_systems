@@ -7,7 +7,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  cyberdeck_ui: ^5.2.0
+  cyberdeck_ui: ^5.3.0
   ui_core: ^3.5.0
   stint_core:
     path: ../stint_core
