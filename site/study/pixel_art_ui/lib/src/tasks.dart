@@ -320,6 +320,7 @@ extension _Tasks on _WorkspaceState {
               : PixelAvatar(
                   initials: _initials(person),
                   tone: _tone(t.assignee),
+                  size: _avatar,
                 ),
         ),
       ),

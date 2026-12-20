@@ -55,7 +55,7 @@ class _EditorState extends State<_Editor> {
   Widget _writeComment() => CommentField(
     onSend: (text) => c.comment(widget.id, text),
     builder: (ctx, text, send) => Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+      // Send stands on the field's middle while it is one line.
       spacing: PixelGrid.of(ctx).art(4),
       children: [
         Expanded(
@@ -379,24 +379,29 @@ class _EditorState extends State<_Editor> {
                     ),
                   ),
                 ),
+                // A row like Done's and Reminder's: its name, its time at the
+                // end.
                 if (t.reminder)
-                  Padding(
-                    padding: EdgeInsets.all(grid.art(3)),
-                    child: PixelTimeField(
-                      labelText: w.reminderTime,
-                      value: PixelTime(
-                        hour: t.reminderMinute ~/ 60,
-                        minute: t.reminderMinute % 60,
+                  PixelListTile(
+                    title: Text(w.reminderTime),
+                    // The field keeps its own width at the row's end.
+                    trailing: IntrinsicWidth(
+                      child: PixelTimeField(
+                        semanticLabel: w.reminderTime,
+                        value: PixelTime(
+                          hour: t.reminderMinute ~/ 60,
+                          minute: t.reminderMinute % 60,
+                        ),
+                        onChanged: (v) {
+                          if (v != null) {
+                            d.edit(
+                              d.task.copyWith(
+                                reminderMinute: v.hour * 60 + v.minute,
+                              ),
+                            );
+                          }
+                        },
                       ),
-                      onChanged: (v) {
-                        if (v != null) {
-                          d.edit(
-                            d.task.copyWith(
-                              reminderMinute: v.hour * 60 + v.minute,
-                            ),
-                          );
-                        }
-                      },
                     ),
                   ),
               ],
@@ -415,6 +420,7 @@ class _EditorState extends State<_Editor> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 PixelAppBar(
+                  style: widget.studio.barRoom,
                   title: Text(d.isNew ? w.newTask : w.taskDetail),
                   leading: PixelIconButton(
                     flat: true,
@@ -476,8 +482,9 @@ class _EditorState extends State<_Editor> {
                   ),
                 ),
                 // The page's primary key at its foot: Save, or the field for a
-                // comment and its Send.
+                // comment and its Send, on the form's own edges.
                 _Foot(
+                  margin: widget.studio.margin,
                   child: commenting
                       ? _writeComment()
                       : PixelTooltip(
@@ -502,7 +509,11 @@ class _EditorState extends State<_Editor> {
 
 /// A page's foot: a bar like the top one, its key at the end.
 class _Foot extends StatelessWidget {
-  const _Foot({required this.child});
+  const _Foot({required this.margin, required this.child});
+
+  /// The page's margin in art pixels: the foot's row stands on the form's
+  /// edges, its start on the page's margin and its end at the form's measure.
+  final int margin;
   final Widget child;
 
   @override
@@ -516,13 +527,32 @@ class _Foot extends StatelessWidget {
           ..rect(0, 0, canvas.width, canvas.height, c.surface.face)
           ..rect(0, 0, canvas.width, 1, c.edge),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            grid.art(margin),
             grid.art(4),
-            grid.art(4),
-            grid.art(4),
+            0,
             grid.art(4) + grid.ceilExtent(MediaQuery.paddingOf(context).bottom),
           ),
-          child: Align(alignment: AlignmentDirectional.centerEnd, child: child),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              // The form's width: the page's measure, or what the margins
+              // leave, an even count of art pixels as the form's is.
+              final room = math.max(
+                0,
+                math.min(grid.floor(box.maxWidth) - margin, _reading) & ~1,
+              );
+              return Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SizedBox(
+                  width: grid.art(room),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: child,
+                  ),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -560,33 +590,50 @@ class _ViewerState extends State<_Viewer> {
   Widget _slide(Attachment a) {
     final theme = PixelTheme.of(context);
     final w = widget.c.words;
+    // The picture whole in the look's sunken frame, as wide as the column: a
+    // picture of another shape leaves the well round it, not strips of sheet.
+    // The frame fills the slide: its well's ratio is the slide's, less the
+    // frame's own 2 art pixels round it.
     return Semantics(
       label: w.text(a.name),
       image: a.picture != null,
-      child: AttachmentPicture(
-        a,
-        fit: BoxFit.contain,
-        fallback: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 8,
-            children: [
-              PixelIcon(
-                a.kind == AttachmentKind.document
-                    ? PixelIcons.document
-                    : PixelIcons.image,
-                scale: 2,
-                color: theme.colors.textMuted,
-              ),
-              Text(
-                '${fileType(a)}${w.dot}${w.noPreview}',
-                style: theme.textTheme.caption.copyWith(
-                  color: theme.colors.textMuted,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final rim = 4 * PixelGrid.of(context).unit;
+          final ratio = box.hasBoundedHeight && box.maxHeight > rim
+              ? math.max(1.0, box.maxWidth - rim) / (box.maxHeight - rim)
+              : 4 / 3;
+          return Center(
+            child: PixelMedia(
+              aspectRatio: ratio,
+              child: AttachmentPicture(
+                a,
+                fit: BoxFit.contain,
+                fallback: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 8,
+                    children: [
+                      PixelIcon(
+                        a.kind == AttachmentKind.document
+                            ? PixelIcons.document
+                            : PixelIcons.image,
+                        scale: 2,
+                        color: theme.colors.textMuted,
+                      ),
+                      Text(
+                        '${fileType(a)}${w.dot}${w.noPreview}',
+                        style: theme.textTheme.caption.copyWith(
+                          color: theme.colors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }

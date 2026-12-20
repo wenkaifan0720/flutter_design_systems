@@ -13,6 +13,10 @@ const int _measure = 568;
 /// The widest the task list and a task's page stand, in art pixels.
 const int _reading = 320;
 
+/// An avatar's least width in art pixels where avatars stand in a column: two
+/// wide initials grow a disc of 20 to 22, so every one in the column is 22.
+const int _avatar = 22;
+
 class _WorkspaceState extends State<_Workspace> {
   // The list's and the open task's notices, each in its pane side by side.
   late final notices = PaneNotices((pane) => PixelToaster(child: pane));
@@ -180,13 +184,26 @@ class _WorkspaceState extends State<_Workspace> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PixelAppBar(title: Text(title), actions: actions),
+          PixelAppBar(title: Text(title), actions: actions, style: barRoom),
           Expanded(child: body),
         ],
       );
 
   /// A page's own margins: 6 art pixels on a phone, 12 past it.
   int get margin => phone ? 6 : 12;
+
+  /// A page bar's room: its title and keys stand on the page's margins, over
+  /// the body's edges.
+  PixelStyle get barRoom => PixelStyle(
+    padding: WidgetStatePropertyAll(
+      EdgeInsets.fromLTRB(
+        grid.art(margin),
+        grid.art(3),
+        grid.art(margin),
+        grid.art(4),
+      ),
+    ),
+  );
 
   /// [child] scrolled in the page's margins, from the start edge, at most
   /// [measure] art pixels wide. It is given its width in art pixels, an even
@@ -333,7 +350,11 @@ class _WorkspaceState extends State<_Workspace> {
             ),
           ),
           footer: PixelListTile(
-            leading: PixelAvatar(initials: _initials(me), tone: _tone('maya')),
+            leading: PixelAvatar(
+              initials: _initials(me),
+              tone: _tone('maya'),
+              size: _avatar,
+            ),
             title: Text(me),
             subtitle: Text(w.teamName),
             onTap: () => go(Place.settings),
@@ -363,7 +384,8 @@ String _initials(String name) => name
 /// A team member's avatar tone: their place in the team.
 int _tone(String person) => team.indexWhere((p) => p.id == person);
 
-/// A section's heading, after a small plus in the link colour.
+/// A section's heading, after a small square in the link colour: a plus
+/// read as a sign on a count ("+30 tasks").
 class _SectionHead extends StatelessWidget {
   const _SectionHead(this.title);
   final String title;
@@ -379,9 +401,7 @@ class _SectionHead extends StatelessWidget {
         children: [
           PixelPaint(
             size: (3, 3),
-            painter: (canvas) => canvas
-              ..rect(1, 0, 1, 3, accent)
-              ..rect(0, 1, 3, 1, accent),
+            painter: (canvas) => canvas.rect(0, 0, 3, 3, accent),
           ),
           const PixelGapX(3),
           Expanded(
