@@ -1,6 +1,8 @@
 /// A note's text written on ruled paper, in Ledger's hand.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
@@ -331,8 +333,15 @@ class _LedgerTextAreaState extends State<LedgerTextArea> {
               );
         // The whole ruled paper takes a tap, its count's room under the words
         // too: a ground behind it focuses the memo, saying nothing of its own,
-        // so what a screen reader outlines is what a finger reaches.
-        final line = ruled;
+        // so what a screen reader outlines is what a finger reaches. Its
+        // first line stands as far under the label as a field's line does
+        // (a field centres its line in 48): the paper starts that much down.
+        final line = Padding(
+          padding: EdgeInsets.only(
+            top: math.max(0.0, (LedgerTextField.heightOf(t) - step) / 2),
+          ),
+          child: ruled,
+        );
         return RawInputDecorator(
           labelText: widget.labelText,
           helperText: widget.helperText,

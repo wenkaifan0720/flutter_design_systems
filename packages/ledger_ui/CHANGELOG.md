@@ -1,5 +1,8 @@
 ## Unreleased
 
+- - `LedgerTextArea`'s first line stands as far under its label as a text field's line; its paper began 8 higher,
+  the
+  label tight on the words.
 - - `LedgerComposer`'s send ring stands on its one line's middle; it sat 3 low, at the foot of the box. As the words
   grow it keeps to the last line.
 - LedgerPageDots keeps one even gap round every dot: where the dots take a tap, the current page's longer dot had less
