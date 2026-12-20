@@ -1,5 +1,8 @@
 ## Unreleased
 
+- - `LacquerSegmentedButton` draws a hairline between two plain segments side by side; without it two labels read as
+  one
+  ("Low Normal"). The chosen plaque is its own edge, so none stands beside it.
 - - `LacquerMessageBubble` sets the sender's name on the bubble's edge, as the time under the run, rather than in line
   with the text.
 - - A `LacquerScreen` whose body holds its own scroll view (`scroll: false`) runs it down to the page's foot; 24 of

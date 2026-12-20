@@ -1987,6 +1987,9 @@ class LacquerSegmentedButton<T> extends StatelessWidget {
             child: _SegmentRuns(
               expand: expand,
               textDirection: Directionality.of(context),
+              chosen: segments.indexWhere((s) => s.value == value),
+              seam: c.line,
+              stroke: theme.stroke,
               children: items,
             ),
           ),
@@ -2055,25 +2058,40 @@ class LacquerSegmentedButton<T> extends StatelessWidget {
 
 // Segments side by side at their own widths (sharing the width alike when
 // [expand]ed and each fits its share), wrapping onto more runs where they do
-// not all fit; each run as tall as its tallest segment.
+// not all fit; each run as tall as its tallest segment. A hairline of [seam]
+// stands between two neighbours in a run where neither is the [chosen] one,
+// whose plaque is its own edge: without it, two plain segments read as one
+// ("Low Normal").
 class _SegmentRuns extends MultiChildRenderObjectWidget {
   const _SegmentRuns({
     required this.expand,
     required this.textDirection,
+    required this.chosen,
+    required this.seam,
+    required this.stroke,
     required super.children,
   });
 
   final bool expand;
   final TextDirection textDirection;
+  final int chosen;
+  final Color seam;
+  final double stroke;
 
   @override
   _RenderSegmentRuns createRenderObject(BuildContext context) =>
-      _RenderSegmentRuns(expand, textDirection);
+      _RenderSegmentRuns(expand, textDirection)
+        .._chosen = chosen
+        .._seam = seam
+        .._stroke = stroke;
 
   @override
   void updateRenderObject(BuildContext context, _RenderSegmentRuns r) => r
     ..expand = expand
-    ..textDirection = textDirection;
+    ..textDirection = textDirection
+    ..chosen = chosen
+    ..seam = seam
+    ..stroke = stroke;
 }
 
 class _SegmentData extends ContainerBoxParentData<RenderBox> {}
@@ -2096,6 +2114,27 @@ class _RenderSegmentRuns extends RenderBox
     if (v == _textDirection) return;
     _textDirection = v;
     markNeedsLayout();
+  }
+
+  int _chosen = -1;
+  set chosen(int v) {
+    if (v == _chosen) return;
+    _chosen = v;
+    markNeedsPaint();
+  }
+
+  Color _seam = const Color(0x00000000);
+  set seam(Color v) {
+    if (v == _seam) return;
+    _seam = v;
+    markNeedsPaint();
+  }
+
+  double _stroke = 0;
+  set stroke(double v) {
+    if (v == _stroke) return;
+    _stroke = v;
+    markNeedsPaint();
   }
 
   @override
@@ -2205,8 +2244,29 @@ class _RenderSegmentRuns extends RenderBox
       defaultHitTestChildren(result, position: position);
 
   @override
-  void paint(PaintingContext context, Offset offset) =>
-      defaultPaint(context, offset);
+  void paint(PaintingContext context, Offset offset) {
+    defaultPaint(context, offset);
+    if (_stroke <= 0) return;
+    final kids = _kids;
+    final paint = Paint()..color = _seam;
+    for (var i = 1; i < kids.length; i++) {
+      if (i == _chosen || i - 1 == _chosen) continue;
+      final a = kids[i - 1].parentData! as _SegmentData;
+      final b = kids[i].parentData! as _SegmentData;
+      // A new run starts on the next line: no seam across the wrap.
+      if (a.offset.dy != b.offset.dy) continue;
+      final x = _textDirection == TextDirection.ltr ? b.offset.dx : a.offset.dx;
+      context.canvas.drawRect(
+        Rect.fromLTWH(
+          offset.dx + x - _stroke / 2,
+          offset.dy + b.offset.dy,
+          _stroke,
+          kids[i].size.height,
+        ),
+        paint,
+      );
+    }
+  }
 }
 
 // The fewest runs that hold segments [own] wide in [width], their counts as
