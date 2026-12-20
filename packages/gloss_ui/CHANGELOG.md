@@ -1,5 +1,7 @@
 ## Unreleased
 
+- GlossPageDots keeps one even gap round every dot: where the dots take a tap, the current page's longer dot had less
+  room either side than the others, and the row stood off its centre.
 - `GlossPageDots`: by night a page not shown is a socket with a lighter floor, at least 3:1 on the page and on a
   porcelain sheet such as a dialog's face (2.6:1 there before).
 - `GlossDialog` takes its width from its style: a `fixedSize` or `maximumSize` width sets how wide it stands (a picture

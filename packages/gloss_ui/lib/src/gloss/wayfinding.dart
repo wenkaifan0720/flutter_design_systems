@@ -799,6 +799,7 @@ class GlossPageDots extends StatelessWidget {
       );
     }
 
+    final gap = math.max(16.0, RawTapTargets.of(context).sizeOn().width - 8);
     final dots = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -815,11 +816,19 @@ class GlossPageDots extends StatelessWidget {
                   semanticLabel: words.positionLabel(i + 1, pageCount),
                   selected: i == page,
                   semanticSelected: i == page,
+                  // Each slot is its dot's length and one gap, the gap as
+                  // wide as a finger or a pointer needs round an 8 dot, so
+                  // the gaps either side of the current page's longer dot
+                  // are the others' and the row is centred on its dots. The
+                  // slot grows with the dot.
                   builder: (context, states, _) => RawTapTargetPadding(
-                    child: SizedBox(
-                      width: 24,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOutCubic,
+                      width: (i == page ? 22 : 8) + gap,
                       height: 24,
-                      child: Center(child: dot(i, states)),
+                      alignment: Alignment.center,
+                      child: dot(i, states),
                     ),
                   ),
                 ),
