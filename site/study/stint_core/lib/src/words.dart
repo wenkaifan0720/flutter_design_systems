@@ -1147,6 +1147,10 @@ class StintWords {
   String addedBy(String name, DateTime at, DateTime now) =>
       '$name$dot${stamp(at, now)}';
 
+  /// [parts] on one line between dots; where it wraps, it breaks before a
+  /// dot rather than after it, so no line ends on one.
+  String metaLine(List<String> parts) => parts.join(arabic ? dot : ' ·\u00a0');
+
   /// The viewer's place among a task's files.
   String fileOf(int index, int count) => _w(
     'File ${number(index)} of ${number(count)}',

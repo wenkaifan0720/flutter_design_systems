@@ -730,8 +730,11 @@ class _ViewerState extends State<_Viewer> {
                       ),
               ),
               Text(
-                '${w.fileSize(a.size)}${w.dot}'
-                '${w.addedBy(c.personName(a.person), a.at, c.repository.now())}',
+                w.metaLine([
+                  w.fileSize(a.size),
+                  c.personName(a.person),
+                  w.stamp(a.at, c.repository.now()),
+                ]),
                 style: theme.textTheme.caption.copyWith(
                   color: theme.colors.textMuted,
                 ),
