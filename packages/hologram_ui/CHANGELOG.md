@@ -4,6 +4,9 @@
   dashes light as under a pointer.
 - `HologramListRow`: a checkbox, radio or switch in the trailing slot stands its box on the row's end edge, where a
   switch's track ends, its tap target growing toward the words; it stood 6 px short of that edge in its target's middle.
+- `HologramNavigationRail`: the name at a sidebar's head stands in a band as tall as the app bar, on its middle as the
+  bar's title is, so it reads on one line with the title of the page beside it. It stood at the column's top padding,
+  out of line with the title.
 
 ## 5.0.0
 

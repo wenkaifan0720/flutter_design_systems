@@ -577,7 +577,8 @@ class HologramNavigationRail extends StatelessWidget {
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
               extended ? 12 : 8,
-              14 + media.top,
+              // A name at the head starts where an app bar's band does.
+              (extended && header != null ? 6 : 14) + media.top,
               extended ? 14 : 10,
               14 + media.bottom,
             ),
@@ -587,14 +588,23 @@ class HologramNavigationRail extends StatelessWidget {
                 if (extended && header != null) ...[
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: 12),
-                    child: DefaultTextStyle(
-                      style: theme.textTheme.title.copyWith(color: c.ink),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      child: header!,
+                    // The app's name in a band as tall as an app bar's, on
+                    // its middle as the bar's title is: it reads on one line
+                    // with the page's title beside it.
+                    child: SizedBox(
+                      height: theme.controlHeight + 4,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: DefaultTextStyle(
+                          style: theme.textTheme.title.copyWith(color: c.ink),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          child: header!,
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 12),
                 ],
                 if (action != null) ...[
                   Align(
