@@ -1023,22 +1023,26 @@ class TermNavigationBar extends StatelessWidget {
               for (final name in names) grid.widthOf('$name*') + grid.cols(2),
             ];
             final cells = c.maxWidth.isFinite ? grid.colsIn(c.maxWidth) : null;
-            // [spare] cells shared evenly between the two ends and the
-            // names, so every name starts on the character grid. The odd
-            // cells go to the ends first, a pair at a time, then between the
-            // names from the outside in; a last single one to the middle,
-            // or (no middle) the end. So the first name never stands against
-            // the screen's edge while there is a cell to spare, and the line
-            // stays even. Gap g stands before name g; gap n is the end's.
+            // [spare] cells shared between the two ends and the names, so
+            // every name starts on the character grid: as many between each
+            // two names, as near an even share as leaves a cell at each end,
+            // and what is left to the ends, the start's half the larger (the
+            // last name's mark cell already stands blank at the end). So the
+            // names keep one beat along the line, where an odd cell between
+            // two of them read as a gap of its own, and the first never
+            // stands against the screen's edge while there is a cell to
+            // spare. Gap g stands before name g; gap n is the end's.
             List<int> gapsFor(int spare) {
-              final gaps = List.filled(n + 1, spare ~/ (n + 1));
-              var odd = spare % (n + 1);
-              for (var g = 0; odd >= 2 && g < n - g; g++, odd -= 2) {
-                gaps[g]++;
-                gaps[n - g]++;
-              }
-              if (odd > 0) gaps[n.isEven ? n ~/ 2 : n]++;
-              return gaps;
+              final even = (spare + n) ~/ (n + 1);
+              final between = n < 2
+                  ? 0
+                  : math.min(even, math.max(0, spare - 2) ~/ (n - 1));
+              final ends = spare - between * (n - 1);
+              return [
+                ends - ends ~/ 2,
+                for (var g = 1; g < n; g++) between,
+                ends ~/ 2,
+              ];
             }
 
             // A face of [text] and [pad] blank cells centred in a slot [slot]

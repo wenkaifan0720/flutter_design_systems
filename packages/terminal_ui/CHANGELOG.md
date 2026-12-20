@@ -6,6 +6,9 @@
   words, pushed only its own neighbour aside (`Tasks /Open studio/…`).
 - `TermFileField.dragging`: an app that takes drops sets it while a file is over the box, and its frame doubles in the
   accent, as a field's does with focus.
+- `TermNavigationBar`: where the names don't take equal cells, they stand the same number of cells apart, as near an
+  even share as leaves a cell at each end, and the ends take the rest. An odd cell between two names read as a gap of
+  its own (four places at 390 stood two cells apart, then one, then two).
 
 ## 5.2.2
 
