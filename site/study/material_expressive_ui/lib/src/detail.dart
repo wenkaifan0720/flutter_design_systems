@@ -68,9 +68,13 @@ class _EditorState extends State<_Editor> {
       spacing: 8,
       children: [
         Expanded(
+          // A rounded field with no line under it: Expressive's tonal
+          // colours fill it and draw no indicator, so no straight line stops
+          // where the round corners turn.
           child: ExpressiveTextArea(
             controller: text,
             rounded: true,
+            tonal: true,
             hintText: w.writeComment,
             semanticLabel: w.writeComment,
             minLines: 1,
@@ -652,7 +656,6 @@ class _ViewerState extends State<_Viewer> {
 
           void shut() => Navigator.pop(ctx);
           final removeKey = ExpressiveOutlinedButton(
-            expand: phone,
             // Removing loses the file: its words in the error colour, as the
             // wide dialog's destructive action draws them.
             style: ExpressiveComponentThemeData(
@@ -664,7 +667,6 @@ class _ViewerState extends State<_Viewer> {
             child: Text(w.removeFile),
           );
           final closeKey = ExpressiveFilledButton(
-            expand: phone,
             onPressed: shut,
             child: Text(w.close),
           );
@@ -772,15 +774,16 @@ class _ViewerState extends State<_Viewer> {
                   color: theme.colors.onSurfaceVariant,
                 ),
               ),
+              // M3's dialog keys: each as wide as its words, at the end.
               if (phone)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Row(
+                  child: OverflowBar(
+                    alignment: MainAxisAlignment.end,
+                    overflowAlignment: OverflowBarAlignment.end,
                     spacing: 8,
-                    children: [
-                      Expanded(child: removeKey),
-                      Expanded(child: closeKey),
-                    ],
+                    overflowSpacing: 8,
+                    children: [removeKey, closeKey],
                   ),
                 ),
             ],
