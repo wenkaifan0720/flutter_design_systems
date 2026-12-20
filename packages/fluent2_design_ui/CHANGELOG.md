@@ -1,5 +1,7 @@
 ## Unreleased
 
+- - A chosen filled or brand tag (`Fluent2Tag`, `Fluent2TagGroup`, `Fluent2InteractionTag`) is the brand fill alone,
+  as a chosen segment is; its brand stroke drew a lighter ring round it by night. An outline tag keeps its stroke.
 - On Fluent's own light page, where its `neutralBackground3` well is the page's grey (#F5F5F5 on #F5F5F5), a segmented
   control's track, a filled tag and an unchosen circular tab are outlined in `neutralStroke1` (its hover and pressed
   steps on a tag and a tab), the stroke of Fluent's outline tag and default button, so they read as parts, not loose

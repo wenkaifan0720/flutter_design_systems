@@ -171,13 +171,17 @@ final class Fluent2TagColors with Diagnosticable {
       );
     }
     if (selected) {
+      // Chosen, the brand fill alone, as a chosen segment's; an outline tag
+      // keeps a stroke, in the brand's.
       return Fluent2TagColors(
         fill: press.pick(
           c.brandBackground,
           c.brandBackgroundHover,
           c.brandBackgroundPressed,
         ),
-        stroke: c.brandStroke1,
+        stroke: appearance == Fluent2TagAppearance.outline
+            ? c.brandStroke1
+            : c.transparentStroke,
         foreground: c.neutralForegroundOnBrand,
         glyph: c.neutralForegroundOnBrand,
         divider: c.neutralStrokeOnBrand2,
