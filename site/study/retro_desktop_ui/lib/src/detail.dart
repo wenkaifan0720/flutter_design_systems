@@ -110,17 +110,22 @@ class _TaskEditorState extends State<_TaskEditor> {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        // A file with no picture shows its kind's glyph: the frame's own
-        // placeholder is written for a picture still to come.
+        // A file with no picture shows its kind's glyph in the frame a
+        // picture stands in, so the thumbnails keep one column.
         if (a.picture == null)
-          AspectRatio(
-            aspectRatio: 4 / 3,
-            child: Icon(
-              a.kind == AttachmentKind.document
-                  ? RetroDesktopGlyphs.fileText
-                  : RetroDesktopGlyphs.photos,
-              size: 20,
-              color: RetroDesktopTheme.of(context).colors.textSecondary,
+          RetroDesktopMedia(
+            semanticLabel: w.text(a.name),
+            placeholder: ColoredBox(
+              color: RetroDesktopTheme.of(context).colors.platinumDark,
+              child: Center(
+                child: Icon(
+                  a.kind == AttachmentKind.document
+                      ? RetroDesktopGlyphs.fileText
+                      : RetroDesktopGlyphs.photos,
+                  size: 20,
+                  color: RetroDesktopTheme.of(context).colors.textSecondary,
+                ),
+              ),
             ),
           )
         else
@@ -203,8 +208,14 @@ class _TaskEditorState extends State<_TaskEditor> {
       spacing: 8,
       children: [
         drop,
+        // In a well, as every list of the look stands: its rules are the
+        // paper's, and on the machine's grey they were the grey by night.
         if (files.isNotEmpty)
-          RetroDesktopList(children: [for (final a in files) _file(a, shown)]),
+          RetroDesktopWell(
+            child: RetroDesktopList(
+              children: [for (final a in files) _file(a, shown)],
+            ),
+          ),
       ],
     );
   }
