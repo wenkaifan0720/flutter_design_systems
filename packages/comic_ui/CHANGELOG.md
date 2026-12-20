@@ -3,10 +3,10 @@
 - A chosen `ComicListTile` with an `action` stands on one plate with it: the caption's fill runs under the action to the
   row's end, and the action reads in the plate's letters. The fill stopped at the row's end, clear of the action, so the
   row read as cut in two.
-- - A disabled `ComicIconButton` or outlined `ComicButton` draws its rim and its glyph or words in the disabled ink,
+- A disabled `ComicIconButton` or outlined `ComicButton` draws its rim and its glyph or words in the disabled ink,
   flat, as a disabled filled button's words are. With no print and its own black rim, a disabled key read as one held
   down.
-- - `ComicDialog.lettered`: whether the title is set in capitals in the Bangers display face (the default). Pass false
+- `ComicDialog.lettered`: whether the title is set in capitals in the Bangers display face (the default). Pass false
   to show the title as written in the body font, for names such as file names; the dialog turned every title into
   capitals.
 - `ComicFileUpload.dragging`: an app that wires its platform's drop sets it while files are over the well, which takes
