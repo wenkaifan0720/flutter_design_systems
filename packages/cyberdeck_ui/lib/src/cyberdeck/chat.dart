@@ -189,10 +189,12 @@ class CyberdeckMessageBubble extends StatelessWidget {
                               RawChatStatus.failed => LucideIcons.circleAlert,
                             },
                             size: MediaQuery.textScalerOf(context).scale(14),
+                            // Read takes the look's line colour, as its
+                            // links: no blue the palette has nowhere else.
                             color: d.isFailed
                                 ? c.danger
                                 : status == RawChatStatus.read
-                                ? c.info
+                                ? c.lineText
                                 : c.textMuted,
                           ),
                         if (d.statusLabel case final words?)
