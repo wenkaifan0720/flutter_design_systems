@@ -1662,15 +1662,23 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
         // browser's restarted input takes no typing).
         onEditingComplete: field.submit,
         // The select's mark, at the select's place, so the two read as
-        // one kind of field.
+        // one kind of field: in the middle of a square cell at the field's
+        // end, where a select's and a date field's marks stand.
         suffix: SizedBox(
-          width:
-              RawStyleOf([
-                style,
-                BrutalTheme.of(context).textFieldStyle,
-              ], const {}).iconSize ??
-              20,
-          child: Center(
+          width: math.max(
+            0,
+            (RawStyleOf([
+                      style,
+                      BrutalTheme.of(context).textFieldStyle,
+                    ], const {}).minimumSize?.height ??
+                    BrutalTheme.of(context).controlHeight) -
+                2 *
+                    (BrutalTheme.of(context).borderWidth +
+                        BrutalSpacing.medium),
+          ),
+          child: OverflowBox(
+            maxWidth: double.infinity,
+            fit: OverflowBoxFit.deferToChild,
             // Turned over while the list is open, as the select's.
             child: BrutalDropMark(
               open: field.isOpen,
