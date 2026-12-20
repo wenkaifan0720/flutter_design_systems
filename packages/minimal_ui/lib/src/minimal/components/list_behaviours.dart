@@ -346,6 +346,7 @@ class MinimalTreeView<T extends Object> extends StatefulWidget {
     required this.labelOf,
     this.iconBuilder,
     this.initiallyExpanded = const [],
+    this.selected,
     this.onSelected,
     this.onActivate,
     this.semanticLabel,
@@ -368,6 +369,11 @@ class MinimalTreeView<T extends Object> extends StatefulWidget {
 
   /// The nodes open at first.
   final List<T> initiallyExpanded;
+
+  /// The node selected, for an app that keeps the choice itself (the page
+  /// open beside the tree). The tree selects it and follows it when it
+  /// changes; [onSelected] hears only the reader's own choices.
+  final T? selected;
 
   /// Called with the node selected (a press, or Space).
   final ValueChanged<T>? onSelected;
@@ -409,6 +415,7 @@ class MinimalTreeView<T extends Object> extends StatefulWidget {
         >.has('iconBuilder', iconBuilder),
       )
       ..add(IterableProperty<T>('initiallyExpanded', initiallyExpanded))
+      ..add(DiagnosticsProperty<T>('selected', selected, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onSelected', onSelected))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onActivate', onActivate))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
@@ -427,6 +434,20 @@ class _MinimalTreeViewState<T extends Object>
   )..addListener(_changed);
   Set<T> _chosen = const {};
 
+  @override
+  void initState() {
+    super.initState();
+    _follow();
+  }
+
+  // Selects the app's choice without telling it back to the app.
+  void _follow() {
+    final node = widget.selected;
+    if (node == null || _tree.isSelected(node)) return;
+    _chosen = {node};
+    _tree.select(node);
+  }
+
   void _changed() {
     final now = _tree.selected;
     if (now.length == 1 && !_chosen.contains(now.single)) {
@@ -439,6 +460,7 @@ class _MinimalTreeViewState<T extends Object>
   void didUpdateWidget(MinimalTreeView<T> old) {
     super.didUpdateWidget(old);
     if (!identical(old.roots, widget.roots)) _tree.roots = widget.roots;
+    if (widget.selected != old.selected) _follow();
   }
 
   @override
