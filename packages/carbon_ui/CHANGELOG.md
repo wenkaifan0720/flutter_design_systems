@@ -1,5 +1,8 @@
 ## Unreleased
 
+- - `CarbonCombobox` stands its chevron's middle 24 from the field's end, a 16 glyph 16 in, on a date field's
+  calendar's
+  line; it stood at 19.
 - - `CarbonScreen(scroll: false)` runs its body down to the page's foot: a list that scrolls itself no longer stops 24
   short of it, cutting its last row off above a blank band.
 - `CarbonCombobox`'s value starts 16 in, as a text field's does (Carbon's `.cds--list-box__field`): it stood 2 px left

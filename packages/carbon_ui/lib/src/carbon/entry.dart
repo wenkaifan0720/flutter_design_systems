@@ -1370,10 +1370,12 @@ class _CarbonComboboxState<T extends Object> extends State<CarbonCombobox<T>> {
                 hovered: _hovered,
                 isError: wrong,
                 // The value 16 in, as a text field's (`.cds--list-box__field`):
-                // in a form the values stand on one line.
-                padding: const EdgeInsetsDirectional.only(
+                // in a form the values stand on one line. The chevron's
+                // middle stands 24 from the end, a 16 glyph 16 in
+                // (`.cds--list-box__menu-icon`), on a date field's calendar.
+                padding: EdgeInsetsDirectional.only(
                   start: CarbonSpacing.spacing05,
-                  end: 10,
+                  end: math.max(0, 24 - (rest.iconSize ?? 18) / 2),
                 ),
                 child: Row(
                   children: [
