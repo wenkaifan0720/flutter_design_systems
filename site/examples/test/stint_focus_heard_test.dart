@@ -105,7 +105,7 @@ void main() {
 
   for (final look in looks) {
     testWidgets(
-      '$look at 1440: every entry on a task says whether it takes typing',
+      '$look at 1440: every text node on a task says whether it takes typing',
       (tester) async {
         final semantics = tester.ensureSemantics();
         tester.view
@@ -124,17 +124,25 @@ void main() {
           for (var i = 0; i < 4; i++) {
             await tester.pump(const Duration(milliseconds: 400));
           }
-          for (final entry in find.byType(EditableText).evaluate()) {
-            var node = tester.getSemantics(find.byWidget(entry.widget));
-            while (node.isMergedIntoParent) {
-              node = node.parent!;
-            }
+          // Every text node on the page, an entry's own or one a part
+          // wraps round it.
+          var root = tester.getSemantics(find.byType(EditableText).first);
+          while (root.parent != null) {
+            root = root.parent!;
+          }
+          void walk(SemanticsNode node) {
             final data = node.getSemanticsData();
             if (data.flagsCollection.isTextField &&
                 data.flagsCollection.isEnabled == Tristate.none) {
               silent.add('${view.name}: "${data.label}"');
             }
+            node.visitChildren((child) {
+              walk(child);
+              return true;
+            });
           }
+
+          walk(root);
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pump(const Duration(seconds: 1));
         }
