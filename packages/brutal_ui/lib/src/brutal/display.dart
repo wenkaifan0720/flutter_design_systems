@@ -1632,14 +1632,17 @@ class BrutalMeter extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
+          // The figure stands at the end of the label's line, or under it
+          // where the two don't fit beside each other.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: BrutalSpacing.small,
             children: [
-              Expanded(
-                child: brutalSlot(
-                  label,
-                  layered.text(t.label).copyWith(color: c.foreground),
-                  (w, s) => Text(w, style: s),
-                ),
+              brutalSlot(
+                label,
+                layered.text(t.label).copyWith(color: c.foreground),
+                (w, s) => Text(w, style: s),
               ),
               Text(
                 words,

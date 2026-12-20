@@ -1,3 +1,8 @@
+## Unreleased
+
+- `BrutalMeter` puts its figure under its label where the two don't fit side by side; a long figure (German at twice the
+  text) overflowed the label's line.
+
 ## 5.3.0
 
 - `BrutalCombobox` stands its mark in the middle of a square cell at the field's end, where a select's mark and a date
