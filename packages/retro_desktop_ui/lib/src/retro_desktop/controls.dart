@@ -1551,9 +1551,8 @@ class RetroDesktopChip extends StatelessWidget {
           backgroundColor: _outlined
               ? const WidgetStatePropertyAll(Color(0x00000000))
               : null,
-          textStyle: WidgetStatePropertyAll(
-            t.textTheme.text(small ? 12 : 13, 16, weight: FontWeight.w600),
-          ),
+          // A small button's words, in the face every button's are.
+          textStyle: WidgetStatePropertyAll(t.textTheme.chrome),
           iconSize: WidgetStatePropertyAll(small ? 12 : 14),
         ),
       ),

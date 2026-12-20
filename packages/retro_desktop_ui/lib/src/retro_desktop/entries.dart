@@ -2711,7 +2711,7 @@ class _ChoiceState<T> extends State<_ChoiceGroup<T>> {
         ? frameShape
         : RetroDesktopShapes.inset(frameShape, rim);
     final count = widget.options.length;
-    final labelStyle = t.textTheme.body.merge(
+    final labelStyle = t.textTheme.chrome.merge(
       RetroDesktopStyle.first<TextStyle>(
         [widget.style, t.segmentedButtonTheme],
         (s) => s.textStyle,
@@ -2823,6 +2823,11 @@ class _ChoiceState<T> extends State<_ChoiceGroup<T>> {
                             backgroundColor: chosen
                                 ? WidgetStatePropertyAll(t.colors.highlight)
                                 : null,
+                            // A segment is a button of a row: its words in
+                            // the face every button's are.
+                            textStyle: WidgetStatePropertyAll(
+                              t.textTheme.chrome,
+                            ),
                           ),
                         ),
                         style: (widget.style ?? const RetroDesktopStyle()).over(

@@ -1,5 +1,8 @@
 ## Unreleased
 
+- - `RetroDesktopSegmentedButton` and `RetroDesktopChip` set their words in the face a button's are, the system face;
+  they
+  stood in the reading face beside buttons and tabs.
 - - `RetroDesktopMenuBar` stands its trailing key as far in from the bar's end as its mark stands from its start; it
   stood 4
   from the end against 10.
