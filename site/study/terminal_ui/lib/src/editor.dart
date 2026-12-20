@@ -152,30 +152,49 @@ class _EditorState extends State<_Editor> {
       for (final a in files)
         if (!a.uploading) a,
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        FileDropTarget(
-          onDrop: (dropped) => c.attach(t.id, dropped),
-          builder: (_, over) => TermFileField(
-            labelText: w.attachments,
-            // The rows below list the files: the box says what they are for
-            // rather than "no file chosen", and, where it takes them, that
-            // files can be let go on it, inside it rather than under it.
-            hint: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(w.attachHelp),
-                if (takesDroppedFiles && !phone) Text(w.dropFiles),
-              ],
-            ),
-            files: const [],
-            onBrowse: () => c.addFiles(t.id),
-            dragging: over,
+    final g = context.termGrid;
+    // One box holds it all: what the files are for, and where it takes
+    // them that they can be let go on it, the browse key, then the files,
+    // as every other section is a titled box. A dragged file over it
+    // doubles its frame, as focus does.
+    return FileDropTarget(
+      onDrop: (dropped) => c.attach(t.id, dropped),
+      builder: (_, over) => Semantics(
+        container: true,
+        label: w.attachments,
+        child: TermPane(
+          title: Text(w.attachments),
+          focused: over ? true : null,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: g.lineHeight / 2,
+            children: [
+              Wrap(
+                spacing: g.cellWidth,
+                runSpacing: g.lineHeight / 2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  DefaultTextStyle.merge(
+                    style: TermTheme.of(context).dimStyle,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(w.attachHelp),
+                        if (takesDroppedFiles && !phone) Text(w.dropFiles),
+                      ],
+                    ),
+                  ),
+                  TermButton(
+                    label: Text(TermLocalizations.of(context).browseLabel),
+                    onPressed: () => c.addFiles(t.id),
+                  ),
+                ],
+              ),
+              for (final a in files) _file(a, shown),
+            ],
           ),
         ),
-        for (final a in files) _file(a, shown),
-      ],
+      ),
     );
   }
 
@@ -226,6 +245,8 @@ class _EditorState extends State<_Editor> {
           final t = draft.task,
               w = c.words,
               g = ctx.termGrid,
+              theme = TermTheme.of(ctx),
+              rule = theme.strokeWidth * g.fontSize / theme.grid.fontSize,
               wide = MediaQuery.sizeOf(ctx).width >= 600,
               unread = c.unread(t.id),
               commenting = !draft.isNew && c.taskView == TaskView.comments,
@@ -466,11 +487,19 @@ class _EditorState extends State<_Editor> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const TermDivider(),
+                      // The rule is the foot's top edge, where the page above
+                      // is cut off: in a line's room of its own it stood half
+                      // a line down, and a frame scrolled under it stopped
+                      // short of it, open.
+                      TermDivider(
+                        style: TermStyle.from(fixedSize: Size.fromHeight(rule)),
+                      ),
                       Padding(
-                        padding: EdgeInsetsDirectional.symmetric(
-                          horizontal: g.cellWidth,
-                          vertical: 4,
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          g.cellWidth,
+                          4 + (g.lineHeight - rule) / 2,
+                          g.cellWidth,
+                          4,
                         ),
                         child: commenting
                             ? _writeComment()
@@ -600,11 +629,15 @@ class _ClockLine extends StatelessWidget {
     final value = TermTime(hour: minute ~/ 60, minute: minute % 60);
     void changed(TermTime v) => change(v.hour * 60 + v.minute);
     // The field's own help line is English; other languages go without it.
-    return words.language != StintLanguage.en
+    // A phone has no arrow keys to step it: its help gives the times only.
+    final phone = MediaQuery.sizeOf(ctx).width < 600;
+    return words.language != StintLanguage.en || phone
         ? TermTimeField(
             labelText: label,
             value: value,
-            helperText: null,
+            helperText: words.language == StintLanguage.en
+                ? '00:00–23:59'
+                : null,
             onChanged: changed,
           )
         : TermTimeField(labelText: label, value: value, onChanged: changed);

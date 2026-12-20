@@ -28,9 +28,12 @@ class _ConsoleState extends State<_Console> {
     super.dispose();
   }
 
-  /// [key] held with the platform's shortcut key: "⌘ S" on macOS and iOS,
-  /// "Ctrl+S" elsewhere.
-  String shortcut(LogicalKeyboardKey key) => stintShortcut(context, key);
+  /// [key] held with the platform's shortcut key, written as the look
+  /// writes every key (termKeyLabel): "⌘K" on macOS and iOS, "^K"
+  /// elsewhere, as Save's "⌘S" and the places' "M-1" are.
+  String shortcut(LogicalKeyboardKey key) => termKeyLabel(
+    SingleActivator(key, meta: stintCommandKey, control: !stintCommandKey),
+  );
   Future<bool> leave() async {
     if (c.draft?.dirty != true) return true;
     if (asking) return false;

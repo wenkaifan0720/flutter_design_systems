@@ -236,7 +236,7 @@ extension _Queue on _ConsoleState {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (final (i, t) in list.indexed) ...[
-                          if (i > 0) const TermDivider(),
+                          if (i > 0) const _RowRule(),
                           row(t),
                         ],
                       ],
@@ -569,5 +569,31 @@ extension _Queue on _ConsoleState {
       return;
     }
     c.filter((f) => f.take(draft));
+  }
+}
+
+/// The rule between two rows of a framed list, run into the frame's line at
+/// both ends, a tee as `├──┤` draws it: the pane's rows stand half a cell
+/// inside its line, and a rule stopping there left a gap at each end.
+class _RowRule extends StatelessWidget {
+  const _RowRule();
+
+  @override
+  Widget build(BuildContext context) {
+    final half = context.termGrid.cellWidth / 2;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        // Its height, from the rule itself.
+        const Opacity(opacity: 0, child: TermDivider()),
+        PositionedDirectional(
+          start: -half,
+          end: -half,
+          top: 0,
+          bottom: 0,
+          child: const TermDivider(),
+        ),
+      ],
+    );
   }
 }
