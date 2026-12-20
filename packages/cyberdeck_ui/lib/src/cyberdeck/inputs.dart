@@ -301,6 +301,7 @@ class CyberdeckInputGroup extends StatefulWidget {
     this.helper,
     this.error,
     this.onChanged,
+    this.keyboardType,
     this.enabled = true,
     this.style,
   });
@@ -340,6 +341,10 @@ class CyberdeckInputGroup extends StatefulWidget {
 
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
+
+  /// The keyboard a phone shows for it ([TextInputType.number] for a
+  /// figure); the text keyboard when null.
+  final TextInputType? keyboardType;
 
   /// Whether input is enabled.
   final bool enabled;
@@ -525,6 +530,7 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
                 isError: isError,
                 enabled: widget.enabled,
                 onChanged: widget.onChanged,
+                keyboardType: widget.keyboardType,
                 style: cyberdeckFieldBaseStyle(theme).merge(
                   cyberdeckTextOf(
                     theme.textTheme.body,

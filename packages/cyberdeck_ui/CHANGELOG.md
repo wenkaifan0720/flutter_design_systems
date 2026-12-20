@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `CyberdeckInputGroup` takes `keyboardType`, so a figure's group (a budget in hours) asks a phone for the number
+  keyboard; it always showed the text keyboard.
 - `CyberdeckMeter` puts its readout under its label where the two don't fit side by side; a long readout (German at
   twice the text) overflowed the label's line.
 
