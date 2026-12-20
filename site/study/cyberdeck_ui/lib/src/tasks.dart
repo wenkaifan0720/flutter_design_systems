@@ -312,9 +312,11 @@ extension _Tasks on _WorkspaceState {
         '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
       ),
       selected: selected,
-      // Out of selection the rule runs under the actions key too.
-      showRule: rule && c.selecting,
+      showRule: rule,
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
+      // The actions key stands on the row, its own node: the chosen row's
+      // block runs under it to the row's end.
+      action: c.selecting ? null : actions(ids, t.id),
     );
     if (c.selecting) {
       tile = MergeSemantics(
@@ -335,31 +337,7 @@ extension _Tasks on _WorkspaceState {
       ],
       child: tile,
     );
-    if (c.selecting) return swipe;
-    // A row with onTap is one button and takes in what it holds, so the
-    // actions key stands beside it, its own node, inset from the frame's end
-    // as the avatar is from its start.
-    final row = Row(
-      children: [
-        Expanded(child: swipe),
-        Padding(
-          padding: const EdgeInsetsDirectional.only(
-            end: CyberdeckSpacing.regular,
-          ),
-          child: actions(ids, t.id),
-        ),
-      ],
-    );
-    if (!rule) return row;
-    return DecoratedBox(
-      position: DecorationPosition.foreground,
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: CyberdeckTheme.of(context).colors.rule),
-        ),
-      ),
-      child: row,
-    );
+    return swipe;
   }
 
   List<CyberdeckMenuItem> _items(Set<String> ids) {
