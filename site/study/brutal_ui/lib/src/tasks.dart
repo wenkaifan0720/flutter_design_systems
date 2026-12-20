@@ -132,8 +132,9 @@ extension _Tasks on _StudioState {
         children: [
           Positioned.fill(child: _taskScreen(wide, table, result, filtered)),
           if (!c.selecting)
+            // Its face ends on the rows' end edge, the page's margin.
             PositionedDirectional(
-              end: 16,
+              end: BrutalSpacing.pageMargin(MediaQuery.sizeOf(context).width),
               bottom: 16,
               child: BrutalFloatingButton(
                 icon: const Icon(LucideIcons.plus),
