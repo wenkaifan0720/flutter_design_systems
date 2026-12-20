@@ -15,6 +15,9 @@ import 'button.dart';
 import 'common.dart';
 import 'groups.dart';
 
+// An app bar's band; a side column's name stands in one as tall.
+const double _barHeight = 46;
+
 /// A page's top bar: an enamel band with chrome speed lines along its top
 /// and a chrome rod along its foot. Its title is set in capitals; its keys
 /// sit in seats.
@@ -74,7 +77,7 @@ class StreamlineAppBar extends StatelessWidget {
             12,
           ),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 46),
+            constraints: const BoxConstraints(minHeight: _barHeight),
             child: Row(
               children: [
                 if (back != null) ...[back, const Gap(8)],
@@ -533,7 +536,8 @@ class _Side extends StatelessWidget {
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
               wide ? 20 : 10,
-              (wide ? 32 : 20) + pad.top,
+              // A name at the head starts where an app bar's band does.
+              (wide ? (header == null ? 32 : 14) : 20) + pad.top,
               wide ? 26 : 16,
               20 + pad.bottom,
             ),
@@ -549,11 +553,20 @@ class _Side extends StatelessWidget {
                   if (header case final h?) ...[
                     Padding(
                       padding: const EdgeInsetsDirectional.only(start: 6),
-                      child: legendOf(
-                        context,
-                        h,
-                        theme.textTheme.display,
-                        caps: theme.textTheme.capitals,
+                      // The app's name in a band as tall as an app bar's, on
+                      // its middle as the bar's title is: it reads on one
+                      // line with the page's title beside it.
+                      child: SizedBox(
+                        height: _barHeight,
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: legendOf(
+                            context,
+                            h,
+                            theme.textTheme.display,
+                            caps: theme.textTheme.capitals,
+                          ),
+                        ),
                       ),
                     ),
                     const Gap(24),

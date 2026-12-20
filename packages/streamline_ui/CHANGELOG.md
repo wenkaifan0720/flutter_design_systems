@@ -18,6 +18,9 @@
   corner, where an error's jewel stands, lights.
 - `StreamlineFileUpload`: while a file is over it, the whole well answers: its rim takes the lamp's light as a focused
   part's does and the lamp pools in its face, beside the corner lamp, which alone was too small to see during a drag.
+- `StreamlineScaffold`: the name at a sidebar's head stands in a band as tall as the app bar, on its middle as the bar's
+  title is, so it reads on one line with the title of the page beside it. It stood at the column's top padding, out of
+  line with the title.
 
 ## 5.0.0
 
