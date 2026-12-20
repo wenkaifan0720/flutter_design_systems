@@ -55,6 +55,11 @@ class Relief extends InheritedWidget {
   static Color? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<Relief>()?.ground;
 
+  /// Whether the nearest part's ground is printed ink (a chosen row): a
+  /// glyph on it takes the print's ink, as the part's own words do.
+  static bool printedOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<Relief>()?.printed ?? false;
+
   /// How much of the halo shows round the labels in [context], as it
   /// changes: null for all of it, always; for a dark print, its part's
   /// [ReliefPress]. On plastic with bands it is the press near them

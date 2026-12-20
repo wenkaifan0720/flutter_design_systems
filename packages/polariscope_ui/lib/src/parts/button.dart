@@ -271,7 +271,11 @@ class PolariscopeIconButton extends StatelessWidget {
       final disabled = disabledIn(states);
       final on = selected ?? false;
       final size = small ? 32.0 : 40.0;
-      final ink = disabled ? c.annealedInk : (on ? c.onKey : c.ink);
+      // A flat key stands clear on the part under it: on a printed one (a
+      // chosen row's menu key) its glyph takes the print's ink, as the row's
+      // words do, at rest, under a load and pressed.
+      final onPrint = flat && Relief.printedOf(context);
+      final ink = disabled ? c.annealedInk : (on || onPrint ? c.onKey : c.ink);
       Widget glyph = Center(
         child: IconTheme.merge(
           data: IconThemeData(

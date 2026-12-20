@@ -1,5 +1,8 @@
 ## Unreleased
 
+- A flat `PolariscopeIconButton` on a printed part (a chosen row's menu key) draws its glyph in the print's ink, as the
+  part's words are, at rest, under a load and pressed. In the plastic's own ink it was dark on the dark print, about
+  1:1.
 - `PolariscopeIcons.image` and `PolariscopeIcons.document`: a picture (a frame round a sun over hills) and a page of
   text, for a file that is a photo or a document where `PolariscopeIcons.file` would say only "a file".
 - `PolariscopeTab.badge`: a count or dot at the end of a tab's words, inside the tab, so it reads as that tab's rather
