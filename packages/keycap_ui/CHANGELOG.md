@@ -1,5 +1,6 @@
 ## Unreleased
 
+- - `KeycapMessageBubble` sets its sender's name on the bubble's edge, as the time under the run, rather than 12 in.
 - `KeycapDateField`: a day in a form's well. It takes the text field's well, height and words' start and shows the day
   as `KeycapDatePicker` writes it with a calendar glyph at the end. A press opens the same calendar (a sheet on a
   phone). Among text fields it stands as one of them, where the picker's raised key stood out.

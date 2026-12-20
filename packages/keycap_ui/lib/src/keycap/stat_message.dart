@@ -390,10 +390,9 @@ class KeycapMessageBubble extends StatelessWidget {
             children: [
               if (!d.isOutgoing && d.opensRun && name != null)
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: 12.0,
-                    bottom: 4.0,
-                  ),
+                  // On the bubble's edge, as the time under the run: one
+                  // edge for the words round a run.
+                  padding: const EdgeInsets.only(bottom: 4.0),
                   child: Text(
                     name,
                     style: type.secondary.copyWith(fontWeight: FontWeight.w500),
