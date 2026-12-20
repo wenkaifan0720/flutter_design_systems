@@ -19,6 +19,10 @@
   shell, and a shell shown inside a page took the page's focus. The first Tab now goes in reading order from the top:
   the navigation first, but a bar below the page. A control that asks for the focus (`autofocus`) keeps it, and a page
   pushed later takes the focus as before. F6 moves between the shell's panes once the focus is in the shell.
+- `RawAdaptiveShell`'s navigation and body are each one group for Tab, so Tab goes down a sidebar in reading order. In
+  one group with the body, a sidebar's controls shared the body's band (the whole height) and went by their start edges
+  alone: a key under the brand, set in from the destinations (an "Add entry" key), came after them and the sidebar's
+  foot.
 - `RawTour` scrolls a step's target only when it or its card is cut off: the target past the edge of a scrollable, or
   the card, with no room beside it, over the spotlight. Each step scrolled the target to the middle, so a target and
   card already in full view still moved.

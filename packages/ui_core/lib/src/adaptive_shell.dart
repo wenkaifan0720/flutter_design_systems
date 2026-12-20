@@ -1164,12 +1164,16 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
     }
   }
 
+  // The order Tab takes round the shell: the one it stands in, else reading
+  // order.
+  FocusTraversalPolicy _around(BuildContext context) =>
+      FocusTraversalGroup.maybeOf(context) ??
+      (_fallbackTraversal ??= ReadingOrderTraversalPolicy());
+
   Widget _branches(List<WidgetBuilder> branches) {
     final selected = widget.selectedIndex;
     _built.add(selected);
-    final around =
-        FocusTraversalGroup.maybeOf(context) ??
-        (_fallbackTraversal ??= ReadingOrderTraversalPolicy());
+    final around = _around(context);
     if (!identical(_traversal?.around, around)) {
       _traversal = _BranchTraversalPolicy(around);
     }
@@ -1320,13 +1324,22 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
       label: mode == RawNavigationMode.sidebar ? words.drawerLabel : null,
       child: navigation,
     );
+    // The navigation and the body are each a group for Tab, taken whole in
+    // reading order: the navigation before a body beside or below it, after
+    // one above it. In one group, a sidebar's controls would share the
+    // body's band, the whole height, and go by their start edges alone: a
+    // key under the brand, set in from the places, after them.
+    final around = _around(context);
     navigation = Pane(
       debugLabel: 'RawAdaptiveShell navigation',
-      child: ExcludeFocus(
-        excluding: hidden,
-        child: ExcludeSemantics(
+      child: FocusTraversalGroup(
+        policy: around,
+        child: ExcludeFocus(
           excluding: hidden,
-          child: IgnorePointer(ignoring: hidden, child: navigation),
+          child: ExcludeSemantics(
+            excluding: hidden,
+            child: IgnorePointer(ignoring: hidden, child: navigation),
+          ),
         ),
       ),
     );
@@ -1359,17 +1372,20 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
       debugLabel: 'RawAdaptiveShell body',
       // Its own context: under the navigation, the padding round it is the
       // navigation's extent (_UnderNavigation).
-      child: Builder(
-        builder: (context) => MediaQuery.removePadding(
-          context: context,
-          // The navigation takes the safe inset on its side; a body under
-          // it keeps the inset, or the navigation's extent when that is
-          // more.
-          removeBottom: !under && bar && _barShown,
-          removeTop: !under && top,
-          removeLeft: !under && side && !rtl,
-          removeRight: !under && side && rtl,
-          child: content,
+      child: FocusTraversalGroup(
+        policy: around,
+        child: Builder(
+          builder: (context) => MediaQuery.removePadding(
+            context: context,
+            // The navigation takes the safe inset on its side; a body under
+            // it keeps the inset, or the navigation's extent when that is
+            // more.
+            removeBottom: !under && bar && _barShown,
+            removeTop: !under && top,
+            removeLeft: !under && side && !rtl,
+            removeRight: !under && side && rtl,
+            child: content,
+          ),
         ),
       ),
     );
