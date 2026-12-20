@@ -464,8 +464,34 @@ class _ClockSetting extends StatelessWidget {
       hint: words.clock(minute),
       child: NeumorphicListTile(
         title: Text(label),
-        // The time at the end, where Done's and Reminder's controls stand.
-        trailing: Text(words.clock(minute)),
+        // The time at the end, where Done's and Reminder's controls stand,
+        // in a field's groove with its clock, as the due date's field
+        // holds its day: the row is the press, so the groove takes none.
+        // The row's figure keeps a share of the row; a groove can't wrap, so
+        // at a large text size that leaves it short it scales down to fit.
+        trailing: RawTapTargetScope(
+          targets: const RawTapTargets(touch: Size.zero, pointer: Size.zero),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerEnd,
+            child: NeumorphicFieldBox(
+              minHeight: 36,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 6,
+                children: [
+                  Text(words.clock(minute)),
+                  Icon(
+                    LucideIcons.clock,
+                    size: 14,
+                    color: NeumorphicTheme.of(context).colors.textSecondary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
         isFirst: true,
         onPressed: () async {
           final time = await showNeumorphicTimePicker(
