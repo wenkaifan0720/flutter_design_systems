@@ -1,5 +1,7 @@
 ## Unreleased
 
+- - `FrostedDialog(actions: [])` ends at its content, its edge there as at its sides; it kept the gap over an empty act
+   bar.
 - - `FrostedSwitch` reads as on by night: its knob is lit whole at the track's end over the act's tint at 40%, where at
    the glass's milk over a fifth of the tint it read as a switch turned off.
 - - `FrostedChip` draws an unchosen choice as an empty opening, its glass a step deeper by day, as a segmented track's;

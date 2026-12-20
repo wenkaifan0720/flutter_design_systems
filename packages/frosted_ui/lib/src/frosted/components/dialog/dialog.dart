@@ -62,7 +62,8 @@ class FrostedDialog extends StatelessWidget {
   /// A part of the page's own between the text and the acts.
   final Widget? content;
 
-  /// The page's own acts, in place of [cancelLabel] and [confirmLabel].
+  /// The page's own acts, in place of [cancelLabel] and [confirmLabel];
+  /// empty for none, when [content] carries its own keys.
   final List<Widget>? actions;
 
   /// The confirming act's word.
@@ -251,18 +252,25 @@ class FrostedDialog extends StatelessWidget {
                       Flexible(child: _DialogBody(children: body))
                     else
                       ...body,
-                    const SizedBox(height: FrostedChromeMetrics.dialogActsGap),
-                    switch ((actions, decline)) {
-                      (final acts?, _) => FrostedActBar(acts),
-                      (null, null) => _confirmAct(confirmLabel, expand: true),
-                      (null, final decline?) => FrostedActBar([
-                        FrostedButton.glass(
-                          onPressed: onCancel,
-                          child: decline,
-                        ),
-                        _confirmAct(confirmLabel, expand: false),
-                      ]),
-                    },
+                    // No acts (a dialog whose content carries its own keys):
+                    // the slab ends at its content, its edge there as at its
+                    // sides.
+                    if (actions?.isEmpty != true) ...[
+                      const SizedBox(
+                        height: FrostedChromeMetrics.dialogActsGap,
+                      ),
+                      switch ((actions, decline)) {
+                        (final acts?, _) => FrostedActBar(acts),
+                        (null, null) => _confirmAct(confirmLabel, expand: true),
+                        (null, final decline?) => FrostedActBar([
+                          FrostedButton.glass(
+                            onPressed: onCancel,
+                            child: decline,
+                          ),
+                          _confirmAct(confirmLabel, expand: false),
+                        ]),
+                      },
+                    ],
                   ],
                 );
               },
