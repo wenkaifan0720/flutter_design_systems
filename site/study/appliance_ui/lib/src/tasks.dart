@@ -72,12 +72,11 @@ extension _Jobs on _WorkspaceState {
       );
     },
   );
-  Widget _filterChip(String label, VoidCallback remove) => ApplianceChip(
-    Text(label),
-    selected: true,
-    onDeleted: remove,
-    deleteLabel: w.clear,
-  );
+  // A filter in force, with its remove key: a chip that doesn't latch. One
+  // given `selected` with no `onSelected` is out of use, its words dimmed
+  // beside a live remove key.
+  Widget _filterChip(String label, VoidCallback remove) =>
+      ApplianceChip(Text(label), onDeleted: remove, deleteLabel: w.clear);
 
   /// Opens a new task, once the open one may be left.
   Future<void> _create() async {
@@ -231,7 +230,7 @@ extension _Jobs on _WorkspaceState {
 
   Widget _row(Task t) {
     final ids = {t.id};
-    final row = ApplianceContextMenu(
+    return ApplianceContextMenu(
       entries: _items(ids),
       semanticLabel: w.actions,
       child: ApplianceListTile(
@@ -250,23 +249,11 @@ extension _Jobs on _WorkspaceState {
               )
             : ApplianceAvatar(name: c.personName(t.assignee), size: 30),
         showChevron: false,
+        // The ⋯ key stands inside the row's key, latched down with it when
+        // the row is the open one, yet a key of its own.
+        trailing: c.selecting ? null : _menu(ids),
         onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
       ),
-    );
-    if (c.selecting) return row;
-    // The ⋯ key stands beside the row, not in its trailing slot: a pressable
-    // row merges a control there into its own node, so on the web (whose
-    // semantics tree takes the clicks) ⋯ opened the task, not its menu.
-    return Row(
-      children: [
-        Expanded(child: row),
-        Padding(
-          padding: const EdgeInsetsDirectional.only(
-            end: ApplianceSpacing.regular,
-          ),
-          child: _menu(ids),
-        ),
-      ],
     );
   }
 
