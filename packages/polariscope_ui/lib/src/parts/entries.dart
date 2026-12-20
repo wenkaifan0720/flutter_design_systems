@@ -142,7 +142,11 @@ class _SearchFieldState extends State<PolariscopeSearchField> {
     final name =
         widget.semanticLabel ??
         (widget.label == null ? words.searchFieldLabel : null);
-    Widget field = PolariscopeTextField(
+    // The name joins the entry's own node: a node round the field saying it
+    // is a text field would be a second one, and on the web, with no enabled
+    // state, a disabled input over the field.
+    return PolariscopeTextField(
+      semanticLabel: name,
       controller: _controller,
       focusNode: widget.focusNode,
       label: widget.label,
@@ -164,10 +168,6 @@ class _SearchFieldState extends State<PolariscopeSearchField> {
               },
             ),
     );
-    if (name != null) {
-      field = Semantics(label: name, textField: true, child: field);
-    }
-    return field;
   }
 }
 

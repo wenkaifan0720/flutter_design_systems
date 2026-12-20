@@ -1,5 +1,9 @@
 ## Unreleased
 
+- `PolariscopeTextField.semanticLabel`: the field's name for a screen reader when it has no `label`, said on the entry's
+  own node before its hint. `PolariscopeSearchField` names its entry with it, so it is one text node. Its name was on a
+  node round the field that said it was a text field too: a second one, which on the web was a disabled input over the
+  field.
 - - `PolariscopeChatBubble` sets its sender's name and its time on the bubble text's edge; set 6 in, they lined up with
    neither the bubble nor its words.
 - PolariscopeChatBubble writes a sent message's receipt as "15:41 · Read", as the other looks do; it was joined by

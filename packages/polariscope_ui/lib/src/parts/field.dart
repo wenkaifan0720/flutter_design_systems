@@ -353,6 +353,7 @@ class PolariscopeTextField extends StatelessWidget {
     this.leading,
     this.trailing,
     this.contextMenuBuilder = PolariscopeTextSelectionMenu.editable,
+    this.semanticLabel,
   });
 
   /// The text; the field keeps its own when null.
@@ -363,6 +364,10 @@ class PolariscopeTextField extends StatelessWidget {
 
   /// Its name, above it.
   final String? label;
+
+  /// The field's name for a screen reader when it has no [label] (a search
+  /// field's "Search"), said on the entry's own node before its hint.
+  final String? semanticLabel;
 
   /// What shows while it is empty.
   final String? hintText;
@@ -500,19 +505,23 @@ class PolariscopeTextField extends StatelessWidget {
                   Expanded(
                     // Its words, typed or hinted, are relieved to the pane
                     // like a key's: a press at them never runs through
-                    // them.
-                    child: ReliefEditable(
-                      child: RawTextFieldHint(
-                        field: field,
-                        // The hint stands on the editable line's own strut,
-                        // so an empty field with a hint is as tall as one
-                        // with a value.
-                        hint: ReliefText(
-                          field.hintText ?? '',
-                          style: TextStyle(color: c.inkSoft),
-                          strutStyle: StrutStyle.fromTextStyle(
-                            field.style ?? style,
-                            forceStrutHeight: true,
+                    // them. A name for a screen reader joins the entry's own
+                    // node.
+                    child: Semantics(
+                      label: label == null ? semanticLabel : null,
+                      child: ReliefEditable(
+                        child: RawTextFieldHint(
+                          field: field,
+                          // The hint stands on the editable line's own strut,
+                          // so an empty field with a hint is as tall as one
+                          // with a value.
+                          hint: ReliefText(
+                            field.hintText ?? '',
+                            style: TextStyle(color: c.inkSoft),
+                            strutStyle: StrutStyle.fromTextStyle(
+                              field.style ?? style,
+                              forceStrutHeight: true,
+                            ),
                           ),
                         ),
                       ),
