@@ -1,5 +1,7 @@
 ## Unreleased
 
+- NeumorphicPageDots keep one even gap round every dot: where the dots take a tap, the current page's longer dot had
+  less room either side than the others, and the row stood off its centre.
 - `NeumorphicPageDots`: an idle dot's well is shaded far enough toward the quiet ink to read at 3:1 on the ground by day
   and by night (it stood at 1.7:1 and 1.5:1).
 - `NeumorphicCarouselView.stepsBesideDots`: stands the step back and on either side of the dots, at any width, for a

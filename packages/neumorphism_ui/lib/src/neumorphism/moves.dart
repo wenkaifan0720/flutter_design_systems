@@ -596,6 +596,12 @@ class NeumorphicPageDots extends StatelessWidget {
       t.paginationStyle,
     ], NeumorphicStatesScope.of(context));
     final words = NeumorphicLocalizations.of(context);
+    final target =
+        look.tapTargetSize ?? NeumorphicChromeMetrics.targetOf(context);
+    final rest = neumorphicSizeOf(
+      neumorphicStyleOf([style, t.paginationStyle], const {}),
+      const Size(8, 8),
+    );
     final follow = context
         .dependOnInheritedWidgetOfExactType<_DotsFollow>()
         ?.position;
@@ -612,17 +618,25 @@ class NeumorphicPageDots extends StatelessWidget {
               round: true,
               focusInset: 9,
               onPressed: onChanged == null ? null : () => onChanged!(i),
-              child: SizedBox.fromSize(
-                size:
-                    look.tapTargetSize ??
-                    NeumorphicChromeMetrics.targetOf(context),
-                child: Center(
-                  child: _Dot(
-                    page: i,
-                    selected: i == selectedIndex,
-                    count: count,
-                    follow: follow,
-                    style: style,
+              // Each slot is its dot's length and the target's room round
+              // a dot, so the gaps either side of the current page's pill
+              // are the others' and the row is centred on its dots. The
+              // slot grows with the pill.
+              child: SizedBox(
+                height: target.height,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: math.max(0, target.width - rest.width) / 2,
+                  ),
+                  child: Center(
+                    widthFactor: 1,
+                    child: _Dot(
+                      page: i,
+                      selected: i == selectedIndex,
+                      count: count,
+                      follow: follow,
+                      style: style,
+                    ),
                   ),
                 ),
               ),
