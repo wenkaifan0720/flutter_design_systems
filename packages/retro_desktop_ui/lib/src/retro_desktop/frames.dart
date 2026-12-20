@@ -425,11 +425,11 @@ class _TitleBar extends StatelessWidget {
       return _chiselBar(context, t, ink, wordsStyle);
     }
     // A box is drawn where it acts, as the period drew none on a window that could not close or zoom: the close box
-    // when the window closes, the fold box on a folded window (with its zoom box, active on a desk). Drawn on every
-    // window, they read as controls that did nothing.
+    // when the front window closes, the fold box on a folded window (with its zoom box, active on a desk). Drawn on
+    // every window, they read as controls that did nothing; a window behind keeps none, as the period's did.
     Widget box(int kind) => Visibility(
       visible: switch (kind) {
-        0 => onClose != null,
+        0 => onClose != null && active,
         1 => folded && active && t.desk && !modal,
         _ => folded,
       },

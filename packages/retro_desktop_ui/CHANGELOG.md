@@ -1,5 +1,7 @@
 ## Unreleased
 
+- - `RetroDesktopWindow` behind another keeps no close box, as its title bar's own rule says; it kept one on any window
+   that could close.
 - - `RetroDesktopWindow`'s title stripes, on a window that closes but neither zooms nor folds, end as far from the bar's
   end
   as the close box starts from its start; they stopped 6 short, an empty slot where no box stands.
