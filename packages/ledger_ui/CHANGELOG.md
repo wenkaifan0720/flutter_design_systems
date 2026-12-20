@@ -1,3 +1,8 @@
+## Unreleased
+
+- `LedgerDateRangePicker` takes `spanLabel`, the app's words for its span from the nights between its ends ("4 days",
+  "عدد الأيام: ٤"). `unit` could only paste an English unit after the figure.
+
 ## 5.3.0
 
 - `LedgerComposer` and the fields that type in `LedgerTextInput` say on their node that they take typing, as a text

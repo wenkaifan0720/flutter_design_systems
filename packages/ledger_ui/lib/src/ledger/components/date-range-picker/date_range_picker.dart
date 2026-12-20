@@ -54,6 +54,7 @@ class LedgerDateRangePicker extends StatefulWidget {
     this.currentDate,
     this.months = 1,
     this.unit = 'nights',
+    this.spanLabel,
     this.style,
     this.errorText,
     super.key,
@@ -79,6 +80,10 @@ class LedgerDateRangePicker extends StatefulWidget {
 
   /// What the days between are counted as ("nights", "days").
   final String unit;
+
+  /// How the span is written from the nights between its ends ("4 days",
+  /// "٤ أيام"), in place of [unit]'s English count; null: [unit].
+  final String Function(int nights)? spanLabel;
 
   /// Its look, over `components.calendar`.
   ///
@@ -121,6 +126,9 @@ class LedgerDateRangePicker extends StatefulWidget {
       )
       ..add(IntProperty('months', months))
       ..add(StringProperty('unit', unit))
+      ..add(
+        ObjectFlagProperty<String Function(int)?>.has('spanLabel', spanLabel),
+      )
       ..add(StringProperty('errorText', errorText, defaultValue: null));
     properties.add(
       DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
@@ -217,7 +225,7 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _Span(range: range, unit: widget.unit),
+        _Span(range: range, unit: widget.unit, label: widget.spanLabel),
         const SizedBox(height: LedgerSpacing.s16),
         RawCalendarDatePicker(
           controller: _controller,
@@ -293,10 +301,11 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
 
 /// The span read over the grid: FROM and TO over each date, the count.
 class _Span extends StatelessWidget {
-  const _Span({required this.range, required this.unit});
+  const _Span({required this.range, required this.unit, this.label});
 
   final LedgerDateRange? range;
   final String unit;
+  final String Function(int nights)? label;
 
   @override
   Widget build(BuildContext context) {
@@ -326,9 +335,11 @@ class _Span extends StatelessWidget {
     );
     final nights = r?.end?.difference(r.start).inDays;
     final words = LedgerLocalizations.of(context);
-    // A unit left at its default reads the app's words for the nights.
+    // The app's own words for the span first; a unit left at its default
+    // reads the app's words for the nights.
     String span(int nights) =>
-        unit == 'nights' ? words.nightsLabel(nights) : '$nights $unit';
+        label?.call(nights) ??
+        (unit == 'nights' ? words.nightsLabel(nights) : '$nights $unit');
     return MergeSemantics(
       child: Container(
         padding: const EdgeInsets.only(bottom: LedgerSpacing.s12),
