@@ -102,4 +102,49 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
   }
+
+  for (final look in looks) {
+    testWidgets(
+      '$look at 1440: every entry on a task says whether it takes typing',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        tester.view
+          ..physicalSize = const Size(1440, 3000)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final silent = <String>[];
+        for (final view in TaskView.values) {
+          final app = await tester.runAsync(
+            () => studies.openStudy(
+              look,
+              StintLaunch(place: Place.tasks, detail: true, taskView: view),
+            ),
+          );
+          await tester.pumpWidget(app!);
+          for (var i = 0; i < 4; i++) {
+            await tester.pump(const Duration(milliseconds: 400));
+          }
+          for (final entry in find.byType(EditableText).evaluate()) {
+            var node = tester.getSemantics(find.byWidget(entry.widget));
+            while (node.isMergedIntoParent) {
+              node = node.parent!;
+            }
+            final data = node.getSemanticsData();
+            if (data.flagsCollection.isTextField &&
+                data.flagsCollection.isEnabled == Tristate.none) {
+              silent.add('${view.name}: "${data.label}"');
+            }
+          }
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump(const Duration(seconds: 1));
+        }
+        expect(
+          silent,
+          isEmpty,
+          reason: 'entries the web makes disabled inputs',
+        );
+        semantics.dispose();
+      },
+    );
+  }
 }
