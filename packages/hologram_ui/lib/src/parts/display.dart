@@ -939,7 +939,9 @@ class HologramChatBubble extends StatelessWidget {
           color: d.isFailed ? c.danger : c.inkMuted,
         );
         final who = sender;
-        final meta = [?d.timeLabel, ?d.statusLabel].join(l.listSeparator);
+        // Drawn as the other looks' receipts are, "15:41 · Read"; a screen reader
+        // hears the bubble's own label, joined as a list.
+        final meta = [?d.timeLabel, ?d.statusLabel].join(' · ');
         final retry = d.retry;
         // By night a sent bubble is denser light than a received one, as by
         // day it is the vivid body: the two sides tell apart at a glance.
