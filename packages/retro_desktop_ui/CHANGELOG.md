@@ -1,3 +1,8 @@
+## Unreleased
+
+- `RetroDesktopDateRangePicker` is heard by its `labelText`, with the span after it. The text drawn above the readout
+  was left out of the semantics and nothing said it, so the picker had no name.
+
 ## 5.4.0
 
 - `RetroDesktopNumberField`'s entry says whether it takes typing, as a text field's node does. Saying nothing of it, on

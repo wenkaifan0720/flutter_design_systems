@@ -1277,8 +1277,11 @@ class _RangePickerState extends State<RetroDesktopDateRangePicker> {
                 padding: const EdgeInsets.symmetric(
                   vertical: RetroDesktopSpacing.s6,
                 ),
+                // The label drawn above is left out of the semantics: the
+                // readout says it, so the span is heard by its name.
                 child: Semantics(
                   liveRegion: true,
+                  label: widget.labelText,
                   child: Text(
                     readout,
                     style: t.textTheme.chrome.copyWith(color: t.colors.text),
