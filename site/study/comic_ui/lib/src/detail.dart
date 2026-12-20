@@ -86,17 +86,22 @@ class _EditorState extends State<_Editor> {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        // A file with no picture shows its kind's glyph: the frame's own
-        // placeholder is written for a picture still to come.
+        // A file with no picture shows its kind's glyph in the frame a
+        // picture stands in, so the thumbnails keep one column.
         if (a.picture == null)
-          AspectRatio(
-            aspectRatio: 4 / 3,
-            child: Icon(
-              a.kind == AttachmentKind.document
-                  ? LucideIcons.fileText
-                  : LucideIcons.image,
-              size: 20,
-              color: context.comicTheme.colors.textSecondary,
+          ComicMedia(
+            semanticLabel: w.text(a.name),
+            placeholder: ColoredBox(
+              color: context.comicTheme.colors.inset,
+              child: Center(
+                child: Icon(
+                  a.kind == AttachmentKind.document
+                      ? LucideIcons.fileText
+                      : LucideIcons.image,
+                  size: 20,
+                  color: context.comicTheme.colors.textSecondary,
+                ),
+              ),
             ),
           )
         else
@@ -293,9 +298,12 @@ class _EditorState extends State<_Editor> {
                           semanticLabel: w.taskDetail,
                           selectedIndex: c.taskView.index,
                           onTap: (i) => c.showTask(TaskView.values[i]),
-                          // The words a screen reader hears; the count of
-                          // what is unread is drawn as the look's badge.
-                          tabs: [
+                          // The words that size the tabs; the count of what
+                          // is unread is drawn as the look's badge and heard
+                          // after the name. Heard words sized the tab too,
+                          // and the bar hugged its tabs while a count showed.
+                          tabs: [w.details, w.comments],
+                          semanticLabels: [
                             w.details,
                             unread == 0
                                 ? w.comments
@@ -756,7 +764,9 @@ class _ViewerState extends State<_Viewer> {
     final w = c.words;
     final files = widget.files;
     final phone = MediaQuery.sizeOf(context).width < 600;
-    final width = viewerWidth(context, chrome: 360, inset: 96);
+    // The picture's width: the dialog's, unless the window is too short for
+    // a frame that wide.
+    final width = viewerWidth(context, chrome: 360, inset: 0);
     return ViewerKeys(
       pager: pager,
       count: widget.files.length,
@@ -789,7 +799,10 @@ class _ViewerState extends State<_Viewer> {
                 builder: (_, box) {
                   // One file to the frame, as tall as the window leaves room
                   // for, on the title's and the keys' edges: no gap at its
-                  // end, as a peeking neighbour would need.
+                  // end, as a peeking neighbour would need. Where the window
+                  // has the room, the frame is the picture's 4 by 3: one
+                  // narrower than the frame left navy bars either side, a
+                  // second border inside the rim.
                   return ComicCarouselView(
                     controller: pager,
                     semanticLabel: w.attachments,

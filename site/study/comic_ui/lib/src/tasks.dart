@@ -189,8 +189,9 @@ extension _Tasks on _WorkspaceState {
                               onPressed: c.selecting
                                   ? () => c.toggleSelection(task.id)
                                   : () => open(task),
-                              // The row's key stands in the row, so its
-                              // highlight takes the key in.
+                              // The row's key stands on its line, its own
+                              // node; Comic keeps a chosen row's fill
+                              // beside an action, clear of it.
                               action: c.selecting
                                   ? null
                                   : actions({
