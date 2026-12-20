@@ -341,13 +341,13 @@ class _EditorState extends State<_Editor> {
                     child: PolariscopeListTile(
                       title: Text(w.done),
                       onTap: () => d.edit(t.copyWith(done: !t.done)),
-                      trailing: ExcludeSemantics(
-                        child: ExcludeFocus(
-                          child: PolariscopeCheckbox(
-                            value: t.done,
-                            onChanged: (v) =>
-                                d.edit(t.copyWith(done: v ?? false)),
-                          ),
+                      // The row is the target: its box hugs what it draws,
+                      // so it ends on the hairlines' end.
+                      trailing: _Hugged(
+                        child: PolariscopeCheckbox(
+                          value: t.done,
+                          onChanged: (v) =>
+                              d.edit(t.copyWith(done: v ?? false)),
                         ),
                       ),
                     ),
@@ -359,24 +359,23 @@ class _EditorState extends State<_Editor> {
                     child: PolariscopeListTile(
                       title: Text(w.reminder),
                       onTap: () => d.edit(t.copyWith(reminder: !t.reminder)),
-                      trailing: ExcludeSemantics(
-                        child: ExcludeFocus(
-                          child: PolariscopeSwitch(
-                            value: t.reminder,
-                            onChanged: (v) => d.edit(t.copyWith(reminder: v)),
-                          ),
+                      trailing: _Hugged(
+                        child: PolariscopeSwitch(
+                          value: t.reminder,
+                          onChanged: (v) => d.edit(t.copyWith(reminder: v)),
                         ),
                       ),
                     ),
                   ),
                 ),
                 // The time field under its row, on the rows' and the
-                // hairlines' 16 from the plate's room.
+                // hairlines' 16, its label as far under the hairline as the
+                // rows' words.
                 if (t.reminder)
                   Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(
                       16,
-                      4,
+                      18,
                       16,
                       12,
                     ),
@@ -483,6 +482,9 @@ class _EditorState extends State<_Editor> {
                       ],
                     ),
                     measure: _reading,
+                    // Beside the list the task stands in the middle of its
+                    // pane, the same room either side.
+                    centred: wide,
                   ),
                 ),
                 // The page's primary key at its foot: Save, or the field for a
@@ -490,6 +492,7 @@ class _EditorState extends State<_Editor> {
                 _Foot(
                   child: widget.studio.atBodyEnd(
                     measure: _reading,
+                    centred: wide,
                     commenting
                         ? _writeComment()
                         : PolariscopeTooltip(
@@ -756,4 +759,22 @@ class _ViewerState extends State<_Viewer> {
       ),
     );
   }
+}
+
+/// A control in a row that is its target: no room of its own round what it
+/// draws, out of the focus order and read with the row.
+class _Hugged extends StatelessWidget {
+  const _Hugged({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: ExcludeFocus(
+      child: RawTapTargetScope(
+        targets: const RawTapTargets(touch: Size.zero, pointer: Size.zero),
+        child: child,
+      ),
+    ),
+  );
 }
