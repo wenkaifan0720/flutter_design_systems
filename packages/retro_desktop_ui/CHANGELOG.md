@@ -1,5 +1,6 @@
 ## Unreleased
 
+- - `RetroDesktopMessageBubble` sets its time on the bubble's edge, as the sender's name over the run, rather than 4 in.
 - `RetroDesktopTimeField`: a time of day in a form, its box sunk as a text field's and as tall, the time on the device's
   clock with the clock glyph at its end; a press, Enter or Space opens the clock dialog. It checks itself in a
   `RawForm`. It and `RetroDesktopDateField` share one box.

@@ -417,11 +417,9 @@ class RetroDesktopMessageBubble extends StatelessWidget {
               ),
               if (d.closesRun && (meta.isNotEmpty || glyph != null))
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    top: 4.0,
-                    start: 4.0,
-                    end: 4.0,
-                  ),
+                  // On the bubble's edge, as the sender's name over the run:
+                  // one edge for the words round a run.
+                  padding: const EdgeInsets.only(top: 4.0),
                   child: Wrap(
                     spacing: 4.0,
                     crossAxisAlignment: WrapCrossAlignment.center,
