@@ -1,5 +1,7 @@
 ## Unreleased
 
+- - `LedgerComposer`'s send ring stands on its one line's middle; it sat 3 low, at the foot of the box. As the words
+  grow it keeps to the last line.
 - LedgerPageDots keeps one even gap round every dot: where the dots take a tap, the current page's longer dot had less
   room either side than the others, and the row stood off its centre.
 - `LedgerDateField`: a day on a form's line, written as a text field is. Its label sits above, the day in the field's

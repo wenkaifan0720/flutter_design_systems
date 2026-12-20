@@ -412,7 +412,19 @@ class _LedgerComposerState extends State<LedgerComposer> {
                         child: field,
                       ),
                     ),
-                    end,
+                    // Growing, the acts keep to the last line: on one line's
+                    // middle, as the box is one line tall at first.
+                    if (inner == null)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: line + 2 * lift),
+                        child: Align(
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: end,
+                        ),
+                      )
+                    else
+                      end,
                   ],
                 ),
               ),
