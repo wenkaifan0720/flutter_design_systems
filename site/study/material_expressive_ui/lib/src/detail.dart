@@ -81,12 +81,20 @@ class _EditorState extends State<_Editor> {
             maxLines: 4,
           ),
         ),
-        ExpressiveTooltip.plain(
-          message: Text(w.send),
-          child: ExpressiveIconButton.filled(
-            const Icon(ExpressiveSymbols.send),
-            semanticLabel: w.send,
-            onPressed: send,
+        // The send circle ends on the row's end, as the bubbles over it:
+        // its tap room grows inwards, not past the edge.
+        RawTapTargetPadding(
+          alignment: AlignmentDirectional.centerEnd,
+          child: ExpressiveTooltip.plain(
+            message: Text(w.send),
+            child: ExpressiveIconButton.filled(
+              const Icon(ExpressiveSymbols.send),
+              style: const ExpressiveComponentThemeData(
+                tapTargetSize: Size.zero,
+              ),
+              semanticLabel: w.send,
+              onPressed: send,
+            ),
           ),
         ),
       ],
