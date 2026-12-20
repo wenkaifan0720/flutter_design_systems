@@ -262,8 +262,11 @@ extension _TaskDesk on _WorkspaceState {
                                                                       .square,
                                                             size: 18,
                                                           )
+                                                        // Lit on the chosen row only, as Studio
+                                                        // lights its chosen place and segment:
+                                                        // amber is its "selected" light.
                                                         : StudioLamp(
-                                                            on: !t.done,
+                                                            on: selected,
                                                           ),
                                                     showChevron: false,
                                                     onTap: () => c.selecting
