@@ -239,26 +239,31 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
           },
           style: style,
         );
-        if (format == null || states.contains(WidgetState.focused)) {
-          return editor;
-        }
         // At rest the field says the value [format]'s way over the number,
-        // which a screen reader still reads.
+        // which a screen reader still reads. The editor keeps its place either
+        // way: built anew as the field takes the focus, it took a new node,
+        // and on the web the browser's focus left the field.
+        final rest = format != null && !states.contains(WidgetState.focused);
         return Stack(
           alignment: AlignmentDirectional.centerStart,
           children: [
-            Opacity(opacity: 0, alwaysIncludeSemantics: true, child: editor),
-            IgnorePointer(
-              child: ExcludeSemantics(
-                child: Text(
-                  format(widget.value),
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.clip,
-                  style: style,
+            Opacity(
+              opacity: rest ? 0 : 1,
+              alwaysIncludeSemantics: true,
+              child: editor,
+            ),
+            if (rest)
+              IgnorePointer(
+                child: ExcludeSemantics(
+                  child: Text(
+                    format(widget.value),
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.clip,
+                    style: style,
+                  ),
                 ),
               ),
-            ),
           ],
         );
       },
