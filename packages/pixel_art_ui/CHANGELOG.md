@@ -19,6 +19,9 @@
   screen reader reaches it apart from the row and its press runs it, not the row. It was merged into the row's node.
 - `PixelSwipeActions`: a row's swipe actions are offered on the row's own node, beside its name and its press, so a
   screen reader finds them on the row. They stood on a node of their own round it.
+- `PixelNavigationRail`: the name at a sidebar's head stands in a band as tall as the app bar, on its middle as the
+  bar's title is, so it reads on one line with the title of the page beside it. It stood at the column's top padding,
+  out of line with the title.
 
 ## 5.0.0
 

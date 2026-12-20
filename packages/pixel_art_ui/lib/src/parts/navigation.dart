@@ -23,6 +23,14 @@ import 'overlays.dart';
 import 'select.dart';
 import 'text_field.dart';
 
+/// An app bar's band: as tall as a bar with keys, so a root page's bar and a
+/// pushed page's are one height. A side column's name stands in one as tall.
+double _barBand(BuildContext context, PixelThemeData theme) =>
+    PixelGrid.of(context).art(
+      math.max(18, pixelLineArt(context, theme.textTheme.label) + 6) +
+          theme.effects.band,
+    );
+
 /// A page's bar: its [title], a way back at its start and its [actions] at
 /// its end, on the window's face over a hard line.
 ///
@@ -90,14 +98,7 @@ class PixelAppBar extends StatelessWidget {
           grid.art(4),
         ),
         child: ConstrainedBox(
-          // As tall as a bar with keys, so a root page's bar and a pushed
-          // page's are one height.
-          constraints: BoxConstraints(
-            minHeight: grid.art(
-              math.max(18, pixelLineArt(context, theme.textTheme.label) + 6) +
-                  theme.effects.band,
-            ),
-          ),
+          constraints: BoxConstraints(minHeight: _barBand(context, theme)),
           child: Row(
             children: [
               if (back != null) ...[back, const PixelGapX(3)],
@@ -573,7 +574,9 @@ class PixelNavigationRail extends StatelessWidget {
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             grid.art(3),
-            grid.art(4) + grid.ceilExtent(media.top),
+            // A name at the head starts where an app bar's band does.
+            grid.art(extended && header != null ? 3 : 4) +
+                grid.ceilExtent(media.top),
             grid.art(4),
             grid.art(4) + grid.ceilExtent(media.bottom),
           ),
@@ -583,11 +586,20 @@ class PixelNavigationRail extends StatelessWidget {
               if (extended && header != null) ...[
                 Padding(
                   padding: EdgeInsetsDirectional.only(start: grid.art(4)),
-                  child: pixelLabel(
-                    header!,
-                    style: theme.textTheme.title,
-                    color: look.words(c.text),
-                    maxLines: 1,
+                  // The app's name in a band as tall as an app bar's, on its
+                  // middle as the bar's title is: it reads on one line with
+                  // the page's title beside it.
+                  child: SizedBox(
+                    height: _barBand(context, theme),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: pixelLabel(
+                        header!,
+                        style: theme.textTheme.title,
+                        color: look.words(c.text),
+                        maxLines: 1,
+                      ),
+                    ),
                   ),
                 ),
                 const PixelGapY(6),
