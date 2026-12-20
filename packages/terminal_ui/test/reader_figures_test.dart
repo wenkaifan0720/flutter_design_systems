@@ -179,7 +179,8 @@ void main() {
     ) async {
       await pump(tester, const TermTime(hour: 9, minute: 30));
       expect(find.text('٠٩:٣٠'), findsOneWidget);
-      expect(find.text('٠٠:٠٠–٢٣:٥٩ · ↑↓'), findsOneWidget);
+      // Under touch (the test's Android) the help names no keys.
+      expect(find.text('٠٠:٠٠–٢٣:٥٩'), findsOneWidget);
       for (final word in _words(tester)) {
         for (final english in _english) {
           expect(word.contains(english), isFalse, reason: word);

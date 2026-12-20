@@ -26,6 +26,7 @@ import '../style.dart';
 import '../theme.dart';
 import '../localizations.dart';
 import 'button.dart';
+import 'key_hint.dart';
 import 'pane.dart';
 import 'text_field.dart';
 
@@ -918,8 +919,9 @@ class TermTimeField extends StatefulWidget {
   /// What the time is.
   final String? labelText;
 
-  /// Help under the frame; by default the times it takes and the keys that
-  /// step it, `00:00–23:59 · ↑↓`, in the reader's digits.
+  /// Help under the frame; by default the times it takes and, where keys
+  /// are shown ([termKeysShown]), the keys that step it, `00:00–23:59 · ↑↓`,
+  /// in the reader's digits. Under touch there are no arrow keys to press.
   final String? helperText;
 
   /// The label as a widget, in place of [labelText]'s text (see
@@ -1046,7 +1048,7 @@ class _TermTimeFieldState extends State<TermTimeField> {
         controller: _text,
         labelText: widget.labelText,
         helperText: widget.helperText == _timeHelp
-            ? '$_range · ↑↓'
+            ? (termKeysShown(context) ? '$_range · ↑↓' : _range)
             : widget.helperText,
         errorText: _error ?? widget.errorText,
         label: widget.label,

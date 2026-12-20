@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `TermTimeField`: its default help names the arrow keys that step it (`· ↑↓`) only where keys are shown
+  (`termKeysShown`); under touch it gives the times it takes alone, as the look leaves keys out everywhere else.
 - `TermPageDots`: another page's dot is the `hollow` ring, as wide as the shown page's disc (it was the `dot`, a 3 px
   speck). `TermGlyphs.dot` is a neutral note only.
 - `TermBreadcrumb` prints its path evenly, a cell either side of each `/`: a short crumb's tap target, wider than its
