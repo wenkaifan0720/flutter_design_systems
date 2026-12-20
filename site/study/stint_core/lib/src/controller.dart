@@ -856,3 +856,39 @@ class StintController extends ChangeNotifier {
     super.dispose();
   }
 }
+
+/// A filter that is on, as a chip under the Filters key shows it: its
+/// [label] and how to turn it off.
+typedef StintActiveFilter = ({String label, VoidCallback clear});
+
+/// The filters that are on, for the chips under the Filters key.
+extension StintActiveFilters on StintController {
+  /// Each filter that is on, in the order the Filters sheet lists them, with
+  /// how to turn it off; as many as the key's count says.
+  List<StintActiveFilter> get activeFilters {
+    final f = filters;
+    return [
+      if (f.status != TaskStatus.all)
+        (
+          label: words.statusName(f.status),
+          clear: () => filter((f) => f.status = TaskStatus.all),
+        ),
+      for (final id in f.projects)
+        (
+          label: projectName(id),
+          clear: () => filter((f) => f.projects = f.projects.difference({id})),
+        ),
+      for (final id in f.assignees)
+        (
+          label: personName(id),
+          clear: () =>
+              filter((f) => f.assignees = f.assignees.difference({id})),
+        ),
+      for (final label in f.labels)
+        (
+          label: words.labelName(label),
+          clear: () => filter((f) => f.labels = f.labels.difference({label})),
+        ),
+    ];
+  }
+}

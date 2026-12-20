@@ -25,6 +25,8 @@ class _EnglishGlass extends FrostedLocalizationsEn {
 
 class _ArabicGlass extends FrostedLocalizationsEn {
   const _ArabicGlass();
+  @override
+  String get remove => 'إزالة';
 
   @override
   String get chooseFile => 'اختر ملفًا';
@@ -94,6 +96,8 @@ class _ArabicGlass extends FrostedLocalizationsEn {
 
 class _JapaneseGlass extends FrostedLocalizationsEn {
   const _JapaneseGlass();
+  @override
+  String get remove => '削除';
 
   @override
   String get chooseFile => 'ファイルを選択';
@@ -162,6 +166,8 @@ class _JapaneseGlass extends FrostedLocalizationsEn {
 
 class _GermanGlass extends FrostedLocalizationsEn {
   const _GermanGlass();
+  @override
+  String get remove => 'Entfernen';
 
   @override
   String get chooseFile => 'Datei auswählen';

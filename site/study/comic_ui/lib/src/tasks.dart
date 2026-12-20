@@ -130,6 +130,21 @@ extension _Tasks on _WorkspaceState {
                     value: c.taskLayout,
                     onChanged: show,
                   ),
+                // The filters that are on, each a chip that turns it off: the
+                // count on the Filters key, spelled out.
+                if (c.filters.count > 0)
+                  RawChipGroup(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final a in c.activeFilters)
+                        ComicChip(
+                          Text(a.label),
+                          onDeleted: a.clear,
+                          deleteButtonTooltipMessage: w.remove(a.label),
+                        ),
+                    ],
+                  ),
                 if (c.selecting) _selectionBar(),
               ],
             ),

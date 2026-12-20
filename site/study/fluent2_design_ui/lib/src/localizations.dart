@@ -18,6 +18,9 @@ class _StintControls extends LocalizationsDelegate<Fluent2Localizations> {
 
 class _Fluent2Arabic extends Fluent2LocalizationsEn {
   @override
+  String removeLabel(String label) =>
+      const StintWords(StintLanguage.ar).remove(label);
+  @override
   String pageNumber(int page) =>
       'الصفحة ${const StintWords(StintLanguage.ar).number(page)}';
   @override
@@ -178,6 +181,9 @@ class _Fluent2Arabic extends Fluent2LocalizationsEn {
 
 class _Fluent2Japanese extends Fluent2LocalizationsEn {
   @override
+  String removeLabel(String label) =>
+      const StintWords(StintLanguage.ja).remove(label);
+  @override
   String pageNumber(int page) => '$pageページ';
   @override
   String currentPage(String label) => '$label、現在のページ';
@@ -320,6 +326,9 @@ class _Fluent2Japanese extends Fluent2LocalizationsEn {
 }
 
 class _Fluent2German extends Fluent2LocalizationsEn {
+  @override
+  String removeLabel(String label) =>
+      const StintWords(StintLanguage.de).remove(label);
   @override
   String pageNumber(int page) => 'Seite $page';
   @override

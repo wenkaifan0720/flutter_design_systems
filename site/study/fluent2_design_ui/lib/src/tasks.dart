@@ -142,6 +142,21 @@ extension _Tasks on _WorkspaceState {
                 onChanged: show,
               ),
             ),
+          // The filters that are on, each a chip that turns it off: the
+          // count on the Filters key, spelled out.
+          if (c.filters.count > 0)
+            RawChipGroup(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final a in c.activeFilters)
+                  Fluent2Tag(
+                    Text(a.label),
+                    onDeleted: a.clear,
+                    deleteLabel: w.remove(a.label),
+                  ),
+              ],
+            ),
           if (c.selecting) _selectionBar(),
           data(
             () => tasks.isEmpty

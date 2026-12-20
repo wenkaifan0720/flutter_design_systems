@@ -190,6 +190,21 @@ extension _TaskDesk on _WorkspaceState {
                     onChanged: show,
                   ),
                 ),
+              // The filters that are on, each a chip that turns it off: the
+              // count on the Filters key, spelled out.
+              if (c.filters.count > 0)
+                RawChipGroup(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final a in c.activeFilters)
+                      RetroDesktopChip(
+                        Text(a.label),
+                        onDeleted: a.clear,
+                        deleteLabel: w.remove(a.label),
+                      ),
+                  ],
+                ),
               Row(
                 children: [
                   Expanded(
