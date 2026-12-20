@@ -405,6 +405,9 @@ class _EditorState extends State<_Editor> {
                               ),
                               ComicFormField(
                                 Text(w.estimate),
+                                // Its less and more keys, kept at the
+                                // count's width: each a stop of its own.
+                                group: true,
                                 child: Align(
                                   alignment: AlignmentDirectional.centerStart,
                                   child: ComicNumberField(
