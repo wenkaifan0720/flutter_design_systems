@@ -949,24 +949,77 @@ Future<T?> _present<T>(
 /// A phone's sheet as tall as what it holds, from the screen's foot: its top
 /// corners rounded, the app dimmed above it, never higher than a full sheet
 /// stands. A short sheet leaves the app in place, unscaled, as iOS does.
-class _FittedSheet extends StatelessWidget {
+///
+/// It follows a finger dragged down from anywhere on it, as iOS's sheets do,
+/// and closes by the rules of Flutter's own Cupertino sheet: let go past half
+/// its height, or flicked down at two of its heights a second; short of
+/// that it settles back. (Flutter's sheet route stands at a full sheet's
+/// height, or, given a shorter one, over an app neither dimmed nor closing
+/// it on a tap.)
+class _FittedSheet extends StatefulWidget {
   const _FittedSheet({required this.child});
   final Widget child;
+
+  @override
+  State<_FittedSheet> createState() => _FittedSheetState();
+}
+
+class _FittedSheetState extends State<_FittedSheet>
+    with SingleTickerProviderStateMixin {
+  /// How far the sheet stands below its place.
+  late final _drop = AnimationController.unbounded(vsync: this);
+
+  @override
+  void dispose() {
+    _drop.dispose();
+    super.dispose();
+  }
+
+  void _move(DragUpdateDetails d) {
+    _drop
+      ..stop()
+      ..value = math.max(0, _drop.value + d.primaryDelta!);
+  }
+
+  void _let(DragEndDetails d) {
+    final height = context.size?.height ?? 0;
+    if (height <= 0) return;
+    final speed = (d.primaryVelocity ?? 0) / height;
+    final close = speed.abs() >= 2 ? speed > 0 : _drop.value > height / 2;
+    close ? Navigator.pop(context) : _settle();
+  }
+
+  void _settle() => _drop.animateTo(
+    0,
+    duration: const Duration(milliseconds: 300),
+    curve: Curves.easeOut,
+  );
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight:
-            size.height -
-            math.max(MediaQuery.paddingOf(context).top, size.height * 0.08),
-      ),
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-        child: MediaQuery.removePadding(
-          context: context,
-          removeTop: true,
-          child: child,
+    return GestureDetector(
+      onVerticalDragUpdate: _move,
+      onVerticalDragEnd: _let,
+      onVerticalDragCancel: _settle,
+      child: AnimatedBuilder(
+        animation: _drop,
+        builder: (_, child) =>
+            Transform.translate(offset: Offset(0, _drop.value), child: child),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight:
+                size.height -
+                math.max(MediaQuery.paddingOf(context).top, size.height * 0.08),
+          ),
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: widget.child,
+            ),
+          ),
         ),
       ),
     );
