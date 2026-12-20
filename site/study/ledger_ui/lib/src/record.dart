@@ -297,7 +297,9 @@ class _RecordState extends State<_Record> {
           final largePhone =
               MediaQuery.sizeOf(ctx).width < 600 &&
               MediaQuery.textScalerOf(ctx).scale(1) > 1.4;
-          final back = widget.book.action(LucideIcons.arrowLeft, w.back, close);
+          // Ledger's way back: the ringed chevron on a phone, on a desk the
+          // crumb on the eyebrow's line over the title.
+          final back = LedgerBack(label: Text(w.tasks), onPressed: close);
           return PopScope<Object?>(
             canPop: false,
             onPopInvokedWithResult: (popped, _) {

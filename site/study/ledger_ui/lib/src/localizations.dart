@@ -38,4 +38,6 @@ class _StintControls extends LedgerLocalizations {
   String get pages => words.pages;
   @override
   String pageLabel(int page, int count) => words.pageOf(page, count);
+  @override
+  String backTo(String place) => words.backTo(place);
 }

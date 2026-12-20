@@ -356,6 +356,14 @@ class StintWords {
     'Alle Zeilen dieser Seite auswählen',
   );
 
+  /// A key back to [place], the page a page was opened from.
+  String backTo(String place) => _w(
+    'Back to $place',
+    'العودة إلى $place',
+    '$placeに戻る',
+    'Zurück zu $place',
+  );
+
   /// A chip's key that takes [name] off a field of several choices.
   String remove(String name) =>
       _w('Remove $name', 'إزالة $name', '$name を削除', '$name entfernen');

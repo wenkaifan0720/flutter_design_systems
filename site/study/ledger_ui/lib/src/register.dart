@@ -371,8 +371,9 @@ extension _Register on _BookState {
     final selected = c.selecting
         ? c.selected.contains(task.id)
         : c.draft?.task.id == task.id;
-    return ColoredBox(
-      color: selected ? ink.selectedFill : ink.background,
+    final row = ColoredBox(
+      // A chosen row's paper is the band behind it.
+      color: selected ? const Color(0x00000000) : ink.background,
       child: Row(
         children: [
           Expanded(
@@ -397,6 +398,32 @@ extension _Register on _BookState {
             rowActions(task),
         ],
       ),
+    );
+    if (!selected) return row;
+    // The chosen row as Ledger marks the current place: its paper in a
+    // ring (the current nav link's), standing 12 out past the words at
+    // either end so they sit inside it, on the list's gutter.
+    final round = Radius.circular(
+      ink.shapeScheme.corners.radius(RawCorner.medium),
+    );
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        PositionedDirectional(
+          start: -12,
+          end: -12,
+          top: 0,
+          bottom: 0,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: ink.selectedFill,
+              borderRadius: BorderRadius.all(round),
+              border: Border.all(color: ink.selectedRing),
+            ),
+          ),
+        ),
+        row,
+      ],
     );
   }
 
