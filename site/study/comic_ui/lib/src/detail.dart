@@ -64,7 +64,9 @@ class _EditorState extends State<_Editor> {
             maxLines: 4,
           ),
         ),
-        studio.icon(ComicGlyphs.send, w.send, send),
+        // The kit's act at the end of a reply field, about the one-line
+        // field's height: the field starts at one line and grows from there.
+        _tip(w.send, ComicSendButton(semanticLabel: w.send, onPressed: send)),
       ],
     ),
   );
@@ -428,6 +430,8 @@ class _EditorState extends State<_Editor> {
                                 Text(w.priority),
                                 child: ComicSegmentedButton(
                                   semanticLabel: w.priority,
+                                  // As wide as the fields above and below it.
+                                  expandedInsets: EdgeInsets.zero,
                                   segments: [
                                     for (final p in Priority.values)
                                       ComicButtonSegment(p, w.priorityName(p)),
@@ -462,8 +466,12 @@ class _EditorState extends State<_Editor> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              ComicCheckRow(
+                              // Each row's words on one edge, its control at
+                              // the end: a check row's box leads, so Done is a
+                              // switch, as Reminder is.
+                              ComicSwitchRow(
                                 label: Text(w.done),
+                                isFirst: true,
                                 value: t.done,
                                 onChanged: (v) => d.edit(t.copyWith(done: v)),
                               ),
@@ -565,7 +573,6 @@ class _ClockLine extends StatelessWidget {
   Widget build(BuildContext ctx) => _InkRow(
     title: label,
     subtitle: w.clock(value),
-    leading: const Icon(ComicGlyphs.time),
     first: true,
     onPressed: () async {
       var hour = value ~/ 60, minute = value % 60;

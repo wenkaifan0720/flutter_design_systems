@@ -4,7 +4,7 @@ const _glyphs = [
   ComicGlyphs.house,
   ComicGlyphs.circleCheck,
   ComicGlyphs.time,
-  ComicGlyphs.devices,
+  ComicGlyphs.settings,
 ];
 
 class _WorkspaceState extends State<_Workspace> {
@@ -279,8 +279,13 @@ class _WorkspaceState extends State<_Workspace> {
                 return Container(
                   decoration: BoxDecoration(
                     color: col.card,
+                    // The kit's bars' rule: black by day, lit at night, where
+                    // black was lost on the navy.
                     border: Border(
-                      top: BorderSide(color: col.outline, width: 2),
+                      top: BorderSide(
+                        color: col.nightLine,
+                        width: t.borderWidth(3),
+                      ),
                     ),
                   ),
                   child: SafeArea(
@@ -318,8 +323,12 @@ class _WorkspaceState extends State<_Workspace> {
                     : 66,
                 decoration: BoxDecoration(
                   color: col.card,
+                  // The rule ComicNavigationRail ends on.
                   border: BorderDirectional(
-                    end: BorderSide(color: col.outline, width: 2),
+                    end: BorderSide(
+                      color: col.nightLine,
+                      width: t.borderWidth(3),
+                    ),
                   ),
                 ),
                 child: SafeArea(

@@ -175,21 +175,16 @@ extension _Tasks on _WorkspaceState {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (final (i, task) in rows.indexed)
-                          DecoratedBox(
-                            position: DecorationPosition.foreground,
+                          // The list's own rows: a rule over each but the
+                          // first, its words centred between the rules, as
+                          // its key is.
+                          KeyedSubtree(
                             key: ValueKey(task.id),
-                            decoration: BoxDecoration(
-                              border: i == 0
-                                  ? null
-                                  : Border(
-                                      top: BorderSide(color: t.colors.divider),
-                                    ),
-                            ),
                             child: _InkRow(
                               title: w.text(task.title),
                               subtitle:
                                   '${c.projectName(task.project)}${w.dot}${w.shortDate(task.due)}',
-                              first: true,
+                              first: i == 0,
                               checked: c.selecting
                                   ? c.selected.contains(task.id)
                                   : null,
