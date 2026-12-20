@@ -1,5 +1,7 @@
 ## Unreleased
 
+- - `FrostedSwitch` reads as on by night: its knob is lit whole at the track's end over the act's tint at 40%, where at
+   the glass's milk over a fifth of the tint it read as a switch turned off.
 - - `FrostedChip` draws an unchosen choice as an empty opening, its glass a step deeper by day, as a segmented track's;
    on plain glass the chosen white plate stood apart by its check alone. A chip that is no choice keeps the plain glass.
 - FrostedPageDots keeps one even gap round every dot: where the dots take a tap, the current page's longer dot had less

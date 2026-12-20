@@ -966,11 +966,11 @@ class FrostedSwitch extends StatelessWidget {
     // act, so on reads at a glance and the track stays glass (light under
     // it, never filled); the knob is a disc of glass with the glass's own
     // light rim.
+    // By night on is the act's tint on the glass, strong enough to read as
+    // on under a bright knob; by day the track holds it in ink (the main
+    // act's fill, without its lift), its check in the act's light word.
     final dark = t.brightness == Brightness.dark;
-    // By night on is the act's tint on the glass; by day the track holds it
-    // in ink (the main act's fill, without its lift), its check in the
-    // act's light word.
-    final onWash = t.colorScheme.accent.withValues(alpha: .2);
+    final onWash = t.colorScheme.accent.withValues(alpha: .4);
     final inked = !dark;
     final slide = Padding(
       padding: inset,
@@ -993,7 +993,11 @@ class FrostedSwitch extends StatelessWidget {
                 shape: cut == null
                     ? null
                     : FrostedStyleLayers.around(cut, -inset.top),
-                color: knob.withValues(alpha: knob.a * .62),
+                // By night an on knob is lit whole, a disc of light at the
+                // track's end; off, and by day, it is the glass's milk.
+                color: knob.withValues(
+                  alpha: knob.a * (dark && value ? 1 : .62),
+                ),
                 ring: t.glass.rim,
                 shadows: s.lift(t.shadows.toggleKnob),
               ),
