@@ -1075,7 +1075,10 @@ class LacquerScreen extends StatelessWidget {
   /// Buttons at its foot.
   final Widget? footer;
 
-  /// Whether the body scrolls.
+  /// Whether the page scrolls the body. A body that holds its own scroll
+  /// view (`scroll: false`) stands down to the page's foot, so its rows run
+  /// under the pane's edge rather than stop short of it; the room at its end
+  /// is its own to keep.
   final bool scroll;
 
   /// Whether the body runs edge to edge.
@@ -1109,7 +1112,7 @@ class LacquerScreen extends StatelessWidget {
               // a form's first label stands clear of the brass.
               LacquerSpacing.large + top,
               margin,
-              (scroll ? LacquerSpacing.huge : LacquerSpacing.large) + bottom,
+              (scroll ? LacquerSpacing.huge : 0) + bottom,
             ),
             child: body,
           );
