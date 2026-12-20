@@ -1089,10 +1089,10 @@ class StintWords {
 
   /// What it says where they can't: a phone.
   String get attachHelp => _w(
-    'Proofs, photos from the site: whatever the task needs.',
-    'نماذج وصور من الموقع وكل ما تحتاجه المهمة.',
-    '校正刷りや現地の写真など、タスクに必要なもの。',
-    'Korrekturen, Fotos vom Ort: was die Aufgabe braucht.',
+    'Proofs and photos from the site.',
+    'نماذج وصور من الموقع.',
+    '校正刷りや現地の写真など。',
+    'Korrekturen und Fotos vom Ort.',
   );
 
   /// A file on its way, and how far it has got.
@@ -1125,11 +1125,15 @@ class StintWords {
     );
   }
 
-  /// When something happened: "Yesterday, 17:32"; a date further back. A
-  /// no-break space keeps the time on its day's line.
+  /// When something happened: "Yesterday, 17:32"; a date further back.
+  /// No-break spaces keep the day and its time on one line: a date broke
+  /// between its month and its day.
   String stamp(DateTime at, DateTime now) {
     final days = calendarDay(at).difference(calendarDay(now)).inDays;
-    final day = days.abs() > 1 ? shortDate(at) : relativeDay(days);
+    final day = (days.abs() > 1 ? shortDate(at) : relativeDay(days)).replaceAll(
+      ' ',
+      '\u00a0',
+    );
     final time = clock(minuteOfDay(at));
     return _w(
       '$day,\u00a0$time',
