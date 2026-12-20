@@ -3,7 +3,14 @@ part of '../stint_civic.dart';
 enum _Action { status, move, delete }
 
 extension _TasksService on _ServiceState {
-  Widget taskService() => NavigatorPopHandler<void>(
+  /// The records, in the frame the masthead's words stand in, as Today's page
+  /// is: the masthead and the body share one width.
+  Widget taskService() => Padding(
+    padding: EdgeInsetsDirectional.only(end: _frameEnd),
+    child: _records(),
+  );
+
+  Widget _records() => NavigatorPopHandler<void>(
     onPopWithResult: (_) => records.currentState?.maybePop(),
     // The routes keep nodes of their own, as the app's navigator's do. Under
     // a container that merges, a route's node comes only when a list opens

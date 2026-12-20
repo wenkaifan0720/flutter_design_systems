@@ -17,6 +17,11 @@ part 'src/fields.dart';
 part 'src/timesheet.dart';
 part 'src/report.dart';
 
+/// Stint's frame in a wide window: its places, its list and a task stand
+/// side by side, so the masthead and every page share a frame as wide as a
+/// page's content grows, not a single column's 960.
+const double _frame = CivicLayout.maxContentWidth;
+
 /// Opens the Fieldwork Studio service in Civic's bundled typefaces.
 Future<Widget> openStintCivic(StintLaunch launch) async {
   await civicLoadFonts();

@@ -19,7 +19,8 @@ extension _TodayService on _ServiceState {
     final width = MediaQuery.sizeOf(context).width;
     return CivicLayout.isApp(width)
         ? 0
-        : CivicLayout.frameInset(width) - CivicLayout.marginFor(width);
+        : CivicLayout.frameInset(width, frame: _frame) -
+              CivicLayout.marginFor(width);
   }
 
   Widget overview() {

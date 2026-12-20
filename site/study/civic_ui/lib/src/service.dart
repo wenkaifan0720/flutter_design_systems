@@ -189,6 +189,7 @@ class _ServiceState extends State<_Service> {
         onStepChanged: c.showTourStep,
         child: CivicScaffold(
           skipLinkLabel: w.skipToContent,
+          pageWidth: _frame,
           topBar: CivicTopBar(
             title: Text('Stint'),
             emblem: const Icon(LucideIcons.clipboardList),
@@ -232,6 +233,7 @@ class _ServiceState extends State<_Service> {
                         ? 0
                         : CivicLayout.navigationOffset(
                             MediaQuery.sizeOf(ctx).width,
+                            frame: _frame,
                           ),
                   ),
                   child: CivicAppShell(
