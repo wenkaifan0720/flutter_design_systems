@@ -36,8 +36,9 @@ enum FrostedComposerVariant {
 /// an attach button (a glass round) stands before it when [onAttach] is given,
 /// and at its end one seat: send, a round of the ink act once there is text;
 /// stop while a reply is [busy] and [onStop] is given; a microphone (a glass
-/// round) while the box is empty and [onVoice] is given. Send hands [onSend]
-/// the trimmed text and empties the box. A false [enabled] fades it and takes
+/// round) while the box is empty and [onVoice] is given. Send, or ⌘Enter or
+/// Ctrl+Enter from the keyboard (Return starts a line), hands [onSend] the
+/// trimmed text and empties the box. A false [enabled] fades it and takes
 /// no text.
 ///
 /// ```dart
@@ -171,6 +172,18 @@ class _FrostedComposerState extends State<FrostedComposer>
     fieldController.clear();
   }
 
+  /// ⌘Enter, or Ctrl+Enter, sends as the seat does; a word still being
+  /// composed (as Japanese is typed) stays with the input method.
+  void _sendByKey() {
+    final value = fieldController.value;
+    if (!widget.enabled ||
+        widget.busy ||
+        (value.composing.isValid && !value.composing.isCollapsed)) {
+      return;
+    }
+    _send();
+  }
+
   @override
   Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [widget.style, FrostedTheme.of(context).components.composer],
@@ -225,25 +238,34 @@ class _FrostedComposerState extends State<FrostedComposer>
                   ),
                 ),
               ),
-            RawTextField(
-              autofocus: widget.autofocus,
-              contextMenuBuilder: FrostedTextContextMenu.editable,
-              selectionControls: FrostedTextSelectionControls.of(
-                RawPlatformScope.of(context),
+            // Return starts a line; ⌘Enter or Ctrl+Enter sends.
+            CallbackShortcuts(
+              bindings: <ShortcutActivator, VoidCallback>{
+                const SingleActivator(LogicalKeyboardKey.enter, meta: true):
+                    _sendByKey,
+                const SingleActivator(LogicalKeyboardKey.enter, control: true):
+                    _sendByKey,
+              },
+              child: RawTextField(
+                autofocus: widget.autofocus,
+                contextMenuBuilder: FrostedTextContextMenu.editable,
+                selectionControls: FrostedTextSelectionControls.of(
+                  RawPlatformScope.of(context),
+                ),
+                controller: fieldController,
+                focusNode: fieldFocus,
+                enabled: live,
+                minLines: assistant ? 2 : 1,
+                maxLines: assistant ? 6 : 5,
+                keyboardType: TextInputType.multiline,
+                textInputAction: TextInputAction.newline,
+                onChanged: widget.onChanged,
+                style: frostedFieldBaseStyle(t).merge(variant),
+                cursorColor: t.colorScheme.accent,
+                selectionColor: t.colorScheme.accent.withValues(alpha: 0.3),
+                keyboardAppearance: t.brightness,
+                magnifierConfiguration: FrostedTextMagnifier.configuration,
               ),
-              controller: fieldController,
-              focusNode: fieldFocus,
-              enabled: live,
-              minLines: assistant ? 2 : 1,
-              maxLines: assistant ? 6 : 5,
-              keyboardType: TextInputType.multiline,
-              textInputAction: TextInputAction.newline,
-              onChanged: widget.onChanged,
-              style: frostedFieldBaseStyle(t).merge(variant),
-              cursorColor: t.colorScheme.accent,
-              selectionColor: t.colorScheme.accent.withValues(alpha: 0.3),
-              keyboardAppearance: t.brightness,
-              magnifierConfiguration: FrostedTextMagnifier.configuration,
             ),
           ],
         ),

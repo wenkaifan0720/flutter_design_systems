@@ -1,5 +1,8 @@
 ## Unreleased
 
+- `FrostedComposer` sends from the keyboard: ⌘Enter or Ctrl+Enter hands the text to `onSend` as the send seat does, and
+  Return still starts a line. A word still being composed (as Japanese is typed) stays with the input method. Only the
+  mouse or a tap could send before.
 - - `FrostedDialog(actions: [])` ends at its content, its edge there as at its sides; it kept the gap over an empty act
    bar.
 - - `FrostedSwitch` reads as on by night: its knob is lit whole at the track's end over the act's tint at 40%, where at
