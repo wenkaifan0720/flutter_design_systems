@@ -1,5 +1,7 @@
 ## Unreleased
 
+- - `LacquerTabBar`'s chosen plaque stands on the bar's rule, as its arch trim (open at its foot) means; it floated 7
+  above it.
 - - `LacquerSegmentedButton` draws a hairline between two plain segments side by side; without it two labels read as
   one
   ("Low Normal"). The chosen plaque is its own edge, so none stands beside it.

@@ -2457,13 +2457,17 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
                 borderRadius: chosen.borderRadius,
               )
             : null;
+        // Open at its foot, it stands on the bar's rule: 7 under the bar's
+        // top, its foot on the rule's top edge, square there.
         return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 7),
+          padding: EdgeInsets.only(top: 7, bottom: theme.stroke),
           child: DecoratedBox(
             decoration: outline == null
                 ? BoxDecoration(
                     color: fill,
-                    borderRadius: BorderRadius.circular(radius),
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(radius),
+                    ),
                   )
                 : ShapeDecoration(color: fill, shape: outline),
             // The plaque's filet arch, in light brass on the lacquer.
@@ -2533,6 +2537,7 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
                             sheen: theme.ornament.polish,
                           ),
                     theme.shapeScheme.corners.extraSmall,
+                    theme.stroke,
                   ),
                   // Keyboard focus: the end lines inlaid inside the tab's
                   // ends, nothing behind its words; on the plaque they take
@@ -2599,20 +2604,23 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
 }
 
 // A tab's polish under the pointer and its shade under a press, where the
-// chosen tab's plaque stands (7 inside the tab's top and bottom).
+// chosen tab's plaque stands (7 inside the tab's top, its foot on the rule
+// [stroke] wide).
 class _TabPolish extends CustomPainter {
-  const _TabPolish(this.color, this.radius);
+  const _TabPolish(this.color, this.radius, this.stroke);
 
   final Color color;
   final double radius;
+  final double stroke;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (color.a == 0) return;
     canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTRB(0, 7, size.width, size.height - 7),
-        Radius.circular(radius),
+      RRect.fromRectAndCorners(
+        Rect.fromLTRB(0, 7, size.width, size.height - stroke),
+        topLeft: Radius.circular(radius),
+        topRight: Radius.circular(radius),
       ),
       Paint()..color = color,
     );
@@ -2620,7 +2628,7 @@ class _TabPolish extends CustomPainter {
 
   @override
   bool shouldRepaint(_TabPolish old) =>
-      old.color != color || old.radius != radius;
+      old.color != color || old.radius != radius || old.stroke != stroke;
 }
 
 // A tab's words while the plaque slides under them: [on] over the part the
