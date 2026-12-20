@@ -76,11 +76,14 @@ extension _Tasks on _WorkspaceState {
   }
 
   /// [wide]: a window that takes a table; [table]: the tasks show as one.
-  /// New task floats at the list's foot.
+  /// On a phone or a tablet New task floats at the list's foot; on a desk
+  /// it is the primary key in the list's command row, as Fluent's command
+  /// bars set it, where at a large text size it wraps rather than crowding
+  /// the title.
   Widget taskList({required bool wide, required bool table}) => Stack(
     children: [
       Positioned.fill(child: _taskPage(wide, table)),
-      if (!c.selecting)
+      if (!c.selecting && !wide)
         // On the rows' end edge, the page's gutter.
         PositionedDirectional(
           end: Fluent2Layout.gutter(context),
@@ -120,6 +123,13 @@ extension _Tasks on _WorkspaceState {
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
+              if (wide)
+                Fluent2Button(
+                  appearance: Fluent2ButtonAppearance.primary,
+                  icon: Icon(Fluent2Icons.add),
+                  onPressed: c.selecting ? null : create,
+                  child: Text(w.newTask),
+                ),
               filtersKey(wide),
               Fluent2Button(
                 appearance: Fluent2ButtonAppearance.subtle,
@@ -205,7 +215,7 @@ extension _Tasks on _WorkspaceState {
                   ),
           ),
           // Room under the last row for the floating key.
-          if (!c.selecting) const SizedBox(height: 72),
+          if (!c.selecting && !wide) const SizedBox(height: 72),
         ],
       ),
     );
