@@ -29,9 +29,14 @@ extension _Tasks on _WorkspaceState {
                     if (id == null) c.openTask(null);
                   },
                   listWidth: 462,
-                  listBuilder: (_) => notices.list(
-                    sideBySide: sideBySide,
-                    child: taskList(wide: wide, table: table),
+                  // Side by side, a hairline stands between the panes, as
+                  // between Carbon's panels.
+                  listBuilder: (_) => _Seam(
+                    shown: sideBySide,
+                    child: notices.list(
+                      sideBySide: sideBySide,
+                      child: taskList(wide: wide, table: table),
+                    ),
                   ),
                   detailRouteBuilder: (builder) =>
                       CarbonPageRoute<void>(builder: builder),
@@ -101,6 +106,8 @@ extension _Tasks on _WorkspaceState {
           EdgeInsetsDirectional.only(
             start: CarbonSpacing.pageMargin(media.size.width),
             top: media.padding.top,
+            // Its keys' glyphs end on the column's end, 16 in on a 48 key.
+            end: CarbonSpacing.pageMargin(media.size.width) - 16,
           ),
         ),
       ),
@@ -740,5 +747,29 @@ Future<T?> _raise<T>({
         ],
       );
     },
+  );
+}
+
+/// [child] with a hairline at its end when [shown]: the seam between a
+/// list and its detail side by side.
+class _Seam extends StatelessWidget {
+  const _Seam({required this.shown, required this.child});
+
+  final bool shown;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    position: DecorationPosition.foreground,
+    decoration: BoxDecoration(
+      border: shown
+          ? BorderDirectional(
+              end: BorderSide(
+                color: CarbonTheme.of(context).colors.borderSubtle01,
+              ),
+            )
+          : null,
+    ),
+    child: child,
   );
 }
