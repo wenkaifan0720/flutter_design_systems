@@ -1,5 +1,7 @@
 ## Unreleased
 
+- FrostedPageDots keeps one even gap round every dot: where the dots take a tap, the current page's longer dot had less
+  room either side than the others, and the row stood off its centre.
 - A `FrostedButton` with `expand` in a footer keeps a control's measure (320) from 600 wide at the footer's end, where a
   button row's acts and the action bar's one act stand. It stood at the start and left the bar half empty.
 - `FrostedPageDots` draws the dots not shown in the text colour at half strength, at least 3:1 on the page and on a

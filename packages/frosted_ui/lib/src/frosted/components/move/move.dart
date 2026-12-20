@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -577,6 +579,13 @@ class FrostedPageDots extends StatelessWidget {
     );
   }
 
+  // How near the pages at [where] stand to dot [i], 1 on it, 0 a page away
+  // (the last and the first are neighbours).
+  double _nearOf(double where, int i) {
+    final d = (where - i).abs() % pageCount;
+    return (1 - (d < pageCount - d ? d : pageCount - d)).clamp(0.0, 1.0);
+  }
+
   Widget _dots(BuildContext context, double? where) {
     final t = FrostedTheme.pageOf(context);
     final motion = FrostedMotion.of(context);
@@ -602,13 +611,7 @@ class FrostedPageDots extends StatelessWidget {
           ? t.colorScheme.textSecondary
           : t.colorScheme.textPrimary;
       if (where != null) {
-        // How near the pages stand to this dot, 1 on it, 0 a page away (the
-        // last and the first are neighbours).
-        final d = (where - i).abs() % pageCount;
-        final near = (1 - (d < pageCount - d ? d : pageCount - d)).clamp(
-          0.0,
-          1.0,
-        );
+        final near = _nearOf(where, i);
         // The pages move it frame by frame, so nothing here eases: an
         // easing dot would trail the slide.
         return SizedBox(
@@ -649,6 +652,12 @@ class FrostedPageDots extends StatelessWidget {
       );
     }
     final target = FrostedBreakpoints.hitTargetOf(context);
+    // The gap round a 6 dot: a share of the reach, or the platform's floor
+    // for a finger or a pointer where that is wider.
+    final gap = math.max(
+      target * .6 - 6,
+      RawTapTargets.of(context).sizeOn().width - 6,
+    );
     return Semantics(
       container: true,
       label: semanticLabel,
@@ -663,11 +672,25 @@ class FrostedPageDots extends StatelessWidget {
                 semanticLabel: words.page(i + 1, pageCount),
                 selected: i == selectedIndex,
                 radius: 3,
-                builder: (context, states, _) => SizedBox(
-                  width: target * .6,
-                  height: target,
-                  child: Center(child: dot(i, states)),
-                ),
+                // Each slot is its dot's width and one gap, so the gaps
+                // either side of the current page's longer dot are the
+                // others', and the row is centred on its dots. The slot
+                // follows the dot as it grows, frame by frame where the
+                // pages move it.
+                builder: (context, states, _) => where != null
+                    ? SizedBox(
+                        width: 6 + 12 * _nearOf(where, i) + gap,
+                        height: target,
+                        child: Center(child: dot(i, states)),
+                      )
+                    : AnimatedContainer(
+                        duration: motion.base,
+                        curve: motion.curve,
+                        width: (i == selectedIndex ? 18 : 6) + gap,
+                        height: target,
+                        alignment: Alignment.center,
+                        child: dot(i, states),
+                      ),
               ),
             ),
         ],
