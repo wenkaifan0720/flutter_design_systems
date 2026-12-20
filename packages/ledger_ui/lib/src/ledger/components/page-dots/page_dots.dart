@@ -1,6 +1,8 @@
 /// Which page of a few a person is on, in Ledger's hand.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -102,6 +104,13 @@ class LedgerPageDots extends StatelessWidget {
         );
       },
     );
+    // Each slot is its mark's length and one gap, the gap as wide as the
+    // reach a finger or a pointer needs round a short mark, so the gaps
+    // either side of the current page's long mark are the others' and the
+    // row is centred on its marks. The slot grows with the mark.
+    final reach =
+        so.tapTargetSize?.width ?? RawTapTargets.of(context).sizeOn().width;
+    final side = math.max(_gap / 2, (reach - _short) / 2);
     if (change == null) {
       return Semantics(
         label: ledgerPosition(context, 'Page', page + 1, pageCount),
@@ -136,8 +145,8 @@ class LedgerPageDots extends StatelessWidget {
                   builder: (context) => Padding(
                     padding:
                         so.padding(Directionality.of(context)) ??
-                        const EdgeInsets.symmetric(
-                          horizontal: _gap / 2,
+                        EdgeInsets.symmetric(
+                          horizontal: side,
                           vertical: LedgerSpacing.s8,
                         ),
                     child: mark(i, LedgerPressStates.isHot(context)),

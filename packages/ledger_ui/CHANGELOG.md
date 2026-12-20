@@ -1,5 +1,7 @@
 ## Unreleased
 
+- LedgerPageDots keeps one even gap round every dot: where the dots take a tap, the current page's longer dot had less
+  room either side than the others, and the row stood off its centre.
 - `LedgerDateField`: a day on a form's line, written as a text field is. Its label sits above, the day in the field's
   words on the line with a calendar glyph at its end, ruled under as a field is. A press raises the month in a sheet, as
   the picker's day pill does, and Done sets the day. Among text fields it stands as one of them, where the compact
