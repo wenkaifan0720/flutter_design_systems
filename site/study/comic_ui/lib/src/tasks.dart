@@ -193,8 +193,7 @@ extension _Tasks on _WorkspaceState {
                                   ? () => c.toggleSelection(task.id)
                                   : () => open(task),
                               // The row's key stands on its line, its own
-                              // node; Comic keeps a chosen row's fill
-                              // beside an action, clear of it.
+                              // node, on the chosen row's fill.
                               action: c.selecting
                                   ? null
                                   : actions({

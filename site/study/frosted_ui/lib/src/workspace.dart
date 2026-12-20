@@ -467,9 +467,13 @@ class _RecordRow extends StatelessWidget {
     this.end,
     this.selected = false,
     this.onPressed,
+    this.action,
   });
   final String title, meta;
   final Widget leading;
+
+  /// A control at the row's end (its menu), on the chosen row's plate.
+  final Widget? action;
 
   /// The figure at the row's end, or under its words in large type: an
   /// entry's length.
@@ -490,6 +494,7 @@ class _RecordRow extends StatelessWidget {
       selected: selected,
       titleLines: 8,
       onPressed: onPressed,
+      action: action,
     );
   }
 }

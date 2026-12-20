@@ -170,35 +170,30 @@ extension _TaskPages on _WorkspaceState {
                         _Hairline(key: ValueKey('rule-${task.id}')),
                       // The row's end keeps the inset its start has, so the
                       // menu button and its focus ring stay inside the card.
+                      // The menu stands on the row as its action: the chosen
+                      // row's plate runs under it to the row's end.
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Row(
-                          spacing: FrostedChromeMetrics.rowGap,
-                          children: [
-                            Expanded(
-                              child: _RecordRow(
-                                title: w.text(task.title),
-                                meta:
-                                    '${c.projectName(task.project)}${w.dot}${w.shortDate(task.due).replaceAll(' ', '\u00a0')}',
-                                leading: c.selecting
-                                    ? Icon(
-                                        ids.contains(task.id)
-                                            ? LucideIcons.squareCheck
-                                            : LucideIcons.square,
-                                      )
-                                    : projectMark(task.project),
-                                selected:
-                                    ids.contains(task.id) ||
-                                    c.draft?.task.id == task.id,
-                                onPressed: () => c.selecting
-                                    ? c.toggleSelection(task.id)
-                                    : open(task),
-                              ),
-                            ),
-                            rowMenu({
-                              task.id,
-                            }, '${w.actions}${w.dot}${task.id}'),
-                          ],
+                        child: _RecordRow(
+                          title: w.text(task.title),
+                          meta:
+                              '${c.projectName(task.project)}${w.dot}${w.shortDate(task.due).replaceAll(' ', '\u00a0')}',
+                          leading: c.selecting
+                              ? Icon(
+                                  ids.contains(task.id)
+                                      ? LucideIcons.squareCheck
+                                      : LucideIcons.square,
+                                )
+                              : projectMark(task.project),
+                          selected:
+                              ids.contains(task.id) ||
+                              c.draft?.task.id == task.id,
+                          onPressed: () => c.selecting
+                              ? c.toggleSelection(task.id)
+                              : open(task),
+                          action: rowMenu({
+                            task.id,
+                          }, '${w.actions}${w.dot}${task.id}'),
                         ),
                       ),
                     ],
