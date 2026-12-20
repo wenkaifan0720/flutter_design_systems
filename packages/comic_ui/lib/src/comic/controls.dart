@@ -22,6 +22,7 @@ import 'layout.dart';
 import 'press.dart';
 import 'theme.dart';
 import 'parts/field_error.dart';
+import 'parts/value_error.dart';
 import 'localizations.dart';
 import 'editing.dart';
 import 'tell.dart';
@@ -3247,59 +3248,65 @@ class ComicNumberField extends StatelessWidget {
         .letter(28, lineHeight: 1.3)
         .merge(look.textStyle)
         .copyWith(color: ink);
-    final Widget track = ComicTrack(
-      shape: outer,
-      side: rim,
-      fill: look.backgroundColor ?? (c.dark ? c.card : c.control),
-      equal: false,
-      grow: const {1},
-      cells: [
-        end(false),
-        ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 64, maxWidth: 140),
-          child: Padding(
-            padding:
-                look.padding(Directionality.of(context)) ??
-                EdgeInsets.symmetric(horizontal: 8, vertical: rim.width + 2),
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      format?.call(value) ?? '$value',
-                      maxLines: 1,
-                      style: number,
-                    ),
-                    if (unit != null) ...[
-                      const SizedBox(width: ComicSpace.close),
+    // Its keys hold the count: in a field in error each says it is invalid, as the field's node does.
+    final Widget track = ComicValueError(
+      error: comicFieldInError(context),
+      child: ComicTrack(
+        shape: outer,
+        side: rim,
+        fill: look.backgroundColor ?? (c.dark ? c.card : c.control),
+        equal: false,
+        grow: const {1},
+        cells: [
+          end(false),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 64, maxWidth: 140),
+            child: Padding(
+              padding:
+                  look.padding(Directionality.of(context)) ??
+                  EdgeInsets.symmetric(horizontal: 8, vertical: rim.width + 2),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
                       Text(
-                        upperCaseFor(
-                          unit!,
-                          Localizations.maybeLocaleOf(context),
-                        ),
-                        semanticsLabel: unit!,
+                        format?.call(value) ?? '$value',
                         maxLines: 1,
-                        style: t.type.text(
-                          11,
-                          1.2,
-                          weight: FontWeight.w800,
-                          color: c.dark ? c.textSecondary : c.onPaperSecondary,
-                          tracking: .06,
-                        ),
+                        style: number,
                       ),
+                      if (unit != null) ...[
+                        const SizedBox(width: ComicSpace.close),
+                        Text(
+                          upperCaseFor(
+                            unit!,
+                            Localizations.maybeLocaleOf(context),
+                          ),
+                          semanticsLabel: unit!,
+                          maxLines: 1,
+                          style: t.type.text(
+                            11,
+                            1.2,
+                            weight: FontWeight.w800,
+                            color: c.dark
+                                ? c.textSecondary
+                                : c.onPaperSecondary,
+                            tracking: .06,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        end(true),
-      ],
+          end(true),
+        ],
+      ),
     );
     return comicSized(
       look,

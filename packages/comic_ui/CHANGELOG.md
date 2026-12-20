@@ -1,5 +1,9 @@
 ## Unreleased
 
+- `ComicFormField` reads a `ComicNumberField` as ui_core's field reads a stepper: its less and more keys keep a node
+  each, under the field's node that names them and says its error, so Tab, a screen reader and, on the web, the
+  browser's focus reach each key. In a field in error each key says it is invalid. They were merged into the field's
+  node: Tab stopped on each while a screen reader and the browser stayed on the field.
 - ComicTextField with `minLines` below `maxLines` starts as tall as a one-line field and grows with its words; it stood
   at the note box's 92 from the start. A field with no `minLines` is still a note box.
 - A chosen `ComicListTile` with an `action` stands on one plate with it: the caption's fill runs under the action to the

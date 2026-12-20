@@ -1865,7 +1865,8 @@ class ComicFormField extends StatelessWidget {
 
   /// Whether [child] is a group of controls: the label names the group and each control keeps its own node on a
   /// screen reader. Null reads it from [child]: a [ComicChoices], a [ComicRadioGroup] or a [ComicSegmentedButton] is a
-  /// group; anything else is one control, whose node takes the label, help and error. Either way the label is heard
+  /// group; a [ComicNumberField]'s less and more keys keep their nodes under the field's, which takes the label, help
+  /// and error; anything else is one control, whose node takes the label, help and error. Either way the label is heard
   /// once: a control that names itself as the field does (a switch's `semanticLabel`, a quiet slider's `label`)
   /// does not say it again.
   final bool? group;
@@ -1881,8 +1882,15 @@ class ComicFormField extends StatelessWidget {
             child is ComicSegmentedButton);
     // No room of its own above the label: a form field stands where its column puts it, as a text field or a
     // select beside it does, so a form keeps one rhythm whichever part each row is.
+    // A stepper's keys are read as ui_core's field reads them: each its own node, which Tab, a screen reader and the
+    // browser's focus reach, under the field's node that names them and says the error.
+    final stepper = group == null && child is ComicNumberField;
     return RawInputDecorator(
-      mergeSemantics: !many,
+      mergeSemantics: many
+          ? false
+          : stepper
+          ? null
+          : true,
       labelText: comicTextOf(label),
       helperText: helperText,
       errorText: errorText,
@@ -1948,7 +1956,7 @@ class ComicFormField extends StatelessWidget {
       // A control that names itself as the field does is not heard saying it again.
       child: ComicFieldLabel(
         label: (comicTextOf(label) ?? ''),
-        merged: !many,
+        merged: !many && !stepper,
         child: child,
       ),
     );
