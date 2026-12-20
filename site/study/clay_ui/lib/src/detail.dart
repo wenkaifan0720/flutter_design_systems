@@ -192,20 +192,26 @@ class _EditorState extends State<_Editor> {
     );
   }
 
-  /// The task's facts, to look up rather than edit.
+  /// The task's facts, to look up rather than edit, on the section
+  /// headers' inset.
   Widget _facts(Task t) {
     final now = c.repository.now();
     final tracked = c.trackedOn(t.id, now);
-    return ClayDescriptionList(
-      entries: [
-        ClayDescription(Text(w.createdBy), Text(c.personName(t.createdBy))),
-        ClayDescription(Text(w.created), Text(w.stamp(t.created, now))),
-        ClayDescription(Text(w.lastEdited), Text(w.stamp(t.edited, now))),
-        ClayDescription(
-          Text(w.timeTracked),
-          Text(tracked == 0 ? w.noTimeYet : w.duration(tracked)),
-        ),
-      ],
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: ClayListTile.inset,
+      ),
+      child: ClayDescriptionList(
+        entries: [
+          ClayDescription(Text(w.createdBy), Text(c.personName(t.createdBy))),
+          ClayDescription(Text(w.created), Text(w.stamp(t.created, now))),
+          ClayDescription(Text(w.lastEdited), Text(w.stamp(t.edited, now))),
+          ClayDescription(
+            Text(w.timeTracked),
+            Text(tracked == 0 ? w.noTimeYet : w.duration(tracked)),
+          ),
+        ],
+      ),
     );
   }
 
