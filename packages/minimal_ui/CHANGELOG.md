@@ -1,5 +1,7 @@
 ## Unreleased
 
+- - `MinimalDatePicker`'s and `MinimalTimePicker`'s row names itself in the row's own ink, as a switch row does; in the
+   muted ink a live time read as one turned off.
 - `MinimalTextField`, `MinimalTextArea`: the band that brings a box up to a finger's height reckons its air from one
   line's height, so a text area's label and help stand as far from its box as a field's do (6 against 10 at a touch).
 - `MinimalFormRow`: a row holding a switch or a checkbox stands at the row height under a finger, as a row of words and

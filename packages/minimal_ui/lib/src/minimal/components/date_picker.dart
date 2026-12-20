@@ -641,9 +641,11 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
               Expanded(
                 child: ExcludeSemantics(
                   child: minimalCapLabel(
+                    // In the row's own ink, as a switch row's or a check row's
+                    // label: muted, it read as off while the row was live.
                     Text(
                       widget.labelText,
-                      style: t.body.c(t.mutedForeground),
+                      style: t.body.c(t.foreground),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
