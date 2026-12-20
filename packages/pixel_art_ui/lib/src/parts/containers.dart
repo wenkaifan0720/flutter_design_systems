@@ -310,7 +310,11 @@ class PixelListTile extends StatelessWidget {
                 const PixelGapX(3),
                 DefaultTextStyle.merge(
                   style: theme.textTheme.caption.copyWith(color: sub),
-                  child: end,
+                  // A flat key at rest on the chosen fill takes its words'
+                  // ink: in the key's own it vanished on the fill.
+                  child: selected && !disabled
+                      ? PixelOnFill(ink: fill.onFace, child: end)
+                      : end,
                 ),
               ],
             ],

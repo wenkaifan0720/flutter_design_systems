@@ -354,9 +354,14 @@ class PixelIconButton extends StatelessWidget {
           PixelKeyState.latched => band ~/ 2,
           _ => 0,
         };
+        // A flat key at rest is its glyph alone: on a fill it takes the
+        // fill's ink, as the words beside it do.
+        final onFill = flat && state == PixelKeyState.rest
+            ? PixelOnFill.inkOf(context)
+            : null;
         final ink = state == PixelKeyState.disabled
             ? c.textFaint
-            : look.glyph(selected ? c.fill.shade : c.text);
+            : look.glyph(onFill ?? (selected ? c.fill.shade : c.text));
         // As tall as a text key beside it: a script whose lines stand taller
         // (Arabic, Thai) or large text grows both alike.
         final face = math.max(

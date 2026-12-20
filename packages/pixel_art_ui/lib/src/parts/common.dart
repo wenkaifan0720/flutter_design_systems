@@ -137,3 +137,21 @@ int pixelLineArt(BuildContext context, TextStyle style) {
   line.dispose();
   return PixelGrid.of(context).floor(height);
 }
+
+/// The ink a part's fill sets for what stands on it: a chosen row's fill
+/// gives its own words' colour, so a flat key at rest on it (a glyph alone,
+/// no plate) reads on the fill as the words do. Not exported.
+class PixelOnFill extends InheritedWidget {
+  /// Gives [ink] to the flat keys in [child].
+  const PixelOnFill({super.key, required this.ink, required super.child});
+
+  /// The words' colour on the fill.
+  final Color ink;
+
+  /// The ink of the fill [context] stands on, or null on none.
+  static Color? inkOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PixelOnFill>()?.ink;
+
+  @override
+  bool updateShouldNotify(PixelOnFill old) => ink != old.ink;
+}
