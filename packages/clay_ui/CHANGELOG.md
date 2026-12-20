@@ -1,5 +1,8 @@
 ## Unreleased
 
+- ClayPageDots keeps one even gap round every dot: where the dots take a tap, the current page's longer dot had less
+  room either side than the others, and the row stood off its centre. ClayCarousel counts the same gaps when it decides
+  whether its dots are keys, so five pages in a phone dialog now show the page only.
 - - `ClayListTile.leadingSize`: the width of the leading slot, 36 by default (a glyph's badge). A file's or a photo's
   thumbnail takes more (48) to be made out; the words start after it, and a `ClayGroup` led by the row starts its
   dividers with them. The slot was 36 for every row, so a thumbnail could not be larger than a glyph.

@@ -915,10 +915,12 @@ class ClayCarousel extends StatelessWidget {
                             const {},
                           ).padding(Directionality.of(context))?.horizontal ??
                           ClaySpacing.tight * 2;
-                      // The shown page's pill is 22 wide, another's dot 8.
+                      // The shown page's pill is 22 wide, another's dot 8,
+                      // each with one even gap: the dots' padding, or as
+                      // much as brings an 8 dot to the tap size.
+                      final gap = math.max(pad, reach - 8);
                       final needed =
-                          (controls.count - 1) * math.max(8 + pad, reach) +
-                          math.max(22 + pad, reach);
+                          (controls.count - 1) * (8 + gap) + 22 + gap;
                       final keys = needed <= box.maxWidth;
                       final dots = ClayPageDots(
                         pageCount: controls.count,

@@ -681,9 +681,22 @@ class ClayPageDots extends StatelessWidget {
     final layered = RawStyleOf([style, theme.pageDotsStyle], const {});
     final fill = layered.backgroundColor ?? c.accent;
     // Each dot's padding.
-    final pad =
+    final own =
         layered.padding(Directionality.of(context)) ??
         const EdgeInsets.symmetric(horizontal: ClaySpacing.tight);
+    // Where the dots take a tap, each slot is its dot's length and one gap
+    // as wide as the reach a finger or a pointer needs round an 8 dot, so
+    // the gaps either side of the current page's longer dot are the
+    // others' and the row is centred on its dots.
+    final side = onPageChanged == null
+        ? null
+        : math.max(
+            own.horizontal / 2,
+            (RawTapTargets.of(context).sizeOn().width - 8) / 2,
+          );
+    final pad = side == null
+        ? own
+        : EdgeInsets.fromLTRB(side, own.top, side, own.bottom);
     Widget dot(int i, Set<WidgetState> states) {
       final current = i == page;
       // The dot in the style's outline, line, depth and shadows.
