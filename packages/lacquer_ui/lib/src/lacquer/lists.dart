@@ -372,6 +372,8 @@ class LacquerListTile extends StatelessWidget {
   final Widget? leading;
 
   /// A part at its end (a menu button, a chevron).
+  /// On a row that presses, a control there keeps a node of its own: a screen
+  /// reader reaches it apart from the row, and its press runs it, not the row.
   final Widget? trailing;
 
   /// A value at its end, in its own text ("Fiction"). Without [onTap] the
@@ -617,6 +619,10 @@ class LacquerListTile extends StatelessWidget {
       semanticSelected: selected ? true : null,
       semanticLabel: semanticLabel ?? (spoken ? names.join('\n') : null),
       excludeSemantics: spoken && below == null && trailing == null,
+      // A control at the row's end (its menu, a switch) keeps a node of its
+      // own, which a screen reader reaches apart from the row; the row's
+      // words still name the row.
+      mergeSemantics: trailing == null,
       builder: (context, states, _) => LacquerStateSprings(
         states: states,
         selected: selected,

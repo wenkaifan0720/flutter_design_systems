@@ -7,6 +7,8 @@
 - `LacquerFileDrop.dragging`: an app that takes drops sets it while a file is over the well, and its dashed brass rule
   comes up to full strength and half again as heavy.
 A `LacquerListTile` with a `value` and `onTap` is a setting pressed to change: its title stays in the body, not a fact row's quiet key, and it stands 56 tall, as the switch and checkbox list tiles do.
+- `LacquerListTile`: a control at the end of a row that presses (its menu key, a switch) keeps a node of its own, so a
+  screen reader reaches it apart from the row and its press runs it, not the row. It was merged into the row's node.
 
 ## 5.4.1
 
