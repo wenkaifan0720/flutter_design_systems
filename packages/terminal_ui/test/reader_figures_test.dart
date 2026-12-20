@@ -248,7 +248,9 @@ void main() {
           decreasedValue: '٣٠',
           hasIncreaseAction: true,
           hasDecreaseAction: true,
-          isFocusable: false,
+          // One keyboard stop, which a screen reader follows Tab onto.
+          isFocusable: true,
+          hasFocusAction: true,
         ),
       );
       for (final word in _words(tester)) {

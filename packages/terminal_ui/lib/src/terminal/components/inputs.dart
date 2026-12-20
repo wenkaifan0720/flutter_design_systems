@@ -498,7 +498,6 @@ class TermNumberField extends StatelessWidget {
               : figure(math.max(min, value - step)),
           onIncrease: up,
           onDecrease: down,
-          excludeSemantics: true,
           child: _TermNumberFocus(
             enabled: change != null,
             onStep: {
@@ -614,7 +613,9 @@ class _TermNumberFocus extends StatelessWidget {
   Widget build(BuildContext context) => Focus(
     canRequestFocus: enabled,
     skipTraversal: !enabled,
-    includeSemantics: false,
+    // The number's node says when the number holds the focus, so a screen
+    // reader follows Tab onto it; the figures under it say nothing more.
+    includeSemantics: true,
     onKeyEvent: (node, event) {
       if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
         return KeyEventResult.ignored;
@@ -627,7 +628,8 @@ class _TermNumberFocus extends StatelessWidget {
       builder: (context) => TermStateSprings(
         pressed: false,
         focused: Focus.of(context).hasFocus,
-        builder: (context, _, focus) => builder(context, focus),
+        builder: (context, _, focus) =>
+            ExcludeSemantics(child: builder(context, focus)),
       ),
     ),
   );

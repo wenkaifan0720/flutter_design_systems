@@ -13,6 +13,8 @@
 - `TermNavigationBar`: where the names don't take equal cells, they stand the same number of cells apart, as near an
   even share as leaves a cell at each end, and the ends take the rest. An odd cell between two names read as a gap of
   its own (four places at 390 stood two cells apart, then one, then two).
+- `TermNumberField` says on its node that Tab is on the number, so a screen reader follows the focus there and, on the
+  web, the browser's focus goes there too. It took the focus and said nothing of it.
 
 ## 5.2.2
 
