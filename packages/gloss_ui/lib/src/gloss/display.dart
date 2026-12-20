@@ -2244,13 +2244,16 @@ class GlossMeter extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          // The figure stands at the end of the label's line, or under it
+          // where the two don't fit beside each other.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: GlossSpacing.small,
             children: [
-              Expanded(
-                child: glossContent(
-                  label,
-                  style: theme.textTheme.label.copyWith(color: c.text),
-                ),
+              glossContent(
+                label,
+                style: theme.textTheme.label.copyWith(color: c.text),
               ),
               glossContent(
                 said,
