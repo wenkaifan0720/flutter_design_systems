@@ -120,7 +120,9 @@ class PixelChatBubble extends StatelessWidget {
             look.artPadding(grid, Directionality.of(context)) ??
             (left: 4, top: 3, right: 4, bottom: 3);
         final who = sender;
-        final meta = [?d.timeLabel, ?d.statusLabel].join(l.listSeparator);
+        // Drawn as the other looks' receipts are, "15:41 · Read"; a screen reader
+        // hears the bubble's own label, joined as a list.
+        final meta = [?d.timeLabel, ?d.statusLabel].join(' · ');
         final retry = d.retry;
         final bubble = PixelPaint(
           minSize: const (12, 8),

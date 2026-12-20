@@ -1,5 +1,7 @@
 ## Unreleased
 
+- PixelChatBubble writes a sent message's receipt as "15:41 · Read", as the other looks do; it was joined by commas
+  ("15:41, Read"). A screen reader still hears the bubble's label.
 - `PixelListTile`: a flat `PixelIconButton` at rest on a chosen row takes the row's words' ink, so its glyph reads on
   the fill (it kept its own ink: 1.3:1 by day, near-white on the light fill at night). Under a pointer or a press it
   shows its plate in its own ink as before.
