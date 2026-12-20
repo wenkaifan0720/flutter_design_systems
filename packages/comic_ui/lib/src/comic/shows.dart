@@ -459,7 +459,8 @@ class ComicAvatarGroup extends StatelessWidget {
 }
 
 /// A measured quantity with a value, unit and ruled bar. [max] is drawn only as the bar's length: the text read the value
-/// and [unit], so a goal that should be read goes in [label] ('Goal: 24 books').
+/// and [unit], so a goal that should be read goes in [label] ('Goal: 24 books'), or in [valueLabel] with the value
+/// ('118 h of 160 h').
 ///
 /// ```dart
 /// ComicMeter(label: Text('Capacity'), value: 35, max: 100, unit: 'pages')
@@ -474,6 +475,7 @@ class ComicMeter extends StatelessWidget {
     this.min = 0,
     this.max = 1,
     this.unit,
+    this.valueLabel,
   }) : assert(max > min);
 
   /// This meter's style, over [ComicComponentThemes.meterStyle]: foreground and textStyle (the label and the reading); its bar reads the progress style.
@@ -496,12 +498,19 @@ class ComicMeter extends StatelessWidget {
 
   /// Optional unit suffix.
   final String? unit;
+
+  /// The reading, in place of [value] and [unit] in the reader's digits: the value against its goal, say.
+  final Widget? valueLabel;
+
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context),
         look = comicStyleOf([style, t.components.meterStyle], const {}),
-        words =
-            '${value == value.roundToDouble() ? value.toInt() : value}${unit == null ? '' : ' $unit'}';
+        reading = valueLabel,
+        figure = RawWidgetsLocalizations.of(context).formatDecimal(value),
+        words = reading == null
+            ? '$figure${unit == null ? '' : ' $unit'}'
+            : comicTextOf(reading);
     return comicSized(
       look,
       Semantics(
@@ -518,7 +527,10 @@ class ComicMeter extends StatelessWidget {
                 runSpacing: ComicSpace.tight,
                 children: [
                   comicText(label, comicTextStyle(t.type.title, look)),
-                  Text(words, style: comicTextStyle(t.type.body, look)),
+                  if (reading == null)
+                    Text(words!, style: comicTextStyle(t.type.body, look))
+                  else
+                    comicText(reading, comicTextStyle(t.type.body, look)),
                 ],
               ),
               const SizedBox(height: ComicSpace.close),
@@ -541,7 +553,14 @@ class ComicMeter extends StatelessWidget {
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('min', min, defaultValue: 0))
       ..add(DoubleProperty('max', max, defaultValue: 1))
-      ..add(StringProperty('unit', unit, defaultValue: null));
+      ..add(StringProperty('unit', unit, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'valueLabel',
+          valueLabel,
+          defaultValue: null,
+        ),
+      );
   }
 }
 

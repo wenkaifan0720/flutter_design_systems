@@ -1,3 +1,8 @@
+## Unreleased
+
+- `ComicMeter` takes `valueLabel`, a reading in place of its figure (the value against its goal), and writes its figure
+  in the reader's digits: a fraction showed its whole float (`118.33333333333333 h`).
+
 ## 5.3.0
 
 - `ComicFormField` reads a `ComicNumberField` as ui_core's field reads a stepper: its less and more keys keep a node
