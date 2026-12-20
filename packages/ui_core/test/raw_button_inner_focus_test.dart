@@ -1,7 +1,6 @@
 // A control that holds another (a row with its menu key at the end) shows
 // its focus only while it holds the focus itself: with the key focused, the
 // key shows its ring and the row none, so one mark stands on the page.
-import 'package:flutter/material.dart' show MaterialApp;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +14,12 @@ void main() {
     addTearDown(rowNode.dispose);
     addTearDown(keyNode.dispose);
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+          settings: settings,
+          pageBuilder: (context, _, _) => builder(context),
+        ),
         home: Center(
           child: RawButton(
             focusNode: rowNode,
@@ -72,7 +76,12 @@ void main() {
   ) async {
     var outer = <WidgetState>{};
     await tester.pumpWidget(
-      MaterialApp(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+          settings: settings,
+          pageBuilder: (context, _, _) => builder(context),
+        ),
         home: Center(
           child: RawButton(
             onPressed: () {},
