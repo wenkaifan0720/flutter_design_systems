@@ -93,20 +93,25 @@ class _EditorState extends State<_Editor> {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        // A file with no picture shows its kind's glyph: the frame's own
-        // placeholder is written for a picture still to come.
-        if (a.picture == null)
-          AspectRatio(
+        // A file with no picture shows its kind's glyph in the frame a
+        // picture stands in, so the thumbnails keep one column.
+        if (a.picture == null) ...[
+          SketchMedia(
+            image: null,
+            semanticLabel: w.text(a.name),
             aspectRatio: 4 / 3,
-            child: Icon(
-              a.kind == AttachmentKind.document
-                  ? LucideIcons.fileText
-                  : LucideIcons.image,
-              size: 20,
-              color: SketchTheme.of(context).colors.textMuted,
+            style: const SketchStyle(
+              iconColor: WidgetStatePropertyAll(Color(0x00000000)),
             ),
-          )
-        else
+          ),
+          Icon(
+            a.kind == AttachmentKind.document
+                ? LucideIcons.fileText
+                : LucideIcons.image,
+            size: 20,
+            color: SketchTheme.of(context).colors.textMuted,
+          ),
+        ] else
           SketchMedia(
             image: a.picture,
             aspectRatio: 4 / 3,

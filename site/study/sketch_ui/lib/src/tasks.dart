@@ -313,8 +313,10 @@ extension _Tasks on _WorkspaceState {
         '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
       ),
       selected: selected,
-      // The actions key stands at the row's end; a chevron beside it would
-      // be a second sign for one row.
+      // The actions key stands at the row's end, on the row, so the chosen
+      // row's wash runs under it; a control there keeps its own node. A
+      // chevron beside it would be a second sign for one row.
+      trailing: c.selecting ? null : actions(ids, t.id),
       showChevron: false,
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
@@ -323,7 +325,7 @@ extension _Tasks on _WorkspaceState {
         child: Semantics(checked: selected, child: tile),
       );
     }
-    final swipe = SketchSwipeRow(
+    final row = SketchSwipeRow(
       endActions: [
         SketchSwipeAction(
           label: t.done ? w.reopen : w.complete,
@@ -337,22 +339,6 @@ extension _Tasks on _WorkspaceState {
       ],
       child: tile,
     );
-    // A row with onTap is one button and takes in what it holds, so the
-    // actions key stands beside it, its own node, inset from the page's end
-    // as the avatar is from its start.
-    final row = c.selecting
-        ? swipe
-        : Row(
-            children: [
-              Expanded(child: swipe),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  end: SketchSpacing.regular,
-                ),
-                child: actions(ids, t.id),
-              ),
-            ],
-          );
     if (!rule) return row;
     return Column(
       mainAxisSize: MainAxisSize.min,
