@@ -183,6 +183,25 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
     if (mounted) setState(() {});
   }
 
+  /// On a wide window Enter sends, with no other key held; Shift+Enter
+  /// starts a line. Enter on a word still being composed (as Japanese is
+  /// typed) ends the word: it stays with the input method.
+  KeyEventResult _enter(FocusNode _, KeyEvent event) {
+    final keys = HardwareKeyboard.instance;
+    if ((event.logicalKey != LogicalKeyboardKey.enter &&
+            event.logicalKey != LogicalKeyboardKey.numpadEnter) ||
+        event is KeyUpEvent ||
+        keys.isShiftPressed ||
+        keys.isControlPressed ||
+        keys.isAltPressed ||
+        keys.isMetaPressed ||
+        _text.value.composing.isValid) {
+      return KeyEventResult.ignored;
+    }
+    if (event is KeyDownEvent) _send();
+    return KeyEventResult.handled;
+  }
+
   void _send() {
     final send = widget.onSend;
     if (send == null || !_draft) return;
@@ -230,11 +249,10 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
     );
     final field = !wide
         ? words
-        : CallbackShortcuts(
-            bindings: {
-              const SingleActivator(LogicalKeyboardKey.enter): _send,
-              const SingleActivator(LogicalKeyboardKey.numpadEnter): _send,
-            },
+        : Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            onKeyEvent: _enter,
             child: words,
           );
     final commands = <Widget>[

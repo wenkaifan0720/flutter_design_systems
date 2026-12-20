@@ -1282,6 +1282,38 @@ void main() {
       expect(sent, ['Ship it']);
     });
 
+    testWidgets('Shift+Enter, and Enter on a word being composed, send '
+        'nothing', (tester) async {
+      final sent = <String>[];
+      final text = TextEditingController();
+      addTearDown(text.dispose);
+      await pump(
+        tester,
+        Fluent2Composer(controller: text, onSend: sent.add),
+        size: desktop,
+      );
+      await tester.enterText(find.byType(RawTextField), 'Ship it');
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pump();
+      expect(sent, isEmpty);
+      // A Japanese word being composed: Enter ends the word, in the input
+      // method's hands.
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: 'にほん',
+          selection: TextSelection.collapsed(offset: 3),
+          composing: TextRange(start: 0, end: 3),
+        ),
+      );
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(sent, isEmpty);
+      expect(text.text, 'にほん');
+    });
+
     testWidgets('assistant style and disabled', (tester) async {
       await pump(
         tester,

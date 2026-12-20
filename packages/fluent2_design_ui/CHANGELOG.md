@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `Fluent2Composer`: Enter on a word still being composed (as Japanese is typed) ends the word, as the input method
+  does, and sends nothing. It sent the unfinished word.
 - - A chosen filled or brand tag (`Fluent2Tag`, `Fluent2TagGroup`, `Fluent2InteractionTag`) is the brand fill alone,
   as a chosen segment is; its brand stroke drew a lighter ring round it by night. An outline tag keeps its stroke.
 - On Fluent's own light page, where its `neutralBackground3` well is the page's grey (#F5F5F5 on #F5F5F5), a segmented
