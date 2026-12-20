@@ -518,63 +518,64 @@ class _ClockRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = words.clock(minute);
-    return Semantics(
-      button: true,
+    Future<void> open() async {
+      var chosen = RawTimeOfDay(hour: minute ~/ 60, minute: minute % 60);
+      Widget picker(BuildContext ctx) => StatefulBuilder(
+        builder: (ctx, change) => LacquerTimePicker(
+          semanticLabel: label,
+          value: chosen,
+          onChanged: (v) => change(() => chosen = v),
+        ),
+      );
+      final RawTimeOfDay? result;
+      if (MediaQuery.sizeOf(context).width < _tabletWidth) {
+        result = await showLacquerBottomSheet<RawTimeOfDay>(
+          context: context,
+          title: Text(label),
+          builder: picker,
+          footer: [
+            Builder(
+              builder: (ctx) => LacquerButton.primary(
+                onPressed: () => Navigator.pop(ctx, chosen),
+                child: Text(words.apply),
+              ),
+            ),
+          ],
+        );
+      } else {
+        result = await showLacquerDialog<RawTimeOfDay>(
+          context: context,
+          builder: (ctx) => LacquerDialog(
+            title: Text(label),
+            content: picker(ctx),
+            actions: [
+              LacquerButton.text(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(words.cancel),
+              ),
+              LacquerButton.primary(
+                onPressed: () => Navigator.pop(ctx, chosen),
+                child: Text(words.apply),
+              ),
+            ],
+          ),
+        );
+      }
+      if (result != null && context.mounted) {
+        onChanged(result.hour * 60 + result.minute);
+      }
+    }
+
+    return StintRowSemantics(
       label: label,
       value: value,
-      excludeSemantics: true,
+      onTap: open,
       child: LacquerListTile(
         style: const LacquerStyle(padding: WidgetStatePropertyAll(_formRow)),
         title: Text(label),
         subtitle: largeText(context) ? Text(value) : null,
         value: largeText(context) ? null : Text(value),
-        onTap: () async {
-          var chosen = RawTimeOfDay(hour: minute ~/ 60, minute: minute % 60);
-          Widget picker(BuildContext ctx) => StatefulBuilder(
-            builder: (ctx, change) => LacquerTimePicker(
-              semanticLabel: label,
-              value: chosen,
-              onChanged: (v) => change(() => chosen = v),
-            ),
-          );
-          final RawTimeOfDay? result;
-          if (MediaQuery.sizeOf(context).width < _tabletWidth) {
-            result = await showLacquerBottomSheet<RawTimeOfDay>(
-              context: context,
-              title: Text(label),
-              builder: picker,
-              footer: [
-                Builder(
-                  builder: (ctx) => LacquerButton.primary(
-                    onPressed: () => Navigator.pop(ctx, chosen),
-                    child: Text(words.apply),
-                  ),
-                ),
-              ],
-            );
-          } else {
-            result = await showLacquerDialog<RawTimeOfDay>(
-              context: context,
-              builder: (ctx) => LacquerDialog(
-                title: Text(label),
-                content: picker(ctx),
-                actions: [
-                  LacquerButton.text(
-                    onPressed: () => Navigator.pop(ctx),
-                    child: Text(words.cancel),
-                  ),
-                  LacquerButton.primary(
-                    onPressed: () => Navigator.pop(ctx, chosen),
-                    child: Text(words.apply),
-                  ),
-                ],
-              ),
-            );
-          }
-          if (result != null && context.mounted) {
-            onChanged(result.hour * 60 + result.minute);
-          }
-        },
+        onTap: open,
       ),
     );
   }

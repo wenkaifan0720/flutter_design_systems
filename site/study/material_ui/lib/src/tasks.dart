@@ -627,8 +627,13 @@ class _DateFieldState extends State<_DateField> {
     padding: const EdgeInsets.symmetric(vertical: 7),
     child: Semantics(
       button: true,
+      // The ink well's own focus and press go with the words it excludes,
+      // so the node holds them: a screen reader follows Tab onto the field.
+      focusable: true,
+      focused: focused,
       label: widget.label,
       value: widget.value,
+      onTap: widget.onPressed,
       excludeSemantics: true,
       child: InkWell(
         onTap: widget.onPressed,

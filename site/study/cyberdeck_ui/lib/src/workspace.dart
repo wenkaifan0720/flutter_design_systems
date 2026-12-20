@@ -233,10 +233,9 @@ class _WorkspaceState extends State<_Workspace> {
                   ),
           ),
           // The side column's foot: the account.
-          sideFooter: Semantics(
-            button: true,
+          sideFooter: StintRowSemantics(
             label: '${w.account}, ${c.personName('maya')}',
-            excludeSemantics: true,
+            onTap: () => go(Place.settings),
             // The avatar where the places' glyphs start (36, the tile sets
             // its leading at 32) and the name where their words do (68, the
             // tile keeps 12 before its words).

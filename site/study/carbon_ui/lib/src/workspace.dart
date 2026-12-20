@@ -218,10 +218,9 @@ class _WorkspaceState extends State<_Workspace> {
           showNavigation: c.draft == null,
           header: const _StintMark(),
           // The side column's foot: the account.
-          sideFooter: Semantics(
-            button: true,
+          sideFooter: StintRowSemantics(
             label: '${w.account}, ${c.personName('maya')}',
-            excludeSemantics: true,
+            onTap: () => go(Place.settings),
             child: CarbonListTile(
               // The avatar on the places' glyphs, the name on their names.
               style: const CarbonStyle(

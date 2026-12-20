@@ -267,10 +267,9 @@ class _WorkspaceState extends State<_Workspace> {
             onPressed: addTime,
             child: Text(w.addEntry),
           ),
-          footer: Semantics(
-            button: true,
+          footer: StintRowSemantics(
             label: '${w.account}, ${c.personName('maya')}',
-            excludeSemantics: true,
+            onTap: () => go(Place.settings),
             child: HologramListRow(
               leading: _Avatar(id: 'maya', name: c.personName('maya')),
               title: Text(c.personName('maya')),

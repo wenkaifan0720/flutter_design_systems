@@ -26,3 +26,61 @@ void releaseSaveFocus() {
   }
   focus.unfocus();
 }
+
+/// One node for a pressable row that a look reads in words of its own
+/// ([label], [value]) rather than its tile's: the words, the press
+/// ([onTap], the tile's own) and the keyboard's focus on the tile inside,
+/// which the node reports as its own so that a screen reader follows Tab
+/// onto the row.
+///
+/// A bare `Semantics(excludeSemantics: true)` round the tile keeps the
+/// words but drops the tile's press and focus with the rest: Tab still
+/// stops on the row, and a screen reader hears nothing there.
+class StintRowSemantics extends StatefulWidget {
+  /// A row read as [label] and [value] that [onTap] presses.
+  const StintRowSemantics({
+    super.key,
+    required this.label,
+    this.value,
+    required this.onTap,
+    required this.child,
+  });
+
+  /// What the row is.
+  final String label;
+
+  /// What it holds, if anything.
+  final String? value;
+
+  /// What a press does: the tile's own press.
+  final VoidCallback onTap;
+
+  /// The tile, which takes the focus.
+  final Widget child;
+
+  @override
+  State<StintRowSemantics> createState() => _StintRowSemanticsState();
+}
+
+class _StintRowSemanticsState extends State<StintRowSemantics> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    focusable: true,
+    focused: _focused,
+    label: widget.label,
+    value: widget.value,
+    onTap: widget.onTap,
+    excludeSemantics: true,
+    // Hears the tile's focus and takes none: the tile stays the stop.
+    child: Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onFocusChange: (on) => setState(() => _focused = on),
+      child: widget.child,
+    ),
+  );
+}

@@ -550,11 +550,60 @@ class _ClockRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final value = words.clock(minute);
-    return Semantics(
-      button: true,
+    Future<void> open() async {
+      var chosen = RawTimeOfDay(hour: minute ~/ 60, minute: minute % 60);
+      Widget picker(BuildContext ctx) => StatefulBuilder(
+        builder: (ctx, change) => CyberdeckTimePicker(
+          labelText: label,
+          value: chosen,
+          onChanged: (v) {
+            if (v != null) change(() => chosen = v);
+          },
+        ),
+      );
+      final RawTimeOfDay? result;
+      if (MediaQuery.sizeOf(context).width < CyberdeckMetrics.tabletWidth) {
+        result = await showCyberdeckBottomSheet<RawTimeOfDay>(
+          context: context,
+          title: Text(label),
+          builder: picker,
+          footer: [
+            Builder(
+              builder: (ctx) => CyberdeckButton.primary(
+                onPressed: () => Navigator.pop(ctx, chosen),
+                child: Text(words.apply),
+              ),
+            ),
+          ],
+        );
+      } else {
+        result = await showCyberdeckDialog<RawTimeOfDay>(
+          context: context,
+          builder: (ctx) => CyberdeckDialog(
+            title: Text(label),
+            content: picker(ctx),
+            actions: [
+              CyberdeckButton.text(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(words.cancel),
+              ),
+              CyberdeckButton.primary(
+                onPressed: () => Navigator.pop(ctx, chosen),
+                child: Text(words.apply),
+              ),
+            ],
+          ),
+        );
+      }
+      if (result != null && context.mounted) {
+        onChanged(result.hour * 60 + result.minute);
+      }
+    }
+
+    return StintRowSemantics(
       label: label,
       value: value,
-      excludeSemantics: true,
+      onTap: open,
       child: CyberdeckListTile(
         title: Text(label),
         trailing: Text(
@@ -562,55 +611,7 @@ class _ClockRow extends StatelessWidget {
           style: theme.textTheme.mono.copyWith(color: theme.colors.text),
         ),
         showRule: rule,
-        onTap: () async {
-          var chosen = RawTimeOfDay(hour: minute ~/ 60, minute: minute % 60);
-          Widget picker(BuildContext ctx) => StatefulBuilder(
-            builder: (ctx, change) => CyberdeckTimePicker(
-              labelText: label,
-              value: chosen,
-              onChanged: (v) {
-                if (v != null) change(() => chosen = v);
-              },
-            ),
-          );
-          final RawTimeOfDay? result;
-          if (MediaQuery.sizeOf(context).width < CyberdeckMetrics.tabletWidth) {
-            result = await showCyberdeckBottomSheet<RawTimeOfDay>(
-              context: context,
-              title: Text(label),
-              builder: picker,
-              footer: [
-                Builder(
-                  builder: (ctx) => CyberdeckButton.primary(
-                    onPressed: () => Navigator.pop(ctx, chosen),
-                    child: Text(words.apply),
-                  ),
-                ),
-              ],
-            );
-          } else {
-            result = await showCyberdeckDialog<RawTimeOfDay>(
-              context: context,
-              builder: (ctx) => CyberdeckDialog(
-                title: Text(label),
-                content: picker(ctx),
-                actions: [
-                  CyberdeckButton.text(
-                    onPressed: () => Navigator.pop(ctx),
-                    child: Text(words.cancel),
-                  ),
-                  CyberdeckButton.primary(
-                    onPressed: () => Navigator.pop(ctx, chosen),
-                    child: Text(words.apply),
-                  ),
-                ],
-              ),
-            );
-          }
-          if (result != null && context.mounted) {
-            onChanged(result.hour * 60 + result.minute);
-          }
-        },
+        onTap: open,
       ),
     );
   }
