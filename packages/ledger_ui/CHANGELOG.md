@@ -1,5 +1,7 @@
 ## Unreleased
 
+- - `LedgerStepper`'s rings stand at their targets' ends, so the last ends on the line's end as a field's acts do;
+  centred, it fell 4 to 6 short.
 - - `LedgerTextArea`'s first line stands as far under its label as a text field's line; its paper began 8 higher,
   the
   label tight on the words.
