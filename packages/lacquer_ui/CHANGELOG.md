@@ -1,5 +1,7 @@
 ## Unreleased
 
+- - `LacquerMessageBubble` sets the sender's name on the bubble's edge, as the time under the run, rather than in line
+  with the text.
 - - A `LacquerScreen` whose body holds its own scroll view (`scroll: false`) runs it down to the page's foot; 24 of
   page
   under it cut its last row off above a blank band.
