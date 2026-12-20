@@ -297,6 +297,137 @@ class _TaskEditorState extends State<_TaskEditor> {
               onPressed: draft.dirty ? widget.studio.save : null,
             ),
           );
+          // What the open tab shows, in the panel its tab joins.
+          final page = <Widget>[
+            if (commenting) ...[
+              _comments(),
+              if (desk) _writeComment(),
+            ] else ...[
+              // Its own node, as the notes': a window takes a lone
+              // field's semantics into its own node.
+              Semantics(
+                container: true,
+                child: RetroDesktopTextField(
+                  labelText: w.title,
+                  controller: title,
+                  errorText: e['title'],
+                  onChanged: (v) => draft.title(v, w.language),
+                ),
+              ),
+              Semantics(
+                container: true,
+                child: RetroDesktopTextArea(
+                  labelText: w.notes,
+                  controller: notes,
+                  lines: 3,
+                  onChanged: (v) => draft.notes(v, w.language),
+                ),
+              ),
+              RetroDesktopCombobox<String>(
+                labelText: w.project,
+                requireSelection: true,
+                options: [for (final p in projects) p.id],
+                value: t.project,
+                displayString: c.projectName,
+                errorText: e['project'],
+                onSelected: (p) => draft.edit(t.copyWith(project: p)),
+              ),
+              RetroDesktopCombobox<String>(
+                labelText: w.assignee,
+                hintText: w.selectPerson,
+                requireSelection: true,
+                options: [for (final p in team) p.id],
+                value: t.assignee,
+                displayString: c.personName,
+                errorText: e['assignee'],
+                onSelected: (p) => draft.edit(t.copyWith(assignee: p)),
+              ),
+              RetroDesktopDateField(
+                labelText: w.due,
+                value: t.due,
+                firstDate: DateTime(2020),
+                lastDate: DateTime(2040, 12, 31),
+                errorText: e['due'],
+                onChanged: (day) {
+                  if (mounted && identical(c.draft, draft)) {
+                    draft.setDue(day);
+                  }
+                },
+              ),
+              _FieldGroup(
+                label: w.estimate,
+                error: e['estimate'],
+                child: RetroDesktopNumberField(
+                  labelText: w.estimate,
+                  value: t.estimate,
+                  min: 5,
+                  max: 480,
+                  step: 5,
+                  onChanged: (v) => draft.edit(t.copyWith(estimate: v)),
+                ),
+              ),
+              // Named as the fields round it are, in the reading face.
+              _FieldGroup(
+                label: w.priority,
+                child: RetroDesktopSegmentedButton<Priority>(
+                  label: Text(w.priority),
+                  showLabel: false,
+                  value: t.priority,
+                  segments: [
+                    for (final p in Priority.values)
+                      RetroDesktopButtonSegment(p, w.priorityName(p)),
+                  ],
+                  onChanged: (p) => draft.edit(t.copyWith(priority: p)),
+                ),
+              ),
+              _FieldGroup(
+                label: w.labels,
+                child: RawChipGroup(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final l in Label.values)
+                      RetroDesktopChip(
+                        Text(w.labelName(l)),
+                        selected: t.labels.contains(l),
+                        filter: true,
+                        onPressed: () => draft.toggle(l),
+                      ),
+                  ],
+                ),
+              ),
+              const RetroDesktopDivider.etched(),
+              RetroDesktopCheckRow(
+                label: Text(w.done),
+                value: t.done,
+                onChanged: (v) => draft.edit(t.copyWith(done: v)),
+              ),
+              // An on/off on the period's form is a check box, as
+              // Done's above it: one kind of control, not two.
+              RetroDesktopCheckRow(
+                label: Text(w.reminder),
+                value: t.reminder,
+                onChanged: (v) => draft.edit(t.copyWith(reminder: v)),
+              ),
+              if (t.reminder)
+                RetroDesktopTimeField(
+                  labelText: w.reminderTime,
+                  value: RetroDesktopTime(
+                    t.reminderMinute ~/ 60,
+                    t.reminderMinute % 60,
+                  ),
+                  onChanged: (time) => draft.edit(
+                    draft.task.copyWith(
+                      reminderMinute: time.hour * 60 + time.minute,
+                    ),
+                  ),
+                ),
+              if (!draft.isNew) ...[
+                _attachments(draft.original, phone: !desk),
+                _facts(draft.original),
+              ],
+            ],
+          ];
           return PopScope<Object?>(
             canPop: false,
             onPopInvokedWithResult: (popped, _) {
@@ -334,157 +465,32 @@ class _TaskEditorState extends State<_TaskEditor> {
                             ),
                           ],
                         ),
+                      // The tabs join a panel that holds what they show, as
+                      // the period's tabs did; Save stays under it, the
+                      // window's own.
                       if (!draft.isNew)
                         RetroDesktopTabBar(
                           semanticLabel: w.taskDetail,
                           tabs: [Text(w.details), _commentsTab(unread)],
                           selectedIndex: c.taskView.index,
                           onChanged: (i) => c.showTask(TaskView.values[i]),
-                        ),
-                      if (commenting) ...[
-                        _comments(),
-                        if (desk) _writeComment(),
-                      ] else ...[
-                        // Its own node, as the notes': a window takes a lone
-                        // field's semantics into its own node.
-                        Semantics(
-                          container: true,
-                          child: RetroDesktopTextField(
-                            labelText: w.title,
-                            controller: title,
-                            errorText: e['title'],
-                            onChanged: (v) => draft.title(v, w.language),
-                          ),
-                        ),
-                        Semantics(
-                          container: true,
-                          child: RetroDesktopTextArea(
-                            labelText: w.notes,
-                            controller: notes,
-                            lines: 3,
-                            onChanged: (v) => draft.notes(v, w.language),
-                          ),
-                        ),
-                        RetroDesktopCombobox<String>(
-                          labelText: w.project,
-                          requireSelection: true,
-                          options: [for (final p in projects) p.id],
-                          value: t.project,
-                          displayString: c.projectName,
-                          errorText: e['project'],
-                          onSelected: (p) => draft.edit(t.copyWith(project: p)),
-                        ),
-                        RetroDesktopCombobox<String>(
-                          labelText: w.assignee,
-                          hintText: w.selectPerson,
-                          requireSelection: true,
-                          options: [for (final p in team) p.id],
-                          value: t.assignee,
-                          displayString: c.personName,
-                          errorText: e['assignee'],
-                          onSelected: (p) =>
-                              draft.edit(t.copyWith(assignee: p)),
-                        ),
-                        RetroDesktopDateField(
-                          labelText: w.due,
-                          value: t.due,
-                          firstDate: DateTime(2020),
-                          lastDate: DateTime(2040, 12, 31),
-                          errorText: e['due'],
-                          onChanged: (day) {
-                            if (mounted && identical(c.draft, draft)) {
-                              draft.setDue(day);
-                            }
-                          },
-                        ),
-                        _FieldGroup(
-                          label: w.estimate,
-                          error: e['estimate'],
-                          child: RetroDesktopNumberField(
-                            labelText: w.estimate,
-                            value: t.estimate,
-                            min: 5,
-                            max: 480,
-                            step: 5,
-                            onChanged: (v) =>
-                                draft.edit(t.copyWith(estimate: v)),
-                          ),
-                        ),
-                        // Named as the fields round it are, in the reading face.
-                        _FieldGroup(
-                          label: w.priority,
-                          child: RetroDesktopSegmentedButton<Priority>(
-                            label: Text(w.priority),
-                            showLabel: false,
-                            value: t.priority,
-                            segments: [
-                              for (final p in Priority.values)
-                                RetroDesktopButtonSegment(p, w.priorityName(p)),
-                            ],
-                            onChanged: (p) =>
-                                draft.edit(t.copyWith(priority: p)),
-                          ),
-                        ),
-                        _FieldGroup(
-                          label: w.labels,
-                          child: RawChipGroup(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final l in Label.values)
-                                RetroDesktopChip(
-                                  Text(w.labelName(l)),
-                                  selected: t.labels.contains(l),
-                                  filter: true,
-                                  onPressed: () => draft.toggle(l),
-                                ),
-                            ],
-                          ),
-                        ),
-                        const RetroDesktopDivider.etched(),
-                        RetroDesktopCheckRow(
-                          label: Text(w.done),
-                          value: t.done,
-                          onChanged: (v) => draft.edit(t.copyWith(done: v)),
-                        ),
-                        // An on/off on the period's form is a check box, as
-                        // Done's above it: one kind of control, not two.
-                        RetroDesktopCheckRow(
-                          label: Text(w.reminder),
-                          value: t.reminder,
-                          onChanged: (v) => draft.edit(t.copyWith(reminder: v)),
-                        ),
-                        if (t.reminder)
-                          RetroDesktopTimeField(
-                            labelText: w.reminderTime,
-                            value: RetroDesktopTime(
-                              t.reminderMinute ~/ 60,
-                              t.reminderMinute % 60,
+                          child: RetroDesktopSections(children: page),
+                        )
+                      else
+                        ...page,
+                      if (!commenting && desk)
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: save,
                             ),
-                            onChanged: (time) => draft.edit(
-                              draft.task.copyWith(
-                                reminderMinute: time.hour * 60 + time.minute,
-                              ),
-                            ),
-                          ),
-                        if (!draft.isNew) ...[
-                          _attachments(draft.original, phone: !desk),
-                          _facts(draft.original),
-                        ],
-                        if (desk)
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Align(
-                                alignment: AlignmentDirectional.centerEnd,
-                                child: save,
-                              ),
-                              // Beside the list, Save scrolled to the end stands
-                              // above the pane's notices (80 over a 16 margin).
-                              const ToastClearance(band: 96, after: 27),
-                            ],
-                          ),
-                      ],
+                            // Beside the list, Save scrolled to the end stands
+                            // above the pane's notices (80 over a 16 margin).
+                            const ToastClearance(band: 96, after: 27),
+                          ],
+                        ),
                     ],
                   ),
                 ),
