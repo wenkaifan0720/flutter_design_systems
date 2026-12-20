@@ -28,6 +28,7 @@ class CivicFrameScope extends InheritedWidget {
     super.key,
     required this.besideNavigation,
     this.barOverNavigation = false,
+    this.pageWidth = CivicLayout.pageWidth,
     required super.child,
   });
 
@@ -36,6 +37,17 @@ class CivicFrameScope extends InheritedWidget {
 
   /// Whether the top bar spans the side navigation as well as the page.
   final bool barOverNavigation;
+
+  /// How wide the centred frame stands in a wide window.
+  final double pageWidth;
+
+  /// The width of the frame at [context]: its scope's, else
+  /// [CivicLayout.pageWidth].
+  static double pageWidthOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<CivicFrameScope>()
+          ?.pageWidth ??
+      CivicLayout.pageWidth;
 
   /// Whether the page at [context] stands beside the side navigation; false
   /// outside a scaffold.
@@ -49,11 +61,12 @@ class CivicFrameScope extends InheritedWidget {
   /// window [width] wide.
   static double startOf(BuildContext context, double width) {
     final scope = context.dependOnInheritedWidgetOfExactType<CivicFrameScope>();
+    final frame = scope?.pageWidth ?? CivicLayout.pageWidth;
     if (scope == null || !scope.besideNavigation) {
-      return CivicLayout.frameInset(width);
+      return CivicLayout.frameInset(width, frame: frame);
     }
     return scope.barOverNavigation
-        ? CivicLayout.frameInset(width)
+        ? CivicLayout.frameInset(width, frame: frame)
         : CivicLayout.marginFor(width);
   }
 
@@ -63,13 +76,17 @@ class CivicFrameScope extends InheritedWidget {
     final scope = context.dependOnInheritedWidgetOfExactType<CivicFrameScope>();
     return scope != null && scope.besideNavigation && !scope.barOverNavigation
         ? CivicLayout.marginFor(width)
-        : CivicLayout.frameInset(width);
+        : CivicLayout.frameInset(
+            width,
+            frame: scope?.pageWidth ?? CivicLayout.pageWidth,
+          );
   }
 
   @override
   bool updateShouldNotify(CivicFrameScope oldWidget) =>
       oldWidget.besideNavigation != besideNavigation ||
-      oldWidget.barOverNavigation != barOverNavigation;
+      oldWidget.barOverNavigation != barOverNavigation ||
+      oldWidget.pageWidth != pageWidth;
 }
 
 /// Marks the band a [CivicScaffold] stands across its top: a top bar there

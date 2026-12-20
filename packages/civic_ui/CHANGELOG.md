@@ -12,6 +12,9 @@
   link colour stands a step out round it, taking no room.
 - `CivicListRow.opensInPlace`: a row whose `onTap` opens something on the page (a dialog, a viewer) is heard as a
   button, not a link.
+- `CivicScaffold.pageWidth`: how wide the frame the top bar's words and the page's column share stands. A service whose
+  pages stand side by side sets it wider, so its masthead spans them too. `CivicFrameScope.pageWidthOf`,
+  `CivicLayout.frameInset` and `CivicLayout.navigationOffset` take the frame.
 
 ## 5.2.2
 

@@ -294,6 +294,7 @@ class CivicAppShell extends StatelessWidget {
     // The pages' bar and column line up with the places beside them.
     return CivicFrameScope(
       besideNavigation: mode != RawNavigationMode.bar,
+      pageWidth: CivicFrameScope.pageWidthOf(context),
       child: pages == null
           ? RawAdaptiveShell(
               navigationMotion: RawMotion.spring(

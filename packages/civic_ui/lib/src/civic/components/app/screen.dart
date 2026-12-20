@@ -66,7 +66,10 @@ class CivicScreen extends StatelessWidget {
     // beside the places, where a centred frame starts without them.
     final start = CivicFrameScope.besideNavigationOf(context)
         ? margin
-        : CivicLayout.frameInset(width);
+        : CivicLayout.frameInset(
+            width,
+            frame: CivicFrameScope.pageWidthOf(context),
+          );
     // And ends where the frame ends: the bar's actions' line.
     final end = CivicFrameScope.endOf(context, width);
     final bar = topBar;

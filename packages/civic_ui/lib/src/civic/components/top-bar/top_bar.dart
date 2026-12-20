@@ -268,7 +268,10 @@ class CivicTopBar extends StatelessWidget {
         !CivicLayout.isApp(window) &&
         margin >= CivicSpacing.s40;
     EdgeInsetsDirectional insets(double width) {
-      final own = CivicLayout.frameInset(math.min(width, window));
+      final own = CivicLayout.frameInset(
+        math.min(width, window),
+        frame: CivicFrameScope.pageWidthOf(context),
+      );
       final start = framed ? margin : own;
       final end = framed ? endMargin : own;
       return EdgeInsetsDirectional.only(

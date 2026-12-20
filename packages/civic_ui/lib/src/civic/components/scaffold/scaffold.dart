@@ -44,6 +44,7 @@ class CivicScaffold extends StatefulWidget {
     this.navigationBar,
     this.sideNavigation,
     this.skipLinkLabel,
+    this.pageWidth,
   });
 
   /// The page's own content.
@@ -64,15 +65,21 @@ class CivicScaffold extends StatefulWidget {
   /// The skip link's words, in the reader's language; null shows none.
   final String? skipLinkLabel;
 
+  /// How wide the frame the top bar's words and the page's column share
+  /// stands, centred in a wide window: [CivicLayout.pageWidth] (a public
+  /// service's 960) when null, inside no other frame. A service whose pages
+  /// stand side by side sets it wider, so its masthead spans them too.
+  final double? pageWidth;
+
   @override
   State<CivicScaffold> createState() => _CivicScaffoldState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      StringProperty('skipLinkLabel', skipLinkLabel, defaultValue: null),
-    );
+    properties
+      ..add(StringProperty('skipLinkLabel', skipLinkLabel, defaultValue: null))
+      ..add(DoubleProperty('pageWidth', pageWidth, defaultValue: null));
   }
 }
 
@@ -143,11 +150,13 @@ class _CivicScaffoldState extends State<CivicScaffold> {
         child: main,
       );
     }
+    final frame = widget.pageWidth ?? CivicFrameScope.pageWidthOf(context);
     final column = CivicFrameScope(
       // Beside its own side navigation, or inside a frame's that stands one.
       besideNavigation:
           side != null || CivicFrameScope.besideNavigationOf(context),
       barOverNavigation: side != null,
+      pageWidth: frame,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -165,7 +174,10 @@ class _CivicScaffoldState extends State<CivicScaffold> {
                       else
                         Padding(
                           padding: EdgeInsetsDirectional.only(
-                            start: CivicLayout.navigationOffset(width),
+                            start: CivicLayout.navigationOffset(
+                              width,
+                              frame: frame,
+                            ),
                           ),
                           child: side,
                         ),
@@ -406,7 +418,10 @@ class CivicPageBody extends StatelessWidget {
     final app = CivicLayout.isApp(width);
     final start = CivicFrameScope.besideNavigationOf(context)
         ? margin
-        : CivicLayout.frameInset(width);
+        : CivicLayout.frameInset(
+            width,
+            frame: CivicFrameScope.pageWidthOf(context),
+          );
     final end = CivicFrameScope.endOf(context, width);
     // A pointer's back link is a shorter target than a finger's: the room
     // its target loses goes round it, so its words stand as far from the

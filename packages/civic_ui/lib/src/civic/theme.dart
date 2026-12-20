@@ -119,7 +119,8 @@ abstract final class CivicLayout {
 
   /// The frame a page with no side navigation stands in, centred in a
   /// wider window: its top bar's words and its column start where it
-  /// starts, as a public service's pages do.
+  /// starts, as a public service's pages do. A service whose pages want
+  /// more room sets its own on [CivicScaffold.pageWidth].
   static const double pageWidth = 960;
 
   /// The most a page's heading grows with the reader's text size: half as
@@ -128,10 +129,11 @@ abstract final class CivicLayout {
   static const double headingScaleMost = 1.5;
 
   /// The inset from a window [width] wide's start (and end) to the centred
-  /// [pageWidth] frame, never less than the page's margin.
-  static double frameInset(double width) {
+  /// frame [frame] wide ([pageWidth] by default), never less than the page's
+  /// margin.
+  static double frameInset(double width, {double frame = pageWidth}) {
     final margin = marginFor(width);
-    final centred = (width - pageWidth) / 2;
+    final centred = (width - frame) / 2;
     return centred > margin ? centred : margin;
   }
 
@@ -139,8 +141,8 @@ abstract final class CivicLayout {
   /// wide's start: its places start where the centred frame starts, under
   /// the top bar's words, as a page with no side navigation starts its
   /// column; so the bar's words stand still from page to page.
-  static double navigationOffset(double width) =>
-      frameInset(width) - sideNavigationInset;
+  static double navigationOffset(double width, {double frame = pageWidth}) =>
+      frameInset(width, frame: frame) - sideNavigationInset;
 
   /// The page margin for a window [width] wide: 20, 32 from [medium], 40
   /// from [expanded].
