@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `RetroDesktopNumberField`'s entry says whether it takes typing, as a text field's node does. Saying nothing of it, on
+  the web it was a disabled input, which the browser's focus passed by while Tab stopped in the field.
 - - `RetroDesktopWindow` behind another keeps no close box, as its title bar's own rule says; it kept one on any window
    that could close.
 - - `RetroDesktopWindow`'s title stripes, on a window that closes but neither zooms nor folds, end as far from the bar's

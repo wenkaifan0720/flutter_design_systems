@@ -3076,6 +3076,9 @@ class _NumberInputState extends State<_NumberInput>
         // a press reaches and a screen reader outlines.
         child: Semantics(
           container: true,
+          // Says whether it takes typing, as a text field's node does: on the web a text node that says nothing of it
+          // is a disabled input, which the browser's focus passes by.
+          enabled: widget.enabled,
           onTap: widget.enabled ? input.focusNode.requestFocus : null,
           // The look's own reach, as a text field's: a press past the box puts the caret at its nearest point.
           child: RetroDesktopReach(
