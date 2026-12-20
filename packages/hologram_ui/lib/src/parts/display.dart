@@ -1007,44 +1007,39 @@ class HologramChatBubble extends StatelessWidget {
                   bubble,
                   if (d.closesRun && (meta.isNotEmpty || retry != null)) ...[
                     const SizedBox(height: 4),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Wrap(
-                        alignment: out
-                            ? WrapAlignment.end
-                            : WrapAlignment.start,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 6,
-                        children: [
-                          if (d.isFailed)
-                            IconTheme.merge(
-                              data: IconThemeData(
-                                color: c.danger,
-                                size: hologramGlyphSize(context, 14),
-                              ),
-                              child: HologramTheme.glyph(
-                                context,
-                                RawGlyph.error,
+                    // On the bubble's edge, under its start (its end for one
+                    // sent): set in, it lined up with neither the bubble nor
+                    // the sender's name.
+                    Wrap(
+                      alignment: out ? WrapAlignment.end : WrapAlignment.start,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 6,
+                      children: [
+                        if (d.isFailed)
+                          IconTheme.merge(
+                            data: IconThemeData(
+                              color: c.danger,
+                              size: hologramGlyphSize(context, 14),
+                            ),
+                            child: HologramTheme.glyph(context, RawGlyph.error),
+                          ),
+                        if (meta.isNotEmpty) Text(meta, style: small),
+                        if (retry != null)
+                          // An action, not more of the note: the link's
+                          // light, heavier, underlined.
+                          HologramLink(
+                            Text(
+                              l.retryButtonLabel,
+                              style: TextStyle(
+                                fontSize: small.fontSize,
+                                height: small.height,
+                                fontWeight: FontWeight.w600,
+                                decoration: TextDecoration.underline,
                               ),
                             ),
-                          if (meta.isNotEmpty) Text(meta, style: small),
-                          if (retry != null)
-                            // An action, not more of the note: the link's
-                            // light, heavier, underlined.
-                            HologramLink(
-                              Text(
-                                l.retryButtonLabel,
-                                style: TextStyle(
-                                  fontSize: small.fontSize,
-                                  height: small.height,
-                                  fontWeight: FontWeight.w600,
-                                  decoration: TextDecoration.underline,
-                                ),
-                              ),
-                              onPressed: retry,
-                            ),
-                        ],
-                      ),
+                            onPressed: retry,
+                          ),
+                      ],
                     ),
                   ],
                 ],

@@ -7,6 +7,8 @@
 - `HologramNavigationRail`: the name at a sidebar's head stands in a band as tall as the app bar, on its middle as the
   bar's title is, so it reads on one line with the title of the page beside it. It stood at the column's top padding,
   out of line with the title.
+- `HologramChatBubble`: the time under a run's last message stands on the bubble's edge, under its start for one
+  received and its end for one sent. It stood a few points in, lining up with neither the bubble nor the sender's name.
 
 ## 5.0.0
 
