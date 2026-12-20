@@ -1,4 +1,4 @@
-## Unreleased
+## 5.1.0
 
 - `StreamlineListTile`: a control at the row's end (a "more" key) keeps a node of its own, so Tab, a screen reader and,
   on the web, the browser's focus reach it apart from the row. It was merged into the row's node: Tab stopped on it

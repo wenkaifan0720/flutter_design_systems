@@ -1,4 +1,4 @@
-## Unreleased
+## 5.5.0
 
 - `LacquerTabBar`'s chosen plaque stands on the bar's rule, as its arch trim (open at its foot) means; it floated 7
   above it.

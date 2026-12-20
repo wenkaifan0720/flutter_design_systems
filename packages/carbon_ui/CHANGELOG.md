@@ -1,4 +1,4 @@
-## Unreleased
+## 5.3.0
 
 - `CarbonCombobox` stands its chevron's middle 24 from the field's end, a 16 glyph 16 in, on a date field's calendar's
   line; it stood at 19.

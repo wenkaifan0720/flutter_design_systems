@@ -1,4 +1,4 @@
-## Unreleased
+## 5.4.0
 
 - `ClayCombobox` stands its chevron in the middle of the field's round end, where a date field's calendar stands; it
   stood 4 further in.

@@ -1,4 +1,4 @@
-## Unreleased
+## 5.4.0
 
 - `FrostedComposer` sends from the keyboard: ⌘Enter or Ctrl+Enter hands the text to `onSend` as the send seat does, and
   Return still starts a line. A word still being composed (as Japanese is typed) stays with the input method. Only the

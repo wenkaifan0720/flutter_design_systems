@@ -1,4 +1,4 @@
-## Unreleased
+## 5.3.0
 
 - `TermMessageBubble`: the sender's name and the time and status under it stand on the bubble's line, half a cell inside
   its box, where its fill starts and ends; at the box's edge a sent message's read mark ran half a cell past the fill.

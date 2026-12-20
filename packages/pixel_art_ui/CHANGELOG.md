@@ -1,4 +1,4 @@
-## Unreleased
+## 5.1.0
 
 - `PixelAppBar`'s title, and a side column's name level with it, stand 2 art pixels higher, so the capitals' middle is
   level with the back key's and the actions' glyphs; the arrow stood 2 art pixels over the title's capitals.

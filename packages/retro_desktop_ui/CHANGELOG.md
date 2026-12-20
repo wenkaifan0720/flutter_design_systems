@@ -1,4 +1,4 @@
-## Unreleased
+## 5.4.0
 
 - `RetroDesktopNumberField`'s entry says whether it takes typing, as a text field's node does. Saying nothing of it, on
   the web it was a disabled input, which the browser's focus passed by while Tab stopped in the field.

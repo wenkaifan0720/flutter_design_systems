@@ -1,4 +1,4 @@
-## Unreleased
+## 5.3.0
 
 - `Fluent2Composer`: Enter on a word still being composed (as Japanese is typed) ends the word, as the input method
   does, and sends nothing. It sent the unfinished word.

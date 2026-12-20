@@ -1,4 +1,4 @@
-## Unreleased
+## 5.3.0
 
 - `CivicDateInput` stands its day, month and year boxes in the order the reader writes a date, as
   `RawWidgetsLocalizations.dateFieldPattern` gives it (`CivicDateInput.partsOf`): month first in American English, as

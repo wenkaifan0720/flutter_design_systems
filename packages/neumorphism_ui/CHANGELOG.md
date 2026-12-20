@@ -1,4 +1,4 @@
-## Unreleased
+## 5.4.0
 
 - NeumorphicPageDots keep one even gap round every dot: where the dots take a tap, the current page's longer dot had
   less room either side than the others, and the row stood off its centre.

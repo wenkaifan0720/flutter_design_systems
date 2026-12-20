@@ -1,4 +1,4 @@
-## Unreleased
+## 5.2.3
 
 - `MinimalDatePicker`'s and `MinimalTimePicker`'s row names itself in the row's own ink, as a switch row does; in the
   muted ink a live time read as one turned off.

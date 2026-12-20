@@ -1,4 +1,4 @@
-## Unreleased
+## 5.3.0
 
 - `CyberdeckMessageBubble` draws a read message's ticks in the line colour, as the look's links, not the information
   blue the palette uses nowhere else.

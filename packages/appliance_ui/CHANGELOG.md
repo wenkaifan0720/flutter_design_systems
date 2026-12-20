@@ -1,4 +1,4 @@
-## Unreleased
+## 5.4.0
 
 - `AppliancePageDots`: each page's lamp stands in a ring printed round it, in the panel's print. An unlit lens is dark,
   near the dark lid's own colour (1.5:1), and the ring keeps every page in sight at 3:1 or more in either mode; it

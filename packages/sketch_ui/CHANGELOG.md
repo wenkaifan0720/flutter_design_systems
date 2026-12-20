@@ -1,4 +1,4 @@
-## Unreleased
+## 5.3.0
 
 - `SketchSwitchListTile` keeps a row's 16 at its end, so its switch ends where another row's trailing control does; it
   kept 12.

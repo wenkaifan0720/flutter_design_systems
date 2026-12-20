@@ -1,4 +1,4 @@
-## Unreleased
+## 5.3.0
 
 - `KeycapSearchField` is one text node, its entry's. The node round the field and its clear key said it was a text field
   too: a second one, unnamed, which on the web was a disabled input over the field.

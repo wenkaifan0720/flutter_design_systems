@@ -1,4 +1,4 @@
-## Unreleased
+## 5.3.0
 
 - `ComicFormField` reads a `ComicNumberField` as ui_core's field reads a stepper: its less and more keys keep a node
   each, under the field's node that names them and says its error, so Tab, a screen reader and, on the web, the

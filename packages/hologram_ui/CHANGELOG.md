@@ -1,4 +1,4 @@
-## Unreleased
+## 5.1.0
 
 - `HologramChatBubble` sets its sender's name on the bubble's edge, as the time under the run, rather than 14 in.
 - HologramChatBubble writes a sent message's receipt as "15:41 · Read", as the other looks do; it was joined by commas

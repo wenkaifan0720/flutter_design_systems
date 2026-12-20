@@ -1,4 +1,4 @@
-## Unreleased
+## 5.3.0
 
 - `GlossMessageBubble` sets its sender's name and its time on the bubble text's edge (its padding, the style's when it
   gives one); set 12 in, they stood 4 short of its words.

@@ -1,4 +1,4 @@
-## Unreleased
+## 5.3.0
 
 - `LedgerComposer` and the fields that type in `LedgerTextInput` say on their node that they take typing, as a text
   field's does. Saying nothing of it, on the web they were a disabled input: with a screen reader on, a click left the

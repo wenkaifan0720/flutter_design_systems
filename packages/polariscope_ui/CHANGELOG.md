@@ -1,4 +1,4 @@
-## Unreleased
+## 5.1.0
 
 - `PolariscopeTextField.semanticLabel`: the field's name for a screen reader when it has no `label`, said on the entry's
   own node before its hint. `PolariscopeSearchField` names its entry with it, so it is one text node. Its name was on a

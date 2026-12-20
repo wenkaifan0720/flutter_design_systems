@@ -1,4 +1,4 @@
-## Unreleased
+## 5.3.0
 
 - `StudioMessageBubble` sets its sender's name on the bubble's edge, as the time under the run, rather than 12 in.
 - A key that takes no press reads as one in both modes: its legend is about 2.5:1 on its face by day as by night (by day
