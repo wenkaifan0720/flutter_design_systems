@@ -483,20 +483,37 @@ class _TaskEditorState extends State<_TaskEditor> {
 /// The window's form, scrolling under its title bar: at most a field's measure
 /// wide, at the start of a wider window, so the fields, the rows and Save end
 /// at one edge.
-class _WindowScroll extends StatelessWidget {
+///
+/// The window's own scroll bar stands at its side while there is more to
+/// see, as a period window's does.
+class _WindowScroll extends StatefulWidget {
   const _WindowScroll({required this.child});
   final Widget child;
   @override
-  Widget build(BuildContext context) => ScrollConfiguration(
-    behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+  State<_WindowScroll> createState() => _WindowScrollState();
+}
+
+class _WindowScrollState extends State<_WindowScroll> {
+  final scroll = ScrollController();
+
+  @override
+  void dispose() {
+    scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RetroDesktopScrollArea(
+    controller: scroll,
     child: SingleChildScrollView(
+      controller: scroll,
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             maxWidth: RetroDesktopTextField.measure,
           ),
-          child: child,
+          child: widget.child,
         ),
       ),
     ),
