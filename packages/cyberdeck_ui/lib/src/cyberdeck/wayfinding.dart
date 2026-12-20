@@ -519,6 +519,10 @@ class CyberdeckPageDots extends StatelessWidget {
       layered.minimumSize ?? const Size(20, 8),
     );
     final words = RawWidgetsLocalizations.of(context);
+    final side = math.max(
+      CyberdeckSpacing.tight,
+      (RawTapTargets.of(context).sizeOn().width - size.height) / 2,
+    );
     return Semantics(
       label: words.positionLabel(selectedIndex + 1, count),
       child: Row(
@@ -530,11 +534,13 @@ class CyberdeckPageDots extends StatelessWidget {
               onPressed: onChanged == null ? null : () => onChanged!(i),
               semanticLabel: words.positionLabel(i + 1, count),
               semanticSelected: i == selectedIndex,
+              // Each slot is its dot's length and one gap as wide as the
+              // reach a finger or a pointer needs round a short dot, so the
+              // gaps either side of the current page's long dot are the
+              // others' and the row is centred on its dots.
               builder: (context, states, _) => RawTapTargetPadding(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: CyberdeckSpacing.tight,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: side),
                   // The keys' pips stand round the dot; under the pointer or
                   // a press another page's dot is outlined in the line's
                   // ink and takes the text's, as a checkbox's box does.
