@@ -329,43 +329,29 @@ extension _Tasks on _WorkspaceState {
         '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
       ),
       selected: selected,
+      // The menu key stands on the row, so the chosen row's fill runs under
+      // it to the row's end; a control there keeps its own node.
+      trailing: c.selecting ? null : rowActions(t),
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
-    // Checked while selecting; otherwise the open task's row is the current
-    // one, and says so (the tile draws it chosen without telling).
-    tile = MergeSemantics(
-      child: c.selecting
-          ? Semantics(checked: selected, child: tile)
-          : Semantics(selected: selected, child: tile),
-    );
-    // Swipe actions merge their child's semantics. Keep the row's own menu
-    // key beside the swipe target so screen readers can open it.
-    return Row(
-      children: [
-        Expanded(
-          child: PixelSwipeActions(
-            endActions: [
-              PixelSwipeAction(
-                label: t.done ? w.reopen : w.complete,
-                onPressed: () =>
-                    act(ids, () => c.changeTasks(ids, done: !t.done)),
-              ),
-              PixelSwipeAction(
-                label: w.delete,
-                isDestructiveAction: true,
-                onPressed: () => remove(ids),
-              ),
-            ],
-            child: tile,
-          ),
+    if (c.selecting) {
+      tile = MergeSemantics(
+        child: Semantics(checked: selected, child: tile),
+      );
+    }
+    return PixelSwipeActions(
+      endActions: [
+        PixelSwipeAction(
+          label: t.done ? w.reopen : w.complete,
+          onPressed: () => act(ids, () => c.changeTasks(ids, done: !t.done)),
         ),
-        // The key keeps the row's own room from the window's end.
-        if (!c.selecting)
-          Padding(
-            padding: EdgeInsetsDirectional.only(end: grid.art(3)),
-            child: rowActions(t),
-          ),
+        PixelSwipeAction(
+          label: w.delete,
+          isDestructiveAction: true,
+          onPressed: () => remove(ids),
+        ),
       ],
+      child: tile,
     );
   }
 

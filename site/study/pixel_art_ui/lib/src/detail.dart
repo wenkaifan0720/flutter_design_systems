@@ -89,11 +89,12 @@ class _EditorState extends State<_Editor> {
     child: Stack(
       alignment: Alignment.center,
       children: [
-        // A file with no picture shows its kind's glyph: the frame's own
-        // placeholder is written for a picture still to come.
+        // A file with no picture shows its kind's glyph in the frame a
+        // picture stands in, so the thumbnails keep one column.
         if (a.picture == null)
-          AspectRatio(
+          PixelMedia(
             aspectRatio: 4 / 3,
+            semanticLabel: w.text(a.name),
             child: Center(
               child: PixelIcon(
                 a.kind == AttachmentKind.document
