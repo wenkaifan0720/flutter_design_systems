@@ -598,14 +598,19 @@ class _PickerWell extends StatelessWidget {
                 children: [
                   Expanded(
                     // A value takes the lines it needs, so a date never loses
-                    // its time or its end; a hint keeps to one.
-                    child: pixelLabel(
-                      Text(text ?? hint ?? ''),
-                      maxLines: text == null ? 1 : null,
-                      style: look.text(theme.textTheme.body),
-                      color: disabled
-                          ? c.textFaint
-                          : (text == null ? c.textMuted : look.words(c.text)),
+                    // its time or its end; a hint keeps to one. The frame says
+                    // the value once, in full: the shorter words drawn here
+                    // aren't said again before it.
+                    child: ExcludeSemantics(
+                      excluding: text != null,
+                      child: pixelLabel(
+                        Text(text ?? hint ?? ''),
+                        maxLines: text == null ? 1 : null,
+                        style: look.text(theme.textTheme.body),
+                        color: disabled
+                            ? c.textFaint
+                            : (text == null ? c.textMuted : look.words(c.text)),
+                      ),
                     ),
                   ),
                   const PixelGapX(2),

@@ -1,5 +1,7 @@
 ## Unreleased
 
+- A date field and a date range field are heard once: the name, then the date in full. The shorter date drawn in the
+  field was said as well, so a screen reader heard every date twice.
 - A `PixelStepProgress` name never breaks inside a word: where an even share of the row can't hold a name at the one
   size Pixel's names take, each step takes its name's width, and where the row can't hold them all the steps stand in a
   column, each name beside its box.
