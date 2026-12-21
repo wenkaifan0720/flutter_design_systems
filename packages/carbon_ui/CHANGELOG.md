@@ -1,5 +1,8 @@
 ## Unreleased
 
+- `CarbonStepProgress.vertical` stands the steps in a column, as Carbon's vertical progress indicator does: each step at
+  least 58 tall with a 1 px line down its start edge, its name whole beside the icon and wrapping at 160, for a page too
+  narrow for the steps' names side by side.
 - `CarbonMeter` puts its figure under its label where the two don't fit side by side; a long figure (German at 1.5 times
   the text) overflowed the label's line.
 

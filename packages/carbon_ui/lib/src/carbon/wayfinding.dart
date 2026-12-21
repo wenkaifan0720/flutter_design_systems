@@ -461,8 +461,9 @@ class _PageKey extends StatelessWidget {
 /// in `icon-primary` on a `border-subtle` line. A name longer than 88
 /// stops at an ellipsis and shows whole in a tooltip, as Carbon's does. With
 /// [spaceEqually], or when 128 a step doesn't fit, the steps share the
-/// width. A screen reader hears each name with "Step 2 of 4", and which is
-/// the current one.
+/// width. [vertical] stands the steps in a column (Carbon's
+/// `.cds--progress--vertical`), each name whole, for a narrow page. A screen
+/// reader hears each name with "Step 2 of 4", and which is the current one.
 ///
 /// ```dart
 /// CarbonStepProgress(steps: const [Text('Book'), Text('Pace'), Text('Reminders')], currentStep: 1)
@@ -479,6 +480,7 @@ class CarbonStepProgress extends StatelessWidget {
     this.disabledSteps = const {},
     this.secondaryLabels = const {},
     this.spaceEqually = false,
+    this.vertical = false,
     this.style,
   }) : assert(currentStep >= 0, 'a step from 0');
 
@@ -505,6 +507,11 @@ class CarbonStepProgress extends StatelessWidget {
   /// rather than standing 128 across each.
   final bool spaceEqually;
 
+  /// Whether the steps stand in a column (Carbon's `vertical`): each step at
+  /// least 58 tall, a 1 px line down its start edge, its icon 8 in and its
+  /// name after it, wrapping at 160 rather than stopping at an ellipsis.
+  final bool vertical;
+
   /// Overrides, over [CarbonThemeData.stepProgressStyle], for each step's
   /// state (selected for the current one): the icon and the line of what
   /// is done or current ([RawStyle.iconColor]), the icon's size
@@ -517,6 +524,11 @@ class CarbonStepProgress extends StatelessWidget {
   // Carbon's step: 128 across, its name at most 88.
   static const double _step = 128;
   static const double _name = 88;
+
+  // Carbon's vertical step: at least 58 tall (3.625rem), its name at most
+  // 160 across.
+  static const double _verticalStep = 58;
+  static const double _verticalName = 160;
 
   @override
   Widget build(BuildContext context) {
@@ -531,8 +543,10 @@ class CarbonStepProgress extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, box) {
           final shared =
-              spaceEqually ||
-              (box.maxWidth.isFinite && steps.length * _step > box.maxWidth);
+              !vertical &&
+              (spaceEqually ||
+                  (box.maxWidth.isFinite &&
+                      steps.length * _step > box.maxWidth));
           Widget step(int i) {
             final layered = RawStyleOf(layers, {
               if (i == currentStep) WidgetState.selected,
@@ -566,6 +580,81 @@ class CarbonStepProgress extends StatelessWidget {
                       ? c.textDisabled
                       : layered.foregroundColor ?? c.textPrimary,
                 );
+            final second = secondaryLabels[i];
+            final line = done || current ? on : c.borderSubtleAt(level);
+            final glyph = CarbonIcon(
+              icon,
+              size: layered.iconSize ?? 16,
+              color: iconColor,
+            );
+            Widget said(Widget cell) => Semantics(
+              label: [
+                ?name,
+                ?carbonTextOf(second),
+                words.positionLabel(i + 1, steps.length),
+              ].join(', '),
+              selected: current,
+              enabled: off ? false : null,
+              excludeSemantics: true,
+              child: cell,
+            );
+            if (vertical) {
+              // Carbon's vertical step: the line down its start edge, the
+              // icon 1 down and 8 in, the name whole beside it.
+              return said(
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: _verticalStep),
+                  child: Stack(
+                    children: [
+                      PositionedDirectional(
+                        top: 0,
+                        bottom: 0,
+                        start: 0,
+                        width: 1,
+                        child: ColoredBox(color: line),
+                      ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              top: 1,
+                              start: CarbonSpacing.spacing03,
+                              end: CarbonSpacing.spacing03,
+                            ),
+                            child: glyph,
+                          ),
+                          Flexible(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxWidth: _verticalName,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  DefaultTextStyle(
+                                    style: type,
+                                    child: steps[i],
+                                  ),
+                                  if (second != null)
+                                    DefaultTextStyle(
+                                      style: theme.textTheme.label01.copyWith(
+                                        color: c.textSecondary,
+                                      ),
+                                      child: second,
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
             Widget label = DefaultTextStyle(
               style: type,
               maxLines: 1,
@@ -582,7 +671,6 @@ class CarbonStepProgress extends StatelessWidget {
             if (name != null && !off) {
               label = _StepName(name: name, style: type, child: label);
             }
-            final second = secondaryLabels[i];
             final cell = Stack(
               children: [
                 Positioned(
@@ -590,20 +678,14 @@ class CarbonStepProgress extends StatelessWidget {
                   left: 0,
                   right: 0,
                   height: 2,
-                  child: ColoredBox(
-                    color: done || current ? on : c.borderSubtleAt(level),
-                  ),
+                  child: ColoredBox(color: line),
                 ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(top: 10),
-                      child: CarbonIcon(
-                        icon,
-                        size: layered.iconSize ?? 16,
-                        color: iconColor,
-                      ),
+                      child: glyph,
                     ),
                     const SizedBox(width: CarbonSpacing.spacing03),
                     Flexible(
@@ -633,19 +715,15 @@ class CarbonStepProgress extends StatelessWidget {
                   ),
               ],
             );
-            return Semantics(
-              label: [
-                ?name,
-                ?carbonTextOf(second),
-                words.positionLabel(i + 1, steps.length),
-              ].join(', '),
-              selected: current,
-              enabled: off ? false : null,
-              excludeSemantics: true,
-              child: cell,
-            );
+            return said(cell);
           }
 
+          if (vertical) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (var i = 0; i < steps.length; i++) step(i)],
+            );
+          }
           return Row(
             mainAxisSize: shared ? MainAxisSize.max : MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -669,7 +747,8 @@ class CarbonStepProgress extends StatelessWidget {
       ..add(IntProperty('currentStep', currentStep))
       ..add(IterableProperty<int>('invalidSteps', invalidSteps))
       ..add(IterableProperty<int>('disabledSteps', disabledSteps))
-      ..add(FlagProperty('spaceEqually', value: spaceEqually, ifTrue: 'equal'));
+      ..add(FlagProperty('spaceEqually', value: spaceEqually, ifTrue: 'equal'))
+      ..add(FlagProperty('vertical', value: vertical, ifTrue: 'vertical'));
   }
 }
 
