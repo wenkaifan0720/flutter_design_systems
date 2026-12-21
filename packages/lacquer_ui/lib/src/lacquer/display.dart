@@ -1128,12 +1128,38 @@ class LacquerAvatarGroup extends StatelessWidget {
     final shown = avatars.take(max).toList();
     final rest = avatars.length - shown.length;
     final face = lacquerSizeOf(layered, Size.square(size));
-    final step = face.width * 0.7;
     final count = shown.length + (rest > 0 ? 1 : 0);
     final outline = lacquerAvatarOutline(theme, layered);
     final dir = Directionality.of(context);
     // The ring of ground between overlapping faces: the style's padding.
     final gap = layered.padding(dir) ?? const EdgeInsets.all(2);
+    // Each face but the last is covered from its end by the next one's
+    // ring. They overlap by 30%, less where a face's initials would run
+    // under that ring: both letters stay whole.
+    var step = face.width * 0.7;
+    final lead = dir == TextDirection.ltr ? gap.left : gap.right;
+    for (final (i, a) in shown.indexed) {
+      if (a.image != null || i == count - 1) continue;
+      final own = RawStyleOf([
+        a.style?.merge(style) ?? style,
+        theme.avatarStyle,
+      ], const {});
+      final painter = TextPainter(
+        text: TextSpan(
+          text: LacquerAvatar.initialsOf(
+            a.name,
+            locale: Localizations.maybeLocaleOf(context),
+          ),
+          style: theme.textTheme.label
+              .copyWith(fontSize: size * 0.36, height: 1)
+              .merge(own.textStyle),
+        ),
+        textDirection: dir,
+        maxLines: 1,
+      )..layout();
+      step = math.max(step, lead + (face.width + painter.width) / 2 + 1);
+      painter.dispose();
+    }
     final round = outline == null ? null : RawCornerBorder.maybeFrom(outline);
     Widget ringed(Widget child) => DecoratedBox(
       decoration: outline == null
