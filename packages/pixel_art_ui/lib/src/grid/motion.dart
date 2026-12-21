@@ -231,8 +231,10 @@ class RenderPixelReveal extends RenderProxyBox {
         : constraints.copyWith(minWidth: 0);
     box.layout(room, parentUsesSize: true);
     final full = box.size;
-    double cut(double extent) =>
-        t >= 1 ? extent : _grid.round(extent * t).clamp(0.0, extent).toDouble();
+    // Whole art pixels: [PixelGrid.round] counts them.
+    double cut(double extent) => t >= 1
+        ? extent
+        : (_grid.round(extent * t) * _grid.unit).clamp(0.0, extent).toDouble();
     size = constraints.constrain(
       _axis == Axis.vertical
           ? Size(full.width, cut(full.height))

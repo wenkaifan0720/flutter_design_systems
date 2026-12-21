@@ -1,5 +1,8 @@
 ## Unreleased
 
+- `PixelReveal` shows the fraction of its child it is given. It took the count of art pixels for the length, so with art
+  pixels two device-independent pixels wide a menu's, a tip's or a list's unroll showed half of each step and then
+  jumped to whole.
 - A popover's window (`PixelPopoverWindow`, under `PixelPopover`, `PixelHoverCard` and the date pickers) keeps its whole
   size as it unrolls, so near the screen's foot it opens over its anchor, whole, instead of shrinking to the room under
   it. Its new `side` (the overlay's `info.side`) sets the edge it unrolls from.
