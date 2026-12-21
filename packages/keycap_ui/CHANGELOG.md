@@ -1,3 +1,8 @@
+## Unreleased
+
+- `KeycapInputGroup` says its name before its add-ons. Labelled, it read a unit first ("h, Budget"): its words now
+  follow the name on the entry's node.
+
 ## 5.3.0
 
 - `KeycapSearchField` is one text node, its entry's. The node round the field and its clear key said it was a text field

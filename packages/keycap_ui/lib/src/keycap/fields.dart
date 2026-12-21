@@ -468,12 +468,15 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: pad),
               child: RawCapCenter(
-                child: Text(
-                  words,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textScaler: scaler,
-                  style: printed,
+                // The entry's node says the words, after its name.
+                child: ExcludeSemantics(
+                  child: Text(
+                    words,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textScaler: scaler,
+                    style: printed,
+                  ),
                 ),
               ),
             ),
@@ -547,10 +550,16 @@ class _KeycapInputGroupState extends State<KeycapInputGroup> {
                         child: RawCapCenter(
                           child: Semantics(
                             container: true,
-                            label:
-                                widget.semanticLabel ??
-                                widget.labelText ??
-                                keycapTextOf(widget.label),
+                            // The name, then the add-ons' words: merged into
+                            // a field's node, add-ons of their own would come
+                            // first.
+                            label: [
+                              ?(widget.semanticLabel ??
+                                  widget.labelText ??
+                                  keycapTextOf(widget.label)),
+                              ?widget.prefixText,
+                              ?widget.suffixText,
+                            ].join('\n'),
                             child: RawTextEntryBox(
                               minHeight: KeycapMetrics.grown(
                                 context,
