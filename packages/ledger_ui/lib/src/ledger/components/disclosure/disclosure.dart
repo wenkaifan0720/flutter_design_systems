@@ -43,6 +43,7 @@ class LedgerDisclosure extends StatefulWidget {
     required this.child,
     this.note,
     this.initiallyOpen = false,
+    this.open,
     this.onChanged,
     this.style,
     this.value,
@@ -69,8 +70,13 @@ class LedgerDisclosure extends StatefulWidget {
   /// The mono note at the line's end.
   final Widget? note;
 
-  /// Whether it stands open at first.
+  /// Whether it stands open at first, when the page doesn't hold it.
   final bool initiallyOpen;
+
+  /// Whether it is open, when the page holds it: a press tells [onChanged],
+  /// and the page opens or folds it by this (as when a pick inside it is
+  /// done). Null: it keeps its own, from [initiallyOpen].
+  final bool? open;
 
   /// Called as it opens (true) or folds.
   final ValueChanged<bool>? onChanged;
@@ -95,6 +101,7 @@ class LedgerDisclosure extends StatefulWidget {
           ifTrue: 'initiallyOpen',
         ),
       )
+      ..add(DiagnosticsProperty<bool>('open', open, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<bool>>.has('onChanged', onChanged));
     properties
       ..add(
@@ -117,6 +124,7 @@ class _LedgerDisclosureState extends State<LedgerDisclosure> {
     final words = ledgerTextOf(widget.title);
     return RawDisclosure(
       value: widget.value,
+      expanded: widget.open,
       initiallyExpanded: widget.initiallyOpen,
       onExpansionChanged: widget.onChanged,
       heading: section != null || widget.headingLevel != null,

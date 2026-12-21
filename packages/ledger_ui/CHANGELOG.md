@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `LedgerDisclosure.open` lets the page hold whether it is open, as Frosted's and Retro's disclosures take `expanded`: a
+  press tells `onChanged` and the page opens or folds it, as when a pick inside it is done.
 - `LedgerInputGroup` says its add-ons' words after its name. They were kept from a screen reader, so a figure in hours
   was heard as a bare number.
 - `LedgerDateRangePicker`'s span keeps to a third of its row, its words wrapping there: at twice the text size its
