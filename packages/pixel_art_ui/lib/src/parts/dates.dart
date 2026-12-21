@@ -765,6 +765,7 @@ class _PixelDatePickerState extends State<PixelDatePicker> {
         ),
         overlayBuilder: (context, info) => PixelPopoverWindow(
           animation: info.animation,
+          side: info.side,
           child: _clearable(
             context,
             PixelCalendar(
@@ -933,6 +934,7 @@ class _PixelDateRangePickerState extends State<PixelDateRangePicker> {
         ),
         overlayBuilder: (context, info) => PixelPopoverWindow(
           animation: info.animation,
+          side: info.side,
           child: _clearable(
             context,
             PixelCalendar.range(
@@ -1293,6 +1295,7 @@ class _PixelDateTimePickerState extends State<PixelDateTimePicker> {
         ),
         overlayBuilder: (context, info) => PixelPopoverWindow(
           animation: info.animation,
+          side: info.side,
           // As wide as the calendar, its type no larger than 1.3 times.
           child: PixelTheme.withClampedTextScaling(
             maxScaleFactor: 1.3,

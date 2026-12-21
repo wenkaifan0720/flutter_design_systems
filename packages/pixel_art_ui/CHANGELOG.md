@@ -1,5 +1,8 @@
 ## Unreleased
 
+- A popover's window (`PixelPopoverWindow`, under `PixelPopover`, `PixelHoverCard` and the date pickers) keeps its whole
+  size as it unrolls, so near the screen's foot it opens over its anchor, whole, instead of shrinking to the room under
+  it. Its new `side` (the overlay's `info.side`) sets the edge it unrolls from.
 - `PixelNavigationBar` (and a `PixelScaffold`'s bar) gives each place its name's width when even shares can't hold the
   longest name at the smallest pixel size; five places on a phone (Projects, Settings) broke a name inside the word.
 

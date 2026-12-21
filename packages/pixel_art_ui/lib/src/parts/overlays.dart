@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -40,13 +41,19 @@ typedef PixelSheetEdge = RawSheetEdge;
 /// {@category Overlays}
 typedef PixelOverlayAnchor = RawOverlayAnchor;
 
-/// A popover's window: the surface, framed, its light from the top, rising
-/// in three steps with [animation] (at once without one), [child] 6 art
-/// pixels in. A date picker's calendar stands on one, and a popover of an
-/// app's own.
+/// A popover's window: the surface, framed, its light from the top,
+/// unrolling in three steps with [animation] (at once without one) from
+/// the edge facing its anchor ([side]), [child] 6 art pixels in. It takes
+/// its whole size from the first step, so its anchor's overlay picks the
+/// side with room for all of it. A date picker's calendar stands on one,
+/// and a popover of an app's own.
 ///
 /// ```dart
-/// PixelPopoverWindow(animation: info.animation, child: const Text('Saved to the shelf'))
+/// PixelPopoverWindow(
+///   animation: info.animation,
+///   side: info.side,
+///   child: const Text('Saved to the shelf'),
+/// )
 /// ```
 ///
 /// {@category Overlays}
@@ -56,6 +63,7 @@ class PixelPopoverWindow extends StatelessWidget {
     super.key,
     required this.child,
     this.animation,
+    this.side = RawPopoverSide.below,
     this.style,
   });
 
@@ -64,6 +72,10 @@ class PixelPopoverWindow extends StatelessWidget {
 
   /// Its travel, 0 to 1; null, open.
   final Animation<double>? animation;
+
+  /// The side of its anchor it stands on ([RawPopoverInfo.side]): over its
+  /// anchor, it unrolls up from its foot.
+  final PixelPopoverSide side;
 
   /// Overrides, over [PixelThemeData.popoverStyle]: the window
   /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), its frame
@@ -83,7 +95,6 @@ class PixelPopoverWindow extends StatelessWidget {
         look.artPadding(grid, Directionality.of(context)) ??
         pixelInsetsFor(Directionality.of(context), 6, 6, 6, 6);
     final drop = theme.effects.light ? 2 : 0;
-    final travel = animation;
     final inside = Padding(
       padding: EdgeInsets.fromLTRB(
         room.left * u,
@@ -93,26 +104,144 @@ class PixelPopoverWindow extends StatelessWidget {
       ),
       child: child,
     );
-    return PixelPaint(
-      painter: (canvas) => canvas.window(
-        colors: c,
-        effects: theme.effects,
-        ramp: look.ramp(c.surface),
-        edge: look.sideColor,
-        corner: PixelCorners.medium,
-      ),
-      child: travel == null
-          ? inside
-          : AnimatedBuilder(
-              animation: travel,
-              builder: (context, child) => PixelReveal(
-                fraction: const PixelSteps(3)
-                    .transform(travel.value.clamp(0.0, 1.0)),
-                child: child,
-              ),
-              child: inside,
-            ),
+    // Over its anchor it unrolls up from the edge facing the anchor; else
+    // down from its top.
+    final fromFoot = side == RawPopoverSide.above;
+    Widget window(double shown, Widget child) => PixelPaint(
+      painter: (canvas) {
+        final h = (canvas.height * shown).round();
+        if (h <= 0) return;
+        canvas.window(
+          colors: c,
+          effects: theme.effects,
+          ramp: look.ramp(c.surface),
+          edge: look.sideColor,
+          corner: PixelCorners.medium,
+          y: fromFoot ? canvas.height - h : 0,
+          h: h,
+        );
+      },
+      child: child,
     );
+    final travel = animation;
+    if (travel == null) return window(1, inside);
+    // It keeps its whole size as it unrolls: the overlay places it by all
+    // of it, so near the screen's foot it opens over its anchor.
+    return AnimatedBuilder(
+      animation: travel,
+      child: inside,
+      builder: (context, inside) {
+        final shown = const PixelSteps(3)
+            .transform(travel.value.clamp(0.0, 1.0));
+        return window(
+          shown,
+          _Unrolled(fraction: shown, fromFoot: fromFoot, child: inside),
+        );
+      },
+    );
+  }
+}
+
+/// [child] at its whole size, painted and reached only in the [fraction] of
+/// it shown, cut on a whole art pixel as its window is: its top part, at
+/// its top or, [fromFoot], at its foot.
+class _Unrolled extends SingleChildRenderObjectWidget {
+  const _Unrolled({
+    required this.fraction,
+    required this.fromFoot,
+    super.child,
+  });
+
+  final double fraction;
+  final bool fromFoot;
+
+  @override
+  _RenderUnrolled createRenderObject(BuildContext context) =>
+      _RenderUnrolled(fraction, fromFoot, PixelGrid.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderUnrolled renderObject) {
+    renderObject
+      ..fraction = fraction
+      ..fromFoot = fromFoot
+      ..grid = PixelGrid.of(context);
+  }
+}
+
+class _RenderUnrolled extends RenderProxyBox {
+  _RenderUnrolled(this._fraction, this._fromFoot, this._grid);
+
+  double _fraction;
+  set fraction(double value) {
+    if (value == _fraction) return;
+    _fraction = value;
+    markNeedsPaint();
+  }
+
+  bool _fromFoot;
+  set fromFoot(bool value) {
+    if (value == _fromFoot) return;
+    _fromFoot = value;
+    markNeedsPaint();
+  }
+
+  PixelGrid _grid;
+  set grid(PixelGrid value) {
+    if (value == _grid) return;
+    _grid = value;
+    markNeedsPaint();
+  }
+
+  // The height shown: the rows its window is drawn in.
+  double get _shown {
+    if (_fraction >= 1) return size.height;
+    final rows = (_grid.round(size.height) * _fraction.clamp(0.0, 1.0)).round();
+    return math.min(rows * _grid.unit, size.height);
+  }
+
+  // Where the part shown stands.
+  Offset get _shift => Offset(0, _fromFoot ? size.height - _shown : 0);
+
+  Rect get _shownRect => _shift & Size(size.width, _shown);
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final box = child;
+    final shown = _shown;
+    if (box == null || shown <= 0) {
+      layer = null;
+      return;
+    }
+    if (shown >= size.height) {
+      layer = null;
+      context.paintChild(box, offset);
+      return;
+    }
+    final shift = _shift;
+    layer = context.pushClipRect(
+      needsCompositing,
+      offset,
+      _shownRect,
+      (context, offset) => context.paintChild(box, offset + shift),
+      oldLayer: layer as ClipRectLayer?,
+    );
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    final box = child;
+    if (box == null || !_shownRect.contains(position)) return false;
+    return result.addWithPaintOffset(
+      offset: _shift,
+      position: position,
+      hitTest: (result, position) => box.hitTest(result, position: position),
+    );
+  }
+
+  @override
+  void applyPaintTransform(RenderObject child, Matrix4 transform) {
+    final shift = _shift;
+    transform.translateByDouble(shift.dx, shift.dy, 0, 1);
   }
 }
 
@@ -268,6 +397,7 @@ class PixelPopover extends StatelessWidget {
       anchorBuilder: builder,
       overlayBuilder: (context, info) => _OverlayCard(
         animation: info.animation,
+        side: info.side,
         maxHeight: info.maxSize.height,
         width: width,
         style: style,
@@ -323,6 +453,7 @@ class PixelHoverCard extends StatelessWidget {
       anchorBuilder: (context, anchor) => child,
       overlayBuilder: (context, info) => _OverlayCard(
         animation: info.animation,
+        side: info.side,
         maxHeight: info.maxSize.height,
         width: width,
         style: style,
@@ -344,6 +475,7 @@ RawPopoverPlacement _overlayPlacement(PixelGrid grid, int width) =>
 class _OverlayCard extends StatelessWidget {
   const _OverlayCard({
     required this.animation,
+    required this.side,
     required this.maxHeight,
     required this.width,
     required this.style,
@@ -351,6 +483,7 @@ class _OverlayCard extends StatelessWidget {
   });
 
   final Animation<double> animation;
+  final PixelPopoverSide side;
   final double maxHeight;
   final int width;
   final PixelStyle? style;
@@ -367,6 +500,7 @@ class _OverlayCard extends StatelessWidget {
       ),
       child: PixelPopoverWindow(
         animation: animation,
+        side: side,
         style: style,
         child: SingleChildScrollView(
           child: DefaultTextStyle.merge(
