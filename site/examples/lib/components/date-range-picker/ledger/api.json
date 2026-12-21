@@ -5,5 +5,6 @@
     "firstDate": "First available day.",
     "lastDate": "Last available day.",
     "onChanged": "Receives the chosen interval."
-  }
+  },
+  "keyboardNote": "Tab to the Stay line and press Enter to raise the month in a sheet, or Tab into the month below it. Move with the arrows and press Enter for the arrival and departure dates."
 }

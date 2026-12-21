@@ -27,6 +27,16 @@ class _BookDatesState extends State<BookDates> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // The same span in a field: a press opens the range picker in
+            // a dialog.
+            RetroDesktopDateRangeField(
+              labelText: 'Dates of stay',
+              firstDate: DateTime(2026, 11),
+              lastDate: DateTime(2026, 12, 31),
+              value: stay,
+              onChanged: (next) => setState(() => stay = next),
+            ),
+            const SizedBox(height: 16),
             RetroDesktopDateRangePicker(
               labelText: 'Stay',
               firstDate: DateTime(2026, 11),

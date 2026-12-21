@@ -26,6 +26,16 @@ class _BookDatesState extends State<BookDates> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // The same span in a field: a press opens the calendar in a card.
+          FrostedDateRangeField(
+            labelText: 'Stay',
+            firstDate: DateTime(2026, 11),
+            lastDate: DateTime(2026, 12, 31),
+            currentDate: DateTime(2026, 11, 12),
+            value: stay,
+            onChanged: (next) => setState(() => stay = next),
+          ),
+          const SizedBox(height: 16),
           FrostedDateRangePicker(
             months: 1,
             firstDate: DateTime(2026, 11),

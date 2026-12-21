@@ -6,5 +6,5 @@
     "lastDate": "Last available day.",
     "onChanged": "Receives the chosen interval."
   },
-  "keyboardNote": "Tab into the calendar. Move with the arrows and press Enter for the arrival and departure dates."
+  "keyboardNote": "Tab to the Stay field and press Enter to open the calendar in a card, or Tab into the calendar below it. Move with the arrows and press Enter for the arrival and departure dates."
 }
