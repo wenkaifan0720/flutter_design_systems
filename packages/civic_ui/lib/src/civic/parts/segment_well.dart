@@ -98,13 +98,15 @@ Widget civicSegmentLiteral(BuildContext context, String literal) => Text(
 /// The well a typed date or time stands in: the field's square well, its
 /// edge doubled and ringed in yellow while a segment takes the typing, in
 /// the error colour on an error. Its figures grow at most
-/// [civicSegmentScaleMost] times with the reader's text.
+/// [civicSegmentScaleMost] times with the reader's text. [endRoom] keeps the
+/// figures clear of a control joined over the well's end.
 Widget civicSegmentWell(
   BuildContext context,
   Set<WidgetState> states,
   Widget segments, {
   List<RawStyle?> styles = const [],
   bool isError = false,
+  double endRoom = 0,
 }) {
   final t = context.civicTheme;
   final so = RawStyleOf(styles, {...states, if (isError) WidgetState.error});
@@ -132,12 +134,15 @@ Widget civicSegmentWell(
         // A text field's measures: 48 high with its edge, the figures 12 in.
         child: Padding(
           // The first and last segments bring their own gap.
-          padding:
-              so.padding(Directionality.of(context)) ??
-              const EdgeInsets.symmetric(
-                horizontal: CivicMetrics.edge + CivicSpacing.s4,
-                vertical: CivicMetrics.edge,
-              ),
+          padding: _clearOf(
+            so.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(
+                  horizontal: CivicMetrics.edge + CivicSpacing.s4,
+                  vertical: CivicMetrics.edge,
+                ),
+            endRoom,
+            Directionality.of(context),
+          ),
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: height - 2 * CivicMetrics.edge,
@@ -156,4 +161,12 @@ Widget civicSegmentWell(
       ),
     ),
   );
+}
+
+// [padding] with its end at least [room], for a control joined there.
+EdgeInsets _clearOf(EdgeInsets padding, double room, TextDirection direction) {
+  if (room == 0) return padding;
+  return direction == TextDirection.rtl
+      ? padding.copyWith(left: math.max(padding.left, room))
+      : padding.copyWith(right: math.max(padding.right, room));
 }

@@ -11,6 +11,7 @@ import '../../parts/segment_well.dart';
 import '../../parts/words.dart';
 import '../../theme.dart';
 import '../button/button.dart';
+import '../icon-button/icon_button.dart';
 import '../calendar/calendar.dart';
 import '../../parts/glyph_slot.dart';
 
@@ -247,7 +248,7 @@ class _CivicDatePickerState extends State<CivicDatePicker> {
           spacing: CivicSpacing.s8,
           runSpacing: CivicSpacing.s8,
           fillFirst: true,
-          slots: [(null, field), (null, button)],
+          slots: [(null, field), (null, button())],
         );
         if (!framed) return row;
         return RawInputDecorator(
@@ -285,13 +286,19 @@ class _CalendarButton extends StatelessWidget {
     required this.around,
     this.months = 1,
     this.enabled = true,
+    this.joined = false,
   });
 
   final String label;
   final Widget Function(BuildContext context, VoidCallback close) builder;
-  final Widget Function(Widget button) around;
+  final Widget Function(Widget Function() button) around;
   final int months;
   final bool enabled;
+
+  /// Whether the button is a calendar control joined at a well's end, its
+  /// glyph alone and [label] its name, as USWDS's date picker joins its
+  /// toggle; otherwise a secondary button with [label] and the glyph.
+  final bool joined;
 
   // The calendar's own width at [context]: its months of seven days side by
   // side, each day a finger's floor wide, the gap between them, and the
@@ -317,12 +324,23 @@ class _CalendarButton extends StatelessWidget {
         gap: CivicSpacing.s8,
       ),
       anchorBuilder: (context, anchor) => around(
-        CivicButton.secondary(
-          onPressed: enabled ? anchor.toggle : null,
-          icon: const CivicGlyph(RawGlyph.calendar),
-          expand: false,
-          child: Text(label),
-        ),
+        () => joined
+            ? CivicIconButton(
+                icon: const CivicGlyph(RawGlyph.calendar),
+                semanticLabel: label,
+                tooltip: label,
+                // The well's edge frames it, in the error colour too.
+                style: const CivicStyle(
+                  side: WidgetStatePropertyAll(BorderSide.none),
+                ),
+                onPressed: enabled ? anchor.toggle : null,
+              )
+            : CivicButton.secondary(
+                onPressed: enabled ? anchor.toggle : null,
+                icon: const CivicGlyph(RawGlyph.calendar),
+                expand: false,
+                child: Text(label),
+              ),
       ),
       overlayBuilder: (context, info) => FadeTransition(
         opacity: info.animation,
@@ -351,9 +369,14 @@ class _CalendarButton extends StatelessWidget {
   }
 }
 
-/// A range of days typed or chosen: a From and a To date, each typed in
-/// its well, and a button that opens a calendar of two months (one on a
-/// phone) where the first press chooses the start and the second the end.
+/// A range of days typed or chosen: From over To, as USWDS stands a range's
+/// two date pickers, each typed in a well as wide as the column, with a
+/// calendar control joined at each well's end. Either control opens a
+/// calendar of two months (one on a phone) where the first press chooses the
+/// start and the second the end.
+///
+/// Its [labelText] is the group's legend, in a field label's style beside
+/// the fields of a form; [isQuestion] stands it at a question's size.
 ///
 /// [value] in, [onChanged] out: the range once both ends are typed or
 /// chosen (an end before the start swaps them), null when a part is
@@ -386,6 +409,7 @@ class CivicDateRangePicker extends StatefulWidget {
     this.startLabel,
     this.endLabel,
     this.chooseLabel,
+    this.isQuestion = false,
     this.style,
   });
 
@@ -421,11 +445,17 @@ class CivicDateRangePicker extends StatefulWidget {
   /// Null says "To" in English, Material's `dateRangeEndLabel` in another language.
   final String? endLabel;
 
-  /// The text on the button that opens the calendar.
+  /// The name of the controls that open the calendar, heard and shown as
+  /// their tooltip.
   ///
-  /// Null says Civic's words in English ("Choose date", "Choose dates"), the
-  /// platform's date picker title in another language.
+  /// Null says Civic's words in English ("Choose dates"), the platform's
+  /// date range picker title in another language.
   final String? chooseLabel;
+
+  /// Whether the legend is a question of its own on a page that asks a few:
+  /// it stands at a fieldset's legend size, as [CivicTextField.isQuestion]
+  /// does. Beside a form's other fields it stays in their label's style.
+  final bool isQuestion;
 
   /// Overrides for the wells' look.
   ///
@@ -453,6 +483,7 @@ class CivicDateRangePicker extends StatefulWidget {
         ),
       )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(FlagProperty('isQuestion', value: isQuestion, ifTrue: 'question'))
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );
@@ -515,38 +546,61 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
     );
   }
 
-  (Widget, Widget) _field(
+  // One end: its name over its well, the calendar [control] joined at the
+  // well's end over its edge, as a text field's suffixIcon stands.
+  Widget _field(
     BuildContext context,
     String label,
     DateTime? value,
     ValueChanged<DateTime?> set,
+    Widget control,
   ) {
     final t = context.civicTheme;
     final text = context.civicText;
-    return (
-      ExcludeSemantics(
-        child: Text(label, style: text.body.copyWith(color: t.textPrimary)),
-      ),
-      RawDateField(
-        value: value,
-        onChanged: widget.onChanged == null ? null : set,
-        firstDate: widget.firstDate,
-        lastDate: widget.lastDate,
-        // The field says the question once; each end says only its own
-        // name (From, To).
-        semanticLabel: label,
-        segmentBuilder: (context, details) =>
-            CivicDateSegment(details: details),
-        literalBuilder: civicSegmentLiteral,
-        frameBuilder: (context, states, segments) => civicSegmentWell(
-          context,
-          states,
-          segments,
-          styles: [widget.style, t.textFieldStyle],
-          isError:
-              widget.errorText != null || RawInputDecorator.isErrorOf(context),
+    final room = CivicMetrics.controlHeight;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(
+          child: Text(label, style: text.body.copyWith(color: t.textPrimary)),
         ),
-      ),
+        const SizedBox(height: CivicSpacing.s4),
+        Stack(
+          fit: StackFit.passthrough,
+          children: [
+            RawDateField(
+              value: value,
+              onChanged: widget.onChanged == null ? null : set,
+              firstDate: widget.firstDate,
+              lastDate: widget.lastDate,
+              // The field says the question once; each end says only its own
+              // name (From, To).
+              semanticLabel: label,
+              segmentBuilder: (context, details) =>
+                  CivicDateSegment(details: details),
+              literalBuilder: civicSegmentLiteral,
+              frameBuilder: (context, states, segments) => civicSegmentWell(
+                context,
+                states,
+                segments,
+                styles: [widget.style, t.textFieldStyle],
+                isError:
+                    widget.errorText != null ||
+                    RawInputDecorator.isErrorOf(context),
+                endRoom: room,
+              ),
+            ),
+            PositionedDirectional(
+              top: 0,
+              bottom: 0,
+              end: 0,
+              width: room,
+              child: control,
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -566,6 +620,7 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
           ),
       months: months,
       enabled: change != null,
+      joined: true,
       // The calendar opens from the whole field, its legend and help too.
       around: (button) => RawInputDecorator(
         labelText: widget.labelText,
@@ -573,11 +628,14 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
         errorText: widget.errorText,
         enabled: change != null,
         builder: (context, parts) =>
-            CivicFieldFrame(parts: parts, isLegend: widget.labelText != null),
-        child: _LevelWrap(
-          spacing: CivicSpacing.s16,
-          runSpacing: CivicSpacing.s12,
-          slots: [
+            CivicFieldFrame(parts: parts, isLegend: widget.isQuestion),
+        // From over To, as USWDS stands a range's two date pickers: each
+        // well the column's width, so the two stand one width whatever
+        // their figures, the calendar joined at its end.
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
             _field(
               context,
               widget.startLabel ??
@@ -591,7 +649,9 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
                 _start = d;
                 _typed();
               },
+              button(),
             ),
+            const SizedBox(height: CivicSpacing.s16),
             _field(
               context,
               widget.endLabel ??
@@ -605,8 +665,8 @@ class _CivicDateRangePickerState extends State<CivicDateRangePicker> {
                 _end = d;
                 _typed();
               },
+              button(),
             ),
-            (null, button),
           ],
         ),
       ),

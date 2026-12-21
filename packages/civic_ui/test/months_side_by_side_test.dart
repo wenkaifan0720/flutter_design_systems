@@ -40,7 +40,7 @@ void main() {
             ),
           ),
         );
-        await tester.tap(find.byType(CivicButton));
+        await tester.tap(find.byType(CivicIconButton).first);
         await tester.pumpAndSettle();
         final words = RawWidgetsLocalizations.of(
           tester.element(find.byType(CivicCalendar)),

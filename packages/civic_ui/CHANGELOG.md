@@ -1,3 +1,11 @@
+## Unreleased
+
+- `CivicDateRangePicker` stands From over To, as USWDS stands a range's two date pickers, each well the column's width
+  with the calendar joined at its end over the edge, as `CivicTextField.suffixIcon` stands. Its two wells were sized to
+  their figures and stood apart, with a Choose dates button on a line of its own under them. Its legend is in a field
+  label's style beside a form's other fields; `isQuestion`, as on the other fields, stands it at a question's size,
+  which it took whenever it had a label.
+
 ## 5.3.0
 
 - `CivicDateInput` stands its day, month and year boxes in the order the reader writes a date, as

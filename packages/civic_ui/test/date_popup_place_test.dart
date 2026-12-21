@@ -76,6 +76,7 @@ void main() {
                   [
                     ...find.byType(CivicWell).evaluate(),
                     ...find.byType(CivicButton).evaluate(),
+                    ...find.byType(CivicIconButton).evaluate(),
                   ].map(
                     (e) =>
                         tester.getRect(find.byElementPredicate((x) => x == e)),
@@ -83,7 +84,15 @@ void main() {
               final foot = controls
                   .map((r) => r.bottom)
                   .reduce((a, b) => a > b ? a : b);
-              await tester.tap(find.byType(CivicButton));
+              // A date's Choose date button; a range's calendar joined at
+              // its To well.
+              await tester.tap(
+                find
+                    .byWidgetPredicate(
+                      (w) => w is CivicButton || w is CivicIconButton,
+                    )
+                    .last,
+              );
               await tester.pumpAndSettle();
               final panel = tester.getRect(
                 find

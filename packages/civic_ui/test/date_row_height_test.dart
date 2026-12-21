@@ -3,9 +3,10 @@
 // two (on a touch screen the well's figures keep a finger's 48 inside its
 // two edges, 52 in all, where the button stood 48; at twice the text the
 // button stood 76 beside a well of 56), on a phone and a wide window, at the
-// reader's text and twice it, left to right and right to left; a date
-// range's button and its two wells likewise. On a phone the button may take
-// a line of its own under the well.
+// reader's text and twice it, left to right and right to left. A date
+// range's two wells stand one height and one width, the calendar joined at
+// each well's end as tall as it. On a phone the button may take a line of
+// its own under the well.
 // ignore_for_file: avoid_relative_lib_imports
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,8 +81,8 @@ void main() {
           }
         }, variant: _platforms);
 
-        testWidgets("the Choose dates button stands as tall as the range's "
-            'wells, $at', (tester) async {
+        testWidgets("a range's wells stand one size, each calendar control "
+            'as tall as its well, $at', (tester) async {
           await _show(
             tester,
             CivicDateRangePicker(
@@ -98,20 +99,19 @@ void main() {
             text: text,
             direction: direction,
           );
-          final wells = tester.widgetList(find.byType(CivicWell)).length;
-          expect(wells, 2);
-          final well = tester.getRect(find.byType(CivicWell).first);
-          final other = tester.getRect(find.byType(CivicWell).last);
-          final button = tester.getRect(find.byType(CivicButton));
-          // The two wells on one line stand one height.
-          if (other.top < well.bottom) {
-            expect(other.height, moreOrLessEquals(well.height, epsilon: .5));
-          }
-          final inRow = button.top < other.bottom;
-          if (width == 1440) expect(inRow, isTrue, reason: 'not in a row');
-          if (inRow) {
-            expect(button.height, moreOrLessEquals(other.height, epsilon: .5));
-            expect(button.top, moreOrLessEquals(other.top, epsilon: .5));
+          final wells = find.byType(CivicWell);
+          expect(tester.widgetList(wells).length, 2);
+          final controls = find.byType(CivicIconButton);
+          expect(tester.widgetList(controls).length, 2);
+          final first = tester.getRect(wells.first);
+          final second = tester.getRect(wells.last);
+          expect(second.height, moreOrLessEquals(first.height, epsilon: .5));
+          expect(second.width, moreOrLessEquals(first.width, epsilon: .5));
+          for (var i = 0; i < 2; i++) {
+            final well = tester.getRect(wells.at(i));
+            final control = tester.getRect(controls.at(i));
+            expect(control.height, moreOrLessEquals(well.height, epsilon: .5));
+            expect(control.top, moreOrLessEquals(well.top, epsilon: .5));
           }
         }, variant: _platforms);
       }
