@@ -165,7 +165,8 @@ extension _Projects on _ConsoleState {
     ),
   );
 
-  /// Who [person] is, what they are on now and their week so far.
+  /// What [person] does, what they are on now and their week so far: the
+  /// card's title names them.
   Widget _personFacts(String person) {
     final t = TermTheme.of(context);
     final task = c.currentTask(person);
@@ -174,7 +175,6 @@ extension _Projects on _ConsoleState {
       mainAxisSize: MainAxisSize.min,
       spacing: 4.0,
       children: [
-        Text(c.personName(person), style: t.boldStyle),
         Text(c.roleOf(person), style: t.dimStyle),
         Text(
           task == null ? w.noTimerRunning : w.nowOn(w.text(task.title)),

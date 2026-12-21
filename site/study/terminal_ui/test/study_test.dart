@@ -1,4 +1,5 @@
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -431,6 +432,34 @@ void main() {
         (v) => v is EditableText && v.controller.text == 'Walk the studio map',
       ),
       findsOneWidget,
+    );
+  });
+
+  // The card's title names the teammate; its lines say the rest.
+  testWidgets("a teammate's card names them once, in its title", (
+    tester,
+  ) async {
+    await tester.runAsync(termLoadFonts);
+    window(tester, 1440);
+    await show(tester, StintLaunch.fromUri(Uri.parse('?page=project')));
+    final sam = find.byKey(const ValueKey('person-sam')).first;
+    await tester.ensureVisible(sam);
+    await tester.pumpAndSettle();
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await tester.pump();
+    await mouse.moveTo(tester.getCenter(sam));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    final card = find.byWidgetPredicate(
+      (v) => v is TermHoverCard && (v.title as Text).data == 'Sam Okafor',
+    );
+    expect(card, findsOneWidget);
+    expect(text('Cartography'), findsOneWidget);
+    expect(
+      find.descendant(of: card, matching: text('Sam Okafor')),
+      findsNothing,
     );
   });
 }
