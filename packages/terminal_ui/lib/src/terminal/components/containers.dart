@@ -2082,6 +2082,7 @@ class TermAvatarGroup extends StatelessWidget {
     super.key,
     required this.names,
     this.max = 4,
+    this.semanticLabel,
     this.style,
   });
 
@@ -2090,6 +2091,9 @@ class TermAvatarGroup extends StatelessWidget {
 
   /// The most shown; the rest are counted.
   final int max;
+
+  /// What a screen reader hears for the group, in place of its names.
+  final String? semanticLabel;
 
   /// Overrides for each avatar, over the theme's
   /// [TermComponentThemes.avatar].
@@ -2118,7 +2122,9 @@ class TermAvatarGroup extends StatelessWidget {
     }
 
     return Semantics(
-      label: TermLocalizations.of(context).avatarGroupLabel(names),
+      label:
+          semanticLabel ??
+          TermLocalizations.of(context).avatarGroupLabel(names),
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, box) {
