@@ -1,5 +1,8 @@
 ## Unreleased
 
+- `BrutalMeter` paints its cells and the rules between them on device pixels: every rule stands whole and as wide as the
+  others at any pixel ratio, and between two full cells it is the meter's ground, so a full run reads as cells as the
+  empty run does. The full cells met on fractional edges, which left faint, doubled or missing seams in the run.
 - `BrutalMeter` puts its figure under its label where the two don't fit side by side; a long figure (German at twice the
   text) overflowed the label's line.
 

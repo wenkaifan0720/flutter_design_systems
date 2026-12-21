@@ -1667,22 +1667,26 @@ class BrutalMeter extends StatelessWidget {
                   foreground: c.foreground,
                 ),
               ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < cells; i++) ...[
-                    if (i > 0) BrutalRule(vertical: true, color: rule),
-                    Expanded(
-                      child: ColoredBox(
-                        color: i < full
-                            ? (over
-                                  ? c.danger
-                                  : layered.foregroundColor ?? c.foreground)
-                            : c.foreground.withValues(alpha: 0),
-                      ),
-                    ),
-                  ],
-                ],
+              // The cells and the rules between them on device pixels, so
+              // every rule stands whole and as wide as the others; between
+              // two full cells it is the meter's ground, as the empty cells
+              // read as cells.
+              child: CustomPaint(
+                painter: _MeterCellsPainter(
+                  cells: cells,
+                  full: full,
+                  fill: over
+                      ? c.danger
+                      : layered.foregroundColor ?? c.foreground,
+                  rule: rule,
+                  ground: layered.backgroundColor ?? c.surface,
+                  weight: RawStyleOf([
+                    theme.ruleStyle,
+                  ], const {}).sizeOf(Size(theme.borderWidth, 0)).width,
+                  ratio: MediaQuery.devicePixelRatioOf(context),
+                  direction: Directionality.of(context),
+                ),
+                child: const SizedBox.expand(),
               ),
             ),
           ),
@@ -1698,6 +1702,65 @@ class BrutalMeter extends StatelessWidget {
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('max', max));
   }
+}
+
+// A meter's cells and the rules between them, each edge on a device pixel:
+// the full ones from the reading start in [fill], the rules between two full
+// cells in [ground], the others in [rule].
+class _MeterCellsPainter extends CustomPainter {
+  _MeterCellsPainter({
+    required this.cells,
+    required this.full,
+    required this.fill,
+    required this.rule,
+    required this.ground,
+    required this.weight,
+    required this.ratio,
+    required this.direction,
+  });
+
+  final int cells;
+  final int full;
+  final Color fill;
+  final Color rule;
+  final Color ground;
+  final double weight;
+  final double ratio;
+  final TextDirection direction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    double snap(double x) => (x * ratio).roundToDouble() / ratio;
+    final w = math.max(1 / ratio, snap(weight));
+    final cell = (size.width - (cells - 1) * w) / cells;
+    // Where the rule after cell i starts.
+    double ruleAt(int i) => snap((i + 1) * cell + i * w);
+    void band(double from, double to, Color colour) {
+      final rect = direction == TextDirection.rtl
+          ? Rect.fromLTRB(size.width - to, 0, size.width - from, size.height)
+          : Rect.fromLTRB(from, 0, to, size.height);
+      canvas.drawRect(rect, Paint()..color = colour);
+    }
+
+    if (full > 0) {
+      band(0, full >= cells ? size.width : ruleAt(full - 1), fill);
+    }
+    for (var i = 0; i < cells - 1; i++) {
+      final at = ruleAt(i);
+      band(at, at + w, i < full - 1 ? ground : rule);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MeterCellsPainter old) =>
+      old.cells != cells ||
+      old.full != full ||
+      old.fill != fill ||
+      old.rule != rule ||
+      old.ground != ground ||
+      old.weight != weight ||
+      old.ratio != ratio ||
+      old.direction != direction;
 }
 
 // A disclosure inside a group: its header is a cell of the group's frame.
