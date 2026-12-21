@@ -15,6 +15,7 @@ import '../../parts/state_face.dart';
 import '../../localizations.dart';
 import '../../theme.dart';
 import '../button/button.dart';
+import '../date-range-picker/date_range_picker.dart';
 import '../icon-button/icon_button.dart';
 import '../money/money.dart';
 import '../pressable/pressable.dart';
@@ -1715,85 +1716,352 @@ class _LedgerDateFieldState extends State<LedgerDateField> {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.ledgerTheme;
     final raw = RawWidgetsLocalizations.of(context);
-    final words = LedgerTextField.textStyleOf(t);
-    final enabled = widget.onChanged != null;
     final day = widget.value;
-    final hint = widget.hintText ?? raw.datePickerHelpText;
-    final wrong =
-        widget.errorText != null || RawInputDecorator.isErrorOf(context);
-    final so = LedgerStyleOf(
-      [widget.style, t.components.textField],
-      {if (!enabled) WidgetState.disabled, if (wrong) WidgetState.error},
-    );
-    return RawInputDecorator(
+    return _ledgerPickedLine(
+      context,
       labelText: widget.labelText,
+      hintText: widget.hintText ?? raw.datePickerHelpText,
       helperText: widget.helperText,
       errorText: widget.errorText,
-      required: widget.isRequired,
-      enabled: enabled,
+      isRequired: widget.isRequired,
       focusNode: _focus,
-      builder: (context, parts) => LedgerFieldFrame(
-        parts: parts,
-        focusNode: _focus,
-        line: parts.control,
-        style: ledgerLayered(widget.style, t.components.textField),
-      ),
-      child: LedgerPressable(
-        onTap: enabled ? _raise : null,
-        focusNode: _focus,
-        autofocus: widget.autofocus,
-        semanticLabel: widget.labelText == null ? hint : null,
-        value: day == null ? null : raw.formatFullDate(day),
-        expanded: _open,
-        isError: wrong,
-        child: ConstrainedBox(
-          constraints: so.sized(
-            BoxConstraints.tightFor(
-              height: ledgerGrownHeight(context, LedgerTextField.heightOf(t)),
-            ),
+      autofocus: widget.autofocus,
+      open: _open,
+      style: widget.style,
+      onTap: widget.onChanged == null ? null : _raise,
+      shown: day == null ? null : raw.formatMediumDate(day),
+      spoken: day == null ? null : raw.formatFullDate(day),
+    );
+  }
+}
+
+/// A span of days on a form's line, as a [LedgerDateField] holds one day: its
+/// label in the small capitals above, the span in the field's words on the
+/// line (`Sep 7 – Dec 18, 2026`, the first day's year left off when the two
+/// share it) with a calendar glyph at its end, ruled under as a field is (the
+/// double rule with focus, the danger red when wrong). A press, or Enter or
+/// Space, raises a [LedgerDateRangePicker] in a sheet standing on the span, as
+/// the date field raises its month; Done takes the span once both its ends are
+/// struck. Beside a form's other fields it stands as one of them, where the
+/// open month would read as a part of another kind. A null [onChanged] holds
+/// it and dims it. A screen reader hears a button named [labelText] with the
+/// span, each day in full, as its value.
+///
+/// ```dart
+/// LedgerDateRangeField(labelText: 'Statement period', value: period, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (span) => setState(() => period = span))
+/// ```
+class LedgerDateRangeField extends StatefulWidget {
+  /// A field named [labelText] showing [value]; null shows [hintText].
+  const LedgerDateRangeField({
+    required this.value,
+    required this.onChanged,
+    required this.firstDate,
+    required this.lastDate,
+    this.labelText,
+    this.hintText,
+    this.helperText,
+    this.errorText,
+    this.isRequired = false,
+    this.currentDate,
+    this.unit = 'nights',
+    this.spanLabel,
+    this.focusNode,
+    this.autofocus = false,
+    this.style,
+    super.key,
+  });
+
+  /// The span chosen, or null while none is; a span with no end yet shows as
+  /// none.
+  final LedgerDateRange? value;
+
+  /// Told the span chosen, both its ends set; null holds the field and dims
+  /// it.
+  final ValueChanged<LedgerDateRange>? onChanged;
+
+  /// The earliest day that may be chosen.
+  final DateTime firstDate;
+
+  /// The latest day that may be chosen.
+  final DateTime lastDate;
+
+  /// What the span is of, over the line in the small capitals; its spoken
+  /// name and its sheet's title.
+  final String? labelText;
+
+  /// Shown while no span is chosen; ui_core's `dateRangePickerHelpText`
+  /// ("Select range" in English) when null.
+  final String? hintText;
+
+  /// Help under the rule.
+  final String? helperText;
+
+  /// What is wrong, under the rule in the danger red.
+  final String? errorText;
+
+  /// Whether a span must be chosen.
+  final bool isRequired;
+
+  /// The day the sheet's month rings; none when null.
+  final DateTime? currentDate;
+
+  /// The word after the count in the sheet's head, as
+  /// [LedgerDateRangePicker.unit] reads it.
+  final String unit;
+
+  /// The count's words in the sheet's head, as
+  /// [LedgerDateRangePicker.spanLabel] writes them.
+  final String Function(int nights)? spanLabel;
+
+  /// Its focus; the field's own when null. The caller's to dispose.
+  final FocusNode? focusNode;
+
+  /// {@macro ledger.autofocus}
+  final bool autofocus;
+
+  /// Its look, over `components.textField`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LedgerStyle? style;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<LedgerDateRange>(
+          'value',
+          value,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<LedgerDateRange>>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
+      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('isRequired', value: isRequired, ifTrue: 'required'))
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(StringProperty('unit', unit, defaultValue: 'nights'))
+      ..add(
+        ObjectFlagProperty<String Function(int nights)>.has(
+          'spanLabel',
+          spanLabel,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
+      );
+  }
+
+  @override
+  State<LedgerDateRangeField> createState() => _LedgerDateRangeFieldState();
+}
+
+class _LedgerDateRangeFieldState extends State<LedgerDateRangeField> {
+  FocusNode? _ownFocus;
+  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
+  bool _open = false;
+
+  @override
+  void dispose() {
+    _ownFocus?.dispose();
+    super.dispose();
+  }
+
+  // The month in a sheet, standing on the span: a press there starts a new
+  // one, the next ends it, and Done takes it once both ends are struck.
+  Future<void> _raise() async {
+    final draft = ValueNotifier<LedgerDateRange?>(widget.value);
+    final title =
+        widget.labelText ??
+        RawWidgetsLocalizations.of(context).dateRangePickerHelpText;
+    setState(() => _open = true);
+    final picked = await LedgerSheet.show<LedgerDateRange>(
+      context,
+      title: title,
+      builder: (sheetContext) => [
+        // The draft goes back in, so the month keeps a half-chosen span
+        // whenever the sheet builds again.
+        ValueListenableBuilder<LedgerDateRange?>(
+          valueListenable: draft,
+          builder: (context, span, _) => LedgerDateRangePicker(
+            value: span,
+            firstDate: widget.firstDate,
+            lastDate: widget.lastDate,
+            currentDate: widget.currentDate,
+            unit: widget.unit,
+            spanLabel: widget.spanLabel,
+            onChanged: (next) => draft.value = next,
           ),
-          child: Row(
-            spacing: LedgerSpacing.s8,
-            children: [
-              Expanded(
-                // The node says the day in full, as its value.
-                child: ledgerCapCenter(
-                  words,
-                  ExcludeSemantics(
-                    excluding: day != null,
-                    child: Text(
-                      day == null ? hint : raw.formatMediumDate(day),
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      style: day == null
-                          ? so.textStyleIn(
-                              words.copyWith(fontWeight: FontWeight.w400),
-                              t.textTertiary,
-                            )
-                          : so.textStyleIn(
-                              words,
-                              so.foregroundColor ??
-                                  (enabled ? t.textPrimary : t.textTertiary),
-                            ),
-                    ),
+        ),
+      ],
+      foot: (sheetContext) => [
+        ValueListenableBuilder<LedgerDateRange?>(
+          valueListenable: draft,
+          builder: (context, span, _) => LedgerButton.filled(
+            Text(RawWidgetsLocalizations.of(sheetContext).doneButtonLabel),
+            expand: true,
+            onPressed: span?.end == null
+                ? null
+                : () => Navigator.of(sheetContext).pop(span),
+          ),
+        ),
+      ],
+    );
+    draft.dispose();
+    if (!mounted) return;
+    setState(() => _open = false);
+    if (picked != null) widget.onChanged?.call(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final raw = RawWidgetsLocalizations.of(context);
+    final start = widget.value?.start;
+    final end = widget.value?.end;
+    final whole = start != null && end != null;
+    return _ledgerPickedLine(
+      context,
+      labelText: widget.labelText,
+      hintText: widget.hintText ?? raw.dateRangePickerHelpText,
+      helperText: widget.helperText,
+      errorText: widget.errorText,
+      isRequired: widget.isRequired,
+      focusNode: _focus,
+      autofocus: widget.autofocus,
+      open: _open,
+      style: widget.style,
+      onTap: widget.onChanged == null ? null : _raise,
+      shown: whole
+          ? '${start.year == end.year ? raw.formatShortMonthDay(start) : raw.formatMediumDate(start)}'
+                ' – ${raw.formatMediumDate(end)}'
+          : null,
+      spoken: whole
+          ? '${raw.formatFullDate(start)} – ${raw.formatFullDate(end)}'
+          : null,
+    );
+  }
+}
+
+// A value chosen in a sheet, on a form's line: the date fields' one line.
+// [shown] (or [hintText], in the tertiary text colour) on the line with the
+// calendar glyph at its end, ruled under as a field is; the whole line one
+// target that [onTap] presses (null holds it and dims it), heard by
+// [labelText] with [spoken] as its value.
+Widget _ledgerPickedLine(
+  BuildContext context, {
+  required String? labelText,
+  required String hintText,
+  required String? helperText,
+  required String? errorText,
+  required bool isRequired,
+  required FocusNode focusNode,
+  required bool autofocus,
+  required bool open,
+  required LedgerStyle? style,
+  required VoidCallback? onTap,
+  required String? shown,
+  required String? spoken,
+}) {
+  final t = context.ledgerTheme;
+  final words = LedgerTextField.textStyleOf(t);
+  final enabled = onTap != null;
+  final wrong = errorText != null || RawInputDecorator.isErrorOf(context);
+  final so = LedgerStyleOf(
+    [style, t.components.textField],
+    {if (!enabled) WidgetState.disabled, if (wrong) WidgetState.error},
+  );
+  return RawInputDecorator(
+    labelText: labelText,
+    helperText: helperText,
+    errorText: errorText,
+    required: isRequired,
+    enabled: enabled,
+    focusNode: focusNode,
+    builder: (context, parts) => LedgerFieldFrame(
+      parts: parts,
+      focusNode: focusNode,
+      line: parts.control,
+      style: ledgerLayered(style, t.components.textField),
+    ),
+    child: LedgerPressable(
+      onTap: onTap,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      semanticLabel: labelText == null ? hintText : null,
+      value: spoken,
+      expanded: open,
+      isError: wrong,
+      child: ConstrainedBox(
+        constraints: so.sized(
+          BoxConstraints.tightFor(
+            height: ledgerGrownHeight(context, LedgerTextField.heightOf(t)),
+          ),
+        ),
+        child: Row(
+          spacing: LedgerSpacing.s8,
+          children: [
+            Expanded(
+              // The node says the value in full.
+              child: ledgerCapCenter(
+                words,
+                ExcludeSemantics(
+                  excluding: shown != null,
+                  child: Text(
+                    shown ?? hintText,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: shown == null
+                        ? so.textStyleIn(
+                            words.copyWith(fontWeight: FontWeight.w400),
+                            t.textTertiary,
+                          )
+                        : so.textStyleIn(
+                            words,
+                            so.foregroundColor ??
+                                (enabled ? t.textPrimary : t.textTertiary),
+                          ),
                   ),
                 ),
               ),
-              LedgerEndGlyph(
-                LucideIcons.calendar,
-                role: RawGlyph.calendar,
-                size: so.iconSize ?? 18,
-                color:
-                    so.foregroundColor ??
-                    (enabled ? t.textSecondary : t.textTertiary),
-              ),
-            ],
-          ),
+            ),
+            LedgerEndGlyph(
+              LucideIcons.calendar,
+              role: RawGlyph.calendar,
+              size: so.iconSize ?? 18,
+              color:
+                  so.foregroundColor ??
+                  (enabled ? t.textSecondary : t.textTertiary),
+            ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }

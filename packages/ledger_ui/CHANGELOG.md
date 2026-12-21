@@ -1,5 +1,9 @@
 ## Unreleased
 
+- `LedgerDateRangeField` holds a span of days on a form's line, as `LedgerDateField` holds a day: its label in the small
+  capitals, "Sep 7 – Dec 18, 2026" on the line, and a press raises the month in a sheet, where Done takes the span once
+  both its ends are struck. Beside a form's other fields it stands as one of them, where an open month took a block of
+  its own.
 - `LedgerDisclosure.open` lets the page hold whether it is open, as Frosted's and Retro's disclosures take `expanded`: a
   press tells `onChanged` and the page opens or folds it, as when a pick inside it is done.
 - `LedgerInputGroup` says its add-ons' words after its name. They were kept from a screen reader, so a figure in hours

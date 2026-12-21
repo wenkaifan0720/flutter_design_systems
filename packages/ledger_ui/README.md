@@ -48,7 +48,7 @@ motion, the scroll bars and the toasts.
 |---|---|
 | App and navigation | app, host, app shell, nav item, shell action, screen, top bar, back, nav bar, side bar, brand mark, wordmark, account marks, breadcrumb, tabs, pagination, toolbar and more |
 | Buttons and choices | button, button row, icon button, bell, split button, action bar, quick actions, radio, checkbox, check, switch, segmented control, toggle group, chip, chip row, filters, checkbox group and more |
-| Fields | text field, text area, password field, search field, search entry, code field, input group, field, select, combobox, multi select, stepper, counter, slider, range slider, date picker, date-time picker, ruler picker, dial picker and more |
+| Fields | text field, text area, password field, search field, search entry, code field, input group, field, select, combobox, multi select, stepper, counter, slider, range slider, date picker, date-time picker, date range field, ruler picker, dial picker and more |
 | Rows and records | section, head, more link, rows, row, key value, facts, notes, record head, month rule, flag, setting row, toggle row, note row, swipe actions, reorderable list, accordion, message bubble and more |
 | Money | amount, figure, delta, leader line, statement total, allocation row, before row, format |
 | Paper | slip, slip head, slip band, stub, receipt, memo, memo slip, date tab, dashed frame, perforation, guilloche, guilloche band, watermark, card chip |
