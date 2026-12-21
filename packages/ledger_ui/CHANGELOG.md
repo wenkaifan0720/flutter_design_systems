@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `LedgerInputGroup` says its add-ons' words after its name. They were kept from a screen reader, so a figure in hours
+  was heard as a bare number.
 - `LedgerDateRangePicker`'s span keeps to a third of its row, its words wrapping there: at twice the text size its
   natural width ran past the row's end.
 - `LedgerDateRangePicker` takes `spanLabel`, the app's words for its span from the nights between its ends ("4 days",

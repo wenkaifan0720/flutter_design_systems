@@ -227,19 +227,18 @@ class _LedgerInputGroupState extends State<LedgerInputGroup> {
     // phone), never cut, so the typed words keep their room.
     final mono = t.amount.copyWith(fontWeight: FontWeight.w400).tracked(0);
     final rule = so.sideColor ?? t.hairline;
-    Widget addOn(Widget text, Color ink, double most) => ExcludeSemantics(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: most),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: ledgerCapCenter(
-            mono,
-            ledgerText(
-              text,
-              maxLines: 1,
-              softWrap: false,
-              style: mono.colored(ink),
-            ),
+    // Heard after the field's name, as the words it is read with.
+    Widget addOn(Widget text, Color ink, double most) => ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: most),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ledgerCapCenter(
+          mono,
+          ledgerText(
+            text,
+            maxLines: 1,
+            softWrap: false,
+            style: mono.colored(ink),
           ),
         ),
       ),
