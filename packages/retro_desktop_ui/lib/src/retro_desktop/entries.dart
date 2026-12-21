@@ -340,6 +340,136 @@ class _DateFieldState extends State<RetroDesktopDateField> {
   }
 }
 
+/// A field whose value is chosen in a dialog: its box sunk as a text field's, [shown] (or the hint, dim) and [glyph] at
+/// its end, the whole box one target that [onPressed] opens; the label above and the note under it as a text field's.
+/// The date and time fields' one box.
+Widget _pickedField(
+  BuildContext context, {
+  required FocusNode focus,
+  required bool autofocus,
+  required String? shown,
+  required String hintText,
+  required Widget? hint,
+  required RawGlyph glyph,
+  required String? labelText,
+  required Widget? label,
+  required String? semanticLabel,
+  required String? helperText,
+  required Widget? helper,
+  required String? errorText,
+  required Widget? error,
+  required RetroDesktopStyle? style,
+  required VoidCallback? onPressed,
+}) {
+  final errorSaid = errorText ?? retroDesktopPlainText(error);
+  final errorWords = retroDesktopTextOr(error, errorText);
+  final t = RetroDesktopTheme.of(context);
+  final c = t.colors;
+  final body = t.textTheme.body;
+  // As tall as a one-line text field beside it: its line and 6 above and below, and under a finger the whole reach,
+  // as the field's.
+  final lineHeight =
+      MediaQuery.textScalerOf(context).scale(body.fontSize ?? 14) *
+      (body.height ?? 1.3);
+  final tall = RetroDesktopReach.padsAcross(context)
+      ? math.max(lineHeight + 12, RetroDesktopReach.least(context))
+      : lineHeight + 12;
+  final shape = t.shapes.styled(
+    t.textFieldTheme.shape?.resolve(const {}),
+    t.shapes.small,
+    radius: t.textFieldTheme.borderRadius?.resolve(const {}),
+    corners: t.textFieldTheme.corners?.resolve(const {}),
+    textDirection: Directionality.of(context),
+  );
+  final wrong = errorWords != null || RawInputDecorator.isErrorOf(context);
+  final press = RetroDesktopPressable(
+    focusNode: focus,
+    autofocus: autofocus,
+    label: labelText ?? retroDesktopPlainText(label) ?? semanticLabel,
+    value: shown ?? hintText,
+    hint: errorSaid ?? helperText ?? retroDesktopPlainText(helper),
+    isError: wrong,
+    focusShape: shape,
+    onPressed: onPressed,
+    builder: (context, states) {
+      final face = retroDesktopSurface(
+        states: states,
+        sunken: true,
+        component: t.textFieldTheme.over(
+          RetroDesktopStyle(backgroundColor: WidgetStatePropertyAll(c.paper)),
+        ),
+        style: style,
+        // Its words start where a field's do (8 in).
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          RetroDesktopSpacing.s8,
+          RetroDesktopSpacing.s6,
+          RetroDesktopSpacing.s6,
+          RetroDesktopSpacing.s6,
+        ),
+        child: SizedBox(
+          height: tall - 12,
+          child: Row(
+            children: [
+              // Its capitals on the box's middle, as a text field's line.
+              Expanded(
+                child: RetroDesktopCaps(
+                  RetroDesktopSlotText(
+                    shown == null ? hint ?? Text(hintText) : Text(shown),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: shown == null
+                        ? body.copyWith(color: c.textTertiary)
+                        : body.copyWith(color: c.text),
+                  ),
+                ),
+              ),
+              const SizedBox(width: RetroDesktopSpacing.s8),
+              RetroDesktopGlyph(
+                glyph,
+                size: MediaQuery.textScalerOf(context).scale(15),
+                color: c.text,
+              ),
+            ],
+          ),
+        ),
+      );
+      return Opacity(
+        opacity: onPressed == null ? .5 : 1,
+        child: retroDesktopErrorEdge(t, shape, on: wrong, child: face),
+      );
+    },
+  );
+  final above = retroDesktopTextOr(label, labelText);
+  final note = errorWords ?? retroDesktopTextOr(helper, helperText);
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      // The box speaks its name, so the line above it is drawn only.
+      if (above != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
+          child: ExcludeSemantics(
+            child: RetroDesktopSlotText(above, style: t.textTheme.body),
+          ),
+        ),
+      press,
+      if (note != null)
+        Padding(
+          padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
+          child: errorWords != null
+              ? Semantics(
+                  liveRegion: true,
+                  child: retroDesktopFieldNote(t, errorWords, error: true),
+                )
+              : ExcludeSemantics(
+                  child: retroDesktopFieldNote(t, note, error: false),
+                ),
+        ),
+    ],
+  );
+}
+
 /// A span of days in a form, as a [RetroDesktopDateField] holds one day. Its box, sunk as a text field's, shows the
 /// span in the one medium date ("Sep 7 – Dec 18, 2026", the first day's year left off when the two share it), or
 /// [hintText] while [value] has no end, the calendar glyph at its end; a press opens a dialog holding a
@@ -568,136 +698,6 @@ class _DateRangeFieldState extends State<RetroDesktopDateRangeField> {
       ),
     );
   }
-}
-
-/// A field whose value is chosen in a dialog: its box sunk as a text field's, [shown] (or the hint, dim) and [glyph] at
-/// its end, the whole box one target that [onPressed] opens; the label above and the note under it as a text field's.
-/// The date and time fields' one box.
-Widget _pickedField(
-  BuildContext context, {
-  required FocusNode focus,
-  required bool autofocus,
-  required String? shown,
-  required String hintText,
-  required Widget? hint,
-  required RawGlyph glyph,
-  required String? labelText,
-  required Widget? label,
-  required String? semanticLabel,
-  required String? helperText,
-  required Widget? helper,
-  required String? errorText,
-  required Widget? error,
-  required RetroDesktopStyle? style,
-  required VoidCallback? onPressed,
-}) {
-  final errorSaid = errorText ?? retroDesktopPlainText(error);
-  final errorWords = retroDesktopTextOr(error, errorText);
-  final t = RetroDesktopTheme.of(context);
-  final c = t.colors;
-  final body = t.textTheme.body;
-  // As tall as a one-line text field beside it: its line and 6 above and below, and under a finger the whole reach,
-  // as the field's.
-  final lineHeight =
-      MediaQuery.textScalerOf(context).scale(body.fontSize ?? 14) *
-      (body.height ?? 1.3);
-  final tall = RetroDesktopReach.padsAcross(context)
-      ? math.max(lineHeight + 12, RetroDesktopReach.least(context))
-      : lineHeight + 12;
-  final shape = t.shapes.styled(
-    t.textFieldTheme.shape?.resolve(const {}),
-    t.shapes.small,
-    radius: t.textFieldTheme.borderRadius?.resolve(const {}),
-    corners: t.textFieldTheme.corners?.resolve(const {}),
-    textDirection: Directionality.of(context),
-  );
-  final wrong = errorWords != null || RawInputDecorator.isErrorOf(context);
-  final press = RetroDesktopPressable(
-    focusNode: focus,
-    autofocus: autofocus,
-    label: labelText ?? retroDesktopPlainText(label) ?? semanticLabel,
-    value: shown ?? hintText,
-    hint: errorSaid ?? helperText ?? retroDesktopPlainText(helper),
-    isError: wrong,
-    focusShape: shape,
-    onPressed: onPressed,
-    builder: (context, states) {
-      final face = retroDesktopSurface(
-        states: states,
-        sunken: true,
-        component: t.textFieldTheme.over(
-          RetroDesktopStyle(backgroundColor: WidgetStatePropertyAll(c.paper)),
-        ),
-        style: style,
-        // Its words start where a field's do (8 in).
-        padding: const EdgeInsetsDirectional.fromSTEB(
-          RetroDesktopSpacing.s8,
-          RetroDesktopSpacing.s6,
-          RetroDesktopSpacing.s6,
-          RetroDesktopSpacing.s6,
-        ),
-        child: SizedBox(
-          height: tall - 12,
-          child: Row(
-            children: [
-              // Its capitals on the box's middle, as a text field's line.
-              Expanded(
-                child: RetroDesktopCaps(
-                  RetroDesktopSlotText(
-                    shown == null ? hint ?? Text(hintText) : Text(shown),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: shown == null
-                        ? body.copyWith(color: c.textTertiary)
-                        : body.copyWith(color: c.text),
-                  ),
-                ),
-              ),
-              const SizedBox(width: RetroDesktopSpacing.s8),
-              RetroDesktopGlyph(
-                glyph,
-                size: MediaQuery.textScalerOf(context).scale(15),
-                color: c.text,
-              ),
-            ],
-          ),
-        ),
-      );
-      return Opacity(
-        opacity: onPressed == null ? .5 : 1,
-        child: retroDesktopErrorEdge(t, shape, on: wrong, child: face),
-      );
-    },
-  );
-  final above = retroDesktopTextOr(label, labelText);
-  final note = errorWords ?? retroDesktopTextOr(helper, helperText);
-  return Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      // The box speaks its name, so the line above it is drawn only.
-      if (above != null)
-        Padding(
-          padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
-          child: ExcludeSemantics(
-            child: RetroDesktopSlotText(above, style: t.textTheme.body),
-          ),
-        ),
-      press,
-      if (note != null)
-        Padding(
-          padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
-          child: errorWords != null
-              ? Semantics(
-                  liveRegion: true,
-                  child: retroDesktopFieldNote(t, errorWords, error: true),
-                )
-              : ExcludeSemantics(
-                  child: retroDesktopFieldNote(t, note, error: false),
-                ),
-        ),
-    ],
-  );
 }
 
 /// A time of day in a form. Its box, sunk as a text field's, shows the time on the device's clock ("9:30 AM", or
