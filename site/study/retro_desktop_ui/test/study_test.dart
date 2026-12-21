@@ -540,4 +540,45 @@ void main() {
       },
     );
   }
+
+  testWidgets('a phone folds the dates behind their line', (tester) async {
+    final w = StintWords(StintLanguage.en);
+    final calendar = find.byType(RetroDesktopDateRangePicker);
+    window(tester, 1440);
+    await launch(
+      tester,
+      StintLaunch.fromUri(Uri.parse('https://stint.example/?page=project')),
+    );
+    expect(calendar, findsOneWidget, reason: 'a desk shows the calendar');
+
+    window(tester, 390);
+    await launch(
+      tester,
+      StintLaunch.fromUri(Uri.parse('https://stint.example/?page=project')),
+    );
+    expect(calendar, findsNothing, reason: 'folded behind its line');
+    // Centred: a bar may float over the page's top.
+    final line = find.text(w.dates);
+    await Scrollable.ensureVisible(tester.element(line), alignment: 0.5);
+    await tester.pumpAndSettle();
+    await tester.tap(line);
+    await tester.pumpAndSettle();
+    expect(calendar, findsOneWidget, reason: 'opened in place');
+
+    for (final day in ['10', '20']) {
+      final cell = find.descendant(of: calendar, matching: find.text(day));
+      await Scrollable.ensureVisible(
+        tester.element(cell.first),
+        alignment: 0.5,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(cell.first);
+      await tester.pumpAndSettle();
+    }
+    expect(calendar, findsNothing, reason: 'folded once the range is chosen');
+    expect(
+      find.text(w.dateRange(DateTime(2026, 9, 10), DateTime(2026, 9, 20))),
+      findsOneWidget,
+    );
+  });
 }

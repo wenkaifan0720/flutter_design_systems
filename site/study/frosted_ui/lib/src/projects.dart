@@ -234,23 +234,34 @@ extension _Projects on _WorkspaceState {
           ),
         ],
       );
-      final dates = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8.0,
-        children: [
-          Text(w.dates, style: type.labelMedium),
-          FrostedDateRangePicker(
-            months: 1,
-            firstDate: DateTime(2026),
-            lastDate: DateTime(2027, 12, 31),
-            currentDate: studyToday,
-            value: RawDateRange(plan.start, plan.end),
-            onChanged: (range) {
-              if (range.end case final end?) c.setDates(id, range.start, end);
-            },
-          ),
-        ],
+      Widget picker([VoidCallback? chosen]) => FrostedDateRangePicker(
+        months: 1,
+        firstDate: DateTime(2026),
+        lastDate: DateTime(2027, 12, 31),
+        currentDate: studyToday,
+        value: RawDateRange(plan.start, plan.end),
+        onChanged: (range) {
+          if (range.end case final end?) {
+            c.setDates(id, range.start, end);
+            chosen?.call();
+          }
+        },
       );
+      final dates = wide
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 8.0,
+              children: [
+                Text(w.dates, style: type.labelMedium),
+                picker(),
+              ],
+            )
+          : _FoldedDates(
+              key: ValueKey('dates-$id'),
+              title: w.dates,
+              range: w.dateRange(plan.start, plan.end),
+              picker: picker,
+            );
       return PopScope<Object?>(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
@@ -476,3 +487,42 @@ String _initials(String name) => name
     .take(2)
     .map((part) => String.fromCharCode(part.runes.first).toUpperCase())
     .join();
+
+/// A project's dates on a phone: folded behind their line, as in iOS's
+/// event editor. A tap opens the calendar in place; it folds again once the
+/// range is chosen.
+class _FoldedDates extends StatefulWidget {
+  const _FoldedDates({
+    super.key,
+    required this.title,
+    required this.range,
+    required this.picker,
+  });
+
+  /// The line's name.
+  final String title;
+
+  /// The range chosen, in words.
+  final String range;
+
+  /// The calendar, told to fold once a range is chosen.
+  final Widget Function(VoidCallback chosen) picker;
+
+  @override
+  State<_FoldedDates> createState() => _FoldedDatesState();
+}
+
+class _FoldedDatesState extends State<_FoldedDates> {
+  bool _open = false;
+
+  void _fold() => setState(() => _open = false);
+
+  @override
+  Widget build(BuildContext context) => FrostedDisclosure(
+    title: Text(widget.title),
+    meta: Text(widget.range),
+    expanded: _open,
+    onExpansionChanged: (open) => setState(() => _open = open),
+    child: widget.picker(_fold),
+  );
+}

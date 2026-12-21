@@ -255,19 +255,27 @@ extension _Projects on _BookState {
           semanticLabel: w.hoursUsed,
         ),
       );
-      final dates = LedgerField(
-        labelText: w.dates,
-        child: LedgerDateRangePicker(
-          firstDate: DateTime(2026),
-          lastDate: DateTime(2027, 12, 31),
-          currentDate: studyToday,
-          value: LedgerDateRange(plan.start, plan.end),
-          spanLabel: (nights) => w.spanDays(nights + 1),
-          onChanged: (range) {
-            if (range.end case final end?) c.setDates(id, range.start, end);
-          },
-        ),
+      Widget picker([VoidCallback? chosen]) => LedgerDateRangePicker(
+        firstDate: DateTime(2026),
+        lastDate: DateTime(2027, 12, 31),
+        currentDate: studyToday,
+        value: LedgerDateRange(plan.start, plan.end),
+        spanLabel: (nights) => w.spanDays(nights + 1),
+        onChanged: (range) {
+          if (range.end case final end?) {
+            c.setDates(id, range.start, end);
+            chosen?.call();
+          }
+        },
       );
+      final dates = wide
+          ? LedgerField(labelText: w.dates, child: picker())
+          : _FoldedDates(
+              key: ValueKey('dates-$id'),
+              title: w.dates,
+              range: w.dateRange(plan.start, plan.end),
+              picker: picker,
+            );
       return PopScope<Object?>(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
@@ -469,3 +477,42 @@ String _initials(String name) => name
     .take(2)
     .map((part) => String.fromCharCode(part.runes.first).toUpperCase())
     .join();
+
+/// A project's dates on a phone: folded behind their line, as in iOS's
+/// event editor. A tap opens the calendar in place; it folds again once the
+/// range is chosen.
+class _FoldedDates extends StatefulWidget {
+  const _FoldedDates({
+    super.key,
+    required this.title,
+    required this.range,
+    required this.picker,
+  });
+
+  /// The line's name.
+  final String title;
+
+  /// The range chosen, in words.
+  final String range;
+
+  /// The calendar, told to fold once a range is chosen.
+  final Widget Function(VoidCallback chosen) picker;
+
+  @override
+  State<_FoldedDates> createState() => _FoldedDatesState();
+}
+
+class _FoldedDatesState extends State<_FoldedDates> {
+  bool _open = false;
+
+  void _fold() => setState(() => _open = false);
+
+  @override
+  Widget build(BuildContext context) => LedgerDisclosure(
+    title: Text(widget.title),
+    note: Text(widget.range),
+    open: _open,
+    onChanged: (open) => setState(() => _open = open),
+    child: widget.picker(_fold),
+  );
+}

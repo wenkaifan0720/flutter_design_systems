@@ -219,15 +219,27 @@ extension _Projects on _WorkspaceState {
           ),
         ],
       );
-      final dates = RetroDesktopDateRangePicker(
-        labelText: w.dates,
-        value: RawDateRange(plan.start, plan.end),
-        firstDate: DateTime(2026),
-        lastDate: DateTime(2027, 12, 31),
-        onChanged: (range) {
-          if (range?.end case final end?) c.setDates(id, range!.start, end);
-        },
-      );
+      Widget picker({String? labelText, VoidCallback? chosen}) =>
+          RetroDesktopDateRangePicker(
+            labelText: labelText,
+            value: RawDateRange(plan.start, plan.end),
+            firstDate: DateTime(2026),
+            lastDate: DateTime(2027, 12, 31),
+            onChanged: (range) {
+              if (range?.end case final end?) {
+                c.setDates(id, range!.start, end);
+                chosen?.call();
+              }
+            },
+          );
+      final dates = wide
+          ? picker(labelText: w.dates)
+          : _FoldedDates(
+              key: ValueKey('dates-$id'),
+              title: w.dates,
+              range: w.dateRange(plan.start, plan.end),
+              picker: (chosen) => picker(chosen: chosen),
+            );
       return PopScope<Object?>(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
@@ -433,4 +445,43 @@ extension _Projects on _WorkspaceState {
     final task? => w.nowOn(w.text(task.title)),
     null => w.noTimerRunning,
   };
+}
+
+/// A project's dates on a phone: folded behind their line, as in iOS's
+/// event editor. A tap opens the calendar in place; it folds again once the
+/// range is chosen.
+class _FoldedDates extends StatefulWidget {
+  const _FoldedDates({
+    super.key,
+    required this.title,
+    required this.range,
+    required this.picker,
+  });
+
+  /// The line's name.
+  final String title;
+
+  /// The range chosen, in words.
+  final String range;
+
+  /// The calendar, told to fold once a range is chosen.
+  final Widget Function(VoidCallback chosen) picker;
+
+  @override
+  State<_FoldedDates> createState() => _FoldedDatesState();
+}
+
+class _FoldedDatesState extends State<_FoldedDates> {
+  bool _open = false;
+
+  void _fold() => setState(() => _open = false);
+
+  @override
+  Widget build(BuildContext context) => RetroDesktopDisclosure(
+    title: Text(widget.title),
+    subtitle: Text(widget.range),
+    expanded: _open,
+    onExpansionChanged: (open) => setState(() => _open = open),
+    child: widget.picker(_fold),
+  );
 }
