@@ -27,7 +27,8 @@ import '../../parts/words.dart';
 import '../../theme.dart';
 import '../icon-button/round_button.dart';
 import '../menu/menu.dart';
-import '../pickers/pickers.dart' show showFrostedDatePicker;
+import '../pickers/pickers.dart'
+    show frostedShowDateRangeCard, showFrostedDatePicker;
 import '../pressable/pressable.dart';
 
 // metric: `.stepper .inp--amt { width: 3ch }`, the stepper's figure room
@@ -2814,7 +2815,6 @@ class FrostedDateField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
     final words = FrostedLocalizations.of(context);
     final day = value;
     final change = onChanged;
@@ -2825,13 +2825,6 @@ class FrostedDateField extends StatelessWidget {
       helperText: helperText,
       error: error,
       errorText: errorText,
-    );
-    final ownHint = day == null ? hint : null;
-    final layers = FrostedStyleLayers(
-      style,
-      t.components.textField,
-      const <WidgetState>{},
-      t,
     );
     Future<void> pick(ValueChanged<DateTime> change) async {
       final picked = await showFrostedDatePicker(
@@ -2844,90 +2837,16 @@ class FrostedDateField extends StatelessWidget {
       if (picked != null && picked != day) change(picked);
     }
 
-    final field = FrostedPressable(
+    return _frostedPickedField(
+      context,
+      fw: fw,
+      shown: day == null ? null : words.shortDate(day),
+      hint: hint,
+      hintText: hintText ?? words.selectDate,
+      style: style,
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: change == null ? null : () => pick(change),
-      // Under its label the field names the press; the day is its value.
-      value: day == null ? null : words.shortDate(day),
-      radius: t.corner(RawCorner.medium, FrostedCorners.r12),
-      child: ConstrainedBox(
-        constraints: layers.constraintsOr(frostedFieldHeight(context)),
-        child: FrostedWell(
-          layers: layers,
-          error: fw.hasError || RawInputDecorator.isErrorOf(context),
-          enabled: change != null,
-          padding: const EdgeInsets.symmetric(
-            horizontal: FrostedChromeMetrics.fieldInset,
-          ),
-          child: Row(
-            spacing: FrostedSpacing.s8,
-            children: [
-              Expanded(
-                child: ExcludeSemantics(
-                  child: ownHint != null
-                      ? DefaultTextStyle.merge(
-                          style: t.textTheme.bodyLarge
-                              .line(19.2)
-                              .c(t.colorScheme.textTertiary)
-                              .merge(layers.textStyle),
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.ellipsis,
-                          child: ownHint,
-                        )
-                      : frostedCapCentred(
-                          Text(
-                            day == null
-                                ? hintText ?? words.selectDate
-                                : words.shortDate(day),
-                            maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.ellipsis,
-                            style:
-                                (day == null
-                                        ? t.textTheme.bodyLarge
-                                              .line(19.2)
-                                              .c(t.colorScheme.textTertiary)
-                                        : t.textTheme.bodyLarge.line(19.2))
-                                    .merge(layers.textStyle),
-                          ),
-                        ),
-                ),
-              ),
-              // Wrong, the mark takes the calendar's place, crossing to it.
-              AnimatedSwitcher(
-                duration: FrostedMotion.of(context).fast,
-                child: fw.hasError || RawInputDecorator.isErrorOf(context)
-                    ? KeyedSubtree(
-                        key: const ValueKey<bool>(true),
-                        child: _errorMark(t),
-                      )
-                    : FrostedGlyph(
-                        key: const ValueKey<bool>(false),
-                        RawGlyph.calendar,
-                        size:
-                            layers.iconSize ?? FrostedChromeMetrics.pickerGlyph,
-                        color: t.colorScheme.textTertiary,
-                      ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    // Its column's width, as a text field's; alone in a row, its content's.
-    return FrostedFieldWidth(
-      child: RawInputDecorator(
-        labelText: fw.labelPlainText,
-        helperText: fw.helperPlainText,
-        errorText: fw.errorPlainText,
-        isError: fw.hasError,
-        enabled: change != null,
-        focusNode: focusNode,
-        builder: fw.builder(frostedFieldColumn),
-        child: field,
-      ),
     );
   }
 
@@ -2969,6 +2888,303 @@ class FrostedDateField extends StatelessWidget {
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
   }
+}
+
+/// A span of days in a field's well, picked from a calendar, as a
+/// [FrostedDateField] holds one day: the label over the well, the span in it as
+/// the field shows a day ("Sep 7 – Dec 18, 2026", the first day's year left
+/// off when the two share it), or the [hintText] in the tertiary text colour
+/// while there is none, and a calendar glyph at its end. A press raises a
+/// [FrostedDateRangePicker] in the date picker's card, standing on the span:
+/// its first press starts a new span, the next ends it, and OK takes it once
+/// both its ends are set; a cancel changes nothing. A null [onChanged] leaves
+/// the field faded and inert. A screen reader hears a button named
+/// [labelText] with the span as its value.
+///
+/// ```dart
+/// FrostedDateRangeField(labelText: 'Trip', value: trip, firstDate: DateTime(2026), lastDate: DateTime(2027, 12, 31), onChanged: (span) => setState(() => trip = span))
+/// ```
+class FrostedDateRangeField extends StatelessWidget {
+  /// A field for a span named [labelText]; a null [onChanged] disables it.
+  const FrostedDateRangeField({
+    this.labelText,
+    this.label,
+    required this.value,
+    required this.onChanged,
+    required this.firstDate,
+    required this.lastDate,
+    this.currentDate,
+    this.hintText,
+    this.hint,
+    this.helperText,
+    this.helper,
+    this.errorText,
+    this.error,
+    this.focusNode,
+    this.autofocus = false,
+    this.style,
+    super.key,
+  }) : assert(
+         labelText != null || label != null,
+         'A field is named by labelText, label or both.',
+       );
+
+  /// The text over the well, the field's spoken name and the calendar's
+  /// title.
+  final String? labelText;
+
+  /// [labelText] as a widget of the app's own, drawn in its place in the
+  /// label's type and text colour; [labelText] (or a [Text]'s words) is the name a
+  /// screen reader hears.
+  final Widget? label;
+
+  /// The span shown; null, or a span with no end, shows the [hintText].
+  final RawDateRange? value;
+
+  /// Hands over the span chosen in the calendar, both its ends set.
+  final ValueChanged<RawDateRange>? onChanged;
+
+  /// The first day the calendar offers.
+  final DateTime firstDate;
+
+  /// The last day the calendar offers.
+  final DateTime lastDate;
+
+  /// The day the calendar rings as today; the clock's when null.
+  final DateTime? currentDate;
+
+  /// What the well says before a span is chosen (ui_core's
+  /// `dateRangePickerHelpText`, "Select range" in English, by default).
+  final String? hintText;
+
+  /// [hintText] as a widget of the app's own, drawn in the empty field in
+  /// its place.
+  final Widget? hint;
+
+  /// {@macro frosted.helper}
+  final String? helperText;
+
+  /// [helperText] as a widget of the app's own, drawn in its place in the
+  /// help's type and text colour; [helperText] (or a [Text]'s words) is what a screen
+  /// reader hears.
+  final Widget? helper;
+
+  /// {@macro frosted.error}
+  final String? errorText;
+
+  /// [errorText] as a widget of the app's own, drawn in its place in the
+  /// over text colour; the field is wrong while either is given, and [errorText] (or
+  /// a [Text]'s words) is what a screen reader hears.
+  final Widget? error;
+
+  /// {@macro frosted.focusNode}
+  final FocusNode? focusNode;
+
+  /// {@macro frosted.autofocus}
+  final bool autofocus;
+
+  /// This field's own style, over `FrostedThemeData.components.textField`, as
+  /// [FrostedDateField.style] reads it.
+  ///
+  /// Reads only `fill`, `edge`, `overlay`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
+  final FrostedStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = FrostedLocalizations.of(context);
+    final raw = RawWidgetsLocalizations.of(context);
+    final span = value;
+    final start = span?.start;
+    final end = span?.end;
+    final change = onChanged;
+    final fw = FrostedFieldLabels(
+      label: label,
+      labelText: labelText,
+      helper: helper,
+      helperText: helperText,
+      error: error,
+      errorText: errorText,
+    );
+    Future<void> pick(ValueChanged<RawDateRange> change) async {
+      final picked = await frostedShowDateRangeCard(
+        context,
+        value: span,
+        firstDate: firstDate,
+        lastDate: lastDate,
+        currentDate: currentDate,
+        title: fw.labelPlainText,
+      );
+      if (picked != null && picked != span) change(picked);
+    }
+
+    return _frostedPickedField(
+      context,
+      fw: fw,
+      shown: start == null || end == null
+          ? null
+          : '${start.year == end.year ? raw.formatShortMonthDay(start) : words.shortDate(start)}'
+                ' – ${words.shortDate(end)}',
+      hint: hint,
+      hintText: hintText ?? raw.dateRangePickerHelpText,
+      style: style,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      onPressed: change == null ? null : () => pick(change),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(StringProperty('labelText', labelText))
+      ..add(
+        DiagnosticsProperty<RawDateRange>('value', value, defaultValue: null),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawDateRange>>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
+      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(
+        DiagnosticsProperty<DateTime>(
+          'currentDate',
+          currentDate,
+          defaultValue: null,
+        ),
+      )
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
+      ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
+  }
+}
+
+// A value chosen in a card, in a field's well: the date fields' one well.
+// [shown] (or the hint, in the tertiary text colour) with the calendar glyph
+// at its end, the error mark taking its place while the field is wrong; the
+// whole well one press that [onPressed] answers (null fades it), heard by its
+// label with [shown] as its value.
+Widget _frostedPickedField(
+  BuildContext context, {
+  required FrostedFieldLabels fw,
+  required String? shown,
+  required Widget? hint,
+  required String hintText,
+  required FrostedStyle? style,
+  required FocusNode? focusNode,
+  required bool autofocus,
+  required VoidCallback? onPressed,
+}) {
+  final t = context.frostedTheme;
+  final ownHint = shown == null ? hint : null;
+  final layers = FrostedStyleLayers(
+    style,
+    t.components.textField,
+    const <WidgetState>{},
+    t,
+  );
+  final field = FrostedPressable(
+    focusNode: focusNode,
+    autofocus: autofocus,
+    onPressed: onPressed,
+    // Under its label the field names the press; the value is its value.
+    value: shown,
+    radius: t.corner(RawCorner.medium, FrostedCorners.r12),
+    child: ConstrainedBox(
+      constraints: layers.constraintsOr(frostedFieldHeight(context)),
+      child: FrostedWell(
+        layers: layers,
+        error: fw.hasError || RawInputDecorator.isErrorOf(context),
+        enabled: onPressed != null,
+        padding: const EdgeInsets.symmetric(
+          horizontal: FrostedChromeMetrics.fieldInset,
+        ),
+        child: Row(
+          spacing: FrostedSpacing.s8,
+          children: [
+            Expanded(
+              child: ExcludeSemantics(
+                child: ownHint != null
+                    ? DefaultTextStyle.merge(
+                        style: t.textTheme.bodyLarge
+                            .line(19.2)
+                            .c(t.colorScheme.textTertiary)
+                            .merge(layers.textStyle),
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        child: ownHint,
+                      )
+                    : frostedCapCentred(
+                        Text(
+                          shown ?? hintText,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              (shown == null
+                                      ? t.textTheme.bodyLarge
+                                            .line(19.2)
+                                            .c(t.colorScheme.textTertiary)
+                                      : t.textTheme.bodyLarge.line(19.2))
+                                  .merge(layers.textStyle),
+                        ),
+                      ),
+              ),
+            ),
+            // Wrong, the mark takes the calendar's place, crossing to it.
+            AnimatedSwitcher(
+              duration: FrostedMotion.of(context).fast,
+              child: fw.hasError || RawInputDecorator.isErrorOf(context)
+                  ? KeyedSubtree(
+                      key: const ValueKey<bool>(true),
+                      child: _errorMark(t),
+                    )
+                  : FrostedGlyph(
+                      key: const ValueKey<bool>(false),
+                      RawGlyph.calendar,
+                      size: layers.iconSize ?? FrostedChromeMetrics.pickerGlyph,
+                      color: t.colorScheme.textTertiary,
+                    ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  // Its column's width, as a text field's; alone in a row, its content's.
+  return FrostedFieldWidth(
+    child: RawInputDecorator(
+      labelText: fw.labelPlainText,
+      helperText: fw.helperPlainText,
+      errorText: fw.errorPlainText,
+      isError: fw.hasError,
+      enabled: onPressed != null,
+      focusNode: focusNode,
+      builder: fw.builder(frostedFieldColumn),
+      child: field,
+    ),
+  );
 }
 
 // The mark's place at a text field's end: while the field is wrong the mark

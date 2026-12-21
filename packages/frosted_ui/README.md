@@ -48,7 +48,7 @@ its words and each language's reading direction, with no other import.
 | Group | Parts |
 |---|---|
 | Shell and navigation | host, app shell, wordmark, scaffold, page, app bar, tab bar, navigation bar, navigation rail, navigation drawer, breadcrumb, pagination, step progress, page dots, menu bar, command |
-| Forms | button, icon button, button row, button group, split button, toggle group, link, kbd, form field, text field, text form field, text area, password field, search field, number field, amount field, checkbox group, date-time picker, ruler picker, dial picker and more |
+| Forms | button, icon button, button row, button group, split button, toggle group, link, kbd, form field, text field, text form field, text area, password field, search field, number field, amount field, checkbox group, date-time picker, date range field, ruler picker, dial picker and more |
 | Lists and data | row group, list section, list tile, settings group, form section, switch row, check row, value row, form row, picker row, description list, key value, swipe actions, reorderable list view, tree view, table, accordion, message bubble and more |
 | Overlays | dialog, action sheet, context menu, popover, hover card, tooltip, tour |
 | Feedback | toast, tag, badge, banner, empty state, error state, loading state, skeleton, linear progress indicator, circular progress indicator, meter, timeline |

@@ -21,6 +21,7 @@ import '../../parts/measure.dart';
 import '../../parts/field_words.dart';
 import '../../parts/well.dart';
 import '../button/button.dart';
+import '../calendar/calendar.dart' show FrostedDateRangePicker;
 import '../forms/forms.dart';
 import '../pressable/pressable.dart';
 import '../raise/raise.dart';
@@ -1210,6 +1211,45 @@ Future<DateTime?> showFrostedDatePicker(
           ),
         );
       },
+    ),
+  );
+}
+
+/// Raises a [FrostedDateRangePicker] in the date picker's card over the whole
+/// app, standing on [value], and completes with the span chosen once both its
+/// ends are set: null when cancelled or dismissed. [FrostedDateRangeField]'s
+/// calendar; [currentDate] is the day ringed as today (the clock's, when
+/// null).
+Future<RawDateRange?> frostedShowDateRangeCard(
+  BuildContext context, {
+  required RawDateRange? value,
+  required DateTime firstDate,
+  required DateTime lastDate,
+  DateTime? currentDate,
+  String? title,
+}) {
+  var chosen = value;
+  return showFrostedDialog<RawDateRange>(
+    context,
+    builder: (dialogContext) => StatefulBuilder(
+      builder: (context, setState) => _PickerCard(
+        month: true,
+        title:
+            title ??
+            RawWidgetsLocalizations.of(dialogContext).dateRangePickerHelpText,
+        // OK waits for the span's end.
+        onDone: chosen?.end == null
+            ? null
+            : () => Navigator.of(dialogContext).pop(chosen),
+        child: FrostedDateRangePicker(
+          months: 1,
+          value: chosen,
+          firstDate: firstDate,
+          lastDate: lastDate,
+          currentDate: currentDate,
+          onChanged: (span) => setState(() => chosen = span),
+        ),
+      ),
     ),
   );
 }
