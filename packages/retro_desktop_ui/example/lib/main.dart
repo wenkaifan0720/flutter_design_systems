@@ -600,6 +600,7 @@ class _AddBookPageState extends State<AddBookPage> {
   final form = GlobalKey<RawFormState>();
   final title = TextEditingController(), author = TextEditingController();
   DateTime? started;
+  RawDateRange? loan;
   RetroDesktopTime? reminder;
 
   @override
@@ -666,6 +667,14 @@ class _AddBookPageState extends State<AddBookPage> {
             firstDate: DateTime(1900),
             lastDate: DateTime.now(),
             onChanged: (day) => setState(() => started = day),
+          ),
+          RetroDesktopDateRangeField(
+            labelText: 'On loan',
+            hintText: 'Not lent',
+            value: loan,
+            firstDate: DateTime(2020),
+            lastDate: DateTime(2030, 12, 31),
+            onChanged: (span) => setState(() => loan = span),
           ),
           RetroDesktopTimeField(
             labelText: 'Reminder',

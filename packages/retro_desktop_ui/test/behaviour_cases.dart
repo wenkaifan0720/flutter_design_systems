@@ -118,6 +118,7 @@ void behaviourTests({required int part, required int parts}) {
     // A date or time field's key opens its picker, as a tap does; the value is chosen there.
     final picker = switch (entry.key) {
       'RetroDesktopDateField' => RetroDesktopDatePicker,
+      'RetroDesktopDateRangeField' => RetroDesktopDateRangePicker,
       'RetroDesktopTimeField' => RetroDesktopTimePicker,
       _ => null,
     };

@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'behavior.dart';
+import 'acts.dart' show RetroDesktopButton;
 import 'component_themes.dart';
 import 'controls.dart';
 import 'editing.dart';
@@ -20,6 +21,7 @@ import 'pickers.dart'
         RetroDesktopTime,
         showRetroDesktopDatePicker,
         showRetroDesktopTimePicker;
+import 'pickers_more.dart' show RetroDesktopDateRangePicker;
 import 'pixels.dart';
 import 'press.dart';
 import 'raised.dart';
@@ -334,6 +336,236 @@ class _DateFieldState extends State<RetroDesktopDateField> {
       error: widget.error,
       style: widget.style,
       onPressed: changed == null ? null : () => _open(changed),
+    );
+  }
+}
+
+/// A span of days in a form, as a [RetroDesktopDateField] holds one day. Its box, sunk as a text field's, shows the
+/// span in the one medium date ("Sep 7 – Dec 18, 2026", the first day's year left off when the two share it), or
+/// [hintText] while [value] has no end, the calendar glyph at its end; a press opens a dialog holding a
+/// [RetroDesktopDateRangePicker] on the span shown (two months where the screen has room, one on a phone), whose Choose
+/// takes the span once both its ends are set. [labelText] stands above the box, as a text field's, and is its spoken
+/// name and the dialog's title.
+///
+/// ```dart
+/// RetroDesktopDateRangeField(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (span) => setState(() => away = span))
+/// ```
+class RetroDesktopDateRangeField extends StatefulWidget {
+  /// Creates a field showing [value], or [hintText] while it has no end.
+  const RetroDesktopDateRangeField({
+    super.key,
+    required this.value,
+    required this.firstDate,
+    required this.lastDate,
+    this.onChanged,
+    this.labelText,
+    this.label,
+    this.hintText,
+    this.hint,
+    this.helperText,
+    this.helper,
+    this.errorText,
+    this.error,
+    this.semanticLabel,
+    this.focusNode,
+    this.autofocus = false,
+    this.style,
+  });
+
+  /// The span shown; null, or a span with no end: none yet, and [hintText] stands in the box.
+  final RawDateRange? value;
+
+  /// The first day the dialog offers.
+  final DateTime firstDate;
+
+  /// The last day the dialog offers.
+  final DateTime lastDate;
+
+  /// Called with the span chosen in the dialog, both its ends set. Null: the field is disabled.
+  final ValueChanged<RawDateRange>? onChanged;
+
+  /// The field's name, drawn above its box and spoken as its name. Null: no line above the box.
+  final String? labelText;
+
+  /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
+  /// given.
+  final Widget? label;
+
+  /// What the box says while there is no span. Null: the localized "Select range".
+  final String? hintText;
+
+  /// The hint as a widget, drawn in its place; it wins over [hintText].
+  final Widget? hint;
+
+  /// Supporting text under the box; an error takes their place.
+  final String? helperText;
+
+  /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
+  final Widget? helper;
+
+  /// What is wrong, under the box after the warning sign, the box's edge heavier.
+  final String? errorText;
+
+  /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
+  /// [errorText].
+  final Widget? error;
+
+  /// The name a screen reader speaks when there is no [labelText].
+  final String? semanticLabel;
+
+  /// Optional externally owned focus.
+  final FocusNode? focusNode;
+
+  /// Requests focus when mounted.
+  final bool autofocus;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
+  final RetroDesktopStyle? style;
+
+  @override
+  State<RetroDesktopDateRangeField> createState() => _DateRangeFieldState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RawDateRange>('value', value, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
+      ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
+      ..add(
+        ObjectFlagProperty<ValueChanged<RawDateRange>>.has(
+          'onChanged',
+          onChanged,
+        ),
+      )
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<RetroDesktopStyle>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      );
+  }
+}
+
+class _DateRangeFieldState extends State<RetroDesktopDateRangeField> {
+  FocusNode? _ownFocus;
+  bool _opening = false;
+
+  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
+
+  @override
+  void dispose() {
+    _ownFocus?.dispose();
+    super.dispose();
+  }
+
+  // The range picker in a dialog on the span shown: its first press there starts a new span, the next ends it, and
+  // Choose takes it once both ends are set.
+  Future<void> _open(ValueChanged<RawDateRange> changed) async {
+    if (_opening) return;
+    _opening = true;
+    try {
+      final words = RetroDesktopLocalizations.of(context);
+      final raw = RawWidgetsLocalizations.of(context);
+      final title =
+          widget.labelText ??
+          retroDesktopPlainText(widget.label) ??
+          raw.dateRangePickerHelpText;
+      var span = widget.value;
+      final picked = await showRetroDesktopDialog<RawDateRange>(
+        context,
+        builder: (context) => StatefulBuilder(
+          builder: (context, change) => RetroDesktopDialog(
+            title: Text(title),
+            // Room for the picker's two months side by side where the screen has it; a phone's takes one.
+            constraints: const BoxConstraints(maxWidth: 640),
+            content: [
+              RetroDesktopDateRangePicker(
+                value: span,
+                firstDate: widget.firstDate,
+                lastDate: widget.lastDate,
+                onChanged: (next) => change(() => span = next),
+              ),
+            ],
+            actions: [
+              RetroDesktopButton(
+                Text(RawWidgetsLocalizations.of(context).cancelButtonLabel),
+                onPressed: () => Navigator.pop(context),
+              ),
+              RetroDesktopButton(
+                Text(words.choose),
+                isDefaultAction: true,
+                onPressed: span?.end == null
+                    ? null
+                    : () => Navigator.pop(context, span),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (mounted && picked != null) changed(picked);
+    } finally {
+      _opening = false;
+    }
+  }
+
+  @override
+  // At most a field's measure, at the start of a wider room.
+  Widget build(BuildContext context) {
+    final start = widget.value?.start;
+    final end = widget.value?.end;
+    final changed = widget.onChanged;
+    return retroDesktopMeasured(
+      _pickedField(
+        context,
+        focus: _focus,
+        autofocus: widget.autofocus,
+        shown: start == null || end == null
+            ? null
+            : '${start.year == end.year ? RawWidgetsLocalizations.of(context).formatShortMonthDay(start) : RetroDesktopFormat.mediumDate(context, start)}'
+                  ' – ${RetroDesktopFormat.mediumDate(context, end)}',
+        hintText:
+            widget.hintText ??
+            retroDesktopPlainText(widget.hint) ??
+            RawWidgetsLocalizations.of(context).dateRangePickerHelpText,
+        hint: widget.hint,
+        glyph: RawGlyph.calendar,
+        labelText: widget.labelText,
+        label: widget.label,
+        semanticLabel: widget.semanticLabel,
+        helperText: widget.helperText,
+        helper: widget.helper,
+        errorText: widget.errorText,
+        error: widget.error,
+        style: widget.style,
+        onPressed: changed == null ? null : () => _open(changed),
+      ),
     );
   }
 }

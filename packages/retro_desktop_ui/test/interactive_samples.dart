@@ -38,6 +38,13 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     value: null,
     onChanged: hit == null ? null : (_) => hit(),
   ),
+  'RetroDesktopDateRangeField': (hit) => RetroDesktopDateRangeField(
+    labelText: 'Away',
+    value: null,
+    firstDate: DateTime(2026),
+    lastDate: DateTime(2027, 12, 31),
+    onChanged: hit == null ? null : (_) => hit(),
+  ),
   'RetroDesktopTimeField': (hit) => RetroDesktopTimeField(
     labelText: 'Reminder',
     hintText: 'None',
