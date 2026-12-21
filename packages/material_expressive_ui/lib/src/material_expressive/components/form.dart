@@ -180,6 +180,16 @@ class _ExpressiveInputGroupState extends State<ExpressiveInputGroup> {
       height: ExpressiveSpacing.s24,
       child: ExpressiveDivider(vertical: true),
     );
+    // Named, the entry says its text add-ons' words after its name: merged
+    // into a field's node, add-ons saying their own would come first.
+    final name = widget.semanticLabel;
+    final words = [
+      for (final addon in [...widget.leading, ...widget.trailing])
+        if (addon is _AddonText) addon.text,
+    ];
+    Widget said(Widget addon) => name != null && addon is _AddonText
+        ? ExcludeSemantics(child: addon)
+        : addon;
     return RawInputGroup(
       focusNode: _node,
       enabled: widget.enabled,
@@ -191,7 +201,7 @@ class _ExpressiveInputGroupState extends State<ExpressiveInputGroup> {
       ),
       child: Row(
         children: <Widget>[
-          for (final addon in widget.leading) ...<Widget>[addon, divider],
+          for (final addon in widget.leading) ...<Widget>[said(addon), divider],
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(
@@ -201,7 +211,9 @@ class _ExpressiveInputGroupState extends State<ExpressiveInputGroup> {
                 controller: _controller,
                 focusNode: _node,
                 hintText: widget.hintText,
-                semanticLabel: widget.semanticLabel,
+                semanticLabel: name == null
+                    ? null
+                    : [name, ...words].join('\n'),
                 enabled: widget.enabled,
                 keyboardType: widget.keyboardType,
                 textInputAction: widget.textInputAction,
@@ -210,7 +222,10 @@ class _ExpressiveInputGroupState extends State<ExpressiveInputGroup> {
               ),
             ),
           ),
-          for (final addon in widget.trailing) ...<Widget>[divider, addon],
+          for (final addon in widget.trailing) ...<Widget>[
+            divider,
+            said(addon),
+          ],
         ],
       ),
     );

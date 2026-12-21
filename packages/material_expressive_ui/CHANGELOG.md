@@ -1,3 +1,8 @@
+## Unreleased
+
+- `ExpressiveInputGroup` says its name before its text add-ons. In a labelled `ExpressiveFormField` it read a unit first
+  ("h, Budget"): named, its entry now says the add-ons' words after the name.
+
 ## 5.2.3
 
 - `ExpressiveBreadcrumb`: a trail that fits stands at the start of its space. It scrolls from its end so a trail too
