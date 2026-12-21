@@ -799,11 +799,33 @@ class _PixelDatePickerState extends State<PixelDatePicker> {
   }
 }
 
-/// A date-range field: its two ends as the app's locale writes them. It
-/// opens a range calendar (two months side by side where there is room); a
-/// first day and a last close it and give the span to [onChanged]. With
-/// [clearable], while a span is chosen a Clear key stands under the calendar
-/// and calls [onChanged] with null.
+// The span as Flutter's Material range picker writes it: a year the two days
+// share once, at the end, and none when that year is this one ("Sep 7 – Dec
+// 18"; "Mar 1 – Apr 2, 2027"; "Dec 28, 2026 – Jan 3, 2027"). Pixel's letters
+// are wide: two whole dates broke onto a second line in a phone's field in
+// Arabic.
+String _spanText(
+  RawWidgetsLocalizations words,
+  PixelDateRange span,
+  DateTime today,
+) {
+  final a = span.start;
+  final b = span.end;
+  final shared = a.year == b.year;
+  final first = shared
+      ? words.formatShortMonthDay(a)
+      : words.formatMediumDate(a);
+  final last = shared && b.year == today.year
+      ? words.formatShortMonthDay(b)
+      : words.formatMediumDate(b);
+  return '$first – $last';
+}
+
+/// A date-range field: its two ends as the app's locale writes them, a year
+/// they share once and this year's left off. It opens a range calendar (two
+/// months side by side where there is room); a first day and a last close it
+/// and give the span to [onChanged]. With [clearable], while a span is chosen
+/// a Clear key stands under the calendar and calls [onChanged] with null.
 ///
 /// ```dart
 /// PixelDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (r) => setState(() => away = r))
@@ -922,10 +944,7 @@ class _PixelDateRangePickerState extends State<PixelDateRangePicker> {
           layers: [widget.style, theme.datePickerStyle, theme.textFieldStyle],
           text: span == null
               ? null
-              : [
-                  words.formatMediumDate(span.start),
-                  words.formatMediumDate(span.end),
-                ].join(' – '),
+              : _spanText(words, span, widget.currentDate ?? DateTime.now()),
           spoken: span == null
               ? null
               : [

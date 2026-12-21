@@ -1,5 +1,8 @@
 ## Unreleased
 
+- `PixelDateRangePicker` writes its span as Flutter's Material range picker does: a year the two days share once, at the
+  end, and none in the current year ("Sep 7 – Dec 18", "Mar 1 – Apr 2, 2027"). Two whole dates broke onto a second line
+  in a phone's field in Arabic, in Pixel's wide letters.
 - A date field and a date range field are heard once: the name, then the date in full. The shorter date drawn in the
   field was said as well, so a screen reader heard every date twice.
 - A `PixelStepProgress` name never breaks inside a word: where an even share of the row can't hold a name at the one
