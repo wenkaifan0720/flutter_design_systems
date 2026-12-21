@@ -1,7 +1,13 @@
 import 'dart:ui' show CheckedState, SemanticsAction;
 
 import 'package:material_ui/material_ui.dart'
-    show CircleAvatar, DatePickerDialog, FilledButton, Icons, TextField;
+    show
+        CircleAvatar,
+        DatePickerDialog,
+        FilledButton,
+        Icons,
+        Stepper,
+        TextField;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -335,4 +341,21 @@ void main() {
       semantics.dispose();
     });
   }
+  // Material's stepper draws a line from each stage to the next, under the
+  // stages' marks: the one under way too, though it shows nothing more.
+  testWidgets("a project's stages hang on one line", (t) async {
+    window(t, 390);
+    await show(t, StintLaunch.fromUri(Uri.parse('?page=project')));
+    final lines = find.descendant(
+      of: find.byType(Stepper),
+      matching: find.byWidgetPredicate(
+        (w) => w is SizedBox && w.width == 1 && w.child != null,
+      ),
+    );
+    expect(lines, findsWidgets);
+    final xs = {
+      for (final e in lines.evaluate()) t.getCenter(find.byWidget(e.widget)).dx,
+    };
+    expect(xs, hasLength(1));
+  });
 }

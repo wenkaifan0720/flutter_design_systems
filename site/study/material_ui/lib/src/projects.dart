@@ -201,7 +201,9 @@ extension _Projects on _Desk {
                           for (final stage in ProjectStage.values)
                             Step(
                               title: Text(w.stageName(stage)),
-                              content: const SizedBox.shrink(),
+                              // As wide as the stepper, so the line on from
+                              // the stage under way stays under its mark.
+                              content: const SizedBox(width: double.infinity),
                               isActive: stage.index <= plan.stage.index,
                               state: stage.index < plan.stage.index
                                   ? StepState.complete
