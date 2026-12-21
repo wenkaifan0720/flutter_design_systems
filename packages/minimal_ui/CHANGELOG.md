@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `MinimalInputGroup` says its add-ons' words after its name. They were kept from a screen reader, so a figure in hours
+  was heard as a bare number.
 - `MinimalTreeView` takes `selected`, the node an app keeps chosen (the page open beside the tree); the tree selects it
   and follows it when it changes. A tree beside a page could not show which node the page was.
 - `MinimalMeter` puts its figure under its label where the two don't fit side by side; a long figure (German at twice

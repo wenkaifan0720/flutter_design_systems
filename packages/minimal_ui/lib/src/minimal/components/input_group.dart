@@ -287,7 +287,8 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
     }
 
     if (prefix != null) {
-      cells.add(ExcludeSemantics(child: addOn(prefix, start: true)));
+      // Heard after the field's name, as the words it is read with.
+      cells.add(addOn(prefix, start: true));
     }
     hold(SizedBox.square(dimension: startRoom));
     if (lead != null) {
@@ -304,7 +305,7 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
       hold(SizedBox.square(dimension: endRoom));
     }
     if (suffix != null) {
-      cells.add(ExcludeSemantics(child: addOn(suffix, start: false)));
+      cells.add(addOn(suffix, start: false));
     }
     final row = IntrinsicHeight(
       child: MinimalGiveWayRow(
