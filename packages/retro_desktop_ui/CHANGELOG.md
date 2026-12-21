@@ -1,8 +1,13 @@
 ## Unreleased
 
+### Added
+
 - `RetroDesktopDateRangeField` holds a span of days in a form, as `RetroDesktopDateField` holds a day: "Sep 7 – Dec 18,
   2026" in the sunk box, and a press opens the range picker in a dialog, where Choose takes the span once both its ends
   are set. Beside a form's other fields it stands as one of them, where an open calendar took a block of its own.
+
+### Fixed
+
 - A `RetroDesktopDisclosure` is heard with its `subtitle` after its name, as it reads on screen; the small line was
   drawn but never said.
 - `RetroDesktopDateRangePicker` is heard by its `labelText`, with the span after it. The text drawn above the readout

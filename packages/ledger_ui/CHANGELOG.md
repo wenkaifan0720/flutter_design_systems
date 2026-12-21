@@ -1,17 +1,22 @@
 ## Unreleased
 
+### Added
+
 - `LedgerDateRangeField` holds a span of days on a form's line, as `LedgerDateField` holds a day: its label in the small
   capitals, "Sep 7 – Dec 18, 2026" on the line, and a press raises the month in a sheet, where Done takes the span once
-  both its ends are struck. Beside a form's other fields it stands as one of them, where an open month took a block of
-  its own.
+  both its ends are struck. Beside a form's other fields it stands as one of them, where an open month took a block of its
+  own.
 - `LedgerDisclosure.open` lets the page hold whether it is open, as Frosted's and Retro's disclosures take `expanded`: a
   press tells `onChanged` and the page opens or folds it, as when a pick inside it is done.
+- `LedgerDateRangePicker` takes `spanLabel`, the app's words for its span from the nights between its ends ("4 days",
+  "عدد الأيام: ٤"). `unit` could only paste an English unit after the figure.
+
+### Fixed
+
 - `LedgerInputGroup` says its add-ons' words after its name. They were kept from a screen reader, so a figure in hours
   was heard as a bare number.
 - `LedgerDateRangePicker`'s span keeps to a third of its row, its words wrapping there: at twice the text size its
   natural width ran past the row's end.
-- `LedgerDateRangePicker` takes `spanLabel`, the app's words for its span from the nights between its ends ("4 days",
-  "عدد الأيام: ٤"). `unit` could only paste an English unit after the figure.
 
 ## 5.3.0
 
