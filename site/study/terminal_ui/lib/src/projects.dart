@@ -145,14 +145,10 @@ extension _Projects on _ConsoleState {
   ]);
 
   /// The people on [plan], their avatars overlapping, the lead first.
-  Widget _people(ProjectPlan plan, {int most = 4}) => Semantics(
-    label: w.peopleOn(c.peopleOn(plan.project)),
-    child: ExcludeSemantics(
-      child: TermAvatarGroup(
-        names: [for (final person in plan.members) c.personName(person)],
-        max: most,
-      ),
-    ),
+  Widget _people(ProjectPlan plan, {int most = 4}) => TermAvatarGroup(
+    names: [for (final person in plan.members) c.personName(person)],
+    max: most,
+    semanticLabel: w.peopleOn(c.peopleOn(plan.project)),
   );
 
   /// [child], with [person]'s facts in a card as a pointer rests on it.
