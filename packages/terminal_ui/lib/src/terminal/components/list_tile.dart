@@ -37,7 +37,8 @@ import 'pane.dart';
 /// text), on a third line of its own, at the end, as it goes under the
 /// title of a row without a subtitle. In a narrow row a [title] or
 /// [subtitle] of plain `Text` longer than its line wraps at whole words, a
-/// line more for each, as Material's `ListTile` does; a word longer than
+/// line more for each, and keeps its line breaks, as Material's `ListTile`
+/// does; a word longer than
 /// the line is cut after its last whole letter, with `…`, and a screen
 /// reader hears the text whole. Where the text wraps, [trailing] stands at
 /// the end of their last line if it fits there, else on a line of its own.
@@ -670,17 +671,28 @@ class TermListTile extends StatelessWidget {
       _stack(context, grid, width - 2 * grid.cellWidth).lines > 1;
 
   // [words]' lines where it is plain `Text` that doesn't stand whole on one
-  // line [room] wide: broken between words, a word longer than the line cut
-  // after its last whole letter that fits, with "…". Null where it keeps
-  // one line as it is.
+  // line [room] wide or breaks its lines: each of its lines broken between
+  // words, a word longer than the line cut after its last whole letter that
+  // fits, with "…". Null where it keeps one line as it is.
   static List<String>? _wrapped(TermGrid grid, Widget words, double room) {
     if (words is! Text) return null;
     final text = words.data;
     if (text == null || room < grid.cols(2)) return null;
-    if (grid.widthOf(text) <= room + 0.5) return null;
+    final breaks = text.contains('\n');
+    if (!breaks && grid.widthOf(text) <= room + 0.5) return null;
+    final lines = <String>[];
+    // A line break stays one, as Material's ListTile keeps it.
+    for (final given in text.split('\n')) {
+      lines.addAll(_wrappedLine(grid, given, room));
+    }
+    return lines.isEmpty ? null : lines;
+  }
+
+  // One line of words [text] broken between words to lines [room] wide.
+  static List<String> _wrappedLine(TermGrid grid, String text, double room) {
     final lines = <String>[];
     var line = '';
-    for (final word in text.split(RegExp('[ \t\n]+'))) {
+    for (final word in text.split(RegExp('[ \t]+'))) {
       if (word.isEmpty) continue;
       final next = line.isEmpty ? word : '$line $word';
       if (grid.widthOf(next) <= room + 0.5) {
@@ -701,12 +713,12 @@ class TermListTile extends StatelessWidget {
       }
     }
     if (line.isNotEmpty) lines.add(line);
-    return lines.isEmpty ? null : lines;
+    return lines;
   }
 
   // Whether the title and the end's words fit on one line [width] wide, read
-  // from their words where both are plain text (a glyph before them counted
-  // as one cell); else they share the line, as they always did.
+  // from their words where both are plain text (after the room the leading
+  // takes); else they share the line, as they always did.
   bool _fitsBeside(BuildContext context, TermGrid grid, double width) {
     final words = _plain(title);
     final end = trailing == null ? null : _plain(trailing!);

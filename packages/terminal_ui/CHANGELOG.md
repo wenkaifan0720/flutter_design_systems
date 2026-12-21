@@ -1,5 +1,8 @@
 ## Unreleased
 
+- `TermListTile`'s narrow row keeps the line breaks of a plain `Text` title or subtitle, as Material's `ListTile` does,
+  each line wrapping on its own: it took a break for a space, so "Studio lead\nNow: Proof the studio map" wrapped as
+  "Studio lead Now: Proof the" and "studio map".
 - `TermListTile`'s narrow row wraps its words in the room a `TermAvatar` before them leaves: it took the avatar for one
   cell, as a glyph is, so a wrapped line ran three cells past the row's end and was cut ("…this week Nov").
 - A field keeps its place as its error or helper line comes and goes, so on the web, with a screen reader on, typing on
