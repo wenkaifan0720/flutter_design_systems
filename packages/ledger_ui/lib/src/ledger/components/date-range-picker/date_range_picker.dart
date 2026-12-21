@@ -408,7 +408,9 @@ class _Day extends StatelessWidget {
     // The band is the sunken paper, darker than the page's and than the
     // raised paper of a sheet or a dialog, so it shows on each.
     final bandColor = day.inRange ? t.surfaceAlt : t.hairline;
-    final single = day.isRangeStart && day.isRangeEnd;
+    // A span of one day has no band, chosen or under the pointer: with
+    // the start waiting, the pointer on the start draws nothing beside it.
+    final single = day.isRangeStart && (day.isRangeEnd || day.isPreviewEnd);
     Widget band(double mark) {
       if (!banded || single || !day.inMonth) return const SizedBox.shrink();
       final startHalf = day.isRangeStart;

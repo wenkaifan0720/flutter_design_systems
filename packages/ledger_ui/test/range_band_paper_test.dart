@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ledger_ui/ledger_ui.dart';
 
@@ -59,6 +61,7 @@ int _apart(List<int> a, List<int> b) =>
         .reduce((x, y) => x > y ? x : y);
 
 void main() {
+  waitingTests();
   for (final brightness in Brightness.values) {
     for (final raised in [false, true]) {
       final paper = raised ? 'the raised paper' : 'the page';
@@ -84,5 +87,88 @@ void main() {
         );
       });
     }
+  }
+}
+
+// With the start struck and the pointer still on it, a half band stood from
+// the start's disc to the cell's edge: the preview of a span of one day. It
+// draws nothing; on the next day the preview runs as before.
+Widget _waiting({required Brightness brightness}) => RepaintBoundary(
+  key: _frame,
+  child: LedgerApp(
+    currency: 'USD',
+    brightness: brightness,
+    debugShowCheckedModeBanner: false,
+    home: Builder(
+      builder: (context) {
+        final t = LedgerTheme.of(context);
+        LedgerDateRange? value;
+        return ColoredBox(
+          color: t.surface,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: SizedBox(
+                width: 440,
+                child: StatefulBuilder(
+                  builder: (context, setState) => LedgerDateRangePicker(
+                    firstDate: DateTime(2026, 11),
+                    lastDate: DateTime(2026, 12, 31),
+                    currentDate: DateTime(2026, 11, 2),
+                    value: value,
+                    onChanged: (r) => setState(() => value = r),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  ),
+);
+
+void waitingTests() {
+  for (final brightness in Brightness.values) {
+    testWidgets('a pointer on the waiting start draws no band '
+        '(${brightness.name})', (tester) async {
+      tester.view
+        ..physicalSize = const Size(800, 600)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_waiting(brightness: brightness));
+      await tester.pumpAndSettle();
+      final a = tester.getCenter(find.text('10'));
+      final b = tester.getCenter(find.text('11'));
+      final c = tester.getCenter(find.text('12'));
+      // Inside the start's cell, past its disc: where the half band stood.
+      final edge = Offset(a.dx + (b.dx - a.dx) * .42, a.dy);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: a);
+      addTearDown(mouse.removePointer);
+      await tester.pumpAndSettle();
+      await mouse.down(a);
+      await mouse.up();
+      await tester.pumpAndSettle();
+      var px = await paintedPixels(tester, find.byKey(_frame));
+      final ground = _at(px, const Offset(8, 8));
+      final onStart = _at(px, edge);
+      expect(
+        _apart(onStart, ground),
+        lessThanOrEqualTo(2),
+        reason: 'beside the start $onStart on $ground',
+      );
+      // On a later day the preview runs from the start to it.
+      await mouse.moveTo(c);
+      await tester.pumpAndSettle();
+      px = await paintedPixels(tester, find.byKey(_frame));
+      final onLater = _at(px, edge);
+      expect(
+        _apart(onLater, ground),
+        greaterThanOrEqualTo(6),
+        reason: 'the preview $onLater on $ground',
+      );
+    });
   }
 }
