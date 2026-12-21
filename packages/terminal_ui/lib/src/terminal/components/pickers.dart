@@ -797,34 +797,40 @@ class _DateFieldState extends State<_DateField> {
               builder: (context) => Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      words,
-                      maxLines: lines,
-                      softWrap: lines > 1,
-                      overflow: TextOverflow.ellipsis,
-                      // A date reads left to right in every app, and stands
-                      // at the field's start, as every field's value does.
-                      textDirection: TextDirection.ltr,
-                      textAlign: Directionality.of(context) == TextDirection.rtl
-                          ? TextAlign.right
-                          : TextAlign.left,
-                      style: widget.words == null
-                          ? theme.dimStyle
-                                .merge(rest.textStyle)
-                                .copyWith(
-                                  color: TermFieldCursor.textColorOf(
-                                    context,
-                                    theme.dim,
+                    // The button says the value once: the words drawn here,
+                    // on one line or folded, aren't said again before it.
+                    child: ExcludeSemantics(
+                      excluding: widget.words != null,
+                      child: Text(
+                        words,
+                        maxLines: lines,
+                        softWrap: lines > 1,
+                        overflow: TextOverflow.ellipsis,
+                        // A date reads left to right in every app, and stands
+                        // at the field's start, as every field's value does.
+                        textDirection: TextDirection.ltr,
+                        textAlign:
+                            Directionality.of(context) == TextDirection.rtl
+                            ? TextAlign.right
+                            : TextAlign.left,
+                        style: widget.words == null
+                            ? theme.dimStyle
+                                  .merge(rest.textStyle)
+                                  .copyWith(
+                                    color: TermFieldCursor.textColorOf(
+                                      context,
+                                      theme.dim,
+                                    ),
+                                  )
+                            : theme.textStyle
+                                  .merge(rest.textStyle)
+                                  .copyWith(
+                                    color: TermFieldCursor.textColorOf(
+                                      context,
+                                      enabled ? theme.foreground : theme.rule,
+                                    ),
                                   ),
-                                )
-                          : theme.textStyle
-                                .merge(rest.textStyle)
-                                .copyWith(
-                                  color: TermFieldCursor.textColorOf(
-                                    context,
-                                    enabled ? theme.foreground : theme.rule,
-                                  ),
-                                ),
+                      ),
                     ),
                   ),
                   SizedBox(width: grid.cellWidth),

@@ -1,5 +1,7 @@
 ## Unreleased
 
+- A date field and a date range field are heard once: the name, then the date. The date drawn in the field was said
+  again with it, on one line or folded onto two.
 - A narrow `TermListTile` whose subtitle and a `TermAvatar` or `TermAvatarGroup` at its end don't both fit on its second
   line stands the avatars on a line of their own, as it does words; it cut the subtitle before.
 - `TermAvatarGroup.semanticLabel`: what a screen reader hears for the group, in place of its names, so an app can name
