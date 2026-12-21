@@ -29,6 +29,9 @@
 - On the web, `RawContextMenu`'s "Show menu" button for a screen reader names its region ("Show menu for
   Report.pdf"): by `regionLabel`, else the region's words, else the first line of the first part in it (a tile's
   title). It said "Show menu" alone, the same on every row of a list.
+- `RawPopover` picks its side from a surface's full size while it grows open (a `SizeTransition`, an `Align` height
+  factor, an `AnimatedSize`) and keeps that side until it closes. Before, a hover card or calendar near the bottom of
+  the window opened below its anchor, grew past the edge, then jumped above.
 
 ## 3.8.1
 
