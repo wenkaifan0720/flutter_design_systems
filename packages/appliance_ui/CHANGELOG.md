@@ -1,5 +1,8 @@
 ## Unreleased
 
+- `ApplianceMeter.direction`: `Axis.horizontal` stands the legend and the figure beside the window at its reading end,
+  from the window's start, for a meter in a form's column. Centred under the window, they floated in the middle of a
+  wide column.
 - An `ApplianceAvatarGroup` keeps every face's initials whole: the portholes overlap by 30% as before, less where a
   face's initials would run under the next one's ring; at large text the group grows with its portholes rather than
   clipping them.

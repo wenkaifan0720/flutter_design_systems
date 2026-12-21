@@ -639,6 +639,7 @@ class ApplianceMeter extends StatelessWidget {
     this.valueText,
     this.high = 0.85,
     this.width = 160,
+    this.direction = Axis.vertical,
     this.style,
   }) : assert(value >= 0 && value <= 1),
        assert(high > 0 && high <= 1);
@@ -658,6 +659,13 @@ class ApplianceMeter extends StatelessWidget {
   /// The window's width.
   final double width;
 
+  /// How the window and its words stand: [Axis.vertical], the legend and
+  /// the figure centred under the window, as a gauge on a panel is printed;
+  /// [Axis.horizontal], the two beside the window at its reading end, from
+  /// its start. A meter in a form's column takes horizontal, where words
+  /// centred under the window float in the column's middle.
+  final Axis direction;
+
   /// Its style: `fill` (the window) and `foreground` (the needle), over
   /// [ApplianceThemeData.displayStyle].
   ///
@@ -674,61 +682,83 @@ class ApplianceMeter extends StatelessWidget {
     final words = valueText ?? '${(value * 100).round()}%';
     final layered = RawStyleOf([style, theme.displayStyle], const {});
     final named = applianceTextOf(label);
+    final window = SizedBox.fromSize(
+      size: layered.sizeOf(Size(width, width * 0.58)),
+      child: ApplianceSurface(
+        decoration: layered.borderOn(
+          applianceCornersOn(
+            ApplianceSurfaceDecoration.well(
+              c,
+              fill: layered.backgroundColor ?? c.well,
+              radius: theme.radiusWell,
+            ),
+            layered,
+          ),
+        ),
+        child: Padding(
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.all(ApplianceSpacing.small),
+          child: ApplianceSpringValue(
+            value: value,
+            spring: applianceSpringOf(ApplianceTheme.of(context).motion.lamp),
+            builder: (context, v, _) => CustomPaint(
+              painter: _GaugePainter(
+                value: v,
+                high: high,
+                print: c.text,
+                muted: c.textMuted,
+                danger: c.danger,
+                needle: layered.foregroundColor ?? c.signal,
+                hub: c.metalDark,
+              ),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+    final legend = applianceSlot(
+      label,
+      t.legend.copyWith(color: c.textMuted),
+      (words, style) => Text(words, style: style),
+    );
+    final figure = Text(
+      words,
+      style: layered.text(t.figure.copyWith(color: c.text)),
+    );
     return Semantics(
       label: named,
       value: words,
       child: ExcludeSemantics(
         excluding: named != null,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox.fromSize(
-              size: layered.sizeOf(Size(width, width * 0.58)),
-              child: ApplianceSurface(
-                decoration: layered.borderOn(
-                  applianceCornersOn(
-                    ApplianceSurfaceDecoration.well(
-                      c,
-                      fill: layered.backgroundColor ?? c.well,
-                      radius: theme.radiusWell,
-                    ),
-                    layered,
-                  ),
-                ),
-                child: Padding(
-                  padding:
-                      layered.padding(Directionality.of(context)) ??
-                      const EdgeInsets.all(ApplianceSpacing.small),
-                  child: ApplianceSpringValue(
-                    value: value,
-                    spring: applianceSpringOf(
-                      ApplianceTheme.of(context).motion.lamp,
-                    ),
-                    builder: (context, v, _) => CustomPaint(
-                      painter: _GaugePainter(
-                        value: v,
-                        high: high,
-                        print: c.text,
-                        muted: c.textMuted,
-                        danger: c.danger,
-                        needle: layered.foregroundColor ?? c.signal,
-                        hub: c.metalDark,
-                      ),
-                      child: const SizedBox.expand(),
-                    ),
-                  ),
+        child: switch (direction) {
+          Axis.vertical => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              window,
+              const SizedBox(height: ApplianceSpacing.small),
+              legend,
+              figure,
+            ],
+          ),
+          // The words beside the window, from its start, as a field's label
+          // and value read.
+          Axis.horizontal => Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              window,
+              const SizedBox(width: ApplianceSpacing.medium),
+              Flexible(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [legend, figure],
                 ),
               ),
-            ),
-            const SizedBox(height: ApplianceSpacing.small),
-            applianceSlot(
-              label,
-              t.legend.copyWith(color: c.textMuted),
-              (words, style) => Text(words, style: style),
-            ),
-            Text(words, style: layered.text(t.figure.copyWith(color: c.text))),
-          ],
-        ),
+            ],
+          ),
+        },
       ),
     );
   }
@@ -738,7 +768,10 @@ class ApplianceMeter extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('value', value))
-      ..add(DiagnosticsProperty<Widget>('label', label));
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(
+        EnumProperty<Axis>('direction', direction, defaultValue: Axis.vertical),
+      );
   }
 }
 
