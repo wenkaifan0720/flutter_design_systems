@@ -1,4 +1,5 @@
 import 'package:stint_carbon/design/theme.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:carbon_ui/carbon_ui.dart';
@@ -555,6 +556,30 @@ void main() {
           reason: '$accent, ${appearance.name}',
         );
       }
+    }
+  });
+
+  testWidgets("a project's stages read whole on a phone", (tester) async {
+    window(tester, 390);
+    await launch(
+      tester,
+      StintLaunch.fromUri(Uri.parse('https://stint.example/?page=project')),
+    );
+    final w = StintWords(StintLanguage.en);
+    for (final stage in ProjectStage.values) {
+      final name = find.descendant(
+        of: find.byType(CarbonStepProgress),
+        matching: find.text(w.stageName(stage)),
+      );
+      final words = tester.renderObject<RenderParagraph>(name);
+      expect(
+        words.size.width,
+        greaterThanOrEqualTo(
+          words.getMaxIntrinsicWidth(double.infinity) - 0.01,
+        ),
+        reason: '${w.stageName(stage)} reads whole',
+      );
+      expect(words.didExceedMaxLines, isFalse);
     }
   });
 }

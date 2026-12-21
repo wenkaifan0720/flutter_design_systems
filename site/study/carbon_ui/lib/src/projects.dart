@@ -263,12 +263,17 @@ extension _Projects on _WorkspaceState {
                       _people(plan),
                     ],
                   ),
-                  CarbonStepProgress(
-                    steps: [
-                      for (final stage in ProjectStage.values)
-                        Text(w.stageName(stage)),
-                    ],
-                    currentStep: plan.stage.index,
+                  // Carbon's step is 128 across; where the four don't fit,
+                  // its vertical form, so every name reads whole.
+                  LayoutBuilder(
+                    builder: (context, box) => CarbonStepProgress(
+                      steps: [
+                        for (final stage in ProjectStage.values)
+                          Text(w.stageName(stage)),
+                      ],
+                      currentStep: plan.stage.index,
+                      vertical: box.maxWidth < ProjectStage.values.length * 128,
+                    ),
                   ),
                   if (next != null)
                     Align(
