@@ -405,7 +405,9 @@ class _Day extends StatelessWidget {
       },
     );
     final banded = day.inRange || day.inPreview;
-    final bandColor = day.inRange ? t.selectedFill : t.hairline;
+    // The band is the sunken paper, darker than the page's and than the
+    // raised paper of a sheet or a dialog, so it shows on each.
+    final bandColor = day.inRange ? t.surfaceAlt : t.hairline;
     final single = day.isRangeStart && day.isRangeEnd;
     Widget band(double mark) {
       if (!banded || single || !day.inMonth) return const SizedBox.shrink();

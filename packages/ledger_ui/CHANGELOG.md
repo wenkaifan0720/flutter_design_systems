@@ -13,6 +13,8 @@
 
 ### Fixed
 
+- `LedgerDateRangePicker`'s band between a span's ends is the sunken paper, as its doc says. It was the raised paper, a
+  sheet's and a dialog's own, so opened from `LedgerDateRangeField` the days between read as any other day.
 - `LedgerInputGroup` says its add-ons' words after its name. They were kept from a screen reader, so a figure in hours
   was heard as a bare number.
 - `LedgerDateRangePicker`'s span keeps to a third of its row, its words wrapping there: at twice the text size its
