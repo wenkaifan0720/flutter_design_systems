@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `CyberdeckInputGroup`'s entry is named by its label, as a text field's is. The label was its own node over a nameless
+  entry, so a screen reader on the entry heard only its value.
 - `CyberdeckInputGroup` takes `keyboardType`, so a figure's group (a budget in hours) asks a phone for the number
   keyboard; it always showed the text keyboard.
 - `CyberdeckMeter` puts its readout under its label where the two don't fit side by side; a long readout (German at

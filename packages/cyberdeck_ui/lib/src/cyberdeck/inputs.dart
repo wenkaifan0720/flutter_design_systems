@@ -392,6 +392,8 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
       theme.inputGroupStyle,
       theme.textFieldStyle,
     ], const {});
+    // The label's words, said by the field: the label drawn over it is quiet.
+    final name = widget.labelText ?? cyberdeckSemanticLabelOf(widget.label);
     final body = RawInputGroup(
       focusNode: _focus,
       enabled: widget.enabled,
@@ -520,9 +522,11 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
             padding:
                 entry.padding(Directionality.of(context)) ??
                 const EdgeInsets.symmetric(horizontal: CyberdeckSpacing.medium),
-            // The field is a node of its own wherever it stands, as every control is.
+            // The field is a node of its own wherever it stands, as every
+            // control is, named by its label.
             child: Semantics(
               container: true,
+              label: name,
               child: RawTextField(
                 controller: _controller,
                 focusNode: _focus,
@@ -561,7 +565,14 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
         if (widget.label ??
                 (widget.labelText == null ? null : Text(widget.labelText!))
             case final label?)
-          CyberdeckFieldLabel(label, enabled: widget.enabled, isError: isError),
+          ExcludeSemantics(
+            excluding: name != null,
+            child: CyberdeckFieldLabel(
+              label,
+              enabled: widget.enabled,
+              isError: isError,
+            ),
+          ),
         body,
         if (widget.errorText != null ||
             widget.helperText != null ||
