@@ -327,6 +327,7 @@ class _TermFieldFrameState extends State<TermFieldFrame> {
                 // frame.
                 if (widget.grows)
                   _TermLinesFit(
+                    key: _inputSlot,
                     minHeight: box.height,
                     lineHeight: lh,
                     // The frame's top and bottom lines round the input's.
@@ -340,6 +341,7 @@ class _TermFieldFrameState extends State<TermFieldFrame> {
                   )
                 else if (inset == null)
                   PositionedDirectional(
+                    key: _inputSlot,
                     top: 0,
                     bottom: 0,
                     start: cw * 2,
@@ -348,6 +350,7 @@ class _TermFieldFrameState extends State<TermFieldFrame> {
                   )
                 else
                   Positioned(
+                    key: _inputSlot,
                     top: inset.top,
                     bottom: inset.bottom,
                     left: inset.left,
@@ -368,36 +371,46 @@ class _TermFieldFrameState extends State<TermFieldFrame> {
                 child: frame,
               )
             : frame;
-        // From the start, under a parent that sets the width too.
-        if (noteFits || noteWidget == null) {
-          return Align(
-            alignment: AlignmentDirectional.topStart,
-            heightFactor: 1,
-            widthFactor: ownStyle != null && termSizes(ownStyle) ? 1 : null,
-            child: reach,
-          );
-        }
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            reach,
-            Padding(
-              padding: EdgeInsetsDirectional.only(start: cw * 2, end: cw * 2),
-              child: DefaultTextStyle(style: noteStyle, child: noteWidget),
-            ),
-          ],
+        // From the start, under a parent that sets the width too; a note
+        // longer than the frame's foot under it. One shape with the note or
+        // without, as with the note in the foot: the input in it stays where
+        // it is.
+        return Align(
+          alignment: AlignmentDirectional.topStart,
+          heightFactor: 1,
+          widthFactor: ownStyle != null && termSizes(ownStyle) ? 1 : null,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              reach,
+              if (!noteFits && noteWidget != null)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: cw * 2,
+                    end: cw * 2,
+                  ),
+                  child: DefaultTextStyle(style: noteStyle, child: noteWidget),
+                ),
+            ],
+          ),
         );
       },
     );
   }
 }
 
+// The input's place in the frame, kept as a label or a note comes and goes
+// before it: on the web a screen reader's input is the field's node, and a
+// field moved anew is a new one, which drops the focus and the keys typed.
+const _inputSlot = ValueKey<String>('input');
+
 /// [child] at its own height and [margin], rounded up to whole lines of
 /// [lineHeight] and at least [minHeight]; laid out again at that height, so
 /// what it holds centres in it as in a frame of fixed lines.
 class _TermLinesFit extends SingleChildRenderObjectWidget {
   const _TermLinesFit({
+    super.key,
     required this.minHeight,
     required this.lineHeight,
     required this.margin,
