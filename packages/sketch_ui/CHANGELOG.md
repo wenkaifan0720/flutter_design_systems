@@ -1,5 +1,7 @@
 ## Unreleased
 
+- A `SketchAvatarGroup` keeps every face's initials whole: the faces overlap by 30% as before, less where a face's
+  initials would run under the next one's ring.
 - `SketchMeter` puts its figure under its label where the two don't fit side by side; a long figure (German at 1.5 times
   the text) overflowed the label's line.
 

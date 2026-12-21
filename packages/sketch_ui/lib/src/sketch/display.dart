@@ -609,8 +609,30 @@ class SketchAvatarGroup extends StatelessWidget {
         sketchControlSize(layered, const Size.square(36)).shortestSide;
     final shown = avatars.take(max).toList();
     final rest = avatars.length - shown.length;
-    final step = size * 0.7;
     final count = shown.length + (rest > 0 ? 1 : 0);
+    // Each face but the last is covered from its end by the next one's
+    // ring. They overlap by 30%, less where a face's initials would run
+    // under the next ring: both letters stay whole.
+    final wobble = math.min(1.4, 0.045 * size) * theme.effects.line;
+    var step = size * 0.7;
+    for (final (i, a) in shown.indexed) {
+      if (a.image != null || i == count - 1) continue;
+      final own = RawStyleOf([a.style ?? style, theme.avatarStyle], const {});
+      final painter = TextPainter(
+        text: TextSpan(
+          text: _initials(a.name, Localizations.maybeLocaleOf(context)),
+          style: theme.textTheme.label
+              .copyWith(fontSize: size * 0.4, height: 1)
+              .merge(own.textStyle),
+        ),
+        textDirection: Directionality.of(context),
+        maxLines: 1,
+      )..layout();
+      // The face starts 2 into its ringed box; the initials end half their
+      // width past its middle, then the ring's wobble and a pixel clear.
+      step = math.max(step, 2 + (size + painter.width) / 2 + wobble + 1);
+      painter.dispose();
+    }
     // Each face's ring in the paper follows its own drawn circle, two
     // pixels out, so it parts it from the face under it along the hand's
     // line (never a ruled curve, never a sliver beside it).
