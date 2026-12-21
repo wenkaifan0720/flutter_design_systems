@@ -462,4 +462,34 @@ void main() {
       findsNothing,
     );
   });
+
+  // The Team tab says each teammate's role, what they are on now and their
+  // week: on a desk's row the task beside the role and the week at the end;
+  // on a phone's the task on a line of its own.
+  testWidgets('the team tab says what each teammate is on now', (tester) async {
+    Finder line(bool Function(String words) test) => find.byWidgetPredicate(
+      (v) => v is Text && v.data != null && test(v.data!),
+    );
+    await tester.runAsync(termLoadFonts);
+    window(tester, 1440);
+    await show(tester, StintLaunch.fromUri(Uri.parse('?page=team')));
+    expect(
+      line(
+        (s) =>
+            s.startsWith('Cartography') &&
+            s.endsWith('Now: Edit the walking route') &&
+            !s.contains('\n'),
+      ),
+      findsOneWidget,
+    );
+    expect(text('25h 30m this week'), findsOneWidget);
+
+    window(tester, 390);
+    await show(tester, StintLaunch.fromUri(Uri.parse('?page=team')));
+    expect(
+      line((s) => s.startsWith('Cartography') && s.endsWith('this week')),
+      findsOneWidget,
+    );
+    expect(text('Now: Edit the walking route'), findsOneWidget);
+  });
 }
