@@ -423,7 +423,11 @@ class _Day extends StatelessWidget {
             : Alignment.center,
         child: FractionallySizedBox(
           widthFactor: startHalf || endHalf ? .5 : 1,
-          child: Container(height: mark, color: bandColor),
+          child: SizedBox(
+            height: mark,
+            width: double.infinity,
+            child: CustomPaint(painter: _BandPaint(bandColor)),
+          ),
         ),
       );
     }
@@ -512,4 +516,23 @@ class _Day extends StatelessWidget {
   }
 
   static const double _ring = LedgerChromeMetrics.focusRing;
+}
+
+/// One cell's length of the span's band, its edges hard: two cells meeting
+/// part way through a pixel leave no pale seam between them.
+class _BandPaint extends CustomPainter {
+  const _BandPaint(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRect(
+    Offset.zero & size,
+    Paint()
+      ..color = color
+      ..isAntiAlias = false,
+  );
+
+  @override
+  bool shouldRepaint(_BandPaint oldDelegate) => oldDelegate.color != color;
 }

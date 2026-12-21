@@ -62,6 +62,7 @@ int _apart(List<int> a, List<int> b) =>
 
 void main() {
   waitingTests();
+  seamTests();
   for (final brightness in Brightness.values) {
     for (final raised in [false, true]) {
       final paper = raised ? 'the raised paper' : 'the page';
@@ -169,6 +170,36 @@ void waitingTests() {
         greaterThanOrEqualTo(6),
         reason: 'the preview $onLater on $ground',
       );
+    });
+  }
+}
+
+// The band is one cell's paper after another. Drawn with soft edges, two
+// cells meeting part way through a pixel each covered part of it, and a
+// pale seam stood between every two days.
+void seamTests() {
+  for (final brightness in Brightness.values) {
+    testWidgets('the band runs whole from day to day (${brightness.name})', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(800, 600)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_app(brightness: brightness, raised: true));
+      await tester.pumpAndSettle();
+      final px = await paintedPixels(tester, find.byKey(_frame));
+      final a = tester.getCenter(find.text('10'));
+      final c = tester.getCenter(find.text('12'));
+      // Over the figures, inside the band's height.
+      final y = a.dy - 14;
+      final band = _at(px, Offset(a.dx, y));
+      var worst = 0;
+      for (var x = a.dx.round(); x <= c.dx.round(); x++) {
+        final d = _apart(_at(px, Offset(x.toDouble(), y)), band);
+        if (d > worst) worst = d;
+      }
+      expect(worst, lessThanOrEqualTo(1), reason: 'band $band');
     });
   }
 }

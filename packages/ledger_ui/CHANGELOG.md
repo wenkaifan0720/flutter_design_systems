@@ -17,6 +17,8 @@
   sheet's and a dialog's own, so opened from `LedgerDateRangeField` the days between read as any other day.
 - `LedgerDateRangePicker` draws no band for a span of one day under the pointer: with the start struck and the pointer
   still on it, a half band stood from its disc to the cell's edge.
+- `LedgerDateRangePicker`'s band runs whole from day to day. Each day's length of it was drawn with soft edges, so where
+  two days met part way through a pixel a pale seam stood between them.
 - `LedgerInputGroup` says its add-ons' words after its name. They were kept from a screen reader, so a figure in hours
   was heard as a bare number.
 - `LedgerDateRangePicker`'s span keeps to a third of its row, its words wrapping there: at twice the text size its
