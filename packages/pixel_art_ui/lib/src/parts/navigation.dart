@@ -360,18 +360,20 @@ class _PlaceNameSize extends InheritedWidget {
   bool updateShouldNotify(_PlaceNameSize oldWidget) => size != oldWidget.size;
 }
 
-// Each place's share of a bar, in art pixels: even, unless a name is wider
-// than an even share at the one size the names take. Then each place takes
-// its name's width and the room left is shared evenly, so no name breaks
-// inside a word while the bar can hold them all on a line.
-List<int> _placeShares(
+// Each place's share of a bar (or a step's of a row), in art pixels: even,
+// unless a name and its [padding] are wider than an even share at the one
+// size the names take. Then each takes its name's width and the room left
+// is shared evenly, so no name breaks inside a word while the row can hold
+// them all on a line. Null where it can't.
+List<int>? _placeShares(
   BuildContext context,
   List<String> names,
   TextStyle style,
   double? size,
   int room,
-  int count,
-) {
+  int count, {
+  int padding = 0,
+}) {
   final even = [for (var i = 0; i < count; i++) 1];
   if (size == null || names.length != count) return even;
   final grid = PixelGrid.of(context);
@@ -385,12 +387,12 @@ List<int> _placeShares(
       textDirection: Directionality.of(context),
       maxLines: 1,
     )..layout();
-    widths.add(grid.ceil(painter.width));
+    widths.add(grid.ceil(painter.width) + padding);
     painter.dispose();
   }
   if (widths.every((width) => width <= room ~/ count)) return even;
   final need = widths.fold(0, (sum, width) => sum + width);
-  if (need > room) return even;
+  if (need > room) return null;
   final rest = (room - need) ~/ count;
   return [for (final width in widths) width + rest];
 }
@@ -508,14 +510,16 @@ class PixelNavigationBar extends StatelessWidget {
               size: size,
               child: PixelFlexRow(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                flexes: _placeShares(
-                  context,
-                  names,
-                  style,
-                  size,
-                  room,
-                  items.length,
-                ),
+                flexes:
+                    _placeShares(
+                      context,
+                      names,
+                      style,
+                      size,
+                      room,
+                      items.length,
+                    ) ??
+                    [for (final _ in items) 1],
                 children: items,
               ),
             );
@@ -1300,6 +1304,11 @@ TextStyle _fitAll(
 /// Where a task stands: its steps in a row, each a numbered box on one
 /// line, the ones done ticked in the fill colour, the current one raised.
 ///
+/// A name never breaks inside a word: the names step down a size together,
+/// then a step takes its name's width where an even share can't hold it,
+/// and where the row can't hold them all (large text on a phone) the steps
+/// stand in a column, each name beside its box.
+///
 /// {@category Navigation}
 class PixelStepProgress extends StatelessWidget {
   /// The [steps]' names, [currentStep] (from 0) the one in hand.
@@ -1334,11 +1343,61 @@ class PixelStepProgress extends StatelessWidget {
     // The box holds its figure at every text size; odd, so its line runs
     // through its middle.
     final side = math.max(11, grid.ceil(1.5 * (names.fontSize ?? 0))) | 1;
+
+    // Step [i]'s box at [at] across [canvas]: ticked in the done colour,
+    // raised for the step in hand, sunk for one to come.
+    void paintBox(PixelCanvas canvas, int i, int at) {
+      final box = PixelShape.box(side, side, PixelCorners.small);
+      if (i < currentStep) {
+        canvas
+          ..shape(box, done.face, dx: at)
+          ..runs(box.outline(), done.edge, dx: at);
+      } else if (i == currentStep) {
+        canvas
+          ..shape(box, c.surface.light, dx: at)
+          ..runs(box.outline(), c.edge, dx: at)
+          ..runs(box.erode().outline(), done.face, dx: at);
+      } else {
+        canvas
+          ..shape(box, c.well.face, dx: at)
+          ..runs(box.outline(), c.textMuted, dx: at);
+      }
+    }
+
+    // Step [i]'s figure in its box: a tick once done, else its number.
+    Widget figure(int i) => SizedBox(
+      height: grid.art(side),
+      child: Center(
+        child: i < currentStep
+            ? PixelIcon(PixelIcons.check, color: done.onFace)
+            : PixelText(
+                l.formatDecimal(i + 1),
+                maxLines: 1,
+                style: names.copyWith(
+                  color: i == currentStep ? c.text : c.textMuted,
+                ),
+              ),
+      ),
+    );
+
+    Widget step(int i, Widget child) => Semantics(
+      label: [
+        steps[i],
+        l.positionLabel(i + 1, steps.length),
+      ].join(l.listSeparator),
+      selected: i == currentStep,
+      excludeSemantics: true,
+      child: child,
+    );
+
+    Color ink(int i) => look.words(i == currentStep ? c.text : c.textMuted);
+
     return Semantics(
       container: true,
       explicitChildNodes: true,
       child: LayoutBuilder(
         builder: (context, box) {
+          final room = grid.floor(box.maxWidth);
           // The names step down a size together before one breaks a word.
           final shown = steps.isEmpty
               ? names
@@ -1346,21 +1405,93 @@ class PixelStepProgress extends StatelessWidget {
                   context,
                   steps,
                   names,
-                  grid.art(grid.floor(box.maxWidth) ~/ steps.length - 2),
+                  grid.art(room ~/ steps.length - 2),
                 );
+          // Each step an even share of the row, or, where a name is wider
+          // than that, its name's width and the room left shared: a name
+          // never breaks inside a word.
+          final shares = _placeShares(
+            context,
+            steps,
+            shown,
+            shown.fontSize,
+            room,
+            steps.length,
+            padding: 2,
+          );
+          if (shares == null) {
+            // Too narrow for the names on a line even so (large text on a
+            // phone): the steps stand in a column, each name beside its box
+            // and a line from each box to the next.
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, name) in steps.indexed) ...[
+                  if (i > 0)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: PixelPaint(
+                        minSize: (side, 4),
+                        painter: (canvas) {
+                          final mid = side ~/ 2;
+                          if (i <= currentStep) {
+                            canvas.startRect(
+                              mid,
+                              0,
+                              1,
+                              canvas.height,
+                              done.face,
+                            );
+                          } else {
+                            for (var y = 0; y < canvas.height; y += 2) {
+                              canvas.startRect(mid, y, 1, 1, c.textMuted);
+                            }
+                          }
+                        },
+                        child: SizedBox(
+                          width: grid.art(side),
+                          height: grid.art(4),
+                        ),
+                      ),
+                    ),
+                  step(
+                    i,
+                    Row(
+                      children: [
+                        PixelPaint(
+                          minSize: (side, side),
+                          painter: (canvas) => paintBox(
+                            canvas,
+                            i,
+                            canvas.rtl ? canvas.width - side : 0,
+                          ),
+                          child: SizedBox(
+                            width: grid.art(side),
+                            child: figure(i),
+                          ),
+                        ),
+                        const PixelGapX(3),
+                        Expanded(
+                          child: PixelText(
+                            name,
+                            style: names.copyWith(color: ink(i)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            );
+          }
           return PixelFlexRow(
             crossAxisAlignment: CrossAxisAlignment.start,
-            flexes: [for (final _ in steps) 1],
+            flexes: shares,
             children: [
-              for (final (i, step) in steps.indexed)
-                Semantics(
-                  label: [
-                    step,
-                    l.positionLabel(i + 1, steps.length),
-                  ].join(l.listSeparator),
-                  selected: i == currentStep,
-                  excludeSemantics: true,
-                  child: Column(
+              for (final (i, name) in steps.indexed)
+                step(
+                  i,
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       PixelPaint(
@@ -1387,59 +1518,22 @@ class PixelStepProgress extends StatelessWidget {
                           if (i < steps.length - 1) {
                             rule(x + side + 2, canvas.width, i < currentStep);
                           }
-                          final box = PixelShape.box(
-                            side,
-                            side,
-                            PixelCorners.small,
+                          paintBox(
+                            canvas,
+                            i,
+                            canvas.rtl ? canvas.width - x - side : x,
                           );
-                          final at = canvas.rtl ? canvas.width - x - side : x;
-                          if (i < currentStep) {
-                            canvas
-                              ..shape(box, done.face, dx: at)
-                              ..runs(box.outline(), done.edge, dx: at);
-                          } else if (i == currentStep) {
-                            canvas
-                              ..shape(box, c.surface.light, dx: at)
-                              ..runs(box.outline(), c.edge, dx: at)
-                              ..runs(box.erode().outline(), done.face, dx: at);
-                          } else {
-                            canvas
-                              ..shape(box, c.well.face, dx: at)
-                              ..runs(box.outline(), c.textMuted, dx: at);
-                          }
                         },
-                        child: SizedBox(
-                          height: grid.art(side),
-                          child: Center(
-                            child: i < currentStep
-                                ? PixelIcon(
-                                    PixelIcons.check,
-                                    color: done.onFace,
-                                  )
-                                : PixelText(
-                                    l.formatDecimal(i + 1),
-                                    maxLines: 1,
-                                    style: names.copyWith(
-                                      color: i == currentStep
-                                          ? c.text
-                                          : c.textMuted,
-                                    ),
-                                  ),
-                          ),
-                        ),
+                        child: figure(i),
                       ),
                       const PixelGapY(2),
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: grid.art(1)),
                         child: PixelText(
-                          step,
+                          name,
                           textAlign: TextAlign.center,
                           maxLines: 2,
-                          style: shown.copyWith(
-                            color: look.words(
-                              i == currentStep ? c.text : c.textMuted,
-                            ),
-                          ),
+                          style: shown.copyWith(color: ink(i)),
                         ),
                       ),
                     ],

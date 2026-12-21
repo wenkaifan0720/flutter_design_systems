@@ -1,5 +1,8 @@
 ## Unreleased
 
+- A `PixelStepProgress` name never breaks inside a word: where an even share of the row can't hold a name at the one
+  size Pixel's names take, each step takes its name's width, and where the row can't hold them all the steps stand in a
+  column, each name beside its box.
 - `PixelReveal` shows the fraction of its child it is given. It took the count of art pixels for the length, so with art
   pixels two device-independent pixels wide a menu's, a tip's or a list's unroll showed half of each step and then
   jumped to whole.
