@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `ClayInputGroup` says its name before its add-ons. Labelled, it read a unit first ("h, Budget"): its words now follow
+  the name on the entry's node.
 - `ClayMeter` puts its figure under its label where the two don't fit side by side; a long figure (Arabic at twice the
   text) overflowed the label's line.
 

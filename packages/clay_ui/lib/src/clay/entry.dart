@@ -650,13 +650,16 @@ class _ClayInputGroupState extends State<ClayInputGroup>
               ),
               child: RawCapCenter(
                 capHeightFactor: ClayTheme.of(context).capHeightFactor,
-                child: Text(
-                  words,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  textScaler: scaler,
-                  style: _addOnStyle(theme),
+                // The entry's node says the words, after its name.
+                child: ExcludeSemantics(
+                  child: Text(
+                    words,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    textScaler: scaler,
+                    style: _addOnStyle(theme),
+                  ),
                 ),
               ),
             ),
@@ -769,8 +772,13 @@ class _ClayInputGroupState extends State<ClayInputGroup>
                       enabled: widget.enabled,
                       keyboardType: widget.keyboardType,
                       inputFormatters: widget.inputFormatters,
-                      semanticLabel:
-                          widget.labelText ?? clayTextOf(widget.label),
+                      // The name, then the add-ons' words: merged into a
+                      // field's node, add-ons of their own would come first.
+                      semanticLabel: [
+                        ?(widget.labelText ?? clayTextOf(widget.label)),
+                        ?widget.prefixText,
+                        ?widget.suffixText,
+                      ].join('\n'),
                       onChanged: widget.onChanged,
                       onSubmitted: widget.onSubmitted,
                       textStyle: frame.textStyle,
