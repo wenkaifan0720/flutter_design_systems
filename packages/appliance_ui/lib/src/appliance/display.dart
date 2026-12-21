@@ -226,8 +226,34 @@ class ApplianceAvatarGroup extends StatelessWidget {
     final member = RawStyleOf([members, theme.avatarStyle], const {});
     final size = member.squareOf(this.size);
     final direction = Directionality.of(context);
-    final step = size * 0.7;
+    // The side each porthole takes: up to 40 it grows with the reader's
+    // text, as ApplianceAvatar does.
+    final side = size <= 40
+        ? member.squareOf(MediaQuery.textScalerOf(context).scale(size))
+        : size;
     final count = shown.length + (over ? 1 : 0);
+    // Each porthole but the last is covered from its end by the next one's
+    // ring. They overlap by 30%, less where a face's initials would run
+    // under that ring: both letters stay whole.
+    final glass = side >= 40 ? ApplianceSpacing.nudge : ApplianceSpacing.hair;
+    var step = side * 0.7;
+    for (final (i, name) in shown.indexed) {
+      if (i == count - 1) continue;
+      final painter = TextPainter(
+        text: TextSpan(
+          text: _initials(name, Localizations.maybeLocaleOf(context)),
+          style: member.text(
+            theme.textTheme.label.copyWith(fontSize: side * 0.36, height: 1),
+          ),
+        ),
+        textDirection: direction,
+        maxLines: 1,
+      )..layout();
+      // The initials scale down to the glass inside the porthole's ring.
+      final across = math.min(painter.width, side - 2 * glass);
+      painter.dispose();
+      step = math.max(step, ApplianceSpacing.nudge + (side + across) / 2 + 1);
+    }
     // A ring the porthole's outline, a hairline wider.
     final outer = applianceOuterCorners(theme, member, size / 2, direction);
     Widget ringed(Widget child) => Container(
@@ -249,8 +275,8 @@ class ApplianceAvatarGroup extends StatelessWidget {
       label: names.join(', '),
       child: ExcludeSemantics(
         child: SizedBox(
-          height: size + 4,
-          width: count == 0 ? 0 : step * (count - 1) + size + 4,
+          height: side + 4,
+          width: count == 0 ? 0 : step * (count - 1) + side + 4,
           child: Stack(
             children: [
               for (final (i, name) in shown.indexed)
@@ -265,7 +291,7 @@ class ApplianceAvatarGroup extends StatelessWidget {
                   start: step * shown.length,
                   child: ringed(
                     SizedBox.square(
-                      dimension: size,
+                      dimension: side,
                       child: ApplianceSurface(
                         decoration: member.on(
                           ApplianceSurfaceDecoration.key(c, circle: true),

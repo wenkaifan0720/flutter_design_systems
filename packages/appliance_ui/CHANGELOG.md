@@ -1,5 +1,8 @@
 ## Unreleased
 
+- An `ApplianceAvatarGroup` keeps every face's initials whole: the portholes overlap by 30% as before, less where a
+  face's initials would run under the next one's ring; at large text the group grows with its portholes rather than
+  clipping them.
 - `ApplianceInputGroup` says its name before its add-ons. Labelled, it read a unit first ("h, Budget"): its words now
   follow the name on the entry's node.
 
