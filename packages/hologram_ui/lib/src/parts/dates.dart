@@ -617,14 +617,20 @@ class _PickerWell extends StatelessWidget {
                   // A value takes the lines it needs, so a date never loses
                   // its time or its end; a hint keeps to one.
                   Expanded(
-                    child: Text(
-                      text ?? hint ?? '',
-                      maxLines: text == null ? 1 : null,
-                      overflow: text == null ? TextOverflow.ellipsis : null,
-                      style: (look.textStyle ?? theme.textTheme.body).copyWith(
-                        color: disabled || text == null
-                            ? c.inkFaint
-                            : (look.foregroundColor ?? c.ink),
+                    // The frame says the value once, in full: the shorter
+                    // words drawn here aren't said again before it.
+                    child: ExcludeSemantics(
+                      excluding: text != null,
+                      child: Text(
+                        text ?? hint ?? '',
+                        maxLines: text == null ? 1 : null,
+                        overflow: text == null ? TextOverflow.ellipsis : null,
+                        style: (look.textStyle ?? theme.textTheme.body)
+                            .copyWith(
+                              color: disabled || text == null
+                                  ? c.inkFaint
+                                  : (look.foregroundColor ?? c.ink),
+                            ),
                       ),
                     ),
                   ),

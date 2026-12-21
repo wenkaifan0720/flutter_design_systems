@@ -1,5 +1,7 @@
 ## Unreleased
 
+- A date field and a date range field are heard once: the name, then the date in full. The shorter date drawn in the
+  field was said as well, so a screen reader heard every date twice.
 - A `HologramAvatarGroup` keeps every face's initials whole: `overlap` is now the most the faces overlap, less where the
   ring cut round a face would cross the next one's initials.
 
