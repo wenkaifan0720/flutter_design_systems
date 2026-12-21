@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `TermTextField`'s rule between its words and an add-on is not heard: a screen reader read the box-drawing bar ("│") as
+  a node of its own before the unit.
 - `TermMeter` fits a line too narrow for its label beside the bar (larger text on a phone): the label takes a line of
   its own, the bar the next, and a reading longer than the line wraps.
 

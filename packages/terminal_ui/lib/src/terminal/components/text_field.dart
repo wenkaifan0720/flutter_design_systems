@@ -517,9 +517,12 @@ class _TermTextFieldState extends State<TermTextField> {
             // An add-on stands on the first line, ruled off from the words; at
             // most [most] wide, its words cut with an ellipsis, the rule whole.
             Widget addOn(String text, {required bool before, double? most}) {
-              final rule = Text(
-                before ? ' │' : '│ ',
-                style: theme.textStyle.copyWith(color: theme.rule),
+              // A drawn rule: nothing a screen reader says.
+              final rule = ExcludeSemantics(
+                child: Text(
+                  before ? ' │' : '│ ',
+                  style: theme.textStyle.copyWith(color: theme.rule),
+                ),
               );
               return Align(
                 alignment: multiline
