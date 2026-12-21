@@ -1,6 +1,6 @@
 // A pager's pages and a date range field's days are written in the app's
-// digits, through ui_core's formatDecimal, as the pager's spoken words and
-// the field's month already are: Arabic-Indic in Arabic, Persian digits in
+// digits, the pages through ui_core's formatDecimal and the span through its
+// dates, as the pager's spoken words already are: Arabic-Indic in Arabic, Persian digits in
 // Persian, at a phone's width and a desktop's, either way round. English
 // reads as it did.
 import 'package:brutal_ui/brutal_ui.dart';
@@ -82,10 +82,19 @@ Widget _parts({required bool narrow}) => Column(
   ],
 );
 
+/// The span as the field writes it, in the app's words.
+String _span(WidgetTester tester) {
+  final words = RawWidgetsLocalizations.of(
+    tester.element(find.byType(BrutalDateRangePicker)),
+  );
+  return '${words.formatShortMonthDay(DateTime(2026, 11, 14))} – '
+      '${words.formatMediumDate(DateTime(2026, 11, 20))}';
+}
+
 void main() {
-  for (final (lang, three, twelve, fourteen) in const [
-    ('ar', '٣', '١٢', '١٤ – ٢٠ '),
-    ('fa', '۳', '۱۲', '۱۴ – ۲۰ '),
+  for (final (lang, three, twelve) in const [
+    ('ar', '٣', '١٢'),
+    ('fa', '۳', '۱۲'),
   ]) {
     for (final size in const [Size(390, 844), Size(1440, 900)]) {
       for (final direction in TextDirection.values) {
@@ -100,7 +109,7 @@ void main() {
           );
           final printed = _printed(tester);
           expect(printed, containsAll([three, twelve, '$three / $twelve']));
-          expect(printed.where((s) => s.startsWith(fourteen)), isNotEmpty);
+          expect(printed, contains(_span(tester)));
           expect(
             printed.where((s) => s.contains(_ascii)),
             isEmpty,
@@ -121,6 +130,6 @@ void main() {
     );
     final printed = _printed(tester);
     expect(printed, containsAll(['1', '3', '12', '3 / 12']));
-    expect(printed.where((s) => s.startsWith('14 – 20 ')), isNotEmpty);
+    expect(printed, contains('Nov 14 – Nov 20, 2026'));
   });
 }
