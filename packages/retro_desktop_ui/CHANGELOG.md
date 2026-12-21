@@ -1,5 +1,7 @@
 ## Unreleased
 
+- A `RetroDesktopDisclosure` is heard with its `subtitle` after its name, as it reads on screen; the small line was
+  drawn but never said.
 - `RetroDesktopDateRangePicker` is heard by its `labelText`, with the span after it. The text drawn above the readout
   was left out of the semantics and nothing said it, so the picker had no name.
 

@@ -2057,7 +2057,7 @@ class RetroDesktopLinearProgressIndicator extends StatelessWidget {
 }
 
 /// A disclosure: a triangle, a name, a small line; it opens what it holds in place, at once, as the machine did. A
-/// screen reader hears the name expanded or collapsed and the open content as a region named by it; in a
+/// screen reader hears the name and the small line, expanded or collapsed, and the open content as a region named by it; in a
 /// [RetroDesktopAccordion] its [value] makes it one of the accordion's sections. Built on ui_core's RawDisclosure.
 ///
 /// ```dart
@@ -2167,6 +2167,7 @@ class _DisclosureState extends State<RetroDesktopDisclosure> {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final section = _RetroDesktopAccordionScope.maybeOf(context);
     final words = retroDesktopPlainText(widget.title);
+    final subtitle = retroDesktopPlainText(widget.subtitle);
     return RawDisclosure(
       value: widget.value,
       expanded: widget.expanded,
@@ -2190,6 +2191,8 @@ class _DisclosureState extends State<RetroDesktopDisclosure> {
           child: RetroDesktopPressable(
             onPressed: details.toggle,
             label: words,
+            // The small line beside the name is heard after it.
+            value: subtitle,
             builder: (context, states) => retroDesktopSurface(
               states: states,
               style: widget.style,
