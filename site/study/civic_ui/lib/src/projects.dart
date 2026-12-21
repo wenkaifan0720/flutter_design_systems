@@ -194,9 +194,11 @@ extension _Projects on _ServiceState {
       final next = plan.stage.next;
       final chart = c.chartOf(id);
       final wide = MediaQuery.sizeOf(ctx).width >= 600;
+      // GOV.UK states a unit in the label: a screen reader does not say the
+      // suffix.
       final budgetField = CivicTextField(
         controller: budget.showing(id),
-        labelText: w.budget,
+        labelText: w.budgetInHours,
         suffix: Text(w.hoursUnit),
         widthInCharacters: 5,
         keyboardType: TextInputType.number,
