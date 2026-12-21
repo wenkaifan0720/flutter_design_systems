@@ -1,3 +1,8 @@
+## Unreleased
+
+- `StudioInputGroup` says its add-ons' words after its name, a `Text` plate's words on the entry's node. They were kept
+  from a screen reader, so a figure in hours was heard as a bare number.
+
 ## 5.3.0
 
 - `StudioMessageBubble` sets its sender's name on the bubble's edge, as the time under the run, rather than 12 in.

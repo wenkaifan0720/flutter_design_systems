@@ -679,8 +679,13 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
                         context,
                         theme.controlHeight,
                       ),
-                      semanticLabel:
-                          widget.labelText ?? studioPlainText(widget.label),
+                      // The name, then the add-ons' words, which the plates
+                      // beside the entry do not say.
+                      semanticLabel: [
+                        ?(widget.labelText ?? studioPlainText(widget.label)),
+                        ?studioPlainText(widget.leading),
+                        ?studioPlainText(widget.trailing),
+                      ].join('\n'),
                       onChanged: widget.onChanged,
                       onSubmitted: widget.onSubmitted,
                       keyboardType: widget.keyboardType,
