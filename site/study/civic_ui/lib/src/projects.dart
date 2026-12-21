@@ -206,7 +206,11 @@ extension _Projects on _ServiceState {
         onChanged: budget.changed,
       );
       final meter = CivicMeter(
-        label: Text(w.hoursUsed),
+        // In the fields' label style, as Budget's and the dates' legend.
+        label: Text(
+          w.hoursUsed,
+          style: ctx.civicText.body.copyWith(color: t.textPrimary),
+        ),
         value: used / 60,
         max: plan.budget / 60,
         high: plan.budget / 60,
@@ -268,25 +272,28 @@ extension _Projects on _ServiceState {
                 ],
               ),
               if (wide)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 32.0,
+                // Budget and Dates side by side, level, and the hours used under
+                // them across the whole width: nothing stands alone in a half.
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 16.0,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 16.0,
-                        children: [budgetField, meter],
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 32.0,
+                      children: [
+                        Expanded(child: budgetField),
+                        Expanded(child: dates),
+                      ],
                     ),
-                    Expanded(child: dates),
+                    meter,
                   ],
                 )
               else
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 16.0,
-                  children: [budgetField, meter, dates],
+                  children: [budgetField, dates, meter],
                 ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

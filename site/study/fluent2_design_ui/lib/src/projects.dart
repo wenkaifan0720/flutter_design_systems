@@ -241,26 +241,35 @@ extension _Projects on _WorkspaceState {
         label: Text(w.hoursUsed),
         hint: Text(w.usedOfBudget(used, plan.budget)),
       );
+      Future<void> pickDates() async {
+        final range = await showFluent2DateRangePicker(
+          ctx,
+          title: w.dates,
+          firstDate: DateTime(2026),
+          lastDate: DateTime(2027, 12, 31),
+          initial: RawDateRange(plan.start, plan.end),
+        );
+        if (range == null || !mounted) return;
+        if (range.end case final end?) c.setDates(id, range.start, end);
+      }
+
       final dates = Fluent2FormField(
         labelText: w.dates,
-        // The range on a button, as Fluent's range triggers are; it raises
-        // the range picker in Fluent's dialog.
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Fluent2Button(
-            icon: const Fluent2Icon(Fluent2Icons.calendarLtr),
-            onPressed: () async {
-              final range = await showFluent2DateRangePicker(
-                ctx,
-                title: w.dates,
-                firstDate: DateTime(2026),
-                lastDate: DateTime(2027, 12, 31),
-                initial: RawDateRange(plan.start, plan.end),
-              );
-              if (range == null || !mounted) return;
-              if (range.end case final end?) c.setDates(id, range.start, end);
-            },
-            child: Text(w.dateRange(plan.start, plan.end)),
+        // Fluent's date field: the range in a read-only input, as the budget
+        // beside it, its calendar button raising the range picker in
+        // Fluent's dialog.
+        child: _RangeText(
+          text: w.dateRange(plan.start, plan.end),
+          builder: (text) => Fluent2TextField(
+            semanticLabel: w.dates,
+            controller: text,
+            readOnly: true,
+            trailing: Fluent2IconButton(
+              const Fluent2Icon(Fluent2Icons.calendarLtr),
+              size: Fluent2ButtonSize.small,
+              semanticLabel: Fluent2Localizations.of(ctx).chooseDates,
+              onPressed: pickDates,
+            ),
           ),
         ),
       );
@@ -320,25 +329,28 @@ extension _Projects on _WorkspaceState {
                   ],
                 ),
                 if (wide)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 24.0,
+                  // Budget and Dates side by side, level, and the hours used under
+                  // them across the whole width: nothing stands alone in a half.
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12.0,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 12.0,
-                          children: [budgetField, meter],
-                        ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 24.0,
+                        children: [
+                          Expanded(child: budgetField),
+                          Expanded(child: dates),
+                        ],
                       ),
-                      Expanded(child: dates),
+                      meter,
                     ],
                   )
                 else
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 12.0,
-                    children: [budgetField, meter, dates],
+                    children: [budgetField, dates, meter],
                   ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -469,4 +481,37 @@ extension _Projects on _WorkspaceState {
     final task? => w.nowOn(w.text(task.title)),
     null => w.noTimerRunning,
   };
+}
+
+/// A read-only field's text kept to [text]: the dates, chosen in a dialog,
+/// shown in a field as the budget beside them is.
+class _RangeText extends StatefulWidget {
+  const _RangeText({required this.text, required this.builder});
+
+  final String text;
+  final Widget Function(TextEditingController text) builder;
+
+  @override
+  State<_RangeText> createState() => _RangeTextState();
+}
+
+class _RangeTextState extends State<_RangeText> {
+  late final TextEditingController _text = TextEditingController(
+    text: widget.text,
+  );
+
+  @override
+  void didUpdateWidget(_RangeText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.text != widget.text) _text.text = widget.text;
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_text);
 }

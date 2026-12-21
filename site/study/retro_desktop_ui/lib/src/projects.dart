@@ -196,50 +196,55 @@ extension _Projects on _WorkspaceState {
         errorText: budget.error,
         onChanged: budget.changed,
       );
-      final meter = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
-        children: [
-          Semantics(
-            label: w.hoursUsed,
-            value: w.usedOfBudget(used, plan.budget),
-            child: ExcludeSemantics(
-              child: RetroDesktopMeter(
-                label: Text(w.hoursUsed),
-                value: math.min(used, plan.budget) / 60,
-                max: plan.budget / 60,
+      final meter = Semantics(
+        label: w.hoursUsed,
+        value: w.usedOfBudget(used, plan.budget),
+        child: ExcludeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 6.0,
+            children: [
+              // Its name over the bar as a field's label stands over its box,
+              // the figure at the line's end on its baseline.
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                spacing: 12.0,
+                children: [
+                  Flexible(
+                    child: Text(
+                      w.hoursUsed,
+                      style: t.textTheme.body.copyWith(color: t.colors.text),
+                    ),
+                  ),
+                  Flexible(
+                    child: Text(
+                      w.usedOfBudget(used, plan.budget),
+                      style: t.textTheme.meta,
+                      textAlign: TextAlign.end,
+                    ),
+                  ),
+                ],
               ),
-            ),
+              RetroDesktopLinearProgressIndicator(
+                quiet: true,
+                label: Text(w.hoursUsed),
+                value: math.min(used, plan.budget) / plan.budget,
+              ),
+            ],
           ),
-          ExcludeSemantics(
-            child: Text(
-              w.usedOfBudget(used, plan.budget),
-              style: desk.textTheme.meta,
-            ),
-          ),
-        ],
+        ),
       );
-      Widget picker({String? labelText, VoidCallback? chosen}) =>
-          RetroDesktopDateRangePicker(
-            labelText: labelText,
-            value: RawDateRange(plan.start, plan.end),
-            firstDate: DateTime(2026),
-            lastDate: DateTime(2027, 12, 31),
-            onChanged: (range) {
-              if (range?.end case final end?) {
-                c.setDates(id, range!.start, end);
-                chosen?.call();
-              }
-            },
-          );
-      final dates = wide
-          ? picker(labelText: w.dates)
-          : _FoldedDates(
-              key: ValueKey('dates-$id'),
-              title: w.dates,
-              range: w.dateRange(plan.start, plan.end),
-              picker: (chosen) => picker(chosen: chosen),
-            );
+      final dates = RetroDesktopDateRangeField(
+        labelText: w.dates,
+        value: RawDateRange(plan.start, plan.end),
+        firstDate: DateTime(2026),
+        lastDate: DateTime(2027, 12, 31),
+        onChanged: (span) {
+          if (span.end case final end?) c.setDates(id, span.start, end);
+        },
+      );
       return PopScope<Object?>(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
@@ -289,25 +294,28 @@ extension _Projects on _WorkspaceState {
                     ],
                   ),
                   if (wide)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 20.0,
+                    // Budget and Dates side by side, level, and the hours used under
+                    // them across the whole width: nothing stands alone in a half.
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 12.0,
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: 12.0,
-                            children: [budgetField, meter],
-                          ),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 20.0,
+                          children: [
+                            Expanded(child: budgetField),
+                            Expanded(child: dates),
+                          ],
                         ),
-                        Expanded(child: dates),
+                        meter,
                       ],
                     )
                   else
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 12.0,
-                      children: [budgetField, meter, dates],
+                      children: [budgetField, dates, meter],
                     ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -445,43 +453,4 @@ extension _Projects on _WorkspaceState {
     final task? => w.nowOn(w.text(task.title)),
     null => w.noTimerRunning,
   };
-}
-
-/// A project's dates on a phone: folded behind their line, as in iOS's
-/// event editor. A tap opens the calendar in place; it folds again once the
-/// range is chosen.
-class _FoldedDates extends StatefulWidget {
-  const _FoldedDates({
-    super.key,
-    required this.title,
-    required this.range,
-    required this.picker,
-  });
-
-  /// The line's name.
-  final String title;
-
-  /// The range chosen, in words.
-  final String range;
-
-  /// The calendar, told to fold once a range is chosen.
-  final Widget Function(VoidCallback chosen) picker;
-
-  @override
-  State<_FoldedDates> createState() => _FoldedDatesState();
-}
-
-class _FoldedDatesState extends State<_FoldedDates> {
-  bool _open = false;
-
-  void _fold() => setState(() => _open = false);
-
-  @override
-  Widget build(BuildContext context) => RetroDesktopDisclosure(
-    title: Text(widget.title),
-    subtitle: Text(widget.range),
-    expanded: _open,
-    onExpansionChanged: (open) => setState(() => _open = open),
-    child: widget.picker(_fold),
-  );
 }

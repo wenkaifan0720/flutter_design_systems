@@ -182,7 +182,10 @@ extension _Projects on _WorkspaceState {
         value: w.usedOfBudget(used, plan.budget),
         child: ExcludeSemantics(
           child: ExpressiveMeter(
-            label: Text(w.hoursUsed),
+            label: Text(
+              w.hoursUsed,
+              style: t.type.labelLarge.copyWith(color: t.colors.onSurface),
+            ),
             value: used / 60,
             limit: plan.budget / 60,
             format: (hours) => w.wholeHoursFormat.format(
@@ -192,29 +195,40 @@ extension _Projects on _WorkspaceState {
           ),
         ),
       );
+      Future<void> pickDates() async {
+        final range = await showExpressiveDateRangePicker(
+          context: ctx,
+          title: w.dates,
+          initialStart: plan.start,
+          initialEnd: plan.end,
+          firstDate: DateTime(2026),
+          lastDate: DateTime(2027, 12, 31),
+          currentDate: studyToday,
+          confirmLabel: w.apply,
+          dismissLabel: w.cancel,
+        );
+        if (range == null || !mounted) return;
+        c.setDates(id, range.start, range.end);
+      }
+
       final dates = ExpressiveFormField(
         labelText: w.dates,
-        // Material's range picker, in its dialog.
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: ExpressiveOutlinedButton(
-            icon: const Icon(ExpressiveSymbols.calendarMonth),
-            onPressed: () async {
-              final range = await showExpressiveDateRangePicker(
-                context: ctx,
-                title: w.dates,
-                initialStart: plan.start,
-                initialEnd: plan.end,
-                firstDate: DateTime(2026),
-                lastDate: DateTime(2027, 12, 31),
-                currentDate: studyToday,
-                confirmLabel: w.apply,
-                dismissLabel: w.cancel,
-              );
-              if (range == null || !mounted) return;
-              c.setDates(id, range.start, range.end);
-            },
-            child: Text(w.dateRange(plan.start, plan.end)),
+        // The docked date field's way: the range in a read-only field, as the
+        // budget beside it; a press on it, or its calendar button, raises
+        // Material's range picker in its dialog.
+        child: _RangeText(
+          text: w.dateRange(plan.start, plan.end),
+          builder: (text) => ExpressiveTextField(
+            controller: text,
+            kind: ExpressiveTextFieldKind.outlined,
+            readOnly: true,
+            onTap: pickDates,
+            trailing: ExpressiveIconButton(
+              const ExpressiveGlyph(RawGlyph.calendar),
+              onPressed: pickDates,
+              semanticLabel: RawWidgetsLocalizations.of(ctx)
+                  .dateRangePickerHelpText,
+            ),
           ),
         ),
       );
@@ -279,25 +293,28 @@ extension _Projects on _WorkspaceState {
                   ],
                 ),
                 if (wide)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 24.0,
+                  // Budget and Dates side by side, level, and the hours used under
+                  // them across the whole width: nothing stands alone in a half.
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 16.0,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 16.0,
-                          children: [budgetField, meter],
-                        ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 24.0,
+                        children: [
+                          Expanded(child: budgetField),
+                          Expanded(child: dates),
+                        ],
                       ),
-                      Expanded(child: dates),
+                      meter,
                     ],
                   )
                 else
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 16.0,
-                    children: [budgetField, meter, dates],
+                    children: [budgetField, dates, meter],
                   ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -427,4 +444,37 @@ extension _Projects on _WorkspaceState {
     final task? => w.nowOn(w.text(task.title)),
     null => w.noTimerRunning,
   };
+}
+
+/// A read-only field's text kept to [text]: the dates, chosen in a dialog,
+/// shown in a field as the budget beside them is.
+class _RangeText extends StatefulWidget {
+  const _RangeText({required this.text, required this.builder});
+
+  final String text;
+  final Widget Function(TextEditingController text) builder;
+
+  @override
+  State<_RangeText> createState() => _RangeTextState();
+}
+
+class _RangeTextState extends State<_RangeText> {
+  late final TextEditingController _text = TextEditingController(
+    text: widget.text,
+  );
+
+  @override
+  void didUpdateWidget(_RangeText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.text != widget.text) _text.text = widget.text;
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_text);
 }

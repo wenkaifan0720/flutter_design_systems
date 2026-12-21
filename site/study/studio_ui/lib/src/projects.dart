@@ -222,14 +222,28 @@ extension _Projects on _WorkspaceState {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 8.0,
             children: [
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
                 spacing: 12.0,
                 children: [
-                  Text(w.hoursUsed, style: type.label),
-                  Text(
-                    w.usedOfBudget(used, plan.budget),
-                    style: type.caption.copyWith(color: colors.legendMuted),
+                  Flexible(
+                    child: Text(
+                      w.hoursUsed,
+                      style: type.label.copyWith(
+                        fontSize: 14,
+                        height: 20 / 14,
+                        color: colors.legend,
+                      ),
+                    ),
+                  ),
+                  Flexible(
+                    child: Text(
+                      w.usedOfBudget(used, plan.budget),
+                      style: type.caption.copyWith(color: colors.legendMuted),
+                      textAlign: TextAlign.end,
+                    ),
                   ),
                 ],
               ),
@@ -316,25 +330,28 @@ extension _Projects on _WorkspaceState {
                   ],
                 ),
                 if (wide)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 24.0,
+                  // Budget and Dates side by side, level, and the hours used under
+                  // them across the whole width: nothing stands alone in a half.
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12.0,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 12.0,
-                          children: [budgetField, meter],
-                        ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 24.0,
+                        children: [
+                          Expanded(child: budgetField),
+                          Expanded(child: dates),
+                        ],
                       ),
-                      Expanded(child: dates),
+                      meter,
                     ],
                   )
                 else
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 12.0,
-                    children: [budgetField, meter, dates],
+                    children: [budgetField, dates, meter],
                   ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

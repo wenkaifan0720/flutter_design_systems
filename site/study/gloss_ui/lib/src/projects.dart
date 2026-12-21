@@ -212,7 +212,14 @@ extension _Projects on _WorkspaceState {
         onChanged: budget.changed,
       );
       final meter = GlossMeter(
-        label: Text(w.hoursUsed),
+        label: Text(
+          w.hoursUsed,
+          style: type.label.copyWith(
+            fontSize: 14,
+            height: 20 / 14,
+            color: colors.text,
+          ),
+        ),
         value: used / 60,
         max: plan.budget / 60,
         high: plan.budget / 60,
@@ -280,25 +287,28 @@ extension _Projects on _WorkspaceState {
                   ],
                 ),
                 if (wide)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: GlossSpacing.large,
+                  // Budget and Dates side by side, level, and the hours used under
+                  // them across the whole width: nothing stands alone in a half.
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: GlossSpacing.regular,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: GlossSpacing.regular,
-                          children: [budgetField, meter],
-                        ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: GlossSpacing.large,
+                        children: [
+                          Expanded(child: budgetField),
+                          Expanded(child: dates),
+                        ],
                       ),
-                      Expanded(child: dates),
+                      meter,
                     ],
                   )
                 else
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: GlossSpacing.regular,
-                    children: [budgetField, meter, dates],
+                    children: [budgetField, dates, meter],
                   ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

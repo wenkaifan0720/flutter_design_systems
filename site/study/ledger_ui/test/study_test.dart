@@ -642,44 +642,31 @@ void main() {
     );
   });
 
-  testWidgets('a phone folds the dates behind their line', (tester) async {
-    final w = StintWords(StintLanguage.en);
+  testWidgets('the dates are a field; its calendar sets them', (tester) async {
     final calendar = find.byType(LedgerDateRangePicker);
-    window(tester, 1440);
-    await launch(
-      tester,
-      StintLaunch.fromUri(Uri.parse('https://stint.example/?page=project')),
-    );
-    expect(calendar, findsOneWidget, reason: 'a desk shows the calendar');
-
-    window(tester, 390);
-    await launch(
-      tester,
-      StintLaunch.fromUri(Uri.parse('https://stint.example/?page=project')),
-    );
-    expect(calendar, findsNothing, reason: 'folded behind its line');
-    // Centred: a bar may float over the page's top.
-    final line = find.text(w.dates);
-    await Scrollable.ensureVisible(tester.element(line), alignment: 0.5);
-    await tester.pumpAndSettle();
-    await tester.tap(line);
-    await tester.pumpAndSettle();
-    expect(calendar, findsOneWidget, reason: 'opened in place');
-
-    for (final day in ['10', '20']) {
-      final cell = find.descendant(of: calendar, matching: find.text(day));
-      await Scrollable.ensureVisible(
-        tester.element(cell.first),
-        alignment: 0.5,
+    for (final width in [390.0, 1440.0]) {
+      window(tester, width);
+      await launch(
+        tester,
+        StintLaunch.fromUri(Uri.parse('https://stint.example/?page=project')),
       );
+      expect(calendar, findsNothing, reason: 'no calendar stands open');
+      final field = find.byType(LedgerDateRangeField);
+      await Scrollable.ensureVisible(tester.element(field), alignment: 0.5);
       await tester.pumpAndSettle();
-      await tester.tap(cell.first);
+      await tester.tap(field);
       await tester.pumpAndSettle();
+      expect(calendar, findsOneWidget, reason: 'raised from the field');
+      for (final day in ['10', '20']) {
+        await tester.tap(
+          find.descendant(of: calendar, matching: find.text(day)).first,
+        );
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('Done').last);
+      await tester.pumpAndSettle();
+      expect(calendar, findsNothing, reason: 'closed once taken');
+      expect(find.text('Sep 10 – Sep 20, 2026'), findsOneWidget);
     }
-    expect(calendar, findsNothing, reason: 'folded once the range is chosen');
-    expect(
-      find.text(w.dateRange(DateTime(2026, 9, 10), DateTime(2026, 9, 20))),
-      findsOneWidget,
-    );
   });
 }

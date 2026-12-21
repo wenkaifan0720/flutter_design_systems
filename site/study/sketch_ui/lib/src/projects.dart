@@ -209,7 +209,10 @@ extension _Projects on _WorkspaceState {
         onChanged: budget.changed,
       );
       final meter = SketchMeter(
-        label: Text(w.hoursUsed),
+        label: Text(
+          w.hoursUsed,
+          style: type.label.copyWith(color: colors.text),
+        ),
         value: used / 60,
         max: plan.budget / 60,
         high: plan.budget / 60,
@@ -279,25 +282,28 @@ extension _Projects on _WorkspaceState {
                 ],
               ),
               if (wide)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: SketchSpacing.large,
+                // Budget and Dates side by side, level, and the hours used under
+                // them across the whole width: nothing stands alone in a half.
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: SketchSpacing.regular,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: SketchSpacing.regular,
-                        children: [budgetField, meter],
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: SketchSpacing.large,
+                      children: [
+                        Expanded(child: budgetField),
+                        Expanded(child: dates),
+                      ],
                     ),
-                    Expanded(child: dates),
+                    meter,
                   ],
                 )
               else
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: SketchSpacing.regular,
-                  children: [budgetField, meter, dates],
+                  children: [budgetField, dates, meter],
                 ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

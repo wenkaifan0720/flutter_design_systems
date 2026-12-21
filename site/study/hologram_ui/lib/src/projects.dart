@@ -200,8 +200,36 @@ extension _Projects on _WorkspaceState {
       );
       final meter = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
+        spacing: 6,
         children: [
+          // Its name over the cells as a field's label stands over its well,
+          // the figure at the line's end on its baseline; the meter says
+          // both.
+          ExcludeSemantics(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              spacing: 12,
+              children: [
+                Flexible(
+                  child: Text(
+                    w.hoursUsed,
+                    style: type.label.copyWith(color: colors.inkMuted),
+                  ),
+                ),
+                Flexible(
+                  child: Text(
+                    w.usedOfBudget(used, plan.budget),
+                    style: type.secondary.copyWith(
+                      color: over ? colors.danger : colors.inkMuted,
+                    ),
+                    textAlign: TextAlign.end,
+                  ),
+                ),
+              ],
+            ),
+          ),
           HologramMeter(
             value: used.clamp(0, plan.budget) / 60,
             max: plan.budget / 60,
@@ -209,14 +237,6 @@ extension _Projects on _WorkspaceState {
             optimum: 0,
             semanticLabel: w.hoursUsed,
             semanticValue: w.usedOfBudget(used, plan.budget),
-          ),
-          ExcludeSemantics(
-            child: Text(
-              w.usedOfBudget(used, plan.budget),
-              style: type.secondary.copyWith(
-                color: over ? colors.danger : colors.inkMuted,
-              ),
-            ),
           ),
         ],
       );
@@ -288,25 +308,28 @@ extension _Projects on _WorkspaceState {
                 ],
               ),
               if (wide)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: _section,
+                // Budget and Dates side by side, level, and the hours used under
+                // them across the whole width: nothing stands alone in a half.
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: _gap,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: _gap,
-                        children: [budgetField, meter],
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: _section,
+                      children: [
+                        Expanded(child: budgetField),
+                        Expanded(child: dates),
+                      ],
                     ),
-                    Expanded(child: dates),
+                    meter,
                   ],
                 )
               else
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: _gap,
-                  children: [budgetField, meter, dates],
+                  children: [budgetField, dates, meter],
                 ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -209,19 +209,36 @@ extension _Projects on _WorkspaceState {
         errorText: budget.error,
         onChanged: budget.changed,
       );
+      final page = FrostedTheme.pageOf(ctx);
       final meter = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8.0,
         children: [
+          // The name and the figure on one baseline, at the line's ends.
           ExcludeSemantics(
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
               spacing: 12.0,
               children: [
-                Text(w.hoursUsed, style: type.labelMedium),
-                Text(
-                  w.usedOfBudget(used, plan.budget),
-                  style: type.bodySmall.copyWith(color: colors.textSecondary),
+                // In a field's label's type and ink, on the page.
+                Flexible(
+                  child: Text(
+                    w.hoursUsed,
+                    style: page.textTheme.labelSmall.copyWith(
+                      color:
+                          page.textTheme.labelSmall.color ??
+                          page.colorScheme.textSecondary,
+                    ),
+                  ),
+                ),
+                Flexible(
+                  child: Text(
+                    w.usedOfBudget(used, plan.budget),
+                    style: type.bodySmall.copyWith(color: colors.textSecondary),
+                    textAlign: TextAlign.end,
+                  ),
                 ),
               ],
             ),
@@ -234,34 +251,16 @@ extension _Projects on _WorkspaceState {
           ),
         ],
       );
-      Widget picker([VoidCallback? chosen]) => FrostedDateRangePicker(
-        months: 1,
+      final dates = FrostedDateRangeField(
+        labelText: w.dates,
+        value: RawDateRange(plan.start, plan.end),
         firstDate: DateTime(2026),
         lastDate: DateTime(2027, 12, 31),
         currentDate: studyToday,
-        value: RawDateRange(plan.start, plan.end),
-        onChanged: (range) {
-          if (range.end case final end?) {
-            c.setDates(id, range.start, end);
-            chosen?.call();
-          }
+        onChanged: (span) {
+          if (span.end case final end?) c.setDates(id, span.start, end);
         },
       );
-      final dates = wide
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8.0,
-              children: [
-                Text(w.dates, style: type.labelMedium),
-                picker(),
-              ],
-            )
-          : _FoldedDates(
-              key: ValueKey('dates-$id'),
-              title: w.dates,
-              range: w.dateRange(plan.start, plan.end),
-              picker: picker,
-            );
       return PopScope<Object?>(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
@@ -321,25 +320,28 @@ extension _Projects on _WorkspaceState {
                   ],
                 ),
                 if (wide)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 24.0,
+                  // Budget and Dates side by side, level, and the hours used under
+                  // them across the whole width: nothing stands alone in a half.
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12.0,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 12.0,
-                          children: [budgetField, meter],
-                        ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 24.0,
+                        children: [
+                          Expanded(child: budgetField),
+                          Expanded(child: dates),
+                        ],
                       ),
-                      Expanded(child: dates),
+                      meter,
                     ],
                   )
                 else
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 12.0,
-                    children: [budgetField, meter, dates],
+                    children: [budgetField, dates, meter],
                   ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -487,42 +489,3 @@ String _initials(String name) => name
     .take(2)
     .map((part) => String.fromCharCode(part.runes.first).toUpperCase())
     .join();
-
-/// A project's dates on a phone: folded behind their line, as in iOS's
-/// event editor. A tap opens the calendar in place; it folds again once the
-/// range is chosen.
-class _FoldedDates extends StatefulWidget {
-  const _FoldedDates({
-    super.key,
-    required this.title,
-    required this.range,
-    required this.picker,
-  });
-
-  /// The line's name.
-  final String title;
-
-  /// The range chosen, in words.
-  final String range;
-
-  /// The calendar, told to fold once a range is chosen.
-  final Widget Function(VoidCallback chosen) picker;
-
-  @override
-  State<_FoldedDates> createState() => _FoldedDatesState();
-}
-
-class _FoldedDatesState extends State<_FoldedDates> {
-  bool _open = false;
-
-  void _fold() => setState(() => _open = false);
-
-  @override
-  Widget build(BuildContext context) => FrostedDisclosure(
-    title: Text(widget.title),
-    meta: Text(widget.range),
-    expanded: _open,
-    onExpansionChanged: (open) => setState(() => _open = open),
-    child: widget.picker(_fold),
-  );
-}

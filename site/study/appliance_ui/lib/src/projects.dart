@@ -198,12 +198,25 @@ extension _Projects on _WorkspaceState {
         errorText: budget.error,
         onChanged: budget.changed,
       );
-      final meter = ApplianceMeter(
-        label: Text(w.hoursUsed),
-        // The needle stops at the end of its scale past the budget; the
-        // figure says by how much.
-        value: (used / plan.budget).clamp(0, 1).toDouble(),
-        valueText: w.usedOfBudget(used, plan.budget),
+      // The dial at the column's start, its name and figure beside it, as a
+      // field's label and value read.
+      final meter = Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ApplianceMeter(
+          direction: Axis.horizontal,
+          label: Text(
+            w.hoursUsed,
+            style: type.secondary.copyWith(
+              fontWeight: FontWeight.w500,
+              letterSpacing: type.secondary.letterSpacing ?? 0,
+              color: colors.text,
+            ),
+          ),
+          // The needle stops at the end of its scale past the budget; the
+          // figure says by how much.
+          value: (used / plan.budget).clamp(0, 1).toDouble(),
+          valueText: w.usedOfBudget(used, plan.budget),
+        ),
       );
       final dates = ApplianceDateRangePicker(
         labelText: w.dates,
@@ -267,25 +280,28 @@ extension _Projects on _WorkspaceState {
                 ],
               ),
               if (wide)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: ApplianceSpacing.large,
+                // Budget and Dates side by side, level, and the hours used under
+                // them across the whole width: nothing stands alone in a half.
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: ApplianceSpacing.regular,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: ApplianceSpacing.regular,
-                        children: [budgetField, meter],
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: ApplianceSpacing.large,
+                      children: [
+                        Expanded(child: budgetField),
+                        Expanded(child: dates),
+                      ],
                     ),
-                    Expanded(child: dates),
+                    meter,
                   ],
                 )
               else
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: ApplianceSpacing.regular,
-                  children: [budgetField, meter, dates],
+                  children: [budgetField, dates, meter],
                 ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

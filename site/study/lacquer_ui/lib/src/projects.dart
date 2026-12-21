@@ -221,12 +221,22 @@ extension _Projects on _WorkspaceState {
         errorText: budget.error,
         onChanged: budget.changed,
       );
-      final meter = LacquerMeter(
-        label: Text(w.hoursUsed),
-        value: used / 60,
-        max: plan.budget / 60,
-        high: plan.budget / 60,
-        valueText: w.usedOfBudget(used, plan.budget),
+      // Its name in the fields' tracked capitals, heard as written.
+      final meter = Semantics(
+        label: w.hoursUsed,
+        value: w.usedOfBudget(used, plan.budget),
+        child: ExcludeSemantics(
+          child: LacquerMeter(
+            label: Text(
+              upperCaseFor(w.hoursUsed, Localizations.maybeLocaleOf(ctx)),
+              style: type.label.copyWith(color: colors.textMuted),
+            ),
+            value: used / 60,
+            max: plan.budget / 60,
+            high: plan.budget / 60,
+            valueText: w.usedOfBudget(used, plan.budget),
+          ),
+        ),
       );
       final dates = LacquerDateRangePicker(
         labelText: w.dates,
@@ -288,25 +298,28 @@ extension _Projects on _WorkspaceState {
                 ],
               ),
               if (wide)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: LacquerSpacing.large,
+                // Budget and Dates side by side, level, and the hours used under
+                // them across the whole width: nothing stands alone in a half.
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: LacquerSpacing.regular,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: LacquerSpacing.regular,
-                        children: [budgetField, meter],
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: LacquerSpacing.large,
+                      children: [
+                        Expanded(child: budgetField),
+                        Expanded(child: dates),
+                      ],
                     ),
-                    Expanded(child: dates),
+                    meter,
                   ],
                 )
               else
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: LacquerSpacing.regular,
-                  children: [budgetField, meter, dates],
+                  children: [budgetField, dates, meter],
                 ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

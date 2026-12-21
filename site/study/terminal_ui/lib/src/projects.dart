@@ -205,7 +205,10 @@ extension _Projects on _ConsoleState {
         onChanged: budget.changed,
       );
       final meter = TermMeter(
-        label: Text(w.hoursUsed),
+        label: Text(
+          w.hoursUsed,
+          style: t.textStyle.copyWith(color: t.foreground),
+        ),
         value: used / plan.budget,
         reading: Text(w.usedOfBudget(used, plan.budget)),
         high: 0.9,
@@ -283,25 +286,28 @@ extension _Projects on _ConsoleState {
                     ],
                   ),
                   if (wide)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 16.0,
+                    // Budget and Dates side by side, level, and the hours used under
+                    // them across the whole width: nothing stands alone in a half.
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 12.0,
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: 12.0,
-                            children: [budgetField, meter],
-                          ),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 16.0,
+                          children: [
+                            Expanded(child: budgetField),
+                            Expanded(child: dates),
+                          ],
                         ),
-                        Expanded(child: dates),
+                        meter,
                       ],
                     )
                   else
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 12.0,
-                      children: [budgetField, meter, dates],
+                      children: [budgetField, dates, meter],
                     ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

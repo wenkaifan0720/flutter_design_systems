@@ -153,6 +153,73 @@ extension _Projects on _Desk {
           ...children,
         ],
       );
+      final wide = MediaQuery.sizeOf(context).width >= 600;
+      final budgetField = TextField(
+        controller: budget.showing(id),
+        keyboardType: TextInputType.number,
+        onChanged: budget.changed,
+        decoration: InputDecoration(
+          labelText: w.budget,
+          suffixText: w.hoursUnit,
+          errorText: budget.error,
+          border: const OutlineInputBorder(),
+        ),
+      );
+      final meter = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          // The name at the start and the figure at the end, each
+          // as wide as its words.
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            spacing: 12,
+            children: [
+              Flexible(child: Text(w.hoursUsed, style: type.labelLarge)),
+              Flexible(
+                child: Text(
+                  w.usedOfBudget(used, plan.budget),
+                  textAlign: TextAlign.end,
+                  style: type.bodyMedium?.copyWith(
+                    color: over ? scheme.error : null,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          ExcludeSemantics(
+            child: LinearProgressIndicator(
+              value: math.min(1, used / plan.budget),
+              color: over ? scheme.error : null,
+            ),
+          ),
+        ],
+      );
+      // Material's date field: the range as an outlined field's
+      // value, its calendar key opening the range picker.
+      final dates = Semantics(
+        button: true,
+        label: w.dates,
+        value: w.dateRange(plan.start, plan.end),
+        excludeSemantics: true,
+        child: InkWell(
+          onTap: pickDates,
+          borderRadius: BorderRadius.circular(4),
+          child: InputDecorator(
+            decoration: InputDecoration(
+              labelText: w.dates,
+              border: const OutlineInputBorder(),
+              suffixIcon: const Icon(Icons.date_range),
+            ),
+            // The value in a text field's type, so the field stands as
+            // tall as Budget beside it.
+            child: Text(
+              w.dateRange(plan.start, plan.end),
+              style: type.bodyLarge,
+            ),
+          ),
+        ),
+      );
       return ListView(
         key: PageStorageKey('project-$id'),
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -222,66 +289,31 @@ extension _Projects on _Desk {
                         label: Text(w.moveTo(next)),
                       ),
                     ),
-                  TextField(
-                    controller: budget.showing(id),
-                    keyboardType: TextInputType.number,
-                    onChanged: budget.changed,
-                    decoration: InputDecoration(
-                      labelText: w.budget,
-                      suffixText: w.hoursUnit,
-                      errorText: budget.error,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 8,
-                    children: [
-                      Row(
-                        spacing: 12,
-                        children: [
-                          Expanded(
-                            child: Text(w.hoursUsed, style: type.labelLarge),
-                          ),
-                          Flexible(
-                            child: Text(
-                              w.usedOfBudget(used, plan.budget),
-                              textAlign: TextAlign.end,
-                              style: type.bodyMedium?.copyWith(
-                                color: over ? scheme.error : null,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      ExcludeSemantics(
-                        child: LinearProgressIndicator(
-                          value: math.min(1, used / plan.budget),
-                          color: over ? scheme.error : null,
+                  // Budget and Dates side by side on a wide window, level,
+                  // and the hours used under them across the whole width;
+                  // on a phone the same order, one under another.
+                  if (wide)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 24,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 16,
+                          children: [
+                            Expanded(child: budgetField),
+                            Expanded(child: dates),
+                          ],
                         ),
-                      ),
-                    ],
-                  ),
-                  // Material's date field: the range as an outlined field's
-                  // value, its calendar key opening the range picker.
-                  Semantics(
-                    button: true,
-                    label: w.dates,
-                    value: w.dateRange(plan.start, plan.end),
-                    excludeSemantics: true,
-                    child: InkWell(
-                      onTap: pickDates,
-                      borderRadius: BorderRadius.circular(4),
-                      child: InputDecorator(
-                        decoration: InputDecoration(
-                          labelText: w.dates,
-                          border: const OutlineInputBorder(),
-                          suffixIcon: const Icon(Icons.date_range),
-                        ),
-                        child: Text(w.dateRange(plan.start, plan.end)),
-                      ),
+                        meter,
+                      ],
+                    )
+                  else
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 24,
+                      children: [budgetField, dates, meter],
                     ),
-                  ),
                   // The people, each a list row with their role: Material's
                   // chips are controls, and these only show.
                   section(w.team, [
