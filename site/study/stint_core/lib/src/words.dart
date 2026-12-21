@@ -681,6 +681,23 @@ class StintWords {
     };
   }
 
+  /// [value] in the language's digits ([number]), its thousands grouped:
+  /// "9,999", German "9.999", Arabic "٩٬٩٩٩".
+  String grouped(int value) {
+    final digits = number(value.abs());
+    final mark = switch (language) {
+      StintLanguage.ar => '٬',
+      StintLanguage.de => '.',
+      _ => ',',
+    };
+    final out = StringBuffer(value < 0 ? '-' : '');
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) out.write(mark);
+      out.write(digits[i]);
+    }
+    return out.toString();
+  }
+
   /// Minutes typed in the digits these languages' keyboards give: ASCII,
   /// Arabic-Indic, or full width from a Japanese input method.
   int? parseMinutes(String input) {
@@ -1387,12 +1404,18 @@ class StintWords {
     '予算（時間）',
     'Budget in Stunden',
   );
-  String get budgetError => _w(
-    'Enter the budget in whole hours.',
-    'أدخل الميزانية بساعات كاملة.',
-    '予算を時間単位の整数で入力してください。',
-    'Gib das Budget in ganzen Stunden ein.',
-  );
+
+  /// A budget field's error: the whole hours it takes, from 1 to 9,999, in
+  /// the language's digits.
+  String get budgetError {
+    final least = number(1), most = grouped(9999);
+    return _w(
+      'Enter whole hours, from $least to $most.',
+      'أدخل ساعات كاملة، من $least إلى $most.',
+      '時間は$least〜$mostの整数で入力してください。',
+      'Gib ganze Stunden ein, von $least bis $most.',
+    );
+  }
 
   /// [minutes] in whole hours, as a budget counts them: "118h".
   String wholeHours(int minutes) => duration((minutes / 60).round() * 60);

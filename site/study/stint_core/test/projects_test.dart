@@ -91,7 +91,7 @@ void main() {
     expect(c.planOf('guide').budget, 200 * 60);
     expect(c.budgetFrom('guide', '١٢٠'), isNull);
     expect(c.planOf('guide').budget, 120 * 60);
-    for (final input in ['', '0', '12.5', 'lots']) {
+    for (final input in ['', '0', '12.5', 'lots', '10000', '160200']) {
       expect(c.budgetFrom('guide', input), c.words.budgetError, reason: input);
     }
     expect(c.planOf('guide').budget, 120 * 60);
@@ -108,6 +108,25 @@ void main() {
     expect(
       c.words.dateRange(c.planOf('guide').start, c.planOf('guide').end),
       'Sep 14, 2026\u2009–\u2009Jan 8, 2027',
+    );
+  });
+
+  test('the budget error says the range, in the reader\'s digits', () {
+    expect(
+      const StintWords().budgetError,
+      'Enter whole hours, from 1 to 9,999.',
+    );
+    expect(
+      const StintWords(StintLanguage.de).budgetError,
+      'Gib ganze Stunden ein, von 1 bis 9.999.',
+    );
+    expect(
+      const StintWords(StintLanguage.ja).budgetError,
+      '時間は1〜9,999の整数で入力してください。',
+    );
+    expect(
+      const StintWords(StintLanguage.ar).budgetError,
+      'أدخل ساعات كاملة، من ١ إلى ٩٬٩٩٩.',
     );
   });
 
