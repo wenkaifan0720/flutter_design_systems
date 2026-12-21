@@ -1117,15 +1117,15 @@ class BrutalDateRangePicker extends StatelessWidget {
   /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
+  // The span as the date field writes a day ("Dec 18, 2026"), the first
+  // day's year left off when the two share it: "Sep 7 – Dec 18, 2026".
   static String _span(RawWidgetsLocalizations words, BrutalDateRange r) {
     final a = r.start;
     final b = r.end;
-    if (a.year == b.year && a.month == b.month) {
-      return '${words.formatDecimal(a.day)} – ${words.formatDecimal(b.day)} '
-          '${words.formatMonthYear(b)}';
-    }
-    return '${words.formatDecimal(a.day)} ${words.formatMonthYear(a)} – '
-        '${words.formatDecimal(b.day)} ${words.formatMonthYear(b)}';
+    final first = a.year == b.year
+        ? words.formatShortMonthDay(a)
+        : words.formatMediumDate(a);
+    return '$first – ${words.formatMediumDate(b)}';
   }
 
   @override
