@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
@@ -577,4 +578,54 @@ void main() {
       findsOneWidget,
     );
   });
+
+  for (final width in [390.0, 1440.0]) {
+    testWidgets(
+      'the dates are heard once at $width: their name, then the range',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        final w = StintWords(StintLanguage.en);
+        window(tester, width);
+        await launch(
+          tester,
+          StintLaunch.fromUri(Uri.parse('https://stint.example/?page=project')),
+        );
+        final heard = <String>[];
+        void walk(SemanticsNode node) {
+          if (!node.isMergedIntoParent) {
+            final data = node.getSemanticsData();
+            final words = '${data.label} ${data.value}'.trim();
+            if (words.contains(w.dates)) heard.add(words);
+          }
+          node.visitChildren((child) {
+            walk(child);
+            return true;
+          });
+        }
+
+        walk(
+          tester
+              .binding
+              .renderViews
+              .first
+              .owner!
+              .semanticsOwner!
+              .rootSemanticsNode!,
+        );
+        expect(heard, hasLength(1), reason: '$heard');
+        // The name once, and the range once: its year is said a single time.
+        expect(
+          w.dates.allMatches(heard.single),
+          hasLength(1),
+          reason: heard.single,
+        );
+        expect(
+          '2026'.allMatches(heard.single),
+          hasLength(1),
+          reason: heard.single,
+        );
+        semantics.dispose();
+      },
+    );
+  }
 }

@@ -223,24 +223,21 @@ extension _Projects on _WorkspaceState {
       );
       final dates = _FieldGroup(
         label: w.dates,
-        child: Semantics(
-          label: w.dates,
-          child: NeumorphicSelectField(
-            value: Text(w.dateRange(plan.start, plan.end)),
-            onPressed: () async {
-              final range = await showNeumorphicDateRangePicker(
-                ctx,
-                title: w.dates,
-                firstDate: DateTime(2026),
-                lastDate: DateTime(2027, 12, 31),
-                initialDateRange: RawDateRange(plan.start, plan.end),
-                doneLabel: w.apply,
-                nightsLabel: (nights) => w.spanDays(nights + 1),
-              );
-              if (range == null || !mounted) return;
-              if (range.end case final end?) c.setDates(id, range.start, end);
-            },
-          ),
+        child: NeumorphicSelectField(
+          value: Text(w.dateRange(plan.start, plan.end)),
+          onPressed: () async {
+            final range = await showNeumorphicDateRangePicker(
+              ctx,
+              title: w.dates,
+              firstDate: DateTime(2026),
+              lastDate: DateTime(2027, 12, 31),
+              initialDateRange: RawDateRange(plan.start, plan.end),
+              doneLabel: w.apply,
+              nightsLabel: (nights) => w.spanDays(nights + 1),
+            );
+            if (range == null || !mounted) return;
+            if (range.end case final end?) c.setDates(id, range.start, end);
+          },
         ),
       );
       return PopScope<Object?>(

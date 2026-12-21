@@ -249,7 +249,6 @@ extension _Projects on _WorkspaceState {
           alignment: AlignmentDirectional.centerStart,
           child: Fluent2Button(
             icon: const Fluent2Icon(Fluent2Icons.calendarLtr),
-            semanticLabel: '${w.dates}: ${w.dateRange(plan.start, plan.end)}',
             onPressed: () async {
               final range = await showFluent2DateRangePicker(
                 ctx,

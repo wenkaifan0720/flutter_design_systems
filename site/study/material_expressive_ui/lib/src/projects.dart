@@ -199,7 +199,6 @@ extension _Projects on _WorkspaceState {
           alignment: AlignmentDirectional.centerStart,
           child: ExpressiveOutlinedButton(
             icon: const Icon(ExpressiveSymbols.calendarMonth),
-            semanticLabel: '${w.dates}: ${w.dateRange(plan.start, plan.end)}',
             onPressed: () async {
               final range = await showExpressiveDateRangePicker(
                 context: ctx,
