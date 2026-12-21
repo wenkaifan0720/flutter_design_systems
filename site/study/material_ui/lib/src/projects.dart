@@ -187,24 +187,28 @@ extension _Projects on _Desk {
                     ],
                   ),
                   // Material's stepper, read only: the stages, those done
-                  // ticked, the one under way lit.
-                  ExcludeFocus(
-                    child: Stepper(
-                      physics: const NeverScrollableScrollPhysics(),
-                      margin: EdgeInsets.zero,
-                      currentStep: plan.stage.index,
-                      controlsBuilder: (_, _) => const SizedBox.shrink(),
-                      steps: [
-                        for (final stage in ProjectStage.values)
-                          Step(
-                            title: Text(w.stageName(stage)),
-                            content: const SizedBox.shrink(),
-                            isActive: stage.index <= plan.stage.index,
-                            state: stage.index < plan.stage.index
-                                ? StepState.complete
-                                : StepState.indexed,
-                          ),
-                      ],
+                  // ticked, the one under way lit. Its steps take no tap, a
+                  // key or a screen reader's press: the stage moves on with
+                  // the button under it.
+                  IgnorePointer(
+                    child: ExcludeFocus(
+                      child: Stepper(
+                        physics: const NeverScrollableScrollPhysics(),
+                        margin: EdgeInsets.zero,
+                        currentStep: plan.stage.index,
+                        controlsBuilder: (_, _) => const SizedBox.shrink(),
+                        steps: [
+                          for (final stage in ProjectStage.values)
+                            Step(
+                              title: Text(w.stageName(stage)),
+                              content: const SizedBox.shrink(),
+                              isActive: stage.index <= plan.stage.index,
+                              state: stage.index < plan.stage.index
+                                  ? StepState.complete
+                                  : StepState.indexed,
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                   if (next != null)
@@ -276,18 +280,21 @@ extension _Projects on _Desk {
                       ),
                     ),
                   ),
+                  // The people, each a list row with their role: Material's
+                  // chips are controls, and these only show.
                   section(w.team, [
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                    Column(
                       children: [
                         for (final (i, person) in plan.members.indexed)
-                          Chip(
-                            avatar: _avatar(person, radius: 12),
-                            label: Text(
+                          ListTile(
+                            key: ValueKey('person-$person'),
+                            contentPadding: EdgeInsets.zero,
+                            leading: _avatar(person),
+                            title: Text(c.personName(person)),
+                            subtitle: Text(
                               i == 0
-                                  ? w.metaLine([c.personName(person), w.lead])
-                                  : c.personName(person),
+                                  ? w.metaLine([c.roleOf(person), w.lead])
+                                  : c.roleOf(person),
                             ),
                           ),
                       ],

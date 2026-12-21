@@ -1,3 +1,5 @@
+import 'dart:ui' show CheckedState, SemanticsAction;
+
 import 'package:material_ui/material_ui.dart'
     show CircleAvatar, DatePickerDialog, FilledButton, Icons, TextField;
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
@@ -306,4 +308,31 @@ void main() {
       findsOneWidget,
     );
   }, variant: TargetPlatformVariant.all());
+
+  // A project's stages and its people only show: no step takes a tap and no
+  // teammate reads as a control a pointer or a screen reader could press.
+  for (final width in [390.0, 1440.0]) {
+    testWidgets("a project's stages and team only show at $width", (t) async {
+      final semantics = t.ensureSemantics();
+      window(t, width);
+      await show(t, StintLaunch.fromUri(Uri.parse('?page=project')));
+      final offered = find.semantics.byPredicate((node) {
+        final data = node.getSemanticsData();
+        final flags = data.flagsCollection;
+        // Sam in the team (not a project row naming its people), or a step.
+        final named =
+            (data.label.contains('Sam Okafor') &&
+                !data.label.contains('Sam Okafor,') &&
+                !data.label.endsWith('Sam Okafor')) ||
+            RegExp(r'^[1-4](\s|$)').hasMatch(data.label);
+        final control =
+            data.hasAction(SemanticsAction.tap) ||
+            flags.isButton ||
+            flags.isChecked != CheckedState.none;
+        return named && control;
+      });
+      expect(offered, findsNothing);
+      semantics.dispose();
+    });
+  }
 }
