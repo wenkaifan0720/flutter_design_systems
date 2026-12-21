@@ -1,5 +1,7 @@
 ## Unreleased
 
+- A narrow `TermListTile` whose subtitle and a `TermAvatar` or `TermAvatarGroup` at its end don't both fit on its second
+  line stands the avatars on a line of their own, as it does words; it cut the subtitle before.
 - `TermAvatarGroup.semanticLabel`: what a screen reader hears for the group, in place of its names, so an app can name
   the people in its own words.
 - `TermListTile`'s narrow row keeps the line breaks of a plain `Text` title or subtitle, as Material's `ListTile` does,

@@ -2102,25 +2102,29 @@ class TermAvatarGroup extends StatelessWidget {
   /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final TermStyle? style;
 
-  @override
-  Widget build(BuildContext context) {
+  // Its width with [n] avatars shown: each four cells (or the app's size)
+  // and one between, the count of the rest after.
+  double _across(BuildContext context, int n) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    // At most [max], and no more than the width holds (larger text on a
-    // phone): each avatar four cells and one between, the count after.
     final own = RawStyleOf([style, theme.components.avatar], const {});
-    // Each avatar's width: four cells, or the app's size.
     final each = termControlSize(
       own,
       Size(grid.cols(4), grid.lineHeight),
     ).width;
-    double across(int n) {
-      final rest = names.length - n;
-      return each * n +
-          grid.cols(n - 1) +
-          (rest > 0 ? grid.cellWidth + grid.widthOf('+$rest') : 0);
-    }
+    final rest = names.length - n;
+    return each * n +
+        grid.cols(n - 1) +
+        (rest > 0 ? grid.cellWidth + grid.widthOf('+$rest') : 0);
+  }
 
+  @override
+  Widget build(BuildContext context) {
+    final theme = TermTheme.of(context);
+    final grid = context.termGrid;
+    final own = RawStyleOf([style, theme.components.avatar], const {});
+    // At most [max], and no more than the width holds (larger text on a
+    // phone).
     return Semantics(
       label:
           semanticLabel ??
@@ -2129,7 +2133,9 @@ class TermAvatarGroup extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, box) {
           var n = math.min(max, names.length);
-          while (n > 1 && box.hasBoundedWidth && across(n) > box.maxWidth) {
+          while (n > 1 &&
+              box.hasBoundedWidth &&
+              _across(context, n) > box.maxWidth) {
             n--;
           }
           final rest = names.length - n;
@@ -2155,6 +2161,13 @@ class TermAvatarGroup extends StatelessWidget {
     );
   }
 }
+
+/// [group]'s width with as many avatars as it shows at most, as a list row
+/// reads it to place the group.
+double termAvatarGroupWidth(BuildContext context, TermAvatarGroup group) =>
+    group.names.isEmpty
+    ? 0
+    : group._across(context, math.min(group.max, group.names.length));
 
 /// A picture in a box-drawn frame, whole cells wide and [lines] tall,
 /// [caption] set into the top line; until it loads (or if it can't), a

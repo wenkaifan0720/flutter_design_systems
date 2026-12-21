@@ -21,7 +21,8 @@ export 'terminal/components/data_views.dart';
 export 'terminal/components/stat_message.dart';
 export 'terminal/components/chips.dart';
 export 'terminal/components/command_palette.dart' hide termMatchRanges;
-export 'terminal/components/containers.dart' hide termRowShade;
+export 'terminal/components/containers.dart'
+    hide termAvatarGroupWidth, termRowShade;
 export 'terminal/components/dialog.dart';
 export 'terminal/components/editing.dart';
 export 'terminal/components/feedback.dart';

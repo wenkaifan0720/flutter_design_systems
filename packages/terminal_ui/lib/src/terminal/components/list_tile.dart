@@ -35,7 +35,9 @@ import 'pane.dart';
 /// a [subtitle] it stands at the end of the second line, in every row, and
 /// where the subtitle and it don't both fit (an author on a phone at large
 /// text), on a third line of its own, at the end, as it goes under the
-/// title of a row without a subtitle. In a narrow row a [title] or
+/// title of a row without a subtitle. An end of plain `Text`, a
+/// [TermAvatar] or a [TermAvatarGroup] is measured for this; another stays
+/// beside the subtitle. In a narrow row a [title] or
 /// [subtitle] of plain `Text` longer than its line wraps at whole words, a
 /// line more for each, and keeps its line breaks, as Material's `ListTile`
 /// does; a word longer than
@@ -613,16 +615,28 @@ class TermListTile extends StatelessWidget {
   double _leadOf(BuildContext context, TermGrid grid) {
     final lead = leading;
     if (lead == null) return 0;
-    final words = _plain(lead);
-    final width = switch (lead) {
+    return (_widthOf(context, grid, lead) ?? grid.cellWidth) + grid.cellWidth;
+  }
+
+  // The end's width, where it is read before layout ([_widthOf]).
+  double? _endOf(BuildContext context, TermGrid grid) {
+    final end = trailing;
+    return end == null ? null : _widthOf(context, grid, end);
+  }
+
+  // [child]'s width where it is read before layout: plain text, an avatar
+  // or a group of them. Null for another widget.
+  static double? _widthOf(BuildContext context, TermGrid grid, Widget child) {
+    final words = _plain(child);
+    return switch (child) {
       _ when words != null => grid.widthOf(words),
       TermAvatar(:final style, :final lines) => termControlSize(
         RawStyleOf([style, TermTheme.of(context).components.avatar], const {}),
         Size(grid.cols(4), grid.lines(lines)),
       ).width,
-      _ => grid.cellWidth,
+      TermAvatarGroup() => termAvatarGroupWidth(context, child),
+      _ => null,
     };
-    return width + grid.cellWidth;
   }
 
   // How a narrow row [width] wide (its gutters aside) stands its words: the
@@ -638,7 +652,7 @@ class TermListTile extends StatelessWidget {
       final beside = t == 1 && _fitsBeside(context, grid, width);
       // A wrapped title's last line takes the end's words where they fit.
       final endAfter =
-          titles != null && _fitsAfter(grid, titles.last, room, width);
+          titles != null && _fitsAfter(context, grid, titles.last, room, width);
       return _Stack(
         title: titles,
         beside: beside,
@@ -648,14 +662,15 @@ class TermListTile extends StatelessWidget {
     }
     final own = _endOwnLine(context, grid, width);
     // Beside the words at the end the subtitle fits whole (or keeps its one
-    // line, as it did, where they aren't plain text); else it wraps, and
+    // line, as it did, where their width isn't read); else it wraps, and
     // its last line takes the end's words where they fit.
     final subtitles = trailing != null && !own
         ? null
         : _wrapped(grid, more, room);
     final endOwn =
         own &&
-        !(subtitles != null && _fitsAfter(grid, subtitles.last, room, width));
+        !(subtitles != null &&
+            _fitsAfter(context, grid, subtitles.last, room, width));
     return _Stack(
       title: titles,
       subtitle: subtitles,
@@ -716,44 +731,47 @@ class TermListTile extends StatelessWidget {
     return lines;
   }
 
-  // Whether the title and the end's words fit on one line [width] wide, read
-  // from their words where both are plain text (after the room the leading
+  // Whether the title and the end fit on one line [width] wide, read from
+  // the title's words and the end's width ([_endOf]) (after the room the leading
   // takes); else they share the line, as they always did.
   bool _fitsBeside(BuildContext context, TermGrid grid, double width) {
     final words = _plain(title);
-    final end = trailing == null ? null : _plain(trailing!);
+    final end = _endOf(context, grid);
     if (words == null || end == null) return true;
     return _leadOf(context, grid) +
             grid.widthOf(words) +
             grid.cellWidth +
-            grid.widthOf(end) <=
+            end <=
         width + 0.5;
   }
 
-  // Whether the end's words, where they are plain text, fit after [line]
+  // Whether the end, where its width is read ([_endOf]), fits after [line]
   // (the last line of wrapped words) in [room], taking at most half the
   // row [width], as they do on a line they share.
-  bool _fitsAfter(TermGrid grid, String line, double room, double width) {
-    final end = trailing == null ? null : _plain(trailing!);
-    if (end == null) return false;
-    final ends = grid.widthOf(end);
+  bool _fitsAfter(
+    BuildContext context,
+    TermGrid grid,
+    String line,
+    double room,
+    double width,
+  ) {
+    final ends = _endOf(context, grid);
+    if (ends == null) return false;
     return ends <= width / 2 + 0.5 &&
         grid.widthOf(line) + grid.cellWidth + ends <= room + 0.5;
   }
 
-  // Whether a narrow row's end words go to a line of their own: where its
-  // subtitle and they don't both fit whole on its second line [width] wide
-  // (after the glyph's indent), read from their words where both are plain
-  // text, as a row without a subtitle moves them under its title.
+  // Whether a narrow row's end goes to a line of its own: where its
+  // subtitle and it don't both fit whole on its second line [width] wide
+  // (after the glyph's indent), read from the subtitle's words and the
+  // end's width ([_endOf]), as a row without a subtitle moves it under its
+  // title.
   bool _endOwnLine(BuildContext context, TermGrid grid, double width) {
     if (subtitle == null || trailing == null) return false;
     final words = _plain(subtitle!);
-    final end = _plain(trailing!);
+    final end = _endOf(context, grid);
     if (words == null || end == null) return false;
-    return _leadOf(context, grid) +
-            grid.widthOf(words) +
-            grid.cellWidth +
-            grid.widthOf(end) >
+    return _leadOf(context, grid) + grid.widthOf(words) + grid.cellWidth + end >
         width + 0.5;
   }
 
