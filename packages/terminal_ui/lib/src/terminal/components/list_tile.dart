@@ -87,7 +87,8 @@ class TermListTile extends StatelessWidget {
     this.action,
   });
 
-  /// Before the text: a status glyph, a marker.
+  /// Before the text: a status glyph, a marker, a [TermAvatar]. A narrow
+  /// row's words wrap in the room after it; another widget counts a cell.
   final Widget? leading;
 
   /// What the row is.
@@ -519,7 +520,7 @@ class TermListTile extends StatelessWidget {
                         box.maxWidth < grid.cols(besideCols);
                     final width = box.maxWidth - 2 * cw;
                     final plan = stacked
-                        ? _stack(grid, width)
+                        ? _stack(context, grid, width)
                         : const _Stack(lines: 1);
                     // A line for each line of words; a finger's floor is two.
                     final lines = math.max(
@@ -596,7 +597,7 @@ class TermListTile extends StatelessWidget {
     if (control == null) return tile(null);
     return _ActionRow(
       tile: tile,
-      manyLines: (width) => _manyLines(context.termGrid, width),
+      manyLines: (width) => _manyLines(context, context.termGrid, width),
       action: control,
       selected: selected,
       enabled: enabled,
@@ -605,19 +606,35 @@ class TermListTile extends StatelessWidget {
     );
   }
 
+  // The room a row's [leading] takes with the cell after it: a glyph's
+  // words, an avatar's block (four cells, or the app's size for it), any
+  // other widget a cell.
+  double _leadOf(BuildContext context, TermGrid grid) {
+    final lead = leading;
+    if (lead == null) return 0;
+    final words = _plain(lead);
+    final width = switch (lead) {
+      _ when words != null => grid.widthOf(words),
+      TermAvatar(:final style, :final lines) => termControlSize(
+        RawStyleOf([style, TermTheme.of(context).components.avatar], const {}),
+        Size(grid.cols(4), grid.lines(lines)),
+      ).width,
+      _ => grid.cellWidth,
+    };
+    return width + grid.cellWidth;
+  }
+
   // How a narrow row [width] wide (its gutters aside) stands its words: the
   // title's lines and the subtitle's where they wrap, and where the words at
   // the end go.
-  _Stack _stack(TermGrid grid, double width) {
-    final glyph = leading == null
-        ? 0.0
-        : grid.widthOf(_plain(leading!) ?? ' ') + grid.cellWidth;
+  _Stack _stack(BuildContext context, TermGrid grid, double width) {
+    final glyph = _leadOf(context, grid);
     final room = width - glyph;
     final titles = _wrapped(grid, title, room);
     final t = titles?.length ?? 1;
     final more = subtitle;
     if (more == null) {
-      final beside = t == 1 && _fitsBeside(grid, width);
+      final beside = t == 1 && _fitsBeside(context, grid, width);
       // A wrapped title's last line takes the end's words where they fit.
       final endAfter =
           titles != null && _fitsAfter(grid, titles.last, room, width);
@@ -628,7 +645,7 @@ class TermListTile extends StatelessWidget {
         lines: beside ? 1 : t + (trailing == null || endAfter ? 0 : 1),
       );
     }
-    final own = _endOwnLine(grid, width);
+    final own = _endOwnLine(context, grid, width);
     // Beside the words at the end the subtitle fits whole (or keeps its one
     // line, as it did, where they aren't plain text); else it wraps, and
     // its last line takes the end's words where they fit.
@@ -648,9 +665,9 @@ class TermListTile extends StatelessWidget {
 
   // Whether the row stands its words on more than one line at [width]
   // (its gutters counted): a narrow row whose words don't share one line.
-  bool _manyLines(TermGrid grid, double width) =>
+  bool _manyLines(BuildContext context, TermGrid grid, double width) =>
       width < grid.cols(besideCols) &&
-      _stack(grid, width - 2 * grid.cellWidth).lines > 1;
+      _stack(context, grid, width - 2 * grid.cellWidth).lines > 1;
 
   // [words]' lines where it is plain `Text` that doesn't stand whole on one
   // line [room] wide: broken between words, a word longer than the line cut
@@ -690,14 +707,14 @@ class TermListTile extends StatelessWidget {
   // Whether the title and the end's words fit on one line [width] wide, read
   // from their words where both are plain text (a glyph before them counted
   // as one cell); else they share the line, as they always did.
-  bool _fitsBeside(TermGrid grid, double width) {
+  bool _fitsBeside(BuildContext context, TermGrid grid, double width) {
     final words = _plain(title);
     final end = trailing == null ? null : _plain(trailing!);
     if (words == null || end == null) return true;
-    final glyph = leading == null
-        ? 0.0
-        : grid.widthOf(_plain(leading!) ?? ' ') + grid.cellWidth;
-    return glyph + grid.widthOf(words) + grid.cellWidth + grid.widthOf(end) <=
+    return _leadOf(context, grid) +
+            grid.widthOf(words) +
+            grid.cellWidth +
+            grid.widthOf(end) <=
         width + 0.5;
   }
 
@@ -716,15 +733,15 @@ class TermListTile extends StatelessWidget {
   // subtitle and they don't both fit whole on its second line [width] wide
   // (after the glyph's indent), read from their words where both are plain
   // text, as a row without a subtitle moves them under its title.
-  bool _endOwnLine(TermGrid grid, double width) {
+  bool _endOwnLine(BuildContext context, TermGrid grid, double width) {
     if (subtitle == null || trailing == null) return false;
     final words = _plain(subtitle!);
     final end = _plain(trailing!);
     if (words == null || end == null) return false;
-    final glyph = leading == null
-        ? 0.0
-        : grid.widthOf(_plain(leading!) ?? ' ') + grid.cellWidth;
-    return glyph + grid.widthOf(words) + grid.cellWidth + grid.widthOf(end) >
+    return _leadOf(context, grid) +
+            grid.widthOf(words) +
+            grid.cellWidth +
+            grid.widthOf(end) >
         width + 0.5;
   }
 

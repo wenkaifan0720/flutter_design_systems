@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `TermListTile`'s narrow row wraps its words in the room a `TermAvatar` before them leaves: it took the avatar for one
+  cell, as a glyph is, so a wrapped line ran three cells past the row's end and was cut ("…this week Nov").
 - A field keeps its place as its error or helper line comes and goes, so on the web, with a screen reader on, typing on
   through an error's start or end keeps the focus and every key. The input was moved each time, which the web takes for
   a new field: the keys between were lost and a budget of "160" read "0".
