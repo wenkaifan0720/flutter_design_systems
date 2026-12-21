@@ -493,7 +493,6 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
     final flat = NeumorphicFlatScope.of(context);
-    final shape = t.shapes.corner(t.shapes.control);
     // An add-on gives up width before the editor does: its words are cut rather than run past the groove.
     Widget addOn(String words, double most) => ExcludeSemantics(
       child: ConstrainedBox(
@@ -563,10 +562,11 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
                 isError: widget.errorText != null,
                 builder: (context, states, child) => NeumorphicOutOfUse(
                   off: !widget.enabled,
+                  // The field box's own groove, as a text field's: a shape
+                  // given here took its corner's inset round the line.
                   child: NeumorphicFieldBox(
                     style: widget.style,
                     states: states,
-                    shape: shape,
                     padding: EdgeInsets.zero,
                     child: child,
                   ),

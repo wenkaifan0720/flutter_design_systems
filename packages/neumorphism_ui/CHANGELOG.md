@@ -1,5 +1,7 @@
 ## Unreleased
 
+- `NeumorphicInputGroup` stands as tall as a text field in a row with it. Its frame was given the control's corner as a
+  shape of its own, which took the corner's inset round its line, and stood it 7 taller than the fields beside it.
 - `showNeumorphicDateRangePicker` takes `nightsLabel`, as `NeumorphicDateRangePicker` does: a range raised in a dialog
   said its span in nights whatever it was a range of.
 
