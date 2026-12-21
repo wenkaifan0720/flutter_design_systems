@@ -1,9 +1,7 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var B,A
-B=c[0]
-A=c[484]
-var z=a.updateTypes([])
-var y={d:B.L("o<l>")};(function constants(){var x=a.makeConstList
-A.l2=x(["Files"],y.d)
-A.ln=x(["Notes","Maps"],y.d)})()};
-(a=>{a["HGNPOh4rDnuENWk5V3a7VyH7tS0="]=a.current})($__dart_deferred_initializers__);
+$__dart_deferred_initializers__.current=function(a,b,c,$){var A,B
+A=c[0]
+B=c[455]
+var z=a.updateTypes([]);(function constants(){B.l4=new A.M("Owner: Mara Chen\nLast edited: 14 June",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.l3=new A.M("Only invited people can read this file.",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})()};
+(a=>{a["SBqoIUr3ef2jCPCwDr2wIzmeA1g="]=a.current})($__dart_deferred_initializers__);

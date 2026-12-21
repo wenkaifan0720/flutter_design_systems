@@ -1,8 +1,10 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var B,A,C
-B=c[0]
-A=c[501]
-C=c[534]
-var z=a.updateTypes([]);(function constants(){var y=a.makeConstList
-C.qm=y([A.DS,A.DP],B.L("o<b>"))})()};
-(a=>{a["cyFB/9n6PrroRTOgETEEk1QLhd4="]=a.current})($__dart_deferred_initializers__);
+$__dart_deferred_initializers__.current=function(a,b,c,$){var A,B
+A=c[0]
+B=c[529]
+var z=a.updateTypes([]);(function constants(){B.wf=new A.M("Reset example",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.wj=new A.M("Commands",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.wk=new A.M("Restore note",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.wm=new A.M("Sharing details",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.wo=new A.M("Count one",null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})()};
+(a=>{a["qbcWqfTowqUHc0GabRAysMizXQY="]=a.current})($__dart_deferred_initializers__);

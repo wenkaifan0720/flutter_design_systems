@@ -89,7 +89,8 @@
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            RetroDesktopTimePicker(
+            RetroDesktopTimeField(
+              labelText: <span class="hljs-string">'Reminder'</span>,
               value: reminder,
               onChanged: (next) =&gt; setState(() =&gt; reminder = next),
             ),
@@ -113,8 +114,8 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;5.3.2&#47;retro_desktop_ui&#47;RetroDesktopTimePicker-class.html">RetroDesktopTimePicker API ↗</a></div>
-  <dl><div><dt><code>value</code></dt><dd>Hour and minute of the reminder.</dd></div><div><dt><code>onChanged</code></dt><dd>Receives the updated reminder time.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;5.4.0&#47;retro_desktop_ui&#47;RetroDesktopTimeField-class.html">RetroDesktopTimeField API ↗</a></div>
+  <dl><div><dt><code>value</code></dt><dd>Hour and minute of the reminder.</dd></div><div><dt><code>onChanged</code></dt><dd>Receives the time chosen in the clock dialog; null turns the field off.</dd></div><div><dt><code>labelText</code></dt><dd>The label above the field, and its spoken name.</dd></div><div><dt><code>use24Hour</code></dt><dd>Whether the field and its dialog run to 24 hours; null follows the device.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> Focus the hour or minute control and change its value. Use any confirmation action offered by the picker to apply the new time.</li>
