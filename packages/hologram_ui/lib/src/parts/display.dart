@@ -272,7 +272,8 @@ class HologramAvatarGroup extends StatelessWidget {
   /// The most shown; the rest are counted.
   final int? max;
 
-  /// How far each overlaps the one before.
+  /// How far each overlaps the one before, at most: less where it would
+  /// reach a face's initials.
   final double overlap;
 
   /// Each avatar's diameter.
@@ -301,8 +302,33 @@ class HologramAvatarGroup extends StatelessWidget {
           style: style,
         ),
     ];
-    final step = size - overlap;
-    final room = HologramTheme.of(context).colors.room;
+    final theme = HologramTheme.of(context);
+    final room = theme.colors.room;
+    // The first on top: the ring cut round each face covers [overlap] and
+    // two more of the next. The faces overlap less where that would reach
+    // a face's initials, so both letters stay whole.
+    var reach = overlap;
+    for (final item in items.skip(1)) {
+      if (item is! HologramAvatar || item.child != null) continue;
+      final letters = item.initials;
+      if (letters == null) continue;
+      final painter = TextPainter(
+        text: TextSpan(
+          text: letters,
+          style: theme.textTheme.bodyStrong.copyWith(
+            fontSize: item.size * 0.38,
+            height: 1,
+          ),
+        ),
+        textDirection: Directionality.of(context),
+        maxLines: 1,
+      )..layout();
+      // The initials scale down to the disc less 14% a side.
+      final across = math.min(painter.width, size * 0.72);
+      painter.dispose();
+      reach = math.min(reach, (size - across) / 2 - 3);
+    }
+    final step = size - math.max(0.0, reach);
     return Semantics(
       label: semanticLabel,
       container: true,

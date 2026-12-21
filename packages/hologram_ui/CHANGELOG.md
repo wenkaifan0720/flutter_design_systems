@@ -1,3 +1,8 @@
+## Unreleased
+
+- A `HologramAvatarGroup` keeps every face's initials whole: `overlap` is now the most the faces overlap, less where the
+  ring cut round a face would cross the next one's initials.
+
 ## 5.1.0
 
 - `HologramChatBubble` sets its sender's name on the bubble's edge, as the time under the run, rather than 14 in.
