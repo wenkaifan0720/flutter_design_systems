@@ -12,6 +12,7 @@ import 'design/theme.dart';
 part 'src/workspace.dart';
 part 'src/today.dart';
 part 'src/tasks.dart';
+part 'src/projects.dart';
 part 'src/detail.dart';
 part 'src/time_settings.dart';
 part 'src/report.dart';
@@ -135,15 +136,19 @@ class _ControlDelegate extends LocalizationsDelegate<BrutalLocalizations> {
   Future<BrutalLocalizations> load(Locale l) => SynchronousFuture(
     l.languageCode == 'en'
         ? const BrutalLocalizations()
-        : _StintControls(StintWords(StintLanguage.forCode(l.languageCode))),
+        : _StintControls(
+            StintWords(StintLanguage.forCode(l.languageCode)),
+            RawWidgetsLocalizations.forLocale(l),
+          ),
   );
   @override
   bool shouldReload(_ControlDelegate old) => false;
 }
 
 class _StintControls extends BrutalLocalizations {
-  const _StintControls(this.words);
+  const _StintControls(this.words, this.shared);
   final StintWords words;
+  final RawWidgetsLocalizations shared;
   @override
   String rowCount(int count) => words.rowCount(count);
   @override
@@ -152,6 +157,14 @@ class _StintControls extends BrutalLocalizations {
   String get paginationLabel => words.pages;
   @override
   String get selectPageLabel => words.selectPage;
+  // A step progress's place and its steps' states, as Keycap's timeline says
+  // them.
+  @override
+  String stepOf(int step, int count) => shared.tourStepLabel(step, count);
+  @override
+  String get currentLabel => words.stepUnderWay;
+  @override
+  String get toComeLabel => words.stepToCome;
 }
 
 final _palettes = [

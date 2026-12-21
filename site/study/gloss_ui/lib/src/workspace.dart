@@ -3,6 +3,7 @@ part of '../stint_gloss.dart';
 const _places = [
   LucideIcons.sun,
   LucideIcons.listChecks,
+  LucideIcons.folderKanban,
   LucideIcons.clock3,
   LucideIcons.settings2,
 ];
@@ -16,6 +17,9 @@ class _WorkspaceState extends State<_Workspace> {
   final search = TextEditingController();
   late final tasksTable = _TaskTable(c);
   final taskNavigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final projectTree = ProjectTree(c, GlossTreeController<String>.new);
+  late final budget = BudgetText(c);
   bool deciding = false;
 
   // What the tour points at on Today.
@@ -32,6 +36,8 @@ class _WorkspaceState extends State<_Workspace> {
   void dispose() {
     search.dispose();
     tasksTable.dispose();
+    projectTree.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -205,7 +211,7 @@ class _WorkspaceState extends State<_Workspace> {
               : width < GlossMetrics.sidebarBreakpoint
               ? RawNavigationMode.rail
               : RawNavigationMode.sidebar,
-          showNavigation: c.draft == null,
+          showNavigation: c.draft == null && c.openedProject == null,
           destinations: [
             for (final p in Place.values)
               RawNavigationDestination(
@@ -395,6 +401,7 @@ class _WorkspaceState extends State<_Workspace> {
               child: switch (c.place) {
                 Place.today => today(),
                 Place.tasks => tasks(),
+                Place.projects => projectsPlace(),
                 Place.time => time(),
                 Place.settings => settings(),
               },

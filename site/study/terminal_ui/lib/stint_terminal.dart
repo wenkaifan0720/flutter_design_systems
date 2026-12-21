@@ -15,6 +15,7 @@ import 'design/theme.dart';
 part 'src/localizations.dart';
 part 'src/console.dart';
 part 'src/today.dart';
+part 'src/projects.dart';
 part 'src/queue.dart';
 part 'src/editor.dart';
 part 'src/clock.dart';
@@ -120,6 +121,7 @@ const _windowKeys = [
   SingleActivator(LogicalKeyboardKey.digit2, alt: true),
   SingleActivator(LogicalKeyboardKey.digit3, alt: true),
   SingleActivator(LogicalKeyboardKey.digit4, alt: true),
+  SingleActivator(LogicalKeyboardKey.digit5, alt: true),
 ];
 
 /// A short form: a sheet at a phone's foot; from 600 px a dialog where it

@@ -62,11 +62,11 @@ class _EditorState extends State<_Editor> {
     if (await studio.mayLeave() && mounted) c.openTask(null);
   }
 
-  /// Up from the task, as its breadcrumb goes: to Tasks, or with [project]
-  /// to that project's tasks.
+  /// Up from the task, as its breadcrumb goes: to Projects, or with
+  /// [project] to that project's page.
   Future<void> up([String? project]) async {
     if (!await studio.mayLeave() || !mounted) return;
-    project == null ? c.openTask(null) : c.showProject(project);
+    project == null ? c.navigate(Place.projects) : c.showProject(project);
   }
 
   /// The Comments tab's name, with the count of what is unread after it.
@@ -261,7 +261,7 @@ class _EditorState extends State<_Editor> {
                         Fluent2Breadcrumb(
                           semanticLabel: w.breadcrumb,
                           items: [
-                            Fluent2BreadcrumbItem(w.tasks, onPressed: up),
+                            Fluent2BreadcrumbItem(w.projects, onPressed: up),
                             Fluent2BreadcrumbItem(
                               c.projectName(d.original.project),
                               onPressed: () => up(d.original.project),

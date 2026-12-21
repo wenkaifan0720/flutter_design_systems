@@ -3,6 +3,7 @@ part of '../stint_keycap.dart';
 const _places = [
   LucideIcons.sun,
   LucideIcons.listChecks,
+  LucideIcons.folderKanban,
   LucideIcons.clock3,
   LucideIcons.settings2,
 ];
@@ -15,6 +16,9 @@ class _WorkspaceState extends State<_Workspace> {
   KeycapThemeData get theme => KeycapTheme.of(context);
   final search = TextEditingController();
   final taskNavigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final projectTree = ProjectTree(c, RawTreeController<String>.new);
+  late final budget = BudgetText(c);
   bool deciding = false;
 
   // What the tour points at on Today.
@@ -30,6 +34,8 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   void dispose() {
     search.dispose();
+    projectTree.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -213,7 +219,7 @@ class _WorkspaceState extends State<_Workspace> {
           ],
           selectedIndex: c.place.index,
           onDestinationSelected: (i) => go(Place.values[i]),
-          showNavigation: c.draft == null,
+          showNavigation: c.draft == null && c.openedProject == null,
           header: const _StintMark(),
           // Keycap's one main action is its accent key: a new time entry,
           // from any place. Over the rail a square key, in the side column a
@@ -250,6 +256,7 @@ class _WorkspaceState extends State<_Workspace> {
             child: switch (c.place) {
               Place.today => today(),
               Place.tasks => tasks(),
+              Place.projects => projectsPlace(),
               Place.time => time(),
               Place.settings => settings(),
             },

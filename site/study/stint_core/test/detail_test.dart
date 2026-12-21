@@ -121,18 +121,18 @@ void main() {
     expect(c.attachments('ST-103').length, 1);
   });
 
-  test(
-    'a breadcrumb goes up to the tasks of the open task’s project',
-    () async {
-      await c.refresh();
-      c.openTask(c.data.tasks[1]);
-      c.showProject('guide');
-      expect(c.draft, isNull);
-      expect(c.place, Place.tasks);
-      expect(c.filters.projects, {'guide'});
-      expect(c.visible.every((t) => t.project == 'guide'), isTrue);
-    },
-  );
+  test('a breadcrumb goes up to the open task’s project, and the project '
+      'shows its tasks', () async {
+    await c.refresh();
+    c.openTask(c.data.tasks[1]);
+    c.showProject('guide');
+    expect(c.draft, isNull);
+    expect((c.place, c.openedProject), (Place.projects, 'guide'));
+    c.showProjectTasks('guide');
+    expect((c.place, c.openedProject), (Place.tasks, null));
+    expect(c.filters.projects, {'guide'});
+    expect(c.visible.every((t) => t.project == 'guide' && !t.done), isTrue);
+  });
 
   test('sizes and times read in each language', () {
     const en = StintWords(),

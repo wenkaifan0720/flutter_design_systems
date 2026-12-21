@@ -3,6 +3,7 @@ part of '../stint_hologram.dart';
 const _places = [
   LucideIcons.sun,
   LucideIcons.listChecks,
+  LucideIcons.folderKanban,
   LucideIcons.clock3,
   LucideIcons.settings2,
 ];
@@ -18,6 +19,9 @@ class _WorkspaceState extends State<_Workspace> {
   HologramThemeData get theme => HologramTheme.of(context);
   final search = TextEditingController();
   final taskNavigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final projectTree = ProjectTree(c, HologramTreeController<String>.new);
+  late final budget = BudgetText(c);
   bool deciding = false;
 
   // What the tour points at on Today.
@@ -35,6 +39,8 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   void dispose() {
     search.dispose();
+    projectTree.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -236,6 +242,7 @@ class _WorkspaceState extends State<_Workspace> {
               HologramDestination(
                 icon: Icon(_places[p.index]),
                 label: switch (p) {
+                  Place.projects when bar => w.projectsShort,
                   Place.time when bar => w.timeShort,
                   Place.settings when bar => w.settingsShort,
                   _ => w.place(p),
@@ -244,7 +251,7 @@ class _WorkspaceState extends State<_Workspace> {
           ],
           selectedIndex: c.place.index,
           onDestinationSelected: (i) => go(Place.values[i]),
-          showNavigation: c.draft == null,
+          showNavigation: c.draft == null && c.openedProject == null,
           header: const _StintMark(),
           // The one main action, a new time entry: a key over the rail's
           // places, a key with words in the side column. A phone's shell
@@ -281,6 +288,7 @@ class _WorkspaceState extends State<_Workspace> {
             child: switch (c.place) {
               Place.today => today(),
               Place.tasks => tasks(),
+              Place.projects => projectsPlace(),
               Place.time => time(),
               Place.settings => settings(),
             },

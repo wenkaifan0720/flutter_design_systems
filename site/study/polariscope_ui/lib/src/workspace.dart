@@ -3,6 +3,7 @@ part of '../stint_polariscope.dart';
 const _places = [
   PolariscopeIcons.home,
   PolariscopeIcons.list,
+  PolariscopeIcons.folder,
   PolariscopeIcons.clock,
   PolariscopeIcons.settings,
 ];
@@ -21,6 +22,9 @@ class _WorkspaceState extends State<_Workspace> {
   PolariscopeThemeData get theme => PolariscopeTheme.of(context);
   final search = TextEditingController();
   final taskNavigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final projectTree = ProjectTree(c, RawTreeController<String>.new);
+  late final budget = BudgetText(c);
   bool deciding = false;
 
   // What the tour points at on Today.
@@ -44,6 +48,8 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   void dispose() {
     search.dispose();
+    projectTree.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -348,7 +354,7 @@ class _WorkspaceState extends State<_Workspace> {
           ],
           selectedIndex: c.place.index,
           onDestinationSelected: (i) => go(Place.values[i]),
-          showNavigation: c.draft == null,
+          showNavigation: c.draft == null && c.openedProject == null,
           // On the places' glyph edge: the plate's inset and its rows'.
           header: const Padding(
             padding: EdgeInsetsDirectional.only(start: 12),
@@ -389,6 +395,7 @@ class _WorkspaceState extends State<_Workspace> {
             child: switch (c.place) {
               Place.today => today(),
               Place.tasks => tasks(),
+              Place.projects => projectsPlace(),
               Place.time => time(),
               Place.settings => settings(),
             },

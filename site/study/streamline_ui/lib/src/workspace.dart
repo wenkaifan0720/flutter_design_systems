@@ -3,6 +3,7 @@ part of '../stint_streamline.dart';
 const _places = [
   StreamlineIcons.home,
   StreamlineIcons.list,
+  StreamlineIcons.folder,
   StreamlineIcons.clock,
   StreamlineIcons.settings,
 ];
@@ -21,6 +22,9 @@ class _WorkspaceState extends State<_Workspace> {
   StreamlineThemeData get theme => StreamlineTheme.of(context);
   final search = TextEditingController();
   final taskNavigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final projectTree = ProjectTree(c, RawTreeController<String>.new);
+  late final budget = BudgetText(c);
   bool deciding = false;
 
   // What the tour points at on Today.
@@ -44,6 +48,8 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   void dispose() {
     search.dispose();
+    projectTree.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -329,7 +335,7 @@ class _WorkspaceState extends State<_Workspace> {
           ],
           selectedIndex: c.place.index,
           onDestinationSelected: (i) => go(Place.values[i]),
-          showNavigation: c.draft == null,
+          showNavigation: c.draft == null && c.openedProject == null,
           // On the places' glyph edge: their rows' padding past the head's.
           header: Builder(
             builder: (ctx) {
@@ -380,6 +386,7 @@ class _WorkspaceState extends State<_Workspace> {
             child: switch (c.place) {
               Place.today => today(),
               Place.tasks => tasks(),
+              Place.projects => projectsPlace(),
               Place.time => time(),
               Place.settings => settings(),
             },

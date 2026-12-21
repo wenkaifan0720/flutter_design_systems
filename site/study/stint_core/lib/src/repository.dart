@@ -3,6 +3,7 @@ import 'package:ui_core/ui_core.dart' show RawChatStatus;
 
 import 'fixtures.dart';
 import 'models.dart';
+import 'projects.dart';
 
 typedef WorkspaceData = ({
   List<Task> tasks,
@@ -23,6 +24,9 @@ typedef WorkspaceData = ({
 
   /// When Maya last read each task's comments, by the task's ID.
   Map<String, DateTime> readAt,
+
+  /// Each project's plan, by the project's ID.
+  Map<String, ProjectPlan> plans,
 });
 
 /// A single in-memory source of truth. Empty starts a writable, empty workspace.
@@ -45,7 +49,11 @@ class StintRepository {
        _comments = empty ? [] : seedComments(),
        _tracked = empty ? {} : {...seedTracked},
        _attachments = empty ? [] : seedAttachments(),
-       _readAt = empty ? {} : seedReadAt();
+       _readAt = empty ? {} : seedReadAt(),
+       _plans = {
+         if (!empty)
+           for (final plan in seedPlans()) plan.project: plan,
+       };
 
   Duration latency;
   bool failNext;
@@ -63,6 +71,7 @@ class StintRepository {
   final List<String> _plan = [];
   final List<Attachment> _attachments;
   final Map<String, DateTime> _readAt;
+  final Map<String, ProjectPlan> _plans;
   int _nextEntry = 1, _nextFile = 1;
 
   WorkspaceData get snapshot => (
@@ -75,6 +84,7 @@ class StintRepository {
     plan: List.unmodifiable(_plan),
     attachments: List.unmodifiable(_attachments),
     readAt: Map.unmodifiable(_readAt),
+    plans: Map.unmodifiable(_plans),
   );
 
   Future<WorkspaceData> load() async {
@@ -135,6 +145,9 @@ class StintRepository {
     final at = _attachments.indexWhere((a) => a.at.isAfter(attachment.at));
     _attachments.insert(at < 0 ? _attachments.length : at, attachment);
   }
+
+  /// Saves a project's [plan] over the one it had.
+  void replan(ProjectPlan plan) => _plans[plan.project] = plan;
 
   /// Notes that Maya has read the task's comments as of now.
   void markRead(String taskId) => _readAt[taskId] = now();

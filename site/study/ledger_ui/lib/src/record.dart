@@ -53,7 +53,7 @@ class _RecordState extends State<_Record> {
   /// to that project's tasks.
   Future<void> up([String? project]) async {
     if (!await widget.book.mayLeave() || !mounted) return;
-    project == null ? c.openTask(null) : c.showProject(project);
+    project == null ? c.navigate(Place.projects) : c.showProject(project);
   }
 
   /// The Comments tab's name, with the count of what is unread after it.
@@ -358,7 +358,7 @@ class _RecordState extends State<_Record> {
                   ],
                   if (!d.isNew && wide)
                     LedgerBreadcrumb([
-                      LedgerCrumb(w.tasks, onTap: up),
+                      LedgerCrumb(w.projects, onTap: up),
                       LedgerCrumb(
                         c.projectName(d.original.project),
                         onTap: () => up(d.original.project),

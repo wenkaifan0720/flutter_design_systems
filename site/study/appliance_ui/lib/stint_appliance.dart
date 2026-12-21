@@ -11,6 +11,7 @@ part 'src/workspace.dart';
 part 'src/today.dart';
 part 'src/week_summary.dart';
 part 'src/tasks.dart';
+part 'src/projects.dart';
 part 'src/detail.dart';
 part 'src/time_settings.dart';
 part 'src/report.dart';

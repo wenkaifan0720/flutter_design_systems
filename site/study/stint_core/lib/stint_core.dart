@@ -12,6 +12,7 @@ export 'src/fixtures.dart';
 export 'src/forms.dart';
 export 'src/models.dart';
 export 'src/panes.dart';
+export 'src/projects.dart';
 export 'src/report.dart';
 export 'src/repository.dart';
 export 'src/shortcuts.dart';

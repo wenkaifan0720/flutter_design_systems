@@ -3,6 +3,7 @@ part of '../stint_studio.dart';
 const _channels = [
   LucideIcons.sun,
   LucideIcons.listChecks,
+  LucideIcons.folderKanban,
   LucideIcons.clock3,
   LucideIcons.slidersHorizontal,
 ];
@@ -13,8 +14,11 @@ class _WorkspaceState extends State<_Workspace> {
   StintController get c => widget.model;
   StintWords get w => c.words;
   StudioThemeData get rack => StudioTheme.of(context);
-  final search = TextEditingController(),
-      taskNavigator = GlobalKey<NavigatorState>();
+  final search = TextEditingController();
+  final taskNavigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final projectTree = ProjectTree(c, StudioTreeController<String>.new);
+  late final budget = BudgetText(c);
   late final tasksTable = _TaskTable(c);
   bool asking = false;
 
@@ -27,6 +31,8 @@ class _WorkspaceState extends State<_Workspace> {
   void dispose() {
     search.dispose();
     tasksTable.dispose();
+    projectTree.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -251,6 +257,7 @@ class _WorkspaceState extends State<_Workspace> {
         child: switch (c.place) {
           Place.today => today(),
           Place.tasks => tasks(),
+          Place.projects => projectsPlace(),
           Place.time => time(),
           Place.settings => settings(),
         },
@@ -264,7 +271,7 @@ class _WorkspaceState extends State<_Workspace> {
           ? RawAdaptiveShell(
               mode: RawNavigationMode.bar,
               selectedIndex: c.place.index,
-              showNavigation: c.draft == null,
+              showNavigation: c.draft == null && c.openedProject == null,
               destinations: [
                 for (final p in Place.values)
                   RawNavigationDestination(

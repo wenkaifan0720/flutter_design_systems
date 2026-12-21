@@ -3,6 +3,7 @@ part of '../stint_material_expressive.dart';
 const _symbols = [
   ExpressiveSymbols.clearDay,
   ExpressiveSymbols.checklist,
+  ExpressiveSymbols.folder,
   ExpressiveSymbols.schedule,
   ExpressiveSymbols.settings,
 ];
@@ -16,6 +17,8 @@ class _WorkspaceState extends State<_Workspace> {
   StintWords get w => c.words;
   ExpressiveThemeData get theme => context.expressiveTheme;
   final taskNavigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final budget = BudgetText(c);
   final search = TextEditingController();
   bool deciding = false;
 
@@ -32,6 +35,7 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   void dispose() {
     search.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -309,7 +313,7 @@ class _WorkspaceState extends State<_Workspace> {
           child: RawAdaptiveShell(
             selectedIndex: c.place.index,
             onDestinationSelected: (i) => go(Place.values[i]),
-            showNavigation: c.draft == null,
+            showNavigation: c.draft == null && c.openedProject == null,
             destinations: [
               for (final p in Place.values)
                 RawNavigationDestination(
@@ -486,6 +490,7 @@ class _WorkspaceState extends State<_Workspace> {
                 child: switch (c.place) {
                   Place.today => today(),
                   Place.tasks => tasks(),
+                  Place.projects => projectsPlace(),
                   Place.time => time(),
                   Place.settings => settings(),
                 },

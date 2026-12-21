@@ -65,4 +65,15 @@ class _JapaneseTerminal extends DefaultTermLocalizations {
   String get browseLabel => '参照';
   @override
   String get breadcrumbLabel => 'パス';
+  @override
+  String stepLabel(int step, int count, String label, String state) =>
+      '${RawWidgetsLocalizations.forLocale(const Locale('ja')).tourStepLabel(step, count)}、$label、$state';
+  @override
+  String get stepUpcomingLabel => 'これから';
+  @override
+  String get stepCurrentLabel => '進行中';
+  @override
+  String get stepDoneLabel => '完了';
+  @override
+  String get stepFailedLabel => '失敗';
 }

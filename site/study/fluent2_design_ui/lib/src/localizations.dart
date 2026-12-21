@@ -57,6 +57,14 @@ class _Fluent2Arabic extends Fluent2LocalizationsEn {
   @override
   String get morePlaces => 'أماكن أخرى';
   @override
+  String morePlacesCount(int count) =>
+      '$morePlaces، ${const StintWords(StintLanguage.ar).number(count)}';
+  // A chart line's span, in the reader's language.
+  @override
+  String fromTo(String from, String to) =>
+      RawWidgetsLocalizations.forLocale(const Locale('ar'))
+          .chartRangeLabel(from, to);
+  @override
   String stepOf(int step, int steps) => 'الخطوة $step من $steps';
   @override
   String get notifications => 'الإشعارات';
@@ -240,6 +248,14 @@ class _Fluent2Japanese extends Fluent2LocalizationsEn {
   @override
   String get morePlaces => 'その他の場所';
   @override
+  String morePlacesCount(int count) =>
+      '$morePlaces、${const StintWords(StintLanguage.ja).number(count)}';
+  // A chart line's span, in the reader's language.
+  @override
+  String fromTo(String from, String to) =>
+      RawWidgetsLocalizations.forLocale(const Locale('ja'))
+          .chartRangeLabel(from, to);
+  @override
   String get notifications => '通知';
   @override
   String get profileAndSettings => 'プロフィールと設定';
@@ -386,6 +402,14 @@ class _Fluent2German extends Fluent2LocalizationsEn {
   String get newItem => 'Neu';
   @override
   String get morePlaces => 'Weitere Orte';
+  @override
+  String morePlacesCount(int count) =>
+      '$morePlaces, ${const StintWords(StintLanguage.de).number(count)}';
+  // A chart line's span, in the reader's language.
+  @override
+  String fromTo(String from, String to) =>
+      RawWidgetsLocalizations.forLocale(const Locale('de'))
+          .chartRangeLabel(from, to);
   @override
   String get notifications => 'Benachrichtigungen';
   @override

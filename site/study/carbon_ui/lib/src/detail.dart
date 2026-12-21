@@ -81,11 +81,11 @@ class _EditorState extends State<_Editor> {
     if (await widget.studio.mayLeave() && mounted) c.openTask(null);
   }
 
-  /// Up from the task, as its breadcrumb goes: to Tasks, or with [project]
-  /// to that project's tasks.
+  /// Up from the task, as its breadcrumb goes: to Projects, or with
+  /// [project] to that project's page.
   Future<void> up([String? project]) async {
     if (!await widget.studio.mayLeave() || !mounted) return;
-    project == null ? c.openTask(null) : c.showProject(project);
+    project == null ? c.navigate(Place.projects) : c.showProject(project);
   }
 
   /// A file's thumbnail: its picture, the frame's picture glyph for a photo
@@ -264,7 +264,7 @@ class _EditorState extends State<_Editor> {
                   if (!d.isNew && !phone)
                     CarbonBreadcrumb(
                       crumbs: [
-                        CarbonCrumb(label: w.tasks, onPressed: up),
+                        CarbonCrumb(label: w.projects, onPressed: up),
                         CarbonCrumb(
                           label: c.projectName(d.original.project),
                           onPressed: () => up(d.original.project),

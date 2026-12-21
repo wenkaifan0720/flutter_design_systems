@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart';
 part 'src/workspace.dart';
 part 'src/today.dart';
 part 'src/tasks.dart';
+part 'src/projects.dart';
 part 'src/detail.dart';
 part 'src/time_settings.dart';
 part 'src/report.dart';
@@ -175,6 +176,8 @@ final _arabic = ExpressiveLocalizations(
   pageOf: const StintWords(StintLanguage.ar).pageOf,
   selectPage: const StintWords(StintLanguage.ar).selectPage,
   removeChip: const StintWords(StintLanguage.ar).remove,
+  // A project's stage as "Step 2 of 4", in the reader's language.
+  stepOf: RawWidgetsLocalizations.forLocale(const Locale('ar')).tourStepLabel,
 );
 
 final _japanese = ExpressiveLocalizations(
@@ -215,6 +218,8 @@ final _japanese = ExpressiveLocalizations(
   pageOf: const StintWords(StintLanguage.ja).pageOf,
   selectPage: const StintWords(StintLanguage.ja).selectPage,
   removeChip: const StintWords(StintLanguage.ja).remove,
+  // A project's stage as "Step 2 of 4", in the reader's language.
+  stepOf: RawWidgetsLocalizations.forLocale(const Locale('ja')).tourStepLabel,
 );
 
 final _german = ExpressiveLocalizations(
@@ -255,6 +260,8 @@ final _german = ExpressiveLocalizations(
   pageOf: const StintWords(StintLanguage.de).pageOf,
   selectPage: const StintWords(StintLanguage.de).selectPage,
   removeChip: const StintWords(StintLanguage.de).remove,
+  // A project's stage as "Step 2 of 4", in the reader's language.
+  stepOf: RawWidgetsLocalizations.forLocale(const Locale('de')).tourStepLabel,
 );
 
 class _Workspace extends StatefulWidget {

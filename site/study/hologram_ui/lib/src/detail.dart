@@ -78,18 +78,18 @@ class _EditorState extends State<_Editor> {
     if (await widget.studio.mayLeave() && mounted) c.openTask(null);
   }
 
-  /// Up from the task, as its breadcrumb goes: to Tasks, or with [project]
-  /// to that project's tasks.
+  /// Up from the task, as its breadcrumb goes: to Projects, or with
+  /// [project] to that project's page.
   Future<void> up([String? project]) async {
     if (!await widget.studio.mayLeave() || !mounted) return;
-    project == null ? c.openTask(null) : c.showProject(project);
+    project == null ? c.navigate(Place.projects) : c.showProject(project);
   }
 
-  /// Where the task sits, over it on a wide window: Tasks, its project, its
-  /// title.
+  /// Where the task sits, over it on a wide window: Projects, its project,
+  /// its title.
   Widget _crumbs(Task t) => HologramBreadcrumb(
     crumbs: [
-      HologramCrumb(label: w.tasks, onPressed: up),
+      HologramCrumb(label: w.projects, onPressed: up),
       HologramCrumb(
         label: c.projectName(t.project),
         onPressed: () => up(t.project),

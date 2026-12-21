@@ -3,6 +3,7 @@ part of '../stint_appliance.dart';
 const _icons = [
   LucideIcons.sun,
   LucideIcons.clipboardList,
+  LucideIcons.folderKanban,
   LucideIcons.timer,
   LucideIcons.slidersHorizontal,
 ];
@@ -14,6 +15,9 @@ class _WorkspaceState extends State<_Workspace> {
   StintWords get w => c.words;
   ApplianceThemeData get theme => ApplianceTheme.of(context);
   final taskNavigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final projectTree = ProjectTree(c, RawTreeController<String>.new);
+  late final budget = BudgetText(c);
   final search = TextEditingController();
   bool deciding = false;
 
@@ -29,6 +33,8 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   void dispose() {
     search.dispose();
+    projectTree.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -178,6 +184,7 @@ class _WorkspaceState extends State<_Workspace> {
         child: switch (c.place) {
           Place.today => today(),
           Place.tasks => tasks(),
+          Place.projects => projectsPlace(),
           Place.time => time(),
           Place.settings => settings(),
         },
@@ -207,7 +214,7 @@ class _WorkspaceState extends State<_Workspace> {
   // One shell owns focus and keeps the task navigator across widths. Its
   // moulded keys grow with the label, including on a phone at double text.
   Widget _shell(Widget page) => RawAdaptiveShell(
-    showNavigation: c.draft == null,
+    showNavigation: c.draft == null && c.openedProject == null,
     destinations: [
       for (final p in Place.values)
         RawNavigationDestination(

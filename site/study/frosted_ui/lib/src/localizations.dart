@@ -25,6 +25,25 @@ class _EnglishGlass extends FrostedLocalizationsEn {
 
 class _ArabicGlass extends FrostedLocalizationsEn {
   const _ArabicGlass();
+  // A chart's series, as ui_core says a chart's range and extremes.
+  @override
+  String seriesSummary({
+    required String name,
+    required String first,
+    required String last,
+    required String high,
+    required String low,
+  }) {
+    final say = RawWidgetsLocalizations.forLocale(const Locale('ar'));
+    return '$name: ${say.chartRangeLabel(first, last)}'
+        '${say.listSeparator}${say.chartExtremesLabel(low, high)}';
+  }
+
+  // A project's stage as "Step 2 of 4", in the reader's language.
+  @override
+  String step(int step, int count) =>
+      RawWidgetsLocalizations.forLocale(const Locale('ar'))
+          .tourStepLabel(step, count);
   @override
   String get remove => 'إزالة';
 
@@ -96,6 +115,25 @@ class _ArabicGlass extends FrostedLocalizationsEn {
 
 class _JapaneseGlass extends FrostedLocalizationsEn {
   const _JapaneseGlass();
+  // A chart's series, as ui_core says a chart's range and extremes.
+  @override
+  String seriesSummary({
+    required String name,
+    required String first,
+    required String last,
+    required String high,
+    required String low,
+  }) {
+    final say = RawWidgetsLocalizations.forLocale(const Locale('ja'));
+    return '$name: ${say.chartRangeLabel(first, last)}'
+        '${say.listSeparator}${say.chartExtremesLabel(low, high)}';
+  }
+
+  // A project's stage as "Step 2 of 4", in the reader's language.
+  @override
+  String step(int step, int count) =>
+      RawWidgetsLocalizations.forLocale(const Locale('ja'))
+          .tourStepLabel(step, count);
   @override
   String get remove => '削除';
 
@@ -166,6 +204,25 @@ class _JapaneseGlass extends FrostedLocalizationsEn {
 
 class _GermanGlass extends FrostedLocalizationsEn {
   const _GermanGlass();
+  // A chart's series, as ui_core says a chart's range and extremes.
+  @override
+  String seriesSummary({
+    required String name,
+    required String first,
+    required String last,
+    required String high,
+    required String low,
+  }) {
+    final say = RawWidgetsLocalizations.forLocale(const Locale('de'));
+    return '$name: ${say.chartRangeLabel(first, last)}'
+        '${say.listSeparator}${say.chartExtremesLabel(low, high)}';
+  }
+
+  // A project's stage as "Step 2 of 4", in the reader's language.
+  @override
+  String step(int step, int count) =>
+      RawWidgetsLocalizations.forLocale(const Locale('de'))
+          .tourStepLabel(step, count);
   @override
   String get remove => 'Entfernen';
 

@@ -91,7 +91,7 @@ class _EditorState extends State<_Editor> {
   /// to that project's tasks.
   Future<void> up([String? project]) async {
     if (!await widget.console.leave() || !mounted) return;
-    project == null ? c.openTask(null) : c.showProject(project);
+    project == null ? c.navigate(Place.projects) : c.showProject(project);
   }
 
   /// A file's thumbnail in a frame of its own: the picture, or for a file
@@ -287,7 +287,7 @@ class _EditorState extends State<_Editor> {
                       if (!draft.isNew && wide)
                         TermBreadcrumb(
                           crumbs: [
-                            (label: w.tasks, onPressed: up),
+                            (label: w.projects, onPressed: up),
                             (
                               label: c.projectName(draft.original.project),
                               onPressed: () => up(draft.original.project),

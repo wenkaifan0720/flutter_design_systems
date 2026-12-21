@@ -105,11 +105,11 @@ class _EditorState extends State<_Editor> {
     if (await studio.mayLeave() && mounted) c.openTask(null);
   }
 
-  /// Up from the task, as its breadcrumb goes: to Tasks, or with [project]
-  /// to that project's tasks.
+  /// Up from the task, as its breadcrumb goes: to Projects, or with
+  /// [project] to that project's page.
   Future<void> up([String? project]) async {
     if (!await studio.mayLeave() || !mounted) return;
-    project == null ? c.openTask(null) : c.showProject(project);
+    project == null ? c.navigate(Place.projects) : c.showProject(project);
   }
 
   /// A file's thumbnail, and while it is on its way, how far it has got over it.
@@ -308,7 +308,7 @@ class _EditorState extends State<_Editor> {
                             semanticLabel: w.breadcrumb,
                             items: [
                               ExpressiveBreadcrumbItem(
-                                Text(w.tasks),
+                                Text(w.projects),
                                 onPressed: up,
                               ),
                               ExpressiveBreadcrumbItem(

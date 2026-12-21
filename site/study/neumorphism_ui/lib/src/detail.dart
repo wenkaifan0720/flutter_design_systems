@@ -75,11 +75,11 @@ class _TaskEditorState extends State<_TaskEditor> {
     if (await widget.studio.mayLeave() && mounted) c.openTask(null);
   }
 
-  /// Up from the task, as its breadcrumb goes: to Tasks, or with [project]
-  /// to that project's tasks.
+  /// Up from the task, as its breadcrumb goes: to Projects, or with
+  /// [project] to that project's page.
   Future<void> up([String? project]) async {
     if (!await widget.studio.mayLeave() || !mounted) return;
-    project == null ? c.openTask(null) : c.showProject(project);
+    project == null ? c.navigate(Place.projects) : c.showProject(project);
   }
 
   /// A file's thumbnail, and while it is on its way, how far it has got over it.
@@ -272,7 +272,7 @@ class _TaskEditorState extends State<_TaskEditor> {
                   if (!draft.isNew && wide)
                     NeumorphicBreadcrumb(
                       crumbs: [
-                        NeumorphicCrumb(label: Text(w.tasks), onPressed: up),
+                        NeumorphicCrumb(label: Text(w.projects), onPressed: up),
                         NeumorphicCrumb(
                           label: Text(c.projectName(draft.original.project)),
                           onPressed: () => up(draft.original.project),

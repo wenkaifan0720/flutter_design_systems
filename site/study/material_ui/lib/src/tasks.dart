@@ -904,15 +904,15 @@ class _Editor extends StatelessWidget {
     ),
   );
 
-  /// Up from the task, as its breadcrumb goes: to Tasks, or with [project]
-  /// to that project's tasks.
+  /// Up from the task, as its breadcrumb goes: to Projects, or with
+  /// [project] to that project's page.
   Future<void> _up([String? project]) async {
     if (!await desk.mayLeave() || !desk.mounted) return;
     final c = desk.c;
-    project == null ? c.openTask(null) : c.showProject(project);
+    project == null ? c.navigate(Place.projects) : c.showProject(project);
   }
 
-  /// Where the task is: Tasks, its project, its title. Material has no
+  /// Where the task is: Projects, its project, its title. Material has no
   /// breadcrumb of its own: text buttons and chevrons make one.
   Widget _crumbs(BuildContext context, Task t) {
     final c = desk.c, w = c.words, theme = Theme.of(context);
@@ -931,7 +931,7 @@ class _Editor extends StatelessWidget {
         child: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            TextButton(onPressed: _up, child: Text(w.tasks)),
+            TextButton(onPressed: _up, child: Text(w.projects)),
             step,
             TextButton(
               onPressed: () => _up(t.project),

@@ -9,6 +9,7 @@ import 'files.dart';
 import 'fixtures.dart';
 import 'forms.dart';
 import 'models.dart';
+import 'projects.dart';
 import 'repository.dart';
 import 'tap_targets.dart' show largerTouchFloor;
 import 'words.dart';
@@ -23,6 +24,8 @@ class StintLaunch {
     this.timeView = TimeView.timesheet,
     this.taskView = TaskView.details,
     this.taskLayout = TaskLayout.list,
+    this.projectView = ProjectView.projects,
+    this.project,
     this.status,
     this.appearance = Appearance.system,
     this.language = StintLanguage.en,
@@ -45,8 +48,12 @@ class StintLaunch {
       place: switch (page) {
         'detail' || 'comments' => Place.tasks,
         'report' => Place.time,
+        'project' || 'team' => Place.projects,
         _ => Place.values.asNameMap()[page] ?? Place.today,
       },
+      projectView: page == 'team' ? ProjectView.team : ProjectView.projects,
+      // A project's page: the field guide, out in the field.
+      project: page == 'project' ? 'guide' : null,
       detail: page == 'detail' || page == 'comments',
       timeView: page == 'report' ? TimeView.report : TimeView.timesheet,
       taskView: page == 'comments' ? TaskView.comments : TaskView.details,
@@ -83,6 +90,12 @@ class StintLaunch {
   /// How Tasks shows on a wide window.
   final TaskLayout taskLayout;
 
+  /// The view Projects opens on.
+  final ProjectView projectView;
+
+  /// The project open in Projects at first, by ID; null: none.
+  final String? project;
+
   /// The status Tasks filters by at first; null: open tasks.
   final TaskStatus? status;
   final Appearance appearance;
@@ -109,6 +122,8 @@ class StintLaunch {
     timeView: timeView,
     taskView: taskView,
     taskLayout: taskLayout,
+    projectView: projectView,
+    project: project,
     status: status,
     appearance: appearance,
     language: language,
@@ -277,6 +292,8 @@ class StintController extends ChangeNotifier {
        timeView = launch.timeView,
        taskView = launch.taskView,
        taskLayout = launch.taskLayout,
+       projectView = launch.projectView,
+       openedProject = launch.project,
        _initialDetail = launch.detail {
     settings.palettes = palettes;
     if (launch.status case final status?) filters.status = status;
@@ -297,6 +314,13 @@ class StintController extends ChangeNotifier {
   /// list.
   TaskLayout taskLayout;
 
+  /// Which view Projects shows: the projects by client, or the team.
+  ProjectView projectView;
+
+  /// The project open in Projects, by ID: its page, pushed over the list on
+  /// a phone and beside it on a wide window. Null while none is open.
+  String? openedProject;
+
   /// The Tasks table's model, made on first use.
   TaskTable get table => _table ??= TaskTable(this);
   TaskTable? _table;
@@ -311,6 +335,7 @@ class StintController extends ChangeNotifier {
     plan: const [],
     attachments: const [],
     readAt: const {},
+    plans: const {},
   );
   DateTime week = mondayOf(studyToday);
   TaskDraft? draft;
@@ -320,7 +345,7 @@ class StintController extends ChangeNotifier {
 
   StintWords get words => settings.words;
   String projectName(String id) =>
-      words.text(projects.firstWhere((p) => p.id == id).name);
+      words.text(everyProject.firstWhere((p) => p.id == id).name);
   String personName(String id) =>
       words.text(team.firstWhere((p) => p.id == id).name);
   Future<void> refresh() async {
@@ -544,11 +569,68 @@ class StintController extends ChangeNotifier {
     _sync();
   }
 
-  /// Goes up from the open task to the tasks of its project, as a
-  /// breadcrumb does: Tasks, filtered to [project] alone.
+  /// Goes up from the open task to its [project], as a breadcrumb does:
+  /// the project's page in Projects.
   void showProject(String project) {
-    filters.projects = {project};
-    openTask(null);
+    _setDraft(null);
+    _selected.clear();
+    selecting = false;
+    place = Place.projects;
+    projectView = ProjectView.projects;
+    openedProject = project;
+    notifyListeners();
+  }
+
+  /// Shows the open tasks of [project] in Tasks, as a project page's Show
+  /// tasks does: Tasks, filtered to it alone.
+  void showProjectTasks(String project) {
+    filters
+      ..status = TaskStatus.open
+      ..projects = {project};
+    navigate(Place.tasks);
+  }
+
+  /// Opens the project [id] in Projects; null closes the one open.
+  void openProject(String? id) {
+    openedProject = id;
+    notifyListeners();
+  }
+
+  /// Shows Projects' [view].
+  void showProjects(ProjectView view) {
+    projectView = view;
+    notifyListeners();
+  }
+
+  /// Sets the budget of [project] to [minutes].
+  void setBudget(String project, int minutes) =>
+      _replan(project, (plan) => plan.copyWith(budget: minutes));
+
+  /// The budget a field's [input] asks for, in whole hours in any of the
+  /// keyboards' digits, set on [project]; the error to show instead when it
+  /// isn't a whole number of hours from 1 to 9999.
+  String? budgetFrom(String project, String input) {
+    final hours = words.parseMinutes(input.trim());
+    if (hours == null || hours < 1 || hours > 9999) return words.budgetError;
+    if (planOf(project).budget != hours * 60) setBudget(project, hours * 60);
+    return null;
+  }
+
+  /// Sets the first and last days of [project].
+  void setDates(String project, DateTime start, DateTime end) => _replan(
+    project,
+    (plan) => plan.copyWith(start: calendarDay(start), end: calendarDay(end)),
+  );
+
+  /// Moves [project] on to its next stage.
+  void advanceStage(String project) => _replan(project, (plan) {
+    final next = plan.stage.next;
+    return next == null ? plan : plan.copyWith(stage: next);
+  });
+
+  void _replan(String project, ProjectPlan Function(ProjectPlan) change) {
+    repository.replan(change(planOf(project)));
+    _sync();
   }
 
   /// Only the visible clock and relative dates subscribe, at their own cadence.
@@ -667,6 +749,7 @@ class StintController extends ChangeNotifier {
 
   void navigate(Place value) {
     _setDraft(null);
+    openedProject = null;
     place = value;
     _selected.clear();
     selecting = false;

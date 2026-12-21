@@ -3,6 +3,7 @@ part of '../stint_brutal.dart';
 const _places = [
   LucideIcons.calendarDays,
   LucideIcons.listChecks,
+  LucideIcons.folderKanban,
   LucideIcons.clock3,
   LucideIcons.settings2,
 ];
@@ -27,6 +28,9 @@ class _StudioState extends State<_Studio> {
   StintController get c => widget.controller;
   StintWords get w => c.words;
   final navigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final projectTree = ProjectTree(c, BrutalTreeController<String>.new);
+  late final budget = BudgetText(c);
   final search = TextEditingController();
   late final tasksTable = _TaskTable(c);
   bool prompting = false;
@@ -45,6 +49,8 @@ class _StudioState extends State<_Studio> {
   void dispose() {
     search.dispose();
     tasksTable.dispose();
+    projectTree.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -293,13 +299,14 @@ class _StudioState extends State<_Studio> {
                 label: Text(w.place(p)),
               ),
           ],
-          showNavigation: c.draft == null,
+          showNavigation: c.draft == null && c.openedProject == null,
           selectedIndex: c.place.index,
           onDestinationSelected: (i) => go(Place.values[i]),
           body: StintPane.body(
             child: switch (c.place) {
               Place.today => today(),
               Place.tasks => tasks(),
+              Place.projects => projectsPlace(),
               Place.time => time(),
               Place.settings => settings(),
             },

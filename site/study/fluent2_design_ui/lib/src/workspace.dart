@@ -3,12 +3,15 @@ part of '../stint_fluent2_design.dart';
 const _places = [
   Fluent2Icons.home,
   Fluent2Icons.taskListLtr,
+  Fluent2Icons.folder,
+  Fluent2Icons.folder,
   Fluent2Icons.clock,
   Fluent2Icons.settings,
 ];
 const _activePlaces = [
   Fluent2Icons.homeFilled,
   Fluent2Icons.taskListLtrFilled,
+  Fluent2Icons.folderFilled,
   Fluent2Icons.clockFilled,
   Fluent2Icons.settingsFilled,
 ];
@@ -18,6 +21,8 @@ class _WorkspaceState extends State<_Workspace> {
   StintWords get w => c.words;
   Fluent2ThemeData get theme => context.fluent2Theme;
   final taskNavigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final budget = BudgetText(c);
   final search = TextEditingController();
   bool deciding = false;
 
@@ -33,6 +38,7 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   void dispose() {
     search.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -329,7 +335,7 @@ class _WorkspaceState extends State<_Workspace> {
           child: RawAdaptiveShell(
             selectedIndex: c.place.index,
             onDestinationSelected: (i) => go(Place.values[i]),
-            showNavigation: c.draft == null,
+            showNavigation: c.draft == null && c.openedProject == null,
             destinations: [
               for (final p in Place.values)
                 RawNavigationDestination(
@@ -535,6 +541,7 @@ class _WorkspaceState extends State<_Workspace> {
                 child: switch (c.place) {
                   Place.today => today(),
                   Place.tasks => tasks(),
+                  Place.projects => projectsPlace(),
                   Place.time => time(),
                   Place.settings => settings(),
                 },

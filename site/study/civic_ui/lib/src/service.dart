@@ -13,6 +13,9 @@ class _ServiceState extends State<_Service> {
   StintController get c => widget.controller;
   StintWords get w => c.words;
   final records = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final projectTree = ProjectTree(c, RawTreeController<String>.new);
+  late final budget = BudgetText(c);
   final search = TextEditingController();
   bool confirming = false;
 
@@ -28,6 +31,8 @@ class _ServiceState extends State<_Service> {
   @override
   void dispose() {
     search.dispose();
+    projectTree.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -167,6 +172,7 @@ class _ServiceState extends State<_Service> {
       final places = [
         LucideIcons.layoutGrid,
         LucideIcons.listChecks,
+        LucideIcons.folderKanban,
         LucideIcons.clock3,
         LucideIcons.settings,
       ];
@@ -247,7 +253,7 @@ class _ServiceState extends State<_Service> {
                     selectedIndex: c.place.index,
                     onDestinationSelected: (i) => enter(Place.values[i]),
                     showPlaces:
-                        c.draft == null ||
+                        (c.draft == null && c.openedProject == null) ||
                         MediaQuery.sizeOf(ctx).width >= CivicLayout.medium,
                     child: Semantics(
                       container: true,
@@ -256,6 +262,7 @@ class _ServiceState extends State<_Service> {
                         child: switch (c.place) {
                           Place.today => overview(),
                           Place.tasks => taskService(),
+                          Place.projects => projectsPlace(),
                           Place.time => timePage(),
                           Place.settings => settingsPage(),
                         },

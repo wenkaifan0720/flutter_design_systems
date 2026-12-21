@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stint_core/stint_core.dart';
 
+part 'src/projects.dart';
 part 'src/tasks.dart';
 part 'src/today.dart';
 part 'src/timesheet.dart';
@@ -87,10 +88,12 @@ class _Desk extends State<_Workspace> {
   StintWords get w => c.words;
   final search = TextEditingController();
   late final taskRows = _TaskRows(this);
+  late final budget = BudgetText(c);
   bool deciding = false;
   static const icons = [
     Icons.today_outlined,
     Icons.task_alt,
+    Icons.folder_outlined,
     Icons.schedule,
     Icons.settings_outlined,
   ];
@@ -98,6 +101,7 @@ class _Desk extends State<_Workspace> {
   void dispose() {
     search.dispose();
     taskRows.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -234,10 +238,19 @@ class _Desk extends State<_Workspace> {
       // A table takes the whole width, and a task opens over it.
       final table = wide && c.taskLayout == TaskLayout.table;
       final editorOnly = detail && (!wide || table);
+      // On a narrow window a project's page takes the place of the list.
+      final projectOnly =
+          !wide &&
+          c.place == Place.projects &&
+          c.projectView == ProjectView.projects &&
+          c.openedProject != null &&
+          c.data.plans[c.openedProject] != null;
+      final paged = editorOnly || projectOnly;
       final content = StintPane.body(
         child: switch (c.place) {
           Place.today => state(today),
           Place.tasks => state(() => workspaceTasks(wide)),
+          Place.projects => state(() => workspaceProjects(wide)),
           Place.time => state(time),
           Place.settings => Align(
             alignment: AlignmentDirectional.topStart,
@@ -260,9 +273,14 @@ class _Desk extends State<_Workspace> {
         child: Focus(
           autofocus: true,
           child: PopScope(
-            canPop: !detail,
+            canPop: !detail && !projectOnly,
             onPopInvokedWithResult: (popped, _) {
-              if (!popped && detail) closeEditor();
+              if (popped) return;
+              if (detail) {
+                closeEditor();
+              } else if (projectOnly) {
+                c.openProject(null);
+              }
             },
             child: Scaffold(
               appBar: AppBar(
@@ -270,10 +288,16 @@ class _Desk extends State<_Workspace> {
                 // (a Mac browser would otherwise centre it over the rail).
                 centerTitle: false,
                 automaticallyImplyLeading: false,
-                leading: editorOnly ? BackButton(onPressed: closeEditor) : null,
+                leading: editorOnly
+                    ? BackButton(onPressed: closeEditor)
+                    : projectOnly
+                    ? BackButton(onPressed: () => c.openProject(null))
+                    : null,
                 title: Text(
                   editorOnly
                       ? (c.draft?.isNew == true ? w.newTask : w.taskDetail)
+                      : projectOnly
+                      ? c.projectName(c.openedProject!)
                       : w.place(c.place),
                 ),
                 actions: [
@@ -290,7 +314,7 @@ class _Desk extends State<_Workspace> {
                   ),
                 ],
               ),
-              bottomNavigationBar: phone && !editorOnly
+              bottomNavigationBar: phone && !paged
                   ? NavigationBar(
                       selectedIndex: c.place.index,
                       onDestinationSelected: (i) => go(Place.values[i]),
@@ -306,7 +330,7 @@ class _Desk extends State<_Workspace> {
               body: SafeArea(
                 child: Row(
                   children: [
-                    if (!phone && !editorOnly) ...[
+                    if (!phone && !paged) ...[
                       if (width >= 1250)
                         _Places(
                           places: [

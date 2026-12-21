@@ -3,6 +3,7 @@ part of '../stint_pixel_art.dart';
 const _places = [
   PixelIcons.home,
   PixelIcons.tasks,
+  PixelIcons.folder,
   PixelIcons.clock,
   PixelIcons.settings,
 ];
@@ -26,6 +27,9 @@ class _WorkspaceState extends State<_Workspace> {
   PixelGrid get grid => PixelGrid.of(context);
   final search = TextEditingController();
   final taskNavigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final projectTree = ProjectTree(c, RawTreeController<String>.new);
+  late final budget = BudgetText(c);
   bool deciding = false;
 
   // What the tour points at on Today.
@@ -50,6 +54,8 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   void dispose() {
     search.dispose();
+    projectTree.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -322,7 +328,7 @@ class _WorkspaceState extends State<_Workspace> {
           ],
           selectedIndex: c.place.index,
           onDestinationSelected: (i) => go(Place.values[i]),
-          showNavigation: c.draft == null,
+          showNavigation: c.draft == null && c.openedProject == null,
           // On the places' glyph edge, 3 art pixels past the head's start.
           header: Builder(
             builder: (ctx) => Padding(
@@ -390,6 +396,7 @@ class _WorkspaceState extends State<_Workspace> {
             child: switch (c.place) {
               Place.today => today(),
               Place.tasks => tasks(),
+              Place.projects => projectsPlace(),
               Place.time => time(),
               Place.settings => settings(),
             },

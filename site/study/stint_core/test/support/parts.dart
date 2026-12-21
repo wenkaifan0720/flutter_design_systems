@@ -1,4 +1,4 @@
-import 'dart:ui' show Tristate;
+import 'dart:ui' show PointerDeviceKind, Tristate;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -22,6 +22,18 @@ enum Without {
   /// Today's bar of the running time against the estimate, a plan put in
   /// order and the activity as a timeline.
   todayParts,
+
+  /// A tree of the projects under their clients on a wide window: the
+  /// edition lists them under each client there too.
+  tree,
+
+  /// A card of a teammate's facts as a pointer rests on their avatar: a
+  /// tooltip names them, and the Team tab has the rest.
+  hoverCard,
+
+  /// A chart of a project's hours week by week against its budget: the
+  /// edition gives the hours used against the budget alone.
+  chart,
 }
 
 /// Walks what an edition does with its look's parts: the week's target, the
@@ -205,6 +217,9 @@ void checkParts({
           'comments',
           'settings',
           'tasks&layout=table&status=done',
+          'projects',
+          'project',
+          'team',
         ]) {
           await open(tester, 'page=$page$options', width: width);
           fits(tester, page);
@@ -274,6 +289,9 @@ void checkParts({
           'time',
           if (has(Without.report)) 'report',
           'settings',
+          'projects',
+          'project',
+          'team',
         ]) {
           await open(tester, 'page=$page&lang=$language', width: width);
           hear();
@@ -628,15 +646,135 @@ void checkParts({
     expect(words(tester), isNot(contains(w.unreadCount(2))));
   });
 
-  testWidgets('on a wide window, a breadcrumb goes up to the task’s project', (
-    tester,
-  ) async {
+  testWidgets('on a wide window, a breadcrumb goes up to the task’s project, '
+      'and its first step to Projects', (tester) async {
     await open(tester, 'page=detail', width: 1440);
     expect(words(tester), contains('Edit the walking route'));
     await tap(tester, 'Open studio');
-    expect(words(tester), contains('Frame the entryway prints'));
+    expect(words(tester), contains(w.usedOfBudget(86 * 60, 80 * 60)));
     expect(words(tester), isNot(contains('Edit the walking route')));
+    await open(tester, 'page=detail', width: 1440);
+    await tap(tester, w.projects);
+    expect(words(tester), contains(w.chooseProject));
   });
+
+  for (final width in [390.0, 1440.0]) {
+    testWidgets('Projects lists the projects by client, and one opens its '
+        'page, at ${width.round()}', (tester) async {
+      await open(tester, 'page=projects', width: width);
+      final said = words(tester);
+      for (final name in [
+        'Northgate Arts Centre',
+        'Riverside Nature Trust',
+        'Field guide',
+        'Trail signs',
+        'Summer print fair',
+      ]) {
+        expect(said, contains(name));
+      }
+      await tap(tester, starting('Field guide'));
+      final page = words(tester);
+      expect(page, contains(w.usedOfBudget(118 * 60, 160 * 60)));
+      if (has(Without.chart)) expect(page, contains(w.hoursToDate));
+      expect(page, contains(w.budget));
+      expect(page, contains(w.dates));
+      expect(page, contains(w.openTaskCount(10)));
+      fits(tester, 'a project');
+    });
+  }
+
+  EditableText budgetField(WidgetTester tester) => tester.widget<EditableText>(
+    find.byWidgetPredicate(
+      (widget) => widget is EditableText && widget.controller is BudgetText,
+    ),
+  );
+
+  testWidgets('a budget typed in whole hours reads at once against the hours '
+      'used, and a project moves on through its stages', (tester) async {
+    final repository = StintRepository(clock: () => studyMorning);
+    await open(tester, 'page=project', width: 1440, repository: repository);
+    expect(budgetField(tester).controller.text, '160');
+    await tester.enterText(
+      find.byWidgetPredicate(
+        (widget) => widget is EditableText && widget.controller is BudgetText,
+      ),
+      '200',
+    );
+    await tester.pumpAndSettle();
+    expect(repository.snapshot.plans['guide']!.budget, 200 * 60);
+    expect(words(tester), contains(w.usedOfBudget(118 * 60, 200 * 60)));
+    await tap(tester, w.moveTo(ProjectStage.review));
+    expect(repository.snapshot.plans['guide']!.stage, ProjectStage.review);
+    expect(control(w.moveTo(ProjectStage.delivered)), findsOne);
+    // The open studio has run past its budget, and says so.
+    await open(tester, 'page=projects', width: 1440);
+    await tap(tester, starting('Open studio'));
+    expect(words(tester), contains(w.usedOfBudget(86 * 60, 80 * 60)));
+  });
+
+  testWidgets("Show tasks shows the project's open tasks", (tester) async {
+    await open(tester, 'page=project', height: 2400);
+    await tap(tester, w.showTasks);
+    expect(words(tester), contains('Edit the walking route'));
+    expect(words(tester), isNot(contains('Proof the studio map')));
+  });
+
+  for (final width in [390.0, 1440.0]) {
+    testWidgets("the Team tab names each teammate's work, task and week, at "
+        '${width.round()}', (tester) async {
+      await open(tester, 'page=projects', width: width, height: 2400);
+      await tap(tester, starting(w.team));
+      final said = words(tester);
+      expect(said, contains('Cartography'));
+      expect(said, contains(w.nowOn('Edit the walking route')));
+      expect(said, contains(w.weekHours(25 * 60 + 30)));
+      expect(said, contains(w.weekHours(15 * 60 + 45)));
+      fits(tester, 'the team');
+    });
+  }
+
+  if (has(Without.tree)) {
+    testWidgets('a wide window shows the projects as a tree that folds by '
+        'client', (tester) async {
+      await open(tester, 'page=projects', width: 1440);
+      expect(words(tester), contains('Trail signs'));
+      await tap(tester, starting('Riverside Nature Trust'));
+      expect(words(tester), isNot(contains('Trail signs')));
+      await tap(tester, starting('Riverside Nature Trust'));
+      expect(words(tester), contains('Trail signs'));
+    });
+  }
+
+  if (has(Without.hoverCard)) {
+    testWidgets("a pointer resting on a teammate's avatar shows their work, "
+        'task and week', (tester) async {
+      await open(tester, 'page=project', width: 1440);
+      expect(
+        find.textContaining('Cartography', findRichText: true),
+        findsNothing,
+      );
+      // The team may stand below the fold, as on a long page.
+      final sam = find.byKey(const ValueKey('person-sam')).first;
+      await tester.ensureVisible(sam);
+      await tester.pumpAndSettle();
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await tester.pump();
+      await mouse.moveTo(tester.getCenter(sam));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      // On the screen: a card that comes with a pointer is no stop for a
+      // screen reader, which hears the same on the Team tab.
+      for (final fact in [
+        'Cartography',
+        w.nowOn('Edit the walking route'),
+        w.weekHours(25 * 60 + 30),
+      ]) {
+        expect(find.textContaining(fact, findRichText: true), findsOne);
+      }
+    });
+  }
 
   testWidgets('the field for a comment is as wide as a line of it', (
     tester,

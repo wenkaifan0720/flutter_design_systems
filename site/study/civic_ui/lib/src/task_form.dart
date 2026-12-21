@@ -90,11 +90,11 @@ class _TaskFormState extends State<_TaskForm> {
     if (await widget.service.canLeave() && mounted) c.openTask(null);
   }
 
-  /// Up from the task, as its breadcrumb goes: to Tasks, or with [project]
-  /// to that project's tasks.
+  /// Up from the task, as its breadcrumb goes: to Projects, or with
+  /// [project] to that project's page.
   Future<void> up([String? project]) async {
     if (!await widget.service.canLeave() || !mounted) return;
-    project == null ? c.openTask(null) : c.showProject(project);
+    project == null ? c.navigate(Place.projects) : c.showProject(project);
   }
 
   /// A file's thumbnail, or the missing picture's ground and its kind.
@@ -288,7 +288,7 @@ class _TaskFormState extends State<_TaskForm> {
                   ? CivicBackLink(label: Text(w.back), onPressed: close)
                   : CivicBreadcrumbs(
                       items: [
-                        CivicBreadcrumb(label: w.tasks, onPressed: up),
+                        CivicBreadcrumb(label: w.projects, onPressed: up),
                         CivicBreadcrumb(
                           label: c.projectName(d.original.project),
                           onPressed: () => up(d.original.project),

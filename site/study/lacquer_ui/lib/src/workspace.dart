@@ -3,6 +3,7 @@ part of '../stint_lacquer.dart';
 const _places = [
   LucideIcons.sun,
   LucideIcons.listChecks,
+  LucideIcons.folderKanban,
   LucideIcons.clock3,
   LucideIcons.settings2,
 ];
@@ -16,6 +17,9 @@ class _WorkspaceState extends State<_Workspace> {
   final search = TextEditingController();
   late final tasksTable = _TaskTable(c);
   final taskNavigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final projectTree = ProjectTree(c, LacquerTreeController<String>.new);
+  late final budget = BudgetText(c);
   bool deciding = false;
 
   // What the tour points at on Today.
@@ -32,6 +36,8 @@ class _WorkspaceState extends State<_Workspace> {
   void dispose() {
     search.dispose();
     tasksTable.dispose();
+    projectTree.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -215,7 +221,7 @@ class _WorkspaceState extends State<_Workspace> {
           ],
           selectedIndex: c.place.index,
           onDestinationSelected: (i) => go(Place.values[i]),
-          showNavigation: c.draft == null,
+          showNavigation: c.draft == null && c.openedProject == null,
           header: const _StintMark(),
           // The side column's foot: the account.
           sideFooter: StintRowSemantics(
@@ -232,6 +238,7 @@ class _WorkspaceState extends State<_Workspace> {
             child: switch (c.place) {
               Place.today => today(),
               Place.tasks => tasks(),
+              Place.projects => projectsPlace(),
               Place.time => time(),
               Place.settings => settings(),
             },

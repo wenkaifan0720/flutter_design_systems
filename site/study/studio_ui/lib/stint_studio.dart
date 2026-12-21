@@ -10,6 +10,7 @@ import 'design/theme.dart';
 part 'src/workspace.dart';
 part 'src/today.dart';
 part 'src/tasks.dart';
+part 'src/projects.dart';
 part 'src/detail.dart';
 part 'src/time_settings.dart';
 part 'src/report.dart';
@@ -164,14 +165,19 @@ class _StudioWordsDelegate extends LocalizationsDelegate<StudioLocalizations> {
       ? const DefaultStudioLocalizations()
       : _StintStudioWords(
           StintWords(StintLanguage.forCode(locale.languageCode)),
+          RawWidgetsLocalizations.forLocale(locale),
         );
   @override
   bool shouldReload(_StudioWordsDelegate old) => false;
 }
 
 class _StintStudioWords extends DefaultStudioLocalizations {
-  const _StintStudioWords(this.words);
+  const _StintStudioWords(this.words, this.shared);
   final StintWords words;
+  final RawWidgetsLocalizations shared;
+  // A project's stage as "Step 2 of 4", in the reader's language.
+  @override
+  String stepOf(int step, int count) => shared.tourStepLabel(step, count);
   @override
   String rowCount(int n) => words.totalTasks(n);
   @override

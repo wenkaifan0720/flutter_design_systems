@@ -21,6 +21,7 @@ import 'package:ui_core/ui_core.dart';
 
 part 'src/book.dart';
 part 'src/today.dart';
+part 'src/projects.dart';
 part 'src/register.dart';
 part 'src/record.dart';
 part 'src/time_preferences.dart';

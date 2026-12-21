@@ -3,6 +3,7 @@ part of '../stint_comic.dart';
 const _glyphs = [
   ComicGlyphs.house,
   ComicGlyphs.circleCheck,
+  LucideIcons.folderKanban,
   ComicGlyphs.time,
   ComicGlyphs.settings,
 ];
@@ -11,8 +12,11 @@ class _WorkspaceState extends State<_Workspace> {
   StintController get c => widget.model;
   StintWords get w => c.words;
   ComicThemeData get t => context.comicTheme;
-  final search = TextEditingController(),
-      taskNavigator = GlobalKey<NavigatorState>();
+  final search = TextEditingController();
+  final taskNavigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final projectTree = ProjectTree(c, RawTreeController<String>.new);
+  late final budget = BudgetText(c);
   bool deciding = false;
 
   // What the tour points at on Today.
@@ -27,6 +31,8 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   void dispose() {
     search.dispose();
+    projectTree.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -199,7 +205,7 @@ class _WorkspaceState extends State<_Workspace> {
           child: RawAdaptiveShell(
             selectedIndex: c.place.index,
             onDestinationSelected: (i) => go(Place.values[i]),
-            showNavigation: c.draft == null,
+            showNavigation: c.draft == null && c.openedProject == null,
             destinations: [
               for (final p in Place.values)
                 RawNavigationDestination(
@@ -369,6 +375,7 @@ class _WorkspaceState extends State<_Workspace> {
                 child: switch (c.place) {
                   Place.today => today(),
                   Place.tasks => tasks(),
+                  Place.projects => projectsPlace(),
                   Place.time => time(),
                   Place.settings => settings(),
                 },

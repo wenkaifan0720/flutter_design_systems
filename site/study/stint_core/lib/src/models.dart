@@ -95,7 +95,11 @@ class StintPalette {
   int get hashCode => Object.hash(id, swatch, name);
 }
 
-enum Place { today, tasks, time, settings }
+enum Place { today, tasks, projects, time, settings }
+
+/// The two views of the Projects place: the studio's projects by client, and
+/// the people who work on them.
+enum ProjectView { projects, team }
 
 /// The two views of the Time place: the week's entries, and what they add up
 /// to.

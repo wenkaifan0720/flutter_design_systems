@@ -3,6 +3,7 @@ part of '../stint_retro_desktop.dart';
 const _places = [
   RetroDesktopGlyphs.sunrise,
   RetroDesktopGlyphs.folder,
+  LucideIcons.folderKanban,
   RetroDesktopGlyphs.clock,
   LucideIcons.slidersHorizontal,
 ];
@@ -14,6 +15,9 @@ class _WorkspaceState extends State<_Workspace> {
   StintWords get w => c.words;
   RetroDesktopThemeData get desk => RetroDesktopTheme.of(context);
   final taskNavigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final projectTree = ProjectTree(c, RawTreeController<String>.new);
+  late final budget = BudgetText(c);
   final search = TextEditingController();
   bool asking = false;
 
@@ -26,6 +30,8 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   void dispose() {
     search.dispose();
+    projectTree.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -299,7 +305,7 @@ class _WorkspaceState extends State<_Workspace> {
             child: RawAdaptiveShell(
               mode: mode,
               selectedIndex: c.place.index,
-              showNavigation: c.draft == null,
+              showNavigation: c.draft == null && c.openedProject == null,
               destinations: [
                 for (final p in Place.values)
                   RawNavigationDestination(
@@ -462,6 +468,7 @@ class _WorkspaceState extends State<_Workspace> {
                   child: switch (c.place) {
                     Place.today => today(),
                     Place.tasks => tasks(),
+                    Place.projects => projectsPlace(),
                     Place.time => time(),
                     Place.settings => settings(),
                   },

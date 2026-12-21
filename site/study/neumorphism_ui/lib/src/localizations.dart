@@ -38,6 +38,11 @@ class _ArabicPlasterWords extends NeumorphicLocalizationsEn {
   String get current => words.stepUnderWay;
   @override
   String get upcoming => words.stepToCome;
+  // A project's stage as "Step 2 of 4", in the reader's language.
+  @override
+  String stepOf(int step, int count) =>
+      RawWidgetsLocalizations.forLocale(const Locale('ar'))
+          .tourStepLabel(step, count);
   @override
   List<String> get months => words.monthNames;
   @override
@@ -153,6 +158,11 @@ class _JapanesePlasterWords extends NeumorphicLocalizationsEn {
   String get current => words.stepUnderWay;
   @override
   String get upcoming => words.stepToCome;
+  // A project's stage as "Step 2 of 4", in the reader's language.
+  @override
+  String stepOf(int step, int count) =>
+      RawWidgetsLocalizations.forLocale(const Locale('ja'))
+          .tourStepLabel(step, count);
   @override
   List<String> get months => words.monthNames;
   @override
@@ -268,6 +278,11 @@ class _GermanPlasterWords extends NeumorphicLocalizationsEn {
   String get current => words.stepUnderWay;
   @override
   String get upcoming => words.stepToCome;
+  // A project's stage as "Step 2 of 4", in the reader's language.
+  @override
+  String stepOf(int step, int count) =>
+      RawWidgetsLocalizations.forLocale(const Locale('de'))
+          .tourStepLabel(step, count);
   @override
   List<String> get months => words.monthNames;
   @override

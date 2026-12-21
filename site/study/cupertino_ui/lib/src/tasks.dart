@@ -763,15 +763,15 @@ class _EditorState extends State<_Editor> {
   _Desk get desk => widget.desk;
   TaskDraft get draft => widget.draft;
 
-  /// Up from the task, as its breadcrumb goes: to Tasks, or with [project]
-  /// to that project's tasks.
+  /// Up from the task, as its breadcrumb goes: to Projects, or with
+  /// [project] to that project's page.
   Future<void> _up([String? project]) async {
     if (!await desk.mayLeave() || !mounted) return;
     final c = desk.c;
-    project == null ? c.openTask(null) : c.showProject(project);
+    project == null ? c.navigate(Place.projects) : c.showProject(project);
   }
 
-  /// Where the task is: Tasks, its project, its title, as a path of links.
+  /// Where the task is: Projects, its project, its title, as a path of links.
   Widget _crumbs(Task t) {
     final c = desk.c, w = c.words;
     final dim = CupertinoColors.secondaryLabel.resolveFrom(context);
@@ -791,7 +791,7 @@ class _EditorState extends State<_Editor> {
         child: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            link(w.tasks, _up),
+            link(w.projects, _up),
             step,
             link(c.projectName(t.project), () => _up(t.project)),
             step,

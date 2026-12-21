@@ -2,6 +2,7 @@ import 'package:flutter/painting.dart' show AssetImage;
 import 'package:ui_core/ui_core.dart' show RawChatStatus;
 
 import 'models.dart';
+import 'projects.dart';
 
 /// A Friday in the studio. A fresh run always reconstructs this same fortnight.
 final studyToday = DateTime(2026, 11, 20);
@@ -33,6 +34,153 @@ const projects = <Project>[
   (
     id: 'workshops',
     name: ('Workshop series', 'سلسلة الورش', '連続ワークショップ', 'Workshopreihe'),
+  ),
+];
+
+/// Projects the studio has delivered: they hold no open work, so Tasks
+/// doesn't offer them.
+const deliveredProjects = <Project>[
+  (
+    id: 'signs',
+    name: ('Trail signs', 'لافتات المسار', 'トレイルの案内板', 'Wegweiser am Pfad'),
+  ),
+  (
+    id: 'fair',
+    name: (
+      'Summer print fair',
+      'معرض الطباعة الصيفي',
+      '夏のプリントフェア',
+      'Sommerdruckmesse',
+    ),
+  ),
+];
+
+/// Every project, those under way first.
+const everyProject = [...projects, ...deliveredProjects];
+
+/// Whom the studio works for: two clients, and the studio itself for its
+/// own open day.
+const clients = <Client>[
+  (
+    id: 'centre',
+    name: (
+      'Northgate Arts Centre',
+      'مركز نورثغيت للفنون',
+      'ノースゲート・アートセンター',
+      'Kunstzentrum Northgate',
+    ),
+  ),
+  (
+    id: 'trust',
+    name: (
+      'Riverside Nature Trust',
+      'صندوق ريفرسايد للطبيعة',
+      'リバーサイド自然保護財団',
+      'Naturstiftung Riverside',
+    ),
+  ),
+  (
+    id: 'own',
+    name: (
+      'Fieldwork Studio',
+      'استوديو فيلدورك',
+      'フィールドワーク・スタジオ',
+      'Fieldwork Studio',
+    ),
+  ),
+];
+
+/// What each teammate does in the studio, by ID: a field of work, so the
+/// words need no gender.
+const teamRoles = <String, TeamText>{
+  'maya': ('Studio lead', 'إدارة الاستوديو', 'スタジオ統括', 'Atelierleitung'),
+  'sam': ('Cartography', 'رسم الخرائط', '地図制作', 'Kartografie'),
+  'noor': ('Illustration', 'الرسم التوضيحي', 'イラスト', 'Illustration'),
+  'inez': ('Production', 'الإنتاج', '制作進行', 'Produktion'),
+  'leo': (
+    'Research and text',
+    'البحث والنصوص',
+    'リサーチと執筆',
+    'Recherche und Text',
+  ),
+};
+
+/// The minutes each teammate has logged this week so far. Maya's own come
+/// from her timesheet.
+const teammateWeek = <String, int>{
+  'sam': 25 * 60 + 30,
+  'noor': 21 * 60,
+  'inez': 27 * 60 + 45,
+  'leo': 17 * 60 + 45,
+};
+
+/// The projects' plans. The open studio's day is a week off and it has run
+/// past its budget; the field guide is out in the field; the workshops are
+/// still being planned. Two projects from the summer are delivered.
+List<ProjectPlan> seedPlans() => [
+  ProjectPlan(
+    project: 'studio',
+    client: 'own',
+    stage: ProjectStage.review,
+    start: DateTime(2026, 10, 12),
+    end: DateTime(2026, 11, 28),
+    budget: 80 * 60,
+    members: const ['maya', 'inez', 'sam'],
+    logged: const [360, 540, 720, 900, 960, 720],
+  ),
+  ProjectPlan(
+    project: 'guide',
+    client: 'trust',
+    stage: ProjectStage.fieldwork,
+    start: DateTime(2026, 9, 7),
+    end: DateTime(2026, 12, 18),
+    budget: 160 * 60,
+    members: const ['sam', 'maya', 'leo', 'noor'],
+    logged: const [420, 540, 660, 720, 600, 780, 660, 720, 540, 600, 390],
+  ),
+  ProjectPlan(
+    project: 'workshops',
+    client: 'centre',
+    stage: ProjectStage.planning,
+    start: DateTime(2026, 11, 2),
+    end: DateTime(2027, 2, 26),
+    budget: 120 * 60,
+    members: const ['noor', 'inez', 'maya', 'leo', 'sam'],
+    logged: const [300, 360, 255],
+  ),
+  ProjectPlan(
+    project: 'signs',
+    client: 'trust',
+    stage: ProjectStage.delivered,
+    start: DateTime(2026, 6, 1),
+    end: DateTime(2026, 8, 28),
+    budget: 60 * 60,
+    members: const ['leo', 'sam'],
+    logged: const [
+      180,
+      240,
+      300,
+      300,
+      360,
+      300,
+      240,
+      300,
+      240,
+      300,
+      240,
+      240,
+      180,
+    ],
+  ),
+  ProjectPlan(
+    project: 'fair',
+    client: 'centre',
+    stage: ProjectStage.delivered,
+    start: DateTime(2026, 5, 4),
+    end: DateTime(2026, 7, 10),
+    budget: 100 * 60,
+    members: const ['inez', 'noor', 'maya'],
+    logged: const [360, 420, 480, 540, 600, 660, 720, 780, 660, 540],
   ),
 ];
 

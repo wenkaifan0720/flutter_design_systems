@@ -3,6 +3,7 @@ part of '../stint_frosted.dart';
 const _places = [
   LucideIcons.sunMedium,
   LucideIcons.listChecks,
+  LucideIcons.folderKanban,
   LucideIcons.clock3,
   LucideIcons.settings,
 ];
@@ -18,6 +19,9 @@ class _WorkspaceState extends State<_Workspace> {
   FrostedThemeData get glass => context.frostedTheme;
   final search = TextEditingController();
   final taskNavigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final projectTree = ProjectTree(c, RawTreeController<String>.new);
+  late final budget = BudgetText(c);
   bool asking = false;
 
   // What the tour points at on Today.
@@ -31,6 +35,8 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   void dispose() {
     search.dispose();
+    projectTree.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -174,6 +180,7 @@ class _WorkspaceState extends State<_Workspace> {
         child: switch (c.place) {
           Place.today => today(),
           Place.tasks => tasks(),
+          Place.projects => projectsPlace(),
           Place.time => time(),
           Place.settings => settings(),
         },

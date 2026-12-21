@@ -82,8 +82,6 @@ class _EditorState extends State<_TaskEditor> {
     if (await studio.mayLeave() && mounted) c.openTask(null);
   }
 
-  /// Up from the task, as its breadcrumb goes: to Tasks, or with [project]
-  /// to that project's tasks.
   /// The Comments tab's name, with the count of what is unread after it.
   Widget _commentsTab(int unread) {
     if (unread == 0) return Text(w.comments);
@@ -111,9 +109,11 @@ class _EditorState extends State<_TaskEditor> {
     );
   }
 
+  /// Up from the task, as its breadcrumb goes: to Projects, or with
+  /// [project] to that project's page.
   Future<void> up([String? project]) async {
     if (!await studio.mayLeave() || !mounted) return;
-    project == null ? c.openTask(null) : c.showProject(project);
+    project == null ? c.navigate(Place.projects) : c.showProject(project);
   }
 
   /// A file's thumbnail, and while it is on its way, how far it has got over it.
@@ -326,7 +326,7 @@ class _EditorState extends State<_TaskEditor> {
                           alignment: AlignmentDirectional.centerStart,
                           child: MinimalBreadcrumb(
                             crumbs: [
-                              MinimalBreadcrumbItem(w.tasks, onPressed: up),
+                              MinimalBreadcrumbItem(w.projects, onPressed: up),
                               MinimalBreadcrumbItem(
                                 c.projectName(draft.original.project),
                                 onPressed: () => up(draft.original.project),

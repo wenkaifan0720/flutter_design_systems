@@ -12,6 +12,7 @@ import 'design/theme.dart';
 part 'src/service.dart';
 part 'src/today.dart';
 part 'src/tasks.dart';
+part 'src/projects.dart';
 part 'src/task_form.dart';
 part 'src/fields.dart';
 part 'src/timesheet.dart';

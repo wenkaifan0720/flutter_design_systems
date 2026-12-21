@@ -3,6 +3,7 @@ part of '../stint_ledger.dart';
 const _marks = [
   LucideIcons.bookOpen,
   LucideIcons.listChecks,
+  LucideIcons.folderKanban,
   LucideIcons.clock3,
   LucideIcons.slidersHorizontal,
 ];
@@ -26,6 +27,8 @@ class _BookState extends State<_Book> {
   StintWords get w => c.words;
   LedgerThemeData get ink => context.ledgerTheme;
   final navigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final budget = BudgetText(c);
   final search = TextEditingController();
   // Where the search's clear key stands: over the field's end, outside it.
   final searchEnd = LayerLink();
@@ -43,6 +46,7 @@ class _BookState extends State<_Book> {
   @override
   void dispose() {
     search.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -312,7 +316,9 @@ class _BookState extends State<_Book> {
         onStepChanged: c.showTourStep,
         child: RawAdaptiveShell(
           mode: mode,
-          showNavigation: mode != RawNavigationMode.bar || c.draft == null,
+          showNavigation:
+              mode != RawNavigationMode.bar ||
+              (c.draft == null && c.openedProject == null),
           destinations: [
             for (final item in items)
               RawNavigationDestination(label: item.label, icon: item.icon),
@@ -341,6 +347,7 @@ class _BookState extends State<_Book> {
                 child: switch (c.place) {
                   Place.today => today(),
                   Place.tasks => register(),
+                  Place.projects => projectsPlace(),
                   Place.time => timesheet(),
                   Place.settings => preferences(),
                 },

@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart'
     show RawChartValueFormat, RawStatValuePart;
 
 import 'models.dart';
+import 'projects.dart';
 
 /// The languages Stint speaks. Its own words, the seed content, dates,
 /// durations and digits follow the language; Arabic reads right to left.
@@ -654,7 +655,8 @@ class StintWords {
   String get preferences =>
       _w('Preferences', 'التفضيلات', '個人設定', 'Persönliche Einstellungen');
 
-  String place(Place value) => [today, tasks, time, settings][value.index];
+  String place(Place value) =>
+      [today, tasks, projects, time, settings][value.index];
   String priorityName(Priority p) => [low, normal, high][p.index];
   String labelName(Label l) => [planning, review, fieldwork][l.index];
   String statusName(TaskStatus s) => [all, open, done][s.index];
@@ -969,6 +971,14 @@ class StintWords {
   );
   String get averageDay =>
       _w('Average day', 'متوسط اليوم', '1日の平均', 'Tagesschnitt');
+
+  /// How many days a span of dates holds: "102 days".
+  String spanDays(int days) => _w(
+    days == 1 ? '1 day' : '$days days',
+    'عدد الأيام: ${number(days)}',
+    '$days日間',
+    days == 1 ? '1 Tag' : '$days Tage',
+  );
 
   /// What an average day is taken over.
   String overDays(int days) => _w(
@@ -1314,5 +1324,201 @@ class StintWords {
     'عدد المهام: ${number(n)}',
     '$n件のタスク',
     n == 1 ? '1 Aufgabe' : '$n Aufgaben',
+  );
+
+  /// The place of the studio's projects and the people on them.
+  String get projects => _w('Projects', 'المشاريع', 'プロジェクト', 'Projekte');
+
+  /// [projects] for a navigation slot too narrow for Japanese's
+  /// 'プロジェクト'.
+  String get projectsShort => _w('Projects', 'المشاريع', '案件', 'Projekte');
+
+  /// The view of the people on the projects.
+  String get team => _w('Team', 'الفريق', 'チーム', 'Team');
+
+  /// Whom the projects are for, as a screen reader calls their list.
+  String get clients => _w('Clients', 'العملاء', 'クライアント', 'Kunden');
+
+  /// What a list of the projects, by client, is called.
+  String get projectsByClient => _w(
+    'Projects by client',
+    'المشاريع حسب العميل',
+    'クライアント別のプロジェクト',
+    'Projekte nach Kunden',
+  );
+  String get delivered => _w('Delivered', 'تم التسليم', '納品済み', 'Ausgeliefert');
+  String stageName(ProjectStage stage) =>
+      [planning, fieldwork, review, delivered][stage.index];
+
+  /// What a project's steps are called.
+  String get stage => _w('Stage', 'المرحلة', '進行段階', 'Phase');
+
+  /// The key that moves a project on to its [next] stage.
+  String moveTo(ProjectStage next) => next == ProjectStage.delivered
+      ? _w(
+          'Mark as delivered',
+          'تحديد كمُسلَّم',
+          '納品済みにする',
+          'Als ausgeliefert markieren',
+        )
+      : _w(
+          'Move to ${stageName(next)}',
+          'الانتقال إلى «${stageName(next)}»',
+          '「${stageName(next)}」に進める',
+          'Weiter zu „${stageName(next)}“',
+        );
+
+  /// A project's place among its stages, as a screen reader hears it.
+  String stageOf(ProjectStage current) => _w(
+    'Stage ${current.index + 1} of 4, ${stageName(current)}',
+    'المرحلة ${number(current.index + 1)} من ${number(4)}، ${stageName(current)}',
+    '4段階中${current.index + 1}段階目、${stageName(current)}',
+    'Phase ${current.index + 1} von 4, ${stageName(current)}',
+  );
+  String get budget => _w('Budget', 'الميزانية', '予算', 'Budget');
+
+  /// The unit after a budget's figure.
+  String get hoursUnit => _w('h', 'ساعة', '時間', 'h');
+
+  /// What a budget field holds, as a screen reader hears its unit.
+  String get budgetInHours => _w(
+    'Budget in hours',
+    'الميزانية بالساعات',
+    '予算（時間）',
+    'Budget in Stunden',
+  );
+  String get budgetError => _w(
+    'Enter the budget in whole hours.',
+    'أدخل الميزانية بساعات كاملة.',
+    '予算を時間単位の整数で入力してください。',
+    'Gib das Budget in ganzen Stunden ein.',
+  );
+
+  /// [minutes] in whole hours, as a budget counts them: "118h".
+  String wholeHours(int minutes) => duration((minutes / 60).round() * 60);
+
+  /// Hours on a project's chart, in whole hours: "118h".
+  RawChartValueFormat get wholeHoursFormat => RawChartValueFormat.custom(
+    (hours, _, _) => wholeHours((hours * 60).round()),
+  );
+
+  /// What a meter of a project's hours measures.
+  String get hoursUsed =>
+      _w('Hours used', 'الساعات المستخدمة', '使用した時間', 'Verbrauchte Stunden');
+
+  /// The hours used of a budget: "118h of 160h", or once past it, "86h of
+  /// 80h, 6h over".
+  String usedOfBudget(int used, int budget) {
+    final u = wholeHours(used), b = wholeHours(budget);
+    if (used <= budget) {
+      return _w('$u of $b', '$u من $b', '$b中$u', '$u von $b');
+    }
+    final over = wholeHours(used - budget);
+    return _w(
+      '$u of $b, $over over',
+      '$u من $b، بزيادة $over',
+      '$b中$u（$over超過）',
+      '$u von $b, $over darüber',
+    );
+  }
+
+  /// A project's first and last days.
+  String get dates => _w('Dates', 'التواريخ', '期間', 'Zeitraum');
+
+  /// The first day of a span, where its two ends are set one at a time.
+  String get startDate => _w('Start date', 'تاريخ البدء', '開始日', 'Startdatum');
+
+  /// The last day of a span, where its two ends are set one at a time.
+  String get endDate => _w('End date', 'تاريخ الانتهاء', '終了日', 'Enddatum');
+
+  /// A project's dates in words: "Sep 7 – Dec 18, 2026".
+  String dateRange(DateTime start, DateTime end) =>
+      '${start.year == end.year ? shortDate(start) : dueDate(start)}\u2009–\u2009${dueDate(end)}';
+
+  /// The chart of a project's hours, week by week.
+  String get hoursToDate =>
+      _w('Hours to date', 'الساعات حتى الآن', 'これまでの時間', 'Stunden bisher');
+
+  /// The series of a project's hours on its chart.
+  String get hoursSeries => _w('Hours', 'الساعات', '作業時間', 'Stunden');
+
+  /// What a project's chart says in a sentence, for a screen reader.
+  String hoursChartSummary(int used, int budget, int weeks) => _w(
+    '${wholeHours(used)} in ${weeks == 1 ? '1 week' : '$weeks weeks'}, against a budget of ${wholeHours(budget)}',
+    '${wholeHours(used)} خلال ${number(weeks)} أسابيع، مقابل ميزانية ${wholeHours(budget)}',
+    '$weeks週間で${wholeHours(used)}（予算${wholeHours(budget)}）',
+    '${wholeHours(used)} in ${weeks == 1 ? '1 Woche' : '$weeks Wochen'}, bei einem Budget von ${wholeHours(budget)}',
+  );
+
+  /// A week on a project's chart, by its Monday.
+  String weekOf(DateTime monday) => shortDate(monday);
+
+  /// The open tasks of a project.
+  String openTaskCount(int n) => _w(
+    n == 0
+        ? 'No open tasks'
+        : n == 1
+        ? '1 open task'
+        : '$n open tasks',
+    n == 0 ? 'لا مهام مفتوحة' : 'المهام المفتوحة: ${number(n)}',
+    n == 0 ? '未完了のタスクはありません' : '未完了のタスク$n件',
+    n == 0
+        ? 'Keine offenen Aufgaben'
+        : n == 1
+        ? '1 offene Aufgabe'
+        : '$n offene Aufgaben',
+  );
+
+  /// The key that shows a project's tasks in Tasks.
+  String get showTasks =>
+      _w('Show tasks', 'عرض المهام', 'タスクを表示', 'Aufgaben anzeigen');
+
+  /// What a wide window's empty project pane asks for.
+  String get chooseProject =>
+      _w('Choose a project', 'اختر مشروعًا', 'プロジェクトを選択', 'Projekt auswählen');
+  String get chooseProjectHelp => _w(
+    'Its stage, budget and hours show here.',
+    'تظهر هنا مرحلته وميزانيته وساعاته.',
+    '進行段階・予算・作業時間がここに表示されます。',
+    'Hier stehen Phase, Budget und Stunden.',
+  );
+
+  /// The project's lead, beside their name.
+  String get lead => _w('Lead', 'المسؤول', 'リーダー', 'Leitung');
+
+  /// What a teammate is working on now.
+  String nowOn(String title) =>
+      _w('Now: $title', 'الآن: $title', '作業中：$title', 'Gerade: $title');
+
+  /// A teammate with no timer running.
+  String get noTimerRunning => _w(
+    'No timer running',
+    'لا مؤقّت يعمل',
+    'タイマーは止まっています',
+    'Kein Timer läuft',
+  );
+
+  /// A teammate's hours this week: "25h 30m this week".
+  String weekHours(int minutes) => _w(
+    '${duration(minutes)} this week',
+    '${duration(minutes)} هذا الأسبوع',
+    '今週${duration(minutes)}',
+    '${duration(minutes)} diese Woche',
+  );
+
+  /// The people on a project, as a screen reader hears its avatars.
+  String peopleOn(List<String> names) => _w(
+    'People on it: ${names.join(listSeparator)}',
+    'العاملون عليه: ${names.join(listSeparator)}',
+    '担当：${names.join(listSeparator)}',
+    'Beteiligt: ${names.join(listSeparator)}',
+  );
+
+  /// The projects a teammate is on.
+  String onProjects(List<String> names) => _w(
+    'On ${names.join(listSeparator)}',
+    'يعمل على ${names.join(listSeparator)}',
+    '担当：${names.join(listSeparator)}',
+    'Bei ${names.join(listSeparator)}',
   );
 }

@@ -17,6 +17,7 @@ import 'design/theme.dart';
 part 'src/workspace.dart';
 part 'src/today.dart';
 part 'src/tasks.dart';
+part 'src/projects.dart';
 part 'src/localizations.dart';
 part 'src/detail.dart';
 part 'src/time_settings.dart';

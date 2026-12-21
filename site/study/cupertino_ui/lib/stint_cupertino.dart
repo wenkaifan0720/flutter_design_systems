@@ -4,6 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:stint_core/stint_core.dart';
 
+part 'src/projects.dart';
 part 'src/tasks.dart';
 part 'src/today.dart';
 part 'src/time.dart';
@@ -88,9 +89,11 @@ class _Desk extends State<_Workspace> {
   final filtersFocus = FocusNode(debugLabel: 'filters');
   List<Task> removed = [];
   bool modal = false;
+  late final budget = BudgetText(c);
   static const icons = [
     CupertinoIcons.today,
     CupertinoIcons.check_mark_circled,
+    CupertinoIcons.folder,
     CupertinoIcons.clock,
     CupertinoIcons.settings,
   ];
@@ -98,6 +101,7 @@ class _Desk extends State<_Workspace> {
   void dispose() {
     search.dispose();
     filtersFocus.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -262,17 +266,28 @@ class _Desk extends State<_Workspace> {
               c.place == Place.tasks &&
               c.draft != null &&
               (width < 1050 || c.taskLayout == TaskLayout.table);
+      // Under 1050 a project's page takes the place of the list.
+      final projectPage =
+          width < 1050 &&
+          c.place == Place.projects &&
+          c.projectView == ProjectView.projects &&
+          c.openedProject != null &&
+          c.data.plans[c.openedProject] != null;
+      final paged = detail || projectPage;
       final title = detail
           ? (c.draft?.isNew == true ? w.newTask : w.taskDetail)
+          : projectPage
+          ? c.projectName(c.openedProject!)
           : w.place(c.place);
-      final split = !phone && !detail,
+      final split = !phone && !paged,
               // The list and the task beside it bar their own columns.
               splitTasks =
               split &&
               wide &&
               c.state == DataState.ready &&
-              c.place == Place.tasks &&
-              c.taskLayout != TaskLayout.table;
+              (c.place == Place.tasks && c.taskLayout != TaskLayout.table ||
+                  c.place == Place.projects &&
+                      c.projectView == ProjectView.projects);
       final background = CupertinoColors.systemGroupedBackground.resolveFrom(
         context,
       );
@@ -296,6 +311,7 @@ class _Desk extends State<_Workspace> {
         child: switch (c.place) {
           Place.today => data(today),
           Place.tasks => data(() => tasks(wide)),
+          Place.projects => data(() => projectsPlace(wide)),
           Place.time => data(time),
           // On the page's start line, where Today, Tasks and Time begin:
           // centred, the column stood 230 px off it beside the sidebar.
@@ -320,9 +336,14 @@ class _Desk extends State<_Workspace> {
         child: Focus(
           autofocus: true,
           child: PopScope(
-            canPop: c.draft == null,
+            canPop: c.draft == null && !projectPage,
             onPopInvokedWithResult: (popped, _) {
-              if (!popped && c.draft != null) back();
+              if (popped) return;
+              if (c.draft != null) {
+                back();
+              } else if (projectPage) {
+                c.openProject(null);
+              }
             },
             child: CupertinoPageScaffold(
               backgroundColor: background,
@@ -337,6 +358,11 @@ class _Desk extends State<_Workspace> {
                       automaticallyImplyLeading: false,
                       leading: detail
                           ? CupertinoNavigationBarBackButton(onPressed: back)
+                          : projectPage
+                          ? CupertinoNavigationBarBackButton(
+                              previousPageTitle: w.projects,
+                              onPressed: () => c.openProject(null),
+                            )
                           : null,
                       middle: Text(title),
                       trailing: Row(
@@ -406,7 +432,7 @@ class _Desk extends State<_Workspace> {
                         ],
                       ),
                     ),
-                    if (phone && !detail)
+                    if (phone && !paged)
                       CupertinoTabBar(
                         inactiveColor: _secondaryInk(context),
                         height:

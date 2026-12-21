@@ -14,6 +14,9 @@ class _ConsoleState extends State<_Console> {
   StintWords get w => c.words;
   TermThemeData get ink => TermTheme.of(context);
   final navigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final projectTree = ProjectTree(c, RawTreeController<String>.new);
+  late final budget = BudgetText(c);
   final query = TextEditingController();
   bool asking = false;
 
@@ -25,6 +28,8 @@ class _ConsoleState extends State<_Console> {
   @override
   void dispose() {
     query.dispose();
+    projectTree.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -154,8 +159,9 @@ class _ConsoleState extends State<_Console> {
       final width = MediaQuery.sizeOf(ctx).width;
       final phone = width < 600;
       final enlarged = MediaQuery.textScalerOf(ctx).scale(1) > 1.45;
-      // Each mark is in the bundled faces: a clock's quarter for Time.
-      const glyphs = ['~', '#', '◔', '='];
+      // Each mark is in the bundled faces: a clock's quarter for Time, a
+      // directory's slash for Projects.
+      const glyphs = ['~', '#', '/', '◔', '='];
       final grid = ctx.termGrid;
       // The native bar drops the number and colon before shortening a name.
       // A fully named cell then needs only its mark and two inset cells.
@@ -169,6 +175,22 @@ class _ConsoleState extends State<_Console> {
             ),
       );
       final reflow = phone && c.signedIn && namedWindows > width;
+      // Wrapped, the windows stand three to a line where the longest name
+      // fits a third of the width, else two.
+      final widestWindow = Place.values.fold(
+        0.0,
+        (most, p) => math.max(
+          most,
+          textWidth(
+                ctx,
+                '${w.number(p.index + 1)} ${w.place(p)}',
+                ink.textStyle,
+              ) +
+              grid.cellWidth +
+              10,
+        ),
+      );
+      final across = widestWindow * 3 <= width ? 3 : 2;
       final body = Semantics(
         container: true,
         explicitChildNodes: true,
@@ -188,6 +210,7 @@ class _ConsoleState extends State<_Console> {
                 child: switch (c.place) {
                   Place.today => home(),
                   Place.tasks => queue(),
+                  Place.projects => projectsPlace(),
                   Place.time => workLog(),
                   Place.settings => configuration(),
                 },
@@ -272,12 +295,23 @@ class _ConsoleState extends State<_Console> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        for (var i = 0; i < nav.destinations.length; i += 2)
+                        for (
+                          var i = 0;
+                          i < nav.destinations.length;
+                          i += across
+                        )
                           Row(
                             children: [
                               for (final cell
-                                  in nav.destinations.skip(i).take(2))
+                                  in nav.destinations.skip(i).take(across))
                                 Expanded(child: cell),
+                              // A short last line keeps the columns.
+                              for (
+                                var k = nav.destinations.length - i;
+                                k < across;
+                                k++
+                              )
+                                const Expanded(child: SizedBox.shrink()),
                             ],
                           ),
                       ],
@@ -303,22 +337,37 @@ class _ConsoleState extends State<_Console> {
                           horizontal: 4,
                           vertical: 2,
                         ),
-                        child: Row(
-                          children: [
-                            Text(
-                              w.number(state.index + 1),
-                              style: ink.textStyle.copyWith(
-                                color: selected ? fg : ink.accent,
-                              ),
-                            ),
-                            SizedBox(width: ctx.termGrid.cellWidth / 2),
-                            Flexible(
-                              child: Text(
-                                dest.label,
-                                style: ink.textStyle.copyWith(color: fg),
-                              ),
-                            ),
-                          ],
+                        child: LayoutBuilder(
+                          builder: (ctx, box) {
+                            final number = w.number(state.index + 1);
+                            final gap = ctx.termGrid.cellWidth / 2;
+                            // As the native bar does, the number goes
+                            // before the name would break.
+                            final numbered =
+                                textWidth(ctx, number, ink.textStyle) +
+                                    gap +
+                                    textWidth(ctx, dest.label, ink.textStyle) <=
+                                box.maxWidth;
+                            return Row(
+                              children: [
+                                if (numbered) ...[
+                                  Text(
+                                    number,
+                                    style: ink.textStyle.copyWith(
+                                      color: selected ? fg : ink.accent,
+                                    ),
+                                  ),
+                                  SizedBox(width: gap),
+                                ],
+                                Flexible(
+                                  child: Text(
+                                    dest.label,
+                                    style: ink.textStyle.copyWith(color: fg),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
                         ),
                       ),
                     );

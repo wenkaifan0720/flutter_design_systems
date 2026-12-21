@@ -54,25 +54,46 @@ void main() {
   }
 
   for (final preset in ['mainframe', 'bbs']) {
-    testWidgets('$preset keeps the status line when all four names fit', (
+    testWidgets('$preset keeps the status line when all five names fit', (
       t,
     ) async {
-      window(t, 390);
       await t.runAsync(termLoadFonts);
-      for (final scale in [1.0, 2.0]) {
+      // The five names fit a line 520 wide at 1x; on a 390 phone, and at 2x,
+      // the windows wrap and the status line gives way.
+      for (final (width, scale, fit) in [
+        (520.0, 1.0, true),
+        (520.0, 2.0, false),
+        (390.0, 1.0, false),
+      ]) {
+        window(t, width);
         await show(t, StintLaunch(preset: preset, scale: scale));
         final scaffold = t.widget<TermScaffold>(find.byType(TermScaffold));
-        expect(
-          scaffold.destinations.length,
-          scale == 1 ? Place.values.length : 0,
-        );
+        expect(scaffold.destinations.length, fit ? Place.values.length : 0);
         expect(
           find.byType(TermStatusLine),
-          scale == 1 ? findsOneWidget : findsNothing,
+          fit ? findsOneWidget : findsNothing,
         );
       }
     });
   }
+
+  testWidgets('wrapped, five windows stand three to a line where they fit', (
+    t,
+  ) async {
+    window(t, 390);
+    await t.runAsync(termLoadFonts);
+    for (final (scale, across) in [(1.0, 3), (2.0, 2)]) {
+      await show(t, StintLaunch(scale: scale));
+      final w = StintWords();
+      final first = t.getRect(text(w.place(Place.today)).last);
+      final third = t.getRect(text(w.place(Place.projects)).last);
+      expect(
+        (third.top - first.top).abs() < 1,
+        across == 3,
+        reason: 'at ${scale}x',
+      );
+    }
+  });
 
   for (final width in [390.0, 1440.0]) {
     for (final rtl in [false, true]) {

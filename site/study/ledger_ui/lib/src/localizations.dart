@@ -40,4 +40,15 @@ class _StintControls extends LedgerLocalizations {
   String pageLabel(int page, int count) => words.pageOf(page, count);
   @override
   String backTo(String place) => words.backTo(place);
+  // A span's two ends, in the app's language; Ledger's own in English.
+  RawWidgetsLocalizations get _shared =>
+      RawWidgetsLocalizations.forLocale(Locale(words.language.name));
+  @override
+  String get rangeFrom => words.language == StintLanguage.en
+      ? super.rangeFrom
+      : _shared.dateRangeStartLabel;
+  @override
+  String get rangeTo => words.language == StintLanguage.en
+      ? super.rangeTo
+      : _shared.dateRangeEndLabel;
 }

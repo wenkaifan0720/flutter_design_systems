@@ -3,6 +3,7 @@ part of '../stint_minimal.dart';
 const _icons = [
   LucideIcons.calendarDays,
   LucideIcons.listChecks,
+  LucideIcons.folderKanban,
   LucideIcons.clock3,
   LucideIcons.settings2,
 ];
@@ -13,6 +14,8 @@ class _WorkspaceState extends State<_Workspace> {
   StintController get c => widget.model;
   StintWords get w => c.words;
   final taskNavigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+  late final budget = BudgetText(c);
   final search = TextEditingController();
   bool deciding = false;
 
@@ -33,6 +36,7 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   void dispose() {
     search.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -198,7 +202,7 @@ class _WorkspaceState extends State<_Workspace> {
         child: ColoredBox(
           color: t.background,
           child: RawAdaptiveShell(
-            showNavigation: c.draft == null,
+            showNavigation: c.draft == null && c.openedProject == null,
             destinations: [
               for (final p in Place.values)
                 RawNavigationDestination(
@@ -369,6 +373,7 @@ class _WorkspaceState extends State<_Workspace> {
                 child: switch (c.place) {
                   Place.today => today(),
                   Place.tasks => tasks(),
+                  Place.projects => projectsPlace(),
                   Place.time => time(),
                   Place.settings => settings(),
                 },
