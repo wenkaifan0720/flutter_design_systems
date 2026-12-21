@@ -55,7 +55,7 @@ const {values: args} = parseArgs({
   options: {
     base: {type: 'string', default: 'http://127.0.0.1:8000/docs/examples/'},
     editions: {type: 'string'},
-    screens: {type: 'string', default: 'today,tasks,detail,comments,time,report,settings'},
+    screens: {type: 'string', default: 'today,tasks,detail,comments,projects,project,team,time,report,settings'},
     widths: {type: 'string', default: '1440,390'},
     jobs: {type: 'string', default: '4'},
     out: {type: 'string'},
