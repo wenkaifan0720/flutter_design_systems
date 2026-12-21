@@ -1,3 +1,8 @@
+## Unreleased
+
+- `ApplianceInputGroup` says its name before its add-ons. Labelled, it read a unit first ("h, Budget"): its words now
+  follow the name on the entry's node.
+
 ## 5.4.0
 
 - `AppliancePageDots`: each page's lamp stands in a ring printed round it, in the panel's print. An unlit lens is dark,

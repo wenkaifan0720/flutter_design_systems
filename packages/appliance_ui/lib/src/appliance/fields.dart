@@ -534,10 +534,13 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
             widthFactor: 1,
             child: RawCapCenter(
               capHeightFactor: theme.capHeightFactor,
-              child: Text(
-                words,
-                style: theme.textTheme.body.copyWith(
-                  color: widget.enabled ? c.textMuted : c.textDisabled,
+              // The entry's node says the words, after its name.
+              child: ExcludeSemantics(
+                child: Text(
+                  words,
+                  style: theme.textTheme.body.copyWith(
+                    color: widget.enabled ? c.textMuted : c.textDisabled,
+                  ),
                 ),
               ),
             ),
@@ -608,10 +611,15 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
                     capHeightFactor: theme.capHeightFactor,
                     child: Semantics(
                       container: true,
-                      label:
-                          widget.semanticLabel ??
-                          widget.labelText ??
-                          applianceTextOf(widget.label),
+                      // The name, then the add-ons' words: merged into a
+                      // field's node, add-ons of their own would come first.
+                      label: [
+                        ?(widget.semanticLabel ??
+                            widget.labelText ??
+                            applianceTextOf(widget.label)),
+                        ?widget.prefix,
+                        ?widget.suffix,
+                      ].join('\n'),
                       child: RawTextEntryBox(
                         minHeight: height,
                         controller: _controller,
