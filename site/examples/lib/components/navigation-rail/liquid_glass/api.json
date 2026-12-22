@@ -1,3 +1,12 @@
 {
-  "gap": "Liquid Glass has no rail; a wide window shows a sidebar (see Navigation drawer) or a tab strip along the top."
+  "widget": "GlassTabBar.rail",
+  "parameters": {
+    "tabs": "The places, each a name with an icon above it.",
+    "index": "The place chosen.",
+    "onChanged": "Called with the place a finger, a key or a screen reader chooses; nothing can be chosen when null.",
+    "leading": "What lies on the rail above its tabs, as an app’s mark.",
+    "trailing": "What lies at its foot, as a button or a picture of the person.",
+    "tint": "The colour of its glass; plain glass when null. On it the names are white, or black on a light colour.",
+    "semanticLabel": "What a screen reader calls it."
+  }
 }

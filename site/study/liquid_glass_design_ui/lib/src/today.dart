@@ -255,18 +255,26 @@ extension _Today on _Desk {
         ),
         title: Text(w.text(task.title), style: task.done ? TextStyle(color: muted) : null),
         subtitle: Text(c.projectName(task.project)),
+        onTap: _opens(task),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 4,
           children: [
             if (c.data.timer?.taskId == task.id)
               Icon(CupertinoIcons.stopwatch_fill, key: const ValueKey('today-plan-running'), size: 18, color: _Ink.orange.at(context), semanticLabel: w.runningTimer),
-            grabber,
+            // A touch on the grabber alone is not one on the row.
+            GestureDetector(excludeFromSemantics: true, onTap: () {}, child: grabber),
           ],
         ),
       ),
     );
   }
+
+  /// Opens the [task] a row is about; a row about none leads nowhere.
+  VoidCallback? _opens(Task? task) => task == null ? null : () => open(task);
+
+  /// The task a line names: an entry or an event holds its title alone.
+  Task? _named(TeamText title, [String? project]) => c.data.tasks.where((t) => t.title == title && (project == null || t.project == project)).firstOrNull;
 
   List<Widget> _agenda() {
     final muted = _Ink.secondary.at(context);
@@ -281,6 +289,7 @@ extension _Today on _Desk {
               leading: Icon(CupertinoIcons.clock, key: ValueKey('today-blocks-lead-$i'), color: muted),
               title: Text(w.timeRange(entry)),
               subtitle: Text('${w.text(entry.note)}${w.dot}${c.projectName(entry.project)}'),
+              onTap: _opens(_named(entry.note, entry.project)),
             ),
         ],
       ),
@@ -311,6 +320,7 @@ extension _Today on _Desk {
                 final task? => w.text(task.title),
                 null => w.notTracking,
               }),
+              onTap: _opens(c.currentTask(person.id)),
             ),
         ],
       ),

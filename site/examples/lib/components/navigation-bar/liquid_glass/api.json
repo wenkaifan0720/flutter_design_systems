@@ -6,6 +6,7 @@
     "onChanged": "Called when a finger, a key or a screen reader chooses another tab.",
     "kind": "Regular or clear glass.",
     "color": "The colour of the chosen tab; blue when null.",
+    "tint": "The colour of the glass; plain glass when null. On it the names are white, or black on a light colour.",
     "semanticLabel": "What a screen reader calls the bar.",
     "GlassTab": "One tab: its name and its icon."
   }

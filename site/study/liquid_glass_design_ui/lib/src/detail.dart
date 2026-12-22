@@ -466,12 +466,20 @@ extension _Detail on _Desk {
                       onSubmitted: (_) => send(),
                     ),
                   ),
-                  GlassButton.round(
-                    diameter: 36,
-                    tint: empty ? null : _Ink.accent(context),
-                    semanticLabel: w.send,
-                    onPressed: empty ? null : send,
-                    icon: const Icon(CupertinoIcons.arrow_up, size: 20),
+                  // As high as the field with one line, so that the key's middle stays on the field's last line: 13.8 above and below lines
+                  // 1.12 times the words and 3.1 high.
+                  SizedBox(
+                    height: 2 * 13.8 + 1.12 * MediaQuery.textScalerOf(context).scale(17) + 3.1,
+                    child: Center(
+                      widthFactor: 1,
+                      child: GlassButton.round(
+                        diameter: 36,
+                        tint: empty ? null : _Ink.accent(context),
+                        semanticLabel: w.send,
+                        onPressed: empty ? null : send,
+                        icon: const Icon(CupertinoIcons.arrow_up, size: 20),
+                      ),
+                    ),
                   ),
                 ],
               );
