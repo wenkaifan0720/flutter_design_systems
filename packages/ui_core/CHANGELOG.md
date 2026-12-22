@@ -1,3 +1,12 @@
+## 3.9.1
+
+### Fixed
+
+- `RawChart` stays inside its plot when its x axis changes kind, for example from days to names as a chart gets
+  narrower. For a moment, the areas were drawn up to seven times too wide, over what stood beside the chart.
+- On a 12-hour clock, Up on the hour of a `RawTimeField` goes from 11 AM to 12 PM, and Down from 12 PM to 11 AM, as on a
+  Mac. It stayed in the same half of the day, so Up from 11 AM was midnight. A screen reader's steps do the same.
+
 ## 3.9.0
 
 ### Added

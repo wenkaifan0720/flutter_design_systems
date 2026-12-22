@@ -674,6 +674,36 @@ void main() {
       expect(tester.testTextInput.isVisible, isTrue);
     });
 
+    testWidgets('the hour crosses into the day\'s other half between 11 and '
+        '12, by the keys and by a screen reader', (tester) async {
+      await tester.pumpWidget(
+        harness(const _TimeHost(value: RawTimeOfDay(hour: 11, minute: 20))),
+      );
+      await _tab(tester);
+      Future<int> press(LogicalKeyboardKey key) async {
+        await tester.sendKeyEvent(key);
+        await tester.pump();
+        return _time.value!.hour;
+      }
+
+      expect(await press(LogicalKeyboardKey.arrowUp), 12);
+      expect(_drawn(tester), ['12', '20', 'PM']);
+      expect(await press(LogicalKeyboardKey.arrowUp), 13);
+      expect(await press(LogicalKeyboardKey.arrowDown), 12);
+      expect(await press(LogicalKeyboardKey.arrowDown), 11);
+      expect(_drawn(tester), ['11', '20', 'AM']);
+
+      _time.set(const RawTimeOfDay(hour: 23, minute: 20));
+      await tester.pump();
+      final hour = tester.getSemantics(find.bySemanticsLabel('Hour'));
+      semanticsOwner().performAction(hour.id, SemanticsAction.increase);
+      await tester.pump();
+      expect(_time.value!.hour, 0);
+      semanticsOwner().performAction(hour.id, SemanticsAction.decrease);
+      await tester.pump();
+      expect(_time.value!.hour, 23);
+    });
+
     testWidgets('12 o\'clock: 12 AM is midnight, the hour wraps 12 to 1', (
       tester,
     ) async {

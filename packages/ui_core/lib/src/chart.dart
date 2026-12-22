@@ -876,6 +876,32 @@ class _RawChartState extends State<RawChart>
     final t = _motion.value;
     _from = _drawn(t, oldWidget);
     _fromDomain = _drawnDomain(t, oldWidget);
+    // A number along one kind of axis is no place on another, whose scale is
+    // there at once: days 0 to 70 lay far past a band's 0 to 10. So along x
+    // everything stands where it goes, and only the heights move.
+    if (oldWidget.xAxis != widget.xAxis) {
+      final from = _fromDomain!, to = _domainOf(widget);
+      _fromDomain = _Domain(
+        to.xMin,
+        to.xMax,
+        from.yMin,
+        from.yMax,
+        x: to.x,
+        y: from.y,
+      );
+      _from = [
+        for (final (i, s) in _from.indexed)
+          RawChartSeries(
+            label: s.label,
+            points: [
+              for (final (j, p) in s.points.indexed)
+                if (i < widget.series.length &&
+                    j < widget.series[i].points.length)
+                  RawChartPoint(widget.series[i].points[j].x, p.y),
+            ],
+          ),
+      ];
+    }
     _motion.value = 0;
     unawaited(
       _motion.springTo(1, RawMotionPolicy.of(context).springOf(widget._token)),

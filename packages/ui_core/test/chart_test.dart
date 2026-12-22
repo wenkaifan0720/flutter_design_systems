@@ -566,6 +566,63 @@ void main() {
     expect(_last!.series, next);
   });
 
+  testWidgets('another kind of axis: every point stands at its new place at '
+      'once, and only its height springs', (tester) async {
+    // Eleven weeks, in days from the first or as names: a chart that changes
+    // with its room.
+    Widget chart({required bool named, double times = 1}) => harness(
+      Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: 300,
+          height: 150,
+          child: RawChart(
+            semanticLabel: 'Hours',
+            series: [
+              RawChartSeries(
+                label: 'Hours',
+                points: [
+                  for (var i = 0; i < 11; i++)
+                    RawChartPoint(
+                      named ? i.toDouble() : 7.0 * i,
+                      times * 10 * i,
+                    ),
+                ],
+              ),
+            ],
+            xAxis: named ? RawChartXAxis.band : RawChartXAxis.linear,
+            categories: named ? [for (var i = 0; i < 11; i++) 'W$i'] : null,
+            builder: _plain,
+          ),
+        ),
+      ),
+    );
+
+    for (final named in const [true, false]) {
+      await tester.pumpWidget(chart(named: !named));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(chart(named: named, times: 2));
+      final heights = <double>[];
+      for (var frame = 0; frame < 30; frame++) {
+        final d = _last!, points = d.series.single.points;
+        for (final (i, p) in points.indexed) {
+          final x = d.x.map(p.x);
+          expect(
+            x,
+            closeTo(d.x.map(named ? i.toDouble() : 7.0 * i), .01),
+            reason: 'point $i, frame $frame, ${named ? 'to names' : 'to days'}',
+          );
+          expect(x, inInclusiveRange(d.plotArea.left, d.plotArea.right));
+        }
+        heights.add(points.last.y!);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(heights.first, lessThan(200), reason: 'the height springs');
+      await tester.pumpAndSettle();
+      expect(_last!.series.single.points.last.y, 200);
+    }
+  });
+
   group('words', () {
     Future<String> said(WidgetTester tester, List<RawChartPoint> points) async {
       await tester.pumpWidget(

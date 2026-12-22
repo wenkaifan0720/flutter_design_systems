@@ -349,8 +349,9 @@ class RawDateField extends StatefulWidget {
 /// and AM/PM in English; a 24-hour clock in German, or wherever
 /// [alwaysUse24HourFormat] (by default the platform's setting,
 /// `MediaQuery.alwaysUse24HourFormatOf`) says so; seconds when [showSeconds].
-/// AM/PM takes the first letter of either word, and Up and Down swap it. The
-/// keyboard works as in [RawDateField]. Inside a field in error
+/// AM/PM takes the first letter of either word, and Up and Down swap it; on the
+/// hour they swap it between 11 and 12, so Up from 11 AM is 12 PM. The rest of
+/// the keyboard works as in [RawDateField]. Inside a field in error
 /// ([RawInputDecorator.isErrorOf]) the segments and the frame carry
 /// [WidgetState.error] and the field reads as invalid, as a date field's do.
 ///
@@ -742,6 +743,16 @@ class _RawTimeFieldState extends _SegmentedFieldState<RawTimeField> {
     final max = maxOf(part);
     if (v == null) return delta > 0 ? min : max;
     return stepSegment(v, delta, min, max);
+  }
+
+  // Between 11 and 12 the hour crosses into the day's other half.
+  @override
+  void _step(PatternPart part, int delta) {
+    final hour = part.type == RawDateSegmentType.hour ? _hour24() : null;
+    if (hour != null && values[RawDateSegmentType.dayPeriod] != null) {
+      values[RawDateSegmentType.dayPeriod] = (hour + delta) % 24 ~/ 12;
+    }
+    super._step(part, delta);
   }
 
   @override
