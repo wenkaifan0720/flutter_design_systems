@@ -1,0 +1,166 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPalette;
+
+import 'change.dart';
+import 'laws.dart';
+import 'run.dart';
+
+/// The system's blue, which marks what is chosen or on.
+const blue = Tones(
+  Color(0xff0088ff),
+  Color(0xff0091ff),
+  Color(0xff1e6ef4),
+  Color(0xff5cb8ff),
+);
+
+/// A colour for light and for dark, and both for those who ask for more contrast.
+class Tones {
+  /// Creates it.
+  const Tones(this.light, this.dark, this.strongLight, this.strongDark);
+
+  /// The four colours.
+  final Color light, dark, strongLight, strongDark;
+
+  /// What it is between them, each from 0 to 1.
+  Color at(double dark, double strong) => Color.lerp(
+    Color.lerp(light, this.dark, dark),
+    Color.lerp(strongLight, strongDark, dark),
+    strong,
+  )!;
+}
+
+/// An app's accent, as each of Apple's system colours is one: a colour in light mode and one in dark mode, each with its own for people who ask for
+/// more contrast. [GlassApp], [GlassHost] and [GlassScope] take one, and the parts given no colour of their own wear it: words in the accent,
+/// a chosen row, a slider's line, the chosen tab, the keyboard's ring.
+///
+/// [GlassAccent.blue] is the system's, and the default. An app's own is its four tones, or one colour with [GlassAccent.from]:
+///
+/// ```dart
+/// GlassApp(accent: GlassAccent.from(const Color(0xFF6155F5)), home: const Home())
+/// ```
+///
+/// Words in the accent lie on the page and on rows, and white words lie on it, so an accent reads as the system's blue does when each tone
+/// holds 3:1 against white in light mode and against black in dark mode, and the tones for more contrast 4.5:1. Under white words with more contrast
+/// light mode's tone for more contrast serves in dark mode too.
+@immutable
+class GlassAccent with Diagnosticable {
+  /// An accent of four tones.
+  const GlassAccent({
+    required this.light,
+    required this.dark,
+    required this.highContrastLight,
+    required this.highContrastDark,
+  });
+
+  /// An accent of one [color], in light and dark mode as it is. For more contrast it is the tone of its own hue nearest it that holds 4.5:1 on
+  /// the rows under it: white in light mode, black and #1C1C1E in dark mode.
+  factory GlassAccent.from(Color color) => GlassAccent(
+    light: color,
+    dark: color,
+    highContrastLight: RawPalette.readableTone(
+      color,
+      on: const [Color(0xFFFFFFFF)],
+      ratio: 4.5,
+    ),
+    highContrastDark: RawPalette.readableTone(
+      color,
+      on: const [Color(0xFF000000), Color(0xFF1C1C1E)],
+      ratio: 4.5,
+    ),
+  );
+
+  /// The system's blue: #0088FF in light mode and #0091FF in dark mode; #1E6EF4 and #5CB8FF for more contrast.
+  static const blue = GlassAccent(
+    light: Color(0xFF0088FF),
+    dark: Color(0xFF0091FF),
+    highContrastLight: Color(0xFF1E6EF4),
+    highContrastDark: Color(0xFF5CB8FF),
+  );
+
+  /// Its colour in light mode.
+  final Color light;
+
+  /// Its colour in dark mode.
+  final Color dark;
+
+  /// Its colour in light mode for more contrast.
+  final Color highContrastLight;
+
+  /// Its colour in dark mode for more contrast.
+  final Color highContrastDark;
+
+  @override
+  bool operator ==(Object other) =>
+      other is GlassAccent &&
+      other.light == light &&
+      other.dark == dark &&
+      other.highContrastLight == highContrastLight &&
+      other.highContrastDark == highContrastDark;
+
+  @override
+  int get hashCode =>
+      Object.hash(light, dark, highContrastLight, highContrastDark);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(ColorProperty('light', light))
+      ..add(ColorProperty('dark', dark))
+      ..add(ColorProperty('highContrastLight', highContrastLight))
+      ..add(ColorProperty('highContrastDark', highContrastDark));
+  }
+}
+
+/// An accent's tones as the parts ease between them.
+extension AccentTones on GlassAccent {
+  /// Its four tones.
+  Tones get tones => Tones(light, dark, highContrastLight, highContrastDark);
+
+  /// Its colour for [brightness], the one for more contrast when [highContrast].
+  Color resolve(Brightness brightness, {bool highContrast = false}) =>
+      switch (brightness) {
+        Brightness.light => highContrast ? highContrastLight : light,
+        Brightness.dark => highContrast ? highContrastDark : dark,
+      };
+
+  /// As a fill under white words: with more contrast light mode's deeper tone in dark mode too, which holds them at 4.5:1 where dark mode's lighter
+  /// one would not (the system's blue of the night for more contrast leaves white at 2.2:1).
+  Tones get underWhite =>
+      Tones(light, dark, highContrastLight, highContrastLight);
+}
+
+/// Goes from light to dark, and to more contrast, along with the glass.
+class TonesChange extends StatelessWidget {
+  /// Creates it.
+  const TonesChange({
+    super.key,
+    required this.brightness,
+    required this.builder,
+  });
+
+  /// Light or dark; the platform's when null.
+  final Brightness? brightness;
+
+  /// Builds what shows the tones; both go from 0 to 1.
+  final Widget Function(BuildContext context, double dark, double strong)
+  builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = lookOf(context, GlassKind.regular, brightness),
+        seconds = Moves.of(context) == Moves.none ? 0.0 : GlassChange.duration;
+    return Eased(
+      to: look.dark ? 1 : 0,
+      seconds: seconds,
+      curve: GlassChange.curve(dark: look.dark),
+      builder: (context, dark, _) => Eased(
+        to: look.contrast ? 1 : 0,
+        seconds: seconds,
+        curve: Curves.easeInOut,
+        builder: (context, strong, _) => builder(context, dark, strong),
+      ),
+    );
+  }
+}

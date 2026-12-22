@@ -1,0 +1,265 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
+import 'faint.dart';
+import 'glass.dart';
+import 'laws.dart';
+import 'menu.dart';
+import 'menu_item.dart';
+import 'on_glass.dart';
+import 'tones.dart';
+
+// Words that can't be used now: the tertiary label, as iPhone greys a .menu Picker that is off.
+const _off = Tones(
+  Color(0x4D3C3C43),
+  Color(0x4DEBEBF5),
+  Color(0xB33C3C43),
+  Color(0x8CEBEBF5),
+);
+
+// On a grouped sheet's glass, short of its full height: the value in the label's colour, the chevrons a deeper blue in the light and a
+// brighter one in the dark (at medium: black and 0, 123, 236; white and 35, 178, 252). With more contrast: not measured.
+const _labelInk = Tones(
+  Color(0xFF000000),
+  Color(0xFFFFFFFF),
+  Color(0xFF000000),
+  Color(0xFFFFFFFF),
+);
+const _glassBlue = Tones(
+  Color(0xFF007BEC),
+  Color(0xFF23B2FC),
+  Color(0xFF007BEC),
+  Color(0xFF23B2FC),
+);
+
+/// One of a few values, chosen from a menu that opens out of a button, as SwiftUI's `Picker` in the menu style: the button shows the value
+/// and a pair of chevrons, the menu lists every option and checks the one chosen.
+///
+/// As iPhone draws it in a page's content, the button is the value and the chevrons in the accent colour, on the page, fainter while held;
+/// on a grouped [GlassSheet] short of its full height, where the sheet is glass, the value is in the label's colour and only the chevrons
+/// in the accent, turning all accent as the grouped page colour comes. With [glass] it is a glass capsule instead, for a toolbar or over a photo. At the end of a [GlassListRow] its menu opens over it, as in
+/// an iPhone list; standing alone on a page, under its words.
+///
+/// It is a [GlassMenu]: a tap opens it, a finger that rests on it can slide on to an option and choose it by letting go, and the keys go
+/// through the options. A screen reader hears a button named [semanticLabel] with the value after it. With [onChanged] null it can't be
+/// used: grey, or faint on glass.
+///
+/// ```dart
+/// GlassListRow(
+///   title: const Text('Sort by'),
+///   trailing: GlassMenuPicker<Sort>(
+///     value: sort,
+///     options: Sort.values,
+///     labelOf: (option) => option.label,
+///     onChanged: (next) => setState(() => sort = next),
+///     semanticLabel: 'Sort by',
+///   ),
+/// )
+/// ```
+class GlassMenuPicker<T> extends StatelessWidget {
+  /// Creates a picker of [value] among [options].
+  const GlassMenuPicker({
+    super.key,
+    required this.value,
+    required this.options,
+    required this.onChanged,
+    this.labelOf,
+    this.semanticLabel,
+    this.glass = false,
+    this.kind = GlassKind.regular,
+    this.brightness,
+  });
+
+  /// The option chosen.
+  final T value;
+
+  /// What can be chosen, in the menu's order.
+  final List<T> options;
+
+  /// Called with the option chosen. Null: it can't be used.
+  final ValueChanged<T>? onChanged;
+
+  /// An option's words, on the button and in the menu; its `toString` when null.
+  final String Function(T option)? labelOf;
+
+  /// What a screen reader calls it, before the value.
+  final String? semanticLabel;
+
+  /// Whether the button is glass, as in a toolbar or over a photo; off, as in a page's content, it is accent words on the page.
+  final bool glass;
+
+  /// Regular or clear glass for the button, with [glass].
+  final GlassKind kind;
+
+  /// Light or dark; the platform's when null.
+  final Brightness? brightness;
+
+  String _label(T option) => labelOf?.call(option) ?? '$option';
+
+  @override
+  Widget build(BuildContext context) {
+    final onChanged = this.onChanged,
+        shown = _label(value),
+        s = MediaQuery.textScalerOf(context).scale(17);
+    // Measured on an iPhone mid-screen, in a row and standing alone (the button 339 to 373.3, the menu from 339; 332 to 366.3, from 332):
+    // the menu's top level with the top of a button the words' line (1.194 of the size) and 14 high round the words, 34.3, 39.3 and 41.7 at
+    // 17, 21 and 23 points, and so under its name at accessibility 2 (93.3 for the words 100.7 to 140.4); its end 13.6 points past the
+    // chevrons standing alone. Near the top of the screen it keeps under the safe area.
+    final under = glass ? null : -(.597 * s + 7);
+    Widget menu(Widget child) => GlassMenu(
+      kind: kind,
+      glass: glass,
+      below: under,
+      brightness: brightness,
+      semanticLabel: semanticLabel == null ? shown : '$semanticLabel, $shown',
+      items: [
+        if (onChanged != null)
+          for (final option in options)
+            GlassMenuItem(
+              label: _label(option),
+              checked: option == value,
+              onSelected: () => onChanged(option),
+            ),
+      ],
+      // The value is in the button's name.
+      child: ExcludeSemantics(child: child),
+    );
+    if (!glass) {
+      return TonesChange(
+        brightness: brightness,
+        builder: (context, dark, strong) {
+          final ground = OnSheet.groundOf(context),
+              onGlass = onChanged != null && ground != null && !ground.shown;
+          final ink = onChanged == null
+              ? _off.at(dark, strong)
+              : (onGlass
+                    ? _labelInk.at(dark, strong)
+                    : accentTone(context, dark, strong));
+          final chevrons = onGlass
+              ? _chevronsOnGlass(context, dark, strong)
+              : ink;
+          // Measured on iPhone at 17-point text: the chevrons 7 points after the words, in the words' colour.
+          return menu(
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 7 / 17 * s,
+                children: [
+                  Flexible(
+                    child: Text(
+                      shown,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 17, color: ink),
+                    ),
+                  ),
+                  CustomPaint(
+                    size: Size(.56 * s, .9 * s),
+                    painter: _ChevronsPainter(chevrons, s, plain: true),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    }
+    return Faint(
+      off: onChanged == null,
+      child: menu(
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 36, minWidth: 36),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 14, end: 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 6,
+              children: [
+                Flexible(
+                  child: Text(
+                    shown,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 17),
+                  ),
+                ),
+                Builder(
+                  builder: (context) => CustomPaint(
+                    size: Size(.56 * s, .9 * s),
+                    painter: _ChevronsPainter(
+                      DefaultTextStyle.of(context).style.color ??
+                          const Color(0xFF000000),
+                      s,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('value', _label(value)))
+      ..add(IterableProperty('options', options.map(_label)))
+      ..add(
+        FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
+      )
+      ..add(FlagProperty('glass', value: glass, ifTrue: 'on glass'));
+  }
+}
+
+Color _chevronsOnGlass(BuildContext context, double dark, double strong) =>
+    systemBlue(context)
+    ? _glassBlue.at(dark, strong)
+    : accentTone(context, dark, strong);
+
+// A chevron up over a chevron down, apart: what a menu picker's button shows after its value. On glass they are at 60 % of the words'
+// strength; [plain], on the page, they are as iPhone draws them, in the words' colour, 8.7 points wide and 12.7 from tip to tip.
+class _ChevronsPainter extends CustomPainter {
+  const _ChevronsPainter(this.color, this.s, {this.plain = false});
+
+  final Color color;
+  final double s;
+  final bool plain;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final middle = size.center(Offset.zero);
+    final (w, h, gap, t) = plain
+        ? (.51 * s, .256 * s, .235 * s, .083 * s)
+        : (.4 * s, .17 * s, .3 * s, .09 * s);
+    final line = Paint()
+      ..color = plain ? color : color.withValues(alpha: color.a * .6)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = t
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final up = middle.dy - gap / 2, down = middle.dy + gap / 2;
+    canvas
+      ..drawPath(
+        Path()
+          ..moveTo(middle.dx - w / 2, up)
+          ..lineTo(middle.dx, up - h)
+          ..lineTo(middle.dx + w / 2, up),
+        line,
+      )
+      ..drawPath(
+        Path()
+          ..moveTo(middle.dx - w / 2, down)
+          ..lineTo(middle.dx, down + h)
+          ..lineTo(middle.dx + w / 2, down),
+        line,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_ChevronsPainter old) =>
+      old.color != color || old.s != s || old.plain != plain;
+}

@@ -1,0 +1,733 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart' show internal;
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart'
+    show
+        RawMotion,
+        RawPopover,
+        RawPopoverPadding,
+        RawPopoverPlacement,
+        RawPopoverTrigger;
+
+import 'dim.dart';
+import 'glass.dart';
+import 'hover.dart' show presentsAsDesktop;
+import 'laws.dart';
+import 'motion.dart';
+import 'resize.dart';
+import 'run.dart';
+
+/// How far a popover is there. `doc/provenance.md` says where the numbers come from.
+class PopoverMotion extends ChangeNotifier {
+  /// Runs on [vsync].
+  PopoverMotion(TickerProvider vsync) {
+    _ticker = vsync.createTicker(_tick);
+  }
+
+  late final Ticker _ticker;
+  Duration _last = Duration.zero;
+  final _x = Run();
+
+  // Where less is to move it keeps its size and only fades.
+  final _fade = Fade(shown: false);
+  bool _calm = false;
+
+  /// Speaks up when it sets off to open.
+  final opened = OpenSignal();
+  bool _open = false;
+  double _due = 0;
+
+  /// How it comes and goes; read each time it sets off.
+  GlassPopoverFeel feel = const GlassPopoverFeel();
+  SpringDescription? _spring;
+
+  /// Its size against its size at rest. It swings past 1 a little.
+  double get scale => _calm ? (_fade.x > 0 ? 1 : 0) : math.max(_x.x, 0);
+
+  /// How opaque it is.
+  double get fade => _calm ? _fade.x : _x.x.clamp(0.0, 1.0);
+
+  /// Whether nothing of it is left.
+  bool get gone => !_open && !_ticker.isActive;
+
+  /// Whether it is open and has come to rest.
+  bool get resting => _open && !_ticker.isActive;
+
+  /// Comes or goes.
+  void go({required bool open, required Moves moves}) {
+    if (open == _open) return;
+    if (gone) _calm = moves == Moves.calm;
+    _open = open;
+    if (moves == Moves.none) {
+      _x.put(open ? 1 : 0);
+      _fade.put(shown: open);
+      _ticker.stop();
+      return notifyListeners();
+    }
+    // It sets off a little after it is asked to.
+    _due = (open ? feel.delay : feel.closeDelay).inMicroseconds / 1e6;
+    _spring = open
+        ? spring(feel.duration.inMilliseconds, feel.bounce)
+        : spring(feel.closeDuration.inMilliseconds, feel.closeBounce);
+    if (!_ticker.isActive) {
+      _last = Duration.zero;
+      _ticker.start();
+    }
+  }
+
+  void _tick(Duration now) {
+    var dt = (now - _last).inMicroseconds / 1e6;
+    _last = now;
+    if (_due > 0) {
+      _due -= dt;
+      if (_due > 0) {
+        if (_step(dt)) notifyListeners();
+        return;
+      }
+      dt = -_due;
+      _calm
+          ? _fade.go(
+              shown: _open,
+              wait: _open ? .052 : .01,
+              time: _open ? .185 : .23,
+              curve: Curves.easeOut,
+            )
+          : _x.go(_open ? 1 : 0, _spring!, null);
+      if (_open) opened.speak();
+    }
+    final busy = _step(dt);
+    if (!_open && _x.x <= .01) _x.put(0);
+    if (!busy || !_open && fade == 0) _ticker.stop();
+    notifyListeners();
+  }
+
+  bool _step(double dt) => _calm ? _fade.step(dt) : _x.step(dt);
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    opened.dispose();
+    super.dispose();
+  }
+}
+
+/// How a [GlassPopover] comes and goes: how long after it is asked it sets off, and the spring it moves by then, given by its duration and its
+/// bounce. With less motion it only fades, whatever this says.
+///
+/// ```dart
+/// GlassHoverCard(
+///   feel: const GlassPopoverFeel(duration: Duration(milliseconds: 250), bounce: 0),
+///   content: (context) => const Text('Robin Okafor, in Lisbon'),
+///   child: const Text('@robin'),
+/// )
+/// ```
+@immutable
+class GlassPopoverFeel {
+  /// Creates it; by default as a popover with a tail comes and goes.
+  const GlassPopoverFeel({
+    this.delay = const Duration(milliseconds: 18),
+    this.duration = const Duration(milliseconds: 345),
+    this.bounce = .2,
+    this.closeDelay = const Duration(milliseconds: 42),
+    this.closeDuration = const Duration(milliseconds: 380),
+    this.closeBounce = .157,
+  });
+
+  /// How long after it is asked to open it sets off.
+  final Duration delay;
+
+  /// How long it takes to open, as a spring's duration.
+  final Duration duration;
+
+  /// How far it swings past its size at rest as it opens, from 0 for not at all.
+  final double bounce;
+
+  /// How long after it is asked to close it sets off.
+  final Duration closeDelay;
+
+  /// How long it takes to close, as a spring's duration.
+  final Duration closeDuration;
+
+  /// How much it bounces as it closes.
+  final double closeBounce;
+
+  @override
+  bool operator ==(Object other) =>
+      other is GlassPopoverFeel &&
+      other.delay == delay &&
+      other.duration == duration &&
+      other.bounce == bounce &&
+      other.closeDelay == closeDelay &&
+      other.closeDuration == closeDuration &&
+      other.closeBounce == closeBounce;
+
+  @override
+  int get hashCode => Object.hash(
+    delay,
+    duration,
+    bounce,
+    closeDelay,
+    closeDuration,
+    closeBounce,
+  );
+}
+
+/// Where [GlassPopover.place] puts the glass: its top left corner, and the point it grows out of and goes back into.
+typedef GlassPopoverPlace = ({Offset topLeft, Offset growsFrom}) Function(
+  Rect anchor,
+  Size glass,
+  Rect room,
+);
+
+/// Glass that comes out of [child], which it points at with its tail, and goes back into it. With [place] its caller puts it, and it has no
+/// tail.
+///
+/// It lies over it in the nearest [Overlay], which has to be inside the same [GlassScope]; under it or beside it where there is no room. While
+/// it is open the keyboard stays in it, Escape closes it, a tap beside it anywhere only closes it, and a screen reader reaches only it; the focus goes back to [child] if it came from
+/// there. Make [child] something the keyboard reaches, such as a [GlassButton].
+///
+/// ```dart
+/// GlassPopover(
+///   open: open,
+///   onOpenChanged: (value) => setState(() => open = value),
+///   content: (context) => const Padding(padding: EdgeInsets.all(20), child: Text('Saved to Photos')),
+///   child: GlassButton(onPressed: () => setState(() => open = true), child: const Text('Details')),
+/// )
+/// ```
+class GlassPopover extends StatefulWidget {
+  /// Creates it.
+  const GlassPopover({
+    super.key,
+    required this.open,
+    this.onOpenChanged,
+    this.kind = GlassKind.regular,
+    this.shape = const GlassShape.rounded(34),
+    this.brightness,
+    this.margin = 7,
+    this.place,
+    this.feel = const GlassPopoverFeel(),
+    this.semanticLabel,
+    @internal this.greysTint = true,
+    required this.content,
+    required this.child,
+  });
+
+  /// Whether it is there. It comes and goes by itself when this changes.
+  final bool open;
+
+  /// Asks to close it, after a tap beside it, Escape or the system's back.
+  final ValueChanged<bool>? onOpenChanged;
+
+  /// Regular or clear.
+  final GlassKind kind;
+
+  /// The outline of the glass without its tail.
+  final GlassShape shape;
+
+  /// Light or dark glass; the platform's when null.
+  final Brightness? brightness;
+
+  /// How far it stays away from the sides of the overlay and from what covers those, such as a notch.
+  final double margin;
+
+  /// Where it goes, when its caller decides that rather than the popover: given the box of [child], the size of the glass and the room there
+  /// is inside [margin], all in one space, it says where the glass's top left corner goes and where it grows from. It stays in that room. A
+  /// popover placed so has no tail. When null it lies over [child], under it or beside it, and grows out of its tail.
+  final GlassPopoverPlace? place;
+
+  /// How it comes and goes.
+  final GlassPopoverFeel feel;
+
+  /// What a screen reader calls it.
+  final String? semanticLabel;
+
+  /// Whether the tint of what lies under it is grey while it is there, as iOS greys it under a popover; what lies on it keeps its colour.
+  /// The calendar of a [GlassDatePicker] leaves it as it is, as iOS's does. Where the app presents as a desktop nothing greys, as on a Mac,
+  /// where what lies under a popover keeps its colour, behind the glass too.
+  @internal
+  final bool greysTint;
+
+  /// What lies on it. It is as large as it wants to be, up to the room there is.
+  final WidgetBuilder content;
+
+  /// What it points at.
+  final Widget child;
+
+  @override
+  State<GlassPopover> createState() => _GlassPopoverState();
+}
+
+class _GlassPopoverState extends State<GlassPopover>
+    with SingleTickerProviderStateMixin {
+  // ui_core's popover holds the keys, the focus and what a screen reader hears; the glass moves by itself. It closes once the glass has
+  // gone back, and the focus goes back as that starts.
+  final _menu = MenuController();
+  final _anchor = FocusNode(
+    debugLabel: 'GlassPopover anchor',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+  Offset _inset = Offset
+      .zero; // where the safe area starts, which is where the glass is laid out
+  FocusNode?
+  _back; // where the keyboard was in what it points at, when it opened
+  final _inside = FocusNode(
+    debugLabel: 'GlassPopover content',
+    skipTraversal: true,
+  );
+  late final _motion = PopoverMotion(this)..addListener(_moved);
+  final _tail = ValueNotifier<GlassTail?>(null);
+  late bool _there = widget.open;
+  TintRaise? _tint; // the tint under it greys while it is there
+
+  bool _begun = false;
+
+  // Once, to open if it is open from the start: not again as the window changes, which would forget where the keyboard was.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final safe =
+            MediaQuery.paddingOf(context) + MediaQuery.viewInsetsOf(context),
+        more = RawPopoverPadding.of(context);
+    _inset = Offset(safe.left + more.left, safe.top + more.top);
+    if (!_begun && widget.open) _go();
+    _begun = true;
+  }
+
+  @override
+  void didUpdateWidget(GlassPopover old) {
+    super.didUpdateWidget(old);
+    if (widget.open != old.open) _go();
+  }
+
+  void _go() {
+    if (widget.open) {
+      final now = FocusManager.instance.primaryFocus;
+      _back = _anchor.hasFocus ? now : null;
+      if (_menu.isOpen) {
+        // Back out while it went home.
+        _there = true;
+      } else {
+        // An overlay may not open while widgets are built: it opens in the next frame, while the glass still waits to set off.
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !widget.open) return;
+          _menu.open();
+          setState(() => _there = true);
+          _enter();
+        });
+      }
+    } else {
+      _tint?.drop();
+      _tint = null;
+      // Back to what it points at, once nothing in it holds the keyboard any more.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        final back = _back;
+        if (!mounted ||
+            widget.open ||
+            back == null ||
+            back.hasFocus ||
+            back.context == null) {
+          return;
+        }
+        back.requestFocus();
+        FocusManager.instance.applyFocusChangesIfNeeded();
+      });
+    }
+    _motion
+      ..feel = widget.feel
+      ..go(open: widget.open, moves: Moves.of(context));
+  }
+
+  void _moved() {
+    _greys();
+    if (!_motion.gone || !_there) return;
+    setState(() => _there = false);
+    SchedulerBinding.instance.addPostFrameCallback(
+      (_) => mounted && !widget.open && _menu.isOpen ? _menu.close() : null,
+    );
+  }
+
+  // The tint under it greys the frame it sets off, and a sidebar's once it has come to rest; it comes back as it starts to go.
+  void _greys() {
+    if (!widget.open ||
+        !widget.greysTint ||
+        _motion.gone ||
+        presentsAsDesktop(context)) {
+      _tint?.drop();
+      _tint = null;
+      return;
+    }
+    if (_motion.fade > 0 || _motion.scale > 0) {
+      _tint ??= TintDimScope.maybeOf(context)
+          ?.raise(PresentedLevel.of(context));
+    }
+    if (_motion.resting) _tint?.rest();
+  }
+
+  // When the keyboard was not on what it points at, it goes onto the popover itself rather than its first stop, so that no ring shows for a
+  // finger, or before anything was pressed.
+  void _enter([int tries = 3]) {
+    SchedulerBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!mounted || !widget.open || _back != null) return;
+        if (_inside.context == null) {
+          return tries > 0 ? _enter(tries - 1) : null;
+        }
+        // A field in the content that took the keyboard itself (one that asks for it) keeps it.
+        FocusManager.instance.applyFocusChangesIfNeeded();
+        final now = FocusManager.instance.primaryFocus;
+        if (now != null &&
+            now != _inside &&
+            _inside.hasFocus &&
+            now.context?.findAncestorStateOfType<EditableTextState>() != null) {
+          return;
+        }
+        _inside.requestFocus();
+      })
+      ..ensureVisualUpdate();
+  }
+
+  @override
+  void dispose() {
+    _tint?.drop();
+    _inside.dispose();
+    _anchor.dispose();
+    _motion.dispose();
+    _tail.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => StaysOpen(child: _popover(context));
+
+  Widget _popover(BuildContext context) => RawPopover(
+    controller: _menu,
+    trigger: RawPopoverTrigger.manual,
+    motion: RawMotion.none,
+    blockSemantics: true,
+    // A tap beside it only closes it, wherever it lands, as on an iPad: a place in the sidebar is not chosen.
+    consumeOutsideTaps: true,
+    semanticLabel: widget.semanticLabel,
+    placement: const RawPopoverPlacement(
+      matchAnchorWidth: false,
+      margin: 0,
+      flip: false,
+    ),
+    // Over the whole overlay, so that a tap anywhere beside the glass lands on it: beside a page in a split view, on its sidebar too.
+    positionDelegate: (c) => c.bounds.topLeft,
+    // Escape, a press beside it, the system's back: the app decides.
+    onOpenChangeRequested: (request) {
+      if (request.open != widget.open) widget.onOpenChanged?.call(request.open);
+      return false;
+    },
+    // Closed by the popover itself, as when a route covers it: the glass is gone with it.
+    onOpenChanged: (on) {
+      if (on) return;
+      if (widget.open) widget.onOpenChanged?.call(false);
+      if (_there) {
+        _motion.go(open: false, moves: Moves.none);
+        setState(() => _there = false);
+      }
+    },
+    overlayBuilder: (context, info) => !_there
+        ? const SizedBox.shrink()
+        : IgnorePointer(
+            ignoring: !widget.open,
+            child: SizedBox.expand(
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fill(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
+                      onTap: () => widget.onOpenChanged?.call(false),
+                    ),
+                  ),
+                  // The glass is laid out where the safe area of what it points at starts.
+                  Positioned.fromRect(
+                    rect: (_inset - overlayOrigin(context)) & info.maxSize,
+                    child: PopoverPlace(
+                      motion: _motion,
+                      tail: _tail,
+                      at: info.anchorRect.shift(-_inset),
+                      margin: EdgeInsets.all(widget.margin),
+                      place: widget.place,
+                      child: Glass(
+                        kind: widget.kind,
+                        shape: widget.shape,
+                        brightness: widget.brightness,
+                        tail: _tail,
+                        // A tap on it isn't one beside it.
+                        child: Listener(
+                          behavior: HitTestBehavior.opaque,
+                          // Going back, nothing in it takes the focus.
+                          child: ExcludeFocus(
+                            excluding: !widget.open,
+                            child: Focus(
+                              focusNode: _inside,
+                              includeSemantics: false,
+                              child: RepaintBoundary(
+                                child: PresentedLevel(
+                                  level: PresentedLevel.of(this.context) + 1,
+                                  child: Builder(builder: widget.content),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+    anchorBuilder: (context, _) => Focus(
+      focusNode: _anchor,
+      includeSemantics: false,
+      child: Opener(opened: _motion.opened, child: widget.child),
+    ),
+  );
+}
+
+/// Puts its child, a glass, next to [at] and turns its [tail] there, out of whose tip it grows; or where [place] says. The popover,
+/// the hover card and the tour lay their glass out with it.
+class PopoverPlace extends SingleChildRenderObjectWidget {
+  /// Creates it.
+  const PopoverPlace({
+    required this.motion,
+    required this.tail,
+    required this.at,
+    required this.margin,
+    this.place,
+    this.under = false,
+    super.child,
+  });
+
+  /// How far the glass is there.
+  final PopoverMotion motion;
+
+  /// The tail it turns.
+  final ValueNotifier<GlassTail?> tail;
+
+  /// The box it points at, in its own space.
+  final Rect at;
+
+  /// How far it keeps from its sides.
+  final EdgeInsets margin;
+
+  /// Where the caller puts it instead; it has no tail then.
+  final GlassPopoverPlace? place;
+
+  /// Whether it tries under what it points at before over it, as a tip does on iPhone; over it first otherwise.
+  final bool under;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderPlace(motion, tail, at, margin, place, under);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderPlace).update(at, margin, place, under);
+}
+
+class _RenderPlace extends RenderShiftedBox {
+  _RenderPlace(
+    this._motion,
+    this._tail,
+    this._at,
+    this._margin,
+    this._place,
+    this._under,
+  ) : super(null);
+
+  final PopoverMotion _motion;
+  final ValueNotifier<GlassTail?> _tail;
+  Rect _at;
+  EdgeInsets _margin;
+  GlassPopoverPlace? _place;
+  bool _under;
+  Offset _tip = Offset.zero;
+
+  void update(
+    Rect at,
+    EdgeInsets margin,
+    GlassPopoverPlace? place,
+    bool under,
+  ) {
+    if (at == _at && margin == _margin && place == _place && under == _under) {
+      return;
+    }
+    _at = at;
+    _margin = margin;
+    _place = place;
+    _under = under;
+    markNeedsLayout();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _motion.addListener(_moved);
+  }
+
+  @override
+  void detach() {
+    _motion.removeListener(_moved);
+    super.detach();
+  }
+
+  // A screen reader finds the content where it is drawn, as with a Transform, also once it has settled.
+  void _moved() {
+    markNeedsPaint();
+    markNeedsSemanticsUpdate();
+  }
+
+  @override
+  void performLayout() {
+    size = constraints.biggest;
+    final room = _margin.deflateRect(Offset.zero & size),
+        child = this.child!
+          ..layout(BoxConstraints.loose(room.size), parentUsesSize: true);
+    var s = child.size;
+    if (_place case final place?) {
+      final (:topLeft, :growsFrom) = place(_at, s, room);
+      (child.parentData! as BoxParentData).offset = Offset(
+        topLeft.dx.clamp(room.left, math.max(room.left, room.right - s.width)),
+        topLeft.dy.clamp(room.top, math.max(room.top, room.bottom - s.height)),
+      );
+      _tip = growsFrom;
+      _tail.value = null;
+      return;
+    }
+    const out = GlassTail.height;
+    // Over it, under it, after it or before it (under it first for a tip): the first where it fits with its middle at that of what it belongs to.
+    Offset over(double y) => Offset(_at.center.dx - s.width / 2, y);
+    Offset beside(double x) => Offset(x, _at.center.dy - s.height / 2);
+    List<(AxisDirection, Offset)> places() => [
+      if (!_under) (AxisDirection.down, over(_at.top - out - s.height)),
+      (AxisDirection.up, over(_at.bottom + out)),
+      if (_under) (AxisDirection.down, over(_at.top - out - s.height)),
+      (AxisDirection.left, beside(_at.right + out)),
+      (AxisDirection.right, beside(_at.left - out - s.width)),
+    ];
+    bool fits((AxisDirection, Offset) p) {
+      final r = p.$2 & s;
+      return r.left >= room.left &&
+          r.right <= room.right &&
+          r.top >= room.top &&
+          r.bottom <= room.bottom;
+    }
+
+    var pick = places().where(fits).firstOrNull;
+    if (pick == null) {
+      // Nowhere: on the side with more room above or below, no taller than that room (so it never covers what it points at; what it
+      // holds scrolls), moved along until it fits.
+      final below = room.bottom - _at.bottom > _at.top - room.top;
+      final most = math.max(
+        0.0,
+        below ? room.bottom - _at.bottom - out : _at.top - out - room.top,
+      );
+      if (s.height > most) {
+        child.layout(
+          BoxConstraints(maxWidth: room.width, maxHeight: most),
+          parentUsesSize: true,
+        );
+        s = child.size;
+      }
+      pick = places()[below != _under ? 1 : 0];
+    }
+    final (side, wanted) = pick;
+    final at = Offset(
+      wanted.dx.clamp(room.left, math.max(room.left, room.right - s.width)),
+      wanted.dy.clamp(room.top, math.max(room.top, room.bottom - s.height)),
+    );
+    (child.parentData! as BoxParentData).offset = at;
+    final middle = at + s.center(Offset.zero),
+        away = _at.center - middle,
+        tail = GlassTail(
+          side,
+          side == AxisDirection.up || side == AxisDirection.down
+              ? away.dx
+              : away.dy,
+        );
+    _tip = middle + tail.resolve(s).$1;
+    _tail.value = tail;
+  }
+
+  Matrix4 get _turn {
+    final k = _motion.scale;
+    return Matrix4.diagonal3Values(k, k, 1)
+      ..setTranslationRaw(_tip.dx * (1 - k), _tip.dy * (1 - k), 0);
+  }
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    transform.multiply(_turn);
+    super.applyPaintTransform(child, transform);
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      _motion.scale > 0 &&
+      result.addWithPaintTransform(
+        transform: _turn,
+        position: position,
+        hitTest: (result, at) => super.hitTestChildren(result, position: at),
+      );
+
+  @override
+  bool get alwaysNeedsCompositing => true;
+
+  final _fade = LayerHandle<OpacityLayer>(),
+      _scaled = LayerHandle<TransformLayer>();
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (_motion.scale < .005) {
+      _fade.layer = null;
+      _scaled.layer = null;
+      return;
+    }
+    _fade.layer = context.pushOpacity(
+      offset,
+      (255 * _motion.fade).round(),
+      (context, offset) => _scaled.layer = context.pushTransform(
+        true,
+        offset,
+        _turn,
+        super.paint,
+        oldLayer: _scaled.layer,
+      ),
+      oldLayer: _fade.layer,
+    );
+  }
+
+  @override
+  void dispose() {
+    _fade.layer = null;
+    _scaled.layer = null;
+    super.dispose();
+  }
+}
+
+/// Where the surface of a [RawPopover] that lies at the corner of its bounds (`positionDelegate: (c) => c.bounds.topLeft`) starts in its
+/// overlay, as ui_core works it out: past the overlay's safe area or keyboard, whichever is larger, and a [RawPopoverPadding].
+Offset overlayOrigin(BuildContext context) {
+  final view =
+          Overlay.maybeOf(context)?.context
+              .getInheritedWidgetOfExactType<MediaQuery>()
+              ?.data ??
+          MediaQuery.maybeOf(context),
+      more = RawPopoverPadding.of(context);
+  final safe = view?.padding ?? EdgeInsets.zero,
+      keys = view?.viewInsets ?? EdgeInsets.zero;
+  return Offset(
+    math.max(safe.left, keys.left) + more.left,
+    math.max(safe.top, keys.top) + more.top,
+  );
+}

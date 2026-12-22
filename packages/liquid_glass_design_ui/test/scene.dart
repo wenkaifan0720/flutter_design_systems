@@ -1,0 +1,344 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/programs.dart';
+
+/// Keeps a picture of each frame as it was built for the screen.
+///
+/// `toImage` on a boundary builds a scene a second time, after the frame: what is wrong only in the first one can't be seen there.
+class SceneBinding extends AutomatedTestWidgetsFlutterBinding {
+  /// The one of this test file.
+  static final SceneBinding instance = SceneBinding();
+
+  ui.Image? _seen;
+
+  @override
+  ui.SceneBuilder createSceneBuilder() =>
+      _Builder(super.createSceneBuilder(), (scene) {
+        final view = platformDispatcher.implicitView!.physicalSize;
+        _seen?.dispose();
+        _seen = scene.toImageSync(view.width.round(), view.height.round());
+      });
+}
+
+/// What was on the screen in one frame, one pixel a point.
+class Seen {
+  Seen._(this._px, this.width, this.height)
+    : _whole = _px.buffer.asUint32List();
+
+  final Uint8List _px;
+  final Uint32List _whole;
+
+  /// In points.
+  final int width, height;
+
+  int _apart(int i, Seen other) {
+    if (_whole[i >> 2] == other._whole[i >> 2]) return 0;
+    var most = 0;
+    for (var c = 0; c < 3; c++) {
+      most = math.max(most, (_px[i + c] - other._px[i + c]).abs());
+    }
+    return most;
+  }
+
+  /// Its pixels, red, green, blue and alpha, row by row.
+  Uint8List get rgba => _px;
+
+  /// How bright it is at [p], 0 to 255.
+  double at(Offset p) {
+    final i = (p.dy.floor() * width + p.dx.floor()) * 4;
+    return .2126 * _px[i] + .7152 * _px[i + 1] + .0722 * _px[i + 2];
+  }
+
+  /// Its colour at [p], red, green and blue from 0 to 255.
+  List<int> colour(Offset p) {
+    final i = (p.dy.floor() * width + p.dx.floor()) * 4;
+    return [_px[i], _px[i + 1], _px[i + 2]];
+  }
+
+  /// The box around all that looks other than in [other].
+  Rect changed(Seen other, {int by = 10}) {
+    var l = width, t = height, r = 0, b = 0;
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        if (_apart((y * width + x) * 4, other) <= by) continue;
+        l = math.min(l, x);
+        r = math.max(r, x + 1);
+        t = math.min(t, y);
+        b = math.max(b, y + 1);
+      }
+    }
+    return r > l
+        ? Rect.fromLTRB(l.toDouble(), t.toDouble(), r.toDouble(), b.toDouble())
+        : Rect.zero;
+  }
+
+  /// How many points look other than in [before] and in [after], while those two look alike there. Lines that pass by don't count.
+  int flash(Seen before, Seen after, {int by = 12}) {
+    var n = 0;
+    for (var y = 0; y + 4 <= height; y += 4) {
+      for (var x = 0; x + 4 <= width; x += 4) {
+        var all = true;
+        for (var k = 0; all && k < 16; k++) {
+          final i = ((y + k ~/ 4) * width + x + k % 4) * 4;
+          all =
+              _apart(i, before) > by &&
+              _apart(i, after) > by &&
+              before._apart(i, after) <= by ~/ 2;
+        }
+        if (all) n += 16;
+      }
+    }
+    return n;
+  }
+}
+
+/// Loads the shaders and makes a point one pixel.
+Future<void> ready(WidgetTester t, {Size size = const Size(440, 480)}) async {
+  t.view
+    ..devicePixelRatio = 1
+    ..physicalSize = size;
+  addTearDown(t.view.reset);
+  await t.runAsync(GlassPrograms.load);
+}
+
+/// Shows the next frame, [wait] later, and reads it from the screen.
+Future<Seen> see(
+  WidgetTester t, [
+  Duration wait = const Duration(microseconds: 16667),
+]) async {
+  await t.pump(wait);
+  final image = SceneBinding.instance._seen!;
+  final data = (await t.runAsync(() => image.toByteData()))!;
+  return Seen._(data.buffer.asUint8List(), image.width, image.height);
+}
+
+/// Shows [count] frames.
+Future<List<Seen>> film(WidgetTester t, int count) async => [
+  for (var i = 0; i < count; i++) await see(t),
+];
+
+/// Fails if anything in [film] is there for a single frame, or any side of what looks other than on [page] goes further than [jump] and comes back.
+void expectSteady(
+  List<Seen> film,
+  Seen page, {
+  String what = '',
+  double jump = 5,
+  int flash = 200,
+}) {
+  // Deeper than any shadow, whose edge would come and go by a single level.
+  final boxes = [for (final f in film) f.changed(page, by: 16)];
+  for (var i = 1; i + 1 < film.length; i++) {
+    expect(
+      film[i].flash(film[i - 1], film[i + 1]),
+      lessThanOrEqualTo(flash),
+      reason: '$what: points that flash in frame $i',
+    );
+    for (final (side, of) in <(String, double Function(Rect r))>[
+      ('left', (r) => r.left),
+      ('top', (r) => r.top),
+      ('right', (r) => r.right),
+      ('bottom', (r) => r.bottom),
+    ]) {
+      if (boxes.sublist(i - 1, i + 2).any((b) => b.isEmpty)) continue;
+      final a = of(boxes[i]) - of(boxes[i - 1]),
+          b = of(boxes[i]) - of(boxes[i + 1]);
+      expect(
+        a * b > 0 ? math.min(a.abs(), b.abs()) : 0,
+        lessThanOrEqualTo(jump),
+        reason: '$what: $side side in frame $i, ${boxes.sublist(i - 1, i + 2)}',
+      );
+    }
+  }
+}
+
+class _Builder implements ui.SceneBuilder {
+  _Builder(this._to, this._built);
+
+  final ui.SceneBuilder _to;
+  final void Function(ui.Scene scene) _built;
+
+  @override
+  ui.Scene build() {
+    final scene = _to.build();
+    _built(scene);
+    return scene;
+  }
+
+  @override
+  void pop() => _to.pop();
+
+  @override
+  void addRetained(ui.EngineLayer retainedLayer) =>
+      _to.addRetained(retainedLayer);
+
+  @override
+  void addPicture(
+    Offset offset,
+    ui.Picture picture, {
+    bool isComplexHint = false,
+    bool willChangeHint = false,
+  }) => _to.addPicture(
+    offset,
+    picture,
+    isComplexHint: isComplexHint,
+    willChangeHint: willChangeHint,
+  );
+
+  @override
+  ui.TransformEngineLayer pushTransform(
+    Float64List matrix4, {
+    ui.TransformEngineLayer? oldLayer,
+  }) => _to.pushTransform(matrix4, oldLayer: oldLayer);
+
+  @override
+  ui.OffsetEngineLayer pushOffset(
+    double dx,
+    double dy, {
+    ui.OffsetEngineLayer? oldLayer,
+  }) => _to.pushOffset(dx, dy, oldLayer: oldLayer);
+
+  @override
+  ui.ClipRectEngineLayer pushClipRect(
+    Rect rect, {
+    Clip clipBehavior = Clip.antiAlias,
+    ui.ClipRectEngineLayer? oldLayer,
+  }) => _to.pushClipRect(rect, clipBehavior: clipBehavior, oldLayer: oldLayer);
+
+  @override
+  ui.ClipRRectEngineLayer pushClipRRect(
+    RRect rrect, {
+    Clip clipBehavior = Clip.antiAlias,
+    ui.ClipRRectEngineLayer? oldLayer,
+  }) =>
+      _to.pushClipRRect(rrect, clipBehavior: clipBehavior, oldLayer: oldLayer);
+
+  @override
+  ui.ClipPathEngineLayer pushClipPath(
+    Path path, {
+    Clip clipBehavior = Clip.antiAlias,
+    ui.ClipPathEngineLayer? oldLayer,
+  }) => _to.pushClipPath(path, clipBehavior: clipBehavior, oldLayer: oldLayer);
+
+  @override
+  ui.OpacityEngineLayer pushOpacity(
+    int alpha, {
+    Offset? offset = Offset.zero,
+    ui.OpacityEngineLayer? oldLayer,
+  }) => _to.pushOpacity(alpha, offset: offset, oldLayer: oldLayer);
+
+  @override
+  ui.ImageFilterEngineLayer pushImageFilter(
+    ui.ImageFilter filter, {
+    Offset offset = Offset.zero,
+    ui.ImageFilterEngineLayer? oldLayer,
+  }) => _to.pushImageFilter(filter, offset: offset, oldLayer: oldLayer);
+
+  @override
+  ui.ShaderMaskEngineLayer pushShaderMask(
+    Shader shader,
+    Rect maskRect,
+    BlendMode blendMode, {
+    ui.ShaderMaskEngineLayer? oldLayer,
+    FilterQuality filterQuality = FilterQuality.low,
+  }) => _to.pushShaderMask(
+    shader,
+    maskRect,
+    blendMode,
+    oldLayer: oldLayer,
+    filterQuality: filterQuality,
+  );
+
+  @override
+  ui.BackdropFilterEngineLayer pushBackdropFilter(
+    ui.ImageFilter filter, {
+    BlendMode blendMode = BlendMode.srcOver,
+    ui.BackdropFilterEngineLayer? oldLayer,
+    int? backdropId,
+  }) => _to.pushBackdropFilter(
+    filter,
+    blendMode: blendMode,
+    oldLayer: oldLayer,
+    backdropId: backdropId,
+  );
+
+  @override
+  ui.ColorFilterEngineLayer pushColorFilter(
+    ColorFilter filter, {
+    ui.ColorFilterEngineLayer? oldLayer,
+  }) => _to.pushColorFilter(filter, oldLayer: oldLayer);
+
+  // Nothing here uses the others.
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// An app's page with [child] in the middle: keys work, and the settings are as given.
+Widget stage(
+  Widget child, {
+  Color color = const Color(0xFF808080),
+  Brightness brightness = Brightness.light,
+  double text = 1,
+  TextDirection way = TextDirection.ltr,
+  bool? dense,
+  bool contrast = false,
+  GlassAccent? accent,
+  Size size = const Size(440, 480),
+}) => MediaQuery(
+  data: MediaQueryData(
+    size: size,
+    platformBrightness: brightness,
+    textScaler: TextScaler.linear(text),
+    highContrast: contrast,
+  ),
+  child: Shortcuts(
+    shortcuts: WidgetsApp.defaultShortcuts,
+    child: Actions(
+      actions: WidgetsApp.defaultActions,
+      child: FocusScope(
+        autofocus: true,
+        child: Directionality(
+          textDirection: way,
+          child: GlassScope(
+            reduceTransparency: dense,
+            accent: accent,
+            child: ColoredBox(
+              color: color,
+              child: Center(child: child),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
+/// Fails where a word under [part] is cut short or stands outside [part]'s box, or where anything was thrown, as an overflow is.
+void expectWordsWhole(WidgetTester t, Finder part, {String reason = ''}) {
+  final box = t.getRect(part);
+  for (final e
+      in find
+          .descendant(of: part, matching: find.byType(RichText))
+          .evaluate()) {
+    final p = e.renderObject! as RenderParagraph;
+    if (!p.attached || !p.hasSize || p.size.isEmpty) continue;
+    final at = MatrixUtils.transformRect(
+          p.getTransformTo(null),
+          Offset.zero & p.size,
+        ),
+        words = p.text.toPlainText();
+    expect(p.didExceedMaxLines, isFalse, reason: '$reason: "$words" cut short');
+    expect(
+      box.inflate(.5).contains(at.topLeft) &&
+          box.inflate(.5).contains(at.bottomRight),
+      isTrue,
+      reason: '$reason: "$words" at $at, outside $box',
+    );
+  }
+  expect(t.takeException(), isNull, reason: reason);
+}

@@ -1,0 +1,1649 @@
+import 'dart:async' show scheduleMicrotask;
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart' show internal;
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart'
+    show
+        RawFocusShown,
+        RawMotion,
+        RawPopover,
+        RawPopoverPadding,
+        RawPopoverPlacement,
+        RawPopoverTrigger;
+
+import 'bar.dart' show glassScreenText;
+import 'change.dart';
+import 'faint.dart';
+import 'glass.dart';
+import 'group.dart';
+import 'hover.dart';
+import 'laws.dart';
+import 'motion.dart';
+import 'page.dart';
+import 'popover.dart' show overlayOrigin;
+import 'programs.dart';
+import 'resize.dart';
+import 'ring.dart';
+import 'rows.dart';
+import 'run.dart';
+import 'tone.dart';
+
+/// How what lies on a moving piece of glass looks.
+typedef WordsLook = ({
+  double scale,
+  double blur,
+  double share,
+  double bend,
+  double over,
+  Offset shift,
+});
+
+/// Moves a piece of glass out of another one and back. Points and seconds; `doc/provenance.md` says where the numbers come from.
+class UnfoldMotion extends ChangeNotifier {
+  /// Runs on [vsync].
+  UnfoldMotion(TickerProvider vsync) {
+    _ticker = vsync.createTicker(_tick);
+  }
+
+  late final Ticker _ticker;
+  Duration _last = Duration.zero;
+
+  Size _stage = Size.zero;
+  Rect _from = Rect.zero, _to = Rect.zero;
+
+  // What was asked for, and the seconds until it starts.
+  bool _asked = false;
+  double? _due;
+
+  // What it is doing, for how long, and whether it came from the one piece alone.
+  bool _open = false, _placed = false, _fresh = true;
+  double _t = _long;
+  // A time long past, in seconds, for one that hasn't moved yet.
+  static const _long = 9.0;
+
+  // How all looked when it turned round half-way.
+  _Looks? _was;
+
+  // Where less is to move it lies in its place at once, and the two fade.
+  bool _calm = false;
+  final _glass = Fade(shown: false),
+      _content = Fade(shown: false),
+      _source = Fade(shown: true),
+      _label = Fade(shown: true);
+
+  // Width, height, and the middle as a share of the way from the one piece to the other.
+  final _w = Run(), _h = Run(), _x = Run(), _y = Run();
+  double _hAt = 0;
+
+  /// Whether nothing of it is left.
+  bool get gone => !_asked && !_open && !_ticker.isActive;
+
+  /// Whether the one piece flows into the other, rather than that one fades and the other comes.
+  bool get flows => !_calm;
+
+  /// Whether it is on its way out of the other piece or back.
+  bool get moving => flows && _ticker.isActive;
+
+  /// How much there is of the opening piece where it doesn't flow, and of the one it comes from.
+  GlassShare? get share => flows ? null : (glass: _glass.x, words: _content.x);
+
+  /// See [share].
+  GlassShare? get sourceShare =>
+      flows ? null : (glass: _source.x, words: _label.x);
+
+  static final _wOut = spring(367, .24),
+      _xOut = spring(368, .231),
+      _yOut = spring(331, .281);
+  static final _wBack = spring(432, .01),
+      _xBack = spring(521, .3),
+      _yBack = spring(426, .271);
+
+  // A tall piece swings a little further past its height than a low one.
+  static SpringDescription _hOut(double height) {
+    final low = math.min(146 / height, 1.6);
+    return SpringDescription.withDampingRatio(
+      mass: 1,
+      stiffness: 258 + 81 * low,
+      ratio: .61 + .24 * low,
+    );
+  }
+
+  // However far it is to go: beyond about this many points it is pushed no harder.
+  static double _reach(double way, double most) =>
+      most * (1 - 2 / (math.exp(2 * way / most) + 1));
+
+  // It sets off a little after it is asked to, a little later still on its way back.
+  static const _lag = .035, _lagBack = .05;
+
+  // The smallest drop against the glass it comes from, and how long that takes to become one.
+  static const _small = Size(.77, .92), _wait = .033;
+
+  // How long the way back takes, up to where the one piece is lost in the other.
+  static const _back = .25;
+
+  // Seconds since the drop was there.
+  double get _out => math.max(_fresh ? _t - _wait : _t, 0);
+
+  // How much is left of how it looked when it turned round.
+  double get _kept => _was == null ? 0 : math.exp(-_t / .04);
+
+  double _mixed(double now, double Function(_Looks was) was) =>
+      _was == null ? now : now + (was(_was!) - now) * _kept;
+
+  /// Opens out of [from], inside [column] where it lies in one.
+  void unfold(Rect from, Moves moves, {Rect? column}) {
+    _from = from;
+    _column = column;
+    _ask(true, moves);
+  }
+
+  Rect? _column;
+
+  /// Goes back into where it came from.
+  void fold(Moves moves) => _ask(false, moves);
+
+  void _ask(bool open, Moves moves) {
+    if (open == _asked) return;
+    if (open && gone) {
+      _placed = false;
+      _calm = moves == Moves.calm;
+    }
+    _asked = open;
+    if (_calm && moves != Moves.none) {
+      _open = open;
+      // The words come before the glass they lie on, and the glass that is always there is back last.
+      void fade(Fade what, double wait, double time) => what.go(
+        shown: (what == _glass || what == _content) == open,
+        wait: wait,
+        time: time,
+        curve: Curves.ease,
+      );
+      fade(_content, open ? .03 : .054, open ? .53 : .235);
+      fade(_glass, open ? .135 : .042, open ? .545 : .13);
+      fade(_label, open ? .045 : .08, open ? .22 : .34);
+      fade(_source, open ? .045 : .158, open ? .22 : .52);
+      return _start();
+    }
+    for (final what in [_glass, _content, _source, _label]) {
+      what.put(shown: (what == _glass || what == _content) == open);
+    }
+    if (moves == Moves.none) {
+      _due = null;
+      _open = open;
+      _fresh = true;
+      if (_placed) _head();
+      return _end();
+    }
+    _due = open == _open ? null : (open ? _lag : _lagBack);
+    _start();
+  }
+
+  // Now it starts, [over] seconds ago.
+  void _turn(double over) {
+    _due = null;
+    final there = this.there;
+    _was = there && _t < .6 ? _Looks(this) : null;
+    _open = _asked;
+    _fresh = _open && !there;
+    _t = over;
+    if (!_open && !there) return _end();
+    if (_fresh) _place();
+    _head();
+  }
+
+  void _place() {
+    _w.put(_from.width * _small.width);
+    _h.put(_from.height * _small.height);
+    _x.put(.101);
+    _y.put(.011);
+  }
+
+  /// The side or corner of the open glass that lies where it has come from.
+  Alignment anchor = Alignment.center;
+
+  /// Where it is at rest.
+  void place(Rect to) {
+    if (_placed && to == _to) return;
+    final was = _to, first = !_placed;
+    _to = to;
+    _placed = true;
+    if (!_open || _calm) return;
+    if (first) {
+      _place();
+      _head();
+    } else if (was.size != to.size) {
+      _w.go(to.width, _wOut, 0);
+      _h.go(to.height, _hOut(to.height), 0);
+    }
+    if (!_ticker.isActive) _later(first ? _end : _start);
+  }
+
+  // This is the middle of a layout: listeners hear of it in the next frame.
+  void _later(VoidCallback then) => WidgetsBinding.instance
+    ..addPostFrameCallback((_) => _gone ? null : then())
+    ..scheduleFrame();
+
+  bool _gone = false;
+
+  void _head() {
+    final way = math.max((_to.center.dy - _from.center.dy).abs(), 1.0);
+    if (_open) {
+      _w.go(_to.width, _wOut, _fresh ? 7.91 : null);
+      _h.go(
+        _to.height,
+        _hOut(_to.height),
+        null,
+        push: _fresh ? 1677 + .54 * _to.height : 0,
+      );
+      _x.go(1, _xOut, _fresh ? 9.43 : null);
+      _y.go(1, _yOut, null, push: _fresh ? 28.6 * _reach(way, 102) / way : 0);
+    } else {
+      _w.go(.27 * _from.width, _wBack, null);
+      _hAt = _h.x;
+      _x.go(0, _xBack, null);
+      // First it starts back.
+      _y.go(
+        0,
+        _yBack,
+        null,
+        push: 25.4 * _reach(way, 66) / way * _y.x.clamp(0.0, 1.0),
+      );
+    }
+  }
+
+  void _start() {
+    if (!_ticker.isActive) {
+      _last = Duration.zero;
+      _ticker.start();
+    }
+    notifyListeners();
+  }
+
+  void _end() {
+    _ticker.stop();
+    for (final v in [_w, _h, _x, _y]) {
+      v.end();
+    }
+    _t = _long;
+    _was = null;
+    notifyListeners();
+  }
+
+  void _tick(Duration now) {
+    var dt = (now - _last).inMicroseconds / 1e6;
+    _last = now;
+    if (_calm) {
+      var busy = false;
+      for (final what in [_glass, _content, _source, _label]) {
+        busy = what.step(dt) || busy;
+      }
+      if (!busy) _ticker.stop();
+      return notifyListeners();
+    }
+    if (_due case final due?) {
+      if (dt < due) {
+        _due = due - dt;
+      } else {
+        _go(due);
+        dt -= due;
+        _turn(0);
+        if (!_ticker.isActive) return;
+      }
+    }
+    if (!_go(dt) && _due == null && _t > .6) return _end();
+    notifyListeners();
+  }
+
+  // Goes on for [dt] seconds. Whether anything moved.
+  bool _go(double dt) {
+    _t += dt;
+    if (!_placed) return true;
+    final late = math.min(_open && _fresh ? _out : _t, dt);
+    var busy = false;
+    for (final v in [_w, if (_open) _h, _x, _y]) {
+      busy = v.step(late) || busy;
+    }
+    if (!_open) {
+      // What is more than a low piece goes first.
+      final end = .83 * _from.height,
+          low = math.min(1.516 * _hAt, 146.0),
+          z = 21.3 * _t;
+      _h.put(
+        end +
+            (low - end) *
+                (1 +
+                    math.cos(
+                      math.pi * ((_t - .0075) / _back).clamp(0.0, 1.0),
+                    )) /
+                2 +
+            (_hAt - low) * (1 + z) * math.exp(-z),
+      );
+    }
+    return busy;
+  }
+
+  /// How much of the glass it comes from is there, as a share of its size.
+  double get source {
+    if (!_placed || _calm) return 1;
+    final double now;
+    if (_open) {
+      now = there ? 0 : 1 - .24 * math.pow(_t / _wait, 1.5);
+    } else {
+      final z = math.max(_t - .075, 0) * 23.5;
+      now = _t > .6 ? 1 : 1 - (1 + z) * math.exp(-z);
+    }
+    return _mixed(now, (was) => was.source);
+  }
+
+  /// Whether the glass it comes from is there at all.
+  bool get sourceThere => flows ? source > .02 : _source.x > 0 || _label.x > 0;
+
+  /// How far that is from its place: it comes back along with the other piece, swings past and settles.
+  Offset get sourceShift {
+    if (_open || _calm || _t > .6) return Offset.zero;
+    final way = _to.center - _from.center,
+        z = math.max(_t - .19, 0) * 16,
+        now = rect;
+    // It comes out of the edge of the other piece, however far that still is.
+    final gap = math.max(
+      way.dy > 0 ? now.top - _from.center.dy : _from.center.dy - now.bottom,
+      0,
+    );
+    return Offset(
+      .14 * way.dx * math.min(math.exp(-(_t - .12) / .075), 1.4),
+      way.dy.sign *
+          ((19 + gap) * (1 - _smooth((_t - .07) / .1)) -
+              .223 * _reach(way.dy.abs(), 52) * (1 + z) * math.exp(-z)),
+    );
+  }
+
+  /// How it is drawn on its way, with the light on it in a [dark] interface or not.
+  GlassDrop drop({required bool dark}) {
+    final now = _drop(dark: dark), was = dark ? _was?.dark : _was?.light;
+    if (was == null) return now;
+    double mix(double a, double b) => b + (a - b) * _kept;
+    return (
+      stretch: mix(was.stretch, now.stretch),
+      lift: mix(was.lift, now.lift),
+      light: mix(was.light, now.light),
+      finger: now.finger,
+      through: mix(was.through, now.through),
+      thick: mix(was.thick, now.thick),
+    );
+  }
+
+  GlassDrop _drop({required bool dark}) {
+    final size = rect.size, t = _out, large = _to.shortestSide;
+    if (!_open) {
+      // It clears up at once and frosts over again, on its way to being as thin as the glass it goes into.
+      final z = _t / .045,
+          through = .32 * math.pow(z * math.exp(1 - z), 1.6).toDouble();
+      final thick =
+          _from.shortestSide +
+          (large - _from.shortestSide) * math.exp(-_t / .13);
+      final share = .7 * _smooth((_t - .04) / .07);
+      return (
+        stretch: math.pow(size.width / size.height, share / 2).toDouble(),
+        lift: (dark ? .07 : .1) * through,
+        light: 0,
+        finger: Offset.zero,
+        through: through,
+        thick: thick,
+      );
+    }
+    final z = math.max(t - .04, 0) * 31.5,
+        through = .25 * (1 + z) * math.exp(-z);
+    final share = .6 * (1 - _smooth((t - .03) / .06)),
+        lit = 1 - _smooth(t / .07),
+        far = _from.center - rect.center;
+    return (
+      stretch: math.pow(size.width / size.height, share / 2).toDouble(),
+      lift: (dark ? .1 : .22) * through,
+      light: .394 * lit,
+      finger: Offset(
+        far.dx.clamp(-size.width / 2, size.width / 2),
+        far.dy.clamp(-size.height / 2, size.height / 2),
+      ),
+      through: through,
+      thick: large,
+    );
+  }
+
+  /// Whether the opening piece is there at all.
+  bool get there =>
+      _placed &&
+      (_calm
+          ? _open || _glass.x > 0 || _content.x > 0
+          : (_open ? !_fresh || _t >= _wait - 1e-6 : _t < _back + .04));
+
+  double get _shrink => _mixed(
+    _open ? 1 : 1 - _smooth((_t - _back + .015) / .06),
+    (was) => was.shrink,
+  );
+
+  /// Where the opening piece is.
+  Rect get rect {
+    if (_calm) return _to;
+    final a = _from.center, b = _to.center, k = _shrink;
+    return Rect.fromCenter(
+      center: Offset(a.dx + (b.dx - a.dx) * _x.x, a.dy + (b.dy - a.dy) * _y.x),
+      width: math.max(_w.x * k, 1),
+      height: math.max(_h.x * k, 1),
+    );
+  }
+
+  static double _smooth(double x) {
+    final z = x.clamp(0.0, 1.0);
+    return z * z * (3 - 2 * z);
+  }
+
+  /// The radius of its corners when they are [end] at rest: round while it is small.
+  double radius(double end) {
+    final short = rect.shortestSide / 2;
+    if (_calm) return math.min(end, short);
+    final double now;
+    if (_open) {
+      final z = math.max(_out - .133, 0) * 27;
+      now = end >= short ? short : end + (short - end) * (1 + z) * math.exp(-z);
+    } else {
+      final z = _t * 50,
+          round = math.min(
+            (.86 + .14 * _smooth((_t - .05) / .07)) * short,
+            1.5 * end,
+          );
+      now = round + (math.min(end, short) - round) * (1 + z) * math.exp(-z);
+    }
+    return _radius = math.min(_mixed(now, (was) => was.radius), short);
+  }
+
+  double _radius = 0;
+
+  /// Over how much of their depth the two pieces run into each other.
+  double get melt => _open ? 24 : 26 - 14 * _smooth((_t - .14) / .07);
+
+  /// How far it has gone past its place, as a share of the way.
+  double get _past => _y.x - 1;
+
+  static const WordsLook _plain = (
+    scale: 1,
+    blur: 0,
+    share: 1,
+    bend: 0,
+    over: 1,
+    shift: Offset.zero,
+  );
+
+  /// How what lies on it looks.
+  WordsLook get words => _calm ? _plain : _mixedWords(_words, _was?.words);
+
+  WordsLook _mixedWords(WordsLook now, WordsLook? was) {
+    if (was == null) return now;
+    double mix(double a, double b) => b + (a - b) * _kept;
+    return (
+      scale: mix(was.scale, now.scale),
+      blur: mix(was.blur, now.blur),
+      share: mix(was.share, now.share),
+      bend: mix(was.bend, now.bend),
+      over: mix(was.over, now.over),
+      shift: Offset.lerp(now.shift, was.shift, _kept)!,
+    );
+  }
+
+  WordsLook get _words {
+    final t = _out;
+    if (!_open) {
+      return (
+        // They get lower with the glass, and larger as if it came closer.
+        scale: _h.x / _hAt * (1 + .4 * _smooth(_t / .08)),
+        blur: 42 * _t,
+        share: 1 - _smooth(_t / .1),
+        bend: 3 * _smooth(_t / .05),
+        over: 21,
+        shift: Offset.zero,
+      );
+    }
+    final z = math.max(t - .033, 0) * 36,
+        k = math.exp(-math.max(t - .117, 0) / .085);
+    return (
+      scale: 1 + .48 * _past,
+      blur: t > .5 ? 0 : math.min(4.3 * math.exp(-(t - .05) / .062), 8),
+      share: t > .5
+          ? 1
+          : (1 - .67 * math.exp(-(t - .05) / .058)).clamp(0.0, 1.0),
+      bend: t > .5 ? 0 : 12 * k,
+      over: 14 + 7 * k,
+      shift: t > .5
+          ? Offset.zero
+          : Offset(
+              0,
+              -.55 * (_to.center.dy - _from.center.dy) * (1 + z) * math.exp(-z),
+            ),
+    );
+  }
+
+  /// How what lies on the glass it comes from looks.
+  WordsLook get sourceWords =>
+      _calm ? _plain : _mixedWords(_sourceWords, _was?.sourceWords);
+
+  WordsLook get _sourceWords {
+    if (_open) {
+      return (
+        scale: 1,
+        blur: 0,
+        share: _fresh ? 1 : 0,
+        bend: 0,
+        over: 1,
+        shift: Offset.zero,
+      );
+    }
+    final share = _t > .6 ? 1.0 : 1 - math.exp(-math.max(_t - .108, 0) / .06);
+    // They keep their size while the glass under them grows.
+    return (
+      scale: (.8 + .2 * share) / math.max(source, .01),
+      blur: 2 * (1 - share),
+      share: share,
+      bend: 0,
+      over: 1,
+      shift: Offset.zero,
+    );
+  }
+
+  @override
+  void dispose() {
+    _gone = true;
+    _ticker.dispose();
+    super.dispose();
+  }
+}
+
+// How all looks at one moment.
+class _Looks {
+  _Looks(UnfoldMotion of)
+    : light = of.drop(dark: false),
+      dark = of.drop(dark: true),
+      words = of.words,
+      sourceWords = of.sourceWords,
+      source = of.source,
+      shrink = of._shrink,
+      radius = of._radius;
+
+  final GlassDrop light, dark;
+  final WordsLook words, sourceWords;
+  final double source, shrink, radius;
+}
+
+/// A piece of glass that opens out of another one and goes back into it, as a menu does from its button.
+///
+/// [child] lies on the glass that is always there. While [open], [content] lies on the glass that has come out of it, in the nearest [Overlay],
+/// which has to be inside the same [GlassScope]. It is a menu for the keyboard and for screen readers: the button is a Tab stop that Enter or
+/// Space opens, the arrows, Home and End go through the [GlassRow]s, Escape closes it and gives the focus back to the button, and the page
+/// behind it is out of a screen reader's reach while it is open.
+///
+/// With [button] off, the glass that is always there is no button: buttons in [child] act on their own, and one of them opens it with
+/// [GlassUnfold.ask], as the arrow of a split button does.
+///
+/// ```dart
+/// GlassUnfold(
+///   open: open,
+///   onOpenChanged: (value) => setState(() => open = value),
+///   semanticLabel: 'Sort',
+///   content: (context) => GlassRows(
+///     child: Column(
+///       mainAxisSize: MainAxisSize.min,
+///       children: [
+///         for (final way in ['Name', 'Date', 'Size'])
+///           GlassRow(onTap: () => sortBy(way), child: Padding(padding: const EdgeInsets.all(14), child: Text(way))),
+///       ],
+///     ),
+///   ),
+///   child: const SizedBox.square(dimension: 48, child: Icon(Symbols.sort)),
+/// )
+/// ```
+class GlassUnfold extends StatefulWidget {
+  /// Creates it.
+  const GlassUnfold({
+    super.key,
+    required this.open,
+    this.onOpenChanged,
+    this.kind = GlassKind.regular,
+    this.shape = const GlassShape.capsule(),
+    this.openShape = const GlassShape.rounded(34),
+    this.brightness,
+    this.touch = const GlassTouch(),
+    this.margin = 14,
+    this.semanticLabel,
+    @internal this.button = true,
+    @internal this.bare = false,
+    @internal this.below,
+    @internal this.back = false,
+    required this.content,
+    required this.child,
+  });
+
+  /// Asks the [GlassUnfold] around [context] to open, as a tap on its glass does: for a button in [child] when [button] is off. With
+  /// [keys], as after Enter, Space or a screen reader, the keyboard starts on the first row. Escape or a choice gives the focus back to
+  /// what had it when this was asked. Outside a [GlassUnfold] it does nothing.
+  @internal
+  static void ask(BuildContext context, {bool keys = false}) =>
+      context.findAncestorStateOfType<_GlassUnfoldState>()?._askFor(keys: keys);
+
+  /// Whether the content is there. It comes and goes by itself when this changes.
+  final bool open;
+
+  /// Asks to open it, after a tap on the glass or while a finger rests on it, and to close it, after a tap beside it.
+  ///
+  /// The finger can stay down and go on into [GlassRows] in [content].
+  final ValueChanged<bool>? onOpenChanged;
+
+  /// Regular or clear.
+  final GlassKind kind;
+
+  /// The outline of the glass that is always there.
+  final GlassShape shape;
+
+  /// The outline of the glass that opens.
+  final GlassShape openShape;
+
+  /// Light or dark glass; the platform's when null.
+  final Brightness? brightness;
+
+  /// How the glass that is always there answers a finger.
+  final GlassTouch? touch;
+
+  /// How far the open glass stays away from the sides of the overlay, inside the screen's safe area.
+  final double margin;
+
+  /// What a screen reader calls the button, and the open glass: a menu when it holds [GlassRows].
+  final String? semanticLabel;
+
+  /// Whether the glass that is always there is the button that opens it: a tap or a resting finger on it, Enter or Space while it has the
+  /// focus, and a screen reader's button. Off, it is only glass under [child], whose own buttons act, and [GlassUnfold.ask] opens it.
+  @internal
+  final bool button;
+
+  /// Whether the glass that is always there is left out, so that [child] lies on the page, as a `.menu` Picker's words do in a page's
+  /// content: it is fainter while held, and the open glass grows out of where it is. [child] shows by itself when it can't be used.
+  @internal
+  final bool bare;
+
+  /// Where set, the glass opens under the button rather than over it, its top this many points under the button's middle and its end 13.6
+  /// points past the button's, where there is room for it there; as a `.menu` Picker's menu does standing alone on a page, under its words.
+  /// Null: over the button, level with its top or its bottom, towards the side with more room.
+  @internal
+  final double? below;
+
+  /// Whether something that came out of the open glass lies over it, as a submenu does: it draws back a little then.
+  @internal
+  final bool back;
+
+  /// What lies on the open glass. It is as large as it wants to be, up to the overlay without [margin].
+  final WidgetBuilder content;
+
+  /// What lies on the glass that is always there.
+  final Widget child;
+
+  @override
+  State<GlassUnfold> createState() => _GlassUnfoldState();
+}
+
+/// A column, as a sidebar is, in which a [GlassUnfold] opens towards the side of the column with more room rather than the screen's: a
+/// menu from a sidebar's head stays over the sidebar, as an iPad's does.
+class UnfoldColumn extends InheritedWidget {
+  /// Makes [child] a column.
+  const UnfoldColumn({super.key, required super.child});
+
+  @override
+  bool updateShouldNotify(UnfoldColumn oldWidget) => false;
+}
+
+class _GlassUnfoldState extends State<GlassUnfold>
+    with TickerProviderStateMixin, Hovers, ClosesOnResize {
+  // ui_core's popover holds the keys, the focus and what a screen reader hears; the glass moves by itself. It closes once the glass has
+  // folded back, and the focus goes back to the button as that starts.
+  final _menu = MenuController();
+  final _button = FocusNode(debugLabel: 'GlassUnfold'),
+      _inside = FocusNode(
+        debugLabel: 'GlassUnfold content',
+        skipTraversal: true,
+      );
+  bool _keys =
+      false; // opened by a key or a screen reader, which start on the first row
+  FocusNode? _asker; // what had the focus when a button in the child asked, which gets it back
+  FocusNode? _before; // what had the focus as it opened, which gets it back after a finger or a pointer
+  Offset _inset = Offset.zero; // where the safe area starts, which is where the open glass is laid out
+  bool _ringed = false;
+  late final _focus = RawFocusShown((shown) => setState(() => _ringed = shown));
+  late final _motion = UnfoldMotion(this)..addListener(_moved);
+  late final _touched = GlassMotion(this),
+      _pulled = GlassMotion(this, OpenTouchLaws.new);
+  final _rows = OpenedRows();
+  Offset? _from; // the finger that opens it, where it came down
+  bool _slides = false; // it has gone on from there, and is now at
+  Offset _at = Offset.zero;
+  GlassChange? _change;
+  GlassLook? _look;
+  late bool _away = widget.open;
+  bool _down = false; // held, without glass
+  final _place = GlobalKey(), _dropPlace = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.open) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => mounted && widget.open ? _go() : null,
+      );
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _touched.watch(context);
+  }
+
+  @override
+  void didUpdateWidget(GlassUnfold old) {
+    super.didUpdateWidget(old);
+    if (widget.open != old.open) _go();
+  }
+
+  @override
+  void closeForResize() {
+    if (widget.open) widget.onOpenChanged?.call(false);
+  }
+
+  void _go() {
+    final moves = Moves.of(context);
+    if (widget.open) {
+      if (!_inside.hasFocus) _before = FocusManager.instance.primaryFocus;
+      final box = _place.currentContext!.findRenderObject()! as RenderBox,
+          stage = Overlay.of(context).context.findRenderObject()! as RenderBox;
+      final safe =
+              MediaQuery.paddingOf(context) + MediaQuery.viewInsetsOf(context),
+          more = RawPopoverPadding.of(context);
+      _inset = Offset(safe.left + more.left, safe.top + more.top);
+      final column = context
+          .getElementForInheritedWidgetOfExactType<UnfoldColumn>()
+          ?.findRenderObject();
+      _motion.unfold(
+        box.localToGlobal(Offset.zero, ancestor: stage) - _inset & box.size,
+        moves,
+        column: column is RenderBox && column.hasSize
+            ? column.localToGlobal(Offset.zero, ancestor: stage) - _inset &
+                  column.size
+            : null,
+      );
+      if (_menu.isOpen) {
+        // Opened as it was asked for, or back out while it folded home: the glass goes over to it now.
+        _away = true;
+        _enter();
+      } else {
+        // Opened by the app: an overlay may not open while widgets are built, so the glass goes over to it in the next frame.
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !widget.open) return;
+          _menu.open();
+          setState(() => _away = true);
+          _enter();
+        });
+      }
+    } else {
+      _pulled.darken();
+      // Once nothing in the menu holds the keyboard any more, it goes back: to the button after a key or a screen reader opened it, and after a
+      // finger or a pointer to what had it before, or nowhere, as a touch moves no focus on an iPad.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || widget.open || !_menu.isOpen) return;
+        final before = _before is FocusScopeNode ? null : _before,
+            back = _keys ? (widget.button ? _button : _asker) : before;
+        if (back != null && back.context != null && back.canRequestFocus) {
+          if (back.hasPrimaryFocus) return;
+          back.requestFocus();
+        } else if (_inside.hasFocus) {
+          // Out to the page's own scope, so that the popover gives it to no key of its own as it shuts.
+          FocusScope.of(context).requestScopeFocus();
+        } else {
+          return;
+        }
+        FocusManager.instance.applyFocusChangesIfNeeded();
+      });
+      _motion.fold(moves);
+    }
+  }
+
+  void _moved() {
+    _pulled.anchor = _motion.anchor;
+    if (_slides && widget.open && _motion.there) _pull();
+    if (!_motion.gone || !_away) return;
+    setState(() => _away = false);
+    SchedulerBinding.instance.addPostFrameCallback(
+      (_) => mounted && !widget.open && _menu.isOpen ? _menu.close() : null,
+    );
+  }
+
+  @override
+  void dispose() {
+    _inside.dispose();
+    _button.dispose();
+    _focus.dispose();
+    _motion.dispose();
+    _touched.dispose();
+    _pulled.dispose();
+    _change?.dispose();
+    super.dispose();
+  }
+
+  void _hold(Offset at) {
+    _from = at;
+    _ask(keys: false);
+  }
+
+  // Asks the app to open it. The overlay opens at once, outside a build, so that the glass can go over to it in the frame that the app opens
+  // it in; it closes again if the app doesn't.
+  void _askFor({required bool keys}) {
+    _asker = widget.button ? null : FocusManager.instance.primaryFocus;
+    if (widget.onOpenChanged != null) _ask(keys: keys);
+  }
+
+  void _ask({required bool keys}) {
+    _keys = keys;
+    if (!widget.open && !_menu.isOpen) _menu.open();
+    widget.onOpenChanged?.call(true);
+    SchedulerBinding.instance
+      ..addPostFrameCallback(
+        (_) => mounted && !widget.open && !_away && _menu.isOpen
+            ? _menu.close()
+            : null,
+      )
+      ..ensureVisualUpdate();
+  }
+
+  // The keyboard goes in once the rows are there: onto the first one after a key or a screen reader, else onto the menu itself, so that the
+  // arrows go from there.
+  void _enter([int tries = 60]) {
+    SchedulerBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!mounted || !widget.open) return;
+        // The rows are built again as the glass shows up.
+        if (_inside.context == null || !_motion.there) {
+          return tries > 0 ? _enter(tries - 1) : null;
+        }
+        final first = _keys
+            ? _inside.traversalDescendants
+                  .where((node) => node.canRequestFocus && !node.skipTraversal)
+                  .firstOrNull
+            : null;
+        (first ?? _inside).requestFocus();
+      })
+      ..ensureVisualUpdate();
+  }
+
+  void _slide(Offset at) {
+    final from = _from;
+    if (from == null) return;
+    _at = at;
+    _slides = _slides || (at - from).distance > 10;
+    if (_slides && widget.open) _pull();
+  }
+
+  void _pull() {
+    _rows.point(_at);
+    final box = _dropPlace.currentContext?.findRenderObject();
+    if (box is! RenderBox) return;
+    final on = box.globalToLocal(_at);
+    _pulled
+      ..press(-1, on)
+      ..move(-1, on);
+  }
+
+  void _letGo(Offset at) {
+    final slid = _slides && widget.open;
+    _lose();
+    if (slid) _rows.choose(at);
+  }
+
+  void _lose() {
+    if (_from == null) return;
+    _from = null;
+    _slides = false;
+    _rows.leave();
+    _pulled.release(-1);
+  }
+
+  // A finger opens it by a tap or by resting on it, a mouse also by pulling. Resting opens it as late as on iPhone, where a menu button gives
+  // way 390 ms into a press (ours starts 30 ms after it fires), and a tap held 267 ms opens it only as the finger lifts.
+  late final _gestures = <Type, GestureRecognizerFactory>{
+    TapGestureRecognizer:
+        GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+          TapGestureRecognizer.new,
+          (r) => r.onTap = () => _ask(keys: false),
+        ),
+    LongPressGestureRecognizer:
+        GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
+          () => LongPressGestureRecognizer(
+            duration: const Duration(milliseconds: 330),
+          ),
+          (r) => r
+            ..onLongPressStart = ((e) => _hold(e.globalPosition))
+            ..onLongPressMoveUpdate = ((e) => _slide(e.globalPosition))
+            ..onLongPressEnd = ((e) => _letGo(e.globalPosition)),
+        ),
+    PanGestureRecognizer:
+        GestureRecognizerFactoryWithHandlers<PanGestureRecognizer>(
+          () => PanGestureRecognizer(
+            supportedDevices: const {PointerDeviceKind.mouse},
+          ),
+          (r) => r
+            ..dragStartBehavior = DragStartBehavior.down
+            ..onStart = ((e) => _hold(e.globalPosition))
+            ..onUpdate = ((e) => _slide(e.globalPosition))
+            ..onEnd = ((e) => _letGo(e.globalPosition)),
+        ),
+  };
+
+  // The glass that is always there, while the other one is too.
+  Widget _source(GlassLook look, double dpr, Moves moves) {
+    final k = _motion.source, at = _motion.sourceShift;
+    return IgnorePointer(
+      child: ExcludeSemantics(
+        child: Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.diagonal3Values(k, k, 1)
+            ..setTranslationRaw(at.dx, at.dy, 0),
+          child: GlassPane(
+            look: look,
+            shape: widget.shape,
+            dpr: dpr,
+            touch: moves.touch(widget.touch),
+            motion: _touched,
+            change: _change,
+            share: _motion.sourceShare,
+            // The keyboard's ring is back as soon as the focus is: on the way home too.
+            child: Ring(
+              shown: widget.button && _ringed && !widget.open,
+              shape: widget.shape,
+              child: UnfoldWords(
+                motion: _motion,
+                look: _motion.sourceWords,
+                dpr: dpr,
+                child: GlassWords(
+                  brightness: look.dark ? Brightness.dark : Brightness.light,
+                  child: widget.child,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _drop(GlassLook look, double dpr, Moves moves, Widget? content) {
+    final radius = _motion.radius(widget.openShape.radius ?? double.infinity);
+    // Drawn back it is .968 as large, held at the end where its button is.
+    return AnimatedScale(
+      scale: widget.back ? .968 : 1,
+      alignment: _motion._to.center.dy < _motion._from.center.dy
+          ? Alignment.bottomCenter
+          : Alignment.topCenter,
+      duration: moves == Moves.none
+          ? Duration.zero
+          : const Duration(milliseconds: 150),
+      child: Visibility.maintain(
+        // Not seen before it is known how large it will be.
+        visible: _motion.there,
+        child: GlassPane(
+          key: _dropPlace,
+          look: look,
+          shape: GlassShape.rounded(radius),
+          dpr: dpr,
+          touch: widget.open ? moves.touch(const GlassTouch()) : null,
+          motion: _pulled,
+          change: _change,
+          drop: _motion.moving ? _motion.drop(dark: look.dark) : null,
+          share: _motion.share,
+          // A tap on it isn't one beside it.
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
+            child: UnfoldWords(
+              motion: _motion,
+              look: _motion.words,
+              dpr: dpr,
+              radius: radius,
+              content: true,
+              below: widget.below,
+              child: content == null
+                  ? null
+                  : GlassWords(
+                      brightness: look.dark
+                          ? Brightness.dark
+                          : Brightness.light,
+                      child: content,
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // The words alone, on the page: fainter while held, as a plain button's.
+  // What is on the button; a screen reader hears the button's name in place of its words when it is given one.
+  Widget get _named => ExcludeSemantics(
+    excluding: widget.button && widget.semanticLabel != null,
+    child: widget.child,
+  );
+
+  Widget _bare(bool button) {
+    void up() => _down ? setState(() => _down = false) : null;
+    return KeyedSubtree(
+      key: _place,
+      child: Listener(
+        onPointerDown: button ? (_) => setState(() => _down = true) : null,
+        onPointerUp: (_) => up(),
+        onPointerCancel: (_) => up(),
+        // The keyboard's ring lies round the words and clear of them, as they run to the button's ends (a menu picker's value).
+        child: CustomPaint(
+          foregroundPainter: widget.button && _ringed
+              ? _RingRound(GlassScope.accentOf(context), widget.shape)
+              : null,
+          child: _home(Opacity(opacity: _down ? .3 : 1, child: _named)),
+        ),
+      ),
+    );
+  }
+
+  final _words = GlobalKey();
+
+  // Bare words come home with the glass that folds into them, as an iPhone list's menu picker's value does: faint and small at 200 ms
+  // after a tap beside the menu, whole by 400. They are gone while it is open, and back for good once it has folded.
+  Widget _home(Widget child) => ListenableBuilder(
+    listenable: _motion,
+    builder: (context, words) {
+      if (!_away) return words!;
+      if (widget.open || !_motion.sourceThere) {
+        return Visibility.maintain(visible: false, child: words!);
+      }
+      // Without the glass under them, at the size they keep while it grows; plain layers, as they lie on the page.
+      final look = _motion.sourceWords,
+          size = look.scale * _motion.source,
+          at = _motion.sourceShift;
+      return Transform(
+        alignment: Alignment.center,
+        transform: Matrix4.diagonal3Values(size, size, 1)
+          ..setTranslationRaw(at.dx, at.dy, 0),
+        child: Opacity(
+          opacity: look.share * (_motion.sourceShare?.words ?? 1),
+          child: ImageFiltered(
+            enabled: look.blur > .05,
+            imageFilter: ui.ImageFilter.blur(
+              sigmaX: look.blur,
+              sigmaY: look.blur,
+            ),
+            child: words,
+          ),
+        ),
+      );
+    },
+    child: KeyedSubtree(key: _words, child: child),
+  );
+
+  // What lies in the overlay while it is open, and while it folds back.
+  Widget _stageOf(
+    BuildContext context,
+    Size room,
+    GlassLook look,
+    double dpr,
+    Moves moves,
+  ) => !_away
+      ? const SizedBox.shrink()
+      // On its way back a tap goes to what is under it: the button can open it again.
+      : IgnorePointer(
+          ignoring: !widget.open,
+          child: SizedBox.expand(
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
+                    onTap: () => widget.onOpenChanged?.call(false),
+                  ),
+                ),
+                // The glass is laid out where the safe area of its button starts.
+                Positioned.fromRect(
+                  rect: (_inset - overlayOrigin(context)) & room,
+                  child: ListenableBuilder(
+                    listenable: _motion,
+                    builder: (context, content) {
+                      final stage = CustomMultiChildLayout(
+                        delegate: _Stage(_motion, widget.margin),
+                        children: [
+                          if (_motion.sourceThere && !widget.bare)
+                            LayoutId(id: 0, child: _source(look, dpr, moves)),
+                          if (_motion.there || !_motion._placed)
+                            LayoutId(
+                              id: 1,
+                              child: _drop(look, dpr, moves, content),
+                            ),
+                        ],
+                      );
+                      return _motion.flows
+                          ? GlassGroup.melting(melt: _motion.melt, child: stage)
+                          : stage;
+                    },
+                    // Folding back, nothing in it takes the focus.
+                    child: ExcludeFocus(
+                      excluding: !widget.open,
+                      child: Focus(
+                        focusNode: _inside,
+                        includeSemantics: false,
+                        child: RepaintBoundary(
+                          child: RowsScope(
+                            opened: _rows,
+                            label: widget.semanticLabel,
+                            // What opens takes the app's size of text, not the cap a bar puts on its own keys: a menu from a sidebar's head
+                            // grows as the same menu does on a page.
+                            child: MediaQuery(
+                              data: MediaQuery.of(
+                                context,
+                              ).copyWith(textScaler: glassScreenText(context)),
+                              child: Builder(builder: widget.content),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+
+  @override
+  Widget build(BuildContext context) {
+    final look = lookOf(context, widget.kind, widget.brightness),
+        dpr = MediaQuery.devicePixelRatioOf(context),
+        moves = Moves.of(context),
+        before = _look,
+        choose = widget.onOpenChanged,
+        button = widget.button && choose != null;
+    _look = look;
+    if (before != null && before != look) {
+      (_change ??= GlassChange(
+        this,
+      )).go(before, look, still: moves == Moves.none);
+    }
+    return RawPopover(
+      controller: _menu,
+      trigger: RawPopoverTrigger.manual,
+      arrowKeyNavigation: true,
+      focusOnOpen: false,
+      // A tap beside it only closes it, wherever it lands, as an iPad's menu does: the row under it is not pressed.
+      consumeOutsideTaps: true,
+      motion: RawMotion.none,
+      placement: const RawPopoverPlacement(
+        matchAnchorWidth: false,
+        margin: 0,
+        flip: false,
+      ),
+      // Over the whole overlay, so that a tap anywhere beside the glass lands on it: beside a page in a split view, on its sidebar too.
+      positionDelegate: (c) => c.bounds.topLeft,
+      // Escape, a press beside it, the system's back: the app decides.
+      onOpenChangeRequested: (request) {
+        if (request.open != widget.open) choose?.call(request.open);
+        return false;
+      },
+      // Closed by the popover itself, as when a route covers it: the glass is gone with it.
+      onOpenChanged: (on) {
+        if (on) return;
+        if (widget.open) choose?.call(false);
+        if (_away) {
+          _motion.fold(Moves.none);
+          setState(() => _away = false);
+        }
+      },
+      overlayBuilder: (context, info) =>
+          _stageOf(context, info.maxSize, look, dpr, moves),
+      anchorBuilder: (context, _) => Semantics(
+        container: true,
+        explicitChildNodes: !widget.button,
+        button: widget.button,
+        label: widget.button ? widget.semanticLabel : null,
+        expanded: widget.button ? widget.open : null,
+        onTap: button ? () => _ask(keys: true) : null,
+        child: FocusableActionDetector(
+          focusNode: _button,
+          enabled: button,
+          shortcuts: button
+              ? const {
+                  SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+                  SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+                }
+              : const {},
+          actions: button
+              ? {
+                  ActivateIntent: CallbackAction<ActivateIntent>(
+                    onInvoke: (_) => _ask(keys: true),
+                  ),
+                }
+              : const {},
+          onFocusChange: _focus.onFocusChange,
+          mouseCursor: button ? SystemMouseCursors.click : MouseCursor.defer,
+          child: MouseRegion(
+            onEnter: (_) => follow({if (button) WidgetState.hovered}),
+            onExit: (_) => follow(const {}),
+            child: Listener(
+              onPointerCancel: (_) => _lose(),
+              child: RawGestureDetector(
+                excludeFromSemantics: true,
+                behavior: button
+                    ? HitTestBehavior.opaque
+                    : HitTestBehavior.deferToChild,
+                gestures: button ? _gestures : const {},
+                child: Visibility.maintain(
+                  visible: !_away || widget.bare,
+                  child: widget.bare
+                      ? _bare(button)
+                      : GlassPane(
+                          key: _place,
+                          look: look,
+                          shape: widget.shape,
+                          dpr: dpr,
+                          touch: moves.touch(widget.touch),
+                          motion: _touched,
+                          change: _change,
+                          child: CustomPaint(
+                            painter: button && presentsAsDesktop(context)
+                                ? _Pointed(
+                                    hover,
+                                    widget.shape,
+                                    (widget.brightness ??
+                                                MediaQuery.platformBrightnessOf(
+                                                  context,
+                                                )) ==
+                                            Brightness.dark
+                                        ? 1
+                                        : 0,
+                                  )
+                                : null,
+                            child: Ring(
+                              shown: widget.button && _ringed,
+                              shape: widget.shape,
+                              child: Faint(
+                                off: choose == null,
+                                child: GlassWords(
+                                  brightness: look.dark
+                                      ? Brightness.dark
+                                      : Brightness.light,
+                                  child: _named,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// What a pointer lays on the button on a desktop, all over it, as on a button.
+class _Pointed extends CustomPainter {
+  _Pointed(this.over, this.shape, this.dark) : super(repaint: over);
+
+  final Animation<double> over;
+  final GlassShape shape;
+  final double dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (over.value > 0) {
+      canvas.drawPath(
+        shape.path(Offset.zero & size),
+        Paint()..color = pointed(dark, over.value),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Pointed old) =>
+      old.over != over || old.shape != shape || old.dark != dark;
+}
+
+class _Stage extends MultiChildLayoutDelegate {
+  _Stage(this.motion, this.margin);
+
+  final UnfoldMotion motion;
+  final double margin;
+
+  @override
+  void performLayout(Size size) {
+    motion._stage = size;
+    if (hasChild(0)) {
+      layoutChild(0, BoxConstraints.tight(motion._from.size));
+      positionChild(0, motion._from.topLeft);
+    }
+    if (hasChild(1)) {
+      layoutChild(
+        1,
+        BoxConstraints.loose(
+          Size(
+            math.max(size.width - 2 * margin, 0),
+            math.max(size.height - 2 * margin, 0),
+          ),
+        ),
+      );
+      positionChild(1, motion.rect.topLeft);
+    }
+  }
+
+  @override
+  bool shouldRelayout(_Stage old) => true;
+}
+
+/// Shows its child as [look] says. With [content], it lays the child out at its own size and is itself as large as the moving glass.
+class UnfoldWords extends SingleChildRenderObjectWidget {
+  /// Shows [child] on glass that moves as [motion] says.
+  const UnfoldWords({
+    super.key,
+    required this.motion,
+    required this.look,
+    required this.dpr,
+    this.radius = double.infinity,
+    this.content = false,
+    this.below,
+    super.child,
+  });
+
+  /// How the glass moves.
+  final UnfoldMotion motion;
+
+  /// How what lies on it looks now.
+  final WordsLook look;
+
+  /// Device pixels per point, and the radius of the glass's corners.
+  final double dpr, radius;
+
+  /// Whether the child is laid out at its own size and placed beside the glass it comes from, as a menu is.
+  final bool content;
+
+  /// With [content], see [GlassUnfold.below].
+  final double? below;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderWords(this);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderWords).widget = this;
+}
+
+class _RenderWords extends RenderProxyBox {
+  _RenderWords(this._widget);
+
+  UnfoldWords _widget;
+  set widget(UnfoldWords value) {
+    _widget = value;
+    if (value.content) markNeedsLayout();
+    markNeedsPaint();
+  }
+
+  @override
+  void performLayout() {
+    if (!_widget.content) return super.performLayout();
+    final child = this.child!..layout(constraints, parentUsesSize: true),
+        m = _widget.motion,
+        all = m._stage,
+        from = m._from,
+        s = child.size;
+    // Over the glass it comes from, towards the side with more room, of the column it lies in where it lies in one: level with its top or its
+    // bottom, and with its left or its right unless that glass is about in the middle.
+    final column = m._column,
+        side =
+            from.center.dx -
+            (column == null ? all.width / 2 : column.center.dx);
+    final margin = (all.width - constraints.maxWidth) / 2,
+        below = from.center.dy <= all.height / 2;
+    // Asked to open under the button, it does where there is room for it there.
+    final under = _widget.below == null
+            ? null
+            : from.center.dy + _widget.below!,
+        fits = under != null && under + s.height <= all.height - margin;
+    final at = m.anchor = Alignment(
+      side.abs() < 22 ? 0 : side.sign,
+      fits || below ? -1 : 1,
+    );
+    double inside(double x, double size, double room) =>
+        math.max(math.min(x, room - margin - size), margin);
+    // Under the button its end goes 13.6 points past the button's, as far as the capsule round Apple's picker words reaches.
+    final reach = fits ? 13.6 * at.x : 0.0;
+    final left = from.left + (from.width - s.width) * (at.x + 1) / 2 + reach,
+        top = fits ? under : (below ? from.top : from.bottom - s.height);
+    m.place(
+      Rect.fromLTWH(
+        inside(left, s.width, all.width),
+        inside(top, s.height, all.height),
+        s.width,
+        s.height,
+      ),
+    );
+    size = constraints.constrain(m.rect.size);
+  }
+
+  Offset get _childAt => _widget.content
+      ? (size.center(Offset.zero) - child!.size.center(Offset.zero))
+      : Offset.zero;
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) =>
+      transform.translateByDouble(_childAt.dx, _childAt.dy, 0, 1);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      result.addWithPaintOffset(
+        offset: _childAt,
+        position: position,
+        hitTest: (result, at) => child?.hitTest(result, position: at) ?? false,
+      );
+
+  final _layer = LayerHandle<_WordsLayer>();
+
+  @override
+  bool get alwaysNeedsCompositing => true;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final layer = _layer.layer ??= _WordsLayer();
+    layer
+      ..look = _widget.look
+      ..dpr = _widget.dpr
+      ..radius = math.min(_widget.radius, size.shortestSide / 2)
+      ..rect = offset & size
+      ..whole = (offset + _childAt) & child!.size;
+    context.pushLayer(
+      layer,
+      (context, offset) => context.paintChild(child!, offset + _childAt),
+      offset,
+    );
+  }
+
+  @override
+  void dispose() {
+    _layer.layer = null;
+    super.dispose();
+  }
+}
+
+class _WordsLayer extends ContainerLayer {
+  WordsLook look = (
+    scale: 1,
+    blur: 0,
+    share: 1,
+    bend: 0,
+    over: 1,
+    shift: Offset.zero,
+  );
+  double dpr = 1, radius = 0;
+
+  /// The glass, and what lies on it at its own size.
+  Rect rect = Rect.zero, whole = Rect.zero;
+
+  final _photo = Photo();
+  ui.FragmentShader? _shader;
+
+  @override
+  bool get alwaysNeedsAddToScene => true;
+
+  @override
+  void addToScene(ui.SceneBuilder builder) {
+    final l = look,
+        still =
+            l.blur < .02 &&
+            l.share > .999 &&
+            (l.scale - 1).abs() < 5e-4 &&
+            l.bend < .02 &&
+            l.shift.distance < .02,
+        program = GlassPrograms.words;
+    if (still) return addChildrenToScene(builder);
+    if (l.share < .002 || rect.isEmpty) return;
+    if (builder is! PageRecorder || program == null) return _addPlain(builder);
+    final room = (3 * l.blur).ceilToDouble() + 1,
+        area = whole.inflate(room),
+        sharp = _photo.take(builder.page, area, dpr, (builder) {
+          // Apart from the glass: coloured words show as on plain glass.
+          ColourOnGlass.apart = true;
+          addChildrenToScene(builder);
+          ColourOnGlass.apart = false;
+        });
+    var picture = sharp;
+    if (l.blur > .05) {
+      final rec = ui.PictureRecorder();
+      ui.Canvas(rec).drawImage(
+        sharp,
+        Offset.zero,
+        ui.Paint()
+          ..imageFilter = ui.ImageFilter.blur(
+            sigmaX: l.blur * dpr,
+            sigmaY: l.blur * dpr,
+            tileMode: TileMode.decal,
+          ),
+      );
+      final p = rec.endRecording();
+      picture = p.toImageSync(sharp.width, sharp.height);
+      p.dispose();
+    }
+    final s = _shader ??= program.fragmentShader(),
+        size = rect.size * dpr,
+        r = radius * dpr,
+        middle = (whole.center - area.topLeft - l.shift / l.scale) * dpr;
+    final values = <double>[
+      size.width, size.height, r, math.min(1.53 * r, size.shortestSide / 2), //
+      for (final side in [size.width, size.height])
+        ((side / 2 - r) / math.max(.6 * r, 1e-3)).clamp(0.0, 1.0),
+      l.bend * dpr,
+      l.over * dpr, //
+      middle.dx,
+      middle.dy,
+      picture.width.toDouble(),
+      picture.height.toDouble(),
+      1 / l.scale,
+      l.share,
+      0,
+      0, //
+    ];
+    for (final (i, v) in values.indexed) {
+      s.setFloat(i, v);
+    }
+    s.setImageSampler(0, picture, filterQuality: ui.FilterQuality.low);
+    final rec = ui.PictureRecorder();
+    ui.Canvas(rec)
+      ..scale(1 / dpr)
+      ..drawRect(Offset.zero & size, GlassPrograms.paint(s));
+    final drawn = rec.endRecording();
+    builder.addPicture(rect.topLeft, drawn);
+    // The page draws it again for glass that comes over it later in the frame (a sheet a row opens as the menu folds): it lasts the frame.
+    SchedulerBinding.instance.addPostFrameCallback((_) => drawn.dispose());
+    if (picture != sharp) picture.dispose();
+  }
+
+  // Without the shaders the words fade and grow, but don't blur or bend.
+  void _addPlain(ui.SceneBuilder builder) {
+    final to = rect.center, from = whole.center - look.shift / look.scale;
+    builder
+      ..pushOpacity((255 * look.share).round())
+      ..pushClipRRect(
+        RRect.fromRectAndRadius(rect, Radius.circular(radius)),
+        clipBehavior: Clip.antiAlias,
+      )
+      ..pushTransform(
+        (Matrix4.translationValues(to.dx, to.dy, 0)
+              ..scaleByDouble(look.scale, look.scale, 1, 1)
+              ..translateByDouble(-from.dx, -from.dy, 0, 1))
+            .storage,
+      );
+    addChildrenToScene(builder);
+    builder
+      ..pop()
+      ..pop()
+      ..pop();
+  }
+
+  @override
+  void dispose() {
+    _photo.dispose();
+    _shader?.dispose();
+    super.dispose();
+  }
+}
+
+// A [Ring] round words alone, [out] past their ends on each side, so that it never lies over a letter.
+class _RingRound extends CustomPainter {
+  const _RingRound(this.accent, this.shape);
+
+  final Color accent;
+  final GlassShape shape;
+  // Ours: the ring stands 8 points out from the words on each side.
+  static const out = 8.0;
+
+  @override
+  void paint(Canvas canvas, Size size) => RingPainter.draw(
+    canvas,
+    shape.path(Rect.fromLTRB(-out, 0, size.width + out, size.height)),
+    accent,
+  );
+
+  @override
+  bool shouldRepaint(_RingRound old) =>
+      old.accent != accent || old.shape != shape;
+}
+
+/// Tells a pointer's press from a key's or a screen reader's, for a button that opens a menu: [wrap] goes round the button, and [keys] is
+/// read as it is pressed. A click or a tap opens the menu with nothing marked; Enter, Space or a screen reader start the keyboard on its
+/// first row. (A mouse is the keyboard's in Flutter's highlight mode, so that can't tell them apart.)
+class PressSource {
+  bool _pointer = false;
+
+  /// Whether the press being handled came from a key or a screen reader.
+  bool get keys => !_pointer;
+
+  /// [child], with the pointers that press on it seen.
+  Widget wrap(Widget child) => Listener(
+    onPointerDown: (_) => _pointer = true,
+    // The press is handled as the pointer lifts, before this.
+    onPointerUp: (_) => scheduleMicrotask(() => _pointer = false),
+    onPointerCancel: (_) => _pointer = false,
+    child: child,
+  );
+}

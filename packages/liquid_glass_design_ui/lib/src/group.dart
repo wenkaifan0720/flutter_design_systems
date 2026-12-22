@@ -1,0 +1,671 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+
+import 'glass.dart';
+import 'laws.dart';
+import 'motion.dart';
+import 'page.dart';
+import 'presence.dart';
+import 'slab.dart';
+
+/// Lets the glass inside it flow together where it comes close, like drops.
+///
+/// All glass of a group must be of one kind and brightness. It lies in one layer, under what is on it and over what the group painted before
+/// its first piece. A clip around only some of the pieces may cut off the others.
+class GlassGroup extends SingleChildRenderObjectWidget {
+  /// Creates a group.
+  const GlassGroup({
+    super.key,
+    this.spacing = 8,
+    @internal this.lean = true,
+    super.child,
+  }) : melt = 0;
+
+  /// Glass that turns into other glass: where pieces overlap, their outlines run into each other over [melt] points.
+  const GlassGroup.melting({super.key, required this.melt, super.child})
+    : spacing = 2 * melt,
+      lean = true;
+
+  /// How near glass has to be to other glass, in points, to reach for it. It touches at half of that.
+  ///
+  /// Pieces that rest closer together than this are pulled out of shape, each towards the other. To keep a row of buttons true at rest, make
+  /// this no larger than the gap between them; at exactly the gap, a new one still comes out of its neighbour and goes back into it.
+  final double spacing;
+
+  /// Over how much of their depth pieces run into each other; 0 for pieces that lie beside each other.
+  final double melt;
+
+  /// Whether glass that comes out of a neighbour leans both over to its side and back meanwhile, as Apple's containers do. Turn it off where
+  /// the pair has a motion of its own, such as a search field that moves one way while its close button comes out of its end: then neither
+  /// leans, and the neighbour swells only towards the newcomer, so that its far end stays where it is.
+  @internal
+  final bool lean;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderGlassGroup(
+    spacing,
+    melt,
+    MediaQuery.devicePixelRatioOf(context),
+    lean,
+  );
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderGlassGroup).update(
+        spacing,
+        melt,
+        MediaQuery.devicePixelRatioOf(context),
+        lean,
+      );
+}
+
+class _RenderGlassGroup extends RenderProxyBox {
+  _RenderGlassGroup(this._spacing, this._melt, this._dpr, this._lean);
+
+  double _spacing, _melt, _dpr;
+  bool _lean;
+
+  void update(double spacing, double melt, double dpr, bool lean) {
+    if (spacing == _spacing && melt == _melt && dpr == _dpr && lean == _lean) {
+      return;
+    }
+    _spacing = spacing;
+    _melt = melt;
+    _dpr = dpr;
+    _lean = lean;
+    markNeedsPaint();
+  }
+
+  final _group = LayerHandle<GlassGroupLayer>();
+
+  @override
+  bool get alwaysNeedsCompositing => true;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final layer = _group.layer ??= GlassGroupLayer();
+    layer
+      ..spacing = _spacing
+      ..melt = _melt
+      ..lean = _lean
+      ..dpr = _dpr
+      ..middle = offset + size.center(Offset.zero);
+    context.pushLayer(layer, super.paint, offset);
+  }
+
+  @override
+  void dispose() {
+    _group.layer = null;
+    super.dispose();
+  }
+}
+
+// One piece of glass in its group, for one frame. Lengths are in the group's points.
+class _Piece {
+  _Piece(this.layer, this.toGroup)
+    : scale = math.sqrt(toGroup.entry(0, 0) * toGroup.entry(1, 1)),
+      rest = MatrixUtils.transformRect(toGroup, layer.rect) {
+    now = rest;
+    radius = layer.laws.radius * layer.pose.scale * scale;
+  }
+
+  final GlassLayer layer;
+  final Matrix4 toGroup;
+  final double scale;
+
+  /// Where it lies, and where it is drawn while it or its neighbour comes or goes.
+  final Rect rest;
+  late Rect now;
+  late double radius;
+
+  GlassPresence? get presence => layer.presence;
+
+  /// The glass it comes out of or goes back into.
+  _Piece? host;
+
+  /// What comes out of it or goes back into it.
+  final List<_Piece> guests = [];
+
+  late _Drop drop;
+
+  /// Its own short side at rest.
+  double get short => layer.laws.size.shortestSide * scale;
+
+  /// The short side of the glass that it scatters and throws shadow like.
+  double get thick => layer.laws.thickest * scale;
+
+  bool get changing => presence?.changing ?? false;
+
+  /// Whether other glass can come out of it.
+  bool get settled =>
+      !changing ||
+      presence!.shown &&
+          presence!.placed &&
+          math.min(presence!.way, presence!.size) > .9;
+
+  /// How much of the spacing it reaches over. Glass that fades in joins its neighbours only once it is there, and parts from them before it fades.
+  double get reach => host == null && changing ? presence!.reach : 1;
+
+  /// How opaque its glass is.
+  double get fade => host == null && changing ? presence!.far : 1;
+
+  /// How strong what lies on it is, 0 to 1.
+  double get strength =>
+      !changing ? 1 : (host == null ? presence!.far : presence!.clear);
+
+  /// How blurred what lies on it is, in points. Glass that stays only notices a neighbour of at least a third of its own area.
+  double get soft {
+    if (changing) {
+      return 11 * (1 - presence!.clear) * now.shortestSide / rest.shortestSide;
+    }
+    final near = guests.where(
+      (g) => 3 * g.rest.width * g.rest.height >= rest.width * rest.height,
+    );
+    return near.fold(0, (most, g) => math.max(most, g.presence!.soft));
+  }
+
+  /// Between the outlines of two pieces; negative where they overlap.
+  double gap(_Piece o, {bool atRest = false}) {
+    final a = atRest ? rest : now,
+        b = atRest ? o.rest : o.now,
+        d = a.center - b.center;
+    final ra = math.min(radius, a.shortestSide / 2),
+        rb = math.min(o.radius, b.shortestSide / 2);
+    final x = d.dx.abs() - (a.width + b.width) / 2 + ra + rb,
+        y = d.dy.abs() - (a.height + b.height) / 2 + ra + rb;
+    return Offset(math.max(x, 0), math.max(y, 0)).distance - ra - rb;
+  }
+}
+
+// Pieces that are drawn together.
+class _Drop {
+  _Drop(this.pieces, this.slab);
+  final List<_Piece> pieces;
+  final GlassSlab slab;
+
+  double get fade => pieces.map((p) => p.fade).reduce(math.max);
+}
+
+/// Finds the glass in a group when the scene is built, and draws what is near each other as one.
+class GlassGroupLayer extends PaneLayer {
+  /// See [GlassGroup.spacing].
+  double spacing = 8;
+
+  /// See [GlassGroup.melt].
+  double melt = 0;
+
+  /// See [GlassGroup.lean].
+  bool lean = true;
+
+  /// Device pixels per point.
+  double dpr = 1;
+
+  /// The middle of the group, in the parent layer.
+  Offset middle = Offset.zero;
+
+  final _slabs = <GlassSlab>[], _keys = <List<Object?>>[];
+  Map<GlassLayer, _Piece> _pieces = {};
+  List<_Drop> _drops = [];
+
+  // Its glass can move by itself, for example in a list.
+  @override
+  bool get alwaysNeedsAddToScene => true;
+
+  @override
+  Iterable<Pane> panes(PageLayer page) {
+    _arrange();
+    return [for (final d in _drops) d.slab];
+  }
+
+  void _arrange() {
+    final pieces = <_Piece>[];
+    void visit(ContainerLayer l) {
+      for (var c = l.firstChild; c != null; c = c.nextSibling) {
+        if (c is GlassLayer) {
+          // Turned glass stays by itself, and so does glass on glass.
+          final m = wayUp(c, this),
+              straight =
+                  m.entry(0, 1).abs() + m.entry(1, 0).abs() < 1e-6 &&
+                  m.entry(0, 0) > 0 &&
+                  m.entry(1, 1) > 0;
+          c.group = straight ? this : null;
+          if (straight) pieces.add(_Piece(c, m));
+        } else if (c is ContainerLayer && c is! PaneLayer) {
+          visit(c);
+        }
+      }
+    }
+
+    visit(this);
+    assert(
+      pieces.every(
+        (p) =>
+            p.layer.laws.kind == pieces.first.layer.laws.kind &&
+            p.layer.laws.dark == pieces.first.layer.laws.dark,
+      ),
+      'All glass in a GlassGroup must be of the same kind and brightness.',
+    );
+    _pieces = {for (final p in pieces) p.layer: p};
+    _findHosts(pieces);
+    _move(pieces);
+    _drops = [];
+    if (pieces.isEmpty) return;
+
+    // Glass that comes or goes changes the measure of the whole group along with its own.
+    final still = pieces.where((p) => !p.changing),
+        all = still.isEmpty ? pieces : still;
+    final thick = all.map((p) => p.thick).reduce(math.max),
+        thin = all.map((p) => p.short).reduce(math.min);
+    var thickest = thick, thinnest = thin;
+    for (final p in pieces.where((p) => p.changing)) {
+      final part = p.host == null
+          ? p.presence!.far
+          : p.presence!.way.clamp(0.0, 1.0);
+      thickest = math.max(thickest, thick + (p.thick - thick) * part);
+      thinnest = math.min(thinnest, thin + (p.short - thin) * part);
+    }
+    final together = _together(pieces);
+    for (var i = 0; i < together.length; i++) {
+      if (i == _slabs.length) {
+        _slabs.add(GlassSlab(this));
+        _keys.add(const []);
+      }
+      final drop = _Drop(together[i], _slabs[i]);
+      _drops.add(drop);
+      for (final p in drop.pieces) {
+        p.drop = drop;
+      }
+      _set(i, drop.pieces, thickest, thinnest);
+    }
+  }
+
+  // New glass comes out of the nearest glass within reach, or within reach of a neighbour. What is further away fades in where it is.
+  void _findHosts(List<_Piece> pieces) {
+    for (final p in pieces) {
+      final presence = p.presence;
+      if (presence == null || !p.changing) continue;
+      if (!presence.placed) {
+        final near = {p};
+        for (var step = 0; step < 2; step++) {
+          near.addAll(
+            pieces
+                .where(
+                  (o) =>
+                      near.any((n) => n.gap(o, atRest: true) <= spacing + 1e-3),
+                )
+                .toList(),
+          );
+        }
+        _Piece? best;
+        for (final o in near) {
+          if (o != p &&
+              o.settled &&
+              (best == null ||
+                  p.gap(o, atRest: true) < p.gap(best, atRest: true))) {
+            best = o;
+          }
+        }
+        // With no glass there near, it comes along with a neighbour that set out before it, out of what that comes out of. Glass that comes at
+        // the same moment as its neighbours, as far away, fades in where it is.
+        if (best == null && presence.shown) {
+          for (final o in near) {
+            final on =
+                o.presence == null || o.presence!.shown && o.presence!.fade > 0;
+            if (o != p &&
+                on &&
+                !_leads(o, p) &&
+                (best == null ||
+                    p.gap(o, atRest: true) < p.gap(best, atRest: true))) {
+              best = o;
+            }
+          }
+        }
+        presence.place(best?.layer);
+      }
+      p.host = _pieces[presence.host];
+      p.host?.guests.add(p);
+    }
+  }
+
+  // Whether [from] comes out of [to], or out of glass that does, however far back.
+  bool _leads(_Piece from, _Piece to) {
+    var n = 0;
+    for (
+      var h = _pieces[from.presence?.host];
+      h != null && n++ < _pieces.length;
+      h = _pieces[h.presence?.host]
+    ) {
+      if (h == to) return true;
+    }
+    return false;
+  }
+
+  // Sides longer than this swell no more than it does.
+  static const _swells = 80.0;
+
+  // The side glass grows from: away from the middle of the group, from both sides at the middle. Chosen once when a change begins and
+  // kept for it ([GlassPresence.side]), so glass that moves across the middle meanwhile keeps growing from the same side.
+  Offset _side(Offset from) {
+    double part(double d) => d < -.5 ? 0 : (d > .5 ? 1 : .5);
+    return Offset(part(from.dx - middle.dx), part(from.dy - middle.dy));
+  }
+
+  // The side to grow from for glass that grows towards [way]: the opposite one along each axis, both where [way] runs along it.
+  static Offset _towards(Offset way) {
+    double part(double d) => d > .5 ? 0 : (d < -.5 ? 1 : .5);
+    return Offset(part(way.dx), part(way.dy));
+  }
+
+  Rect _grown(Rect r, double wide, double high, Offset side) {
+    final w = math.min(r.width, _swells) * wide,
+        h = math.min(r.height, _swells) * high;
+    return Rect.fromLTWH(
+      r.left - w * side.dx,
+      r.top - h * side.dy,
+      r.width + w,
+      r.height + h,
+    );
+  }
+
+  void _move(List<_Piece> pieces) {
+    // Glass that comes out of glass on its way itself moves after it.
+    final order = <_Piece>[], seen = <_Piece>{};
+    void after(_Piece p) {
+      if (!seen.add(p)) return;
+      if (p.host case final host?) after(host);
+      order.add(p);
+    }
+
+    pieces.forEach(after);
+    for (final p in order) {
+      final host = p.host;
+      if (host != null) {
+        // From inside the corner of its neighbour that is nearest, and no larger than it there; from where that neighbour is now when it is
+        // on its way itself, so that nothing is left behind where it was.
+        final a = host.host == null ? host.rest : host.now,
+            b = p.rest,
+            t = p.presence!;
+        final w = math.min(a.width, b.width), h = math.min(a.height, b.height);
+        final start = Rect.fromLTWH(
+          b.left <= a.left + .01 ? a.left : a.right - w,
+          b.top <= a.top + .01 ? a.top : a.bottom - h,
+          w,
+          h,
+        );
+        final way = t.way, k = math.max(.2 + .8 * t.size, .01);
+        Offset lerp(Offset x, Offset y) => x + (y - x) * way;
+        final box = Rect.fromCenter(
+          center: lerp(start.center, b.center),
+          width: (w + (b.width - w) * way) * k,
+          height: (h + (b.height - h) * way) * k,
+        );
+        p.now = _grown(
+          box,
+          t.wide,
+          t.high,
+          t.side ??= _side(host.rest.center),
+        ).shift((b.center - host.rest.center) * (lean ? t.lean : 0));
+        p.radius *= k;
+      } else if (p.guests.isNotEmpty) {
+        GlassPresence strongest(double Function(GlassPresence) of) => p.guests
+            .map((g) => g.presence!)
+            .reduce((a, b) => of(a).abs() >= of(b).abs() ? a : b);
+        final to =
+            p.guests.fold(Offset.zero, (sum, g) => sum + g.rest.center) /
+            p.guests.length.toDouble();
+        final wide = strongest((g) => g.wide), high = strongest((g) => g.high);
+        // Without the lean it grows only towards its newcomers, so that its far end stays where it is.
+        final side = lean
+            ? wide.side ??= _side(p.rest.center)
+            : _towards(to - p.rest.center);
+        p.now = _grown(p.rest, wide.wide, high.high, side).shift(
+          (to - p.rest.center) * (lean ? strongest((g) => g.lean).lean : 0),
+        );
+      } else if (p.changing) {
+        final over = p.presence!.over, r = p.rest;
+        p.now = Rect.fromCenter(
+          center: r.center,
+          width: r.width + math.min(r.width, _swells) * over,
+          height: r.height + math.min(r.height, _swells) * over,
+        );
+        p.radius *= p.now.shortestSide / r.shortestSide;
+      } else {
+        continue;
+      }
+      final laws = p.layer.laws, short = p.now.shortestSide / 2;
+      if (laws.radius < laws.size.shortestSide / 2 - .01) {
+        p.radius = math.min(p.radius, short);
+      } else {
+        p.radius = short;
+        if (laws.size.width == laws.size.height) {
+          p.now = Rect.fromCircle(
+            center: p.now.center,
+            radius: short,
+          ); // a circle stays one
+        }
+      }
+    }
+  }
+
+  List<List<_Piece>> _together(List<_Piece> pieces) {
+    final sets = [
+      for (final p in pieces) [p],
+    ];
+    for (var i = 0; i < sets.length; i++) {
+      for (var j = i + 1; j < sets.length; j++) {
+        if (sets[i].length + sets[j].length > GlassLaws.most ||
+            !sets[i].any(
+              (a) => sets[j].any(
+                (b) => a.gap(b) < spacing * math.min(a.reach, b.reach),
+              ),
+            )) {
+          continue;
+        }
+        sets[i].addAll(sets.removeAt(j));
+        j = i; // it may now reach others
+      }
+    }
+    final order = {for (var i = 0; i < pieces.length; i++) pieces[i]: i};
+    for (final s in sets) {
+      s.sort((a, b) => order[a]! - order[b]!);
+    }
+    return sets..sort((a, b) => order[a.first]! - order[b.first]!);
+  }
+
+  void _set(int i, List<_Piece> pieces, double thickest, double thinnest) {
+    final layer = pieces.first.layer,
+        look = layer.laws,
+        before = pieces.any((p) => p.layer.before != null),
+        share = pieces.map((p) => p.layer.share).reduce(math.min);
+    final key = <Object?>[
+      look.kind,
+      look.dark,
+      look.dense,
+      look.contrast,
+      thickest,
+      thinnest,
+      dpr,
+      spacing,
+      melt,
+      before,
+      share, //
+      for (final p in pieces) ...[
+        p.now,
+        p.radius,
+        p.layer.pose,
+        p.layer.laws.tint,
+      ],
+    ];
+    if (listEquals(key, _keys[i])) return;
+    _keys[i] = key;
+    _draw(_slabs[i], pieces, thickest, thinnest, (l) => l.laws);
+    if (before) {
+      _slabs[i].mix(
+        share,
+        (slab) =>
+            _draw(slab, pieces, thickest, thinnest, (l) => l.before ?? l.laws),
+      );
+    }
+  }
+
+  void _draw(
+    GlassSlab slab,
+    List<_Piece> pieces,
+    double thickest,
+    double thinnest,
+    GlassLaws Function(GlassLayer layer) of,
+  ) {
+    final look = of(pieces.first.layer);
+    if (pieces.length == 1) {
+      final p = pieces.single,
+          pose = p.layer.pose,
+          size = Size(p.now.width / pose.scaleX, p.now.height / pose.scaleY);
+      final laws = GlassLaws(
+        size: size,
+        radius: p.radius / pose.scale,
+        kind: look.kind,
+        dark: look.dark,
+        dense: look.dense,
+        contrast: look.contrast,
+        rounded: false,
+        tint: look.tint,
+        thickest: thickest,
+        thinnest: thinnest,
+      );
+      slab.set(laws, p.now, dpr, pose: pose);
+      return;
+    }
+    final rect = pieces
+        .map((p) => p.now)
+        .reduce((a, b) => a.expandToInclude(b));
+    final laws = GlassLaws(
+      size: rect.size,
+      radius: pieces.first.radius,
+      kind: look.kind,
+      dark: look.dark,
+      dense: look.dense,
+      contrast: look.contrast,
+      rounded: false,
+      thickest: thickest,
+      thinnest: thinnest,
+    );
+    slab.set(
+      laws,
+      rect,
+      dpr,
+      spacing: spacing,
+      melt: melt,
+      pose: GlassPose(
+        through: pieces.map((p) => p.layer.pose.through).reduce(math.max),
+      ),
+      pieces: [
+        for (final p in pieces)
+          GlassLaws.piece(
+            middle: (p.now.center - rect.topLeft) * dpr,
+            size:
+                Size(
+                  p.now.width * p.layer.pose.scale / p.layer.pose.scaleX,
+                  p.now.height * p.layer.pose.scale / p.layer.pose.scaleY,
+                ) *
+                dpr,
+            radius: p.radius * dpr,
+            reach: p.reach,
+            pose: p.layer.pose,
+            own: p.layer.pose.scale * dpr,
+            dye: of(p.layer).dye,
+          ),
+      ],
+    );
+  }
+
+  /// Draws [layer] with what is on it, and before the first piece of each drop the glass of all its pieces.
+  void draw(ui.SceneBuilder builder, GlassLayer layer) {
+    final piece = _pieces[layer];
+    if (piece == null) return;
+    final drop = piece.drop, first = identical(drop.pieces.first, piece);
+    void both() {
+      if (first) _drawDrop(builder, drop, piece.toGroup);
+      _drawContent(builder, piece);
+    }
+
+    if (builder is! PageRecorder) return both();
+    if (first) drop.slab.prepare(builder);
+    final Rect box;
+    if (first) {
+      box = drop.slab.box(builder.page);
+    } else {
+      final r = MatrixUtils.transformRect(wayUp(this, builder.page), piece.now),
+          k = builder.page.dpr;
+      box = Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
+    }
+    builder.glass(box, both);
+  }
+
+  void _drawDrop(ui.SceneBuilder builder, _Drop drop, Matrix4 toGroup) {
+    final alpha = (255 * drop.fade).round();
+    if (alpha == 0) return;
+    final moved = !toGroup.isIdentity();
+    if (moved) builder.pushTransform(Matrix4.inverted(toGroup).storage);
+    if (alpha < 255) builder.pushOpacity(alpha);
+    drop.slab.draw(builder);
+    if (alpha < 255) builder.pop();
+    if (moved) builder.pop();
+  }
+
+  // What is on the glass goes with it, and sharpens as it arrives.
+  void _drawContent(ui.SceneBuilder builder, _Piece piece) {
+    final alpha = (255 * piece.strength).round();
+    if (alpha == 0) return;
+    final blur = piece.soft,
+        a = piece.rest,
+        b = piece.now,
+        k = math.min(b.width / a.width, b.height / a.height);
+    var pushed = 0;
+    if (alpha < 255) {
+      builder.pushOpacity(alpha);
+      pushed++;
+    }
+    if (blur > .05) {
+      builder.pushImageFilter(
+        ui.ImageFilter.blur(
+          sigmaX: blur,
+          sigmaY: blur,
+          tileMode: ui.TileMode.decal,
+        ),
+      );
+      pushed++;
+    }
+    if (a != b) {
+      final m = piece.toGroup,
+          to = Matrix4.diagonal3Values(k, k, 1)
+            ..setTranslationRaw(
+              b.center.dx - a.center.dx * k,
+              b.center.dy - a.center.dy * k,
+              0,
+            );
+      builder.pushTransform(
+        (Matrix4.inverted(m)
+              ..multiply(to)
+              ..multiply(m))
+            .storage,
+      );
+      pushed++;
+    }
+    piece.layer.addContent(builder);
+    for (; pushed > 0; pushed--) {
+      builder.pop();
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final s in _slabs) {
+      s.dispose();
+    }
+    super.dispose();
+  }
+}

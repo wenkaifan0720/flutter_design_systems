@@ -1,0 +1,54 @@
+name: liquid_glass_design_ui
+description: >-
+  A glass surface for Flutter that bends, scatters and lights the page behind it. An independent package, not affiliated with or
+  endorsed by Apple.
+version: 0.1.0
+homepage: https://wenkaifan0720.github.io/flutter_design_systems/liquid_glass/
+documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass/
+repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/liquid_glass_design_ui
+issue_tracker: https://github.com/wenkaifan0720/flutter_design_systems/issues
+topics:
+  - design-system
+  - widgets
+  - ui
+  - glassmorphism
+  - shaders
+screenshots:
+  - description: "Liquid Glass on a 1024 × 768 desktop in light mode: the glass sidebar, a list of projects, and one open with its stage, budget and chart."
+    path: screenshots/desktop_light.webp
+  - description: "Liquid Glass on a 375 × 812 phone in light mode: a list of tasks running under the glass tab bar, with glass buttons and a search field."
+    path: screenshots/phone_light.webp
+  - description: "Liquid Glass on a 1024 × 768 desktop in dark mode: the same project open beside the list and the glass sidebar."
+    path: screenshots/desktop_dark.webp
+  - description: "Liquid Glass on a 375 × 812 phone in dark mode: the same tasks under the glass tab bar."
+    path: screenshots/phone_dark.webp
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ui_core: ^3.9.0
+
+dev_dependencies:
+  # The hosts an app may build on, in hosts_test.dart.
+  cupertino_ui: ^1.0.0
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  material_ui: ^1.9.0
+  ui_core_test: ^2.2.0
+
+flutter:
+  shaders:
+    - shaders/glass.frag
+    - shaders/still.frag
+    - shaders/group.frag
+    - shaders/blur.frag
+    - shaders/lens.frag
+    - shaders/words.frag
+    - shaders/tail.frag

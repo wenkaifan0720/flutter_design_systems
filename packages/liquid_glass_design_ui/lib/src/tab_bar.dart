@@ -1,0 +1,419 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawButton;
+
+import 'bar.dart' show SidebarGlyph, StripMark, StripSource;
+import 'built_in_words.dart';
+import 'choice.dart';
+import 'dim.dart' show TintFade;
+import 'faint.dart';
+import 'glass.dart';
+import 'hover.dart';
+import 'laws.dart';
+import 'motion.dart';
+import 'ring.dart';
+import 'tones.dart';
+import 'whole.dart';
+
+/// One tab of a [GlassTabBar].
+@immutable
+class GlassTab {
+  /// A tab named [label], with an [icon] above it in a bar along the bottom.
+  const GlassTab({required this.label, this.icon});
+
+  /// Its name, which a screen reader says too.
+  final String label;
+
+  /// Shown above the [label] in a bar along the bottom; a strip leaves it out.
+  ///
+  /// An iPhone's tab bar shows a symbol in its filled form where it has one, as a sun, a check in a circle or a clock filled in: give that
+  /// form here.
+  final Widget? icon;
+}
+
+/// The tabs of an app, on a capsule of glass.
+///
+/// The chosen one lies on a mark; touched, the mark rises into a clear lens that can be pulled to another tab, and a touch on another tab calls
+/// it there. The arrows move along the tabs, Home and End go to the ends.
+///
+/// Its words keep their size at every text size of the device, as on iOS. Where a word has no room, the tabs share the room by their words.
+/// Needs a [GlassScope] above it.
+///
+/// ```dart
+/// GlassTabBar(
+///   index: tab,
+///   onChanged: (i) => setState(() => tab = i),
+///   tabs: const [GlassTab(label: 'Today', icon: Icon(Symbols.home)), GlassTab(label: 'Search', icon: Icon(Symbols.search))],
+/// )
+/// ```
+class GlassTabBar extends StatelessWidget {
+  /// A bar along the bottom of a phone: an icon above each name, 62 points high. With four tabs or more it is as wide as it may be; with
+  /// two or three it is as wide as its tabs, in the middle of its room: each tab 86 points wide, or as wide as the longest name and 16
+  /// points on each side of it. An iPhone's stands 21 points from the sides and the foot of the screen.
+  const GlassTabBar({
+    super.key,
+    required this.tabs,
+    required this.index,
+    required this.onChanged,
+    this.kind = GlassKind.regular,
+    this.brightness,
+    this.color,
+    this.semanticLabel,
+  }) : _strip = false,
+       onShowSidebar = null,
+       showSidebarLabel = null;
+
+  /// A strip of names along the top of a wide screen, as on an iPad: each tab as wide as its name, the chosen one in bold. It is 44 points high
+  /// and as wide as its names, unless it is given its width. Its names follow the text size from 17 points up to 21, and the strip grows with
+  /// them to 49 points high.
+  const GlassTabBar.strip({
+    super.key,
+    required this.tabs,
+    required this.index,
+    required this.onChanged,
+    this.kind = GlassKind.regular,
+    this.brightness,
+    this.color,
+    this.semanticLabel,
+    this.onShowSidebar,
+    this.showSidebarLabel,
+  }) : _strip = true;
+
+  /// The tabs, at least two.
+  final List<GlassTab> tabs;
+
+  /// The chosen tab.
+  final int index;
+
+  /// Called when a finger, a key or a screen reader chooses another tab. The tabs are faint and don't answer when null. Unless [index] follows,
+  /// the mark goes back.
+  final ValueChanged<int>? onChanged;
+
+  /// Regular or clear glass. Clear glass over a photo mostly wants [brightness] dark, for white names.
+  final GlassKind kind;
+
+  /// Light or dark; the platform's when null.
+  final Brightness? brightness;
+
+  /// The colour of the chosen tab; the page's accent when null.
+  final Color? color;
+
+  /// What a screen reader calls the bar.
+  final String? semanticLabel;
+
+  /// Called by Show Sidebar, a button with the sidebar's symbol at the start of a strip, as an iPad's tab bar has while the sidebar of its
+  /// tabs ([GlassSidebar.tabs]) is hidden; no such button when null, and none on a bar along the bottom.
+  final VoidCallback? onShowSidebar;
+
+  /// What a screen reader says for Show Sidebar; the words of the app's language when null.
+  final String? showSidebarLabel;
+
+  final bool _strip;
+
+  // A name under its icon: medium, chosen or not, as an iPhone's names are.
+  static const _name = TextStyle(
+    fontSize: 10,
+    fontWeight: FontWeight.w500,
+    height: 1.2,
+  );
+
+  // Two or three tabs along the bottom: each 86 wide, or its name and 16 on each side where that is more, all as wide as the widest, the first
+  // and the last 8.15 from the ends (Apple's two tabs 188 wide and three 274 on phones 402 and 440 wide, with names of any length up to the
+  // 86; two named Neighbourhood and Favourites 234). The lens reaches 4 from the ends, as with more tabs.
+  static const _least = 86.0, _beside = 16.0, _ends = 8.15;
+
+  double _compactWidth(BuildContext context) {
+    final style = DefaultTextStyle.of(context).style.merge(_name);
+    var widest = _least;
+    for (final tab in tabs) {
+      final words = TextPainter(
+        text: TextSpan(text: tab.label, style: style),
+        textDirection: Directionality.of(context),
+        maxLines: 1,
+      )..layout();
+      widest = math.max(widest, words.width + 2 * _beside);
+      words.dispose();
+    }
+    return 2 * _ends + tabs.length * widest;
+  }
+
+  static const _ink = Tones(
+    Color(0xFF000000),
+    Color(0xFFFFFFFF),
+    Color(0xFF000000),
+    Color(0xFFFFFFFF),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('index', index))
+      ..add(
+        FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
+      )
+      ..add(IterableProperty('tabs', tabs.map((tab) => tab.label)))
+      ..add(EnumProperty('kind', kind))
+      ..add(ColorProperty('color', color, defaultValue: null));
+  }
+
+  Widget _tab(
+    BuildContext context,
+    int i,
+    bool chosen,
+    Color ink,
+    double name,
+  ) {
+    final tab = tabs[i];
+    if (_strip) {
+      return Center(
+        widthFactor: 1,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: WholeWords(
+            child: Text(
+              tab.label,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: name,
+                fontWeight: chosen ? FontWeight.w600 : FontWeight.w500,
+                color: ink,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    final icon = tab.icon;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (icon != null)
+          SizedBox.square(
+            dimension: 26,
+            child: Center(
+              child: IconTheme.merge(
+                data: IconThemeData(size: 24, color: ink),
+                child: icon,
+              ),
+            ),
+          ),
+        WholeWords(
+          child: Text(
+            tab.label,
+            maxLines: 1,
+            style: _name.copyWith(color: ink),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The text size of the page around the tab bar that [context] lies in; null outside a tab bar.
+  ///
+  /// The names keep one size at every text size, as on iOS, but a badge on a tab's icon still grows with the page's text: it reads that size
+  /// here.
+  static TextScaler? pageTextScalerOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PageText>()?.scaler;
+
+  @override
+  Widget build(BuildContext context) {
+    assert(tabs.length > 1, 'There must be something to choose from.');
+    assert(
+      index >= 0 && index < tabs.length,
+      'The index must be one of a tab.',
+    );
+    final choose = onChanged;
+    // Clear glass is dark for everyone who asks for less transparency or more contrast, and so are the lens and the names on it.
+    final shade =
+        kind == GlassKind.clear &&
+        (GlassScope.reduceTransparencyOf(context) ||
+            GlassScope.highContrastOf(context));
+    final dark = shade ? Brightness.dark : brightness,
+        compact = !_strip && tabs.length <= 3;
+    // A strip's names follow the text size from 17 points to 21 and no further (as large's below it, as xxLarge's above), each tab 36 high at
+    // 17, 38.5 at 19 and 41 at 21, Show Sidebar 56, 59 and 61.5 wide with its symbol grown as the names.
+    final name = _strip
+            ? MediaQuery.textScalerOf(context).scale(17).clamp(17.0, 21.0)
+            : 17.0,
+        grow = name - 17;
+    final glass = Glass(
+      kind: kind,
+      brightness: brightness,
+      touch: const GlassTouch.bar(),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: SizedBox(
+          height: _strip ? 36 + grow * 1.25 : 54,
+          child: Faint(
+            off: choose == null,
+            // What grows with the page's text on a tab, as a badge does, finds its size here.
+            child: _PageText(
+              scaler: MediaQuery.textScalerOf(context),
+              child: MediaQuery.withNoTextScaling(
+                child: TonesChange(
+                  brightness: dark,
+                  // The chosen tab greys under what is presented, fading as an iPhone's does.
+                  builder: (context, night, strong) => TintFade(
+                    tint: pageAccent(context).tones.at(night, strong),
+                    bar: true,
+                    builder: (context, faded) {
+                      final ink = _ink.at(night, strong),
+                          accent = color ?? faded;
+                      Widget item(BuildContext context, int i, bool chosen) =>
+                          _tab(context, i, chosen, chosen ? accent : ink, name);
+                      if (!_strip) {
+                        return GlassChoice.tabs(
+                          count: tabs.length,
+                          chosen: index,
+                          onChosen: choose,
+                          brightness: dark,
+                          semanticLabel: semanticLabel,
+                          itemBuilder: item,
+                          overlap: compact
+                              ? 2 * (_ends - 4)
+                              : GlassChoice.overlap,
+                        );
+                      }
+                      final strip = GlassChoice.strip(
+                        count: tabs.length,
+                        chosen: index,
+                        onChosen: choose,
+                        brightness: dark,
+                        semanticLabel: semanticLabel,
+                        itemBuilder: item,
+                      );
+                      final show = onShowSidebar;
+                      if (show == null) return strip;
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _ShowSidebar(
+                            onPressed: show,
+                            label:
+                                showSidebarLabel ??
+                                BuiltInWords.of(context).showSidebar,
+                            ink: ink,
+                            dark: night,
+                            grow: grow,
+                          ),
+                          Flexible(child: strip),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (compact) {
+      return Center(
+        heightFactor: 1,
+        child: SizedBox(width: _compactWidth(context), child: glass),
+      );
+    }
+    // The sidebar of tabs that comes over the page under 1,024 points grows out of a strip's glass, and goes back into it.
+    return _strip ? StripMark(child: glass) : glass;
+  }
+}
+
+// Show Sidebar at the start of a strip whose tabs' sidebar is hidden (56 wide and as high as a tab, the sidebar's symbol in its middle;
+// right to left at the strip's right end). On a desktop a pointer over it lays a tab's wash under it, a 3.9 % black or 10.7 % white at
+// once, and a press clears it; on an iPad nothing marks it before a press.
+class _ShowSidebar extends StatefulWidget {
+  const _ShowSidebar({
+    required this.onPressed,
+    required this.label,
+    required this.ink,
+    required this.dark,
+    required this.grow,
+  });
+  final String label;
+  // How many points the strip's names are past 17.
+  final double grow;
+
+  final VoidCallback onPressed;
+  final Color ink;
+  final double dark;
+
+  @override
+  State<_ShowSidebar> createState() => _ShowSidebarState();
+}
+
+class _ShowSidebarState extends State<_ShowSidebar> {
+  Set<WidgetState> _states = const {};
+  // Told to the split view, which gives it the keyboard back when its sidebar goes back over the page.
+  final _node = FocusNode(debugLabel: 'Show Sidebar');
+  StripSource? _source;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final source = StripSource.of(context);
+    if (source != _source && _source?.button == _node) _source?.button = null;
+    _source = source?..button = _node;
+  }
+
+  @override
+  void dispose() {
+    if (_source?.button == _node) _source?.button = null;
+    _node.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = widget.dark,
+        over =
+            hoverShown(context, _states) &&
+            !_states.contains(WidgetState.pressed);
+    final wash = Color.lerp(
+      const Color(0xFF000000),
+      const Color(0xFFFFFFFF),
+      dark,
+    )!.withValues(alpha: over ? .039 + .068 * dark : 0);
+    return RawButton(
+      onPressed: widget.onPressed,
+      focusNode: _node,
+      semanticLabel: widget.label,
+      onStatesChanged: (states) => setState(() => _states = states),
+      builder: (context, states, _) => Ring(
+        shown: states.contains(WidgetState.focused),
+        shape: const GlassShape.capsule(),
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            shape: const StadiumBorder(),
+            color: wash,
+          ),
+          child: SizedBox(
+            width: 56 + widget.grow * 1.375,
+            child: Center(
+              child: IconTheme.merge(
+                data: IconThemeData(
+                  size: 24 * (17 + widget.grow) / 17,
+                  color: widget.ink,
+                ),
+                child: const SidebarGlyph(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// The page's text size, kept for what grows with it inside the bar.
+class _PageText extends InheritedWidget {
+  const _PageText({required this.scaler, required super.child});
+
+  final TextScaler scaler;
+
+  @override
+  bool updateShouldNotify(_PageText old) => old.scaler != scaler;
+}

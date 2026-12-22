@@ -1,0 +1,1182 @@
+import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart'
+    show KeyDownEvent, KeyEvent, LogicalKeyboardKey;
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart'
+    show
+        RawActionBar,
+        RawAlertDialog,
+        RawButton,
+        RawDialogAction,
+        RawModalDialogRoute,
+        RawMotion,
+        RawWidgetsLocalizations;
+
+import 'dim.dart';
+import 'glass.dart';
+import 'hover.dart' show hoverShown;
+import 'motion.dart';
+import 'nav.dart' show PlainPress, offWordsAt;
+import 'popover.dart';
+import 'ring.dart';
+import 'run.dart';
+import 'tone.dart';
+import 'tones.dart';
+
+// The alert and the confirmation dialog. Every number is measured on Apple's, iOS 27.2.
+
+/// One answer an alert or a confirmation dialog offers.
+///
+/// ```dart
+/// GlassAlertAction(label: 'Delete', destructive: true, onPressed: () => photos.remove(photo))
+/// ```
+@immutable
+class GlassAlertAction {
+  /// An answer [label]led, that [onPressed] runs once the alert or dialog has been put away.
+  const GlassAlertAction({
+    required this.label,
+    required this.onPressed,
+    this.destructive = false,
+    this.cancel = false,
+    this.preferred = false,
+  });
+
+  /// Its words, and what a screen reader calls it.
+  final String label;
+
+  /// What it does; off when null.
+  final VoidCallback? onPressed;
+
+  /// Whether it destroys or removes something: its words are red.
+  final bool destructive;
+
+  /// Whether it puts the question away without doing anything. It stands first in the row, last when the answers are stacked, and Escape
+  /// chooses it. A confirmation dialog leaves it out: a tap beside the dialog does the same.
+  final bool cancel;
+
+  /// Whether it is the answer an alert suggests, as Save once a name is typed: filled with the accent, its words white, and Return chooses
+  /// it wherever the keyboard is in the alert. One answer at most; a confirmation dialog shows it as the others.
+  final bool preferred;
+}
+
+// The words of an answer: black or white, red for one that destroys; off at .3 as in a menu.
+const _ink = Tones(
+  Color(0xFF000000),
+  Color(0xFFFFFFFF),
+  Color(0xFF000000),
+  Color(0xFFFFFFFF),
+);
+// The words of an answer that destroys: the system red, whose hue they keep while their shade follows the glass, as on Apple's answers (235
+// to 242, 42 to 47, 45 to 50 over a white page and 206, 17, 21 over a photograph by day; 254, 96, 99 over a black page and 255, 146, 151
+// over the photograph by night); with more contrast as Apple's shows them (218 to 222, 12 to 14, 35 to 38 and 255, 121, 125).
+const _red = Tones(
+  Color(0xFFFF383C),
+  Color(0xFFFF4245),
+  Color(0xFFDC0D24),
+  Color(0xFFFF797D),
+);
+// What fills an answer that destroys where it is the one suggested: the red of its words over a white page by day and a black one by night.
+const _redFill = Tones(
+  Color(0xFFEE2C2F),
+  Color(0xFFFE6063),
+  Color(0xFFDC0D24),
+  Color(0xFFFF797D),
+);
+
+// The message is in the secondary tone, a step from the glass under it: 135 on the alert's 236 and 109 on its 32.
+
+// What dims the page under an alert: white goes to 204, a photo to .51 of itself in the dark (against the same photograph
+// where nothing dims it).
+/// The dim over the page under an alert or a lifted context menu, light and dark: white to 204, and to about half.
+const glassDimLight = Color(0x33000000), glassDimDark = Color(0x7D000000);
+
+// Measured on Apple's.
+/// The outline of the alert and of the confirmation dialog: 35 at the corners (fit over 14 rows).
+const glassAlertShape = GlassShape.rounded(35);
+
+// An answer: a capsule 48 high, black or white at .12 over the glass (206 on 236, 60 on 32, 223 on 253); held, at .04 (225 on 235 within
+// 70 ms). With larger text it grows with its words, .6 of their size above and below them (80 high at accessibility size 2, 125 at 5), its
+// corners no rounder than 32.5. The answer an alert suggests is [filled] with the accent, its words white and of the same weight (0, 131,
+// 248 on the light glass and 19, 164, 255 on the dark for the system blue); held, ours, at three quarters.
+class _Answer extends StatelessWidget {
+  const _Answer({
+    required this.action,
+    required this.states,
+    this.least = 0,
+    this.pad = .6,
+    this.filled = false,
+  });
+
+  final GlassAlertAction action;
+  final Set<WidgetState> states;
+  final double least;
+  final bool filled;
+
+  // Above and below the words, as a share of their size: .6 in an alert, .43 in a confirmation dialog (an alert's answers 80 and
+  // 125 high at accessibility sizes 2 and 5, a dialog's 68 and 108); never under 48 high.
+  final double pad;
+
+  @override
+  Widget build(BuildContext context) {
+    final off = action.onPressed == null,
+        held = states.contains(WidgetState.pressed),
+        over = hoverShown(context, states);
+    final calm = Moves.of(context) == Moves.none,
+        size = MediaQuery.textScalerOf(context).scale(17);
+    return TonesChange(
+      brightness: null,
+      builder: (context, dark, strong) {
+        final filled = this.filled && !off,
+            tone = (action.destructive ? _redFill : _ink).at(dark, strong);
+        final words = filled ? const Color(0xFFFFFFFF) : tone;
+        final fill = filled
+            ? (action.destructive ? tone : accentTone(context, dark, strong))
+            : Color.lerp(
+                const Color(0xFF000000),
+                const Color(0xFFFFFFFF),
+                dark,
+              )!;
+        return TweenAnimationBuilder<double>(
+          tween: Tween(
+            end: filled ? (held ? .75 : 1) : (held ? .04 : (over ? .08 : .12)),
+          ),
+          duration: calm
+              ? Duration.zero
+              : Duration(milliseconds: held ? 70 : 220),
+          curve: Curves.easeOut,
+          builder: (context, a, child) => DecoratedBox(
+            decoration: ShapeDecoration(
+              color: fill.withValues(alpha: a),
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(32.5)),
+              ),
+            ),
+            child: child,
+          ),
+          child: Ring(
+            shown: states.contains(WidgetState.focused),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: 48, minWidth: least),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: pad * size,
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  child: action.destructive && !filled
+                      ? ColourOnGlass(
+                          colour: _red,
+                          opacity: off ? .3 : 1,
+                          builder: (ink) => Text(
+                            action.label,
+                            textAlign: TextAlign.center,
+                            style: _answerStyle(size, ink),
+                          ),
+                        )
+                      : Text(
+                          action.label,
+                          textAlign: TextAlign.center,
+                          style: _answerStyle(
+                            size,
+                            off ? words.withValues(alpha: .3) : words,
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+// An answer of a confirmation dialog, which lays its answers out itself.
+class _DialogButton extends StatelessWidget {
+  const _DialogButton({required this.action, required this.onChosen});
+
+  final GlassAlertAction action;
+  final VoidCallback onChosen;
+
+  @override
+  Widget build(BuildContext context) => RawButton(
+    onPressed: action.onPressed == null ? null : onChosen,
+    semanticLabel: action.label,
+    excludeSemantics: true,
+    builder: (context, states, _) =>
+        _Answer(action: action, states: states, pad: .43),
+  );
+}
+
+// Lines as far apart as Apple's at every text size: 22 for a title of 17, 40 at 33, 62 at 53; 20 for a message of 15, 36 at 30, 58 at
+// 49: 1.115 times the size the reader sees, and 3.2. The space is shared above and below the words.
+TextStyle _lines(double base, double shown, TextStyle style) => style.copyWith(
+  fontSize: base,
+  height: (1.115 * shown + 3.2) / shown,
+  leadingDistribution: TextLeadingDistribution.even,
+  decoration: TextDecoration.none,
+);
+
+TextStyle _titleStyle(BuildContext context, Color ink) => _lines(
+  17,
+  MediaQuery.textScalerOf(context).scale(17),
+  TextStyle(fontWeight: FontWeight.w600, color: ink),
+);
+
+TextStyle _messageStyle(BuildContext context, [Color? ink]) => _lines(
+  15,
+  MediaQuery.textScalerOf(context).scale(15),
+  TextStyle(fontWeight: FontWeight.w400, color: ink),
+);
+
+// Medium: Apple's strokes are .93 to .95 of its semibold title's at the usual size and at accessibility size 2, where regular's
+// are .67; in Arabic, whose font has no weight between, they are regular.
+TextStyle _answerStyle(double size, Color ink) =>
+    _lines(17, size, TextStyle(fontWeight: FontWeight.w500, color: ink));
+
+// The widest word of [text] as it is drawn: the narrowest it can be laid out without breaking one.
+double _widestWord(BuildContext context, String text, TextStyle style) {
+  var shown = DefaultTextStyle.of(context).style.merge(style);
+  if (MediaQuery.boldTextOf(context)) {
+    shown = shown.merge(const TextStyle(fontWeight: FontWeight.bold));
+  }
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: shown),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+  )..layout();
+  final widest = painter.minIntrinsicWidth;
+  painter.dispose();
+  return widest;
+}
+
+// At accessibility sizes Apple's alert leaves room above its title, the more the larger the text (from the glass's top to the title's ink:
+// 25 at the usual size, 80 at accessibility size 2, 190 at 5), and gives it up, before its words scroll, once it fills the screen (at size
+// 5: 140, 96; none). Fit from the two sizes: 5.3 for each point of title over 23.2.
+double _room(double title) => math.max(0, 5.3 * (title - 23.2));
+
+// And more room between the title and the message: at accessibility size 2 the message starts 81 under the title's top line where it is
+// 47 with no more room. Taken as the same share of the room above, .64. It goes first once the alert fills the screen: at size 5 two of
+// Apple's keep room above the title and none between.
+double _apart(double title) => .64 * _room(title);
+
+// A confirmation dialog's title starts .93 of its line's height under the glass's top: 20.7 at the usual size, 37.5 at accessibility size
+// 2; at size 5, where the dialog fills the screen, it gives some up first (48). What is over 20.67.
+double _dialogRoom(double title) => math.max(0, 1.04 * (title - 17));
+
+// The space between an alert's title and its message, which the room above the title sets as it lays out (see _RenderRoom).
+class _Apart {
+  _RenderApart? _box;
+}
+
+class _ApartBox extends LeafRenderObjectWidget {
+  const _ApartBox({required this.height, required this.link});
+
+  final double height;
+  final _Apart link;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderApart(height, link);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderApart renderObject) =>
+      renderObject
+        ..height = height
+        ..link = link;
+}
+
+class _RenderApart extends RenderBox {
+  _RenderApart(this._height, this._link) {
+    _link._box = this;
+  }
+
+  double _height;
+  set height(double value) {
+    if (value == _height) return;
+    _height = value;
+    markNeedsLayout();
+  }
+
+  _Apart _link;
+  set link(_Apart value) {
+    if (identical(value, _link)) return;
+    if (_link._box == this) _link._box = null;
+    _link = value.._box = this;
+  }
+
+  // What the room leaves it: all of it when null.
+  double? _given;
+  set given(double? value) {
+    if (value == _given) return;
+    _given = value;
+    markNeedsLayout();
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _height;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _height;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      constraints.constrain(Size(0, _height));
+
+  @override
+  void performLayout() =>
+      size = constraints.constrain(Size(0, _given ?? _height));
+
+  @override
+  void dispose() {
+    if (_link._box == this) _link._box = null;
+    super.dispose();
+  }
+}
+
+// Room above the title, and the space between the title and the message in [apart], given up as the screen runs out: the space first, then
+// the room, then the words scroll.
+class _Room extends SingleChildRenderObjectWidget {
+  const _Room({required this.room, this.apart, super.child});
+
+  final double room;
+  final _Apart? apart;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderRoom(room, apart);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderRoom renderObject) =>
+      renderObject
+        ..room = room
+        ..apart = apart;
+}
+
+class _RenderRoom extends RenderShiftedBox {
+  _RenderRoom(this._room, this._apart) : super(null);
+
+  double _room;
+  set room(double value) {
+    if (value == _room) return;
+    _room = value;
+    markNeedsLayout();
+  }
+
+  _Apart? _apart;
+  set apart(_Apart? value) {
+    if (identical(value, _apart)) return;
+    _apart = value;
+    markNeedsLayout();
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      (child?.getMinIntrinsicHeight(width) ?? 0) + _room;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      (child?.getMaxIntrinsicHeight(width) ?? 0) + _room;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final child = this.child;
+    if (child == null) return constraints.smallest;
+    final width = child.getDryLayout(constraints).width;
+    return constraints.constrain(
+      Size(width, child.getMaxIntrinsicHeight(width) + _room),
+    );
+  }
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    final apart = _apart?._box,
+        full = apart?._height ?? 0,
+        tall = constraints.maxHeight;
+    // All it holds but the two spaces: its words and answers.
+    final rest = child.getMaxIntrinsicHeight(constraints.maxWidth) - full;
+    final between = (tall - _room - rest).clamp(0.0, full),
+        top = (tall - rest - between).clamp(0.0, _room);
+    if (apart != null) {
+      invokeLayoutCallback<BoxConstraints>((_) => apart.given = between);
+    }
+    child.layout(
+      BoxConstraints(
+        minWidth: constraints.minWidth,
+        maxWidth: constraints.maxWidth,
+        maxHeight: tall - top,
+      ),
+      parentUsesSize: true,
+    );
+    (child.parentData! as BoxParentData).offset = Offset(0, top);
+    size = constraints.constrain(
+      Size(child.size.width, child.size.height + top),
+    );
+  }
+}
+
+// Measured on Apple's.
+/// An alert's glass and what lies on it: a title, a message, perhaps a field, and its answers, as iOS lays them out.
+///
+/// It is 320 wide in the middle of the room the screen leaves (60 to 380 of 440, in the middle between the notch and the
+/// home indicator). The title is 22 from the top and 30 from the sides, in the middle when there is no message; the message is 7 under it;
+/// the answers are 20 under that and 16 from the sides and the foot, two side by side and three or more stacked, 8 apart.
+///
+/// [showGlassAlert] lays it over a page, dimmed, and takes it away when an answer is chosen; build it alone to put it in a route of your own.
+///
+/// ```dart
+/// Navigator.of(context).push(
+///   RawDialogRoute<void>(
+///     pageBuilder: (context, _, _) => GlassAlert(
+///       title: 'Delete this photo?',
+///       message: 'It will be gone from all your devices.',
+///       actions: [
+///         GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () => Navigator.pop(context)),
+///         GlassAlertAction(label: 'Delete', destructive: true, onPressed: () => photos.remove(photo)),
+///       ],
+///     ),
+///   ),
+/// );
+/// ```
+class GlassAlert extends StatelessWidget {
+  /// Creates it.
+  const GlassAlert({
+    super.key,
+    required this.title,
+    this.message,
+    this.content,
+    required this.actions,
+    this.brightness,
+  });
+
+  /// What it asks or tells. A screen reader hears it first, as a heading, and the alert is called by it.
+  final String title;
+
+  /// More about it, in grey.
+  final String? message;
+
+  // Measured on Apple's.
+  /// What lies under the message, such as a field to type a name in: 16 under it and 15 from the sides (a field: 290 wide, 48 high).
+  final Widget? content;
+
+  /// Its answers, in any order: those that [GlassAlertAction.cancel] stand first in a row and last when stacked.
+  final List<GlassAlertAction> actions;
+
+  /// Light or dark glass; the platform's when null.
+  final Brightness? brightness;
+
+  // Apple's alert stacks three or more answers, even short ones; two share the row while they fit. ui_core's bar stacks them once the
+  // widest no longer fits its share: three or more are made too wide to share it.
+  static const _stack = 100.0;
+
+  // From accessibility size 1 (28 points of body text for 17) the alert widens.
+  static const _large = 28 / 17;
+
+  @override
+  Widget build(BuildContext context) {
+    final cancel = [
+          for (final a in actions)
+            if (a.cancel) a,
+        ],
+        rest = [
+          for (final a in actions)
+            if (!a.cancel) a,
+        ];
+    // ui_core reads them dismissive first and stacks them from the last up: what is not Cancel keeps its order from the top.
+    final order = actions.length > 2
+        ? [...cancel, ...rest.reversed]
+        : [...cancel, ...rest];
+    final size = MediaQuery.textScalerOf(context).scale(17),
+        quiet = message == null && content == null,
+        large = size >= 17 * _large;
+    // At accessibility sizes it may reach the safe area's edges (62 to 922 of 956).
+    final inset = EdgeInsets.symmetric(
+      horizontal: large ? 19 : 16,
+      vertical: large ? 0 : 24,
+    );
+    // Answers that would take more than half the height there is scroll with the words, as Apple's five do at accessibility size
+    // 5; fewer stay put under the words while those scroll. Counted one line and one to a row each.
+    final tall =
+        MediaQuery.sizeOf(context).height -
+        (MediaQuery.paddingOf(context) +
+                MediaQuery.viewInsetsOf(context) +
+                inset)
+            .vertical;
+    final together =
+        36 +
+            order.length * (math.max(48, (1.115 + 2 * .6) * size + 3.2) + 8) -
+            8 >
+        tall / 2;
+    final apart = _Apart();
+    assert(
+      actions.where((a) => a.preferred).length <= 1,
+      'One answer at most is the one the alert suggests.',
+    );
+    final alert = TonesChange(
+      brightness: brightness,
+      builder: (context, dark, strong) {
+        // The answers in a bar of our own, ui_core's RawActionBar as RawAlertDialog lays them out, so that the keyboard starts where Apple's
+        // does: in a field the alert holds, else on no answer until Tab reaches the first. On an iPhone none of the answers of Apple's alert
+        // or dialog takes focus, with Full Keyboard Access on or off, and a field's caret is in it as the alert opens. Escape still cancels.
+        final answers = Padding(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+          child: RawActionBar(
+            expanded: true,
+            children: [
+              for (final a in order)
+                RawButton(
+                  onPressed: a.onPressed,
+                  semanticLabel: a.label,
+                  excludeSemantics: true,
+                  builder: (context, states, _) => _Answer(
+                    action: a,
+                    states: states,
+                    least: order.length > 2 ? _stack : 0,
+                    filled: a.preferred,
+                  ),
+                ),
+            ],
+          ),
+        );
+        return RawAlertDialog(
+          title: title,
+          titleBuilder: (context, title) => Padding(
+            padding: const EdgeInsets.fromLTRB(30, 21.2, 30, 0),
+            child: Text(
+              title,
+              textAlign: quiet ? TextAlign.center : TextAlign.start,
+              style: _titleStyle(context, _ink.at(dark, strong)),
+            ),
+          ),
+          content: quiet && !together
+              ? null
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (message case final message?) ...[
+                      _ApartBox(height: _apart(size), link: apart),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(30, 5.75, 30, 0),
+                        child: DefaultGlassTextTone(
+                          tone: GlassTextTone.secondary,
+                          child: Text(message, style: _messageStyle(context)),
+                        ),
+                      ),
+                    ],
+                    if (content case final content?)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(15, 16, 15, 0),
+                        child: content,
+                      ),
+                    if (together) answers,
+                  ],
+                ),
+          actions: [
+            if (!together)
+              for (final a in order)
+                RawDialogAction(
+                  label: a.label,
+                  onPressed: a.onPressed,
+                  isDestructiveAction: a.destructive,
+                ),
+          ],
+          actionBuilder: (context, action, details) => const SizedBox.shrink(),
+          actionsBuilder: (context, details, _) => answers,
+          frameBuilder: (context, details, child) => Glass(
+            shape: glassAlertShape,
+            brightness: brightness,
+            touch: const GlassTouch(),
+            child: _Room(room: _room(size), apart: apart, child: child),
+          ),
+          insetPadding: inset,
+          // Always 320, a title alone too; narrower only where the screen is. With text at an accessibility size it widens to 402, 19 from
+          // the sides of a phone's screen (two of Apple's at accessibility size 2, set for the whole system).
+          constraints: BoxConstraints.tightFor(width: large ? 402 : 320),
+        );
+      },
+    );
+    final choose = actions.where((a) => a.preferred).firstOrNull?.onPressed;
+    return choose == null ? alert : _Suggests(choose: choose, child: alert);
+  }
+}
+
+// Return chooses the answer an alert suggests wherever the keyboard is in it, as on a Mac and an iPad with a keyboard; Space presses the
+// answer the keyboard is on. Where nothing in the alert takes the keyboard as it opens (it holds no field), the keyboard rests here, on no
+// answer, so that Return reaches it; Tab goes on to the first answer.
+class _Suggests extends StatefulWidget {
+  const _Suggests({required this.choose, required this.child});
+
+  final VoidCallback choose;
+  final Widget child;
+
+  @override
+  State<_Suggests> createState() => _SuggestsState();
+}
+
+class _SuggestsState extends State<_Suggests> {
+  final _node = FocusNode(debugLabel: 'GlassAlert', skipTraversal: true);
+
+  @override
+  void initState() {
+    super.initState();
+    // After a field's own autofocus has had its turn.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => Future(() {
+        if (mounted && FocusScope.of(context).focusedChild == null) {
+          _node.requestFocus();
+        }
+      }),
+    );
+  }
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _key(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        (event.logicalKey != LogicalKeyboardKey.enter &&
+            event.logicalKey != LogicalKeyboardKey.numpadEnter)) {
+      return KeyEventResult.ignored;
+    }
+    widget.choose();
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      Focus(focusNode: _node, onKeyEvent: _key, child: widget.child);
+}
+
+// Measured on Apple's.
+/// Shows an alert over the page, in the middle of the screen; an answer puts it away and runs as it goes.
+///
+/// The page dims as it comes (white to 204; in the dark to half), and the alert comes with it, larger and settling: from 1.16 times its
+/// size to its own in about .2 s, as Apple's does. Chosen, it fades where it is as the page brightens, in about .15 s. A tap beside
+/// it does nothing; Escape and Android's back choose the answer that [GlassAlertAction.cancel]s, or close it when there is none. Focus
+/// starts in a field the alert holds, else on no answer, as on an iPhone: Tab reaches the first. A screen reader hears an alert called by
+/// [title].
+///
+/// It is laid in the [Navigator] of [context]; the future ends once an answer has been chosen, as the alert starts to go.
+///
+/// ```dart
+/// showGlassAlert(
+///   context,
+///   title: 'Delete this photograph?',
+///   message: 'It is removed from every album on all your devices.',
+///   actions: [
+///     GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () {}),
+///     GlassAlertAction(label: 'Delete', destructive: true, onPressed: delete),
+///   ],
+/// );
+/// ```
+Future<void> showGlassAlert(
+  BuildContext context, {
+  required String title,
+  String? message,
+  Widget? content,
+  required List<GlassAlertAction> actions,
+  Brightness? brightness,
+}) async {
+  final navigator = Navigator.of(context);
+  final dark =
+      (brightness ?? MediaQuery.platformBrightnessOf(context)) ==
+      Brightness.dark;
+  // The tint under it greys while it comes and is there, and comes back as it starts to go.
+  final dim = TintDimScope.maybeOf(context), level = PresentedLevel.of(context);
+  GlassAlertAction? chosen;
+  final route = RawModalDialogRoute<void>(
+    isAlert: true,
+    semanticLabel: title,
+    // Painted by itself: Flutter's own barrier eases its colour, which the spring already does.
+    barrierBuilder: (context, animation) => AnimatedBuilder(
+      animation: animation,
+      builder: (context, _) {
+        // Apple's dim leads the spring a little at first: .31 of it in 34 ms, .57 in 67.
+        final dim = dark ? glassDimDark : glassDimLight,
+            way = 1 - math.pow(1 - animation.value.clamp(0.0, 1.0), 1.3);
+        return ColoredBox(
+          color: dim.withValues(alpha: dim.a * way),
+          child: const SizedBox.expand(),
+        );
+      },
+    ),
+    motion: _comes,
+    closeMotion: _goes,
+    builder: (context, details) => TintWhile(
+      dim: dim,
+      level: level,
+      animation: details.animation,
+      child: _Shown(
+        animation: details.animation,
+        child: GlassAlert(
+          title: title,
+          message: message,
+          content: content,
+          brightness: brightness,
+          actions: [
+            for (final a in actions)
+              GlassAlertAction(
+                label: a.label,
+                destructive: a.destructive,
+                cancel: a.cancel,
+                preferred: a.preferred,
+                onPressed: a.onPressed == null
+                    ? null
+                    : () {
+                        chosen = a;
+                        details.close();
+                      },
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+  await navigator.push(route);
+  final answer = chosen ?? actions.where((a) => a.cancel).firstOrNull;
+  answer?.onPressed?.call();
+}
+
+// Apple's alert, frame by frame (the panel's edges on a row clear of words, the title's ink against the panel for how much of it shows).
+// Opening, the page dims along a critically damped spring of about 25 a second; the panel comes with it from 1.16 of its size, faint: 362
+// wide and a third there at 34 ms, 346 and two thirds at 67, 330 at 117, 325 at 150, 320 by 217. Closing, the dim goes back on a spring of
+// about 27 a second (half way at 92 ms, gone by 300) and the panel fades where it is, a little behind the dim: two thirds there at 50 ms, a
+// quarter at 117.
+const _comes = RawMotion.spring(dampingRatio: 1, stiffness: 600);
+const _goes = RawMotion.spring(dampingRatio: 1, stiffness: 730);
+
+// Larger as it comes, fading where it is as it goes.
+class _Shown extends StatelessWidget {
+  const _Shown({required this.animation, required this.child});
+
+  final Animation<double> animation;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final moves = Moves.of(context) == Moves.all;
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, child) {
+        final t = animation.value.clamp(0.0, 1.0),
+            going =
+                animation.status == AnimationStatus.reverse ||
+                animation.status == AnimationStatus.dismissed;
+        return Opacity(
+          opacity: going ? math.pow(t, .8).toDouble() : 1 - (1 - t) * (1 - t),
+          child: Transform.scale(
+            scale: going || !moves ? 1.0 : 1 + .164 * (1 - t),
+            child: child,
+          ),
+        );
+      },
+      child: child,
+    );
+  }
+}
+
+// Measured on Apple's.
+/// A question about what was just tapped, with answers, on glass that comes out of [child] and points at it, as iOS shows a confirmation
+/// dialog on a phone.
+///
+/// It is 240 wide: the title 22 from the top and 30 from the sides, the message 7 under it, the answers 20
+/// under that (16 from the top when there is neither), 16 from the sides and the foot, 48 high and 8 apart, one to a line. It comes and goes
+/// as a [GlassPopover] does, and so do the keyboard and a screen reader in it. The answer that [GlassAlertAction.cancel]s is not shown: a tap
+/// beside it, Escape or the system's back put it away and run that one.
+///
+/// ```dart
+/// GlassConfirmationDialog(
+///   open: asking,
+///   onOpenChanged: (open) => setState(() => asking = open),
+///   title: 'Delete this photo?',
+///   actions: [
+///     GlassAlertAction(label: 'Delete Photo', destructive: true, onPressed: () => photos.remove(photo)),
+///     GlassAlertAction(label: 'Cancel', cancel: true, onPressed: () {}),
+///   ],
+///   child: GlassButton(onPressed: () => setState(() => asking = true), child: const Icon(Symbols.delete)),
+/// )
+/// ```
+class GlassConfirmationDialog extends StatelessWidget {
+  /// Creates it.
+  const GlassConfirmationDialog({
+    super.key,
+    required this.open,
+    this.onOpenChanged,
+    this.title,
+    this.message,
+    required this.actions,
+    this.brightness,
+    required this.child,
+  });
+
+  /// Whether it is there.
+  final bool open;
+
+  /// Asks to open or close it; an answer, a tap beside it, Escape or the system's back close it.
+  final ValueChanged<bool>? onOpenChanged;
+
+  /// What it asks, in bold; none when null.
+  final String? title;
+
+  /// More about it, in grey.
+  final String? message;
+
+  /// Its answers, from the top.
+  final List<GlassAlertAction> actions;
+
+  /// Light or dark glass; the platform's when null.
+  final Brightness? brightness;
+
+  /// What it comes out of: the button that asked.
+  final Widget child;
+
+  void _close() => onOpenChanged?.call(false);
+
+  @override
+  Widget build(BuildContext context) => GlassPopover(
+    open: open,
+    onOpenChanged: (open) {
+      onOpenChanged?.call(open);
+      if (!open) actions.where((a) => a.cancel).firstOrNull?.onPressed?.call();
+    },
+    shape: glassAlertShape,
+    brightness: brightness,
+    semanticLabel: title,
+    content: (context) => TonesChange(
+      brightness: brightness,
+      builder: (context, dark, strong) {
+        final size = MediaQuery.textScalerOf(context).scale(17),
+            shown = [
+              for (final a in actions)
+                if (!a.cancel) a,
+            ];
+        // 240 wide while every word fits its line; else as wide as an alert at accessibility sizes, 19 from the sides of the screen, so
+        // that words stay whole (402, as "Duplicate" no longer fits). Apple's keeps 240 for its title's long words and hyphenates them
+        // ("pho-tographs"); Flutter does not hyphenate.
+        final ink = _ink.at(dark, strong);
+        final wide =
+            (title != null &&
+                _widestWord(context, title!, _titleStyle(context, ink)) >
+                    240 - 60) ||
+            (message != null &&
+                _widestWord(context, message!, _messageStyle(context, ink)) >
+                    240 - 60) ||
+            shown.any(
+              (a) =>
+                  _widestWord(context, a.label, _answerStyle(size, ink)) >
+                  240 - 64,
+            );
+        return SizedBox(
+          width: wide
+              ? math.min(402, MediaQuery.sizeOf(context).width - 38)
+              : 240,
+          // When it is taller than the screen leaves, all of it scrolls.
+          child: _Room(
+            room: _dialogRoom(size),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (title case final title?)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(30, 20.67, 30, 0),
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          style: _titleStyle(context, _ink.at(dark, strong)),
+                        ),
+                      ),
+                    ),
+                  if (message case final message?)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        30,
+                        title == null ? 21.4 : 6.25,
+                        30,
+                        0,
+                      ),
+                      child: DefaultGlassTextTone(
+                        tone: GlassTextTone.secondary,
+                        child: Text(message, style: _messageStyle(context)),
+                      ),
+                    ),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      title == null && message == null ? 16 : 20,
+                      16,
+                      16,
+                    ),
+                    child: Column(
+                      spacing: 8,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final a in actions)
+                          if (!a.cancel)
+                            _DialogButton(
+                              action: a,
+                              onChosen: () {
+                                _close();
+                                a.onPressed?.call();
+                              },
+                            ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+    child: child,
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------
+// The banner. Apple draws none in glass, so it has none (a design of our own).
+
+const _bannerInk = Tones(
+  Color(0xFF000000),
+  Color(0xFFFFFFFF),
+  Color(0xFF000000),
+  Color(0xFFFFFFFF),
+);
+
+/// A notice at the top of a page, under its bar, as part of the page: an [icon], a [message], perhaps an action and a close button, on a
+/// quiet wash of the accent. No glass: it is the page's own news. It moves what is under it down as it comes, and up again as it goes.
+///
+/// While [visible] it is there; it grows in from nothing in about .28 s as it fades in, and fades before the page closes up again; with less
+/// motion it fades in its place and the page moves at once. A screen reader hears its message as it comes.
+///
+/// ```dart
+/// GlassBanner(
+///   visible: update != null,
+///   icon: const Icon(Symbols.download),
+///   message: const Text('A new version of Places is ready.'),
+///   actionLabel: const Text('Update'),
+///   onAction: install,
+///   onClose: () => setState(() => update = null),
+/// )
+/// ```
+class GlassBanner extends StatelessWidget {
+  /// Creates a banner of [message].
+  const GlassBanner({
+    super.key,
+    this.visible = true,
+    this.icon,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+    this.onClose,
+    this.margin = const EdgeInsets.fromLTRB(16, 4, 16, 8),
+    this.brightness,
+  });
+
+  /// Whether it is there.
+  final bool visible;
+
+  /// A picture before the message, 22 points in the accent.
+  final Widget? icon;
+
+  /// What it says, in 15 points.
+  final Widget message;
+
+  /// The words of its one action, after the message in the accent; no action when null.
+  final Widget? actionLabel;
+
+  /// Called when its action is chosen.
+  final VoidCallback? onAction;
+
+  /// Called by its close button; it has none when null.
+  final VoidCallback? onClose;
+
+  /// The room round it: 16 points at the sides, as the page's words have.
+  final EdgeInsetsGeometry margin;
+
+  /// Light or dark; the platform's when null.
+  final Brightness? brightness;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = visible
+        ? _body(context)
+        : const SizedBox(width: double.infinity);
+    final moves = Moves.of(context);
+    if (moves == Moves.none) return body;
+    // It fades in as it grows, so that no line of it is seen cut by its edge; going, it fades and then the page closes up. With less motion
+    // nothing grows: it fades in its place, and the page moves at once.
+    final faded = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 200),
+      layoutBuilder: (current, previous) => Stack(
+        alignment: AlignmentDirectional.topStart,
+        children: [...previous, ?current],
+      ),
+      child: KeyedSubtree(key: ValueKey(visible), child: body),
+    );
+    if (moves == Moves.calm) return faded;
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+      alignment: AlignmentDirectional.topStart,
+      child: faded,
+    );
+  }
+
+  Widget _body(BuildContext context) => TonesChange(
+    brightness: brightness,
+    builder: (context, dark, strong) {
+      final ink = _bannerInk.at(dark, strong),
+          accent = accentTone(context, dark, strong),
+          words = RawWidgetsLocalizations.of(context);
+      // With more contrast the action's words go a quarter of the way to the ink, to hold 4.5:1 on the deeper wash.
+      final act = Color.lerp(accent, ink, .25 * strong)!;
+      final wash = accent.withValues(
+        alpha: lerpDouble(
+          lerpDouble(.1, .24, dark),
+          lerpDouble(.16, .32, dark),
+          strong,
+        ),
+      );
+      final icon = this.icon,
+          label = actionLabel,
+          close = onClose,
+          scaler = MediaQuery.textScalerOf(context),
+          big = scaler.scale(17) >= 28;
+      // The glyphs grow with the text, to half again their size.
+      double glyph(double size) => math.min(scaler.scale(size), size * 1.5);
+      final action = label == null
+          ? null
+          : PlainPress(
+              onPressed: onAction,
+              child: DefaultTextStyle.merge(
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: onAction == null ? offWordsAt(dark, strong) : act,
+                  decoration: TextDecoration.none,
+                ),
+                child: label,
+              ),
+            );
+      final under = big && action != null;
+      return Padding(
+        padding: margin,
+        child: Semantics(
+          container: true,
+          liveRegion: true,
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: wash,
+              shape: const RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.all(Radius.circular(14)),
+              ),
+            ),
+            child: Padding(
+              // At the accessibility sizes the action has a line of its own, under the message, its words under the message's: its
+              // button stands 6 points toward the start, inside the room the column takes.
+              padding: EdgeInsetsDirectional.fromSTEB(
+                icon == null && under ? 8 : 14,
+                8,
+                6,
+                8,
+              ),
+              child: Row(
+                crossAxisAlignment: big
+                    ? CrossAxisAlignment.start
+                    : CrossAxisAlignment.center,
+                children: [
+                  if (icon != null) ...[
+                    Padding(
+                      padding: EdgeInsets.only(top: big ? 4 : 0),
+                      child: IconTheme.merge(
+                        data: IconThemeData(size: glyph(22), color: accent),
+                        child: ExcludeSemantics(child: icon),
+                      ),
+                    ),
+                    SizedBox(width: under ? 6 : 12),
+                  ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            top: 4,
+                            bottom: 4,
+                            start: under ? 6 : 0,
+                          ),
+                          child: DefaultTextStyle.merge(
+                            style: TextStyle(
+                              fontSize: 15,
+                              height: 20 / 15,
+                              color: ink,
+                              decoration: TextDecoration.none,
+                            ),
+                            child: message,
+                          ),
+                        ),
+                        ?under ? action : null,
+                      ],
+                    ),
+                  ),
+                  if (!big && action != null) action,
+                  if (close != null)
+                    PlainPress(
+                      onPressed: close,
+                      semanticLabel: words.closeButtonLabel,
+                      radius: 14,
+                      padding: const EdgeInsets.all(6),
+                      child: CustomPaint(
+                        size: Size.square(glyph(16)),
+                        painter: _Cross(ink.withValues(alpha: .5)),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+// A close button's cross: two strokes of 1.6 corner to corner, 3 in from the edges of its box.
+class _Cross extends CustomPainter {
+  const _Cross(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+    final r = (Offset.zero & size).deflate(3);
+    canvas
+      ..drawLine(r.topLeft, r.bottomRight, paint)
+      ..drawLine(r.topRight, r.bottomLeft, paint);
+  }
+
+  @override
+  bool shouldRepaint(_Cross old) => old.color != color;
+}

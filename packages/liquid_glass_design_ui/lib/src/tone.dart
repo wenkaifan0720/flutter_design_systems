@@ -1,0 +1,468 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+
+import 'glass.dart';
+import 'tones.dart';
+
+/// How words on glass stand against it.
+///
+/// Words in the [primary] tone are in full ink: black on light glass, white on dark. The [secondary] and [tertiary] tones are not colours of
+/// their own: they are a fixed step darker (light glass) or lighter (dark glass) than whatever the glass shows under each letter, so they keep
+/// the same contrast with it over a white page, a dark one or a photograph. With more contrast the step is larger; with reduced transparency
+/// the glass is nearly opaque and the step is the usual one.
+///
+/// Off glass they are the platform's plain grey labels. Give words a tone with [DefaultGlassTextTone].
+enum GlassTextTone {
+  /// Full ink, for what is read first: titles, names, the words of a button.
+  primary,
+
+  /// For what is read next: a subtitle, a value, a caption, a message under a title, words that stand in for what is to be typed.
+  secondary,
+
+  /// For what is read last: a hint, a note, a footer.
+  tertiary,
+}
+
+/// Gives the words under it a [GlassTextTone].
+///
+/// Put it on the glass, over the words that take the tone. They keep their size, weight and font; a colour set on the words themselves is set
+/// aside, since the tone is a step from the glass and not a colour.
+///
+/// ```dart
+/// Glass(
+///   shape: const GlassShape.rounded(20),
+///   child: Column(
+///     children: [
+///       const Text('Lisbon'),
+///       DefaultGlassTextTone(tone: GlassTextTone.secondary, child: const Text('Sunny, 24°')),
+///     ],
+///   ),
+/// )
+/// ```
+///
+/// To fade toned words in or out, change [opacity]. An [Opacity] or a [FadeTransition] around them draws them apart from the glass while it
+/// runs, so that they show as a flat grey until it ends.
+class DefaultGlassTextTone extends StatelessWidget {
+  /// Gives [child]'s words the [tone].
+  const DefaultGlassTextTone({
+    super.key,
+    required this.tone,
+    this.opacity = 1,
+    required this.child,
+  });
+
+  /// The tone of the words.
+  final GlassTextTone tone;
+
+  /// How much of the tone there is, from 0 (none: the words don't show) to 1.
+  final double opacity;
+
+  /// What holds the words.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = GlassWords.of(context);
+    return TonesChange(
+      brightness: words?.brightness,
+      builder: (context, dark, strong) => _Toned(
+        on: words != null,
+        child: DefaultTextStyle.merge(
+          style: glassTextStyle(
+            tone,
+            dark,
+            strong,
+            opacity: opacity,
+            onGlass: words != null,
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Marks what lies on a glass, with the glass's own light or dark.
+class GlassWords extends InheritedWidget {
+  /// Marks [child] as lying on glass.
+  const GlassWords({super.key, this.brightness, required super.child});
+
+  /// Light or dark glass; the platform's when null.
+  final Brightness? brightness;
+
+  /// The glass [context] lies on, if any.
+  static GlassWords? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<GlassWords>();
+
+  @override
+  bool updateShouldNotify(GlassWords old) => old.brightness != brightness;
+}
+
+// The steps from the glass, in levels of 255: light, dark, light with more contrast, dark with more contrast (words' cores against the glass
+// beside them over 18 flat pages and three photographs, regular and clear glass alike, each channel on its own and stopping at 0 and 255; the
+// same steps as without the setting). With more contrast both go to 137 and 117, past Apple's (132 and 108, 106 and 83 for the third): the least
+// that holds words at 4.5:1 on light glass of any grey from 200 to 255 and dark glass of any from 0 to 70.
+const _secondStep = (-102.0, 77.0, -137.0, 117.0),
+    _thirdStep = (-76.0, 51.0, -137.0, 117.0);
+
+// Off glass: the plain labels.
+const _second = Tones(
+  Color(0x993C3C43),
+  Color(0x99EBEBF5),
+  Color(0xCC3C3C43),
+  Color(0xB3EBEBF5),
+);
+const _third = Tones(
+  Color(0x4D3C3C43),
+  Color(0x4DEBEBF5),
+  Color(0xB33C3C43),
+  Color(0x8CEBEBF5),
+);
+const _ink = Tones(
+  Color(0xFF000000),
+  Color(0xFFFFFFFF),
+  Color(0xFF000000),
+  Color(0xFFFFFFFF),
+);
+
+/// The style of words in [tone] between light (0) and dark (1) and plain and more contrast (0 to 1), [opacity] of the way there.
+///
+/// On glass a step is drawn as a difference from what lies under the words where it darkens and added to it where it lightens, so that in
+/// between the two it goes through no step at all, as a cross-fade of the two does. Words drawn on their own layer above the glass (under an
+/// [Opacity], say) lose the glass and show as a flat grey.
+TextStyle glassTextStyle(
+  GlassTextTone tone,
+  double dark,
+  double strong, {
+  double opacity = 1,
+  bool onGlass = true,
+}) {
+  final steps = switch (tone) {
+    GlassTextTone.primary => null,
+    GlassTextTone.secondary => _secondStep,
+    GlassTextTone.tertiary => _thirdStep,
+  };
+  if (steps == null || !onGlass) {
+    final color = switch (tone) {
+      GlassTextTone.primary => _ink,
+      GlassTextTone.secondary => _second,
+      GlassTextTone.tertiary => _third,
+    }.at(dark, strong);
+    return TextStyle(
+      color: color.withValues(alpha: color.a * opacity.clamp(0, 1)),
+    );
+  }
+  return TextStyle(
+    foreground: glassStepPaint(steps, dark, strong, opacity: opacity),
+  );
+}
+
+/// Paints a step of [steps] (light, dark, light and dark with more contrast) from what lies under it; see [glassTextStyle].
+Paint glassStepPaint(
+  (double, double, double, double) steps,
+  double dark,
+  double strong, {
+  double opacity = 1,
+}) {
+  double lerp(double a, double b, double t) => a + (b - a) * t;
+  final step = lerp(
+        lerp(steps.$1, steps.$2, dark),
+        lerp(steps.$3, steps.$4, dark),
+        strong,
+      ),
+      level = step.abs().round().clamp(0, 255);
+  return Paint()
+    ..color = Color.fromARGB(
+      (255 * opacity.clamp(0, 1)).round(),
+      level,
+      level,
+      level,
+    )
+    ..blendMode = step < 0 ? BlendMode.difference : BlendMode.plus;
+}
+
+/// The steps of tertiary words, for a glyph drawn in that tone; see [glassStepPaint].
+const glassTertiaryStep = _thirdStep;
+
+// Coloured words on glass keep their hue while their shade follows the glass under them (Apple's red of a command that destroys something,
+// in menus and alerts over white, grey, near-black and two photographs): by day .38 of the glass's shade and 20 levels, by night .54 of it
+// and 117, as a grey of 32 at .62 over the glass and white at .46 would leave it.
+const _shadeLight = (32 / 255, .62), _shadeDark = (1.0, .46);
+
+// A colour's shade, as the colour blend reads it.
+double _shadeOf(Color c) => .3 * c.r + .59 * c.g + .11 * c.b;
+
+// [c] at shade [l], as the colour blend sets it: its hue and colourfulness kept as far as the channels allow.
+Color _withShade(Color c, double l) {
+  final d = l - _shadeOf(c);
+  var rgb = [c.r + d, c.g + d, c.b + d];
+  final low = rgb.reduce(math.min), high = rgb.reduce(math.max);
+  if (low < 0) rgb = [for (final v in rgb) l + (v - l) * l / (l - low)];
+  if (high > 1) {
+    rgb = [for (final v in rgb) l + (v - l) * (1 - l) / (high - l)];
+  }
+  return Color.from(alpha: c.a, red: rgb[0], green: rgb[1], blue: rgb[2]);
+}
+
+/// Words and marks in [colour] on glass, as the red of a command that destroys something: they keep the colour's hue and colourfulness
+/// while their shade follows the glass under them, darker over darker glass and lighter over lighter.
+///
+/// What [builder] builds in the colour is drawn twice: in a grey that takes the glass part of the way to its shade, and then as the colour's
+/// hue and colourfulness alone, over that grey. With more contrast the grey is the colour's own shade, so that it shows as the colour itself.
+/// Off glass it is the colour.
+class ColourOnGlass extends StatelessWidget {
+  /// Shows [builder]'s words and marks in [colour].
+  const ColourOnGlass({
+    super.key,
+    required this.colour,
+    this.opacity = 1,
+    required this.builder,
+  });
+
+  /// The colour, in light and dark mode and with more contrast.
+  final Tones colour;
+
+  /// How much of it there is, from 0 to 1: .3 for a command that does nothing.
+  final double opacity;
+
+  /// Builds the words and marks in an ink.
+  final Widget Function(Color ink) builder;
+
+  /// Whether words on glass are being drawn apart from it, as a menu's while it unfolds: coloured words then show as they do on the glass
+  /// over a white page in light mode and a black one in dark mode.
+  static bool apart = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = GlassWords.of(context);
+    return TonesChange(
+      brightness: words?.brightness,
+      builder: (context, dark, strong) {
+        final c = colour.at(dark, strong);
+        if (words == null) return builder(c.withValues(alpha: c.a * opacity));
+        double lerp(double a, double b, double t) => a + (b - a) * t;
+        final level = lerp(
+              lerp(_shadeLight.$1, _shadeDark.$1, dark),
+              _shadeOf(c),
+              strong,
+            ),
+            alpha = lerp(lerp(_shadeLight.$2, _shadeDark.$2, dark), 1, strong);
+        // The glass over a white page by day, and a black one by night.
+        final page = lerp(254 / 255, 32 / 255, dark),
+            plain = _withShade(c, level * alpha + page * (1 - alpha));
+        return _Toned(
+          on: true,
+          child: _Hue(
+            plain: plain.withValues(alpha: opacity),
+            shade: Color.from(
+              alpha: alpha * opacity,
+              red: level,
+              green: level,
+              blue: level,
+            ),
+            opacity: opacity,
+            child: builder(c.withValues(alpha: 1)),
+          ),
+        );
+      },
+    );
+  }
+}
+
+// Paints its child as a [plain] colour, and twice more for the glass: in [shade], and then as the hue and colourfulness of its own colours
+// over what lies under it. The glass shows the second unless the words are drawn apart from it.
+class _Hue extends SingleChildRenderObjectWidget {
+  const _Hue({
+    required this.plain,
+    required this.shade,
+    required this.opacity,
+    super.child,
+  });
+
+  final Color plain, shade;
+  final double opacity;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderHue(plain, shade, opacity);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderHue renderObject) =>
+      renderObject
+        ..plain = plain
+        ..shade = shade
+        ..opacity = opacity;
+}
+
+class _RenderHue extends RenderProxyBox {
+  _RenderHue(this._plain, this._shade, this._opacity);
+
+  Color _plain;
+  set plain(Color value) {
+    if (value == _plain) return;
+    _plain = value;
+    markNeedsPaint();
+  }
+
+  Color _shade;
+  set shade(Color value) {
+    if (value == _shade) return;
+    _shade = value;
+    markNeedsPaint();
+  }
+
+  double _opacity;
+  set opacity(double value) {
+    if (value == _opacity) return;
+    _opacity = value;
+    markNeedsPaint();
+  }
+
+  final _layer = LayerHandle<_HueLayer>(),
+      _apart = LayerHandle<OffsetLayer>(),
+      _on = LayerHandle<OffsetLayer>();
+
+  @override
+  bool get alwaysNeedsCompositing => child != null;
+
+  @override
+  void dispose() {
+    _layer.layer = null;
+    _apart.layer = null;
+    _on.layer = null;
+    super.dispose();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final child = this.child;
+    if (child == null) return;
+    // What paints on layers of its own can't be painted over again this way: it shows as it is.
+    if (child.needsCompositing) return context.paintChild(child, offset);
+    // A glyph may reach a little past its box.
+    final bounds = (offset & size).inflate(size.shortestSide);
+    void tinted(PaintingContext context, Paint paint) {
+      context.canvas.saveLayer(bounds, paint);
+      context.paintChild(child, offset);
+      context.canvas.restore();
+    }
+
+    context.pushLayer(_layer.layer ??= _HueLayer(), (context, _) {
+      context.pushLayer(
+        _apart.layer ??= OffsetLayer(),
+        (context, _) => tinted(
+          context,
+          Paint()..colorFilter = ColorFilter.mode(_plain, BlendMode.srcIn),
+        ),
+        offset,
+      );
+      context.pushLayer(_on.layer ??= OffsetLayer(), (context, _) {
+        tinted(
+          context,
+          Paint()..colorFilter = ColorFilter.mode(_shade, BlendMode.srcIn),
+        );
+        tinted(
+          context,
+          Paint()
+            ..blendMode = BlendMode.color
+            ..color = Color.fromRGBO(0, 0, 0, _opacity),
+        );
+      }, offset);
+    }, offset);
+  }
+}
+
+// Shows one of its two children: the coloured words as they are on glass, or the plain ones while they are drawn apart from it.
+class _HueLayer extends ContainerLayer {
+  @override
+  bool get alwaysNeedsAddToScene => true;
+
+  @override
+  void addToScene(ui.SceneBuilder builder) =>
+      (ColourOnGlass.apart ? firstChild : lastChild)?.addToScene(builder);
+}
+
+/// Tells the glass that toned words lie on it, so that where it fades its words apart from itself it keeps them on it.
+class _Toned extends SingleChildRenderObjectWidget {
+  const _Toned({required this.on, super.child});
+
+  final bool on;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => GlassToned(on: on);
+
+  @override
+  void updateRenderObject(BuildContext context, GlassToned renderObject) =>
+      renderObject.on = on;
+}
+
+/// Marks toned words to the glass they lie on while they are there; see [glassTextStyle].
+class GlassToned extends RenderProxyBox {
+  /// Marks its child when [on].
+  GlassToned({bool on = true}) : _on = on;
+
+  /// Whether the words lie on glass.
+  bool get on => _on;
+  bool _on;
+  set on(bool value) {
+    if (value == _on) return;
+    _on = value;
+    if (attached) {
+      value ? _mark() : _unmark();
+    }
+  }
+
+  RenderObject? _pane;
+
+  void _mark() => _pane = markToned(this);
+
+  void _unmark() {
+    unmarkToned(_pane);
+    _pane = null;
+  }
+
+  final _layer = LayerHandle<GlassToneLayer>();
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    if (_on) _mark();
+  }
+
+  @override
+  void detach() {
+    _unmark();
+    super.detach();
+  }
+
+  @override
+  void dispose() {
+    _layer.layer = null;
+    super.dispose();
+  }
+
+  // On glass the words have a layer of their own, which the glass can leave out of the light that falls on its words and add on their own.
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (_pane == null || child == null) return super.paint(context, offset);
+    context.pushLayer(_layer.layer ??= GlassToneLayer(), super.paint, offset);
+  }
+}
+
+/// Toned words on glass; see [GlassToned].
+class GlassToneLayer extends ContainerLayer {
+  /// Whether toned words are left out where they are added, while the glass adds the rest of its words under a layer of their own.
+  static bool hidden = false;
+
+  // Added anew each frame, so that the glass can leave the words out or add them alone.
+  @override
+  bool get alwaysNeedsAddToScene => true;
+
+  @override
+  void addToScene(ui.SceneBuilder builder) {
+    if (!hidden) addChildrenToScene(builder);
+  }
+}

@@ -1,0 +1,7 @@
+doc/
+test/
+example/test/
+example/build/
+build/
+coverage/
+__pycache__/
