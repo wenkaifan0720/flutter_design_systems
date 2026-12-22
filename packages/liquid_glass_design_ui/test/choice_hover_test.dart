@@ -13,10 +13,10 @@ import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import 'scene.dart';
 
-// A tab bar or a segmented control under a pointer, over a photo, light and dark. One highlight at a time: a press, and the lens until it has
-// sunk back into its place, own the look; the mark under the pointer shows again only after, where the pointer is then. On a desktop a click
-// moves the choice with no lens; held longer than a click, or dragged, the mouse takes the lens as a finger does. On an iPad a pointer is a
-// finger, and marks nothing before its press nor after it. A key or a tap through semantics glides it, with no lens.
+// A tab bar or a segmented control under a pointer, over a photo, light and dark. The chosen place is a pill that moves between the places, so
+// on no platform does a pointer mark one, before a press, during it or after it. On a desktop a click moves the choice with no lens; held
+// longer than a click, or dragged, the mouse takes the lens as a finger does. On an iPad a pointer is a finger. A key or a tap through
+// semantics glides it, with no lens.
 void main() {
   SceneBinding.instance;
   final photo = MemoryImage(
@@ -112,8 +112,8 @@ void main() {
   }
 
   // Comes down on [at], moves by [along] and back if given, stays [hold] frames, lets go and, if [leaves], goes away: the frames from the press
-  // on, the lens's rise in each, and the first frame after the release where the lens is down.
-  Future<(List<Seen>, List<double>, int)> press(
+  // on, and the lens's rise in each.
+  Future<(List<Seen>, List<double>)> press(
     WidgetTester t,
     TestGesture g,
     Offset at, {
@@ -122,12 +122,10 @@ void main() {
     bool leaves = false,
   }) async {
     final frames = <Seen>[], rises = <double>[];
-    var settled = -1, up = false;
     Future<void> film(int n) async {
       for (var i = 0; i < n; i++) {
         frames.add(await see(t));
         rises.add(motion(t).rise);
-        if (up && settled < 0 && motion(t).settled) settled = frames.length - 1;
       }
     }
 
@@ -144,26 +142,11 @@ void main() {
     await film(hold);
     await g.up();
     if (leaves) await g.removePointer();
-    up = true;
     await film(70);
-    return (frames, rises, settled);
+    return (frames, rises);
   }
 
-  // The mark that shows once the lens is down lies on the place under the pointer, and nowhere else.
-  void markedOnly(WidgetTester t, Seen marked, Seen bare, Offset at) {
-    final mark = marked.changed(bare, by: 2),
-        bar = t.getRect(find.byType(LensPane));
-    expect(mark, isNot(Rect.zero), reason: 'the mark shows again');
-    expect(mark.width, lessThan(bar.width / 2), reason: '$mark is one place');
-    expect(
-      (mark.center.dx - at.dx).abs(),
-      lessThan(mark.width / 2),
-      reason: '$mark is under the pointer at $at',
-    );
-  }
-
-  // As a finger does the same, frame by frame until the lens is down. Then on a desktop the mark shows on the place under the pointer; on an
-  // iPad nothing does, before the press or after it.
+  // As a finger does the same, frame by frame, and nothing else shows before the press or after it.
   Future<void> asFinger(
     WidgetTester t,
     Widget Function(ValueChanged<int>) part,
@@ -172,87 +155,71 @@ void main() {
     String place, {
     Offset? along,
   }) async {
-    final desk = platform == TargetPlatform.macOS;
     await show(t, part((_) {}), platform, dark);
     final at = t.getCenter(find.text(place).first);
-    final (touched, _, settled) = await press(
+    final (touched, _) = await press(
       t,
       await t.createGesture(),
       at,
       along: along,
     );
-    expect(settled, greaterThan(0), reason: 'the lens comes down');
-
     final rest = await show(t, part((_) {}), platform, dark),
         mouse = await point(t, at);
     expect(
-      (await see(t)).changed(rest, by: desk ? 2 : 0),
-      desk ? isNot(Rect.zero) : Rect.zero,
-      reason: desk
-          ? 'the pointer marks the place first'
-          : 'a resting pointer marks nothing',
+      (await see(t)).changed(rest, by: 0),
+      Rect.zero,
+      reason: 'a resting pointer marks nothing',
     );
-    final (pointed, _, _) = await press(t, mouse, at, along: along);
-    for (var i = 0; i < (desk ? settled : pointed.length); i++) {
+    final (pointed, _) = await press(t, mouse, at, along: along);
+    for (var i = 0; i < pointed.length; i++) {
       expect(
         pointed[i].changed(touched[i], by: 2),
         Rect.zero,
         reason: 'frame $i after the press: only the press and the lens show',
       );
     }
-    if (desk) {
-      markedOnly(t, pointed.last, touched.last, at);
-      expect(
-        pointed[settled + 2].changed(touched[settled + 2], by: 2),
-        isNot(Rect.zero),
-        reason: 'it shows as the lens comes down',
-      );
-    }
     await mouse.removePointer();
   }
 
-  // On a desktop: a pointer that rested on [place] comes down, stays [hold] frames and lets go; then another that comes straight down there,
-  // stays as long and goes away as it lets go. The two look alike from the press until the lens is down: the first one's mark went at once.
-  // Then only the first shows its mark, on the place under it. Returns the first one's frames and the lens's rise in each, and what was chosen.
-  Future<(List<Seen>, List<double>, List<int>)> desk(
+  // On a desktop: a pointer that rested on [place] comes down, stays [hold] frames and lets go, and stays there; then another comes straight
+  // down there, stays as long and goes away as it lets go. The two look alike in every frame. Returns the lens's rise in each, and what was
+  // chosen.
+  Future<(List<double>, List<int>)> desk(
     WidgetTester t,
     Widget Function(ValueChanged<int>) part,
     bool dark,
     String place,
     int hold,
   ) async {
-    final runs = <List<Seen>>[], settled = <int>[], chosen = <int>[];
+    final runs = <List<Seen>>[], chosen = <int>[];
     late List<double> rises;
-    late Offset at;
     for (final rested in [true, false]) {
       await show(t, part(chosen.add), TargetPlatform.macOS, dark);
-      at = t.getCenter(find.text(place).first);
+      final at = t.getCenter(find.text(place).first);
       final mouse = rested
           ? await point(t, at)
           : await t.createGesture(kind: PointerDeviceKind.mouse);
-      final (frames, rise, down) = await press(
+      final (frames, rise) = await press(
         t,
         mouse,
         at,
         hold: hold,
         leaves: !rested,
       );
-      if (rested) await mouse.removePointer();
+      if (rested) {
+        await mouse.removePointer();
+        rises = rise;
+      }
       runs.add(frames);
-      settled.add(down);
-      if (rested) rises = rise;
     }
-    expect(settled[0], settled[1]);
-    expect(settled[0], greaterThan(0), reason: 'the lens comes down');
-    for (var i = 0; i < settled[0]; i++) {
+    for (var i = 0; i < runs[0].length; i++) {
       expect(
-        runs[0][i].changed(runs[1][i], by: 2),
+        runs[0][i].changed(runs[1][i], by: 0),
         Rect.zero,
         reason: 'frame $i after the press: no mark',
       );
     }
-    markedOnly(t, runs[0].last, runs[1].last, at);
-    return (runs[0], rises, chosen);
+    return (rises, chosen);
   }
 
   for (final dark in [false, true]) {
@@ -262,9 +229,9 @@ void main() {
       ('segmented control', segments, 'Month'),
     ]) {
       testWidgets(
-        'on a desktop a click moves a $name with no lens, and no mark until it is down, $look',
+        'on a desktop a click moves a $name with no lens, and the pointer left there marks nothing, $look',
         (t) async {
-          final (_, rises, chosen) = await desk(t, part, dark, place, 3);
+          final (rises, chosen) = await desk(t, part, dark, place, 3);
           expect(rises, everyElement(0), reason: 'the lens never rises');
           expect(chosen, [
             if (place == 'You') 3 else 2,
@@ -280,7 +247,7 @@ void main() {
     testWidgets(
       'on a desktop a mouse held on a tab bar takes the lens after a click\'s time, $look',
       (t) async {
-        final (_, rises, _) = await desk(t, tabs, dark, 'You', 30);
+        final (rises, _) = await desk(t, tabs, dark, 'You', 30);
         for (var i = 0; i < 14; i++) {
           expect(rises[i], 0, reason: 'frame $i: still a click');
         }
@@ -493,39 +460,114 @@ void main() {
     ),
   );
 
-  // On an iPad a pointer resting on any place draws a frame identical to rest, the chosen place too, on a tab bar, a strip and a segmented
-  // control, light and dark.
-  for (final dark in [false, true]) {
-    testWidgets(
-      'on an iPad a pointer resting on any place marks nothing, ${dark ? 'dark' : 'light'}',
-      (t) async {
-        for (final (part, names) in [
-          (tabs, ['Today', 'Places', 'Glass', 'You']),
-          (strip, ['Today', 'Places', 'Glass', 'You']),
-          (segments, ['Day', 'Week', 'Month']),
-        ]) {
-          final rest = await show(t, part((_) {}), TargetPlatform.iOS, dark),
-              mouse = await point(t, Offset.zero);
-          for (final name in names) {
-            await mouse.moveTo(t.getCenter(find.text(name).first));
-            await see(t);
-            expect(
-              (await see(t)).changed(rest, by: 0),
-              Rect.zero,
-              reason: 'at once on $name',
-            );
-            for (var i = 0; i < 20; i++) {
-              await see(t);
+  // A pointer that rests on any place, the chosen one too, draws a frame identical to rest; so does one left where it clicked, against the
+  // same place chosen with no pointer there. On a phone's bar, a strip with Show Sidebar and one without, and a segmented control, on regular
+  // and clear glass.
+  for (final platform in [
+    TargetPlatform.macOS,
+    TargetPlatform.windows,
+    TargetPlatform.linux,
+    TargetPlatform.iOS,
+  ]) {
+    for (final dark in [false, true]) {
+      testWidgets(
+        'on ${platform.name} a pointer resting on any place marks nothing, nor after a click there, ${dark ? 'dark' : 'light'}',
+        (t) async {
+          const names = ['Today', 'Places', 'Glass', 'You'];
+          final parts =
+              <(String, Widget Function(int, ValueChanged<int>), List<String>)>[
+                for (final kind in GlassKind.values) ...[
+                  (
+                    '${kind.name} bar',
+                    (i, go) => GlassTabBar(
+                      kind: kind,
+                      tabs: [for (final name in names) GlassTab(label: name)],
+                      index: i,
+                      onChanged: go,
+                    ),
+                    names,
+                  ),
+                  for (final sidebar in [false, true])
+                    (
+                      '${kind.name} strip${sidebar ? ' with Show Sidebar' : ''}',
+                      (i, go) => GlassTabBar.strip(
+                        kind: kind,
+                        tabs: [for (final name in names) GlassTab(label: name)],
+                        index: i,
+                        onChanged: go,
+                        onShowSidebar: sidebar ? () {} : null,
+                      ),
+                      names,
+                    ),
+                ],
+                (
+                  'segmented control',
+                  (i, go) => GlassSegmentedControl<int>(
+                    value: i,
+                    onChanged: go,
+                    children: const {
+                      0: Text('Day'),
+                      1: Text('Week'),
+                      2: Text('Month'),
+                    },
+                  ),
+                  ['Day', 'Week', 'Month'],
+                ),
+              ];
+          for (final (what, part, names) in parts) {
+            Widget at(int first) {
+              var chosen = first;
+              return StatefulBuilder(
+                key: UniqueKey(),
+                builder: (context, set) =>
+                    part(chosen, (i) => set(() => chosen = i)),
+              );
             }
-            expect(
-              (await see(t)).changed(rest, by: 0),
-              Rect.zero,
-              reason: 'resting on $name',
-            );
+
+            // Each place chosen, with no pointer anywhere.
+            final rests = [
+              for (var i = 0; i < names.length; i++)
+                await show(t, at(i), platform, dark),
+            ];
+            await show(t, at(0), platform, dark);
+            final mouse = await point(t, Offset.zero),
+                spots = [
+                  for (final name in names) t.getCenter(find.text(name).first),
+                  if (find
+                      .bySemanticsLabel('Show Sidebar')
+                      .evaluate()
+                      .isNotEmpty)
+                    t.getCenter(find.bySemanticsLabel('Show Sidebar')),
+                ];
+            for (final (i, spot) in spots.indexed) {
+              await mouse.moveTo(spot);
+              for (final wait in [1, 20]) {
+                for (var n = 0; n < wait; n++) {
+                  await see(t);
+                }
+                expect(
+                  (await see(t)).changed(rests[0], by: 0),
+                  Rect.zero,
+                  reason: '$what: resting on ${names.elementAtOrNull(i)}',
+                );
+              }
+            }
+            for (var i = names.length - 1; i >= 0; i--) {
+              await mouse.moveTo(spots[i]);
+              await mouse.down(spots[i]);
+              await see(t);
+              await mouse.up();
+              await t.pumpAndSettle();
+              expect(
+                (await see(t)).changed(rests[i], by: 0),
+                Rect.zero,
+                reason: '$what: left on ${names[i]} after a click',
+              );
+            }
+            await mouse.removePointer();
           }
-          await mouse.removePointer();
-        }
-      },
-    );
+        },
+      );
+    }
   }
 }

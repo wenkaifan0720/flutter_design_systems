@@ -185,9 +185,10 @@ simulator.
 | Declaration | Captures |
 | --- | --- |
 | `GlassChoice._segments` | sp_seg2 |
-| `_GlassChoiceState._under` | hover_all, tb_seg |
-| `_GlassChoiceState._lit` | hover_all, tb_seg |
 | `_GlassChoiceState._go` | u4_ipad_rec, u4_iph_rec |
+
+What a Mac lays under a pointer on a place of a segmented control was measured too (hover_all, tb_seg) and is left out on purpose, on every
+platform: the chosen place is a pill that moves between the places, and a second mark beside it reads as a second choice.
 
 ### desk_menu.dart
 
@@ -266,7 +267,7 @@ simulator.
 
 | Declaration | Captures |
 | --- | --- |
-| `presentsAsDesktop` | hover_all, tb_lone, tb_group, tb_seg |
+| `presentsAsDesktop` | hover_all, tb_lone, tb_group |
 | `pointed` | tb_lone |
 
 An iPad's pointer hover was measured too (pad_nav_lone, pad_nav_group_lp, pad_nav_group_d, pad_tabs, pad_seg) and is left out: on an

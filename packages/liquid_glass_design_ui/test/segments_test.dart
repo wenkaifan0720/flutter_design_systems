@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawPlatformScope, RawSegmentedButton;
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 import 'package:liquid_glass_design_ui/src/lens.dart' show LensPane;
 import 'package:liquid_glass_design_ui/src/whole.dart' show RenderWholeWords;
 
@@ -274,13 +274,12 @@ void main() {
   });
 
   testWidgets(
-    'on a desktop a pointer marks its place with a capsule as large as the chosen mark, at once, and over the chosen place its mark darkens; on an iPad nothing marks a place',
+    'on a desktop as on an iPad a pointer marks no place, not the chosen one either, and the words keep their size',
     (t) async {
       await ready(t);
       final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: Offset.zero);
       for (final platform in [TargetPlatform.macOS, TargetPlatform.iOS]) {
-        final desk = platform == TargetPlatform.macOS;
         await mouse.moveTo(Offset.zero);
         await t.pumpWidget(
           stage(
@@ -290,67 +289,17 @@ void main() {
           ),
         );
         await t.pumpAndSettle();
-        // The words a pointer reaches: not those the lens shows.
-        final week = find
-            .descendant(
-              of: find.byType(RawSegmentedButton<int>),
-              matching: find.text('Week'),
-            )
-            .first;
-        final rest = await see(t),
-            words = t.getRect(week),
-            side = at(t, 1) - const Offset(wide / 6 - 8, 0);
-        await mouse.moveTo(at(t, 1));
-        final first = await see(t);
-        await t.pumpAndSettle();
-        final over = await see(t);
-        expect(
-          t.getRect(week).width,
-          moreOrLessEquals(words.width, epsilon: .2),
-          reason: '$platform: the words keep their size',
-        );
-        if (!desk) {
-          expect(
-            (first.changed(rest, by: 0), over.changed(rest, by: 0)),
-            (Rect.zero, Rect.zero),
-            reason: 'an iPad marks no place',
-          );
-          await mouse.moveTo(at(t, 0));
+        final rest = await see(t);
+        for (var i = 0; i < 3; i++) {
+          await mouse.moveTo(at(t, i));
+          final first = await see(t);
           await t.pumpAndSettle();
           expect(
-            (await see(t)).changed(rest, by: 0),
-            Rect.zero,
-            reason: 'nor the chosen one',
+            (first.changed(rest, by: 0), (await see(t)).changed(rest, by: 0)),
+            (Rect.zero, Rect.zero),
+            reason: '${platform.name}, place $i',
           );
-          continue;
         }
-        expect(
-          over.changed(rest, by: 2),
-          rectMoreOrLessEquals(
-            Rect.fromCenter(center: at(t, 1), width: wide / 3 - 4, height: 28),
-            epsilon: 1.1,
-          ),
-        );
-        expect(rest.at(side) - over.at(side), inInclusiveRange(5, 14));
-        expect(first.at(side), over.at(side), reason: 'at once');
-        // Over the chosen place all of its mark darkens by 8.5 %, at once.
-        await mouse.moveTo(at(t, 0));
-        final chosenFirst = await see(t);
-        await t.pumpAndSettle();
-        final chosen = await see(t),
-            mark = at(t, 0) - const Offset(wide / 6 - 8, 0);
-        await mouse.moveTo(Offset.zero);
-        await t.pumpAndSettle();
-        final back = await see(t);
-        expect(
-          chosen.changed(back, by: 2),
-          rectMoreOrLessEquals(
-            Rect.fromCenter(center: at(t, 0), width: wide / 3 - 4, height: 28),
-            epsilon: 1.1,
-          ),
-        );
-        expect(back.at(mark) - chosen.at(mark), inInclusiveRange(18, 25));
-        expect(chosenFirst.at(mark), chosen.at(mark), reason: 'at once');
       }
     },
   );

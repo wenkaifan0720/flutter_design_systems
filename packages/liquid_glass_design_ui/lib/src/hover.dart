@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 /// Whether the app presents as a desktop: [RawPlatformScope] says macOS, Windows or Linux. Only there does a pointer passing over a part mark
-/// it, and what marks it shows and goes within one frame and jumps from part to part, as on a Mac. On an iPad, as on an iPhone, nothing
-/// marks a part before a press.
+/// it, and what marks it shows and goes within one frame and jumps from part to part, as on a Mac. A place of a tab bar or a segmented
+/// control it marks nowhere: there the chosen place's pill is the only mark. On an iPad, as on an iPhone, nothing marks a part before a press.
 bool presentsAsDesktop(BuildContext context) =>
     switch (RawPlatformScope.of(context)) {
       TargetPlatform.macOS ||

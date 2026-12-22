@@ -10,7 +10,6 @@ import 'choice.dart';
 import 'dim.dart' show TintFade;
 import 'faint.dart';
 import 'glass.dart';
-import 'hover.dart';
 import 'laws.dart';
 import 'motion.dart';
 import 'ring.dart';
@@ -296,7 +295,6 @@ class GlassTabBar extends StatelessWidget {
                                 showSidebarLabel ??
                                 BuiltInWords.of(context).showSidebar,
                             ink: ink,
-                            dark: night,
                             grow: grow,
                           ),
                           Flexible(child: strip),
@@ -323,14 +321,12 @@ class GlassTabBar extends StatelessWidget {
 }
 
 // Show Sidebar at the start of a strip whose tabs' sidebar is hidden (56 wide and as high as a tab, the sidebar's symbol in its middle;
-// right to left at the strip's right end). On a desktop a pointer over it lays a tab's wash under it, a 3.9 % black or 10.7 % white at
-// once, and a press clears it; on an iPad nothing marks it before a press.
+// right to left at the strip's right end). As on the tabs beside it, nothing marks it under a pointer.
 class _ShowSidebar extends StatefulWidget {
   const _ShowSidebar({
     required this.onPressed,
     required this.label,
     required this.ink,
-    required this.dark,
     required this.grow,
   });
   final String label;
@@ -339,14 +335,12 @@ class _ShowSidebar extends StatefulWidget {
 
   final VoidCallback onPressed;
   final Color ink;
-  final double dark;
 
   @override
   State<_ShowSidebar> createState() => _ShowSidebarState();
 }
 
 class _ShowSidebarState extends State<_ShowSidebar> {
-  Set<WidgetState> _states = const {};
   // Told to the split view, which gives it the keyboard back when its sidebar goes back over the page.
   final _node = FocusNode(debugLabel: 'Show Sidebar');
   StripSource? _source;
@@ -367,45 +361,27 @@ class _ShowSidebarState extends State<_ShowSidebar> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final dark = widget.dark,
-        over =
-            hoverShown(context, _states) &&
-            !_states.contains(WidgetState.pressed);
-    final wash = Color.lerp(
-      const Color(0xFF000000),
-      const Color(0xFFFFFFFF),
-      dark,
-    )!.withValues(alpha: over ? .039 + .068 * dark : 0);
-    return RawButton(
-      onPressed: widget.onPressed,
-      focusNode: _node,
-      semanticLabel: widget.label,
-      onStatesChanged: (states) => setState(() => _states = states),
-      builder: (context, states, _) => Ring(
-        shown: states.contains(WidgetState.focused),
-        shape: const GlassShape.capsule(),
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            shape: const StadiumBorder(),
-            color: wash,
-          ),
-          child: SizedBox(
-            width: 56 + widget.grow * 1.375,
-            child: Center(
-              child: IconTheme.merge(
-                data: IconThemeData(
-                  size: 24 * (17 + widget.grow) / 17,
-                  color: widget.ink,
-                ),
-                child: const SidebarGlyph(),
-              ),
+  Widget build(BuildContext context) => RawButton(
+    onPressed: widget.onPressed,
+    focusNode: _node,
+    semanticLabel: widget.label,
+    builder: (context, states, _) => Ring(
+      shown: states.contains(WidgetState.focused),
+      shape: const GlassShape.capsule(),
+      child: SizedBox(
+        width: 56 + widget.grow * 1.375,
+        child: Center(
+          child: IconTheme.merge(
+            data: IconThemeData(
+              size: 24 * (17 + widget.grow) / 17,
+              color: widget.ink,
             ),
+            child: const SidebarGlyph(),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 // The page's text size, kept for what grows with it inside the bar.

@@ -11,6 +11,8 @@ Behaviour comes from ui_core, the look from this package; nothing here copies an
 - **Glass.** `Glass(kind, shape, brightness, tint, touch, shown)`. `touch: GlassTouch()` for something a finger presses,
   `GlassTouch.bar()` for a bar; `touch: null` for glass that only lies there. Glass doesn't answer a pointer: on a desktop a part lays
   its own mark (`pointed` in `hover.dart`, at once, from the `Hovers` mixin); on an iPad, as on an iPhone, nothing marks a part before a press.
+  Where the chosen place is a pill that moves between the places (tab bars, segmented controls), nothing marks a place under a pointer on any
+  platform: a mark there would lie beside the pill and look like a second choice.
 - **The keyboard's ring.** `Ring(shown, shape, child)` draws it inside the part's outline, in `GlassScope.accentOf`. Show it from
   `RawFocusShown` (or a RawButton's `focused` state), so that it shows after a key and not after a finger. A part whose lens moves draws the
   ring on the lens (switch, slider, tabs); a part that flies (the menu's button) draws it on the moving copy too.

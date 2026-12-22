@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawPlatformScope, RawTabGroup;
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 import 'package:liquid_glass_design_ui/src/lens.dart' show LensMotion, LensPane;
 import 'package:liquid_glass_design_ui/src/whole.dart' show RenderWholeWords;
 
@@ -159,112 +159,37 @@ void main() {
   );
 
   testWidgets(
-    'on a desktop a pointer marks its tab with a capsule as large as the lens, at once, and over the chosen tab the lens darkens; on an iPad nothing marks a tab',
+    'on a desktop as on an iPad a pointer marks no tab, not the chosen one either, and the names keep their size',
     (t) async {
       await ready(t);
       final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: Offset.zero);
-      for (final (platform, strip) in [
-        (TargetPlatform.macOS, false),
-        (TargetPlatform.iOS, false),
-        (TargetPlatform.macOS, true),
-        (TargetPlatform.iOS, true),
-      ]) {
-        final desk = platform == TargetPlatform.macOS;
-        await mouse.moveTo(Offset.zero);
-        await t.pumpWidget(
-          stage(
-            RawPlatformScope(
-              platform: platform,
-              child: bar(strip: strip),
+      for (final platform in [TargetPlatform.macOS, TargetPlatform.iOS]) {
+        for (final strip in [false, true]) {
+          await mouse.moveTo(Offset.zero);
+          await t.pumpWidget(
+            stage(
+              RawPlatformScope(
+                platform: platform,
+                child: bar(strip: strip),
+              ),
+              color: const Color(0xFFFFFFFF),
+              size: const Size(1024, 768),
             ),
-            color: const Color(0xFFFFFFFF),
-            size: const Size(1024, 768),
-          ),
-        );
-        await t.pumpAndSettle();
-        // The name a pointer reaches: not the one the lens shows.
-        final places = find
-            .descendant(
-              of: find.byType(RawTabGroup<int>),
-              matching: find.text('You'),
-            )
-            .first;
-        final rest = await see(t), words = t.getRect(places);
-        // The lens's own size at that tab: on a strip each is as wide as its name.
-        final room = lens(t).room!,
-            mark = room.restAt(room.middle(3)),
-            side = at(t, 3) - Offset(mark.width / 2 - 6, 0);
-        await mouse.moveTo(at(t, 3));
-        final first = await see(t);
-        await t.pumpAndSettle();
-        final over = await see(t);
-        expect(
-          t.getRect(places).width,
-          moreOrLessEquals(words.width, epsilon: .2),
-          reason: '$platform, strip $strip: the name keeps its size',
-        );
-        if (!desk) {
-          expect(
-            (first.changed(rest, by: 0), over.changed(rest, by: 0)),
-            (Rect.zero, Rect.zero),
-            reason: 'an iPad marks no tab, strip $strip',
           );
-          await mouse.moveTo(at(t, 1));
           await t.pumpAndSettle();
-          expect(
-            (await see(t)).changed(rest, by: 0),
-            Rect.zero,
-            reason: 'nor the chosen one, strip $strip',
-          );
-          continue;
+          final rest = await see(t);
+          for (var i = 0; i < 4; i++) {
+            await mouse.moveTo(at(t, i));
+            final first = await see(t);
+            await t.pumpAndSettle();
+            expect(
+              (first.changed(rest, by: 0), (await see(t)).changed(rest, by: 0)),
+              (Rect.zero, Rect.zero),
+              reason: '${platform.name}, strip $strip, tab $i',
+            );
+          }
         }
-        expect(
-          over.changed(rest, by: 2),
-          rectMoreOrLessEquals(
-            Rect.fromCenter(
-              center: at(t, 3),
-              width: mark.width,
-              height: mark.height,
-            ),
-            epsilon: 1.1,
-          ),
-          reason: 'strip $strip',
-        );
-        expect(
-          rest.at(side) - over.at(side),
-          inInclusiveRange(5, 14),
-          reason: 'strip $strip',
-        );
-        expect(first.at(side), over.at(side), reason: 'at once');
-        // Over the chosen tab all of the lens darkens by 8.5 %, at once.
-        await mouse.moveTo(at(t, 1));
-        final chosenFirst = await see(t);
-        await t.pumpAndSettle();
-        final chosen = await see(t),
-            lensAt = room.restAt(room.middle(1)),
-            inside = at(t, 1) - Offset(lensAt.width / 2 - 6, 0);
-        await mouse.moveTo(Offset.zero);
-        await t.pumpAndSettle();
-        final back = await see(t);
-        expect(
-          chosen.changed(back, by: 2),
-          rectMoreOrLessEquals(
-            Rect.fromCenter(
-              center: at(t, 1),
-              width: lensAt.width,
-              height: lensAt.height,
-            ),
-            epsilon: 1.1,
-          ),
-          reason: 'strip $strip',
-        );
-        expect(
-          back.at(inside) - chosen.at(inside),
-          inInclusiveRange(10, 30),
-          reason: 'strip $strip',
-        );
-        expect(chosenFirst.at(inside), chosen.at(inside), reason: 'at once');
       }
     },
   );

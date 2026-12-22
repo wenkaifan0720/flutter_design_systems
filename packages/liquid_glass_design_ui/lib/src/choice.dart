@@ -260,10 +260,6 @@ class _GlassChoiceState extends State<GlassChoice>
   late int _going = widget.chosen;
   int? _pressed; // let go there, the lens comes
   double? _base, _from; // the lens is held: from where, by a finger from where
-  int? _over; // a pointer is there
-  // A press, and the lens until it has sunk back into its place, own the look: no mark under a pointer shows meanwhile, so one highlight shows at a time.
-  bool _holding = false, _wasHushed = false;
-  bool get _hushed => _holding || !_motion.settled;
   LensPull? _pull;
   // Where a mouse on a desktop came down, until it is held longer than a click or dragged: let go before that, it was a click.
   Offset? _clicked;
@@ -272,26 +268,6 @@ class _GlassChoiceState extends State<GlassChoice>
   static const _click = Duration(milliseconds: 250);
   final _ring = ValueNotifier<int?>(null); // the keyboard is there
   final _widths = _Widths();
-
-  @override
-  void initState() {
-    super.initState();
-    _motion.addListener(_rested);
-  }
-
-  // The lens has sunk back into its place: a mark shows again where the pointer is now.
-  void _rested() {
-    if (!_wasHushed || _hushed || !mounted) return;
-    _wasHushed = false;
-    if (SchedulerBinding.instance.schedulerPhase ==
-        SchedulerPhase.persistentCallbacks) {
-      SchedulerBinding.instance.addPostFrameCallback(
-        (_) => mounted ? setState(() {}) : null,
-      );
-    } else {
-      setState(() {});
-    }
-  }
 
   @override
   void didUpdateWidget(GlassChoice old) {
@@ -313,8 +289,6 @@ class _GlassChoiceState extends State<GlassChoice>
     if (place == _going) return;
     widget._own ? setState(() => _going = place) : _going = place;
   }
-
-  void _point(int? place) => setState(() => _over = place);
 
   // Under a finger up, over and down again. Anything else glides it flat, as a click does, the lens being for seeing what is under a finger: a
   // key, a tap through semantics (a click on the web comes this way when semantics is on) and a change the app makes. On a desktop always.
@@ -346,7 +320,6 @@ class _GlassChoiceState extends State<GlassChoice>
   // On a desktop a mouse click moves the choice with no lens: the lens is for seeing what is under a finger. Held longer than a click, or
   // dragged, the mouse takes the lens as a finger does, from where it came down. On an iPad a pointer's press is a finger's, as there.
   void _down(Offset at) {
-    setState(() => _holding = true);
     if (_pull?.kind == PointerDeviceKind.mouse && presentsAsDesktop(context)) {
       _clicked = at;
       _clicking = Timer(_click, () => mounted ? _take(at) : null);
@@ -399,7 +372,6 @@ class _GlassChoiceState extends State<GlassChoice>
 
   void _up(double speed) {
     final room = _motion.room!, pressed = _pressed;
-    _holding = false;
     if (_clicked case final down?) {
       final place = room.nearest(down.dx);
       _clicked = null;
@@ -418,16 +390,13 @@ class _GlassChoiceState extends State<GlassChoice>
       _go(pressed, finger: true);
       _choose(pressed);
     }
-    _rested();
   }
 
   // Something else took the finger.
   void _cancel() {
-    _holding = false;
     _clicked = null;
     _clicking?.cancel();
     if (_pressed != null) setState(() => _pressed = null);
-    _rested();
     if (_base == null) return;
     _base = null;
     _turn(widget.chosen);
@@ -441,7 +410,7 @@ class _GlassChoiceState extends State<GlassChoice>
     if (chosen) {
       return _side([
         for (var i = 0; i < widget.count; i++)
-          _lit(i, widget.itemBuilder(context, i, !widget._own || i == _going)),
+          widget.itemBuilder(context, i, !widget._own || i == _going),
       ], measures: false);
     }
     final choose = widget.onChosen;
@@ -455,7 +424,7 @@ class _GlassChoiceState extends State<GlassChoice>
             _Tab(
               place: i,
               ring: _ring,
-              child: _under(i, still: still),
+              child: _face(i, still: still),
             ),
         ], measures: true),
       );
@@ -469,7 +438,7 @@ class _GlassChoiceState extends State<GlassChoice>
       semanticLabel: widget.semanticLabel,
       minimumSize: Size.zero,
       layoutBuilder: (context, places) => _side(places, measures: true),
-      itemBuilder: (context, i, _) => _under(i, still: still),
+      itemBuilder: (context, i, _) => _face(i, still: still),
     );
   }
 
@@ -494,52 +463,8 @@ class _GlassChoiceState extends State<GlassChoice>
           ),
         );
 
-  // On a desktop a place with a pointer over it gets a capsule under what is on it, black in the light and white in the dark, as large as the
-  // chosen place's mark, shown and gone at once (54 by 28 in 60 by 36, as the chosen one's; 255 to 245, 69 to 89: a 3.9 % black, a 10.7 %
-  // white); over the chosen place, where the lens is, nothing shows. On an iPad, as on an iPhone, nothing marks a place before a press.
-  Widget _under(int i, {required bool still}) {
-    final dark =
-        (widget.brightness ?? MediaQuery.platformBrightnessOf(context)) ==
-        Brightness.dark;
-    return MouseRegion(
-      onEnter: (_) => presentsAsDesktop(context) ? _point(i) : null,
-      onExit: (_) => _over == i ? _point(null) : null,
-      child: _Over(
-        shown:
-            _over == i && i != _going && widget.onChosen != null && !_wasHushed,
-        inset: EdgeInsetsDirectional.symmetric(
-          horizontal: -widget._overlap / 2,
-          vertical: widget._gap,
-        ),
-        color: dark
-            ? const Color.from(alpha: .107, red: 1, green: 1, blue: 1)
-            : const Color.from(alpha: .039, red: 0, green: 0, blue: 0),
-        child: _face(i, still: still),
-      ),
-    );
-  }
-
-  // On a desktop the chosen place under a pointer: all of its mark darkens in the light and lightens in the dark, at once (235 to 215, 89 to
-  // 129: an 8.5 % black, a 24 % white).
-  Widget _lit(int i, Widget child) {
-    final dark =
-        (widget.brightness ?? MediaQuery.platformBrightnessOf(context)) ==
-        Brightness.dark;
-    return _Over(
-      shown:
-          _over == i && i == _going && widget.onChosen != null && !_wasHushed,
-      inset: EdgeInsetsDirectional.symmetric(
-        horizontal: -widget._overlap / 2,
-        vertical: widget._gap,
-      ),
-      color: dark
-          ? const Color.from(alpha: .24, red: 1, green: 1, blue: 1)
-          : const Color.from(alpha: .085, red: 0, green: 0, blue: 0),
-      child: child,
-    );
-  }
-
-  // What is on a place where the lens is not.
+  // What is on a place where the lens is not. A pointer over it changes nothing, on a desktop too: a mark there would lie beside the chosen
+  // one and look like a second choice.
   Widget _face(int i, {required bool still}) => Eased(
     to: i == _pressed ? .27 : 1,
     seconds: still
@@ -585,7 +510,6 @@ class _GlassChoiceState extends State<GlassChoice>
       direction,
       moves,
     );
-    _wasHushed = _hushed;
     // Other words may be wider while the row stays as large as it is.
     _widths.changed = () {
       if (_motion.room case final old?) _motion.settle(room(old.size), _going);
@@ -656,52 +580,6 @@ class _GlassChoiceState extends State<GlassChoice>
       ),
     );
   }
-}
-
-/// On a desktop, a faint mark on a place with a pointer over it, as large as the lens would be there.
-class _Over extends StatelessWidget {
-  const _Over({
-    required this.shown,
-    required this.inset,
-    required this.color,
-    required this.child,
-  });
-  final bool shown;
-  // How far inside the place the capsule lies (outside where it is less than 0).
-  final EdgeInsetsDirectional inset;
-  final Color color;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _Light(
-      shown ? color : const Color(0x00000000),
-      inset.resolve(Directionality.of(context)),
-    ),
-    child: child,
-  );
-}
-
-class _Light extends CustomPainter {
-  const _Light(this.color, this.inset);
-  final Color color;
-  final EdgeInsets inset;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (color.a == 0) return;
-    final capsule = inset.deflateRect(Offset.zero & size);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        capsule,
-        Radius.circular(capsule.shortestSide / 2),
-      ),
-      Paint()..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Light old) => old.color != color || old.inset != inset;
 }
 
 /// One tab of the row, which tells the [ring] that the keyboard is on it.

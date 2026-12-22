@@ -1339,7 +1339,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                 ? 1.0
                 : (rise / 8).clamp(0.0, 1.0);
             // With less transparency or more contrast, what lies under the bar is blurred all but flat, scrolled or not. With more contrast alone
-            // only a bar with buttons does so (over a photograph, one with buttons blurred, one with only a title not).
+            // only a bar with buttons does so (over a photograph, one with buttons blurred, one with only a title not). At rest nothing lies under
+            // a large title: there it comes with the first scroll, as the soft edge does.
             final dense = GlassScope.reduceTransparencyOf(context);
             final contrast =
                 GlassScope.highContrastOf(context) &&
@@ -1363,7 +1364,9 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  if ((bar.scrollEdge && under > 0) || dense || contrast)
+                  if (under > 0
+                      ? bar.scrollEdge || dense || contrast
+                      : !large && (dense || contrast))
                     Positioned(
                       left: 0,
                       right: 0,

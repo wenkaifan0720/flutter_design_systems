@@ -603,16 +603,6 @@ class LensMotion extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Whether it has sunk back into its place: not held, not risen, and where it goes, with no more than a sway too small to see left.
-  bool get settled =>
-      !_held &&
-      _next == null &&
-      _rise.abs() < .01 &&
-      _glass < .01 &&
-      _pull.abs() < .01 &&
-      (_x - _goal).abs() < .25 &&
-      _shown > .99;
-
   void _start() {
     if (_ticker.isActive) return;
     _last = Duration.zero;

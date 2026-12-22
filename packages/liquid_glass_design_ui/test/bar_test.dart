@@ -713,36 +713,36 @@ void main() {
   );
 
   testWidgets(
-    'with less transparency, a large title pulled down leaves the gap over it clear of the blur',
+    'with less transparency or more contrast, a large title blurs what goes under it and nothing at rest or pulled down',
     (t) async {
       onPhone(t);
       final controller = ScrollController();
       addTearDown(controller.dispose);
-      await t.pumpWidget(
-        phone(
-          GlassScope(
-            reduceTransparency: true,
-            child: nav(large: true, controller: controller),
+      for (final less in [true, false]) {
+        await t.pumpWidget(
+          phone(
+            GlassScope(
+              reduceTransparency: less,
+              child: nav(large: true, controller: controller),
+            ),
+            contrast: !less,
           ),
-        ),
-      );
-      // The band ends 54 under the safe area, and as far again as the large title is tall.
-      double band() => t.getSize(find.byType(BackdropFilter)).height;
-      expect(
-        band(),
-        62 + 54 + GlassNavigationBar.largeHeight,
-        reason: 'at rest it lies over the large title too',
-      );
-      controller.jumpTo(-30);
-      await t.pump();
-      expect(band(), 62 + 54 + GlassNavigationBar.largeHeight - 30);
-      controller.jumpTo(-120);
-      await t.pump();
-      expect(
-        band(),
-        62 + 54,
-        reason: 'the refresh spinner, 40 under the bar, shows clear',
-      );
+        );
+        // The refresh spinner, 40 under the bar, shows clear too.
+        for (final at in [0.0, -30.0, -120.0]) {
+          controller.jumpTo(at);
+          await t.pump();
+          expect(find.byType(BackdropFilter), findsNothing, reason: 'at $at');
+        }
+        // The band ends 54 under the safe area, and as far again as the large title stands under the bar.
+        controller.jumpTo(20);
+        await t.pump();
+        expect(
+          t.getSize(find.byType(BackdropFilter)).height,
+          62 + 54 + GlassNavigationBar.largeHeight - 20,
+        );
+        controller.jumpTo(0);
+      }
     },
   );
   testWidgets(
