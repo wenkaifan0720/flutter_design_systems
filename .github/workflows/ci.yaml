@@ -127,8 +127,9 @@ jobs:
             [ -d "$(dir "$p")" ] || { echo "No package named $p"; exit 1; }
             echo "$all" | grep -qxF "$p" || { echo "$(dir "$p") is not in the workspace (it rejoins with its release)"; exit 1; }
           done
-          # A package whose suite outgrows one runner's memory is split into parts (flutter test --total-shards).
-          shards() { case "$1" in material_expressive_ui) echo 4 ;; *) echo 1 ;; esac; }
+          # A package whose suite outgrows one runner's memory, or takes one far longer than the others, is split into
+          # parts (flutter test --total-shards).
+          shards() { case "$1" in liquid_glass_design_ui | material_expressive_ui) echo 4 ;; *) echo 1 ;; esac; }
           json=$(for p in $pick; do n=$(shards "$p"); for i in $(seq 0 $((n - 1))); do
             label=$p; [ "$n" -gt 1 ] && label="$p ($((i + 1))/$n)"
             jq -nc --arg p "$p" --arg d "$(dir "$p")" --arg l "$label" --argjson i "$i" --argjson n "$n" \
