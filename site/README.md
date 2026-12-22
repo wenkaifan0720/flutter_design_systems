@@ -40,6 +40,15 @@ The home page, search directory and look pages are static. Each component page l
 source and Flutter examples on demand, and Stint loads the selected edition separately. The `docs/` folder can sit
 below a path prefix, as it does on GitHub Pages.
 
+The home page shows Stint in the look that is picked, from a picture of each: `assets/stint-<look>.webp`. When a look's
+Stint changes, take its picture again from the served build, then build the site once more. For Liquid Glass:
+
+```sh
+npm --prefix site/tool install
+npx --prefix site/tool playwright-core install chromium
+node site/tool/stint_pictures.mjs --looks liquid_glass
+```
+
 ## Links
 
 Look, component and Stint links retain the selected look, preset, palette and brightness. A documentation link such as `/docs/dialog/?look=ledger` opens the component in that look. A standalone link such as

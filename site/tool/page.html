@@ -14,26 +14,26 @@
 </head>
 <body tabindex="-1" data-root="{{root}}" data-page="{{slug}}" data-default-look="{{firstLook}}" data-fixed-look="{{fixedLook}}" data-build="">
   <a class="skip" href="#main">Skip to content</a>
+  <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
-    <a href="{{root}}" class="brand" data-follow-look aria-label="Flutter Design Systems documentation"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Flutter Design Systems</a>
-    <span class="mast-divider"></span><nav class="mast-nav" aria-label="Main"><a href="{{root}}" data-follow-look>Documentation</a><a href="{{root}}stint/" data-follow-look>Stint</a></nav>
-    <a href="https://github.com/wenkaifan0720/flutter_design_systems" class="repo-link">GitHub <span aria-hidden="true">↗</span></a>
-    <button class="browse" type="button" aria-expanded="false" aria-controls="sidebar">Browse</button>
-    <button class="reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
+    <a href="{{root}}" class="brand" data-follow-look aria-label="Flutter Design Systems documentation"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Flutter Design Systems</span></a>
+    <nav class="mast-nav" aria-label="Main"><a href="{{root}}" data-follow-look{{inDocs}}>Documentation</a><a href="{{root}}stint/" data-follow-look{{inStint}}>Stint</a></nav>
+    <a href="{{repository}}" class="repo-link">GitHub <span aria-hidden="true">↗</span></a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="sidebar"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path class="bars" d="M2 4.5h12M2 8h12M2 11.5h12"/><path class="cross" d="m3.5 3.5 9 9m0-9-9 9"/></svg>Menu</button>
   </header>
   <div class="layout">
     <aside id="sidebar">
       <nav aria-label="Documentation directory">
-        <h2>Documentation</h2>
         <label class="search"><span class="search-icon" aria-hidden="true"></span><input type="search" autocomplete="off" placeholder="Search" aria-label="Search documentation" aria-controls="directory-links"><kbd aria-hidden="true">/</kbd></label>
-        <div id="directory-links" class="nav-list">{{nav}}</div>
         <p id="empty" hidden>No matching pages.</p>
+        <div id="directory-links" class="nav-list">{{nav}}</div>
         <p class="sr-only" role="status" id="search-count"></p>
       </nav>
     </aside>
     <main id="main" tabindex="-1">
 {{content}}
     </main>
+    <footer class="foot"><p><a href="{{repository}}">GitHub <span aria-hidden="true">↗</span></a><a href="https://pub.dev/packages/ui_core">ui_core on pub.dev <span aria-hidden="true">↗</span></a></p></footer>
   </div>
 </body>
 </html>

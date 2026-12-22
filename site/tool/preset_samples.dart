@@ -1,5 +1,17 @@
 part of 'generate.dart';
 
+// The sample of every look's styles in each of its palettes, by look, style and palette.
+final presetSamples = setSamples({
+  for (final MapEntry(key: id, value: look) in looks.entries)
+    if (look['reference'] == null)
+      for (final style in (look['styles'] as Map).keys)
+        for (final palette in [
+          'preset',
+          for (final p in look['paletteOptions'] as List) (p as Map)['id'],
+        ])
+          '$id/$style/$palette': presetSample(id, look, '$style', '$palette'),
+});
+
 // Each sample imports the same public recipe as the live preview. A recipe
 // may take a colour set, a complete theme, or just a brightness.
 String presetSample(String id, Json look, String style, String palette) {

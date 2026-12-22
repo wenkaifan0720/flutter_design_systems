@@ -3,13 +3,30 @@ const selector = document.querySelector('#look');
 const studyFrame = study.querySelector('iframe');
 const viewport = study.querySelector('.viewport');
 const stage = study.querySelector('.stage');
-const scaleLabel = study.querySelector('.frame-size');
+const scaleLabel = document.querySelector('.stint-bar .frame-size');
+const fullApp = document.querySelector('.stint-bar .open-preview');
 const settings = document.querySelector('#settings');
 const quickNote = settings.querySelector('#quick-note');
 const accentGroup = settings.querySelector('[data-set="accent"]');
 const presetGroup = settings.querySelector('[data-set="preset"]');
-let width = ['390', '1440'].includes(params.get('width')) ? params.get('width')
-  : matchMedia('(max-width: 760px)').matches ? '390' : '1440';
+
+// The device the app is shown on, by its width. A narrow window shows the phone, whatever the address asks for: only
+// Desktop or Tablet chosen there brings that one, small as it is, and a reload keeps the choice (the page's history
+// entry holds it, so that no link carries it). A wider window shows what the address or the reader asked for, else the
+// desktop.
+const DEVICES = ['1440', '820', '390'];
+const narrowWindow = matchMedia('(max-width: 699px)');
+const chosenWidth = {
+  narrow: history.state?.narrowWidth,
+  wide: DEVICES.includes(params.get('width')) ? params.get('width') : undefined,
+};
+const shownWidth = () => narrowWindow.matches ? chosenWidth.narrow ?? '390' : chosenWidth.wide ?? '1440';
+// A narrow window's phone is as wide as the window, up to this.
+const WIDEST_PHONE = 520;
+// The narrowest window every edition shows its desktop layout in. In less room than this the app is drawn smaller.
+const DESKTOP = 1024;
+// An upright tablet.
+const TABLET = {width: 820, height: 1180};
 
 // The app's settings the settings' controls change in place, by message: the
 // address keeps each choice, and a new edition opens with them.
@@ -33,29 +50,38 @@ function frameUrl(id) {
   return url;
 }
 
-// The app fits the stage's width and, in a window wider than a phone, the height left under the
-// header, so that all of it shows without scrolling the page.
+// The app takes all the stage, which is the room the page leaves it: the desktop always, the phone in a narrow window.
+// In a wider one a phone stands in the middle, as tall as one or as there is room for, and so does a tablet, which is
+// drawn smaller where the stage is narrower than it.
 function sizeStudy() {
-  if (study.hidden) return;
-  const phone = width === '390';
-  const [across, down] = phone ? [390, 844] : [1440, 960];
-  viewport.classList.toggle('phone-frame', phone);
+  if (study.hidden || !stage.clientWidth) return;
+  const device = shownWidth();
+  let framed = false;
+  const [room, depth] = [stage.clientWidth, stage.clientHeight];
+  let factor = 1;
+  let [across, down] = [room, depth];
+  if (device === '1440') {
+    factor = Math.min(1, room / DESKTOP);
+    [across, down] = [Math.round(room / factor), Math.round(depth / factor)];
+  } else if (device === '820') {
+    factor = Math.min(1, room / TABLET.width);
+    framed = factor === 1;
+    [across, down] = [TABLET.width, Math.min(TABLET.height, Math.round((framed ? depth - 32 : depth) / factor))];
+  } else if (narrowWindow.matches) {
+    across = Math.min(room, WIDEST_PHONE);
+  } else {
+    framed = true;
+    [across, down] = [390, Math.min(844, depth - 32)];
+  }
+  viewport.classList.toggle('device-frame', framed);
   studyFrame.style.width = across + 'px';
   studyFrame.style.height = down + 'px';
-  const box = getComputedStyle(stage);
-  const room = stage.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
-  let height = Infinity;
-  if (matchMedia('(min-width: 761px)').matches) {
-    const column = stage.closest('.stint-app');
-    height = column.getBoundingClientRect().bottom - parseFloat(getComputedStyle(column).paddingBottom) -
-      stage.getBoundingClientRect().top - (stage.offsetHeight - stage.clientHeight) -
-      parseFloat(box.paddingTop) - parseFloat(box.paddingBottom);
-  }
-  const factor = Math.max(.2, Math.min(1, room / across, height / down));
   viewport.style.width = across * factor + 'px';
   viewport.style.height = down * factor + 'px';
   studyFrame.style.transform = factor === 1 ? '' : 'scale(' + factor + ')';
-  scaleLabel.textContent = 'Shown at ' + Math.round(factor * 100) + '%';
+  const percent = Math.round(factor * 100);
+  scaleLabel.textContent = 'Shown at ' + percent + '%';
+  scaleLabel.hidden = percent === 100;
 }
 
 function same(key, a, b) {
@@ -64,7 +90,7 @@ function same(key, a, b) {
 }
 
 function showChoices() {
-  const state = {...chosen, ...effective, width};
+  const state = {...chosen, ...effective, width: shownWidth()};
   showPalettes(offered, state.theme, state.preset);
   for (const group of settings.querySelectorAll('[data-set]')) {
     const key = group.dataset.set;
@@ -135,7 +161,7 @@ function forget(key) {
   const address = new URL(location.href);
   address.searchParams.delete(key);
   if (key === 'accent') address.searchParams.delete('palette');
-  history.replaceState(null, '', address);
+  history.replaceState(history.state, '', address);
 }
 
 function remember(changes) {
@@ -146,8 +172,8 @@ function remember(changes) {
     if (key === 'theme') address.searchParams.set('brightness', value);
   }
   if ('lang' in changes) address.searchParams.delete('dir');
-  history.replaceState(null, '', address);
-  study.querySelector('.open-preview').href = frameUrl(selector.value);
+  history.replaceState(history.state, '', address);
+  fullApp.href = frameUrl(selector.value);
 }
 
 function send(changes) {
@@ -193,7 +219,7 @@ addEventListener('message', event => {
   address.searchParams.set('preset', next.preset || 'default');
   address.searchParams.set('palette', next.accent);
   address.searchParams.set('brightness', next.theme);
-  history.replaceState(null, '', address);
+  history.replaceState(history.state, '', address);
   setLook(selector.value, {}, false);
   const palettes = [...data.palettes];
   // The edition can answer before it names its palettes.
@@ -215,6 +241,7 @@ function showStudy() {
   document.title = 'Stint in ' + name + ' · Flutter Design Systems';
   document.querySelector('#swatch').style.background = option.dataset.swatch;
   document.querySelector('#look-details').href = '../looks/' + id + '/';
+  settings.querySelector('.look-name').textContent = name;
   const unavailable = document.querySelector('#unavailable');
   unavailable.querySelector('p').textContent = available ? '' : 'Stint is not available in ' + name + ' yet. Open it in one of these design systems.';
   for (const choice of selector.options) {
@@ -222,8 +249,9 @@ function showStudy() {
   }
   unavailable.hidden = available;
   study.hidden = !available;
+  fullApp.hidden = !available;
   settings.querySelector('.settings-body').hidden = !available;
-  setLook(id, {width, ...(chosen.theme ? {theme:chosen.theme} : {})});
+  setLook(id, {...(chosenWidth.wide ? {width: chosenWidth.wide} : {}), ...(chosen.theme ? {theme:chosen.theme} : {})});
   if (!available) {
     studyFrame.removeAttribute('src');
     openLook = null;
@@ -244,7 +272,7 @@ function showStudy() {
     if (preset !== (chosen.preset || 'default')) remember({preset});
   }
   const url = frameUrl(id);
-  study.querySelector('.open-preview').href = url;
+  fullApp.href = url;
   studyFrame.title = 'Stint team planner in ' + name;
   sizeStudy();
   // Only a new edition loads the frame; every other change reaches the
@@ -267,7 +295,11 @@ document.addEventListener('reader-mode', () => {
   openLook = null;
   showStudy();
 });
-new ResizeObserver(sizeStudy).observe(stage.closest('.stint-app'));
+new ResizeObserver(sizeStudy).observe(stage);
+narrowWindow.addEventListener('change', () => {
+  sizeStudy();
+  showChoices();
+});
 selector.value = selectedLook([...selector.options].map(o => o.value), study.dataset.start);
 // Palettes belong to a look: another look opens in its own.
 selector.addEventListener('change', () => {
@@ -279,7 +311,12 @@ selector.addEventListener('change', () => {
 for (const group of settings.querySelectorAll('[data-set]')) {
   onChoice(group, value => {
     if (group.dataset.set !== 'width') return choose(group.dataset.set, value);
-    width = value;
+    if (narrowWindow.matches) {
+      chosenWidth.narrow = value;
+      history.replaceState({...history.state, narrowWidth: value}, '');
+    } else {
+      chosenWidth.wide = value;
+    }
     showStudy();
   });
 }
@@ -289,23 +326,23 @@ for (const button of settings.querySelectorAll('[data-toggle]')) {
     choose(button.dataset.toggle, button.getAttribute('aria-pressed') === 'true' ? off : on);
   });
 }
-// At 1200 px and wider the settings sit beside the app, with the design-system select at their
-// top. Below, they open from Customise as a drawer over the page: the rest of the page is inert
-// while it is open, and Esc, the scrim, Close or a swipe to the right close it and return focus.
+// At 1200 px and wider the settings sit beside the app, with the design-system menu at their
+// top. Below, that menu stands beside Customise, which opens the settings as a drawer over the page: the rest of the
+// page is inert while it is open, and Esc, the scrim, Close or a swipe to the right close it and return focus.
 const scrim = document.querySelector('#scrim');
 const customise = document.querySelector('#customise');
-const lookBar = document.querySelector('#look-bar');
+const lookMenu = selector.closest('.look-select');
 const beside = matchMedia('(min-width: 1200px)');
-const outside = ['.skip', '.mast', '#sidebar', '.stint-app'].map(selector => document.querySelector(selector));
+const outside = document.querySelectorAll('.skip, .mast, #sidebar, .stint-app');
 
 function placeSettings() {
   if (beside.matches) {
     closeSettings(false);
-    settings.querySelector('.ds-slot').append(lookBar);
+    settings.querySelector('.ds-slot').append(lookMenu);
     settings.removeAttribute('role');
     settings.removeAttribute('aria-modal');
   } else {
-    customise.before(lookBar);
+    customise.before(lookMenu);
     settings.setAttribute('role', 'dialog');
     settings.setAttribute('aria-modal', 'true');
   }

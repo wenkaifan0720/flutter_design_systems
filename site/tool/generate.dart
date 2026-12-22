@@ -86,6 +86,52 @@ String? setupBlock(String readme, String package) {
       : null;
 }
 
+/// The width, in characters, that the samples on the home page and the looks'
+/// pages are set to: what a phone shows without scrolling sideways.
+const sampleWidth = 44;
+
+/// The setup of each look in [packages] that has one, by look.
+Map<String, String> lookSetups(Map<String, String> packages) => setSamples({
+  for (final MapEntry(key: id, value: package) in packages.entries)
+    id: ?lookSetup(package),
+});
+
+/// Each of [samples], set in lines of at most [sampleWidth] characters where
+/// Dart lets it.
+Map<String, String> setSamples(Map<String, String> samples) {
+  final folder = Directory.systemTemp.createTempSync('site-samples');
+  try {
+    final files = {
+      for (final (index, id) in samples.keys.indexed)
+        id: File.fromUri(folder.uri.resolve('$index.dart')),
+    };
+    for (final MapEntry(key: id, value: file) in files.entries) {
+      file.writeAsStringSync(
+        '// dart format width=$sampleWidth\n${samples[id]}\n',
+      );
+    }
+    final result = Process.runSync(Platform.resolvedExecutable, [
+      'format',
+      folder.path,
+    ]);
+    if (result.exitCode != 0) {
+      throw StateError('dart format on the samples: ${result.stderr}');
+    }
+    return {
+      for (final MapEntry(key: id, value: file) in files.entries)
+        id: file.readAsStringSync().split('\n').skip(1).join('\n').trim(),
+    };
+  } finally {
+    folder.deleteSync(recursive: true);
+  }
+}
+
+/// A sample's [html], in which a long import may break after its package.
+String breakImports(String html) => html.replaceAllMapped(
+  RegExp('_ui(/|&#47;)'),
+  (match) => '${match[0]}<wbr>',
+);
+
 String? lookSetup(String package) {
   final root = packageRoots[package];
   if (root == null) return null;
@@ -386,7 +432,8 @@ String nav(String current, String root) {
   result.write(
     '<section class="nav-group"><h3>Start here</h3>'
     '<a data-follow-look href="$root"${selected('home')}>Overview</a>'
-    '<a data-follow-look href="${root}stint/"${selected('stint')}>Stint team planner</a></section>',
+    '<a data-follow-look href="${root}stint/"${selected('stint')}>Stint team planner</a>'
+    '<a class="in-menu" href="$repository">GitHub <span aria-hidden="true">↗</span></a></section>',
   );
   var previous = '';
   for (final MapEntry(key: slug, value: component) in components.entries) {
@@ -483,7 +530,7 @@ String bodyFor(
     <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
     </div>
     <div class="source" role="tabpanel" id="$example-code" aria-labelledby="$example-code-tab" hidden>
-      <div class="source-head"><span class="filename">${escape(path)}</span><button type="button" class="copy">Copy code</button></div>
+      <div class="source-head"><span class="filename"><span>${escape(path.substring(0, path.lastIndexOf('/') + 1))}</span>${escape(path.split('/').last)}</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code>$code</code></pre>
     </div>
   </div>

@@ -36,8 +36,8 @@ function showGallery() {
       frame.src = url;
     }
   }
-  document.querySelector('#preset-code').textContent =
-    document.querySelector('template[data-sample="' + preset + '/' + palette + '"]').content.textContent;
+  document.querySelector('#preset-code').replaceChildren(
+    document.querySelector('template[data-sample="' + preset + '/' + palette + '"]').content.cloneNode(true));
   const recipe = [...document.querySelectorAll('template[data-recipe]')].find(el => el.dataset.recipe === preset);
   document.querySelector('#style-recipe').hidden = !recipe;
   document.querySelector('#selected-recipe').textContent = recipe?.content.textContent || '';

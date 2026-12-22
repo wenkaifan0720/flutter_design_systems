@@ -28,7 +28,7 @@ function carryReaderMode(link) {
 function setReaderMode(on) {
   readerMode = on;
   readerButton?.setAttribute('aria-pressed', on);
-  history.replaceState(null, '', withReaderMode(location.href));
+  history.replaceState(history.state, '', withReaderMode(location.href));
   for (const link of document.querySelectorAll('a[href]')) carryReaderMode(link);
   document.dispatchEvent(new CustomEvent('reader-mode'));
 }
@@ -70,7 +70,7 @@ function setLook(id, settings = {}, updateAddress = true) {
   if (settings.theme) address.searchParams.set('brightness', settings.theme);
   address.searchParams.set('look', id);
   for (const [key, value] of Object.entries(settings)) address.searchParams.set(key, value);
-  if (updateAddress) history.replaceState(null, '', address);
+  if (updateAddress) history.replaceState(history.state, '', address);
   try { localStorage.setItem('flutter-design-systems.look', id); } catch {}
   for (const link of document.querySelectorAll('a[data-component], a[data-follow-look]')) {
     const target = new URL(link.href);
@@ -97,18 +97,28 @@ else if (page.page === 'home') {
   if (id) setLook(id, {}, false);
 }
 
-const browse = document.querySelector('.browse');
+// The directory stands beside the page where there is room, and opens over it from the header's Menu button in a narrow
+// window. The page behind it is inert until it closes. Stint has it in a phone's width only.
+const menuButton = document.querySelector('.menu-button');
 const sidebar = document.querySelector('#sidebar');
 const search = sidebar.querySelector('input');
+const narrowPage = matchMedia(page.page === 'stint' ? '(max-width: 699px)' : '(max-width: 760px)');
 function openNav(open) {
-  browse.setAttribute('aria-expanded', open);
+  menuButton.setAttribute('aria-expanded', open);
   sidebar.classList.toggle('open', open);
+  document.documentElement.classList.toggle('locked', open);
+  for (const element of document.querySelectorAll('main, .foot')) element.inert = open;
 }
-browse.addEventListener('click', () => {
-  const open = browse.getAttribute('aria-expanded') === 'false';
+menuButton.addEventListener('click', () => {
+  const open = menuButton.getAttribute('aria-expanded') === 'false';
   openNav(open);
-  if (open) search.focus();
+  // A finger that opened the menu wants to see it, not a keyboard over half of it.
+  if (open && !matchMedia('(pointer: coarse)').matches) search.focus();
 });
+document.addEventListener('pointerdown', event => {
+  if (sidebar.classList.contains('open') && !event.target.closest('#sidebar, .mast')) openNav(false);
+});
+narrowPage.addEventListener('change', () => openNav(false));
 const list = document.querySelector('#directory-links');
 const countLabel = document.querySelector('#search-count');
 const normalize = value => value.toLowerCase().replace(/[-_/]+/g, ' ').trim();
@@ -119,7 +129,7 @@ function filterDirectory() {
     let count = 0;
     for (const link of group.querySelectorAll('a')) {
       const name = normalize(group.querySelector('h3').textContent + ' ' + link.textContent);
-      link.hidden = !terms.every(term => name.includes(term));
+      link.hidden = !terms.every(term => name.includes(term)) || (link.matches('.in-menu') && !narrowPage.matches);
       if (!link.hidden) count++;
     }
     group.hidden = count === 0;
@@ -142,10 +152,10 @@ search.addEventListener('keydown', event => {
 });
 function handleShortcut(event) {
   if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return;
-  if (event.key === '/' && !event.target.isContentEditable &&
+  if (event.key === '/' && (page.page !== 'stint' || narrowPage.matches) && !event.target.isContentEditable &&
       !['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target.tagName)) {
     event.preventDefault();
-    if (getComputedStyle(browse).display !== 'none') openNav(true);
+    if (narrowPage.matches) openNav(true);
     search.focus();
     search.select();
   } else if (event.key === 'Escape' && event.target === search && search.value) {
@@ -154,13 +164,19 @@ function handleShortcut(event) {
     filterDirectory();
   } else if (event.key === 'Escape' && sidebar.classList.contains('open')) {
     openNav(false);
-    browse.focus();
+    menuButton.focus();
   }
 }
 const currentLink = list.querySelector('[aria-current="page"]');
 if (currentLink && list.clientHeight) {
   const delta = currentLink.getBoundingClientRect().top - list.getBoundingClientRect().top;
-  if (delta > list.clientHeight - 32) list.scrollTop += delta - list.clientHeight / 2;
+  if (delta > list.clientHeight - 32) {
+    list.scrollTop += delta - list.clientHeight / 2;
+    // The list starts with a whole name.
+    const top = list.getBoundingClientRect().top + 4;
+    const first = [...list.querySelectorAll('a')].find(link => link.getBoundingClientRect().top >= top);
+    list.scrollTop += first.getBoundingClientRect().top - top;
+  }
 }
 if (page.page === '404') document.querySelector('.skip').href = location.pathname + location.search + '#main';
 document.addEventListener('keydown', handleShortcut);
@@ -247,7 +263,6 @@ function showChoice(group, value) {
     option.setAttribute('aria-checked', option === chosen);
     option.tabIndex = option === (chosen || options.find(o => !o.hidden)) ? 0 : -1;
   }
-  if (chosen) keepInView(chosen);
 }
 
 function onChoice(group, choose) {
@@ -304,30 +319,5 @@ function fillChoices(group, entries, selected) {
   const value = entries.some(entry => entry.id === selected) ? selected : entries[0]?.id;
   showChoice(group, value);
   if (focused) group.querySelector('[data-value="' + CSS.escape(focused) + '"]')?.focus({preventScroll: true});
-  fade(group.closest('.scroller'));
   return value;
 }
-
-// On a phone a row scrolls sideways in one line: the chosen option is brought into view, and a
-// fade marks the side with more.
-function keepInView(option) {
-  const row = option.closest('.scroller');
-  // A row of several groups (View) starts at its first; focus scrolls to the rest.
-  if (!row || row.scrollWidth <= row.clientWidth || row.querySelectorAll('[role="radiogroup"]').length > 1) return;
-  const pad = 34;
-  const start = option.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft;
-  const end = start + option.offsetWidth;
-  if (end > row.scrollLeft + row.clientWidth - pad) row.scrollLeft = end - row.clientWidth + pad;
-  else if (start < row.scrollLeft + pad) row.scrollLeft = Math.max(0, start - pad);
-  fade(row);
-}
-
-function fade(row) {
-  if (!row) return;
-  row.classList.toggle('fade-start', row.scrollLeft > 2);
-  row.classList.toggle('fade-end', row.scrollLeft + row.clientWidth < row.scrollWidth - 2);
-}
-document.addEventListener('scroll', event => {
-  if (event.target.classList?.contains('scroller')) fade(event.target);
-}, true);
-addEventListener('resize', () => document.querySelectorAll('.scroller').forEach(fade));

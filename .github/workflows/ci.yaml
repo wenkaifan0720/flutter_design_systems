@@ -242,8 +242,10 @@ jobs:
     # rest and, for a part that opens, opened: an example taller than its frame is cut at the foot. Each page is
     # checked at its tightest width (the shortest frame, then the narrowest); all four widths are checked by hand
     # before the site is deployed. On the same build, no page and no preview in it logs an error
-    # (site/tool/preview_errors_test.mjs). The site is built on the packages in this commit while any of them has a
-    # version pub.dev doesn't (a release on its way), and otherwise on the released ones, as it is deployed.
+    # (site/tool/preview_errors_test.mjs), and nothing in a page's header or rows of tools wraps or is cut, from a
+    # small phone's width to a large screen's (site/tool/page_layout_test.mjs). The site is built on the packages in
+    # this commit while any of them has a version pub.dev doesn't (a release on its way), and otherwise on the released
+    # ones, as it is deployed.
     name: Docs previews fit their frames and log no errors
     needs: changes
     if: needs.changes.outputs.site == 'true'
@@ -274,6 +276,9 @@ jobs:
         run: |
           node site/tool/page_focus_test.mjs
           node site/tool/preview_errors_test.mjs
+      - name: Every page keeps its rows at every width
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: node site/tool/page_layout_test.mjs
 
   stint:
     # Stint, the team planner the site builds in every look (site/study): strict analysis, every edition's tests and the
