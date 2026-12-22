@@ -12,7 +12,7 @@
   <script defer src="../../navigation.js?v=61620d71eeaa6"></script>
   <script defer src="../../site.js?v=b0ca1cfd6f6b3"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="navigation-rail" data-default-look="appliance" data-fixed-look="" data-build="35c67a8b8408">
+<body tabindex="-1" data-root="../../" data-page="navigation-rail" data-default-look="appliance" data-fixed-look="" data-build="1160be11dbfe">
   <a class="skip" href="#main">Skip to content</a>
   <header class="mast">
     <a href="../../" class="brand" data-follow-look aria-label="Flutter Design Systems documentation"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Flutter Design Systems</a>
@@ -46,7 +46,81 @@
       <noscript><p class="nojs-note">Enable JavaScript to switch design systems and run the Flutter preview.</p></noscript>
       <p class="look-pages" id="look-pages">The code and parameters below are Liquid Glass's. This page in each look: <a href="../../navigation-rail/appliance/">Appliance</a>, <a href="../../navigation-rail/brutal/">Brutal</a>, <a href="../../navigation-rail/carbon/">Carbon</a>, <a href="../../navigation-rail/civic/">Civic</a>, <a href="../../navigation-rail/clay/">Clay</a>, <a href="../../navigation-rail/comic/">Comic</a>, <a href="../../navigation-rail/cyberdeck/">Cyberdeck</a>, <a href="../../navigation-rail/fluent2/">Fluent 2</a>, <a href="../../navigation-rail/frosted/">Frosted</a>, <a href="../../navigation-rail/gloss/">Gloss</a>, <a href="../../navigation-rail/hologram/">Hologram</a>, <a href="../../navigation-rail/keycap/">Keycap</a>, <a href="../../navigation-rail/lacquer/">Lacquer</a>, <a href="../../navigation-rail/ledger/">Ledger</a>, <a href="../../navigation-rail/liquid_glass/" aria-current="page">Liquid Glass</a>, <a href="../../navigation-rail/material_expressive/">Material Expressive</a>, <a href="../../navigation-rail/minimal/">Minimal</a>, <a href="../../navigation-rail/neumorphism/">Neumorphism</a>, <a href="../../navigation-rail/pixel_art/">Pixel</a>, <a href="../../navigation-rail/polariscope/">Polariscope</a>, <a href="../../navigation-rail/retro_desktop/">Retro Desktop</a>, <a href="../../navigation-rail/sketch/">Sketch</a>, <a href="../../navigation-rail/streamline/">Streamline</a>, <a href="../../navigation-rail/studio/">Studio</a>, <a href="../../navigation-rail/terminal/">Terminal</a>, <a href="../../navigation-rail/material/">Material (Flutter)</a>, <a href="../../navigation-rail/cupertino/">Cupertino (Flutter)</a>.</p>
       <div id="look-error" hidden><p role="status"></p><button type="button">Try again</button></div>
-      <div id="specimens" data-look="liquid_glass" data-own><p class="gap">Not in Liquid Glass: Liquid Glass has no rail; a wide window shows a sidebar (see Navigation drawer) or a tab strip along the top.</p></div>
+      <div id="specimens" data-look="liquid_glass" data-own><section class="example" id="switch-destination" data-example="switch-destination">
+  <div class="section-title"><h2>Navigate along a rail</h2><a class="permalink" href="#switch-destination" aria-label="Link to Navigate along a rail">#</a></div>
+  <p>Choose Search on the rail to change the content beside it. Return to Home to restore the first page.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Navigate along a rail example">
+      <button type="button" role="tab" id="switch-destination-preview-tab" aria-selected="true" aria-controls="switch-destination-preview">Preview</button>
+      <button type="button" role="tab" id="switch-destination-code-tab" aria-selected="false" aria-controls="switch-destination-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="switch-destination-preview" aria-labelledby="switch-destination-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="330"><div class="frame"><iframe loading="lazy" title="Liquid Glass Navigation rail interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="switch-destination-code" aria-labelledby="switch-destination-code-tab" hidden>
+      <div class="source-head"><span class="filename">components&#47;navigation-rail&#47;liquid_glass&#47;switch_destination.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cupertino_ui/cupertino_ui.dart'</span> <span class="hljs-keyword">show</span> CupertinoIcons;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SwitchDestination</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SwitchDestination({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;SwitchDestination&gt; createState() =&gt; _SwitchDestinationState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_SwitchDestinationState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">SwitchDestination</span>&gt; </span>{
+  <span class="hljs-built_in">int</span> selected = <span class="hljs-number">0</span>;
+
+  <span class="hljs-comment">// A tab bar upright at the side of a tablet's or a desktop's window, the page beside it.</span>
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">740</span>),
+    child: Row(
+      children: [
+        GlassTabBar.rail(
+          semanticLabel: <span class="hljs-string">'Destinations'</span>,
+          index: selected,
+          onChanged: (next) =&gt; setState(() =&gt; selected = next),
+          tabs: <span class="hljs-keyword">const</span> [
+            GlassTab(label: <span class="hljs-string">'Home'</span>, icon: Icon(CupertinoIcons.house_fill)),
+            GlassTab(label: <span class="hljs-string">'Search'</span>, icon: Icon(CupertinoIcons.search)),
+          ],
+        ),
+        Expanded(
+          child: Center(
+            child: Text(selected == <span class="hljs-number">0</span> ? <span class="hljs-string">'Home page'</span> : <span class="hljs-string">'Search page'</span>),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlassApp(
+    home: Center(child: SwitchDestination()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;0.1.1&#47;liquid_glass_design_ui&#47;GlassTabBar&#47;rail.html">GlassTabBar.rail API ↗</a></div>
+  <dl><div><dt><code>tabs</code></dt><dd>The places, each a name with an icon above it.</dd></div><div><dt><code>index</code></dt><dd>The place chosen.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with the place a finger, a key or a screen reader chooses; nothing can be chosen when null.</dd></div><div><dt><code>leading</code></dt><dd>What lies on the rail above its tabs, as an app’s mark.</dd></div><div><dt><code>trailing</code></dt><dd>What lies at its foot, as a button or a picture of the person.</dd></div><div><dt><code>tint</code></dt><dd>The colour of its glass; plain glass when null. On it the names are white, or black on a light colour.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it.</dd></div></dl>
+</section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> Focus the destinations and move down the rail. Activate Search if moving focus alone leaves Home selected.</li>
 <li><strong>Screen readers.</strong> Inspect the destination names and selected state, then read the content next to the rail.</li>
