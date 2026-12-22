@@ -164,7 +164,7 @@ simulator.
 | `_PiePainter.paint` | d4, d_edge2 |
 | `_GlassHeatmapState.build` | d1, d_heat, d4, d_edge2, d_heat_big, d2, d_heat_n5 |
 | `_HeatPainter._shade` | d4, d_edge2 |
-| `_HeatPainter.paint` | the column names and the scale: d1, d_heat, d4, d_edge2. Ours on purpose, unlike the default of Swift Charts, which puts each row's name on the row's line and over its first cell: the rows' names in a column of their own that ends 8 before the grid, cells .9 of their place and in its middle, no lines between them, a ring round the picked one |
+| `_HeatPainter.paint` | the column names and the scale: d1, d_heat, d4, d_edge2. Ours on purpose, unlike the default of Swift Charts, which puts each row's name on the row's line and over its first cell: the rows' names in a column of their own that ends 8 before the grid, cells .9 of their place and in its middle, no lines between them, a ring round the picked one; and where the key's names would touch, fewer of them, evenly, always with both ends |
 
 ### chat.dart
 
@@ -621,8 +621,10 @@ part Apple doesn't make, from our own sketches.
 | check_circle.dart | `diameter`, `_large` | Apple's: a list's selection circle in edit mode, 22 beside 17-point body text and in step with the text up to 23 points (29.8 there), then 28.4, 33.3, 32.0, 37.6 and 41.8 beside the five accessibility sizes' 28, 33, 40, 47 and 53 points, on iOS 27.2 | checks_all00_l to checks_all11_l (the twelve text sizes), checks_n0_l, checks_n0_d |
 | choice.dart | `overlap` | Apple's: the tab bar's lens at rest, 13.1 wider than its place | c_tabsb1 to c_tabsb3, frames before the touch |
 | choice.dart | `_swing`, `_lag`, `_top` | Apple's: the stretch's spring is pushed by .0072 of the change of a speed felt with a lag of .26 s, at most 880 pt/s (a fit) | drag and flick scenes of tabs and segments |
-| choice.dart | `_click` | Ours: on a desktop, how long a mouse press may last and still be a click that moves the selection without a lens |  |
+| choice.dart | `_click` | Ours: on a desktop, how long a mouse press on a segmented control may last and still be a click that moves the selection without a lens; on tabs a mouse's press is a finger's |  |
 | choice.dart | `_calmTabs` | Apple's: the tab bar's lens follows a finger on a spring of 37.6 rad/s, damping 1.22, and goes to a tapped place .02 s after the touch; where there is less to move (Reduce Motion), it does so as a flat lens | t_drag_slow, t_tap1, t_tap3 |
+| choice.dart | `GlassChoice.rail` and its `ends` | Ours: Apple makes no upright tab bar. The tab bar's lens (`_tabs`) turned upright: as it rises it grows 16.6 points along the rail and 16 across it, and what is on it 1.16 times; at the ends it presses against the glass 3 points past the first or the last place, shorter along the rail and wider across it, and the icon and the name there keep to its middle |  |
+| choice.dart | `_contrast` | Ours: a rail's chosen name and icon keep 4.6:1 against the place under them in the shader, so that they read at 4.5:1 on the screen once rounded to whole levels |  |
 | desk_menu.dart | `_accent` | Ours: a Mac-like blue for the chosen row, dark enough that its white words hold 4.6:1 |  |
 | edit_menu.dart | `_comeWait`, `_down`, `_up`, `_ghostWait`, `_ghostTime`, `_shrink` | Apple's: the edit menu's motion, fitted frame by frame | b_edit_md, b_edit2 e5, e6, e7, e0_more |
 | edit_menu.dart | `_off` | Apple's: the capsule 15 under the selection's line | b_edit |
@@ -636,7 +638,8 @@ part Apple doesn't make, from our own sketches.
 | laws.dart | `plain` | Ours: one fill for glass without its shaders, set against this package's own tone laws (above) over greys from black to white, not against captures. With less transparency it is within 1 level of regular glass; clear glass, which runs from 88 to 64 there and in the dark from 24 to 0, takes the middle of the greys (76 and 18). With more contrast clear glass is within 1 level, and regular glass takes what it has with both settings on, within 1 level in the light and 8 in the dark. With neither setting the tone follows the page and no one fill comes near it (up to 205 levels apart): white and #1E1E1E at 90 % are a choice, for words to be read over any page |  |
 | lens.dart | `_reach` | Ours: how far round the lens its shadow and hairline are drawn (room to draw in, not a look) |  |
 | lens.dart | `_place` | Apple's: the chosen tab's place is the bar's picture blurred by 1.75 pt | stills of the tab bar at rest |
-| lens.dart | `_glide` | Ours: a key, a tap through semantics, a change the app makes and a desktop's mouse click glide the choice flat, most of the way in a quarter of a second; the lens is for what is under a finger, and an iPad's pointer is one (a tab moves under the press, a segment on the release) | u4_ipad_rec, u4_iph_rec |
+| lens.dart | `_glide` | Ours: a key, a tap through semantics, a change the app makes and a mouse's click on a desktop's segmented control glide the choice flat, most of the way in a quarter of a second; the lens is for what is under a finger, and a mouse's press on tabs is one, as is an iPad's pointer (a tab moves under the press, a segment on the release) | u4_ipad_rec, u4_iph_rec |
+| lens.dart | `_tintVeil`, `_tintShadow`, `_tintLine` | Ours: on glass of a colour of its own the lens lifts what it shows at least .12 towards white, and draws its shadow 1.6 and its rim's line 1.3 times as strong, so that it shows as it travels |  |
 | lists.dart | `_rule` | Apple's: an inset list's separators, one point and opaque (232 on white, 56 to 59 on the dark card) | tw_l, tw_l_ic, t_list_page_light |
 | lists.dart | `_cardEdge`, `ColumnRows.pad` | Apple's: a row's words 20 in on a card and 8 in in a split view's middle column, whose rows stand 16 in; its headers 39 over and 17.5 under | t_list, proj11, proj11b |
 | lists.dart | `_third` | Apple's public tertiary label colour, a link's chevron | sys_colors2, tw_l |
@@ -689,6 +692,8 @@ part Apple doesn't make, from our own sketches.
 | sheet.dart | `_darker`, `_lighter` | Apple's: a sheet's grabber, what lies under it made darker by 56 levels in the light and lighter by 71 in the dark, on its glass and on its opaque white alike | the sheet scene of our probe (iPhone 16e, iOS 27.2) |
 | submenu.dart | `_spring` | Apple's: a submenu grows down out of its row, critically damped at 21 a second, there after .25 s, and goes back the same way | submenu_film |
 | slab.dart | `_plain`, its outline | Ours: a line half a point wide that shows where glass without its shaders ends on a page of its own colour, white at 20 % on dark and clear glass, black at 12 % on light glass. A choice, fitted to nothing |  |
+| tab_bar.dart | `_railName`, the rail's sizes in `_buildRail` | Ours: Apple makes no upright tab bar. Names of 12 points, medium, following the text size up to 15, under an icon of 24 in a square of 26; each place 14 points and 40 more for every 12 points of name, all of one height; 12 points on each side of the longest name, the rail 72 to 120 wide; a capsule up to three tabs, else corners half a place round. Sized for names read at arm's length, between the bar along the bottom and a sidebar's rows |  |
+| tab_bar.dart | `_namesOn`, `_lighter`, `_chosen` | Ours: on a tint the names are white, or black where the colour's luminance is over .3; the chosen tab's mark is the colour lightened towards white by the least of .24, .22 … .02 at which the names read at 4.5:1 on it, and a colour the app gives the chosen tab is made darker or lighter until it reads at 4.5:1 on that mark |  |
 | thumb.dart | `_thumb`, `_pitch` | Apple's: the switch's thumb 37 x 24 and its way of 22 | k_rest3 |
 | thumb.dart | `_rate` | Apple's: a thrown slider's knob slows at 11.4 a second | k_slider2 |
 | thumb.dart | `_slack`, `_over` | Apple's: a pull counts from its first 10 points and turns the switch 16 further (26 in all) | k_switch, k_switch2 |

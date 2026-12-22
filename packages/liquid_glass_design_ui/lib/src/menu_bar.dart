@@ -447,6 +447,7 @@ class _GlassMenuBarState extends State<GlassMenuBar> with ClosesOnResize {
         expanded: _open == i,
         onTap: () => _open == i ? _close() : _show(i, keys: true),
         child: MouseRegion(
+          cursor: SystemMouseCursors.click,
           onEnter: (_) {
             if (_open != null && _open != i) _show(i, keys: false);
           },

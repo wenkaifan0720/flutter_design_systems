@@ -17,7 +17,7 @@ uniform vec4 uAll[17];
 #define uFine uAll[3].w      // pixels of the words' picture per px
 #define uWordsAt uAll[4].xy  // lens to row: origin
 #define uWordsSize uAll[4].zw
-#define uPlaces uAll[5]      // the row: left of the first place, width of one, how many, the middle's height
+#define uPlaces uAll[5]      // the row: where the first place starts, how long one is, how many, and the middle across it
 #define uFill uAll[6]        // the flat fill, not premultiplied; where the place is glass: how it changes a tone, by its own share, its brightness and a constant
 #define uWordsBend uAll[7].xy // how far the words bend, and how far in from the rim, in points
 #define uStep uAll[7].z      // points between the places one colour is taken from
@@ -44,6 +44,8 @@ uniform vec4 uAll[17];
 #define uCorner uAll[15].w   // how round its corners are, where they aren't as round as a capsule's: the flat fill is a capsule all the same
 #define uWide uAll[16].x     // how wide the line around it is, in points
 #define uInk uAll[16].y      // and how dark
+#define uHold uAll[16].z     // the contrast words keep at the least against the place under them, as 4.5 for 4.5:1; 0 leaves them as they are
+#define uUpright uAll[16].w  // 1 where the places lie one under another
 uniform sampler2D uPage;
 uniform sampler2D uWords;
 uniform sampler2D uSoft;
@@ -61,6 +63,31 @@ vec3 placeOn(vec3 x) {
   return uPlaceGlass < 0.5 ? mix(x, uFill.rgb, uFill.a) : clamp(uFill.x * x + uFill.y * dot(x, vec3(0.2126, 0.7152, 0.0722)) + uFill.z, 0.0, 1.0);
 }
 
+// How bright a colour is to the eye, as the contrast of words is measured.
+float seen(vec3 c) {
+  vec3 l = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+  return dot(l, vec3(0.2126, 0.7152, 0.0722));
+}
+
+float contrast(float a, float b) { return (max(a, b) + 0.05) / (min(a, b) + 0.05); }
+
+// [ink] taken towards black in a light interface and white in a dark one, as little as keeps uHold against [x].
+vec3 held(vec3 ink, vec3 x) {
+  float under = seen(x);
+  vec3 to = vec3(uDark);
+  if (contrast(seen(ink), under) >= uHold) return ink;
+  float lo = 0.0, hi = 1.0;
+  for (int i = 0; i < 8; i++) {
+    float m = 0.5 * (lo + hi);
+    if (contrast(seen(mix(ink, to, m)), under) >= uHold) {
+      hi = m;
+    } else {
+      lo = m;
+    }
+  }
+  return mix(ink, to, hi);
+}
+
 // Coloured words take from the tone under them: in the dark they get brighter by what it shares with them, in the light darker by what it lacks
 // of the rest. Black and white stay as they are.
 vec3 inkOn(vec3 x, vec4 w) {
@@ -69,22 +96,24 @@ vec3 inkOn(vec3 x, vec4 w) {
   float most = max(ink.r, max(ink.g, ink.b)), least = min(ink.r, min(ink.g, ink.b));
   float tone = dot(x, share) / max(share.r + share.g + share.b, 0.001) - 1.0 + uDark;
   vec3 y = tone * mix(0.26 + 0.1 * ink, 0.6 + 0.03 * ink, uDark) + mix(0.08, 0.05, uDark) * (x - (x.r + x.g + x.b) / 3.0);
-  return clamp(ink + smoothstep(0.0, 0.2, most - least) * y, 0.0, 1.0) * w.a;
+  vec3 a = clamp(ink + smoothstep(0.0, 0.2, most - least) * y, 0.0, 1.0);
+  return (uHold > 0.0 ? held(a, x) : a) * w.a;
 }
 
 // What is on one place, which grows around its middle. The picture has 2 px more than the row on each side.
 vec4 onPlace(vec2 q, float middle) {
-  vec2 c = vec2(middle, uPlaces.w);
+  vec2 c = uUpright < 0.5 ? vec2(middle, uPlaces.w) : vec2(uPlaces.w, middle);
   return texture(uWords, clamp(((c + (q - c) / uGrow) * uFine + 2.0) / uWordsSize, 0.0, 1.0));
 }
 
 vec4 wordsAt(vec2 p) {
   vec2 q = uWordsAt + p;
-  float last = uPlaces.z - 1.0, i = clamp(floor((q.x - uPlaces.x) / uPlaces.y), 0.0, last), c = uPlaces.x + (i + 0.5) * uPlaces.y;
+  float along = uUpright < 0.5 ? q.x : q.y, last = uPlaces.z - 1.0;
+  float i = clamp(floor((along - uPlaces.x) / uPlaces.y), 0.0, last), c = uPlaces.x + (i + 0.5) * uPlaces.y;
   vec4 x = onPlace(q, c);
   // What grows past its place lies under the next one.
-  float side = q.x > c ? 1.0 : -1.0, next = c + side * uPlaces.y;
-  if (i + side > -0.5 && i + side < last + 0.5 && abs(q.x - next) < 0.5 * uPlaces.y * uGrow - 0.5) x += onPlace(q, next) * (1.0 - x.a);
+  float side = along > c ? 1.0 : -1.0, next = c + side * uPlaces.y;
+  if (i + side > -0.5 && i + side < last + 0.5 && abs(along - next) < 0.5 * uPlaces.y * uGrow - 0.5) x += onPlace(q, next) * (1.0 - x.a);
   return x;
 }
 

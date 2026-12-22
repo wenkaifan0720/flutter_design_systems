@@ -1,3 +1,5 @@
+import 'dart:async' show scheduleMicrotask;
+
 import 'package:flutter/widgets.dart';
 
 import 'tones.dart';
@@ -61,12 +63,22 @@ class SheetGround extends ChangeNotifier {
   bool get shown => _shown;
   bool _shown = false;
 
-  /// Tells what listens when either changes.
-  void set(double x, bool shown) {
+  /// Tells what listens when either changes: at once, or, [inLayout], when nothing can be built again in this frame, right after it.
+  void set(double x, bool shown, {bool inLayout = false}) {
     if (x == _x && shown == _shown) return;
     _x = x;
     _shown = shown;
-    notifyListeners();
+    inLayout
+        ? scheduleMicrotask(() => _alive ? notifyListeners() : null)
+        : notifyListeners();
+  }
+
+  bool _alive = true;
+
+  @override
+  void dispose() {
+    _alive = false;
+    super.dispose();
   }
 }
 

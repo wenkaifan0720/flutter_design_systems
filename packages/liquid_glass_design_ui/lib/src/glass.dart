@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import 'change.dart';
 import 'dim.dart';
+import 'fonts.dart';
 import 'group.dart';
 import 'laws.dart';
 import 'motion.dart';
@@ -81,7 +82,7 @@ class GlassScope extends StatelessWidget {
       accent:
           accent ??
           context.dependOnInheritedWidgetOfExactType<_Accent>()?.accent,
-      child: _Page(child: child),
+      child: Fonts(child: _Page(child: child)),
     ),
   );
 }
@@ -645,7 +646,8 @@ class _RenderGlass extends RenderProxyBox {
   @override
   void handleEvent(PointerEvent event, BoxHitTestEntry entry) {
     final motion = _motion;
-    if (motion == null) return;
+    // Taken away under a finger, it still hears of it.
+    if (motion == null || !attached) return;
     switch (event) {
       case PointerDownEvent() when event.buttons == kPrimaryButton:
         motion.press(event.pointer, event.localPosition);

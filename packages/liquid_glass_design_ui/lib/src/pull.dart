@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/painting.dart' show Axis;
 
 /// One finger that pulls a lens along its row. It takes the finger at once, or as soon as it moves along the row; a list that scrolls across it wins otherwise.
 class LensPull extends OneSequenceGestureRecognizer {
@@ -8,6 +9,9 @@ class LensPull extends OneSequenceGestureRecognizer {
 
   /// Whether a touch is enough to take the finger.
   bool atOnce = false;
+
+  /// Which way the row runs.
+  Axis axis = Axis.horizontal;
 
   /// Whether a finger that leaves the row is let go of even when nothing else takes it.
   bool leaves = true;
@@ -21,7 +25,7 @@ class LensPull extends OneSequenceGestureRecognizer {
   /// Where the finger is, when it comes and when it moves.
   ValueChanged<Offset>? onDown, onMove;
 
-  /// It has left, at so many points per second to the right.
+  /// It has left, at so many points per second along the row: to the right, or down.
   ValueChanged<double>? onUp;
 
   /// Something else has taken it.
@@ -46,7 +50,7 @@ class LensPull extends OneSequenceGestureRecognizer {
     _mine = false;
     _way
       ..clear()
-      ..add((event.timeStamp, event.localPosition.dx));
+      ..add((event.timeStamp, _along(event.localPosition)));
     onDown?.call(event.localPosition);
     if (atOnce) resolve(GestureDisposition.accepted);
   }
@@ -57,14 +61,16 @@ class LensPull extends OneSequenceGestureRecognizer {
     if (start == null) return;
     if (event is PointerMoveEvent) {
       _note(event);
-      final d = event.localPosition - start;
+      final d = event.localPosition - start,
+          along = _along(d).abs(),
+          across = (axis == Axis.horizontal ? d.dy : d.dx).abs();
       if (!_mine) {
         // A mouse is sure of its way at once; whatever could be dragged around the row would take it after a point or two.
-        if (d.dx.abs() > (event.kind == PointerDeviceKind.mouse ? 0 : 3) &&
-            d.dx.abs() > d.dy.abs()) {
+        if (along > (event.kind == PointerDeviceKind.mouse ? 0 : 3) &&
+            along > across) {
           resolve(GestureDisposition.accepted);
         } else if (leaves &&
-            d.dy.abs() > computeHitSlop(event.kind, gestureSettings)) {
+            across > computeHitSlop(event.kind, gestureSettings)) {
           resolve(GestureDisposition.rejected);
           return;
         }
@@ -75,7 +81,7 @@ class LensPull extends OneSequenceGestureRecognizer {
       if (_start != null) {
         // A quick finger goes on up to where it leaves.
         final last = event.localPosition;
-        if (_way.length > 1 && last.dx != _way.last.$2) {
+        if (_way.length > 1 && _along(last) != _way.last.$2) {
           _note(event);
           onMove?.call(last);
         }
@@ -94,7 +100,9 @@ class LensPull extends OneSequenceGestureRecognizer {
     ..removeWhere(
       (p) => event.timeStamp - p.$1 > const Duration(milliseconds: 60),
     )
-    ..add((event.timeStamp, event.localPosition.dx));
+    ..add((event.timeStamp, _along(event.localPosition)));
+
+  double _along(Offset point) => axis == Axis.horizontal ? point.dx : point.dy;
 
   // Over the last moves; 0 if it had stopped by [now]. Two moves are enough, which a quick flick may not exceed.
   double _speed(Duration now) {

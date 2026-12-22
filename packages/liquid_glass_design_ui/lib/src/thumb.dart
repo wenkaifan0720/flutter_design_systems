@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'faint.dart';
 import 'glass.dart';
+import 'grip.dart';
 import 'hover.dart';
 import 'lens.dart';
 import 'on_glass.dart';
@@ -772,16 +773,16 @@ class _GlassSliderState extends State<GlassSlider>
   Widget build(BuildContext context) {
     final enabled = widget.onChanged != null,
         rtl = Directionality.of(context) == TextDirection.rtl,
-        moves = Moves.of(context);
-    return _Pulled(
+        moves = Moves.of(context),
+        fetches = !presentsAsPhone(context);
+    final slider = _Pulled(
       pull: !enabled
           ? null
           : (r) => r
               ..leaves = false
               ..reach = ((event) =>
                   _base == null &&
-                  (event.kind == PointerDeviceKind.mouse &&
-                          !presentsAsPhone(context) ||
+                  (event.kind == PointerDeviceKind.mouse && fetches ||
                       _hits(event.localPosition.dx)))
               ..onDown = _down
               ..onMove = _move
@@ -800,7 +801,7 @@ class _GlassSliderState extends State<GlassSlider>
         semanticFormatterCallback: widget.semanticFormatterCallback,
         focusNode: widget.focusNode,
         autofocus: widget.autofocus,
-        mouseCursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+        mouseCursor: MouseCursor.defer,
         minimumSize: Size.zero,
         statesController: _states,
         // Its motion repaints only itself: the page around it, which glass elsewhere sees, stays as it is.
@@ -843,6 +844,12 @@ class _GlassSliderState extends State<GlassSlider>
           ),
         ),
       ),
+    );
+    return Grip(
+      knob: enabled ? (at) => _hits(at.dx) : null,
+      held: _base != null,
+      fetches: fetches,
+      child: slider,
     );
   }
 }
@@ -1298,7 +1305,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
             ? widget.startLabel ?? words.rangeSliderStartLabel
             : widget.endLabel ?? words.rangeSliderEndLabel,
         semanticFormatterCallback: widget.semanticFormatterCallback,
-        mouseCursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+        mouseCursor: MouseCursor.defer,
         minimumSize: Size.zero,
         builder: (context, states) {
           final on = states.contains(WidgetState.focused);
@@ -1325,6 +1332,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
     final enabled = widget.onChanged != null,
         rtl = Directionality.of(context) == TextDirection.rtl,
         moves = Moves.of(context),
+        fetches = !presentsAsPhone(context),
         label = widget.spanLabel;
     LensRoom make(Size size) {
       final pitch = math.max(size.width - _thumb.width, 1.0);
@@ -1365,91 +1373,95 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
         }
       },
       onExit: (_) => follow(const {}),
-      child: _Pulled(
-        pull: !enabled
-            ? null
-            : (r) => r
-                ..leaves = false
-                ..reach = ((event) =>
-                    _held == null &&
-                    (event.kind == PointerDeviceKind.mouse &&
-                            !presentsAsPhone(context) ||
-                        _hits(0, event.localPosition.dx) ||
-                        _hits(1, event.localPosition.dx)))
-                ..onDown = _down
-                ..onMove = _move
-                ..onUp = _up
-                ..onCancel = _cancel,
-        // As high as a finger's target, without the tap target's padding, which would merge the two knobs into one for a screen reader.
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: RawTapTargets.of(context).sizeOn().height,
-          ),
-          child: Center(
-            child: Faint(
-              off: !enabled,
-              child: SizedBox(
-                width: double.infinity,
-                height: _bar,
-                child: LayoutBuilder(
-                  builder: (context, box) => TonesChange(
-                    brightness: widget.brightness,
-                    builder: (context, dark, strong) => Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Positioned.fill(
-                          child: CustomPaint(
-                            painter: _RangeTrack(
-                              knobs: _knobs,
-                              pulled: _line,
-                              held: () => _held,
-                              dark: dark,
-                              color:
-                                  widget.color ??
-                                  accentTone(context, dark, strong),
-                            ),
-                          ),
-                        ),
-                        // The one moved last lies over the other.
-                        knob(1 - _top, dark),
-                        knob(_top, dark),
-                        Positioned.fill(
-                          child: IgnorePointer(
+      child: Grip(
+        knob: enabled ? (at) => _hits(0, at.dx) || _hits(1, at.dx) : null,
+        held: _held != null,
+        fetches: fetches,
+        child: _Pulled(
+          pull: !enabled
+              ? null
+              : (r) => r
+                  ..leaves = false
+                  ..reach = ((event) =>
+                      _held == null &&
+                      (event.kind == PointerDeviceKind.mouse && fetches ||
+                          _hits(0, event.localPosition.dx) ||
+                          _hits(1, event.localPosition.dx)))
+                  ..onDown = _down
+                  ..onMove = _move
+                  ..onUp = _up
+                  ..onCancel = _cancel,
+          // As high as a finger's target, without the tap target's padding, which would merge the two knobs into one for a screen reader.
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: RawTapTargets.of(context).sizeOn().height,
+            ),
+            child: Center(
+              child: Faint(
+                off: !enabled,
+                child: SizedBox(
+                  width: double.infinity,
+                  height: _bar,
+                  child: LayoutBuilder(
+                    builder: (context, box) => TonesChange(
+                      brightness: widget.brightness,
+                      builder: (context, dark, strong) => Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned.fill(
                             child: CustomPaint(
-                              painter: _RangeRing(
-                                _knobs,
-                                _ring,
-                                GlassScope.accentOf(context),
+                              painter: _RangeTrack(
+                                knobs: _knobs,
+                                pulled: _line,
+                                held: () => _held,
+                                dark: dark,
+                                color:
+                                    widget.color ??
+                                    accentTone(context, dark, strong),
                               ),
                             ),
                           ),
-                        ),
-                        if (label != null)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: _bar + 6,
+                          // The one moved last lies over the other.
+                          knob(1 - _top, dark),
+                          knob(_top, dark),
+                          Positioned.fill(
                             child: IgnorePointer(
-                              child: AnimatedOpacity(
-                                opacity: _held == null ? 0 : 1,
-                                duration: Duration(
-                                  milliseconds: moves == Moves.none ? 0 : 180,
+                              child: CustomPaint(
+                                painter: _RangeRing(
+                                  _knobs,
+                                  _ring,
+                                  GlassScope.accentOf(context),
                                 ),
-                                child: Center(
-                                  child: Text(
-                                    label(_values),
-                                    maxLines: 1,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          if (label != null)
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: _bar + 6,
+                              child: IgnorePointer(
+                                child: AnimatedOpacity(
+                                  opacity: _held == null ? 0 : 1,
+                                  duration: Duration(
+                                    milliseconds: moves == Moves.none ? 0 : 180,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      label(_values),
+                                      maxLines: 1,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        _handle(context, 0, box.maxWidth),
-                        _handle(context, 1, box.maxWidth),
-                      ],
+                          _handle(context, 0, box.maxWidth),
+                          _handle(context, 1, box.maxWidth),
+                        ],
+                      ),
                     ),
                   ),
                 ),

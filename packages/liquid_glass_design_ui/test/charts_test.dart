@@ -1283,6 +1283,87 @@ void main() {
   );
 
   testWidgets(
+    "a heatmap's key names its two ends, and what is between them where the names don't touch",
+    (t) async {
+      await ready(t);
+      // The ink of the key's names, the lowest on the page, from left to right.
+      Future<List<(double, double)>> names(
+        double text,
+        List<String> all,
+      ) async {
+        await t.pumpWidget(
+          stage(
+            SizedBox(
+              width: 400,
+              height: 420,
+              child: GlassHeatmap(
+                semanticLabel: 'Busy',
+                rowLabels: const ['A'],
+                columnLabels: const ['B', 'C'],
+                values: const [
+                  [0, 15],
+                ],
+                valueFormat: RawChartValueFormat.custom(
+                  (v, _, _) => all[v ~/ 5],
+                ),
+              ),
+            ),
+            color: _white,
+            text: text,
+          ),
+        );
+        await t.pumpAndSettle();
+        final seen = await see(t);
+        for (var y = 479; y > 60; y--) {
+          final runs = <(double, double)>[];
+          for (var x = 0; x < 440; x++) {
+            final c = seen.colour(Offset(x + .5, y + .5));
+            if (c[0] >= 200 || (c[2] - c[0]).abs() >= 40) continue;
+            if (runs.isNotEmpty && x - runs.last.$2 <= 1) {
+              runs.last = (runs.last.$1, x + 1);
+            } else {
+              runs.add((x.toDouble(), x + 1));
+            }
+          }
+          if (runs.isNotEmpty) return runs;
+        }
+        return const [];
+      }
+
+      // The test font draws each letter as a box an em wide: 11 points, and 24.2 at 33.
+      const short = ['0', '3', '6', '9'], long = ['0', '5000', '9000', '15000'];
+      for (final (text, size, all, shown) in [
+        (1.0, 11.0, short, 4),
+        (33 / 17, 24.2, short, 4),
+        (1.0, 11.0, long, 2),
+        (33 / 17, 24.2, long, 2),
+      ]) {
+        final runs = await names(text, all), why = '$all at $text: $runs';
+        expect(runs, hasLength(shown), reason: why);
+        final (first, last) = (runs.first, runs.last);
+        expect(
+          last.$2 - last.$1,
+          closeTo(all.last.length * size, 2),
+          reason: why,
+        );
+        // In the middles of the key's two ends, 120 apart.
+        expect(
+          (last.$1 + last.$2 - first.$1 - first.$2) / 2,
+          closeTo(120, 1.5),
+          reason: why,
+        );
+        for (var i = 1; i < runs.length; i++) {
+          expect(
+            runs[i].$1 - runs[i - 1].$2,
+            greaterThanOrEqualTo(size / 4 - 1),
+            reason: why,
+          );
+        }
+      }
+    },
+  );
+
+  testWidgets(
     "a heatmap's row names never touch: rows grow to their names' height where they may, else every second name",
     (t) async {
       // The days' names, each taller than its row, once ran into one another.

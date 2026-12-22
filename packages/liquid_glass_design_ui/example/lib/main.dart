@@ -382,11 +382,9 @@ class _DemoState extends State<Demo> {
                                         Positioned(
                                           left: at.dx,
                                           top: at.dy,
-                                          child: GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onPanUpdate: (d) => setState(
-                                              () => _lens = at + d.delta,
-                                            ),
+                                          child: _Drag(
+                                            onMove: (by) =>
+                                                setState(() => _lens = at + by),
                                             child: _glass(
                                               shape: const GlassShape.rounded(
                                                 34,
@@ -519,10 +517,9 @@ class _DemoState extends State<Demo> {
                                         Positioned(
                                           left: drop.dx,
                                           top: drop.dy,
-                                          child: GestureDetector(
-                                            behavior: HitTestBehavior.opaque,
-                                            onPanUpdate: (d) => setState(
-                                              () => _drop = drop + d.delta,
+                                          child: _Drag(
+                                            onMove: (by) => setState(
+                                              () => _drop = drop + by,
                                             ),
                                             child: _glass(
                                               child: SizedBox.square(
@@ -1425,6 +1422,36 @@ class _MarkPainter extends CustomPainter {
   @override
   bool shouldRepaint(_MarkPainter old) =>
       old.mark != mark || old.color != color;
+}
+
+// Glass to drag about the page.
+class _Drag extends StatefulWidget {
+  const _Drag({required this.onMove, required this.child});
+
+  final ValueChanged<Offset> onMove;
+  final Widget child;
+
+  @override
+  State<_Drag> createState() => _DragState();
+}
+
+class _DragState extends State<_Drag> {
+  bool _held = false;
+
+  void _hold(bool held) => setState(() => _held = held);
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    cursor: _held ? SystemMouseCursors.grabbing : SystemMouseCursors.grab,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onPanStart: (_) => _hold(true),
+      onPanUpdate: (move) => widget.onMove(move.delta),
+      onPanEnd: (_) => _hold(false),
+      onPanCancel: () => _hold(false),
+      child: widget.child,
+    ),
+  );
 }
 
 class _Fade extends Curve {

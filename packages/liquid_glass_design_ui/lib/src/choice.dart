@@ -28,8 +28,8 @@ typedef GlassChoiceBuilder = Widget Function(
 ///
 /// It draws neither a bar nor a track: put it on a [Glass] or on a fill of your own. Needs a [GlassScope] above it.
 class GlassChoice extends StatefulWidget {
-  /// The places of a tab bar: a touch anywhere calls the lens at once, and what it lies over gets larger. At rest the lens is [overlap] wider
-  /// than its place.
+  /// The places of a tab bar: a touch anywhere calls the lens at once, a mouse's press too, and what it lies over gets larger. At rest the
+  /// lens is [overlap] wider than its place.
   const GlassChoice.tabs({
     super.key,
     required this.count,
@@ -37,6 +37,7 @@ class GlassChoice extends StatefulWidget {
     required this.onChosen,
     required this.itemBuilder,
     this.fill,
+    this.tinted = false,
     this.brightness,
     this.semanticLabel,
     double overlap = GlassChoice.overlap,
@@ -47,7 +48,10 @@ class GlassChoice extends StatefulWidget {
        _give = .07,
        _swell = 1.16,
        _feel = _tabs,
-       _calm = _calmTabs;
+       _calm = _calmTabs,
+       _axis = Axis.horizontal,
+       _ends = null,
+       _contrast = 0;
 
   /// The places of a tab bar along the top of a wide screen: as [GlassChoice.tabs], but each is as wide as what is on it, none gets
   /// larger, and what is on the one the lens belongs to looks chosen all over, not only under the lens. Leave some space beside the words.
@@ -58,6 +62,7 @@ class GlassChoice extends StatefulWidget {
     required this.onChosen,
     required this.itemBuilder,
     this.fill,
+    this.tinted = false,
     this.brightness,
     this.semanticLabel,
   }) : _atOnce = true,
@@ -67,7 +72,36 @@ class GlassChoice extends StatefulWidget {
        _give = .07,
        _swell = 1,
        _feel = _strip,
-       _calm = _calmTabs;
+       _calm = _calmTabs,
+       _axis = Axis.horizontal,
+       _ends = null,
+       _contrast = 0;
+
+  /// The places of a tab bar that stands upright: as [GlassChoice.tabs], but one under another, each as high as the rest and wider than
+  /// high. At the ends the lens presses against what it lies on, [ends] points past the first and the last place, and gets shorter there.
+  const GlassChoice.rail({
+    super.key,
+    required this.count,
+    required this.chosen,
+    required this.onChosen,
+    required this.itemBuilder,
+    this.fill,
+    this.tinted = false,
+    this.brightness,
+    this.semanticLabel,
+    double ends = 3,
+  }) : _atOnce = true,
+       _own = false,
+       _overlap = 0,
+       _gap = 0,
+       _give = .07,
+       _swell = 1.16,
+       _feel = _tabs,
+       _calm = _calmTabs,
+       _axis = Axis.vertical,
+       _ends = ends,
+       // 4.5:1 and a little more, which rounding to whole levels on the screen takes back.
+       _contrast = 4.6;
 
   /// The places of a segmented control: the lens can be pulled from where it is, and goes to another place once that is let go.
   const GlassChoice.segments({
@@ -79,14 +113,18 @@ class GlassChoice extends StatefulWidget {
     required Color this.fill,
     this.brightness,
     this.semanticLabel,
-  }) : _atOnce = false,
+  }) : tinted = false,
+       _atOnce = false,
        _own = false,
        _overlap = -4,
        _gap = 2,
        _give = .14,
        _swell = 1,
        _feel = _segments,
-       _calm = const LensFeel.flat(fades: true);
+       _calm = const LensFeel.flat(fades: true),
+       _axis = Axis.horizontal,
+       _ends = null,
+       _contrast = 0;
 
   /// How much wider than its place the lens of a tab bar is at rest.
   static const overlap = 13.1;
@@ -212,6 +250,9 @@ class GlassChoice extends StatefulWidget {
   /// Null, as tabs have it, makes the place glass: it blurs and deepens what is under it, and coloured words on it get lighter or darker with that.
   final Color? fill;
 
+  /// Whether it lies on glass of a colour of its own. There the lens's rim and the light inside it are stronger, so that it shows as it goes.
+  final bool tinted;
+
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
@@ -223,6 +264,10 @@ class GlassChoice extends StatefulWidget {
   // how much larger what it lies over gets.
   final double _overlap, _gap, _give, _swell;
   final LensFeel _feel, _calm; // the other one where less is to move
+  final Axis _axis; // which way the places follow each other
+  final double _contrast; // what the chosen words hold against the place under them at the least: an upright bar's are read at arm's length
+  // How far past the places the lens presses against what it lies on.
+  final double? _ends;
 
   LensRoom _room(
     Size size,
@@ -230,12 +275,15 @@ class GlassChoice extends StatefulWidget {
     TextDirection direction,
     Moves moves,
   ) {
-    final margin = math.max(_overlap, 0.0) / 2,
-        pitch = (size.width - 2 * margin) / count;
-    final own = widths?.length == count ? widths : null;
+    final upright = _axis == Axis.vertical,
+        margin = math.max(_overlap, 0.0) / 2,
+        pitch = ((upright ? size.height : size.width) - 2 * margin) / count;
+    final own = widths?.length == count && !upright ? widths : null;
     return LensRoom(
       size: size,
-      rest: Size(pitch + _overlap, size.height - 2 * _gap),
+      rest: upright
+          ? Size(size.width - 2 * _gap, pitch + _overlap)
+          : Size(pitch + _overlap, size.height - 2 * _gap),
       margin: margin,
       pitch: pitch,
       count: count,
@@ -246,7 +294,9 @@ class GlassChoice extends StatefulWidget {
         Moves.calm => _calm,
         Moves.none => const LensFeel.flat(jumps: true),
       },
-      rtl: direction == TextDirection.rtl,
+      rtl: !upright && direction == TextDirection.rtl,
+      axis: _axis,
+      ends: _ends,
     );
   }
 
@@ -272,7 +322,11 @@ class _GlassChoiceState extends State<GlassChoice>
   @override
   void didUpdateWidget(GlassChoice old) {
     super.didUpdateWidget(old);
-    if (widget.onChosen == null) _cancel();
+    final count = widget.count;
+    if (_ring.value case final place? when place >= count) _ring.value = null;
+    if (_pressed case final place? when place >= count) _pressed = null;
+    // A finger that holds the lens on a place that is taken away has let go of it.
+    if (widget.onChosen == null || _base != null && _going >= count) _cancel();
     if (widget.chosen != _going && _base == null) _go(widget.chosen);
   }
 
@@ -296,12 +350,13 @@ class _GlassChoiceState extends State<GlassChoice>
     _turn(place);
     final room = _motion.room;
     if (room == null) return;
-    if (!finger || presentsAsDesktop(context)) {
-      return _motion.glide(room.middle(place));
-    }
+    // The room is as it was laid out last: a place that has just been added is not in it yet, and the lens sets out for the last one that is.
+    // Laid out again, it goes on to its own.
+    final to = room.middle(math.min(place, room.count - 1));
+    if (!finger || presentsAsDesktop(context)) return _motion.glide(to);
     _motion
       ..lift()
-      ..call(room.middle(place))
+      ..call(to)
       ..drop();
   }
 
@@ -317,10 +372,12 @@ class _GlassChoiceState extends State<GlassChoice>
     SchedulerBinding.instance.ensureVisualUpdate();
   }
 
-  // On a desktop a mouse click moves the choice with no lens: the lens is for seeing what is under a finger. Held longer than a click, or
-  // dragged, the mouse takes the lens as a finger does, from where it came down. On an iPad a pointer's press is a finger's, as there.
+  // On a desktop a mouse click moves a segmented control's choice with no lens, as a Mac's does. Held longer than a click, or dragged, the
+  // mouse takes the lens as a finger does, from where it came down. Tabs raise it at once under any press, a mouse's too, as a finger's.
   void _down(Offset at) {
-    if (_pull?.kind == PointerDeviceKind.mouse && presentsAsDesktop(context)) {
+    if (!widget._atOnce &&
+        _pull?.kind == PointerDeviceKind.mouse &&
+        presentsAsDesktop(context)) {
       _clicked = at;
       _clicking = Timer(_click, () => mounted ? _take(at) : null);
       return;
@@ -331,12 +388,12 @@ class _GlassChoiceState extends State<GlassChoice>
   void _take(Offset at) {
     _clicked = null;
     _clicking?.cancel();
-    final room = _motion.room!, place = room.nearest(at.dx);
+    final room = _motion.room!, place = room.nearest(room.along(at));
     if (!widget._atOnce && place != _going) {
       return setState(() => _pressed = place);
     }
     _base = room.middle(place);
-    _from = at.dx;
+    _from = room.along(at);
     _turn(place);
     _motion
       ..lift()
@@ -344,26 +401,27 @@ class _GlassChoiceState extends State<GlassChoice>
   }
 
   void _move(Offset at) {
+    final room = _motion.room!;
     if (_clicked case final down?) {
-      if ((at.dx - down.dx).abs() <= 3) return;
+      if ((room.along(at) - room.along(down)).abs() <= 3) return;
       _take(down);
     }
-    final room = _motion.room!, base = _base;
+    final base = _base;
     if (base == null) {
       final on =
           (Offset.zero & room.size).inflate(8).contains(at) &&
-          room.nearest(at.dx) == _pressed;
+          room.nearest(room.along(at)) == _pressed;
       if (_pressed != null && !on) setState(() => _pressed = null);
       return;
     }
-    final x = base + at.dx - _from!,
+    final x = base + room.along(at) - _from!,
         first = room.middle(0),
         last = room.middle(room.count - 1),
         a = math.min(first, last),
         b = math.max(first, last);
     // A place is left once the middle of the lens leaves where it rests.
     if ((x - room.middle(_going)).abs() >
-        room.restAt(room.middle(_going)).width / 2) {
+        room.lengthOf(room.restAt(room.middle(_going))) / 2) {
       _turn(room.nearest(x));
     }
     // Past the ends it gives way a little.
@@ -373,7 +431,7 @@ class _GlassChoiceState extends State<GlassChoice>
   void _up(double speed) {
     final room = _motion.room!, pressed = _pressed;
     if (_clicked case final down?) {
-      final place = room.nearest(down.dx);
+      final place = room.nearest(room.along(down));
       _clicked = null;
       _clicking?.cancel();
       _turn(place);
@@ -399,9 +457,10 @@ class _GlassChoiceState extends State<GlassChoice>
     if (_pressed != null) setState(() => _pressed = null);
     if (_base == null) return;
     _base = null;
+    final room = _motion.room!;
     _turn(widget.chosen);
     _motion
-      ..go(_motion.room!.middle(_going))
+      ..go(room.middle(math.min(_going, room.count - 1)))
       ..drop();
   }
 
@@ -416,6 +475,7 @@ class _GlassChoiceState extends State<GlassChoice>
     final choose = widget.onChosen;
     if (widget._atOnce) {
       return RawTabGroup<int>(
+        orientation: widget._axis,
         groupValue: widget.chosen,
         onChanged: choose == null ? null : _choose,
         semanticLabel: widget.semanticLabel,
@@ -442,7 +502,10 @@ class _GlassChoiceState extends State<GlassChoice>
     );
   }
 
-  Widget _side(List<Widget> places, {required bool measures}) => widget._own
+  Widget _side(List<Widget> places, {required bool measures}) =>
+      widget._axis == Axis.vertical
+      ? Column(children: [for (final place in places) Expanded(child: place)])
+      : widget._own
       ? _Places(widths: _widths, measures: measures, children: places)
       : widget._atOnce
       ? Padding(
@@ -514,7 +577,7 @@ class _GlassChoiceState extends State<GlassChoice>
     _widths.changed = () {
       if (_motion.room case final old?) _motion.settle(room(old.size), _going);
     };
-    return RawGestureDetector(
+    final row = RawGestureDetector(
       behavior: HitTestBehavior.opaque,
       excludeFromSemantics: true,
       gestures: {
@@ -523,6 +586,7 @@ class _GlassChoiceState extends State<GlassChoice>
             () => LensPull(debugOwner: this),
             (r) => (_pull = r)
               ..atOnce = widget._atOnce
+              ..axis = widget._axis
               ..onDown = _down
               ..onMove = _move
               ..onUp = _up
@@ -553,6 +617,8 @@ class _GlassChoiceState extends State<GlassChoice>
                     builder: (context, dark, child) => LensPane(
                       motion: _motion,
                       fill: widget.fill,
+                      tinted: widget.tinted,
+                      contrast: widget._contrast,
                       dark: dark,
                       dpr: MediaQuery.devicePixelRatioOf(context),
                       child: child,
@@ -578,6 +644,13 @@ class _GlassChoiceState extends State<GlassChoice>
           ],
         ),
       ),
+    );
+    // Round the places too, where a press takes the nearest one.
+    return MouseRegion(
+      cursor: widget.onChosen == null
+          ? MouseCursor.defer
+          : SystemMouseCursors.click,
+      child: row,
     );
   }
 }
@@ -641,7 +714,7 @@ class _RingPainter extends CustomPainter {
         ? motion.outline
         : RSuperellipse.fromRectAndRadius(
             Rect.fromCenter(
-              center: Offset(x, size.height / 2),
+              center: room.centre(x),
               width: rest.width,
               height: rest.height,
             ),

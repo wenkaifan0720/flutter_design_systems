@@ -308,6 +308,9 @@ class _GlassRowState extends State<GlassRow> {
         onTap: tap,
         child: FocusableActionDetector(
           enabled: tap != null,
+          mouseCursor: tap == null
+              ? MouseCursor.defer
+              : SystemMouseCursors.click,
           shortcuts: const {
             SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
             SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),

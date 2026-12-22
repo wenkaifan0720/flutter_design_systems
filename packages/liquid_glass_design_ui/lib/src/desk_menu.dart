@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart'
     show RawPlatformScope, RawPopoverPadding, rawShortcutKeys;
 
 import 'float.dart' show MenuChevron;
+import 'fonts.dart';
 import 'glass.dart';
 import 'hover.dart' show presentsAsDesktop;
 import 'key_cap.dart' show shortcutSign, signPen;
@@ -609,6 +610,7 @@ class _Panel extends StatelessWidget {
     final items = level.items;
     final checks = items.any((e) => e.checked != null),
         icons = items.any((e) => e.icon != null);
+    Fonts.follow(context);
     final iconSide = scaler.scale(16),
         labelAt = (checks ? _checkedAt : _labelAt) + (icons ? iconSide + 6 : 0);
     double measure(String s) {
@@ -795,7 +797,7 @@ class _Row extends StatelessWidget {
       onTap: enabled ? onPress : null,
       child: ExcludeSemantics(
         child: MouseRegion(
-          cursor: SystemMouseCursors.basic,
+          cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
           onEnter: (e) => onHover(e.position),
           onHover: (e) => onHover(e.position),
           child: GestureDetector(

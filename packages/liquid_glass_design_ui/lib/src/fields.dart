@@ -886,16 +886,19 @@ class _GlassSearchFieldState extends State<GlassSearchField> with _KeyRing {
                                         .clearButtonTooltip,
                                 onTap: _clear,
                                 child: ExcludeSemantics(
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: _clear,
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(4),
-                                      child: _glyph(
-                                        _Glyph.clear,
-                                        ink.withValues(alpha: .85),
-                                        18 * grow,
-                                        light > .5 ? _black : _white,
+                                  child: MouseRegion(
+                                    cursor: SystemMouseCursors.click,
+                                    child: GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: _clear,
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(4),
+                                        child: _glyph(
+                                          _Glyph.clear,
+                                          ink.withValues(alpha: .85),
+                                          18 * grow,
+                                          light > .5 ? _black : _white,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -1108,6 +1111,7 @@ class _GlassStepperState extends State<GlassStepper> {
           (v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v',
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
+      mouseCursor: MouseCursor.defer,
       minimumSize: Size(size.width, 40),
       builder: (context, states) => TonesChange(
         brightness: widget.brightness,
@@ -1120,11 +1124,14 @@ class _GlassStepperState extends State<GlassStepper> {
             down: widget.value <= widget.min,
           );
           Widget half(bool up) => Expanded(
-            child: Center(
-              child: _glyph(
-                up ? _Glyph.plus : _Glyph.minus,
-                (up ? end.up : end.down) ? _hint.at(dark, strong) : ink,
-                13.5,
+            child: MouseRegion(
+              cursor: _can(up) ? SystemMouseCursors.click : MouseCursor.defer,
+              child: Center(
+                child: _glyph(
+                  up ? _Glyph.plus : _Glyph.minus,
+                  (up ? end.up : end.down) ? _hint.at(dark, strong) : ink,
+                  13.5,
+                ),
               ),
             ),
           );

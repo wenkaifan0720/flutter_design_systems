@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/glass.dart' show GlassPane;
+import 'package:liquid_glass_design_ui/src/on_glass.dart' show OnSheet;
 
 // A sheet on a screen wider than its card, as Apple's on an iPad (the keyboard's
 // frame from its public notification: iPad Pro 11 inch simulator, iOS 27.2, 834 x 1210 points upright and 1210 x 834 on its side, a safe
@@ -31,6 +32,7 @@ void main() {
     bool dark = false,
     bool still = false,
     double top = 24,
+    bool grouped = false,
   }) => ValueListenableBuilder<double>(
     valueListenable: keys,
     builder: (context, k, _) => MediaQuery(
@@ -50,6 +52,7 @@ void main() {
               open: true,
               onOpenChanged: (_) {},
               heights: heights,
+              grouped: grouped,
               content: (context) => heights == null
                   ? const SizedBox(height: 300)
                   : const Column(
@@ -77,12 +80,15 @@ void main() {
     bool dark = false,
     bool still = false,
     double top = 24,
+    bool grouped = false,
   }) async {
     t.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    await t.pumpWidget(page(heights, size, dark: dark, still: still, top: top));
+    await t.pumpWidget(
+      page(heights, size, dark: dark, still: still, top: top, grouped: grouped),
+    );
     await t.pumpAndSettle();
   }
 
@@ -171,6 +177,70 @@ void main() {
         expect(shadow.maskFilter, const MaskFilter.blur(BlurStyle.normal, 29));
         await t.pumpWidget(const SizedBox());
       }
+    },
+  );
+
+  testWidgets(
+    'under a grouped list a full card is the grouped page: 242, 242, 247 or 28, 28, 30 in the dark',
+    (t) async {
+      // The last colour laid over the sheet is what shows.
+      int shown() {
+        int? last;
+        expect(
+          t.renderObject(fill),
+          paints..everything((method, args) {
+            if (method == #drawPath && (args[1] as Paint).color.a == 1) {
+              last = (args[1] as Paint).color.toARGB32();
+            }
+            return true;
+          }),
+        );
+        return last!;
+      }
+
+      for (final dark in [false, true]) {
+        for (final heights in const [
+          [1.0],
+          [medium, 1.0],
+        ]) {
+          await show(t, heights, upright, dark: dark, grouped: true);
+          if (heights.length > 1) {
+            expect(
+              OnSheet.groundOf(t.element(find.byKey(const Key('top'))))?.x,
+              0,
+              reason: 'glass at its lower height',
+            );
+            await grab(t);
+          }
+          expect(
+            shown(),
+            dark ? 0xFF1C1C1E : 0xFFF2F2F7,
+            reason: '$heights, dark $dark',
+          );
+          expect(
+            OnSheet.groundOf(t.element(find.byKey(const Key('top'))))?.x,
+            1,
+            reason: 'what lies on it knows',
+          );
+          await t.pumpWidget(const SizedBox());
+        }
+      }
+    },
+  );
+
+  testWidgets(
+    'a keyboard that makes a card of a list fill its room turns it, and what lies on it, in the same way',
+    (t) async {
+      double ground() =>
+          OnSheet.groundOf(t.element(find.byKey(const Key('top'))))!.x;
+      await show(t, const [.9], side, grouped: true);
+      expect((opaque(t), ground()), (0, 0));
+      keys.value = 428;
+      await t.pumpAndSettle();
+      expect((opaque(t), ground()), (1, 1));
+      keys.value = 0;
+      await t.pumpAndSettle();
+      expect((opaque(t), ground()), (0, 0));
     },
   );
 

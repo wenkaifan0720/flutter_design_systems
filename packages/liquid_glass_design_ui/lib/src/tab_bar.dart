@@ -2,13 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawButton;
+import 'package:ui_core/ui_core.dart' show RawButton, RawPalette;
 
 import 'bar.dart' show SidebarGlyph, StripMark, StripSource;
 import 'built_in_words.dart';
 import 'choice.dart';
 import 'dim.dart' show TintFade;
 import 'faint.dart';
+import 'fonts.dart';
 import 'glass.dart';
 import 'laws.dart';
 import 'motion.dart';
@@ -19,20 +20,21 @@ import 'whole.dart';
 /// One tab of a [GlassTabBar].
 @immutable
 class GlassTab {
-  /// A tab named [label], with an [icon] above it in a bar along the bottom.
+  /// A tab named [label], with an [icon] above it in a bar along the bottom and on a rail.
   const GlassTab({required this.label, this.icon});
 
   /// Its name, which a screen reader says too.
   final String label;
 
-  /// Shown above the [label] in a bar along the bottom; a strip leaves it out.
+  /// Shown above the [label] in a bar along the bottom and on a rail; a strip leaves it out.
   ///
   /// An iPhone's tab bar shows a symbol in its filled form where it has one, as a sun, a check in a circle or a clock filled in: give that
   /// form here.
   final Widget? icon;
 }
 
-/// The tabs of an app, on a capsule of glass.
+/// The tabs of an app, on glass: along the bottom of a phone, along the top of a wide screen ([GlassTabBar.strip]), or upright at the side of a
+/// tablet's or a desktop's window ([GlassTabBar.rail]).
 ///
 /// The chosen one lies on a mark; touched, the mark rises into a clear lens that can be pulled to another tab, and a touch on another tab calls
 /// it there. The arrows move along the tabs, Home and End go to the ends.
@@ -59,10 +61,14 @@ class GlassTabBar extends StatelessWidget {
     this.kind = GlassKind.regular,
     this.brightness,
     this.color,
+    this.tint,
     this.semanticLabel,
   }) : _strip = false,
+       _rail = false,
        onShowSidebar = null,
-       showSidebarLabel = null;
+       showSidebarLabel = null,
+       leading = null,
+       trailing = null;
 
   /// A strip of names along the top of a wide screen, as on an iPad: each tab as wide as its name, the chosen one in bold. It is 44 points high
   /// and as wide as its names, unless it is given its width. Its names follow the text size from 17 points up to 21, and the strip grows with
@@ -75,10 +81,45 @@ class GlassTabBar extends StatelessWidget {
     this.kind = GlassKind.regular,
     this.brightness,
     this.color,
+    this.tint,
     this.semanticLabel,
     this.onShowSidebar,
     this.showSidebarLabel,
-  }) : _strip = true;
+  }) : _strip = true,
+       _rail = false,
+       leading = null,
+       trailing = null;
+
+  /// A bar that stands upright at the side of a tablet's or a desktop's window, its tabs one under another: an icon above each name, all
+  /// of one height. It is as wide as its longest name with 12 points on each side, 72 at least and 120 at most, and as high as its tabs, or as
+  /// its room where that is given; its names are 12 points and follow the text size up to 15. [leading] lies on it above the tabs, as an
+  /// app's mark, and [trailing] at its foot, as a button or a picture of the person; they never move. Up to three tabs it is a capsule,
+  /// with more a pane with round corners. The arrows up and down move along it. Its chosen name and icon are made as much darker or lighter as
+  /// they need to read at 4.5:1 on what lies under them, which over a photo can be light or dark.
+  ///
+  /// ```dart
+  /// GlassTabBar.rail(
+  ///   index: tab,
+  ///   onChanged: (i) => setState(() => tab = i),
+  ///   tabs: const [GlassTab(label: 'Today', icon: Icon(Symbols.home)), GlassTab(label: 'Search', icon: Icon(Symbols.search))],
+  /// )
+  /// ```
+  const GlassTabBar.rail({
+    super.key,
+    required this.tabs,
+    required this.index,
+    required this.onChanged,
+    this.kind = GlassKind.regular,
+    this.brightness,
+    this.color,
+    this.tint,
+    this.semanticLabel,
+    this.leading,
+    this.trailing,
+  }) : _strip = false,
+       _rail = true,
+       onShowSidebar = null,
+       showSidebarLabel = null;
 
   /// The tabs, at least two.
   final List<GlassTab> tabs;
@@ -96,7 +137,8 @@ class GlassTabBar extends StatelessWidget {
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
-  /// The colour of the chosen tab; the page's accent when null.
+  /// The colour of the chosen tab: the page's accent when null, and on a [tint] the names' colour. On a rail's mark, and on a [tint]'s, it is
+  /// made as much darker or lighter as it needs to read at 4.5:1.
   final Color? color;
 
   /// What a screen reader calls the bar.
@@ -109,7 +151,49 @@ class GlassTabBar extends StatelessWidget {
   /// What a screen reader says for Show Sidebar; the words of the app's language when null.
   final String? showSidebarLabel;
 
-  final bool _strip;
+  /// The colour of the glass; plain glass when null. On it the names are white, or black on a light colour, and the chosen tab's mark is a
+  /// lighter step of the colour.
+  final Color? tint;
+
+  /// What lies on a rail above its tabs.
+  final Widget? leading;
+
+  /// What lies on a rail at its foot.
+  final Widget? trailing;
+
+  final bool _strip, _rail;
+
+  // A rail's name under its icon, read at arm's length.
+  static const _railName = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 1.2,
+  );
+
+  // On glass of a colour of its own the names are white, or black on a light colour, as on a group of bar buttons.
+  Brightness? _namesOn(Brightness? dark) {
+    final tint = this.tint;
+    if (tint == null) return dark;
+    return tint.computeLuminance() > .3 ? Brightness.light : Brightness.dark;
+  }
+
+  // The mark at rest on glass of a colour of its own: a lighter step of the colour, as light as [ink] still reads on it at 4.5:1.
+  static Color _lighter(Color tint, Color ink) {
+    final dye = tint.withValues(alpha: 1);
+    for (var k = .24; k > .01; k -= .02) {
+      final step = Color.lerp(dye, const Color(0xFFFFFFFF), k)!;
+      if (RawPalette.contrastRatio(ink, step) >= 4.5) return step;
+    }
+    return dye;
+  }
+
+  // The chosen tab's colour on [mark]: on a colour of its own the names' [ink] unless one is given, and as much darker or lighter as it needs to
+  // read there.
+  Color _chosen(Color faded, Color ink, Color? mark) {
+    if (mark == null) return color ?? faded;
+    if (tint != null && color == null) return ink;
+    return RawPalette.readableTone(color ?? faded, on: [mark], ratio: 4.5);
+  }
 
   // A name under its icon: medium, chosen or not, as an iPhone's names are.
   static const _name = TextStyle(
@@ -124,6 +208,7 @@ class GlassTabBar extends StatelessWidget {
   static const _least = 86.0, _beside = 16.0, _ends = 8.15;
 
   double _compactWidth(BuildContext context) {
+    Fonts.follow(context);
     final style = DefaultTextStyle.of(context).style.merge(_name);
     var widest = _least;
     for (final tab in tabs) {
@@ -231,7 +316,10 @@ class GlassTabBar extends StatelessWidget {
         (GlassScope.reduceTransparencyOf(context) ||
             GlassScope.highContrastOf(context));
     final dark = shade ? Brightness.dark : brightness,
+        on = _namesOn(dark),
+        tint = this.tint,
         compact = !_strip && tabs.length <= 3;
+    if (_rail) return _buildRail(context, choose, dark);
     // A strip's names follow the text size from 17 points to 21 and no further (as large's below it, as xxLarge's above), each tab 36 high at
     // 17, 38.5 at 19 and 41 at 21, Show Sidebar 56, 59 and 61.5 wide with its symbol grown as the names.
     final name = _strip
@@ -241,6 +329,7 @@ class GlassTabBar extends StatelessWidget {
     final glass = Glass(
       kind: kind,
       brightness: brightness,
+      tint: tint,
       touch: const GlassTouch.bar(),
       child: Padding(
         padding: const EdgeInsets.all(4),
@@ -253,14 +342,15 @@ class GlassTabBar extends StatelessWidget {
               scaler: MediaQuery.textScalerOf(context),
               child: MediaQuery.withNoTextScaling(
                 child: TonesChange(
-                  brightness: dark,
+                  brightness: on,
                   // The chosen tab greys under what is presented, fading as an iPhone's does.
                   builder: (context, night, strong) => TintFade(
                     tint: pageAccent(context).tones.at(night, strong),
                     bar: true,
                     builder: (context, faded) {
                       final ink = _ink.at(night, strong),
-                          accent = color ?? faded;
+                          mark = tint == null ? null : _lighter(tint, ink),
+                          accent = _chosen(faded, ink, mark);
                       Widget item(BuildContext context, int i, bool chosen) =>
                           _tab(context, i, chosen, chosen ? accent : ink, name);
                       if (!_strip) {
@@ -268,7 +358,9 @@ class GlassTabBar extends StatelessWidget {
                           count: tabs.length,
                           chosen: index,
                           onChosen: choose,
-                          brightness: dark,
+                          fill: mark,
+                          tinted: mark != null,
+                          brightness: on,
                           semanticLabel: semanticLabel,
                           itemBuilder: item,
                           overlap: compact
@@ -280,7 +372,9 @@ class GlassTabBar extends StatelessWidget {
                         count: tabs.length,
                         chosen: index,
                         onChosen: choose,
-                        brightness: dark,
+                        fill: mark,
+                        tinted: mark != null,
+                        brightness: on,
                         semanticLabel: semanticLabel,
                         itemBuilder: item,
                       );
@@ -317,6 +411,142 @@ class GlassTabBar extends StatelessWidget {
     }
     // The sidebar of tabs that comes over the page under 1,024 points grows out of a strip's glass, and goes back into it.
     return _strip ? StripMark(child: glass) : glass;
+  }
+
+  Widget _buildRail(
+    BuildContext context,
+    ValueChanged<int>? choose,
+    Brightness? dark,
+  ) {
+    // A rail is as wide as its longest name: measured again once fonts that the names need have come.
+    Fonts.follow(context);
+    final tint = this.tint, on = _namesOn(dark);
+    final scaler = MediaQuery.textScalerOf(context),
+        name = scaler.scale(12).clamp(12.0, 15.0),
+        grow = name / 12,
+        place = 14 + 40 * grow,
+        style = DefaultTextStyle.of(context).style
+            .merge(GlassTabBar._railName)
+            .copyWith(fontSize: name);
+    var widest = 0.0;
+    for (final tab in tabs) {
+      final words = TextPainter(
+        text: TextSpan(text: tab.label, style: style),
+        textDirection: Directionality.of(context),
+        maxLines: 1,
+      )..layout();
+      widest = math.max(widest, words.width);
+      words.dispose();
+    }
+    final width = (widest.ceilToDouble() + 24).clamp(72.0, 120.0);
+    Widget item(BuildContext context, int i, bool chosen, Color ink) {
+      final icon = tabs[i].icon;
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null)
+              SizedBox.square(
+                dimension: 26 * grow,
+                child: Center(
+                  child: IconTheme.merge(
+                    data: IconThemeData(size: 24 * grow, color: ink),
+                    child: icon,
+                  ),
+                ),
+              ),
+            SizedBox(height: 2 * grow),
+            WholeWords(
+              child: Text(
+                tabs[i].label,
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                style: GlassTabBar._railName.copyWith(
+                  fontSize: name,
+                  color: ink,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Glass(
+      kind: kind,
+      brightness: brightness,
+      tint: tint,
+      touch: const GlassTouch.bar(),
+      shape: tabs.length <= 3
+          ? const GlassShape.capsule()
+          : GlassShape.rounded(place / 2 + 4),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: SizedBox(
+          width: width,
+          child: TonesChange(
+            brightness: on,
+            builder: (context, night, strong) {
+              final ink = GlassTabBar._ink.at(night, strong),
+                  mark = tint == null ? null : _lighter(tint, ink);
+              Widget end(Widget? child) => child == null
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: IconTheme.merge(
+                        data: IconThemeData(color: ink),
+                        child: child,
+                      ),
+                    );
+              final choice = SizedBox(
+                width: width,
+                height: tabs.length * place,
+                child: Faint(
+                  off: choose == null,
+                  child: _PageText(
+                    scaler: scaler,
+                    child: MediaQuery.withNoTextScaling(
+                      // The chosen tab greys under what is presented, as on the other bars.
+                      child: TintFade(
+                        tint: pageAccent(context).tones.at(night, strong),
+                        bar: true,
+                        builder: (context, faded) {
+                          final accent = _chosen(faded, ink, mark);
+                          return GlassChoice.rail(
+                            count: tabs.length,
+                            chosen: index,
+                            onChosen: choose,
+                            fill: mark,
+                            tinted: mark != null,
+                            brightness: on,
+                            semanticLabel: semanticLabel,
+                            itemBuilder: (context, i, chosen) =>
+                                item(context, i, chosen, chosen ? accent : ink),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              );
+              // Given its room, it fills it, and what lies at its foot goes to the foot.
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [end(leading), choice],
+                  ),
+                  end(trailing),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
   }
 }
 

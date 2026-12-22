@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPalette;
 
 import 'change.dart';
+import 'fonts.dart';
 import 'laws.dart';
 import 'run.dart';
 
@@ -149,6 +150,8 @@ class TonesChange extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Much of what it builds measures its words.
+    Fonts.follow(context);
     final look = lookOf(context, GlassKind.regular, brightness),
         seconds = Moves.of(context) == Moves.none ? 0.0 : GlassChange.duration;
     return Eased(

@@ -1,3 +1,21 @@
+## 0.1.1
+
+- `GlassTabBar.rail`: tabs one under another, upright at the side of a tablet's or a desktop's window, with an app's mark above them and a
+  button at their foot. Its lens goes up and down the tabs as the bar's goes along them, and presses against the ends. Its chosen name and
+  icon read at 4.5:1 on what lies under them, over a photo too.
+- `GlassTabBar` and `GlassTabBar.strip` take a `tint` as the rail does: the names white, or black on a light colour, and the chosen tab
+  on a lighter step of the colour.
+- A mouse's press on a tab bar or a strip of tabs raises the lens at once, as a finger's does, on every platform. On a desktop a click on a
+  segmented control still moves its choice without one.
+- The mouse shows the hand over everything that answers a click, menu rows included, and the arrow over what is off. A slider's knob shows an
+  open hand, and a closed one while it is dragged.
+- `GlassHeatmap`: the names under its colour key no longer run together at large text; the two ends are always named.
+- `GlassSheet` with `grouped: true`: on a wide screen it has the grouped page's grey at its full height. In the dark it was faintly green.
+- In a browser, words in a font that arrives after the first frame, such as Japanese, are whole: segments and tabs were too narrow for them, and
+  charts kept empty boxes in their place.
+- Tabs and segments may come and go at any time. A `GlassTabBar.strip` failed where a tab was added and chosen at once, and tab bars and
+  `GlassSegmentedControl` where the one under a finger was taken away.
+
 ## 0.1.0
 
 - First release: a glass surface for Flutter that bends, scatters and lights the page behind it, and the parts of a whole app on it.

@@ -6,7 +6,8 @@ import 'package:flutter/gestures.dart'
         DragStartBehavior,
         GestureDisposition,
         PanGestureRecognizer,
-        PointerDeviceKind;
+        PointerDeviceKind,
+        kPrimaryButton;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -15,12 +16,14 @@ import 'package:ui_core/ui_core.dart';
 
 import 'built_in_words.dart';
 import 'glass.dart';
+import 'grip.dart';
 import 'laws.dart' show GlassKind;
 import 'page.dart';
 import 'popover.dart';
 import 'segments.dart';
 import 'sheet.dart';
 import 'button.dart';
+import 'fonts.dart';
 import 'ring.dart';
 import 'run.dart' show Moves;
 import 'slab.dart' show wayUp;
@@ -796,6 +799,7 @@ class _GlassCalendarState extends State<GlassCalendar>
               height: heads,
               child: LayoutBuilder(
                 builder: (context, box) {
+                  Fonts.follow(context);
                   final names = [
                     for (var i = 0; i < 7; i++)
                       _weekday(
@@ -1241,7 +1245,14 @@ class _Wheels extends StatelessWidget {
     ],
   );
 
-  static final _widest = <String, double>{};
+  static final _widest = _kept();
+
+  // The widths measured so far, which a font that arrives makes wrong.
+  static Map<String, double> _kept() {
+    final widths = <String, double>{};
+    PaintingBinding.instance.systemFonts.addListener(widths.clear);
+    return widths;
+  }
 
   static double _widestOf(_Column c, TextStyle style, TextDirection way) {
     final key =
@@ -2496,29 +2507,34 @@ Offset _spectrumOf(Color c) {
 // direction, so that a page that scrolls under the picker doesn't take the drag. Two fingers on a trackpad still scroll the page. A tap
 // from a screen reader has no place on the field: it is not one of its actions.
 class _Picking extends StatelessWidget {
-  const _Picking({required this.at, this.child});
+  const _Picking({required this.at, required this.cursor, this.child});
 
   // Where it picks; nothing when the picker can't be used.
   final ValueChanged<Offset>? at;
+  // A pointer's over it, while it picks.
+  final MouseCursor cursor;
   final Widget? child;
 
   @override
   Widget build(BuildContext context) {
     final at = this.at;
-    return RawGestureDetector(
-      behavior: HitTestBehavior.opaque,
-      excludeFromSemantics: true,
-      gestures: {
-        if (at != null)
-          _AtOnce: GestureRecognizerFactoryWithHandlers<_AtOnce>(
-            _AtOnce.new,
-            (drag) => drag
-              ..dragStartBehavior = DragStartBehavior.down
-              ..onStart = ((d) => at(d.localPosition))
-              ..onUpdate = ((d) => at(d.localPosition)),
-          ),
-      },
-      child: child,
+    return MouseRegion(
+      cursor: at == null ? MouseCursor.defer : cursor,
+      child: RawGestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        gestures: {
+          if (at != null)
+            _AtOnce: GestureRecognizerFactoryWithHandlers<_AtOnce>(
+              _AtOnce.new,
+              (drag) => drag
+                ..dragStartBehavior = DragStartBehavior.down
+                ..onStart = ((d) => at(d.localPosition))
+                ..onUpdate = ((d) => at(d.localPosition)),
+            ),
+        },
+        child: child,
+      ),
     );
   }
 }
@@ -2757,7 +2773,7 @@ class _CrossPainter extends CustomPainter {
 }
 
 // A capsule track 33 high with a knob as high, dragged along it or moved by the keys: a channel of the colour, or its opacity.
-class _ColourSlider extends StatelessWidget {
+class _ColourSlider extends StatefulWidget {
   const _ColourSlider({
     required this.value,
     required this.onChanged,
@@ -2778,14 +2794,28 @@ class _ColourSlider extends StatelessWidget {
   final double height;
 
   @override
+  State<_ColourSlider> createState() => _ColourSliderState();
+}
+
+class _ColourSliderState extends State<_ColourSlider> {
+  bool _held = false;
+
+  void _hold(bool held) {
+    if (held != _held) setState(() => _held = held);
+  }
+
+  @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, room) {
+      final _ColourSlider(:value, :onChanged, :track, :knob, :height) = widget;
       final w = room.maxWidth,
           rtl = Directionality.of(context) == TextDirection.rtl;
-      double at(double x) => ((rtl ? w - x : x) - height / 2) / (w - height);
-      void go(Offset p) => onChanged?.call(at(p.dx).clamp(0.0, 1.0));
+      double along(double x) => rtl ? w - x : x;
+      void go(Offset p) => onChanged?.call(
+        ((along(p.dx) - height / 2) / (w - height)).clamp(0.0, 1.0),
+      );
       final x = height / 2 + (w - height) * value;
-      return GestureDetector(
+      final slider = GestureDetector(
         behavior: HitTestBehavior.opaque,
         // A screen reader moves the handle, which is the slider for it; the track's taps are for a finger.
         excludeFromSemantics: true,
@@ -2813,8 +2843,9 @@ class _ColourSlider extends StatelessWidget {
                   value: value,
                   onChanged: onChanged,
                   step: 1 / 255,
-                  semanticLabel: label,
-                  semanticFormatterCallback: spoken,
+                  semanticLabel: widget.label,
+                  semanticFormatterCallback: widget.spoken,
+                  mouseCursor: MouseCursor.defer,
                   minimumSize: Size(height, height),
                   builder: (context, states) => Ring(
                     shown: states.contains(WidgetState.focused),
@@ -2828,6 +2859,20 @@ class _ColourSlider extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      );
+      return Grip(
+        knob: onChanged == null
+            ? null
+            : (at) => (along(at.dx) - x).abs() <= height / 2,
+        held: _held,
+        child: Listener(
+          onPointerDown: onChanged == null
+              ? null
+              : (event) => _hold(event.buttons == kPrimaryButton),
+          onPointerUp: (_) => _hold(false),
+          onPointerCancel: (_) => _hold(false),
+          child: slider,
         ),
       );
     },
@@ -3085,7 +3130,13 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                             ),
                         ],
                       ),
-                      if (on) Positioned.fill(child: _Picking(at: at)),
+                      if (on)
+                        Positioned.fill(
+                          child: _Picking(
+                            at: at,
+                            cursor: SystemMouseCursors.click,
+                          ),
+                        ),
                     ],
                   );
                 },
@@ -3102,6 +3153,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                 );
                 return _Picking(
                   at: on ? go : null,
+                  cursor: SystemMouseCursors.precise,
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
@@ -3975,23 +4027,28 @@ class _LoupeState extends State<_Loupe> {
             value: _hex,
             onTap: _pick,
             onDismiss: _leave,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              dragStartBehavior: DragStartBehavior.down,
-              onPanUpdate: (d) => _move(d.delta, room),
-              onPanEnd: (_) => _pick(),
-              onTap: _pick,
-              // It opens from its middle and fades in; where less is to move it only fades.
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: 1),
-                duration: Duration(milliseconds: moves == Moves.none ? 0 : 200),
-                curve: Curves.easeOut,
-                builder: (context, t, _) => RepaintBoundary(
-                  child: _LoupeView(
-                    key: _view,
-                    at: _at ?? room.center(Offset.zero),
-                    shown: t,
-                    grows: moves == Moves.all,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.precise,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                dragStartBehavior: DragStartBehavior.down,
+                onPanUpdate: (d) => _move(d.delta, room),
+                onPanEnd: (_) => _pick(),
+                onTap: _pick,
+                // It opens from its middle and fades in; where less is to move it only fades.
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: 1),
+                  duration: Duration(
+                    milliseconds: moves == Moves.none ? 0 : 200,
+                  ),
+                  curve: Curves.easeOut,
+                  builder: (context, t, _) => RepaintBoundary(
+                    child: _LoupeView(
+                      key: _view,
+                      at: _at ?? room.center(Offset.zero),
+                      shown: t,
+                      grows: moves == Moves.all,
+                    ),
                   ),
                 ),
               ),

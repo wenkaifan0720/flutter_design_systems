@@ -2347,6 +2347,22 @@ int _labelStride(List<double> widths, double step, double gap) {
   return widths.length;
 }
 
+// Every how many of a scale's labels, each in the middle of its place in [at], are drawn so that none comes nearer the next than [gap]:
+// evenly, and always the first and the last, as a scale says nothing without its ends.
+int _endsStride(List<double> widths, List<double> at, double gap) {
+  final last = widths.length - 1;
+  for (var k = 1; k < last; k++) {
+    if (last % k != 0) continue;
+    var fits = true;
+    for (var i = k; i <= last; i += k) {
+      final room = (at[i] - at[i - k]).abs();
+      fits = fits && (widths[i] + widths[i - k]) / 2 + gap <= room;
+    }
+    if (fits) return k;
+  }
+  return math.max(last, 1);
+}
+
 // A legend's next line: 1.2 of the size and 7.63 points under the last (42.67 at 29.2 points; 56 at 40.3).
 double _legendStep(double s) => 1.2 * s + 7.63;
 
@@ -3112,7 +3128,12 @@ class _HeatPainter extends CustomPainter {
           stops: at,
         ).createShader(bar),
     );
-    for (final t in ticks) {
+    final widths = [for (final t in ticks) _textWidth(t.label, words)];
+    final everyTick = _endsStride(widths, [
+      for (final t in ticks) t.position,
+    ], (words.fontSize ?? 11) / 4);
+    for (var i = 0; i < ticks.length; i += everyTick) {
+      final t = ticks[i];
       _text(
         canvas,
         t.label,

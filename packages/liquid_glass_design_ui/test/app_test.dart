@@ -143,9 +143,6 @@ void main() {
         );
         expect(under[i], closeTo(-.3 * (440 - ours[i]), 1));
       }
-      debugPrint(
-        'PUSH ours ${ours.map((v) => v.toStringAsFixed(1)).join(' ')}',
-      );
     },
   );
 

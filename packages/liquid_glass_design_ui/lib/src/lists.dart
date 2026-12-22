@@ -14,6 +14,7 @@ import 'fields.dart' show firstLetterWay;
 import 'glass.dart';
 import 'margin.dart';
 import 'bar.dart' show ColumnRows;
+import 'fonts.dart';
 import 'nav.dart' show GlassSplitView, columnIdle, columnRule;
 import 'on_glass.dart';
 import 'ring.dart';
@@ -3626,6 +3627,7 @@ class _PushOut extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         if (!box.hasBoundedWidth) return child;
+        Fonts.follow(context);
         final paint = TextPainter(
           text: TextSpan(
             text: words,

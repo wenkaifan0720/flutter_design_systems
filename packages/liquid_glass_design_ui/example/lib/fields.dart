@@ -576,55 +576,58 @@ class _FieldsPageState extends State<FieldsPage> {
                       ),
                     ),
                     label('Coming in'),
-                    GestureDetector(
-                      onTap: () => setState(() => _loading = !_loading),
-                      child: group([
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          child: GlassRedacted(
-                            redacted: _loading,
-                            semanticLabel: 'Loading',
-                            brightness: widget.brightness,
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                SizedBox.square(
-                                  dimension: 44,
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFF5E8C6A),
-                                      borderRadius: BorderRadius.circular(8),
+                    MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        onTap: () => setState(() => _loading = !_loading),
+                        child: group([
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            child: GlassRedacted(
+                              redacted: _loading,
+                              semanticLabel: 'Loading',
+                              brightness: widget.brightness,
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  SizedBox.square(
+                                    dimension: 44,
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF5E8C6A),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    spacing: 4,
-                                    children: [
-                                      const Text(
-                                        'Night market',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.w600,
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      spacing: 4,
+                                      children: [
+                                        const Text(
+                                          'Night market',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                         ),
-                                      ),
-                                      Text(
-                                        'Old town, open until late, with food from every corner.',
-                                        style: TextStyle(
-                                          fontSize: 15,
-                                          color: second,
+                                        Text(
+                                          'Old town, open until late, with food from every corner.',
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            color: second,
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      ]),
+                        ]),
+                      ),
                     ),
                     GlassListSection(
                       margin: EdgeInsets.zero,

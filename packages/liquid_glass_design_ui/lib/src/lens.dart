@@ -197,7 +197,7 @@ class LensFeel {
   /// Whether it has no way to a place at all.
   final bool jumps;
 
-  /// How much it grows when it rises.
+  /// How much it grows when it rises: along its room as the width, and across it as the height.
   final Size growth;
 
   /// How much flatter it gets for each share it gets longer.
@@ -268,7 +268,7 @@ class LensFeel {
   final LensRim rim;
 }
 
-/// The places a lens moves between, side by side. In points.
+/// The places a lens moves between, side by side or one under another. In points.
 @immutable
 class LensRoom {
   /// Creates a room of [count] places in [size].
@@ -282,7 +282,12 @@ class LensRoom {
     this.swell = 1,
     required this.feel,
     required this.rtl,
-  });
+    this.axis = Axis.horizontal,
+    this.ends,
+  }) : assert(
+         axis == Axis.horizontal || (widths == null && !rtl),
+         'Places one under another are of one height, from the top down.',
+       );
 
   /// All of it.
   final Size size;
@@ -290,7 +295,7 @@ class LensRoom {
   /// The size of the lens at rest; with [widths] it is as much wider than its place as this is than [pitch].
   final Size rest;
 
-  /// From the left edge to the first place.
+  /// From the left or the upper edge to the first place.
   final double margin;
 
   /// From one place to the next, on average.
@@ -310,6 +315,25 @@ class LensRoom {
 
   /// Whether the first place is on the right.
   final bool rtl;
+
+  /// Which way the places follow each other: side by side, or one under another from the top.
+  final Axis axis;
+
+  /// How far past the ends of the room the lens reaches at most: there it presses against the end, shorter along the room and wider across it.
+  /// It goes as far as it is taken where null.
+  final double? ends;
+
+  /// How far along the room [point] lies.
+  double along(Offset point) => axis == Axis.horizontal ? point.dx : point.dy;
+
+  /// How long [size] is along the room.
+  double lengthOf(Size size) =>
+      axis == Axis.horizontal ? size.width : size.height;
+
+  /// The point on the room's middle line [x] along it.
+  Offset centre(double x) => axis == Axis.horizontal
+      ? Offset(x, size.height / 2)
+      : Offset(size.width / 2, x);
 
   /// The middle of a place, or of a share of the way to the next one.
   double middle(num place) {
@@ -371,7 +395,9 @@ class LensRoom {
       listEquals(other.widths, widths) &&
       other.swell == swell &&
       other.feel == feel &&
-      other.rtl == rtl;
+      other.rtl == rtl &&
+      other.axis == axis &&
+      other.ends == ends;
 
   @override
   int get hashCode => Object.hash(
@@ -384,6 +410,8 @@ class LensRoom {
     swell,
     feel,
     rtl,
+    axis,
+    ends,
   );
 }
 
@@ -459,15 +487,55 @@ class LensMotion extends ChangeNotifier {
   }
 
   /// Its size before it is stretched.
-  Size get body =>
-      (_room!.restAt(_x) +
-          Offset(_room!.feel.growth.width, _room!.feel.growth.height) * _rise) *
-      (.873 + .127 * _shown);
+  Size get body {
+    final room = _room!,
+        growth = room.axis == Axis.horizontal
+            ? room.feel.growth
+            : room.feel.growth.flipped;
+    return (room.restAt(_x) + Offset(growth.width, growth.height) * _rise) *
+        (.873 + .127 * _shown);
+  }
 
   double get _pull => _stretch + _jolt;
 
-  /// How it is stretched along the row and across it.
-  Size get stretch => Size(1 + _pull, 1 - _room!.feel.squash * _pull);
+  /// How it is stretched across the screen and down it: longer along its room and flatter across it, and shorter and wider where it presses
+  /// against an end.
+  Size get stretch {
+    final room = _room!;
+    final (_, pressed) = _along(body);
+    final along = (1 + _pull) * pressed,
+        across = (1 - room.feel.squash * _pull) * (1 + .5 * (1 - pressed));
+    return room.axis == Axis.horizontal
+        ? Size(along, across)
+        : Size(across, along);
+  }
+
+  // Where its middle is along the room, and how much of its length is left where it presses against an end of the room.
+  (double, double) _along(Size body) {
+    final room = _room!,
+        length = room.lengthOf(body),
+        middle = _x - _way * .52 * length * _pull,
+        ends = room.ends;
+    if (ends == null) return (middle, 1);
+    final half = length * (1 + _pull) / 2,
+        from = math.max(middle - half, -ends),
+        to = math.min(middle + half, room.lengthOf(room.size) + ends);
+    return ((from + to) / 2, math.max(to - from, 0) / (2 * half));
+  }
+
+  /// How far an end of the room pushes what is on the place there back along it, so that it stays in the middle of the lens that presses
+  /// against that end.
+  double get back {
+    final room = _room!;
+    if (room.ends == null) return 0;
+    final size = body,
+        free = _x - _way * .52 * room.lengthOf(size) * _pull,
+        a = room.middle(0),
+        b = room.middle(room.count - 1),
+        past = _x - _x.clamp(math.min(a, b), math.max(a, b)),
+        pushed = _along(size).$1 - free;
+    return pushed < 0 ? math.min(pushed + past, 0) : math.max(pushed + past, 0);
+  }
 
   /// How far the colours part at its rim: less near the ends of the row, and all of it six tenths of a place away from them.
   double get parts {
@@ -486,11 +554,9 @@ class LensMotion extends ChangeNotifier {
   /// Where it is, in points of its room.
   Rect get rect {
     final size = body, scale = stretch;
+    final (middle, _) = _along(size);
     return Rect.fromCenter(
-      center: Offset(
-        _x - _way * .52 * size.width * _pull,
-        _room!.size.height / 2,
-      ),
+      center: _room!.centre(middle),
       width: size.width * scale.width,
       height: size.height * scale.height,
     );
@@ -817,6 +883,8 @@ class LensPane extends SingleChildRenderObjectWidget {
     super.key,
     required this.motion,
     required this.fill,
+    this.tinted = false,
+    this.contrast = 0,
     required this.dark,
     required this.dpr,
     super.child,
@@ -827,6 +895,13 @@ class LensPane extends SingleChildRenderObjectWidget {
 
   /// Its colour at rest; null for glass that blurs and deepens what is under it.
   final Color? fill;
+
+  /// Whether it lies on glass of a colour of its own: its rim, its shadow and the light inside it are stronger there.
+  final bool tinted;
+
+  /// The contrast the chosen words keep at the least against the place under them, as 4.5 for 4.5:1: where they would have less, they are
+  /// drawn as much darker, or lighter in a dark interface, as that takes. 0 leaves them as they are.
+  final double contrast;
 
   /// How dark the interface is: 0 light, 1 dark.
   final double dark;
@@ -856,6 +931,8 @@ class _RenderLens extends RenderProxyBox {
     }
     if (value.motion != old.motion ||
         value.fill != old.fill ||
+        value.tinted != old.tinted ||
+        value.contrast != old.contrast ||
         value.dark != old.dark ||
         value.dpr != old.dpr) {
       markNeedsPaint();
@@ -974,6 +1051,9 @@ class _LensLayer extends PaneLayer implements Pane {
   // How far the page is blurred now, in points, and how much of that is seen. The least blur there is fades away.
   double _blur = 0, _soft = 0;
 
+  // On glass of a colour of its own: how much the lens lifts what it shows towards white, and how much stronger its shadow and its rim's line are.
+  static const _tintVeil = .12, _tintShadow = 1.6, _tintLine = 1.3;
+
   // How glass changes the tone under a place: by its own share, by its brightness and by a constant.
   static List<double> _deep(double dark) => [
     1.2,
@@ -988,13 +1068,17 @@ class _LensLayer extends PaneLayer implements Pane {
         rim = feel.rim,
         dpr = _dpr = pane.dpr,
         fill = pane.fill,
+        tinted = pane.tinted,
+        upright = room.axis == Axis.vertical,
         size = motion.body.height / 44,
         stretch = motion.stretch,
         grow = 1 + (room.swell - 1) * motion.rise;
     _row = row;
     _rect = motion.rect.shift(row.topLeft);
-    // Where the words grow, the bar does too.
-    _fine = room.swell == 1 ? 1 : room.swell * 1.04;
+    // Where the words grow, the bar does too. An upright bar's names are small, so they are drawn at their own size while the lens is down.
+    _fine = room.swell == 1 || (upright && motion.rise == 0)
+        ? 1
+        : room.swell * 1.04;
     // The lens blurs what it shows by taking it from many places. Where those lie further apart, the page is blurred by a part of that.
     final frost = motion.frost, zoom = motion.zoom;
     _blur = fill == null
@@ -1012,8 +1096,8 @@ class _LensLayer extends PaneLayer implements Pane {
       rim.backSteep,
       rim.shrink,
       rim.shrinkReach,
-      rim.veil,
-      rim.shadow, //
+      tinted ? math.max(rim.veil, _tintVeil) : rim.veil,
+      rim.shadow * (tinted ? _tintShadow : 1), //
       ui.lerpDouble(shade.day, shade.night, pane.dark)!,
       shade.depth,
       shade.drop,
@@ -1026,21 +1110,23 @@ class _LensLayer extends PaneLayer implements Pane {
       _blur > 0 ? 0 : 1,
       rim.tones,
       (motion.corner ?? 0) * dpr,
-      ui.lerpDouble(rim.line, .44, pane.dark)!,
-      ui.lerpDouble(rim.ink, 1, pane.dark)!,
-      0,
-      0, //
+      ui.lerpDouble(rim.line, .44, pane.dark)! * (tinted ? _tintLine : 1),
+      ui.lerpDouble(rim.ink, 1, pane.dark)! * (tinted ? _tintLine : 1),
+      pane.contrast,
+      upright ? 1 : 0, //
     ];
     _soft = fill == null
         ? 1 - math.pow(motion.rise, 1.5).toDouble()
         : (frost > .02 ? 1 : 0);
     _look = [
       pane.dark, motion.glass, grow, _fine, //
-      motion.rect.left * dpr, motion.rect.top * dpr, 0, 0, //
+      (motion.rect.left - (upright ? 0 : motion.back)) * dpr,
+      (motion.rect.top - (upright ? motion.back : 0)) * dpr,
+      0, 0, //
       room.margin * dpr,
       room.pitch * dpr,
       room.count.toDouble(),
-      row.height / 2 * dpr, //
+      (upright ? row.width : row.height) / 2 * dpr, //
       ...fill == null ? _deep(pane.dark) : [fill.r, fill.g, fill.b, fill.a], //
       8.45 * math.pow(size, .37),
       10.85 * math.pow(size, .106),

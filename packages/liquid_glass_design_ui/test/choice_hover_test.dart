@@ -14,8 +14,8 @@ import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 import 'scene.dart';
 
 // A tab bar or a segmented control under a pointer, over a photo, light and dark. The chosen place is a pill that moves between the places, so
-// on no platform does a pointer mark one, before a press, during it or after it. On a desktop a click moves the choice with no lens; held
-// longer than a click, or dragged, the mouse takes the lens as a finger does. On an iPad a pointer is a finger. A key or a tap through
+// on no platform does a pointer mark one, before a press, during it or after it. On a desktop a click moves a segmented control's choice with no
+// lens; held longer than a click, or dragged, the mouse takes the lens as a finger does. A press on tabs is a finger's on every platform. On an iPad a pointer is a finger. A key or a tap through
 // semantics glides it, with no lens.
 void main() {
   SceneBinding.instance;
@@ -53,6 +53,26 @@ void main() {
         ],
         index: tab,
         onChanged: (i) => set(() => chose(tab = i)),
+      ),
+    );
+  }
+
+  // Upright at the side of the window.
+  Widget rail(ValueChanged<int> chose) {
+    var tab = 0;
+    return Align(
+      alignment: AlignmentDirectional.topStart,
+      child: StatefulBuilder(
+        builder: (context, set) => GlassTabBar.rail(
+          tabs: const [
+            GlassTab(label: 'Today'),
+            GlassTab(label: 'Places'),
+            GlassTab(label: 'Glass'),
+            GlassTab(label: 'You'),
+          ],
+          index: tab,
+          onChanged: (i) => set(() => chose(tab = i)),
+        ),
       ),
     );
   }
@@ -224,40 +244,57 @@ void main() {
 
   for (final dark in [false, true]) {
     final look = dark ? 'dark' : 'light';
-    for (final (name, part, place) in [
-      ('tab bar', tabs, 'You'),
-      ('segmented control', segments, 'Month'),
-    ]) {
-      testWidgets(
-        'on a desktop a click moves a $name with no lens, and the pointer left there marks nothing, $look',
-        (t) async {
-          final (rises, chosen) = await desk(t, part, dark, place, 3);
-          expect(rises, everyElement(0), reason: 'the lens never rises');
-          expect(chosen, [
-            if (place == 'You') 3 else 2,
-            if (place == 'You') 3 else 2,
-          ]);
-        },
-      );
-      testWidgets(
-        'on an iPad a pointer on a $name pressed, held and let go is a finger, $look',
-        (t) => asFinger(t, part, TargetPlatform.iOS, dark, place),
-      );
-    }
     testWidgets(
-      'on a desktop a mouse held on a tab bar takes the lens after a click\'s time, $look',
+      'on a desktop a click moves a segmented control with no lens, and the pointer left there marks nothing, $look',
       (t) async {
-        final (rises, _) = await desk(t, tabs, dark, 'You', 30);
+        final (rises, chosen) = await desk(t, segments, dark, 'Month', 3);
+        expect(rises, everyElement(0), reason: 'the lens never rises');
+        expect(chosen, [2, 2]);
+      },
+    );
+    testWidgets(
+      'on a desktop a mouse held on the chosen segment takes the lens after a click\'s time, $look',
+      (t) async {
+        final (rises, _) = await desk(t, segments, dark, 'Day', 30);
         for (var i = 0; i < 14; i++) {
           expect(rises[i], 0, reason: 'frame $i: still a click');
         }
         expect(
-          rises.sublist(14, 30).reduce((a, b) => a > b ? a : b),
+          rises.sublist(14, 30).reduce(math.max),
           greaterThan(.5),
           reason: 'held, the lens rises',
         );
       },
     );
+    for (final (name, part) in [
+      ('tab bar', tabs),
+      ('strip of tabs', strip),
+      ('rail', rail),
+    ]) {
+      testWidgets(
+        'on a desktop a mouse press on a $name is a finger\'s: the lens rises at once and moves, and the pointer left there marks nothing, $look',
+        (t) async {
+          await asFinger(t, part, TargetPlatform.macOS, dark, 'You');
+          final (rises, chosen) = await desk(t, part, dark, 'You', 3);
+          expect(
+            rises.take(3).reduce(math.max),
+            greaterThan(0),
+            reason: 'the lens rises at once',
+          );
+          expect(rises.reduce(math.max), greaterThan(.5));
+          expect(chosen, [3, 3]);
+        },
+      );
+    }
+    for (final (name, part, place) in [
+      ('tab bar', tabs, 'You'),
+      ('segmented control', segments, 'Month'),
+    ]) {
+      testWidgets(
+        'on an iPad a pointer on a $name pressed, held and let go is a finger, $look',
+        (t) => asFinger(t, part, TargetPlatform.iOS, dark, place),
+      );
+    }
   }
   // As an iPad and an iPhone do, a mouse's press as a finger's: a tab bar's lens goes to the tab pressed while it is
   // held, and the release commits; a segmented control only marks the place pressed, and the release moves the choice there under the lens.
@@ -499,6 +536,19 @@ void main() {
                       ),
                       names,
                     ),
+                  (
+                    '${kind.name} rail',
+                    (i, go) => Align(
+                      alignment: AlignmentDirectional.topStart,
+                      child: GlassTabBar.rail(
+                        kind: kind,
+                        tabs: [for (final name in names) GlassTab(label: name)],
+                        index: i,
+                        onChanged: go,
+                      ),
+                    ),
+                    names,
+                  ),
                 ],
                 (
                   'segmented control',

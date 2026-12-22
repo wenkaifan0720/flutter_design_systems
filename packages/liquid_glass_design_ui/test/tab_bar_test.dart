@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/gestures.dart';
@@ -468,4 +469,88 @@ void main() {
       expect(glass(t).width, 360);
     });
   });
+
+  // On glass of a colour of its own the names are white, or black on a light colour, and the chosen tab lies on a lighter step of the colour
+  // that its name reads on at 4.5:1: along the bottom, along the top and upright.
+  for (final (look, tint, ink) in [
+    ('violet', const Color(0xFF6A3FD0), 255),
+    ('yellow', const Color(0xFFFFD60A), 0),
+  ]) {
+    for (final form in ['bar', 'strip', 'rail']) {
+      testWidgets('a ${form} on ${look} glass', (t) async {
+        await ready(t, size: const Size(520, 320));
+        final tabs = [for (final word in names) GlassTab(label: word)];
+        await t.pumpWidget(
+          stage(switch (form) {
+            'bar' => SizedBox(
+              width: 400,
+              child: GlassTabBar(
+                tabs: tabs,
+                index: 1,
+                onChanged: (_) {},
+                tint: tint,
+              ),
+            ),
+            'strip' => GlassTabBar.strip(
+              tabs: tabs,
+              index: 1,
+              onChanged: (_) {},
+              tint: tint,
+            ),
+            _ => GlassTabBar.rail(
+              tabs: tabs,
+              index: 1,
+              onChanged: (_) {},
+              tint: tint,
+            ),
+          }, size: const Size(520, 320)),
+        );
+        await t.pumpAndSettle();
+        expect(
+          t
+              .widget<Glass>(
+                find
+                    .descendant(
+                      of: find.byType(GlassTabBar),
+                      matching: find.byType(Glass),
+                    )
+                    .first,
+              )
+              .tint,
+          tint,
+        );
+        final seen = await see(t);
+        double lum(List<int> c) =>
+            Color.fromARGB(255, c[0], c[1], c[2]).computeLuminance();
+        // The middle of a name's first letter, which the test's font fills, and the glass just before it.
+        (List<int>, List<int>) of(String word) {
+          final line = t.getRect(find.text(word).first),
+              size = t
+                  .renderObject<RenderParagraph>(find.text(word).first)
+                  .text
+                  .style!
+                  .fontSize!;
+          return (
+            seen.colour(Offset(line.left + size / 2, line.center.dy)),
+            seen.colour(Offset(line.left - 3, line.center.dy)),
+          );
+        }
+
+        final (chosen, mark) = of('Places');
+        final (name, pane) = of('You');
+        expect(name, everyElement(closeTo(ink, 4)), reason: 'the names');
+        expect(
+          lum(mark),
+          greaterThan(lum(pane) + .02),
+          reason: 'a lighter mark',
+        );
+        final a = lum(chosen), b = lum(mark);
+        expect(
+          (math.max(a, b) + .05) / (math.min(a, b) + .05),
+          greaterThanOrEqualTo(4.5),
+          reason: 'the chosen name on its mark',
+        );
+      });
+    }
+  }
 }

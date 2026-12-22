@@ -80,16 +80,17 @@ class SheetMotion extends ChangeNotifier {
   // Measured on Apple's.
   final groundNote = SheetGround();
   bool _groundShown = false;
-  void _noteGround() => groundNote.set(_ground.x, _groundShown);
+  void _noteGround({bool inLayout = false}) =>
+      groundNote.set(_ground.x, _groundShown, inLayout: inLayout);
 
-  void _groundTo(bool large, {bool still = false}) {
+  void _groundTo(bool large, {bool still = false, bool inLayout = false}) {
     _groundShown = large;
     if (large || still) {
       _ground.put(shown: large);
     } else {
       _ground.go(shown: false, time: _groundOut, curve: Curves.linear);
     }
-    _noteGround();
+    _noteGround(inLayout: inLayout);
   }
 
   // A finger takes it there once it is nearer than the middle by this much, and back once it is further away (253 and 265 points from the
@@ -131,7 +132,7 @@ class SheetMotion extends ChangeNotifier {
   set full(bool value) => _full = value;
 
   /// Whether a card of a single height fills its room: then it is opaque, as at the full height. Turning so, it fades on its own spring;
-  /// as it opens, or when nothing may move, at once.
+  /// as it opens, or when nothing may move, at once. Told within the layout that finds it out, or before the first one by [fillsAtOnce].
   void fill(bool fills, {required bool still}) {
     if (_filled && fills == _fills) return;
     final first = !_filled;
@@ -140,10 +141,15 @@ class SheetMotion extends ChangeNotifier {
     if (fills == _large) return;
     _large = fills;
     _follow = false;
-    _groundTo(fills, still: first || still);
+    _groundTo(fills, still: first || still, inLayout: true);
     if (first || still) return _fade.put(fills ? 1 : 0);
     _fade.go(fills ? 1 : 0, _spring, null);
     _start();
+  }
+
+  /// Before a card of the full height is first laid out: what lies on it is then built on the page's colour from the first frame.
+  void fillsAtOnce() {
+    if (!_filled) fill(true, still: true);
   }
 
   /// How opaque it is, 0 to 1: all of it at the full height of the room.
@@ -933,6 +939,11 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
                             final lift = card
                                 ? (several ? math.max(keys - foot, 0.0) : 0.0)
                                 : math.max(keys - widget.margin - _sink, 0.0);
+                            if (card &&
+                                !several &&
+                                (widget.heights?.single ?? 0) >= 1) {
+                              _motion.fillsAtOnce();
+                            }
                             return _Place(
                               motion: _motion,
                               heights: widget.heights,
@@ -1052,9 +1063,7 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
                                                       removeBottom: true,
                                                       // Raised, as all that lies on Apple's sheets is: its cards a step lighter in the dark.
                                                       child: OnSheet(
-                                                        ground:
-                                                            widget.grouped &&
-                                                                !card
+                                                        ground: widget.grouped
                                                             ? _motion.groundNote
                                                             : null,
                                                         child: PresentedLevel(
@@ -1286,7 +1295,8 @@ class _Shade extends CustomPainter {
 }
 
 // A sheet at the full height of the room is opaque over its glass and under what lies on it (white, and 28, 28, 30 in the dark; under a Form,
-// the grouped page's 242, 242, 247, and 28, 28, 30 in the dark; a card, 243, 244, 242, and 20, 25, 18 in the dark, over every page).
+// the grouped page's 242, 242, 247, and 28, 28, 30 in the dark; a card, 243, 244, 242, and 20, 25, 18 in the dark, over every page, but
+// under a Form the same grouped colours).
 class _Outline extends CustomClipper<Path> {
   const _Outline(this.shape);
   final GlassShape shape;
@@ -1322,7 +1332,7 @@ class _Opaque extends CustomPainter {
       canvas.drawPath(path, Paint()..color = color.withValues(alpha: share));
     }
     // Over it, under a grouped list, the grouped page's colour.
-    final ground = grouped && !card ? motion.grounded : 0.0;
+    final ground = grouped ? motion.grounded : 0.0;
     if (ground > 0) {
       canvas.drawPath(
         path,

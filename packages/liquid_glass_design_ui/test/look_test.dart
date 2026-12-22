@@ -144,6 +144,68 @@ void main() {
     await finger.up();
     await t.pumpAndSettle();
   });
+
+  testWidgets("the lens a finger holds over a strip's names", (t) async {
+    await ready(t, size: const Size(240, 140));
+    await t.pumpWidget(
+      page(
+        GlassTabBar.strip(
+          tabs: const [
+            GlassTab(label: 'One'),
+            GlassTab(label: 'Two'),
+          ],
+          index: 0,
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final finger = await t.startGesture(t.getCenter(find.text('One').first));
+    await t.pump();
+    await finger.moveBy(const Offset(30, 0));
+    for (var i = 0; i < 120; i++) {
+      await t.pump(const Duration(microseconds: 16667));
+    }
+    await expectPicture(t, 'strip');
+    await finger.up();
+    await t.pumpAndSettle();
+  });
+
+  testWidgets("the lens a finger holds over a rail's icons", (t) async {
+    await ready(t, size: const Size(240, 140));
+    await t.pumpWidget(
+      page(
+        GlassTabBar.rail(
+          tabs: [
+            for (final (name, color) in const [
+              ('One', Color(0xFFD0402B)),
+              ('Two', Color(0xFF3050C0)),
+            ])
+              GlassTab(
+                label: name,
+                icon: SizedBox.square(
+                  dimension: 24,
+                  child: ColoredBox(color: color),
+                ),
+              ),
+          ],
+          index: 0,
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final finger = await t.startGesture(t.getCenter(find.text('One').first));
+    await t.pump();
+    // At rest over the edge of the second icon.
+    await finger.moveBy(const Offset(0, 24));
+    for (var i = 0; i < 120; i++) {
+      await t.pump(const Duration(microseconds: 16667));
+    }
+    await expectPicture(t, 'rail');
+    await finger.up();
+    await t.pumpAndSettle();
+  });
 }
 
 class _Lines extends CustomPainter {

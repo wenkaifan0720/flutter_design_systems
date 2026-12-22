@@ -286,7 +286,8 @@ class _PartsState extends State<_Parts> {
   final _span = ValueNotifier(const RawRangeValues(2, 7));
   final _segment = ValueNotifier(1),
       _tab = ValueNotifier(0),
-      _strip = ValueNotifier(1);
+      _strip = ValueNotifier(1),
+      _rail = ValueNotifier(0);
   final _chosen = <String>{'Water'};
 
   // Bars.
@@ -409,6 +410,7 @@ class _PartsState extends State<_Parts> {
       _segment,
       _tab,
       _strip,
+      _rail,
       _when,
       _colour,
       _page,
@@ -1570,6 +1572,21 @@ class _PartsState extends State<_Parts> {
                 kind: k,
                 brightness: b,
                 semanticLabel: 'Views',
+              ),
+            ),
+          ),
+          _Tile(
+            'Tab rail',
+            'Upright at the side of a tablet’s or a desktop’s window.',
+            (photo) => _with(
+              _rail,
+              (rail) => GlassTabBar.rail(
+                tabs: _tabs,
+                index: rail,
+                onChanged: (i) => _rail.value = i,
+                kind: k,
+                brightness: b,
+                semanticLabel: 'Places',
               ),
             ),
           ),
@@ -3008,51 +3025,54 @@ class _PartsState extends State<_Parts> {
             'Shapes in place of what is still coming in; tap to switch.',
             (photo) => GestureDetector(
               onTap: () => setState(() => _loading = !_loading),
-              child: _card(
-                look,
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: GlassRedacted(
-                    redacted: _loading,
-                    semanticLabel: 'Loading',
-                    brightness: b,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 16,
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Image.asset(
-                            'assets/meadow.jpg',
-                            width: 44,
-                            height: 44,
-                            fit: BoxFit.cover,
-                            excludeFromSemantics: true,
+              child: MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: _card(
+                  look,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: GlassRedacted(
+                      redacted: _loading,
+                      semanticLabel: 'Loading',
+                      brightness: b,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 16,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.asset(
+                              'assets/meadow.jpg',
+                              width: 44,
+                              height: 44,
+                              fit: BoxFit.cover,
+                              excludeFromSemantics: true,
+                            ),
                           ),
-                        ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: 4,
-                            children: [
-                              Text(
-                                'Night market',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: look.ink,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 4,
+                              children: [
+                                Text(
+                                  'Night market',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: look.ink,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                'Old town, open until late, with food from every corner.',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  color: look.second,
+                                Text(
+                                  'Old town, open until late, with food from every corner.',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    color: look.second,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -5353,21 +5373,37 @@ class _EscCapState extends State<_EscCap> {
 
 // Moves [child] by as much as a finger, a mouse or a pen drags it. It takes the drag as the finger comes down, in any direction, so that
 // the page under it doesn't scroll instead; two fingers on a trackpad still scroll the page.
-class _Grab extends StatelessWidget {
+class _Grab extends StatefulWidget {
   const _Grab({required this.onMove, required this.child});
 
   final ValueChanged<Offset> onMove;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => RawGestureDetector(
-    gestures: {
-      _AtOnce: GestureRecognizerFactoryWithHandlers<_AtOnce>(
-        _AtOnce.new,
-        (drag) => drag.onUpdate = (move) => onMove(move.delta),
-      ),
-    },
-    child: child,
+  State<_Grab> createState() => _GrabState();
+}
+
+class _GrabState extends State<_Grab> {
+  bool _held = false;
+
+  void _hold(bool held) => setState(() => _held = held);
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    cursor: _held ? SystemMouseCursors.grabbing : SystemMouseCursors.grab,
+    child: RawGestureDetector(
+      gestures: {
+        _AtOnce: GestureRecognizerFactoryWithHandlers<_AtOnce>(
+          _AtOnce.new,
+          (drag) => drag
+            ..onStart = ((_) => _hold(true))
+            ..onUpdate = ((move) => widget.onMove(move.delta))
+            ..onEnd = ((_) => _hold(false))
+            ..onCancel = (() => _hold(false)),
+        ),
+      },
+      child: widget.child,
+    ),
   );
 }
 
