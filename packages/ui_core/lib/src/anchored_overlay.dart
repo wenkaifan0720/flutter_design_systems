@@ -90,6 +90,14 @@ enum RawPopoverFit {
   /// measured on the roomier side, so a surface that caps itself at
   /// [RawPopoverInfo.maxSize] (scrolling where neither side holds it) still
   /// shows its whole extent.
+  ///
+  /// A surface that grows as it opens (a `SizeTransition`, an `Align` whose
+  /// height factor follows [RawPopoverInfo.animation], an `AnimatedSize`)
+  /// is measured whole from its first frame, so it opens on the side it
+  /// ends on and keeps it through the reveal and back. This holds when the
+  /// growing part is the surface itself or sits under single-child widgets
+  /// such as a padding or a scroll view; a part growing inside a `Column`
+  /// counts only as far as it has grown.
   whole,
 }
 

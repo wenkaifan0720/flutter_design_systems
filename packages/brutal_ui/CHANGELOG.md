@@ -7,6 +7,9 @@
   share it: "Sep 7 – Dec 18, 2026". The months in full ran to two lines in a phone's field.
 - `BrutalMeter` puts its figure under its label where the two don't fit side by side; a long figure (German at twice the
   text) overflowed the label's line.
+- `BrutalTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
+  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
+  the caret, and a Mac drawn on an iPhone shows none.
 
 ## 5.3.0
 

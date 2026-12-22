@@ -228,7 +228,7 @@ class BrutalTextMagnifier extends StatelessWidget {
     BuildContext context,
     MagnifierController controller,
     ValueNotifier<MagnifierInfo> magnifierInfo,
-  ) => switch (defaultTargetPlatform) {
+  ) => switch (RawPlatformScope.of(context)) {
     TargetPlatform.android || TargetPlatform.iOS => BrutalTextMagnifier(
       magnifierInfo: magnifierInfo,
       controller: controller,

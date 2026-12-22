@@ -16,6 +16,9 @@
   it. Its new `side` (the overlay's `info.side`) sets the edge it unrolls from.
 - `PixelNavigationBar` (and a `PixelScaffold`'s bar) gives each place its name's width when even shares can't hold the
   longest name at the smallest pixel size; five places on a phone (Projects, Settings) broke a name inside the word.
+- `PixelTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
+  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
+  the caret, and a Mac drawn on an iPhone shows none.
 
 ## 5.1.0
 

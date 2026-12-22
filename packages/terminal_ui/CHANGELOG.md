@@ -18,6 +18,9 @@
   a node of its own before the unit.
 - `TermMeter` fits a line too narrow for its label beside the bar (larger text on a phone): the label takes a line of
   its own, the bar the next, and a reading longer than the line wraps.
+- `TermTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
+  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
+  the caret, and a Mac drawn on an iPhone shows none.
 
 ## 5.3.0
 

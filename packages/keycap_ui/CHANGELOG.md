@@ -2,6 +2,9 @@
 
 - `KeycapInputGroup` says its name before its add-ons. Labelled, it read a unit first ("h, Budget"): its words now
   follow the name on the entry's node.
+- `KeycapTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
+  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
+  the caret, and a Mac drawn on an iPhone shows none.
 
 ## 5.3.0
 

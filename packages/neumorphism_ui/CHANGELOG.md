@@ -4,6 +4,9 @@
   shape of its own, which took the corner's inset round its line, and stood it 7 taller than the fields beside it.
 - `showNeumorphicDateRangePicker` takes `nightsLabel`, as `NeumorphicDateRangePicker` does: a range raised in a dialog
   said its span in nights whatever it was a range of.
+- `NeumorphicTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not
+  the device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger
+  drags the caret, and a Mac drawn on an iPhone shows none.
 
 ## 5.4.0
 

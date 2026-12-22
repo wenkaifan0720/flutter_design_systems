@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
         RawCorner,
+        RawPlatformScope,
         RawTextMagnifier,
         RawTextSelectionMenu,
         RawTextSelectionMenuBar,
@@ -323,11 +324,16 @@ class ComicTextMagnifier extends StatelessWidget {
     BuildContext context,
     MagnifierController controller,
     ValueNotifier<MagnifierInfo> magnifierInfo,
-  ) =>
-      comicTouchEditing(defaultTargetPlatform) &&
-          defaultTargetPlatform != TargetPlatform.fuchsia
-      ? ComicTextMagnifier(magnifierInfo: magnifierInfo, controller: controller)
-      : null;
+  ) {
+    // The platform the field presents, as its gestures follow it.
+    final platform = RawPlatformScope.of(context);
+    return comicTouchEditing(platform) && platform != TargetPlatform.fuchsia
+        ? ComicTextMagnifier(
+            magnifierInfo: magnifierInfo,
+            controller: controller,
+          )
+        : null;
+  }
 
   /// Where the drag is, from the configuration's builder.
   final ValueNotifier<MagnifierInfo> magnifierInfo;

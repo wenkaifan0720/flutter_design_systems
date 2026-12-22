@@ -306,7 +306,7 @@ abstract final class StudioTextMagnifier {
   static final TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(
         magnifierBuilder: (context, controller, magnifierInfo) {
-          switch (defaultTargetPlatform) {
+          switch (RawPlatformScope.of(context)) {
             case TargetPlatform.android ||
                 TargetPlatform.fuchsia ||
                 TargetPlatform.iOS:

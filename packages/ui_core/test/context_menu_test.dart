@@ -536,17 +536,20 @@ void main() {
         'region, or the tap of a region merged with its child', (tester) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(_app(_menu()));
-      final button = find.bySemanticsLabel('Show menu');
+      final button = find.semantics.byLabel('Show menu for Report.pdf');
+      final node = button.evaluate().single;
+      expect(node, isSemantics(isButton: true, hasTapAction: true));
       expect(
-        tester.getSemantics(button),
-        isSemantics(isButton: true, hasTapAction: true),
-      );
-      expect(
-        tester.getSemantics(button).getSemanticsData().identifier,
+        node.getSemanticsData().identifier,
         RawContextMenu.readerButtonIdentifier,
       );
-      expect(tester.getRect(button), tester.getRect(find.byKey(_regionKey)));
-      tester.semantics.tap(find.semantics.byLabel('Show menu'));
+      expect(node.rect, Offset.zero & tester.getSize(find.byKey(_regionKey)));
+      expect(
+        node.parent!.rect.size,
+        tester.getSize(find.byKey(_regionKey)),
+        reason: 'the size of the region, whose node holds it',
+      );
+      tester.semantics.tap(button);
       await tester.pumpAndSettle();
       expect(find.byKey(_surfaceKey), findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -564,6 +567,64 @@ void main() {
       tester.semantics.tap(region);
       await tester.pumpAndSettle();
       expect(find.byKey(_surfaceKey), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('the button names its region: by its regionLabel, else its '
+        'words, else its first tile\'s first line; in the app\'s language', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      String reader() => find.semantics
+          .byPredicate(
+            (node) => node.identifier == RawContextMenu.readerButtonIdentifier,
+          )
+          .evaluate()
+          .single
+          .label;
+      final tile = Semantics(
+        container: true,
+        button: true,
+        onTap: () {},
+        child: const Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [Text('Write report'), Text('Open studio · Nov 20')],
+        ),
+      );
+
+      await tester.pumpWidget(
+        _app(
+          RawContextMenu(
+            menuChildren: _entries(),
+            regionLabel: 'Files',
+            itemBuilder: (context, entry, level, states) => Text(entry.label),
+            surfaceBuilder: (context, info, items) =>
+                Column(mainAxisSize: MainAxisSize.min, children: items),
+            child: const Text('Report.pdf'),
+          ),
+        ),
+      );
+      expect(reader(), 'Show menu for Files');
+
+      await tester.pumpWidget(_app(_menu()));
+      expect(reader(), 'Show menu for Report.pdf', reason: 'its words');
+
+      await tester.pumpWidget(_app(_menu(inside: tile)));
+      expect(reader(), 'Show menu for Write report', reason: 'a tile');
+
+      await tester.pumpWidget(
+        _app(
+          Localizations(
+            locale: const Locale('de'),
+            delegates: const [
+              RawWidgetsLocalizations.delegate,
+              DefaultWidgetsLocalizations.delegate,
+            ],
+            child: _menu(),
+          ),
+        ),
+      );
+      expect(reader(), 'Menü für Report.pdf anzeigen');
       semantics.dispose();
     });
 
@@ -586,7 +647,10 @@ void main() {
           ),
         ),
       );
-      final showMenu = tester.getSemantics(find.bySemanticsLabel('Show menu'));
+      final showMenu = find.semantics
+          .byLabel('Show menu for Open Report.pdf')
+          .evaluate()
+          .single;
       final open = tester.getSemantics(
         find.bySemanticsLabel('Open Report.pdf'),
       );

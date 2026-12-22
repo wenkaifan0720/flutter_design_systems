@@ -365,15 +365,19 @@ class RawOverlayLayout extends SingleChildLayoutDelegate {
 }
 
 /// Told a surface's own extent along its side's axis, as measured in the
-/// larger of the rooms on its two sides, and whether the layout's side is
-/// wrong for it ([rawResolveSide] with that extent picks the other).
+/// larger of the rooms on its two sides and once any reveal in it has run,
+/// and whether the layout's side is wrong for it ([rawResolveSide] with that
+/// extent picks the other).
 typedef RawExtentCallback = void Function(double extent, bool wrongSide);
 
 /// Lays a surface out round its anchor by [layout], as a
 /// [CustomSingleChildLayout] would, measuring it first: laid out in the
 /// larger of the rooms on its two sides, its extent is what it needs, and
-/// [onExtent] is told it. A surface on the wrong side for that extent is not
-/// painted or hit until it is built again with it.
+/// [onExtent] is told it. A reveal that grows its laid-out size (a
+/// `SizeTransition`, an `Align` with a height or width factor, an
+/// `AnimatedSize`) counts as run, so a surface growing as it opens needs its
+/// whole extent from its first frame. A surface on the wrong side for that
+/// extent is not painted or hit until it is built again with it.
 class RawOverlayPlace extends SingleChildRenderObjectWidget {
   /// Places [child] by [layout].
   const RawOverlayPlace({
@@ -420,6 +424,56 @@ class _RenderOverlayPlace extends RenderShiftedBox {
   static double _extentOf(Size size, RawPopoverSide side) =>
       side.isVertical ? size.height : size.width;
 
+  // The surface's extent once its reveal has run: as laid out, and what a
+  // reveal in it holds back. A SizeTransition, an Align with a factor or an
+  // AnimatedSize lays its child out whole and takes a part of it; read down
+  // the surface's single-child boxes, each part held back counts, up to the
+  // least room the boxes over it allow. A surface growing as it opens takes
+  // the side of its whole extent from its first frame and keeps it through
+  // the reveal and back. A part that grows among others (a section of a
+  // Column) counts as it is laid out.
+  //
+  // It reads sizes below the surface's own, in a layout callback, where
+  // Flutter lets a box read them. A reveal's step changes the size of each
+  // box over it that sizes itself to its child, which lays this box out
+  // again; a box of fixed size over it bounds the room, so its steps can't
+  // change what the surface needs.
+  double _wholeExtentOf(RenderBox surface, RawPopoverSide side) {
+    final vertical = side.isVertical;
+    double extentOf(RenderBox box) => _extentOf(box.size, side);
+    var laid = 0.0;
+    var held = 0.0;
+    var cap = double.infinity;
+    invokeLayoutCallback<BoxConstraints>((_) {
+      laid = extentOf(surface);
+      var room = double.infinity;
+      RenderBox box = surface;
+      while (box is RenderObjectWithChildMixin<RenderBox>) {
+        final child = (box as RenderObjectWithChildMixin<RenderBox>).child;
+        if (child == null || !child.hasSize) break;
+        final constraints = box.constraints;
+        room = math.min(
+          room,
+          vertical ? constraints.maxHeight : constraints.maxWidth,
+        );
+        final factor = switch (box) {
+          RenderPositionedBox(:final heightFactor, :final widthFactor) =>
+            vertical ? heightFactor : widthFactor,
+          _ => null,
+        };
+        final reveals =
+            (factor != null && factor < 1) || box is RenderAnimatedSize;
+        final hidden = extentOf(child) - extentOf(box);
+        if (reveals && hidden > 0) {
+          held += hidden;
+          cap = room;
+        }
+        box = child;
+      }
+    });
+    return held == 0 ? laid : math.max(laid, math.min(cap, laid + held));
+  }
+
   @override
   void performLayout() {
     size = constraints.biggest;
@@ -457,7 +511,7 @@ class _RenderOverlayPlace extends RenderShiftedBox {
           measure.getConstraintsForChild(constraints),
           parentUsesSize: true,
         );
-        extent = _extentOf(child.size, roomier);
+        extent = _wholeExtentOf(child, roomier);
       }
     }
     child.layout(
@@ -466,7 +520,7 @@ class _RenderOverlayPlace extends RenderShiftedBox {
     );
     if (placement.flip) {
       // On the larger side, the layout itself measured it.
-      extent ??= _extentOf(child.size, layout.side);
+      extent ??= _wholeExtentOf(child, layout.side);
       final bounds = rawResolveBounds(
         layout.anchor,
         outer,

@@ -280,6 +280,75 @@ void main() {
     expect(_card!.targetRect, const EdgeInsets.all(8).inflateRect(far));
   });
 
+  group('a target in full view', () {
+    ScrollPosition position(WidgetTester tester) =>
+        tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+
+    // Scrolled to the end: Far stands at 160, off the middle (300).
+    Future<void> atEnd(WidgetTester tester, RawTourStep step) async {
+      await tester.pumpWidget(harness(_Host(scrolling: true, steps: [step])));
+      position(tester).jumpTo(position(tester).maxScrollExtent);
+      await tester.pump();
+      expect(tester.getRect(find.byKey(_far)).top, 160);
+    }
+
+    testWidgets('with room for its card: nothing scrolls', (tester) async {
+      await atEnd(tester, RawTourStep(target: _far));
+      final before = position(tester).pixels;
+      await _startAt(tester, 0);
+      expect(position(tester).pixels, before);
+      expect(
+        _card!.targetRect,
+        const EdgeInsets.all(8).inflateRect(tester.getRect(find.byKey(_far))),
+      );
+    });
+
+    testWidgets('its card with no room, over the spotlight: scrolled to the '
+        'middle', (tester) async {
+      // The card above, not flipped; the spotlight wide round the target
+      // leaves it too little room there.
+      await atEnd(
+        tester,
+        RawTourStep(
+          target: _far,
+          padding: const EdgeInsets.all(80),
+          placement: const RawPopoverPlacement(
+            side: RawPopoverSide.above,
+            flip: false,
+          ),
+        ),
+      );
+      await _startAt(tester, 0);
+      expect(tester.getCenter(find.byKey(_far)).dy, moreOrLessEquals(300));
+      final card = tester.getRect(find.byType(Column).last);
+      expect(card.bottom, lessThanOrEqualTo(_card!.targetRect!.top));
+    });
+  });
+
+  testWidgets('a cut-off target glides to the middle; under Reduce Motion it '
+      'jumps', (tester) async {
+    Future<double> afterTwoFrames({required bool reduce}) async {
+      await tester.pumpWidget(
+        harness(
+          _Host(scrolling: true, steps: [RawTourStep(target: _far)]),
+          reduceMotion: reduce,
+        ),
+      );
+      _host(tester).setStep(0);
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      final at = tester.getCenter(find.byKey(_far)).dy;
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(find.byKey(_far)).dy, moreOrLessEquals(300));
+      await tester.pumpWidget(const SizedBox());
+      return at;
+    }
+
+    expect(await afterTwoFrames(reduce: false), isNot(moreOrLessEquals(300)));
+    expect(await afterTwoFrames(reduce: true), moreOrLessEquals(300));
+  });
+
   testWidgets('a resize: the spotlight and the card follow the target', (
     tester,
   ) async {

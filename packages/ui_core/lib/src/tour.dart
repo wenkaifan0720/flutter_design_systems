@@ -141,10 +141,12 @@ typedef RawTourBarrierBuilder = Widget Function(
 ///
 /// ## Behaviour
 ///
-/// - The target is scrolled into view, then the spotlight and the card
-///   follow it as it moves: a scroll, a resize, a rotation. A target in a
-///   lazy list has to be built first: scroll the list to it before its
-///   step.
+/// - A target cut off by the edge of a scrollable, or one whose card finds
+///   no room beside it and would cover it, is scrolled to the middle; a
+///   target and card in full view stay where they are. The spotlight and
+///   the card then follow the target as it moves: a scroll, a resize, a
+///   rotation. A target in a lazy list has to be built first: scroll the
+///   list to it before its step.
 /// - The card goes on the step's [RawTourStep.placement] side, the other
 ///   side when its own lacks room, and is held inside the screen's margin;
 ///   start and end follow the reading direction.
@@ -248,6 +250,7 @@ class RawTour extends StatefulWidget {
 class _RawTourState extends State<RawTour> {
   final OverlayPortalController _portal = OverlayPortalController();
   final FocusScopeNode _scope = FocusScopeNode(debugLabel: 'RawTour card');
+  final GlobalKey _card = GlobalKey(debugLabel: 'RawTour card');
   FocusNode? _before;
   Rect? _target;
   bool _checking = false;
@@ -298,11 +301,12 @@ class _RawTourState extends State<RawTour> {
       _before = FocusManager.instance.primaryFocus;
       _portal.show();
     }
-    _reveal(widget.steps[step]);
     _target = _measure();
     setState(() {});
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _step != step) return;
+      // Once the card has its size.
+      _reveal(step);
       // Into the card: a control that asked for autofocus keeps it (its
       // request lands just after this frame, so this waits for it), as does
       // the control that moved the tour on; else the card's first control.
@@ -327,10 +331,14 @@ class _RawTourState extends State<RawTour> {
     });
   }
 
-  // Scrolls the step's target into view.
-  void _reveal(RawTourStep step) {
-    final target = step.target?.currentContext;
+  // Scrolls the step's target to the middle of the scrollables round it,
+  // only when it or its card is cut off where it stands: the target past the
+  // edge of a scrollable, or the card, with no room beside it, over the
+  // spotlight. A target and card in full view stay where they are.
+  void _reveal(int step) {
+    final target = widget.steps[step].target?.currentContext;
     if (target == null || !target.mounted) return;
+    if (_inView(target) && !_cardCovers(step)) return;
     final glide = RawMotionPolicy.of(context).mode == RawMotionMode.full;
     final duration = glide ? const Duration(milliseconds: 300) : Duration.zero;
     Scrollable.ensureVisible(
@@ -339,6 +347,64 @@ class _RawTourState extends State<RawTour> {
       duration: duration,
       curve: Curves.easeInOut,
     );
+  }
+
+  // Whether [target] is whole inside each scrollable round it, along the
+  // way that one scrolls.
+  static bool _inView(BuildContext target) {
+    final box = target.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return false;
+    final rect = MatrixUtils.transformRect(
+      box.getTransformTo(null),
+      Offset.zero & box.size,
+    );
+    // Half a pixel either way for rounding.
+    const slack = 0.5;
+    for (
+      var scrollable = Scrollable.maybeOf(target);
+      scrollable != null;
+      scrollable = Scrollable.maybeOf(scrollable.context)
+    ) {
+      final viewport = scrollable.context.findRenderObject();
+      if (viewport is! RenderBox || !viewport.hasSize) return false;
+      final view = MatrixUtils.transformRect(
+        viewport.getTransformTo(null),
+        Offset.zero & viewport.size,
+      );
+      final inside = switch (scrollable.position.axis) {
+        Axis.vertical =>
+          rect.top >= view.top - slack && rect.bottom <= view.bottom + slack,
+        Axis.horizontal =>
+          rect.left >= view.left - slack && rect.right <= view.right + slack,
+      };
+      if (!inside) return false;
+    }
+    return true;
+  }
+
+  // Whether the step's card, laid beside the target where it stands, finds
+  // no room and lies over the spotlight.
+  bool _cardCovers(int step) {
+    final hole = _measure();
+    final card = _card.currentContext?.findRenderObject();
+    final overlay = Overlay.maybeOf(context)?.context.findRenderObject();
+    if (hole == null ||
+        card is! RenderBox ||
+        !card.hasSize ||
+        overlay is! RenderBox ||
+        !overlay.hasSize) {
+      return false;
+    }
+    final placement = widget.steps[step].placement;
+    final direction = Directionality.of(context);
+    final size = overlay.size;
+    final at = _CardLayout(
+      target: hole,
+      side: _sideFor(placement, hole, size, direction),
+      placement: placement,
+      direction: direction,
+    ).getPositionForChild(size, card.size);
+    return (at & card.size).overlaps(hole);
   }
 
   // The target's rect in the overlay, padding included.
@@ -458,7 +524,10 @@ class _RawTourState extends State<RawTour> {
                       ?s.semanticLabel,
                       details.stepLabel,
                     ].join(l.listSeparator),
-                    child: widget.cardBuilder(context, details),
+                    child: KeyedSubtree(
+                      key: _card,
+                      child: widget.cardBuilder(context, details),
+                    ),
                   ),
                 ),
               ),

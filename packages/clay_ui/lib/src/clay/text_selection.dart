@@ -221,7 +221,7 @@ class ClayTextMagnifier extends StatelessWidget {
     BuildContext context,
     MagnifierController controller,
     ValueNotifier<MagnifierInfo> magnifierInfo,
-  ) => switch (defaultTargetPlatform) {
+  ) => switch (RawPlatformScope.of(context)) {
     TargetPlatform.android || TargetPlatform.iOS => ClayTextMagnifier(
       magnifierInfo: magnifierInfo,
       controller: controller,

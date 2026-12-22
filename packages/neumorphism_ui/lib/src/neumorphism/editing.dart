@@ -385,7 +385,7 @@ abstract final class NeumorphicTextMagnifier {
   static final TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(
         magnifierBuilder: (context, controller, magnifierInfo) {
-          if (!_touchEditing(defaultTargetPlatform)) return null;
+          if (!_touchEditing(RawPlatformScope.of(context))) return null;
           final c = NeumorphicTheme.of(context).colors;
           return RawTextMagnifier(
             magnifierInfo: magnifierInfo,
