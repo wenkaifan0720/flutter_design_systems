@@ -1521,7 +1521,7 @@
     "theme": "GlassApp",
     "wasm": true,
     "note": "An independent Flutter look in the manner of Apple’s Liquid Glass, not affiliated with or endorsed by Apple.",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "styles": {
       "default": "Default"
     },

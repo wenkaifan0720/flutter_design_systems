@@ -6,7 +6,8 @@
     "onChanged": "Called with the place a finger, a key or a screen reader chooses; nothing can be chosen when null.",
     "leading": "What lies on the rail above its tabs, as an app’s mark.",
     "trailing": "What lies at its foot, as a button or a picture of the person.",
-    "tint": "The colour of its glass; plain glass when null. On it the names are white, or black on a light colour.",
+    "tint": "The colour of its glass; plain glass when null. The names are white or black, whichever reads better on it.",
+    "shape": "Its outline. When null, its ends are round about its first and last tab; with something at both ends and up to three tabs it is a capsule, and in a place that makes it higher it has a card’s corners.",
     "semanticLabel": "What a screen reader calls it."
   }
 }
