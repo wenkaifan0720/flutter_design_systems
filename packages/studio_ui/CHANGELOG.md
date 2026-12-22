@@ -1,10 +1,10 @@
-## Unreleased
+## 5.3.1
 
-- `StudioInputGroup` says its add-ons' words after its name, a `Text` plate's words on the entry's node. They were kept
-  from a screen reader, so a figure in hours was heard as a bare number.
-- `StudioTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
-  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
-  the caret, and a Mac drawn on an iPhone shows none.
+- A screen reader hears the words of `StudioInputGroup`'s `Text` add-ons after its name. They were left out, so a figure
+  in hours was read as a bare number.
+- `StudioTextMagnifier.configuration` shows the magnifier for the platform its field presents (`RawPlatformScope`), not
+  the device's: an iPhone shown on a Mac has it as a finger drags the caret, and a Mac shown on an iPhone has none. Asks
+  for ui_core ^3.9.0, whose text field reads its taps and drags the same way.
 
 ## 5.3.0
 

@@ -1,15 +1,17 @@
-## Unreleased
+## 5.4.0
 
 ### Added
 
-- `CivicDateRangePicker.isQuestion`: as on the other fields, it stands the legend at a question's size. Without it the
-  legend is in a field label's style beside a form's other fields; it took a question's size whenever it had a label.
+- `CivicDateRangePicker.isQuestion` sets the picker's legend at a question's size, as it does on Civic's other fields.
 
 ### Fixed
 
-- `CivicDateRangePicker` stands From over To, as USWDS stands a range's two date pickers, each well the column's width
-  with the calendar joined at its end over the edge, as `CivicTextField.suffixIcon` stands. Its two wells were sized to
-  their figures and stood apart, with a Choose dates button on a line of its own under them.
+- `CivicDateRangePicker`'s legend matches the labels of the fields beside it in a form. It always stood at a question's
+  size; set `isQuestion` to keep that.
+- `CivicDateRangePicker` puts From above To, as USWDS does. Each field is as wide as the column, with a calendar button
+  joined at its end. The two fields were as narrow as their figures, with a Choose dates button on a line of its own.
+- `CivicDateRangePicker.chooseLabel` is now the calendar buttons' tooltip and the name a screen reader hears, since the
+  buttons show only an icon.
 
 ## 5.3.0
 

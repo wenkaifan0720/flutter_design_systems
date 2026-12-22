@@ -1,37 +1,32 @@
-## Unreleased
+## 3.9.0
 
 ### Added
 
-- `RawWidgetsLocalizations.showMenuForLabel(name)`: a button that opens the menu of one thing among several ("Show
-  menu for Report.pdf"), in the 30 languages. A class that implements `RawWidgetsLocalizations` rather than extending
-  `DefaultRawWidgetsLocalizations` adds it.
+- `RawWidgetsLocalizations.showMenuForLabel(name)`: the label of a button that opens the menu of one thing among several
+  ("Show menu for Report.pdf"), in the 30 languages. A class that implements `RawWidgetsLocalizations`, rather than
+  extending `DefaultRawWidgetsLocalizations`, must add it.
 
 ### Fixed
 
-- `RawTextField`'s taps, long presses and drags, and its lens, follow the platform it presents (`RawPlatformScope`), as
-  its caret, handles and menu do. They followed the device's, so an iPhone drawn on a Mac put the caret where a tap
-  fell, where iOS puts it at the word's edge, and showed no lens as a finger dragged the caret; a Mac drawn on an
-  iPhone selected as iOS. `RawTextMagnifier` places and animates itself as its field's platform, and
-  `RawTextField.defaultMagnifierConfiguration` shows the lens of the field's platform. The gestures are Flutter 3.47's,
-  copied to read the field's platform (BSD-3, in THIRD_PARTY_NOTICES).
-- `RawAdaptiveShell` takes no focus as it opens. A navigator in it (each branch's, or one in `body`) took the focus for
-  its first page, so the first Tab from a fresh load went into that page, past the navigation and anything above the
-  shell, and a shell shown inside a page took the page's focus. The first Tab now goes in reading order from the top:
-  the navigation first, but a bar below the page. A control that asks for the focus (`autofocus`) keeps it, and a page
-  pushed later takes the focus as before. F6 moves between the shell's panes once the focus is in the shell.
-- `RawAdaptiveShell`'s navigation and body are each one group for Tab, so Tab goes down a sidebar in reading order. In
-  one group with the body, a sidebar's controls shared the body's band (the whole height) and went by their start edges
-  alone: a key under the brand, set in from the destinations (an "Add entry" key), came after them and the sidebar's
-  foot.
-- `RawTour` scrolls a step's target only when it or its card is cut off: the target past the edge of a scrollable, or
-  the card, with no room beside it, over the spotlight. Each step scrolled the target to the middle, so a target and
-  card already in full view still moved.
-- On the web, `RawContextMenu`'s "Show menu" button for a screen reader names its region ("Show menu for
-  Report.pdf"): by `regionLabel`, else the region's words, else the first line of the first part in it (a tile's
-  title). It said "Show menu" alone, the same on every row of a list.
-- `RawPopover` picks its side from a surface's full size while it grows open (a `SizeTransition`, an `Align` height
-  factor, an `AnimatedSize`) and keeps that side until it closes. Before, a hover card or calendar near the bottom of
-  the window opened below its anchor, grew past the edge, then jumped above.
+- `RawTextField` takes its taps, long presses and drags from the platform it presents (`RawPlatformScope`), as its
+  caret, handles and menu already did. An iPhone shown on a Mac now puts the caret at a word's edge when tapped, and a
+  Mac shown on an iPhone selects as a Mac does. The gesture code is copied from Flutter 3.47 (BSD-3, in
+  THIRD_PARTY_NOTICES).
+- `RawTextMagnifier` and `RawTextField.defaultMagnifierConfiguration` follow the field's platform too, so an iPhone
+  shown on a Mac has the magnifier as a finger drags the caret.
+- `RawAdaptiveShell` takes no focus as it opens, so the first Tab goes in reading order from the top: into the
+  navigation first, unless it is a bar below the page. The first Tab went into the page, and a shell shown inside a page
+  took that page's focus. A control with `autofocus` and a page pushed later still take the focus.
+- F6 moves between `RawAdaptiveShell`'s panes once the focus is in the shell.
+- Tab goes down `RawAdaptiveShell`'s sidebar in reading order. A button under the brand, set in from the destinations,
+  came after them.
+- `RawTour` scrolls to a step's target only when the target or its card is cut off. It scrolled every step to the
+  middle.
+- On the web, `RawContextMenu`'s "Show menu" button names what it is for to a screen reader ("Show menu for
+  Report.pdf"): by `regionLabel`, else the region's own words. It said "Show menu" on every row of a list.
+- `RawPopover` picks its side from a surface's full size while the surface grows open (a `SizeTransition`, an `Align`
+  height factor, an `AnimatedSize`), and keeps that side until it closes. Near the bottom of the window, a hover card or
+  a calendar opened below its anchor, then jumped above.
 
 ## 3.8.1
 

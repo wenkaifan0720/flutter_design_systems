@@ -1,12 +1,16 @@
-## Unreleased
+## 5.5.0
 
-- `NeumorphicInputGroup` stands as tall as a text field in a row with it. Its frame was given the control's corner as a
-  shape of its own, which took the corner's inset round its line, and stood it 7 taller than the fields beside it.
-- `showNeumorphicDateRangePicker` takes `nightsLabel`, as `NeumorphicDateRangePicker` does: a range raised in a dialog
-  said its span in nights whatever it was a range of.
-- `NeumorphicTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not
-  the device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger
-  drags the caret, and a Mac drawn on an iPhone shows none.
+### Added
+
+- `showNeumorphicDateRangePicker` takes `nightsLabel`, as `NeumorphicDateRangePicker` does: the app's words for the
+  length of the range. The dialog always counted it in nights.
+
+### Fixed
+
+- `NeumorphicInputGroup` is as tall as a text field beside it. It stood 7 taller.
+- `NeumorphicTextMagnifier.configuration` shows the magnifier for the platform its field presents (`RawPlatformScope`),
+  not the device's: an iPhone shown on a Mac has it as a finger drags the caret, and a Mac shown on an iPhone has none.
+  Asks for ui_core ^3.9.0, whose text field reads its taps and drags the same way.
 
 ## 5.4.0
 

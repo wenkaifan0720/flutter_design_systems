@@ -1,14 +1,19 @@
-## Unreleased
+## 5.4.0
 
-- `CyberdeckInputGroup`'s entry is named by its label, as a text field's is. The label was its own node over a nameless
-  entry, so a screen reader on the entry heard only its value.
-- `CyberdeckInputGroup` takes `keyboardType`, so a figure's group (a budget in hours) asks a phone for the number
-  keyboard; it always showed the text keyboard.
-- `CyberdeckMeter` puts its readout under its label where the two don't fit side by side; a long readout (German at
-  twice the text) overflowed the label's line.
-- `CyberdeckTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
-  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
-  the caret, and a Mac drawn on an iPhone shows none.
+### Added
+
+- `CyberdeckInputGroup.keyboardType`: the keyboard a phone shows for the group, such as the number keyboard for a
+  figure. It always showed the text keyboard.
+
+### Fixed
+
+- `CyberdeckInputGroup`'s label names its text field for a screen reader, as a text field's label does. On the field a
+  screen reader heard only the value.
+- `CyberdeckMeter` puts its readout under its label where the two don't fit side by side. A long readout (German at
+  twice the text size) overflowed the line.
+- `CyberdeckTextMagnifier.configuration` shows the magnifier for the platform its field presents (`RawPlatformScope`),
+  not the device's: an iPhone shown on a Mac has it as a finger drags the caret, and a Mac shown on an iPhone has none.
+  Asks for ui_core ^3.9.0, whose text field reads its taps and drags the same way.
 
 ## 5.3.0
 

@@ -1,11 +1,10 @@
-## Unreleased
+## 5.5.0
 
 ### Added
 
-- `FrostedDateRangeField` holds a span of days in a field's well, as `FrostedDateField` holds a day: the span reads "Sep
-  7 – Dec 18, 2026" beside the calendar glyph, and a press raises the range calendar in the date picker's card, where OK
-  takes the span once both its ends are set. Beside a form's other fields it stands as one of them, where an open calendar
-  took a block of its own.
+- `FrostedDateRangeField`: a range of days in a form field, as `FrostedDateField` is for one day. The field shows the
+  range ("Sep 7 – Dec 18, 2026"), and a press opens the calendar in a card, where OK takes the range once both ends are
+  set.
 
 ## 5.4.0
 

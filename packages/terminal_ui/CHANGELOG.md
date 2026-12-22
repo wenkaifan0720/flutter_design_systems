@@ -1,26 +1,28 @@
-## Unreleased
+## 5.4.0
 
-- A date field and a date range field are heard once: the name, then the date. The date drawn in the field was said
-  again with it, on one line or folded onto two.
-- A narrow `TermListTile` whose subtitle and a `TermAvatar` or `TermAvatarGroup` at its end don't both fit on its second
-  line stands the avatars on a line of their own, as it does words; it cut the subtitle before.
-- `TermAvatarGroup.semanticLabel`: what a screen reader hears for the group, in place of its names, so an app can name
-  the people in its own words.
-- `TermListTile`'s narrow row keeps the line breaks of a plain `Text` title or subtitle, as Material's `ListTile` does,
-  each line wrapping on its own: it took a break for a space, so "Studio lead\nNow: Proof the studio map" wrapped as
-  "Studio lead Now: Proof the" and "studio map".
-- `TermListTile`'s narrow row wraps its words in the room a `TermAvatar` before them leaves: it took the avatar for one
-  cell, as a glyph is, so a wrapped line ran three cells past the row's end and was cut ("…this week Nov").
-- A field keeps its place as its error or helper line comes and goes, so on the web, with a screen reader on, typing on
-  through an error's start or end keeps the focus and every key. The input was moved each time, which the web takes for
-  a new field: the keys between were lost and a budget of "160" read "0".
-- `TermTextField`'s rule between its words and an add-on is not heard: a screen reader read the box-drawing bar ("│") as
-  a node of its own before the unit.
-- `TermMeter` fits a line too narrow for its label beside the bar (larger text on a phone): the label takes a line of
-  its own, the bar the next, and a reading longer than the line wraps.
-- `TermTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
-  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
-  the caret, and a Mac drawn on an iPhone shows none.
+### Added
+
+- `TermAvatarGroup.semanticLabel`: what a screen reader hears for the group, in place of its names.
+
+### Fixed
+
+- A screen reader hears `TermDatePicker` and `TermDateRangePicker` once: the name, then the date. The date drawn in the
+  field was read as well.
+- A field keeps the focus and every key typed as its error or helper line comes and goes, on the web with a screen
+  reader on. Keys were lost there, so a budget of "160" read "0".
+- A screen reader no longer reads the bar ("│") between a `TermTextField`'s words and an add-on.
+- `TermListTile` in a narrow row keeps the line breaks of a plain `Text` title or subtitle, as Material's `ListTile`
+  does. It read each break as a space.
+- `TermListTile` in a narrow row wraps its words in the room beside a leading `TermAvatar`. It took the avatar for one
+  cell, so a long line was cut at the end.
+- `TermListTile` in a narrow row puts a trailing `TermAvatar` or `TermAvatarGroup` on a line of its own where it doesn't
+  fit beside the subtitle. It cut the subtitle.
+- `TermMeter` puts its label on a line above the bar where the two don't fit side by side, as with larger text on a
+  phone.
+- `TermMeter` wraps a reading longer than its line.
+- `TermTextMagnifier.configuration` shows the magnifier for the platform its field presents (`RawPlatformScope`), not
+  the device's: an iPhone shown on a Mac has it as a finger drags the caret, and a Mac shown on an iPhone has none. Asks
+  for ui_core ^3.9.0, whose text field reads its taps and drags the same way.
 
 ## 5.3.0
 

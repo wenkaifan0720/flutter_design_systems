@@ -1,9 +1,9 @@
-## Unreleased
+## 5.1.1
 
-- A date field and a date range field are heard once: the name, then the date in full. The shorter date drawn in the
-  field was said as well, so a screen reader heard every date twice.
-- A `HologramAvatarGroup` keeps every face's initials whole: `overlap` is now the most the faces overlap, less where the
-  ring cut round a face would cross the next one's initials.
+- A screen reader hears `HologramDatePicker` and `HologramDateRangePicker` once: the name, then the date in full. The
+  shorter date drawn in the field was read as well.
+- `HologramAvatarGroup` keeps every face's initials whole. `overlap` is now the most the faces overlap: they overlap
+  less where the next one's initials would be covered.
 
 ## 5.1.0
 

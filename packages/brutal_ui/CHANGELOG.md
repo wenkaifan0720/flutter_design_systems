@@ -1,15 +1,14 @@
-## Unreleased
+## 5.3.1
 
-- `BrutalMeter` paints its cells and the rules between them on device pixels: every rule stands whole and as wide as the
-  others at any pixel ratio, and between two full cells it is the meter's ground, so a full run reads as cells as the
-  empty run does. The full cells met on fractional edges, which left faint, doubled or missing seams in the run.
-- `BrutalDateRangePicker` writes its span as the date field writes a day, the first day's year left off when the two
-  share it: "Sep 7 – Dec 18, 2026". The months in full ran to two lines in a phone's field.
-- `BrutalMeter` puts its figure under its label where the two don't fit side by side; a long figure (German at twice the
-  text) overflowed the label's line.
-- `BrutalTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
-  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
-  the caret, and a Mac drawn on an iPhone shows none.
+- `BrutalMeter`'s cells have an even rule between them at every pixel ratio, in a run of full cells too. Between full
+  cells the rules came out faint, doubled or missing.
+- `BrutalMeter` puts its figure under its label where the two don't fit side by side. A long figure (German at twice the
+  text size) overflowed the line.
+- `BrutalDateRangePicker` writes its range with short months, and a year both days share once: "Sep 7 – Dec 18, 2026".
+  With the months in full it took two lines in a phone's field.
+- `BrutalTextMagnifier.configuration` shows the magnifier for the platform its field presents (`RawPlatformScope`), not
+  the device's: an iPhone shown on a Mac has it as a finger drags the caret, and a Mac shown on an iPhone has none. Asks
+  for ui_core ^3.9.0, whose text field reads its taps and drags the same way.
 
 ## 5.3.0
 

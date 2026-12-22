@@ -1,7 +1,7 @@
 name: hologram_ui
 description: >-
   Flutter controls drawn as projected light: one hue rising from emitter lines, lit edges over faint planes, a fine scan raster and crisp solid words, by night or by day.
-version: 5.1.0
+version: 5.1.1
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/hologram/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/hologram_ui

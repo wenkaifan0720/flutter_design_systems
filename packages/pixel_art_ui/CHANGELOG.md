@@ -1,24 +1,27 @@
-## Unreleased
+## 5.2.0
 
-- `PixelDateRangePicker` writes its span as Flutter's Material range picker does: a year the two days share once, at the
-  end, and none in the current year ("Sep 7 – Dec 18", "Mar 1 – Apr 2, 2027"). Two whole dates broke onto a second line
-  in a phone's field in Arabic, in Pixel's wide letters.
-- A date field and a date range field are heard once: the name, then the date in full. The shorter date drawn in the
-  field was said as well, so a screen reader heard every date twice.
-- A `PixelStepProgress` name never breaks inside a word: where an even share of the row can't hold a name at the one
-  size Pixel's names take, each step takes its name's width, and where the row can't hold them all the steps stand in a
-  column, each name beside its box.
-- `PixelReveal` shows the fraction of its child it is given. It took the count of art pixels for the length, so with art
-  pixels two device-independent pixels wide a menu's, a tip's or a list's unroll showed half of each step and then
-  jumped to whole.
-- A popover's window (`PixelPopoverWindow`, under `PixelPopover`, `PixelHoverCard` and the date pickers) keeps its whole
-  size as it unrolls, so near the screen's foot it opens over its anchor, whole, instead of shrinking to the room under
-  it. Its new `side` (the overlay's `info.side`) sets the edge it unrolls from.
-- `PixelNavigationBar` (and a `PixelScaffold`'s bar) gives each place its name's width when even shares can't hold the
-  longest name at the smallest pixel size; five places on a phone (Projects, Settings) broke a name inside the word.
-- `PixelTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
-  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
-  the caret, and a Mac drawn on an iPhone shows none.
+### Added
+
+- `PixelPopoverWindow.side`: the side of its anchor the window stands on (an overlay's `info.side`). Above its anchor,
+  it unrolls upward.
+
+### Fixed
+
+- `PixelPopover`, `PixelHoverCard` and the date pickers open above their anchor, at full size, where there is no room
+  below. Near the bottom of the screen they shrank to the room left.
+- `PixelReveal` shows the fraction of its child it is given. Where an art pixel is two logical pixels wide, menus, tips
+  and lists unrolled to half of each step, then jumped open.
+- `PixelDateRangePicker` writes a year both days share once, and leaves out the current year ("Sep 7 – Dec 18", "Mar 1 –
+  Apr 2, 2027"), as Flutter's Material range picker does. In Arabic, two whole dates took two lines in a phone's field.
+- A screen reader hears `PixelDatePicker` and `PixelDateRangePicker` once: the name, then the date in full. The shorter
+  date drawn in the field was read as well.
+- `PixelStepProgress` never breaks a name inside a word. Where equal shares of the row are too narrow, each step takes
+  its name's width; where the row can't hold them all, the steps stand in a column.
+- `PixelNavigationBar`, and the bar of a `PixelScaffold`, never breaks a name inside a word. Where equal shares are too
+  narrow for the longest name, each destination takes its name's width.
+- `PixelTextMagnifier.configuration` shows the magnifier for the platform its field presents (`RawPlatformScope`), not
+  the device's: an iPhone shown on a Mac has it as a finger drags the caret, and a Mac shown on an iPhone has none. Asks
+  for ui_core ^3.9.0, whose text field reads its taps and drags the same way.
 
 ## 5.1.0
 

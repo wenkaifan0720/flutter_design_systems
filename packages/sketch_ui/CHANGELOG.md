@@ -1,12 +1,12 @@
-## Unreleased
+## 5.3.1
 
-- A `SketchAvatarGroup` keeps every face's initials whole: the faces overlap by 30% as before, less where a face's
-  initials would run under the next one's ring.
-- `SketchMeter` puts its figure under its label where the two don't fit side by side; a long figure (German at 1.5 times
-  the text) overflowed the label's line.
-- `SketchTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
-  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
-  the caret, and a Mac drawn on an iPhone shows none.
+- `SketchAvatarGroup` keeps every face's initials whole. The faces overlap by 30%, as before, but less where the next
+  one would cover a face's initials.
+- `SketchMeter` puts its figure under its label where the two don't fit side by side. A long figure (German at 1.5 times
+  the text size) overflowed the line.
+- `SketchTextMagnifier.configuration` shows the magnifier for the platform its field presents (`RawPlatformScope`), not
+  the device's: an iPhone shown on a Mac has it as a finger drags the caret, and a Mac shown on an iPhone has none. Asks
+  for ui_core ^3.9.0, whose text field reads its taps and drags the same way.
 
 ## 5.3.0
 

@@ -1,28 +1,25 @@
-## Unreleased
+## 5.4.0
 
 ### Added
 
-- `LedgerDateRangeField` holds a span of days on a form's line, as `LedgerDateField` holds a day: its label in the small
-  capitals, "Sep 7 – Dec 18, 2026" on the line, and a press raises the month in a sheet, where Done takes the span once
-  both its ends are struck. Beside a form's other fields it stands as one of them, where an open month took a block of its
-  own.
-- `LedgerDisclosure.open` lets the page hold whether it is open, as Frosted's and Retro's disclosures take `expanded`: a
-  press tells `onChanged` and the page opens or folds it, as when a pick inside it is done.
-- `LedgerDateRangePicker` takes `spanLabel`, the app's words for its span from the nights between its ends ("4 days",
-  "عدد الأيام: ٤"). `unit` could only paste an English unit after the figure.
+- `LedgerDateRangeField`: a range of days in a form field, as `LedgerDateField` is for one day. The field shows the
+  range ("Sep 7 – Dec 18, 2026"), and a press opens the month in a sheet, where Done takes the range once both ends are
+  set.
+- `LedgerDisclosure.open`: whether it is open, for a page that keeps that itself. A press calls `onChanged` and the page
+  sets `open`, so the page can also close it, as when a choice inside it is made.
+- `LedgerDateRangePicker.spanLabel` writes the length of the range in the app's own words, from the nights between its
+  ends ("4 days", "٤ أيام"). `unit` only puts a fixed word after the figure.
 
 ### Fixed
 
-- `LedgerDateRangePicker`'s band between a span's ends is the sunken paper, as its doc says. It was the raised paper, a
-  sheet's and a dialog's own, so opened from `LedgerDateRangeField` the days between read as any other day.
-- `LedgerDateRangePicker` draws no band for a span of one day under the pointer: with the start struck and the pointer
-  still on it, a half band stood from its disc to the cell's edge.
-- `LedgerDateRangePicker`'s band runs whole from day to day. Each day's length of it was drawn with soft edges, so where
-  two days met part way through a pixel a pale seam stood between them.
-- `LedgerInputGroup` says its add-ons' words after its name. They were kept from a screen reader, so a figure in hours
-  was heard as a bare number.
-- `LedgerDateRangePicker`'s span keeps to a third of its row, its words wrapping there: at twice the text size its
-  natural width ran past the row's end.
+- `LedgerDateRangePicker`'s band between the two ends shows in a sheet and a dialog. It was the same colour as their
+  paper.
+- `LedgerDateRangePicker`'s band is unbroken from day to day. A pale line could show between two days.
+- `LedgerDateRangePicker` draws no band while the pointer is still on the first day chosen. Half a band stood beside it.
+- `LedgerDateRangePicker` keeps the length of the range to a third of its row, wrapping there. At twice the text size it
+  ran past the row's end.
+- A screen reader hears the words of `LedgerInputGroup`'s add-ons after its name. They were left out, so a figure in
+  hours was read as a bare number.
 
 ## 5.3.0
 

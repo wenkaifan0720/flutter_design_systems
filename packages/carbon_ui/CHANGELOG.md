@@ -1,13 +1,17 @@
-## Unreleased
+## 5.4.0
 
-- `CarbonStepProgress.vertical` stands the steps in a column, as Carbon's vertical progress indicator does: each step at
-  least 58 tall with a 1 px line down its start edge, its name whole beside the icon and wrapping at 160, for a page too
-  narrow for the steps' names side by side.
-- `CarbonMeter` puts its figure under its label where the two don't fit side by side; a long figure (German at 1.5 times
-  the text) overflowed the label's line.
-- `CarbonTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
-  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
-  the caret, and a Mac drawn on an iPhone shows none.
+### Added
+
+- `CarbonStepProgress.vertical` stands the steps in a column, as Carbon's vertical progress indicator does, with each
+  name whole beside its icon. Use it on a page too narrow for the names side by side.
+
+### Fixed
+
+- `CarbonMeter` puts its figure under its label where the two don't fit side by side. A long figure (German at 1.5 times
+  the text size) overflowed the line.
+- `CarbonTextMagnifier.configuration` shows the magnifier for the platform its field presents (`RawPlatformScope`), not
+  the device's: an iPhone shown on a Mac has it as a finger drags the caret, and a Mac shown on an iPhone has none. Asks
+  for ui_core ^3.9.0, whose text field reads its taps and drags the same way.
 
 ## 5.3.0
 

@@ -1,10 +1,17 @@
-## Unreleased
+## 5.4.0
 
-- `ComicMeter` takes `valueLabel`, a reading in place of its figure (the value against its goal), and writes its figure
-  in the reader's digits: a fraction showed its whole float (`118.33333333333333 h`).
-- `ComicTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
-  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
-  the caret, and a Mac drawn on an iPhone shows none.
+### Added
+
+- `ComicMeter.valueLabel`: a reading to show in place of the figure, such as the value against its goal ("118 h of 160
+  h").
+
+### Fixed
+
+- `ComicMeter` writes its figure in the reader's digits and rounds a long fraction. It showed every digit
+  ("118.33333333333333 h").
+- `ComicTextMagnifier.configuration` shows the magnifier for the platform its field presents (`RawPlatformScope`), not
+  the device's: an iPhone shown on a Mac has it as a finger drags the caret, and a Mac shown on an iPhone has none. Asks
+  for ui_core ^3.9.0, whose text field reads its taps and drags the same way.
 
 ## 5.3.0
 

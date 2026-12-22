@@ -1,7 +1,7 @@
-## Unreleased
+## 5.2.4
 
-- `ExpressiveInputGroup` says its name before its text add-ons. In a labelled `ExpressiveFormField` it read a unit first
-  ("h, Budget"): named, its entry now says the add-ons' words after the name.
+- A screen reader hears `ExpressiveInputGroup`'s name before the words of its add-ons. In a labelled
+  `ExpressiveFormField` it read the unit first ("h, Budget").
 
 ## 5.2.3
 

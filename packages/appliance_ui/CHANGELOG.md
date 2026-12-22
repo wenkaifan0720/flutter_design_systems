@@ -1,21 +1,20 @@
-## Unreleased
+## 5.5.0
 
 ### Added
 
-- `ApplianceMeter.direction`: `Axis.horizontal` stands the legend and the figure beside the window at its reading end,
-  from the window's start, for a meter in a form's column. Centred under the window, they floated in the middle of a wide
-  column.
+- `ApplianceMeter.direction`: with `Axis.horizontal` the label and the figure stand beside the window, not centred under
+  it. Use it for a meter in a form's column, where centred words float in the middle.
 
 ### Fixed
 
-- An `ApplianceAvatarGroup` keeps every face's initials whole: the portholes overlap by 30% as before, less where a
-  face's initials would run under the next one's ring; at large text the group grows with its portholes rather than
-  clipping them.
-- `ApplianceInputGroup` says its name before its add-ons. Labelled, it read a unit first ("h, Budget"): its words now
-  follow the name on the entry's node.
-- `ApplianceTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
-  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
-  the caret, and a Mac drawn on an iPhone shows none.
+- `ApplianceAvatarGroup` keeps every face's initials whole. The faces overlap by 30%, as before, but less where the next
+  one would cover a face's initials.
+- At large text sizes an `ApplianceAvatarGroup` grows with its faces instead of clipping them.
+- A screen reader hears `ApplianceInputGroup`'s name before the words of its add-ons. A labelled group read its unit
+  first ("h, Budget").
+- `ApplianceTextMagnifier.configuration` shows the magnifier for the platform its field presents (`RawPlatformScope`),
+  not the device's: an iPhone shown on a Mac has it as a finger drags the caret, and a Mac shown on an iPhone has none.
+  Asks for ui_core ^3.9.0, whose text field reads its taps and drags the same way.
 
 ## 5.4.0
 

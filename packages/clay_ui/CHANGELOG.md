@@ -1,12 +1,12 @@
-## Unreleased
+## 5.4.1
 
-- `ClayInputGroup` says its name before its add-ons. Labelled, it read a unit first ("h, Budget"): its words now follow
-  the name on the entry's node.
-- `ClayMeter` puts its figure under its label where the two don't fit side by side; a long figure (Arabic at twice the
-  text) overflowed the label's line.
-- `ClayTextMagnifier.configuration` shows the lens of the platform its field presents (`RawPlatformScope`), not the
-  device's, as ui_core's field now takes its taps and drags: an iPhone drawn on a Mac shows the lens as a finger drags
-  the caret, and a Mac drawn on an iPhone shows none.
+- A screen reader hears `ClayInputGroup`'s name before the words of its add-ons. A labelled group read its unit first
+  ("h, Budget").
+- `ClayMeter` puts its figure under its label where the two don't fit side by side. A long figure (Arabic at twice the
+  text size) overflowed the line.
+- `ClayTextMagnifier.configuration` shows the magnifier for the platform its field presents (`RawPlatformScope`), not
+  the device's: an iPhone shown on a Mac has it as a finger drags the caret, and a Mac shown on an iPhone has none. Asks
+  for ui_core ^3.9.0, whose text field reads its taps and drags the same way.
 
 ## 5.4.0
 
