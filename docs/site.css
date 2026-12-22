@@ -1,12 +1,12 @@
 @font-face {
   font-family: Geist;
-  src: url("assets/geist-regular.woff") format("woff");
+  src: url("assets/geist-regular.woff?v=7c216fbf3dc4c") format("woff");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: Geist;
-  src: url("assets/geist-semibold.woff") format("woff");
+  src: url("assets/geist-semibold.woff?v=dbddb84472cb3") format("woff");
   font-weight: 550 900;
   font-display: swap;
 }
@@ -115,6 +115,8 @@ h2 { font-size: 25px; letter-spacing: -.055em; font-weight: 600; }
 .stage { overflow-x: auto; padding: 20px; background-color: #edefe7; background-image: radial-gradient(#b9c1af .8px, transparent .9px); background-size: 7px 7px; }
 .stage.night { background-color: #31372e; background-image: radial-gradient(#515c4c .8px, transparent .9px); }
 .viewport { width: 100%; margin-inline: auto; height: 288px; position: relative; background: #fff; box-shadow: 0 0 0 1px #aeb7a7; border-radius: 3px; overflow: hidden; }
+/* By night a preview that is still starting is as dark as its first words (preview_status.dart). */
+.stage.night .viewport { background: #242925; }
 .viewport.phone-frame { width: 390px; }
 .viewport iframe { width: 100%; height: 100%; border: 0; position: absolute; top: 0; left: 0; }
 .frame { height: 100%; position: relative; overflow: hidden; }

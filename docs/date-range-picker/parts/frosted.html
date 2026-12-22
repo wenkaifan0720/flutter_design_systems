@@ -2,7 +2,7 @@
   <div class="section-title"><h2>Book a date range</h2><a class="permalink" href="#book-dates" aria-label="Link to Book a date range">#</a></div>
   <p>Choose the first and last days of a stay. Try another pair to replace the original booking.</p>
 
-  <p class="keyboard-note">Tab into the calendar. Move with the arrows and press Enter for the arrival and departure dates.</p>
+  <p class="keyboard-note">Tab to the Stay field and press Enter to open the calendar in a card, or Tab into the calendar below it. Move with the arrows and press Enter for the arrival and departure dates.</p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Book a date range example">
       <button type="button" role="tab" id="book-dates-preview-tab" aria-selected="true" aria-controls="book-dates-preview">Preview</button>
@@ -50,6 +50,16 @@
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          <span class="hljs-comment">// The same span in a field: a press opens the calendar in a card.</span>
+          FrostedDateRangeField(
+            labelText: <span class="hljs-string">'Stay'</span>,
+            firstDate: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>),
+            lastDate: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">12</span>, <span class="hljs-number">31</span>),
+            currentDate: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>),
+            value: stay,
+            onChanged: (next) =&gt; setState(() =&gt; stay = next),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">16</span>),
           FrostedDateRangePicker(
             months: <span class="hljs-number">1</span>,
             firstDate: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>),

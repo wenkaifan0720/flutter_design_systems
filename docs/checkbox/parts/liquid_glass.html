@@ -1,0 +1,69 @@
+<section class="example" id="request-receipt" data-example="request-receipt">
+  <div class="section-title"><h2>Request a receipt</h2><a class="permalink" href="#request-receipt" aria-label="Link to Request a receipt">#</a></div>
+  <p>Check Email receipt, then clear it. The summary changes to show whether a receipt was requested.</p>
+
+  <p class="keyboard-note">A Mac’s check box: iOS has none, so it is drawn as macOS draws it, at a size a finger can still hit.</p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Request a receipt example">
+      <button type="button" role="tab" id="request-receipt-preview-tab" aria-selected="true" aria-controls="request-receipt-preview">Preview</button>
+      <button type="button" role="tab" id="request-receipt-code-tab" aria-selected="false" aria-controls="request-receipt-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="request-receipt-preview" aria-labelledby="request-receipt-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Liquid Glass Checkbox interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="request-receipt-code" aria-labelledby="request-receipt-code-tab" hidden>
+      <div class="source-head"><span class="filename">components&#47;checkbox&#47;liquid_glass&#47;request_receipt.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">RequestReceipt</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> RequestReceipt({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;RequestReceipt&gt; createState() =&gt; _RequestReceiptState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_RequestReceiptState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">RequestReceipt</span>&gt; </span>{
+  <span class="hljs-built_in">bool</span> receipt = <span class="hljs-keyword">false</span>;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GlassCheckbox(
+          label: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Email receipt'</span>),
+          value: receipt,
+          onChanged: (next) =&gt; setState(() =&gt; receipt = next),
+        ),
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+        Text(
+          receipt ? <span class="hljs-string">'Email receipt requested'</span> : <span class="hljs-string">'No email receipt requested'</span>,
+        ),
+      ],
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlassApp(
+    home: Center(child: RequestReceipt()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;0.1.0&#47;liquid_glass_design_ui&#47;GlassCheckbox-class.html">GlassCheckbox API ↗</a></div>
+  <dl><div><dt><code>value</code></dt><dd>Checked (true), clear (false) or mixed (null, with <code>tristate</code>).</dd></div><div><dt><code>onChanged</code></dt><dd>Called with the new value when it is tapped: true for a clear or a mixed box, false for a checked one.</dd></div><div><dt><code>tristate</code></dt><dd>Whether <code>value</code> may be null, drawn mixed.</dd></div><div><dt><code>label</code></dt><dd>Its words, after the box (before it, right to left).</dd></div><div><dt><code>size</code></dt><dd>How large it is drawn.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it; its <code>label</code>&#39;s words when null.</dd></div><div><dt><code>focusNode</code></dt><dd>Its focus node, when the caller moves focus itself.</dd></div><div><dt><code>autofocus</code></dt><dd>Whether it takes the focus when it is first shown.</dd></div></dl>
+</section>

@@ -43,6 +43,22 @@ for (const type of ['click', 'auxclick', 'contextmenu']) {
   }, true);
 }
 
+// The build that runs a look's previews and its Stint, by the look's option in the picker: most share one, and a look
+// that needs WebAssembly has its own.
+// The address names the build this page was made with (build.sh writes it into the page), so a browser that kept the
+// app of an earlier one doesn't show that.
+function examplesOf(option) {
+  const app = new URL((option.dataset.examples || 'examples') + '/', siteRoot);
+  if (page.build) app.searchParams.set('v', page.build);
+  return app;
+}
+
+// Whether [event] is a message from the app in [frame]. WebKit gives this page itself as the source of a message that
+// WebAssembly sends.
+function sentBy(frame, event) {
+  return event.origin === location.origin && [frame.contentWindow, window].includes(event.source);
+}
+
 function selectedLook(ids, fallback) {
   let stored;
   try { stored = localStorage.getItem('flutter-design-systems.look'); } catch {}
@@ -207,11 +223,12 @@ function pairedStyle(appearance, style, theme) {
 }
 
 // The palette chips for a look with presets: the chosen style's own colours first, then each
-// palette's colours by day or by night. Flutter's own libraries have none.
+// palette's colours by day or by night. In a look with one style the first palette is its own.
+// Flutter's own libraries have none.
 function paletteChoices(appearance, theme, style) {
   if (!appearance.styles.length) return [];
-  return [ownColours(appearance, theme, style),
-    ...appearance.colors.map(p => ({id: p.id, name: p.name, dots: p[theme] || p.day}))];
+  const palettes = appearance.colors.map(p => ({id: p.id, name: p.name, dots: p[theme] || p.day}));
+  return appearance.styles.length > 1 ? [ownColours(appearance, theme, style), ...palettes] : palettes;
 }
 
 // The "Preset colours" chip: the style's own colours, read from its theme when the site was built
@@ -255,8 +272,8 @@ function onChoice(group, choose) {
   });
 }
 
-// Fills a row of chips from {id, name, dots, own} entries and returns the chosen id; no entries
-// hide the row. Focus inside the row stays on the same choice.
+// Fills a row of chips from {id, name, dots, own} entries and returns the chosen id; with fewer
+// than two there is nothing to choose, and the row is hidden. Focus inside the row stays on the same choice.
 function fillChoices(group, entries, selected) {
   const focused = group.contains(document.activeElement) ? document.activeElement.dataset.value : null;
   group.replaceChildren(...entries.map(entry => {
@@ -283,7 +300,7 @@ function fillChoices(group, entries, selected) {
     chip.append(name);
     return chip;
   }));
-  group.closest('.prow, .sgroup').hidden = entries.length === 0;
+  group.closest('.prow, .sgroup').hidden = entries.length < 2;
   const value = entries.some(entry => entry.id === selected) ? selected : entries[0]?.id;
   showChoice(group, value);
   if (focused) group.querySelector('[data-value="' + CSS.escape(focused) + '"]')?.focus({preventScroll: true});

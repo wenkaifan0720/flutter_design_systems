@@ -38,7 +38,7 @@ function renderSettings() {
   showChoice(styleGroup, state.preset);
   state.palette = fillChoices(paletteGroup, paletteChoices(appearance, state.theme, state.preset), state.palette) ?? state.palette;
   for (const example of specimens.querySelectorAll('[data-example]')) {
-    const target = new URL(page.root + 'examples/', location.href);
+    const target = examplesOf(select.selectedOptions[0]);
     const iframe = example.querySelector('iframe');
     const viewport = example.querySelector('.viewport');
     const phone = state.width === '390';
@@ -79,7 +79,7 @@ async function renderLook(id) {
   specimens.setAttribute('aria-busy', 'true');
   if (!variants.has(id)) {
     try {
-      const response = await fetch(page.root + page.page + '/parts/' + id + '.html');
+      const response = await fetch(page.root + page.page + '/parts/' + id + '.html', {cache: 'no-cache'});
       if (!response.ok) throw new Error(String(response.status));
       variants.set(id, await response.text());
     } catch {
@@ -101,7 +101,8 @@ async function renderLook(id) {
   if (existing.length && existing.length === incoming.length &&
       existing.every((entry, i) => entry.dataset.example === incoming[i].dataset.example)) {
     // Keep the mounted Flutter view. Its fragment loads the next deferred
-    // library while the page replaces the corresponding source and API.
+    // library (a look of another build loads that build in the same frame)
+    // while the page replaces the corresponding source and API.
     existing.forEach((entry, i) => {
       entry.querySelector('.keyboard-note').replaceWith(incoming[i].querySelector('.keyboard-note'));
       entry.querySelector('.source').replaceChildren(...incoming[i].querySelector('.source').childNodes);

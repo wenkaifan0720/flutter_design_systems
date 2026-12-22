@@ -1,0 +1,99 @@
+<section class="example" id="read-questions" data-example="read-questions">
+  <div class="section-title"><h2>Read delivery questions</h2><a class="permalink" href="#read-questions" aria-label="Link to Read delivery questions">#</a></div>
+  <p>Delivery times starts open. Open Returns: where the look keeps one answer open at a time, Delivery times closes. Open Payment, then press it again to close it.</p>
+
+  <p class="keyboard-note">Liquid Glass has no accordion of its own: disclosure rows in a section, with an ExpansibleController each, open one at a time.</p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Read delivery questions example">
+      <button type="button" role="tab" id="read-questions-preview-tab" aria-selected="true" aria-controls="read-questions-preview">Preview</button>
+      <button type="button" role="tab" id="read-questions-code-tab" aria-selected="false" aria-controls="read-questions-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="read-questions-preview" aria-labelledby="read-questions-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="350" data-phone-height="350"><div class="frame"><iframe loading="lazy" title="Liquid Glass Accordion interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="read-questions-code" aria-labelledby="read-questions-code-tab" hidden>
+      <div class="source-head"><span class="filename">components&#47;accordion&#47;liquid_glass&#47;read_questions.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
+
+<span class="hljs-keyword">const</span> _questions = [
+  (<span class="hljs-string">'Delivery times'</span>, <span class="hljs-string">'Orders placed before noon ship the same day.'</span>),
+  (<span class="hljs-string">'Returns'</span>, <span class="hljs-string">'Return any item within 30 days for a full refund.'</span>),
+  (<span class="hljs-string">'Payment'</span>, <span class="hljs-string">'We accept cards, bank transfers and gift cards.'</span>),
+];
+
+<span class="hljs-comment">// One answer open at a time: opening one shuts the others.</span>
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadQuestions</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ReadQuestions({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;ReadQuestions&gt; createState() =&gt; _ReadQuestionsState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ReadQuestionsState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ReadQuestions</span>&gt; </span>{
+  <span class="hljs-keyword">final</span> _open = [<span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> _ <span class="hljs-keyword">in</span> _questions) ExpansibleController()];
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> initState() {
+    <span class="hljs-keyword">super</span>.initState();
+    _open.first.expand();
+  }
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> controller <span class="hljs-keyword">in</span> _open) {
+      controller.dispose();
+    }
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+    child: SizedBox(
+      height: <span class="hljs-number">300</span>,
+      child: GlassList(
+        children: [
+          GlassListSection(
+            children: [
+              <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> (i, (title, answer)) <span class="hljs-keyword">in</span> _questions.indexed)
+                GlassDisclosure(
+                  controller: _open[i],
+                  title: Text(title),
+                  onExpansionChanged: (open) {
+                    <span class="hljs-keyword">if</span> (!open) <span class="hljs-keyword">return</span>;
+                    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> other <span class="hljs-keyword">in</span> _open) {
+                      <span class="hljs-keyword">if</span> (other != _open[i]) other.collapse();
+                    }
+                  },
+                  children: [GlassListRow(title: Text(answer))],
+                ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlassApp(
+    home: Center(child: ReadQuestions()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;0.1.0&#47;liquid_glass_design_ui&#47;GlassDisclosure-class.html">GlassDisclosure API ↗</a></div>
+  <dl><div><dt><code>title</code></dt><dd>What it holds.</dd></div><div><dt><code>children</code></dt><dd>The rows that show while it is open.</dd></div><div><dt><code>controller</code></dt><dd>Opens and shuts it from outside.</dd></div><div><dt><code>initiallyExpanded</code></dt><dd>Whether it starts open, while <code>controller</code> is null.</dd></div><div><dt><code>onExpansionChanged</code></dt><dd>Called with the new state when a person opens or shuts it.</dd></div><div><dt><code>enabled</code></dt><dd>Whether it can be used.</dd></div><div><dt><code>GlassListSection</code></dt><dd>The card of rows the disclosures lie in.</dd></div></dl>
+</section>
