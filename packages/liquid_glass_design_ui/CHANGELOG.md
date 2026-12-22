@@ -1,3 +1,16 @@
+## 0.1.2
+
+- `GlassTabBar.rail` in a place that makes it higher than what it holds, as along a whole window, has a card's corners. With up to three
+  tabs its ends were far too round there. `shape` gives a rail another outline.
+- Where a tab lies at an end of a `GlassTabBar.rail`, the glass is round about it, with the same room all the way round. With two or three
+  tabs and nothing above or under them, the mark of the chosen tab ran into the glass's edge.
+- Glass under a finger or a mouse's click brightens and goes back evenly. It turned lighter in one frame, stayed so for half a second and
+  dropped back. `GlassTouch.lingers`, which said how long, does nothing any more and is deprecated.
+- Words on glass of a tint that lets light through, such as an accent at 16 percent, are black or white by the glass it makes: on tab bars,
+  buttons, button groups and chips. They were white on pale glass.
+- A tab bar of an opaque tint marks its chosen tab in every colour. On the system's blue, and on others where white reads on no lighter step
+  of the colour, there was no mark; it is a darker step now.
+
 ## 0.1.1
 
 - `GlassTabBar.rail`: tabs one under another, upright at the side of a tablet's or a desktop's window, with an app's mark above them and a

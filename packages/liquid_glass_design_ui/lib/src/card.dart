@@ -23,6 +23,9 @@ const _ink = Tones(
   Color(0xFFFFFFFF),
 );
 
+/// The corners of a card, of a list's too, and of a rail stretched beside them.
+const cardCorner = 26.0;
+
 /// Content on a plain card: the colour of a list's card, corners of 26 points that ease into its sides, and a soft shadow under it.
 ///
 /// No glass: a card holds what is read. One with [onPressed] opens something, as a card of a place opens the place: a faint wash of the
@@ -50,7 +53,7 @@ class GlassCard extends StatefulWidget {
     this.onPressed,
     this.enabled = true,
     this.padding = const EdgeInsets.all(16),
-    this.shape = const GlassShape.rounded(26),
+    this.shape = const GlassShape.rounded(cardCorner),
     this.semanticLabel,
     this.brightness,
     this.focusNode,

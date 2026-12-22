@@ -259,7 +259,8 @@ class GlassButtonGroup extends StatefulWidget {
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
-  /// A colour to dye the glass in.
+  /// A colour to dye the glass in. The words on it are white, or black on a light colour; on one that lets light through, whichever of the
+  /// two reads better.
   ///
   /// Off, the page's accent keeps a plain grey, and any other tint a grey as dark as itself, as a [GlassButton]'s does.
   final Color? tint;
@@ -326,11 +327,9 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
     final row = TonesChange(
       // On a dye the words are white; off, the dye is all but gone and they are as on any glass (137 on 215, 111 on 60). A light
       // dye takes dark words (a check of 27 on 89, 183, 255).
-      brightness: shade || (tint != null && on)
-          ? (tint != null && on && tint.computeLuminance() > .3
-                ? Brightness.light
-                : Brightness.dark)
-          : widget.brightness,
+      brightness: tint != null && on
+          ? wordsOn(tint, dark || shade ? Brightness.dark : Brightness.light)
+          : (shade ? Brightness.dark : widget.brightness),
       builder: (context, night, strong) => SizedBox(
         height: place.height,
         width: round ? place.height : null,

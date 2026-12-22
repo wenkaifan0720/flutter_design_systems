@@ -114,6 +114,23 @@ class GlassAccent with Diagnosticable {
   }
 }
 
+/// What the eye gets of glass of a [tint] in light or dark mode: the tint over the glass's own shade, as it is over a white page by day and a
+/// black one by night.
+Color dyedGlass(Color tint, Brightness glass) => Color.alphaBlend(
+  tint,
+  glass == Brightness.dark ? const Color(0xFF202020) : const Color(0xFFFEFEFE),
+);
+
+/// Light or dark, for the words on glass of a [tint] in light or dark mode. On an opaque one they are white up to a lightness of [white], and
+/// black on a lighter colour. A tint that lets light through leaves them black or white, whichever reads better on the glass it makes.
+Brightness wordsOn(Color tint, Brightness glass, {double white = .3}) {
+  final (seen, most) = tint.a < 1
+      // Where black and white read alike.
+      ? (dyedGlass(tint, glass), .179)
+      : (tint, white);
+  return seen.computeLuminance() > most ? Brightness.light : Brightness.dark;
+}
+
 /// An accent's tones as the parts ease between them.
 extension AccentTones on GlassAccent {
   /// Its four tones.

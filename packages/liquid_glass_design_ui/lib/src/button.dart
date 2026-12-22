@@ -12,6 +12,7 @@ import 'laws.dart';
 import 'motion.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'tones.dart';
 import 'whole.dart';
 
 /// How large a [GlassButton] is, at the usual size of text.
@@ -123,7 +124,8 @@ class GlassButton extends StatefulWidget {
   /// Light or dark glass; the platform's when null.
   final Brightness? brightness;
 
-  /// A colour to dye it in, for the one thing that matters most on a screen.
+  /// A colour to dye it in, for the one thing that matters most on a screen. What is on it is white; on a colour that lets light through,
+  /// white or black, whichever reads better.
   ///
   /// Off, the page's accent ([GlassScope.accentOf]) keeps the plain grey, as Apple's accent does, and any other tint keeps a grey as dark as itself.
   final Color? tint;
@@ -204,7 +206,14 @@ class _GlassButtonState extends State<GlassButton>
             button.kind == GlassKind.clear &&
             (contrast || GlassScope.reduceTransparencyOf(context));
     // The page's accent keeps the plain grey when it is off, as Apple's accent does; any other tint keeps a grey as dark as itself.
-    final white = dark || shade || (tint != null && !off),
+    final white = tint == null || off
+            ? dark || shade
+            : wordsOn(
+                    tint,
+                    dark || shade ? Brightness.dark : Brightness.light,
+                    white: 1,
+                  ) ==
+                  Brightness.dark,
         darker =
             tint == null ||
                 !off ||

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/glass.dart' show GlassLayer;
 import 'package:liquid_glass_design_ui/src/lens.dart' show LensMotion, LensPane;
 
 import 'scene.dart';
@@ -39,6 +40,7 @@ void main() {
     Widget? leading,
     Widget? trailing,
     double? height,
+    GlassShape? shape,
   }) => SizedBox(
     height: height,
     child: StatefulBuilder(
@@ -50,6 +52,7 @@ void main() {
         color: color,
         leading: leading,
         trailing: trailing,
+        shape: shape,
         semanticLabel: 'Sections',
       ),
     ),
@@ -95,7 +98,7 @@ void main() {
   );
 
   testWidgets(
-    'is a capsule up to three tabs, and a pane with round corners with more',
+    'is a capsule with something at both its ends and up to three tabs, else round about its first and last tab',
     (t) async {
       GlassShape shape() => t
           .widget<Glass>(
@@ -107,12 +110,32 @@ void main() {
                 .first,
           )
           .shape;
-      for (final count in [2, 3]) {
-        await t.pumpWidget(stage(rail(words: names.sublist(0, count))));
-        expect(shape(), const GlassShape.capsule(), reason: '$count tabs');
+      const end = SizedBox.square(dimension: 32);
+      for (final count in [2, 3, 4]) {
+        for (final (leading, trailing) in [
+          (end, end),
+          (end, null),
+          (null, end),
+          (null, null),
+        ]) {
+          await t.pumpWidget(
+            stage(
+              rail(
+                words: names.sublist(0, count),
+                leading: leading,
+                trailing: trailing,
+              ),
+            ),
+          );
+          expect(
+            shape(),
+            count < 4 && leading != null && trailing != null
+                ? const GlassShape.capsule()
+                : const GlassShape.rounded(31),
+            reason: '$count tabs, $leading, $trailing',
+          );
+        }
       }
-      await t.pumpWidget(stage(rail()));
-      expect(shape(), const GlassShape.rounded(31));
     },
   );
 
@@ -458,6 +481,73 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     expect(t.binding.hasScheduledFrame, isFalse);
     expect(told, isEmpty);
+  });
+
+  group('its outline', () {
+    // As it is painted.
+    double round(WidgetTester t) =>
+        t.layers.whereType<GlassLayer>().single.laws.radius;
+    const more = ['Today', 'Places', 'Glass', 'You', 'Mail', 'Files'];
+    Widget box(double height) => SizedBox.square(dimension: height);
+
+    for (final words in [more.sublist(0, 2), more.sublist(0, 3), names, more]) {
+      for (final ends in [false, true]) {
+        final own = ends && words.length <= 3 ? 52.0 : 31.0;
+        testWidgets(
+          '${words.length} tabs ${ends ? 'with a mark and a picture' : 'alone'}: a card\'s corners only in a place that makes it higher than it is',
+          (t) async {
+            Widget at(double? height) => stage(
+              rail(
+                words: words,
+                leading: ends ? box(32) : null,
+                trailing: ends ? box(28) : null,
+                height: height,
+              ),
+              size: const Size(440, 700),
+            );
+            await ready(t, size: const Size(440, 700));
+            await t.pumpWidget(at(null));
+            final held = t.getSize(find.byType(GlassTabBar)).height;
+            expect(round(t), own);
+            // The very frame that gives it another height draws it with its other corners, up and down.
+            for (final (height, corner) in [
+              (held, own),
+              (held + 1, 26.0),
+              (660.0, 26.0),
+              (held, own),
+            ]) {
+              await t.pumpWidget(at(height));
+              expect(round(t), corner, reason: '${height - held} higher');
+            }
+          },
+        );
+      }
+    }
+
+    testWidgets('follows what it holds in a place that keeps its height', (
+      t,
+    ) async {
+      Widget at(double mark) => stage(
+        rail(leading: box(mark), height: 400),
+        size: const Size(440, 480),
+      );
+      await t.pumpWidget(at(32));
+      expect(round(t), 26);
+      // 8 round the tabs' 216, and 20 round what stands above them.
+      await t.pumpWidget(at(400 - 8 - 216 - 20));
+      expect(round(t), 31);
+      await t.pumpWidget(at(32));
+      expect(round(t), 26);
+    });
+
+    testWidgets('is the one given, at any height', (t) async {
+      for (final height in [null, 440.0]) {
+        await t.pumpWidget(
+          stage(rail(height: height, shape: const GlassShape.rounded(18))),
+        );
+        expect(round(t), 18);
+      }
+    });
   });
 
   // The least contrast of the points inside [ink] against what lies under them, seen where the words and icons are drawn clear.

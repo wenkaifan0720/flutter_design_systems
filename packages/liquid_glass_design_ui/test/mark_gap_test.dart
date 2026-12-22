@@ -1,0 +1,154 @@
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/glass.dart' show GlassLayer;
+import 'package:liquid_glass_design_ui/src/lens.dart' show LensPane;
+
+import 'scene.dart';
+
+// At rest the mark of the chosen tab or segment has the same room to what it lies in all the way round, in the ends too: 4 points on glass,
+// 2 in a segmented control's trough. What a finger lifts is a lens, and may go past it.
+void main() {
+  SceneBinding.instance;
+  const names = ['Today', 'Places', 'Glass', 'You', 'Mail', 'Files'];
+  const texts = [.8, 1.0, 1.3, 2.0, 3.1], size = Size(700, 640);
+
+  List<Offset> points(Path path, double step) => [
+    for (final line in path.computeMetrics())
+      for (var at = 0.0; at < line.length; at += step)
+        line.getTangentForOffset(at)!.position,
+  ];
+
+  // The least room between the mark and the outline of what it lies in.
+  double gap(WidgetTester t, Path pane) {
+    final lens = t.widget<LensPane>(find.byType(LensPane)).motion,
+        mark = lens.rect.shift(t.getTopLeft(find.byType(LensPane)));
+    final edge = points(pane, 2);
+    var least = double.infinity;
+    for (final p in points(const GlassShape.capsule().path(mark), 3)) {
+      if (!pane.contains(p)) return -1;
+      for (final q in edge) {
+        least = math.min(least, (p - q).distanceSquared);
+      }
+    }
+    return math.sqrt(least);
+  }
+
+  Path glass(WidgetTester t, Type part) =>
+      GlassShape.rounded(t.layers.whereType<GlassLayer>().single.laws.radius)
+          .path(t.getRect(find.byType(part)));
+
+  Future<void> show(WidgetTester t, Widget part, double text) =>
+      t.pumpWidget(stage(part, size: size, text: text));
+
+  Widget box(double side) => SizedBox.square(dimension: side);
+
+  for (var count = 2; count <= 6; count++) {
+    for (final (ends, leading, trailing) in [
+      ('nothing at its ends', false, false),
+      ('a mark above them', true, false),
+      ('a picture at its foot', false, true),
+      ('both', true, true),
+    ]) {
+      testWidgets('a rail of $count tabs, $ends', (t) async {
+        await ready(t, size: size);
+        for (final height in [null, 620.0]) {
+          for (final text in texts) {
+            for (final index in [0, count - 1]) {
+              await show(
+                t,
+                SizedBox(
+                  key: UniqueKey(),
+                  height: height,
+                  child: GlassTabBar.rail(
+                    tabs: [
+                      for (final name in names.take(count))
+                        GlassTab(label: name, icon: box(20)),
+                    ],
+                    index: index,
+                    onChanged: (_) {},
+                    leading: leading ? box(32) : null,
+                    trailing: trailing ? box(28) : null,
+                  ),
+                ),
+                text,
+              );
+              expect(
+                gap(t, glass(t, GlassTabBar)),
+                // Both corners ease into their sides, the larger one over a longer way: 3.37 at the least.
+                inInclusiveRange(3.35, 4.1),
+                reason: 'tab $index, ${height ?? 'its own'} high, text $text',
+              );
+            }
+          }
+        }
+      });
+    }
+  }
+
+  for (var count = 2; count <= 5; count++) {
+    testWidgets('a bar and a strip of $count tabs', (t) async {
+      await ready(t, size: size);
+      for (final strip in [false, true]) {
+        for (final text in texts) {
+          for (final index in [0, count - 1]) {
+            final tabs = [
+              for (final name in names.take(count))
+                GlassTab(label: name, icon: strip ? null : box(20)),
+            ];
+            await show(
+              t,
+              KeyedSubtree(
+                key: UniqueKey(),
+                child: strip
+                    ? GlassTabBar.strip(
+                        tabs: tabs,
+                        index: index,
+                        onChanged: (_) {},
+                      )
+                    : GlassTabBar(tabs: tabs, index: index, onChanged: (_) {}),
+              ),
+              text,
+            );
+            expect(
+              gap(t, glass(t, GlassTabBar)),
+              inInclusiveRange(3.5, 4.1),
+              reason: 'tab $index, ${strip ? 'strip' : 'bar'}, text $text',
+            );
+          }
+        }
+      }
+    });
+
+    testWidgets('a segmented control of $count', (t) async {
+      await ready(t, size: size);
+      for (final text in texts) {
+        for (final value in [0, count - 1]) {
+          await show(
+            t,
+            SizedBox(
+              key: UniqueKey(),
+              width: 480,
+              child: GlassSegmentedControl<int>(
+                children: {for (var i = 0; i < count; i++) i: Text(names[i])},
+                value: value,
+                onChanged: (_) {},
+              ),
+            ),
+            text,
+          );
+          expect(
+            gap(
+              t,
+              const GlassShape.capsule().path(t.getRect(find.byType(LensPane))),
+            ),
+            inInclusiveRange(1.5, 2.1),
+            reason: 'segment $value, text $text',
+          );
+        }
+      }
+    });
+  }
+}

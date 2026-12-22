@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'built_in_words.dart';
+import 'card.dart' show cardCorner;
 import 'check_mark.dart';
 import 'faint.dart';
 import 'fields.dart' show firstLetterWay;
@@ -975,7 +976,7 @@ class _Card extends StatefulWidget {
   });
 
   // Apple's cards: corners of 26 points that ease into the sides (an RSuperellipse of 26 matches them to half a percent of a pixel).
-  static const radius = 26.0;
+  static const radius = cardCorner;
 
   // None in a column's list, whose rows lie on the page.
   final Color? color;

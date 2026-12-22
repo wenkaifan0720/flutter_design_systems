@@ -8,6 +8,7 @@ import 'hover.dart';
 import 'motion.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'tones.dart';
 
 /// A filter that is on or off. Off it lies plain on the page; chosen it becomes glass in its own place, dyed in [tint], so that what is on is
 /// seen at a glance. Nothing around it moves.
@@ -92,6 +93,16 @@ class _GlassChipState extends State<GlassChip>
             Brightness.dark;
     final tint = widget.tint ?? GlassScope.accentOf(context),
         ink = dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000),
+            // White, or black where a colour that lets light through leaves the glass too light for it.
+            onTint =
+            wordsOn(
+                  tint,
+                  dark ? Brightness.dark : Brightness.light,
+                  white: 1,
+                ) ==
+                Brightness.dark
+            ? const Color(0xFFFFFFFF)
+            : const Color(0xFF000000),
         calm = Moves.of(context) == Moves.none;
     final pressed = _states.contains(WidgetState.pressed),
         hovered = hoverShown(context, _states);
@@ -158,11 +169,7 @@ class _GlassChipState extends State<GlassChip>
                         : const Duration(milliseconds: 320),
                     curve: const Interval(.4, .6),
                     builder: (context, t, _) {
-                      final words = Color.lerp(
-                        ink,
-                        const Color(0xFFFFFFFF),
-                        t,
-                      )!;
+                      final words = Color.lerp(ink, onTint, t)!;
                       TextStyle style(FontWeight weight) => TextStyle(
                         fontSize: 15,
                         height: 1.2,

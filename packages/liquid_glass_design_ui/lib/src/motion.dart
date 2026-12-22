@@ -12,16 +12,18 @@ class GlassTouch {
     this.growth = 1,
     this.stretch = 1,
     this.light = 1,
-    this.lingers = true,
+    @Deprecated(_evenly) this.lingers = true,
   });
 
-  /// Answers as a bar does that has controls on it: its light fades as soon as the finger has left.
+  /// Answers as a bar does that has controls on it.
   const GlassTouch.bar({
     this.growth = 1,
     this.stretch = 1.1,
     this.light = .85,
-    this.lingers = false,
+    @Deprecated(_evenly) this.lingers = false,
   });
+
+  static const _evenly = 'It does nothing: the light comes and goes evenly.';
 
   /// How much the glass, with what is on it, grows under a finger.
   final double growth;
@@ -32,7 +34,8 @@ class GlassTouch {
   /// How brightly it lights up around the finger.
   final double light;
 
-  /// Whether it stays bright for a moment after the finger has left.
+  /// Whether it stayed bright for a moment after the finger had left.
+  @Deprecated(_evenly)
   final bool lingers;
 
   @override
@@ -40,11 +43,10 @@ class GlassTouch {
       other is GlassTouch &&
       other.growth == growth &&
       other.stretch == stretch &&
-      other.light == light &&
-      other.lingers == lingers;
+      other.light == light;
 
   @override
-  int get hashCode => Object.hash(growth, stretch, light, lingers);
+  int get hashCode => Object.hash(growth, stretch, light);
 }
 
 /// Where a touched pane is and how it is lit, at one moment.
@@ -172,11 +174,11 @@ class TouchLaws {
   /// The light coming and going.
   static final lightIn = _spring(89, 0), lightOut = _spring(455, 0);
 
-  /// The brightness added while the glass is in motion, and for how long after the finger has left.
+  /// The brightness added all over while a finger is on the glass.
   double get lift => _short < 157 ? 13 / 255 : 0;
 
-  /// See [lift].
-  double get lingers => _small ? .6 : .4;
+  /// It coming, at most 2 levels of 255 in a frame, so that nobody sees a step. It goes with the light.
+  static final liftIn = _spring(350, 0);
 
   /// How white the light is.
   double get light =>
@@ -319,6 +321,9 @@ class GlassMotion extends ChangeNotifier {
   Duration _last = Duration.zero;
 
   GlassTouch? _touch;
+
+  // What it answered by last: glass that stops answering, as a field that takes the keyboard, runs out by it.
+  GlassTouch _answered = const GlassTouch(growth: 0);
   Size _size = Size.zero;
   late TouchLaws _laws = laws(Size.zero);
 
@@ -326,10 +331,10 @@ class GlassMotion extends ChangeNotifier {
       _pullX = _Value(),
       _pullY = _Value(),
       _lit = _Value(),
+      _raised = _Value(),
       _away = _Value(),
       _lightX = _Value(),
       _lightY = _Value();
-  double _lift = 0, _since = double.infinity;
   int? _pointer;
   Offset _from = Offset.zero, _at = Offset.zero, _was = Offset.zero;
   double _rush = 0, _endX = 0, _endY = 0, _signX = 1, _signY = 1;
@@ -368,8 +373,7 @@ class GlassMotion extends ChangeNotifier {
   /// The light goes out at once.
   void darken() {
     _lit.put(0);
-    _lift = 0;
-    _since = double.infinity;
+    _raised.put(0);
   }
 
   /// The light around the finger goes out at once, as something has opened under it. What is left of its answer runs out as usual.
@@ -379,10 +383,11 @@ class GlassMotion extends ChangeNotifier {
   GlassPose get pose => _pose;
   GlassPose _pose = GlassPose.rest;
 
-  /// Sets what is moved, and how much. Null stops answering.
+  /// Sets what is moved, and how much. Null stops answering; what is under way runs out.
   void set(GlassTouch? touch, Size size) {
     if (size != _size) _laws = laws(size);
     _touch = touch;
+    if (touch != null) _answered = touch;
     _size = size;
     if (_idle) _pose = _now;
     if (touch == null) release();
@@ -395,10 +400,9 @@ class GlassMotion extends ChangeNotifier {
     _from = _at = at;
     _carried = _was = Offset.zero;
     _rush = 0;
-    _lift = 1;
-    _since = double.infinity;
     _grown.go(1, _laws.press);
     _lit.go(1, TouchLaws.lightIn);
+    _raised.go(1, TouchLaws.liftIn);
     _away.go(0, TouchLaws.lightIn);
     _shine(at, null);
     _start();
@@ -425,11 +429,11 @@ class GlassMotion extends ChangeNotifier {
   void release([int? pointer]) {
     if (_pointer == null || pointer != null && pointer != _pointer) return;
     _pointer = null;
-    _since = 0;
     for (final v in [_grown, _pullX, _pullY]) {
       v.go(0, _laws.release, keepSpeed: false);
     }
     _lit.go(0, TouchLaws.lightOut);
+    _raised.go(0, TouchLaws.lightOut);
     _shine(_size.center(Offset.zero), _laws.release);
     _start();
   }
@@ -480,22 +484,17 @@ class GlassMotion extends ChangeNotifier {
         _pullY.go(_endY + _rush, _laws.follow);
       }
     }
-    for (final v in [_grown, _pullX, _pullY, _lit, _away, _lightX, _lightY]) {
+    for (final v in [
+      _grown,
+      _pullX,
+      _pullY,
+      _lit,
+      _raised,
+      _away,
+      _lightX,
+      _lightY,
+    ]) {
       busy = v.step(dt) || busy;
-    }
-    if (_since.isFinite) {
-      _since += dt;
-      _lift =
-          1 -
-          (_touch?.lingers ?? true
-                  ? (_since - _laws.lingers) / .05
-                  : _since / .37)
-              .clamp(0.0, 1.0);
-      if (_lift > 0) {
-        busy = true;
-      } else {
-        _since = double.infinity;
-      }
     }
     _idle = !busy && _pointer == null;
     _pose = _now;
@@ -508,7 +507,7 @@ class GlassMotion extends ChangeNotifier {
   // From how far everything is. A finger takes over from the pointer.
   GlassPose get _now {
     if (_idle || _size.isEmpty) return GlassPose.rest;
-    final touch = _touch ?? const GlassTouch(growth: 0), grown = _grown.x;
+    final touch = _answered, grown = _grown.x;
     final s = 1 + _laws.growth * touch.growth / _size.longestSide * grown,
         flat = _laws.flattens,
         ex = flat ? _pullX.x * _signX : _pullX.x.abs(),
@@ -530,7 +529,7 @@ class GlassMotion extends ChangeNotifier {
         _pullX.x * w * s - anchor.x * (sx - 1) * w / 2,
         _pullY.x * h * s - anchor.y * (sy - 1) * h / 2,
       ),
-      lift: math.max(_laws.lift * _lift * touch.light, 0),
+      lift: math.max(_laws.lift * _raised.x * touch.light, 0),
       light: lit,
       spread: _laws.spread * (1 + (TouchLaws.farSpread - 1) * far),
       finger: Offset(_lightX.x, _lightY.x),
