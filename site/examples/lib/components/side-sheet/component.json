@@ -2,6 +2,12 @@
   "order": 79,
   "group": "Overlays",
   "title": "Side sheet",
+  "lookPreviewHeights": {
+    "liquid_glass": {
+      "previewHeight": 310,
+      "phonePreviewHeight": 310
+    }
+  },
   "examples": {
     "inspect-file": "Inspect a file"
   }

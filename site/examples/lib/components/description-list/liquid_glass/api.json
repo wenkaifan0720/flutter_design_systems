@@ -1,0 +1,10 @@
+{
+  "widget": "GlassDescriptionList",
+  "parameters": {
+    "items": "The terms and their details, in order.",
+    "header": "A short title above the card, in semibold grey; a screen reader hears it as a heading.",
+    "footer": "Words under the card, in small grey.",
+    "margin": "The room beside the card: 20 points on each side, as on a phone.",
+    "GlassDescription": "One term and its detail."
+  }
+}

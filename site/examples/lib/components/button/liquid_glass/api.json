@@ -1,0 +1,16 @@
+{
+  "widget": "GlassButton",
+  "parameters": {
+    "onPressed": "What a tap, Enter or Space does.",
+    "onLongPress": "What a long press does.",
+    "child": "What is on it.",
+    "icon": "Comes before the `child`.",
+    "tint": "A colour to dye it in, for the one thing that matters most on a screen.",
+    "size": "How large it is.",
+    "kind": "Regular or clear glass.",
+    "shape": "Its outline.",
+    "semanticLabel": "What a screen reader calls it; the words on it when null.",
+    "focusNode": "Supplies a focus node owned and disposed by the caller.",
+    "autofocus": "Requests focus when the control first appears."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "widget": "GlassRefreshControl",
+  "parameters": {
+    "onRefresh": "Refreshes; the list stays down until it completes.",
+    "child": "The scroll view, vertical and bouncing.",
+    "edgeOffset": "How far under the top of `child` the gap above the list opens: the safe area's top when null.",
+    "semanticLabel": "The screen reader's action; the words of `RawWidgetsLocalizations` when null."
+  }
+}

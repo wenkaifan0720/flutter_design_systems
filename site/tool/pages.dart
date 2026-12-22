@@ -25,7 +25,7 @@ String lookOptions({String? selected}) {
     final appearance = isReference(entry.key)
         ? drawn('data-palettes', colours?['palettes'])
         : '${drawn('data-styles', look['styles'])}${drawn('data-palettes', look['paletteOptions'])}${drawn('data-style-colours', colours?['styles'])}${drawn('data-style-pairs', look['stylePairs'])}';
-    return '<option value="${entry.key}"${entry.key == selected ? ' selected' : ''}$appearance data-name="$name" data-swatch="${look['swatch']}" data-package="${look['package']}" data-study="${studyPackages.containsKey(entry.key)}"${look['stintDensity'] == false ? ' data-density="false"' : ''}${look['tapFloor'] == null ? '' : ' data-tap-floor="${escape(look['tapFloor'])}"'}>$name</option>';
+    return '<option value="${entry.key}"${entry.key == selected ? ' selected' : ''}$appearance data-name="$name" data-swatch="${look['swatch']}" data-package="${look['package']}" data-study="${studyPackages.containsKey(entry.key)}"${look['wasm'] == true ? ' data-examples="${examplesOf(look)}"' : ''}${look['stintDensity'] == false ? ' data-density="false"' : ''}${look['tapFloor'] == null ? '' : ' data-tap-floor="${escape(look['tapFloor'])}"'}>$name</option>';
   }
 
   final ours = looksIn(reference: false).map(option);
@@ -118,9 +118,12 @@ void pageFile(
       'firstLook': looks.keys.first,
       'fixedLook': fixedLook ?? '',
       'nav': nav(slug, root),
+      'favicon': versioned('assets/favicon.svg'),
+      'styles': versioned('site.css'),
+      'navigation': versioned('navigation.js'),
       'scripts': script == null
           ? ''
-          : '<script defer src="$root$script"></script>',
+          : '<script defer src="$root${versioned(script)}"></script>',
       'content': content,
     }),
   );
@@ -206,7 +209,7 @@ void renderDirectories() {
       </ol>
       ${actions(['<a class="primary-link" href="#components">Browse components <span aria-hidden="true">↓</span></a>', '<a data-follow-look href="stint/">Try Stint <span aria-hidden="true">→</span></a>', external(repository, 'GitHub'), external('https://pub.dev/packages/ui_core', 'ui_core on pub.dev')])}
       </div>
-      <a class="study-card" data-follow-look href="stint/"><img src="assets/stint-today.webp" width="864" height="576" alt="The Today workspace in Minimal, with open tasks and weekly hours"><span><strong>Try Stint</strong><span>One team planner, built in every look <i aria-hidden="true">→</i></span></span></a></div>
+      <a class="study-card" data-follow-look href="stint/"><img src="${versioned('assets/stint-today.webp')}" width="864" height="576" alt="The Today workspace in Minimal, with open tasks and weekly hours"><span><strong>Try Stint</strong><span>One team planner, built in every look <i aria-hidden="true">→</i></span></span></a></div>
       <section class="directory-section" id="looks"><h2>Design systems</h2>${lookCards('./')}</section>
       <section class="directory-section" id="components"><h2>Components</h2>${componentDirectory('./')}</section>''',
   );
@@ -337,22 +340,28 @@ String lookFacts(String id, Json look) {
   ].join();
   final paletteCode = File.fromUri(source.uri.resolve('palettes.dart'))
       .readAsStringSync();
+  // A look with one style has nothing to compare: one app, in its palettes, the first of them its own.
+  final presets = (look['styles'] as Map).length > 1;
+  final palettes = [
+    for (final p in look['paletteOptions'] as List) p['name'] as String,
+  ];
+  final palettesNote = presets
+      ? '$name ships its default palette. These five additional palettes use the package’s public API.'
+      : '${palettes.first} is $name’s own palette. The ${numberWord(palettes.length - 1).toLowerCase()} others use the package’s public API.';
   return '''
-<section class="look-facts" id="styles"><h2>Style presets</h2>
-<p>Compare the same Stint workspace in $name’s default style and a preset. Choose a palette for both, or keep each preset’s own colours.</p>
+<section class="look-facts" id="styles"><h2>${presets ? 'Style presets' : 'Palettes'}</h2>
+<p>${presets ? 'Compare the same Stint workspace in $name’s default style and a preset. Choose a palette for both, or keep each preset’s own colours.' : 'The Stint workspace in $name. Choose a palette and a brightness.'}</p>
 <div class="gallery-rows">${chipRow('label-gallery-style', 'Style', 'preset')}${chipRow('label-gallery-palette', 'Palette', 'palette')}<div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div>${segment('brightness', 'label-brightness', [
     ['day', 'Light'],
     ['night', 'Dark'],
   ])}</div></div></div>
-<div class="preset-pair"><figure><figcaption>Default</figcaption><div class="mini-app" aria-busy="true"><iframe title="Default Stint workspace"></iframe></div></figure>
-<figure><figcaption id="preset-name"></figcaption><div class="mini-app" aria-busy="true"><iframe title="Selected preset in Stint"></iframe></div></figure></div>
-<p><a class="primary-link" id="gallery-stint" href="../../stint/?look=$id">Open this style in Stint →</a></p>
-<h3>Use this preset</h3><pre tabindex="0"><code id="preset-code"></code></pre>$sampleTemplates
+<div class="preset-pair">${presets ? '<figure><figcaption>Default</figcaption><div class="mini-app" aria-busy="true"><iframe title="Default Stint workspace"></iframe></div></figure>\n' : ''}<figure><figcaption id="preset-name"${presets ? '' : ' hidden'}></figcaption><div class="mini-app" aria-busy="true"><iframe title="${presets ? 'Selected preset in Stint' : 'Stint workspace'}"></iframe></div></figure></div>
+<p><a class="primary-link" id="gallery-stint" href="../../stint/?look=$id">Open this ${presets ? 'style' : 'palette'} in Stint →</a></p>
+<h3>Use this ${presets ? 'preset' : 'palette'}</h3><pre tabindex="0"><code id="preset-code"></code></pre>$sampleTemplates
 <details id="style-recipe"><summary>See the selected style’s Dart recipe</summary><pre tabindex="0"><code id="selected-recipe"></code></pre></details>$recipeTemplates
 <details><summary>Download the Dart recipes</summary><ul>$recipeLinks</ul>$fontDownloads</details>
 ${look['corners'] == null ? '' : '<p>${escape(look['corners'])}</p>'}
-</section>
-<section class="look-facts" id="palettes"><h2>Palettes</h2><p>$name ships its default palette. These five additional palettes use the package’s public API. Select a swatch to preview it above.</p>
+${presets ? '</section>\n<section class="look-facts" id="palettes"><h2>Palettes</h2><p>' : '<p id="palettes">'}$palettesNote Select a swatch to preview it above.</p>
 <div id="palette-swatches" class="swatch-grid"></div>
 <details><summary>Copy palette definitions</summary><button type="button" class="copy" data-copy-palette>Copy Dart</button><pre tabindex="0"><code id="all-palette-code">${escape(paletteCode)}</code></pre></details></section>
 <section class="look-facts"><h2>More in $name</h2><ul>$parts</ul></section>''';

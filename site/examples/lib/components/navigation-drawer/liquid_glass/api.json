@@ -1,0 +1,14 @@
+{
+  "widget": "GlassSidebar",
+  "parameters": {
+    "sections": "Its places, in sections.",
+    "value": "The place chosen; none when null.",
+    "onChanged": "Called with the place a finger or a key chooses; nothing can be chosen when null.",
+    "title": "Its title, in the middle of its head.",
+    "actions": "Buttons at the end of its head, on one capsule of glass; a `GlassSplitView` adds the one that hides the sidebar.",
+    "desktopRows": "Whether it has the sizes of a Mac's sidebar; by the platform when null.",
+    "semanticLabel": "What a screen reader calls the list of places.",
+    "GlassSplitView": "Puts the sidebar beside the page on a wide window, and before it on a narrow one.",
+    "GlassSidebarItem": "A place: what choosing it chooses, its icon and its name."
+  }
+}

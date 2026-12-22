@@ -1,0 +1,11 @@
+{
+  "widget": "GlassSwitch",
+  "parameters": {
+    "value": "Whether it is on.",
+    "onChanged": "Called when it is turned, by a finger, a key or a screen reader.",
+    "color": "The colour of the track where it is on; a green when null.",
+    "semanticLabel": "What a screen reader calls it.",
+    "focusNode": "Supplies a focus node owned and disposed by the caller.",
+    "autofocus": "Requests focus when the control first appears."
+  }
+}

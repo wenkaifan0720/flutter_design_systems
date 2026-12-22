@@ -1,0 +1,9 @@
+{
+  "widget": "GlassSparkline",
+  "parameters": {
+    "values": "The values in order.",
+    "semanticLabel": "What it shows, said by a screen reader.",
+    "color": "Its colour; null: the page's accent, blue.",
+    "showArea": "Whether a fade of its colour lies under it."
+  }
+}

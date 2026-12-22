@@ -1,0 +1,43 @@
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class BookDates extends StatefulWidget {
+  const BookDates({super.key});
+
+  @override
+  State<BookDates> createState() => _BookDatesState();
+}
+
+class _BookDatesState extends State<BookDates> {
+  RawDateRange? stay;
+
+  String bookingSummary(BuildContext context) {
+    final start = stay?.start;
+    final end = stay?.end;
+    if (start == null) return 'Choose an arrival date';
+    final dates = RawWidgetsLocalizations.of(context);
+    if (end == null) return 'Arrival: ${dates.formatMediumDate(start)}';
+    return 'Stay: ${dates.formatMediumDate(start)} – ${dates.formatMediumDate(end)}';
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GlassCalendar.range(
+            firstDate: DateTime(2026, 11),
+            lastDate: DateTime(2026, 12, 31),
+            currentDate: DateTime(2026, 11, 12),
+            range: stay,
+            onRangeChanged: (next) => setState(() => stay = next),
+          ),
+          const SizedBox(height: 12),
+          Text(bookingSummary(context)),
+        ],
+      ),
+    ),
+  );
+}

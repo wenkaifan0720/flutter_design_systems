@@ -1,0 +1,8 @@
+{
+  "widget": "GlassTimeline",
+  "parameters": {
+    "entries": "The moments, the first at the top.",
+    "index": "Which of `entries` is now: those before it have passed, those after it are to come.",
+    "GlassTimelineEntry": "One moment: what happened, when, and more about it."
+  }
+}

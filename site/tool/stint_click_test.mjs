@@ -33,6 +33,9 @@
 //
 // With --shots, the screen as each failing control left it is saved there.
 //
+// The headless shell draws in software, too slowly for Liquid Glass: check that look with --browser and a full Chrome,
+// which draws with the graphics card.
+//
 // ui_core's "Show menu" for a screen reader on the web (the semantics identifier
 // RawContextMenu.showMenu) is the size of its region and lies under the region's own controls. Where
 // controls inside its own box cover it wholly, it is a screen reader's way in, reached in reading
@@ -304,7 +307,9 @@ async function run(browser, edition, width) {
 
   async function open(screen) {
     const q = new URLSearchParams({stint: edition, page: screen, theme: 'day', dir: 'ltr', a11y: '1'});
-    await page.goto(args.base + '?' + q, {waitUntil: 'domcontentloaded'});
+    // A look that needs WebAssembly has a build of its own beside the others'.
+    const app = lookData[edition].wasm ? new URL('../examples-wasm/', args.base).href : args.base;
+    await page.goto(app + '?' + q, {waitUntil: 'domcontentloaded'});
     await until('the screen did not load', () => page.evaluate(() => {
       const labels = [...document.querySelectorAll('flt-semantics')].map(e => e.getAttribute('aria-label') || '');
       return labels.length > 10 && !labels.some(l => /^Loading/.test(l));
@@ -634,6 +639,8 @@ const tapNotes = {
     'Larger tap targets: 40 by 40 under a finger, raised from Fluent’s own 24 × 24. Green meets it'],
   carbon: ['Larger tap targets: 40 by 40 under a finger; Carbon sets no minimum of its own. A pointer reaches the controls here, at Carbon’s own sizes.',
     'Larger tap targets: 40 by 40 under a finger; Carbon sets no minimum of its own. Green meets it'],
+  liquid_glass: ['Larger tap targets: 40 by 40 under a finger, raised from 28 × 28. A pointer reaches the controls here: green meets the 24 × 24 pointer minimum',
+    'Larger tap targets: 40 by 40 under a finger, raised from 28 × 28. Green meets it'],
   material_expressive: ['the 48 × 48 pointer minimum (48 × 48 on touch, Compose’s minimum)', 'the 48 × 48 touch minimum (Compose’s minimum)'],
 };
 
@@ -761,12 +768,12 @@ async function checkPage(browser) {
         kept.options.find(o => o.pressed)?.id === pick.id ? null : 'chose ' + pick.id + ', reloaded to ' +
           (kept.options.find(o => o.pressed)?.id ?? 'none'));
 
-      // Flutter's own libraries have no style presets of ours: no Style menu.
-      const reference = Boolean(lookData[first]?.reference);
+      // Flutter's own libraries have no style presets of ours, and one style is no choice: no Style menu.
+      const reference = Object.keys(lookData[first]?.styles ?? {}).length < 2;
       const styleHidden = await page.locator('.sgroup:has([data-set="preset"])').isHidden();
       if (reference || styleHidden) {
         record(width, 'Style row only for a look with presets', reference && styleHidden ? null
-          : reference ? 'shows a Style row for Flutter\'s own library' : 'hides the Style row');
+          : reference ? 'shows a Style row with nothing to choose' : 'hides the Style row');
       } else {
       const style = page.locator('[data-set="preset"] [role="radio"]').nth(1);
       const preset = await style.getAttribute('data-value');
@@ -836,7 +843,7 @@ async function checkReaderRule(browser) {
 
 const browser = await chromium.launch({
   ...(args.browser ? {executablePath: args.browser} : {}),
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+  args: [...(args.browser ? [] : ['--use-angle=swiftshader']), '--enable-unsafe-swiftshader'],
 });
 const jobs = editions.flatMap(edition => widths.map(width => [edition, width]));
 const all = [];

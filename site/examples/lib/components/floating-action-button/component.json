@@ -2,6 +2,11 @@
   "order": 3,
   "group": "Actions",
   "title": "Floating action button",
+  "lookPreviewHeights": {
+    "liquid_glass": {
+      "phonePreviewHeight": 290
+    }
+  },
   "examples": {
     "create-note": "Create a note"
   }

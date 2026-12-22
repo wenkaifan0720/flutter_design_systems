@@ -1,0 +1,13 @@
+{
+  "widget": "GlassRadioGroup",
+  "keyboardNote": "A Mac’s radio buttons: the group is one Tab stop and the arrow keys move the choice, as macOS does.",
+  "parameters": {
+    "groupValue": "The value chosen; null: none.",
+    "onChanged": "Called with the value a radio button chooses.",
+    "children": "The radio buttons.",
+    "label": "What the group asks, before the buttons (after them, right to left), on the first one's line.",
+    "axis": "One under another, or side by side.",
+    "size": "How large its buttons are drawn.",
+    "GlassRadio": "One radio button: what it chooses and its words."
+  }
+}

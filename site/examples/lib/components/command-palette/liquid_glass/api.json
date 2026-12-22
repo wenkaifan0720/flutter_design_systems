@@ -1,0 +1,10 @@
+{
+  "widget": "showGlassCommandPalette",
+  "parameters": {
+    "commands": "The commands, in the order they are shown when nothing is typed.",
+    "hintText": "Shown in the field while it is empty.",
+    "emptyText": "Shown when nothing answers what is typed.",
+    "semanticLabel": "What a screen reader calls the palette.",
+    "GlassCommand": "A command: its words, its icon, its shortcut, other words it is found by, and what it does."
+  }
+}

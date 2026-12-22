@@ -1,0 +1,13 @@
+{
+  "widget": "GlassSplitButton",
+  "parameters": {
+    "label": "The action's words, mostly a `Text`.",
+    "icon": "Comes before `label`.",
+    "onPressed": "The action; off when null.",
+    "items": "The menu's rows.",
+    "menuLabel": "What a screen reader calls the arrow and the menu; \"More options\", localised, when null.",
+    "size": "How large it is: the size of its words and the room round them, as a `GlassButton`'s.",
+    "kind": "Regular or clear glass.",
+    "semanticLabel": "What a screen reader calls the action, in place of its words."
+  }
+}

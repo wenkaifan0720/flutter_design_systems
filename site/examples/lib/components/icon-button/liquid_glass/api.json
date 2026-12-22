@@ -1,0 +1,15 @@
+{
+  "widget": "GlassButton.round",
+  "apiPath": "liquid_glass_design_ui/GlassButton/GlassButton.round.html",
+  "parameters": {
+    "icon": "Comes before the `child`.",
+    "semanticLabel": "What a screen reader calls it; the words on it when null.",
+    "onPressed": "What a tap, Enter or Space does.",
+    "onLongPress": "What a long press does.",
+    "diameter": "How large a round one is, at the usual size of text.",
+    "tint": "A colour to dye it in, for the one thing that matters most on a screen.",
+    "kind": "Regular or clear glass.",
+    "focusNode": "Supplies a focus node owned and disposed by the caller.",
+    "autofocus": "Requests focus when the control first appears."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "widget": "GlassTextField",
+  "parameters": {
+    "obscureText": "Whether its text is hidden, as a password's.",
+    "autofillHints": "What the platform's autofill may put in it.",
+    "hintText": "Words shown while it is empty, in a faint grey; a screen reader hears them as the field's hint.",
+    "onChanged": "Called on every change of its text.",
+    "semanticLabel": "What a screen reader calls it."
+  }
+}

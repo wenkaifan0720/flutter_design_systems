@@ -1,0 +1,12 @@
+{
+  "widget": "GlassPageDots",
+  "parameters": {
+    "count": "How many pages there are.",
+    "index": "The current page, from 0.",
+    "onChanged": "Called with the page a finger or a key turns to; the dots only show pages when null.",
+    "background": "When the platter behind the dots shows.",
+    "color": "The colour of the dots of the other pages.",
+    "currentColor": "The colour of the current page's dot; white when null.",
+    "semanticLabel": "What a screen reader calls the dots, which it reads as their position (\"2 of 5\") and can turn up and down."
+  }
+}

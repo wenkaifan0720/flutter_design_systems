@@ -1,0 +1,8 @@
+{
+  "widget": "GlassBreadcrumb",
+  "parameters": {
+    "items": "The places, from the top to the one you are in.",
+    "onSelected": "Called with the place above that a tap or a key chooses; the places can't be chosen when null.",
+    "semanticLabel": "What a screen reader calls the path."
+  }
+}

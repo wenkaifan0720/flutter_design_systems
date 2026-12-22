@@ -1,0 +1,14 @@
+{
+  "widget": "GlassCheckbox",
+  "keyboardNote": "A Mac’s check box: iOS has none, so it is drawn as macOS draws it, at a size a finger can still hit.",
+  "parameters": {
+    "value": "Checked (true), clear (false) or mixed (null, with `tristate`).",
+    "onChanged": "Called with the new value when it is tapped: true for a clear or a mixed box, false for a checked one.",
+    "tristate": "Whether `value` may be null, drawn mixed.",
+    "label": "Its words, after the box (before it, right to left).",
+    "size": "How large it is drawn.",
+    "semanticLabel": "What a screen reader calls it; its `label`'s words when null.",
+    "focusNode": "Its focus node, when the caller moves focus itself.",
+    "autofocus": "Whether it takes the focus when it is first shown."
+  }
+}

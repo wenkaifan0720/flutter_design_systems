@@ -1513,6 +1513,110 @@
       "plain": "ledger_presets.dart#plainStyle"
     }
   },
+  "liquid_glass": {
+    "name": "Liquid Glass",
+    "package": "liquid_glass_design_ui",
+    "swatch": "#0088ff",
+    "fontLoader": "loadGlass",
+    "theme": "GlassApp",
+    "wasm": true,
+    "note": "An independent Flutter look in the manner of Apple’s Liquid Glass, not affiliated with or endorsed by Apple.",
+    "version": "0.1.0",
+    "styles": {
+      "default": "Default"
+    },
+    "paletteOptions": [
+      {
+        "id": "blue",
+        "name": "Blue",
+        "day": [
+          "#0088ff",
+          "#f2f2f7",
+          "#ffffff"
+        ],
+        "night": [
+          "#0091ff",
+          "#000000",
+          "#1c1c1e"
+        ]
+      },
+      {
+        "id": "indigo",
+        "name": "Indigo",
+        "day": [
+          "#6155f5",
+          "#f2f2f7",
+          "#ffffff"
+        ],
+        "night": [
+          "#6d7cff",
+          "#000000",
+          "#1c1c1e"
+        ]
+      },
+      {
+        "id": "purple",
+        "name": "Purple",
+        "day": [
+          "#cb30e0",
+          "#f2f2f7",
+          "#ffffff"
+        ],
+        "night": [
+          "#db34f2",
+          "#000000",
+          "#1c1c1e"
+        ]
+      },
+      {
+        "id": "pink",
+        "name": "Pink",
+        "day": [
+          "#ff2d55",
+          "#f2f2f7",
+          "#ffffff"
+        ],
+        "night": [
+          "#ff375f",
+          "#000000",
+          "#1c1c1e"
+        ]
+      },
+      {
+        "id": "brown",
+        "name": "Brown",
+        "day": [
+          "#ac7f5e",
+          "#f2f2f7",
+          "#ffffff"
+        ],
+        "night": [
+          "#b78a66",
+          "#000000",
+          "#1c1c1e"
+        ]
+      },
+      {
+        "id": "mint",
+        "name": "Mint",
+        "day": [
+          "#008575",
+          "#f2f2f7",
+          "#ffffff"
+        ],
+        "night": [
+          "#0ba493",
+          "#000000",
+          "#1c1c1e"
+        ]
+      }
+    ],
+    "parts": {
+      "Glass": "liquid_glass_design_ui/Glass-class.html",
+      "GlassGroup": "liquid_glass_design_ui/GlassGroup-class.html"
+    },
+    "recipeSources": {}
+  },
   "material_expressive": {
     "name": "Material Expressive",
     "package": "material_expressive_ui",

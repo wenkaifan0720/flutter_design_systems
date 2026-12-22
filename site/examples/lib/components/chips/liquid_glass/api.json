@@ -1,0 +1,11 @@
+{
+  "widget": "GlassChip",
+  "parameters": {
+    "label": "Its words.",
+    "icon": "Comes before the `label`.",
+    "selected": "Whether it is chosen.",
+    "onSelected": "Called with the other of `selected` after a tap, Enter or Space.",
+    "tint": "The colour of the glass when it is chosen; the page's accent (`GlassScope.accentOf`) when null.",
+    "GlassChips": "Lays chips out in rows that wrap, with room for a finger round each."
+  }
+}

@@ -8,8 +8,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
 /// The timer and week may share a plate, or a centred timer strip can sit
-/// above a separate weekly chart. Both compositions exercise the same marks.
-enum TodayHero { columns, centredStrip }
+/// above a separate weekly chart, or the timer's card can sit above the
+/// week's figures at every width with the week drawn inside the hours tile.
+/// Every composition exercises the same marks.
+enum TodayHero {
+  columns,
+  centredStrip,
+
+  /// The timer card (keyed `today-timer-card`) above the two stats at every
+  /// width, spanning their row, its keys on the card. The week is the hours
+  /// tile's own line, with no chart of its own: no `today-chart` and no day
+  /// marks; the look's chart test checks the line.
+  stacked,
+}
 
 // One subtree painted alone onto transparent glass. Counting its ink
 // excludes surrounding hit padding, centred loose children and row gutters.
@@ -279,18 +290,20 @@ void checkTodayAlignment({
         double end(Rect rect) => rtl ? rect.left : rect.right;
 
         final tasks = await ink('stat-tasks'), hours = await ink('stat-hours');
-        final chart = await ink('chart');
+        final chart = hero == TodayHero.stacked ? null : await ink('chart');
         aligned(tasks.width, hours.width, 'equal stat faces');
         aligned(tasks.top, hours.top, 'stat tops');
         aligned(tasks.bottom, hours.bottom, 'stat bottoms');
-        aligned(start(tasks), start(chart), 'first stat and chart start');
-        aligned(end(hours), end(chart), 'last stat and chart end');
+        if (chart != null) {
+          aligned(start(tasks), start(chart), 'first stat and chart start');
+          aligned(end(hours), end(chart), 'last stat and chart end');
+          expect(chart.top, greaterThan(tasks.bottom));
+        }
         expect(
           rtl ? hours.right < tasks.left : tasks.right < hours.left,
           isTrue,
           reason: 'stat gap',
         );
-        expect(chart.top, greaterThan(tasks.bottom));
         double? prev;
         final words = StintWords(rtl ? StintLanguage.ar : StintLanguage.en);
         final total = await painted(
@@ -312,7 +325,7 @@ void checkTodayAlignment({
           reason: 'weekly value ends inside its tile',
         );
         // A look's chart checks its own names (see [weekChart]).
-        if (!weekChart) {
+        if (!weekChart && chart != null) {
           for (var i = 0; i < 7; i++) {
             final mark = await ink('day-slot-$i');
             final label = await ink('day-label-$i');
@@ -371,7 +384,7 @@ void checkTodayAlignment({
           aligned(first.width, last.width, 'equal timer keys');
           if (width > 390) {
             aligned(well.top, tasks.top, 'hero column tops');
-            aligned(last.bottom, chart.bottom, 'hero column bottoms');
+            aligned(last.bottom, chart!.bottom, 'hero column bottoms');
           } else {
             expect(
               tasks.top,
@@ -379,6 +392,42 @@ void checkTodayAlignment({
               reason: 'stacked weekly panel',
             );
           }
+        } else if (hero == TodayHero.stacked) {
+          final card = await ink('timer-card');
+          if (hasTimerLamp) {
+            final lamp = await ink('timer-lamp'),
+                label = await ink('timer-label');
+            expect(
+              card.intersect(lamp),
+              lamp,
+              reason: 'the entire lamp paints on the timer card',
+            );
+            aligned(
+              lamp.center.dy,
+              label.center.dy,
+              'lamp on the timer label centre line',
+            );
+            expect(
+              rtl ? lamp.left > label.right : lamp.right < label.left,
+              isTrue,
+              reason: 'lamp leads the timer label',
+            );
+          }
+          expect(card.contains((await ink('timer-digits')).center), isTrue);
+          for (final (name, key) in [('first', first), ('last', last)]) {
+            expect(
+              card.intersect(key),
+              key,
+              reason: 'the $name timer key paints on the card',
+            );
+          }
+          aligned(start(card), start(tasks), 'timer card and first stat start');
+          aligned(end(card), end(hours), 'timer card and last stat end');
+          expect(
+            tasks.top,
+            greaterThan(card.bottom),
+            reason: 'the timer above the week at every width',
+          );
         } else {
           expect(
             centredStripProblems(

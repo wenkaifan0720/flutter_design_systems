@@ -2,6 +2,11 @@
   "order": 56,
   "group": "Containers",
   "title": "Disclosure",
+  "lookPreviewHeights": {
+    "liquid_glass": {
+      "phonePreviewHeight": 270
+    }
+  },
   "examples": {
     "read-pickup": "Read pickup instructions"
   }

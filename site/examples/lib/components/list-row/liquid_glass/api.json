@@ -1,0 +1,16 @@
+{
+  "widget": "GlassListRow",
+  "parameters": {
+    "title": "What the row is.",
+    "subtitle": "More about it, under the title in smaller grey words.",
+    "leading": "A picture before the words, centred in a column of its own: 30 points wide, say.",
+    "additionalInfo": "More about it at the end in grey, such as a setting's value (under the title at the accessibility text sizes), as CupertinoListTile's additionalInfo.",
+    "badge": "A count or a short word at the end in grey, as SwiftUI's `.badge` on a list row: unlike `additionalInfo` it stays on the title's line at every text size.",
+    "trailing": "A control at the end, before the `accessory`.",
+    "accessory": "A chevron or a checkmark at the end.",
+    "role": "The colour of the title: the ink, the accent colour for an action, red for one that removes.",
+    "onTap": "Called when the row is tapped; the row is a button when it is set.",
+    "enabled": "Whether it can be used: at half its strength when not, as Apple's.",
+    "semanticLabel": "What a screen reader says for it, in place of its words."
+  }
+}

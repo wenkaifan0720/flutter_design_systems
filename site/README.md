@@ -15,8 +15,10 @@ python3 site/tool/serve.py
 ```
 
 Then open `http://127.0.0.1:8000/docs/`. The build resolves the site's packages, generates the pages and the example
-routes, and compiles the Flutter web app into `build/site/`. `serve.py` serves that folder the way a static host does,
-missing pages included; `--port` picks another port.
+routes, and compiles the Flutter web app into `build/site/`. A look marked `wasm` in `looks.json` (Liquid Glass, whose
+glass needs WebAssembly) is compiled a second time, alone and with WebAssembly, into `docs/examples-wasm/`, and its
+pages open that build. Its files lie in a folder named after their content, so that a browser never mixes two builds. `serve.py` serves `build/site/` the way a static host does, missing pages included; `--port`
+picks another port.
 
 The looks' versions are the ones in `examples/pubspec.yaml` and `study/*/pubspec.yaml`. To see a change to a package
 before it is released, point the site at it in a `site/pubspec_overrides.yaml` of your own (git ignores it), for
@@ -44,7 +46,7 @@ Look, component and Stint links retain the selected look, preset, palette and br
 `/docs/examples/#/ledger/dialog/draft-details?theme=night&dir=rtl&scale=2&width=390` also carries its preview settings.
 
 Open `/docs/looks/minimal/` to browse one design system. Open `/docs/stint/?look=minimal` for the framed team planner or
-`/docs/examples/?stint=minimal&page=tasks` for its full-window Tasks screen. Resizing the frame keeps the running
-workspace. [Stint apps and launch parameters](study/README.md)
+`/docs/examples/?stint=minimal&page=tasks` for its full-window Tasks screen (Liquid Glass's is in
+`/docs/examples-wasm/`). Resizing the frame keeps the running workspace. [Stint apps and launch parameters](study/README.md)
 
 To add a component or check one locally, see [Contributing](CONTRIBUTING.md).

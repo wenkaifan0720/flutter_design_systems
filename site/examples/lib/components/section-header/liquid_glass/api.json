@@ -1,0 +1,9 @@
+{
+  "widget": "GlassListSection",
+  "keyboardNote": "A section’s header is its title, above its card: Liquid Glass has no header apart from the section.",
+  "parameters": {
+    "header": "A short title above the card, in semibold grey; a screen reader hears it as a heading.",
+    "footer": "Words under the card, in small grey.",
+    "children": "The rows."
+  }
+}

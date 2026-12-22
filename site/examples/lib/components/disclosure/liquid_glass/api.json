@@ -1,0 +1,11 @@
+{
+  "widget": "GlassDisclosure",
+  "parameters": {
+    "title": "What it holds.",
+    "children": "The rows that show while it is open.",
+    "initiallyExpanded": "Whether it starts open, while `controller` is null.",
+    "onExpansionChanged": "Called with the new state when a person opens or shuts it.",
+    "controller": "Opens and shuts it from outside.",
+    "enabled": "Whether it can be used."
+  }
+}

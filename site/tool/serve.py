@@ -14,6 +14,11 @@ class SiteServer(ThreadingHTTPServer):
 class SiteHandler(SimpleHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
+    def end_headers(self):
+        # Told nothing, a browser keeps a file for as long as it likes, and mixes those of two builds.
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
     def send_error(self, code, message=None, explain=None):
         page = Path(self.directory, "404.html")
         if code != HTTPStatus.NOT_FOUND or not page.is_file():

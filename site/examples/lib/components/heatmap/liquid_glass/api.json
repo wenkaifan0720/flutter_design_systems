@@ -1,0 +1,15 @@
+{
+  "widget": "GlassHeatmap",
+  "parameters": {
+    "values": "The values, a list per row in column order; null, a cell left empty.",
+    "rowLabels": "Each row's name (\"Mon\").",
+    "columnLabels": "Each column's name (\"9\").",
+    "semanticLabel": "What the grid shows (\"Busy hours\"), said first by a screen reader.",
+    "color": "The greatest value's colour; null: the system's blue.",
+    "min": "The value given the palest colour; null: the least value.",
+    "max": "The value given `color`; null: the greatest value.",
+    "showLegend": "Whether the colour scale shows under the grid.",
+    "onSelected": "Called with the cell picked, or null when the pick goes.",
+    "calloutBuilder": "What the callout over a picked cell shows; null: a `GlassChartCallout` of its row, its column and its value."
+  }
+}

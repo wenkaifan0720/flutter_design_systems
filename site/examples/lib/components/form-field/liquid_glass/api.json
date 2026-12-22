@@ -1,0 +1,11 @@
+{
+  "widget": "GlassTextField",
+  "keyboardNote": "As in an iOS form, a field lies plain in its section’s card, named by the header above it; help or a fault goes in the footer.",
+  "parameters": {
+    "fieldStyle": "A soft grey capsule, or a white box with a hairline.",
+    "hintText": "Words shown while it is empty, in a faint grey; a screen reader hears them as the field's hint.",
+    "onChanged": "Called on every change of its text.",
+    "semanticLabel": "What a screen reader calls it.",
+    "GlassListSection": "The form’s section: its header names the field, its footer helps or says what is wrong."
+  }
+}

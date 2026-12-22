@@ -1,0 +1,14 @@
+{
+  "widget": "GlassFab",
+  "parameters": {
+    "icon": "What lies on the button.",
+    "semanticLabel": "What a screen reader says for the button.",
+    "actions": "What it parts into, nearest first.",
+    "openIcon": "What lies on the button while it is open, in place of `icon`.",
+    "open": "Whether it is open, when the app holds it.",
+    "onOpenChanged": "Asked to open or close.",
+    "direction": "Where the actions lie: above it (up), or along a bar (left, right).",
+    "tint": "The button's colour; the page's accent when null.",
+    "kind": "Regular or clear glass."
+  }
+}

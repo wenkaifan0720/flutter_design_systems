@@ -19,6 +19,7 @@ import 'package:stint_hologram/design/theme.dart' as hologram;
 import 'package:stint_keycap/design/theme.dart' as keycap;
 import 'package:stint_lacquer/design/theme.dart' as lacquer;
 import 'package:stint_ledger/design/theme.dart' as ledger;
+import 'package:stint_liquid_glass_design/design/theme.dart' as liquid_glass;
 import 'package:stint_material_expressive/design/theme.dart'
     as material_expressive;
 import 'package:stint_minimal/design/theme.dart' as minimal;
@@ -40,6 +41,10 @@ final editionDesigns =
       ),
       'brutal': (palettes: brutal.sitePalettes, styles: brutal.siteStyles),
       'carbon': (palettes: carbon.sitePalettes, styles: carbon.siteStyles),
+      'liquid_glass': (
+        palettes: liquid_glass.sitePalettes,
+        styles: liquid_glass.siteStyles,
+      ),
       'pixel_art': (
         palettes: pixel_art.sitePalettes,
         styles: pixel_art.siteStyles,

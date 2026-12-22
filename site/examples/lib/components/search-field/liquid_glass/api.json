@@ -1,0 +1,14 @@
+{
+  "widget": "GlassSearchField",
+  "parameters": {
+    "hintText": "Shown while it is empty.",
+    "controller": "The words searched for; the field keeps its own when null.",
+    "onChanged": "Called on every change of the words.",
+    "onSubmitted": "Called by the keyboard's search key.",
+    "onClose": "Called when the search ends: by the round button beside the field, or Escape.",
+    "closeLabel": "What a screen reader calls the round button.",
+    "clearLabel": "What a screen reader calls the button that clears the words.",
+    "enabled": "Whether it can be used; it is faint when not.",
+    "kind": "Regular or clear glass."
+  }
+}

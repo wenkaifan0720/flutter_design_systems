@@ -312,7 +312,15 @@ class StintWords {
   );
   String get search =>
       _w('Search tasks', 'البحث في المهام', 'タスクを検索', 'Aufgaben durchsuchen');
+
+  /// A wide window's buttons that show and hide the sidebar of places.
+  String get showSidebar => _w('Show Sidebar', 'إظهار الشريط الجانبي', 'サイドバーを表示', 'Seitenleiste einblenden');
+  String get hideSidebar => _w('Hide Sidebar', 'إخفاء الشريط الجانبي', 'サイドバーを非表示', 'Seitenleiste ausblenden');
   String get filters => _w('Filters', 'تصفية', '絞り込み', 'Filter');
+
+  /// How many filters are on, under Filters where it has gone into a menu.
+  String filtersOn(int n) =>
+      _w('$n on', 'عدد المفعّلة: ${number(n)}', '$n件適用中', '$n aktiv');
   String get status => _w('Status', 'الحالة', 'ステータス', 'Status');
   String get all => _w('All', 'الكل', 'すべて', 'Alle');
   String get open => _w('Open', 'مفتوحة', '未完了', 'Offen');

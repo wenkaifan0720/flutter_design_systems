@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'version.dart';
+
 /// Flutter's own libraries, shown beside the design systems for comparison.
 /// They are named here as well as in looks.json, so that dropping them from
 /// looks.json fails this check instead of quietly leaving the site.
@@ -23,6 +25,7 @@ const designSystems = [
   'keycap',
   'lacquer',
   'ledger',
+  'liquid_glass',
   'material_expressive',
   'minimal',
   'neumorphism',
@@ -39,7 +42,9 @@ const designSystems = [
 /// looks.json and Flutter's Material and Cupertino, each with its Stint
 /// edition, preview theme and an entry in every component. Given a built site
 /// (`build/site/docs`), it also checks each look's page, its card on the home
-/// page, its Stint edition and its part of every component page.
+/// page, its Stint edition and its part of every component page, and that every
+/// page loads its scripts, styles and icon with the version of their content
+/// and, once the example apps are built, names that build.
 ///
 ///   dart tool/check_site_looks.dart [built docs directory]
 void main(List<String> args) {
@@ -113,6 +118,7 @@ void main(List<String> args) {
         problems.add('Stint draws no chip colours for $id');
       }
     }
+    problems.addAll(staleAddresses(Directory(docs)));
   }
   if (problems.isNotEmpty) {
     for (final problem in problems.take(40)) {
@@ -127,6 +133,50 @@ void main(List<String> args) {
   stdout.writeln(
     '${expected.length} looks: ${ours.length} design systems and Flutter’s ${references.values.join(' and ')}, each with its Stint edition and ${components.length} components${args.isEmpty ? '' : ', all in the build'}.',
   );
+}
+
+/// The addresses in the pages of [docs] that a browser could answer with a file
+/// of an earlier build: a script, a style sheet, an icon or a picture without
+/// the version of its content, and a page that doesn't name the build of its
+/// previews.
+List<String> staleAddresses(Directory docs) {
+  final versions = <String, String>{};
+  final problems = <String>[];
+  void check(String page, Uri from, String address) {
+    final target = from.resolve(address.replaceAll('&amp;', '&'));
+    if (target.scheme != 'file') return;
+    final file = File(target.replace(query: '').toFilePath());
+    if (!file.existsSync()) {
+      problems.add('$page loads $address, which the build does not have');
+    } else if (target.queryParameters['v'] !=
+        (versions[file.path] ??= versionOf(file))) {
+      problems.add('$page loads $address without the version of its content');
+    }
+  }
+
+  final loads = RegExp(
+    r'<(?:script|img)\b[^>]*? src="([^"]+)"|<link\b[^>]*? href="([^"]+)"',
+  );
+  final built = File('${docs.path}/examples/index.html').existsSync();
+  for (final file in docs.listSync(recursive: true).whereType<File>()) {
+    final page = file.path.substring(docs.path.length + 1);
+    if (page.startsWith(RegExp('examples(-wasm)?/'))) continue;
+    if (page.endsWith('.css')) {
+      for (final m in RegExp(r'url\("([^"]+)"\)')
+          .allMatches(file.readAsStringSync())) {
+        check(page, file.uri, m[1]!);
+      }
+    }
+    if (!page.endsWith('.html')) continue;
+    final text = file.readAsStringSync();
+    for (final m in loads.allMatches(text)) {
+      check(page, file.uri, m[1] ?? m[2]!);
+    }
+    if (built && text.contains(' data-build=""')) {
+      problems.add('$page does not name the build of its previews');
+    }
+  }
+  return problems;
 }
 
 /// Whether Stint's design-system select carries [id]'s chip colours, by day

@@ -1,7 +1,16 @@
 {{flutter_js}}
 {{flutter_build_config}}
 
-const config = { canvasKitBaseUrl: 'canvaskit/' };
+// What the app loads lies beside this script, also where build.sh put it all in a folder of its own.
+const here = new URL('.', document.currentScript.src).href;
+const config = {
+  entrypointBaseUrl: here,
+  assetBase: here,
+  canvasKitBaseUrl: here + 'canvaskit/',
+  // Flutter runs a WebAssembly build in Chrome by itself, and in Safari when asked. Firefox is not asked: without
+  // isolation headers, which GitHub Pages doesn't send, it is slower there than the JavaScript build.
+  wasmAllowList: { webkit: true },
+};
 if (window === window.parent) {
   // The standalone specimen uses native pixels even in a smaller browser.
   const host = document.createElement('div');

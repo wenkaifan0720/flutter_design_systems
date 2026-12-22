@@ -1,0 +1,12 @@
+{
+  "widget": "GlassSwipeRow",
+  "parameters": {
+    "child": "The row's content, which slides aside on its card.",
+    "startActions": "The actions a swipe toward the end shows, the first at the edge.",
+    "endActions": "The actions a swipe toward the start shows, the first at the edge.",
+    "fullSwipe": "Whether a swipe across three quarters of the row runs the action at its edge, as SwiftUI's `allowsFullSwipe`.",
+    "controller": "Opens and closes it from outside.",
+    "onOpenChanged": "Called when a side opens and when the row closes.",
+    "GlassSwipeAction": "An action behind the row: its label, its symbol, its colour and what it does."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "widget": "GlassStepper",
+  "keyboardNote": "iOS sets a number with a stepper beside its value; the arrow keys step it too.",
+  "parameters": {
+    "value": "Where it stands, from `min` to `max`.",
+    "onChanged": "Called with the new value.",
+    "min": "The least value.",
+    "max": "The greatest value.",
+    "step": "How far one press goes.",
+    "semanticLabel": "What a screen reader calls it.",
+    "semanticFormatterCallback": "How a screen reader says a value; the number when null."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "widget": "GlassSpinner",
+  "parameters": {
+    "size": "How big it is.",
+    "label": "What is coming, under it.",
+    "semanticLabel": "What a screen reader says for it; 'In progress' without it or a `label`."
+  }
+}

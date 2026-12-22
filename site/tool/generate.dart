@@ -7,6 +7,8 @@ import 'package:analyzer/dart/ast/ast.dart'
 import 'package:highlight/highlight.dart' show highlight;
 import 'package:markdown/markdown.dart' as markdown;
 
+import 'version.dart';
+
 part 'pages.dart';
 part 'preset_samples.dart';
 
@@ -29,6 +31,12 @@ final studyPackages = discoverStudies();
 final components = discoverComponents();
 final template = File.fromUri(site.uri.resolve('tool/page.html'))
     .readAsStringSync();
+final _versions = <String, String>{};
+
+/// The address of a file of the built site, from the site's root, with the
+/// version of its content.
+String versioned(String path) =>
+    '$path?v=${_versions[path] ??= versionOf(File.fromUri(output.uri.resolve(path)))}';
 const repository = 'https://github.com/wenkaifan0720/flutter_design_systems';
 const docsUrl = 'https://wenkaifan0720.github.io/flutter_design_systems/docs/';
 const referenceHeading = 'Flutter’s own libraries';
@@ -38,6 +46,11 @@ const referenceHeading = 'Flutter’s own libraries';
 /// presets or palettes of ours, and a row they don't cover says so in a
 /// sentence of its own.
 bool isReference(String id) => looks[id]!['reference'] != null;
+
+/// The build under docs/ that holds a look's previews and its Stint. A look
+/// that is only itself with WebAssembly has a build of its own.
+String examplesOf(Json look) =>
+    look['wasm'] == true ? 'examples-wasm' : 'examples';
 
 /// Where each package the site builds against lives (the site workspace's
 /// package config), so the home page reads the README of that very version.
@@ -262,7 +275,9 @@ void write(File file, String content) {
   file.writeAsStringSync(content);
 }
 
-void generateRoutes() {
+/// Writes the example app's routes, for every look or for those of one build.
+void generateRoutes([String build = 'all']) {
+  bool built(String id) => build == 'all' || examplesOf(looks[id]!) == build;
   final imports = <String>[];
   final loaders = <String>[];
   write(
@@ -272,16 +287,17 @@ void generateRoutes() {
       "import 'package:flutter/widgets.dart';",
       "import 'package:stint_core/stint_core.dart';",
       for (final MapEntry(key: id, value: package) in studyPackages.entries)
-        "import 'package:$package/$package.dart' deferred as $id;",
+        if (built(id))
+          "import 'package:$package/$package.dart' deferred as $id;",
       '',
       'Future<Widget?> openStudy(String look, StintLaunch launch) async {',
       '  switch (look) {',
-      for (final MapEntry(key: id, value: package)
-          in studyPackages.entries) ...[
-        "    case '$id':",
-        '      await $id.loadLibrary();',
-        '      return $id.open${titleCase(package.replaceAll('_', '-'))}(launch);',
-      ],
+      for (final MapEntry(key: id, value: package) in studyPackages.entries)
+        if (built(id)) ...[
+          "    case '$id':",
+          '      await $id.loadLibrary();',
+          '      return $id.open${titleCase(package.replaceAll('_', '-'))}(launch);',
+        ],
       '    default: return null;',
       '  }',
       '}',
@@ -289,6 +305,7 @@ void generateRoutes() {
     ].join('\n'),
   );
   for (final MapEntry(key: id, value: look) in looks.entries) {
+    if (!built(id)) continue;
     final exampleImports = <String>[];
     final builders = <String>[];
     for (final MapEntry(key: slug, value: component) in components.entries) {
@@ -561,7 +578,14 @@ void renderComponent(String slug, String root, String relativeFile) {
   }
 }
 
+/// Writes the example app's routes, and the site's pages into a directory.
+/// `--routes examples-wasm` writes the routes alone, for the looks of that
+/// build; `--routes all`, for every look.
 void main(List<String> args) {
+  if (args case ['--routes', final build]) {
+    generateRoutes(build);
+    return;
+  }
   output = args.isEmpty
       ? Directory.fromUri(site.parent.uri.resolve('build/site/docs/'))
       : Directory(args.single);
@@ -576,17 +600,15 @@ void main(List<String> args) {
       File.fromUri(assets.uri.resolve(file.uri.pathSegments.last)).path,
     );
   }
-  for (final asset in [
-    'site.css',
-    'site.js',
-    'navigation.js',
-    'stint.js',
-    'home.js',
-    'gallery.js',
-  ]) {
+  for (final asset in pageFiles) {
     write(
       File.fromUri(output.uri.resolve(asset)),
-      File.fromUri(site.uri.resolve('tool/$asset')).readAsStringSync(),
+      File.fromUri(site.uri.resolve('tool/$asset'))
+          .readAsStringSync()
+          .replaceAllMapped(
+            RegExp(r'url\("(assets/[^"?]+)"\)'),
+            (match) => 'url("${versioned(match[1]!)}")',
+          ),
     );
   }
   for (final slug in components.keys) {

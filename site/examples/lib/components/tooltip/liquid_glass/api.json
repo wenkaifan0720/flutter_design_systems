@@ -1,0 +1,9 @@
+{
+  "widget": "GlassTooltip",
+  "keyboardNote": "A Mac’s help tag: it comes after a pointer rests on the control a moment, or when the keyboard reaches it; a finger never brings it.",
+  "parameters": {
+    "message": "What it says: a few words, wrapped past 300 points.",
+    "child": "The control it tells of.",
+    "enabled": "Whether the control is on; when not, it shows nothing, and a screen reader still hears `message`."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "widget": "GlassSlider",
+  "parameters": {
+    "value": "Where the knob is, from `min` to `max`.",
+    "onChanged": "Called while the knob is pulled, and once more with where it will rest; also for keys and screen readers.",
+    "onChangeEnd": "Called with the value when the knob is touched, and when it is let go.",
+    "min": "The values at the two ends.",
+    "max": "The values at the two ends.",
+    "step": "How far an arrow key or a screen reader goes at once; a twentieth of the way when null.",
+    "color": "The colour of the line up to the knob; a blue when null.",
+    "semanticLabel": "What a screen reader calls it.",
+    "semanticFormatterCallback": "How a screen reader says a value; as a share of the way in percent when null."
+  }
+}

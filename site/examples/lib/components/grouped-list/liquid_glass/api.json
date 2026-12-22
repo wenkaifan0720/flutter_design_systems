@@ -1,0 +1,10 @@
+{
+  "widget": "GlassListSection",
+  "parameters": {
+    "header": "A short title above the card, in semibold grey; a screen reader hears it as a heading.",
+    "footer": "Words under the card, in small grey.",
+    "children": "The rows.",
+    "margin": "The room beside the card: 20 points on each side, as on a phone.",
+    "GlassListRow": "A row of the section: its title, what more it says, and what a tap does."
+  }
+}

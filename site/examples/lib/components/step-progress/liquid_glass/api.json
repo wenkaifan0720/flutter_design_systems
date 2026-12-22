@@ -1,0 +1,9 @@
+{
+  "widget": "GlassStepProgress",
+  "parameters": {
+    "steps": "The steps' names, the first at the start.",
+    "index": "Which of `steps` is now; those before it are done.",
+    "onStepPressed": "Called with a step that is done when it is pressed, to go back to it; null when steps that are done can't be gone back to.",
+    "enabled": "Whether it can be used; false while the task works, and it fades."
+  }
+}

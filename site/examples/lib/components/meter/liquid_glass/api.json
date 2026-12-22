@@ -1,0 +1,15 @@
+{
+  "widget": "GlassMeter",
+  "parameters": {
+    "value": "The level, from `min` to `max` (held between them).",
+    "min": "The least level.",
+    "max": "The most level.",
+    "warningValue": "Where it turns yellow; never when null.",
+    "criticalValue": "Where it turns red; never when null.",
+    "label": "What it measures, above the bar at the start, in semibold.",
+    "valueLabel": "The level in words, above the bar at the end, smaller and grey.",
+    "caption": "What the level means, under the bar, smaller and grey: \"Plenty of room\", \"Almost full\".",
+    "semanticLabel": "What a screen reader says for it, before the words.",
+    "semanticValue": "What a screen reader hears as its level; the share of the scale when null."
+  }
+}

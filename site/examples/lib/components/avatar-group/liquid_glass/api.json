@@ -1,0 +1,9 @@
+{
+  "widget": "GlassAvatarGroup",
+  "parameters": {
+    "children": "The avatars, usually `GlassAvatar`s, the first at the start.",
+    "max": "How many are shown before the rest are counted.",
+    "size": "How wide each circle is, in points.",
+    "semanticLabel": "The whole group as a screen reader says it (\"Mira, Jon and 3 more\"); each avatar, and \"+3\", when null."
+  }
+}

@@ -25,7 +25,7 @@ let pending = {};
 let openLook = null;
 
 function frameUrl(id) {
-  const url = new URL('../examples/', location.href);
+  const url = examplesOf(selector.selectedOptions[0]);
   url.searchParams.set('stint', id);
   for (const key of ['page', 'state']) if (params.has(key)) url.searchParams.set(key, params.get(key));
   for (const [key, value] of Object.entries(chosen)) url.searchParams.set(key, value);
@@ -175,7 +175,7 @@ function choose(key, value) {
 }
 
 addEventListener('message', event => {
-  if (event.origin !== location.origin || event.source !== studyFrame.contentWindow) return;
+  if (!sentBy(studyFrame, event)) return;
   const data = event.data;
   if (!data || data.type !== 'stint-settings' || typeof data.params !== 'object') return;
   const next = data.params;

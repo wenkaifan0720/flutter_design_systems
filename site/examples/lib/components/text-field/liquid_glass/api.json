@@ -1,0 +1,16 @@
+{
+  "widget": "GlassTextField",
+  "parameters": {
+    "controller": "The text; the field keeps its own when null.",
+    "hintText": "Words shown while it is empty, in a faint grey; a screen reader hears them as the field's hint.",
+    "fieldStyle": "A soft grey capsule, or a white box with a hairline.",
+    "onChanged": "Called on every change of its text.",
+    "onSubmitted": "Called by the keyboard's action key.",
+    "enabled": "Whether it can be used; it is faint when not.",
+    "readOnly": "Whether its text can be selected but not changed.",
+    "maxLength": "The most characters it takes.",
+    "leading": "Comes before the text, such as a small icon.",
+    "trailing": "Comes after the text, such as a button that clears it.",
+    "semanticLabel": "What a screen reader calls it."
+  }
+}

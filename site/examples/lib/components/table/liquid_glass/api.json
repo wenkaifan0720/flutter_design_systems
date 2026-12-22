@@ -1,0 +1,12 @@
+{
+  "widget": "GlassTable",
+  "parameters": {
+    "columns": "The columns, left to right (right to left on a right-to-left page).",
+    "rows": "The rows, in the order they show.",
+    "sortColumnIndex": "The column the rows are sorted by, which shows a chevron; none when null.",
+    "sortAscending": "Whether the rows go up (the chevron points up) or down.",
+    "background": "Whether it paints its page, white or black, under the rows.",
+    "GlassTableColumn": "A column’s title.",
+    "GlassTableRow": "A row’s cells, one a column."
+  }
+}

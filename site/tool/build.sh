@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Builds the documentation site into build/site/: the static pages and the Flutter web app behind every preview and
-# Stint. Serve the result with site/tool/serve.py.
+# Builds the documentation site into build/site/: the static pages and the Flutter web apps behind every preview and
+# Stint, docs/examples/ and, for the looks that need WebAssembly, docs/examples-wasm/. Serve the result with
+# site/tool/serve.py.
 #
 #   bash site/tool/build.sh [--unreleased]
 #
@@ -25,7 +26,10 @@ mkdir -p "$root/build/site"
 stage=$(mktemp -d "$root/build/.component-docs.XXXXXX")
 overrides="$root/site/pubspec_overrides.yaml"
 wrote_overrides=false
+only_wasm_routes=false
 finish() {
+  # Every look's routes again, as flutter run and the checks want them.
+  if $only_wasm_routes; then dart "$root/site/tool/generate.dart" --routes all; fi
   if $wrote_overrides; then
     rm -f "${overrides:?}"
     # The lock file as it was: git ignores it, so a fresh checkout has none.
@@ -81,10 +85,41 @@ dart tool/generate.dart "$stage/docs"
 # Every design system and Flutter's Material and Cupertino, or no build.
 dart tool/check_site_looks.dart "$stage/docs"
 
-cd examples
-flutter build web --release --no-pub --no-wasm-dry-run --no-web-resources-cdn \
-  --output="$stage/docs/examples"
-dart "$root/site/tool/prepare_fonts.dart" "$stage/docs/examples/assets"
+# Compiles the example app, as the routes last written, into docs/<build>.
+build_examples() {
+  local out="$stage/docs/$1"
+  shift
+  (cd examples && flutter build web --release --no-pub --no-web-resources-cdn --output="$out" "$@")
+  dart tool/prepare_fonts.dart "$out/assets"
+}
+# Puts what docs/<build> loads into a folder named after its content. A browser keeps the files of an earlier build for a
+# while, and WebAssembly doesn't start with some files of one build and some of another.
+# Only index.html keeps its place, and the worker that takes an old build's cache out of a browser.
+name_after_content() {
+  local out="$stage/docs/$1" id entry
+  id=$(cd "$out" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256 | cut -c1-12)
+  mkdir "$stage/$id"
+  for entry in "$out"/*; do
+    case "$(basename "$entry")" in
+      index.html | flutter_service_worker.js) ;;
+      *) mv "$entry" "$stage/$id/" ;;
+    esac
+  done
+  mv "$stage/$id" "$out/$id"
+  sed "s#src=\"#src=\"$id/#" "$out/index.html" >"$stage/index.html"
+  mv "$stage/index.html" "$out/index.html"
+}
+build_examples examples --no-wasm-dry-run
+name_after_content examples
+# The looks that need WebAssembly ("wasm" in looks.json), in a build of their own.
+only_wasm_routes=true
+dart tool/generate.dart --routes examples-wasm
+build_examples examples-wasm --wasm
+name_after_content examples-wasm
+# Each page asks for the previews by the name of this build.
+build=$(cat "$stage"/docs/examples{,-wasm}/index.html | shasum -a 256 | cut -c1-12)
+find "$stage/docs" -name '*.html' -exec perl -pi -e "s/ data-build=\"\"/ data-build=\"$build\"/" {} +
+dart tool/check_site_looks.dart "$stage/docs"
 
 dest="$root/build/site/docs"
 if [[ -d "$dest" ]]; then mv "$dest" "$stage/previous"; fi

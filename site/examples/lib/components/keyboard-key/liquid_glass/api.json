@@ -1,0 +1,9 @@
+{
+  "widget": "GlassKeyCap",
+  "parameters": {
+    "child": "Its sign: a `Text`, or an icon as large as the text.",
+    "held": "Whether the key is down.",
+    "brightness": "Light or dark; the platform's when null.",
+    "GlassShortcut": "A whole shortcut, such as ⌘ S, in the platform’s order and signs."
+  }
+}

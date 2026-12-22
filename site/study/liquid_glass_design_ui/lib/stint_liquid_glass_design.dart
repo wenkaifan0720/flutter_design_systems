@@ -1,0 +1,1148 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:stint_core/stint_core.dart';
+import 'package:ui_core/ui_core.dart'
+    show RawCarousel, RawCarouselController, RawChartValueFormat, RawDateRange, RawPlatformScope, RawTreeController, RawWidgetsLocalizations, rawLoadFonts;
+
+import 'design/theme.dart';
+
+part 'src/detail.dart';
+part 'src/projects.dart';
+part 'src/settings.dart';
+part 'src/tasks.dart';
+part 'src/time.dart';
+part 'src/today.dart';
+
+/// Stint in the Liquid Glass look, opened from [launch]. Loads the glass and the edition's faces first, so the first frame has them.
+Future<Widget> openStintLiquidGlassDesign(StintLaunch launch) async {
+  await Future.wait([loadGlass(), _loadFonts()]);
+  return StintLiquidGlassDesign(launch: launch);
+}
+
+// The faces the edition's text asks for by name, Roboto and Noto Sans Arabic, from its own assets: under the package's name where another app
+// embeds it, as the documentation site does, else as the app's own.
+Future<void> _loadFonts() async {
+  final listed = (await AssetManifest.loadFromAssetBundle(rootBundle)).listAssets().toSet();
+  String asset(String file) {
+    final embedded = 'packages/stint_liquid_glass_design/assets/fonts/$file';
+    return listed.contains(embedded) ? embedded : 'assets/fonts/$file';
+  }
+
+  await rawLoadFonts({
+    'Roboto': [
+      for (final face in const ['Light', 'Regular', 'Medium', 'SemiBold', 'Bold']) asset('Roboto-$face.ttf'),
+    ],
+    'NotoSansArabic': [
+      for (final weight in const [400, 700]) asset('NotoSansArabic-$weight.ttf'),
+    ],
+  });
+}
+
+/// Stint, the team planner, as an iPhone app in the Liquid Glass look: a tab bar of glass at the foot, a bar of glass buttons over each
+/// page, and the work itself on plain cards over the grouped grey, as iOS keeps content off glass.
+class StintLiquidGlassDesign extends StatefulWidget {
+  const StintLiquidGlassDesign({this.launch = const StintLaunch(), this.repository, super.key});
+
+  /// What the link asked for: the page, the language, light or dark.
+  final StintLaunch launch;
+
+  /// Where the workspace comes from; the launch's when null.
+  final StintRepository? repository;
+
+  @override
+  State<StintLiquidGlassDesign> createState() => _AppState();
+}
+
+/// Blue, the look's own, then the five more of Apple's accent colours, for a host's palette menu.
+final _palettes = [for (final palette in sitePalettes) StintPalette(palette.id, palette.swatches.first, label: palette.label)];
+
+class _AppState extends State<StintLiquidGlassDesign> {
+  late final c = StintController(widget.repository ?? widget.launch.createRepository(), launch: widget.launch, palettes: _palettes)..refresh();
+
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: c.settings,
+    builder: (context, _) {
+      final s = c.settings;
+      final asked = switch (s.appearance) {
+        Appearance.night => Brightness.dark,
+        Appearance.day => Brightness.light,
+        Appearance.system => null,
+      };
+      return WidgetsApp(
+        title: 'Stint · Liquid Glass',
+        color: const Color(0xFF0088FF),
+        debugShowCheckedModeBanner: false,
+        localizationsDelegates: RawWidgetsLocalizations.delegates,
+        supportedLocales: StintLanguage.locales,
+        locale: s.language.locale,
+        pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) => GlassPageRoute<T>(settings: settings, builder: builder),
+        builder: (context, child) {
+          final dark = (asked ?? MediaQuery.platformBrightnessOf(context)) == Brightness.dark;
+          // Stint is an iPhone and iPad app wherever it runs: in a browser on a Mac or a PC, phone or wide, it keeps iOS's rules (its touch
+          // menus, a press's lens, its scrolling and indicator), and a mouse is answered as an iPad's pointer: nothing marks a part before a
+          // press. The desk's menus are for apps that present as a Mac.
+          return RawPlatformScope(
+            platform: TargetPlatform.iOS,
+            // The look's scrolling, by the platform in force: a plain WidgetsApp's reads the device's, and a phone in a Mac's browser got
+            // the desktop's bar.
+            child: ScrollConfiguration(
+              behavior: const GlassScrollBehavior(),
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  platformBrightness: asked,
+                  // Stint writes its times on the 24-hour clock.
+                  alwaysUse24HourFormat: true,
+                  textScaler: s.scale == null ? MediaQuery.textScalerOf(context) : TextScaler.linear(s.scale!),
+                ),
+                child: GlassHost(
+                  brightness: asked,
+                  accent: siteAccent(s.accent),
+                  color: _Ink.ground.of(dark),
+                  textStyle: const TextStyle(fontFamily: 'Roboto', fontFamilyFallback: ['NotoSansArabic']),
+                  child: StintTapTargets(settings: s, child: child!),
+                ),
+              ),
+            ),
+          );
+        },
+        home: _Workspace(c),
+      );
+    },
+  );
+}
+
+/// A colour in light and dark mode.
+@immutable
+class _Pair {
+  const _Pair(this.light, this.dark);
+  final Color light, dark;
+  Color of(bool dark) => dark ? this.dark : light;
+  Color at(BuildContext context) => of(_dark(context));
+}
+
+bool _dark(BuildContext context) => MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+
+/// The colours of the page and of what lies on it, from Apple's published system colours.
+abstract final class _Ink {
+  static const ground = _Pair(Color(0xFFF2F2F7), Color(0xFF000000));
+  static const card = _Pair(Color(0xFFFFFFFF), Color(0xFF1C1C1E));
+  static const secondary = _Pair(Color(0x993C3C43), Color(0x99EBEBF5));
+  static const red = _Pair(Color(0xFFFF383C), Color(0xFFFF4245));
+  static const orange = _Pair(Color(0xFFFF8D28), Color(0xFFFF9230));
+  static const green = _Pair(Color(0xFF34C759), Color(0xFF30D158));
+  static const grey = _Pair(Color(0xFF8E8E93), Color(0xFF8E8E93));
+
+  static Color accent(BuildContext context) => GlassScope.accentOf(context);
+}
+
+/// How far a page's parts stand from the sides of the screen, in line with its title and its lists.
+EdgeInsets _sides(BuildContext context) => GlassListSection.marginOf(context);
+
+// An iPad's widest window, a 13-inch one on its side: there a form's rows run 20 points in from its edges, with no readable width to keep them
+// narrower. In any wider window a page keeps to that width, in the middle.
+const _widest = 1376.0;
+
+/// Where the tabs are, as an iPad's tab view with .sidebarAdaptable puts them: on a window from 1024 points wide a sidebar, which Hide
+/// Sidebar turns into the strip; from 600 a strip of names at the top, whose Show Sidebar brings the sidebar over the page (measured at
+/// 744 and at 834); on a phone, and under 600, the bar at the foot.
+enum _Tabs { bar, strip, sidebar }
+
+_Tabs _tabsFor(BuildContext context) {
+  final size = MediaQuery.sizeOf(context);
+  if (size.shortestSide < 600 || size.width < 600) return _Tabs.bar;
+  if (size.width >= 1024) return _Tabs.sidebar;
+  // Where the tabs and Tasks' keys can't both fit along the top, as with the largest text on the narrowest of these windows, the tabs go
+  // along the foot, as on a phone: nothing in the bar is cut or covered.
+  return context.findAncestorStateOfType<_Desk>()?.topFits(context) ?? true ? _Tabs.strip : _Tabs.bar;
+}
+
+class _Workspace extends StatefulWidget {
+  const _Workspace(this.c);
+  final StintController c;
+  @override
+  State<_Workspace> createState() => _Desk();
+}
+
+class _Desk extends State<_Workspace> {
+  StintController get c => widget.c;
+  StintWords get w => c.words;
+
+  /// Each page's scroll, which its bar's large title goes up with.
+  final scrolls = {for (final p in Place.values) p: ScrollController()};
+  final detailScroll = ScrollController();
+  // The task's Details and Comments: one control over both, so that it moves when the page under it changes.
+  final taskViews = GlobalKey(debugLabel: 'task views');
+  final search = TextEditingController();
+  final searchFocus = FocusNode();
+
+  /// The parts the tour points at: the timer, the plan, the week and the key to every command.
+  final tourTargets = List.generate(4, (i) => GlobalKey(debugLabel: 'tour $i'));
+
+  // The Filters sheet: its own copy of the filters until Apply.
+  bool filtersOpen = false;
+  TaskFilters sheet = TaskFilters();
+
+  // A wide window's Filters popover, which changes the list as it goes.
+  bool filtersShown = false;
+
+  // A wide window's sidebar of tabs, until Hide Sidebar.
+  bool sidebarShown = true;
+
+  // Under 1024 points, the sidebar of tabs over the page, from Show Sidebar until it goes again.
+  bool sidebarOver = false;
+
+  // The tabs along the top and Tasks' keys, as wide as they were laid out last (until then an iPad's at its usual text size): where the
+  // keys and a search field of 240 don't fit beside the tabs, the search folds into a key, as an iPad's does (at 1032
+  // points: a key; at 1376: the field).
+  double stripWide = 388, keysWide = 158;
+
+  // A task's two views, as wide as they were laid out last.
+  double viewsWide = 0;
+
+  // The keys at the end of the bar of the page shown, each as wide as it was laid out last.
+  List<double> trailParts = const [];
+
+  // The folded search opened: its field at the end of the bar in place of the tabs and keys, until it is left empty (280 by 44, 10 from the edge).
+  bool barSearch = false;
+
+  // A page pushed inside a tab hides the tabs along the top, as an iPad hides a tab bar its pushed page asks to hide: they go at once as
+  // the page comes, and come back at once when the page under it is back (gone in the push's first frame, back after the pop).
+  bool _pushed = false, _tabsWait = false;
+  Timer? _tabsBack;
+
+  // The sheet for a new time entry.
+  EntryDraft? entry;
+  bool modal = false;
+
+  // The draft as a save left it, while the bar says so under its title.
+  TaskDraft? savedDraft;
+
+  // A file just taken off the open task, until it is put back or another task opens: its row in the task's files offers Undo.
+  ({String task, Attachment file})? removed;
+
+  // A sheet of choices, and the last one shown, which stays in the sheet as it goes.
+  _Choice? choice, shownChoice;
+
+  // What Maya is writing on a task, and the words of the open task's fields.
+  final comment = TextEditingController();
+  final fields = <String, TextEditingController>{};
+
+  /// A timesheet day's fold, so a day the controller opens (the day of an entry just added) unfolds where it stands.
+  final dayFolds = <DateTime, ExpansibleController>{};
+
+  // The open project's budget as typed, and its field's focus, which a tap anywhere on its row takes.
+  late final budget = BudgetText(c);
+  final budgetFocus = FocusNode();
+
+  // The projects under their clients, which open and which chosen; each client's fold in the outline; the open project's page.
+  late final projectTree = ProjectTree(c, RawTreeController<String>.new);
+  final clientFolds = <String, ExpansibleController>{};
+  final projectScroll = ScrollController();
+
+  // The calendar of the open project's dates, and the stretch picked on it.
+  bool datesOpen = false;
+  RawDateRange? datesPicked;
+
+  @override
+  void initState() {
+    super.initState();
+    searchFocus.addListener(() {
+      if (!searchFocus.hasFocus && search.text.isEmpty && barSearch) setState(() => barSearch = false);
+    });
+    c.addListener(_drafted);
+  }
+
+  void _drafted() {
+    if (removed != null && c.draft?.task.id != removed!.task) removed = null;
+    final pushed = c.place == Place.tasks && c.draft != null || projectPushed(context);
+    if (!pushed) datesOpen = false;
+    if (_pushed && !pushed) {
+      _tabsBack?.cancel();
+      _tabsWait = true;
+      _tabsBack = Timer(_turn(context), () => mounted ? setState(() => _tabsWait = false) : null);
+    }
+    _pushed = pushed;
+  }
+
+  // How long one page takes to give way to another.
+  Duration _turn(BuildContext context) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 260);
+
+  @override
+  void dispose() {
+    c.removeListener(_drafted);
+    _tabsBack?.cancel();
+    for (final f in dayFolds.values) {
+      f.dispose();
+    }
+    for (final f in clientFolds.values) {
+      f.dispose();
+    }
+    budget.dispose();
+    budgetFocus.dispose();
+    projectTree.dispose();
+    projectScroll.dispose();
+    for (final s in scrolls.values) {
+      s.dispose();
+    }
+    detailScroll.dispose();
+    search.dispose();
+    searchFocus.dispose();
+    comment.dispose();
+    for (final f in fields.values) {
+      f.dispose();
+    }
+    entry?.dispose();
+    super.dispose();
+  }
+
+  // Rebuilds the page from the extensions, which can't call setState themselves.
+  void redraw(VoidCallback change) => setState(change);
+
+  Future<bool> mayLeave() async {
+    if (c.draft?.dirty != true) return true;
+    if (modal) return false;
+    modal = true;
+    String? choice;
+    try {
+      await showGlassAlert(
+        context,
+        title: w.dirty,
+        message: w.leaveMessage,
+        actions: [
+          GlassAlertAction(label: w.save, onPressed: () => choice = 'save'),
+          GlassAlertAction(label: w.discard, destructive: true, onPressed: () => choice = 'discard'),
+          GlassAlertAction(label: w.keepEditing, cancel: true, onPressed: () {}),
+        ],
+      );
+      return mounted && (choice == 'discard' || choice == 'save' && c.saveTask());
+    } finally {
+      modal = false;
+    }
+  }
+
+  Future<void> go(Place p) async {
+    if (p == c.place && c.draft == null) {
+      // A second tap on the open tab takes its page back to the top, as iOS does.
+      final scroll = scrolls[p]!;
+      if (scroll.hasClients && scroll.positions.length == 1) {
+        unawaited(scroll.animateTo(0, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic));
+      }
+      return;
+    }
+    if (await mayLeave() && mounted) c.navigate(p);
+  }
+
+  Future<void> open(Task t) async {
+    if (c.draft?.task.id != t.id && await mayLeave() && mounted) c.openTask(t);
+  }
+
+  Future<void> back() async {
+    if (await mayLeave() && mounted) c.openTask(null);
+  }
+
+  void save() {
+    // The key goes as the draft comes clean: focus leaves it first.
+    if (c.draft?.dirty == true && c.saveTask()) {
+      releaseSaveFocus();
+      setState(() => savedDraft = c.draft);
+    }
+  }
+
+  Future<void> commands() async {
+    if (!c.signedIn || modal) return;
+    modal = true;
+    try {
+      await showGlassCommandPalette(
+        context,
+        hintText: w.findCommand,
+        emptyText: w.noCommands,
+        semanticLabel: w.commands,
+        commands: [
+          for (final p in Place.values) GlassCommand(label: w.place(p), icon: Icon(_placeIcons[p.index]), onSelected: () => go(p)),
+          GlassCommand(label: w.newTask, icon: const Icon(CupertinoIcons.plus), onSelected: newTask),
+          GlassCommand(label: w.addEntry, icon: const Icon(CupertinoIcons.clock), onSelected: addTime),
+          GlassCommand(label: w.takeTour, icon: const Icon(CupertinoIcons.question_circle), onSelected: c.startTour),
+          if (c.draft != null) GlassCommand(label: w.save, icon: const Icon(CupertinoIcons.checkmark), onSelected: save),
+        ],
+      );
+    } finally {
+      modal = false;
+    }
+  }
+
+  Future<void> newTask() async {
+    if (await mayLeave() && mounted) c.newTask();
+  }
+
+  /// The tour, over Today, from any place.
+  Future<void> takeTour() async {
+    await go(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
+  /// The sidebar's More, as an iPad's apps keep commands there (Passwords' More…): what works from any place. Its second row is what Today's
+  /// timer offers then: Switch task while one runs, Start a timer while none does.
+  List<GlassMenuItem> moreItems() {
+    final (:running, :pick, choices: _) = _timerChoice();
+    return [
+      GlassMenuItem(label: w.newTask, icon: const Icon(CupertinoIcons.plus), onSelected: newTask),
+      GlassMenuItem(label: running ? w.switchTask : w.startTimer, icon: Icon(running ? CupertinoIcons.arrow_right_arrow_left : CupertinoIcons.play_fill), onSelected: pick),
+      GlassMenuItem(label: w.takeTour, icon: const Icon(CupertinoIcons.question_circle), onSelected: takeTour),
+    ];
+  }
+
+  static const _placeIcons = [CupertinoIcons.sun_max, CupertinoIcons.checkmark_circle, CupertinoIcons.folder, CupertinoIcons.clock, CupertinoIcons.gear];
+
+  // An iPhone's tab bar fills the symbols that have a filled form; the gear has none.
+  static const _barIcons = [CupertinoIcons.sun_max_fill, CupertinoIcons.checkmark_circle_fill, CupertinoIcons.folder_fill, CupertinoIcons.clock_fill, CupertinoIcons.gear];
+
+  /// What a page shows while its data is loading or failed, else [ready].
+  Widget data(Widget Function() ready) => switch (c.state) {
+    DataState.ready => ready(),
+    DataState.loading => Center(
+      child: GlassSpinner(size: GlassSpinnerSize.large, semanticLabel: w.loading),
+    ),
+    DataState.error => Center(
+      child: GlassEmptyState(
+        icon: Icon(CupertinoIcons.exclamationmark_triangle, color: _Ink.red.at(context)),
+        title: Text(w.loadError),
+        description: Text(w.retryHelp),
+        actions: [GlassEmptyStateAction(label: w.retry, onPressed: c.refresh)],
+      ),
+    ),
+  };
+
+  /// A page under a bar of glass: [body] gets the room the bar and the tab bar take, as padding for what scrolls under them. A [middle] stands
+  /// in the title's place in the bar, where a screen reader still hears the title.
+  Widget page({
+    required ScrollController scroll,
+    required String title,
+    Widget? middle,
+    Widget? subtitle,
+    bool large = true,
+    List<Widget> leading = const [],
+    List<Widget> trailing = const [],
+    bool foot = true,
+    bool column = false,
+    required Widget Function(EdgeInsets room) body,
+  }) => Builder(
+    // The room the split view leaves beside its sidebar is in the page's own context.
+    builder: (context) =>
+        _page(context, scroll: scroll, title: title, middle: middle, subtitle: subtitle, large: large, leading: leading, trailing: trailing, foot: foot, column: column, body: body),
+  );
+
+  // The heights a sheet rests at: a phone's, and on a window from 600 points wide one, as an iPad's .sheet is a form sheet in the middle of
+  // the window, 580 wide, with no grabber, whatever heights it asks for (580 by about 656, round at every corner).
+  List<double> sheetHeights(List<double> phone) => MediaQuery.sizeOf(context).shortestSide < 600 ? phone : const [1];
+
+  /// Whether the tabs are along the top: on a window from 600 points wide, and where Hide Sidebar has hidden the sidebar; not over a page
+  /// pushed inside a tab.
+  bool stripShows(BuildContext context) {
+    if (c.place == Place.tasks && c.draft != null || projectPushed(context)) return false;
+    final tabs = _tabsFor(context);
+    return tabs == _Tabs.strip || (tabs == _Tabs.sidebar && !sidebarShown);
+  }
+
+  // The room on each side of the tabs along the top, less the gap to them and the bar's inset at its end.
+  double _beside(BuildContext context) {
+    final safe = MediaQuery.paddingOf(context);
+    return (math.min(MediaQuery.sizeOf(context).width, _widest) - stripWide) / 2 - 12 - 10 - math.max(safe.left, safe.right);
+  }
+
+  // Tasks' list, where its keys are in the bar.
+  bool get _taskKeys => c.place == Place.tasks && c.draft == null && !c.selecting;
+
+  /// Whether Tasks' search is a key in the bar: its keys and a field of 240 don't fit beside the tabs along the top.
+  bool searchFolds(BuildContext context) => _taskKeys && stripShows(context) && _beside(context) < keysWide + 12 + 240;
+
+  /// Whether the tabs along the top start at the bar's start: the page's keys don't fit beside them in the middle.
+  bool stripLeads(BuildContext context) => _beside(context) < trailWide;
+
+  /// The keys at the end of the bar, 12 apart as the bar sets them: what the tabs along the top keep clear of.
+  double get trailWide => trailParts.isEmpty ? 0 : trailParts.reduce((a, b) => a + b) + 12.0 * (trailParts.length - 1);
+
+  /// Whether the tabs along the top, at the bar's start, and Tasks' keys with its search key (the widest a page has) fit in the bar side by
+  /// side.
+  bool topFits(BuildContext context) {
+    final safe = MediaQuery.paddingOf(context);
+    return MediaQuery.sizeOf(context).width - 20 - safe.left - safe.right >= stripWide + 12 + keysWide + 12 + 44;
+  }
+
+  void _trailPart(int i, int of, double width) {
+    if (!mounted || (trailParts.length == of && trailParts[i] == width)) return;
+    final parts = trailParts.length == of ? [...trailParts] : List.filled(of, 0.0);
+    parts[i] = width;
+    setState(() => trailParts = parts);
+  }
+
+  /// How many of Tasks' three keys stay in the bar beside the tabs along the top, from the first; the rest go into a More key after them, as
+  /// iPadOS folds a bar's keys from the end once its search has folded (an 11-inch iPad upright: Filters, then More; an iPad mini: More
+  /// alone). The tabs stay in the middle. All three until the keys have shown.
+  int keysKept(BuildContext context) {
+    if (!searchFolds(context) || keysWide == 0) return 3;
+    final each = keysWide / 3, room = _beside(context) - 12 - 44;
+    if (each * 3 <= room) return 3;
+    for (var n = 2; n > 0; n--) {
+      if (each * n + 12 + 44 <= room) return n;
+    }
+    return 0;
+  }
+
+  /// Whether the folded search is open.
+  bool searchOpen(BuildContext context) => barSearch && searchFolds(context);
+
+  void _measured({double? strip, double? keys, double? views}) {
+    if (!mounted || ((strip ?? stripWide) == stripWide && (keys ?? keysWide) == keysWide && (views ?? viewsWide) == viewsWide)) return;
+    setState(() {
+      stripWide = strip ?? stripWide;
+      keysWide = keys ?? keysWide;
+      viewsWide = views ?? viewsWide;
+    });
+  }
+
+  Widget _page(
+    BuildContext context, {
+    required ScrollController scroll,
+    required String title,
+    required Widget? middle,
+    required Widget? subtitle,
+    required bool large,
+    required List<Widget> leading,
+    required List<Widget> trailing,
+    required bool foot,
+    required bool column,
+    required Widget Function(EdgeInsets room) body,
+  }) {
+    final safe = MediaQuery.paddingOf(context), tabs = _tabsFor(context);
+    // A page with no keys at the end of its bar leaves the tabs along the top all the room; the list beside a page has its own bar.
+    if (!column && trailing.isEmpty && trailParts.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => trailParts = const []);
+      });
+    }
+    // On a wide window the tabs are at the top or in the sidebar, and only Select mode's bar is at the foot.
+    foot = foot && (tabs == _Tabs.bar || (c.place == Place.tasks && c.selecting));
+    // Under the tabs along the top a title that isn't large has a line of its own.
+    final lined = !large && title.isNotEmpty && !column && stripShows(context);
+    final top = GlassNavigationBar.topOf(context) + GlassBarPlace.top.height + (large ? GlassNavigationBar.largeHeight : 0) + (lined ? GlassNavigationBar.lineHeight : 0) + 10;
+    final bottom = (foot ? _footRoom(context) : safe.bottom) + 24;
+    // Beside the sidebar the page's column starts after it, as the safe area says, its words 20 in as on a phone; no width caps it up to the widest an
+    // iPad's is.
+    final beside = tabs == _Tabs.bar ? EdgeInsets.zero : EdgeInsets.only(left: safe.left, right: safe.right);
+    // By the page's own width: beside a list it is narrower than the window.
+    return LayoutBuilder(
+      builder: (context, box) => _paged(
+        context,
+        box.maxWidth - beside.horizontal,
+        scroll: scroll,
+        title: title,
+        middle: middle,
+        subtitle: subtitle,
+        large: large,
+        leading: leading,
+        trailing: trailing,
+        foot: foot,
+        column: column,
+        top: top,
+        bottom: bottom,
+        beside: beside,
+        body: body,
+      ),
+    );
+  }
+
+  Widget _paged(
+    BuildContext context,
+    double wide, {
+    required ScrollController scroll,
+    required String title,
+    required Widget? middle,
+    required Widget? subtitle,
+    required bool large,
+    required List<Widget> leading,
+    required List<Widget> trailing,
+    required bool foot,
+    required bool column,
+    required double top,
+    required double bottom,
+    required EdgeInsets beside,
+    required Widget Function(EdgeInsets room) body,
+  }) {
+    final safe = MediaQuery.paddingOf(context), tabs = _tabsFor(context);
+    final over = math.max(0.0, (wide - _widest) / 2);
+    return Stack(
+      children: [
+        Positioned.fill(
+          // What scrolls here runs under the bars; its indicator keeps to the room between the shut bar and the tab bar, as iOS's does.
+          child: Padding(
+            padding: beside,
+            child: MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                padding: safe.copyWith(
+                  top: GlassNavigationBar.topOf(context) + GlassBarPlace.top.height,
+                  bottom: foot ? _footRoom(context) : safe.bottom,
+                  left: safe.left - beside.left,
+                  right: safe.right - beside.right,
+                ),
+              ),
+              child: body(EdgeInsets.only(left: over, top: top, right: over, bottom: bottom)),
+            ),
+          ),
+        ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: _PageWide(
+            // Under the tabs along the top the page goes with no title in the bar's middle.
+            child: GlassNavigationBar(
+              title: middle != null
+                  ? Semantics(label: title, child: middle)
+                  : title.isEmpty
+                  ? null
+                  : Text(title),
+              subtitle: subtitle,
+              large: large,
+              smallTitle: column || !stripShows(context),
+              controller: scroll,
+              leading: leading,
+              trailing: tabs == _Tabs.bar || column
+                  ? trailing
+                  : [for (final (i, key) in trailing.indexed) _Measured(onWidth: (v) => _trailPart(i, trailing.length, v), child: key)],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// One glass button in a bar.
+  Widget barButton(String label, IconData icon, VoidCallback? onPressed, {Key? key}) => GlassButtonGroup(
+    key: key,
+    items: [GlassBarItem(icon: Icon(icon), semanticLabel: label, onPressed: onPressed)],
+  );
+
+  /// A button of words in a bar.
+  Widget barWords(String label, VoidCallback? onPressed, {Key? key}) => GlassButtonGroup(
+    key: key,
+    items: [GlassBarItem(label: Text(label), onPressed: onPressed)],
+  );
+
+  Widget tabBar() => GlassTabBar(
+    semanticLabel: w.workspace,
+    index: c.place.index,
+    onChanged: (i) => go(Place.values[i]),
+    // Projects by its short name, which fits the bar's slot in every language.
+    tabs: [for (final p in Place.values) GlassTab(label: p == Place.projects ? w.projectsShort : w.place(p), icon: Icon(_barIcons[p.index]))],
+  );
+
+  /// Whether Show Sidebar is a key of its own at the start of a page's bar: where the sidebar is hidden and a pushed page has hidden the
+  /// tabs along the top, whose first key it is.
+  bool sidebarKey(BuildContext context) => switch (_tabsFor(context)) {
+    _Tabs.bar => false,
+    _Tabs.strip => !sidebarOver,
+    _Tabs.sidebar => !sidebarShown,
+  };
+
+  void showSidebar() => setState(() => _tabsFor(context) == _Tabs.sidebar ? sidebarShown = true : sidebarOver = true);
+
+  /// A wide window's tabs as names along the top, Show Sidebar first.
+  Widget tabStrip() => _Measured(
+    onWidth: (v) => _measured(strip: v),
+    child: GlassTabBar.strip(
+      semanticLabel: w.workspace,
+      index: c.place.index,
+      onChanged: (i) => go(Place.values[i]),
+      onShowSidebar: showSidebar,
+      showSidebarLabel: w.showSidebar,
+      tabs: [for (final p in Place.values) GlassTab(label: w.place(p))],
+    ),
+  );
+
+  /// A wide window's tabs as a sidebar, More in its head before Hide Sidebar.
+  Widget sidebar() => GlassSidebar<Place>.tabs(
+    semanticLabel: w.workspace,
+    value: c.place,
+    onChanged: (p) => go(p),
+    buttons: [GlassMenu(semanticLabel: w.more, items: moreItems(), child: const Icon(CupertinoIcons.ellipsis))],
+    // An iPad's app everywhere but here: on a computer the sidebar has the sizes of the other apps' there.
+    desktopRows: switch (defaultTargetPlatform) {
+      TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux => true,
+      TargetPlatform.android || TargetPlatform.fuchsia || TargetPlatform.iOS => false,
+    },
+    sections: [
+      GlassSidebarSection(
+        items: [for (final p in Place.values) GlassSidebarItem(value: p, icon: Icon(_placeIcons[p.index]), label: Text(w.place(p)))],
+      ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: c,
+    builder: (context, _) {
+      if (!c.signedIn) return signedOut();
+      final detail = c.place == Place.tasks && c.draft != null, pushed = detail || projectPushed(context);
+      final body = switch (c.place) {
+        Place.today => today(),
+        Place.tasks => detail ? taskDetail() : tasks(),
+        Place.projects => projectsPlace(),
+        Place.time => time(),
+        Place.settings => settings(),
+      };
+      final selecting = c.place == Place.tasks && c.selecting && !detail;
+      final tabs = _tabsFor(context), strip = stripShows(context) && !_tabsWait;
+      final foot = pushed ? null : (selecting ? selectBar() : (tabs == _Tabs.bar ? tabBar() : null));
+      final safe = MediaQuery.paddingOf(context);
+      Widget screen = Stack(
+        children: [
+          Positioned.fill(
+            child: AnimatedSwitcher(
+              duration: _turn(context),
+              switchInCurve: Curves.easeOutCubic,
+              transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: child),
+              child: KeyedSubtree(key: ValueKey((c.place, pushed, c.place == Place.projects ? c.projectView : null)), child: body),
+            ),
+          ),
+          if (foot != null)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: selecting ? _PageWide(child: foot) : Padding(padding: EdgeInsets.fromLTRB(21, 0, 21, _footGap(safe)), child: foot),
+            ),
+          // In the bar's row of buttons, in its middle (44 high, 10 from the top).
+          // Where Tasks' keys leave too little room in the middle, at the bar's start (a window under about 800 points).
+          if (strip && !(c.place == Place.tasks && searchOpen(context)))
+            Positioned(
+              top: GlassNavigationBar.topOf(context) + 10,
+              left: 0,
+              right: 0,
+              child: stripLeads(context)
+                  ? Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Padding(
+                        padding: EdgeInsetsDirectional.only(start: 10 + (Directionality.of(context) == TextDirection.rtl ? safe.right : safe.left)),
+                        child: tabStrip(),
+                      ),
+                    )
+                  : Center(child: tabStrip()),
+            ),
+        ],
+      );
+      // From 1024 points the sidebar stands beside the page, and Projects' list between them; under that it comes over the page.
+      if (tabs != _Tabs.bar) {
+        final beside = tabs == _Tabs.sidebar, three = projectColumns(context);
+        final shown = beside ? sidebarShown : sidebarOver;
+        screen = GlassSplitView.tabs(
+          columns: shown ? GlassSplitColumns.all : (three ? GlassSplitColumns.doubleColumn : GlassSplitColumns.detailOnly),
+          onColumnsChanged: (columns) => setState(() {
+            final on = columns == GlassSplitColumns.all || (!three && columns != GlassSplitColumns.detailOnly);
+            beside ? sidebarShown = on : sidebarOver = on;
+          }),
+          showSidebarLabel: w.showSidebar,
+          hideSidebarLabel: w.hideSidebar,
+          sidebar: sidebar(),
+          content: three ? projectList(column: true) : null,
+          detail: screen,
+        );
+      }
+      screen = choiceSheet(filtersSheet(entrySheet(datesSheet(screen))));
+      return CallbackShortcuts(
+        bindings: {
+          for (final cmd in [false, true]) ...{
+            SingleActivator(LogicalKeyboardKey.keyK, control: !cmd, meta: cmd): commands,
+            SingleActivator(LogicalKeyboardKey.keyS, control: !cmd, meta: cmd): save,
+          },
+        },
+        child: Focus(
+          autofocus: true,
+          child: PopScope(
+            canPop: c.draft == null && !projectPushed(context),
+            onPopInvokedWithResult: (popped, _) {
+              if (popped) return;
+              if (c.draft != null) {
+                back();
+              } else if (projectPushed(context)) {
+                c.openProject(null);
+              }
+            },
+            // The tips keep clear of the tab bar, by the room they keep from the sides: where a part has no room under it above the bar,
+            // its tip stands over it, as a popover's does.
+            child: MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(padding: MediaQuery.paddingOf(context).copyWith(bottom: foot == null || selecting ? safe.bottom : math.max(safe.bottom, _footRoom(context)))),
+              child: GlassTour(
+                index: c.place == Place.today ? c.tourStep : null,
+                onChanged: c.showTourStep,
+                // On the phone in the page's order, top to bottom, then the search key: the timer, the week, the plan.
+                steps: [
+                  for (final i in MediaQuery.sizeOf(context).shortestSide < 600 ? const [0, 2, 1, 3] : const [0, 1, 2, 3])
+                    GlassTourStep(target: tourTargets[i], title: w.tour[i].$1, message: w.tour[i].$2),
+                ],
+                child: MediaQuery(
+                  data: MediaQuery.of(context),
+                  child: ColoredBox(color: _Ink.ground.at(context), child: screen),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  Widget signedOut() => ColoredBox(
+    color: _Ink.ground.at(context),
+    child: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 16,
+          children: [
+            Text(w.signedOut, textAlign: TextAlign.center),
+            GlassButton(tint: _Ink.accent(context), onPressed: () => c.signIn(true), child: Text(w.returnToStudio)),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// How far the tab bar and the toolbar stand from the foot: into the home indicator where there is one, as on an iPhone, else 12.
+double _footGap(EdgeInsets safe) => safe.bottom > 0 ? math.max(safe.bottom - 6, 12) : 12;
+
+/// The room the tab bar takes at the foot of a page.
+double _footRoom(BuildContext context) => _footGap(MediaQuery.paddingOf(context)) + 62;
+
+/// A page's bar, which keeps to the page's width in a window wider than that: a title stands over the first card, the keys at the page's ends.
+class _PageWide extends StatelessWidget {
+  const _PageWide({required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final safe = MediaQuery.paddingOf(context), over = math.max(0.0, (box.maxWidth - safe.horizontal - _widest) / 2);
+      return MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          padding: safe.copyWith(left: safe.left + over, right: safe.right + over),
+        ),
+        child: child,
+      );
+    },
+  );
+}
+
+/// A page that scrolls and builds all of itself: a screen reader hears the whole page, and the tour finds every part it points at.
+class _Scroll extends StatelessWidget {
+  const _Scroll({this.controller, this.padding, required this.children});
+  final ScrollController? controller;
+  final EdgeInsetsGeometry? padding;
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    controller: controller,
+    padding: padding,
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+  );
+}
+
+/// A row of a form: its name, and the control that sets it at the row's end; where large text leaves no room beside the name, the control
+/// goes under it, as a Form's rows do at the larger sizes.
+class _Field extends StatelessWidget {
+  const _Field(this.label, this.control, {this.info});
+  final String label;
+  final Widget control;
+  final Widget? info;
+  // A Form's row on iPhone: the words 20 points in, as every row's; 52 points high with a stepper or a menu, 10 over and
+  // under a control taller than a line. The control at the row's end where the row holds both, under the name where it doesn't.
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 9),
+    child: MediaQuery.textScalerOf(context).scale(1) >= 1.3
+        ? _stacked(context)
+        : ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 34),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 16,
+                  runSpacing: 6,
+                  children: [
+                    Text(label),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 8,
+                      children: [
+                        if (info case final info?)
+                          DefaultTextStyle.merge(
+                            style: TextStyle(color: _Ink.secondary.at(context)),
+                            child: info,
+                          ),
+                        Flexible(child: control),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+  );
+
+  // From 130 %, as iOS's rows at the larger text sizes: the name and what it reads over the control.
+  Widget _stacked(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 8,
+    children: [
+      Row(
+        spacing: 8,
+        children: [
+          Expanded(child: Text(label)),
+          if (info case final info?)
+            DefaultTextStyle.merge(
+              style: TextStyle(color: _Ink.secondary.at(context)),
+              child: info,
+            ),
+        ],
+      ),
+      control,
+    ],
+  );
+}
+
+/// Tiles side by side, as wide as each other and as high as the tallest, as a row of iOS's tiles is. (IntrinsicHeight can't measure a
+/// tile whose chart lays itself out by its room.)
+class _Even extends MultiChildRenderObjectWidget {
+  const _Even({required super.children});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderEven(Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderEven renderObject) => renderObject.way = Directionality.of(context);
+}
+
+class _EvenData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderEven extends RenderBox with ContainerRenderObjectMixin<RenderBox, _EvenData>, RenderBoxContainerDefaultsMixin<RenderBox, _EvenData> {
+  _RenderEven(this._way);
+
+  static const _gap = 12.0;
+
+  TextDirection _way;
+  set way(TextDirection value) {
+    if (value == _way) return;
+    _way = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _EvenData) child.parentData = _EvenData();
+  }
+
+  @override
+  void performLayout() {
+    final width = constraints.maxWidth, each = math.max(0.0, (width - _gap * (childCount - 1)) / childCount);
+    var high = 0.0;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      child.layout(BoxConstraints.tightFor(width: each), parentUsesSize: true);
+      high = math.max(high, child.size.height);
+    }
+    var x = 0.0;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      child.layout(BoxConstraints.tightFor(width: each, height: high));
+      (child.parentData! as _EvenData).offset = Offset(_way == TextDirection.rtl ? width - x - each : x, 0);
+      x += each + _gap;
+    }
+    size = constraints.constrain(Size(width, high));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) => defaultHitTestChildren(result, position: position);
+}
+
+/// A plain card on the page, as iOS's inset lists draw theirs: content, not glass.
+class _Card extends StatelessWidget {
+  const _Card({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: _sides(context),
+    child: DecoratedBox(
+      decoration: ShapeDecoration(
+        color: _Ink.card.at(context),
+        shape: const RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(26))),
+      ),
+      child: Padding(padding: const EdgeInsets.all(16), child: child),
+    ),
+  );
+}
+
+/// A section's heading over its card, as a list's: grey words at the card's inset.
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: _sides(context) + const EdgeInsets.fromLTRB(16, 0, 16, 7),
+    child: Semantics(
+      header: true,
+      child: Text(text, style: TextStyle(fontSize: 13, color: _Ink.secondary.at(context))),
+    ),
+  );
+}
+
+/// Tells its child's width after each layout that changes it.
+class _Measured extends SingleChildRenderObjectWidget {
+  const _Measured({required this.onWidth, required super.child});
+  final ValueChanged<double> onWidth;
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderMeasured(onWidth);
+  @override
+  void updateRenderObject(BuildContext context, _RenderMeasured renderObject) => renderObject.onWidth = onWidth;
+}
+
+class _RenderMeasured extends RenderProxyBox {
+  _RenderMeasured(this._onWidth);
+  ValueChanged<double> _onWidth;
+  double? _told;
+
+  // A new reader hears the width again, after the next layout.
+  set onWidth(ValueChanged<double> value) {
+    _onWidth = value;
+    _told = null;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final width = size.width;
+    if (width == _told) return;
+    _told = width;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onWidth(width));
+  }
+}
+
+/// The magnifier of a Search key in a wide window's bar, drawn as an iPad's (21, 23.5 and 26 points at Large, xLarge and
+/// xxLarge): a ring as wide as the text is high, 17 points at the usual size, with a stroke of an eighth of that, and its handle out to the
+/// lower corner. The key hugs it, 40 wide at the usual size and 46 at xxLarge.
+class _SearchGlyph extends StatelessWidget {
+  const _SearchGlyph();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = IconTheme.of(context), size = theme.size ?? 24;
+    final scale = theme.applyTextScaling ?? false ? MediaQuery.textScalerOf(context).scale(size) / size : 1.0, text = 17 * scale;
+    final ink = text * 21 / 17;
+    // The key 40 wide at the usual size and under, 43.5 at xLarge and 46 at xxLarge, with 8 on each side of this.
+    return SizedBox(
+      width: math.max(24, ink + 3 + (text - 17).clamp(0.0, 1.0)),
+      height: ink,
+      child: CustomPaint(painter: _Magnifier(theme.color ?? const Color(0xFF000000), text)),
+    );
+  }
+}
+
+class _Magnifier extends CustomPainter {
+  const _Magnifier(this.color, this.text);
+
+  final Color color;
+  final double text;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ink = text * 21 / 17, line = text / 8.5, at = Offset((size.width - ink) / 2, (size.height - ink) / 2);
+    final middle = at + Offset(text / 2, text / 2);
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = line;
+    canvas.drawCircle(middle, (text - line) / 2, paint);
+    // The handle, a little heavier than the ring, from the ring's edge to the corner, its round end inside it.
+    final handle = line * 1.2, out = math.sqrt1_2;
+    canvas.drawLine(
+      middle + Offset(out, out) * (text / 2 - line / 2),
+      at + Offset(ink, ink) - Offset(out, out) * handle / 2,
+      paint
+        ..strokeWidth = handle
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Magnifier old) => old.color != color || old.text != text;
+}
+
+/// The question mark of a Help key in a wide window's bar, drawn as an iPad's (20.5, 22.5 and 25 points high at Large,
+/// xLarge and xxLarge, 12 to 14.5 wide, a stroke of 2.25 to 2.8): a hook over a short stem, and a dot a little wider than the stroke. It sits
+/// in a box 20 wide, so its key stays 36 wide at every text size, as an iPad's does.
+class _HelpGlyph extends StatelessWidget {
+  const _HelpGlyph();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = IconTheme.of(context), size = theme.size ?? 24;
+    final scale = theme.applyTextScaling ?? false ? MediaQuery.textScalerOf(context).scale(size) / size : 1.0;
+    return SizedBox(
+      width: 20,
+      height: 20.5 * scale,
+      child: CustomPaint(painter: _Question(theme.color ?? const Color(0xFF000000), scale)),
+    );
+  }
+}
+
+class _Question extends CustomPainter {
+  const _Question(this.color, this.scale);
+
+  final Color color;
+  final double scale;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Drawn at the usual size in a box 12 by 20.5, its middle on the key's.
+    canvas
+      ..translate(size.width / 2 - 6 * scale, 0)
+      ..scale(scale);
+    final hook = Path()
+      ..addArc(Rect.fromCenter(center: const Offset(5.9, 5.25), width: 9.3, height: 8), math.pi - .1, math.pi + .55)
+      ..cubicTo(9.6, 8.9, 5, 9.9, 5, 11.2)
+      ..lineTo(5, 13.25);
+    canvas
+      ..drawPath(
+        hook,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.25
+          ..strokeCap = StrokeCap.round,
+      )
+      ..drawCircle(const Offset(5, 19), 1.5, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_Question old) => old.color != color || old.scale != scale;
+}

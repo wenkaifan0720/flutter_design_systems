@@ -1,0 +1,9 @@
+{
+  "widget": "GlassRedacted",
+  "keyboardNote": "Like SwiftUI’s redacted placeholder, the blocks take the shape of the words they stand for.",
+  "parameters": {
+    "redacted": "Whether the blocks stand in for `child`.",
+    "child": "What it stands for.",
+    "semanticLabel": "What a screen reader says while `redacted`, such as 'Loading'."
+  }
+}

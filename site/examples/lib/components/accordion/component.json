@@ -7,6 +7,10 @@
     "civic": {
       "previewHeight": 410,
       "phonePreviewHeight": 430
+    },
+    "liquid_glass": {
+      "previewHeight": 350,
+      "phonePreviewHeight": 350
     }
   },
   "examples": {

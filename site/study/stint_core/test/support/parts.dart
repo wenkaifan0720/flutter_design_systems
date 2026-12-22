@@ -34,15 +34,24 @@ enum Without {
   /// A chart of a project's hours week by week against its budget: the
   /// edition gives the hours used against the budget alone.
   chart,
+
+  /// The way up from a task to its project on a wide window: the edition's
+  /// bar has Back alone, as an iPad's.
+  breadcrumb,
 }
 
 /// Walks what an edition does with its look's parts: the week's target, the
 /// entries by day, an entry's start, filters of several choices, the commands
 /// on picked tasks, comments, the report and the tour. It finds everything by
 /// what a screen reader hears, so it reads the same for every look.
+///
+/// [detailReplacesList] is for an edition that opens a task in the list's
+/// place on a wide window, as an iPad pushes it: no other task shows beside
+/// it there.
 void checkParts({
   required Widget Function(StintLaunch launch, StintRepository repository) app,
   Set<Without> without = const {},
+  bool detailReplacesList = false,
 }) {
   const w = StintWords();
   bool has(Without part) => !without.contains(part);
@@ -237,6 +246,12 @@ void checkParts({
           if (has(Without.tour)) ('today', own.takeTour),
         ]) {
           await open(tester, 'page=$page$options', width: width);
+          // A key the bar has no room for is in its More menu, as iPadOS
+          // folds a bar's keys.
+          if (control(starting(label)).evaluate().isEmpty &&
+              control(own.more).evaluate().isNotEmpty) {
+            await tap(tester, own.more);
+          }
           await tap(tester, starting(label));
           fits(tester, label);
           if (label == own.takeTour) {
@@ -646,17 +661,22 @@ void checkParts({
     expect(words(tester), isNot(contains(w.unreadCount(2))));
   });
 
-  testWidgets('on a wide window, a breadcrumb goes up to the task’s project, '
-      'and its first step to Projects', (tester) async {
-    await open(tester, 'page=detail', width: 1440);
-    expect(words(tester), contains('Edit the walking route'));
-    await tap(tester, 'Open studio');
-    expect(words(tester), contains(w.usedOfBudget(86 * 60, 80 * 60)));
-    expect(words(tester), isNot(contains('Edit the walking route')));
-    await open(tester, 'page=detail', width: 1440);
-    await tap(tester, w.projects);
-    expect(words(tester), contains(w.chooseProject));
-  });
+  if (has(Without.breadcrumb)) {
+    testWidgets('on a wide window, a breadcrumb goes up to the task’s '
+        'project, and its first step to Projects', (tester) async {
+      await open(tester, 'page=detail', width: 1440);
+      // The list beside the task, where the edition keeps it there.
+      if (!detailReplacesList) {
+        expect(words(tester), contains('Edit the walking route'));
+      }
+      await tap(tester, 'Open studio');
+      expect(words(tester), contains(w.usedOfBudget(86 * 60, 80 * 60)));
+      expect(words(tester), isNot(contains('Edit the walking route')));
+      await open(tester, 'page=detail', width: 1440);
+      await tap(tester, w.projects);
+      expect(words(tester), contains(w.chooseProject));
+    });
+  }
 
   for (final width in [390.0, 1440.0]) {
     testWidgets('Projects lists the projects by client, and one opens its '

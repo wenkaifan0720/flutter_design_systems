@@ -1,0 +1,10 @@
+{
+  "widget": "GlassInspector",
+  "parameters": {
+    "open": "Whether it shows.",
+    "onOpenChanged": "Called when it is sent away: Escape, or a sheet pulled down.",
+    "inspector": "What it shows.",
+    "child": "The page beside it.",
+    "semanticLabel": "What a screen reader calls it."
+  }
+}

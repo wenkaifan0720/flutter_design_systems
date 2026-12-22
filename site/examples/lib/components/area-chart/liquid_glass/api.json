@@ -1,0 +1,15 @@
+{
+  "widget": "GlassLineChart",
+  "parameters": {
+    "showArea": "Whether the area under the line is filled, as AreaMark fills it.",
+    "series": "The values.",
+    "categories": "The categories along x, one value each; null: the series' x, numbers.",
+    "semanticLabel": "What the chart shows (\"Sales by month\"), said first by a screen reader.",
+    "showSymbols": "Whether each value is marked, each series with its own symbol.",
+    "includesZero": "Whether the value axis reaches 0.",
+    "valueFormat": "How the values are written; null: the reader's numbers.",
+    "onSelected": "Called with the value picked (its place in its series), or null when the pick goes.",
+    "calloutBuilder": "What the callout over a picked value shows; null: a `GlassChartCallout` of its x and value.",
+    "GlassChartSeries": "One line of values, with its label and colour."
+  }
+}

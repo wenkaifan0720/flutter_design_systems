@@ -1,0 +1,11 @@
+{
+  "widget": "GlassFileDrop",
+  "parameters": {
+    "onChoose": "Opens the app's file chooser; null when it can't be used.",
+    "dragging": "Whether a file is being dragged over it.",
+    "label": "What it says, in the page's ink.",
+    "buttonLabel": "What its button says.",
+    "semanticLabel": "What a screen reader calls it; the `label`'s and the `buttonLabel`'s words when null.",
+    "GlassUploadRow": "A file on its way or there: its name, how much has gone, and a cross to stop it."
+  }
+}

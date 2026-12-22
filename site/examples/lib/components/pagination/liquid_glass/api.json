@@ -1,0 +1,10 @@
+{
+  "widget": "GlassPagination",
+  "parameters": {
+    "index": "The page shown, from 0.",
+    "count": "How many pages there are.",
+    "onChanged": "Called with the page a key or a chevron goes to; off when null.",
+    "window": "Which pages show around the one shown, and where \"…\" folds the rest.",
+    "semanticLabel": "What a screen reader calls the row."
+  }
+}

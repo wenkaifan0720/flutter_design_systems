@@ -1,0 +1,11 @@
+{
+  "widget": "GlassCard",
+  "parameters": {
+    "child": "What it holds.",
+    "onPressed": "Called after a tap, Enter or Space; the card is a button when it is set, and only a surface when it is null.",
+    "enabled": "Whether it can be used: its content at half its strength when not, and it takes no press.",
+    "padding": "The room between its edge and `child`.",
+    "shape": "Its outline: corners of 26 points.",
+    "semanticLabel": "What a screen reader says for a card that presses, in place of its words."
+  }
+}

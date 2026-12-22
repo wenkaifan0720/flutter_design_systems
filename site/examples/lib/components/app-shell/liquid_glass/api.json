@@ -1,0 +1,13 @@
+{
+  "widget": "GlassTabBar",
+  "keyboardNote": "Liquid Glass has no scaffold: a page under a tab bar of glass, as an iPhone app is laid out.",
+  "parameters": {
+    "tabs": "The tabs, at least two.",
+    "index": "The chosen tab.",
+    "onChanged": "Called when a finger, a key or a screen reader chooses another tab.",
+    "kind": "Regular or clear glass.",
+    "color": "The colour of the chosen tab; blue when null.",
+    "semanticLabel": "What a screen reader calls the bar.",
+    "GlassTab": "One tab: its name and its icon."
+  }
+}

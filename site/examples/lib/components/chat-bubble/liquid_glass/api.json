@@ -1,0 +1,15 @@
+{
+  "widget": "GlassChatBubble",
+  "parameters": {
+    "side": "Who sent it: someone else, or the app's user.",
+    "text": "Its words, shown in 15 points unless there is a `child`, and what a screen reader says of it.",
+    "child": "What the bubble holds instead of `text`, such as a photograph's description with a picture.",
+    "position": "Where it sits in a run of one sender's messages.",
+    "sender": "Who sent a message that came in, for a screen reader.",
+    "time": "When it was sent, for a screen reader.",
+    "status": "What became of a message I sent; shown under the last of a run.",
+    "onRetry": "Sends a message that failed again, from the red mark beside it.",
+    "onPressed": "Called after a tap, Enter or Space.",
+    "menu": "What can be done with it, in a `GlassContextMenu`."
+  }
+}

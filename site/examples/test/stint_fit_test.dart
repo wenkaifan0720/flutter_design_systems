@@ -29,6 +29,10 @@ const references = {'material', 'cupertino'};
 /// stand in a pane: one per pane waits on the look.
 const overlayNotices = {'comic'};
 
+/// Liquid Glass opens Task details at 1440 in the list's place, beside the
+/// sidebar, as an iPad pushes it: no task rows show beside it.
+const detailReplacesList = {'liquid_glass'};
+
 void main() {
   final fixture = StintController(StintRepository());
   var week = <int>[];
@@ -257,6 +261,22 @@ void main() {
               bare(t.title.inLanguage(StintLanguage.en)),
           };
           final rows = paragraphsWhere(tester, titles.contains).map(rectOf);
+          if (detailReplacesList.contains(look)) {
+            expect(rows, isEmpty, reason: 'task rows beside the detail');
+            // Clear of the sidebar's rows instead.
+            final places = {for (final p in Place.values) bare(w.place(p))};
+            final side = paragraphsWhere(tester, places.contains).map(rectOf);
+            expect(side, isNotEmpty, reason: 'no sidebar rows');
+            final bar = side.reduce((a, b) => a.expandToInclude(b));
+            final apart = toast!.right <= bar.left || toast.left >= bar.right;
+            expect(
+              apart,
+              isTrue,
+              reason: 'notice $toast across the sidebar $bar',
+            );
+            await close(tester);
+            return;
+          }
           expect(rows, isNotEmpty, reason: 'no list rows beside the detail');
           final list = rows.reduce((a, b) => a.expandToInclude(b));
           final apart = toast!.right <= list.left || toast.left >= list.right;

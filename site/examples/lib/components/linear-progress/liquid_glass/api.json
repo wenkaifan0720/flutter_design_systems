@@ -1,0 +1,9 @@
+{
+  "widget": "GlassProgressBar",
+  "parameters": {
+    "value": "How much is done, from 0 to 1.",
+    "label": "What is going on, above the bar.",
+    "valueLabel": "How far it is, below the bar, smaller and grey.",
+    "semanticLabel": "What a screen reader says for it, before the `label`."
+  }
+}

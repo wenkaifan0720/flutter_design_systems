@@ -25,8 +25,9 @@ function showGallery() {
   app.search = new URLSearchParams(options);
   document.querySelector('#gallery-stint').href = withReaderMode(app);
   for (const [index, frame] of pairs.entries()) {
-    const url = new URL('../../examples/', location.href);
-    url.search = new URLSearchParams({stint:id, preset:index ? preset : 'default', palette, theme});
+    const url = examplesOf(directory.selectedOptions[0]);
+    const settings = {stint:id, preset:index ? preset : 'default', palette, theme};
+    for (const [key, value] of Object.entries(settings)) url.searchParams.set(key, value);
     if (readerMode) url.searchParams.set('a11y', '1');
     if (frame.src !== url.href) {
       frame.parentElement.setAttribute('aria-busy', 'true');
@@ -64,9 +65,9 @@ function showGallery() {
 // A ready message from the previous selection can arrive after the next
 // Flutter view has started. Reveal only the requested edition and style.
 addEventListener('message', event => {
-  if (event.origin !== location.origin || event.data?.type !== 'stint-ready') return;
-  const frame = pairs.find(item => item.contentWindow === event.source);
-  if (!frame || frame.src !== event.data.href) return;
+  if (event.data?.type !== 'stint-ready') return;
+  const frame = pairs.find(item => item.inert && item.src === event.data.href && sentBy(item, event));
+  if (!frame) return;
   frame.inert = false;
   frame.parentElement.setAttribute('aria-busy', 'false');
 });

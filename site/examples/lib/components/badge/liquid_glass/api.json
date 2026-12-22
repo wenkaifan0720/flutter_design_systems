@@ -1,0 +1,9 @@
+{
+  "widget": "GlassBadge",
+  "parameters": {
+    "count": "The number shown; none at 0.",
+    "label": "A short word shown in place of a count.",
+    "place": "Where it stands on `child`.",
+    "child": "What it marks."
+  }
+}

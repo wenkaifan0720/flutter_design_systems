@@ -53,7 +53,8 @@ const {values: args} = parseArgs({
 
 const base = args.base.endsWith('/') ? args.base : args.base + '/';
 const site = new URL('../', import.meta.url);
-const looks = Object.keys(JSON.parse(fs.readFileSync(new URL('looks.json', site))))
+const lookData = JSON.parse(fs.readFileSync(new URL('looks.json', site)));
+const looks = Object.keys(lookData)
   .filter(look => !args.looks || args.looks.split(',').includes(look));
 const components = new URL('examples/lib/components/', site);
 const pages = fs.readdirSync(components)
@@ -86,7 +87,7 @@ const browser = await chromium.launch({...(args.browser ? {executablePath: args.
 async function readFrames(page, width, look, from = look) {
   const tab = await browser.newPage({viewport: WINDOWS[width]});
   // The frames' sizes come from the page alone; the previews inside them are not loaded.
-  await tab.route('**/examples/**', route => route.abort());
+  await tab.route(/\/examples(-wasm)?\//, route => route.abort());
   try {
     await tab.goto(`${base}${page}/${from}/`);
     await tab.waitForFunction(() => document.querySelectorAll('.example .viewport').length > 0, null,
@@ -111,9 +112,12 @@ async function readFrames(page, width, look, from = look) {
   }
 }
 
+// The build that runs a look's examples: a look that needs WebAssembly has its own.
+const appUrl = look => `${base}${lookData[look].wasm ? 'examples-wasm' : 'examples'}/`;
+
 function exampleUrl(look, page, example, width, {top = false} = {}) {
   // The app sizes itself to the window unless the address names one of the site's two widths.
-  return `${base}examples/?a11y=1#/${look}/${page}/${example}?width=fit&preset=default&palette=preset&theme=day` +
+  return `${appUrl(look)}?a11y=1#/${look}/${page}/${example}?width=fit&preset=default&palette=preset&theme=day` +
     `&dir=ltr&scale=1${top ? '&align=top' : ''}`;
 }
 
@@ -121,7 +125,7 @@ function exampleUrl(look, page, example, width, {top = false} = {}) {
 // already moves to the example by its address's fragment, as the site's own frames do, unless [fresh].
 async function show(tab, look, page, example, width, {fresh = false, top = false} = {}) {
   const url = exampleUrl(look, page, example, width, {top});
-  if (fresh || !tab.url().startsWith(`${base}examples/`)) {
+  if (fresh || !tab.url().startsWith(appUrl(look))) {
     await tab.goto('about:blank');
     await tab.goto(url);
   } else {
@@ -399,6 +403,11 @@ const results = [];
 const queue = [...items];
 async function worker() {
   const tab = await browser.newPage({viewport: {width: 390, height: TALL}});
+  // A look with a WebAssembly build is measured in the JavaScript one that Flutter falls back to: the sizes are the
+  // same, and its shaders take minutes a page without a graphics card.
+  await tab.addInitScript(() => {
+    WebAssembly.validate = () => false;
+  });
   const decoder = await browser.newPage();
   while (queue.length) {
     const item = queue.shift();

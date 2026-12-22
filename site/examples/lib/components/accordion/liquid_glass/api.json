@@ -1,0 +1,13 @@
+{
+  "widget": "GlassDisclosure",
+  "keyboardNote": "Liquid Glass has no accordion of its own: disclosure rows in a section, with an ExpansibleController each, open one at a time.",
+  "parameters": {
+    "title": "What it holds.",
+    "children": "The rows that show while it is open.",
+    "controller": "Opens and shuts it from outside.",
+    "initiallyExpanded": "Whether it starts open, while `controller` is null.",
+    "onExpansionChanged": "Called with the new state when a person opens or shuts it.",
+    "enabled": "Whether it can be used.",
+    "GlassListSection": "The card of rows the disclosures lie in."
+  }
+}

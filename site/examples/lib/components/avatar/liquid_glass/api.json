@@ -1,0 +1,12 @@
+{
+  "widget": "GlassAvatar",
+  "parameters": {
+    "image": "The photograph.",
+    "initials": "One to three letters, shown where there is no `image`.",
+    "color": "The colour whose hue the circle of `initials` takes, soft, with its letters darker (lighter in dark); one picked by the letters when null.",
+    "size": "How wide it is, in points.",
+    "presenceColor": "The colour of a dot at its lower end corner, such as green for someone who is here; none when null.",
+    "onPressed": "Called after a tap, Enter or Space; it is a picture, not a control, when null.",
+    "semanticLabel": "Who it is, as a screen reader says it; a picture says nothing when null."
+  }
+}

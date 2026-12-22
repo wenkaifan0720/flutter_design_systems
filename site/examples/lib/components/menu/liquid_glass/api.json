@@ -1,0 +1,11 @@
+{
+  "widget": "GlassMenu",
+  "parameters": {
+    "items": "The rows.",
+    "child": "What is on the button.",
+    "semanticLabel": "What a screen reader calls the button and the menu.",
+    "kind": "Regular or clear glass for the button.",
+    "shape": "The outline of the button.",
+    "GlassMenuItem": "A row of the menu: its words, its icon, whether it is checked, and what choosing it does; `GlassMenuItem.submenu` opens more rows, `GlassMenuItem.divider` parts two groups."
+  }
+}

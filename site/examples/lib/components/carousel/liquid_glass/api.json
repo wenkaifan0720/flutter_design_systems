@@ -1,0 +1,12 @@
+{
+  "widget": "GlassCarousel",
+  "parameters": {
+    "itemCount": "How many pictures there are.",
+    "itemBuilder": "Builds picture `index`; it is cut to `itemSize` with corners of 14.",
+    "titleBuilder": "Builds the name under picture `index`, on one line; none when null.",
+    "itemSize": "How big each picture is; on a narrow screen less wide, so that the next one still shows.",
+    "controller": "Turns it from outside and follows it.",
+    "onPageChanged": "Called when the page shown changes.",
+    "semanticLabel": "What a screen reader calls it; \"Carousel\" in the app's language when null."
+  }
+}

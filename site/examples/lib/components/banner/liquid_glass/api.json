@@ -1,0 +1,12 @@
+{
+  "widget": "GlassBanner",
+  "parameters": {
+    "visible": "Whether it is there.",
+    "icon": "A picture before the message, 22 points in the accent.",
+    "message": "What it says, in 15 points.",
+    "actionLabel": "The words of its one action, after the message in the accent; no action when null.",
+    "onAction": "Called when its action is chosen.",
+    "onClose": "Called by its close button; it has none when null.",
+    "margin": "The room round it: 16 points at the sides, as the page's words have."
+  }
+}

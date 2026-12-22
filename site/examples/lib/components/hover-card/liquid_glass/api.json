@@ -1,0 +1,12 @@
+{
+  "widget": "GlassHoverCard",
+  "parameters": {
+    "content": "What lies on the card.",
+    "child": "The link's words, semibold.",
+    "onPressed": "What following the link does; nothing when null.",
+    "openDelay": "How long a pointer rests on the link before the card comes; then `feel`'s `GlassPopoverFeel.delay` passes before it moves.",
+    "closeDelay": "How long after the pointer has left the link and the card the card goes; then `feel`'s `GlassPopoverFeel.closeDelay` passes before it moves.",
+    "kind": "Regular or clear.",
+    "semanticLabel": "What a screen reader calls the card."
+  }
+}

@@ -3,6 +3,12 @@
   "group": "Inputs",
   "title": "Color picker",
   "previewHeight": 470,
+  "lookPreviewHeights": {
+    "liquid_glass": {
+      "previewHeight": 680,
+      "phonePreviewHeight": 670
+    }
+  },
   "examples": {
     "choose-ink": "Choose a colour"
   }

@@ -1,0 +1,14 @@
+{
+  "widget": "GlassColorPicker",
+  "parameters": {
+    "value": "The colour chosen.",
+    "onChanged": "Called with the colour a tap, a drag or a key chooses; null: it can't be used.",
+    "title": "The words over it, between the close button and the end.",
+    "onClose": "Called by its close button; null: it has none.",
+    "supportsOpacity": "Whether the colour's opacity can be chosen too.",
+    "mode": "What it shows first to choose from.",
+    "saved": "The colours saved, along its foot.",
+    "onSavedChanged": "Called with the colours saved when the plus adds one; null: the plus keeps them only while it is there.",
+    "GlassColorWell": "A swatch that opens the picker on glass, as a colour well does."
+  }
+}

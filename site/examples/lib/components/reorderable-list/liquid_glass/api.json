@@ -1,0 +1,13 @@
+{
+  "widget": "GlassReorderableSection",
+  "parameters": {
+    "items": "The items, in order.",
+    "onReorder": "Moves the item at `from` to `to`, counted after it left.",
+    "itemBuilder": "Builds an item's row, with the `grabber` to put at its end.",
+    "labelOf": "What a screen reader calls an item, when it is told where the item has gone.",
+    "keyOf": "Tells items apart as they move; the item itself when null.",
+    "header": "A short title above the card, as a `GlassListSection`'s.",
+    "footer": "Words under the card, as a `GlassListSection`'s.",
+    "grabberLabel": "What a screen reader calls each grabber."
+  }
+}

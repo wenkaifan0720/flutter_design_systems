@@ -1,0 +1,10 @@
+{
+  "widget": "GlassButtonGroup",
+  "parameters": {
+    "items": "Its buttons, in reading order.",
+    "place": "How large it is; the bar's around it, or `GlassBarPlace.top`, when null.",
+    "kind": "Regular or clear glass.",
+    "tint": "A colour to dye the glass in.",
+    "GlassBarItem": "One button of the group: an icon or words, what a press does, and what a screen reader calls it. `GlassBarItem.back` and `GlassBarItem.sidebar` draw Back and Show Sidebar."
+  }
+}

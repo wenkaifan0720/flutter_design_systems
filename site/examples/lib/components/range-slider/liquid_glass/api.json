@@ -1,0 +1,16 @@
+{
+  "widget": "GlassRangeSlider",
+  "parameters": {
+    "values": "Where the two knobs are, from `min` to `max`.",
+    "onChanged": "Called while a knob is pulled, and once more with where it will rest; also for keys and screen readers.",
+    "onChangeEnd": "Called with the values when a knob is touched, and when it is let go.",
+    "min": "The values at the two ends.",
+    "max": "The values at the two ends.",
+    "minGap": "How close the two values may come.",
+    "step": "How far an arrow key or a screen reader goes at once; a twentieth of the way when null.",
+    "startLabel": "What a screen reader calls the lower and the upper knob; the words of `RawWidgetsLocalizations` when null.",
+    "endLabel": "What a screen reader calls the lower and the upper knob; the words of `RawWidgetsLocalizations` when null.",
+    "semanticFormatterCallback": "How a screen reader says a value; as a share of the way in percent when null.",
+    "spanLabel": "Words above the span while a knob is pulled, such as \"3 nights\"; none when null."
+  }
+}
