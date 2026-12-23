@@ -1,10 +1,13 @@
 part of '../stint_cupertino.dart';
 
+/// The list of projects beside the open one.
+const double _listWidth = 342;
+
 extension _Projects on _Desk {
   /// Projects: the projects by client and, on a wide window, the one open
   /// beside them, each column under its own bar; or the team.
   Widget projectsPlace(bool wide) {
-    if (c.projectView == ProjectView.team) return _teamPage();
+    if (c.projectView == ProjectView.team) return _teamPage(wide);
     final id = c.openedProject;
     final open = id != null && c.data.plans[id] != null;
     final page = open
@@ -23,7 +26,7 @@ extension _Projects on _Desk {
     return Row(
       children: [
         SizedBox(
-          width: 342,
+          width: _listWidth,
           child: StintPane.list(
             child: barred(
               columnBar(title: w.place(Place.projects)),
@@ -52,6 +55,7 @@ extension _Projects on _Desk {
     child: SizedBox(
       width: double.infinity,
       child: CupertinoSlidingSegmentedControl<ProjectView>(
+        key: projectTabs,
         groupValue: c.projectView,
         onValueChanged: (view) {
           if (view != null) c.showProjects(view);
@@ -297,14 +301,22 @@ extension _Projects on _Desk {
   );
 
   /// The team: each teammate's role, their week and what they are on now.
-  Widget _teamPage() => Align(
+  /// On a wide window the control stands as it does over the list, so it stays
+  /// under the pointer that pressed it.
+  Widget _teamPage(bool wide) => Align(
     alignment: AlignmentDirectional.topStart,
     child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 760),
+      constraints: BoxConstraints(maxWidth: wide ? 760 : double.infinity),
       child: ListView(
         padding: const EdgeInsets.only(bottom: 12),
         children: [
-          _projectTabs(),
+          Align(
+            alignment: AlignmentDirectional.topStart,
+            child: SizedBox(
+              width: wide ? _listWidth : null,
+              child: _projectTabs(),
+            ),
+          ),
           CupertinoListSection.insetGrouped(
             children: [
               for (final person in team)

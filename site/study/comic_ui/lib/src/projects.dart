@@ -16,7 +16,9 @@ extension _Projects on _WorkspaceState {
             listenable: c,
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
-                if (c.projectView == ProjectView.team) return _teamPage();
+                if (c.projectView == ProjectView.team) {
+                  return _teamPage(panes.maxWidth);
+                }
                 final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
                 return RawListDetail<String>(
                   sideBySide: sideBySide,
@@ -62,6 +64,7 @@ extension _Projects on _WorkspaceState {
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => ComicTabBar(
+    key: projectTabs,
     selectedIndex: c.projectView.index,
     onTap: (i) => c.showProjects(ProjectView.values[i]),
     semanticLabel: w.projects,
@@ -400,47 +403,59 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage() => ComicScaffold(
-    topBar: _projectsBar,
-    body: _measured(
-      720,
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12.0,
-        children: [
-          _projectTabs,
-          data(
-            () => ComicPanel(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final person in team)
-                    ComicListTile(
-                      isFirst: person == team.first,
-                      leading: ExcludeSemantics(
-                        child: ComicAvatar(
-                          _initials(c.personName(person.id)),
-                          name: c.personName(person.id),
-                          size: 40,
-                        ),
-                      ),
-                      title: Text(c.personName(person.id)),
-                      subtitle: Text(
-                        w.metaLine([
-                          c.roleOf(person.id),
-                          w.weekHours(c.weekMinutesOf(person.id)),
-                        ]),
-                      ),
-                      note: Text(_nowOf(person.id)),
+  Widget _teamPage(double place) {
+    final page = TabbedPage(
+      place: place,
+      spacing: 12.0,
+      measure: 720,
+      tabs: _projectTabs,
+      body: data(
+        () => ComicPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final person in team)
+                ComicListTile(
+                  isFirst: person == team.first,
+                  leading: ExcludeSemantics(
+                    child: ComicAvatar(
+                      _initials(c.personName(person.id)),
+                      name: c.personName(person.id),
+                      size: 40,
                     ),
-                ],
-              ),
-            ),
+                  ),
+                  title: Text(c.personName(person.id)),
+                  subtitle: Text(
+                    w.metaLine([
+                      c.roleOf(person.id),
+                      w.weekHours(c.weekMinutesOf(person.id)),
+                    ]),
+                  ),
+                  note: Text(_nowOf(person.id)),
+                ),
+            ],
           ),
-        ],
+        ),
       ),
-    ),
-  );
+    );
+    if (!PaneNotices.sideBySideAt(place)) {
+      return ComicScaffold(topBar: _projectsBar, body: page);
+    }
+    // From the list's edge: the page's own column stands in the middle.
+    return ComicScaffold(
+      topBar: _projectsBar,
+      fullBleed: true,
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          ComicSpace.tier,
+          ComicSpace.room,
+          ComicSpace.tier,
+          ComicSpace.spread + ComicSpace.gap,
+        ),
+        child: page,
+      ),
+    );
+  }
 
   /// What [person] is on now.
   String _nowOf(String person) => switch (c.currentTask(person)) {

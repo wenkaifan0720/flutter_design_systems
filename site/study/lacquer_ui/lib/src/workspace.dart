@@ -18,6 +18,10 @@ class _WorkspaceState extends State<_Workspace> {
   late final tasksTable = _TaskTable(c);
   final taskNavigator = GlobalKey<NavigatorState>();
   final projectNavigator = GlobalKey<NavigatorState>();
+
+  /// Projects and Team are two pages with one control over them: under this key
+  /// it goes from one to the other, so its mark moves rather than starts anew.
+  final projectTabs = GlobalKey();
   late final projectTree = ProjectTree(c, LacquerTreeController<String>.new);
   late final budget = BudgetText(c);
   bool deciding = false;

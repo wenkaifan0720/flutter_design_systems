@@ -14,7 +14,9 @@ extension _Projects on _WorkspaceState {
             listenable: c,
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
-                if (c.projectView == ProjectView.team) return _teamPage();
+                if (c.projectView == ProjectView.team) {
+                  return _teamPage(panes.maxWidth);
+                }
                 final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
                 return RawListDetail<String>(
                   sideBySide: sideBySide,
@@ -62,6 +64,7 @@ extension _Projects on _WorkspaceState {
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => CarbonTabBar<ProjectView>(
+    key: projectTabs,
     semanticLabel: w.projects,
     value: c.projectView,
     onChanged: c.showProjects,
@@ -398,39 +401,35 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage() => CarbonScreen(
+  Widget _teamPage(double place) => CarbonScreen(
     topBar: _projectsBar,
-    maxWidth: _measure,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    maxWidth: place,
+    body: TabbedPage(
+      place: place,
       spacing: CarbonSpacing.spacing05,
-      children: [
-        _projectTabs,
-        dataBody(
-          () => CarbonListGroup(
-            children: [
-              for (final person in team)
-                CarbonListTile(
-                  leading: _Avatar(
-                    id: person.id,
-                    name: c.personName(person.id),
-                  ),
-                  title: Text(c.personName(person.id)),
-                  subtitle: Text(
-                    w.metaLine([
-                      c.roleOf(person.id),
-                      switch (c.currentTask(person.id)) {
-                        final task? => w.nowOn(w.text(task.title)),
-                        null => w.noTimerRunning,
-                      },
-                    ]),
-                  ),
-                  value: w.weekHours(c.weekMinutesOf(person.id)),
+      measure: _measure,
+      tabs: _projectTabs,
+      body: dataBody(
+        () => CarbonListGroup(
+          children: [
+            for (final person in team)
+              CarbonListTile(
+                leading: _Avatar(id: person.id, name: c.personName(person.id)),
+                title: Text(c.personName(person.id)),
+                subtitle: Text(
+                  w.metaLine([
+                    c.roleOf(person.id),
+                    switch (c.currentTask(person.id)) {
+                      final task? => w.nowOn(w.text(task.title)),
+                      null => w.noTimerRunning,
+                    },
+                  ]),
                 ),
-            ],
-          ),
+                value: w.weekHours(c.weekMinutesOf(person.id)),
+              ),
+          ],
         ),
-      ],
+      ),
     ),
   );
 }

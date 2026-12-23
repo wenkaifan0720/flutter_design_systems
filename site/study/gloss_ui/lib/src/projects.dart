@@ -16,7 +16,9 @@ extension _Projects on _WorkspaceState {
             listenable: c,
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
-                if (c.projectView == ProjectView.team) return _teamPage();
+                if (c.projectView == ProjectView.team) {
+                  return _teamPage(panes.maxWidth);
+                }
                 final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
                 return RawListDetail<String>(
                   sideBySide: sideBySide,
@@ -62,6 +64,7 @@ extension _Projects on _WorkspaceState {
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => GlossTabBar(
+    key: projectTabs,
     selectedIndex: c.projectView.index,
     onTap: (i) => c.showProjects(ProjectView.values[i]),
     tabs: [Text(w.projects), Text(w.team)],
@@ -392,42 +395,65 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage() => GlossScreen(
-    topBar: _projectsBar,
-    body: _measured(
-      _pageMeasure,
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: GlossSpacing.regular,
+  Widget _teamPage(double place) {
+    final page = TabbedPage(
+      place: place,
+      spacing: GlossSpacing.regular,
+      measure: _pageMeasure,
+      tabs: _projectTabs,
+      body: dataBody(
+        () => GlossWell(
+          children: [
+            for (final person in team)
+              GlossListTile(
+                leading: GlossAvatar(name: c.personName(person.id), size: 32),
+                title: Text(c.personName(person.id)),
+                subtitle: Text(
+                  [
+                    w.metaLine([
+                      c.roleOf(person.id),
+                      w.weekHours(c.weekMinutesOf(person.id)),
+                    ]),
+                    _nowOf(person.id),
+                  ].join('\n'),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (!PaneNotices.sideBySideAt(place)) {
+      return GlossScreen(topBar: _projectsBar, body: page);
+    }
+    // From the list's edge: the page's own column stands in the middle.
+    final margin = GlossSpacing.pageMargin(MediaQuery.sizeOf(context).width);
+    return GlossScreen(
+      // The strip runs on past the column, as it does over two panes.
+      topBar: Row(
         children: [
-          _projectTabs,
-          dataBody(
-            () => GlossWell(
-              children: [
-                for (final person in team)
-                  GlossListTile(
-                    leading: GlossAvatar(
-                      name: c.personName(person.id),
-                      size: 32,
-                    ),
-                    title: Text(c.personName(person.id)),
-                    subtitle: Text(
-                      [
-                        w.metaLine([
-                          c.roleOf(person.id),
-                          w.weekHours(c.weekMinutesOf(person.id)),
-                        ]),
-                        _nowOf(person.id),
-                      ].join('\n'),
-                    ),
-                  ),
-              ],
+          SizedBox(
+            width: place.clamp(0.0, _pageMeasure + 2 * margin),
+            child: _projectsBar,
+          ),
+          const Expanded(
+            child: ExcludeSemantics(
+              child: GlossTopBar(title: SizedBox.shrink()),
             ),
           ),
         ],
       ),
-    ),
-  );
+      fullBleed: true,
+      body: Padding(
+        padding: EdgeInsets.fromLTRB(
+          margin,
+          GlossSpacing.large,
+          margin,
+          GlossSpacing.extraLarge,
+        ),
+        child: page,
+      ),
+    );
+  }
 
   /// What [person] is on now.
   String _nowOf(String person) => switch (c.currentTask(person)) {

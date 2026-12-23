@@ -16,7 +16,9 @@ extension _Projects on _WorkspaceState {
             listenable: c,
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
-                if (c.projectView == ProjectView.team) return _teamPage();
+                if (c.projectView == ProjectView.team) {
+                  return _teamPage(panes.maxWidth);
+                }
                 final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
                 return RawListDetail<String>(
                   sideBySide: sideBySide,
@@ -64,6 +66,7 @@ extension _Projects on _WorkspaceState {
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => StudioTabBar(
+    key: projectTabs,
     selectedIndex: c.projectView.index,
     onChanged: (i) => c.showProjects(ProjectView.values[i]),
     tabs: [Text(w.projects), Text(w.team)],
@@ -434,42 +437,36 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage() => StudioScreen(
+  Widget _teamPage(double place) => StudioScreen(
     topBar: _projectsBar,
-    body: _measured(
-      720,
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12.0,
-        children: [
-          _projectTabs,
-          data(
-            () => StudioListGroup(
-              children: [
-                for (final person in team)
-                  StudioListTile(
-                    leading: ExcludeSemantics(
-                      child: StudioAvatar(
-                        name: c.personName(person.id),
-                        size: 36,
-                      ),
-                    ),
-                    title: Text(c.personName(person.id)),
-                    showChevron: false,
-                    subtitle: Text(
-                      [
-                        w.metaLine([
-                          c.roleOf(person.id),
-                          w.weekHours(c.weekMinutesOf(person.id)),
-                        ]),
-                        _nowOf(person.id),
-                      ].join('\n'),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
+    maxWidth: place,
+    body: TabbedPage(
+      place: place,
+      spacing: 12.0,
+      measure: 720,
+      tabs: _projectTabs,
+      body: data(
+        () => StudioListGroup(
+          children: [
+            for (final person in team)
+              StudioListTile(
+                leading: ExcludeSemantics(
+                  child: StudioAvatar(name: c.personName(person.id), size: 36),
+                ),
+                title: Text(c.personName(person.id)),
+                showChevron: false,
+                subtitle: Text(
+                  [
+                    w.metaLine([
+                      c.roleOf(person.id),
+                      w.weekHours(c.weekMinutesOf(person.id)),
+                    ]),
+                    _nowOf(person.id),
+                  ].join('\n'),
+                ),
+              ),
+          ],
+        ),
       ),
     ),
   );

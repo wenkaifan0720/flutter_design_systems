@@ -16,7 +16,9 @@ extension _Projects on _WorkspaceState {
             listenable: c,
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
-                if (c.projectView == ProjectView.team) return _teamPage();
+                if (c.projectView == ProjectView.team) {
+                  return _teamPage(panes.maxWidth);
+                }
                 final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
                 return RawListDetail<String>(
                   sideBySide: sideBySide,
@@ -60,6 +62,7 @@ extension _Projects on _WorkspaceState {
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => ApplianceTabBar<ProjectView>(
+    key: projectTabs,
     semanticLabel: w.projects,
     value: c.projectView,
     onChanged: c.showProjects,
@@ -393,40 +396,39 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage() => ApplianceScreen(
+  Widget _teamPage(double place) => ApplianceScreen(
     topBar: _projectsBar,
-    maxWidth: 1080,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    maxWidth: place,
+    body: TabbedPage(
+      place: place,
       spacing: ApplianceSpacing.regular,
-      children: [
-        _projectTabs,
-        dataBody(
-          () => ApplianceListGroup(
-            children: [
-              for (final person in team)
-                ApplianceListTile(
-                  leading: ExcludeSemantics(
-                    child: ApplianceAvatar(
-                      name: c.personName(person.id),
-                      size: 36,
-                    ),
-                  ),
-                  title: Text(c.personName(person.id)),
-                  subtitle: Text(
-                    [
-                      w.metaLine([
-                        c.roleOf(person.id),
-                        w.weekHours(c.weekMinutesOf(person.id)),
-                      ]),
-                      _nowOf(person.id),
-                    ].join('\n'),
+      measure: 1080,
+      tabs: _projectTabs,
+      body: dataBody(
+        () => ApplianceListGroup(
+          children: [
+            for (final person in team)
+              ApplianceListTile(
+                leading: ExcludeSemantics(
+                  child: ApplianceAvatar(
+                    name: c.personName(person.id),
+                    size: 36,
                   ),
                 ),
-            ],
-          ),
+                title: Text(c.personName(person.id)),
+                subtitle: Text(
+                  [
+                    w.metaLine([
+                      c.roleOf(person.id),
+                      w.weekHours(c.weekMinutesOf(person.id)),
+                    ]),
+                    _nowOf(person.id),
+                  ].join('\n'),
+                ),
+              ),
+          ],
         ),
-      ],
+      ),
     ),
   );
 

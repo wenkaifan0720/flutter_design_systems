@@ -16,7 +16,9 @@ extension _Projects on _ConsoleState {
             listenable: c,
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
-                if (c.projectView == ProjectView.team) return _teamPage();
+                if (c.projectView == ProjectView.team) {
+                  return _teamPage(panes.maxWidth);
+                }
                 final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
                 return RawListDetail<String>(
                   sideBySide: sideBySide,
@@ -65,6 +67,7 @@ extension _Projects on _ConsoleState {
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => TermTabBar(
+    key: projectTabs,
     selectedIndex: c.projectView.index,
     onTap: (i) => c.showProjects(ProjectView.values[i]),
     tabs: [Text(w.projects), Text(w.team)],
@@ -391,65 +394,61 @@ extension _Projects on _ConsoleState {
   /// A row on one line (a desk's) has the role and the task beside the name
   /// and the week at the end, a column of hours; a narrow one has them under
   /// the name, the week on the role's line and the task on its own.
-  Widget _teamPage() => _Page(
+  Widget _teamPage(double place) => _Page(
     children: [
       _projectsBar,
-      _measured(
-        960,
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12.0,
-          children: [
-            _projectTabs,
-            content(
-              () => LayoutBuilder(
-                builder: (ctx, box) {
-                  final grid = ctx.termGrid;
-                  final oneLine =
-                      box.maxWidth >= grid.cols(TermListTile.besideCols);
-                  // The names' column: an avatar (its initials and a cell
-                  // either side), a cell, the longest name and two cells.
-                  var longest = 0;
-                  for (final person in team) {
-                    final name = c.personName(person.id);
-                    final cols = (grid.widthOf(name) / grid.cellWidth).ceil();
-                    if (cols > longest) longest = cols;
-                  }
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final person in team)
-                        TermListTile(
-                          leading: TermAvatar(
-                            name: c.personName(person.id),
-                            lines: 2,
-                          ),
-                          title: Text(c.personName(person.id)),
-                          titleCols: 4 + 1 + longest + 2,
-                          subtitle: Text(
-                            oneLine
-                                ? w.metaLine([
-                                    c.roleOf(person.id),
-                                    _nowOf(person.id),
-                                  ])
-                                : [
-                                    w.metaLine([
-                                      c.roleOf(person.id),
-                                      w.weekHours(c.weekMinutesOf(person.id)),
-                                    ]),
-                                    _nowOf(person.id),
-                                  ].join('\n'),
-                          ),
-                          trailing: oneLine
-                              ? Text(w.weekHours(c.weekMinutesOf(person.id)))
-                              : null,
-                        ),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ],
+      TabbedPage(
+        place: place,
+        spacing: 12.0,
+        measure: 960,
+        tabs: _projectTabs,
+        body: content(
+          () => LayoutBuilder(
+            builder: (ctx, box) {
+              final grid = ctx.termGrid;
+              final oneLine =
+                  box.maxWidth >= grid.cols(TermListTile.besideCols);
+              // The names' column: an avatar (its initials and a cell
+              // either side), a cell, the longest name and two cells.
+              var longest = 0;
+              for (final person in team) {
+                final name = c.personName(person.id);
+                final cols = (grid.widthOf(name) / grid.cellWidth).ceil();
+                if (cols > longest) longest = cols;
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final person in team)
+                    TermListTile(
+                      leading: TermAvatar(
+                        name: c.personName(person.id),
+                        lines: 2,
+                      ),
+                      title: Text(c.personName(person.id)),
+                      titleCols: 4 + 1 + longest + 2,
+                      subtitle: Text(
+                        oneLine
+                            ? w.metaLine([
+                                c.roleOf(person.id),
+                                _nowOf(person.id),
+                              ])
+                            : [
+                                w.metaLine([
+                                  c.roleOf(person.id),
+                                  w.weekHours(c.weekMinutesOf(person.id)),
+                                ]),
+                                _nowOf(person.id),
+                              ].join('\n'),
+                      ),
+                      trailing: oneLine
+                          ? Text(w.weekHours(c.weekMinutesOf(person.id)))
+                          : null,
+                    ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     ],

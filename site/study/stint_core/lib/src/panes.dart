@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 /// Where a list and its detail show their notices. Side by side, each pane
@@ -182,6 +184,81 @@ class StintPaneTraversalPolicy extends ReadingOrderTraversalPolicy {
     });
     return view;
   }
+}
+
+/// A page as wide as its place, under the tabs that turn it into a list beside
+/// its detail and back: Team, whose other view is Projects.
+///
+/// Tabs that change the page stand in one place on all of its pages, so the
+/// pointer that pressed one is still on it, and their mark goes from word to
+/// word and nowhere else. On a wide window the [tabs] stand here as they do
+/// over the list, at its edge and as wide as it is, with the [body] under them
+/// from the same edge, at most [measure] wide. Where the list is the page, the
+/// two are as wide as the page.
+///
+/// It stands in the look's own page, held to no measure there: what the page
+/// leaves of the [place] beside it are its margins, the same as the list's.
+class TabbedPage extends StatelessWidget {
+  /// A [body] under [tabs] in a place [place] wide.
+  const TabbedPage({
+    super.key,
+    required this.place,
+    required this.tabs,
+    required this.body,
+    required this.spacing,
+    this.measure = double.infinity,
+    this.margins,
+    this.seam = 0,
+    this.listWidth = 400,
+  });
+
+  /// How wide the place is, the page's margins and all.
+  final double place;
+
+  /// The control over the place's views.
+  final Widget tabs;
+
+  /// What the view shows.
+  final Widget body;
+
+  /// The room between the [tabs] and the [body].
+  final double spacing;
+
+  /// The widest the [body] goes beside no list.
+  final double measure;
+
+  /// The page's margins, both sides together, where the page keeps to a
+  /// column of its own: its width then says nothing of them.
+  final double? margins;
+
+  /// What the line between the list and its detail takes from the list.
+  final double seam;
+
+  /// The list pane's width, its margins and all.
+  final double listWidth;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (_, box) {
+      final page = box.maxWidth;
+      final sideBySide = PaneNotices.sideBySideAt(place);
+      final list = listWidth - seam - (margins ?? place - page);
+      return SizedBox(
+        width: page,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: spacing,
+          children: [
+            SizedBox(width: sideBySide ? list : page, child: tabs),
+            SizedBox(
+              width: sideBySide ? math.min(measure, page) : page,
+              child: body,
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 /// Marks a detail pane with a toaster of its own.

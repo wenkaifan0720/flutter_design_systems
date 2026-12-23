@@ -16,7 +16,9 @@ extension _Projects on _WorkspaceState {
             listenable: c,
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
-                if (c.projectView == ProjectView.team) return _teamPage();
+                if (c.projectView == ProjectView.team) {
+                  return _teamPage(panes.maxWidth);
+                }
                 final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
                 return RawListDetail<String>(
                   sideBySide: sideBySide,
@@ -61,6 +63,7 @@ extension _Projects on _WorkspaceState {
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => ExpressiveTabBar(
+    key: projectTabs,
     selectedIndex: c.projectView.index,
     onChanged: (i) => c.showProjects(ProjectView.values[i]),
     tabs: [
@@ -403,38 +406,34 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage() => ExpressiveScaffold(
+  Widget _teamPage(double place) => ExpressiveScaffold(
     topBar: _projectsBar,
-    body: _measured(
-      720,
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 16.0,
-        children: [
-          _projectTabs,
-          data(
-            () => ExpressiveListSection(
-              children: [
-                for (final person in team)
-                  ExpressiveListTile(
-                    leading: ExcludeSemantics(
-                      child: ExpressiveAvatar(name: c.personName(person.id)),
-                    ),
-                    title: Text(c.personName(person.id)),
-                    subtitle: Text(
-                      [
-                        w.metaLine([
-                          c.roleOf(person.id),
-                          w.weekHours(c.weekMinutesOf(person.id)),
-                        ]),
-                        _nowOf(person.id),
-                      ].join('\n'),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
+    body: TabbedPage(
+      place: place,
+      spacing: 16.0,
+      measure: 720,
+      tabs: _projectTabs,
+      body: data(
+        () => ExpressiveListSection(
+          children: [
+            for (final person in team)
+              ExpressiveListTile(
+                leading: ExcludeSemantics(
+                  child: ExpressiveAvatar(name: c.personName(person.id)),
+                ),
+                title: Text(c.personName(person.id)),
+                subtitle: Text(
+                  [
+                    w.metaLine([
+                      c.roleOf(person.id),
+                      w.weekHours(c.weekMinutesOf(person.id)),
+                    ]),
+                    _nowOf(person.id),
+                  ].join('\n'),
+                ),
+              ),
+          ],
+        ),
       ),
     ),
   );

@@ -89,6 +89,10 @@ class _Desk extends State<_Workspace> {
   final search = TextEditingController();
   late final taskRows = _TaskRows(this);
   late final budget = BudgetText(c);
+
+  /// Projects and Team are two pages with one control over them: under this key
+  /// it goes from one to the other, so its mark moves rather than starts anew.
+  final projectTabs = GlobalKey();
   bool deciding = false;
   static const icons = [
     Icons.today_outlined,

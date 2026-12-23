@@ -15,6 +15,10 @@ class _ConsoleState extends State<_Console> {
   TermThemeData get ink => TermTheme.of(context);
   final navigator = GlobalKey<NavigatorState>();
   final projectNavigator = GlobalKey<NavigatorState>();
+
+  /// Projects and Team are two pages with one control over them: under this key
+  /// it goes from one to the other, so its mark moves rather than starts anew.
+  final projectTabs = GlobalKey();
   late final projectTree = ProjectTree(c, RawTreeController<String>.new);
   late final budget = BudgetText(c);
   final query = TextEditingController();

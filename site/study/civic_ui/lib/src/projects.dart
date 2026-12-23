@@ -24,7 +24,9 @@ extension _Projects on _ServiceState {
               color: ctx.civicTheme.scaffoldBackground,
               child: LayoutBuilder(
                 builder: (_, panes) {
-                  if (c.projectView == ProjectView.team) return _teamPage();
+                  if (c.projectView == ProjectView.team) {
+                    return _teamPage(panes.maxWidth);
+                  }
                   final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
                   return RawListDetail<String>(
                     sideBySide: sideBySide,
@@ -72,6 +74,7 @@ extension _Projects on _ServiceState {
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => CivicTabBar(
+    key: projectTabs,
     selectedIndex: c.projectView.index,
     onTap: (i) => c.showProjects(ProjectView.values[i]),
     tabs: [
@@ -89,14 +92,16 @@ extension _Projects on _ServiceState {
 
   /// A page of the place: its title over its body, and on a phone a
   /// project's way back to the list above both.
-  Widget _page((Widget, VoidCallback?) head, Widget body) => CivicPageBody(
-    backLink: switch (head.$2) {
-      final back? => CivicBackLink(label: Text(w.back), onPressed: back),
-      null => null,
-    },
-    title: head.$1,
-    children: [body],
-  );
+  Widget _page((Widget, VoidCallback?) head, Widget body, {double? maxWidth}) =>
+      CivicPageBody(
+        maxWidth: maxWidth,
+        backLink: switch (head.$2) {
+          final back? => CivicBackLink(label: Text(w.back), onPressed: back),
+          null => null,
+        },
+        title: head.$1,
+        children: [body],
+      );
 
   /// The projects under their clients: a tree on a wide window, a group of
   /// rows for each client on a phone.
@@ -382,38 +387,38 @@ extension _Projects on _ServiceState {
   );
 
   /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage() => _page(
+  Widget _teamPage(double place) => _page(
     _projectsBar,
-    Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    TabbedPage(
+      place: place,
       spacing: 16.0,
-      children: [
-        _projectTabs,
-        load(
-          () => CivicListGroup(
-            children: [
-              for (final person in team)
-                CivicListRow(
-                  leading: ExcludeSemantics(
-                    child: CivicAvatar(name: c.personName(person.id), size: 40),
-                  ),
-                  title: Text(c.personName(person.id)),
-                  showChevron: false,
-                  subtitle: Text(
-                    [
-                      w.metaLine([
-                        c.roleOf(person.id),
-                        w.weekHours(c.weekMinutesOf(person.id)),
-                      ]),
-                      _nowOf(person.id),
-                    ].join('\n'),
-                  ),
+      measure: context.civicTheme.measure,
+      tabs: _projectTabs,
+      body: load(
+        () => CivicListGroup(
+          children: [
+            for (final person in team)
+              CivicListRow(
+                leading: ExcludeSemantics(
+                  child: CivicAvatar(name: c.personName(person.id), size: 40),
                 ),
-            ],
-          ),
+                title: Text(c.personName(person.id)),
+                showChevron: false,
+                subtitle: Text(
+                  [
+                    w.metaLine([
+                      c.roleOf(person.id),
+                      w.weekHours(c.weekMinutesOf(person.id)),
+                    ]),
+                    _nowOf(person.id),
+                  ].join('\n'),
+                ),
+              ),
+          ],
         ),
-      ],
+      ),
     ),
+    maxWidth: place,
   );
 
   /// What [person] is on now.

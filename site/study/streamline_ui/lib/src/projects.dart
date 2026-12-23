@@ -20,7 +20,9 @@ extension _Projects on _WorkspaceState {
               listenable: c,
               builder: (ctx, _) => LayoutBuilder(
                 builder: (_, panes) {
-                  if (c.projectView == ProjectView.team) return _teamPage();
+                  if (c.projectView == ProjectView.team) {
+                    return _teamPage(panes.maxWidth);
+                  }
                   final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
                   return RawListDetail<String>(
                     sideBySide: sideBySide,
@@ -80,6 +82,7 @@ extension _Projects on _WorkspaceState {
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => StreamlineTabBar(
+    key: projectTabs,
     semanticLabel: w.projects,
     selectedIndex: c.projectView.index,
     onChanged: (i) => c.showProjects(ProjectView.values[i]),
@@ -479,7 +482,7 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage() => Column(
+  Widget _teamPage(double place) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       _projectsBar,
@@ -487,39 +490,39 @@ extension _Projects on _WorkspaceState {
         child: SafeArea(
           top: false,
           child: scrolled(
-            (_) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            (_) => TabbedPage(
+              place: place,
               spacing: 16,
-              children: [
-                _projectTabs,
-                dataBody(
-                  () => _Group(
-                    rows: [
-                      for (final person in team)
-                        StreamlineListTile(
-                          leading: ExcludeSemantics(
-                            child: StreamlineAvatar(
-                              initials: _initials(c.personName(person.id)),
-                              size: 36,
-                            ),
-                          ),
-                          title: Text(c.personName(person.id)),
-                          subtitle: Text(
-                            [
-                              w.metaLine([
-                                c.roleOf(person.id),
-                                w.weekHours(c.weekMinutesOf(person.id)),
-                              ]),
-                              _nowOf(person.id),
-                            ].join('\n'),
+              measure: _measure,
+              seam: 2,
+              tabs: _projectTabs,
+              body: dataBody(
+                () => _Group(
+                  rows: [
+                    for (final person in team)
+                      StreamlineListTile(
+                        leading: ExcludeSemantics(
+                          child: StreamlineAvatar(
+                            initials: _initials(c.personName(person.id)),
+                            size: 36,
                           ),
                         ),
-                    ],
-                  ),
+                        title: Text(c.personName(person.id)),
+                        subtitle: Text(
+                          [
+                            w.metaLine([
+                              c.roleOf(person.id),
+                              w.weekHours(c.weekMinutesOf(person.id)),
+                            ]),
+                            _nowOf(person.id),
+                          ].join('\n'),
+                        ),
+                      ),
+                  ],
                 ),
-              ],
+              ),
             ),
-            measure: _measure,
+            measure: place,
           ),
         ),
       ),

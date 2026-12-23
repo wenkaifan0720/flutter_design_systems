@@ -90,6 +90,10 @@ class _Desk extends State<_Workspace> {
   List<Task> removed = [];
   bool modal = false;
   late final budget = BudgetText(c);
+
+  /// Projects and Team are two pages with one control over them: under this key
+  /// it goes from one to the other, so its mark moves rather than starts anew.
+  final projectTabs = GlobalKey();
   static const icons = [
     CupertinoIcons.today,
     CupertinoIcons.check_mark_circled,

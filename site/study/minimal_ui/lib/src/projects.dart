@@ -16,7 +16,9 @@ extension _Projects on _WorkspaceState {
             listenable: c,
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
-                if (c.projectView == ProjectView.team) return _teamPage();
+                if (c.projectView == ProjectView.team) {
+                  return _teamPage(panes.maxWidth);
+                }
                 final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
                 return RawListDetail<String>(
                   sideBySide: sideBySide,
@@ -61,6 +63,7 @@ extension _Projects on _WorkspaceState {
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => MinimalTabBar(
+    key: projectTabs,
     selectedIndex: c.projectView.index,
     onChanged: (i) => c.showProjects(ProjectView.values[i]),
     tabs: [Text(w.projects), Text(w.team)],
@@ -397,36 +400,35 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage() => MinimalScaffold(
+  Widget _teamPage(double place) => MinimalScaffold(
     topBar: _projectsBar,
-    maxWidth: 1080,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    maxWidth: place,
+    body: TabbedPage(
+      place: place,
       spacing: MinimalSpacing.s16,
-      children: [
-        _projectTabs,
-        dataBody(
-          () => MinimalListSection(
-            gutter: false,
-            children: [
-              for (final person in team)
-                MinimalListTile(
-                  leading: ExcludeSemantics(
-                    child: MinimalAvatar(c.personName(person.id), size: 36),
-                  ),
-                  title: Text(c.personName(person.id)),
-                  subtitle: Text(
-                    w.metaLine([
-                      c.roleOf(person.id),
-                      w.weekHours(c.weekMinutesOf(person.id)),
-                    ]),
-                  ),
-                  below: Text(_nowOf(person.id)),
+      measure: 1080,
+      tabs: _projectTabs,
+      body: dataBody(
+        () => MinimalListSection(
+          gutter: false,
+          children: [
+            for (final person in team)
+              MinimalListTile(
+                leading: ExcludeSemantics(
+                  child: MinimalAvatar(c.personName(person.id), size: 36),
                 ),
-            ],
-          ),
+                title: Text(c.personName(person.id)),
+                subtitle: Text(
+                  w.metaLine([
+                    c.roleOf(person.id),
+                    w.weekHours(c.weekMinutesOf(person.id)),
+                  ]),
+                ),
+                below: Text(_nowOf(person.id)),
+              ),
+          ],
         ),
-      ],
+      ),
     ),
   );
 

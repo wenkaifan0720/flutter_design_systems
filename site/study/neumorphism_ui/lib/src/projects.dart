@@ -16,7 +16,9 @@ extension _Projects on _WorkspaceState {
             listenable: c,
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
-                if (c.projectView == ProjectView.team) return _teamPage();
+                if (c.projectView == ProjectView.team) {
+                  return _teamPage(panes.maxWidth);
+                }
                 final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
                 return RawListDetail<String>(
                   sideBySide: sideBySide,
@@ -61,6 +63,7 @@ extension _Projects on _WorkspaceState {
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => NeumorphicTabBar(
+    key: projectTabs,
     selectedIndex: c.projectView.index,
     onChanged: (i) => c.showProjects(ProjectView.values[i]),
     semanticLabel: w.projects,
@@ -407,38 +410,43 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage() => NeumorphicScaffold(
-    topBar: _projectsBar,
-    body: _measured(
-      720,
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12.0,
-        children: [
-          _projectTabs,
-          data(
-            () => NeumorphicListSection(
-              children: [
-                for (final person in team)
-                  NeumorphicListTile(
-                    leading: NeumorphicAvatar(
-                      _initials(c.personName(person.id)),
-                      name: c.personName(person.id),
-                      size: 40,
-                    ),
-                    title: Text(c.personName(person.id)),
-                    subtitle: Text(
-                      w.metaLine([
-                        c.roleOf(person.id),
-                        w.weekHours(c.weekMinutesOf(person.id)),
-                      ]),
-                    ),
-                    note: Text(_nowOf(person.id)),
-                  ),
-              ],
-            ),
-          ),
-        ],
+  Widget _teamPage(double place) => NeumorphicScaffold(
+    // The head as the list has it: where its words and the key don't fit on
+    // one line it is two, and the tabs stand that much lower.
+    topBar: PaneNotices.sideBySideAt(place)
+        ? Align(
+            alignment: AlignmentDirectional.topStart,
+            heightFactor: 1,
+            child: SizedBox(width: 400 - 2 * 48, child: _projectsBar),
+          )
+        : _projectsBar,
+    maxWidth: place,
+    body: TabbedPage(
+      place: place,
+      spacing: 12.0,
+      measure: 720,
+      tabs: _projectTabs,
+      body: data(
+        () => NeumorphicListSection(
+          children: [
+            for (final person in team)
+              NeumorphicListTile(
+                leading: NeumorphicAvatar(
+                  _initials(c.personName(person.id)),
+                  name: c.personName(person.id),
+                  size: 40,
+                ),
+                title: Text(c.personName(person.id)),
+                subtitle: Text(
+                  w.metaLine([
+                    c.roleOf(person.id),
+                    w.weekHours(c.weekMinutesOf(person.id)),
+                  ]),
+                ),
+                note: Text(_nowOf(person.id)),
+              ),
+          ],
+        ),
       ),
     ),
   );

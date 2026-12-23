@@ -16,7 +16,9 @@ extension _Projects on _StudioState {
             listenable: c,
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
-                if (c.projectView == ProjectView.team) return _teamPage();
+                if (c.projectView == ProjectView.team) {
+                  return _teamPage(panes.maxWidth);
+                }
                 final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
                 return RawListDetail<String>(
                   sideBySide: sideBySide,
@@ -62,6 +64,7 @@ extension _Projects on _StudioState {
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => BrutalTabBar(
+    key: projectTabs,
     selectedIndex: c.projectView.index,
     onTap: (i) => c.showProjects(ProjectView.values[i]),
     tabs: [Text(w.projects), Text(w.team)],
@@ -438,42 +441,63 @@ extension _Projects on _StudioState {
   );
 
   /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage() => BrutalScreen(
-    topBar: _projectsBar,
-    body: _measured(
-      1080,
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: BrutalSpacing.regular,
-        children: [
-          _projectTabs,
-          dataBody(
-            () => BrutalListGroup(
-              children: [
-                for (final person in team)
-                  BrutalListTile(
-                    leading: BrutalAvatar(
-                      name: c.personName(person.id),
-                      size: 32,
-                    ),
-                    title: Text(c.personName(person.id)),
-                    subtitle: Text(
-                      [
-                        w.metaLine([
-                          c.roleOf(person.id),
-                          w.weekHours(c.weekMinutesOf(person.id)),
-                        ]),
-                        _nowOf(person.id),
-                      ].join('\n'),
-                    ),
-                  ),
-              ],
+  Widget _teamPage(double place) {
+    final page = TabbedPage(
+      place: place,
+      spacing: BrutalSpacing.regular,
+      measure: 1080,
+      tabs: _projectTabs,
+      body: dataBody(
+        () => BrutalListGroup(
+          children: [
+            for (final person in team)
+              BrutalListTile(
+                leading: BrutalAvatar(name: c.personName(person.id), size: 32),
+                title: Text(c.personName(person.id)),
+                subtitle: Text(
+                  [
+                    w.metaLine([
+                      c.roleOf(person.id),
+                      w.weekHours(c.weekMinutesOf(person.id)),
+                    ]),
+                    _nowOf(person.id),
+                  ].join('\n'),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (!PaneNotices.sideBySideAt(place)) {
+      return BrutalScreen(topBar: _projectsBar, body: page);
+    }
+    // From the list's edge: the page's own column stands in the middle.
+    final margin = BrutalSpacing.pageMargin(MediaQuery.sizeOf(context).width);
+    return BrutalScreen(
+      topBar: BrutalAppBar(
+        title: Text(w.projects),
+        actions: [command],
+        style: BrutalStyle(
+          padding: WidgetStatePropertyAll(
+            EdgeInsetsDirectional.only(
+              start: margin,
+              end: BrutalSpacing.regular,
             ),
           ),
-        ],
+        ),
       ),
-    ),
-  );
+      fullBleed: true,
+      body: Padding(
+        padding: EdgeInsets.fromLTRB(
+          margin,
+          BrutalSpacing.large,
+          margin,
+          BrutalSpacing.huge,
+        ),
+        child: page,
+      ),
+    );
+  }
 
   /// What [person] is on now.
   String _nowOf(String person) => switch (c.currentTask(person)) {

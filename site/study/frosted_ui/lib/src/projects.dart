@@ -16,7 +16,9 @@ extension _Projects on _WorkspaceState {
             listenable: c,
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
-                if (c.projectView == ProjectView.team) return _teamPage();
+                if (c.projectView == ProjectView.team) {
+                  return _teamPage(panes.maxWidth);
+                }
                 final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
                 return RawListDetail<String>(
                   sideBySide: sideBySide,
@@ -61,6 +63,7 @@ extension _Projects on _WorkspaceState {
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => FrostedTabBar(
+    key: projectTabs,
     selectedIndex: c.projectView.index,
     onChanged: (i) => c.showProjects(ProjectView.values[i]),
     semanticLabel: w.projects,
@@ -431,45 +434,41 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage() => FrostedScaffold(
+  Widget _teamPage(double place) => FrostedScaffold(
     lights: true,
     topBar: _projectsBar,
-    body: _measured(
-      720,
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12.0,
-        children: [
-          _projectTabs,
-          data(
-            () => FrostedListSection(
-              rows: [
-                for (final person in team)
-                  FrostedListTile(
-                    leading: ExcludeSemantics(
-                      child: FrostedAvatar(
-                        _initials(c.personName(person.id)),
-                        size: FrostedAvatarSize.small,
-                      ),
-                    ),
-                    title: Text(c.personName(person.id)),
-                    meta: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          w.metaLine([
-                            c.roleOf(person.id),
-                            w.weekHours(c.weekMinutesOf(person.id)),
-                          ]),
-                        ),
-                        Text(_nowOf(person.id)),
-                      ],
-                    ),
+    body: TabbedPage(
+      place: place,
+      spacing: 12.0,
+      measure: 720,
+      tabs: _projectTabs,
+      body: data(
+        () => FrostedListSection(
+          rows: [
+            for (final person in team)
+              FrostedListTile(
+                leading: ExcludeSemantics(
+                  child: FrostedAvatar(
+                    _initials(c.personName(person.id)),
+                    size: FrostedAvatarSize.small,
                   ),
-              ],
-            ),
-          ),
-        ],
+                ),
+                title: Text(c.personName(person.id)),
+                meta: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      w.metaLine([
+                        c.roleOf(person.id),
+                        w.weekHours(c.weekMinutesOf(person.id)),
+                      ]),
+                    ),
+                    Text(_nowOf(person.id)),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     ),
   );

@@ -14,6 +14,10 @@ class _EditorState extends State<_Editor> {
   late final title = TextEditingController(text: w.text(c.draft!.task.title));
   late final notes = TextEditingController(text: w.text(c.draft!.task.notes));
 
+  /// The page is laid out anew where its Save foot comes or goes with the view:
+  /// under this key the tabs stay as they are, so their mark moves.
+  final tabs = GlobalKey();
+
   @override
   void dispose() {
     title.dispose();
@@ -287,6 +291,7 @@ class _EditorState extends State<_Editor> {
                     ),
                   if (!d.isNew)
                     ClayTabBar(
+                      key: tabs,
                       selectedIndex: c.taskView.index,
                       onTap: (i) => c.showTask(TaskView.values[i]),
                       tabs: [Text(w.details), _commentsTab(unread)],

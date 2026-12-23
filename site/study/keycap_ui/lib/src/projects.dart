@@ -16,7 +16,9 @@ extension _Projects on _WorkspaceState {
             listenable: c,
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
-                if (c.projectView == ProjectView.team) return _teamPage();
+                if (c.projectView == ProjectView.team) {
+                  return _teamPage(panes.maxWidth);
+                }
                 final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
                 return RawListDetail<String>(
                   sideBySide: sideBySide,
@@ -62,6 +64,7 @@ extension _Projects on _WorkspaceState {
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => KeycapTabBar<ProjectView>(
+    key: projectTabs,
     semanticLabel: w.projects,
     value: c.projectView,
     onChanged: c.showProjects,
@@ -383,41 +386,37 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage() => KeycapScreen(
+  Widget _teamPage(double place) => KeycapScreen(
     topBar: _projectsBar,
-    maxWidth: _measure,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    maxWidth: place,
+    body: TabbedPage(
+      place: place,
       spacing: KeycapSpacing.regular,
-      children: [
-        _projectTabs,
-        dataBody(
-          () => KeycapListGroup(
-            children: [
-              for (final person in team)
-                KeycapListTile(
-                  leading: ExcludeSemantics(
-                    child: KeycapAvatar(
-                      name: c.personName(person.id),
-                      size: 36,
-                    ),
-                  ),
-                  title: Text(c.personName(person.id)),
-                  maxSubtitleLines: 2,
-                  subtitle: Text(
-                    [
-                      w.metaLine([
-                        c.roleOf(person.id),
-                        w.weekHours(c.weekMinutesOf(person.id)),
-                      ]),
-                      _nowOf(person.id),
-                    ].join('\n'),
-                  ),
+      measure: _measure,
+      tabs: _projectTabs,
+      body: dataBody(
+        () => KeycapListGroup(
+          children: [
+            for (final person in team)
+              KeycapListTile(
+                leading: ExcludeSemantics(
+                  child: KeycapAvatar(name: c.personName(person.id), size: 36),
                 ),
-            ],
-          ),
+                title: Text(c.personName(person.id)),
+                maxSubtitleLines: 2,
+                subtitle: Text(
+                  [
+                    w.metaLine([
+                      c.roleOf(person.id),
+                      w.weekHours(c.weekMinutesOf(person.id)),
+                    ]),
+                    _nowOf(person.id),
+                  ].join('\n'),
+                ),
+              ),
+          ],
         ),
-      ],
+      ),
     ),
   );
 

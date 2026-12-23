@@ -16,7 +16,9 @@ extension _Projects on _WorkspaceState {
             listenable: c,
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
-                if (c.projectView == ProjectView.team) return _teamPage();
+                if (c.projectView == ProjectView.team) {
+                  return _teamPage(panes.maxWidth);
+                }
                 final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
                 return RawListDetail<String>(
                   sideBySide: sideBySide,
@@ -65,6 +67,7 @@ extension _Projects on _WorkspaceState {
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => PixelTabBar(
+    key: projectTabs,
     semanticLabel: w.projects,
     selectedIndex: c.projectView.index,
     onChanged: (i) => c.showProjects(ProjectView.values[i]),
@@ -439,52 +442,51 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage() => Column(
+  Widget _teamPage(double place) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       _projectsBar,
       Expanded(
         child: scrolled(
-          (_) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          (_) => TabbedPage(
+            place: place,
             spacing: 16,
-            children: [
-              _projectTabs,
-              dataBody(
-                () => _Group(
-                  rows: [
-                    for (final person in team)
-                      PixelListTile(
-                        leading: ExcludeSemantics(
-                          child: _Lead(
-                            size: 24,
-                            child: PixelAvatar(
-                              initials: _initials(c.personName(person.id)),
-                              tone: _tone(person.id),
-                            ),
+            measure: grid.art(_measure),
+            tabs: _projectTabs,
+            body: dataBody(
+              () => _Group(
+                rows: [
+                  for (final person in team)
+                    PixelListTile(
+                      leading: ExcludeSemantics(
+                        child: _Lead(
+                          size: 24,
+                          child: PixelAvatar(
+                            initials: _initials(c.personName(person.id)),
+                            tone: _tone(person.id),
                           ),
                         ),
-                        title: Text(c.personName(person.id)),
-                        // Each line wraps on its own: pixel type is wide.
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              w.metaLine([
-                                c.roleOf(person.id),
-                                w.weekHours(c.weekMinutesOf(person.id)),
-                              ]),
-                            ),
-                            Text(_nowOf(person.id)),
-                          ],
-                        ),
                       ),
-                  ],
-                ),
+                      title: Text(c.personName(person.id)),
+                      // Each line wraps on its own: pixel type is wide.
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            w.metaLine([
+                              c.roleOf(person.id),
+                              w.weekHours(c.weekMinutesOf(person.id)),
+                            ]),
+                          ),
+                          Text(_nowOf(person.id)),
+                        ],
+                      ),
+                    ),
+                ],
               ),
-            ],
+            ),
           ),
-          measure: _measure,
+          measure: place.ceil(),
         ),
       ),
     ],

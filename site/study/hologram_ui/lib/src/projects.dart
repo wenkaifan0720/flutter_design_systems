@@ -16,7 +16,9 @@ extension _Projects on _WorkspaceState {
             listenable: c,
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
-                if (c.projectView == ProjectView.team) return _teamPage();
+                if (c.projectView == ProjectView.team) {
+                  return _teamPage(panes.maxWidth);
+                }
                 final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
                 return RawListDetail<String>(
                   sideBySide: sideBySide,
@@ -66,6 +68,7 @@ extension _Projects on _WorkspaceState {
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => HologramTabs(
+    key: projectTabs,
     semanticLabel: w.projects,
     selectedIndex: c.projectView.index,
     onChanged: (i) => c.showProjects(ProjectView.values[i]),
@@ -422,45 +425,43 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The team: each teammate's work, what they are on now and their week.
-  Widget _teamPage() => _Screen(
+  Widget _teamPage(double place) => _Screen(
     topBar: _projectsBar,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    maxWidth: place,
+    body: TabbedPage(
+      place: place,
       spacing: _section,
-      children: [
-        _projectTabs,
-        dataBody(
-          () => LayoutBuilder(
-            builder: (_, box) {
-              final columns = box.maxWidth >= 720 ? 2 : 1;
-              final cardWidth = (box.maxWidth - _gap * (columns - 1)) / columns;
-              return Wrap(
-                spacing: _gap,
-                runSpacing: _gap,
-                children: [
-                  for (final person in team)
-                    SizedBox(
-                      width: cardWidth,
-                      child: HologramCard(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: _gap,
-                          children: [
-                            _Avatar(
-                              id: person.id,
-                              name: c.personName(person.id),
-                            ),
-                            Expanded(child: _personFacts(person.id)),
-                          ],
-                        ),
+      measure: _measure,
+      seam: 1,
+      tabs: _projectTabs,
+      body: dataBody(
+        () => LayoutBuilder(
+          builder: (_, box) {
+            final columns = box.maxWidth >= 720 ? 2 : 1;
+            final cardWidth = (box.maxWidth - _gap * (columns - 1)) / columns;
+            return Wrap(
+              spacing: _gap,
+              runSpacing: _gap,
+              children: [
+                for (final person in team)
+                  SizedBox(
+                    width: cardWidth,
+                    child: HologramCard(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: _gap,
+                        children: [
+                          _Avatar(id: person.id, name: c.personName(person.id)),
+                          Expanded(child: _personFacts(person.id)),
+                        ],
                       ),
                     ),
-                ],
-              );
-            },
-          ),
+                  ),
+              ],
+            );
+          },
         ),
-      ],
+      ),
     ),
   );
 }

@@ -16,7 +16,9 @@ extension _Projects on _WorkspaceState {
             listenable: c,
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
-                if (c.projectView == ProjectView.team) return _teamPage();
+                if (c.projectView == ProjectView.team) {
+                  return _teamPage(panes.maxWidth);
+                }
                 final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
                 return RawListDetail<String>(
                   sideBySide: sideBySide,
@@ -62,6 +64,7 @@ extension _Projects on _WorkspaceState {
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => SketchTabBar<ProjectView>(
+    key: projectTabs,
     semanticLabel: w.projects,
     value: c.projectView,
     onChanged: c.showProjects,
@@ -393,38 +396,34 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage() => SketchScreen(
+  Widget _teamPage(double place) => SketchScreen(
     topBar: _projectsBar,
-    maxWidth: _measure,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    maxWidth: place,
+    body: TabbedPage(
+      place: place,
       spacing: SketchSpacing.regular,
-      children: [
-        _projectTabs,
-        dataBody(
-          () => SketchListGroup(
-            children: [
-              for (final person in team)
-                SketchListTile(
-                  leading: _Avatar(
-                    id: person.id,
-                    name: c.personName(person.id),
-                  ),
-                  title: Text(c.personName(person.id)),
-                  subtitle: Text(
-                    [
-                      w.metaLine([
-                        c.roleOf(person.id),
-                        w.weekHours(c.weekMinutesOf(person.id)),
-                      ]),
-                      _nowOf(person.id),
-                    ].join('\n'),
-                  ),
+      measure: _measure,
+      tabs: _projectTabs,
+      body: dataBody(
+        () => SketchListGroup(
+          children: [
+            for (final person in team)
+              SketchListTile(
+                leading: _Avatar(id: person.id, name: c.personName(person.id)),
+                title: Text(c.personName(person.id)),
+                subtitle: Text(
+                  [
+                    w.metaLine([
+                      c.roleOf(person.id),
+                      w.weekHours(c.weekMinutesOf(person.id)),
+                    ]),
+                    _nowOf(person.id),
+                  ].join('\n'),
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
-      ],
+      ),
     ),
   );
 

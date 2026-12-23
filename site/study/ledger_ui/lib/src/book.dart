@@ -28,6 +28,10 @@ class _BookState extends State<_Book> {
   LedgerThemeData get ink => context.ledgerTheme;
   final navigator = GlobalKey<NavigatorState>();
   final projectNavigator = GlobalKey<NavigatorState>();
+
+  /// Projects and Team are two pages with one control over them: under this key
+  /// it goes from one to the other, so its mark moves rather than starts anew.
+  final projectTabs = GlobalKey();
   late final budget = BudgetText(c);
   final search = TextEditingController();
   // Where the search's clear key stands: over the field's end, outside it.

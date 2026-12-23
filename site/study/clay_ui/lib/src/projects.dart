@@ -16,7 +16,9 @@ extension _Projects on _WorkspaceState {
             listenable: c,
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
-                if (c.projectView == ProjectView.team) return _teamPage();
+                if (c.projectView == ProjectView.team) {
+                  return _teamPage(panes.maxWidth);
+                }
                 final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
                 return RawListDetail<String>(
                   sideBySide: sideBySide,
@@ -62,6 +64,7 @@ extension _Projects on _WorkspaceState {
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => ClayTabBar(
+    key: projectTabs,
     selectedIndex: c.projectView.index,
     onTap: (i) => c.showProjects(ProjectView.values[i]),
     tabs: [Text(w.projects), Text(w.team)],
@@ -402,39 +405,58 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The team: each teammate's role, what they are on now and their week.
-  Widget _teamPage() => ClayScreen(
-    topBar: _projectsBar,
-    maxWidth: _pageMeasure,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget _teamPage(double place) {
+    final page = TabbedPage(
+      place: place,
       spacing: ClaySpacing.regular,
-      children: [
-        _projectTabs,
-        dataBody(
-          () => ClayGroup(
-            children: [
-              for (final person in team)
-                ClayListTile(
-                  leading: ExcludeSemantics(
-                    child: ClayAvatar(name: c.personName(person.id), size: 36),
-                  ),
-                  title: Text(c.personName(person.id)),
-                  subtitle: Text(
-                    [
-                      w.metaLine([
-                        c.roleOf(person.id),
-                        w.weekHours(c.weekMinutesOf(person.id)),
-                      ]),
-                      _nowOf(person.id),
-                    ].join('\n'),
-                  ),
+      measure: _pageMeasure,
+      tabs: _projectTabs,
+      body: dataBody(
+        () => ClayGroup(
+          children: [
+            for (final person in team)
+              ClayListTile(
+                leading: ExcludeSemantics(
+                  child: ClayAvatar(name: c.personName(person.id), size: 36),
                 ),
-            ],
-          ),
+                title: Text(c.personName(person.id)),
+                subtitle: Text(
+                  [
+                    w.metaLine([
+                      c.roleOf(person.id),
+                      w.weekHours(c.weekMinutesOf(person.id)),
+                    ]),
+                    _nowOf(person.id),
+                  ].join('\n'),
+                ),
+              ),
+          ],
         ),
-      ],
-    ),
-  );
+      ),
+    );
+    if (!PaneNotices.sideBySideAt(place)) {
+      return ClayScreen(topBar: _projectsBar, body: page);
+    }
+    // From the list's edge: the page's own column stands in the middle.
+    final margin = ClaySpacing.pageMargin(MediaQuery.sizeOf(context).width);
+    return ClayScreen(
+      topBar: Align(
+        alignment: AlignmentDirectional.topStart,
+        heightFactor: 1,
+        child: SizedBox(width: _pageMeasure + 2 * margin, child: _projectsBar),
+      ),
+      fullBleed: true,
+      body: Padding(
+        padding: EdgeInsets.fromLTRB(
+          margin,
+          ClaySpacing.small,
+          margin,
+          ClaySpacing.extraLarge,
+        ),
+        child: page,
+      ),
+    );
+  }
 
   /// What [person] is on now.
   String _nowOf(String person) => switch (c.currentTask(person)) {
