@@ -533,6 +533,11 @@ class _WindowScrollState extends State<_WindowScroll> {
     controller: scroll,
     child: SingleChildScrollView(
       controller: scroll,
+      // The bar's 16 and the form's own gap: it stands beside the form, not
+      // over the fields' ends.
+      padding: const EdgeInsetsDirectional.only(
+        end: 16 + RetroDesktopSpacing.s8,
+      ),
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
