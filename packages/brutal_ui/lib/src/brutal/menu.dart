@@ -21,6 +21,7 @@ import 'shared/keyed_row.dart';
 import 'shared/type_ahead.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/on_ink.dart';
 import 'shared/slot.dart';
 
 /// One command in a [BrutalMenu].
@@ -473,9 +474,12 @@ class BrutalMenu extends StatelessWidget {
       },
       child: builder(context, anchor.toggle, anchor.isOpen),
     ),
-    overlayBuilder: (context, info) => FadeTransition(
-      opacity: info.animation,
-      child: _MenuList(items: items, info: info, style: style),
+    overlayBuilder: (context, info) => brutalOnPage(
+      context,
+      (context) => FadeTransition(
+        opacity: info.animation,
+        child: _MenuList(items: items, info: info, style: style),
+      ),
     ),
   );
 

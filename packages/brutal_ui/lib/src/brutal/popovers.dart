@@ -15,6 +15,7 @@ import 'shared/glyph_slot.dart';
 import 'shared/pointer_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/on_ink.dart';
 import 'shared/slot.dart';
 
 /// A raised ruled box: the popover's and the hover card's. Reads [style]'s
@@ -112,9 +113,12 @@ class BrutalPopover extends StatelessWidget {
     ),
     anchorBuilder: (context, anchor) =>
         builder(context, anchor.toggle, anchor.isOpen),
-    overlayBuilder: (context, info) => FadeTransition(
-      opacity: info.animation,
-      child: _box(context, width, style, content(context, info.close)),
+    overlayBuilder: (context, info) => brutalOnPage(
+      context,
+      (context) => FadeTransition(
+        opacity: info.animation,
+        child: _box(context, width, style, content(context, info.close)),
+      ),
     ),
   );
 
@@ -187,10 +191,13 @@ class BrutalHoverCard extends StatelessWidget {
       matchAnchorWidth: false,
     ),
     anchorBuilder: (context, anchor) => child,
-    overlayBuilder: (context, info) => FadeTransition(
-      opacity: info.animation,
-      child: ExcludeSemantics(
-        child: _box(context, width, style, Builder(builder: content)),
+    overlayBuilder: (context, info) => brutalOnPage(
+      context,
+      (context) => FadeTransition(
+        opacity: info.animation,
+        child: ExcludeSemantics(
+          child: _box(context, width, style, Builder(builder: content)),
+        ),
       ),
     ),
   );

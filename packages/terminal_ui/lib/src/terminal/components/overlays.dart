@@ -9,6 +9,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../primitives/words.dart';
 import '../primitives/menu_marks.dart';
+import '../primitives/on_ink.dart';
 import '../primitives/reveal.dart';
 import '../primitives/type_ahead.dart';
 import '../primitives/menu.dart';
@@ -388,13 +389,16 @@ class TermPopover extends StatelessWidget {
     semanticLabel: semanticLabel ?? termTextOf(title),
     anchorBuilder: (context, anchor) =>
         _AnchorOpen(open: anchor.isOpen, child: anchorBuilder(context, anchor)),
-    overlayBuilder: (context, info) => _surface(
+    overlayBuilder: (context, info) => termOnPage(
       context,
-      info,
-      cols: cols,
-      title: title,
-      style: style,
-      child: Builder(builder: builder),
+      (context) => _surface(
+        context,
+        info,
+        cols: cols,
+        title: title,
+        style: style,
+        child: Builder(builder: builder),
+      ),
     ),
   );
 }
@@ -452,13 +456,16 @@ class TermHoverCard extends StatelessWidget {
     placement: _placement(context),
     semanticLabel: termTextOf(title),
     anchorBuilder: (context, anchor) => child,
-    overlayBuilder: (context, info) => _surface(
+    overlayBuilder: (context, info) => termOnPage(
       context,
-      info,
-      cols: cols,
-      title: title,
-      style: style,
-      child: Builder(builder: builder),
+      (context) => _surface(
+        context,
+        info,
+        cols: cols,
+        title: title,
+        style: style,
+        child: Builder(builder: builder),
+      ),
     ),
   );
 }
@@ -792,53 +799,56 @@ class TermMenu extends StatelessWidget {
         open: anchor.isOpen,
         child: anchorBuilder(context, anchor),
       ),
-      overlayBuilder: (context, info) => TermMenuReveal(
-        info: info,
-        child: SizedBox(
-          width: grid.cols(cols),
-          child: TermPane(
-            raised: true,
-            focused: true,
-            // An app's outline, line and shadows for the menu; its rows
-            // take the rest.
-            style: termSurfaceOf(layered),
-            // A cell inside the frame each side, so a lit row's bar stands
-            // clear of the frame's sides as of its top and bottom lines.
-            padding: context.termGrid.cells(1),
-            // A letter takes the keys to the next item it starts; one row
-            // current, shown once the keys or the pointer move.
-            child: TermTypeAhead(
-              child: TermMenuMarks(
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final item in items)
-                        RawButton(
-                          onPressed: item.onPressed == null
-                              ? null
-                              : () {
-                                  info.close();
-                                  item.onPressed!();
-                                },
-                          semanticLabel: termTextOf(item.label),
-                          excludeSemantics: termTextOf(item.label) != null,
-                          mouseCursor: termMouseCursor([
-                            style,
-                            TermTheme.of(context).components.menu,
-                          ], enabled: item.onPressed != null),
-                          builder: (context, states, _) => TermMenuRow(
-                            label: item.label,
-                            states: states,
-                            trailing: termKeysShown(context)
-                                ? item.shortcut
-                                : null,
-                            danger: item.isDestructiveAction,
-                            style: style,
+      overlayBuilder: (context, info) => termOnPage(
+        context,
+        (context) => TermMenuReveal(
+          info: info,
+          child: SizedBox(
+            width: grid.cols(cols),
+            child: TermPane(
+              raised: true,
+              focused: true,
+              // An app's outline, line and shadows for the menu; its rows
+              // take the rest.
+              style: termSurfaceOf(layered),
+              // A cell inside the frame each side, so a lit row's bar stands
+              // clear of the frame's sides as of its top and bottom lines.
+              padding: context.termGrid.cells(1),
+              // A letter takes the keys to the next item it starts; one row
+              // current, shown once the keys or the pointer move.
+              child: TermTypeAhead(
+                child: TermMenuMarks(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final item in items)
+                          RawButton(
+                            onPressed: item.onPressed == null
+                                ? null
+                                : () {
+                                    info.close();
+                                    item.onPressed!();
+                                  },
+                            semanticLabel: termTextOf(item.label),
+                            excludeSemantics: termTextOf(item.label) != null,
+                            mouseCursor: termMouseCursor([
+                              style,
+                              TermTheme.of(context).components.menu,
+                            ], enabled: item.onPressed != null),
+                            builder: (context, states, _) => TermMenuRow(
+                              label: item.label,
+                              states: states,
+                              trailing: termKeysShown(context)
+                                  ? item.shortcut
+                                  : null,
+                              danger: item.isDestructiveAction,
+                              style: style,
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

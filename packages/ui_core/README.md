@@ -94,6 +94,7 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Slider | `RawSlider`, `RawSliderInteraction` | `Slider`, `SliderInteraction` |
 | Ruler and dial pickers (a value on a scrolling scale or round an arc, a slider's keys) | `RawRulerPicker`, `RawDialPicker` | (none) |
 | Reorderable list | `RawReorderableList` | `ReorderableListView` |
+| A list's row that presses, with a control of its own at its end | `RawListRow` | `ListTile` |
 | Scroll area | `RawScrollArea` | `RawScrollbar` |
 | Side sheet | `RawSideSheetRoute` | |
 | Split button | `RawSplitButton` | |

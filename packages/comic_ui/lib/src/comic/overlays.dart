@@ -20,6 +20,7 @@ import 'knobs.dart' show ComicSpace;
 import 'parts/content.dart';
 import 'parts/corners.dart';
 import 'parts/glyph.dart';
+import 'parts/lettered.dart';
 
 /// Raises [builder]'s [ComicSheet] from the screen's side: the end edge unless [edge] says otherwise. A tap on the
 /// scrim or a drag toward the edge closes it. Completes with what the sheet popped.
@@ -329,12 +330,17 @@ class ComicPopover extends StatelessWidget {
       matchAnchorWidth: false,
     ),
     anchorBuilder: anchorBuilder,
-    overlayBuilder: (context, info) => _panel(
-      info,
-      width,
-      const EdgeInsets.all(ComicSpace.gap),
-      builder(context, info.close),
-      style: style,
+    overlayBuilder: (context, info) => comicOnPage(
+      ComicLettered.pageOf(context),
+      Builder(
+        builder: (context) => _panel(
+          info,
+          width,
+          const EdgeInsets.all(ComicSpace.gap),
+          builder(context, info.close),
+          style: style,
+        ),
+      ),
     ),
   );
 
@@ -437,12 +443,15 @@ class ComicHoverCard extends StatelessWidget {
       matchAnchorWidth: false,
     ),
     anchorBuilder: (context, anchor) => child,
-    overlayBuilder: (context, info) => _panel(
-      info,
-      width,
-      const EdgeInsets.all(ComicSpace.gap),
-      card,
-      style: style,
+    overlayBuilder: (context, info) => comicOnPage(
+      ComicLettered.pageOf(context),
+      _panel(
+        info,
+        width,
+        const EdgeInsets.all(ComicSpace.gap),
+        card,
+        style: style,
+      ),
     ),
   );
 

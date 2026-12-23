@@ -43,6 +43,7 @@ export 'src/haptics.dart';
 export 'src/input_group.dart';
 export 'src/keyline_region.dart';
 export 'src/list_detail.dart';
+export 'src/list_row.dart';
 export 'src/localizations.dart';
 export 'src/menubar.dart';
 export 'src/motion.dart';

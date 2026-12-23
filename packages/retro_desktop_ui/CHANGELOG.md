@@ -1,3 +1,11 @@
+## 5.5.1
+
+### Fixed
+
+- A `RetroDesktopListTile` that presses, with an `action` or a control in `trailing`, lights up whole: its press, its
+  highlight and its focus run under the control to the row's end. They stopped short of it. The control keeps the row's
+  padding at its end.
+
 ## 5.5.0
 
 ### Added

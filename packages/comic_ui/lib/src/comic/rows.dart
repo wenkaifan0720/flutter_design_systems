@@ -654,6 +654,7 @@ class ComicListTile extends StatelessWidget {
 
   // This row with [control] beside it, as an action stands, so the control keeps its node and its press.
   ComicListTile _beside(Widget control) => ComicListTile(
+    style: style,
     title: title,
     subtitle: subtitle,
     note: note,
@@ -680,6 +681,7 @@ class ComicListTile extends StatelessWidget {
 
   // This row with [part] in it, read after the row's own words and lit with the row.
   ComicListTile _holding(Widget part) => ComicListTile(
+    style: style,
     title: title,
     subtitle: subtitle,
     note: note,
@@ -743,7 +745,7 @@ class ComicListTile extends StatelessWidget {
     }
     // Keep nested actions outside the row's named activation node.
     if (onTap != null && action != null) {
-      // The row and its action share one line: inside a group the row keeps a fill of its own beside the action.
+      // The action stands on the row, whose fill and press marks run under it to the row's end.
       final main = ComicListTile(
         style: style,
         title: title,
@@ -760,15 +762,15 @@ class ComicListTile extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
       );
-      Widget line = _ListActionRow(
-        minimumContent:
-            (leading == null ? 144 : 212) *
-            MediaQuery.textScalerOf(context).scale(16) /
-            16,
-        content: ComicRowFrame.off(
-          child: _RuleHeld(child: _PlateHeld(child: main)),
+      Widget line = RawListRow(
+        control: action!,
+        builder: (context, room) => ComicRowFrame.off(
+          child: _RuleHeld(
+            child: _PlateHeld(
+              child: _RoomHeld(room: room, child: main),
+            ),
+          ),
         ),
-        action: action!,
       );
       // A chosen row's plate runs under its action to the row's end, as it
       // reaches past its words where nothing stands there; the action reads
@@ -851,9 +853,13 @@ class ComicListTile extends StatelessWidget {
     final ends = grouped == null
         ? EdgeInsets.zero
         : ComicRowFrame.endsOf(context);
+    final room = _RoomHeld.of(context);
+    final direction = Directionality.of(context);
+    final own = look.padding(direction)?.resolve(direction);
     Widget row = Padding(
       padding:
-          look.padding(Directionality.of(context))?.add(ends) ??
+          // Beside an action's room, what the row's own padding keeps at its sides goes round both.
+          (room == null ? own : own?.copyWith(left: 0, right: 0))?.add(ends) ??
           EdgeInsets.only(
             top: (first && grouped == null ? 2 : 11) + ends.top,
             bottom: 11 + ends.bottom,
@@ -957,17 +963,37 @@ class ComicListTile extends StatelessWidget {
         },
       ),
     );
+    // An action's room, at the row's end or, where that leaves the words too little, under them.
+    if (room != null) {
+      row = Padding(
+        padding: own?.copyWith(top: 0, bottom: 0) ?? EdgeInsets.zero,
+        child: _ListActionRow(
+          minimumContent:
+              (leading == null ? 144 : 212) *
+              MediaQuery.textScalerOf(context).scale(16) /
+              16,
+          content: row,
+          action: room,
+        ),
+      );
+    }
     // In a group a row reaches past the group's padding to a few pixels inside its rim, as an open menu's rows do:
     // its fill and press marks take the group's corner less that inset, concentric, and its words keep the padding.
     // The rules beside a lit row (pressed or chosen) stand aside. A selected row's fill reaches past its words at
     // either side, so they stay on the list's line, not stepped in from every other row's; beside an action the row
     // and its action stand on one plate, drawn round both.
     final fill = grouped ?? t.shapes.small;
-    final reach = grouped == null
-        ? EdgeInsets.zero
-        : ComicRowFrame.reachOf(context) + ends;
+    // With an action the fill and the press marks reach as far as a chosen row's plate, past the action too. A row given
+    // a padding of its own stands its words off its fill already.
+    final beyond = room != null && own == null;
+    final reach = grouped != null
+        ? ComicRowFrame.reachOf(context) + ends
+        : beyond
+        ? const EdgeInsets.symmetric(horizontal: ComicSpace.close)
+        : EdgeInsets.zero;
+    final reaches = grouped != null || beyond;
     final lights = grouped == null ? null : ComicRowFrame.highlightsOf(context);
-    if (grouped != null) {
+    if (reaches) {
       row = Padding(
         padding: EdgeInsets.only(left: reach.left, right: reach.right),
         child: row,
@@ -1064,7 +1090,7 @@ class ComicListTile extends StatelessWidget {
         child: row,
       );
     }
-    if (grouped != null) row = ComicRowReach(reach: reach, child: row);
+    if (reaches) row = ComicRowReach(reach: reach, child: row);
     return comicSized(
       look,
       comicIconSized(
@@ -1202,6 +1228,19 @@ class _PlateHeld extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_PlateHeld old) => false;
+}
+
+/// Holds the room of a row's action, for the row to put among its words.
+class _RoomHeld extends InheritedWidget {
+  const _RoomHeld({required this.room, required super.child});
+
+  final Widget room;
+
+  static Widget? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_RoomHeld>()?.room;
+
+  @override
+  bool updateShouldNotify(_RoomHeld old) => room != old.room;
 }
 
 // A row beside its action: the rule over both is drawn round them, not over the row alone.

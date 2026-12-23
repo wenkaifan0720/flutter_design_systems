@@ -9,6 +9,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'collections.dart' show BrutalSwipeRow;
 import 'shared/row_inset.dart';
+import 'shared/on_ink.dart';
 import 'shared/pointer_rule.dart';
 import 'shared/ruled_column.dart';
 import 'surface.dart';
@@ -358,7 +359,27 @@ class BrutalListTile extends StatelessWidget {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final named = semanticLabel != null;
-    Widget body(Set<WidgetState> states) {
+    // On the ink of a chosen or pressed row, what stands at its end is in the
+    // look turned over (paper for ink), so a plain glyph button, a value or a
+    // checkbox reads there as it does on the page.
+    final given = RawStyleOf(
+      [style, theme.listTileStyle],
+      {if (selected) WidgetState.selected},
+    );
+    Widget dressed(Set<WidgetState> states, Widget end) => BrutalInkScope(
+      page: theme,
+      child: AnimatedBrutalTheme(
+        data:
+            (selected || states.contains(WidgetState.pressed)) &&
+                enabled &&
+                given.backgroundColor == null
+            ? _turnedOver(theme)
+            : theme,
+        child: end,
+      ),
+    );
+    // The row in its states, [end] at its end: [trailing], or its room.
+    Widget body(Set<WidgetState> states, Widget? end) {
       final layered = RawStyleOf(
         [style, theme.listTileStyle],
         {...states, if (selected) WidgetState.selected},
@@ -501,20 +522,9 @@ class BrutalListTile extends StatelessWidget {
                         ),
                       ),
                     ],
-                    if (trailing != null) ...[
+                    if (end != null) ...[
                       const SizedBox(width: BrutalSpacing.medium),
-                      // On the ink of a chosen or pressed row, the control at
-                      // its end stands in the look turned over (paper for ink),
-                      // so a plain glyph button, a value or a checkbox reads
-                      // there as it does on the page, and the row's fill runs
-                      // under it to the row's end.
-                      AnimatedBrutalTheme(
-                        data:
-                            lit && !disabled && layered.backgroundColor == null
-                            ? _turnedOver(theme)
-                            : theme,
-                        child: trailing!,
-                      ),
+                      dressed(states, end),
                     ],
                     if (chevron) ...[
                       const SizedBox(width: BrutalSpacing.small),
@@ -543,18 +553,24 @@ class BrutalListTile extends StatelessWidget {
         selected: selected ? true : null,
         label: semanticLabel,
         value: named ? trailingText : null,
-        child: body({if (!enabled) WidgetState.disabled}),
+        child: body({if (!enabled) WidgetState.disabled}, trailing),
       );
     }
-    return RawButton(
-      mouseCursor: brutalCursor([style, theme.listTileStyle]),
-      onPressed: enabled ? onTap : null,
-      selected: selected,
-      semanticSelected: selected ? true : null,
-      semanticLabel: semanticLabel,
-      semanticValue: named ? trailingText : null,
-      builder: (context, states, _) => body(states),
-    );
+    Widget pressable(Widget? end, [WidgetStatesController? controller]) =>
+        RawButton(
+          mouseCursor: brutalCursor([style, theme.listTileStyle]),
+          onPressed: enabled ? onTap : null,
+          selected: selected,
+          semanticSelected: selected ? true : null,
+          semanticLabel: semanticLabel,
+          semanticValue: named ? trailingText : null,
+          statesController: controller,
+          builder: (context, states, _) => body(states, end),
+        );
+    final end = trailing;
+    return end == null
+        ? pressable(null)
+        : _EndedRow(end: end, dressed: dressed, row: pressable);
   }
 
   @override
@@ -568,6 +584,67 @@ class BrutalListTile extends StatelessWidget {
       ..add(DoubleProperty('leadingSize', leadingSize, defaultValue: 24))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
+  }
+}
+
+// A row that presses, with something at its end. An end that holds a control
+// (a button, a switch) stands on the row, whose fill runs under it, with a node
+// and a press of its own; any other (a tag, an icon) is in the row, read with
+// it. Which it is shows once it is built.
+class _EndedRow extends StatefulWidget {
+  const _EndedRow({
+    required this.end,
+    required this.dressed,
+    required this.row,
+  });
+
+  final Widget end;
+
+  /// The end as it stands on the row in its states.
+  final Widget Function(Set<WidgetState> states, Widget end) dressed;
+  final Widget Function(Widget end, WidgetStatesController states) row;
+
+  @override
+  State<_EndedRow> createState() => _EndedRowState();
+}
+
+class _EndedRowState extends State<_EndedRow> {
+  final _states = WidgetStatesController();
+  final _end = GlobalKey();
+  bool _control = false;
+
+  @override
+  void dispose() {
+    _states.dispose();
+    super.dispose();
+  }
+
+  void _sort(Duration _) {
+    final built = _end.currentContext;
+    if (!mounted || built == null) return;
+    var control = false;
+    void visit(Element element) {
+      control = control || element.widget is Focus;
+      if (!control) element.visitChildElements(visit);
+    }
+
+    built.visitChildElements(visit);
+    if (control != _control) setState(() => _control = control);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback(_sort);
+    final end = KeyedSubtree(key: _end, child: widget.end);
+    if (!_control) return widget.row(end, _states);
+    return RawListRow(
+      control: ValueListenableBuilder(
+        valueListenable: _states,
+        builder: (context, states, end) => widget.dressed(states, end!),
+        child: end,
+      ),
+      builder: (context, room) => widget.row(room, _states),
+    );
   }
 }
 

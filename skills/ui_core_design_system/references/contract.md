@@ -745,6 +745,7 @@ what it already announces, and which keys it takes.
 | Tree | `RawTree` |
 | Disclosure, accordion | `RawDisclosure`, `RawAccordion` |
 | Reorderable list | `RawReorderableList` |
+| A list's row with a control at its end | `RawListRow` |
 | Swipe actions, pull to refresh | `RawSwipeActions`, `RawRefreshIndicator` |
 | Dialog | `RawModalDialogRoute`, `RawAlertDialog` |
 | Modal page, not a dialog | `RawModalRoute` |

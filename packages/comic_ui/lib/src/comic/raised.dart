@@ -33,6 +33,7 @@ import 'parts/message_line.dart';
 import 'parts/cap_label.dart';
 import 'ink.dart' show ComicDots, ComicScreen;
 import 'parts/lettering.dart' show comicDisplayFor;
+import 'parts/lettered.dart';
 import 'parts/track.dart';
 import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
@@ -48,12 +49,16 @@ class _Carried {
   // What [context] reads, carried into a part built under [to], one of its ancestors.
   _Carried.into(BuildContext context, BuildContext to)
     : themes = InheritedTheme.capture(from: context, to: to),
+      page = ComicLettered.pageOf(context),
       direction = Directionality.of(context),
       locale = Localizations.maybeLocaleOf(context),
       motion = ComicMotion.of(context),
       scrim = ComicTheme.of(context).colors.scrim,
       words = ComicLocalizations.of(context);
   final CapturedThemes themes;
+
+  /// The page's theme, where [themes] are a lamp panel's or a chosen row's.
+  final ComicThemeData? page;
   final TextDirection direction;
   final Locale? locale;
   final ComicMotion motion;
@@ -64,7 +69,9 @@ class _Carried {
     context: context,
     locale: locale,
     delegates: [_WordsDelegate(words)],
-    child: themes.wrap(Directionality(textDirection: direction, child: child)),
+    child: themes.wrap(
+      comicOnPage(page, Directionality(textDirection: direction, child: child)),
+    ),
   );
 }
 
@@ -1878,7 +1885,10 @@ class ComicTooltip extends StatelessWidget {
                             : .92 + .08 * presence.value.clamp(0, 1),
                         child: face,
                       ),
-                child: ComicTooltipBox(message: message, style: style),
+                child: comicOnPage(
+                  ComicLettered.pageOf(context),
+                  ComicTooltipBox(message: message, style: style),
+                ),
               ),
             ),
           ),

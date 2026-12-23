@@ -1,3 +1,12 @@
+## 5.4.1
+
+### Fixed
+
+- A `TermListTile` with an `action` lights up whole: its press and the keys' cursor run under the action to the row's
+  end, as the chosen row's bar does. They stopped short of it.
+- A `TermMenu`, `TermPopover`, `TermHoverCard` or `TermSelect` opened from the action of a chosen row comes up in the
+  page's colours. It came up in the row's: light in the dark theme, dark in the light one.
+
 ## 5.4.0
 
 ### Added

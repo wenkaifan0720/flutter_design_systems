@@ -1,3 +1,12 @@
+## 5.3.2
+
+### Fixed
+
+- A control in the `trailing` of a `BrutalListTile` that presses has a press of its own: held, it no longer turns the
+  row dark. A screen reader reaches the row, then the control.
+- A menu, a popover or a select's list opened from the end of a chosen `BrutalListTile` comes up in the page's colours.
+  It came up in the row's: light in the dark theme, dark in the light one.
+
 ## 5.3.1
 
 - `BrutalMeter`'s cells have an even rule between them at every pixel ratio, in a run of full cells too. Between full

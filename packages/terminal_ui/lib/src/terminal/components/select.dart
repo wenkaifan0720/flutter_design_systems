@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import '../primitives/field_cursor.dart';
 import '../primitives/list_open.dart';
 import '../primitives/menu_marks.dart';
+import '../primitives/on_ink.dart';
 import '../primitives/type_ahead.dart';
 import '../primitives/field_frame.dart';
 import '../primitives/control.dart';
@@ -406,87 +407,90 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
         preferredExtent: lh * 6,
       ),
       anchorBuilder: (context, anchor) => field(anchor),
-      overlayBuilder: (context, info) => AnimatedBuilder(
-        animation: info.animation,
-        builder: (context, child) {
-          // A spring only nears 1: within a hair of it, the menu is open.
-          final v = info.animation.value;
-          final t = v >= 0.995 ? 1.0 : v.clamp(0.0, 1.0);
-          // On one line the menu starts under the brackets, not the label.
-          final indent = widget.inline
-              ? TermFieldLine.indentOf(
-                  grid,
-                  info.anchorRect.width,
-                  widget.labelText ?? termTextOf(widget.label),
-                  widget.labelCols,
-                  hasLabel: widget.label != null,
-                )
-              : 0.0;
-          // As wide as the field's own box: a framed field's, all it is
-          // given; an inline one's brackets, whole cells (the cells left
-          // over past them stay empty under the list too).
-          final w = info.anchorRect.width;
-          final menu = Padding(
-            padding: EdgeInsetsDirectional.only(start: indent),
-            child: SizedBox(
-              width: (indent > 0 ? grid.cols(grid.colsIn(w)) : w) - indent,
-              child: child,
-            ),
-          );
-          // Revealed from the field's side, the menu itself never moving:
-          // as wide as it is from the first frame (widthFactor 1, so the
-          // reveal never widens it to the screen), the same tree once open.
-          return ClipRect(
-            clipBehavior: t >= 1 ? Clip.none : Clip.hardEdge,
-            child: Align(
-              alignment: info.side == RawPopoverSide.above
-                  ? AlignmentDirectional.bottomStart
-                  : AlignmentDirectional.topStart,
-              widthFactor: 1,
-              heightFactor: t,
-              child: menu,
-            ),
-          );
-        },
-        child: TermPane(
-          raised: true,
-          focused: true,
-          // A cell inside the frame each side, as a menu's: the keys'
-          // block and the chosen bar stand as far from the frame's sides
-          // as from its top and bottom lines.
-          padding: context.termGrid.cells(1),
-          // The keys: the focus on the chosen one (it asks for it as it
-          // mounts; with none chosen, the list's first) as the menu comes
-          // up, a letter to the next it starts. Opened by the pointer, the
-          // keys' block waits for a key: with nothing chosen, no row reads
-          // current until then.
-          child: TermTypeAhead(
-            child: TermMenuMarks(
-              quietFirst: chosenAt < 0,
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (i, item) in widget.items.indexed)
-                      TermListTile(
-                        title: item.child ?? Text(item.label),
-                        subtitle: item.detail == null
-                            ? null
-                            : Text(item.detail!),
-                        selected: item.value == widget.value,
-                        autofocus: i == wakeAt,
-                        enabled: item.enabled,
-                        option: true,
-                        style: theme.components.menu,
-                        onTap: item.enabled
-                            ? () {
-                                info.close();
-                                widget.onChanged?.call(item.value);
-                              }
-                            : null,
-                      ),
-                  ],
+      overlayBuilder: (context, info) => termOnPage(
+        context,
+        (context) => AnimatedBuilder(
+          animation: info.animation,
+          builder: (context, child) {
+            // A spring only nears 1: within a hair of it, the menu is open.
+            final v = info.animation.value;
+            final t = v >= 0.995 ? 1.0 : v.clamp(0.0, 1.0);
+            // On one line the menu starts under the brackets, not the label.
+            final indent = widget.inline
+                ? TermFieldLine.indentOf(
+                    grid,
+                    info.anchorRect.width,
+                    widget.labelText ?? termTextOf(widget.label),
+                    widget.labelCols,
+                    hasLabel: widget.label != null,
+                  )
+                : 0.0;
+            // As wide as the field's own box: a framed field's, all it is
+            // given; an inline one's brackets, whole cells (the cells left
+            // over past them stay empty under the list too).
+            final w = info.anchorRect.width;
+            final menu = Padding(
+              padding: EdgeInsetsDirectional.only(start: indent),
+              child: SizedBox(
+                width: (indent > 0 ? grid.cols(grid.colsIn(w)) : w) - indent,
+                child: child,
+              ),
+            );
+            // Revealed from the field's side, the menu itself never moving:
+            // as wide as it is from the first frame (widthFactor 1, so the
+            // reveal never widens it to the screen), the same tree once open.
+            return ClipRect(
+              clipBehavior: t >= 1 ? Clip.none : Clip.hardEdge,
+              child: Align(
+                alignment: info.side == RawPopoverSide.above
+                    ? AlignmentDirectional.bottomStart
+                    : AlignmentDirectional.topStart,
+                widthFactor: 1,
+                heightFactor: t,
+                child: menu,
+              ),
+            );
+          },
+          child: TermPane(
+            raised: true,
+            focused: true,
+            // A cell inside the frame each side, as a menu's: the keys'
+            // block and the chosen bar stand as far from the frame's sides
+            // as from its top and bottom lines.
+            padding: context.termGrid.cells(1),
+            // The keys: the focus on the chosen one (it asks for it as it
+            // mounts; with none chosen, the list's first) as the menu comes
+            // up, a letter to the next it starts. Opened by the pointer, the
+            // keys' block waits for a key: with nothing chosen, no row reads
+            // current until then.
+            child: TermTypeAhead(
+              child: TermMenuMarks(
+                quietFirst: chosenAt < 0,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, item) in widget.items.indexed)
+                        TermListTile(
+                          title: item.child ?? Text(item.label),
+                          subtitle: item.detail == null
+                              ? null
+                              : Text(item.detail!),
+                          selected: item.value == widget.value,
+                          autofocus: i == wakeAt,
+                          enabled: item.enabled,
+                          option: true,
+                          style: theme.components.menu,
+                          onTap: item.enabled
+                              ? () {
+                                  info.close();
+                                  widget.onChanged?.call(item.value);
+                                }
+                              : null,
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

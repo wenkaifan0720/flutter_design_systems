@@ -939,7 +939,8 @@ class FrostedListTile extends StatelessWidget {
         ) ??
         FrostedNested.of(context);
     // .row { align-items: center; gap: 12px; min-height: 52px; padding: 6px 0 }
-    Widget row = ConstrainedBox(
+    // With the [room] at its end that the action stands on.
+    Widget rowWith(Widget? room) => ConstrainedBox(
       // At the theme's density, as Material's list tile; a style's size
       // in its place.
       constraints: s.constraintsOr(
@@ -984,6 +985,7 @@ class FrostedListTile extends StatelessWidget {
                   ),
                 ),
               ),
+              ?room,
             ],
           ),
         ),
@@ -991,22 +993,26 @@ class FrostedListTile extends StatelessWidget {
     );
     final action = this.action;
     if (action == null) {
-      return _pressable(t, s, plate, _marked(t, s, plate, row));
+      return _pressable(t, s, plate, _marked(t, s, plate, rowWith(null)));
     }
-    // The control stands beside the pressed row, on the one plate under
-    // both: never inside the row's merged node.
+    // The control stands on the pressed row, which is lit under it, on the
+    // one plate under both: never inside the row's merged node.
     return FrostedDim(
       off: !enabled,
       child: _marked(
         t,
         s,
         plate,
-        Row(
-          spacing: FrostedChromeMetrics.rowGap,
-          children: [
-            Expanded(child: _pressable(t, s, plate, row, dim: false)),
-            action,
-          ],
+        RawListRow(
+          control: action,
+          builder: (context, room) => _pressable(
+            t,
+            s,
+            plate,
+            // The control may stand over the row's padding.
+            rowWith(SizedBox(height: 0, child: room)),
+            dim: false,
+          ),
         ),
       ),
     );

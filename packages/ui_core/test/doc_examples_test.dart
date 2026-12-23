@@ -1519,6 +1519,27 @@ final Map<String, DocExample> _examples = {
       pageBuilder: (context, _, _) => builder(context),
     ),
   ),
+  'RawListRow': (context) => RawListRow(
+    control: RawButton(
+      semanticLabel: 'Actions',
+      onPressed: () {},
+      builder: (context, states, _) => const SizedBox.square(dimension: 40),
+    ),
+    builder: (context, room) => RawButton(
+      onPressed: () {},
+      builder: (context, states, _) => ColoredBox(
+        color: states.contains(WidgetState.hovered)
+            ? const Color(0x14000000)
+            : const Color(0x00000000),
+        child: Row(
+          children: [
+            const Expanded(child: Text('Report.pdf')),
+            room,
+          ],
+        ),
+      ),
+    ),
+  ),
   'RawNamedPalette': (context) => const RawNamedPalette(
     id: 'harbour',
     label: 'Harbour',

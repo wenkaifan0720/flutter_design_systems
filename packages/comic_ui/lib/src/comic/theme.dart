@@ -2674,14 +2674,18 @@ class ComicLetteringScope extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) {
-    final t = ComicTheme.of(context).lettersOn(letters);
+    final around = ComicTheme.of(context);
+    final t = around.lettersOn(letters);
     return ComicTheme._scope(
       data: t,
       child: DefaultTextStyle.merge(
         style: TextStyle(color: letters),
         child: IconTheme.merge(
           data: IconThemeData(color: letters),
-          child: ComicLettered(child: child),
+          child: ComicLettered(
+            page: ComicLettered.pageOf(context) ?? around,
+            child: child,
+          ),
         ),
       ),
     );

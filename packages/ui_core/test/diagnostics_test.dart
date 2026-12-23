@@ -69,6 +69,7 @@ final Map<String, List<Object>> _expected = {
   'RawInputGroup': [startsWith('focusNode: FocusNode#'), 'has builder'],
   'RawPasswordReveal': ['has builder'],
   'RawKeylineRegion': [],
+  'RawListRow': ['has builder'],
   'RawMenuBar': ['menus: []', 'has itemBuilder', 'has surfaceBuilder'],
   'RawOtpField': ['has slotBuilder'],
   'RawButton': ['has builder'],
@@ -567,6 +568,7 @@ Map<String, Widget> _parts() {
       second: _box,
       dividerBuilder: _b3,
     ),
+    'RawListRow': RawListRow(control: _box, builder: (_, room) => room),
     'RawSwipeActions': const RawSwipeActions(actionBuilder: _b3, child: _box),
     'RawTagInput': RawTagInput<String>(
       values: const [],

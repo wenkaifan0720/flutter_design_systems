@@ -1,3 +1,10 @@
+## 5.5.1
+
+### Fixed
+
+- A `FrostedListTile` with an `action` lights up whole: its press, hover and focus run under the action to the row's
+  end, as the chosen row's plate does. They stopped short of it.
+
 ## 5.5.0
 
 ### Added

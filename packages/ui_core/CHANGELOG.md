@@ -1,3 +1,11 @@
+## 3.10.0
+
+### Added
+
+- `RawListRow`: a list's row that presses, with a control of its own on it (a menu button at its end, a switch). The row
+  is as wide as the list, so its hover, press, focus and selection run to the end, under the control. A press on the
+  control doesn't press the row, and a screen reader and the Tab key reach the row, then the control.
+
 ## 3.9.1
 
 ### Fixed

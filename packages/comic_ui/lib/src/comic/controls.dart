@@ -13,6 +13,7 @@ import 'glyphs.dart';
 import 'parts/track.dart';
 import 'component_themes.dart';
 import 'styled.dart';
+import 'parts/lettered.dart';
 import 'parts/lettering.dart';
 
 import 'parts/field_icon.dart';
@@ -35,6 +36,14 @@ import 'parts/corners.dart';
 import 'parts/content.dart';
 import 'parts/glyph_box.dart';
 import 'parts/glyph.dart';
+
+// The ink on a button's own face. On a lamp panel or a chosen row the theme's text takes that fill's letters, which the
+// dark theme's face does not carry; a button with a [fill] of its own keeps them.
+Color _faceInk(BuildContext context, ComicColors c, Color? fill) => !c.dark
+    ? c.onPaper
+    : fill == null && ComicLettered.of(context)
+    ? c.nightLine
+    : c.text;
 
 // Marks retain a four-pixel reading gutter within the caller's outline.
 // Their hit target grows with the face.
@@ -532,7 +541,9 @@ class _Outlined extends StatelessWidget {
         final off = !states.enabled;
         final ink =
             look.foregroundColor ??
-            (off ? comicDisabledInk(c) : (c.dark ? c.text : c.onPaper));
+            (off
+                ? comicDisabledInk(c)
+                : _faceInk(context, c, look.backgroundColor));
         final text = comicDisplayFor(
           (comicTextOf(label) ?? ''),
           small ? t.type.buttonSmall : t.type.button,
@@ -807,9 +818,11 @@ class ComicIconButton extends StatelessWidget {
                                     ? comicDisabledInk(c)
                                     : isSelected
                                     ? c.onCaption
-                                    : c.dark
-                                    ? c.text
-                                    : c.onPaper),
+                                    : _faceInk(
+                                        context,
+                                        c,
+                                        look.backgroundColor,
+                                      )),
                           ),
                         ),
                       ),

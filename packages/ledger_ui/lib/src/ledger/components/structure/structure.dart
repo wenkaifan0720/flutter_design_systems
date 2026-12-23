@@ -706,7 +706,8 @@ class LedgerRow extends StatelessWidget {
     );
     final given =
         so.backgroundColor != null || so.side != null || so.shadows != null;
-    final row = Container(
+    // The row, with the [room] at its end that a trailing part stands on.
+    Widget rowWith(Widget? room) => Container(
       constraints: so.sized(const BoxConstraints()),
       // 52 at the standard density, 4 off a step.
       padding:
@@ -746,17 +747,23 @@ class LedgerRow extends StatelessWidget {
               ],
             ),
           ),
+          ?room,
         ],
       ),
     );
     // The row's words, its tag and its press are one node.
-    final Widget named;
-    if (onTap == null) {
-      named = semanticLabel == null
-          ? MergeSemantics(child: row)
-          : Semantics(label: semanticLabel, excludeSemantics: true, child: row);
-    } else {
-      named = MergeSemantics(
+    Widget named(Widget? room) {
+      final row = rowWith(room);
+      if (onTap == null) {
+        return semanticLabel == null
+            ? MergeSemantics(child: row)
+            : Semantics(
+                label: semanticLabel,
+                excludeSemantics: true,
+                child: row,
+              );
+      }
+      return MergeSemantics(
         child: LedgerPressable(
           focusNode: focusNode,
           autofocus: autofocus,
@@ -771,20 +778,19 @@ class LedgerRow extends StatelessWidget {
         ),
       );
     }
+
     final end = trailing;
-    if (end == null) return named;
-    // A trailing control keeps its own node, and its own press, beside the
-    // row's; it takes half the row at most.
+    if (end == null) return named(null);
+    // A trailing control keeps its own node, and its own press, on the row,
+    // whose impression runs under it; it takes half the row at most.
     return LayoutBuilder(
-      builder: (context, box) => Row(
-        spacing: _gap,
-        children: [
-          Expanded(child: named),
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: box.maxWidth / 2),
-            child: end,
-          ),
-        ],
+      builder: (context, box) => RawListRow(
+        control: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: box.maxWidth / 2),
+          child: end,
+        ),
+        // The control may stand over the row's padding.
+        builder: (context, room) => named(SizedBox(height: 0, child: room)),
       ),
     );
   }

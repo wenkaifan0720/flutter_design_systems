@@ -22,6 +22,7 @@ import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
+import 'shared/on_ink.dart';
 import 'shared/slot.dart';
 
 /// One choice in a [BrutalSelect].
@@ -345,16 +346,19 @@ class _BrutalSelectState<T> extends State<BrutalSelect<T>> {
               margin: BrutalSpacing.small,
             ),
             anchorBuilder: (context, anchor) => face(anchor),
-            overlayBuilder: (context, info) => FadeTransition(
-              opacity: info.animation,
-              child: _SelectList<T>(
-                items: items,
-                value: value,
-                rowHeight: height,
-                onChosen: (v) {
-                  info.close();
-                  onChanged(v);
-                },
+            overlayBuilder: (context, info) => brutalOnPage(
+              context,
+              (context) => FadeTransition(
+                opacity: info.animation,
+                child: _SelectList<T>(
+                  items: items,
+                  value: value,
+                  rowHeight: height,
+                  onChosen: (v) {
+                    info.close();
+                    onChanged(v);
+                  },
+                ),
               ),
             ),
           );

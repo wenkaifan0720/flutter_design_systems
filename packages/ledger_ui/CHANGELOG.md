@@ -1,3 +1,11 @@
+## 5.4.1
+
+### Fixed
+
+- A `LedgerRow` that presses lights up whole with a control in `trailing`: its press, hover and focus run under the
+  control to the row's end. They stopped short of it. The control keeps its place, its own press and its own name for a
+  screen reader.
+
 ## 5.4.0
 
 ### Added

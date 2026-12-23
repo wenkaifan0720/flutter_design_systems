@@ -1,3 +1,16 @@
+## 5.4.1
+
+### Fixed
+
+- A `ComicListTile` with an `action`, or a control in `trailing`, lights up whole: its press, hover and focus run under
+  the control as far as a chosen row's plate. They stopped short of it.
+- In the dark theme an outlined `ComicButton` or a `ComicIconButton` on a chosen row or a lamp panel keeps its own light
+  letters or icon. They took the panel's black there and could not be read.
+- A `ComicMenuAnchor`, `ComicSelect`, `ComicPopover`, `ComicHoverCard`, `ComicTooltip` or dialog opened from a chosen
+  row or a lamp panel can be read in the dark theme: it comes up in the page's own colours. Its words were black on dark
+  blue.
+- `ComicListTile.style` applies to a row with a control in `trailing` too. It was dropped there.
+
 ## 5.4.0
 
 ### Added

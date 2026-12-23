@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawListRow;
 
 import 'press.dart';
 import 'component_themes.dart';
@@ -335,46 +336,32 @@ class RetroDesktopListTile extends StatelessWidget {
       );
     }
     if (action != null && onPressed != null) {
-      final t = RetroDesktopTheme.of(context);
-      // The rule above the row runs under the action too, to the list's end; the row inside draws none of its own.
-      final top = isFirst || _FirstRow.here(context);
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          border: top
-              ? null
-              : Border(
-                  top: BorderSide(
-                    color: t.colors.divider,
-                    width: t.strokes.hairline,
-                  ),
-                ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: RetroDesktopListTile(
-                focusNode: focusNode,
-                autofocus: autofocus,
-                title: title,
-                semanticLabel: semanticLabel,
-                subtitle: subtitle,
-                note: note,
-                leading: leading,
-                trailing: trailing,
-                figure: figure,
-                onPressed: onPressed,
-                style: style,
-                isFirst: true,
-                selected: selected,
-                enabled: enabled,
-              ),
-            ),
-            const SizedBox(width: RetroDesktopSpacing.s8),
-            action!,
-          ],
+      // The action stands on the row, whose rule, highlight and press run under it to the list's end.
+      return RawListRow(
+        control: action!,
+        builder: (context, room) => _framed(
+          context,
+          action: null,
+          around: (words) => Row(
+            children: [
+              Expanded(child: words),
+              // The action may stand over the row's padding above and below; at the row's end it keeps it.
+              SizedBox(height: 0, child: room),
+              const SizedBox(width: RetroDesktopSpacing.s10),
+            ],
+          ),
         ),
       );
     }
+    return _framed(context, action: action, around: (words) => words);
+  }
+
+  // The row in its frame: its words, with [action] among them, and what goes [around] them.
+  Widget _framed(
+    BuildContext context, {
+    required Widget? action,
+    required Widget Function(Widget words) around,
+  }) {
     return _RowFrame(
       kind: RetroDesktopListTile,
       focusNode: focusNode,
@@ -455,87 +442,93 @@ class RetroDesktopListTile extends StatelessWidget {
                   maxLines: 1,
                   softWrap: false,
                 );
-          return Padding(
-            padding: t.density.apply(
-              const EdgeInsets.fromLTRB(
-                RetroDesktopSpacing.s10,
-                RetroDesktopSpacing.s8,
-                RetroDesktopSpacing.s10,
-                RetroDesktopSpacing.s8,
+          return around(
+            Padding(
+              padding: t.density.apply(
+                const EdgeInsets.fromLTRB(
+                  RetroDesktopSpacing.s10,
+                  RetroDesktopSpacing.s8,
+                  RetroDesktopSpacing.s10,
+                  RetroDesktopSpacing.s8,
+                ),
+                Directionality.of(context),
               ),
-              Directionality.of(context),
-            ),
-            child: LayoutBuilder(
-              builder: (context, c) {
-                final wide = c.maxWidth >= 520;
-                final side = trailing == null
-                    ? null
-                    : ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: c.maxWidth * (wide ? .3 : .4),
-                        ),
-                        child: trailing,
-                      );
-                final mark = leading == null
-                    ? const <Widget>[]
-                    : <Widget>[
-                        leading!,
-                        const SizedBox(width: RetroDesktopSpacing.s10),
-                      ];
-                if (wide) {
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  final wide = c.maxWidth >= 520;
+                  final side = trailing == null
+                      ? null
+                      : ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: c.maxWidth * (wide ? .3 : .4),
+                          ),
+                          child: trailing,
+                        );
+                  final mark = leading == null
+                      ? const <Widget>[]
+                      : <Widget>[
+                          leading!,
+                          const SizedBox(width: RetroDesktopSpacing.s10),
+                        ];
+                  if (wide) {
+                    return Row(
+                      children: [
+                        ...mark,
+                        Expanded(child: words),
+                        if (side != null) ...[
+                          const SizedBox(width: RetroDesktopSpacing.s10),
+                          side,
+                        ],
+                        if (big != null) ...[
+                          const SizedBox(width: RetroDesktopSpacing.s10),
+                          big,
+                        ],
+                        if (action != null) ...[
+                          const SizedBox(width: RetroDesktopSpacing.s10),
+                          action,
+                        ],
+                      ],
+                    );
+                  }
                   return Row(
+                    crossAxisAlignment: action == null
+                        ? CrossAxisAlignment.center
+                        : CrossAxisAlignment.start,
                     children: [
                       ...mark,
-                      Expanded(child: words),
-                      if (side != null) ...[
-                        const SizedBox(width: RetroDesktopSpacing.s10),
-                        side,
-                      ],
-                      if (big != null) ...[
-                        const SizedBox(width: RetroDesktopSpacing.s10),
-                        big,
-                      ],
-                      if (action != null) ...[
-                        const SizedBox(width: RetroDesktopSpacing.s10),
-                        action!,
-                      ],
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(child: words),
+                                if (side != null) ...[
+                                  const SizedBox(
+                                    width: RetroDesktopSpacing.s10,
+                                  ),
+                                  side,
+                                ],
+                                if (big != null) ...[
+                                  const SizedBox(
+                                    width: RetroDesktopSpacing.s10,
+                                  ),
+                                  big,
+                                ],
+                              ],
+                            ),
+                            if (action != null) ...[
+                              const SizedBox(height: RetroDesktopSpacing.s8),
+                              action,
+                            ],
+                          ],
+                        ),
+                      ),
                     ],
                   );
-                }
-                return Row(
-                  crossAxisAlignment: action == null
-                      ? CrossAxisAlignment.center
-                      : CrossAxisAlignment.start,
-                  children: [
-                    ...mark,
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(child: words),
-                              if (side != null) ...[
-                                const SizedBox(width: RetroDesktopSpacing.s10),
-                                side,
-                              ],
-                              if (big != null) ...[
-                                const SizedBox(width: RetroDesktopSpacing.s10),
-                                big,
-                              ],
-                            ],
-                          ),
-                          if (action != null) ...[
-                            const SizedBox(height: RetroDesktopSpacing.s8),
-                            action!,
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                );
-              },
+                },
+              ),
             ),
           );
         },

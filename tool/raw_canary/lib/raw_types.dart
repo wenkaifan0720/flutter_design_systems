@@ -154,6 +154,7 @@ const List<Type> rawTypes = [
   RawLabel,
   RawLinearScale,
   RawListDetail,
+  RawListRow,
   RawLitEdge,
   RawMenuBar,
   RawMenuBarOverlayBuilder,

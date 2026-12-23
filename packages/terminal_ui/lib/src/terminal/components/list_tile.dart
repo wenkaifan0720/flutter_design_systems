@@ -13,11 +13,13 @@ import '../grid.dart';
 import '../primitives/face_align.dart';
 import '../primitives/words.dart';
 import '../primitives/menu_marks.dart';
+import '../primitives/on_ink.dart';
 import '../primitives/shell_face.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
 import '../primitives/spring.dart';
 import '../primitives/style_slots.dart';
+import '../cursor.dart';
 import '../style.dart';
 import '../theme.dart';
 import 'containers.dart';
@@ -180,7 +182,11 @@ class TermListTile extends StatelessWidget {
     // In a list the pointer opened, the keys are not shown until a key.
     final keysShown = !option || (TermMenuMarks.shownOf(context) ?? true);
 
-    Widget row(Set<WidgetState> pressable) {
+    // The row in its states. With an action, [around] puts the action's room beside its words.
+    Widget row(
+      Set<WidgetState> pressable, [
+      Widget Function(Widget words)? around,
+    ]) {
       final states = keysShown
           ? pressable
           : {...pressable}.difference(const {WidgetState.focused});
@@ -513,7 +519,7 @@ class TermListTile extends StatelessWidget {
                         );
                 }
 
-                return LayoutBuilder(
+                final lines = LayoutBuilder(
                   builder: (context, box) {
                     // The row's width decides its lines, whatever the
                     // pointer: a narrow one stacks; a finger's is two lines
@@ -530,35 +536,33 @@ class TermListTile extends StatelessWidget {
                       stacked ? plan.lines : 1,
                       touch ? 2 : 1,
                     );
-                    return CustomPaint(
-                      painter: _RowPainter(
-                        ground: ground,
-                        cursor: TermCursorPainter(
-                          shape: theme.cursor.shape,
-                          brackets: theme.brackets.cell,
-                          glyphStyle: theme.textStyle,
-                          grid: grid,
-                          amount: cursor,
-                          color: own.sideColor ?? theme.cursorColor,
-                          knockout: theme.onAccent,
-                          stroke: termStrokeWidth(theme, grid),
-                          hollow: hollow,
-                        ),
-                      ),
-                      child: SizedBox(
-                        height: termControlSize(
-                          own,
-                          Size(0, lh * lines),
-                        ).height,
-                        child: Padding(
-                          padding:
-                              own.padding(Directionality.of(context)) ??
-                              EdgeInsetsDirectional.only(start: cw, end: cw),
-                          child: body(stacked, width, plan),
-                        ),
+                    return SizedBox(
+                      height: termControlSize(own, Size(0, lh * lines)).height,
+                      child: Padding(
+                        padding:
+                            own.padding(Directionality.of(context)) ??
+                            EdgeInsetsDirectional.only(start: cw, end: cw),
+                        child: body(stacked, width, plan),
                       ),
                     );
                   },
+                );
+                return CustomPaint(
+                  painter: _RowPainter(
+                    ground: ground,
+                    cursor: TermCursorPainter(
+                      shape: theme.cursor.shape,
+                      brackets: theme.brackets.cell,
+                      glyphStyle: theme.textStyle,
+                      grid: grid,
+                      amount: cursor,
+                      color: own.sideColor ?? theme.cursorColor,
+                      knockout: theme.onAccent,
+                      stroke: termStrokeWidth(theme, grid),
+                      hollow: hollow,
+                    ),
+                  ),
+                  child: around == null ? lines : around(lines),
                 );
               },
             ),
@@ -571,7 +575,10 @@ class TermListTile extends StatelessWidget {
     // row paints in its states.
     final given = onTap == null ? TermPressableStates.maybeOf(context) : null;
     if (given != null) return row(given);
-    Widget tile(WidgetStatesController? states) => MergeSemantics(
+    Widget tile(
+      WidgetStatesController? states, [
+      Widget Function(Widget words)? around,
+    ]) => MergeSemantics(
       child: interactive
           ? RawButton(
               onPressed: onTap,
@@ -586,14 +593,14 @@ class TermListTile extends StatelessWidget {
                 TermTheme.of(context).components.listTile,
               ]),
               statesController: states,
-              builder: (context, states, _) => row(states),
+              builder: (context, states, _) => row(states, around),
             )
           : Semantics(
               container: true,
               selected: selected ? true : null,
               label: semanticLabel,
               enabled: enabled ? null : false,
-              child: row({if (!enabled) WidgetState.disabled}),
+              child: row({if (!enabled) WidgetState.disabled}, around),
             ),
     );
     final control = action;
@@ -873,10 +880,11 @@ TermThemeData _inverseOf(TermThemeData theme, Color? ground) {
   return inverse;
 }
 
-// A row and the control after its end on one chosen bar: the control stands
-// beside the row's press and its merged node, never inside them, and is
-// drawn in inverse video on the inverse bar. The keys' cursor on the chosen
-// row clears the bar under both, as it clears a row's own.
+// A row and the control at its end on one bar, chosen, held or under the
+// keys' cursor: the control stands on the row, outside its press and its
+// merged node, and is drawn in inverse video where the bar is. The keys'
+// cursor on the chosen row clears the bar under both, as it clears a row's
+// own.
 class _ActionRow extends StatefulWidget {
   const _ActionRow({
     required this.tile,
@@ -888,7 +896,11 @@ class _ActionRow extends StatefulWidget {
     required this.style,
   });
 
-  final Widget Function(WidgetStatesController states) tile;
+  final Widget Function(
+    WidgetStatesController states,
+    Widget Function(Widget words) around,
+  )
+  tile;
   // Whether the row stands its words on more than one line at a width.
   final bool Function(double width) manyLines;
   final Widget action;
@@ -938,9 +950,9 @@ class _ActionRowState extends State<_ActionRow> {
     return ListenableBuilder(
       listenable: _states,
       builder: (context, _) => TermStateSprings(
-        pressed: false,
+        pressed: _states.value.contains(WidgetState.pressed),
         focused: _states.value.contains(WidgetState.focused),
-        builder: (context, _, focus) => TermSpring(
+        builder: (context, press, focus) => TermSpring(
           target: widget.selected ? 1 : 0,
           token: context.termTheme.motion.press,
           builder: (context, chosen, _) {
@@ -965,23 +977,38 @@ class _ActionRowState extends State<_ActionRow> {
             final ground = active && widget.selected
                 ? bar.withValues(alpha: bar.a * (1 - cursor))
                 : bar;
-            final turned = inverse * (1 - cursor);
+            // The held row's bar, which it paints itself, is as bright.
+            final turned = math.max(
+              inverse * (1 - cursor),
+              press.clamp(0.0, 1.0),
+            );
+            // The keys' cursor is a block of the accent under the control,
+            // but on the chosen bar, which it clears.
+            final block =
+                theme.cursor.shape == TermCursorShape.block &&
+                !(active && widget.selected);
+            var ink = turned == 0
+                ? theme
+                : TermThemeData.lerp(
+                    theme,
+                    _inverseOf(theme, own.backgroundColor),
+                    turned,
+                  );
+            if (block && cursor > 0) {
+              ink = TermThemeData.lerp(
+                ink,
+                _inverseOf(theme, own.sideColor ?? theme.cursorColor),
+                cursor,
+              );
+            }
             return ColoredBox(
               color: ground,
-              child: Row(
-                crossAxisAlignment: top
-                    ? CrossAxisAlignment.start
-                    : CrossAxisAlignment.center,
-                children: [
-                  Expanded(child: widget.tile(_states)),
-                  TermTheme(
-                    data: turned == 0
-                        ? theme
-                        : TermThemeData.lerp(
-                            theme,
-                            _inverseOf(theme, own.backgroundColor),
-                            turned,
-                          ),
+              child: RawListRow(
+                // A menu it opens stands on the page, not on the bar.
+                control: TermInkScope(
+                  page: theme,
+                  child: TermTheme(
+                    data: ink,
                     child: TermTapTargetAlign(
                       alignment: top
                           ? AlignmentDirectional.topCenter
@@ -989,8 +1016,20 @@ class _ActionRowState extends State<_ActionRow> {
                       child: widget.action,
                     ),
                   ),
-                  SizedBox(width: grid.cellWidth),
-                ],
+                ),
+                builder: (context, room) => widget.tile(
+                  _states,
+                  (words) => Row(
+                    crossAxisAlignment: top
+                        ? CrossAxisAlignment.start
+                        : CrossAxisAlignment.center,
+                    children: [
+                      Expanded(child: words),
+                      room,
+                      SizedBox(width: grid.cellWidth),
+                    ],
+                  ),
+                ),
               ),
             );
           },
