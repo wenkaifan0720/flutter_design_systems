@@ -136,6 +136,7 @@ export 'src/nav.dart'
         GlassSidebarItem,
         GlassSidebarSection,
         GlassSplitColumns,
+        GlassSplitPage,
         GlassSplitView,
         GlassSwipeAction,
         GlassSwipeRow;
@@ -168,10 +169,13 @@ export 'src/progress.dart'
         GlassSpinner,
         GlassSpinnerSize,
         GlassStepProgress;
+export 'src/ring.dart' show GlassFocusRing;
 export 'src/rows.dart' show GlassRow, GlassRows;
 export 'src/segments.dart';
 export 'src/sheet.dart' show GlassSheet;
+export 'src/sizes.dart' show GlassSizes;
 export 'src/stat.dart' show GlassStat;
+export 'src/style.dart' show GlassFeel, GlassOptics, GlassStyle;
 export 'src/tone.dart' show DefaultGlassTextTone, GlassTextTone;
 export 'src/tones.dart' show GlassAccent;
 export 'src/tab_bar.dart' show GlassTab, GlassTabBar;

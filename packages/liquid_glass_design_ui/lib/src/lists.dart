@@ -8,19 +8,20 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'built_in_words.dart';
-import 'card.dart' show cardCorner;
+import 'card_shape.dart';
 import 'check_mark.dart';
 import 'faint.dart';
 import 'fields.dart' show firstLetterWay;
 import 'glass.dart';
 import 'margin.dart';
-import 'bar.dart' show ColumnRows;
+import 'bar.dart' show ColumnRows, inGlassBar;
 import 'fonts.dart';
 import 'nav.dart' show GlassSplitView, columnIdle, columnRule;
 import 'on_glass.dart';
 import 'ring.dart';
 import 'row_exit.dart';
 import 'run.dart';
+import 'sizes.dart';
 import 'tab_bar.dart' show GlassTabBar;
 import 'thumb.dart';
 import 'tone.dart';
@@ -113,10 +114,10 @@ const _redUnderWhite = Tones(
 // Apple's line pitch for SwiftUI's text: 22 points at 17, 34.5 at 28, 62.5 at 53.
 double _line(double size) => 1.12 * size + 3.1;
 
-// Words of [size] points, scaled to [scaled], whose lines stand as far apart as Apple's.
-TextStyle _lines(double size, double scaled) => TextStyle(
+// Words of [size] points, scaled to [scaled], whose lines stand as far apart as Apple's: on a Mac [size] and 3 more (13 on 16, 11 on 14).
+TextStyle _lines(double size, double scaled, {bool desk = false}) => TextStyle(
   fontSize: size,
-  height: _line(scaled) / scaled,
+  height: desk ? (size + 3) / size : _line(scaled) / scaled,
   leadingDistribution: TextLeadingDistribution.even,
   decoration: TextDecoration.none,
 );
@@ -353,16 +354,11 @@ class GlassListSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scaler = MediaQuery.textScalerOf(context),
-        body = scaler.scale(17),
-        small = scaler.scale(13);
-    final lift = clampDouble(.1 * (body - 17), 0, 1.67);
     final column = _onCard ? null : ColumnRows.of(context),
-        edge = column?.words ?? _cardEdge;
+        edge = column?.words ?? Sizes.of(context).inset;
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
-        final grey = _second.at(dark, strong);
         return Padding(
           padding:
               margin ??
@@ -372,38 +368,16 @@ class GlassListSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Apple's: the header's line 9.4 points under what is above it, 8.9 over the card; at the larger sizes up to 1.7 points of
-              // the first go to the second. 17.5 points where there is none. In a column 39 over the line and 17.5 under it.
               if (header case final header?)
-                Padding(
-                  padding: _onCard
-                      ? EdgeInsetsDirectional.fromSTEB(
-                          edge,
-                          9.35 + .08 * (body - 17) - lift,
-                          edge,
-                          8.9 + .015 * (body - 17) + lift,
-                        )
-                      : EdgeInsetsDirectional.fromSTEB(edge, 39, edge, 17.5),
-                  child: Semantics(
-                    header: true,
-                    child: DefaultTextStyle.merge(
-                      style: _lines(17, body)
-                          .copyWith(fontWeight: FontWeight.w600)
-                          .merge(
-                            _grey(
-                              context,
-                              GlassTextTone.secondary,
-                              grey,
-                              dark,
-                              strong,
-                            ),
-                          ),
-                      child: _Own(header),
-                    ),
-                  ),
+                _Header(
+                  edge: edge,
+                  onCard: _onCard,
+                  dark: dark,
+                  strong: strong,
+                  child: header,
                 )
               else if (_onCard)
-                const SizedBox(height: 17.5),
+                SizedBox(height: _cardGap(context)),
               // Whatever lies in its rows lies as it does in a list: a menu picker there opens over itself, stacked under its name or not.
               RowEnd(
                 child: _Card(
@@ -418,30 +392,10 @@ class GlassListSection extends StatelessWidget {
                   children: children,
                 ),
               ),
-              // Apple's: the footer's line 6.2 points under the card (10.2 at 53), 5.5 over what follows.
               if (footer case final footer?)
-                Padding(
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    edge,
-                    6.2 + .11 * (body - 17),
-                    edge,
-                    5.5,
-                  ),
-                  child: DefaultTextStyle.merge(
-                    style: _lines(13, small).merge(
-                      _grey(
-                        context,
-                        GlassTextTone.secondary,
-                        grey,
-                        dark,
-                        strong,
-                      ),
-                    ),
-                    child: _Own(footer),
-                  ),
-                )
+                _Footer(edge: edge, dark: dark, strong: strong, child: footer)
               else if (_onCard)
-                const SizedBox(height: 17.5),
+                SizedBox(height: _cardGap(context)),
             ],
           ),
         );
@@ -518,62 +472,37 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scaler = MediaQuery.textScalerOf(context),
-        body = scaler.scale(17),
-        small = scaler.scale(13);
-    final lift = clampDouble(.1 * (body - 17), 0, 1.67);
+    final sizes = Sizes.of(context);
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
-        final grey = _second.at(dark, strong),
-            card = (OnGlass.of(context)
-                ? OnGlass.card.at(dark, strong)
-                : (OnSheet.of(context)
-                      ? OnSheet.cardOf(context, dark, strong)
-                      : _card.at(dark, strong)));
-        const corners = BorderRadius.all(Radius.circular(_Card.radius));
+        final card = (OnGlass.of(context)
+            ? OnGlass.card.at(dark, strong)
+            : (OnSheet.of(context)
+                  ? OnSheet.cardOf(context, dark, strong)
+                  : _card.at(dark, strong)));
+        final corners = BorderRadius.circular(sizes.corner);
         return Padding(
           padding: margin ?? GlassListSection.marginOf(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (header case final header?)
-                Padding(
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    20,
-                    9.35 + .08 * (body - 17) - lift,
-                    20,
-                    8.9 + .015 * (body - 17) + lift,
-                  ),
-                  child: Semantics(
-                    header: true,
-                    child: DefaultTextStyle.merge(
-                      style: _lines(17, body)
-                          .copyWith(fontWeight: FontWeight.w600)
-                          .merge(
-                            _grey(
-                              context,
-                              GlassTextTone.secondary,
-                              grey,
-                              dark,
-                              strong,
-                            ),
-                          ),
-                      child: _Own(header),
-                    ),
-                  ),
+                _Header(
+                  edge: sizes.inset,
+                  dark: dark,
+                  strong: strong,
+                  child: header,
                 )
               else
-                const SizedBox(height: 17.5),
+                SizedBox(height: _cardGap(context)),
               DecoratedBox(
                 decoration: ShapeDecoration(
                   color: card,
-                  shape: const RoundedSuperellipseBorder(borderRadius: corners),
+                  shape: CardShape.border(corners),
                 ),
                 child: ClipPath(
-                  clipper: const ShapeBorderClipper(
-                    shape: RoundedSuperellipseBorder(borderRadius: corners),
-                  ),
+                  clipper: ShapeBorderClipper(shape: CardShape.border(corners)),
                   child: _Noted(
                     places: items.length,
                     builder: (context, notes) => RawReorderableList<T>(
@@ -615,28 +544,14 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
                 ),
               ),
               if (footer case final footer?)
-                Padding(
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    20,
-                    6.2 + .11 * (body - 17),
-                    20,
-                    5.5,
-                  ),
-                  child: DefaultTextStyle.merge(
-                    style: _lines(13, small).merge(
-                      _grey(
-                        context,
-                        GlassTextTone.secondary,
-                        grey,
-                        dark,
-                        strong,
-                      ),
-                    ),
-                    child: _Own(footer),
-                  ),
+                _Footer(
+                  edge: sizes.inset,
+                  dark: dark,
+                  strong: strong,
+                  child: footer,
                 )
               else
-                const SizedBox(height: 17.5),
+                SizedBox(height: _cardGap(context)),
             ],
           ),
         );
@@ -654,11 +569,17 @@ class _Grabber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = MediaQuery.textScalerOf(context).scale(17),
-        toEnd = Directionality.of(context) == TextDirection.rtl ? -9.8 : 9.8;
+    final sizes = Sizes.of(context),
+        s = MediaQuery.textScalerOf(context).scale(sizes.body),
+        side = math.max(sizes.checkRoom, s * 1.6);
     // As on iPhone, the lines end 21.7 points from the card's edge, inside the row's end margin, so the grabber stands 9.8 points out of it.
+    // On a Mac they end where the row's words do.
+    final out = GlassSizes.isDesktopOf(context) ? 4.0 : 9.8;
     return Transform.translate(
-      offset: Offset(toEnd, 0),
+      offset: Offset(
+        Directionality.of(context) == TextDirection.rtl ? -out : out,
+        0,
+      ),
       child: Semantics(
         label: label,
         child: TonesChange(
@@ -667,8 +588,8 @@ class _Grabber extends StatelessWidget {
             shown: focused,
             shape: const GlassShape.rounded(10),
             child: SizedBox(
-              width: math.max(44, s * 1.6),
-              height: math.max(44, s * 1.6),
+              width: side,
+              height: side,
               child: CustomPaint(
                 painter: _GrabberPainter(_third.at(dark, strong), s),
               ),
@@ -817,8 +738,111 @@ class RowEnd extends InheritedWidget {
   bool updateShouldNotify(RowEnd old) => false;
 }
 
-// How far a row's words stand in from its sides: on a card, and in a column's list.
-const _cardEdge = 20.0;
+// The words over a section and under it: its rows' [edge] in.
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.edge,
+    this.onCard = true,
+    required this.dark,
+    required this.strong,
+    required this.child,
+  });
+
+  final double edge, dark, strong;
+  final bool onCard;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final sizes = Sizes.of(context),
+        desk = GlassSizes.isDesktopOf(context),
+        body = MediaQuery.textScalerOf(context).scale(sizes.body),
+        lift = clampDouble(.1 * (body - 17), 0, 1.67);
+    // Apple's: the header's line 9.4 points under what is above it, 8.9 over the card; at the larger sizes up to 1.7 points of the first go
+    // to the second. In a column 39 over the line and 17.5 under it. A Mac's stands 24 under the card above it, 8 over its own: ours.
+    final (above, under) = switch ((desk, onCard)) {
+      (true, true) => (_deskGap + 4, 8.0),
+      (true, false) => (20.0, 6.0),
+      (false, true) => (
+        9.35 + .08 * (body - 17) - lift,
+        8.9 + .015 * (body - 17) + lift,
+      ),
+      (false, false) => (39.0, 17.5),
+    };
+    final words = _lines(sizes.body, body, desk: desk);
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(edge, above, edge, under),
+      child: Semantics(
+        header: true,
+        child: DefaultTextStyle.merge(
+          // A Mac's Headline: bold, in the ink.
+          style: desk
+              ? words.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: _ink.at(dark, strong),
+                )
+              : words
+                    .copyWith(fontWeight: FontWeight.w600)
+                    .merge(
+                      _grey(
+                        context,
+                        GlassTextTone.secondary,
+                        _second.at(dark, strong),
+                        dark,
+                        strong,
+                      ),
+                    ),
+          child: _Own(child),
+        ),
+      ),
+    );
+  }
+}
+
+class _Footer extends StatelessWidget {
+  const _Footer({
+    required this.edge,
+    required this.dark,
+    required this.strong,
+    required this.child,
+  });
+
+  final double edge, dark, strong;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final sizes = Sizes.of(context),
+        desk = GlassSizes.isDesktopOf(context),
+        scaler = MediaQuery.textScalerOf(context);
+    return Padding(
+      // Apple's: the footer's line 6.2 points under the card (10.2 at 53), 5.5 over what follows.
+      padding: EdgeInsetsDirectional.fromSTEB(
+        edge,
+        desk ? 6 : 6.2 + .11 * (scaler.scale(17) - 17),
+        edge,
+        5.5,
+      ),
+      child: DefaultTextStyle.merge(
+        style: _lines(sizes.note, scaler.scale(sizes.note), desk: desk).merge(
+          _grey(
+            context,
+            GlassTextTone.secondary,
+            _second.at(dark, strong),
+            dark,
+            strong,
+          ),
+        ),
+        child: _Own(child),
+      ),
+    );
+  }
+}
+
+// The room over a card without a header and under one without a footer: Apple's 17.5 on a phone, and half of a Mac page's 20 between two.
+const _deskGap = 10.0;
+double _cardGap(BuildContext context) =>
+    GlassSizes.isDesktopOf(context) ? _deskGap : 17.5;
 
 // Where a row stands on its card, or in a list's [column]: whether it is the first or the last, how far its words are set in
 // (a disclosure's rows), and how strong the separator under it is: none under a card's last, and between while the rows after it come or go.
@@ -845,7 +869,8 @@ class _Place extends InheritedWidget {
 
   bool get onCard => column == null;
 
-  double get edge => column?.words ?? _cardEdge;
+  // How far a row's words stand in from its sides.
+  double edge(BuildContext context) => column?.words ?? Sizes.of(context).inset;
 
   // The separators' colour: on a column of glass a tint of the card; on a grouped sheet's glass a tint too, turning into the opaque line as
   // the card turns opaque.
@@ -864,13 +889,13 @@ class _Place extends InheritedWidget {
       const _Place(first: true, last: true, child: SizedBox());
 
   // The outline of the row: the card's round corners where it has them, and in a column corners of its own.
-  GlassShape get shape => switch (column) {
-    final column? => GlassShape.rounded(column.round),
-    null => GlassShape.rounded(
-      first ? _Card.radius : 0,
-      bottom: last ? _Card.radius : 0,
-    ),
-  };
+  GlassShape shape(BuildContext context) {
+    final corner = Sizes.of(context).corner;
+    return CardShape(switch (column) {
+      final column? => GlassShape.rounded(column.round),
+      null => GlassShape.rounded(first ? corner : 0, bottom: last ? corner : 0),
+    });
+  }
 
   @override
   bool updateShouldNotify(_Place old) =>
@@ -974,9 +999,6 @@ class _Card extends StatefulWidget {
     required this.column,
     required this.children,
   });
-
-  // Apple's cards: corners of 26 points that ease into the sides (an RSuperellipse of 26 matches them to half a percent of a pixel).
-  static const radius = cardCorner;
 
   // None in a column's list, whose rows lie on the page.
   final Color? color;
@@ -1158,6 +1180,7 @@ class _CardState extends State<_Card> with TickerProviderStateMixin {
 
     return _CardBody(
       color: widget.color,
+      radius: Sizes.of(context).corner,
       children: [
         for (var i = 0; i < n; i++)
           if (_entries[i] case final e)
@@ -1196,18 +1219,24 @@ class _CardState extends State<_Card> with TickerProviderStateMixin {
 // over the rest of it. The card's corners next to it grow or shrink with it. In a column's list ([color] null) nothing would cover the rest
 // of it, so it is cut off there.
 class _CardBody extends MultiChildRenderObjectWidget {
-  const _CardBody({required this.color, required super.children});
+  const _CardBody({
+    required this.color,
+    required this.radius,
+    required super.children,
+  });
 
   final Color? color;
+  final double radius;
 
   @override
   _RenderCardBody createRenderObject(BuildContext context) =>
-      _RenderCardBody(color, Directionality.maybeOf(context));
+      _RenderCardBody(color, radius, Directionality.maybeOf(context));
 
   @override
   void updateRenderObject(BuildContext context, _RenderCardBody renderObject) =>
       renderObject
         ..color = color
+        ..radius = radius
         ..way = Directionality.maybeOf(context);
 }
 
@@ -1259,7 +1288,14 @@ class _RenderCardBody extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _SlotData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _SlotData> {
-  _RenderCardBody(this._color, this._way);
+  _RenderCardBody(this._color, this._radius, this._way);
+
+  double _radius;
+  set radius(double value) {
+    if (value == _radius) return;
+    _radius = value;
+    markNeedsPaint();
+  }
 
   Color? _color;
   set color(Color? value) {
@@ -1359,7 +1395,7 @@ class _RenderCardBody extends RenderBox
           );
     final painter = ShapeDecoration(
       color: color,
-      shape: RoundedSuperellipseBorder(borderRadius: corners),
+      shape: CardShape.border(corners),
     ).createBoxPainter(markNeedsPaint);
     painter.paint(
       canvas,
@@ -1380,16 +1416,16 @@ class _RenderCardBody extends RenderBox
     }
     if (!data.any((d) => d.passing)) {
       _drop();
-      _slice(context.canvas, offset & size, _Card.radius, _Card.radius, color);
+      _slice(context.canvas, offset & size, _radius, _radius, color);
       defaultPaint(context, offset);
       return;
     }
     // Round where nothing stands beyond a row, and as much less round as the rows that come or go beyond it show.
     double corner(Iterable<int> beyond) {
-      var r = _Card.radius;
+      var r = _radius;
       for (final j in beyond) {
         if (!data[j].passing) return 0;
-        r = math.min(r, _Card.radius * (1 - data[j].shown));
+        r = math.min(r, _radius * (1 - data[j].shown));
       }
       return r;
     }
@@ -1411,7 +1447,7 @@ class _RenderCardBody extends RenderBox
     for (var i = 0; i < children.length; i++) {
       final d = data[i], child = children[i];
       if (!d.passing || d.strength <= 0) continue;
-      final at = offset + d.offset, round = _Card.radius;
+      final at = offset + d.offset, round = _radius;
       _slice(
         context.canvas,
         at & child.size,
@@ -1535,8 +1571,8 @@ class _Ruled extends StatelessWidget {
             ? null
             : _RulePainter(
                 rule < 1 ? ink.withValues(alpha: ink.a * rule) : ink,
-                _WordsAt(place.edge),
-                place.edge,
+                _WordsAt(place.edge(context)),
+                place.edge(context),
                 Directionality.of(context),
                 next: place.next,
                 inside: place.note,
@@ -1974,9 +2010,11 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final place = _Place.of(context),
         way = Directionality.of(context),
-        s = MediaQuery.textScalerOf(context).scale(17);
+        sizes = Sizes.of(context),
+        desk = GlassSizes.isDesktopOf(context),
+        s = MediaQuery.textScalerOf(context).scale(sizes.body);
     // At the accessibility sizes (28 points and more) a value goes under the title, and a separator under a picture runs from the card's inset.
-    final big = s >= 28;
+    final big = s >= 28 * sizes.body / 17;
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
@@ -1995,13 +2033,22 @@ class _Row extends StatelessWidget {
           GlassRowRole.plain => ink,
           // Apple's: a disabled button in a list, the ink at a quarter (191 on white, 85 on #1C1C1E).
           _ when off => ink.withValues(alpha: .25),
-          GlassRowRole.action => accentTone(context, dark, strong),
-          GlassRowRole.destructive => _red.at(dark, strong),
+          GlassRowRole.action => onPane(
+            context,
+            accentTone(context, dark, strong),
+            dark,
+          ),
+          GlassRowRole.destructive => onPane(
+            context,
+            _red.at(dark, strong),
+            dark,
+          ),
         };
         // Apple's: a picture's column is 40 points wide at 17, 12 points in, centred 32 in; the words 8 after it (60 in at 17, 106 at 53).
-        // In a column's list all of it stands nearer the side.
-        final edge = place.edge,
-            before = place.indent + (leading == null ? edge : edge - 8),
+        // In a column's list all of it stands nearer the side. On a Mac the column is 28 wide and the words 6 after it (40 in): ours.
+        final edge = place.edge(context),
+            gap = desk ? 6.0 : 8.0,
+            before = place.indent + (leading == null ? edge : edge - gap),
             wordsAt = _WordsAt(before);
         final glyph = switch ((accessory, turn)) {
           (_, final Animation<double> turn) => _Glyph.disclosure(
@@ -2020,7 +2067,7 @@ class _Row extends StatelessWidget {
           ),
           (GlassRowAccessory.checkmark, _) => _Glyph.checkmark(
             s,
-            onLit ?? accentTone(context, dark, strong),
+            onLit ?? onPane(context, accentTone(context, dark, strong), dark),
           ),
           _ => null,
         };
@@ -2034,20 +2081,24 @@ class _Row extends StatelessWidget {
           double size,
           double scaled,
           Color color,
-          double gap,
+          double over,
         ) => Padding(
-          padding: EdgeInsets.only(top: gap),
+          padding: EdgeInsets.only(top: over),
           child: DefaultTextStyle.merge(
-            style: _lines(size, scaled).merge(greyed(color)),
+            style: _lines(size, scaled, desk: desk).merge(greyed(color)),
             child: _Own(child),
           ),
         );
-        final value = this.value;
+        final value = this.value,
+            under = desk ? TextScaler.linear(s / sizes.body) : _Subheadline(s);
         // Apple's: a line's box 15.1 points under the row's top and 14.6 over its foot (16.4 and 13.9 at 53); with a subtitle 14.5 and 14.3
         // (16 at 53). A value at the end stands as the title does, on its line. In a column's list a row with a subtitle is 62.5 high and not
         // 70.5: 4 less over it and under it.
         final less = place.onCard ? 0.0 : 4.0;
-        final pads = subtitle == null
+        // A Mac's: a line of 16 in the middle of 32, two of 16 and 14 in the middle of 40.
+        final pads = desk
+            ? EdgeInsets.symmetric(vertical: subtitle == null ? 8 : 5)
+            : subtitle == null
             ? EdgeInsets.only(
                 top: 15.08 + .037 * (s - 17) - less,
                 bottom: 14.55 - .0195 * (s - 17) - less,
@@ -2058,19 +2109,24 @@ class _Row extends StatelessWidget {
               );
         final content = ConstrainedBox(
           // Apple's rows: 52 points at 17, the line and 29.9 above that (59 at 23, 93.3 at 53).
-          constraints: const BoxConstraints(minHeight: 52),
+          constraints: BoxConstraints(
+            minHeight: subtitle == null ? sizes.row : sizes.rowTwo,
+          ),
           child: Padding(
             // Apple's switch in a list reaches 2 points past the words' end.
             padding: EdgeInsetsDirectional.only(
               start: before,
               end:
-                  edge - (glyph?.overhang ?? (trailing is GlassSwitch ? 2 : 0)),
+                  edge -
+                  (glyph?.overhang ??
+                      (trailing is GlassSwitch && !desk ? 2 : 0)),
             ),
             child: Row(
               children: [
                 if (leading case final leading?)
                   _Picture(
-                    column: 40 + 1.2 * (s - 17),
+                    column: desk ? 28 + 1.2 * (s - 13) : 40 + 1.2 * (s - 17),
+                    gap: gap,
                     before: before,
                     wordsAt: wordsAt,
                     child: leading,
@@ -2085,29 +2141,33 @@ class _Row extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             DefaultTextStyle.merge(
-                              style: _lines(17, s).copyWith(color: words),
+                              style: _lines(
+                                sizes.body,
+                                s,
+                                desk: desk,
+                              ).copyWith(color: words),
                               child: _Own(title),
                             ),
                             if (subtitle case final subtitle?)
                               MediaQuery(
                                 data: MediaQuery.of(context)
-                                    .copyWith(textScaler: _Subheadline(s)),
+                                    .copyWith(textScaler: under),
                                 child: second(
                                   subtitle,
-                                  15,
-                                  _Subheadline(s).scale(15),
+                                  sizes.second,
+                                  under.scale(sizes.second),
                                   _half.at(dark, strong),
-                                  .13 * (s - 17),
+                                  desk ? 0 : .13 * (s - 17),
                                 ),
                               ),
                             // Apple's: a value under its title 3.2 points further than the line (4.8 at 53).
                             if (value != null && big)
                               second(
                                 value,
-                                17,
+                                sizes.body,
                                 s,
                                 _second.at(dark, strong),
-                                3.16 + .064 * (s - 28),
+                                desk ? 2 : 3.16 + .064 * (s - 28),
                               ),
                           ],
                         ),
@@ -2123,8 +2183,9 @@ class _Row extends StatelessWidget {
                           ),
                           child: DefaultTextStyle.merge(
                             style: _lines(
-                              17,
+                              sizes.body,
                               s,
+                              desk: desk,
                             ).merge(greyed(_second.at(dark, strong))),
                             textAlign: TextAlign.end,
                             child: _Own(value),
@@ -2144,8 +2205,9 @@ class _Row extends StatelessWidget {
                     ),
                     child: DefaultTextStyle.merge(
                       style: _lines(
-                        17,
+                        sizes.body,
                         s,
+                        desk: desk,
                       ).merge(greyed(_second.at(dark, strong))),
                       child: _Own(badge),
                     ),
@@ -2181,7 +2243,7 @@ class _Row extends StatelessWidget {
         final held = this.held;
         return Ring(
           shown: focused,
-          shape: place.shape,
+          shape: place.shape(context),
           child: CustomPaint(
             painter: held == null && chosen == null
                 ? rule
@@ -2189,7 +2251,7 @@ class _Row extends StatelessWidget {
                     held ?? kAlwaysDismissedAnimation,
                     _held.at(dark, strong),
                     rule,
-                    place.shape,
+                    place.shape(context),
                     chosen: chosen,
                     over: place.onCard && !place.first,
                   ),
@@ -2222,44 +2284,56 @@ class _WordsAt {
 }
 
 // A picture before a row's words, [before] in from the row's start: in the middle of a column [column] wide, or, where it is wider than that,
-// at its own width from where the words of a row without a picture start. The words come 8 after it.
+// at its own width from where the words of a row without a picture start. The words come [gap] after it.
 class _Picture extends SingleChildRenderObjectWidget {
   const _Picture({
     required this.column,
+    required this.gap,
     required this.before,
     required this.wordsAt,
     required super.child,
   });
 
-  final double column, before;
+  final double column, gap, before;
   final _WordsAt wordsAt;
 
   @override
   _RenderPicture createRenderObject(BuildContext context) =>
-      _RenderPicture(column, before, wordsAt, Directionality.of(context));
+      _RenderPicture(column, gap, before, wordsAt, Directionality.of(context));
 
   @override
   void updateRenderObject(BuildContext context, _RenderPicture renderObject) =>
-      renderObject.update(column, before, wordsAt, Directionality.of(context));
+      renderObject.update(
+        column,
+        gap,
+        before,
+        wordsAt,
+        Directionality.of(context),
+      );
 }
 
 class _RenderPicture extends RenderShiftedBox {
-  _RenderPicture(this._column, this._before, this._wordsAt, this._way)
-    : super(null);
+  _RenderPicture(
+    this._column,
+    this._gap,
+    this._before,
+    this._wordsAt,
+    this._way,
+  ) : super(null);
 
-  static const _gap = 8.0;
-
-  double _column, _before;
+  double _column, _gap, _before;
   _WordsAt _wordsAt;
   TextDirection _way;
 
   void update(
     double column,
+    double gap,
     double before,
     _WordsAt wordsAt,
     TextDirection way,
   ) {
     _column = column;
+    _gap = gap;
     _before = before;
     _wordsAt = wordsAt;
     _way = way;
@@ -2591,7 +2665,7 @@ class GlassDisclosure extends StatelessWidget {
                   column: place.column,
                   first: false,
                   last: place.last && i == children.length - 1,
-                  indent: place.indent + 20,
+                  indent: place.indent + Sizes.of(context).inset,
                   rule: i == children.length - 1 ? place.rule : 1,
                   note: notes[i],
                   next: i == children.length - 1 ? place.next : notes[i + 1],
@@ -2771,7 +2845,8 @@ class GlassTable extends StatelessWidget {
     builder: (context, dark, strong) => LayoutBuilder(
       builder: (context, box) {
         final compact = box.maxWidth < 600,
-            s = MediaQuery.textScalerOf(context).scale(17);
+            sizes = Sizes.of(context),
+            s = MediaQuery.textScalerOf(context).scale(sizes.body);
         final tint = accentTone(context, dark, strong),
             chosen = accentUnderWhite(context, dark, strong);
         // Up and down choose the row before or after, as a Mac's table does, and the keyboard goes with the choice.
@@ -2821,7 +2896,7 @@ class GlassTable extends StatelessWidget {
                 children: [
                   Padding(
                     // Apple's words take 400 of a phone's 440 points at most (a line 399.3 wide).
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: EdgeInsets.symmetric(horizontal: sizes.inset),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -2915,12 +2990,16 @@ class _TableTitleState extends State<_TableTitle>
 
   @override
   Widget build(BuildContext context) {
-    final s = widget.s, h = _subheadline(s), sort = widget.column.onSort;
+    final s = widget.s,
+        sizes = Sizes.of(context),
+        desk = GlassSizes.isDesktopOf(context),
+        h = desk ? s * sizes.second / sizes.body : _subheadline(s),
+        sort = widget.column.onSort;
     // Apple's: the title's line 0.2 points under the header's top at 17, 1.65 from accessibility size 3; the header 10.1 + .07 (size - 17)
-    // higher than the line.
-    final lift = math.min(1.65, .2 + .06 * (s - 17));
+    // higher than the line. On a Mac 24 high, a line of 14 in the middle.
+    final lift = desk ? 5.0 : math.min(1.65, .2 + .06 * (s - 17));
     final title = Container(
-      height: _line(h) + 10.1 + .07 * (s - 17),
+      height: desk ? h * 14 / 11 + 10 : _line(h) + 10.1 + .07 * (s - 17),
       alignment: AlignmentDirectional.topStart,
       padding: EdgeInsetsDirectional.only(start: 4, end: 4, top: lift),
       child: FadeTransition(
@@ -2930,11 +3009,12 @@ class _TableTitleState extends State<_TableTitle>
             Flexible(
               child: MediaQuery(
                 data: MediaQuery.of(context)
-                    .copyWith(textScaler: TextScaler.linear(h / 15)),
+                    .copyWith(textScaler: TextScaler.linear(h / sizes.second)),
                 child: DefaultTextStyle.merge(
                   style: _lines(
-                    15,
+                    sizes.second,
                     h,
+                    desk: desk,
                   ).copyWith(color: widget.color, fontWeight: FontWeight.w600),
                   maxLines: 1,
                   softWrap: false,
@@ -3064,9 +3144,11 @@ class _TableRowState extends State<_TableRow> {
         s = w.s,
         row = w.row,
         chosen = row.selected,
-        line = _line(s);
+        sizes = Sizes.of(context),
+        desk = GlassSizes.isDesktopOf(context),
+        inset = sizes.inset;
     final ink = _ink.at(w.dark, w.strong), half = _half.at(w.dark, w.strong);
-    final style = _lines(17, s);
+    final style = _lines(sizes.body, s, desk: desk);
     Widget cell(int i, Widget child) => DefaultTextStyle.merge(
       // On the capsule the other columns are white at half, as Apple's; with more contrast all white, to hold 4.5:1.
       style: style.copyWith(
@@ -3087,14 +3169,16 @@ class _TableRowState extends State<_TableRow> {
         shown: _focused,
         shape: const GlassShape.rounded(0),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 52),
+          constraints: BoxConstraints(minHeight: sizes.row),
           child: Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: 20,
-              end: 20,
-              top: 15.08 + .037 * (s - 17),
-              bottom: 14.55 - .0195 * (s - 17),
-            ),
+            padding: desk
+                ? EdgeInsets.symmetric(horizontal: inset, vertical: 8)
+                : EdgeInsets.fromLTRB(
+                    inset,
+                    15.08 + .037 * (s - 17),
+                    inset,
+                    14.55 - .0195 * (s - 17),
+                  ),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: row.cells.isEmpty ? null : cell(0, row.cells.first),
@@ -3104,13 +3188,16 @@ class _TableRowState extends State<_TableRow> {
       );
     } else {
       // The row's height whatever the font's line; the line in its middle.
-      final height = math.max(52.0, line + 21.04 + .08 * (s - 28));
+      final height = math.max(
+        sizes.row,
+        desk ? s * 16 / 13 + 16 : _line(s) + 21.04 + .08 * (s - 28),
+      );
       shape = const StadiumBorder();
       // The keyboard ring round the capsule.
       content = SizedBox(
         height: height,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: EdgeInsets.symmetric(horizontal: inset),
           child: Ring(
             shown: _focused,
             shape: GlassShape.rounded(height / 2),
@@ -3132,10 +3219,10 @@ class _TableRowState extends State<_TableRow> {
     final painted = CustomPaint(
       painter: _TableRowPainter(
         rule: w.ruled ? _tableRule.at(w.dark, w.strong) : null,
-        inset: w.compact ? 20 : 28,
+        inset: w.compact ? inset : inset + 8,
         fill: chosen ? (w.compact ? _held.at(w.dark, w.strong) : w.tint) : null,
         shape: shape,
-        side: w.compact ? 0 : 20,
+        side: w.compact ? 0 : inset,
       ),
       child: content,
     );
@@ -3270,7 +3357,11 @@ class GlassBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = label ?? (count == null || count == 0 ? null : '$count');
+    final words = switch (count) {
+      _ when label != null => label!,
+      null || 0 => null,
+      final count => RawWidgetsLocalizations.of(context).formatDecimal(count),
+    };
     if (words == null) return child;
     // Apple's capsules: 18.33 high, the words 5 in from each end, never narrower than high. A tab's (icon) starts 1.67 before its symbol's
     // end and 6 over its top, which over a tab bar's icon box of 24 is 2.66 in from the box's end (the mean of Apple's three tabs, 0.3 to
@@ -3281,10 +3372,14 @@ class GlassBadge extends StatelessWidget {
     final scaler =
         GlassTabBar.pageTextScalerOf(context) ??
         MediaQuery.textScalerOf(context);
-    final s = grows
-        ? clampDouble(scaler.scale(12) / 12, 1, 23.33 / 18.33)
-        : 1.0;
+    // With a Mac's sizes the capsule is 15 high, and in a bar, where every key is an icon on a place of its own (a circle of 28 round an icon of 20),
+    // it stands on that place's corner, clear of the icon: ours.
+    final desk = GlassSizes.isDesktopOf(context),
+        s =
+            (desk ? 15 / 18.33 : 1.0) *
+            (grows ? clampDouble(scaler.scale(12) / 12, 1, 23.33 / 18.33) : 1);
     final pill = _BadgePill(words: words, scale: s, brightness: brightness);
+    final corner = desk && inGlassBar(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Semantics(
       value: words,
@@ -3294,15 +3389,19 @@ class GlassBadge extends StatelessWidget {
           child,
           if (grows)
             PositionedDirectional(
-              end: 2.66,
-              top: -7.17,
+              end: corner ? 2.5 : 2.66,
+              top: corner ? -11.5 : -7.17,
               child: FractionalTranslation(
                 translation: Offset(rtl ? -1 : 1, 0),
                 child: pill,
               ),
             )
           else
-            PositionedDirectional(end: -2.6, top: 6.5 - 18.33 / 2, child: pill),
+            PositionedDirectional(
+              end: -2.6,
+              top: desk ? -3.5 : 6.5 - 18.33 / 2,
+              child: pill,
+            ),
         ],
       ),
     );
@@ -3463,38 +3562,52 @@ class GlassEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final body = MediaQuery.textScalerOf(context).scale(17);
+    final sizes = Sizes.of(context),
+        desk = GlassSizes.isDesktopOf(context),
+        body = MediaQuery.textScalerOf(context).scale(sizes.body);
     // Apple's: the title 20 points bold, the description 20 in grey (both title 3), an action's words 15 in the accent colour
     // (subheadline), all in the middle of the room (a search's a little over it). Title 3 grows less than body text, and the picture a
     // little less again: 1.67 times at accessibility size 2 where the title is 1.75 times.
-    const title = 20.0, words = 20.0, act = 15.0;
-    final scaler = _Title3(body),
-        acts = _Subheadline(body),
-        grow = scaler.textScaleFactor,
-        picture = math.pow(grow, .9).toDouble();
+    // A Mac's title 3 is 15 on 20, and all of it grows as its text does.
+    final (title, act) = desk ? (15.0, sizes.body) : (20.0, sizes.second);
+    final scaler = desk ? TextScaler.linear(body / sizes.body) : _Title3(body),
+        acts = desk ? scaler : _Subheadline(body),
+        size = scaler.scale(title),
+        grow = size / title,
+        picture = math.pow(grow, .9).toDouble(),
+        // The gaps and the picture beside a phone's.
+        less = desk
+            ? title / 20
+            : 1.0;
+    final macWords = TextStyle(
+      fontSize: title,
+      height: 20 / 15,
+      leadingDistribution: TextLeadingDistribution.even,
+      decoration: TextDecoration.none,
+    );
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) => Center(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: EdgeInsets.symmetric(horizontal: sizes.inset),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon case final icon?) ...[
                 IconTheme.merge(
                   data: IconThemeData(
-                    size: 48 * picture,
+                    size: 48 * less * picture,
                     color: _second.at(dark, strong),
                   ),
                   child: icon,
                 ),
-                SizedBox(height: _iconGap + (grow - 1) * 3),
+                SizedBox(height: less * (_iconGap + (grow - 1) * 3)),
               ],
               MediaQuery(
                 data: MediaQuery.of(context).copyWith(textScaler: scaler),
                 child: DefaultTextStyle.merge(
                   textAlign: TextAlign.center,
-                  style: _lines(title, scaler.scale(title)).copyWith(
+                  style: (desk ? macWords : _lines(title, size)).copyWith(
                     fontWeight: FontWeight.w700,
                     color: _ink.at(dark, strong),
                   ),
@@ -3502,19 +3615,20 @@ class GlassEmptyState extends StatelessWidget {
                 ),
               ),
               if (description case final description?) ...[
-                SizedBox(height: _wordsGap + (grow - 1) * 3.5),
+                SizedBox(height: less * (_wordsGap + (grow - 1) * 3.5)),
                 MediaQuery(
                   data: MediaQuery.of(context).copyWith(textScaler: scaler),
                   child: DefaultTextStyle.merge(
                     textAlign: TextAlign.center,
-                    style: _paragraph(scaler.scale(words))
-                        .copyWith(color: _second.at(dark, strong)),
+                    style: (desk ? macWords : _paragraph(size)).copyWith(
+                      color: _second.at(dark, strong),
+                    ),
                     child: _PushOut(description),
                   ),
                 ),
               ],
               if (actions.isNotEmpty) ...[
-                SizedBox(height: _actionGap + (grow - 1) * 4.5),
+                SizedBox(height: less * (_actionGap + (grow - 1) * 4.5)),
                 MediaQuery(
                   data: MediaQuery.of(context).copyWith(textScaler: acts),
                   child: DefaultTextStyle.merge(
@@ -3522,6 +3636,7 @@ class GlassEmptyState extends StatelessWidget {
                     style: _lines(
                       act,
                       acts.scale(act),
+                      desk: desk,
                     ).copyWith(color: accentTone(context, dark, strong)),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -3530,7 +3645,7 @@ class GlassEmptyState extends StatelessWidget {
                   ),
                 ),
               ],
-              if (_search) const SizedBox(height: _searchLift),
+              if (_search) SizedBox(height: less * _searchLift),
             ],
           ),
         ),

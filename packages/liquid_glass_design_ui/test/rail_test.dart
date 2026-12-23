@@ -97,6 +97,44 @@ void main() {
     },
   );
 
+  testWidgets('with a Mac\'s sizes it is smaller, and grows less', (t) async {
+    Future<void> show(List<String> words, {double text = 1}) => t.pumpWidget(
+      stage(
+        GlassSizes.desktop(child: rail(words: words)),
+        text: text,
+      ),
+    );
+    await show(names);
+    // "Places" is 66, and 10 on each side.
+    expect(room(t).size, const Size(86, 4 * 44));
+    for (final (words, wide) in [
+      (['Me', 'Us'], 60.0),
+      (['Neighbourhoods', 'Us'], 104.0),
+    ]) {
+      await show(words);
+      expect(room(t).width, wide, reason: '$words');
+    }
+    // Its names stop at 14, their icons and tabs with them.
+    await show(names, text: 3);
+    expect(room(t).size, const Size(6 * 14 + 20, 4 * 53));
+    final name = t.getRect(find.text('Glass').first);
+    expect(name.height, closeTo(14 * 1.2, .5));
+    expect(name.bottom, lessThan(room(t).top + 3 * 53 - 2));
+
+    // Its lens grows by as much less as its tabs are lower.
+    await show(names);
+    final finger = await t.startGesture(at(t, 1));
+    await t.pump();
+    for (var i = 0; i < 60; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    final risen = lens(t).rect;
+    expect(risen.width, closeTo(86 + 16 * 44 / 54, .1));
+    expect(risen.height, closeTo(44 + 16.6 * 44 / 54, .1));
+    await finger.up();
+    await t.pumpAndSettle();
+  });
+
   testWidgets(
     'is a capsule with something at both its ends and up to three tabs, else round about its first and last tab',
     (t) async {
@@ -538,6 +576,20 @@ void main() {
       expect(round(t), 31);
       await t.pumpWidget(at(32));
       expect(round(t), 26);
+    });
+
+    testWidgets("with a Mac's sizes, stretched, is that of a Mac's cards", (
+      t,
+    ) async {
+      for (final (height, corner) in [(null, 26.0), (460.0, 12.0)]) {
+        await t.pumpWidget(
+          stage(
+            GlassSizes.desktop(child: rail(height: height)),
+            size: const Size(440, 480),
+          ),
+        );
+        expect(round(t), corner);
+      }
     });
 
     testWidgets('is the one given, at any height', (t) async {

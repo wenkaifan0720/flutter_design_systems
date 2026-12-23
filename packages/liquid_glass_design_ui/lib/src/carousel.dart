@@ -12,6 +12,7 @@ import 'glass.dart';
 import 'hover.dart' show presentsAsDesktop;
 import 'nav.dart' show GlassPageDots, GlassPageDotsBackground;
 import 'ring.dart';
+import 'sizes.dart';
 import 'tones.dart';
 
 const _ink = Tones(
@@ -105,13 +106,14 @@ class GlassCarousel extends StatefulWidget {
 const _inset = 16.0, _gap = 12.0;
 
 // The name under a picture.
-const _name = TextStyle(fontSize: 15, height: 1.3);
+TextStyle _name(BuildContext context) =>
+    TextStyle(fontSize: Sizes.of(context).words, height: 1.3);
 
 // The name's line as it lays out: with some fonts a little taller than its size times its height (19.5 comes out 20 in IBM Plex Sans).
 double _nameLine(BuildContext context, TextScaler scaler) {
   final around = DefaultTextStyle.of(context);
   final painter = TextPainter(
-    text: TextSpan(text: ' ', style: around.style.merge(_name)),
+    text: TextSpan(text: ' ', style: around.style.merge(_name(context))),
     textDirection: TextDirection.ltr,
     textScaler: scaler,
     textHeightBehavior: around.textHeightBehavior,
@@ -192,7 +194,7 @@ class _GlassCarouselState extends State<GlassCarousel> {
                       ),
                       if (w.titleBuilder case final title?)
                         DefaultTextStyle.merge(
-                          style: _name.copyWith(color: ink),
+                          style: _name(context).copyWith(color: ink),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           child: title(context, i),
@@ -240,6 +242,7 @@ class _GlassCarouselState extends State<GlassCarousel> {
                     children: [
                       Positioned.fill(
                         child: ClipRect(
+                          clipper: const _Room(),
                           child: OverflowBox(
                             alignment: AlignmentDirectional.centerEnd,
                             minWidth: wide,
@@ -348,4 +351,16 @@ class _ChevronPainter extends CustomPainter {
   @override
   bool shouldRepaint(_ChevronPainter old) =>
       old.color != color || old.right != right;
+}
+
+// The pictures end at the sides; above and below there is room for the keyboard's ring round one.
+class _Room extends CustomClipper<Rect> {
+  const _Room();
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(0, -Ring.wide - 2, size.width, size.height + Ring.wide + 2);
+
+  @override
+  bool shouldReclip(_Room old) => false;
 }

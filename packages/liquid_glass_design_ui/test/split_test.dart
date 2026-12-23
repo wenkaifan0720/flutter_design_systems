@@ -413,6 +413,8 @@ void main() {
       await t.tap(find.bySemanticsLabel('Hide Sidebar'));
       await t.pumpAndSettle();
       expect(seen, const EdgeInsets.only(bottom: 20));
+      // Another view, whose sidebar nobody has hidden.
+      await t.pumpWidget(const SizedBox());
       await pad(
         t,
         GlassSplitView(sidebar: sidebar(), detail: probe()),
@@ -616,6 +618,78 @@ void main() {
       expect(find.text('Inbox'), findsOneWidget);
     },
   );
+
+  testWidgets('a list that comes with a tab shows at once, and goes with it', (
+    t,
+  ) async {
+    late StateSetter set;
+    var list = false;
+    await pad(
+      t,
+      StatefulBuilder(
+        builder: (context, setState) {
+          set = setState;
+          return GlassSplitView.tabs(
+            sidebar: GlassSidebar<int>.tabs(
+              value: 0,
+              onChanged: chosen.add,
+              sections: [
+                const GlassSidebarSection(
+                  items: [
+                    GlassSidebarItem(
+                      value: 0,
+                      icon: SizedBox.square(dimension: 24),
+                      label: Text('Inbox'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            content: list
+                ? const ColoredBox(key: Key('list'), color: Color(0x00000000))
+                : null,
+            detail: page(),
+          );
+        },
+      ),
+    );
+    final side = t.getRect(find.byType(GlassSidebar<int>)).right;
+    set(() => list = true);
+    await t.pumpAndSettle();
+    final shown = t.getRect(find.byKey(const Key('list')));
+    expect(shown.left, side);
+    expect(t.getRect(find.byKey(const Key('page'))).left, shown.right);
+    set(() => list = false);
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('list')), findsNothing);
+    expect(t.getRect(find.byKey(const Key('page'))).left, 0);
+  });
+
+  testWidgets('a sidebar hidden by its key stays hidden as the app rebuilds', (
+    t,
+  ) async {
+    late StateSetter set;
+    var name = 'Coast';
+    await pad(
+      t,
+      StatefulBuilder(
+        builder: (context, setState) {
+          set = setState;
+          return GlassSplitView(
+            sidebar: sidebar(),
+            detail: Center(child: Text(name)),
+          );
+        },
+      ),
+    );
+    await t.tap(find.bySemanticsLabel('Hide Sidebar'));
+    await t.pumpAndSettle();
+    expect(find.text('Inbox'), findsNothing);
+    set(() => name = 'Hills');
+    await t.pumpAndSettle();
+    expect(find.text('Hills'), findsOneWidget);
+    expect(find.text('Inbox'), findsNothing);
+  });
 
   testWidgets(
     'on a narrow screen a sidebar of tabs leaves the page alone, as a tab view does on an iPhone',

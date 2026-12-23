@@ -183,7 +183,7 @@ void main() {
       expect(pressed, 1);
       await t.sendKeyEvent(LogicalKeyboardKey.tab);
       await t.pumpAndSettle();
-      final ring = (await see(t)).colour(box.centerLeft + const Offset(1.5, 0));
+      final ring = (await see(t)).colour(box.centerLeft - const Offset(2, 0));
       expect(
         ring[2],
         greaterThan(ring[0] + 80),

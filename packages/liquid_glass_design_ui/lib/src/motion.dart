@@ -1,29 +1,31 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+
+import 'bar.dart' show inGlassBar;
+import 'sizes.dart';
+import 'style.dart' show GlassFeel;
 
 /// How glass answers a finger. Each number is a share of the full answer: 0 leaves it out, 1 is the measured amount.
 @immutable
 class GlassTouch {
   /// Answers as a button does.
-  const GlassTouch({
-    this.growth = 1,
-    this.stretch = 1,
+  const GlassTouch({this.growth = 1, this.stretch = 1, this.light = 1})
+    : _mouse = _Mouse.own;
+
+  /// Answers as a bar does that has controls on it. A mouse presses it as a finger does.
+  const GlassTouch.bar({this.growth = 1, this.stretch = 1.1, this.light = .85})
+    : _mouse = _Mouse.asFinger;
+
+  const GlassTouch._({
+    this.growth = 0,
+    this.stretch = 0,
     this.light = 1,
-    @Deprecated(_evenly) this.lingers = true,
-  });
-
-  /// Answers as a bar does that has controls on it.
-  const GlassTouch.bar({
-    this.growth = 1,
-    this.stretch = 1.1,
-    this.light = .85,
-    @Deprecated(_evenly) this.lingers = false,
-  });
-
-  static const _evenly = 'It does nothing: the light comes and goes evenly.';
+    required _Mouse mouse,
+  }) : _mouse = mouse;
 
   /// How much the glass, with what is on it, grows under a finger.
   final double growth;
@@ -34,20 +36,30 @@ class GlassTouch {
   /// How brightly it lights up around the finger.
   final double light;
 
-  /// Whether it stayed bright for a moment after the finger had left.
-  @Deprecated(_evenly)
-  final bool lingers;
+  // What a mouse gets on a desktop.
+  final _Mouse _mouse;
 
   @override
   bool operator ==(Object other) =>
       other is GlassTouch &&
       other.growth == growth &&
       other.stretch == stretch &&
-      other.light == light;
+      other.light == light &&
+      other._mouse == _mouse;
 
   @override
-  int get hashCode => Object.hash(growth, stretch, light);
+  int get hashCode => Object.hash(growth, stretch, light, _mouse);
 }
+
+// An answer of its own, the one to a finger, or none.
+enum _Mouse { own, asFinger, none }
+
+/// A button's answer to a finger, and none to a mouse on a desktop: an alert's, where only the button pressed changes, and a field's.
+const fingerTouch = GlassTouch._(growth: 1, stretch: 1, mouse: _Mouse.none);
+
+/// [touch] with its light alone: the glass keeps its size and its place.
+GlassTouch stillTouch(GlassTouch touch) =>
+    GlassTouch._(light: touch.light, mouse: touch._mouse);
 
 /// Where a touched pane is and how it is lit, at one moment.
 @immutable
@@ -194,6 +206,35 @@ class TouchLaws {
   static const farLight = .503, farSpread = 2.135;
 }
 
+/// The answer to a mouse on a Mac, measured there on glass of 30 to 107 points: a little larger at once, never pulled out of shape. Where the
+/// glass [glows] it lights up; elsewhere it only loses the pointer's shade, see [GlassMotion.shade].
+class MouseLaws extends TouchLaws {
+  /// Works out the numbers.
+  MouseLaws(super.size, {required this.glows});
+
+  /// Whether it lights up: dark glass does, and a dye in a bar.
+  final bool glows;
+
+  @override
+  double get growth => 2.6;
+
+  @override
+  double pull(double scale) => 0;
+
+  /// Growing in a bar. Elsewhere it is there in the first frame.
+  @override
+  SpringDescription get press => TouchLaws._spring(200, .35);
+
+  @override
+  SpringDescription get release => TouchLaws._spring(205, .31);
+
+  @override
+  double get lift => glows ? 13 / 255 : 0;
+
+  @override
+  double get light => glows ? .152 : 0;
+}
+
 /// The answer of glass that has opened: it keeps its size, and all its brightness is around the finger.
 class OpenTouchLaws extends TouchLaws {
   /// Works out the numbers.
@@ -309,13 +350,23 @@ class _Value {
 
 /// Moves one pane of glass under a finger.
 class GlassMotion extends ChangeNotifier {
-  /// Runs on [vsync], by [laws].
-  GlassMotion(TickerProvider vsync, [this.laws = TouchLaws.new]) {
+  /// Runs on [vsync], by [laws], or as a button does.
+  GlassMotion(TickerProvider vsync, [this.laws]) {
     _ticker = vsync.createTicker(_tick);
   }
 
-  /// The answer for glass of one size.
-  final TouchLaws Function(Size size) laws;
+  /// The answer for glass of one size, whatever presses it. Null is a button's, which tells a mouse from a finger.
+  final TouchLaws Function(Size size)? laws;
+
+  /// The motion of the glass around [context], if it answers a press.
+  static GlassMotion? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<GlassMotionScope>()?.motion;
+
+  /// The page's feel: the pane grows and stretches as far as it says, with Apple's springs and never further than Apple's (see [GlassFeel]).
+  GlassFeel feel = GlassFeel.standard;
+
+  double get _grows => math.min(feel.growth, 1);
+  double get _gives => math.min(feel.stickiness, 1);
 
   late final Ticker _ticker;
   Duration _last = Duration.zero;
@@ -325,7 +376,10 @@ class GlassMotion extends ChangeNotifier {
   // What it answered by last: glass that stops answering, as a field that takes the keyboard, runs out by it.
   GlassTouch _answered = const GlassTouch(growth: 0);
   Size _size = Size.zero;
-  late TouchLaws _laws = laws(Size.zero);
+  late TouchLaws _laws = _lawsNow();
+  bool _desktop = false, _bar = false;
+  bool? _glows; // a mouse's press, and whether the glass lights up under it
+  bool _off = false; // it has slid off the glass
 
   final _grown = _Value(),
       _pullX = _Value(),
@@ -342,8 +396,15 @@ class GlassMotion extends ChangeNotifier {
   ScrollPosition? _list;
   Listenable? _opener;
 
+  TouchLaws _lawsNow() => switch (_glows) {
+    final glows? => MouseLaws(_size, glows: glows),
+    null => (laws ?? TouchLaws.new)(_size),
+  };
+
   /// Lets go when the list around [context], if there is one, moves: it has taken the finger over. Its light goes out when something opens.
   void watch(BuildContext context) {
+    _desktop = GlassSizes.isDesktopOf(context);
+    _bar = inGlassBar(context);
     final opener = Opener.of(context);
     if (!identical(opener, _opener)) {
       _opener?.removeListener(quiet);
@@ -376,8 +437,12 @@ class GlassMotion extends ChangeNotifier {
     _raised.put(0);
   }
 
-  /// The light around the finger goes out at once, as something has opened under it. What is left of its answer runs out as usual.
-  void quiet() => _lit.put(0);
+  /// The light around the finger goes out as fast as it came, as something has opened under it. What is left of its answer runs out as usual.
+  void quiet() {
+    if (_lit.x == 0 && _lit._goal == 0) return;
+    _lit.go(0, TouchLaws.lightIn);
+    _start();
+  }
 
   /// What the glass looks like now.
   GlassPose get pose => _pose;
@@ -385,24 +450,45 @@ class GlassMotion extends ChangeNotifier {
 
   /// Sets what is moved, and how much. Null stops answering; what is under way runs out.
   void set(GlassTouch? touch, Size size) {
-    if (size != _size) _laws = laws(size);
     _touch = touch;
     if (touch != null) _answered = touch;
-    _size = size;
+    if (size != _size) {
+      _size = size;
+      _laws = _lawsNow();
+    }
     if (_idle) _pose = _now;
     if (touch == null) release();
   }
 
-  /// A finger came down at [at], in points from the glass's corner.
-  void press(int pointer, Offset at) {
+  /// A finger came down at [at], in points from the glass's corner, or a pointer of another [kind]: a mouse has an answer of its own, or none,
+  /// where the parts have a Mac's sizes. The glass is [dark] or not, and [dyed] or not.
+  void press(
+    int pointer,
+    Offset at, {
+    PointerDeviceKind kind = PointerDeviceKind.touch,
+    bool dark = false,
+    bool dyed = false,
+  }) {
     if (_pointer != null || _touch == null || _size.isEmpty) return;
+    final by = _desktop && isMouse(kind) ? _touch!._mouse : _Mouse.asFinger;
+    // Glass that has opened, as a popover's, stays as it is too.
+    if (by == _Mouse.none || by == _Mouse.own && laws != null) return;
+    _glows = by == _Mouse.own ? dark || dyed && _bar : null;
+    _laws = _lawsNow();
+    _off = false;
     _pointer = pointer;
     _from = _at = at;
     _carried = _was = Offset.zero;
     _rush = 0;
-    _grown.go(1, _laws.press);
-    _lit.go(1, TouchLaws.lightIn);
-    _raised.go(1, TouchLaws.liftIn);
+    if (_glows == null) {
+      _grown.go(1, _laws.press);
+      _lit.go(1, TouchLaws.lightIn);
+      _raised.go(1, TouchLaws.liftIn);
+    } else {
+      _bar ? _grown.go(1, _laws.press) : _grown.put(1);
+      _lit.put(1);
+      _raised.put(1);
+    }
     _away.go(0, TouchLaws.lightIn);
     _shine(at, null);
     _start();
@@ -412,6 +498,7 @@ class GlassMotion extends ChangeNotifier {
   void move(int pointer, Offset at) {
     if (pointer != _pointer) return;
     _at = at;
+    _off = !(Offset.zero & _size).contains(at);
     final full = _full, d = _led;
     _endX = _pulled(d.dx, at.dx, _size.width, full);
     _endY = _pulled(d.dy, at.dy, _size.height, full);
@@ -448,9 +535,25 @@ class GlassMotion extends ChangeNotifier {
     spring == null ? _lightY.put(y) : _lightY.go(y, spring);
   }
 
+  /// The pointer's shade on the glass, of which there is [over] while nothing is pressed: how much of it, and how much of that gives way round
+  /// the finger. A mouse's press brings all of it, until it slides off the glass. Glass that doesn't light up loses it where it is pressed, and
+  /// all over once it is let go, until the light would be gone.
+  ({double share, double gap}) shade(double over) {
+    final lit = _lit.x.clamp(0.0, 1.0);
+    return switch (_glows) {
+      null => (share: over, gap: 0),
+      final glows when _pointer != null => (
+        share: _off ? 0 : 1,
+        gap: glows ? 0 : lit,
+      ),
+      true => (share: over + (1 - over) * lit, gap: 0),
+      false => (share: over * (1 - lit), gap: 0),
+    };
+  }
+
   /// The scale when fully grown.
   double get _full =>
-      1 + _laws.growth * (_touch?.growth ?? 0) / _size.longestSide;
+      1 + _laws.growth * (_touch?.growth ?? 0) * _grows / _size.longestSide;
 
   // Pulled by d to x. Inside the glass the finger pulls less.
   double _pulled(double d, double x, double side, double full) {
@@ -459,6 +562,7 @@ class GlassMotion extends ChangeNotifier {
     return d.sign *
         _laws.pull(full) *
         (_touch?.stretch ?? 0) *
+        _gives *
         (outside + _laws.inside * (a - outside));
   }
 
@@ -475,7 +579,11 @@ class GlassMotion extends ChangeNotifier {
     var busy = false;
     if (_pointer != null && dt > 0 && _laws.hurry > 0) {
       _rush +=
-          (_laws.hurry * (_touch?.stretch ?? 0) * (_led.dy - _was.dy) / dt -
+          (_laws.hurry *
+                  (_touch?.stretch ?? 0) *
+                  _gives *
+                  (_led.dy - _was.dy) /
+                  dt -
               _rush) *
           (1 - math.exp(-dt / .105));
       _was = _led;
@@ -508,7 +616,9 @@ class GlassMotion extends ChangeNotifier {
   GlassPose get _now {
     if (_idle || _size.isEmpty) return GlassPose.rest;
     final touch = _answered, grown = _grown.x;
-    final s = 1 + _laws.growth * touch.growth / _size.longestSide * grown,
+    final s =
+            1 +
+            _laws.growth * touch.growth * _grows / _size.longestSide * grown,
         flat = _laws.flattens,
         ex = flat ? _pullX.x * _signX : _pullX.x.abs(),
         ey = flat ? _pullY.x * _signY : _pullY.x.abs(),
@@ -543,4 +653,20 @@ class GlassMotion extends ChangeNotifier {
     _ticker.dispose();
     super.dispose();
   }
+}
+
+/// Hands the [motion] of a piece of glass to what is on it.
+class GlassMotionScope extends InheritedWidget {
+  /// For [child].
+  const GlassMotionScope({
+    super.key,
+    required this.motion,
+    required super.child,
+  });
+
+  /// Null while the glass doesn't answer.
+  final GlassMotion? motion;
+
+  @override
+  bool updateShouldNotify(GlassMotionScope old) => old.motion != motion;
 }

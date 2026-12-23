@@ -2635,4 +2635,104 @@ void main() {
       },
     );
   });
+
+  // Apple's, on a phone (iOS 27.2): on a sheet of glass the arrows are black, on a page and on a sheet at its full height blue; the month's
+  // own chevron is blue on both.
+  testWidgets(
+    "a calendar's arrows are in the ink on glass and in the accent on a page",
+    (t) async {
+      await ready(t);
+      t.view
+        ..physicalSize = const Size(402, 874)
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      const ink = Color(0xFF000000), blue = Color(0xFF0088FF);
+      List<Color> chevrons() => [
+        for (final w in t.widgetList<CustomPaint>(
+          find.descendant(
+            of: find.byType(GlassCalendar),
+            matching: find.byType(CustomPaint),
+          ),
+        ))
+          if ('${w.painter.runtimeType}' == '_ChevronPainter')
+            (w.painter! as dynamic).color as Color,
+      ];
+      await t.pumpWidget(_on(_calendar()));
+      await t.pumpAndSettle();
+      expect(chevrons(), [blue, blue, blue]);
+      for (final (heights, arrows) in [
+        (const [.6], ink),
+        (const [1.0], blue),
+      ]) {
+        await t.pumpWidget(const SizedBox());
+        await t.pumpWidget(
+          _on(
+            Overlay.wrap(
+              child: GlassSheet(
+                open: true,
+                heights: heights,
+                content: (context) => _calendar(),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        expect(chevrons(), [blue, arrows, arrows], reason: '$heights');
+      }
+    },
+  );
+
+  // Apple's: on an iPhone 402 points wide the first colour starts 20.3 after the swatch, on one of 440 36.67; six stand on a line on both.
+  testWidgets(
+    'the saved colours stand on one line in the middle of their room on every phone',
+    (t) async {
+      await ready(t);
+      addTearDown(t.view.reset);
+      for (final (phone, start) in [(402.0, 20.3), (440.0, 36.67)]) {
+        t.view
+          ..physicalSize = Size(phone, 874)
+          ..devicePixelRatio = 1;
+        await t.pumpWidget(const SizedBox());
+        await t.pumpWidget(
+          _on(
+            SizedBox(
+              width: phone - 16,
+              child: GlassColorPicker(
+                value: const Color(0xFF339966),
+                onChanged: (_) {},
+                onClose: () {},
+                saved: const [
+                  Color(0xFF000000),
+                  Color(0xFF0088FF),
+                  Color(0xFF34C759),
+                  Color(0xFFFFCC00),
+                  Color(0xFFFF383C),
+                ],
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        final row = [
+          for (final e
+              in find
+                  .descendant(
+                    of: find.byType(Wrap),
+                    matching: find.byType(RawButton),
+                  )
+                  .evaluate())
+            t.getRect(find.byElementPredicate((x) => x == e)),
+        ];
+        expect(row, hasLength(6));
+        expect({for (final r in row) r.top}, hasLength(1), reason: '$phone');
+        final picker = t.getRect(find.byType(GlassColorPicker));
+        expect(
+          row.first.left - picker.left - 15.33 - 75.33,
+          moreOrLessEquals(start, epsilon: 3),
+          reason: '$phone',
+        );
+      }
+    },
+  );
 }

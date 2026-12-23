@@ -6,11 +6,14 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-import 'glass.dart' show debugCheckHasGlassPage;
+import 'change.dart' show GlassLook;
+import 'glass.dart'
+    show debugCheckHasGlassPage, glassPageOf, keepInside, pageRoom;
 import 'hover.dart';
 import 'page.dart';
 import 'programs.dart';
 import 'slab.dart';
+import 'style.dart' show FeelSprings, GlassFeel, GlassOptics, GlassStyle;
 
 /// How a lens bends, splits and shades what it shows near its rim. Lengths in points.
 @immutable
@@ -145,6 +148,9 @@ class LensFeel {
     this.square = 0,
     this.rounds = .054,
     this.late = 0,
+    this.recoil = double.infinity,
+    this.give = 1,
+    this.bounce = 1,
     required this.rim,
   }) : flat = false,
        fades = false,
@@ -177,6 +183,9 @@ class LensFeel {
        square = 0,
        rounds = 1,
        late = 0,
+       recoil = double.infinity,
+       give = 1,
+       bounce = 1,
        rim = const LensRim(
          reach: 1,
          back: 0,
@@ -266,6 +275,131 @@ class LensFeel {
 
   /// What it does to the page near its rim.
   final LensRim rim;
+
+  /// How much shorter than itself it may get as it springs back from a stretch, as a share of its length; it nears that softly.
+  final double recoil;
+
+  /// How much of its way past the ends of its room it goes, against 1 for Apple's: 0 stops it there.
+  final double give;
+
+  /// How far it swings past a place against Apple's, as [GlassFeel.bounciness]. Past 1 it goes to the first and the last place as Apple's
+  /// does, so that it never goes further past the ends of its room; at 0 what speed it has towards a place carries it no further than there.
+  final double bounce;
+
+  // It is at a place when Apple's is, or sooner by its rigidity, however far it then swings past: a springier way sets out more slowly.
+  static LensSpring _travel(LensSpring spring, GlassFeel feel) {
+    final damping = feel.damping(spring.damping);
+    return (
+      rate:
+          spring.rate *
+          math.max(feel.rigidity, 1) *
+          _arrives(damping) /
+          _arrives(spring.damping),
+      damping: damping,
+    );
+  }
+
+  static final _arrivals = <double, double>{};
+
+  // How long a spring of this damping takes, in turns of its rate, to come from rest within 4% of where it goes.
+  static double _arrives(double damping) => _arrivals[damping] ??= () {
+    final z = damping;
+    double left(double t) {
+      if (z < 1) {
+        final w = math.sqrt(1 - z * z);
+        return math.exp(-z * t) * (math.cos(w * t) + z / w * math.sin(w * t));
+      }
+      if (z == 1) return math.exp(-t) * (1 + t);
+      final w = math.sqrt(z * z - 1), a = w - z, b = -w - z;
+      return (b * math.exp(a * t) - a * math.exp(b * t)) / (b - a);
+    }
+
+    var early = 0.0, late = z < 1 ? math.pi / math.sqrt(1 - z * z) : 60.0;
+    for (var i = 0; i < 48; i++) {
+      final t = (early + late) / 2;
+      if (left(t) > .04) {
+        early = t;
+      } else {
+        late = t;
+      }
+    }
+    return late;
+  }();
+
+  /// This feel in [style]: the springs of its liquid, how far it stretches and grows, and how its rim bends, parts and lights the page. A
+  /// flat one stays as it is.
+  LensFeel felt(GlassStyle style) {
+    final feel = style.feel, optics = style.optics;
+    if (flat || feel == GlassFeel.standard && optics == GlassOptics.standard) {
+      return this;
+    }
+    final s = feel.stickiness, soft = math.min(s, 1);
+    final follow = this.follow, call = this.call, rim = this.rim;
+    return LensFeel(
+      growth: growth * feel.growth,
+      squash: squash,
+      sway: sway * soft,
+      // Under a finger it lies where Apple's does, or nearer: what lags is its edge, not its middle.
+      follow: follow == null
+          ? null
+          : (
+              rate: follow.rate * math.max(feel.rigidity, 1),
+              damping: follow.damping,
+            ),
+      // It is at a place when Apple's is, or sooner by its rigidity, so that a chosen name colours as soon: a less rigid feel rises and sinks
+      // more slowly instead.
+      go: _travel(go, feel),
+      call: call == null ? null : _travel(call, feel),
+      wait: wait,
+      jolt: jolt * soft,
+      rise: feel.rated(rise),
+      fall: feel.rated(fall),
+      swing: swing * soft,
+      swings: GlassFeel(
+        rigidity: feel.rigidity,
+        bounciness: math.min(feel.bounciness, 1),
+      ).rated(swings),
+      lag: lag,
+      top: top,
+      stay: stay,
+      clear: clear,
+      fade: fade,
+      trace: trace,
+      frost: frost,
+      square: square,
+      rounds: rounds,
+      late: late,
+      recoil: .06,
+      give: give * soft,
+      bounce: feel.bounciness,
+      rim: LensRim(
+        far: rim.far * optics.thickness,
+        steep: rim.steep,
+        reach: rim.reach * math.sqrt(optics.thickness),
+        back: rim.back,
+        backSteep: rim.backSteep,
+        backReach: rim.backReach,
+        shrink: rim.shrink,
+        shrinkReach: rim.shrinkReach,
+        zoom: rim.zoom,
+        zoomDown: rim.zoomDown,
+        // Not much further between the places colours come from, and no further in: words would split into copies of themselves. Only glass
+        // that parts colours does: every other material shows its own body to the rim, and a thin film no band along it.
+        step: optics.dispersion > 0
+            ? rim.step * (1 + .5 * optics.dispersion)
+            : 0,
+        fringe: rim.fringe,
+        side: rim.side,
+        ends: rim.ends,
+        shade: rim.shade,
+        shadow: rim.shadow * optics.shadow,
+        veil: rim.veil,
+        tones: rim.tones,
+        line: rim.line * optics.rimLight,
+        ink: rim.ink,
+      ),
+    );
+  }
 }
 
 /// The places a lens moves between, side by side or one under another. In points.
@@ -280,6 +414,7 @@ class LensRoom {
     required this.count,
     this.widths,
     this.swell = 1,
+    this.grows = 1,
     required this.feel,
     required this.rtl,
     this.axis = Axis.horizontal,
@@ -309,6 +444,9 @@ class LensRoom {
 
   /// How much larger what is on the chosen place gets under the risen lens. Only where places are equally wide.
   final double swell;
+
+  /// The share of its [feel]'s growth that the lens has here: less on places that are smaller than the feel was made for.
+  final double grows;
 
   /// How the lens behaves here.
   final LensFeel feel;
@@ -394,6 +532,7 @@ class LensRoom {
       other.count == count &&
       listEquals(other.widths, widths) &&
       other.swell == swell &&
+      other.grows == grows &&
       other.feel == feel &&
       other.rtl == rtl &&
       other.axis == axis &&
@@ -408,6 +547,7 @@ class LensRoom {
     count,
     widths == null ? null : Object.hashAll(widths!),
     swell,
+    grows,
     feel,
     rtl,
     axis,
@@ -492,19 +632,28 @@ class LensMotion extends ChangeNotifier {
         growth = room.axis == Axis.horizontal
             ? room.feel.growth
             : room.feel.growth.flipped;
-    return (room.restAt(_x) + Offset(growth.width, growth.height) * _rise) *
+    return (room.restAt(_x) +
+            Offset(growth.width, growth.height) * room.grows * _rise) *
         (.873 + .127 * _shown);
   }
 
-  double get _pull => _stretch + _jolt;
+  double get _pull {
+    final pull = _stretch + _jolt,
+        recoil = _room?.feel.recoil ?? double.infinity;
+    return pull >= 0 || recoil == double.infinity
+        ? pull
+        : -recoil * _tanh(-pull / recoil);
+  }
 
   /// How it is stretched across the screen and down it: longer along its room and flatter across it, and shorter and wider where it presses
   /// against an end.
   Size get stretch {
     final room = _room!;
     final (_, pressed) = _along(body);
-    final along = (1 + _pull) * pressed,
-        across = (1 - room.feel.squash * _pull) * (1 + .5 * (1 - pressed));
+    final along = math.max(1 + _pull, .25) * pressed,
+        across =
+            math.max(1 - room.feel.squash * _pull, .25) *
+            (1 + .5 * (1 - pressed));
     return room.axis == Axis.horizontal
         ? Size(along, across)
         : Size(across, along);
@@ -551,15 +700,21 @@ class LensMotion extends ChangeNotifier {
   /// Where its middle would be if speed didn't stretch it.
   double get middle => _x;
 
+  /// Gives where it may go on the page ([pageRoom]) in points of its room, which it stays inside as [keepInside] keeps glass; it goes
+  /// anywhere when this or what it gives is null.
+  Rect? Function()? pageOf;
+
   /// Where it is, in points of its room.
   Rect get rect {
-    final size = body, scale = stretch;
+    final size = body, scale = stretch, room = _room!.size;
     final (middle, _) = _along(size);
-    return Rect.fromCenter(
+    final rect = Rect.fromCenter(
       center: _room!.centre(middle),
       width: size.width * scale.width,
       height: size.height * scale.height,
     );
+    final page = pageOf?.call();
+    return page == null ? rect : keepInside(rect, Offset.zero & room, page);
   }
 
   /// How round its corners are before it is stretched; null where its ends are round all over.
@@ -730,11 +885,26 @@ class LensMotion extends ChangeNotifier {
         ? 0
         : feel.jolt * math.pow(z * math.exp(1 - z), 7) +
               _left * math.exp(-_since / .03);
-    final way = _glides
+    var way = _glides
         ? _glide
         : _follows
         ? feel.follow
         : (_called ? feel.call : null) ?? feel.go;
+    if (way != null && !_follows && !_glides) {
+      if (feel.bounce > 1 && _atEnd) {
+        final damping = way.damping * feel.bounce;
+        way = (
+          rate:
+              way.rate *
+              LensFeel._arrives(damping) /
+              LensFeel._arrives(way.damping),
+          damping: damping,
+        );
+      } else if (feel.bounce == 0) {
+        final d = _x - _goal;
+        if (d * _v > 0 || _v.abs() > way.rate * d.abs()) _v = -way.rate * d;
+      }
+    }
     final (x, v) = way == null
         ? (_x - _goal + _pace * dt, _pace)
         : _spring(_x - _goal, _v, way, dt);
@@ -794,6 +964,13 @@ class LensMotion extends ChangeNotifier {
           ? rise
           : math.max(rise, _glass * math.exp(-dt / feel.fade));
     }
+  }
+
+  // Whether it goes to the first or the last place.
+  bool get _atEnd {
+    final room = _room!;
+    return (_goal - room.middle(0)).abs() < .5 ||
+        (_goal - room.middle(room.count - 1)).abs() < .5;
   }
 
   static double _tanh(double x) =>
@@ -887,6 +1064,8 @@ class LensPane extends SingleChildRenderObjectWidget {
     this.contrast = 0,
     required this.dark,
     required this.dpr,
+    this.look,
+    this.keep = false,
     super.child,
   });
 
@@ -908,6 +1087,12 @@ class LensPane extends SingleChildRenderObjectWidget {
 
   /// Device pixels per point.
   final double dpr;
+
+  /// The look of the page's glass, whose dye and optics the lens takes as it rises; none for the measured lens.
+  final GlassLook? look;
+
+  /// Whether it stays inside the page as [keepInside] keeps glass: on a style that moves in its own way.
+  final bool keep;
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderLens(this);
@@ -934,7 +1119,8 @@ class _RenderLens extends RenderProxyBox {
         value.tinted != old.tinted ||
         value.contrast != old.contrast ||
         value.dark != old.dark ||
-        value.dpr != old.dpr) {
+        value.dpr != old.dpr ||
+        value.look != old.look) {
       markNeedsPaint();
     }
   }
@@ -948,6 +1134,7 @@ class _RenderLens extends RenderProxyBox {
 
   @override
   void detach() {
+    if (_widget.motion.pageOf == _page) _widget.motion.pageOf = null;
     _widget.motion.removeListener(markNeedsPaint);
     GlassPrograms.ready.removeListener(markNeedsPaint);
     super.detach();
@@ -965,6 +1152,7 @@ class _RenderLens extends RenderProxyBox {
     assert(debugCheckHasGlassPage(this));
     final motion = _widget.motion;
     if (motion.room == null) return;
+    motion.pageOf = _widget.keep ? _page : null;
     if ((motion.glass > 0 || _widget.fill == null) &&
         GlassPrograms.ready.value) {
       _clip.layer = null;
@@ -984,6 +1172,17 @@ class _RenderLens extends RenderProxyBox {
             );
       if (motion.shown == 1) _paintFlat(context, offset);
     }
+  }
+
+  // Where it may go on the page, in points of its room.
+  Rect? _page() {
+    if (!attached || !hasSize) return null;
+    final page = glassPageOf(this);
+    if (page == null || !page.hasSize) return null;
+    final to = Matrix4.tryInvert(getTransformTo(page));
+    return to == null
+        ? null
+        : MatrixUtils.transformRect(to, pageRoom(page.size));
   }
 
   void _paintFlat(PaintingContext context, Offset offset) {
@@ -1112,8 +1311,10 @@ class _LensLayer extends PaneLayer implements Pane {
       (motion.corner ?? 0) * dpr,
       ui.lerpDouble(rim.line, .44, pane.dark)! * (tinted ? _tintLine : 1),
       ui.lerpDouble(rim.ink, 1, pane.dark)! * (tinted ? _tintLine : 1),
-      pane.contrast,
+      // A style's chosen words keep 4.5:1 against the place under them, whatever its glass lets through (our own rule).
+      pane.look?.optics == null ? pane.contrast : math.max(pane.contrast, 4.5),
       upright ? 1 : 0, //
+      ..._material(pane.look),
     ];
     _soft = fill == null
         ? 1 - math.pow(motion.rise, 1.5).toDouble()
@@ -1138,6 +1339,13 @@ class _LensLayer extends PaneLayer implements Pane {
     _rise = motion.bend;
     _drop();
   }
+
+  // What a page's style adds to the lens as it rises, after the contrast its words hold and whether it is upright: a thin film; 1, for a
+  // style's; and two places to fill out the four. All 0 for the measured lens.
+  static List<double> _material(GlassLook? look) => switch (look?.optics) {
+    final o? => [o.iridescence, 1, 0, 0],
+    null => const [0, 0, 0, 0],
+  };
 
   double _rise = 0;
 

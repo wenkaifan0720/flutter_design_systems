@@ -2,11 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawButton;
 
+import 'card_shape.dart';
 import 'faint.dart';
 import 'glass.dart';
 import 'hover.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'sizes.dart';
 import 'tones.dart';
 
 // The colour of a list's card, which a card shares.
@@ -22,9 +24,6 @@ const _ink = Tones(
   Color(0xFF000000),
   Color(0xFFFFFFFF),
 );
-
-/// The corners of a card, of a list's too, and of a rail stretched beside them.
-const cardCorner = 26.0;
 
 /// Content on a plain card: the colour of a list's card, corners of 26 points that ease into its sides, and a soft shadow under it.
 ///
@@ -52,8 +51,9 @@ class GlassCard extends StatefulWidget {
     required this.child,
     this.onPressed,
     this.enabled = true,
-    this.padding = const EdgeInsets.all(16),
-    this.shape = const GlassShape.rounded(cardCorner),
+    this.padding,
+    this.shape,
+    this.shadow = true,
     this.semanticLabel,
     this.brightness,
     this.focusNode,
@@ -69,11 +69,14 @@ class GlassCard extends StatefulWidget {
   /// Whether it can be used: its content at half its strength when not, and it takes no press.
   final bool enabled;
 
-  /// The room between its edge and [child].
-  final EdgeInsetsGeometry padding;
+  /// The room between its edge and [child]; 16 all round when null, and 12 with a Mac's sizes ([GlassSizes]).
+  final EdgeInsetsGeometry? padding;
 
-  /// Its outline: corners of 26 points.
-  final GlassShape shape;
+  /// Its outline; corners of 26 points when null, and of 12 with a Mac's sizes ([GlassSizes]).
+  final GlassShape? shape;
+
+  /// Whether the soft shadow lies under it. Without it the card looks as a [GlassListSection]'s does, to stand among them.
+  final bool shadow;
 
   /// What a screen reader says for a card that presses, in place of its words.
   final String? semanticLabel;
@@ -96,6 +99,7 @@ class GlassCard extends StatefulWidget {
     properties
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
+      ..add(FlagProperty('shadow', value: shadow, ifFalse: 'no shadow'))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
@@ -111,23 +115,27 @@ class _GlassCardState extends State<GlassCard>
 
   Widget _face(BuildContext context) {
     final calm = Moves.of(context) == Moves.none,
-        presses = widget.onPressed != null;
+        presses = widget.onPressed != null,
+        desk = GlassSizes.isDesktopOf(context),
+        shape = CardShape(
+          widget.shape ?? GlassShape.rounded(Sizes.of(context).corner),
+        );
     final content = ClipPath(
-      clipper: _Outline(widget.shape),
+      clipper: _Outline(shape),
       child: Padding(
-        padding: widget.padding,
+        padding: widget.padding ?? EdgeInsets.all(desk ? 12 : 16),
         child: Faint(off: !widget.enabled, child: widget.child),
       ),
     );
     return TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) {
-        final surface = _Surface(widget.shape, _fill.at(dark, strong));
+        final surface = _Surface(shape, _fill.at(dark, strong), widget.shadow);
         if (!presses) return CustomPaint(painter: surface, child: content);
         final ink = _ink.at(dark, strong);
         return Ring(
           shown: _states.contains(WidgetState.focused),
-          shape: widget.shape,
+          shape: shape,
           child: Eased(
             to: _states.contains(WidgetState.pressed) ? 1 : 0,
             seconds: calm ? 0 : .1,
@@ -138,7 +146,7 @@ class _GlassCardState extends State<GlassCard>
               builder: (context, child) => CustomPaint(
                 painter: surface,
                 foregroundPainter: _Wash(
-                  widget.shape,
+                  shape,
                   ink.withValues(alpha: .04 * hover.value + .06 * press),
                 ),
                 child: child,
@@ -171,7 +179,7 @@ class _GlassCardState extends State<GlassCard>
 
 class _Outline extends CustomClipper<Path> {
   const _Outline(this.shape);
-  final GlassShape shape;
+  final CardShape shape;
 
   @override
   Path getClip(Size size) => shape.path(Offset.zero & size);
@@ -180,11 +188,12 @@ class _Outline extends CustomClipper<Path> {
   bool shouldReclip(_Outline old) => old.shape != shape;
 }
 
-// The card and the soft shadow under it: 13 % black, 6 points down, blurred over 18.
+// The card and, unless it goes without, the soft shadow under it.
 class _Surface extends CustomPainter {
-  const _Surface(this.shape, this.fill);
-  final GlassShape shape;
+  const _Surface(this.shape, this.fill, this.shadow);
+  final CardShape shape;
   final Color fill;
+  final bool shadow;
 
   // A soft shadow of our own design: 13 % black, 6 down, blurred by 18.
   static const _shadow = Color(0x22000000), _drop = Offset(0, 6), _blur = 18.0;
@@ -192,8 +201,8 @@ class _Surface extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final outline = shape.path(Offset.zero & size);
-    canvas
-      ..drawPath(
+    if (shadow) {
+      canvas.drawPath(
         outline.shift(_drop),
         Paint()
           ..color = _shadow
@@ -201,17 +210,19 @@ class _Surface extends CustomPainter {
             BlurStyle.normal,
             Shadow.convertRadiusToSigma(_blur),
           ),
-      )
-      ..drawPath(outline, Paint()..color = fill);
+      );
+    }
+    canvas.drawPath(outline, Paint()..color = fill);
   }
 
   @override
-  bool shouldRepaint(_Surface old) => old.shape != shape || old.fill != fill;
+  bool shouldRepaint(_Surface old) =>
+      old.shape != shape || old.fill != fill || old.shadow != shadow;
 }
 
 class _Wash extends CustomPainter {
   const _Wash(this.shape, this.color);
-  final GlassShape shape;
+  final CardShape shape;
   final Color color;
 
   @override

@@ -11,6 +11,7 @@ import 'glass.dart';
 import 'hover.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'sizes.dart';
 import 'tones.dart';
 
 const _ink = Tones(
@@ -108,10 +109,11 @@ class _GlassTagState extends State<GlassTag>
   }
 
   Widget _cross(double dark, double strong, double press) {
-    // A circle of 18 points, growing with the text up to 27. What a tap or a click reaches is the tag's height, from its end to the words, and
+    // A circle of 18 points (14 on a Mac), growing with the text up to half as much again. What a tap or a click reaches is the tag's height, from its end to the words, and
     // never less than the least the platform's input needs: on a phone the tag stands that high.
     final side =
-            18.0 * math.min(MediaQuery.textScalerOf(context).scale(1), 1.5),
+            (GlassSizes.isDesktopOf(context) ? 14.0 : 18.0) *
+            math.min(MediaQuery.textScalerOf(context).scale(1), 1.5),
         least = RawTapTargets.of(context).sizeOn();
     return CallbackShortcuts(
       bindings: {
@@ -129,7 +131,7 @@ class _GlassTagState extends State<GlassTag>
         onStatesChanged: _changed,
         // It takes presses over the tag's whole height, to its end.
         builder: (context, states, _) => Container(
-          height: math.max(side + 6, least.height),
+          height: math.max(side + (side < 18 ? 4 : 6), least.height),
           alignment: Alignment.center,
           padding: EdgeInsetsDirectional.only(
             start: math.max(4, least.width - side - 4),
@@ -159,6 +161,8 @@ class _GlassTagState extends State<GlassTag>
   Widget build(BuildContext context) {
     final calm = Moves.of(context) == Moves.none,
         deletes = widget.onDeleted != null;
+    // On a Mac 18 high, words of 11: ours.
+    final desk = GlassSizes.isDesktopOf(context), side = desk ? 7.0 : 10.0;
     return Semantics(
       container: true,
       child: Faint(
@@ -187,14 +191,15 @@ class _GlassTagState extends State<GlassTag>
                       Flexible(
                         child: Padding(
                           padding: EdgeInsetsDirectional.fromSTEB(
-                            10,
-                            3,
-                            deletes ? 0 : 10,
-                            3,
+                            side,
+                            desk ? 2 : 3,
+                            deletes ? 0 : side,
+                            desk ? 2 : 3,
                           ),
                           child: DefaultTextStyle.merge(
                             style: TextStyle(
-                              fontSize: 15,
+                              fontSize: Sizes.of(context).second,
+                              height: desk ? 14 / 11 : null,
                               color: _ink.at(dark, strong),
                             ),
                             maxLines: 1,

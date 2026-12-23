@@ -8,7 +8,7 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 // ignore: implementation_imports
 import 'package:liquid_glass_design_ui/src/faint.dart' show Faint;
 // ignore: implementation_imports
-import 'package:liquid_glass_design_ui/src/ring.dart' show RingPainter;
+import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
 
 import 'scene.dart';
 
@@ -706,9 +706,7 @@ void main() {
         var went = 0;
         await t.pumpWidget(_on(_trip(go: () => went++)));
         await t.pumpAndSettle();
-        final ring = find.byWidgetPredicate(
-          (w) => w is CustomPaint && w.foregroundPainter is RingPainter,
-        );
+        final ring = find.byWidgetPredicate((w) => w is Ring && w.shown);
         expect(ring, findsNothing);
         await t.sendKeyEvent(LogicalKeyboardKey.tab);
         await t.pumpAndSettle();

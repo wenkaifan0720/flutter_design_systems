@@ -1,12 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'bar.dart' show inGlassBar;
 import 'faint.dart';
 import 'glass.dart';
 import 'laws.dart';
 import 'menu.dart';
 import 'menu_item.dart';
 import 'on_glass.dart';
+import 'sizes.dart';
+import 'tone.dart' show onPane;
 import 'tones.dart';
 
 // Words that can't be used now: the tertiary label, as iPhone greys a .menu Picker that is off.
@@ -41,7 +44,8 @@ const _glassBlue = Tones(
 /// an iPhone list; standing alone on a page, under its words.
 ///
 /// It is a [GlassMenu]: a tap opens it, a finger that rests on it can slide on to an option and choose it by letting go, and the keys go
-/// through the options. A screen reader hears a button named [semanticLabel] with the value after it. With [onChanged] null it can't be
+/// through the options. With a Mac's sizes ([GlassSizes]) it is 24 high, 28 on glass and 36 in a bar, its words 13, and a mouse and the keys
+/// open a Mac's menu over it, the option chosen over the button's words. A screen reader hears a button named [semanticLabel] with the value after it. With [onChanged] null it can't be
 /// used: grey, or faint on glass.
 ///
 /// ```dart
@@ -94,13 +98,18 @@ class GlassMenuPicker<T> extends StatelessWidget {
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
+  // How far in its words start on glass, with a Mac's sizes.
+  static const _deskStart = 12.0;
+
   String _label(T option) => labelOf?.call(option) ?? '$option';
 
   @override
   Widget build(BuildContext context) {
     final onChanged = this.onChanged,
         shown = _label(value),
-        s = MediaQuery.textScalerOf(context).scale(17);
+        sizes = Sizes.of(context),
+        desk = GlassSizes.isDesktopOf(context),
+        s = MediaQuery.textScalerOf(context).scale(sizes.body);
     // Measured on an iPhone mid-screen, in a row and standing alone (the button 339 to 373.3, the menu from 339; 332 to 366.3, from 332):
     // the menu's top level with the top of a button the words' line (1.194 of the size) and 14 high round the words, 34.3, 39.3 and 41.7 at
     // 17, 21 and 23 points, and so under its name at accessibility 2 (93.3 for the words 100.7 to 140.4); its end 13.6 points past the
@@ -110,8 +119,11 @@ class GlassMenuPicker<T> extends StatelessWidget {
       kind: kind,
       glass: glass,
       below: under,
+      over: glass ? _deskStart : 0,
       brightness: brightness,
       semanticLabel: semanticLabel == null ? shown : '$semanticLabel, $shown',
+      // Values keep their order wherever the menu opens, as one looks for them by it.
+      fixedOrder: true,
       items: [
         if (onChanged != null)
           for (final option in options)
@@ -141,7 +153,7 @@ class GlassMenuPicker<T> extends StatelessWidget {
           // Measured on iPhone at 17-point text: the chevrons 7 points after the words, in the words' colour.
           return menu(
             ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
+              constraints: BoxConstraints(minHeight: desk ? 24 : 44),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: 7 / 17 * s,
@@ -151,7 +163,7 @@ class GlassMenuPicker<T> extends StatelessWidget {
                       shown,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 17, color: ink),
+                      style: TextStyle(fontSize: sizes.body, color: ink),
                     ),
                   ),
                   CustomPaint(
@@ -169,9 +181,13 @@ class GlassMenuPicker<T> extends StatelessWidget {
       off: onChanged == null,
       child: menu(
         ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 36, minWidth: 36),
+          constraints: desk && !inGlassBar(context)
+              ? const BoxConstraints(minHeight: 28, minWidth: 28)
+              : const BoxConstraints(minHeight: 36, minWidth: 36),
           child: Padding(
-            padding: const EdgeInsetsDirectional.only(start: 14, end: 12),
+            padding: desk
+                ? const EdgeInsetsDirectional.only(start: _deskStart, end: 10)
+                : const EdgeInsetsDirectional.only(start: 14, end: 12),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               spacing: 6,
@@ -181,7 +197,7 @@ class GlassMenuPicker<T> extends StatelessWidget {
                     shown,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 17),
+                    style: TextStyle(fontSize: sizes.body),
                   ),
                 ),
                 Builder(
@@ -216,9 +232,13 @@ class GlassMenuPicker<T> extends StatelessWidget {
 }
 
 Color _chevronsOnGlass(BuildContext context, double dark, double strong) =>
-    systemBlue(context)
-    ? _glassBlue.at(dark, strong)
-    : accentTone(context, dark, strong);
+    onPane(
+      context,
+      systemBlue(context)
+          ? _glassBlue.at(dark, strong)
+          : accentTone(context, dark, strong),
+      dark,
+    );
 
 // A chevron up over a chevron down, apart: what a menu picker's button shows after its value. On glass they are at 60 % of the words'
 // strength; [plain], on the page, they are as iPhone draws them, in the words' colour, 8.7 points wide and 12.7 from tip to tip.

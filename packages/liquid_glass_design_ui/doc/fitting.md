@@ -9,16 +9,25 @@ Behaviour comes from ui_core, the look from this package; nothing here copies an
   `RawValueHandle`, segments on `RawSegmentedButton`, tabs on `RawTabGroup` / `RawTabGroupTab`, menus, popovers and sheets on
   `RawPopover`. They give keys, focus, semantics and right to left; a part adds no key handling of its own unless ui_core lacks it.
 - **Glass.** `Glass(kind, shape, brightness, tint, touch, shown)`. `touch: GlassTouch()` for something a finger presses,
-  `GlassTouch.bar()` for a bar; `touch: null` for glass that only lies there. Glass doesn't answer a pointer: on a desktop a part lays
-  its own mark (`pointed` in `hover.dart`, at once, from the `Hovers` mixin); on an iPad, as on an iPhone, nothing marks a part before a press.
+  `GlassTouch.bar()` for a bar; `touch: null` for glass that only lies there. `GlassMotion.press` is told what
+  pressed: where the parts have a Mac's sizes a mouse gets a Mac's answer (`MouseLaws`), except on a bar's glass; everything
+  else gets the finger's. Glass doesn't answer a pointer over it: on a desktop a part on glass lays a `PointerShade` on itself, which knows
+  the press, and any other part its own mark (`pointed` in `hover.dart`), both at once, from the `Hovers` mixin; on an iPad, as on an iPhone,
+  nothing marks a part before a press.
   Where the chosen place is a pill that moves between the places (tab bars, segmented controls), nothing marks a place under a pointer on any
   platform: a mark there would lie beside the pill and look like a second choice.
-- **The keyboard's ring.** `Ring(shown, shape, child)` draws it inside the part's outline, in `GlassScope.accentOf`. Show it from
-  `RawFocusShown` (or a RawButton's `focused` state), so that it shows after a key and not after a finger. A part whose lens moves draws the
-  ring on the lens (switch, slider, tabs); a part that flies (the menu's button) draws it on the moving copy too.
+- **The keyboard's ring.** `Ring(shown, shape, child)` draws it, in `GlassScope.accentOf`: inside the part's outline, or round it with a Mac's
+  sizes. Show it from `RawFocusShown` (or a RawButton's `focused` state), so that it shows after a key and not after a finger; a Mac's field
+  shows it after a click too. A part whose lens moves draws the ring on the lens (switch, slider, tabs), with `Ring.along` where the outline is
+  not the child's own; a part that flies (the menu's button) draws it on the moving copy too. The ring round a part needs 3.5 points beside
+  it: a clip that is nearer moves out, and only a part with nothing round it, such as a list's row, draws it inside (`lap`). An app's own
+  parts have it as `GlassFocusRing`. `example/test/ring_walk_test.dart` goes through the gallery with Tab and looks at each one.
 - **Off.** `Faint(off, child)`: the whole part at half its strength, as measured on Apple's.
 - **Room for a finger.** `Reach(child)` gives a low part the touch height of `RawTapTargets`, and a touch above or below it lands at its
   edge.
+- **Sizes.** `Sizes.of(context)` has the shared numbers, a phone's or a Mac's as `GlassSizes` says; a part's own numbers stand beside each
+  other for both. `MacScaled` draws a part smaller whose shape on a Mac is a phone's (a calendar, a wheel). A part that answers null for a
+  size takes the one its place has.
 - **Words.** `WholeWords` keeps words whole, making them smaller together (`WordGroup`, `WordRoom`) where the longest has no room.
   Words grow with the text size except where Apple's don't (tab bars, segments at 13 pt).
 - **Colours that change with the glass.** `TonesChange` eases a part's colours from light to dark and to more contrast together with the

@@ -12,32 +12,63 @@ import 'laws.dart';
 import 'motion.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'shade.dart';
+import 'sizes.dart';
 import 'tones.dart';
 import 'whole.dart';
 
-/// How large a [GlassButton] is, at the usual size of text.
+/// How large a [GlassButton] is, at the usual size of text. The three here are a phone's and an iPad's, and smaller where the parts have a Mac's
+/// sizes ([GlassSizes]); one of an app's own is the same everywhere.
 @immutable
 class GlassButtonSize {
   /// Words of size [text] with [padding] around them.
   const GlassButtonSize({required this.text, required this.padding});
 
-  /// 28 points high: beside small text.
+  /// 28 points high, 24 on a Mac: beside small text.
   static const small = GlassButtonSize(
     text: 15,
     padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
   );
 
-  /// 34 points high.
+  /// 34 points high, 28 on a Mac.
   static const medium = GlassButtonSize(
     text: 17,
     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 7),
   );
 
-  /// 50 points high: for what a screen is about.
+  /// 50 points high, 36 on a Mac: for what a screen is about.
   static const large = GlassButtonSize(
     text: 17,
     padding: EdgeInsets.symmetric(horizontal: 20, vertical: 15),
   );
+
+  // AppKit's regular, large and extra large controls: 24, 28 and 36 high, their words 13 on a line of 16.
+  static const _macSmall = GlassButtonSize(
+        text: 13,
+        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      ),
+      _macMedium = GlassButtonSize(
+        text: 13,
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      ),
+      _macLarge = GlassButtonSize(
+        text: 13,
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      );
+
+  /// This one, or a Mac's of its name where the parts at [context] have a Mac's sizes; in a Mac's bar as high as the bar's keys.
+  @internal
+  GlassButtonSize at(BuildContext context) => !GlassSizes.isDesktopOf(context)
+      ? this
+      : inGlassBar(context)
+      ? _macLarge
+      : this == small
+      ? _macSmall
+      : this == medium
+      ? _macMedium
+      : this == large
+      ? _macLarge
+      : this;
 
   /// The size of its words. They grow with the text of the device, and the button with them.
   final double text;
@@ -74,6 +105,7 @@ class GlassButton extends StatefulWidget {
     this.shape = const GlassShape.capsule(),
     this.brightness,
     this.tint,
+    this.color,
     this.shown = true,
     this.focusNode,
     this.autofocus = false,
@@ -81,17 +113,19 @@ class GlassButton extends StatefulWidget {
     this.expanded,
     this.icon,
     required Widget this.child,
-  }) : diameter = null;
+  }) : diameter = null,
+       _round = false;
 
   /// Creates a round button with an [icon] on it. Say what it does with [semanticLabel].
   const GlassButton.round({
     super.key,
     required this.onPressed,
     this.onLongPress,
-    double this.diameter = 44,
+    this.diameter,
     this.kind = GlassKind.regular,
     this.brightness,
     this.tint,
+    this.color,
     this.shown = true,
     this.focusNode,
     this.autofocus = false,
@@ -100,7 +134,10 @@ class GlassButton extends StatefulWidget {
     required Widget this.icon,
   }) : size = GlassButtonSize.medium,
        shape = const GlassShape.capsule(),
-       child = null;
+       child = null,
+       _round = true;
+
+  final bool _round;
 
   /// What a tap, Enter or Space does. The button is off when this and [onLongPress] are null.
   final VoidCallback? onPressed;
@@ -111,7 +148,7 @@ class GlassButton extends StatefulWidget {
   /// How large it is.
   final GlassButtonSize size;
 
-  /// How large a round one is, at the usual size of text. It grows with the text, but in a [GlassNavigationBar] or a [GlassToolbar] it keeps
+  /// How large a round one is, at the usual size of text: 44 when null, or 36 where the parts have a Mac's sizes ([GlassSizes]). It grows with the text, but in a [GlassNavigationBar] or a [GlassToolbar] it keeps
   /// this size, as a bar's buttons do, and only its symbol grows.
   final double? diameter;
 
@@ -124,11 +161,16 @@ class GlassButton extends StatefulWidget {
   /// Light or dark glass; the platform's when null.
   final Brightness? brightness;
 
-  /// A colour to dye it in, for the one thing that matters most on a screen. What is on it is white; on a colour that lets light through,
-  /// white or black, whichever reads better.
+  /// A colour to dye it in, for the one thing that matters most on a screen. What is on it is white, as Apple's is; on a colour that lets
+  /// light through, white or black, whichever reads better. White is hard to read on yellow, mint and cyan: set [color] there.
+  ///
+  /// For someone who asks for more contrast an opaque colour gets deeper, until what is on it reads at 4.5:1.
   ///
   /// Off, the page's accent ([GlassScope.accentOf]) keeps the plain grey, as Apple's accent does, and any other tint keeps a grey as dark as itself.
   final Color? tint;
+
+  /// The colour of what is on it, while it is on; when null it goes by the glass and the [tint].
+  final Color? color;
 
   /// Whether it is there: see [Glass.shown]. While it isn't, no finger, key or screen reader finds it.
   final bool shown;
@@ -166,7 +208,8 @@ class GlassButton extends StatefulWidget {
         ),
       )
       ..add(EnumProperty('kind', kind))
-      ..add(ColorProperty('tint', tint, defaultValue: null));
+      ..add(ColorProperty('tint', tint, defaultValue: null))
+      ..add(ColorProperty('color', color, defaultValue: null));
   }
 }
 
@@ -195,6 +238,10 @@ class _GlassButtonState extends State<GlassButton>
 
   Widget _face(BuildContext context, Set<WidgetState> states) {
     final button = widget,
+        size = button.size.at(context),
+        across = button._round
+            ? button.diameter ?? Sizes.of(context).key
+            : null,
         tint = button.tint,
         off = states.contains(WidgetState.disabled),
         dark =
@@ -206,7 +253,10 @@ class _GlassButtonState extends State<GlassButton>
             button.kind == GlassKind.clear &&
             (contrast || GlassScope.reduceTransparencyOf(context));
     // The page's accent keeps the plain grey when it is off, as Apple's accent does; any other tint keeps a grey as dark as itself.
-    final white = tint == null || off
+    final words = off ? null : button.color,
+        white = words != null
+            ? words.computeLuminance() > .179
+            : tint == null || off
             ? dark || shade
             : wordsOn(
                     tint,
@@ -225,19 +275,32 @@ class _GlassButtonState extends State<GlassButton>
     final faint = darker == 0
         ? (white ? .26 : .32) + (tint == null ? 0 : .05) + (contrast ? .12 : 0)
         : (contrast ? 108 / (223 - darker) : 81 / (219 - darker));
-    final ink = (white ? const Color(0xFFFFFFFF) : const Color(0xFF000000))
-        .withValues(alpha: off ? faint : 1);
+    final ink =
+        words ??
+        (white ? const Color(0xFFFFFFFF) : const Color(0xFF000000)).withValues(
+          alpha: off ? faint : 1,
+        );
     return Glass(
       kind: button.kind,
       shape: button.shape,
       brightness: button.brightness,
-      tint: tint == null || !off
-          ? tint
-          : _faded(tint, dark: dark, darker: darker),
+      tint: tint == null
+          ? null
+          : off
+          ? _faded(tint, dark: dark, darker: darker)
+          : contrast
+          ? strongTint(tint, ink)
+          : tint,
       touch: off ? null : const GlassTouch(),
       shown: button.shown,
-      child: CustomPaint(
-        painter: off ? null : _Platter(hover, button.shape, white: white),
+      child: PointerShade(
+        over: hover,
+        path: (size) => button.shape.path(Offset.zero & size),
+        color: shadeOver(
+          dark || shade ? 1 : 0,
+          dyed: tint != null,
+          bar: inGlassBar(context),
+        ),
         child: Ring(
           shown: states.contains(WidgetState.focused),
           shape: button.shape,
@@ -250,7 +313,9 @@ class _GlassButtonState extends State<GlassButton>
                   ),
             builder: (context, ink, child) => DefaultTextStyle.merge(
               style: TextStyle(
-                fontSize: button.size.text,
+                fontSize: size.text,
+                // A Mac's words of 13 stand on a line of 16, whatever the font: its buttons are 24, 28 and 36 high.
+                height: GlassSizes.isDesktopOf(context) ? 16 / 13 : null,
                 fontWeight: FontWeight.w400,
                 decoration: TextDecoration.none,
                 color: ink,
@@ -258,24 +323,26 @@ class _GlassButtonState extends State<GlassButton>
               textAlign: TextAlign.center,
               child: IconTheme.merge(
                 data: IconThemeData(
-                  size: button.diameter == null
-                      ? button.size.text * 1.25
-                      : button.diameter! / 2,
+                  size: across == null ? size.text * 1.25 : across / 2,
                   color: ink,
                   applyTextScaling: true,
                 ),
                 child: child!,
               ),
             ),
-            child: _content(context),
+            child: _content(context, size, across),
           ),
         ),
       ),
     );
   }
 
-  Widget _content(BuildContext context) {
-    final icon = widget.icon, diameter = widget.diameter;
+  Widget _content(
+    BuildContext context,
+    GlassButtonSize size,
+    double? diameter,
+  ) {
+    final icon = widget.icon;
     if (diameter != null) {
       // In a bar it keeps its size at every size of text, as Apple's bar buttons do (45 at accessibility2 as at the usual
       // size); only its symbol grows, and no further than a bar's words.
@@ -300,13 +367,13 @@ class _GlassButtonState extends State<GlassButton>
     }
     final child = widget.child!;
     return Padding(
-      padding: widget.size.padding,
+      padding: size.padding,
       child: WholeWords(
         child: icon == null
             ? child
             : Row(
                 mainAxisSize: MainAxisSize.min,
-                spacing: widget.size.text / 2,
+                spacing: size.text / 2,
                 children: [
                   icon,
                   Flexible(child: child),
@@ -338,28 +405,4 @@ class _GlassButtonState extends State<GlassButton>
       ),
     ),
   );
-}
-
-// What a pointer over a button lays on it on a desktop, in its words' colour: black in the light, white in the dark, all of it at once (from
-// 255 to 243.5, from 69 to 78: a 4.6 % black, a 4.8 % white).
-class _Platter extends CustomPainter {
-  _Platter(this.over, this.shape, {required this.white}) : super(repaint: over);
-
-  final Animation<double> over;
-  final GlassShape shape;
-  final bool white;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final share = over.value;
-    if (share <= 0) return;
-    final paint = Paint()
-      ..color = (white ? const Color(0xFFFFFFFF) : const Color(0xFF000000))
-          .withValues(alpha: (white ? .048 : .046) * share);
-    canvas.drawPath(shape.path(Offset.zero & size), paint);
-  }
-
-  @override
-  bool shouldRepaint(_Platter old) =>
-      old.over != over || old.shape != shape || old.white != white;
 }

@@ -11,7 +11,8 @@
 #endif
 #ifdef GROUP
 #define PIECES 8
-uniform vec4 uAll[76];
+uniform vec4 uAll[84];
+#define MATERIAL 76
 #define uSpacing uAll[23].y    // pieces nearer than this reach for each other
 #define uCount uAll[23].z
 #define uMelt uAll[23].w       // if more than 0, over how much depth they run into each other, whichever way they face
@@ -19,15 +20,24 @@ uniform vec4 uAll[76];
 #define uDarkGlow uAll[25]
 #define uDarkFall uAll[26]
 #define uDarkHue uAll[27]
-// middle, half size; corner radius, how much of the spacing it reaches over, how fast the light around a finger falls off, 0; easing, stretch;
+// middle, half size; corner radius, how much of the spacing it reaches over, how fast the light around a finger falls off, how much further
+// its tint reaches along a thread; easing, stretch;
 // tint; where the finger is from the middle, brightness all over, how white the light around the finger is
 #define uPiece(k, i) uAll[28 + 6 * k + i]
+vec4 deepest; // the middle and half size of the piece a point is deepest in
+float deepestCorner; // and its corner radius
+float pressed; // how far the touched piece a point lies in, or has flowed out of, is pressed, from 0 to 1
 #else
 #ifdef TAIL
-uniform vec4 uAll[25];
+uniform vec4 uAll[34];
 #define uTail uAll[24]         // the tip's place from the middle, and which way it points
-#else
+#define uGather uAll[25].xy    // how much of the way to white the light at the tip goes; how fast it falls off
+#define MATERIAL 26
+#elif defined(STILL)
 uniform vec4 uAll[24];
+#else
+uniform vec4 uAll[32];
+#define MATERIAL 24
 #endif
 #define uFoot uAll[23].yzw     // uCorner.x and uEase for the two lower corners, or for the two beside the tail
 #ifdef TAIL
@@ -57,6 +67,7 @@ uniform vec4 uAll[24];
 #define uFall uAll[14]         // how line, glow and colour fall towards the sides; width of the coloured part
 #define uHue uAll[15]          // colour taken from the source and from the glass: near the edge, in the glow
 #define uHair uAll[16].x       // how much of the dark hairline is left at top and bottom
+#define uLightest uAll[16].y       // the most light the glass gives back, so that white words can be read on it; 0 for no limit
 #define uShade uAll[17]        // offset, from, to, amount
 #define uShadow uAll[18].xyz   // amount, blur, drop
 #define uHead uAll[18].w       // the rim light's headroom
@@ -66,6 +77,15 @@ uniform vec4 uAll[24];
 #define uTintA uAll[21]        // the tint where the glass would be black; share of the glass's own colour that stays
 #define uTintB uAll[22]        // what is added to it where the glass would be white; opacity, 0 for none
 #define uThrough uAll[23].x    // how much of the page shows as it is, on the way from one shape to another
+// What a style's optics add, all 0 for Apple's glass (see GlassOptics in lib/src/style.dart). Not in still.frag.
+#ifdef MATERIAL
+#define uPart uAll[MATERIAL].x        // how far the colours of the bent page part, as a share of the bend
+#define uFilm uAll[MATERIAL].y        // how strongly a thin film's colours show in the light the glass has of its own
+#define uInk uAll[MATERIAL].z         // the brightness of words on it: 0 dark, 1 light
+#define uWhole uAll[MATERIAL].w       // 1: a touched piece lights up the glass it has flowed into as one body with it, without a seam
+#define uBacks uAll[MATERIAL + 1].x   // in how many boxes words and symbols lie on it, up to six, from uAll[MATERIAL + 2] on: middle, half size
+#define uThin uAll[MATERIAL + 1].y    // how thin a layer of its material it is as a large pane that words are read on: 1 a sheet's, .75 a menu's
+#endif
 uniform sampler2D uPage;
 uniform sampler2D uMist; // blurred by 1.47 pt, or by the detail blur where that is more
 uniform sampler2D uSoft; // by 16 pt
@@ -107,12 +127,16 @@ vec3 shone(vec3 c, vec2 away, float fall, vec2 light) {
 vec3 touched(vec3 c, vec2 p, vec4 box, vec4 corner, vec4 form, vec4 beam) {
   vec2 q = (p - box.xy) / form.zw, e = box.zw - abs(q);
   float own = depth(e, corner.x, form.xy) / length(outwards(q, e, corner.x) / form.zw);
+#ifdef MATERIAL
+  if (uWhole > 0.0) return mix(c, shone(c, q - beam.xy, corner.z, beam.zw), smoothstep(-max(uSpacing, 8.0 * uUnit.x), 0.5, own));
+#endif
   return mix(c, shone(c, q - beam.xy, corner.z, beam.zw), clamp(own + 0.5, 0.0, 1.0));
 }
 
-// A piece's tint over those before it. It covers the glass a little way past its own outline.
-void dye(float own, vec4 a2, vec4 b2, inout vec4 a, inout vec4 b) {
-  float part = b2.w * (1.0 - smoothstep(1.6, 9.1, -own / uUnit.x));
+// A piece's tint over those before it. It covers the glass a little way past its own outline, and [thread] further along the thread a
+// sticky style draws to glass pulled away from it.
+void dye(float own, float thread, vec4 a2, vec4 b2, inout vec4 a, inout vec4 b) {
+  float more = thread / uUnit.x, part = b2.w * (1.0 - smoothstep(1.6 + more, 9.1 + more, -own / uUnit.x));
   if (part <= 0.0) return;
   float all = part + b.w * (1.0 - part), w = part / all;
   a = mix(a, a2, w);
@@ -122,11 +146,18 @@ void dye(float own, vec4 a2, vec4 b2, inout vec4 a, inout vec4 b) {
 // Depth under the outline of all pieces together, the direction inwards and that of the pull, which is shorter between two pieces.
 // Between two pieces it rises more slowly than the distance does: [slope] is how fast.
 float outline(vec2 p, out vec2 n, out vec2 pull, out float slope, out vec4 tintA, out vec4 tintB) {
-  float t = -1e5, far = 1.0, own;
+  float t = -1e5, far = 1.0, own, most = -1e5;
   vec2 m = vec2(0.0), b = vec2(0.0);
   tintA = vec4(0.0);
   tintB = vec4(0.0);
-#define PIECE(k) if (uCount > float(k)) { join(uPiece(k, 0), uPiece(k, 1), uPiece(k, 2), p, t, m, b, far, own); dye(own, uPiece(k, 3), uPiece(k, 4), tintA, tintB); }
+#ifdef MATERIAL
+  // A touched piece's press reaches over the glass that has flowed out of it as far as its light does, so that a neck has no seam.
+#define PRESS(k) { float pk = min(clamp(uPiece(k, 5).z * 19.6, 0.0, 1.0), smoothstep(0.0, 0.06, uPiece(k, 5).w)) * smoothstep(-max(uSpacing, 8.0 * uUnit.x), 0.5, own); pressed = max(pressed, pk); }
+#else
+#define PRESS(k)
+#endif
+  pressed = 0.0;
+#define PIECE(k) if (uCount > float(k)) { join(uPiece(k, 0), uPiece(k, 1), uPiece(k, 2), p, t, m, b, far, own); dye(own, uPiece(k, 1).w, uPiece(k, 3), uPiece(k, 4), tintA, tintB); PRESS(k) if (own > most) { most = own; deepest = uPiece(k, 0); deepestCorner = uPiece(k, 1).x; } }
   PIECE(0) PIECE(1) PIECE(2) PIECE(3) PIECE(4) PIECE(5) PIECE(6) PIECE(7)
   pull = -b;
   n = -b / max(length(b), 0.05);
@@ -211,6 +242,50 @@ vec3 toned(vec3 x) {
   return uToneL.x + y * (uToneL.y + y * (uToneL.z + y * (uToneL.w + y * uToneC.w))) + (uToneC.x + y * (uToneC.y + y * uToneC.z)) * (x - y);
 }
 
+#ifdef MATERIAL
+// How calm a piece keeps itself for the words and symbols on it, from 0 to 1, at [at0] from its top left, of [size0], whose top left lies
+// at [origin] where the boxes are given: across the whole piece, over the stretch of its length they take up, all of them as one, and 2
+// points either side; then fading out along it over 20 points, or over the room left to its end if less, but at least 6 (our own rule).
+// So it never shows as a shape of its own, and a sign and its word are calm as one. A panel, at least 80 points across both ways, is calm
+// all over, up to its rim.
+float calmFor(vec2 at0, vec2 size0, vec2 origin, float pt) {
+  if (uBacks <= 0.0) return 0.0;
+  bool wide = size0.x >= size0.y;
+  float lo = 1e5, hi = -1e5;
+#define SPAN(i) if (uBacks > float(i)) { vec4 r = uAll[MATERIAL + 2 + i]; vec2 m = r.xy - origin; if (abs(m.x - 0.5 * size0.x) < 0.5 * size0.x + r.z && abs(m.y - 0.5 * size0.y) < 0.5 * size0.y + r.w) { lo = min(lo, wide ? m.x - r.z : m.y - r.w); hi = max(hi, wide ? m.x + r.z : m.y + r.w); } }
+  SPAN(0) SPAN(1) SPAN(2) SPAN(3) SPAN(4) SPAN(5)
+#undef SPAN
+  if (hi < lo) return 0.0;
+  // A panel (a menu, a sheet, an alert) carries words all over: it is calm up to its rim.
+  if (min(size0.x, size0.y) >= 80.0 * pt) return 1.0;
+  float a = wide ? at0.x : at0.y, before = lo - a, after = a - hi;
+  float fade = clamp((before > after ? lo : (wide ? size0.x : size0.y) - hi) - 2.0 * pt, 6.0 * pt, 20.0 * pt);
+  return 1.0 - smoothstep(2.0 * pt, 2.0 * pt + fade, max(max(before, after), 0.0));
+}
+#endif
+
+#ifdef MATERIAL
+// How far the glass being drawn is a large pane (see uThin), from 0 to 1.
+float paneNow = 0.0;
+
+// The brightness words keep on glass, over [w] from 0 to 1: light glass no darker than a luminance of .21 and dark glass no lighter than
+// .15, whatever the page: a little over 4.5:1, so that what blurs into the letters' edges keeps it. A large pane keeps .62 by day and .035
+// by night, on which the second rank of its words and coloured ones hold 4.5:1 too (our own rule).
+vec3 legible(vec3 glass, float w) {
+  if (w <= 0.0) return glass;
+  vec3 lin = pow(glass, vec3(2.2)), kept;
+  float y = dot(lin, LUMA);
+  float most = mix(0.15, 0.035, paneNow), least = mix(0.21, 0.62, paneNow);
+  kept = uInk > 0.5 ? lin * min(1.0, most / max(y, 1e-4)) : lin + (1.0 - lin) * max(least - y, 0.0) / max(1.0 - y, 1e-4);
+  return mix(glass, pow(kept, vec3(1.0 / 2.2)), w);
+}
+
+// The most luminance light words want behind them: .15, or .035 on a large pane (see legible).
+float inkMost() {
+  return mix(0.15, 0.035, paneNow);
+}
+#endif
+
 vec4 pane(vec2 p) {
   float pt = uUnit.x, clear = uUnit.y;
   vec2 own = HELD(p);
@@ -237,11 +312,48 @@ vec4 pane(vec2 p) {
   // The bevel is a quarter circle: light is turned most at the very edge and not at all past the bevel's width.
   float s = clamp(1.0 - deep / uLens.y, 0.0, 1.0);
   vec2 at = p + pull * uLens.x * (1.0 - sqrt(1.0 - s * s));
+#ifdef MATERIAL
+  // Where it lies on the piece it is part of, from its top left, and how large that is.
+#ifdef GROUP
+  vec2 at0 = p - deepest.xy + deepest.zw, size0 = 2.0 * deepest.zw;
+#else
+  vec2 at0 = own, size0 = uSize;
+#endif
+  // How calm it keeps itself for its words (see calmFor): behind them it is as light or dark as they need. Dyed glass has an ink of its
+  // own, or a dye that hides the page.
+#ifdef GROUP
+  vec2 origin = deepest.xy - deepest.zw;
+#else
+  vec2 origin = vec2(0.0);
+#endif
+  float calm = calmFor(at0, size0, origin, pt), inner = smoothstep(3.0 * pt, 6.0 * pt, ti);
+  bool lightWords = uInk > 0.5, dyedGlass = tintB.w > 0.6;
+  // A large pane that words are read on (see uThin) is one once it is 96 points across both ways and not under 44 (shape), so that a menu
+  // turns into one as it unfolds from its button. Its words, 12 points in at the least, keep their brightness from 8 points in, and keep
+  // the pane's from 44 points across.
+  float across = min(size0.x, size0.y), shape = uThin > 0.0 ? smoothstep(44.0 * pt, 96.0 * pt, across) : 0.0, large = uThin * shape;
+  paneNow = uThin > 0.0 ? smoothstep(28.0 * pt, 44.0 * pt, across) : 0.0;
+  float wordsIn = mix(inner, smoothstep(8.0 * pt, 12.0 * pt, ti), large);
+  // How far it is pressed, 0 at rest: as far as its light all over has come, which comes and goes evenly (all of it at 13 levels), while a
+  // finger's light is on it.
+#ifdef GROUP
+  float press = pressed;
+#else
+  float press = min(clamp(uLift * 19.6, 0.0, 1.0), smoothstep(0.0, 0.06, uBeam.w));
+#endif
+#endif
 
   vec3 x;
   if (clear > 0.5) {
     float share = (uScatter.x - uScatter.y * clamp(ti / uHeld.z, 0.0, 1.0)) * (1.0 - uScatter.z * s);
     x = mix(texture(uMist, uvIn(uFocus, at)).rgb, fine(at, 0.213 * pt), share);
+#ifdef MATERIAL
+    if (uPart > 0.0 && s > 0.0) { // blue is bent further than red, as by a prism
+      vec2 off = (at - p) * uPart, atB = at + off, atR = at - off;
+      x.r = mix(texture(uMist, uvIn(uFocus, atR)).r, fine(atR, 0.213 * pt).r, share);
+      x.b = mix(texture(uMist, uvIn(uFocus, atB)).b, fine(atB, 0.213 * pt).b, share);
+    }
+#endif
   } else {
     vec3 soft = texture(uSoft, uvIn(uNear, p)).rgb;
     vec3 far = texture(uWide, uvOf(p)).rgb - soft;
@@ -251,6 +363,17 @@ vec4 pane(vec2 p) {
     float spread = clamp((blur * blur - 0.0803) / 2.0898, 0.0, 1.0);
     vec3 detail = texture(uMist, uvIn(uFocus, at)).rgb;
     if (spread < 1.0) detail = mix(fine(at, 0.246 * pt), detail, spread);
+#ifdef MATERIAL
+    if (uPart > 0.0 && s > 0.0) {
+      vec2 off = (at - p) * uPart, atB = at + off, atR = at - off;
+      float r = texture(uMist, uvIn(uFocus, atR)).r, b = texture(uMist, uvIn(uFocus, atB)).b;
+      if (spread < 1.0) {
+        r = mix(fine(atR, 0.246 * pt).r, r, spread);
+        b = mix(fine(atB, 0.246 * pt).b, b, spread);
+      }
+      detail = vec3(r, detail.g, b);
+    }
+#endif
     vec3 d = detail - soft;
     x = soft + uMix.x * max(d, 0.0) + uMix.y * min(d, 0.0) + uMix.z * pow(open, abs(uMix.w)) * (far - l) + (l > 0.0 ? uScatter.y : uScatter.z) * pow(open, uScatter.w) * l;
   }
@@ -263,12 +386,70 @@ vec4 pane(vec2 p) {
   }
 
   vec3 c = toned(x);
-  float w = clamp((deep - uShade.x * n.y - uShade.y) / (uShade.z - uShade.y), 0.0, 1.0);
-  c = clamp(c * (1.0 - uShade.w * (1.0 - w * w * (3.0 - 2.0 * w))), 0.0, 1.0);
+  float w = clamp((deep - uShade.x * n.y - uShade.y) / (uShade.z - uShade.y), 0.0, 1.0), shaded = 1.0 - uShade.w * (1.0 - w * w * (3.0 - 2.0 * w));
+  c = clamp(c * shaded, 0.0, 1.0);
 
+#ifdef MATERIAL
+  // The glass as Apple's shows it, before its material. A large pane frosts the page away right up to its rim, as Apple's glass does under
+  // words: through clear glass's rim no scrap of the page's words shows (our own rule); its material lies over that.
+  if (shape > 0.0) c = mix(c, clamp(toned(texture(uSoft, uvIn(uNear, p)).rgb) * shaded, 0.0, 1.0), shape);
+#endif
+  if (uLightest > 0.0) { // its colour stays, and up to two thirds of the limit it is as it was
+    float y = max(dot(pow(c, vec3(2.2)), LUMA), 1e-4), knee = 0.67 * uLightest, room = uLightest - knee;
+    if (y > knee) c *= pow((uLightest - room * exp((knee - y) / room)) / y, 0.4545);
+  }
+#ifdef MATERIAL
   c = dyed(c, tintA, tintB);
+  // Under light words dyed glass takes its dye as deep as they need over a white page, all over and evenly (our own rule). A pane is not
+  // dyed so.
+  if (uBacks > 0.0 && lightWords && dyedGlass && uThin <= 0.0) {
+    float top = dot(pow(clamp(dyed(toned(vec3(1.0)), tintA, tintB), 0.0, 1.0), vec3(2.2)), LUMA);
+    c *= pow(min(1.0, inkMost() / max(top, 1e-4)), 1.0 / 2.2);
+  }
+#else
+  c = dyed(c, tintA, tintB);
+#endif
+#ifdef MATERIAL
+  // A large pane keeps the brightness its words read on all over, right up to its rim, so that nothing inside it shows as a plate of its
+  // own; its rim's light lies over that (our own rule).
+  float body = uBacks > 0.0 && !dyedGlass ? shape : 0.0;
+  if (body > 0.0) c = mix(c, legible(c, 1.0), body);
+#endif
   float yc = dot(c, LUMA);
   vec3 glass = c;
+#ifdef MATERIAL
+  // How far it keeps behind its words a brightness they read on at 4.5:1 whatever the page, from 0 to 1, kept for what touches the glass
+  // later: in its own colour, lighter under dark words and darker under light ones. Dyed glass keeps it all over, all but its rim, 3 to 6
+  // points in, so that nothing on it shows as a shape of its own; other glass over its calm stretch, further on.
+  float wordsNear = 0.0;
+  if (dyedGlass && uBacks > 0.0) {
+    wordsNear = wordsIn;
+    glass = legible(glass, wordsNear);
+  }
+  if (uBacks > 0.0 && !dyedGlass) {
+    // Other glass frosts over its calm stretch and turns towards the opposite of its words' ink as far as they need to read at 4.5:1, but
+    // not in its rim (our own rule).
+    wordsNear = calm * wordsIn;
+    if (wordsNear > 0.0) {
+      // A panel frosts the page away under its words, as Apple's glass does; smaller glass keeps a trace of it (our own rule).
+      float frost = min(size0.x, size0.y) >= 80.0 * pt ? 1.0 : 0.85;
+      glass = mix(glass, legible(mix(glass, dyed(toned(texture(uSoft, uvIn(uNear, p)).rgb), tintA, tintB), frost), 1.0), wordsNear);
+    }
+  }
+  if (uFilm > 0.0) {
+    // A soap film: pastel colours, several at once, changing gently along it and across it and drifting as it moves over the page; pressed,
+    // they turn a tenth of the way round. It lets the page through faintly coloured and has a faint light of its own in them, more where the
+    // glass has more light of its own (what Apple's glass lifts the page by), so that it shows over a dark page too. The same on every part,
+    // a pane, a bar or a button, to its rim and under its words, which keep the brightness they read on. A dye hides it.
+    vec2 g = (uAt + uTurn.xy * p.x + uTurn.zw * p.y) / pt, r = at0 / max(size0, vec2(1.0));
+    float phase = 0.9 * (size0.x >= size0.y ? r.x : r.y) + 0.35 * (size0.x >= size0.y ? r.y : r.x) + 0.002 * (g.x + 0.6 * g.y) + 0.1 * press;
+    vec3 hues = 0.5 * cos(6.2832 * (phase + vec3(0.0, 0.3333, 0.6667)));
+    float a = uFilm * (1.0 - tintB.w), light = max(dot(toned(x) - x, LUMA), 0.0);
+    float l = dot(glass, LUMA);
+    glass = clamp(glass * (1.0 + (0.03 + 0.05 * l * l) * a * hues) + a * (0.05 + (0.02 + 0.06 * light + 0.035 * (1.0 - l)) * hues), 0.0, 1.0);
+    glass = legible(glass, max(wordsNear, body));
+  }
+#endif
   vec4 l1 = uLine, g1 = uGlow, f1 = uFall, h1 = uHue;
 #ifdef GROUP
   if (clear < 0.5 && tintB.w > 0.0) { // dyed glass lights up like dark glass
@@ -287,10 +468,18 @@ vec4 pane(vec2 p) {
     vec3 light = line * (l1.x + l1.y * yf + l1.z * yc) + glow * (g1.x + g1.y * yf + g1.z * yc) +
         (near * h1.x + glow * h1.z) * (from - yf) + (near * h1.y + glow * h1.w) * (c - yc);
     light = min(light, uHead * (line * l1.x + glow * g1.x) * (1.0 - c));
-    glass = clamp(c + max(light, 0.0), 0.0, 1.0);
+    glass = clamp(glass + max(light, 0.0), 0.0, 1.0);
   }
 
+#ifdef TAIL
+  // Light gathers towards the tip.
+  glass += (1.0 - glass) * uGather.x * exp(-length(uTail.xy + uSize * 0.5 - own) * uGather.y);
+#endif
+
 #ifndef STILL
+#ifdef MATERIAL
+  vec3 untouched = glass;
+#endif
 #ifdef GROUP
 #define TOUCHED(k) if (uCount > float(k) && (uPiece(k, 5).z != 0.0 || uPiece(k, 5).w > 0.0)) glass = touched(glass, p, uPiece(k, 0), uPiece(k, 1), uPiece(k, 2), uPiece(k, 5));
   TOUCHED(0) TOUCHED(1) TOUCHED(2) TOUCHED(3) TOUCHED(4) TOUCHED(5) TOUCHED(6) TOUCHED(7)
@@ -300,6 +489,10 @@ vec4 pane(vec2 p) {
     glass = clamp(glass + uLift * (1.0 + 3.9 * (glass - dot(glass, LUMA))), 0.0, 1.0);
     glass += (1.0 - glass) * uBeam.w * exp(-dot(away, away) * uBeam.z);
   }
+#endif
+#ifdef MATERIAL
+  // A finger's light brightens the glass, but not under light words, and never past what its words read on.
+  glass = legible(mix(glass, untouched, lightWords ? wordsNear : 0.0), wordsNear);
 #endif
   if (uThrough > 0.0) {
     glass = mix(glass, texture(uPage, uvIn(uSharp, p)).rgb, uThrough);

@@ -429,4 +429,63 @@ void main() {
       expect(opaque(t), 0);
     },
   );
+
+  // An iPhone 17 Pro on its side (iOS 27.2, 874 by 402 points): whatever its detents, the sheet covers the screen, opaque, with no grabber and
+  // no corners, its bar's buttons 24 under the top.
+  group('on a phone on its side', () {
+    const phone = Size(402, 874), low = Size(874, 402);
+
+    for (final heights in <List<double>?>[
+      const [.62, 1],
+      const [.5],
+      null,
+    ]) {
+      testWidgets('it covers the screen, with heights of $heights', (t) async {
+        await show(t, heights, low, top: 0, grouped: true);
+        expect(card(t), Offset.zero & low);
+        expect(opaque(t), 1);
+        expect(t.widget<GlassPane>(pane).shape, const GlassShape.rounded(0));
+        expect(find.bySemanticsLabel('Drag handle'), findsNothing);
+        expect(lifted, findsNothing);
+        if (heights != null) {
+          expect(t.getTopLeft(find.byKey(const Key('top'))).dy, 10);
+        }
+        // A keyboard leaves the content the room above it.
+        keys.value = 200;
+        await t.pumpAndSettle();
+        expect(card(t), Offset.zero & low);
+        if (heights != null) {
+          expect(t.getBottomLeft(find.byKey(const Key('foot'))).dy, 202);
+        }
+      });
+    }
+
+    testWidgets('turned back it is where it was, its content untouched', (
+      t,
+    ) async {
+      await show(t, const [.5, 1], phone, top: 62);
+      final before = card(t), content = t.element(find.byKey(const Key('top')));
+      expect(opaque(t), 0);
+      await show(t, const [.5, 1], low, top: 0);
+      expect(card(t), Offset.zero & low);
+      expect(opaque(t), 1);
+      expect(t.element(find.byKey(const Key('top'))), same(content));
+      await show(t, const [.5, 1], phone, top: 62);
+      expect(card(t), before);
+      expect(opaque(t), 0);
+      expect(t.element(find.byKey(const Key('top'))), same(content));
+    });
+
+    testWidgets('one as high as its content is glass again, turned back', (
+      t,
+    ) async {
+      await show(t, null, phone, top: 62);
+      final before = card(t);
+      await show(t, null, low, top: 0);
+      expect(opaque(t), 1);
+      await show(t, null, phone, top: 62);
+      expect(card(t), before);
+      expect(opaque(t), 0);
+    });
+  });
 }

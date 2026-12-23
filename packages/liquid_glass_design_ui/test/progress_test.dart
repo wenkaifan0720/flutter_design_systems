@@ -1039,7 +1039,7 @@ void main() {
             ),
           );
           await t.pumpAndSettle();
-          final cart = circle(t, 'Cart'), probe = cart + const Offset(-9, 0);
+          final cart = circle(t, 'Cart'), probe = cart + const Offset(-7.5, 0);
           final rest = (await see(t)).at(probe);
           await mouse.moveTo(cart);
           final first = (await see(t)).at(probe);

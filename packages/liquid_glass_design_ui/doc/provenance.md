@@ -24,6 +24,7 @@ points, light and dark); words on glass are left out, as a widget test does not 
 | #a5a5ac | #3c3c3e | 4.49:1 | a key cap's words and a step to come, in the dark | Apple's secondary label |
 | #0088ff | #ffffff | 3.52:1 | words in the accent: links, actions, breadcrumb, tour | Apple's system blue |
 | #ffffff | #0088ff, #0091ff | 3.52:1, 3.23:1 | white words on the accent: the page shown, my chat bubble | Apple's system blue, light and dark |
+| #ffffff | the system's twelve colours | 1.51–5.09:1 by day, 1.41–3.63:1 by night | the words of a tinted `GlassButton` and a chosen `GlassChip`: least on yellow, 1.76–2.31:1 on mint, cyan, teal, green and orange. An app sets another colour with `color` | Apple's own prominent buttons, white on all twelve (tint12_l, tint12_d) |
 | #0088ff, #0091ff | #e6f3ff, #153854 | 3.12:1, 3.76:1 | a banner's action on its wash of the accent | Apple's system blue |
 | #ff383c | #ffffff | 3.56:1 | red words: "Sign out", "Not sent" | Apple's system red |
 | #ffffff | #ff383c, #ff4245 | 3.56:1, 3.43:1 | the white mark on a failed message's red | Apple's system red, light and dark |
@@ -43,6 +44,9 @@ Where Apple's Increase Contrast colours still read under AA, the look goes furth
 - The "…" between pages: the ink at 65 %.
 - White words on the accent (the page shown, a chosen place, a chosen column row, my chat bubble) sit on the light's tone for more contrast
   in the dark too, the system's blue's and an app's own accent's alike.
+- An opaque tint under the words of a `GlassButton`, a chosen `GlassChip` or a `GlassButtonGroup` changes to the tone of its hue nearest it on
+  which they read at 4.5:1 (`strongTint`), light and dark. Apple's twelve colours get deeper so in the light too; in the dark Apple's get
+  lighter under the same white words, down to 1.4:1 on yellow (tint12_l_ic, tint12_d_ic).
 - The white mark on a failed message and on a badge sits on the light's darker red in the dark too.
 - A segmented control's chosen segment keeps its usual fill in the dark, a little darker than Apple's.
 - A banner's action goes a quarter of the way from the accent to the ink.
@@ -53,7 +57,7 @@ Where Apple's Increase Contrast colours still read under AA, the look goes furth
 
 The numbers in the comments under `lib/` were read off our own captures: stills, frames read with `XCUIElement.frame`, and films of
 SwiftUI and UIKit parts in test apps that use public APIs only, on the iOS and iPadOS 27.2 simulators and on macOS, and screenshots of
-Apple's own apps where a row names one: Messages, Passwords and Files in the simulator (`app_`), Mail on a Mac. No capture is in the
+Apple's own apps where a row names one: Messages, Passwords and Files in the simulator (`app_`), Mail and VoiceOver Utility on a Mac. No capture is in the
 repository. The comments give the numbers and say they are Apple's; this list names the captures
 they came from, by file and by the declaration the comment stands over or in. A suffix names the setting: `_l` and `_d` light and
 dark, `_ic` Increase Contrast, `_rt` Reduce Transparency, `_ar` and `_rtl` right to left, `_big` and `_ax` larger text, `_L` and `_P` an
@@ -115,6 +119,7 @@ simulator.
 | `GlassBarItem.sidebar` | u4a_hide (pushed) |
 | `GlassBarItem.menu` | u2a_p11 |
 | `StripMark` | u2b_mini2, u2b_p11 |
+| `StripWords` | sb1222_l.mov, sb1222_d.mov, sb3_l.mov |
 | `_GlassNavigationBarState._soft` | b_bars, nav1, b_set_ic |
 | `_GlassNavigationBarState._small` | b_motion2, s_large, s_large_back |
 | `_GlassNavigationBarState` | sp3_L_all |
@@ -194,7 +199,10 @@ platform: the chosen place is a pill that moves between the places, and a second
 
 | Declaration | Captures |
 | --- | --- |
-| `_row` | mac_b, m_hover_l, m_sub_l, m_file_l, mac_b2, m_hover_d, p_sort |
+| `_row` | mac_b, m_hover_l, m_sub_l, m_file_l, mac_b2, m_hover_d, p_sort: the measures only |
+
+The m_ captures hold a menu's window alone, without what lies behind it: its panel is (32, 32, 32) in all of them, light and dark, which no
+menu shows on a screen. Its measures were read from them, its material was not.
 
 ### dim.dart
 
@@ -233,8 +241,8 @@ platform: the chosen place is a pill that moves between the places, and a second
 | `_paperOff` | t_fields |
 | `_GlassTextFieldState.build` | t_fields, tw_sizes |
 | `_GlassSearchFieldState.build` | ip_tasks, tw_ssenv, tw_sysbig |
-| `_GlassStepperState._held` | rec_tic, tw_ic |
-| `_GlassStepperState._pace`, `_fast`, `_slow` | stepB (held for 4 s, filmed) |
+| `step_pane.dart`'s `_held` | rec_tic, tw_ic |
+| `step_pane.dart`'s `_pace`, `_fast`, `_slow` | stepB (held for 4 s, filmed) |
 | `_HoldRecognizer` and its deadline | menuB (drags after .01, .1, .2 and .4 s at rest), stepB, stepE (presses, and drags along, off and across the stepper, filmed) |
 | `_GlassStepperState.build` | cf_c |
 | `_knob` | b_edit, e0_word_l, e0_word_d |
@@ -269,6 +277,7 @@ platform: the chosen place is a pill that moves between the places, and a second
 | --- | --- |
 | `presentsAsDesktop` | hover_all, tb_lone, tb_group |
 | `pointed` | tb_lone |
+| `shadeOver` | mac_press: a blue glass button on a page and one in a toolbar, before and under the pointer |
 
 An iPad's pointer hover was measured too (pad_nav_lone, pad_nav_group_lp, pad_nav_group_d, pad_tabs, pad_seg) and is left out: on an
 iPad, as on an iPhone, nothing marks a part before a press.
@@ -380,7 +389,8 @@ iPad, as on an iPhone, nothing marks a part before a press.
 | `_GlassSplitViewState._pageKey` | kf1, kv_keys |
 | `_GlassSplitViewState.build` | act_list, act_back, act_two, sb_l, r7tint, sp2_L_photo, sp3_L_photo, sp3_L_all_d |
 | `_GlassSplitViewState._stacked` | splitc_l, splitc_d, r20_splitfilm_l, r20_splitfilm_d (iPhone) |
-| `_overWide`, `_overOpen`, `_overClose`, `_GlassSplitViewState._overAt` | u2b_mini, u2b_mini_dark, u2b_mini2, u2b_p11 |
+| `_deskMove`, `_GlassSplitViewState._slideOut`, `SidebarToggle` (bar.dart) | Apple's: an NSSplitViewController's sidebar on macOS 27.3, 220 wide in a window of 1,200 by 700, toggled by a timer of the app's own and filmed from the app's own views 120 times a second, 12 whole ways and 4 turned round, light and dark: it slides out past the window's leading edge at its full size, no fade, no change of size or corners; the page's leading edge on its trailing edge in every frame, the page laid out at each; .25 s, ease in and out (cubic .42, 0, .58, 1), from the next frame; the button stands still, open and closed, the pane going under it; turned round, from where it is, a full .25 s for what is left from rest. Ours: turned round while closing it goes back from where it is too (the Mac's pane jumps to its open place) | fix_a mac_sidebar.md, mac_sidebar_light.png, mac_sidebar_dark.png |
+| `_overWide`, `_overOpen`, `_overClose`, `_GlassSplitViewState._overAt` | u2b_mini, u2b_mini_dark, u2b_mini2, u2b_p11; the opening and closing from the strip: sb1222_l.mov and sb1222_d.mov (iPad Pro 11-inch upright, 834 wide, three takes each, a frame every 8 ms), sb3_l.mov (iPad Pro 13-inch upright, 1032 wide) |
 | `_StackedSidebarState.build` | splitc_l, splitc_icons_l, splitc_icons_d, r20_splitfilm_l, r20_splitfilm_d (iPhone) |
 | `_GlassInspectorState.build` | in_L, in_P |
 
@@ -419,6 +429,7 @@ iPad, as on an iPhone, nothing marks a part before a press.
 | `_GlassDatePickerState` | tw_c6p, tw_p_open, rec_c6, tw_c6ar, picker_l, picker4_l |
 | `_GlassDatePickerState.build` | tw_p, t_dates, stint3, f_light_2, f_big_2, tw_c6c_pad, date_pad_light, f_light |
 | `_hues` | tw_p, t_dates_light |
+| `_edge` | no measurement: Apple draws no edge in colour_dark3, where its picker stands on glass; ours also stands on a page, so a colour less than .3 from it in every channel gets a line of up to .3 black or white |
 | `_WellPainter` | tw_p, t_dates, tw_c6c_pad, col_pad_dark |
 | `_grid` | tw_c6p, place_c_370_120_light, tw_c6e, col_grid_dark |
 | `_hueStops` | tw_c6e, col_spec_light |
@@ -514,6 +525,12 @@ iPad, as on an iPhone, nothing marks a part before a press.
 | `_second` | sys_colors2 (the secondary label colour) |
 | `_green`, `_red` | r20_colors (the system green and red) |
 
+### style.dart
+
+| Declaration | Captures |
+| --- | --- |
+| `GlassFeel.standard` | none of its own: it leaves every spring as the parts' own captures give it |
+
 ### tab_bar.dart
 
 | Declaration | Captures |
@@ -589,6 +606,7 @@ h180 and h520 were held back from every fit, to check the fits on.
 | Dark line between joined pieces | its sideways share times the slope of the joined distance, squared | m_tone and the j_ and t_ stills on grey and white |
 | Glass near glass (`pane.glsl`) | a smooth union of the pieces' distances, k = spacing (1 - n1.n2) / 2; the lens from each piece's corner, blended by the same weights; tone, blur and shadow follow the largest piece, the lens the smallest; each tint covers to 1.6 pt outside its own outline and is gone at 9.1 | m_tone, m_pair, m_size, m_tint (stills in a container). Our own construction: nothing is joined where two outlines face the same way |
 | `tailed` | a popover's tail: 12.7 pt high, 86 degrees, tip radius 3.46, fillet 2.4 | k_pg2 l_128, the outline row by row |
+| `gathered` | light gathers at a tail's tip: it goes .29 of the way to white in light mode and .046 in dark mode, falling evenly in every direction to a third over 11.2 pt | k_pg2 on seven flat greys, light and dark: rms .63 and .73 levels, falling to a third over 10.9 pt (light) and 11.9 pt (dark); k_pop_ic, k_pop_rt and k_pop_rtic agree within 4 levels |
 | `pieceLength` | 24 numbers for each piece in the shader's uniforms (six groups of four): a layout of ours, not a measurement | |
 | The tab bar's and segmented control's lens (`lens.frag`) | the page drawn from D further out along the outward normal and 1.16 c / (abs c + 4) pt from the middle, never from outside the lens; D = 5.7 (1 - t / reach)^2.93 (1 - back (1 - t / L)^2.81) pt; tabs reach 27.1, back 2.18, L 8.5; segments 36.2, 1.25, 4.73 | c_tabln, c_tabg, c_tabst, c_segln (lines, gratings, steps and flat pages under a still lens), 33 scenes at once: mean error 4.91 levels within 19 pt of the rim. The same numbers hold while it moves |
 | The lens's colours | red is .425, .3, .17 and .105 of that picture at 3, 2, 1 and 0 steps to one side, blue the same to the other, green .385 at its place and .1925 and .115 one and two steps to each side; a step is s (ny - .3 nx, side nx + .06 ny) pt, n outwards; tabs s 2.2, side .304; segments s 1, side .568; mixed in by 1 - t / 16.5 (tabs), 1 - t / 9.32 (segments) | the same scenes; that the colours part after the dark line and the light are drawn took the fit from 5.75 to 4.91 |
@@ -610,16 +628,39 @@ part Apple doesn't make, from our own sketches.
 | app.dart | `GlassPageRoute._dragUpdate`, the 4 points | Ours: a finger at the edge takes the page once it has gone 4 points back, and more sideways than up or down |  |
 | app.dart | `_deep`, `_deepFinger`, `_phone` | Apple's: a fit to four films of deep pulls on lists, two on an iPhone and two on an iPad; 956 is the iPhone list's length the shares are taken of | b4_m, b5_rfphone, b5_frpad, b5_rfL |
 | avatar.dart | `_hues`, `gap` | Our design: option A of sketch sheet E1 (Apple has no avatar part) |  |
+| bar.dart | `GlassNavigationBar.largeHeightOf` | Apple's: at the third accessibility size what follows a large title starts as far under it as without: the first card 9.7 lower on an iPhone 17 Pro, 9.5 on an iPad Pro 11-inch. Ours grows by its line | p_large, p_large_ax, i_large, i_large_ax |
+| bar.dart | `glassHeadTop` | Apple's: on an iPad the titles of the sidebar and the page are on one line, their middle 22 under the safe area's top | i_side |
 | built_in_words.dart | every word | Ours: the English words are the ones the parts already had. The words in the other 29 languages of ui_core are translated by machine for this package, none copied from Apple's software or another package; not yet checked by native speakers |  |
-| card.dart | `cardCorner` | Apple's: the corners of an inset grouped list, 26 points, which our cards and a stretched rail take too | t_list (tw_l / tw_l_sizes) |
+| sizes.dart | `Sizes.corner` | Apple's: the corners of an inset grouped list, 26 points, which our cards and a stretched rail take too; with a Mac's sizes 12, ours | t_list (tw_l / tw_l_sizes) |
 | card.dart | `_shadow`, `_drop`, `_blur` | Our design: option A of sketch sheet E (a plain card) |  |
 | carousel.dart | `_inset`, `_gap` | Our design: Carousel A of sketch sheet E3 |  |
 | carousel.dart | `_dots` | Our design: Carousel A of sketch sheet E3; the other pages' dots take the words' colour at 25 %, 40 % with more contrast |  |
 | carousel.dart | `_name` | Our design: Carousel A of sketch sheet E3, the name under a picture in 15 points |  |
 | change.dart | `duration` | Apple's: light and dark change over in .49 s on iOS 27.2 | screen recordings, simulator, 15 December 2026 |
+| style.dart | `GlassStyle.ice`: clarity -.25, frost 2, thickness .5, rim light 1.6, shadow .8 | Ours, after ice: frosted and milky, as rime with its air bubbles; it bends less than glass, as ice's refractive index (1.31) is below glass's (about 1.5); a bright cold rim |  |
+| style.dart | `GlassStyle.ice`: rigidity 1.4, bounciness 0, stickiness 0, growth 0 | Ours, after a solid: quick, never swinging past its place; it keeps its place and size under a finger and answers it with light |  |
+| style.dart | `GlassStyle.soapBubble`: frost .6, thickness .3, rim light .8, iridescence 1, shadow .25 | Ours, after a soap bubble: a film far thinner than glass, which hardly bends the page; a little frost so that words on it stay legible; the faint colours of thin-film interference; almost no shadow |  |
+| style.dart | `GlassStyle.soapBubble`: bounciness 1.05, stickiness 1.1 | Ours, after surface tension: a breath past its place, once, and clinging a little to glass near it; never so far that the next tab's name comes into a tab bar's lens |  |
+| style.dart | `GlassStyle.crystal`: frost .1, thickness 2.6, dispersion 1 | Ours, after cut lead crystal: very clear; a deep lens, as its refractive index (about 1.7) is above glass's; the "fire" of colours parting where its rim bends the edges behind it |  |
+| style.dart | `GlassStyle.crystal`: rigidity 1.5, bounciness 0, stickiness 0, growth 0 | Ours, after a hard glass: quick, never swinging past its place; it keeps its place and size under a finger and answers it with light |  |
+| style.dart | `barStyle`: frost at least 1 under a bar that words lie on | Ours: text behind a tab bar, a group with words or a status is blurred at least as under Apple's glass, so that it doesn't run into their words; other glass keeps its style's frost |  |
+| glass.dart | `keepInside`, `pageRoom`: 4 points in from the page's edges, eased over the last 6 | Ours: glass, and a tab bar's lens, of a style that moves in its own way stays on the screen however a finger grows or pulls it; Apple's glass moves as measured |  |
+| style.dart | `FeelSprings.damping`'s .08 and 1.02 | Ours: the least damping ratio a bouncy feel goes to, and a little past critical for a feel with no bounce; a feel of 1, 1, 1 is Apple's springs unchanged |  |
+| laws.dart | `GlassOptics`: thickness times the lens's depth (at most .7 of the glass's half side) and its square root times the bevel's width (at most .32); frost times the detail blur and the take-up of detail; clarity towards an untoned page (above 0) or a flat tone (below); rim light times the rim's line and glow, on a large pane only 1 - `thin` of the way (`_lit`); shadow times its amount | Ours: each lever scales one of the measured laws, so that 1 (0 for clarity) is that law unchanged; a large pane keeps Apple's light on its rim, so that its edge shows no band of its own |  |
+| laws.dart | `GlassLaws.material`: colours parting by .22 of the bend at dispersion 1 | Ours: a prism's red and blue bent by different amounts |  |
+| pane.glsl, lens.frag | the film: a phase of .9 of the way along the long side, .35 of the way across and .002 of its place on the page in points, three colours a third of a turn apart; the glass changes by (.03 + .05 l²) of them, l its luminance, and takes .05 + (.02 + .06 of its own light + .035 (1 - l)) of them; pressed, a tenth of a turn (a tab bar's lens, a quarter as it rises); a dye hides it as far as it covers | Ours: the faint pastel colours of thin-film interference, several at once and drifting as the glass moves, as on a soap bubble, with a little light of their own so that they show over a dark page; the same on every part, a pane's too, up to its rim and under its words, which keep the brightness they read on; under a finger they come and go evenly, a few levels a frame |  |
+| group.dart | `_thread` 2.6, `_rest` | Ours: glass reaches for glass near it over the spacing times the stickiness where that is below 1; above 1, pieces that have flowed together reach further as they are pulled apart, 2.6 points for each point past half the spacing, up to the spacing times the stickiness |  |
+| group.dart, pane.glsl | a piece's `thread`: its tint reaches half as far again as the spacing grew past its rest | Ours: a thread drawn out of a tinted drop keeps the drop's tint along its whole length |  |
+| lens.dart | `_LensLayer._material` | Ours: the lens takes the page style's film as it rises, and keeps the brightness its word reads on, so that a soap bubble's tab bar lifts a drop of the same film |  |
+| lens.dart | `LensFeel.recoil`'s .06 | Ours: a lens of any feel but the standard one stays within its bar as it springs back from a stretch |  |
+| lens.dart | `LensFeel.felt`: the page drawn from thickness times as far out at the rim, over the square root of it times the reach; colours taken from places 1 + .5 dispersion times as far apart, parting as far in as ever; the shadow and the line times the shadow and the rim light; its springs rated by the feel, its sway and swing times the stickiness up to 1, its jolt times (1 + stickiness) / 2 | Ours: each lever scales one of the measured laws of the lens, as on the glass under it; the colours come from places only half again as far apart at most, and part no further in, as otherwise the words split into copies of themselves |  |
+| tab_bar.dart | `GlassTabBar._chosenTone`, `_legible`: on a style, the chosen tab in the accent's Increase Contrast tone, deepened toward black by day until its luminance is (.4 + .05) / 4.5 - .05 or less, lightened toward white by night until it is 4.5 (.1 + .05) - .05 or more | Ours: a chosen tab's name reads at 4.5:1 on its pill, as a style's glass may be clearer than Apple's: the glass draws words a little deeper by day and paler by night than their colour, so that on a page of middling tone, as over a photograph, every style's reads at 4.5:1 or more |  |
+| lens.frag | `placeOn`: on a style, the chosen word turns white where black can't read at 4.5:1 on its place, and black where white can't | Ours: a style's glass may be too dark for dark words, as over a black page by day, or too light for light ones; only a style's lens turns its word over, and Apple's keeps the measured ink |  |
 | charts.dart | `_cap` | The look's fonts: Roboto's capitals stand .71 of the size |  |
 | charts.dart | `_rule`, `_calloutFill` | Apple's sample: the selection pattern of WWDC23 session 10037 (a RuleMark in grey at 30 %, 221 on white and 43 on black); the callout's fill is our probe's own plain grey at 12 % on a card (241), opaque, as Apple shows no glass in a chart's annotation | d_bar, d_line, d_*_pickglass |
+| charts.dart | `_calloutTouch`, `_calloutDesktop` | Apple's sample: Caption over Title 3 in bold, 12 on 16 and 20 on 25, 6 round them. With a Mac's sizes its Subheadline and Title 3, 11 on 14 and 15 on 20 (Human Interface Guidelines, Typography); the corners of 8 and the room of 9 and 5 ours |  |
 | check_circle.dart | `diameter`, `_large` | Apple's: a list's selection circle in edit mode, 22 beside 17-point body text and in step with the text up to 23 points (29.8 there), then 28.4, 33.3, 32.0, 37.6 and 41.8 beside the five accessibility sizes' 28, 33, 40, 47 and 53 points, on iOS 27.2 | checks_all00_l to checks_all11_l (the twelve text sizes), checks_n0_l, checks_n0_d |
+| chip.dart | `_GlassChipState._ground` | Ours: on a white page the grey of a segmented control's ground, dense enough that a chip's words keep 4.5:1 on any page, 6.5:1 with Increase Contrast. Apple has no such chip |  |
 | choice.dart | `overlap` | Apple's: the tab bar's lens at rest, 13.1 wider than its place | c_tabsb1 to c_tabsb3, frames before the touch |
 | choice.dart | `_swing`, `_lag`, `_top` | Apple's: the stretch's spring is pushed by .0072 of the change of a speed felt with a lag of .26 s, at most 880 pt/s (a fit) | drag and flick scenes of tabs and segments |
 | choice.dart | `_click` | Ours: on a desktop, how long a mouse press on a segmented control may last and still be a click that moves the selection without a lens; on tabs a mouse's press is a finger's |  |
@@ -627,10 +668,16 @@ part Apple doesn't make, from our own sketches.
 | choice.dart | `GlassChoice.rail` and its `ends` | Ours: Apple makes no upright tab bar. The tab bar's lens (`_tabs`) turned upright: as it rises it grows 16.6 points along the rail and 16 across it, and what is on it 1.16 times; at the ends it presses against the glass 3 points past the first or the last place, shorter along the rail and wider across it, and the icon and the name there keep to its middle |  |
 | choice.dart | `_contrast` | Ours: a rail's chosen name and icon keep 4.6:1 against the place under them in the shader, so that they read at 4.5:1 on the screen once rounded to whole levels |  |
 | desk_menu.dart | `_accent` | Ours: a Mac-like blue for the chosen row, dark enough that its white words hold 4.6:1 |  |
+| desk_menu.dart | the panel in `_Panel.build` | Apple's: a Mac's menu is regular glass. Over a page of (30, 30, 30) it is (58, 58, 58) to (59, 59, 59), over white (253, 253, 253), and the page's words come through it blurred. Labels at 85 % of the ink; a separator at 10 % in the light, 14 % in the dark | p_sort_l, p_sort_d: a menu captured with the window under it, macOS 27.2 |
+| desk_menu.dart | `_off`, `_signGap`, `_keyGap`, `_keyWide`, `_signSide`, `_ErasePainter` | Apple's: over a photograph the words that are on cover 85 % of what is behind them, those that are off and every shortcut 24 to 29 %, light and dark. Signs and letters 9.5 high; ⌘ 9.5 wide, ⇧, ⌥ and ⌫ 10.5 to 11, their middles 13.5 to 14 apart; the last key's middle, ⌫ too, 24 to 24.5 from the trailing side. Our panel at the same places is 0 to 9 levels off the Mac's in the light, up to 24 darker in the dark | macrun 18_menu, 24_dark_menu: a menu over a photograph in our own window, recorded on screen, macOS 27.3, two pixels a point |
+| desk_menu.dart | `_shortcut` | Ours, on purpose: Apple's 25 % reads at 1.7 to 2.1:1. At 60 % a shortcut holds 5.5:1 or more in a light menu over an app's page, and 4.5:1 in a dark one over a page of (30, 30, 30) with grey cards; over bright text and photographs 3.2 to 5:1, where the labels hold 5:1 or more |  |
+| desk_menu.dart | `DeskAnchor.over`, `_before`, `_Panel.least` | Apple's: the menu of a pop-up button lies over it, the row checked over the button's words, as wide as the button and 12.5 before it. Its panel is (80, 81, 81) over a page of (38, 39, 39) with buttons of (52, 53, 53), a light line on its rim | a screenshot of VoiceOver Utility on macOS 27, dark, two pixels a point, 2026-12-22: a button 159.5 by 24, its menu 160 by 82 |
+| laws.dart | `GlassLaws.lightest` | Ours: under a menu's small white words dark glass gives back .112 of the light at the most, so that they keep 4.5:1 over a white page or a bright photograph; up to two thirds of that it is as it was |  |
+| laws.dart | `GlassLaws.shadow`, where it is `read` | Apple's: the shadow round a Mac's menu of 181 by 141 points, .21 black in the light and .24 in the dark, spread 17, 10 lower; fitted on its four sides against the same window without it, to .001 | 18_menu and 00_window, 24_dark_menu and 20_dark (a small Mac app, macOS 27.2) |
 | edit_menu.dart | `_comeWait`, `_down`, `_up`, `_ghostWait`, `_ghostTime`, `_shrink` | Apple's: the edit menu's motion, fitted frame by frame | b_edit_md, b_edit2 e5, e6, e7, e0_more |
 | edit_menu.dart | `_off` | Apple's: the capsule 15 under the selection's line | b_edit |
 | fields.dart | `_black`, `_white` | Black and white, named for reading |  |
-| fields.dart | `_divider` | Apple's public tertiary label colour, with its Increase Contrast values, as the stepper's divider shows it | sys_colors2; the stepper stills of the tw set |
+| step_pane.dart | `_divider` | Apple's public tertiary label colour, with its Increase Contrast values, as the stepper's divider shows it | sys_colors2; the stepper stills of the tw set |
 | fields.dart | `_boxOff`, `_chosenOff`, `_chosenAway`, `_markAway`, `_labelOff`, `_macBlue` | Apple's: a Mac's checkboxes and radio buttons, off, chosen in a window that isn't the key one, and their words; the blue of a chosen box (#3375F0, #397BF7 in the dark) where the app keeps the platform's accent | the mac_ scenes: our probe's own window on macOS 27.2, light and dark, on, off and held |
 | fields.dart | `_paletteGoes` | Apple's: an alert closes on a critically damped spring of stiffness 730; the command palette goes the same way | the alert films, b_alert |
 | float.dart | `menuPad` | Apple's: a glass menu's side room | b_ctx, b_edit |
@@ -647,10 +694,16 @@ part Apple doesn't make, from our own sketches.
 | lists.dart | `_tableRule`, `_titleOff` | Apple's: a SwiftUI Table's separators (232 on white, 42 on black) and its titles where it can't be used | tw_t (iPad Pro 11-inch, iPadOS 27.2) |
 | lull.dart | `_step`, `_still`, `_moving` | Ours: it looks for a lull every 50 ms; a lull is 400 ms with nobody doing anything, and moving frames hold it off for 3 s at most |  |
 | margin.dart | `sideMargin` | Apple's: 16 points beside cards, bar buttons and large titles on a phone 402 wide, 20 on one 420 or 440 wide; the step put at 414, between the widths measured | p_settings_l (402, iPhone 17 Pro), w_FIX-d-air_rows (420, iPhone Air), captures of an iPhone 17 Pro Max (440) |
+| menu.dart | `_MenuColumn` | Apple's: a menu that opens upwards has its first item at the foot, dividers and submenus turned with the rest and a submenu's heading at the top; one with a fixed order, a context menu and one that opens downwards don't (iPhone and iPad, iOS 27.2) | p_order_bottom_auto, p_order_bottom_auto_sub, p_order_bottom_fixed, p_order_top_priority, p_ctx_bottom |
+| menu.dart | `_sideBack`, `_sideOver`, `_sidePad`, `_Beside` | Apple's on an iPad: a submenu beside its menu, the row it shows first level with the row that opened it, 10 over the edge of the menu, which draws back to .99 as the submenu is drawn at .99; before the menu where the window ends; out of a menu that opened upwards no lower than that; 236 wide with a submenu of its own, else 224 (iPadOS 27.2) | submenu_pad, order_pad, side_pad |
+| menu_picker.dart | `fixedOrder` | Apple's: a picker that shows its value lists its values from the top down, upwards too | p_picker_bottom_8, p_picker_bottom_24 |
 | menu_picker.dart | `_glassBlue` | Apple's: the chevron of a menu picker in a grouped sheet, (0, 123, 236) and (35, 178, 252) in the dark | build/films/r3 sd_l, sd_d |
 | motion.dart | `far`, `farLight`, `farSpread` | Apple's: the light of held glass far from where the finger came down (a fit) | q_light, q_light2, q_light3, q_press (45 pictures) |
 | motion.dart | `lift` | Apple's: 13 levels all over while glass is held, none from 157 points up | q_light, q_press |
 | motion.dart | `liftIn` | Ours: Apple's steps in one frame and stays for .4 to .6 s after the finger has left; ours comes in over about .2 s and goes with the light | p_tap, k_button |
+| motion.dart | `MouseLaws` | Apple's: glass pressed by a mouse on a Mac, 2.6 points longer at 30, 92 and 107 points (2.53 to 2.66, fitted on the words' picture), there in the first frame on a page and over .1 s in a toolbar, back on a spring of 205 ms; on dark glass 32 levels more light at the pointer and 14 at the ends, on light glass the pointer's shade gone there, 247 of 254 left at the ends | mac_press, mac_ways: our own AppKit and SwiftUI window, macOS 27.3, 60 frames a second |
+| motion.dart | `fingerTouch`, `GlassMotion.press` | Apple's: a button pressed by a mouse in an alert or a popover changes alone, the glass under it doesn't, and a field pressed doesn't light up; a toast's likewise, ours | mac_opens, mac_ways |
+| motion.dart | `GlassMotion.shade` | Apple's: slid off the glass, the press loses the pointer's shade at the outline and keeps its size; let go, the shade comes back as the light goes, over .45 s | mac_press, mac_ways |
 | nav.dart | `_round`, `_cardTime`, `_fadeOut`, `_opens` | Apple's: swipe actions on a row | b4_l, b4_big, b4_m |
 | nav.dart | `_cardOut` | Apple's: the open row's grey goes with the row, gone by .45 s | swipe7 |
 | nav.dart | `_offPlatter`, `_onLight`, `_onDark`, `_blur`, `_saturation`, `_holdToScrub`, `_platterTime`, `_tapFade`, `_scrubFade` | Apple's: UIPageControl's dots and platter | b4x_\*, b4_l, b4_d, b4_m |
@@ -668,6 +721,7 @@ part Apple doesn't make, from our own sketches.
 | nav.dart | `_vibrantDark` | Apple's: the colour of the sidebar's chosen place on a dark column, as a matrix of the column behind it | b5_ramp |
 | nav.dart | `_offWords` | Apple's: a switch's track when off, rgba(58, 58, 65, .296) and rgba(235, 235, 245, .291), which the package's parts that are off share | k_rest3 |
 | nav.dart | `_crumbSize`, `_crumbPad`, `_crumbGap`, `_crumbChevron`, `_crumbWeight` | Our design: option A of the S1 sketches (iOS has no breadcrumb), in 15 points with a chevron 10 high |  |
+| nav.dart | `_SideRows.badge`, `_SideRows.badgeWeight` | Apple's: a count at the end of a sidebar's place, 17 points regular in the secondary label's grey on an iPad, its end 16.5 before the capsule's; 10 points semibold on a Mac, 11 before it. On the accent Apple's is white at half, 2:1 on the blue; ours is white at .8 | i_side, i_side_dark, i_side_ax; an unshown SwiftUI list on macOS 27 |
 | on_glass.dart | `offTrack` | Apple's: a switch's track when off on a sidebar's or an inspector's glass, 77 levels darker than the card in the light, 107 with more contrast, 51 lighter in the dark | in_L, light, dark, photo, IC and RT |
 | on_glass.dart | `OnSheet.rule` | Apple's: the separators on a grouped sheet's glass, black at .098 by day, white at .145 by night, turning into the page's line as the sheet turns opaque | p_librarysheet_l, p_librarysheet_d |
 | page.dart | `ends` | Code: a flag value, not a measurement |  |
@@ -677,6 +731,8 @@ part Apple doesn't make, from our own sketches.
 | pickers.dart | `_height`, `_lift` | Apple's: a wheel 216 points high, its middle row 1.4 above the middle | tw_c6, t_wheels |
 | pickers.dart | `_whiteStops`, `_blackStops` | Apple's: the colour picker's spectrum, how much white and black it takes down its height | tw_c6e col_spec_light |
 | pickers.dart | `_plusInk` | Apple's: the cross of the colour picker's plus (74 on 217 in the light, 32 in the dark) | tw_c6e col_grid_light, col_grid_dark |
+| pickers.dart | `_SavedColours` | Apple's: the saved colours in the middle of the room beside the swatch, as many on a line as fit: the first 20.3 after the swatch on a screen 402 wide, 36.67 on 440, 26.5 in the popover | p_colour, i_colour, tw_c6e col_grid_light |
+| pickers.dart | the arrows of `GlassCalendar` | Apple's: black on a sheet or a popover of glass, the accent on a page and on a sheet at its full height; the month's own chevron in the accent on both | p_multi_low, p_multi |
 | pickers.dart | `_checkA`, `_checkB` | Apple's: the squares under the opacity track, 214 and 232 in the light, 214 and 35 in the dark | tw_c6e col_grid_dark, col_op |
 | pickers.dart | `_divider` | Apple's public separator colour, with its Increase Contrast values | sys_colors2 |
 | pickers.dart | `_cells`, `_cell`, `_ring` | Our design: the eyedropper's loupe, which can't be seen in the simulator | rec_c6x |
@@ -686,16 +742,21 @@ part Apple doesn't make, from our own sketches.
 | progress.dart | `_stepGap` | Our design: step progress A of sketch sheet E2 |  |
 | progress.dart | `_levelYellow`, `_levelRed` | Apple's public system yellow and red, with their Increase Contrast values | r20_colors, d_pal |
 | progress.dart | `_stepCircle`, `_stepLine`, `_stepWash` | Our design: step progress of sketch sheet E2, option A; a step to come on the words' colour at 7 %, 14 % in the dark |  |
-| ring.dart | `width` | Ours: the keyboard's two rings, each 2 wide |  |
+| ring.dart | `width` | Ours: the keyboard's two rings on a phone or an iPad, each 2 wide |  |
+| ring.dart | `wide`, `_near`, `lap` | Apple's: the ring round what has the keyboard on a Mac, the same round a field and, after Tab, round every control: 3.5 points wide, 2 of them outside a box's edge, 2.5 outside a filled one's and all round glass; it reaches 14 points out .15 s after the press, 9.5 at .175, 7 at .19, 4.5 at .225 and stands at .28. Its strength: 254/254/254 becomes 140/179/252 under it and 115/179/244 66/140/245, in the dark 28/31/31 35/101/145 and 115/179/243 79/174/250: about half the accent, 2.1:1 on white. Ours to be seen at 3:1 on a page, a card and a photograph: the accent whole, 2.5 wide, and a line of 1 between it and the part, white or in the dark black | mac_ways: field.page, find.photo, search; mac_keys: every control, light and dark |
 | rows.dart | `_rest`, `_moved`, `_glide`, `_fade` | Apple's: a row is marked after 150 ms at rest or 10 pt of way; it comes and goes at 13 a second and glides at 52 | k_sheet2 (steps m_row / m_tap / m_pull); k_rows (steps s1 to s3 / q_tap) |
 | scroll_edge.dart | `flatBlur` | Apple's: the flat backing under a bar with less transparency or more contrast shows the page under it all but flat | b_photo_rt, b_photo_ic, b_bars |
 | sheet.dart | `_band` | Apple's: where a finger takes a sheet to the next height (253 and 265 points from the top) | o_large |
 | sheet.dart | `_lagOut`, `_lagBack`, `_lagHeld`, `_give`, `_most`, `_ahead` | Apple's: a sheet's start, its give under a finger (1 / (1 / (.505 y) + 1 / 106)) and where a letting go closes it | h_up and recordings of a sheet, 15 December 2026 |
 | sheet.dart | `_spread`, `_blur` | Apple's: the shadow round an iPad card at its full height | i_card over grey |
+| sheet.dart | `_Opaque` | Apple's: an iPad's sheet at its full height, 243, 244, 242 and 20, 25, 18 in the dark, the same over white, black, grey, red and mixed pages; under a list the grouped page's 242, 242, 247 and 28, 28, 30 | our own app with SwiftUI's sheet at one and several heights, empty and with a List (iPad Pro 11-inch simulator, iPadOS 27.2), 21 December 2026 |
 | sheet.dart | `_darker`, `_lighter` | Apple's: a sheet's grabber, what lies under it made darker by 56 levels in the light and lighter by 71 in the dark, on its glass and on its opaque white alike | the sheet scene of our probe (iPhone 16e, iOS 27.2) |
+| sheet.dart | `_low`, `_coverTop` | Apple's: on an iPhone 17 Pro on its side (874 by 402) a sheet covers the screen, whatever its detents, opaque and without a grabber, its bar's buttons 24 under the top, 10 more than upright. That it does so below 480 points of height is ours: iPhones on their side are 375 to 440 high, an iPad's windows higher | l_none, l_part, l_one, l_both |
+| submenu.dart | `_outBeside`, the fade from half its size | Apple's: beside a menu it grows out of the menu's edge at 28 a second, damped at .8, all there after .13 s, and goes back at 21 a second | side_film, side_back |
 | submenu.dart | `_spring` | Apple's: a submenu grows down out of its row, critically damped at 21 a second, there after .25 s, and goes back the same way | submenu_film |
 | slab.dart | `_plain`, its outline | Ours: a line half a point wide that shows where glass without its shaders ends on a page of its own colour, white at 20 % on dark and clear glass, black at 12 % on light glass. A choice, fitted to nothing |  |
-| tab_bar.dart | `_railName`, the rail's sizes in `_buildRail` | Ours: Apple makes no upright tab bar. Names of 12 points, medium, following the text size up to 15, under an icon of 24 in a square of 26; each place 14 points and 40 more for every 12 points of name, all of one height; 12 points on each side of the longest name, the rail 72 to 120 wide; where a tab lies at an end, corners half a place and 4 points round, so that its mark has 4 points to the glass all the way round; with something at both ends and up to three tabs a capsule; in a place that makes it higher than what it holds, a card's corners (`cardCorner`). Sized for names read at arm's length, between the bar along the bottom and a sidebar's rows |  |
+| tab_bar.dart | `_railName`, `_railTouch` | Ours: Apple makes no upright tab bar. Names of 12 points, medium, following the text size up to 15, under an icon of 24 in a square of 26; each place 14 points and 40 more for every 12 points of name, all of one height; 12 points on each side of the longest name, the rail 72 to 120 wide; where a tab lies at an end, corners half a place and 4 points round, so that its mark has 4 points to the glass all the way round; with something at both ends and up to three tabs a capsule; in a place that makes it higher than what it holds, a card's corners (`Sizes.corner`). Sized for names read at arm's length, between the bar along the bottom and a sidebar's rows |  |
+| tab_bar.dart | `_railDesktop` | Names of 11 points: a Mac's Subheadline, 11 on 14 (Human Interface Guidelines, Typography). The rest ours, a phone's proportions: names up to 14, an icon of 20 in a square of 22, a place 44 high, 11 of it staying when the names grow; 10 on each side of the longest name, 8 over and under what lies at the ends, 60 to 104 wide; the lens grows by the same share less, 13.5 along and 13 across |  |
 | tab_bar.dart | `_namesOn`, `_mark`, `_chosen` | Ours: on a tint the names are white, or black where the colour's luminance is over .3; on one that lets light through, whichever reads better on the glass it makes. From half its strength the chosen tab's mark is that colour lightened towards white by the least of .24, .22 … .02 at which the names read at 4.5:1 on it, or where none will do darkened by the first of .18, .2 … .38; below that it is plain glass's. A colour the app gives the chosen tab is made darker or lighter until it reads at 4.5:1 on that mark |  |
 | tones.dart | `dyedGlass`, `wordsOn` | Ours: a tint over regular glass on a white page by day (254 of 255) and on a black one by night (32), measured on our own; black words over a luminance of .179, where black and white read alike |  |
 | thumb.dart | `_thumb`, `_pitch` | Apple's: the switch's thumb 37 x 24 and its way of 22 | k_rest3 |
@@ -708,7 +769,7 @@ part Apple doesn't make, from our own sketches.
 | timeline.dart | `_ring` | Our design: the timeline of sketch sheet E2, option A |  |
 | tone.dart | `_third` | Apple's public tertiary label colour, off glass | sys_colors2, v_vib n 2 |
 | tooltip.dart | `wait` | Apple's: a Mac's tooltip shows after the pointer rests a second | mac_b, mac_b2, mac_b4 |
-| tooltip.dart | `_plate` | Apple's: a Mac's tooltip plate, 226 in the light and 70 in the dark | mac_b2, mac_b4 |
+| tooltip.dart | `_plate` | Apple's: a Mac's tooltip plate, 226 in the light and 70 in the dark. Its window was captured alone, without what lies behind it, so what comes through it is not known | mac_b2, mac_b4 |
 | tour.dart | `_between` | Apple's: an ordered TipGroup opens the next tip 550 ms after Next | tm_tg |
 | tour.dart | `_closeAcross`, `_closeEnd`, `_closeTop`, `_closeGap` | Apple's: a tip's close button, 26 across, 14.3 from the tip's end and 14.8 from its top, 8 from the words | tm_tip_light, tm_tg |
 | unfold.dart | `_drop`, the .968 | Apple's: a menu under its submenu, 242 points wide where it is 250, held at the end where its button is | p_top_sub, p_bottom_sub |
@@ -721,6 +782,41 @@ part Apple doesn't make, from our own sketches.
 | upload.dart | `_gap` | Ours: the room between the two parts of a row laid side by side |  |
 | upload.dart | `_wash` | Our design: the file drop of sketch sheet E3, option A; a round button on the words' colour at 7 %, 14 % in the dark |  |
 
+## A Mac's sizes
+
+What `GlassSizes.desktop` gives. "AppKit" is what its own controls answer by public API (`controlSize`, `fittingSize`, `cellSize`, an
+`NSAlert` laid out and never shown) on macOS 27.3, 21 and 22 December 2026. "HIG" is the macOS table on the Typography page of Apple's Human
+Interface Guidelines. The glass itself, its colours and its motion are the same at both sizes.
+
+| Part | Size | Source |
+| --- | --- | --- |
+| Words | 13 on 16; under a title and in notes 11 on 14; a header bold; a bar's title 15 on 20 | HIG: Body, Subheadline, Headline, Title 3 |
+| `GlassButton` | 24, 28 and 36 high | AppKit's regular, large and extra large |
+| A bar's keys and glass, `GlassButton.round`, `GlassFab` | 36; a fab's actions 28 | AppKit's extra large and large |
+| `GlassTabBar.strip` | 36, names of 13 up to 16, 14 beside a name, Show Sidebar 46 wide | AppKit's extra large; the rest ours, in proportion to an iPad's |
+| A chosen key's mark in a bar | a circle of 28, the next key's 8 from it | ours: Apple's lies 30 by 28 |
+| `GlassSegmentedControl` | 28, in a bar 36 | AppKit's large and extra large; 14 beside the words in a bar: ours |
+| `GlassMenuPicker` | 24, on glass 28 | AppKit's pop-up button |
+| `GlassSwitch` | 54 by 24 | AppKit |
+| `GlassSlider`, `GlassRangeSlider` | 20 high | AppKit's large |
+| `GlassStepper` | 24 high, a phone's shape | AppKit's height; its own stands upright |
+| `GlassDatePicker`'s time | a field 24 high, an upright stepper 20 by 24 beside it, 4 between them | AppKit's `NSDatePicker` with hours and minutes: 87 by 24, its field 64 of them, its stepper 20 by 24 and 3 between them; the capsules and the mark on the part that is typed in: ours |
+| `GlassTextField`, `GlassSearchField` | a capsule 28, in a bar 36; a bordered one 24; a plain one in a list 32 | AppKit's field is 24; the capsule stands beside buttons of 28, and the plain one is a row: ours |
+| `GlassCheckCircle` | 17 across, 24 to click | ours, near AppKit's checkbox of 16 |
+| `GlassListRow`, `GlassDisclosure` | 32, with a second line 40; places within places 12 further in | the sidebar's rows, as Mail's; AppKit's source list |
+| `GlassTable` | a row 32, its header 24 | as a list's row |
+| A list's card, `GlassCard` | 12 in, corners of 12, 20 between two | ours |
+| `GlassAlert`, `GlassConfirmationDialog` | 260 wide, answers 28 high, 16 from the sides and 6 apart | AppKit; the corners and the room over the title ours |
+| `GlassTour` | answers of 28, words 13 on 16; the rest three quarters of a phone's | AppKit's alert; ours |
+| `GlassCalendar`, `GlassDateWheel`, `GlassPicker`, `GlassColorPicker` and their popovers | a phone's, drawn at 13 / 17 | ours: AppKit's calendar is 139 by 148, its days smaller than the 24 a click needs here |
+| `GlassDatePicker` | 24 high | AppKit's field |
+| `GlassPopover`, `GlassHoverCard` | corners of 20 | ours |
+| `GlassCommandPalette` | rows 28, words 13, corners of 20 | ours |
+| `GlassToaster` | 36 high, words 13 | ours: a Mac has none |
+| `GlassChip`, `GlassTag`, `GlassKeyCap` | 24 with words of 12, 18 with words of 11, words of 11 | ours |
+| `GlassPagination`, `GlassRating`, `GlassOtpField` | 24 to click, stars of 16, boxes at 13 / 17 | ours |
+| `GlassStepProgress`, `GlassStat`, `GlassTimeline`, `GlassUploadRow`, `GlassChatBubble`, `GlassEmptyState` | words as above, the rest in proportion | ours |
+
 ## Known gaps
 
 Where ours knowingly differs from Apple's.
@@ -729,4 +825,6 @@ Where ours knowingly differs from Apple's.
   spaced. Chinese and Japanese come nearer Apple's widths up to 20 points and stay about 8 % too wide at 28 and more; Korean, Thai and Hindi
   are within 4 % up to 28. Hebrew, narrower to begin with, gets narrower: 65 points against Apple's 72 for the same words at 17, 68 before
   (typ_words13, typ_words17, typ_words20, typ_words28, typ_words34).
+- No clear style for a whole page. Clear glass under a part's words read 1.3:1 over black by day and 1.0:1 over white by night in our tests, so `GlassKind.clear` stays a choice for single panes, as on Apple's platforms, where the Clear look dims what lies behind it.
+- The styles' dyes, from .42 to .88 strong, rest on the dye law between our captures at none, half and full strength; there are no captures of them.
 - `GlassPageRoute`: while a finger takes a page back, iOS rounds the leaving page's corners to the screen's (r20_splitfilm_l, r20_splitfilm_d). Ours stays square: a browser window has square corners, and no public API gives an iPhone screen's corner radius.

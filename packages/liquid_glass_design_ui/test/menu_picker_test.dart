@@ -525,6 +525,17 @@ void main() {
       final b = button(t);
       await open(t);
       expect(menu(t).bottom, closeTo(b.bottom, .01));
+      // Its values stay in their order, where the rows of a menu go up from the button.
+      double top(_Sort s) => t
+          .getRect(
+            find.descendant(
+              of: find.byType(GlassRow),
+              matching: find.text(label(s)),
+            ),
+          )
+          .top;
+      expect(top(_Sort.due), lessThan(top(_Sort.title)));
+      expect(top(_Sort.title), lessThan(top(_Sort.project)));
     });
 
     testWidgets('on glass, over itself, as other menus', (t) async {

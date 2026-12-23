@@ -629,6 +629,76 @@ void main() {
   );
 
   testWidgets(
+    "on a desktop a callout has a Mac's words, 11 over 15, in every kind of chart",
+    (t) async {
+      const one = [
+        GlassChartSeries(label: 'Sales', values: [820, 940, 1240, 1100]),
+      ];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr'];
+      for (final (chart, what) in <(Widget, Type)>[
+        (
+          const GlassBarChart(
+            semanticLabel: 'Sales',
+            categories: months,
+            series: one,
+          ),
+          GlassBarChart,
+        ),
+        (
+          const GlassLineChart(
+            semanticLabel: 'Sales',
+            categories: months,
+            series: one,
+          ),
+          GlassLineChart,
+        ),
+        (
+          const GlassHeatmap(
+            semanticLabel: 'Sales',
+            rowLabels: ['North', 'South'],
+            columnLabels: months,
+            values: [
+              [1, 2, 3, 4],
+              [4, 3, 2, 1],
+            ],
+          ),
+          GlassHeatmap,
+        ),
+      ]) {
+        for (final desktop in [false, true]) {
+          await t.pumpWidget(const SizedBox());
+          final child = SizedBox(width: 400, height: 220, child: chart);
+          await t.pumpWidget(
+            stage(
+              desktop
+                  ? GlassSizes.desktop(child: child)
+                  : GlassSizes.touch(child: child),
+              color: _white,
+            ),
+          );
+          await t.pumpAndSettle();
+          final g = await t.startGesture(t.getCenter(find.byType(what)));
+          await t.pump(const Duration(milliseconds: 150));
+          final callout = find.byType(GlassChartCallout);
+          expect(
+            [
+              for (final p in t.renderObjectList<RenderParagraph>(
+                find.descendant(of: callout, matching: find.byType(RichText)),
+              ))
+                p.text.style!.fontSize,
+            ],
+            desktop ? [11, 15] : [12, 20],
+            reason: '$what, desktop $desktop',
+          );
+          expect(t.getSize(callout).height, desktop ? 44 : 53, reason: '$what');
+          await g.up();
+          await t.pump();
+        }
+      }
+    },
+  );
+
+  testWidgets(
     "in the dark a callout's value is white and its name the secondary grey, on a grey that covers what lies over the chart",
     (t) async {
       await ready(t);

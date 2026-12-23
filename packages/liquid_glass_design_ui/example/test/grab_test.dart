@@ -37,6 +37,9 @@ void main() {
     expect(glass, findsNWidgets(2));
     final page = t.state<ScrollableState>(find.byType(Scrollable).first);
     Future<void> drag(Finder part, Offset by) async {
+      // In the middle of the screen, clear of the bar over its top, whatever lies above it on the page.
+      await Scrollable.ensureVisible(t.element(part), alignment: .5);
+      await t.pump();
       final at = t.getTopLeft(part), scrolled = page.position.pixels;
       final finger = await t.startGesture(
         t.getCenter(part),

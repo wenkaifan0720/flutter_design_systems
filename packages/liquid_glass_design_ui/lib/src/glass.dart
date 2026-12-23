@@ -18,6 +18,7 @@ import 'presence.dart';
 import 'programs.dart';
 import 'run.dart';
 import 'slab.dart';
+import 'style.dart';
 import 'tone.dart';
 import 'tones.dart';
 
@@ -41,6 +42,7 @@ class GlassScope extends StatelessWidget {
     super.key,
     this.reduceTransparency,
     this.accent,
+    this.style,
     this.child,
   });
 
@@ -54,6 +56,12 @@ class GlassScope extends StatelessWidget {
   /// The accent of the parts on it given no colour of their own, and of the ring that shows where the keyboard is. When null it is as the
   /// page around this one has it, or [GlassAccent.blue].
   final GlassAccent? accent;
+
+  /// How the glass on it looks and moves. When null it is as the page around this one has it, or [GlassStyle.standard].
+  final GlassStyle? style;
+
+  /// The [style] of the glass at [context].
+  static GlassStyle styleOf(BuildContext context) => pageStyle(context);
 
   /// The [accent]'s colour at [context], for its brightness and contrast. While an alert, a confirmation dialog, a sheet or a popover is
   /// over it, it is grey, as iOS greys the tint under them; what they show keeps its colour.
@@ -82,7 +90,14 @@ class GlassScope extends StatelessWidget {
       accent:
           accent ??
           context.dependOnInheritedWidgetOfExactType<_Accent>()?.accent,
-      child: Fonts(child: _Page(child: child)),
+      child: Fonts(
+        child: style == null
+            ? _Page(child: child)
+            : GlassStyleScope(
+                style: style!,
+                child: _Page(child: child),
+              ),
+      ),
     ),
   );
 }
@@ -193,6 +208,41 @@ bool debugCheckHasGlassPage(RenderObject glass) {
     ]);
   }());
   return true;
+}
+
+/// Where glass of a style that moves in its own way may go on a page of [size]: 4 points in from its edges (see [keepInside]).
+Rect pageRoom(Size size) => (Offset.zero & size).deflate(4);
+
+/// The page [glass] lies on, if any.
+RenderBox? glassPageOf(RenderObject glass) {
+  for (var o = glass.parent; o != null; o = o.parent) {
+    if (o is _RenderGlassScope) return o;
+  }
+  return null;
+}
+
+/// [grown] kept inside [room], the page 4 points in from its edges, or no further out than [rest] lies, all three in the same points:
+/// glass of a style that moves in its own way stays on the screen however a finger grows or pulls it, slowing over its last 6 points
+/// before it stops (our own rule). Apple's glass moves as measured.
+Rect keepInside(Rect grown, Rect rest, Rect room) {
+  const knee = 6.0;
+  final edge = room;
+  // One side, measured outwards: it goes as far as the edge or its place at rest, whichever is further, and slows over the last of it.
+  double side(double at, double rest, double edge) {
+    final most = math.max(edge, rest), slow = math.max(rest, most - knee);
+    if (at <= slow) return at;
+    final room = most - slow;
+    if (room <= 0) return slow;
+    final e = math.exp(-2 * (at - slow) / room);
+    return slow + room * (1 - e) / (1 + e);
+  }
+
+  return Rect.fromLTRB(
+    -side(-grown.left, -rest.left, -edge.left),
+    -side(-grown.top, -rest.top, -edge.top),
+    side(grown.right, rest.right, edge.right),
+    side(grown.bottom, rest.bottom, edge.bottom),
+  );
 }
 
 /// The outline of a [Glass].
@@ -383,11 +433,27 @@ class _GlassState extends State<Glass> with TickerProviderStateMixin {
     final look = lookOf(context, widget.kind, widget.brightness, widget.tint),
         before = _look;
     _look = look;
+    _motion?.feel = Moves.of(context) == Moves.all
+        ? pageStyle(context).feel
+        : GlassFeel.standard;
     if (before != null && before != look) {
       (_change ??= GlassChange(
         this,
       )).go(before, look, still: Moves.of(context) == Moves.none);
     }
+    final held = switch (widget.child) {
+      null => null,
+      final child => GlassMotionScope(
+        motion: _motion,
+        child: widget.kind == GlassKind.clear
+            ? _clear(look, child)
+            : GlassWords(
+                brightness: look.dark ? Brightness.dark : Brightness.light,
+                panel: look.thin > 0,
+                child: child,
+              ),
+      ),
+    };
     return GlassPane(
       look: look,
       shape: widget.shape,
@@ -396,15 +462,12 @@ class _GlassState extends State<Glass> with TickerProviderStateMixin {
       motion: _motion,
       presence: _presence,
       change: _change,
+      from: GlassFromBar.of(context, look),
       tail: widget.tail,
-      child: switch (widget.child) {
-        null => null,
-        final child when widget.kind == GlassKind.clear => _clear(look, child),
-        final child => GlassWords(
-          brightness: look.dark ? Brightness.dark : Brightness.light,
-          child: child,
-        ),
-      },
+      // What lies on a pane is no pane.
+      child: held != null && look.thin > 0
+          ? GlassPanel(thin: 0, child: held)
+          : held,
     );
   }
 
@@ -442,6 +505,7 @@ class GlassPane extends SingleChildRenderObjectWidget {
     this.motion,
     this.presence,
     this.change,
+    this.from,
     this.drop,
     this.tail,
     this.share,
@@ -469,6 +533,9 @@ class GlassPane extends SingleChildRenderObjectWidget {
   /// Its way from one look to another.
   final GlassChange? change;
 
+  /// The look of a bar it comes out of and how much of its own it has (see [GlassFromBar]); while it changes look, this goes first.
+  final ({GlassLook look, double share})? from;
+
   /// What is different about it on its way out of other glass.
   final GlassDrop? drop;
 
@@ -481,6 +548,7 @@ class GlassPane extends SingleChildRenderObjectWidget {
   @override
   RenderObject createRenderObject(BuildContext context) =>
       _RenderGlass(look, shape, dpr, touch, motion, presence, change)
+        ..from = from
         ..drop = drop
         ..tail = tail
         ..share = share;
@@ -489,6 +557,7 @@ class GlassPane extends SingleChildRenderObjectWidget {
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
       (renderObject as _RenderGlass)
         ..update(look, shape, dpr, touch, motion, presence, change)
+        ..from = from
         ..drop = drop
         ..tail = tail
         ..share = share;
@@ -650,7 +719,13 @@ class _RenderGlass extends RenderProxyBox {
     if (motion == null || !attached) return;
     switch (event) {
       case PointerDownEvent() when event.buttons == kPrimaryButton:
-        motion.press(event.pointer, event.localPosition);
+        motion.press(
+          event.pointer,
+          event.localPosition,
+          kind: event.kind,
+          dark: _look.dark,
+          dyed: _look.tint != null,
+        );
       case PointerMoveEvent():
         motion.move(event.pointer, event.localPosition);
       case PointerUpEvent() || PointerCancelEvent():
@@ -666,6 +741,13 @@ class _RenderGlass extends RenderProxyBox {
     markNeedsPaint();
   }
 
+  ({GlassLook look, double share})? _from;
+  set from(({GlassLook look, double share})? value) {
+    if (value == _from) return;
+    _from = value;
+    markNeedsPaint();
+  }
+
   GlassDrop? _drop;
   set drop(GlassDrop? value) {
     if (value == _drop) return;
@@ -673,7 +755,45 @@ class _RenderGlass extends RenderProxyBox {
     markNeedsPaint();
   }
 
-  GlassPose get _pose => _motion?.pose ?? GlassPose.rest;
+  GlassPose get _pose => _inside(_motion?.pose ?? GlassPose.rest);
+
+  // The pose kept inside the page (see keepInside).
+  GlassPose _inside(GlassPose pose) {
+    if (identical(pose, GlassPose.rest) ||
+        (_motion?.feel ?? GlassFeel.standard) == GlassFeel.standard ||
+        !hasSize ||
+        size.isEmpty) {
+      return pose;
+    }
+    final page = glassPageOf(this);
+    if (page == null || !page.hasSize) return pose;
+    final rest = MatrixUtils.transformRect(
+          getTransformTo(page),
+          Offset.zero & size,
+        ),
+        k = Offset(rest.width / size.width, rest.height / size.height),
+        grown = Rect.fromCenter(
+          center:
+              rest.center + Offset(pose.shift.dx * k.dx, pose.shift.dy * k.dy),
+          width: rest.width * pose.scaleX,
+          height: rest.height * pose.scaleY,
+        ),
+        kept = keepInside(grown, rest, pageRoom(page.size));
+    if (kept == grown) return pose;
+    return GlassPose(
+      scaleX: kept.width / rest.width,
+      scaleY: kept.height / rest.height,
+      shift: Offset(
+        (kept.center.dx - rest.center.dx) / k.dx,
+        (kept.center.dy - rest.center.dy) / k.dy,
+      ),
+      lift: pose.lift,
+      light: pose.light,
+      spread: pose.spread,
+      finger: pose.finger,
+      through: pose.through,
+    );
+  }
 
   Matrix4? get _turn {
     final pose = _pose;
@@ -703,6 +823,79 @@ class _RenderGlass extends RenderProxyBox {
         hitTest: (result, at) => super.hitTestChildren(result, position: at),
       );
 
+  // The boxes words and symbols lie in on it, at rest, those within 8 points of each other taken as one, at most six: text and icons, and
+  // what a painter draws that is less than half as large as the glass. And the luminance of the words' ink, where all of it is light or
+  // all of it dark. Where it holds none itself, those a stack of its own size paints over it, as a chip's words.
+  (List<Rect>, double?) _words() {
+    final child = this.child;
+    if (child == null || !hasSize) return (const [], null);
+    final found = <Rect>[],
+        area = size.width * size.height,
+        all = Offset.zero & size;
+    double? ink;
+    var mixed = false, seen = 0;
+    void visit(RenderObject o, Matrix4 Function(RenderObject o) to) {
+      if (++seen > 400) return;
+      if (o is RenderBox && o.hasSize) {
+        Rect? box;
+        if (o is RenderParagraph) {
+          final text = o.text.toPlainText();
+          for (final b in o.getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: text.length),
+          )) {
+            box = box?.expandToInclude(b.toRect()) ?? b.toRect();
+          }
+          box ??= Rect.zero;
+        } else if (o is RenderCustomPaint &&
+            (o.painter != null || o.foregroundPainter != null) &&
+            o.size.width * o.size.height < area / 2) {
+          box = Offset.zero & o.size;
+        }
+        if (box != null) {
+          final at = MatrixUtils.transformRect(to(o), box);
+          if (!box.isEmpty && at.overlaps(all)) {
+            found.add(at);
+            // Words drawn in no colour at all, as to hide them, say nothing of the ink.
+            if (o is RenderParagraph && (o.text.style?.color?.a ?? 0) > .1) {
+              final y = o.text.style!.color!.computeLuminance();
+              mixed |= ink != null && (ink! > .5) != (y > .5);
+              ink ??= y;
+            }
+          }
+          return;
+        }
+      }
+      o.visitChildren((o) => visit(o, to));
+    }
+
+    visit(child, (o) => o.getTransformTo(child));
+    if (found.isEmpty) {
+      RenderObject? held = this;
+      for (
+        var up = 0;
+        up < 4 && held != null && held.parent is! RenderStack;
+        up++
+      ) {
+        held = held.parent;
+      }
+      final stack = held?.parent;
+      if (stack is RenderStack &&
+          (stack.size.width - size.width).abs() < 1 &&
+          (stack.size.height - size.height).abs() < 1) {
+        if (Matrix4.tryInvert(getTransformTo(null)) case final toThis?) {
+          var after = false;
+          stack.visitChildren((o) {
+            if (after) {
+              visit(o, (o) => toThis.multiplied(o.getTransformTo(null)));
+            }
+            after = after || identical(o, held);
+          });
+        }
+      }
+    }
+    return (fewestBoxes(found), mixed ? null : ink);
+  }
+
   final _glass = LayerHandle<GlassLayer>();
 
   @override
@@ -712,7 +905,9 @@ class _RenderGlass extends RenderProxyBox {
   void paint(PaintingContext context, Offset offset) {
     assert(debugCheckHasGlassPage(this));
     if (_presence?.gone ?? false) return;
-    final layer = _glass.layer ??= GlassLayer(), before = _change?.before;
+    final layer = _glass.layer ??= GlassLayer(),
+        from = _from,
+        before = from?.look ?? _change?.before;
     var size = this.size, pose = _pose;
     if (_drop case final drop?) {
       // What lies on it doesn't stretch with it.
@@ -732,6 +927,11 @@ class _RenderGlass extends RenderProxyBox {
         through: drop.through,
       );
     }
+    (List<Rect>, double?)? found;
+    (List<Rect>, double?) words(GlassLook look) =>
+        look.optics == null || _drop != null
+        ? (const [], null)
+        : found ??= _words();
     GlassLaws laws(GlassLook look) => GlassLaws(
       size: size,
       radius: _shape.resolve(size),
@@ -744,8 +944,13 @@ class _RenderGlass extends RenderProxyBox {
       dense: look.dense,
       contrast: look.contrast,
       column: look.column,
+      read: look.read,
       rounded: _shape.radius == null,
       tint: look.tint,
+      optics: look.optics,
+      words: words(look).$1,
+      wordInk: words(look).$2,
+      thin: look.thin,
       thickest: _drop?.thick,
     );
     layer
@@ -758,7 +963,7 @@ class _RenderGlass extends RenderProxyBox {
       pose,
       _presence,
       before: before == null ? null : laws(before),
-      share: _change?.share ?? 1,
+      share: from?.share ?? _change?.share ?? 1,
     );
     final turn = _turn;
     context.pushLayer(

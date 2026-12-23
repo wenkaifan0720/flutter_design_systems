@@ -9,6 +9,7 @@ import 'faint.dart';
 import 'glass.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'sizes.dart';
 import 'tones.dart';
 
 const _ink = Tones(
@@ -41,7 +42,7 @@ class GlassRating extends StatelessWidget {
     this.allowHalf = false,
     this.readOnly = false,
     this.labels,
-    this.size = 24,
+    this.size,
     this.color,
     this.brightness,
     this.onChangeStart,
@@ -72,8 +73,8 @@ class GlassRating extends StatelessWidget {
   /// What each value is called, from one star up, shown under the stars; none when null.
   final List<String>? labels;
 
-  /// How large a star is. Each has room round it for a finger.
-  final double size;
+  /// How large a star is, 24 when null and 16 with a Mac's sizes ([GlassSizes]). Each has room round it for a finger or a pointer.
+  final double? size;
 
   /// The colour of the stars chosen; the page's accent ([GlassScope.accentOf]) when null.
   final Color? color;
@@ -102,7 +103,9 @@ class GlassRating extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl,
-        grows = Moves.of(context) == Moves.all;
+        grows = Moves.of(context) == Moves.all,
+        desk = GlassSizes.isDesktopOf(context),
+        size = this.size ?? (desk ? 16.0 : 24.0);
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
@@ -126,8 +129,8 @@ class GlassRating extends StatelessWidget {
           itemBuilder: (context, item) {
             ring = item.states.contains(WidgetState.focused);
             return SizedBox(
-              width: size + 28,
-              height: math.max(44, size + 12),
+              width: size + (desk ? 4 : 28),
+              height: math.max(desk ? 24 : 44, size + (desk ? 4 : 12)),
               child: Center(
                 child: AnimatedScale(
                   // The finger's star, a little larger; quietly, and not where less is to move.
@@ -175,14 +178,14 @@ class GlassRating extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               stars,
-              const SizedBox(height: 8),
+              SizedBox(height: desk ? 4 : 8),
               // A screen reader hears the value from the stars.
               ExcludeSemantics(
                 child: Text(
                   at < 0 ? ' ' : named[at],
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 17,
+                    fontSize: Sizes.of(context).body,
                     height: 1.3,
                     fontWeight: FontWeight.w600,
                     color: ink,

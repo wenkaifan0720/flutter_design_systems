@@ -8,6 +8,7 @@ import 'faint.dart';
 import 'glass.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'sizes.dart';
 import 'tones.dart';
 
 // The ring when clear: the tertiary label, as a link's chevron in a list.
@@ -83,7 +84,7 @@ class GlassCheckCircle extends StatelessWidget {
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
-  /// How wide the circle is at the usual size of text, in points.
+  /// How wide the circle is at the usual size of text, in points; 17 where the parts have a Mac's sizes ([GlassSizes]).
   static const diameter = 22.0;
 
   // Apple's circle against the size of body text: in step with it up to 23 points (22 at 17); at the accessibility sizes, 28 to 53 points of
@@ -108,10 +109,16 @@ class GlassCheckCircle extends StatelessWidget {
     return _large.last.$2;
   }
 
+  // The room for the keyboard's ring round the disc, in points.
+  static const _clear = 4.0;
+
   @override
   Widget build(BuildContext context) {
-    final onChanged = this.onChanged;
-    final size = _acrossFor(MediaQuery.textScalerOf(context).scale(17));
+    final onChanged = this.onChanged, sizes = Sizes.of(context);
+    final size =
+        _acrossFor(MediaQuery.textScalerOf(context).scale(17)) *
+        sizes.check /
+        diameter;
     return RawButton(
       onPressed: onChanged == null ? null : () => onChanged(!value),
       role: RawButtonRole.checkbox,
@@ -124,13 +131,14 @@ class GlassCheckCircle extends StatelessWidget {
         builder: (context, dark, strong) => Faint(
           off: onChanged == null,
           child: SizedBox.square(
-            dimension: math.max(44, size + 4 * RingPainter.width),
+            dimension: math.max(sizes.checkRoom, size + 2 * _clear),
             child: Center(
               // The ring lies round the disc, clear of it: drawn on the disc it would vanish into the accent.
               child: Ring(
                 shown: states.contains(WidgetState.focused),
+                lap: _clear,
                 child: Padding(
-                  padding: const EdgeInsets.all(2 * RingPainter.width),
+                  padding: const EdgeInsets.all(_clear),
                   child: Eased(
                     to: value ? 1 : 0,
                     seconds: Moves.of(context) == Moves.none ? 0 : .2,

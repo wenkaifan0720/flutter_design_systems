@@ -12,7 +12,8 @@ import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import 'scene.dart';
 
-// A desktop menu is dense, as a Mac's is: its words stand out at least 4.5 to 1 over any page, the row under the pointer included.
+// A desktop menu is glass, as a Mac's is: the page shows through it, and its words still stand out at least 4.5 to 1 over any page, the row
+// under the pointer included.
 void main() {
   SceneBinding.instance;
 
@@ -146,8 +147,7 @@ void main() {
             }
             final seen = await see(t);
             if (name == 'tile' && under == null) {
-              // The menu opens at (100, 100); the tile's edge runs down x = 150 under its top inset. Some of its colour may come through,
-              // blurred, but no step from one point to the next.
+              // The menu opens at (100, 100); the tile's edge runs down x = 150 under its top inset: its colour comes through, its edge blurred.
               var steepest = 0;
               for (var x = 110; x < 190; x++) {
                 final a = seen.colour(Offset(x.toDouble(), 102)),
@@ -156,10 +156,17 @@ void main() {
                   steepest = math.max(steepest, (a[c] - b[c]).abs());
                 }
               }
+              final on = seen.colour(const Offset(112, 102)),
+                  off = seen.colour(const Offset(188, 102));
+              expect(
+                (off[2] - on[2]).abs(),
+                greaterThan(20),
+                reason: "the tile's colour comes through the menu, " + look,
+              );
               expect(
                 steepest,
-                lessThanOrEqualTo(2),
-                reason: "the tile's edge shows through the menu, " + look,
+                lessThanOrEqualTo(10),
+                reason: "the tile's edge is blurred under the menu, " + look,
               );
             }
             for (final label in under == null ? enabled : [under]) {
@@ -190,5 +197,55 @@ void main() {
         }
       },
     );
+  }
+
+  // A Mac's menu, photographed with the window under it: (58, 58, 58) over (30, 30, 30), and (253, 253, 253) over white.
+  for (final (page, menu) in [
+    (const Color(0xFF1E1E1E), 58),
+    (const Color(0xFFFFFFFF), 253),
+  ]) {
+    final dark = page != const Color(0xFFFFFFFF);
+    testWidgets('over ${page} it is as light as a Mac\'s, ${menu}', (t) async {
+      await ready(t, size: const Size(640, 480));
+      await t.pumpWidget(
+        RawPlatformScope(
+          platform: TargetPlatform.macOS,
+          child: MediaQuery(
+            data: MediaQueryData(
+              size: const Size(640, 480),
+              platformBrightness: dark ? Brightness.dark : Brightness.light,
+            ),
+            child: WidgetsApp(
+              color: const Color(0xFF0088FF),
+              pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+                settings: settings,
+                pageBuilder: (context, _, _) => builder(context),
+              ),
+              builder: (context, child) => GlassScope(child: child!),
+              home: GlassContextMenu(
+                items: [
+                  for (final name in ['Play Tone', 'Speak Text', 'Do Nothing'])
+                    GlassMenuItem(label: name, onSelected: () {}),
+                ],
+                semanticLabel: 'Action',
+                child: SizedBox.expand(child: ColoredBox(color: page)),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tapAt(
+        const Offset(100, 100),
+        kind: PointerDeviceKind.mouse,
+        buttons: kSecondaryButton,
+      );
+      await t.pumpAndSettle();
+      final at = t.getRect(find.text('Speak Text'));
+      final seen = (await see(t)).colour(Offset(at.left - 6, at.center.dy));
+      for (final c in seen) {
+        expect(c, inInclusiveRange(menu - 6, menu + 6), reason: '${seen}');
+      }
+    });
   }
 }

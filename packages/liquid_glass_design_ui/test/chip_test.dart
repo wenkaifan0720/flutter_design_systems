@@ -1,9 +1,10 @@
-import 'dart:ui' show Tristate;
+import 'dart:ui' show PointerDeviceKind, Tristate;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawPalette;
 
 import 'scene.dart';
 
@@ -131,4 +132,87 @@ void main() {
     await t.pumpWidget(stage(chips(), way: TextDirection.rtl));
     expect(place(t, 'Coast').right, greaterThan(place(t, 'Forest').right));
   });
+
+  // Black words on a black page and white ones on a white page: over a photograph it can't get worse.
+  for (final brightness in Brightness.values) {
+    for (final contrast in [false, true]) {
+      testWidgets(
+        'the words of one that is off read on any page: $brightness, more contrast $contrast',
+        (t) async {
+          final dark = brightness == Brightness.dark,
+              ink = dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
+          await ready(t);
+          chosen = {};
+          for (final page in [ink, dark ? _black : _white]) {
+            await t.pumpWidget(
+              stage(
+                chips(),
+                color: page,
+                brightness: brightness,
+                contrast: contrast,
+              ),
+            );
+            await t.pumpAndSettle();
+            // Clear of the words, at the start of the capsule.
+            final at = place(t, 'Coast').centerLeft + const Offset(7, 0);
+            double reads(Seen seen) {
+              final [r, g, b] = seen.colour(at);
+              return RawPalette.contrastRatio(
+                ink,
+                Color.fromARGB(255, r, g, b),
+              );
+            }
+
+            expect(reads(await see(t)), greaterThan(contrast ? 6.5 : 4.5));
+            final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+            await mouse.addPointer(location: at);
+            await t.pumpAndSettle();
+            expect(
+              reads(await see(t)),
+              greaterThan(contrast ? 6 : 4.5),
+              reason: 'under a pointer',
+            );
+            await mouse.removePointer();
+          }
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+      );
+    }
+  }
+
+  testWidgets(
+    'on a white page one that is off is as grey as a segmented control',
+    (t) async {
+      await ready(t);
+      chosen = {};
+      await t.pumpWidget(
+        stage(
+          color: _white,
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              chips(),
+              GlassSegmentedControl<int>(
+                value: 0,
+                onChanged: (_) {},
+                children: const {0: Text('One'), 1: Text('Two')},
+              ),
+            ],
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final seen = await see(t),
+          chip = seen.colour(place(t, 'Coast').centerLeft + const Offset(7, 0)),
+          track = seen.colour(
+            t.getRect(find.byType(GlassSegmentedControl<int>)).centerRight -
+                const Offset(4, 0),
+          );
+      for (var i = 0; i < 3; i++) {
+        expect(chip[i], closeTo(track[i], 1));
+      }
+    },
+  );
 }
+
+const _black = Color(0xFF000000), _white = Color(0xFFFFFFFF);

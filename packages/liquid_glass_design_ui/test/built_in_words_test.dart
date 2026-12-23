@@ -294,4 +294,25 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'counts and numbers of steps and pages are in the digits of the language',
+    (t) async {
+      Widget parts() => line([
+        const GlassBadge(count: 1204, child: SizedBox.square(dimension: 44)),
+        const SizedBox(
+          width: 600,
+          child: GlassStepProgress(steps: ['A', 'B', 'C'], index: 1),
+        ),
+        GlassPagination(index: 0, count: 3, onChanged: (_) {}),
+      ]);
+      await show(t, const Locale('ar'), parts());
+      for (final words in ['١٬٢٠٤', '٢', '٣']) {
+        expect(find.text(words), findsAtLeast(1), reason: words);
+      }
+      expect(find.textContaining(RegExp('[0-9]')), findsNothing);
+      await show(t, const Locale('en'), parts());
+      expect(find.text('1,204'), findsOneWidget);
+    },
+  );
 }

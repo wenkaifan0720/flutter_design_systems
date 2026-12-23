@@ -14,11 +14,13 @@ import 'package:ui_core/ui_core.dart'
         RawWidgetsLocalizations;
 
 import 'button.dart';
+import 'change.dart' show GlassPanel;
 import 'glass.dart';
 import 'laws.dart';
 import 'popover.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'sizes.dart';
 import 'solid.dart';
 import 'tone.dart';
 import 'tones.dart';
@@ -217,15 +219,62 @@ class _Card extends StatefulWidget {
 // sides, 169 high under 12.7 of arrow, its corners 33 round. The title, 17 points semibold, its line's top 18.2 under the glass and 22 in; the
 // message, 15 points in the secondary tone on lines of 19, 4 under the title; Next 22 under the words, 50.3 high, 16 from the sides and 16.2
 // from the foot. The close button, a circle 26 across, 14.3 from the end and 14.8 from the top, level with the title's line.
-const _top = 18.2,
-    _in = 22.0,
-    _words = 4.0,
-    _under = 22.0,
-    _side = 16.0,
-    _foot = 16.2,
-    _round = 33.0,
-    _line = 1.194;
-const _closeAcross = 26.0, _closeEnd = 14.3, _closeTop = 14.8, _closeGap = 8.0;
+class _Tip {
+  const _Tip._({
+    required this.top,
+    required this.inset,
+    required this.words,
+    required this.under,
+    required this.side,
+    required this.foot,
+    required this.round,
+    required this.line,
+    required this.wide,
+    required this.next,
+    required this.close,
+  });
+
+  static const _touch = _Tip._(
+    top: 18.2,
+    inset: 22,
+    words: 4,
+    under: 22,
+    side: 16,
+    foot: 16.2,
+    round: 33,
+    line: 1.194,
+    // Not yet measured on an iPad: as wide as on this iPhone there.
+    wide: 370,
+    next: GlassButtonSize.large,
+    close: (across: 26, end: 14.3, top: 14.8, gap: 8, room: 44),
+  );
+
+  // With a Mac's sizes: words on lines of 16 and an answer of 28 as in AppKit's alert, the rest three quarters of a phone's: ours.
+  static const _desktop = _Tip._(
+    top: 14,
+    inset: 16,
+    words: 2,
+    under: 14,
+    side: 12,
+    foot: 12,
+    round: 24,
+    line: 16 / 13,
+    wide: 280,
+    next: GlassButtonSize.medium,
+    close: (across: 20, end: 12, top: 12, gap: 6, room: 28),
+  );
+
+  static _Tip of(BuildContext context) =>
+      GlassSizes.isDesktopOf(context) ? _desktop : _touch;
+
+  final double top, inset, words, under, side, foot, round, line, wide;
+  final GlassButtonSize next;
+
+  // The close button's circle, how far it is from the end and the top, the room before it, and what a finger or a pointer has for it.
+  final ({double across, double end, double top, double gap, double room})
+  close;
+}
+
 // Next and Done in TipKit's tip: their own blue, not the page's accent (0, 122, 255; 70, 147, 255 in the dark).
 const _act = Tones(
   Color(0xFF007AFF),
@@ -233,8 +282,6 @@ const _act = Tones(
   Color(0xFF007AFF),
   Color(0xFF4693FF),
 );
-// Not yet measured on an iPad: as wide as on this iPhone there.
-const _wide = 370.0;
 // Next on the first of an ordered TipGroup: the tip has closed into its part by 200 ms, and the next opens out of its own from 550 ms.
 const _between = Duration(milliseconds: 550);
 
@@ -349,6 +396,9 @@ class _CardState extends State<_Card> with TickerProviderStateMixin {
       m + safe.right,
       m + safe.bottom,
     );
+    final tip = _Tip.of(context),
+        sizes = Sizes.of(context),
+        shape = GlassShape.rounded(tip.round);
     final last = _step == d.count - 1,
         phone = MediaQuery.sizeOf(context).shortestSide < 600;
     return LayoutBuilder(
@@ -362,14 +412,14 @@ class _CardState extends State<_Card> with TickerProviderStateMixin {
         );
         // The least it can be: its insets, a line of the title and Next. A part so tall that neither side has that much room (a card at the
         // largest text sizes) is pointed at by its top edge, and the tip lies over the rest of it.
-        final line = scaler.scale(17) * _line,
+        final line = scaler.scale(sizes.body) * tip.line,
             least =
-                _top +
+                tip.top +
                 line +
-                _under +
+                tip.under +
                 line +
-                GlassButtonSize.large.padding.vertical +
-                _foot,
+                tip.next.at(context).padding.vertical +
+                tip.foot,
             aim = most(at) >= least
                 ? at
                 : Rect.fromLTWH(at.left, at.top, at.width, 0),
@@ -394,133 +444,146 @@ class _CardState extends State<_Card> with TickerProviderStateMixin {
                   margin: margin,
                   // Under the part where it fits, as a tip's arrow is on its top edge unless the app says otherwise (TipKit's popoverTip).
                   under: true,
-                  child: Glass(
-                    kind: tour.kind,
-                    shape: const GlassShape.rounded(_round),
-                    brightness: tour.brightness,
-                    tail: _tail,
-                    // A tap on it stays in it, between its words and Next too.
-                    child: GlassSolid(
-                      shape: const GlassShape.rounded(_round),
-                      child: TonesChange(
-                        brightness: tour.brightness,
-                        builder: (context, dark, strong) {
-                          final ink = _ink.at(dark, strong);
-                          return SizedBox(
-                            width: phone
-                                ? room.width
-                                : math.min(room.width, _wide),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(maxHeight: high),
-                              child: Stack(
-                                fit: StackFit.passthrough,
-                                children: [
-                                  Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      // Where the tip can't be as tall as its words, they scroll, the title with them.
-                                      Flexible(
-                                        child: SingleChildScrollView(
-                                          primary: false,
-                                          // Clear of the close button at the end.
-                                          padding:
-                                              const EdgeInsetsDirectional.fromSTEB(
-                                                _in,
-                                                _top,
-                                                _closeEnd +
-                                                    _closeAcross +
-                                                    _closeGap,
-                                                0,
-                                              ),
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Semantics(
-                                                header: true,
-                                                child: Text(
-                                                  step.title,
-                                                  style: TextStyle(
-                                                    fontSize: 17,
-                                                    height: _line,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: ink,
-                                                    decoration:
-                                                        TextDecoration.none,
-                                                  ),
+                  child: GlassPanel(
+                    thin: 1,
+                    child: Glass(
+                      kind: tour.kind,
+                      shape: shape,
+                      brightness: tour.brightness,
+                      tail: _tail,
+                      // A tap on it stays in it, between its words and Next too.
+                      child: GlassSolid(
+                        shape: shape,
+                        child: TonesChange(
+                          brightness: tour.brightness,
+                          builder: (context, dark, strong) {
+                            final ink = _ink.at(dark, strong);
+                            return SizedBox(
+                              width: phone
+                                  ? room.width
+                                  : math.min(room.width, tip.wide),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(maxHeight: high),
+                                child: Stack(
+                                  fit: StackFit.passthrough,
+                                  children: [
+                                    Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        // Where the tip can't be as tall as its words, they scroll, the title with them.
+                                        Flexible(
+                                          child: SingleChildScrollView(
+                                            primary: false,
+                                            // Clear of the close button at the end.
+                                            padding:
+                                                EdgeInsetsDirectional.fromSTEB(
+                                                  tip.inset,
+                                                  tip.top,
+                                                  tip.close.end +
+                                                      tip.close.across +
+                                                      tip.close.gap,
+                                                  0,
                                                 ),
-                                              ),
-                                              if (step.message
-                                                  case final message?)
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                        top: _words,
-                                                      ),
-                                                  child: DefaultGlassTextTone(
-                                                    tone:
-                                                        GlassTextTone.secondary,
-                                                    child: Text(
-                                                      message,
-                                                      style: const TextStyle(
-                                                        fontSize: 15,
-                                                        height: 19 / 15,
-                                                        decoration:
-                                                            TextDecoration.none,
-                                                      ),
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Semantics(
+                                                  header: true,
+                                                  child: Text(
+                                                    step.title,
+                                                    style: TextStyle(
+                                                      fontSize: sizes.body,
+                                                      height: tip.line,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: ink,
+                                                      decoration:
+                                                          TextDecoration.none,
                                                     ),
                                                   ),
                                                 ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.fromLTRB(
-                                          _side,
-                                          _under,
-                                          _side,
-                                          _foot,
-                                        ),
-                                        child: GlassButton(
-                                          onPressed: d.next,
-                                          size: GlassButtonSize.large,
-                                          tint: _act.at(dark, strong),
-                                          autofocus: true,
-                                          child: Text(
-                                            last
-                                                ? tour.doneLabel ??
-                                                      l.doneButtonLabel
-                                                : tour.nextLabel ??
-                                                      l.tourNextButtonLabel,
-                                            textAlign: TextAlign.center,
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.w600,
+                                                if (step.message
+                                                    case final message?)
+                                                  Padding(
+                                                    padding: EdgeInsets.only(
+                                                      top: tip.words,
+                                                    ),
+                                                    child: DefaultGlassTextTone(
+                                                      tone: GlassTextTone
+                                                          .secondary,
+                                                      child: Text(
+                                                        message,
+                                                        style: TextStyle(
+                                                          fontSize: sizes.words,
+                                                          height:
+                                                              sizes.words == 15
+                                                              ? 19 / 15
+                                                              : tip.line,
+                                                          decoration:
+                                                              TextDecoration
+                                                                  .none,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                              ],
                                             ),
                                           ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                  // In the corner, level with the title's line: it ends the tour from any step, as Escape does.
-                                  PositionedDirectional(
-                                    top: _closeTop - (44 - _closeAcross) / 2,
-                                    end: _closeEnd - (44 - _closeAcross) / 2,
-                                    child: _Close(
-                                      label: l.closeButtonLabel,
-                                      ink: ink,
-                                      dark: dark,
-                                      strong: strong,
-                                      onPressed: d.skip,
+                                        Padding(
+                                          padding: EdgeInsets.fromLTRB(
+                                            tip.side,
+                                            tip.under,
+                                            tip.side,
+                                            tip.foot,
+                                          ),
+                                          child: GlassButton(
+                                            onPressed: d.next,
+                                            size: tip.next,
+                                            tint: _act.at(dark, strong),
+                                            autofocus: true,
+                                            child: Text(
+                                              last
+                                                  ? tour.doneLabel ??
+                                                        l.doneButtonLabel
+                                                  : tour.nextLabel ??
+                                                        l.tourNextButtonLabel,
+                                              textAlign: TextAlign.center,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                ],
+                                    // In the corner, level with the title's line: it ends the tour from any step, as Escape does.
+                                    PositionedDirectional(
+                                      top:
+                                          tip.close.top -
+                                          (tip.close.room - tip.close.across) /
+                                              2,
+                                      end:
+                                          tip.close.end -
+                                          (tip.close.room - tip.close.across) /
+                                              2,
+                                      child: _Close(
+                                        label: l.closeButtonLabel,
+                                        ink: ink,
+                                        dark: dark,
+                                        strong: strong,
+                                        onPressed: d.skip,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),
@@ -559,9 +622,11 @@ class _CloseState extends State<_Close> {
 
   @override
   Widget build(BuildContext context) {
-    final moves = Moves.of(context), more = 1 + .6 * widget.strong;
+    final moves = Moves.of(context),
+        more = 1 + .6 * widget.strong,
+        close = _Tip.of(context).close;
     return SizedBox.square(
-      dimension: 44,
+      dimension: close.room,
       child: RawButton(
         onPressed: widget.onPressed,
         semanticLabel: widget.label,
@@ -578,7 +643,7 @@ class _CloseState extends State<_Close> {
                   ? Duration.zero
                   : const Duration(milliseconds: 200),
               child: CustomPaint(
-                size: const Size.square(_closeAcross),
+                size: Size.square(close.across),
                 painter: _Cross(
                   widget.ink,
                   (.10 - .015 * widget.dark) * more,
@@ -608,7 +673,7 @@ class _Cross extends CustomPainter {
       Paint()..color = ink.withValues(alpha: round),
     );
     // One path, so the strokes' crossing is no darker than the rest.
-    const d = 4.4;
+    final by = size.shortestSide / 26, d = 4.4 * by;
     final path = Path()
       ..moveTo(c.dx - d, c.dy - d)
       ..lineTo(c.dx + d, c.dy + d)
@@ -619,7 +684,7 @@ class _Cross extends CustomPainter {
       Paint()
         ..color = ink.withValues(alpha: cross)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.2
+        ..strokeWidth = 2.2 * by
         ..strokeCap = StrokeCap.round,
     );
   }

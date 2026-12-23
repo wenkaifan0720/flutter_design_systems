@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart'
         RawPopoverPlacement,
         RawPopoverTrigger;
 
+import 'change.dart' show GlassPanel;
 import 'glass.dart';
 import 'hover.dart';
 import 'laws.dart';
@@ -54,7 +55,7 @@ class GlassHoverCard extends StatefulWidget {
     this.openDelay = const Duration(milliseconds: 500),
     this.closeDelay = const Duration(milliseconds: 300),
     this.kind = GlassKind.regular,
-    this.shape = const GlassShape.rounded(34),
+    this.shape,
     this.brightness,
     this.margin = 7,
     this.feel = const GlassPopoverFeel(),
@@ -82,8 +83,8 @@ class GlassHoverCard extends StatefulWidget {
   /// Regular or clear.
   final GlassKind kind;
 
-  /// The outline of the glass without its tail.
-  final GlassShape shape;
+  /// The outline of the glass without its tail; as a [GlassPopover]'s when null.
+  final GlassShape? shape;
 
   /// Light or dark glass; the platform's when null.
   final Brightness? brightness;
@@ -270,16 +271,19 @@ class _GlassHoverCardState extends State<GlassHoverCard>
                             _onCard = false;
                             _leave();
                           },
-                          child: Glass(
-                            kind: widget.kind,
-                            shape: widget.shape,
-                            brightness: widget.brightness,
-                            tail: _tail,
-                            // Taller than the room there is, it scrolls.
-                            child: RepaintBoundary(
-                              child: SingleChildScrollView(
-                                primary: false,
-                                child: Builder(builder: widget.content),
+                          child: GlassPanel(
+                            thin: 1,
+                            child: Glass(
+                              kind: widget.kind,
+                              shape: widget.shape ?? popoverShapeAt(context),
+                              brightness: widget.brightness,
+                              tail: _tail,
+                              // Taller than the room there is, it scrolls.
+                              child: RepaintBoundary(
+                                child: SingleChildScrollView(
+                                  primary: false,
+                                  child: Builder(builder: widget.content),
+                                ),
                               ),
                             ),
                           ),
@@ -301,10 +305,15 @@ class _GlassHoverCardState extends State<GlassHoverCard>
         builder: (context, states, child) => CustomPaint(
           painter: _Wash(
             hover,
-            ink: dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000),
-            ring: _ring ? GlassScope.accentOf(context) : null,
+            dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000),
           ),
-          child: child,
+          child: Ring.along(
+            shown: _ring,
+            outline: (size, {required round}) =>
+                const GlassShape.rounded(8)
+                    .path(round ? Offset.zero & size : _Wash.box(size)),
+            child: child,
+          ),
         ),
         child: DefaultTextStyle.merge(
           style: const TextStyle(fontWeight: FontWeight.w600),
@@ -315,32 +324,25 @@ class _GlassHoverCardState extends State<GlassHoverCard>
   }
 }
 
-// Under the link, a faint wash as far as a pointer is on it; round it, the keyboard's ring. Both reach a little past the words, and keep off the
-// letters beside them.
+// Under the link, a faint wash as far as a pointer is on it. It reaches a little past the words, and keeps off the letters beside them.
 class _Wash extends CustomPainter {
-  _Wash(this.over, {required this.ink, this.ring}) : super(repaint: over);
+  _Wash(this.over, this.ink) : super(repaint: over);
 
   final Animation<double> over;
   final Color ink;
-  final Color? ring;
 
-  static const _shape = GlassShape.rounded(8);
+  static Rect box(Size size) =>
+      Rect.fromLTRB(-3, -4, size.width + 3, size.height + 4);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final box = Rect.fromLTRB(-3, -4, size.width + 3, size.height + 4);
-    if (over.value > 0) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(box, const Radius.circular(8)),
-        Paint()..color = ink.withValues(alpha: .07 * over.value),
-      );
-    }
-    if (ring case final accent?) {
-      RingPainter.draw(canvas, _shape.path(box), accent);
-    }
+    if (over.value == 0) return;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(box(size), const Radius.circular(8)),
+      Paint()..color = ink.withValues(alpha: .07 * over.value),
+    );
   }
 
   @override
-  bool shouldRepaint(_Wash old) =>
-      old.over != over || old.ink != ink || old.ring != ring;
+  bool shouldRepaint(_Wash old) => old.over != over || old.ink != ink;
 }

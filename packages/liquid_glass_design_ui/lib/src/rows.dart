@@ -10,6 +10,11 @@ import 'package:flutter/widgets.dart';
 import 'hover.dart' show presentsAsDesktop, presentsAsPhone;
 import 'run.dart';
 
+/// The mark of a row under a finger, on glass whose words are in [ink], [share] of it.
+Color rowMark(Color ink, [double share = 1]) => ink.withValues(
+  alpha: ink.a * (ink.computeLuminance() > .5 ? .14 : .135) * share,
+);
+
 /// Rows on glass, as a menu has them: the one under a finger or a pressed mouse is marked, and chosen when that lets go there; on a desktop a
 /// mouse that only points marks one too.
 ///
@@ -222,10 +227,7 @@ class _GlassRowsState extends State<GlassRows>
           child: CustomPaint(
             painter: _MarkPainter(
               _mark,
-              widget.color ??
-                  ink.withValues(
-                    alpha: ink.a * (ink.computeLuminance() > .5 ? .14 : .135),
-                  ),
+              widget.color ?? rowMark(ink),
               widget.radius,
             ),
             // On glass that has opened, they are a menu.

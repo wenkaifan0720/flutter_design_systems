@@ -550,4 +550,30 @@ void main() {
       expect(chosen, isEmpty);
     },
   );
+
+  testWidgets(
+    'from the accessibility text sizes on its rows show their words alone',
+    (t) async {
+      for (final (scale, icons) in [
+        (1.0, findsNWidgets(3)),
+        (1.4, findsNWidgets(3)),
+        (1.65, findsNothing),
+        (3.1, findsNothing),
+      ]) {
+        await ready(t);
+        await t.pumpWidget(stage(menu(), text: scale));
+        await t.tap(button);
+        await t.pumpAndSettle();
+        expect(find.text('Copy'), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (w) => w is ColoredBox && w.color == const Color(0xFF606060),
+          ),
+          icons,
+          reason: 'at $scale',
+        );
+        await t.pumpWidget(const SizedBox());
+      }
+    },
+  );
 }

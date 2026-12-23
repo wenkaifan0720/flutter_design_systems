@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -158,7 +160,8 @@ void main() {
         }
         expect(find.text('inset 0.0'), findsOneWidget);
         expect(shade(.2), findsOneWidget);
-        expect(stripShows(t), 0);
+        // All but unseen: still painted under the shade, for the picture of its names that goes back into it.
+        expect(stripShows(t), 1 / 255);
         await t.tapAt(Offset(size.width - 100, size.height / 2));
         await t.pumpAndSettle();
         expect(changes, [GlassSplitColumns.detailOnly]);
@@ -189,7 +192,7 @@ void main() {
   });
 
   testWidgets(
-    "its glass grows out of the strip's: at the start and the sidebar's width in 130 ms, the foot down to the screen's foot from 115 ms, the places showing as it comes; back the same way",
+    "its glass grows out of the strip's: to the start and the sidebar's width on a spring from 10 ms, the foot down to the screen's foot from 115 ms, the places showing as it comes; back the same way",
     (t) async {
       await pad(t, app());
       final strip = t.getRect(stripGlass());
@@ -199,8 +202,8 @@ void main() {
       var glass = t.getRect(sideGlass());
       expect(glass.top, closeTo(strip.top, .5));
       expect(glass.height, closeTo(strip.height, .5));
-      // 100 ms into 130, quickest at first: all but a hundredth of the way.
-      final slid = Curves.easeOutCubic.transform(100 / 130);
+      // 100 ms in, 90 after it starts to slide on a spring with no bounce (ω 36): five sixths of the way, as an iPad's.
+      final slid = 1 - (1 + 36 * .09) * math.exp(-36 * .09);
       expect(glass.left, closeTo(strip.left * (1 - slid), .5));
       expect(
         glass.right,

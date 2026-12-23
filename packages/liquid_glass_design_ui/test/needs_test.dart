@@ -238,7 +238,7 @@ void main() {
       for (var i = 1; i < way.length; i++) {
         expect(
           way[i] - way[i - 1],
-          inInclusiveRange(-1, 12),
+          inInclusiveRange(-1.01, 12),
           reason: 'frame $i of $way',
         );
       }

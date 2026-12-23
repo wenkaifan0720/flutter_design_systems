@@ -28,6 +28,7 @@ import 'on_glass.dart';
 import 'resize.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'sizes.dart';
 import 'tone.dart';
 import 'web_focus.dart';
 
@@ -166,7 +167,8 @@ class SheetMotion extends ChangeNotifier {
       ? 0
       : (_rests.length < 2 ? 1 : (1 - _y.x / _rests[1]).clamp(0.0, 1.0));
 
-  /// The places it can rest, as how far below its highest one, the highest first. It opens at the lowest.
+  /// The places it can rest, as how far below its highest one, the highest first. It opens at the lowest. Told within the layout that
+  /// finds them out.
   set rests(List<double> value) {
     final was = _rests;
     _rests = value;
@@ -179,7 +181,7 @@ class SheetMotion extends ChangeNotifier {
     _fade.put(_large ? 1 : 0);
     _ground.put(shown: _large);
     _groundShown = _large;
-    _noteGround();
+    _noteGround(inLayout: true);
     // Put in its place at once (Reduce Motion) before it knew its places: at the lowest now, in the layout that reads it, and what listens
     // hears of it after that.
     if (_open && !_ticker.isActive && !_held) {
@@ -188,10 +190,23 @@ class SheetMotion extends ChangeNotifier {
     }
   }
 
+  // Which of how many places it rested at before only one was left, as on a phone turned on its side.
+  (int, int)? _turned;
+
   // Its room has changed, as when a phone is turned: it stays at the one of its places where it was, wherever that is now.
   void _resized(List<double> was) {
     if (_held) return;
-    double now(double rest) => was.length == _rests.length
+    if (_rests.length == 1 && was.length > 1) {
+      _turned = (_nearest(was, _rest), was.length);
+    }
+    final back = switch (_turned) {
+      (final at, final places) when places == _rests.length => at,
+      _ => null,
+    };
+    if (_rests.length > 1) _turned = null;
+    double now(double rest) => back != null
+        ? _rests[back]
+        : was.length == _rests.length
         ? _rests[_nearest(was, rest)]
         : _rests[_nearest(_rests, rest)];
     if (_before case final before?) _before = now(before);
@@ -205,7 +220,7 @@ class SheetMotion extends ChangeNotifier {
         scheduleMicrotask(() => _alive ? notifyListeners() : null);
       }
     }
-    _aim(still: true);
+    _aim(still: true, inLayout: true);
   }
 
   static int _nearest(List<double> places, double to) {
@@ -240,7 +255,7 @@ class SheetMotion extends ChangeNotifier {
       _placed = false;
       _rested = false;
       _filled = false;
-      _before = null;
+      _before = _turned = null;
     }
     if (still) {
       _ticker.stop();
@@ -306,7 +321,7 @@ class SheetMotion extends ChangeNotifier {
   }
 
   // On its way to rest at [_rest]: when it turns there, as opaque as it has come of the way.
-  void _aim({bool still = false}) {
+  void _aim({bool still = false, bool inLayout = false}) {
     final large = _full ? _rest == 0 : _fills;
     if (large == _large) return;
     _large = large;
@@ -315,7 +330,7 @@ class SheetMotion extends ChangeNotifier {
     _fadeY = _y.x;
     _follow = !still;
     _fade.put(still ? _fadeTo : _fadeFrom);
-    _groundTo(large, still: still);
+    _groundTo(large, still: still, inLayout: inLayout);
   }
 
   /// Someone tapped beside it, to close it.
@@ -423,7 +438,7 @@ class SheetMotion extends ChangeNotifier {
     final moved = _y.step(dt),
         fading = _fade.step(dt),
         grounding = _ground.step(dt);
-    _noteGround();
+    _noteGround(inLayout: inLayout);
     if (_follow && !moved) {
       _follow = false;
       _fade.put(_fadeTo);
@@ -447,7 +462,8 @@ class SheetMotion extends ChangeNotifier {
 /// Glass that comes up from the bottom over what was there before, which gets darker. A finger can pull it away again.
 ///
 /// Along the bottom of a narrow screen it is as wide as that. On one wider than [card] it is a card: of one height, or as high as its
-/// content, in the middle of the screen; of several, standing on the foot of the screen.
+/// content, in the middle of the screen; of several, standing on the foot of the screen. On a phone on its side it covers the screen, whatever
+/// its heights, as Apple's does.
 ///
 /// It lies in the nearest [Overlay], which has to be inside the same [GlassScope]. While it is open the keyboard stays in it, Escape and the
 /// system's back close it, and a screen reader reaches only it; the keyboard goes back to where it was in [child] as it goes.
@@ -798,7 +814,13 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
 
   // The content and, with [heights], a grabber over its top; the keyboard reaches the grabber after the content (with Full Keyboard Access,
   // Apple's sheet puts the keyboard on its content first).
-  Widget _withGrabber(List<double>? heights, bool dark, Widget content) {
+  // Where it isn't [shown] the content keeps its place among the widgets, so that a phone can be turned on its side and back.
+  Widget _withGrabber(
+    List<double>? heights,
+    bool dark,
+    Widget content, {
+    required bool shown,
+  }) {
     if (heights == null) return content;
     return FocusTraversalGroup(
       policy: OrderedTraversalPolicy(),
@@ -809,24 +831,25 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
             order: const NumericFocusOrder(0),
             child: FocusTraversalGroup(child: content),
           ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: FocusTraversalOrder(
-              order: const NumericFocusOrder(1),
-              child: Center(
-                child: _Grabber(
-                  motion: _motion,
-                  heights: heights,
-                  dark: dark,
-                  still: Moves.of(context) == Moves.none,
-                  onClose: () =>
-                      widget.open ? widget.onOpenChanged?.call(false) : null,
+          if (shown)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: FocusTraversalOrder(
+                order: const NumericFocusOrder(1),
+                child: Center(
+                  child: _Grabber(
+                    motion: _motion,
+                    heights: heights,
+                    dark: dark,
+                    still: Moves.of(context) == Moves.none,
+                    onClose: () =>
+                        widget.open ? widget.onOpenChanged?.call(false) : null,
+                  ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     );
@@ -847,10 +870,13 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
 
   Widget _sheet(BuildContext context) {
     // Over a page that has been made darker, regular glass is a little closer to that page.
+    // A sheet is a large pane (see GlassPanel).
     final look = lookOf(
           context,
           widget.kind == GlassKind.regular ? GlassKind.sheet : widget.kind,
           widget.brightness,
+          null,
+          1,
         ),
         before = _look;
     _look = look;
@@ -921,36 +947,51 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
                       Positioned.fill(
                         child: LayoutBuilder(
                           builder: (context, room) {
-                            final card =
-                                room.maxWidth >
-                                widget.card.width + 2 * widget.margin;
+                            // On a phone on its side Apple's covers the screen, whatever heights it has: a page of its own, with no
+                            // grabber and no corners.
+                            final cover =
+                                    room.maxHeight < _low &&
+                                    room.maxWidth > room.maxHeight &&
+                                    !GlassSizes.isDesktopOf(context),
+                                heights = cover ? const [1.0] : widget.heights,
+                                margin = cover ? 0.0 : widget.margin,
+                                card =
+                                    !cover &&
+                                    room.maxWidth >
+                                        widget.card.width + 2 * margin;
                             // Along the bottom a keyboard is the screen's lower end: the sheet runs on under it and its content ends at the
                             // keyboard. One of a single height is raised so that it shows as high as it was less 4.4 points; one of several
                             // goes to its highest instead. A card of several does the same, standing on the safe area; one of a single height
                             // keeps its room above the keyboard.
                             final keys = MediaQuery.viewInsetsOf(context)
                                     .bottom,
-                                several = (widget.heights?.length ?? 0) > 1;
-                            final grabber = widget.grabber ?? several,
+                                several = (heights?.length ?? 0) > 1;
+                            final grabber =
+                                    widget.grabber ??
+                                    (widget.heights?.length ?? 0) > 1,
                                 foot = math.max(
                                   MediaQuery.viewPaddingOf(context).bottom,
-                                  widget.margin,
+                                  margin,
                                 );
-                            final lift = card
+                            final lift = cover
+                                ? keys
+                                : card
                                 ? (several ? math.max(keys - foot, 0.0) : 0.0)
-                                : math.max(keys - widget.margin - _sink, 0.0);
+                                : math.max(keys - margin - _sink, 0.0);
                             if (card &&
                                 !several &&
-                                (widget.heights?.single ?? 0) >= 1) {
+                                (heights?.single ?? 0) >= 1) {
                               _motion.fillsAtOnce();
                             }
                             return _Place(
                               motion: _motion,
-                              heights: widget.heights,
-                              margin: widget.margin,
+                              heights: heights,
+                              margin: margin,
                               card: card ? widget.card : null,
-                              top: safe.top,
-                              reach: GlassNavigationBar.topOf(context),
+                              top: cover ? 0 : safe.top,
+                              reach: cover
+                                  ? 0
+                                  : GlassNavigationBar.topOf(context),
                               below: card ? keys : 0.0,
                               foot: foot,
                               still: Moves.of(context) == Moves.none,
@@ -964,11 +1005,12 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
                                 child: ListenableBuilder(
                                   listenable: _motion,
                                   builder: (context, child) {
-                                    final shape =
-                                        widget.shape ??
-                                        (card
-                                            ? const GlassShape.rounded(32)
-                                            : _foot());
+                                    final shape = cover
+                                        ? const GlassShape.rounded(0)
+                                        : widget.shape ??
+                                              (card
+                                                  ? const GlassShape.rounded(32)
+                                                  : _foot());
                                     final pane = GlassPane(
                                       look: look,
                                       shape: shape,
@@ -993,6 +1035,7 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
                                           brightness: look.dark
                                               ? Brightness.dark
                                               : Brightness.light,
+                                          panel: look.thin > 0,
                                           child: ClipPath(
                                             clipper: _Outline(shape),
                                             child: child,
@@ -1041,6 +1084,7 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
                                                 grabber
                                                     ? widget.heights ?? const []
                                                     : null,
+                                                shown: !cover,
                                                 look.dark,
                                                 RepaintBoundary(
                                                   // Come out to the foot of the screen, its content still ends at the keyboard.
@@ -1053,7 +1097,7 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
                                                             : lift +
                                                                   (card
                                                                       ? 0
-                                                                      : widget.margin *
+                                                                      : margin *
                                                                             _motion.wide),
                                                       ),
                                                       child: child,
@@ -1063,18 +1107,30 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
                                                       removeBottom: true,
                                                       // Raised, as all that lies on Apple's sheets is: its cards a step lighter in the dark.
                                                       child: OnSheet(
-                                                        ground: widget.grouped
-                                                            ? _motion.groundNote
-                                                            : null,
+                                                        ground:
+                                                            _motion.groundNote,
+                                                        grouped: widget.grouped,
                                                         child: PresentedLevel(
                                                           level:
                                                               PresentedLevel.of(
                                                                 this.context,
                                                               ) +
                                                               1,
-                                                          child: Builder(
-                                                            builder:
-                                                                widget.content,
+                                                          child: SafeArea(
+                                                            left: cover,
+                                                            right: cover,
+                                                            top: false,
+                                                            bottom: false,
+                                                            minimum:
+                                                                EdgeInsets.only(
+                                                                  top: cover
+                                                                      ? _coverTop
+                                                                      : 0,
+                                                                ),
+                                                            child: Builder(
+                                                              builder: widget
+                                                                  .content,
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
@@ -1544,6 +1600,10 @@ class _Grabber extends StatelessWidget {
 // points).
 const _sink = 4.4;
 
+// A window lower than this and wider than high is a phone on its side (an iPhone's is 375 to 440 high). There a sheet's content starts this
+// far under the top, its bar's buttons 24 down, 10 more than on a sheet.
+const _low = 480.0, _coverTop = 10.0;
+
 class _Place extends SingleChildRenderObjectWidget {
   const _Place({
     required this.motion,
@@ -1683,9 +1743,10 @@ class _RenderPlace extends RenderShiftedBox {
     final tall = card != null && heights.length == 1
         ? heights.first.clamp(0.0, 1.0) * card.height
         : null;
-    if (tall != null) {
-      _motion.fill(room > 0 && tall >= room - .5, still: _still);
-    }
+    _motion.fill(
+      tall != null && room > 0 && tall >= room - .5,
+      still: tall == null || _still,
+    );
     if (grown == 0 || _rest == 0) {
       child.layout(
         tall != null

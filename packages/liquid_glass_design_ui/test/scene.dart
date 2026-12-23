@@ -219,6 +219,17 @@ class _Builder implements ui.SceneBuilder {
       _to.pushClipRRect(rrect, clipBehavior: clipBehavior, oldLayer: oldLayer);
 
   @override
+  ui.ClipRSuperellipseEngineLayer pushClipRSuperellipse(
+    RSuperellipse rsuperellipse, {
+    Clip clipBehavior = Clip.antiAlias,
+    ui.ClipRSuperellipseEngineLayer? oldLayer,
+  }) => _to.pushClipRSuperellipse(
+    rsuperellipse,
+    clipBehavior: clipBehavior,
+    oldLayer: oldLayer,
+  );
+
+  @override
   ui.ClipPathEngineLayer pushClipPath(
     Path path, {
     Clip clipBehavior = Clip.antiAlias,
@@ -288,6 +299,7 @@ Widget stage(
   bool? dense,
   bool contrast = false,
   GlassAccent? accent,
+  GlassStyle? style,
   Size size = const Size(440, 480),
 }) => MediaQuery(
   data: MediaQueryData(
@@ -307,6 +319,7 @@ Widget stage(
           child: GlassScope(
             reduceTransparency: dense,
             accent: accent,
+            style: style,
             child: ColoredBox(
               color: color,
               child: Center(child: child),

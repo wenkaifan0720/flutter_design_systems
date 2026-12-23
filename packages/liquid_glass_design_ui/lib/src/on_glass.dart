@@ -90,17 +90,35 @@ class SheetGround extends ChangeNotifier {
 // medium one: 203 on the glass's 226 in the light (black at .10), 72, 72, 74 on 47, 47, 49 in the dark (white at .12); it turns as the ground
 // does: at once on the way up, fading with it on the way down.
 class OnSheet extends InheritedNotifier<SheetGround> {
-  /// Marks [child] as lying on a sheet, under the grouped page colour [ground] when the sheet has one.
-  const OnSheet({super.key, SheetGround? ground, required super.child})
-    : super(notifier: ground);
+  /// Marks [child] as lying on a sheet that turns opaque with [ground], in the grouped page colour where it is [grouped].
+  const OnSheet({
+    super.key,
+    required SheetGround ground,
+    required this.grouped,
+    required super.child,
+  }) : super(notifier: ground);
+
+  /// Whether the sheet is in the grouped page colour where it is opaque.
+  final bool grouped;
 
   /// Whether [context] lies on a sheet.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<OnSheet>() != null;
 
   /// The grouped page colour under [context]'s sheet; null off a sheet, or on one without it.
-  static SheetGround? groundOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<OnSheet>()?.notifier;
+  static SheetGround? groundOf(BuildContext context) {
+    final sheet = context.dependOnInheritedWidgetOfExactType<OnSheet>();
+    return sheet != null && sheet.grouped ? sheet.notifier : null;
+  }
+
+  /// Whether [context] lies on a sheet that is opaque, or turning so: at its full height it is no glass any more.
+  static bool opaqueOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<OnSheet>()?.notifier?.shown ??
+      false;
+
+  @override
+  bool updateShouldNotify(OnSheet old) =>
+      super.updateShouldNotify(old) || old.grouped != grouped;
 
   /// The fill of a card on a sheet. With more contrast: not measured, as in the light.
   static const card = Tones(

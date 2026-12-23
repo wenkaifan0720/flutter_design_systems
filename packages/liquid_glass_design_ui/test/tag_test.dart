@@ -126,7 +126,7 @@ void main() {
       await mouse.removePointer();
       await t.sendKeyEvent(LogicalKeyboardKey.tab);
       await t.pumpAndSettle();
-      final ring = (await see(t)).colour(tag.centerLeft + const Offset(1, 0));
+      final ring = (await see(t)).colour(tag.centerLeft - const Offset(2, 0));
       expect(
         ring[0],
         lessThan(60),

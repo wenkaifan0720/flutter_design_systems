@@ -112,7 +112,10 @@ void main() {
             }
             expect(
               edges.last,
-              lessThan(button.left - 150),
+              // Three actions of 48, or of 28 on a Mac, 12 apart.
+              lessThan(
+                button.left - (platform == TargetPlatform.macOS ? 110 : 150),
+              ),
               reason: '$what: open',
             );
           }

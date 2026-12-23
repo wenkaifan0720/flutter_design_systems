@@ -102,9 +102,8 @@ enum Moves {
   }
 
   /// How glass that answers a finger by [touch] does that now: still with its light.
-  GlassTouch? touch(GlassTouch? touch) => this == all || touch == null
-      ? touch
-      : GlassTouch(growth: 0, stretch: 0, light: touch.light);
+  GlassTouch? touch(GlassTouch? touch) =>
+      this == all || touch == null ? touch : stillTouch(touch);
 }
 
 /// How much there is of something that fades, 0 to 1.

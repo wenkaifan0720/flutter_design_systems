@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart'
 import 'card.dart';
 import 'charts.dart';
 import 'glass.dart';
+import 'sizes.dart';
 import 'tones.dart';
 
 const _ink = Tones(
@@ -143,8 +144,10 @@ class GlassStat extends StatelessWidget {
           if (details.change case final change?) _whole(change),
           ?details.comparison,
         ].join(' '),
-        arrow = MediaQuery.textScalerOf(context).scale(13) * .7;
-    final small = TextStyle(fontSize: 13, color: second);
+        desk = GlassSizes.isDesktopOf(context),
+        note = Sizes.of(context).note,
+        arrow = MediaQuery.textScalerOf(context).scale(note) * .7;
+    final small = TextStyle(fontSize: note, color: second);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -156,7 +159,7 @@ class GlassStat extends StatelessWidget {
             details.value,
             softWrap: false,
             style: TextStyle(
-              fontSize: 34,
+              fontSize: desk ? 26 : 34,
               fontWeight: FontWeight.w600,
               height: 1.15,
               color: _ink.at(dark, strong),
@@ -169,7 +172,7 @@ class GlassStat extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 6, bottom: 4),
             child: SizedBox(
-              height: 30,
+              height: desk ? 24 : 30,
               child: GlassSparkline(
                 semanticLabel: details.label,
                 values: details.history,
@@ -199,7 +202,7 @@ class GlassStat extends StatelessWidget {
           ),
         if (details.footnote case final footnote?)
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: EdgeInsets.only(top: moved.isEmpty ? 0 : 2),
             child: Text(footnote, style: small),
           ),
       ],
@@ -208,8 +211,10 @@ class GlassStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GlassCard(
-    shape: const GlassShape.rounded(24),
-    padding: const EdgeInsets.all(18),
+    shape: GlassSizes.isDesktopOf(context)
+        ? null
+        : const GlassShape.rounded(24),
+    padding: GlassSizes.isDesktopOf(context) ? null : const EdgeInsets.all(18),
     onPressed: onPressed,
     enabled: enabled,
     brightness: brightness,

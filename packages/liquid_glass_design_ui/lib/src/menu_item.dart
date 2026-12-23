@@ -33,7 +33,8 @@ class GlassMenuItem {
     this.shortcut,
   }) : items = null;
 
-  /// A row named [label] that opens [items] over the menu, under a heading of the same name; on a desktop, beside the row.
+  /// A row named [label] that opens [items]: over a phone's menu, under a heading of the same name; on a wider screen and on a desktop,
+  /// beside the row.
   const GlassMenuItem.submenu({
     required String this.label,
     this.subtitle,

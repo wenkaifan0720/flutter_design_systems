@@ -8,6 +8,7 @@ import 'glass.dart';
 import 'group.dart';
 import 'laws.dart';
 import 'run.dart';
+import 'sizes.dart';
 
 /// One action of a [GlassFab].
 @immutable
@@ -55,10 +56,11 @@ class GlassFab extends StatefulWidget {
     this.open,
     this.onOpenChanged,
     this.direction = AxisDirection.up,
-    this.diameter = 56,
-    this.actionDiameter = 48,
+    this.diameter,
+    this.actionDiameter,
     this.spacing = 12,
     this.tint,
+    this.color,
     this.kind = GlassKind.regular,
     this.brightness,
   });
@@ -84,11 +86,17 @@ class GlassFab extends StatefulWidget {
   /// Where the actions lie: above it (up), or along a bar (left, right).
   final AxisDirection direction;
 
-  /// How large the button and its actions are, and how far apart.
-  final double diameter, actionDiameter, spacing;
+  /// How large the button and its actions are: 56 and 48 when null, and 36 and 28 with a Mac's sizes ([GlassSizes]).
+  final double? diameter, actionDiameter;
+
+  /// How far apart they are.
+  final double spacing;
 
   /// The button's colour; the page's accent when null.
   final Color? tint;
+
+  /// The colour of the [icon]; white when null, as on a [GlassButton] with a tint.
+  final Color? color;
 
   /// Regular or clear glass.
   final GlassKind kind;
@@ -169,6 +177,7 @@ class _GlassFabState extends State<GlassFab> {
   @override
   Widget build(BuildContext context) {
     final open = _open,
+        desk = GlassSizes.isDesktopOf(context),
         calm = Moves.of(context) != Moves.all,
         dir = widget.direction,
         empty = widget.actions.isEmpty;
@@ -191,10 +200,11 @@ class _GlassFabState extends State<GlassFab> {
       expanded: empty ? null : open,
       onPressed: empty ? null : () => _set(!open),
       focusNode: _button,
-      diameter: widget.diameter,
+      diameter: widget.diameter ?? (desk ? 36 : 56),
       kind: widget.kind,
       brightness: widget.brightness,
       tint: widget.tint ?? GlassScope.accentOf(context),
+      color: widget.color,
       semanticLabel: widget.semanticLabel,
       icon: icon,
     );
@@ -205,7 +215,7 @@ class _GlassFabState extends State<GlassFab> {
             _set(false);
             action.onPressed();
           },
-          diameter: widget.actionDiameter,
+          diameter: widget.actionDiameter ?? (desk ? 28 : 48),
           kind: widget.kind,
           brightness: widget.brightness,
           shown: i < _out,

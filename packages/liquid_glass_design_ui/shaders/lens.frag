@@ -4,7 +4,7 @@ precision highp float;
 // The lens over the chosen place of a control, and the chosen words on it. Clear glass without any scatter: at its rim it shows the page from
 // further out and the words from further in, and then splits the colours of all it shows. While it rises it turns from the flat fill into glass.
 // Lengths are in device pixels unless a comment says points; colours are sRGB, 0..1. Where the numbers come from: doc/provenance.md.
-uniform vec4 uAll[17];
+uniform vec4 uAll[18];
 #define uSize uAll[0].xy
 #define uUnit uAll[0].z      // px per point
 #define uBend uAll[0].w      // how far it has risen: 0 bends nothing
@@ -46,10 +46,15 @@ uniform vec4 uAll[17];
 #define uInk uAll[16].y      // and how dark
 #define uHold uAll[16].z     // the contrast words keep at the least against the place under them, as 4.5 for 4.5:1; 0 leaves them as they are
 #define uUpright uAll[16].w  // 1 where the places lie one under another
+// What a page's style adds as it rises, all 0 for the measured lens (see GlassOptics in lib/src/style.dart).
+#define uFilm uAll[17].x     // how strongly a thin film's colours show in the light the lens has of its own
+#define uStyled uAll[17].y   // 1 for a style's lens, 0 for the measured one
 uniform sampler2D uPage;
 uniform sampler2D uWords;
 uniform sampler2D uSoft;
 out vec4 frag;
+
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 
 #include "outline.glsl"
 
@@ -60,7 +65,8 @@ vec3 softAt(vec2 p) { return texture(uSoft, clamp((uAt + uTurn.xy * p.x + uTurn.
 
 // What the place makes of [x] at rest.
 vec3 placeOn(vec3 x) {
-  return uPlaceGlass < 0.5 ? mix(x, uFill.rgb, uFill.a) : clamp(uFill.x * x + uFill.y * dot(x, vec3(0.2126, 0.7152, 0.0722)) + uFill.z, 0.0, 1.0);
+  vec3 y = uPlaceGlass < 0.5 ? mix(x, uFill.rgb, uFill.a) : clamp(uFill.x * x + uFill.y * dot(x, vec3(0.2126, 0.7152, 0.0722)) + uFill.z, 0.0, 1.0);
+  return y;
 }
 
 // How bright a colour is to the eye, as the contrast of words is measured.
@@ -71,11 +77,15 @@ float seen(vec3 c) {
 
 float contrast(float a, float b) { return (max(a, b) + 0.05) / (min(a, b) + 0.05); }
 
-// [ink] taken towards black in a light interface and white in a dark one, as little as keeps uHold against [x].
+// [ink] taken towards black in a light interface and white in a dark one, as little as keeps uHold against [x]. On a style's glass too dark
+// for black words to read, or too light for white ones, they are white, or black (our own rule).
 vec3 held(vec3 ink, vec3 x) {
   float under = seen(x);
   vec3 to = vec3(uDark);
   if (contrast(seen(ink), under) >= uHold) return ink;
+  if (uStyled > 0.0 && contrast(seen(to), under) < uHold && contrast(seen(1.0 - to), under) > contrast(seen(to), under)) {
+    return 1.0 - to;
+  }
   float lo = 0.0, hi = 1.0;
   for (int i = 0; i < 8; i++) {
     float m = 0.5 * (lo + hi);
@@ -141,6 +151,30 @@ float shadowAt(vec2 c, vec2 n) {
   return uShadow * exp(-z * z / 19.2) * (0.35 + 0.65 * max(n.y, 0.0)) * uBend * uGlass;
 }
 
+// What a page's style makes of [y] as glass, [c] from the middle and [ti] points in from the rim, as glass.frag draws it on the glass under
+// the lens: a thin film's colours, and a brightness its words read on.
+vec3 styled(vec3 y, vec2 c, float ti) {
+  if (uFilm > 0.0) {
+    // A thin film's pastel colours and faint light, as on the glass: several at once along it and across it, drifting as it travels,
+    // changing as it rises.
+    vec2 g = (uAt + uTurn.xy * (c.x + 0.5 * uSize.x) + uTurn.zw * (c.y + 0.5 * uSize.y)) / uUnit, r = c / max(uSize, vec2(1.0)) + 0.5;
+    float phase = 0.9 * (uSize.x >= uSize.y ? r.x : r.y) + 0.35 * (uSize.x >= uSize.y ? r.y : r.x) + 0.002 * (g.x + 0.6 * g.y) + 0.25 * uGlass;
+    vec3 hues = 0.5 * cos(6.2832 * (phase + vec3(0.0, 0.3333, 0.6667)));
+    float a = uFilm * uGlass, light = (0.12 + uVeil) * (1.0 - dot(y, LUMA));
+    float l = dot(y, LUMA);
+    y = clamp(y * (1.0 + (0.03 + 0.05 * l * l) * a * hues) + a * (0.05 + (0.02 + 0.06 * light + 0.035 * (1.0 - l)) * hues), 0.0, 1.0);
+  }
+  // From 6 points in from the rim, where the words lie, it keeps a brightness they read on at 4.5:1.
+  vec3 lin = pow(y, vec3(2.2)), kept;
+  float l = dot(lin, LUMA);
+  kept = uDark > 0.5 ? lin * min(1.0, 0.17 / max(l, 1e-4)) : lin + (1.0 - lin) * max(0.19 - l, 0.0) / max(1.0 - l, 1e-4);
+  return mix(y, pow(kept, vec3(1.0 / 2.2)), smoothstep(3.0, 6.0, ti) * uGlass);
+}
+
+
+// Whether whole() leaves the words out.
+bool bare = false;
+
 // All of it but the split colours, [c] from the middle.
 vec3 whole(vec2 c, vec3 at) {
   vec2 n = at.xy, p = c + uSize * 0.5;
@@ -187,9 +221,15 @@ vec3 whole(vec2 c, vec3 at) {
     y += uLine * light * mix(any, vec3(mix(0.55 - 0.47 * tone + 0.18 * tone * tone, 1.0 - tone, uDark)), uTones);
     y = clamp(y, 0.0, 1.0);
     y += uVeil * uGlass * (1.0 - dot(y, vec3(0.2126, 0.7152, 0.0722)));
-    if (uGlass < 1.0) y = mix(placeOn(y), y, uCorner > 0.0 ? mix(1.0, uGlass, fillAt(c)) : uGlass);
-    // The words, from further in.
-    vec4 w = wordsAt(p - n * uUnit * uBend * uWordsBend.x * pow(max(1.0 - ti / uWordsBend.y, 0.0), 1.75));
+    if (uStyled > 0.0) {
+      y = styled(y, c, ti);
+    }
+    if (uGlass < 1.0) {
+      vec3 placed = placeOn(y);
+      y = mix(placed, y, uCorner > 0.0 ? mix(1.0, uGlass, fillAt(c)) : uGlass);
+    }
+    // The words, from further in; a style's go on after the colours part (see lens).
+    vec4 w = bare ? vec4(0.0) : wordsAt(p - n * uUnit * uBend * uWordsBend.x * pow(max(1.0 - ti / uWordsBend.y, 0.0), 1.75));
     x = mix(x, y * (1.0 - w.a) + inkOn(y, w), cover);
   }
   // A dark hairline around it, stronger at the sides. It takes the same from any tone, but leaves a third of a dark one. Or it goes by the
@@ -200,8 +240,10 @@ vec3 whole(vec2 c, vec3 at) {
   return mix(any, max(x - there * line * 1.06 * (1.0 - exp(-x / 0.27)), 0.0), uTones);
 }
 
-// The lens at c, its colours split.
+// The lens at c, its colours split. A style's parts the colours of what lies under its rim, not its words: they lie on it straight and
+// whole (our own rule).
 vec3 lens(vec2 c, vec3 at) {
+  bare = uStyled > 0.0;
   vec3 x = whole(c, at);
   // Towards the rim the colours part: red comes from one side, blue from the other, green from between, each from a few places.
   float part = max(1.0 - max(at.z, 0.0) / uFringe, 0.0) * clamp(at.z * uUnit + 0.5, 0.0, 1.0) * uBend;
@@ -214,6 +256,11 @@ vec3 lens(vec2 c, vec3 at) {
       0.385 * x.g + 0.1925 * (a1.g + b1.g) + 0.115 * (a2.g + b2.g),
       0.105 * x.b + 0.17 * b1.b + 0.3 * b2.b + 0.425 * b3.b);
     x = mix(x, split, part);
+  }
+  if (bare) {
+    bare = false;
+    vec4 w = wordsAt(c + uSize * 0.5);
+    x = mix(x, x * (1.0 - w.a) + inkOn(x, w), clamp(at.z * uUnit + 0.5, 0.0, 1.0));
   }
   return x;
 }

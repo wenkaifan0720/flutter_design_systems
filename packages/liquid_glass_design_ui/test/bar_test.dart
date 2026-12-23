@@ -844,4 +844,46 @@ void main() {
       }
     },
   );
+
+  // An iPhone 17 Pro (iOS 27.2): at the third accessibility size the large title is 9.6 points higher and the first card starts 9.7 further
+  // down, 16.3 under the title's ink as without.
+  testWidgets('with larger text a large title keeps its gap to the page', (
+    t,
+  ) async {
+    onPhone(t);
+    late double told;
+    Future<(double, double)> measure(double text) async {
+      await t.pumpWidget(
+        phone(
+          text: text,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const GlassNavigationBar(title: Text('Places'), large: true),
+              Builder(
+                builder: (context) {
+                  told = GlassNavigationBar.largeHeightOf(context);
+                  return const SizedBox(key: Key('page'), height: 20);
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+      final title = t.getRect(find.text('Places').first),
+          page = t.getRect(find.byKey(const Key('page')));
+      return (page.top, page.top - title.bottom);
+    }
+
+    final (top, gap) = await measure(1);
+    expect(top, 62 + 44 + GlassNavigationBar.largeHeight);
+    expect(told, GlassNavigationBar.largeHeight);
+    for (final text in [1.35, 2.0, 3.0]) {
+      final (larger, kept) = await measure(text);
+      expect(larger - top, moreOrLessEquals(9.6, epsilon: .1));
+      expect(kept, moreOrLessEquals(gap, epsilon: .5));
+      expect(told, moreOrLessEquals(71.6, epsilon: .1));
+    }
+    expect((await measure(.8)).$1, top);
+  });
 }

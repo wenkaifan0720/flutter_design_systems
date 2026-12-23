@@ -545,16 +545,22 @@ class _GlassEditMenuState extends State<GlassEditMenu>
                   if (_sub case final sub? when !flows)
                     LayoutId(
                       id: _Part.sub,
-                      child: Glass(
-                        shape: const GlassShape.rounded(34),
-                        brightness: widget.brightness,
-                        child: SizedBox(
-                          width: width,
-                          child: _rowsOf(
-                            [for (final c in sub.items!) _Item.of(context, c)],
-                            ink: ink,
-                            big: big,
-                            heading: _Item.of(context, sub),
+                      child: GlassPanel(
+                        thin: .75,
+                        child: Glass(
+                          shape: const GlassShape.rounded(34),
+                          brightness: widget.brightness,
+                          child: SizedBox(
+                            width: width,
+                            child: _rowsOf(
+                              [
+                                for (final c in sub.items!)
+                                  _Item.of(context, c),
+                              ],
+                              ink: ink,
+                              big: big,
+                              heading: _Item.of(context, sub),
+                            ),
                           ),
                         ),
                       ),

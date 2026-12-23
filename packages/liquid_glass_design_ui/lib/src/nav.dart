@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui show Image;
 import 'dart:ui' show ImageFilter, TileMode;
 
 import 'package:flutter/foundation.dart';
@@ -43,10 +44,11 @@ import 'bar.dart';
 import 'built_in_words.dart';
 import 'float.dart' show GlassContextMenu, MenuChevron;
 import 'glass.dart';
-import 'change.dart' show ColumnGlass;
+import 'change.dart' show ColumnGlass, GlassFromBar, GlassPanel;
 import 'dim.dart';
 import 'button.dart' show GlassButton;
-import 'hover.dart' show hoverShown, presentsAsDesktop;
+import 'hover.dart' show hoverShown;
+import 'laws.dart' show GlassKind;
 import 'lists.dart' show GlassList, GlassListRow, GlassListSection, RowHeld;
 import 'on_glass.dart';
 import 'menu_item.dart';
@@ -54,6 +56,7 @@ import 'ring.dart';
 import 'row_exit.dart';
 import 'run.dart';
 import 'sheet.dart';
+import 'sizes.dart';
 import 'tone.dart';
 import 'tones.dart';
 import 'type.dart' show inSystemFont;
@@ -1817,6 +1820,8 @@ class _SideRows {
     this.headingStart = 32,
     this.headingFoot = 13,
     this.headingUnder = .5,
+    this.badge = 17,
+    this.badgeWeight = FontWeight.w400,
   });
 
   /// The least height of a place, and how far its chosen fill keeps from the sidebar's sides.
@@ -1859,6 +1864,10 @@ class _SideRows {
       headingStart,
       headingFoot,
       headingUnder;
+
+  /// The size and weight of a count at a place's end.
+  final double badge;
+  final FontWeight badgeWeight;
 
   // With larger text a place grows to its words and the room above and below them (on an iPad 61.5 high at the second accessibility size,
   // 33 points for 17; 85.5 at the largest, 53 points, and 147.5 for two lines).
@@ -1939,15 +1948,21 @@ const _deskRows = _SideRows(
   headingStart: 18,
   headingFoot: 3.4,
   headingUnder: 0,
+  badge: 10,
+  badgeWeight: FontWeight.w600,
 );
 const _deskWide = 220.0, _deskGap = 6.0;
 
 // Under 1,024 points wide a tab view's sidebar comes over the page and goes again, as iPadOS's does there (an iPad mini upright, 744 wide,
 // and an 11-inch iPad upright, 834): at the start, 280 wide and the screen's height, a shade on the page, 20 percent black in light and 48
-// in dark, coming in a quarter of a second, quickest at first. Its glass grows out of the strip's: that slides to the start and widens to
-// the sidebar in 130 ms, and from 115 ms its foot drops to the screen's foot on a spring with no bounce (ω 18). Hide Sidebar, a tap on the
-// shade or a place chosen sends it back: the shade goes as it came, the foot comes up on a stiffer spring (ω 30), and from 150 ms the glass
-// glides back into the strip in 120 more, its names there again a quarter of a second after the tap.
+// in dark, half there at 70 ms and all but whole at 270 (a spring with no bounce, ω 24). Its glass grows out of the strip's: that slides to
+// the start and narrows to the sidebar's width on a spring (ω 36, from 10 ms), and from 115 ms its foot drops to the screen's foot on a
+// softer one (ω 18), the sidebar's colour coming over it as it does. What it says goes over in turn: the strip's names fade and blur as it
+// slides, Hide Sidebar comes as it reaches the corner, and the places, blurred at first, as its foot comes down. Hide Sidebar, a tap on the
+// shade or a place chosen sends it back the other way round: the places go as the foot comes up on a stiffer spring (ω 30), and from 150
+// ms the glass glides back into the strip in 120 more, Hide Sidebar giving way to the names as it goes. A second tap on its way turns it
+// round from where it is. From 1,024 points it grows out of the strip the same way beside the page, with no shade, the page moving aside
+// from the start on a spring (ω 20), and back as it goes.
 const _overWide = 1024.0;
 const _overOpen = Duration(milliseconds: 620),
     _overClose = Duration(milliseconds: 280);
@@ -1979,22 +1994,29 @@ const _denseShade = Color(0x17688889);
 const _tint = Color(0xFF000509);
 
 class _Shade extends StatelessWidget {
-  const _Shade({required this.dark, required this.strong});
+  const _Shade({required this.dark, required this.strong, this.amount = 1});
 
   final double dark, strong;
+
+  // How much of it there is, as a sidebar growing out of its strip takes it on; never an opacity over it, which would take the tint added to
+  // the glass under it away from the glass.
+  final double amount;
 
   @override
   Widget build(BuildContext context) {
     if (GlassScope.reduceTransparencyOf(context)) {
+      final color = Color.lerp(_denseShade, _shade.at(dark, strong), dark)!;
       return IgnorePointer(
-        child: ColoredBox(
-          color: Color.lerp(_denseShade, _shade.at(dark, strong), dark)!,
-        ),
+        child: ColoredBox(color: color.withValues(alpha: color.a * amount)),
       );
     }
+    final shade = _strongShade.at(dark, strong);
     return IgnorePointer(
       child: CustomPaint(
-        painter: _Tint(_strongShade.at(dark, strong), 1 - strong),
+        painter: _Tint(
+          shade.withValues(alpha: shade.a * amount),
+          (1 - strong) * amount,
+        ),
       ),
     );
   }
@@ -2050,6 +2072,7 @@ class GlassSidebarItem<T> {
     required this.value,
     required this.icon,
     required this.label,
+    this.badge,
     this.enabled = true,
     this.semanticLabel,
   });
@@ -2062,6 +2085,10 @@ class GlassSidebarItem<T> {
 
   /// Its name, mostly a [Text].
   final Widget label;
+
+  /// A count or a short word at its end in grey, as SwiftUI's `.badge` in a sidebar: a [Text]. Leave it null for a count of 0, as Apple shows
+  /// none.
+  final Widget? badge;
 
   /// Whether it can be chosen; faint where not.
   final bool enabled;
@@ -2098,7 +2125,7 @@ class GlassSidebarSection<T> {
 ///
 /// It reaches from the top of the screen to its foot, over the page, which goes on under it. Put it in a [GlassSplitView], which gives it its
 /// width and the button that hides it; on its own it is as wide as its parent. The arrows go through its places and Enter or Space chooses
-/// one. On a desktop it has the sizes of a Mac's sidebar; [desktopRows] chooses. Needs a [GlassScope] above it.
+/// one. On a desktop it has the sizes of a Mac's sidebar; a [GlassSizes] chooses. Needs a [GlassScope] above it.
 ///
 /// ```dart
 /// GlassSidebar<Box>(
@@ -2119,6 +2146,7 @@ class GlassSidebar<T> extends StatelessWidget {
     required this.value,
     this.onChanged,
     this.actions = const [],
+    @Deprecated('Put a GlassSizes over the sidebar or its split view instead.')
     this.desktopRows,
     this.brightness,
     this.semanticLabel,
@@ -2139,6 +2167,7 @@ class GlassSidebar<T> extends StatelessWidget {
     required this.value,
     this.onChanged,
     this.buttons = const [],
+    @Deprecated('Put a GlassSizes over the sidebar or its split view instead.')
     this.desktopRows,
     this.brightness,
     this.semanticLabel,
@@ -2162,13 +2191,15 @@ class GlassSidebar<T> extends StatelessWidget {
   final List<GlassBarItem> actions;
 
   /// The buttons of a tab view's sidebar's head ([GlassSidebar.tabs]), before Hide Sidebar, as an iPad puts More there: each a circle of
-  /// glass 44 points across and 12 from the next, a [GlassButton.round] or a [GlassMenu] with an icon on it. Each is given a square of 44,
-  /// whatever its own size, and keeps it at every size of text, as a bar's buttons do; its icon grows no more than a bar's.
+  /// glass 44 points across and 12 from the next, a [GlassButton.round] or a [GlassMenu] with an icon on it. Each is given a square of 44
+  /// (36 with a Mac's sizes), whatever its own size, and keeps it at every size of text, as a bar's buttons do; its icon grows no more than
+  /// a bar's.
   final List<Widget> buttons;
 
   /// Whether it is laid out as a Mac's sidebar: words of 13, places 32 high and the chosen one with small corners, 220 wide in a
-  /// [GlassSplitView]. When false it is an iPad's, with words of 17, taller places and the chosen one on a capsule. Null: a Mac's on macOS,
-  /// Windows and Linux, an iPad's elsewhere.
+  /// [GlassSplitView]. When false it is an iPad's, with words of 17, taller places and the chosen one on a capsule. Null: as the
+  /// [GlassSizes] around it.
+  @Deprecated('Put a GlassSizes over the sidebar or its split view instead.')
   final bool? desktopRows;
 
   /// Light or dark; the platform's when null.
@@ -2196,11 +2227,19 @@ class GlassSidebar<T> extends StatelessWidget {
     final safe = MediaQuery.paddingOf(context),
         hide = _SplitScope.hideOf(context),
         title = this.title;
-    final desk = desktopRows ?? presentsAsDesktop(context);
+    final desk = desktopRows ?? GlassSizes.isDesktopOf(context),
+        key = Sizes.of(context).key;
     _SplitScope.deskOf(context)?.call(desk);
+    // Its head is on the line of the page's bar. A tab view's stands 8 under the safe area's top on an iPad, and on that line on a phone.
+    final head = desk || !_tabs
+        ? glassHeadTop(context)
+        : GlassNavigationBar.topOf(context) -
+              (MediaQuery.sizeOf(context).shortestSide >= 600
+                  ? 0
+                  : _tabsButton);
     // Where the places start: on a desktop close under the head's buttons.
     final top =
-        safe.top +
+        head +
         (desk
             ? _sideButton + _tabsKey + _deskGap
             : _tabs
@@ -2230,7 +2269,10 @@ class GlassSidebar<T> extends StatelessWidget {
     }
 
     final hideLabel = _SplitScope.hideLabelOf(context),
-        morph = _SideMorph.of(context);
+        side = _SideMorph.of(context),
+        morph = side?.morph,
+        words = side?.words,
+        from = side?.strip;
     final capsule = [
       ...actions,
       if (hide != null)
@@ -2331,33 +2373,85 @@ class GlassSidebar<T> extends StatelessWidget {
                     bottom: -40,
                     end: 0,
                     child: ColumnGlass(
-                      child: Glass(
-                        shape: const GlassShape.rounded(0),
-                        brightness: brightness,
+                      child: GlassPanel(
+                        thin: 1,
+                        child: Glass(
+                          shape: const GlassShape.rounded(0),
+                          brightness: brightness,
+                        ),
                       ),
                     ),
                   )
                 else
+                  // It is the strip's glass where it leaves the strip and comes back to it, and takes on the column's on the way.
                   Positioned.fromRect(
                     rect: morph.glass,
-                    child: ColumnGlass(
-                      child: Glass(
-                        shape: GlassShape.rounded(morph.round),
-                        brightness: brightness,
+                    child: GlassFromBar(
+                      share: morph.tone,
+                      kind: from?.kind ?? GlassKind.regular,
+                      tint: from?.tint,
+                      child: ColumnGlass(
+                        child: GlassPanel(
+                          thin: 1,
+                          child: Glass(
+                            shape: GlassShape.rounded(morph.round),
+                            brightness: brightness,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                Positioned.fill(
-                  child: cut(_Shade(dark: dark, strong: strong)),
-                ),
+                if (morph == null)
+                  Positioned.fill(
+                    child: _Shade(dark: dark, strong: strong),
+                  )
+                else
+                  // The sidebar's own colour comes over the strip's glass as it grows, on the glass alone.
+                  Positioned.fromRect(
+                    rect: morph.glass,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(morph.round),
+                      child: _Shade(
+                        dark: dark,
+                        strong: strong,
+                        amount: morph.tone,
+                      ),
+                    ),
+                  ),
+                // The strip's names on its glass as they fade and blur, or come back.
+                if (morph != null && words != null && morph.named > 0)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: cut(
+                        CustomSingleChildLayout(
+                          delegate: _NamesPlace(morph, words.at),
+                          child: Opacity(
+                            opacity: morph.named,
+                            child: ImageFiltered(
+                              enabled: morph.namesBlur > .05,
+                              imageFilter: ImageFilter.blur(
+                                sigmaX: morph.namesBlur,
+                                sigmaY: morph.namesBlur,
+                                tileMode: TileMode.decal,
+                              ),
+                              child: RawImage(
+                                image: words.image,
+                                fit: BoxFit.fill,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 cut(
-                  Opacity(
-                    opacity: morph?.places ?? 1,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (_tabs)
-                          _SideHead(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (_tabs)
+                        _Part(
+                          head: true,
+                          child: _SideHead(
                             child: SizedBox(
                               height: top,
                               child: hide == null && buttons.isEmpty
@@ -2366,11 +2460,11 @@ class GlassSidebar<T> extends StatelessWidget {
                                       alignment: AlignmentDirectional.topEnd,
                                       child: Padding(
                                         padding: EdgeInsetsDirectional.only(
-                                          // On a desktop on the line of the page's bar.
                                           top:
-                                              safe.top +
+                                              head +
                                               (desk
-                                                  ? _sideButton
+                                                  ? _sideButton +
+                                                        (_tabsKey - key) / 2
                                                   : _tabsButton),
                                           end: _tabsEnd,
                                         ),
@@ -2382,7 +2476,9 @@ class GlassSidebar<T> extends StatelessWidget {
                                           ),
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,
-                                            spacing: _tabsGap,
+                                            spacing: key == _tabsKey
+                                                ? _tabsGap
+                                                : 8,
                                             children: [
                                               // Each its glass in its place at every size of text, as a bar's buttons are; only its icon grows, no more
                                               // than a bar's words.
@@ -2390,7 +2486,7 @@ class GlassSidebar<T> extends StatelessWidget {
                                                 ...buttons,
                                                 if (hide != null)
                                                   GlassButton.round(
-                                                    diameter: _tabsKey,
+                                                    diameter: key,
                                                     brightness: brightness,
                                                     semanticLabel: hideLabel,
                                                     onPressed: hide,
@@ -2398,11 +2494,12 @@ class GlassSidebar<T> extends StatelessWidget {
                                                   ),
                                               ])
                                                 SizedBox.square(
-                                                  dimension: _tabsKey,
+                                                  dimension: key,
                                                   child: glassBarText(
                                                     context,
                                                     IconTheme.merge(
-                                                      data: const IconThemeData(
+                                                      data: IconThemeData(
+                                                        size: desk ? 18 : null,
                                                         applyTextScaling: true,
                                                       ),
                                                       child: button,
@@ -2415,68 +2512,70 @@ class GlassSidebar<T> extends StatelessWidget {
                                       ),
                                     ),
                             ),
-                          )
-                        else
-                          _SideHead(
-                            child: SizedBox(
-                              height: top,
-                              child: Padding(
-                                padding: EdgeInsets.only(top: safe.top),
-                                child: Stack(
-                                  clipBehavior: Clip.none,
-                                  children: [
-                                    if (title != null)
-                                      Positioned(
-                                        left: 0,
-                                        right: 0,
-                                        top: 0,
-                                        height: _sideHead,
-                                        child: Center(
-                                          child: Padding(
-                                            padding: EdgeInsets.symmetric(
-                                              horizontal: capsule.isEmpty
-                                                  ? _sideIn
-                                                  : 64,
-                                            ),
-                                            // The title grows no more than a bar's (21 points for 17).
-                                            child: Semantics(
-                                              header: true,
-                                              child: glassBarText(
-                                                context,
-                                                DefaultTextStyle.merge(
-                                                  style: TextStyle(
-                                                    fontSize: 17,
-                                                    fontWeight: FontWeight.w600,
-                                                    height: 1.2,
-                                                    color: ink,
-                                                    decoration:
-                                                        TextDecoration.none,
-                                                  ),
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  child: title,
+                          ),
+                        )
+                      else
+                        _SideHead(
+                          child: SizedBox(
+                            height: top,
+                            child: Padding(
+                              padding: EdgeInsets.only(top: head),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  if (title != null)
+                                    Positioned(
+                                      left: 0,
+                                      right: 0,
+                                      top: 0,
+                                      height: _sideHead,
+                                      child: Center(
+                                        child: Padding(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: capsule.isEmpty
+                                                ? _sideIn
+                                                : 64,
+                                          ),
+                                          // The title grows no more than a bar's (21 points for 17).
+                                          child: Semantics(
+                                            header: true,
+                                            child: glassBarText(
+                                              context,
+                                              DefaultTextStyle.merge(
+                                                style: TextStyle(
+                                                  fontSize: 17,
+                                                  fontWeight: FontWeight.w600,
+                                                  height: 1.2,
+                                                  color: ink,
+                                                  decoration:
+                                                      TextDecoration.none,
                                                 ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                child: title,
                                               ),
                                             ),
                                           ),
                                         ),
                                       ),
-                                    if (capsule.isNotEmpty)
-                                      PositionedDirectional(
-                                        top: _sideButton,
-                                        end: _sideButton,
-                                        child: GlassButtonGroup(
-                                          items: capsule,
-                                          brightness: brightness,
-                                        ),
+                                    ),
+                                  if (capsule.isNotEmpty)
+                                    PositionedDirectional(
+                                      top: _sideButton,
+                                      end: _sideButton,
+                                      child: GlassButtonGroup(
+                                        items: capsule,
+                                        brightness: brightness,
                                       ),
-                                  ],
-                                ),
+                                    ),
+                                ],
                               ),
                             ),
                           ),
-                        Expanded(
+                        ),
+                      Expanded(
+                        child: _Part(
+                          head: false,
                           child: Semantics(
                             label: semanticLabel,
                             container: semanticLabel != null,
@@ -2494,8 +2593,8 @@ class GlassSidebar<T> extends StatelessWidget {
                             ),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -2652,6 +2751,17 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
             icon =
             widget.shape.icon / 24;
     final rows = widget.shape, round = rows.round(scaler);
+    // On the accent Apple's count is white at half, which is 2:1 over the system's blue; ours is easier to read.
+    final badgeTone = lit
+        ? TextStyle(
+            color: Color.fromRGBO(255, 255, 255, .8 + .2 * widget.strong),
+          )
+        : glassTextStyle(
+            GlassTextTone.secondary,
+            widget.dark,
+            widget.strong,
+            opacity: item.enabled ? 1 : .3,
+          );
     final iconColor = lit
         ? const Color(0xFFFFFFFF)
         : tint.withValues(alpha: item.enabled ? 1 : .3);
@@ -2766,6 +2876,32 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
                                 child: item.label,
                               ),
                             ),
+                            // By the first line, as the symbol is.
+                            if (item.badge case final badge?)
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  start: 8,
+                                ),
+                                child: SizedBox(
+                                  height: line,
+                                  child: Center(
+                                    widthFactor: 1,
+                                    child: DefaultTextStyle.merge(
+                                      style: TextStyle(
+                                        fontSize: rows.badge,
+                                        fontWeight: rows.weigh(
+                                          context,
+                                          rows.badgeWeight,
+                                        ),
+                                        height: 1.2,
+                                        decoration: TextDecoration.none,
+                                      ).merge(badgeTone),
+                                      maxLines: 1,
+                                      child: badge,
+                                    ),
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -2790,11 +2926,12 @@ class _TopBarGlyph extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = IconTheme.of(context),
         size = theme.size ?? 24,
-        scale = theme.applyTextScaling ?? false
-            ? MediaQuery.textScalerOf(context).scale(size) / size
-            : 1.0;
+        across = theme.applyTextScaling ?? false
+            ? MediaQuery.textScalerOf(context).scale(size)
+            : size,
+        scale = across / size * Sizes.of(context).sign;
     return CustomPaint(
-      size: Size.square(size * scale),
+      size: Size.square(across),
       painter: _TopBarPainter(theme.color ?? const Color(0xFF000000), scale),
     );
   }
@@ -3286,7 +3423,6 @@ class _Active extends InheritedWidget {
   bool updateShouldNotify(_Active old) => old.active != active;
 }
 
-// Takes the use for its column when the keyboard's focus comes into it or, with [taps], when a finger taps in it.
 // The head of a sidebar. Its keys, and the menus they open, choose no place: the keyboard on them leaves the column in use as it was, as an
 // iPad's sidebar keeps its chosen place grey while the menu of More in its head is open and after it shuts (as Files does).
 class _SideHead extends StatelessWidget {
@@ -3298,6 +3434,37 @@ class _SideHead extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
+// A column: whether it is the one in use, how it becomes that, and its place in Tab's way, which goes through the sidebar, then the list, then
+// the page (that runs on under the sidebar's glass, so where they lie can't order them).
+class _OneColumn extends StatelessWidget {
+  const _OneColumn({
+    required this.which,
+    required this.active,
+    required this.claim,
+    required this.taps,
+    required this.child,
+  });
+
+  final _Column which;
+  final bool active, taps;
+  final VoidCallback claim;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => _Active(
+    active: active,
+    child: _Claim(
+      taps: taps,
+      claim: claim,
+      child: FocusTraversalOrder(
+        order: NumericFocusOrder(which.index.toDouble()),
+        child: FocusTraversalGroup(child: child),
+      ),
+    ),
+  );
+}
+
+// Takes the use for its column when the keyboard's focus comes into it or, with [taps], when a finger taps in it.
 class _Claim extends StatefulWidget {
   const _Claim({required this.claim, required this.taps, required this.child});
 
@@ -3478,6 +3645,10 @@ class _SplitScope extends InheritedWidget {
 // 22, 58, 105, 155, 205 and 255 ms after it starts to go, the inspector's 37, 62, 80 and 90 percent at 50, 100, 150 and 200 ms.
 const _columnsMove = Duration(milliseconds: 350);
 
+// A Mac's sidebar slides out past the window's edge at its full size, and back, in a quarter of a second, eased in and out (cubic .42, 0, .58,
+// 1: a split view controller's sidebar on macOS 27, filmed), the page's edge on the sidebar's all the way.
+const _deskMove = Duration(milliseconds: 250);
+
 /// The columns of an iPad app side by side, as iPadOS's split view lays them out: a [GlassSidebar] at the start, an optional list, and the
 /// page.
 ///
@@ -3516,10 +3687,14 @@ class GlassSplitView extends StatefulWidget {
   }) : _tabs = false;
 
   /// Creates the split view of an app's tabs: [sidebar], a [GlassSidebar.tabs] or a widget of the app's own that builds one, beside [detail],
-  /// with the list of the tab shown between them where it has one ([content]).
+  /// the page of the tab chosen. A tab with a list of its own has it in its page, a [GlassSplitPage].
   ///
-  /// On a narrow screen [detail] shows alone, its [GlassTabBar] taking the places, so a tab with a list shows it there itself. Under 1,024
-  /// points the sidebar comes over the page. While it is hidden, Show Sidebar is on the page's [GlassTabBar.strip].
+  /// On a narrow screen [detail] shows alone, its [GlassTabBar] taking the places. Under 1,024 points the sidebar comes over the page. While it
+  /// is hidden, Show Sidebar is on the page's [GlassTabBar.strip].
+  ///
+  /// On a desktop, beside the page, the sidebar slides out past the window's edge at its full size and back, as a Mac's does, under one Show
+  /// Sidebar and Hide Sidebar of the split view's own that stays where a page's [GlassNavigationBar] has Show Sidebar. A group of the bar's
+  /// with a [GlassBarItem.sidebar] alone gives way to it, and the bar's title keeps off it.
   ///
   /// ```dart
   /// GlassSplitView.tabs(
@@ -3530,6 +3705,10 @@ class GlassSplitView extends StatefulWidget {
   const GlassSplitView.tabs({
     super.key,
     required this.sidebar,
+    @Deprecated(
+      'Give the tab a GlassSplitPage as its page: its list then comes and goes with it. '
+      'This parameter goes in 1.0.',
+    )
     this.content,
     required this.detail,
     this.columns = GlassSplitColumns.automatic,
@@ -3631,7 +3810,10 @@ class _GlassSplitViewState extends State<GlassSplitView>
   void _deskSaid(bool desk) {
     if (desk == _deskShown) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _desk = desk);
+      if (!mounted) return;
+      setState(() => _desk = desk);
+      // A tab view's sidebar goes the desktop's way or an iPad's by its rows.
+      _aim();
     });
   }
 
@@ -3646,6 +3828,49 @@ class _GlassSplitViewState extends State<GlassSplitView>
   )..addListener(_follow);
   bool _outward = false;
   final _source = StripSource();
+  // A second tap on its way turns it round from where it is: what showed then, blended into the way back (or out) as this runs.
+  late final _turn = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 180),
+    value: 1,
+  );
+  ({double slide, double foot, double shade, double page})? _shown, _turnFrom;
+  // On a desktop a sidebar of tabs beside the page slides out past the window's edge at its full size and back, as a Mac's does: how far out
+  // it is going from and to, and where its own Show Sidebar and Hide Sidebar ends (SidebarToggle).
+  late final _slide = AnimationController(
+    vsync: this,
+    duration: _deskMove,
+    value: 1,
+  );
+  double _slideFrom = 0, _slideTo = 0, _toggleEnd = 0;
+  // Whether it last went the desktop's way.
+  bool _slides = false;
+  double get _slid =>
+      _slideFrom +
+      (_slideTo - _slideFrom) * Curves.easeInOut.transform(_slide.value);
+
+  // Out, or back, from where it is: turned round on its way it takes the same quarter second for what is left, from rest, as a Mac's does.
+  void _slideOut(bool out, {required bool now}) {
+    final to = out ? 1.0 : 0.0;
+    if (now) {
+      _slideFrom = _slideTo = to;
+      _slide.value = 1;
+    } else if (to != _slideTo) {
+      _slideFrom = _slid;
+      _slideTo = to;
+      _slide.forward(from: 0);
+    }
+  }
+
+  // Whether the sidebar has a desktop's rows, as its own widget or the app's said.
+  bool _deskRows(BuildContext context) {
+    final own = widget.sidebar;
+    return (own is GlassSidebar ? own.desktopRows : _desk) ??
+        GlassSizes.isDesktopOf(context);
+  }
+
+  // Whether a sidebar of tabs last came over the page rather than beside it.
+  bool _wasOver = false;
   // Over the page the sidebar is a place of its own for the keyboard, which it takes as it comes: Tab goes round in it and Escape sends it
   // back. Going back, the keyboard goes to Show Sidebar after a key or with a screen reader, else to the page: what held it before, and
   // whether a key was pressed after a pointer last pressed.
@@ -3662,19 +3887,82 @@ class _GlassSplitViewState extends State<GlassSplitView>
   // Whether the sidebar lies over the page: coming, out or going.
   bool get _over => _outward || _back.value < 1;
 
+  // Whether it is out and has come to rest.
+  bool get _atRest => _outward && _out.value == 1 && _turn.value == 1;
+
   void _follow() => _source.hidden = _over;
 
   void _come(bool now) {
+    final turning = !now && _back.isAnimating;
     _outward = true;
-    now ? _out.value = 1 : _out.forward(from: 0);
+    // The strip's names as they show now, carried on the glass as they fade.
+    _source.takeWords(MediaQuery.devicePixelRatioOf(context));
+    if (now) {
+      _out.value = 1;
+    } else {
+      _out.forward(
+        from: turning
+            ? _when(true, _reach(false, _back.value * _closeMs)) / _openMs
+            : 0,
+      );
+      if (turning) _turnBack();
+    }
     _follow();
   }
 
   void _go(bool now) {
+    final turning = !now && _outward && _out.isAnimating;
     _outward = false;
-    now ? _back.value = 1 : _back.forward(from: 0);
+    // The strip's names as they are now (a place chosen meanwhile is chosen there too), brought back on the glass; a strip that comes back with
+    // it, as one beside the page does, once it is painted.
+    final ratio = MediaQuery.devicePixelRatioOf(context);
+    if (!_source.takeWords(ratio)) {
+      SchedulerBinding.instance.addPostFrameCallback(
+        (_) => _source.takeWords(ratio),
+      );
+    }
+    if (now) {
+      _back.value = 1;
+    } else {
+      _back.forward(
+        from: turning
+            ? _when(false, _reach(true, _out.value * _openMs)) / _closeMs
+            : 0,
+      );
+      if (turning) _turnBack();
+    }
     _follow();
     _hook(false);
+  }
+
+  void _turnBack() {
+    _turnFrom = _shown;
+    _turn.forward(from: 0);
+  }
+
+  static final _openMs = _overOpen.inMilliseconds.toDouble(),
+      _closeMs = _overClose.inMilliseconds.toDouble();
+
+  // How far the strip's glass has slid to the corner: going out, after 10 ms it eases off as an iPad's does; going back, it waits for the foot.
+  static double _slideAt(bool outward, double ms) => outward
+      ? _still(36, (ms - 10) / 1000)
+      : 1 - Curves.easeInOutCubic.transform(((ms - 150) / 120).clamp(0.0, 1.0));
+
+  static double _footAt(bool outward, double ms) =>
+      outward ? _still(18, (ms - 115) / 1000) : 1 - _still(30, ms / 1000);
+
+  // How far out it is [ms] into its way out or back, its glass's slide and its foot alike.
+  static double _reach(bool outward, double ms) =>
+      (_slideAt(outward, ms) + _footAt(outward, ms)) / 2;
+
+  // When on its way out (or back) it is as far out as [reach].
+  static double _when(bool outward, double reach) {
+    var lo = 0.0, hi = outward ? _openMs : _closeMs;
+    for (var i = 0; i < 24; i++) {
+      final mid = (lo + hi) / 2;
+      (_reach(outward, mid) < reach) == outward ? lo = mid : hi = mid;
+    }
+    return (lo + hi) / 2;
   }
 
   bool _key(KeyEvent event) {
@@ -3732,13 +4020,8 @@ class _GlassSplitViewState extends State<GlassSplitView>
   static double _still(double stiff, double seconds) =>
       seconds <= 0 ? 0 : 1 - (1 + stiff * seconds) * math.exp(-stiff * seconds);
 
-  // The sidebar over the page as it comes and goes: its glass in its place, the corners of that, how much of the shade lies on the page and
-  // how much its places show.
-  ({Rect glass, double round, double shade, double places}) _overAt(
-    MediaQueryData media,
-    bool rtl,
-    double wide,
-  ) {
+  // The sidebar over the page as it comes and goes, now.
+  _Morph _overAt(MediaQueryData media, bool rtl, double wide) {
     final size = media.size;
     // The strip's glass in the sidebar's place; with no strip there, Show Sidebar's circle at the start of a bar.
     var from = Rect.fromLTWH(
@@ -3754,22 +4037,34 @@ class _GlassSplitViewState extends State<GlassSplitView>
               Offset(rtl ? size.width - wide : 0, 0)) &
           seen.size;
     }
-    final double slide, foot, shade, places;
-    if (_outward) {
-      final ms = _out.value * _overOpen.inMilliseconds;
-      slide = Curves.easeOutCubic.transform(math.min(ms / 130, 1));
-      foot = _out.value == 1 ? 1 : _still(18, (ms - 115) / 1000);
-      shade = Curves.easeOutCubic.transform(math.min(ms / 260, 1));
-      places = ((foot - .35) / .45).clamp(0.0, 1.0);
-    } else {
-      final ms = _back.value * _overClose.inMilliseconds;
-      foot = 1 - _still(30, ms / 1000);
-      slide =
-          1 -
-          Curves.easeInOutCubic.transform(((ms - 150) / 120).clamp(0.0, 1.0));
-      shade = 1 - Curves.easeOutCubic.transform(math.min(ms / 260, 1));
-      places = 1 - math.min(ms / 120, 1);
+    final out = _outward,
+        controller = out ? _out : _back,
+        ms = controller.value * (out ? _openMs : _closeMs),
+        done = controller.value == 1;
+    var slide = done ? (out ? 1.0 : 0.0) : _slideAt(out, ms),
+        foot = done ? (out ? 1.0 : 0.0) : _footAt(out, ms),
+        // The page's shade: going out, half at 70 ms and all but whole at 270, as an iPad's; going back, a little quicker.
+        shade = done
+            ? (out ? 1.0 : 0.0)
+            : out
+            ? _still(24, ms / 1000)
+            : 1 - _still(26, ms / 1000),
+        // Beside it, the page moves aside from the start, all but there at 190 ms, and back as the glass goes.
+        page = done
+            ? (out ? 1.0 : 0.0)
+            : out
+            ? _still(20, ms / 1000)
+            : 1 - _still(24, ms / 1000);
+    final turnFrom = _turnFrom;
+    if (turnFrom != null && _turn.value < 1) {
+      final t = Curves.easeOutCubic.transform(_turn.value);
+      double mix(double a, double b) => a + (b - a) * t;
+      slide = mix(turnFrom.slide, slide);
+      foot = mix(turnFrom.foot, foot);
+      shade = mix(turnFrom.shade, shade);
+      page = mix(turnFrom.page, page);
     }
+    _shown = (slide: slide, foot: foot, shade: shade, page: page);
     final whole = rtl
         ? Rect.fromLTRB(0, -40, wide + 40, size.height + 40)
         : Rect.fromLTRB(-40, -40, wide, size.height + 40);
@@ -3778,11 +4073,22 @@ class _GlassSplitViewState extends State<GlassSplitView>
       Rect.fromLTRB(0, from.top, wide, from.bottom),
       slide,
     )!;
-    return (
+    // What shows on it goes by where the glass is, either way: the strip's names while it lies along the strip, Hide Sidebar as it reaches
+    // the corner, taking over from the names, and the places as its foot comes down; so a turn on the way never shows two at once.
+    final named = (1 - slide / .95).clamp(0.0, 1.0),
+        places = Curves.easeOut.transform(((foot - .1) / .65).clamp(0.0, 1.0));
+    return _Morph(
+      from: from,
       glass: Rect.lerp(slid, whole, foot)!,
       round: from.height / 2 * (1 - foot),
+      tone: foot,
       shade: shade,
+      head: ((slide - .55) / .3).clamp(0.0, 1.0),
       places: places,
+      blur: 8 * (1 - places),
+      named: named,
+      namesBlur: 8 * (1 - named),
+      page: page,
     );
   }
 
@@ -3804,10 +4110,62 @@ class _GlassSplitViewState extends State<GlassSplitView>
     if (_overs(size)) {
       // Over the page it never stands beside it.
       if (_side.value != 0) _side.value = 0;
+      final switched = !_wasOver;
+      _wasOver = true;
       if (side != _outward) {
-        final now = !_placed || Moves.of(context) == Moves.none;
+        final now = !_placed || Moves.of(context) == Moves.none || switched;
         side ? _come(now) : _go(now);
         if (_placed) side ? _enter() : _leave();
+      } else if (switched && !_outward && _over) {
+        _go(true);
+      }
+      _placed = true;
+      return;
+    }
+    if (widget._tabs && _deskRows(context)) {
+      // On a desktop it slides out past the window's edge and back beside the page, as a Mac's does; from over the page, or where its rows
+      // have just become a desktop's, it is there at once. The iPad's way keeps up with it at rest, for rows that turn back.
+      final switched = _wasOver || !_slides;
+      _wasOver = false;
+      _slides = true;
+      _outward = side;
+      _out.value = 1;
+      _back.value = 1;
+      _turn.value = 1;
+      _hook(false);
+      _slideOut(
+        side,
+        now: !_placed || Moves.of(context) == Moves.none || switched,
+      );
+      _side.value = side ? 1 : 0;
+      if (!_placed || Moves.of(context) == Moves.none) {
+        _list.value = list ? 1 : 0;
+      } else {
+        list ? _list.forward() : _list.reverse();
+      }
+      _placed = true;
+      return;
+    }
+    if (widget._tabs) {
+      // Beside the page a sidebar of tabs grows out of the strip too, as an iPad's does from 1,024 points, with no shade on the page, which
+      // moves aside as it comes; from over the page it is there at once.
+      final switched = _wasOver;
+      _wasOver = false;
+      _slides = false;
+      if (side != _outward) {
+        side
+            ? _come(!_placed || Moves.of(context) == Moves.none || switched)
+            : _go(!_placed || Moves.of(context) == Moves.none || switched);
+      } else if (switched && !_outward && _over) {
+        _go(true);
+      }
+      // What the desktop's way keeps up with, for rows that turn into a desktop's.
+      _slideOut(_outward, now: true);
+      _side.value = side ? 1 : 0;
+      if (!_placed || Moves.of(context) == Moves.none) {
+        _list.value = list ? 1 : 0;
+      } else {
+        list ? _list.forward() : _list.reverse();
       }
       _placed = true;
       return;
@@ -3832,10 +4190,12 @@ class _GlassSplitViewState extends State<GlassSplitView>
   @override
   void didUpdateWidget(GlassSplitView old) {
     super.didUpdateWidget(old);
-    if (old.columns != widget.columns || (old.content == null) != _three) {
-      _columns = widget.columns;
-      _aim();
+    if (old.columns != widget.columns) _columns = widget.columns;
+    // A list that comes with a tab is at its place at once, as the page beside it is; it moves only where the columns come and go.
+    if ((old.content != null) != _three) {
+      _list.value = _shows(_columns, MediaQuery.sizeOf(context)).$2 ? 1 : 0;
     }
+    _aim();
   }
 
   @override
@@ -3846,6 +4206,8 @@ class _GlassSplitViewState extends State<GlassSplitView>
     _list.dispose();
     _out.dispose();
     _back.dispose();
+    _turn.dispose();
+    _slide.dispose();
     _source.dispose();
     _hook(false);
     _overKeys.dispose();
@@ -3862,6 +4224,10 @@ class _GlassSplitViewState extends State<GlassSplitView>
     return node.hasPrimaryFocus && arrow && event is! KeyUpEvent
         ? KeyEventResult.handled
         : KeyEventResult.ignored;
+  }
+
+  void _claimed(_Column column) {
+    if (_chosen != column) setState(() => _chosen = column);
   }
 
   void _set(GlassSplitColumns columns) {
@@ -3940,15 +4306,16 @@ class _GlassSplitViewState extends State<GlassSplitView>
     );
     final rtl = Directionality.of(context) == TextDirection.rtl,
         own = widget.sidebar,
-        desk =
-            (own is GlassSidebar ? own.desktopRows : _desk) ??
-            presentsAsDesktop(context),
+        desk = _deskRows(context),
         sideWide = desk
             ? _deskWide
             : tabs
             ? _tabsWide
             : (_three ? _sideNarrow : _sideWide),
-        over = _overs(media.size);
+        over = _overs(media.size),
+            // On a desktop beside the page it slides out and back as a Mac's, under its own Show Sidebar and Hide Sidebar in one place.
+            slides =
+            tabs && !over && desk;
     _deskShown = desk;
     EdgeInsets inset(double by) => media.padding.copyWith(
       left: rtl ? media.padding.left : media.padding.left + by,
@@ -3962,37 +4329,37 @@ class _GlassSplitViewState extends State<GlassSplitView>
       _Column.page => _Column.page,
       _ => side && !tabs ? _Column.side : (list ? _Column.list : _Column.page),
     };
-    // Each column is a group of its own for Tab, which goes through the sidebar, then the list, then the page (which runs on under the
-    // sidebar's glass, so where they lie can't order them).
-    Widget column(_Column which, Widget child) => _Active(
+    Widget column(_Column which, Widget child) => _OneColumn(
+      which: which,
       active: using == which,
-      child: _Claim(
-        // A tap in a tab view's sidebar leaves the page in use; the keyboard coming to it by Tab or Shift-Tab takes it.
-        taps: which == _Column.list || (which == _Column.side && !tabs),
-        claim: () {
-          if (which == _Column.side && _tapped) return;
-          if (_chosen != which) setState(() => _chosen = which);
-        },
-        child: FocusTraversalOrder(
-          order: NumericFocusOrder(switch (which) {
-            _Column.side => 0,
-            _Column.list => 1,
-            _Column.page => 2,
-          }),
-          child: FocusTraversalGroup(
-            child: which == _Column.page
-                ? _PageKeys(node: _pageKeys, onKeyEvent: _pageKey, child: child)
-                : child,
-          ),
-        ),
-      ),
+      // A tap in a tab view's sidebar leaves the page in use; the keyboard coming to it by Tab or Shift-Tab takes it.
+      taps: which == _Column.list || (which == _Column.side && !tabs),
+      claim: () {
+        if (which == _Column.side && _tapped) return;
+        _claimed(which);
+      },
+      child: child,
     );
     final page = column(
       _Column.page,
-      SplitBarScope(
-        show: showOnPage,
-        showLabel: widget.showSidebarLabel,
-        child: widget.detail,
+      _PageKeys(
+        node: _pageKeys,
+        onKeyEvent: _pageKey,
+        child: SplitBarScope(
+          show: showOnPage,
+          showLabel: widget.showSidebarLabel,
+          toggle: slides ? _toggleEnd : null,
+          child: _Around(
+            using: switch (_chosen) {
+              _Column.side when side => _Column.side,
+              _Column.page => _Column.page,
+              _ => _Column.list,
+            },
+            claim: _claimed,
+            desk: desk,
+            child: widget.detail,
+          ),
+        ),
       ),
     );
     // The sidebar is something to tap all over, as an iPad's is: a tap in it beside its places is in it, so it closes what lies open on the
@@ -4005,7 +4372,13 @@ class _GlassSplitViewState extends State<GlassSplitView>
           behavior: HitTestBehavior.opaque,
           child: _SplitScope(
             tabs: tabs,
-            hide: hide,
+            // The sidebar's own Hide Sidebar turns it round on its way back, as the toggle it is.
+            hide: slides
+                ? null
+                : tabs
+                ? () =>
+                      !_outward && _over ? _set(GlassSplitColumns.all) : hide()
+                : hide,
             hideLabel: widget.hideSidebarLabel,
             toPage: _pageKeys.requestFocus,
             tapped: _tappedSide,
@@ -4032,9 +4405,23 @@ class _GlassSplitViewState extends State<GlassSplitView>
       child: FocusTraversalGroup(
         policy: OrderedTraversalPolicy(),
         child: ListenableBuilder(
-          listenable: Listenable.merge([_sideIn, _listIn, _out, _back]),
+          listenable: Listenable.merge([
+            _sideIn,
+            _listIn,
+            _out,
+            _back,
+            _turn,
+            _slide,
+          ]),
           builder: (context, _) {
-            final t = _sideIn.value,
+            // Beside the page a sidebar of tabs grows out of the strip as it does over it, the page moving aside with it.
+            final beside = tabs && !over && !slides && _over && !_atRest,
+                wide = beside ? _overAt(media, rtl, sideWide) : null;
+            final t = slides
+                    ? _slid
+                    : tabs && !over
+                    ? (wide?.page ?? (_outward ? 1.0 : 0.0))
+                    : _sideIn.value,
                 u = _listIn.value,
                 sideAt = -(1 - t) * sideWide,
                 sideEnd = t * sideWide;
@@ -4044,28 +4431,27 @@ class _GlassSplitViewState extends State<GlassSplitView>
                 at = out ? _overAt(media, rtl, sideWide) : null;
             return Stack(
               children: [
-                // Beside the sidebar alone the page goes on under its glass; beside the list it starts after it.
-                if (_three)
-                  PositionedDirectional(
-                    start: listEnd,
-                    end: 0,
-                    top: 0,
-                    bottom: 0,
-                    child: page,
-                  )
-                else
-                  Positioned.fill(
-                    child: MediaQuery(
-                      data: media.copyWith(padding: inset(sideEnd)),
-                      child: ExcludeFocus(
-                        excluding: over && _outward,
-                        child: page,
-                      ),
+                // Beside the sidebar alone the page goes on under its glass; beside the list it starts after it. One place in the tree for
+                // both, so that a page keeps its state, and a fade it is in goes on, as a list comes or goes.
+                PositionedDirectional(
+                  start: _three ? listEnd : 0,
+                  end: 0,
+                  top: 0,
+                  bottom: 0,
+                  child: MediaQuery(
+                    data: _three
+                        ? media
+                        : media.copyWith(padding: inset(sideEnd)),
+                    child: ExcludeFocus(
+                      excluding: !_three && over && _outward,
+                      child: page,
                     ),
                   ),
+                ),
                 // The sidebar lies over the list's plain ground (25, 30, 33 over black).
                 if (_three && listEnd > 0)
                   PositionedDirectional(
+                    key: const ValueKey(_Column.list),
                     start: 0,
                     top: 0,
                     bottom: 0,
@@ -4086,13 +4472,19 @@ class _GlassSplitViewState extends State<GlassSplitView>
                       ),
                     ),
                   ),
-                if (t > 0)
+                if (t > 0 || wide != null)
                   PositionedDirectional(
-                    start: sideAt,
+                    key: const ValueKey(_Column.side),
+                    start: tabs && !slides ? 0 : sideAt,
                     top: 0,
                     bottom: 0,
                     width: sideWide,
-                    child: _SideMorph(child: sidebar),
+                    child: _SideMorph(
+                      morph: wide,
+                      words: _source.words,
+                      strip: _source.glass,
+                      child: sidebar,
+                    ),
                   ),
                 // Over the page, a shade on it that a tap sends the sidebar back by.
                 if (at != null) ...[
@@ -4121,9 +4513,9 @@ class _GlassSplitViewState extends State<GlassSplitView>
                     bottom: 0,
                     width: sideWide,
                     child: _SideMorph(
-                      glass: at.glass,
-                      round: at.round,
-                      places: at.places,
+                      morph: at,
+                      words: _source.words,
+                      strip: _source.glass,
                       child: Shortcuts(
                         shortcuts: const {
                           SingleActivator(LogicalKeyboardKey.escape):
@@ -4144,6 +4536,30 @@ class _GlassSplitViewState extends State<GlassSplitView>
                     ),
                   ),
                 ],
+                // On a desktop Show Sidebar and Hide Sidebar are one button that stays where a page's bar has Show Sidebar, the sidebar
+                // sliding out under it and back, as a Mac's; pressed on the way, it turns the sidebar round from where it is.
+                if (slides)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    child: SidebarToggle(
+                      open: _slideTo == 1,
+                      onPressed: _slideTo == 1
+                          ? hide
+                          : () => _set(GlassSplitColumns.all),
+                      label: _slideTo == 1
+                          ? widget.hideSidebarLabel ??
+                                BuiltInWords.of(context).hideSidebar
+                          : widget.showSidebarLabel ??
+                                BuiltInWords.of(context).showSidebar,
+                      onEnd: (end) {
+                        if (mounted && end != _toggleEnd) {
+                          setState(() => _toggleEnd = end);
+                        }
+                      },
+                    ),
+                  ),
               ],
             );
           },
@@ -4153,30 +4569,195 @@ class _GlassSplitViewState extends State<GlassSplitView>
   }
 }
 
-// How far a sidebar of tabs over the page has grown out of its strip: where its glass lies in its place, its corners, and how much its
-// places show; none beside the page.
-class _SideMorph extends InheritedWidget {
-  const _SideMorph({
-    this.glass,
-    this.round = 0,
-    this.places = 1,
+// What a [GlassSplitPage] needs of the split view of tabs around it: which column is in use (its list until something else is), the way to
+// make one that, and whether the sidebar has a desktop's rows.
+class _Around extends InheritedWidget {
+  const _Around({
+    required this.using,
+    required this.claim,
+    required this.desk,
     required super.child,
   });
 
-  final Rect? glass;
-  final double round, places;
+  final _Column using;
+  final ValueChanged<_Column> claim;
+  final bool desk;
 
-  static ({Rect glass, double round, double places})? of(BuildContext context) {
-    final morph = context.dependOnInheritedWidgetOfExactType<_SideMorph>();
-    final glass = morph?.glass;
-    return glass == null
-        ? null
-        : (glass: glass, round: morph!.round, places: morph.places);
+  static _Around? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Around>();
+
+  @override
+  bool updateShouldNotify(_Around old) =>
+      old.using != using || old.desk != desk;
+}
+
+/// The page of a tab that has a list: [content], the list, and beside it [detail], what is chosen there, as Mail has on an iPad.
+///
+/// It is the [GlassSplitView.detail] of a [GlassSplitView.tabs] while such a tab is chosen. List and page come and go as one, at once or in a
+/// fade, however the app brings its tabs' pages in, and move aside together for the sidebar.
+///
+/// Use it from 1,024 points wide, where the sidebar stands beside the page. On a narrower window show the list as the tab's page, and what is
+/// chosen over it.
+///
+/// ```dart
+/// GlassSplitView.tabs(
+///   sidebar: GlassSidebar<Tab>.tabs(sections: sections, value: tab, onChanged: open),
+///   detail: tab == Tab.mail
+///       ? GlassSplitPage(content: MailList(), detail: Message(open))
+///       : TabPage(tab),
+/// )
+/// ```
+class GlassSplitPage extends StatelessWidget {
+  /// Creates a page of [content] and [detail] side by side.
+  const GlassSplitPage({
+    super.key,
+    required this.content,
+    required this.detail,
+  });
+
+  /// The list, 340 wide. On an iPad it has a plain ground of its own, white or black, which goes on under the sidebar; on a desktop it stands on
+  /// the app's, as the page beside it does.
+  final Widget content;
+
+  /// What is chosen in the list.
+  final Widget detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context), safe = media.padding;
+    final rtl = Directionality.of(context) == TextDirection.rtl,
+        start = rtl ? safe.right : safe.left;
+    final around = _Around.maybeOf(context),
+        desk = around?.desk ?? GlassSizes.isDesktopOf(context),
+        toggle = SplitBarScope.toggleOf(context);
+    Widget column(_Column which, EdgeInsets padding, Widget child) =>
+        MediaQuery(
+          data: media.copyWith(padding: padding),
+          child: _OneColumn(
+            which: which,
+            active: around == null || around.using == which,
+            taps: which == _Column.list,
+            claim: () => around?.claim(which),
+            child: child,
+          ),
+        );
+    return FocusTraversalGroup(
+      policy: OrderedTraversalPolicy(),
+      child: Stack(
+        children: [
+          PositionedDirectional(
+            start: start + _listWide,
+            end: 0,
+            top: 0,
+            bottom: 0,
+            child: column(
+              _Column.page,
+              rtl ? safe.copyWith(right: 0) : safe.copyWith(left: 0),
+              SplitBarScope.over(
+                SplitBarScope.beyondOf(context),
+                toggle: toggle == null ? null : toggle - start - _listWide,
+                child: detail,
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            start: 0,
+            top: 0,
+            bottom: 0,
+            width: start + _listWide,
+            child: _Plain(
+              ground: !desk,
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(start: start),
+                child: column(
+                  _Column.list,
+                  safe.copyWith(left: 0, right: 0),
+                  SplitBarScope(
+                    show: null,
+                    desktopRows: desk,
+                    toggle: toggle == null ? null : toggle - start,
+                    child: content,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// A moment of a sidebar of tabs growing out of its strip over the page, or going back into it: the strip's glass it grew from, where its own
+// glass lies in its place and its corners, how much of the sidebar's own colour that has, how much of the shade lies on the page, how much its
+// head and its places show and how blurred the places are, how much of the strip's names show on it and how blurred, and beside the page how
+// far that has moved aside.
+class _Morph {
+  const _Morph({
+    required this.from,
+    required this.glass,
+    required this.round,
+    required this.tone,
+    required this.shade,
+    required this.head,
+    required this.places,
+    required this.blur,
+    required this.named,
+    required this.namesBlur,
+    required this.page,
+  });
+
+  final Rect from, glass;
+  final double round, tone, shade, head, places, blur, named, namesBlur;
+
+  // How far the page has moved aside, beside it.
+  final double page;
+}
+
+// How far a sidebar of tabs over the page has grown out of its strip, with a picture of the strip's names; none beside the page.
+class _SideMorph extends InheritedWidget {
+  const _SideMorph({this.morph, this.words, this.strip, required super.child});
+
+  final _Morph? morph;
+  final ({ui.Image image, Rect at})? words;
+
+  // The strip's kind of glass and its tint.
+  final ({GlassKind kind, Color? tint})? strip;
+
+  static _SideMorph? of(BuildContext context) {
+    final side = context.dependOnInheritedWidgetOfExactType<_SideMorph>();
+    return side?.morph == null ? null : side;
   }
 
   @override
   bool updateShouldNotify(_SideMorph old) =>
-      old.glass != glass || old.round != round || old.places != places;
+      old.morph != morph || old.words != words || old.strip != strip;
+}
+
+// A part of a sidebar growing out of its strip or going back into it, its head or its places, as much of it as shows now.
+class _Part extends StatelessWidget {
+  const _Part({required this.head, required this.child});
+
+  final bool head;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final morph = _SideMorph.of(context)?.morph;
+    final blur = head ? 0.0 : morph?.blur ?? 0;
+    return Opacity(
+      opacity: morph == null ? 1 : (head ? morph.head : morph.places),
+      child: ImageFiltered(
+        enabled: blur > .05,
+        imageFilter: ImageFilter.blur(
+          sigmaX: blur,
+          sigmaY: blur,
+          tileMode: TileMode.decal,
+        ),
+        child: child,
+      ),
+    );
+  }
 }
 
 // Cuts what lies on a sidebar growing out of its strip to its glass.
@@ -4192,6 +4773,31 @@ class _MorphCut extends CustomClipper<RRect> {
 
   @override
   bool shouldReclip(_MorphCut old) => old.glass != glass || old.round != round;
+}
+
+// Where the strip's names lie on a sidebar's glass growing out of the strip: where they lay on the strip's, along it as far as the glass has
+// narrowed, and as much smaller, no smaller than six tenths, in the middle of the strip's height at its top.
+class _NamesPlace extends SingleChildLayoutDelegate {
+  _NamesPlace(this.morph, this.at);
+
+  final _Morph morph;
+  final Rect at;
+
+  double get _along => morph.glass.width / math.max(morph.from.width, 1);
+  double get _scale => _along.clamp(.6, 1.0);
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints.tight(at.size * _scale);
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) => Offset(
+    morph.glass.left + at.left * _along,
+    morph.glass.top + at.top + at.height * (1 - _scale) / 2,
+  );
+
+  @override
+  bool shouldRelayout(_NamesPlace old) => old.morph != morph || old.at != at;
 }
 
 // The split view as it is now, for the columns of its stack.
@@ -4305,7 +4911,10 @@ class _StackedSidebarState<T> extends State<_StackedSidebar<T>> {
     // section without a heading keeps over its card is taken in. Its cards are 16 points in, where a settings list's are 20; a place's icon
     // and words lie in them as a list row's do.
     final top =
-        GlassNavigationBar.topOf(context) + (title != null ? 106 : 54) - 17.5;
+        GlassNavigationBar.topOf(context) +
+        GlassBarPlace.top.height +
+        (title != null ? GlassNavigationBar.largeHeightOf(context) : 10) -
+        17.5;
     Widget place(GlassSidebarItem<T> item) {
       final row = GlassListRow(
         leading: IconTheme.merge(
@@ -4313,6 +4922,7 @@ class _StackedSidebarState<T> extends State<_StackedSidebar<T>> {
           child: item.icon,
         ),
         title: item.label,
+        badge: item.badge,
         enabled: item.enabled,
         semanticLabel: item.semanticLabel,
         brightness: side.brightness,
@@ -4378,8 +4988,10 @@ class _StackedSidebarState<T> extends State<_StackedSidebar<T>> {
 
 // A plain column, as the list beside the sidebar is: the page's colour, a hairline at its end.
 class _Plain extends StatelessWidget {
-  const _Plain({required this.child});
+  const _Plain({this.ground = true, required this.child});
 
+  // Whether it has a ground of its own; else the app's shows.
+  final bool ground;
   final Widget child;
 
   @override
@@ -4395,10 +5007,12 @@ class _Plain extends StatelessWidget {
           ),
         ),
       ),
-      child: ColoredBox(
-        color: dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
-        child: child,
-      ),
+      child: ground
+          ? ColoredBox(
+              color: dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
+              child: child,
+            )
+          : child,
     );
   }
 }
@@ -4509,7 +5123,11 @@ class _GlassInspectorState extends State<GlassInspector>
             Positioned.fill(
               child: MediaQuery(
                 data: media.copyWith(padding: padding),
-                child: SplitBarScope.over(by, child: widget.child),
+                child: SplitBarScope.over(
+                  by,
+                  toggle: SplitBarScope.toggleOf(context),
+                  child: widget.child,
+                ),
               ),
             ),
             if (t > 0)
@@ -4541,9 +5159,12 @@ class _GlassInspectorState extends State<GlassInspector>
                             bottom: -40,
                             end: -40,
                             child: ColumnGlass(
-                              child: Glass(
-                                shape: const GlassShape.rounded(0),
-                                brightness: widget.brightness,
+                              child: GlassPanel(
+                                thin: 1,
+                                child: Glass(
+                                  shape: const GlassShape.rounded(0),
+                                  brightness: widget.brightness,
+                                ),
                               ),
                             ),
                           ),
@@ -4661,10 +5282,9 @@ const _offWords = Tones(
 /// The tone of words that can't be chosen, for the parts outside this file too.
 Color offWordsAt(double dark, double strong) => _offWords.at(dark, strong);
 
-// A breadcrumb's words: 15 points, the places above in the accent, the one you are in in semibold ink; a chevron 10 high between them, 4
+// A breadcrumb's words: 15 points (13 with a Mac's sizes, its chevron as much smaller), the places above in the accent, the one you are in in semibold ink; a chevron 10 high between them, 4
 // from each.
-const _crumbSize = 15.0,
-    _crumbPad = 6.0,
+const _crumbPad = 6.0,
     _crumbGap = 4.0,
     _crumbChevron = 10.0,
     _crumbWeight = 1.6;
@@ -4708,14 +5328,16 @@ class GlassBreadcrumb extends StatelessWidget {
       final ink = _sideInk.at(dark, strong),
           accent = accentTone(context, dark, strong),
           scaler = MediaQuery.textScalerOf(context),
+          size = Sizes.of(context).words,
           way = Directionality.of(context);
-      final style = DefaultTextStyle.of(context).style.merge(
-        const TextStyle(fontSize: _crumbSize, decoration: TextDecoration.none),
-      );
+      final style = DefaultTextStyle.of(context).style
+          .merge(TextStyle(fontSize: size, decoration: TextDecoration.none));
       final pick = onSelected,
           n = items.length,
           words = RawWidgetsLocalizations.of(context);
-      final chevronHigh = scaler.scale(_crumbChevron),
+      final chevronHigh = scaler.scale(
+            _crumbChevron * size / Sizes.touch.words,
+          ),
           sepWide = 2 * _crumbGap + chevronHigh * .56 + _crumbWeight;
       final separator = ExcludeSemantics(
         child: Padding(
@@ -4864,8 +5486,9 @@ TextDirection? wordsDirection(String words) {
   return rtl ? TextDirection.rtl : TextDirection.ltr;
 }
 
-// A page's key: a round of 30, wider for more digits; the steps 24 wide.
-const _pageKey = 30.0, _pageStep = 24.0;
+// A page's key: a round of 30 (24 with a Mac's sizes), wider for more digits; the steps 24 wide (20).
+({double key, double step}) _pageSizes(BuildContext context) =>
+    GlassSizes.isDesktopOf(context) ? (key: 24, step: 20) : (key: 30, step: 24);
 
 /// Pages in a row, as a long list or a search on a wide page is split: the page shown in a round of the accent, the others in the ink, each a
 /// button that goes to it, "…" where pages are folded away, and a chevron at each end that steps back or on. No glass: it is part of the page.
@@ -4915,13 +5538,14 @@ class GlassPagination extends StatelessWidget {
           on = onChanged != null,
           calm = Moves.of(context) == Moves.none;
       final style = DefaultTextStyle.of(context).style.merge(
-        const TextStyle(
-          fontSize: 15,
+        TextStyle(
+          fontSize: Sizes.of(context).words,
           height: 1.2,
           decoration: TextDecoration.none,
         ),
       );
       final scaler = MediaQuery.textScalerOf(context),
+          sizes = _pageSizes(context),
           way = Directionality.of(context),
           words = RawWidgetsLocalizations.of(context);
       double wide(String s, FontWeight weight) {
@@ -4940,8 +5564,8 @@ class GlassPagination extends StatelessWidget {
       }
 
       // A step key is never narrower than the least a tap or a click reaches.
-      final key = math.max(_pageKey, scaler.scale(_pageKey)),
-          step = math.max(_pageStep, scaler.scale(_pageStep));
+      final key = math.max(sizes.key, scaler.scale(sizes.key)),
+          step = math.max(sizes.step, scaler.scale(sizes.step));
       final arrow = math.max(step, RawTapTargets.of(context).sizeOn().width);
       double wash(Set<WidgetState> states) => !on
           ? 0
@@ -4972,7 +5596,8 @@ class GlassPagination extends StatelessWidget {
             }
             final here = d.current,
                 time = calm ? Duration.zero : const Duration(milliseconds: 220),
-                digits = (d.item.first + 1).toString();
+                digits = RawWidgetsLocalizations.of(context)
+                    .formatDecimal(d.item.first + 1);
             // The round of the accent, with its white digits, fades from the key that was shown to the one that is, over the key's own digits
             // in the ink; the wash under a pointer comes at once.
             return Ring(
@@ -5058,7 +5683,7 @@ class GlassPagination extends StatelessWidget {
                           ? AxisDirection.left
                           : AxisDirection.right,
                       color: can ? accent : _offWords.at(dark, strong),
-                      height: 12,
+                      height: sizes.key * .4,
                       weight: 1.8,
                     ),
                   ),

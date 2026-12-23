@@ -14,6 +14,7 @@ import 'glass.dart';
 import 'hover.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'sizes.dart';
 import 'tones.dart';
 
 // Words on the page: black or white.
@@ -179,7 +180,7 @@ class _GlassProgressBarState extends State<GlassProgressBar>
 
   @override
   Widget build(BuildContext context) {
-    final scaler = MediaQuery.textScalerOf(context);
+    final scaler = MediaQuery.textScalerOf(context), sizes = Sizes.of(context);
     return TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) => Semantics(
@@ -193,8 +194,8 @@ class _GlassProgressBarState extends State<GlassProgressBar>
             // Apple's: the label's baseline 8 points above the bar at text of 17, 17 at 53; the value's 15.7 below it.
             if (widget.label case final label?) ...[
               _onLine(
-                scaler.scale(17),
-                _words(label, 17, _ink.at(dark, strong)),
+                scaler.scale(sizes.body),
+                _words(label, sizes.body, _ink.at(dark, strong)),
                 AlignmentDirectional.centerStart,
               ),
               const SizedBox(height: 2.6),
@@ -216,8 +217,8 @@ class _GlassProgressBarState extends State<GlassProgressBar>
             if (widget.valueLabel case final value?) ...[
               const SizedBox(height: 1.9),
               _onLine(
-                scaler.scale(13),
-                _words(value, 13, _second.at(dark, strong)),
+                scaler.scale(sizes.note),
+                _words(value, sizes.note, _second.at(dark, strong)),
                 AlignmentDirectional.centerStart,
               ),
             ],
@@ -388,8 +389,11 @@ class _GlassSpinnerState extends State<GlassSpinner>
 
   @override
   Widget build(BuildContext context) {
-    final text = MediaQuery.textScalerOf(context).scale(17),
-        across = _acrossAt(widget.size, text);
+    // The spinner stays as large as a phone's; its words are a Mac's there.
+    final sizes = Sizes.of(context),
+        scaler = MediaQuery.textScalerOf(context),
+        text = scaler.scale(sizes.body),
+        across = _acrossAt(widget.size, scaler.scale(17));
     return TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) {
@@ -415,7 +419,7 @@ class _GlassSpinnerState extends State<GlassSpinner>
               SizedBox(height: 5.36 + .51 * (text - 17)),
               _onLine(
                 text,
-                _words(label, 17, _second.at(dark, strong)),
+                _words(label, sizes.body, _second.at(dark, strong)),
                 AlignmentDirectional.center,
               ),
             ],
@@ -609,14 +613,15 @@ class _GlassGaugeState extends State<GlassGauge>
 
   @override
   Widget build(BuildContext context) {
-    final text = MediaQuery.textScalerOf(context).scale(17),
+    final sizes = Sizes.of(context),
+        text = MediaQuery.textScalerOf(context).scale(sizes.body),
         way = Directionality.of(context);
     return TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) {
         final ink = _ink.at(dark, strong), thick = 16 + .8 * (text - 17);
         Widget words(Widget child, AlignmentGeometry align) =>
-            _onLine(text, _words(child, 17, ink), align);
+            _onLine(text, _words(child, sizes.body, ink), align);
         final body = switch (widget.style) {
           // Apple's: the label's baseline 14 points above the bar's row, the value's 22 below it; the least and most values 8 points from the
           // bar, which grows with the text: 16 points high at 17, 24.7 at 28, 29 at 33, 45 at 53. The space round it grows faster: the
@@ -1252,7 +1257,7 @@ class _GlassMeterState extends State<GlassMeter>
 
   @override
   Widget build(BuildContext context) {
-    final w = widget;
+    final w = widget, sizes = Sizes.of(context);
     return TonesChange(
       brightness: w.brightness,
       builder: (context, dark, strong) {
@@ -1275,7 +1280,7 @@ class _GlassMeterState extends State<GlassMeter>
                       if (w.label case final label?)
                         DefaultTextStyle.merge(
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: sizes.words,
                             height: 1.3,
                             fontWeight: FontWeight.w600,
                             color: _ink.at(dark, strong),
@@ -1285,7 +1290,7 @@ class _GlassMeterState extends State<GlassMeter>
                       if (w.valueLabel case final value?)
                         DefaultTextStyle.merge(
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: sizes.note,
                             height: 1.3,
                             color: second,
                           ),
@@ -1321,7 +1326,11 @@ class _GlassMeterState extends State<GlassMeter>
                 ),
                 if (w.caption case final caption?)
                   DefaultTextStyle.merge(
-                    style: TextStyle(fontSize: 13, height: 1.3, color: second),
+                    style: TextStyle(
+                      fontSize: sizes.note,
+                      height: 1.3,
+                      color: second,
+                    ),
                     child: caption,
                   ),
               ],
@@ -1397,8 +1406,10 @@ class GlassStepProgress extends StatefulWidget {
   }
 }
 
-// A step's circle, 28 points across, and the line between two, 2 points high, through the circles' middles.
-const _stepCircle = 28.0, _stepLine = 2.0;
+// A step's circle, 28 points across (20 on a Mac), and the line between two, 2 points high, through the circles' middles.
+double _stepCircle(BuildContext context) =>
+    GlassSizes.isDesktopOf(context) ? 20 : 28;
+const _stepLine = 2.0;
 
 // The least length of the line between two steps whose names are shown.
 const _stepGap = 16.0;
@@ -1461,7 +1472,11 @@ class _GlassStepProgressState extends State<GlassStepProgress>
   bool _named(BuildContext context, double width) {
     if (!width.isFinite) return true;
     final style = DefaultTextStyle.of(context).style.merge(
-      const TextStyle(fontSize: 13, height: 1.3, fontWeight: FontWeight.w600),
+      TextStyle(
+        fontSize: Sizes.of(context).note,
+        height: 1.3,
+        fontWeight: FontWeight.w600,
+      ),
     );
     var used = _stepGap * (widget.steps.length - 1);
     for (final name in widget.steps) {
@@ -1471,7 +1486,7 @@ class _GlassStepProgressState extends State<GlassStepProgress>
         textScaler: MediaQuery.textScalerOf(context),
         maxLines: 1,
       )..layout();
-      used += math.max(_stepCircle, painter.width);
+      used += math.max(_stepCircle(context), painter.width);
       painter.dispose();
     }
     return used <= width;
@@ -1501,8 +1516,8 @@ class _GlassStepProgressState extends State<GlassStepProgress>
                   row.add(
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.only(
-                          top: (_stepCircle - _stepLine) / 2,
+                        padding: EdgeInsets.only(
+                          top: (_stepCircle(context) - _stepLine) / 2,
                         ),
                         child: SizedBox(
                           height: _stepLine,
@@ -1559,7 +1574,7 @@ class _GlassStepProgressState extends State<GlassStepProgress>
                     child: Text(
                       '${words.tourStepLabel(now + 1, steps.length)}: ${steps[now]}',
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: Sizes.of(context).note,
                         height: 1.3,
                         fontWeight: FontWeight.w600,
                         color: ink,
@@ -1612,10 +1627,12 @@ class _StepState extends State<_Step> with TickerProviderStateMixin, Hovers {
   }
 
   Widget _face(BuildContext context) {
-    final w = widget;
+    final w = widget,
+        across = _stepCircle(context),
+        small = Sizes.of(context).note;
     Widget circle = Container(
-      width: _stepCircle,
-      height: _stepCircle,
+      width: across,
+      height: across,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
@@ -1623,12 +1640,15 @@ class _StepState extends State<_Step> with TickerProviderStateMixin, Hovers {
         border: w.here ? Border.all(color: w.accent, width: 2) : null,
       ),
       child: w.done
-          ? const CustomPaint(size: Size(12, 12), painter: _StepTick())
+          ? CustomPaint(
+              size: Size.square(across * 12 / 28),
+              painter: const _StepTick(),
+            )
           : Text(
-              '${w.index + 1}',
+              RawWidgetsLocalizations.of(context).formatDecimal(w.index + 1),
               textScaler: TextScaler.noScaling,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: small,
                 height: 1,
                 fontWeight: FontWeight.w600,
                 color: w.here ? w.accent : w.second,
@@ -1663,7 +1683,7 @@ class _StepState extends State<_Step> with TickerProviderStateMixin, Hovers {
     }
     return Column(
       mainAxisSize: MainAxisSize.min,
-      spacing: 6,
+      spacing: small < 13 ? 4 : 6,
       children: [
         circle,
         if (w.named)
@@ -1671,7 +1691,7 @@ class _StepState extends State<_Step> with TickerProviderStateMixin, Hovers {
             w.name,
             maxLines: 1,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: small,
               height: 1.3,
               color: w.here ? w.ink : w.second,
               fontWeight: w.here ? FontWeight.w600 : FontWeight.w400,

@@ -8,6 +8,8 @@ import 'hover.dart';
 import 'motion.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'shade.dart';
+import 'sizes.dart';
 import 'tones.dart';
 
 /// A filter that is on or off. Off it lies plain on the page; chosen it becomes glass in its own place, dyed in [tint], so that what is on is
@@ -32,6 +34,7 @@ class GlassChip extends StatefulWidget {
     required this.onSelected,
     this.icon,
     this.tint,
+    this.color,
     this.brightness,
     this.focusNode,
     this.autofocus = false,
@@ -49,8 +52,15 @@ class GlassChip extends StatefulWidget {
   /// Called with the other of [selected] after a tap, Enter or Space. It is faint and doesn't answer when null.
   final ValueChanged<bool>? onSelected;
 
-  /// The colour of the glass when it is chosen; the page's accent ([GlassScope.accentOf]) when null.
+  /// The colour of the glass when it is chosen; the page's accent ([GlassScope.accentOf]) when null. The words on it are white, which is hard
+  /// to read on yellow, mint and cyan: set [color] there.
+  ///
+  /// For someone who asks for more contrast an opaque colour gets deeper, until the words read at 4.5:1.
   final Color? tint;
+
+  /// The colour of the [label] and the [icon] when it is chosen; when null, white, or black where a [tint] that lets light through leaves the
+  /// glass too light for it.
+  final Color? color;
 
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
@@ -72,12 +82,22 @@ class GlassChip extends StatefulWidget {
       ..add(
         FlagProperty('enabled', value: onSelected != null, ifFalse: 'disabled'),
       )
-      ..add(ColorProperty('tint', tint, defaultValue: null));
+      ..add(ColorProperty('tint', tint, defaultValue: null))
+      ..add(ColorProperty('color', color, defaultValue: null));
   }
 }
 
 class _GlassChipState extends State<GlassChip>
     with TickerProviderStateMixin, Hovers {
+  // What the words of one that is off lie on: on a white page the grey of a segmented control, and dense enough that they keep 4.5:1 over
+  // a photograph, black words on black and white ones on white. With more contrast 6.5:1.
+  static const _ground = Tones(
+    Color(0x8CE1E1E3),
+    Color(0xB3323234),
+    Color(0xB3E1E1E3),
+    Color(0xCC323234),
+  );
+
   Set<WidgetState> _states = const {};
 
   void _changed(Set<WidgetState> states) {
@@ -95,15 +115,18 @@ class _GlassChipState extends State<GlassChip>
         ink = dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000),
             // White, or black where a colour that lets light through leaves the glass too light for it.
             onTint =
-            wordsOn(
-                  tint,
-                  dark ? Brightness.dark : Brightness.light,
-                  white: 1,
-                ) ==
-                Brightness.dark
-            ? const Color(0xFFFFFFFF)
-            : const Color(0xFF000000),
+            widget.color ??
+            (wordsOn(
+                      tint,
+                      dark ? Brightness.dark : Brightness.light,
+                      white: 1,
+                    ) ==
+                    Brightness.dark
+                ? const Color(0xFFFFFFFF)
+                : const Color(0xFF000000)),
         calm = Moves.of(context) == Moves.none;
+    // On a Mac 24 high, words of 12 (Callout) 10 in: ours.
+    final desk = GlassSizes.isDesktopOf(context), side = desk ? 10.0 : 14.0;
     final pressed = _states.contains(WidgetState.pressed),
         hovered = hoverShown(context, _states);
     const shape = GlassShape.capsule(), time = Duration(milliseconds: 200);
@@ -113,14 +136,15 @@ class _GlassChipState extends State<GlassChip>
         shape: StadiumBorder(
           side: BorderSide(color: ink.withValues(alpha: dark ? .22 : .16)),
         ),
-        color: ink.withValues(
-          alpha:
-              (dark ? .08 : .04) +
-              (pressed
-                  ? .08
-                  : hovered
-                  ? .04
-                  : 0),
+        color: Color.alphaBlend(
+          ink.withValues(
+            alpha: pressed
+                ? .08
+                : hovered
+                ? .04
+                : 0,
+          ),
+          _ground.at(dark ? 1 : 0, GlassScope.highContrastOf(context) ? 1 : 0),
         ),
       ),
     );
@@ -143,22 +167,29 @@ class _GlassChipState extends State<GlassChip>
               child: Glass(
                 shape: shape,
                 brightness: widget.brightness,
-                tint: tint,
+                tint: GlassScope.highContrastOf(context)
+                    ? strongTint(tint, onTint)
+                    : tint,
                 shown: on,
                 touch: on && choose != null ? const GlassTouch() : null,
-                child: const SizedBox.expand(),
+                child: PointerShade(
+                  over: hover,
+                  path: (size) => shape.path(Offset.zero & size),
+                  color: shadeOver(dark ? 1 : 0, dyed: true, bar: false),
+                  child: const SizedBox.expand(),
+                ),
               ),
             ),
             // The words let a finger through to the glass, which answers it. They turn white and semibold at the middle of the glass's
             // fade, never grey on half a tint, and keep the room of their semibold self all along, so nothing in the row moves.
             IgnorePointer(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 32),
+                constraints: BoxConstraints(minHeight: desk ? 24 : 32),
                 child: Padding(
                   // Room above and below too, for large text to grow the capsule rather than reach its rim.
                   padding: EdgeInsetsDirectional.only(
-                    start: icon == null ? 14 : 10,
-                    end: 14,
+                    start: icon == null ? side : side - 4,
+                    end: side,
                     top: 4,
                     bottom: 4,
                   ),
@@ -171,7 +202,7 @@ class _GlassChipState extends State<GlassChip>
                     builder: (context, t, _) {
                       final words = Color.lerp(ink, onTint, t)!;
                       TextStyle style(FontWeight weight) => TextStyle(
-                        fontSize: 15,
+                        fontSize: desk ? 12 : 15,
                         height: 1.2,
                         fontWeight: weight,
                         color: words,
@@ -179,13 +210,13 @@ class _GlassChipState extends State<GlassChip>
                       );
                       return IconTheme.merge(
                         data: IconThemeData(
-                          size: 17,
+                          size: Sizes.of(context).body,
                           color: words,
                           applyTextScaling: true,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
-                          spacing: 6,
+                          spacing: desk ? 4 : 6,
                           children: [
                             ?icon,
                             Flexible(

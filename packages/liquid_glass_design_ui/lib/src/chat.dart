@@ -18,6 +18,7 @@ import 'hover.dart';
 import 'menu_item.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'sizes.dart';
 import 'tones.dart';
 
 const _ink = Tones(
@@ -194,8 +195,8 @@ class _Message extends StatelessWidget {
       bubble = GlassContextMenu(
         items: menu,
         brightness: brightness,
-        previewShape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(18)),
+        previewShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(_round(context)),
         ),
         child: bubble,
       );
@@ -252,6 +253,10 @@ class _Message extends StatelessWidget {
   }
 }
 
+// A bubble's corners: half its height with one line.
+Radius _round(BuildContext context) =>
+    Radius.circular(GlassSizes.isDesktopOf(context) ? 13.5 : 18);
+
 class _Bubble extends StatefulWidget {
   const _Bubble({
     required this.details,
@@ -279,9 +284,9 @@ class _BubbleState extends State<_Bubble>
     if (!setEquals(states, _states)) setState(() => _states = {...states});
   }
 
-  // Corners of 18; the last of a run, 6 at its foot on the sender's side.
+  // Corners of 18 (13.5 on a Mac); the last of a run, a third of it at its foot on the sender's side.
   BorderRadius _corners(BuildContext context) {
-    const round = Radius.circular(18), tight = Radius.circular(6);
+    final round = _round(context), tight = round / 3;
     final d = widget.details,
         rtl = Directionality.of(context) == TextDirection.rtl;
     final foot = d.closesRun ? (d.isOutgoing != rtl ? 'right' : 'left') : null;
@@ -320,18 +325,22 @@ class _BubbleState extends State<_Bubble>
                   pointed(dark, hover.value),
                 ),
               ),
-              foregroundPainter: _states.contains(WidgetState.focused)
-                  ? _BubbleRing(GlassScope.accentOf(context), corners)
-                  : null,
               child: child,
             ),
-            child: child,
+            child: Ring.along(
+              shown: _states.contains(WidgetState.focused),
+              outline: (size, {required round}) =>
+                  Path()..addRRect(corners.toRRect(Offset.zero & size)),
+              child: child,
+            ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            padding: GlassSizes.isDesktopOf(context)
+                ? const EdgeInsets.symmetric(horizontal: 10, vertical: 5)
+                : const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             child: DefaultTextStyle.merge(
               style: TextStyle(
-                fontSize: 15,
+                fontSize: Sizes.of(context).words,
                 height: 1.3,
                 color: words,
                 decoration: TextDecoration.none,
@@ -377,23 +386,6 @@ class _Fill extends CustomPainter {
   @override
   bool shouldRepaint(_Fill old) =>
       old.color != color || old.corners != corners || old.shade != shade;
-}
-
-class _BubbleRing extends CustomPainter {
-  const _BubbleRing(this.accent, this.corners);
-  final Color accent;
-  final BorderRadius corners;
-
-  @override
-  void paint(Canvas canvas, Size size) => RingPainter.draw(
-    canvas,
-    Path()..addRRect(corners.toRRect(Offset.zero & size)),
-    accent,
-  );
-
-  @override
-  bool shouldRepaint(_BubbleRing old) =>
-      old.accent != accent || old.corners != corners;
 }
 
 // A red mark beside a message that couldn't be sent; with [retry] it is the button that sends it again.

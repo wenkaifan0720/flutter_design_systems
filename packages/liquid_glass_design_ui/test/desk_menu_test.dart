@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/desk_menu.dart' show DeskMenu;
 import 'package:liquid_glass_design_ui/src/float.dart' show MenuChevron;
+import 'package:liquid_glass_design_ui/src/glass.dart' show GlassPane;
+import 'package:liquid_glass_design_ui/src/laws.dart' show GlassLaws;
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import 'solid.dart';
@@ -220,6 +224,91 @@ void main() {
       expect(t.getRect(find.text('L')).left, lessThan(p.right - 20.5));
       expect(find.text('Backspace'), findsNothing, reason: 'a Mac draws ⌫');
     });
+
+    GlassMenuItem key(String label, LogicalKeyboardKey k) =>
+        act(label, keys: SingleActivator(k, meta: true));
+
+    testWidgets('a wide sign or a letter stands in the middle of its column', (
+      t,
+    ) async {
+      await show(
+        t,
+        entries: [
+          key('Wide', LogicalKeyboardKey.keyW),
+          key('Thin', LogicalKeyboardKey.keyI),
+          key('Bin', LogicalKeyboardKey.backspace),
+        ],
+      );
+      await rightClick(t, const Offset(150, 150));
+      final middle = moreOrLessEquals(
+        panel(t).right - 20.5 - 4.5,
+        epsilon: .01,
+      );
+      expect(t.getCenter(find.text('W')).dx, middle);
+      expect(t.getCenter(find.text('I')).dx, middle);
+      final signs = t.renderObjectList<RenderCustomPaint>(
+        find.descendant(of: rowOf('Bin'), matching: find.byType(CustomPaint)),
+      );
+      expect([
+        for (final sign in signs)
+          sign.localToGlobal(sign.size.center(Offset.zero)).dx,
+      ], contains(middle));
+    });
+
+    testWidgets('a key with a name starts where the letters do', (t) async {
+      await show(
+        t,
+        entries: [
+          key('Wide', LogicalKeyboardKey.keyW),
+          key('Look', LogicalKeyboardKey.f12),
+        ],
+      );
+      await rightClick(t, const Offset(150, 150));
+      final name = t.getRect(find.text('F12'));
+      expect(
+        name.left,
+        moreOrLessEquals(t.getCenter(find.text('W')).dx - 4.5, epsilon: .01),
+      );
+      expect(name.right, moreOrLessEquals(panel(t).right - 20.5, epsilon: .01));
+    });
+
+    for (final light in Brightness.values) {
+      testWidgets(
+        "a shortcut reads at 4.5 to 1 on the app's page, an off row's is as pale as its words, ${light.name}",
+        (t) async {
+          t.platformDispatcher.platformBrightnessTestValue = light;
+          addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
+          await show(
+            t,
+            entries: [
+              act('On', keys: const SingleActivator(LogicalKeyboardKey.keyL)),
+              act(
+                'Off',
+                on: false,
+                keys: const SingleActivator(LogicalKeyboardKey.keyR),
+              ),
+            ],
+          );
+          await rightClick(t, const Offset(150, 150));
+          Color ink(String words) => t
+              .renderObject<RenderParagraph>(find.text(words))
+              .text
+              .style!
+              .color!;
+          expect(ink('R'), ink('Off'));
+          // The panel over a white page, and over a dark one of (30, 30, 30).
+          final panel = light == Brightness.light
+              ? const Color(0xFFFDFDFD)
+              : const Color(0xFF3B3B3B);
+          final on = Color.alphaBlend(ink('L'), panel).computeLuminance(),
+              under = panel.computeLuminance();
+          expect(
+            (math.max(on, under) + .05) / (math.min(on, under) + .05),
+            greaterThan(4.5),
+          );
+        },
+      );
+    }
 
     testWidgets(
       'the pointer marks the row under it, but not an off one, and leaving marks none',
@@ -446,7 +535,10 @@ void main() {
         final mouse = await rightClick(t, const Offset(1050, 150));
         final p = panel(t);
         expect(p.topRight, const Offset(1050, 150));
-        expect(t.getRect(find.text('Rotate Left')).right, p.right - 31);
+        expect(
+          t.getRect(find.text('Rotate Left')).right,
+          moreOrLessEquals(p.right - 31),
+        );
         expect(
           t.getRect(find.text('L')).left,
           greaterThan(p.left + 20.5 - 1),
@@ -454,7 +546,7 @@ void main() {
         );
         await mouse.moveTo(t.getCenter(find.text('Adjust')));
         await t.pumpAndSettle();
-        expect(panel(t, 1).right, p.left + 5.5);
+        expect(panel(t, 1).right, moreOrLessEquals(p.left + 5.5));
         await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
         await t.pump();
         expect(find.text('Light'), findsNothing, reason: 'right is back');
@@ -652,5 +744,173 @@ void main() {
         expect(find.byType(GlassRow), findsWidgets);
       },
     );
+  });
+
+  group('desktop pop-up of GlassMenuPicker', () {
+    const names = ['Play Tone', 'Speak Text', 'Do Nothing'];
+    Widget picker({
+      String value = 'Speak Text',
+      List<String> options = names,
+      bool glass = false,
+      double? wide,
+    }) {
+      final it = GlassMenuPicker<String>(
+        value: value,
+        options: options,
+        glass: glass,
+        onChanged: ran.add,
+        semanticLabel: 'Action',
+      );
+      return Align(
+        alignment: AlignmentDirectional.topStart,
+        child: GlassSizes.desktop(
+          child: wide == null ? it : SizedBox(width: wide, child: it),
+        ),
+      );
+    }
+
+    Finder button() => find.byType(GlassMenuPicker<String>);
+    // The button's own words, not the menu's.
+    Rect words(WidgetTester t, String value) => t.getRect(
+      find.descendant(of: button(), matching: find.text(value)).first,
+    );
+    Rect label(WidgetTester t, String name) => t.getRect(
+      find.descendant(of: find.byType(DeskMenu), matching: find.text(name)),
+    );
+    Future<void> click(WidgetTester t) async {
+      await t.tap(button(), kind: PointerDeviceKind.mouse);
+      await t.pumpAndSettle();
+    }
+
+    for (final glass in [false, true]) {
+      testWidgets(
+        'the option chosen lies over the ${glass ? 'glass ' : ''}button, its words level with the button\'s and 6.5 further in',
+        (t) async {
+          await show(t, child: picker(glass: glass));
+          final own = words(t, 'Speak Text');
+          await click(t);
+          expect(find.byType(DeskMenu), findsOneWidget);
+          final over = label(t, 'Speak Text');
+          expect(over.center.dy, moreOrLessEquals(own.center.dy, epsilon: .5));
+          expect(over.left - own.left, moreOrLessEquals(6.5, epsilon: .01));
+          expect(row(t, 'Play Tone').bottom, row(t, 'Speak Text').top);
+          expect(ran, isEmpty, reason: 'the click that opens it chooses none');
+        },
+      );
+    }
+
+    testWidgets('it is never narrower than its button', (t) async {
+      await show(t, child: picker(wide: 176));
+      final own = t.getRect(find.byType(GlassMenu));
+      await click(t);
+      expect(panel(t).width, greaterThanOrEqualTo(own.width));
+    });
+
+    testWidgets('right to left it is mirrored', (t) async {
+      await show(t, way: TextDirection.rtl, child: picker());
+      final own = words(t, 'Speak Text');
+      await click(t);
+      expect(
+        own.right - label(t, 'Speak Text').right,
+        moreOrLessEquals(6.5, epsilon: .01),
+      );
+    });
+
+    for (final (where, tile, value) in [
+      ('the top', const Offset(100, 0), 'Do Nothing'),
+      ('the foot', const Offset(100, 870), 'Play Tone'),
+      ('the side', const Offset(0, 100), 'Play Tone'),
+    ]) {
+      testWidgets('by ${where} of the window it slides in', (t) async {
+        await show(
+          t,
+          tile: tile,
+          child: picker(value: value),
+        );
+        await click(t);
+        final it = panel(t);
+        expect(it.top, greaterThanOrEqualTo(0));
+        expect(it.left, greaterThanOrEqualTo(0));
+        expect(it.bottom, lessThanOrEqualTo(900));
+        expect(row(t, 'Do Nothing').bottom, lessThanOrEqualTo(900));
+      });
+    }
+
+    testWidgets(
+      'pressed, moved to an option and let go, it gives that option',
+      (t) async {
+        await show(t, child: picker());
+        final mouse = await t.startGesture(
+          t.getCenter(button()),
+          kind: PointerDeviceKind.mouse,
+        );
+        await t.pumpAndSettle();
+        expect(find.byType(DeskMenu), findsOneWidget);
+        await mouse.moveTo(row(t, 'Do Nothing').center);
+        await t.pumpAndSettle();
+        await mouse.up();
+        await t.pumpAndSettle();
+        expect(ran, ['Do Nothing']);
+        expect(find.byType(DeskMenu), findsNothing);
+      },
+    );
+
+    testWidgets('the keys start at the option chosen', (t) async {
+      await show(t, child: picker());
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      await t.pumpAndSettle();
+      expect(marked(t, 'Speak Text'), isTrue);
+      await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      await t.pumpAndSettle();
+      expect(ran, ['Do Nothing']);
+    });
+
+    testWidgets('taller than the window, it shows the option chosen', (
+      t,
+    ) async {
+      final many = [for (var i = 0; i < 60; i++) 'Option ${i}'];
+      await show(
+        t,
+        screen: const Size(1200, 500),
+        child: picker(value: 'Option 50', options: many),
+      );
+      await click(t);
+      final it = panel(t), chosen = row(t, 'Option 50');
+      expect(it.height, lessThanOrEqualTo(500));
+      expect(chosen.top, greaterThanOrEqualTo(it.top));
+      expect(chosen.bottom, lessThanOrEqualTo(it.bottom));
+    });
+  });
+
+  // A real menu of 181 by 141 points over a photograph (macOS 27.2), against the same window without it: fitted on its four sides to .001.
+  testWidgets("it casts the shadow of a Mac's menu, a phone's glass its own", (
+    t,
+  ) async {
+    await show(t);
+    await rightClick(t, t.getCenter(find.byKey(const Key('tile'))));
+    await t.pumpAndSettle();
+    final look = t
+        .widget<GlassPane>(
+          find
+              .ancestor(
+                of: find.text('Rotate Left'),
+                matching: find.byType(GlassPane),
+              )
+              .first,
+        )
+        .look;
+    List<double> shadow({required bool dark, required bool menu}) => GlassLaws(
+      size: const Size(181, 141),
+      radius: 12,
+      kind: look.kind,
+      dark: dark,
+      read: menu && look.read,
+      rounded: true,
+    ).shadow;
+    expect(shadow(dark: false, menu: true), [.21, 17, 10]);
+    expect(shadow(dark: true, menu: true), [.24, 17, 10]);
+    expect(shadow(dark: false, menu: false).first, lessThan(.12));
   });
 }

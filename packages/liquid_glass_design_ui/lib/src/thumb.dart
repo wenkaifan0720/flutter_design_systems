@@ -6,15 +6,20 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'change.dart' show lookOf;
 import 'faint.dart';
 import 'glass.dart';
 import 'grip.dart';
 import 'hover.dart';
+import 'laws.dart' show GlassKind;
 import 'lens.dart';
 import 'on_glass.dart';
 import 'pull.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'scaled.dart';
+import 'sizes.dart';
+import 'style.dart';
 import 'tones.dart';
 
 // The thumb of a switch and of a slider: white at rest, and the same clear lens under a finger. It turns from one into the other by way of frosted glass.
@@ -123,16 +128,24 @@ final LensFeel _switchCalm = LensFeel.flat(
       call: _sliderFeel.call,
       wait: _sliderFeel.wait,
     );
-LensFeel _choose(Moves moves, LensFeel all, LensFeel calm) => switch (moves) {
-  Moves.all => all,
-  Moves.calm => calm,
-  Moves.none => const LensFeel.flat(jumps: true),
-};
+LensFeel _choose(Moves moves, LensFeel all, LensFeel calm, GlassStyle style) =>
+    switch (moves) {
+      Moves.all => all.felt(style),
+      Moves.calm => calm,
+      Moves.none => const LensFeel.flat(jumps: true),
+    };
 
-// Past its end the thumb gives way: less with each point, and never by more than [most].
-double _give(double x, double first, double last, double ease, double most) {
+// Past its end the thumb gives way: less with each point, never by more than [most], and by the [share] of that its feel lets it.
+double _give(
+  double x,
+  double first,
+  double last,
+  double ease,
+  double most,
+  double share,
+) {
   final end = x.clamp(first, last), past = x - end;
-  return past == 0 ? x : end + past / (1 / ease + past.abs() / most);
+  return past == 0 ? x : end + share * past / (1 / ease + past.abs() / most);
 }
 
 /// The thumb and what it moves on.
@@ -143,14 +156,15 @@ class _Track extends StatelessWidget {
     required this.make,
     required this.brightness,
     required this.painter,
-    this.front,
+    this.ringed = false,
   });
   final LensMotion motion;
   final num Function() place;
   final LensRoom Function(Size size) make;
   final Brightness? brightness;
   final CustomPainter Function(double dark, double strong) painter;
-  final CustomPainter? front;
+  // Whether the keyboard is on the knob.
+  final bool ringed;
 
   @override
   Widget build(BuildContext context) {
@@ -162,12 +176,19 @@ class _Track extends StatelessWidget {
         brightness: brightness,
         builder: (context, dark, strong) => CustomPaint(
           painter: painter(dark, strong),
-          foregroundPainter: front,
-          child: LensPane(
-            motion: motion,
-            fill: const Color(0xffffffff),
-            dark: dark,
-            dpr: MediaQuery.devicePixelRatioOf(context),
+          child: Ring.along(
+            shown: ringed,
+            outline: (size, {required round}) => motion.room == null
+                ? null
+                : (Path()..addRSuperellipse(motion.outline)),
+            follows: motion,
+            child: LensPane(
+              motion: motion,
+              fill: const Color(0xffffffff),
+              dark: dark,
+              dpr: MediaQuery.devicePixelRatioOf(context),
+              look: lookOf(context, GlassKind.regular, brightness),
+            ),
           ),
         ),
       ),
@@ -240,7 +261,7 @@ class GlassSwitch extends StatefulWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// How large it looks. A finger finds it a little above and below, too.
+  /// How large it looks. A finger finds it a little above and below, too. With a Mac's sizes ([GlassSizes]) it is 54 by 24.
   static const Size size = Size(63, _bar);
 
   // The margin of its places, and from one to the other.
@@ -370,7 +391,9 @@ class _GlassSwitchState extends State<GlassSwitch>
         last = room.middle(room.rtl ? 0 : 1);
     if (x != base) {
       _motion.follow(
-        room.feel.flat ? x.clamp(first, last) : _give(x, first, last, .59, 12),
+        room.feel.flat
+            ? x.clamp(first, last)
+            : _give(x, first, last, .59, 12, room.feel.give),
       );
     }
     final far = _far;
@@ -420,42 +443,50 @@ class _GlassSwitchState extends State<GlassSwitch>
       semanticLabel: widget.semanticLabel,
       onStatesChanged: follow,
       // Its motion repaints only itself: the page around it, which glass elsewhere sees, stays as it is.
-      builder: (context, states, _) => RepaintBoundary(
-        child: _Pulled(
-          pull: change == null
-              ? null
-              : (r) => r
-                  ..leaves = false
-                  ..onDown = _down
-                  ..onMove = _move
-                  ..onUp = _up
-                  ..onCancel = _cancel,
-          child: RawTapTargetPadding(
-            child: Faint(
-              off: change == null,
-              child: Ring(
-                shown: states.contains(WidgetState.focused),
-                child: SizedBox.fromSize(
-                  size: GlassSwitch.size,
-                  child: _Track(
-                    motion: _motion,
-                    place: () => _on ? 1 : 0,
-                    make: (size) => LensRoom(
-                      size: size,
-                      rest: _thumb,
-                      margin: GlassSwitch._margin,
-                      pitch: GlassSwitch._pitch,
-                      count: 2,
-                      feel: _choose(moves, _switchFeel, _switchCalm),
-                      rtl: rtl,
-                    ),
-                    brightness: widget.brightness,
-                    painter: (dark, strong) => _SwitchTrack(
-                      on: _colored,
-                      change: _color,
-                      rtl: rtl,
-                      off: off.at(dark, strong),
-                      color: widget.color ?? _green.at(dark, strong),
+      builder: (context, states, _) => Scaled(
+        by: Sizes.of(context).track.toggle,
+        child: RepaintBoundary(
+          child: _Pulled(
+            pull: change == null
+                ? null
+                : (r) => r
+                    ..leaves = false
+                    ..onDown = _down
+                    ..onMove = _move
+                    ..onUp = _up
+                    ..onCancel = _cancel,
+            child: RawTapTargetPadding(
+              child: Faint(
+                off: change == null,
+                child: Ring(
+                  shown: states.contains(WidgetState.focused),
+                  child: SizedBox.fromSize(
+                    size: GlassSwitch.size,
+                    child: _Track(
+                      motion: _motion,
+                      place: () => _on ? 1 : 0,
+                      make: (size) => LensRoom(
+                        size: size,
+                        rest: _thumb,
+                        margin: GlassSwitch._margin,
+                        pitch: GlassSwitch._pitch,
+                        count: 2,
+                        feel: _choose(
+                          moves,
+                          _switchFeel,
+                          _switchCalm,
+                          pageStyle(context),
+                        ),
+                        rtl: rtl,
+                      ),
+                      brightness: widget.brightness,
+                      painter: (dark, strong) => _SwitchTrack(
+                        on: _colored,
+                        change: _color,
+                        rtl: rtl,
+                        off: off.at(dark, strong),
+                        color: widget.color ?? _green.at(dark, strong),
+                      ),
                     ),
                   ),
                 ),
@@ -713,6 +744,7 @@ class _GlassSliderState extends State<GlassSlider>
         room.middle(room.rtl ? 0 : 1),
         .47,
         17.5,
+        room.feel.give,
       ),
     );
     _put(share);
@@ -823,7 +855,12 @@ class _GlassSliderState extends State<GlassSlider>
                       margin: (_thumb.width - pitch) / 2,
                       pitch: pitch,
                       count: 2,
-                      feel: _choose(moves, _sliderFeel, _sliderCalm),
+                      feel: _choose(
+                        moves,
+                        _sliderFeel,
+                        _sliderCalm,
+                        pageStyle(context),
+                      ),
                       rtl: rtl,
                     );
                   },
@@ -835,9 +872,7 @@ class _GlassSliderState extends State<GlassSlider>
                     dark: dark,
                     color: widget.color ?? accentTone(context, dark, strong),
                   ),
-                  front: states.contains(WidgetState.focused)
-                      ? _KnobRing(_motion, GlassScope.accentOf(context))
-                      : null,
+                  ringed: states.contains(WidgetState.focused),
                 ),
               ),
             ),
@@ -845,35 +880,16 @@ class _GlassSliderState extends State<GlassSlider>
         ),
       ),
     );
-    return Grip(
-      knob: enabled ? (at) => _hits(at.dx) : null,
-      held: _base != null,
-      fetches: fetches,
-      child: slider,
+    return Scaled(
+      by: Sizes.of(context).track.slider,
+      child: Grip(
+        knob: enabled ? (at) => _hits(at.dx) : null,
+        held: _base != null,
+        fetches: fetches,
+        child: slider,
+      ),
     );
   }
-}
-
-// The keyboard's ring, on the knob.
-class _KnobRing extends CustomPainter {
-  _KnobRing(this.motion, this.accent) : super(repaint: motion);
-  final LensMotion motion;
-  final Color accent;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (motion.room != null) {
-      RingPainter.draw(
-        canvas,
-        Path()..addRSuperellipse(motion.outline),
-        accent,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_KnobRing old) =>
-      old.motion != motion || old.accent != accent;
 }
 
 class _SliderTrack extends CustomPainter {
@@ -1207,6 +1223,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
               room.middle(room.rtl ? 0 : 1),
               .47,
               17.5,
+              room.feel.give,
             )
           : room.middle(share.clamp(lo, hi)),
     );
@@ -1326,7 +1343,12 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
 
   // Its motion repaints only itself: the page around it, which glass elsewhere sees, stays as it is.
   @override
-  Widget build(BuildContext context) => RepaintBoundary(child: _build(context));
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: Scaled(
+      by: Sizes.of(context).track.slider,
+      child: Builder(builder: _build),
+    ),
+  );
 
   Widget _build(BuildContext context) {
     final enabled = widget.onChanged != null,
@@ -1342,7 +1364,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
         margin: (_thumb.width - pitch) / 2,
         pitch: pitch,
         count: 2,
-        feel: _choose(moves, _sliderFeel, _sliderCalm),
+        feel: _choose(moves, _sliderFeel, _sliderCalm, pageStyle(context)),
         rtl: rtl,
       );
     }
@@ -1426,12 +1448,21 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
                           knob(_top, dark),
                           Positioned.fill(
                             child: IgnorePointer(
-                              child: CustomPaint(
-                                painter: _RangeRing(
-                                  _knobs,
-                                  _ring,
-                                  GlassScope.accentOf(context),
+                              // On the knob the keyboard is on.
+                              child: ValueListenableBuilder(
+                                valueListenable: _ring,
+                                builder: (context, on, child) => Ring.along(
+                                  shown: on != null,
+                                  outline: (size, {required round}) =>
+                                      on == null || _knobs[on].room == null
+                                      ? null
+                                      : (Path()..addRSuperellipse(
+                                          _knobs[on].outline,
+                                        )),
+                                  follows: Listenable.merge(_knobs),
+                                  child: child,
                                 ),
+                                child: const SizedBox.expand(),
                               ),
                             ),
                           ),
@@ -1472,31 +1503,6 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
       ),
     );
   }
-}
-
-// The keyboard's ring, on the knob it is on.
-class _RangeRing extends CustomPainter {
-  _RangeRing(this.knobs, this.ring, this.accent)
-    : super(repaint: Listenable.merge([...knobs, ring]));
-  final List<LensMotion> knobs;
-  final ValueNotifier<int?> ring;
-  final Color accent;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final i = ring.value;
-    if (i != null && knobs[i].room != null) {
-      RingPainter.draw(
-        canvas,
-        Path()..addRSuperellipse(knobs[i].outline),
-        accent,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_RangeRing old) =>
-      old.knobs != knobs || old.ring != ring || old.accent != accent;
 }
 
 class _RangeTrack extends CustomPainter {

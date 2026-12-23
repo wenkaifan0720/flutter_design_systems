@@ -220,4 +220,27 @@ void main() {
       }
     }
   });
+
+  testWidgets('it fades from under a finger that has opened something', (
+    t,
+  ) async {
+    final motion = GlassMotion(t)
+      ..set(const GlassTouch(), const Size(44, 44))
+      ..press(1, const Offset(20, 20));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    final full = motion.pose.light;
+    motion.quiet();
+    var before = full;
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(microseconds: 16667));
+      expect(motion.pose.light, lessThanOrEqualTo(before));
+      expect(before - motion.pose.light, lessThan(full / 2));
+      before = motion.pose.light;
+    }
+    expect(motion.pose.light, lessThan(full * .02));
+    motion.release(1);
+    await t.pumpAndSettle();
+    motion.dispose();
+  });
 }

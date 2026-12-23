@@ -6,6 +6,7 @@ import 'change.dart';
 import 'fonts.dart';
 import 'laws.dart';
 import 'run.dart';
+import 'tone.dart' show GlassWords;
 
 /// The system's blue, which marks what is chosen or on.
 const blue = Tones(
@@ -131,6 +132,11 @@ Brightness wordsOn(Color tint, Brightness glass, {double white = .3}) {
   return seen.computeLuminance() > most ? Brightness.light : Brightness.dark;
 }
 
+/// An opaque [tint] under [words] for someone who asks for more contrast: the tone of its hue nearest its own on which they read at 4.5:1. One
+/// that lets light through stays, for [wordsOn] goes by what reads on it.
+Color strongTint(Color tint, Color words) =>
+    tint.a < 1 ? tint : RawPalette.readableTone(tint, on: [words], ratio: 4.5);
+
 /// An accent's tones as the parts ease between them.
 extension AccentTones on GlassAccent {
   /// Its four tones.
@@ -169,14 +175,21 @@ class TonesChange extends StatelessWidget {
   Widget build(BuildContext context) {
     // Much of what it builds measures its words.
     Fonts.follow(context);
+    // What lies on a style's large pane is as light or dark as the pane, in the tones for more contrast.
     final look = lookOf(context, GlassKind.regular, brightness),
+        words = GlassWords.of(context),
+        pane = words?.panel ?? false,
+        dark = pane
+            ? (words!.brightness ?? MediaQuery.platformBrightnessOf(context)) ==
+                  Brightness.dark
+            : look.dark,
         seconds = Moves.of(context) == Moves.none ? 0.0 : GlassChange.duration;
     return Eased(
-      to: look.dark ? 1 : 0,
+      to: dark ? 1 : 0,
       seconds: seconds,
-      curve: GlassChange.curve(dark: look.dark),
+      curve: GlassChange.curve(dark: dark),
       builder: (context, dark, _) => Eased(
-        to: look.contrast ? 1 : 0,
+        to: look.contrast || pane ? 1 : 0,
         seconds: seconds,
         curve: Curves.easeInOut,
         builder: (context, strong, _) => builder(context, dark, strong),

@@ -10,6 +10,9 @@ import 'dim.dart';
 import 'glass.dart';
 import 'programs.dart';
 import 'run.dart';
+import 'scroll_owner.dart';
+import 'sizes.dart';
+import 'style.dart' show GlassStyle;
 import 'toast.dart';
 import 'tones.dart' show GlassAccent;
 import 'type.dart';
@@ -50,6 +53,7 @@ class GlassHost extends StatefulWidget {
     required this.child,
     this.brightness,
     this.accent,
+    this.style,
     this.color,
     this.textStyle,
     this.toasts = true,
@@ -66,10 +70,13 @@ class GlassHost extends StatefulWidget {
   /// The accent of the parts given no colour of their own, and of the keyboard's ring; [GlassAccent.blue] when null.
   final GlassAccent? accent;
 
+  /// How all glass looks and moves; [GlassStyle.standard] when null.
+  final GlassStyle? style;
+
   /// The page's own colour, where nothing else lies; white in light mode and black in dark mode when null.
   final Color? color;
 
-  /// The words' style, over 17 points in the ink of the brightness.
+  /// The words' style, over 17 points, or a Mac's 13 ([GlassSizes]), in the ink of the brightness.
   ///
   /// Without a font of its own, the words on an iPhone, an iPad or a Mac are in the system's, spaced for their size as Apple spaces it; give a
   /// [TextStyle.letterSpacing] to space them otherwise.
@@ -122,7 +129,8 @@ class _GlassHostState extends State<GlassHost> {
         dark =
             (asked ?? MediaQuery.platformBrightnessOf(context)) ==
             Brightness.dark;
-    final ink = dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
+    final ink = dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000),
+        desk = GlassSizes.isDesktopOf(context);
     final ground =
         widget.color ??
         (dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF));
@@ -133,8 +141,10 @@ class _GlassHostState extends State<GlassHost> {
     );
     // On a screen of its own in an app without glass, menus and popovers would open in the Navigator's overlay, off this page.
     if (Overlay.maybeOf(context) != null) child = Overlay.wrap(child: child);
+    child = ScrollOwner(child: child);
     Widget page = GlassScope(
       accent: widget.accent,
+      style: widget.style,
       child: ColoredBox(
         color: ground,
         // What repaints above the routes alone, such as the overlay putting in or taking out entries that draw nothing, then leaves the
@@ -142,12 +152,12 @@ class _GlassHostState extends State<GlassHost> {
         child: RepaintBoundary(
           child: DefaultTextStyle(
             style: SystemTextStyle(
-              fontSize: 17,
+              fontSize: Sizes.of(context).body,
               color: ink,
               decoration: TextDecoration.none,
             ).merge(widget.textStyle),
             child: IconTheme(
-              data: IconThemeData(color: ink, size: 22),
+              data: IconThemeData(color: ink, size: desk ? 17 : 22),
               child: widget.toasts
                   ? GlassToaster(brightness: asked, child: child)
                   : child,
@@ -201,6 +211,7 @@ class GlassApp extends StatefulWidget {
     this.title = '',
     this.brightness,
     this.accent,
+    this.style,
     this.color,
     this.textStyle,
     this.locale,
@@ -221,6 +232,7 @@ class GlassApp extends StatefulWidget {
     this.title = '',
     this.brightness,
     this.accent,
+    this.style,
     this.color,
     this.textStyle,
     this.locale,
@@ -275,6 +287,9 @@ class GlassApp extends StatefulWidget {
   /// See [GlassHost.accent].
   final GlassAccent? accent;
 
+  /// See [GlassHost.style].
+  final GlassStyle? style;
+
   /// See [GlassHost.color].
   final Color? color;
 
@@ -320,6 +335,7 @@ class _GlassAppState extends State<GlassApp> {
     return GlassHost(
       brightness: widget.brightness,
       accent: widget.accent,
+      style: widget.style,
       color: widget.color,
       textStyle: widget.textStyle,
       glassWithoutWasm: widget.glassWithoutWasm,

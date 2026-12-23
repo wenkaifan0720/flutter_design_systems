@@ -4,8 +4,8 @@ import 'package:ui_core/ui_core.dart' show RawTooltipFocusTrigger;
 import 'hover.dart' show presentsAsPhone;
 import 'tones.dart';
 
-// Apple's tooltip, measured on a Mac: a plain plate, not glass, the same over a photograph; 21 high, its words 11 points with
-// about 6 either side; its leading edge at the pointer and its top 26 under it.
+// Apple's tooltip, measured on a Mac: 21 high, its words 11 points with about 6 either side; its leading edge at the pointer and its top 26
+// under it. A plain plate, not glass, as its window looks captured alone.
 const double _high = 21,
     _side = 6,
     _under = 26,

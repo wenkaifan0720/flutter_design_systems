@@ -1,8 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawButton;
 
 import 'glass.dart';
+import 'ring.dart';
 import 'run.dart';
+import 'sizes.dart';
 import 'tones.dart';
 
 const _ink = Tones(
@@ -38,7 +41,12 @@ const _line = Tones(
 @immutable
 class GlassTimelineEntry {
   /// Creates a moment.
-  const GlassTimelineEntry({required this.title, this.time, this.subtitle});
+  const GlassTimelineEntry({
+    required this.title,
+    this.time,
+    this.subtitle,
+    this.onTap,
+  });
 
   /// What happened, in the page's ink; semibold while it is now.
   final Widget title;
@@ -48,12 +56,15 @@ class GlassTimelineEntry {
 
   /// More about it, under the [title] in the second ink.
   final Widget? subtitle;
+
+  /// Called when the moment is tapped; it is a button when it is set, its words fainter while it is held.
+  final VoidCallback? onTap;
 }
 
 /// Moments in order down a thin line at the start, a dot for each: what has passed is in the accent, the moment that is now is a larger
 /// accent dot with a soft halo, and what is to come is a ring in the line's grey.
 ///
-/// It isn't a control. When [index] moves on, the accent runs down the line to the next dot and its halo goes with it; with Reduce
+/// A moment with a [GlassTimelineEntry.onTap] is a button. When [index] moves on, the accent runs down the line to the next dot and its halo goes with it; with Reduce
 /// Motion it is there at once. A screen reader reads each moment as one, and hears the one that is now as selected.
 ///
 /// ```dart
@@ -135,7 +146,10 @@ class _GlassTimelineState extends State<GlassTimeline>
 
   @override
   Widget build(BuildContext context) {
-    final entries = widget.entries, scaler = MediaQuery.textScalerOf(context);
+    final entries = widget.entries,
+        scaler = MediaQuery.textScalerOf(context),
+        sizes = Sizes.of(context),
+        apart = GlassSizes.isDesktopOf(context) ? 10.0 : 12.0;
     return TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) {
@@ -152,78 +166,54 @@ class _GlassTimelineState extends State<GlassTimeline>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (i, entry) in entries.indexed)
-                  MergeSemantics(
-                    child: Semantics(
-                      selected: widget.index == i ? true : null,
-                      child: IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 12,
-                          children: [
-                            SizedBox(
-                              width: 14,
-                              child: CustomPaint(
-                                painter: _Rail(
-                                  i: i,
-                                  count: entries.length,
-                                  now: now,
-                                  // The middle of the first line beside it.
-                                  dot: entry.time == null
-                                      ? scaler.scale(15) * 1.3 / 2
-                                      : scaler.scale(13) * 1.3 / 2 + 1,
-                                  line: line,
-                                  accent: accent,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: Padding(
-                                padding: EdgeInsets.only(
-                                  bottom: i == entries.length - 1 ? 0 : 12,
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (entry.time case final time?)
-                                      DefaultTextStyle.merge(
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          height: 1.3,
-                                          color: second,
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        ),
-                                        child: time,
-                                      ),
-                                    DefaultTextStyle.merge(
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        height: 1.3,
-                                        color: ink,
-                                        fontWeight: (now - i).abs() < .5
-                                            ? FontWeight.w600
-                                            : FontWeight.w400,
-                                      ),
-                                      child: entry.title,
-                                    ),
-                                    if (entry.subtitle case final subtitle?)
-                                      DefaultTextStyle.merge(
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          height: 1.3,
-                                          color: second,
-                                        ),
-                                        child: subtitle,
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                  _Moment(
+                    now: widget.index == i,
+                    onTap: entry.onTap,
+                    rail: _Rail(
+                      i: i,
+                      count: entries.length,
+                      now: now,
+                      // The middle of the first line beside it.
+                      dot: entry.time == null
+                          ? scaler.scale(sizes.words) * 1.3 / 2
+                          : scaler.scale(sizes.note) * 1.3 / 2 + 1,
+                      line: line,
+                      accent: accent,
                     ),
+                    apart: apart,
+                    last: i == entries.length - 1,
+                    children: [
+                      if (entry.time case final time?)
+                        DefaultTextStyle.merge(
+                          style: TextStyle(
+                            fontSize: sizes.note,
+                            height: 1.3,
+                            color: second,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                          child: time,
+                        ),
+                      DefaultTextStyle.merge(
+                        style: TextStyle(
+                          fontSize: sizes.words,
+                          height: 1.3,
+                          color: ink,
+                          fontWeight: (now - i).abs() < .5
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                        ),
+                        child: entry.title,
+                      ),
+                      if (entry.subtitle case final subtitle?)
+                        DefaultTextStyle.merge(
+                          style: TextStyle(
+                            fontSize: sizes.note,
+                            height: 1.3,
+                            color: second,
+                          ),
+                          child: subtitle,
+                        ),
+                    ],
                   ),
               ],
             );
@@ -231,6 +221,76 @@ class _GlassTimelineState extends State<GlassTimeline>
         );
       },
     );
+  }
+}
+
+// One moment: its part of the line and its words, a button where it has something to do.
+class _Moment extends StatelessWidget {
+  const _Moment({
+    required this.now,
+    required this.onTap,
+    required this.rail,
+    required this.apart,
+    required this.last,
+    required this.children,
+  });
+
+  final bool now, last;
+  final VoidCallback? onTap;
+  final _Rail rail;
+
+  // The room beside the line, and under the words of all but the last.
+  final double apart;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children,
+    );
+    Widget moment(Set<WidgetState> states) => IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: apart,
+        children: [
+          SizedBox(width: 14, child: CustomPaint(painter: rail)),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: last ? 0 : apart),
+              child: onTap == null
+                  ? words
+                  : Align(
+                      alignment: AlignmentDirectional.topStart,
+                      child: Ring(
+                        shown: states.contains(WidgetState.focused),
+                        shape: const GlassShape.rounded(4),
+                        child: Opacity(
+                          opacity: states.contains(WidgetState.pressed)
+                              ? .5
+                              : 1,
+                          child: words,
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+    return onTap == null
+        ? MergeSemantics(
+            child: Semantics(
+              selected: now ? true : null,
+              child: moment(const {}),
+            ),
+          )
+        : RawButton(
+            onPressed: onTap,
+            selected: now,
+            semanticSelected: now ? true : null,
+            builder: (context, states, _) => moment(states),
+          );
   }
 }
 

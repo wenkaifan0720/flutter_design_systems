@@ -3,11 +3,14 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'glass.dart' show GlassScope, accentTone;
+import 'glass.dart' show GlassScope, GlassShape, accentTone;
+import 'ring.dart';
 import 'run.dart';
+import 'sizes.dart';
 import 'tones.dart';
 
 // Charts as iOS 27 draws Swift Charts' marks. Charts are what a page shows, not glass: Apple's are drawn on the page, and a glass callout
@@ -51,6 +54,25 @@ const _calloutFill = Tones(
   Color(0xFF2A2A2C),
   Color(0xFFF1F1F2),
   Color(0xFF313133),
+);
+
+// A callout's two lines, its corners and the room round its words: Apple's sample's on a phone and an iPad; a Mac's Subheadline and Title 3,
+// with corners and room of ours, on a desktop.
+const _calloutTouch = (
+  small: 12.0,
+  smallLine: 16.0,
+  large: 20.0,
+  largeLine: 25.0,
+  round: 4.0,
+  room: EdgeInsets.all(6),
+);
+const _calloutDesktop = (
+  small: 11.0,
+  smallLine: 14.0,
+  large: 15.0,
+  largeLine: 20.0,
+  round: 8.0,
+  room: EdgeInsets.symmetric(horizontal: 9, vertical: 5),
 );
 
 // The middle of a hollow symbol: the page Apple's charts lie on.
@@ -887,6 +909,8 @@ typedef GlassChartCalloutBuilder = Widget Function(
 
 /// The callout over a chart's picked value: [title] in the secondary grey over [value] in bold, on a light grey, dark in dark mode, with corners of 4.
 ///
+/// With a Mac's sizes ([GlassSizes]) its words are 11 and 15 points, not 12 and 20, and its corners 8.
+///
 /// Apple's charts draw no callout of their own; this is the one Apple's sample charts put in a RuleMark's annotation (caption and title3
 /// bold, padded 6). It is not glass: glass in an annotation renders broken on iOS 27.2.
 ///
@@ -922,13 +946,15 @@ class GlassChartCallout extends StatelessWidget {
     builder: (context, dark, strong) {
       final style = DefaultTextStyle.of(context).style
           .merge(const TextStyle(decoration: TextDecoration.none));
+      final (:small, :smallLine, :large, :largeLine, :round, :room) =
+          GlassSizes.isDesktopOf(context) ? _calloutDesktop : _calloutTouch;
       return DecoratedBox(
         decoration: BoxDecoration(
           color: _calloutFill.at(dark, strong),
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(round),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(6),
+          padding: room,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -937,8 +963,8 @@ class GlassChartCallout extends StatelessWidget {
                 title,
                 maxLines: 1,
                 style: style.copyWith(
-                  fontSize: 12,
-                  height: 16 / 12,
+                  fontSize: small,
+                  height: smallLine / small,
                   color: _second.at(dark, strong),
                 ),
               ),
@@ -946,8 +972,8 @@ class GlassChartCallout extends StatelessWidget {
                 value,
                 maxLines: 1,
                 style: style.copyWith(
-                  fontSize: 20,
-                  height: 25 / 20,
+                  fontSize: large,
+                  height: largeLine / large,
                   fontWeight: FontWeight.w700,
                   color: _ink.at(dark, strong),
                 ),
@@ -1328,6 +1354,7 @@ class _ChartState extends State<_Chart> {
             : (p) => widget.onSelected!(p?.index),
         motion: Moves.of(context) == Moves.all ? null : RawMotion.none,
         builder: (context, raw) {
+          _Answers.tell(context, raw.states);
           final d = span == null ? raw : span.widen(raw);
           final y = RawLinearScale(
             min: axis.min,
@@ -1535,11 +1562,49 @@ class _ChartState extends State<_Chart> {
           },
         );
       }
-      return IgnorePointer(
-        ignoring: !widget.enabled,
-        child: ExcludeFocus(excluding: !widget.enabled, child: body),
-      );
+      return _Answers(enabled: widget.enabled, child: body);
     },
+  );
+}
+
+// A chart that can be turned off, and that shows on a desktop when the keyboard is on it, before an arrow has picked a value.
+class _Answers extends StatefulWidget {
+  const _Answers({required this.enabled, required this.child});
+
+  final bool enabled;
+  final Widget child;
+
+  // What the chart at [context], as it is drawn, says of its focus.
+  static void tell(BuildContext context, Set<WidgetState> states) {
+    final chart = context.findAncestorStateOfType<_AnswersState>()!;
+    chart._on =
+        states.contains(WidgetState.focused) && GlassSizes.isDesktopOf(context);
+    if (chart._on == chart._shown) return;
+    SchedulerBinding.instance.addPostFrameCallback((_) => chart._follow());
+  }
+
+  @override
+  State<_Answers> createState() => _AnswersState();
+}
+
+class _AnswersState extends State<_Answers> {
+  bool _on = false, _shown = false;
+
+  void _follow() {
+    if (mounted && _shown != _on) setState(() => _shown = _on);
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    ignoring: !widget.enabled,
+    child: ExcludeFocus(
+      excluding: !widget.enabled,
+      child: Ring(
+        shown: _shown,
+        shape: const GlassShape.rounded(6),
+        child: widget.child,
+      ),
+    ),
   );
 }
 
@@ -2621,69 +2686,66 @@ class _GlassPieChartState extends State<GlassPieChart> {
       }
       final names = [for (final s in widget.slices) s.label],
           rtl = Directionality.of(context) == TextDirection.rtl;
-      return IgnorePointer(
-        ignoring: !widget.enabled,
-        child: ExcludeFocus(
-          excluding: !widget.enabled,
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final width = box.maxWidth.isFinite ? box.maxWidth : 300.0;
-              final room = _legendRoom(
-                look.size,
-                _legendLines(names, width, look.text),
-              );
-              return RawPieChart(
-                slices: [
-                  for (final s in widget.slices)
-                    RawPieSlice(label: s.label, value: math.max(0, s.value)),
-                ],
-                semanticLabel: widget.semanticLabel,
-                padding: EdgeInsets.only(bottom: room),
-                holeRadius: widget.innerRadius,
-                valueFormat: widget.valueFormat,
-                interaction: RawChartInteraction.dragOnly,
-                onActiveSliceChanged: widget.onSelected,
-                motion: Moves.of(context) == Moves.all ? null : RawMotion.none,
-                builder: (context, d) {
-                  _seen = d;
-                  final active = d.active ?? _held,
-                      centre = widget.centerBuilder;
-                  return _holding(
-                    this,
-                    _holdAt,
-                    Stack(
-                      clipBehavior: Clip.none,
-                      fit: StackFit.expand,
-                      children: [
-                        CustomPaint(
-                          painter: _PiePainter(
-                            details: d,
-                            look: look,
-                            names: names,
-                            active: active,
-                            inset: widget.angularInset,
-                            corner: widget.cornerRadius,
-                            legendTop: d.size.height - room,
-                            rtl: rtl,
-                          ),
+      return _Answers(
+        enabled: widget.enabled,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final width = box.maxWidth.isFinite ? box.maxWidth : 300.0;
+            final room = _legendRoom(
+              look.size,
+              _legendLines(names, width, look.text),
+            );
+            return RawPieChart(
+              slices: [
+                for (final s in widget.slices)
+                  RawPieSlice(label: s.label, value: math.max(0, s.value)),
+              ],
+              semanticLabel: widget.semanticLabel,
+              padding: EdgeInsets.only(bottom: room),
+              holeRadius: widget.innerRadius,
+              valueFormat: widget.valueFormat,
+              interaction: RawChartInteraction.dragOnly,
+              onActiveSliceChanged: widget.onSelected,
+              motion: Moves.of(context) == Moves.all ? null : RawMotion.none,
+              builder: (context, d) {
+                _seen = d;
+                _Answers.tell(context, d.states);
+                final active = d.active ?? _held, centre = widget.centerBuilder;
+                return _holding(
+                  this,
+                  _holdAt,
+                  Stack(
+                    clipBehavior: Clip.none,
+                    fit: StackFit.expand,
+                    children: [
+                      CustomPaint(
+                        painter: _PiePainter(
+                          details: d,
+                          look: look,
+                          names: names,
+                          active: active,
+                          inset: widget.angularInset,
+                          corner: widget.cornerRadius,
+                          legendTop: d.size.height - room,
+                          rtl: rtl,
                         ),
-                        if (centre != null)
-                          Positioned.fromRect(
-                            rect: Rect.fromCircle(
-                              center: d.centre,
-                              radius:
-                                  (d.holeRadius > 0 ? d.holeRadius : d.radius) /
-                                  math.sqrt2,
-                            ),
-                            child: Center(child: centre(context, active)),
+                      ),
+                      if (centre != null)
+                        Positioned.fromRect(
+                          rect: Rect.fromCircle(
+                            center: d.centre,
+                            radius:
+                                (d.holeRadius > 0 ? d.holeRadius : d.radius) /
+                                math.sqrt2,
                           ),
-                      ],
-                    ),
-                  );
-                },
-              );
-            },
-          ),
+                          child: Center(child: centre(context, active)),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            );
+          },
         ),
       );
     },
@@ -2872,105 +2934,103 @@ class _GlassHeatmapState extends State<GlassHeatmap> {
           : widget.valueFormat?.format(v, l) ?? l.formatDecimal(v);
       String name(List<String> names, int i) =>
           i < names.length ? names[i] : l.formatDecimal(i + 1);
-      return IgnorePointer(
-        ignoring: !widget.enabled,
-        child: ExcludeFocus(
-          excluding: !widget.enabled,
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final width = box.maxWidth.isFinite ? box.maxWidth : 300.0,
-                  rows = widget.values.length;
-              // The rows' names in a column at the reading start, 8 points from the grid, never more than two fifths of the chart.
-              final gutter = math.min(
-                _HeatPainter.nameGap +
-                    widget.rowLabels
-                        .take(rows)
-                        .fold<double>(
-                          0,
-                          (w, n) => math.max(w, _textWidth(n, look.text)),
-                        ),
-                width * .4,
-              );
-              // Each row at least a line of its name and a quarter of its size more, so names never touch: the chart grows as far as what
-              // holds it lets it (the example's card).
-              final line = _lineHeight(look.text),
-                  gap = (look.text.fontSize ?? 11) / 4;
-              final least = rows * (line + gap) + under;
-              return ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: math.min(least, box.maxHeight),
+      return _Answers(
+        enabled: widget.enabled,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final width = box.maxWidth.isFinite ? box.maxWidth : 300.0,
+                rows = widget.values.length;
+            // The rows' names in a column at the reading start, 8 points from the grid, never more than two fifths of the chart.
+            final gutter = math.min(
+              _HeatPainter.nameGap +
+                  widget.rowLabels
+                      .take(rows)
+                      .fold<double>(
+                        0,
+                        (w, n) => math.max(w, _textWidth(n, look.text)),
+                      ),
+              width * .4,
+            );
+            // Each row at least a line of its name and a quarter of its size more, so names never touch: the chart grows as far as what
+            // holds it lets it (the example's card).
+            final line = _lineHeight(look.text),
+                gap = (look.text.fontSize ?? 11) / 4;
+            final least = rows * (line + gap) + under;
+            return ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: math.min(least, box.maxHeight),
+              ),
+              child: RawHeatmap(
+                values: widget.values,
+                rowLabels: widget.rowLabels,
+                columnLabels: widget.columnLabels,
+                semanticLabel: widget.semanticLabel,
+                min: widget.min,
+                max: widget.max,
+                padding: EdgeInsetsDirectional.only(
+                  start: gutter,
+                  bottom: under,
                 ),
-                child: RawHeatmap(
-                  values: widget.values,
-                  rowLabels: widget.rowLabels,
-                  columnLabels: widget.columnLabels,
-                  semanticLabel: widget.semanticLabel,
-                  min: widget.min,
-                  max: widget.max,
-                  padding: EdgeInsetsDirectional.only(
-                    start: gutter,
-                    bottom: under,
-                  ),
-                  valueFormat: widget.valueFormat,
-                  interaction: RawChartInteraction.dragOnly,
-                  onActiveCellChanged: widget.onSelected,
-                  builder: (context, d) {
-                    _seen = d;
-                    final active = d.active ?? _held;
-                    return _holding(
-                      this,
-                      _holdAt,
-                      Stack(
-                        clipBehavior: Clip.none,
-                        fit: StackFit.expand,
-                        children: [
-                          CustomPaint(
-                            painter: _HeatPainter(
-                              details: d,
-                              look: look,
-                              cool: cool,
-                              lo: lo,
-                              hi: hi,
-                              ratio: widget.cellRatio,
-                              corner: widget.cornerRadius,
-                              colorOf: widget.colorOf,
-                              rowLine: line + gap,
-                              rowLabels: widget.rowLabels,
-                              columnLabels: widget.columnLabels,
-                              legend: widget.showLegend,
-                              ticks: ticks,
-                              span: span,
-                              active: active,
+                valueFormat: widget.valueFormat,
+                interaction: RawChartInteraction.dragOnly,
+                onActiveCellChanged: widget.onSelected,
+                builder: (context, d) {
+                  _seen = d;
+                  _Answers.tell(context, d.states);
+                  final active = d.active ?? _held;
+                  return _holding(
+                    this,
+                    _holdAt,
+                    Stack(
+                      clipBehavior: Clip.none,
+                      fit: StackFit.expand,
+                      children: [
+                        CustomPaint(
+                          painter: _HeatPainter(
+                            details: d,
+                            look: look,
+                            cool: cool,
+                            lo: lo,
+                            hi: hi,
+                            ratio: widget.cellRatio,
+                            corner: widget.cornerRadius,
+                            colorOf: widget.colorOf,
+                            rowLine: line + gap,
+                            rowLabels: widget.rowLabels,
+                            columnLabels: widget.columnLabels,
+                            legend: widget.showLegend,
+                            ticks: ticks,
+                            span: span,
+                            active: active,
+                          ),
+                        ),
+                        if (active != null)
+                          ExcludeSemantics(
+                            child: CustomSingleChildLayout(
+                              delegate: _CalloutPlace(
+                                x: d.cellRect(active).center.dx,
+                                bottom: d.grid.top - 10,
+                              ),
+                              child:
+                                  widget.calloutBuilder?.call(
+                                    context,
+                                    active,
+                                  ) ??
+                                  GlassChartCallout(
+                                    title:
+                                        '${name(widget.rowLabels, active.row)}, ${name(widget.columnLabels, active.column)}',
+                                    value: words(d.valueAt(active)),
+                                    brightness: widget.brightness,
+                                  ),
                             ),
                           ),
-                          if (active != null)
-                            ExcludeSemantics(
-                              child: CustomSingleChildLayout(
-                                delegate: _CalloutPlace(
-                                  x: d.cellRect(active).center.dx,
-                                  bottom: d.grid.top - 10,
-                                ),
-                                child:
-                                    widget.calloutBuilder?.call(
-                                      context,
-                                      active,
-                                    ) ??
-                                    GlassChartCallout(
-                                      title:
-                                          '${name(widget.rowLabels, active.row)}, ${name(widget.columnLabels, active.column)}',
-                                      value: words(d.valueAt(active)),
-                                      brightness: widget.brightness,
-                                    ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              );
-            },
-          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            );
+          },
         ),
       );
     },

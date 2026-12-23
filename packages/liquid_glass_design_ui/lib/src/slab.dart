@@ -321,7 +321,10 @@ class GlassSlab implements Pane {
 
   ui.Picture _draw(PageShot shot, List<double> to) {
     final laws = _laws!, pieces = _pieces, sight = laws.sight;
-    final still = identical(_pose, GlassPose.rest) && (laws.tint?.a ?? 0) == 0;
+    final still =
+        identical(_pose, GlassPose.rest) &&
+        (laws.tint?.a ?? 0) == 0 &&
+        laws.optics == null;
     final s = pieces != null
         ? _group ??= GlassPrograms.group!.fragmentShader()
         : laws.tail != null
@@ -345,6 +348,7 @@ class GlassSlab implements Pane {
       focus: focus.shift(-area.topLeft),
       sharp: shot.sharpArea.shift(-area.topLeft),
       pose: _pose,
+      material: !still && pieces == null,
     );
     if (pieces != null) {
       laws.writeGroup(
@@ -361,7 +365,11 @@ class GlassSlab implements Pane {
       shot.detail(
         laws.kind == GlassKind.clear || laws.dense ? 0 : laws.detailBlur,
       ),
-      _near?.image ?? (laws.kind == GlassKind.clear ? shot.mist : shot.soft),
+      // Clear glass reads the soft page only where words lie on it, to frost under them.
+      _near?.image ??
+          (laws.kind == GlassKind.clear && laws.words.isEmpty
+              ? shot.mist
+              : shot.soft),
       far == null ? shot.mist : shot.wide(far),
       laws.out == 0 ? shot.mist : shot.wide(laws.aroundBlur),
     ];

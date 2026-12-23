@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show rawShortcutKeys;
 
 import 'run.dart';
+import 'sizes.dart';
 import 'tones.dart';
 
 const _ink = Tones(
@@ -50,7 +51,8 @@ class GlassKeyCap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unit = MediaQuery.textScalerOf(context).scale(13);
+    final words = Sizes.of(context).note,
+        unit = MediaQuery.textScalerOf(context).scale(words);
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) => Eased(
@@ -83,7 +85,7 @@ class GlassKeyCap extends StatelessWidget {
                       data: IconThemeData(color: sign, size: unit),
                       child: DefaultTextStyle.merge(
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: words,
                           height: 1.2,
                           fontWeight: FontWeight.w600,
                           color: sign,

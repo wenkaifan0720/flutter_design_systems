@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPalette;
 
 import 'glass.dart';
 import 'tones.dart';
@@ -88,17 +89,27 @@ class DefaultGlassTextTone extends StatelessWidget {
 /// Marks what lies on a glass, with the glass's own light or dark.
 class GlassWords extends InheritedWidget {
   /// Marks [child] as lying on glass.
-  const GlassWords({super.key, this.brightness, required super.child});
+  const GlassWords({
+    super.key,
+    this.brightness,
+    this.panel = false,
+    required super.child,
+  });
 
   /// Light or dark glass; the platform's when null.
   final Brightness? brightness;
+
+  /// Whether the glass is a large pane of a style's material (see GlassPanel): words on it are as light or dark as [brightness] says, and
+  /// take the tones Apple keeps for more contrast, which hold 4.5:1 (our own rule).
+  final bool panel;
 
   /// The glass [context] lies on, if any.
   static GlassWords? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<GlassWords>();
 
   @override
-  bool updateShouldNotify(GlassWords old) => old.brightness != brightness;
+  bool updateShouldNotify(GlassWords old) =>
+      old.brightness != brightness || old.panel != panel;
 }
 
 // The steps from the glass, in levels of 255: light, dark, light with more contrast, dark with more contrast (words' cores against the glass
@@ -207,6 +218,20 @@ Color _withShade(Color c, double l) {
   return Color.from(alpha: c.a, red: rgb[0], green: rgb[1], blue: rgb[2]);
 }
 
+/// [colour] for words or a sign on a style's large pane at [context], [dark] from 0 to 1 (see GlassWords.panel): the nearest tone of its own
+/// hue that holds 5:1 on the palest such a pane is by day, a luminance of .62, and on the darkest by night, .035 (shaders/pane.glsl keeps
+/// it within those), with [over] laid on it, as an alert's answer's fill: a little over 4.5:1, so that the light on the glass keeps it.
+/// Anywhere else [colour] itself.
+Color onPane(BuildContext context, Color colour, double dark, [Color? over]) {
+  if (!(GlassWords.of(context)?.panel ?? false)) return colour;
+  final pane = dark > .5 ? const Color(0xFF333333) : const Color(0xFFCFCFCF);
+  return RawPalette.readableTone(
+    colour,
+    on: [over == null ? pane : Color.alphaBlend(over, pane)],
+    ratio: 5,
+  );
+}
+
 /// Words and marks in [colour] on glass, as the red of a command that destroys something: they keep the colour's hue and colourfulness
 /// while their shade follows the glass under them, darker over darker glass and lighter over lighter.
 ///
@@ -219,11 +244,16 @@ class ColourOnGlass extends StatelessWidget {
     super.key,
     required this.colour,
     this.opacity = 1,
+    this.over,
     required this.builder,
   });
 
   /// The colour, in light and dark mode and with more contrast.
   final Tones colour;
+
+  /// What lies between the glass and the words, as the fill of an alert's answer: on a style's large pane the colour holds its 4.5:1 on
+  /// that too (see onPane).
+  final Color? over;
 
   /// How much of it there is, from 0 to 1: .3 for a command that does nothing.
   final double opacity;
@@ -241,7 +271,7 @@ class ColourOnGlass extends StatelessWidget {
     return TonesChange(
       brightness: words?.brightness,
       builder: (context, dark, strong) {
-        final c = colour.at(dark, strong);
+        final c = onPane(context, colour.at(dark, strong), dark, over);
         if (words == null) return builder(c.withValues(alpha: c.a * opacity));
         double lerp(double a, double b, double t) => a + (b - a) * t;
         final level = lerp(

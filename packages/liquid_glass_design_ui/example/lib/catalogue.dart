@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
+import 'styles.dart';
+
 /// Every part of the look on one page, in groups, each live with its main variants and states, over photographs or the plain page.
 ///
 /// Switches at the top, and behind the bar's round button, turn the whole page dark, its glass clear, its words right to left or twice as
@@ -19,6 +21,7 @@ class Catalogue extends StatefulWidget {
     this.kind = GlassKind.regular,
     this.photos = true,
     this.bar = true,
+    this.style,
     this.onClose,
   });
 
@@ -36,6 +39,9 @@ class Catalogue extends StatefulWidget {
 
   /// Whether the page's bar floats over its top; without it a test reads each part with nothing over it.
   final bool bar;
+
+  /// The style of its glass at first; Apple's when null. The page's settings change it.
+  final GlassStyle? style;
 
   /// Called by the back button.
   final VoidCallback? onClose;
@@ -62,6 +68,11 @@ class _CatalogueState extends State<Catalogue> {
               Brightness.dark);
   late bool _clear = _says('clear') || widget.kind == GlassKind.clear;
   bool _rtl = _says('rtl'), _big = _says('big'), _calm = _says('calm');
+  // The address may ask for a style too: #/parts?glass=ice.
+  late GlassStyle _style =
+      (Catalogue.addressed ? askedGlassStyle() : null) ??
+      widget.style ??
+      GlassStyle.standard;
 
   void _change(_Switch which, bool on) => setState(() {
     switch (which) {
@@ -100,10 +111,14 @@ class _CatalogueState extends State<Catalogue> {
             photos: widget.photos,
             bar: widget.bar,
             strong: media.highContrast,
+            desk: GlassSizes.isDesktopOf(context),
             change: _change,
+            style: _style,
+            pick: (style) => setState(() => _style = style),
             onClose: widget.onClose,
             child: GlassHost(
               brightness: brightness,
+              style: _style,
               color: _dark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
               textStyle: const TextStyle(fontFamily: 'Plex', height: 1.3),
               // A navigator of its own, for the alerts and the little app on the page.
@@ -134,15 +149,25 @@ class _Look extends InheritedWidget {
     required this.photos,
     required this.bar,
     required this.strong,
+    required this.desk,
     required this.change,
+    required this.style,
+    required this.pick,
     required this.onClose,
     required super.child,
   });
 
   final bool dark, clear, rtl, big, calm, photos, bar;
 
+  // The style of all the page's glass, and what changes it.
+  final GlassStyle style;
+  final ValueChanged<GlassStyle> pick;
+
   // Increase Contrast: the second ink darker in the light and lighter in the dark, as Apple's is.
   final bool strong;
+
+  // Whether the parts have a Mac's sizes, so that what the page itself makes goes with them.
+  final bool desk;
   final void Function(_Switch which, bool on) change;
   final VoidCallback? onClose;
 
@@ -160,6 +185,9 @@ class _Look extends InheritedWidget {
   };
   Color get page => dark ? const Color(0xFF000000) : const Color(0xFFF2F2F7);
   Color get card => dark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF);
+
+  // How large a note under a title is.
+  double get note => desk ? 11 : 15;
 
   // Words an app puts on clear glass over a photograph are light, as on Apple's, and the photograph is a little darker for them.
   bool lightOn(bool photo) => !dark && clear && photo;
@@ -182,6 +210,8 @@ class _Look extends InheritedWidget {
       photos != old.photos ||
       bar != old.bar ||
       strong != old.strong ||
+      desk != old.desk ||
+      style != old.style ||
       onClose != old.onClose;
 }
 
@@ -555,8 +585,8 @@ class _PartsState extends State<_Parts> {
             GlassMenuItem(label: group.title, onSelected: () => _jump(group)),
         ],
         child: SizedBox.square(
-          dimension: 44,
-          child: _Icon(_Glyph.list, color: look.ink),
+          dimension: look.desk ? 36 : 44,
+          child: Center(child: _Icon(_Glyph.list, color: look.ink)),
         ),
       ),
       GlassPopover(
@@ -567,7 +597,7 @@ class _PartsState extends State<_Parts> {
         content: (context) => _switches(_Look.of(context), column: true),
         child: GlassButton.round(
           onPressed: () => setState(() => _settings = !_settings),
-          diameter: 44,
+          diameter: look.desk ? 36 : 44,
           kind: look.kind,
           brightness: look.brightness,
           semanticLabel: 'Page settings',
@@ -604,6 +634,26 @@ class _PartsState extends State<_Parts> {
       one('Right to left', _Switch.rtl),
       one('Text 200 %', _Switch.big),
       one('Reduce Motion', _Switch.calm),
+      MergeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (column)
+              const Expanded(child: Text('Glass style'))
+            else
+              const Flexible(child: Text('Glass style')),
+            const SizedBox(width: 12),
+            GlassMenuPicker<GlassStyle>(
+              value: look.style,
+              options: glassStyles.values.toList(),
+              labelOf: glassStyleName,
+              onChanged: look.pick,
+              brightness: look.brightness,
+              semanticLabel: 'Glass style',
+            ),
+          ],
+        ),
+      ),
     ];
     if (!column) {
       return Wrap(
@@ -636,7 +686,11 @@ class _PartsState extends State<_Parts> {
     children: [
       Text('Jump to', style: TextStyle(color: look.second)),
       for (final group in _Group.values)
-        _Link(label: group.title, onTap: () => _jump(group)),
+        GlassLink(
+          onPressed: () => _jump(group),
+          brightness: look.brightness,
+          child: Text(group.title),
+        ),
     ],
   );
 
@@ -727,7 +781,7 @@ class _PartsState extends State<_Parts> {
                     // The notes are English: on a right-to-left page a mark keeps their full stop at their end.
                     Text(
                       look.rtl ? '\u200E${tile.note}\u200E' : tile.note,
-                      style: TextStyle(fontSize: 15, color: look.second),
+                      style: TextStyle(fontSize: look.note, color: look.second),
                     ),
                   ],
                 ),
@@ -742,7 +796,10 @@ class _PartsState extends State<_Parts> {
                     ExcludeSemantics(
                       child: Text(
                         'Off',
-                        style: TextStyle(fontSize: 15, color: look.second),
+                        style: TextStyle(
+                          fontSize: look.note,
+                          color: look.second,
+                        ),
                       ),
                     ),
                     GlassSwitch(
@@ -1750,6 +1807,7 @@ class _PartsState extends State<_Parts> {
                                 value: 2,
                                 icon: _Icon(_Glyph.person),
                                 label: Text('With Mira'),
+                                badge: Text('3'),
                               ),
                               GlassSidebarItem(
                                 value: 3,
@@ -1775,8 +1833,11 @@ class _PartsState extends State<_Parts> {
                               ],
                               value: _stayNo,
                               onChanged: (i) => setState(() => _stayNo = i),
-                              // Its first row starts under the bar's soft edge, as the page's words do.
-                              padding: EdgeInsets.only(top: _underBar(context)),
+                              // Its first row starts under the bar's soft edge, as the page's words do; its last has room for the keyboard's ring.
+                              padding: EdgeInsets.only(
+                                top: _underBar(context),
+                                bottom: 8,
+                              ),
                               brightness: b,
                             ),
                           ),
@@ -1952,7 +2013,7 @@ class _PartsState extends State<_Parts> {
                   ),
                   Text(
                     'Page ${_pageNo + 1} of 12',
-                    style: TextStyle(fontSize: 15, color: look.second),
+                    style: TextStyle(fontSize: look.note, color: look.second),
                   ),
                 ],
               ),
@@ -2097,8 +2158,10 @@ class _PartsState extends State<_Parts> {
                   semanticLabel: 'Options',
                   items: _menuItems,
                   child: SizedBox.square(
-                    dimension: 48,
-                    child: _Icon(_Glyph.dots, color: _glassInk(look, photo)),
+                    dimension: look.desk ? 28 : 48,
+                    child: Center(
+                      child: _Icon(_Glyph.dots, color: _glassInk(look, photo)),
+                    ),
                   ),
                 ),
                 GlassMenu(
@@ -2114,10 +2177,15 @@ class _PartsState extends State<_Parts> {
                       ),
                   ],
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 12,
-                    ),
+                    padding: look.desk
+                        ? const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 5,
+                          )
+                        : const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 12,
+                          ),
                     child: Text(
                       'Sort by',
                       style: TextStyle(color: _glassInk(look, photo)),
@@ -2288,7 +2356,7 @@ class _PartsState extends State<_Parts> {
                   Expanded(
                     child: Text(
                       _commanded,
-                      style: TextStyle(fontSize: 15, color: look.second),
+                      style: TextStyle(fontSize: look.note, color: look.second),
                     ),
                   ),
                 ],
@@ -2573,7 +2641,10 @@ class _PartsState extends State<_Parts> {
                       Expanded(
                         child: Text(
                           'A file over it',
-                          style: TextStyle(fontSize: 15, color: look.ink),
+                          style: TextStyle(
+                            fontSize: look.note,
+                            color: look.ink,
+                          ),
                         ),
                       ),
                     ],
@@ -2649,7 +2720,7 @@ class _PartsState extends State<_Parts> {
           ),
           _Tile(
             'Compact date picker',
-            'Grey capsules that open a calendar or the time wheels on glass.',
+            'Grey capsules that open a calendar or the time wheels on glass; on a desktop the time is typed.',
             (photo) => _card(
               look,
               // As rows of a form: the capsules at the rows' end.
@@ -3064,7 +3135,7 @@ class _PartsState extends State<_Parts> {
                                 Text(
                                   'Old town, open until late, with food from every corner.',
                                   style: TextStyle(
-                                    fontSize: 15,
+                                    fontSize: look.note,
                                     color: look.second,
                                   ),
                                 ),
@@ -3952,13 +4023,16 @@ class _PartsState extends State<_Parts> {
                     ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(18, 8, 18, 6),
-                    child: Row(
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       spacing: 12,
                       children: [
-                        Expanded(
-                          child: Text(
-                            _updated ? _ltr(look, 'Places is up to date.') : '',
-                            style: TextStyle(fontSize: 15, color: look.second),
+                        Text(
+                          _updated ? _ltr(look, 'Places is up to date.') : '',
+                          style: TextStyle(
+                            fontSize: look.note,
+                            color: look.second,
                           ),
                         ),
                         GlassButton(
@@ -4033,7 +4107,10 @@ class _PartsState extends State<_Parts> {
                                 look,
                                 'Along the ridge to the lookout, with a steep last mile.',
                               ),
-                              style: TextStyle(fontSize: 15, color: look.ink),
+                              style: TextStyle(
+                                fontSize: look.note,
+                                color: look.ink,
+                              ),
                             ),
                           ],
                         ),
@@ -4221,7 +4298,7 @@ class _PartsState extends State<_Parts> {
                                 Text(
                                   '1,598 m. The road is open from dawn to dusk.',
                                   style: TextStyle(
-                                    fontSize: 15,
+                                    fontSize: look.note,
                                     color: look.second,
                                   ),
                                 ),
@@ -4439,9 +4516,9 @@ class _PartsState extends State<_Parts> {
                           GlassRow(
                             onTap: () => setState(() => _unfold = false),
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(
+                              padding: EdgeInsets.symmetric(
                                 horizontal: 14,
-                                vertical: 11,
+                                vertical: look.desk ? 5 : 11,
                               ),
                               child: Text(
                                 what,
@@ -4455,10 +4532,9 @@ class _PartsState extends State<_Parts> {
                 ),
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 12,
-                ),
+                padding: look.desk
+                    ? const EdgeInsets.symmetric(horizontal: 12, vertical: 5)
+                    : const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 8,
@@ -4497,6 +4573,14 @@ class _PartsState extends State<_Parts> {
       label: 'Duplicate',
       icon: const _Icon(_Glyph.plus),
       onSelected: () {},
+    ),
+    GlassMenuItem.submenu(
+      label: 'Move to',
+      icon: const _Icon(_Glyph.list),
+      items: [
+        for (final album in const ['Holidays', 'Family', 'Work'])
+          GlassMenuItem(label: album, onSelected: () {}),
+      ],
     ),
     const GlassMenuItem(
       label: 'Rename',
@@ -5030,50 +5114,6 @@ class _Walk extends StatelessWidget {
       ],
     );
   }
-}
-
-// A word that takes the page to its group: in the page's ink, underlined under a pointer or the keyboard.
-class _Link extends StatefulWidget {
-  const _Link({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  State<_Link> createState() => _LinkState();
-}
-
-class _LinkState extends State<_Link> {
-  bool _lit = false;
-
-  @override
-  Widget build(BuildContext context) => FocusableActionDetector(
-    mouseCursor: SystemMouseCursors.click,
-    actions: {
-      ActivateIntent: CallbackAction<ActivateIntent>(
-        onInvoke: (_) => widget.onTap(),
-      ),
-    },
-    onShowFocusHighlight: (on) => setState(() => _lit = on),
-    onShowHoverHighlight: (on) => setState(() => _lit = on),
-    child: Semantics(
-      button: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        // Padded to the least a tap or a click reaches, as the parts are.
-        child: RawTapTargetPadding(
-          child: Text(
-            widget.label,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              decoration: _lit ? TextDecoration.underline : TextDecoration.none,
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 enum _Glyph {

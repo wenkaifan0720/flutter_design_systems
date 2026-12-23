@@ -17,7 +17,7 @@ import 'package:ui_core/ui_core.dart'
         RawPopoverPlacement,
         RawPopoverTrigger;
 
-import 'bar.dart' show glassScreenText;
+import 'bar.dart' show glassScreenText, inGlassBar;
 import 'change.dart';
 import 'faint.dart';
 import 'glass.dart';
@@ -32,6 +32,7 @@ import 'resize.dart';
 import 'ring.dart';
 import 'rows.dart';
 import 'run.dart';
+import 'shade.dart';
 import 'tone.dart';
 
 /// How what lies on a moving piece of glass looks.
@@ -621,7 +622,8 @@ class GlassUnfold extends StatefulWidget {
     @internal this.button = true,
     @internal this.bare = false,
     @internal this.below,
-    @internal this.back = false,
+    @internal this.side,
+    @internal this.back = 1,
     required this.content,
     required this.child,
   });
@@ -678,9 +680,13 @@ class GlassUnfold extends StatefulWidget {
   @internal
   final double? below;
 
-  /// Whether something that came out of the open glass lies over it, as a submenu does: it draws back a little then.
+  /// Hears which way the glass opens.
   @internal
-  final bool back;
+  final UnfoldSide? side;
+
+  /// How large the open glass is: a little less than 1 while a submenu of it is open. It draws back towards its button.
+  @internal
+  final double back;
 
   /// What lies on the open glass. It is as large as it wants to be, up to the overlay without [margin].
   final WidgetBuilder content;
@@ -690,6 +696,30 @@ class GlassUnfold extends StatefulWidget {
 
   @override
   State<GlassUnfold> createState() => _GlassUnfoldState();
+}
+
+/// Whether open glass lies above the button it came out of, for rows that begin at the button. It is known once the glass has been laid out.
+class UnfoldSide {
+  bool _above = false;
+  final _heard = <VoidCallback>{};
+
+  /// Whether it lies above.
+  bool get above => _above;
+
+  // Told in the middle of a layout, after that of the rows.
+  set _is(bool above) {
+    if (above == _above) return;
+    _above = above;
+    for (final heard in _heard) {
+      heard();
+    }
+  }
+
+  /// Calls [heard] when it changes, until [unheard].
+  void hear(VoidCallback heard) => _heard.add(heard);
+
+  /// Stops calling [heard].
+  void unheard(VoidCallback heard) => _heard.remove(heard);
 }
 
 /// A column, as a sidebar is, in which a [GlassUnfold] opens towards the side of the column with more room rather than the screen's: a
@@ -726,8 +756,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
   Offset? _from; // the finger that opens it, where it came down
   bool _slides = false; // it has gone on from there, and is now at
   Offset _at = Offset.zero;
-  GlassChange? _change;
-  GlassLook? _look;
+  GlassChange? _change, _paneChange;
+  GlassLook? _look, _paneLook;
   late bool _away = widget.open;
   bool _down = false; // held, without glass
   final _place = GlobalKey(), _dropPlace = GlobalKey();
@@ -835,6 +865,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
     _touched.dispose();
     _pulled.dispose();
     _change?.dispose();
+    _paneChange?.dispose();
     super.dispose();
   }
 
@@ -985,9 +1016,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
 
   Widget _drop(GlassLook look, double dpr, Moves moves, Widget? content) {
     final radius = _motion.radius(widget.openShape.radius ?? double.infinity);
-    // Drawn back it is .968 as large, held at the end where its button is.
     return AnimatedScale(
-      scale: widget.back ? .968 : 1,
+      scale: widget.back,
       alignment: _motion._to.center.dy < _motion._from.center.dy
           ? Alignment.bottomCenter
           : Alignment.topCenter,
@@ -1004,7 +1034,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
           dpr: dpr,
           touch: widget.open ? moves.touch(const GlassTouch()) : null,
           motion: _pulled,
-          change: _change,
+          change: _paneChange,
           drop: _motion.moving ? _motion.drop(dark: look.dark) : null,
           share: _motion.share,
           // A tap on it isn't one beside it.
@@ -1017,12 +1047,14 @@ class _GlassUnfoldState extends State<GlassUnfold>
               radius: radius,
               content: true,
               below: widget.below,
+              side: widget.side,
               child: content == null
                   ? null
                   : GlassWords(
                       brightness: look.dark
                           ? Brightness.dark
                           : Brightness.light,
+                      panel: look.thin > 0,
                       child: content,
                     ),
             ),
@@ -1048,10 +1080,13 @@ class _GlassUnfoldState extends State<GlassUnfold>
         onPointerUp: (_) => up(),
         onPointerCancel: (_) => up(),
         // The keyboard's ring lies round the words and clear of them, as they run to the button's ends (a menu picker's value).
-        child: CustomPaint(
-          foregroundPainter: widget.button && _ringed
-              ? _RingRound(GlassScope.accentOf(context), widget.shape)
-              : null,
+        child: Ring.along(
+          shown: widget.button && _ringed,
+          // Ours: 8 points out from the words on each side, a ring round them 5.
+          outline: (size, {required round}) => widget.shape.path(
+            EdgeInsets.symmetric(horizontal: round ? 5 : 8)
+                .inflateRect(Offset.zero & size),
+          ),
           child: _home(Opacity(opacity: _down ? .3 : 1, child: _named)),
         ),
       ),
@@ -1098,6 +1133,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
     BuildContext context,
     Size room,
     GlassLook look,
+    GlassLook pane,
     double dpr,
     Moves moves,
   ) => !_away
@@ -1130,7 +1166,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
                           if (_motion.there || !_motion._placed)
                             LayoutId(
                               id: 1,
-                              child: _drop(look, dpr, moves, content),
+                              child: _drop(pane, dpr, moves, content),
                             ),
                         ],
                       );
@@ -1181,6 +1217,15 @@ class _GlassUnfoldState extends State<GlassUnfold>
         this,
       )).go(before, look, still: moves == Moves.none);
     }
+    // Unfolded, it is a large pane, a menu's (see GlassPanel).
+    final pane = lookOf(context, widget.kind, widget.brightness, null, .75),
+        paneBefore = _paneLook;
+    _paneLook = pane;
+    if (paneBefore != null && paneBefore != pane) {
+      (_paneChange ??= GlassChange(
+        this,
+      )).go(paneBefore, pane, still: moves == Moves.none);
+    }
     return RawPopover(
       controller: _menu,
       trigger: RawPopoverTrigger.manual,
@@ -1211,7 +1256,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
         }
       },
       overlayBuilder: (context, info) =>
-          _stageOf(context, info.maxSize, look, dpr, moves),
+          _stageOf(context, info.maxSize, look, pane, dpr, moves),
       anchorBuilder: (context, _) => Semantics(
         container: true,
         explicitChildNodes: !widget.button,
@@ -1260,30 +1305,36 @@ class _GlassUnfoldState extends State<GlassUnfold>
                           touch: moves.touch(widget.touch),
                           motion: _touched,
                           change: _change,
-                          child: CustomPaint(
-                            painter: button && presentsAsDesktop(context)
-                                ? _Pointed(
-                                    hover,
-                                    widget.shape,
-                                    (widget.brightness ??
-                                                MediaQuery.platformBrightnessOf(
-                                                  context,
-                                                )) ==
-                                            Brightness.dark
-                                        ? 1
-                                        : 0,
-                                  )
-                                : null,
-                            child: Ring(
-                              shown: widget.button && _ringed,
-                              shape: widget.shape,
-                              child: Faint(
-                                off: choose == null,
-                                child: GlassWords(
-                                  brightness: look.dark
-                                      ? Brightness.dark
-                                      : Brightness.light,
-                                  child: _named,
+                          child: GlassMotionScope(
+                            motion: _touched,
+                            child: PointerShade(
+                              over: hover,
+                              path: (size) =>
+                                  widget.shape.path(Offset.zero & size),
+                              color: button
+                                  ? shadeOver(
+                                      (widget.brightness ??
+                                                  MediaQuery.platformBrightnessOf(
+                                                    context,
+                                                  )) ==
+                                              Brightness.dark
+                                          ? 1
+                                          : 0,
+                                      dyed: look.tint != null,
+                                      bar: inGlassBar(context),
+                                    )
+                                  : const Color(0x00000000),
+                              child: Ring(
+                                shown: widget.button && _ringed,
+                                shape: widget.shape,
+                                child: Faint(
+                                  off: choose == null,
+                                  child: GlassWords(
+                                    brightness: look.dark
+                                        ? Brightness.dark
+                                        : Brightness.light,
+                                    child: _named,
+                                  ),
                                 ),
                               ),
                             ),
@@ -1297,29 +1348,6 @@ class _GlassUnfoldState extends State<GlassUnfold>
       ),
     );
   }
-}
-
-// What a pointer lays on the button on a desktop, all over it, as on a button.
-class _Pointed extends CustomPainter {
-  _Pointed(this.over, this.shape, this.dark) : super(repaint: over);
-
-  final Animation<double> over;
-  final GlassShape shape;
-  final double dark;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (over.value > 0) {
-      canvas.drawPath(
-        shape.path(Offset.zero & size),
-        Paint()..color = pointed(dark, over.value),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Pointed old) =>
-      old.over != over || old.shape != shape || old.dark != dark;
 }
 
 class _Stage extends MultiChildLayoutDelegate {
@@ -1364,6 +1392,7 @@ class UnfoldWords extends SingleChildRenderObjectWidget {
     this.radius = double.infinity,
     this.content = false,
     this.below,
+    this.side,
     super.child,
   });
 
@@ -1381,6 +1410,9 @@ class UnfoldWords extends SingleChildRenderObjectWidget {
 
   /// With [content], see [GlassUnfold.below].
   final double? below;
+
+  /// With [content], see [GlassUnfold.side].
+  final UnfoldSide? side;
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderWords(this);
@@ -1425,6 +1457,7 @@ class _RenderWords extends RenderProxyBox {
       side.abs() < 22 ? 0 : side.sign,
       fits || below ? -1 : 1,
     );
+    _widget.side?._is = at.y > 0;
     double inside(double x, double size, double room) =>
         math.max(math.min(x, room - margin - size), margin);
     // Under the button its end goes 13.6 points past the button's, as far as the capsule round Apple's picker words reaches.
@@ -1606,27 +1639,6 @@ class _WordsLayer extends ContainerLayer {
     _shader?.dispose();
     super.dispose();
   }
-}
-
-// A [Ring] round words alone, [out] past their ends on each side, so that it never lies over a letter.
-class _RingRound extends CustomPainter {
-  const _RingRound(this.accent, this.shape);
-
-  final Color accent;
-  final GlassShape shape;
-  // Ours: the ring stands 8 points out from the words on each side.
-  static const out = 8.0;
-
-  @override
-  void paint(Canvas canvas, Size size) => RingPainter.draw(
-    canvas,
-    shape.path(Rect.fromLTRB(-out, 0, size.width + out, size.height)),
-    accent,
-  );
-
-  @override
-  bool shouldRepaint(_RingRound old) =>
-      old.accent != accent || old.shape != shape;
 }
 
 /// Tells a pointer's press from a key's or a screen reader's, for a button that opens a menu: [wrap] goes round the button, and [keys] is

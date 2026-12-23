@@ -12,10 +12,12 @@ import 'package:ui_core/ui_core.dart'
 import 'change.dart';
 import 'glass.dart';
 import 'hover.dart';
+import 'laws.dart' show GlassKind;
 import 'lens.dart';
 import 'pull.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'style.dart';
 
 /// Builds what is on one place of a [GlassChoice]: as it looks there, or as it looks where it is [chosen].
 typedef GlassChoiceBuilder = Widget Function(
@@ -44,6 +46,7 @@ class GlassChoice extends StatefulWidget {
   }) : _atOnce = true,
        _own = false,
        _overlap = overlap,
+       _grows = 1,
        _gap = 0,
        _give = .07,
        _swell = 1.16,
@@ -68,6 +71,7 @@ class GlassChoice extends StatefulWidget {
   }) : _atOnce = true,
        _own = true,
        _overlap = 0,
+       _grows = 1,
        _gap = 0,
        _give = .07,
        _swell = 1,
@@ -78,7 +82,8 @@ class GlassChoice extends StatefulWidget {
        _contrast = 0;
 
   /// The places of a tab bar that stands upright: as [GlassChoice.tabs], but one under another, each as high as the rest and wider than
-  /// high. At the ends the lens presses against what it lies on, [ends] points past the first and the last place, and gets shorter there.
+  /// high. The lens grows by the share [grows] of what a tab bar's does. At the ends it presses against what it lies on, [ends] points past
+  /// the first and the last place, and gets shorter there.
   const GlassChoice.rail({
     super.key,
     required this.count,
@@ -89,10 +94,12 @@ class GlassChoice extends StatefulWidget {
     this.tinted = false,
     this.brightness,
     this.semanticLabel,
+    double grows = 1,
     double ends = 3,
   }) : _atOnce = true,
        _own = false,
        _overlap = 0,
+       _grows = grows,
        _gap = 0,
        _give = .07,
        _swell = 1.16,
@@ -117,6 +124,7 @@ class GlassChoice extends StatefulWidget {
        _atOnce = false,
        _own = false,
        _overlap = -4,
+       _grows = 1,
        _gap = 2,
        _give = .14,
        _swell = 1,
@@ -260,9 +268,9 @@ class GlassChoice extends StatefulWidget {
   final String? semanticLabel;
 
   final bool _atOnce, _own; // whether a touch calls it at once, and whether places are as wide as what is on them
-  // How much wider than its place the lens is at rest, how far it stays from the upper and lower edge, how much it gives way past the ends, and
-  // how much larger what it lies over gets.
-  final double _overlap, _gap, _give, _swell;
+  // How much wider than its place the lens is at rest, which share of its feel's growth it has, how far it stays from the upper and lower edge,
+  // how much it gives way past the ends, and how much larger what it lies over gets.
+  final double _overlap, _grows, _gap, _give, _swell;
   final LensFeel _feel, _calm; // the other one where less is to move
   final Axis _axis; // which way the places follow each other
   final double _contrast; // what the chosen words hold against the place under them at the least: an upright bar's are read at arm's length
@@ -274,6 +282,7 @@ class GlassChoice extends StatefulWidget {
     List<double>? widths,
     TextDirection direction,
     Moves moves,
+    GlassStyle style,
   ) {
     final upright = _axis == Axis.vertical,
         margin = math.max(_overlap, 0.0) / 2,
@@ -289,8 +298,9 @@ class GlassChoice extends StatefulWidget {
       count: count,
       widths: own,
       swell: moves == Moves.all && own == null ? _swell : 1,
+      grows: _grows,
       feel: switch (moves) {
-        Moves.all => _feel,
+        Moves.all => _feel.felt(style),
         Moves.calm => _calm,
         Moves.none => const LensFeel.flat(jumps: true),
       },
@@ -342,6 +352,21 @@ class _GlassChoiceState extends State<GlassChoice>
   void _turn(int place) {
     if (place == _going) return;
     widget._own ? setState(() => _going = place) : _going = place;
+  }
+
+  // Round the lens the keyboard's ring lies on, or round another place if the app doesn't follow the keys.
+  Path? _ringed(int? place) {
+    final room = _motion.room;
+    if (room == null || place == null) return null;
+    if (place == _going) return Path()..addRSuperellipse(_motion.outline);
+    final x = room.middle(place), rest = room.restAt(x);
+    return const GlassShape.capsule().path(
+      Rect.fromCenter(
+        center: room.centre(x),
+        width: rest.width,
+        height: rest.height,
+      ),
+    );
   }
 
   // Under a finger up, over and down again. Anything else glides it flat, as a click does, the lens being for seeing what is under a finger: a
@@ -425,7 +450,9 @@ class _GlassChoiceState extends State<GlassChoice>
       _turn(room.nearest(x));
     }
     // Past the ends it gives way a little.
-    _motion.follow(x.clamp(a, b) + widget._give * (x - x.clamp(a, b)));
+    _motion.follow(
+      x.clamp(a, b) + widget._give * room.feel.give * (x - x.clamp(a, b)),
+    );
   }
 
   void _up(double speed) {
@@ -561,17 +588,17 @@ class _GlassChoiceState extends State<GlassChoice>
   Widget build(BuildContext context) => RepaintBoundary(child: _build(context));
 
   Widget _build(BuildContext context) {
-    final dark =
-            (widget.brightness ?? MediaQuery.platformBrightnessOf(context)) ==
-            Brightness.dark,
-        moves = Moves.of(context),
-        still = moves == Moves.none;
+    final look = lookOf(context, GlassKind.regular, widget.brightness),
+        dark = look.dark;
+    final moves = Moves.of(context), still = moves == Moves.none;
     final direction = Directionality.of(context);
+    final style = pageStyle(context);
     LensRoom room(Size size) => widget._room(
       size,
       widget._own || !_widths.even ? _widths.of : null,
       direction,
       moves,
+      style,
     );
     // Other words may be wider while the row stays as large as it is.
     _widths.changed = () {
@@ -621,6 +648,8 @@ class _GlassChoiceState extends State<GlassChoice>
                       contrast: widget._contrast,
                       dark: dark,
                       dpr: MediaQuery.devicePixelRatioOf(context),
+                      look: look,
+                      keep: pageStyle(context).feel != GlassFeel.standard,
                       child: child,
                     ),
                     child: RepaintBoundary(child: _row(chosen: true)),
@@ -631,13 +660,15 @@ class _GlassChoiceState extends State<GlassChoice>
             if (widget._atOnce)
               Positioned.fill(
                 child: IgnorePointer(
-                  child: CustomPaint(
-                    painter: _RingPainter(
-                      _motion,
-                      _ring,
-                      () => _going,
-                      GlassScope.accentOf(context),
+                  child: ValueListenableBuilder(
+                    valueListenable: _ring,
+                    builder: (context, place, child) => Ring.along(
+                      shown: place != null,
+                      outline: (size, {required round}) => _ringed(place),
+                      follows: _motion,
+                      child: child,
                     ),
+                    child: const SizedBox.expand(),
                   ),
                 ),
               ),
@@ -694,38 +725,6 @@ class _TabState extends State<_Tab> {
       child: widget.child,
     ),
   );
-}
-
-/// The keyboard's ring: on the lens, or on another place if the app doesn't follow the keys.
-class _RingPainter extends CustomPainter {
-  _RingPainter(this.motion, this.ring, this.going, this.accent)
-    : super(repaint: Listenable.merge([motion, ring]));
-  final LensMotion motion;
-  final ValueNotifier<int?> ring;
-  final int Function() going; // where the lens belongs
-  final Color accent;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final room = motion.room, place = ring.value;
-    if (room == null || place == null) return;
-    final x = room.middle(place), rest = room.restAt(x);
-    final outline = place == going()
-        ? motion.outline
-        : RSuperellipse.fromRectAndRadius(
-            Rect.fromCenter(
-              center: room.centre(x),
-              width: rest.width,
-              height: rest.height,
-            ),
-            Radius.circular(rest.height / 2),
-          );
-    RingPainter.draw(canvas, Path()..addRSuperellipse(outline), accent);
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) =>
-      old.motion != motion || old.ring != ring || old.accent != accent;
 }
 
 /// How wide each place is, for both rows of them.

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -70,6 +72,54 @@ void main() {
     },
   );
 
+  testWidgets('without its shadow it looks as a list\'s card does', (t) async {
+    await ready(t);
+    Widget pair(Widget child) => stage(
+      Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(width: 300, child: child),
+      ),
+      color: page,
+    );
+    await t.pumpWidget(
+      pair(
+        // As much room over and under it as a list's card has.
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 17.5),
+          child: GlassCard(
+            shadow: false,
+            padding: EdgeInsets.zero,
+            child: SizedBox(height: 80, width: 300),
+          ),
+        ),
+      ),
+    );
+    final card = t.getRect(find.byType(GlassCard)), alone = await see(t);
+    await t.pumpWidget(
+      pair(
+        const GlassListSection(
+          margin: EdgeInsets.zero,
+          children: [SizedBox(height: 80)],
+        ),
+      ),
+    );
+    final listed = await see(t);
+    var most = 0;
+    for (var x = card.left - 10; x < card.right + 10; x++) {
+      for (var y = card.top - 10; y < card.bottom + 30; y++) {
+        final a = alone.colour(Offset(x, y)), b = listed.colour(Offset(x, y));
+        for (var i = 0; i < 3; i++) {
+          most = math.max(most, (a[i] - b[i]).abs());
+        }
+      }
+    }
+    expect(
+      most,
+      lessThan(8),
+      reason: 'up to 6 where a corner is smoothed; a shadow makes it over 20',
+    );
+  });
+
   testWidgets(
     'one that presses: on a desktop a wash under a pointer, deeper while pressed; a tap, Enter and Space press it',
     (t) async {
@@ -109,7 +159,7 @@ void main() {
       await mouse.removePointer();
       await t.sendKeyEvent(LogicalKeyboardKey.tab);
       await t.pumpAndSettle();
-      final ring = (await see(t)).colour(card.centerLeft + const Offset(1, 0));
+      final ring = (await see(t)).colour(card.centerLeft - const Offset(2, 0));
       expect(
         ring[2],
         greaterThan(ring[0] + 100),

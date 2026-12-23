@@ -76,6 +76,19 @@ The [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/look
 works with the keyboard and screen readers, right to left and at large text sizes, and speaks the app's language. On a phone and a tablet
 a part answers a finger; on a desktop it takes a Mac's sizes and menus.
 
+## On a desktop
+
+On macOS, Windows and Linux, and in a browser there, the parts have a Mac's sizes: words of 13 points, buttons of 24, 28 and 36, rows of 32.
+Menus and the time in a date picker work as a Mac's do. `GlassSizes` chooses for itself:
+
+```dart
+// A finger's sizes everywhere, as for a touch screen on a counter.
+GlassSizes.touch(child: GlassApp(home: const Home()))
+```
+
+`GlassSizes.desktop` gives a Mac's sizes to a part of an app, such as a dense table, and `GlassSizes.isDesktopOf(context)` tells an app's own
+widgets which they stand among.
+
 ## Platforms
 
 Flutter 3.47 or later. Tested on iPhone and iPad simulators and in Chrome. It also builds for Android and macOS, where it has not been tested on
@@ -91,6 +104,47 @@ GlassApp(accent: GlassAccent.from(const Color(0xFF6155F5)), home: const Home())
 
 Words in the accent lie on the page, and white words lie on it, so choose a colour that holds 3:1 against white and, in dark
 mode, against black. A `GlassAccent` can also take four tones: for light and for dark mode, each with one for Increase Contrast.
+
+`tint` dyes one part, for the one thing that matters most on a screen. The words on a tinted button are white on every colour, as Apple's are.
+On yellow, mint and cyan white is hard to read, so give them a dark `color`:
+
+```dart
+GlassButton(
+  tint: const Color(0xFFFFCC00),
+  color: const Color(0xFF000000),
+  onPressed: () {},
+  child: const Text('Add to trip'),
+)
+```
+
+With Increase Contrast a tint gets deeper until its words read at 4.5:1.
+
+## A style for the glass
+
+A style sets how all the glass of an app looks and moves. `GlassStyle.standard`, the default, is Apple's glass; three are this package's
+own:
+
+- `ice`: frosted the most, with a bright edge; hard, it keeps its place under a finger and answers with light.
+- `soapBubble`: a clear film in faint colours that drift as it moves, hardly bending the page.
+- `crystal`: clear and nearly sharp, bending the page strongly at its rim, where colours part as in a prism; hard, as ice is.
+
+```dart
+GlassApp(style: GlassStyle.ice, home: const Home())
+```
+
+A style of your own sets how the glass lets the page through, frosts and bends it (`GlassOptics`) and how it moves under a finger
+(`GlassFeel`). A style has no colour of its own: in every style glass takes the app's accent, and a part its own tint.
+
+```dart
+const lens = GlassStyle(
+  optics: GlassOptics(frost: .4, thickness: 2),
+  feel: GlassFeel(bounciness: 0),
+);
+```
+
+Words on a style's glass read at 4.5:1 or better. With Reduce Transparency or Increase Contrast glass is drawn as Apple draws it for those
+settings, and with Reduce Motion every style moves as Apple's does. The
+[docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass/#styles) shows them side by side, light and dark.
 
 ## Settings
 

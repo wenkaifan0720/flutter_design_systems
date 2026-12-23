@@ -137,6 +137,35 @@ void main() {
     },
   );
 
+  testWidgets(
+    'as high with a footnote as with a change, so that tiles side by side end together',
+    (t) async {
+      Future<Size> size({String? change, String? footnote}) async {
+        await t.pumpWidget(
+          stage(
+            SizedBox(
+              width: 320,
+              child: GlassStat(
+                label: 'Focus time',
+                value: '15 h',
+                change: change,
+                trend: change == null ? null : RawStatTrend.up,
+                footnote: footnote,
+              ),
+            ),
+            color: page,
+          ),
+        );
+        return t.getSize(find.byType(GlassStat));
+      }
+
+      final moved = await size(change: '12 %');
+      expect(await size(footnote: 'this week'), moved);
+      final both = await size(change: '12 %', footnote: 'this week');
+      expect(both.height, greaterThan(moved.height + 13));
+    },
+  );
+
   testWidgets('right to left, the change keeps its figures before its sign', (
     t,
   ) async {

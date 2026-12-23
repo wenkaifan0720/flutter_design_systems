@@ -116,7 +116,12 @@ void main() {
         t.getSize(find.byKey(body)).height / t.view.physicalSize.height;
     for (final size in [...sizes, phone]) {
       await resize(t, size);
-      expect(share(), closeTo(.5, .05), reason: '$size');
+      // It covers a phone on its side, and is half as high again once that is upright.
+      expect(
+        share(),
+        size == const Size(844, 390) ? greaterThan(.9) : closeTo(.5, .05),
+        reason: '$size',
+      );
     }
     await t.drag(find.byType(GlassTextField), const Offset(0, -500));
     await t.pumpAndSettle();

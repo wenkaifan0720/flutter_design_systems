@@ -10,6 +10,7 @@ import 'laws.dart';
 import 'motion.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'sizes.dart';
 import 'unfold.dart';
 
 /// Marks what a toast can come out of: put it round the button that causes the toast, and name it in [GlassToaster.show].
@@ -462,7 +463,9 @@ class GlassToasterState extends State<GlassToaster>
     key: _raw,
     maxVisible: 1,
     padding: widget.padding,
-    constraints: const BoxConstraints(maxWidth: 440),
+    constraints: BoxConstraints(
+      maxWidth: GlassSizes.isDesktopOf(context) ? 340 : 440,
+    ),
     alignment: widget.alignment,
     swipeDirection: widget.alignment.y < 0
         ? DismissDirection.up
@@ -597,27 +600,33 @@ class _Inside extends StatelessWidget {
         action = toast.hasAction
             ? toast.actionWidget ?? Text(toast.actionLabel!)
             : null;
+    // On a Mac as high as a bar's glass, words of 13: ours.
+    final desk = GlassSizes.isDesktopOf(context), side = desk ? 14.0 : 22.0;
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 52),
+      constraints: BoxConstraints(minHeight: desk ? 36 : 52),
       child: Padding(
         padding: EdgeInsetsDirectional.only(
-          start: icon == null ? 22 : 18,
-          end: action == null ? 22 : 6,
+          start: icon == null ? side : side - 4,
+          end: action == null ? side : (desk ? 4 : 6),
         ),
         child: DefaultTextStyle.merge(
           style: TextStyle(
-            fontSize: 15,
-            height: 1.25,
+            fontSize: desk ? 13 : 15,
+            height: desk ? 16 / 13 : 1.25,
             color: ink,
             decoration: TextDecoration.none,
           ),
           child: IconTheme.merge(
-            data: IconThemeData(size: 20, color: ink, applyTextScaling: true),
+            data: IconThemeData(
+              size: desk ? 16 : 20,
+              color: ink,
+              applyTextScaling: true,
+            ),
             child: Row(
               children: [
                 if (icon case final icon?)
                   Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 10),
+                    padding: EdgeInsetsDirectional.only(end: desk ? 8 : 10),
                     child: icon,
                   ),
                 // The words take the room there is, so that the action lies at the end.
@@ -705,7 +714,9 @@ class _ActionState extends State<_Action> {
                         : const Color(0xFF000000))
                     .withValues(alpha: hoverShown(context, states) ? .07 : 0),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          padding: GlassSizes.isDesktopOf(context)
+              ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6)
+              : const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           child: DefaultTextStyle.merge(
             style: TextStyle(
               fontWeight: FontWeight.w600,

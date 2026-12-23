@@ -40,8 +40,16 @@ void main() {
       GlassShape.rounded(t.layers.whereType<GlassLayer>().single.laws.radius)
           .path(t.getRect(find.byType(part)));
 
-  Future<void> show(WidgetTester t, Widget part, double text) =>
-      t.pumpWidget(stage(part, size: size, text: text));
+  Future<void> show(WidgetTester t, Widget part, double text, bool desk) =>
+      t.pumpWidget(
+        stage(
+          desk
+              ? GlassSizes.desktop(child: part)
+              : GlassSizes.touch(child: part),
+          size: size,
+          text: text,
+        ),
+      );
 
   Widget box(double side) => SizedBox.square(dimension: side);
 
@@ -54,7 +62,12 @@ void main() {
     ]) {
       testWidgets('a rail of $count tabs, $ends', (t) async {
         await ready(t, size: size);
-        for (final height in [null, 620.0]) {
+        for (final (height, desk) in [
+          (null, false),
+          (620.0, false),
+          (null, true),
+          (620.0, true),
+        ]) {
           for (final text in texts) {
             for (final index in [0, count - 1]) {
               await show(
@@ -74,12 +87,14 @@ void main() {
                   ),
                 ),
                 text,
+                desk,
               );
               expect(
                 gap(t, glass(t, GlassTabBar)),
                 // Both corners ease into their sides, the larger one over a longer way: 3.37 at the least.
                 inInclusiveRange(3.35, 4.1),
-                reason: 'tab $index, ${height ?? 'its own'} high, text $text',
+                reason:
+                    'tab $index, ${height ?? 'its own'} high, text $text, desktop $desk',
               );
             }
           }
@@ -91,7 +106,12 @@ void main() {
   for (var count = 2; count <= 5; count++) {
     testWidgets('a bar and a strip of $count tabs', (t) async {
       await ready(t, size: size);
-      for (final strip in [false, true]) {
+      for (final (strip, desk) in [
+        (false, false),
+        (true, false),
+        (false, true),
+        (true, true),
+      ]) {
         for (final text in texts) {
           for (final index in [0, count - 1]) {
             final tabs = [
@@ -111,11 +131,13 @@ void main() {
                     : GlassTabBar(tabs: tabs, index: index, onChanged: (_) {}),
               ),
               text,
+              desk,
             );
             expect(
               gap(t, glass(t, GlassTabBar)),
               inInclusiveRange(3.5, 4.1),
-              reason: 'tab $index, ${strip ? 'strip' : 'bar'}, text $text',
+              reason:
+                  'tab $index, ${strip ? 'strip' : 'bar'}, text $text, desktop $desk',
             );
           }
         }
@@ -124,7 +146,9 @@ void main() {
 
     testWidgets('a segmented control of $count', (t) async {
       await ready(t, size: size);
-      for (final text in texts) {
+      for (final (text, desk) in [
+        for (final text in texts) ...[(text, false), (text, true)],
+      ]) {
         for (final value in [0, count - 1]) {
           await show(
             t,
@@ -138,6 +162,7 @@ void main() {
               ),
             ),
             text,
+            desk,
           );
           expect(
             gap(
@@ -145,7 +170,7 @@ void main() {
               const GlassShape.capsule().path(t.getRect(find.byType(LensPane))),
             ),
             inInclusiveRange(1.5, 2.1),
-            reason: 'segment $value, text $text',
+            reason: 'segment $value, text $text, desktop $desk',
           );
         }
       }

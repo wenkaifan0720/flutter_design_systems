@@ -13,6 +13,7 @@ import 'bars.dart';
 import 'fields.dart';
 import 'charts.dart';
 import 'people.dart';
+import 'styles.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -76,8 +77,12 @@ class _DemoState extends State<Demo> {
       _fields = false,
       _charts = false,
       _guides = false,
-      _parts = Catalogue.addressed;
+      _parts = Catalogue.addressed,
+      _styles = StylesPage.addressed;
   bool _people = false;
+
+  // The style of the gallery's glass: the link's `glass`, or Apple's.
+  GlassStyle _style = askedGlassStyle() ?? GlassStyle.standard;
 
   // A one-time code on a sheet of its own: 482913 is right.
   bool _asking = false, _right = false;
@@ -225,6 +230,11 @@ class _DemoState extends State<Demo> {
         onSelected: () => setState(() => _parts = true),
       ),
       GlassMenuItem(
+        label: 'Glass styles',
+        icon: const _MenuIcon(_Mark.drop),
+        onSelected: () => setState(() => _styles = true),
+      ),
+      GlassMenuItem(
         label: 'Rating and tour',
         icon: const _MenuIcon(_Mark.grid),
         onSelected: () => setState(() => _guides = true),
@@ -263,7 +273,16 @@ class _DemoState extends State<Demo> {
         return Catalogue(
           brightness: _brightness,
           kind: _kind,
+          style: _style,
           onClose: () => setState(() => _parts = false),
+        );
+      }
+      if (_styles) {
+        return StylesPage(
+          brightness: _brightness,
+          chosen: _style,
+          onChosen: (style) => setState(() => _style = style),
+          onClose: () => setState(() => _styles = false),
         );
       }
       if (_fields) {
@@ -326,6 +345,7 @@ class _DemoState extends State<Demo> {
             dragDevices: PointerDeviceKind.values.toSet(),
           ),
           child: GlassScope(
+            style: _style,
             child: Overlay.wrap(
               child: Builder(
                 builder: (context) => LayoutBuilder(

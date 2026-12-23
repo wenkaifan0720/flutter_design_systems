@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -184,7 +185,11 @@ void main() {
     "elsewhere the font isn't Apple's, and the words stay as they are",
     (t) async {
       await t.pumpWidget(app(const Text(words)));
-      expect(space(t, 17), closeTo(0, .001));
+      // Words without a size are 13 points on a desktop and 17 on a phone.
+      final size = defaultTargetPlatform == TargetPlatform.android
+          ? 17.0
+          : 13.0;
+      expect(space(t, size), closeTo(0, .001));
       expect(
         DefaultTextStyle.of(t.element(find.text(words))).style
             .getTextStyle()

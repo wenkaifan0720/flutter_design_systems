@@ -10,7 +10,9 @@ import 'laws.dart';
 import 'motion.dart';
 import 'page.dart';
 import 'presence.dart';
+import 'run.dart' show Moves;
 import 'slab.dart';
+import 'style.dart';
 
 /// Lets the glass inside it flow together where it comes close, like drops.
 ///
@@ -51,7 +53,12 @@ class GlassGroup extends SingleChildRenderObjectWidget {
     melt,
     MediaQuery.devicePixelRatioOf(context),
     lean,
+    _stickiness(context),
   );
+
+  // The page's feel, where everything may move.
+  double _stickiness(BuildContext context) =>
+      Moves.of(context) == Moves.all ? pageStyle(context).feel.stickiness : 1;
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
@@ -60,23 +67,41 @@ class GlassGroup extends SingleChildRenderObjectWidget {
         melt,
         MediaQuery.devicePixelRatioOf(context),
         lean,
+        _stickiness(context),
       );
 }
 
 class _RenderGlassGroup extends RenderProxyBox {
-  _RenderGlassGroup(this._spacing, this._melt, this._dpr, this._lean);
+  _RenderGlassGroup(
+    this._spacing,
+    this._melt,
+    this._dpr,
+    this._lean,
+    this._stickiness,
+  );
 
-  double _spacing, _melt, _dpr;
+  double _spacing, _melt, _dpr, _stickiness;
   bool _lean;
 
-  void update(double spacing, double melt, double dpr, bool lean) {
-    if (spacing == _spacing && melt == _melt && dpr == _dpr && lean == _lean) {
+  void update(
+    double spacing,
+    double melt,
+    double dpr,
+    bool lean,
+    double stickiness,
+  ) {
+    if (spacing == _spacing &&
+        melt == _melt &&
+        dpr == _dpr &&
+        lean == _lean &&
+        stickiness == _stickiness) {
       return;
     }
     _spacing = spacing;
     _melt = melt;
     _dpr = dpr;
     _lean = lean;
+    _stickiness = stickiness;
     markNeedsPaint();
   }
 
@@ -90,6 +115,7 @@ class _RenderGlassGroup extends RenderProxyBox {
     final layer = _group.layer ??= GlassGroupLayer();
     layer
       ..spacing = _spacing
+      ..stickiness = _stickiness
       ..melt = _melt
       ..lean = _lean
       ..dpr = _dpr
@@ -195,6 +221,9 @@ class GlassGroupLayer extends PaneLayer {
   /// See [GlassGroup.spacing].
   double spacing = 8;
 
+  /// How sticky the page's glass is; see [GlassFeel.stickiness].
+  double stickiness = 1;
+
   /// See [GlassGroup.melt].
   double melt = 0;
 
@@ -279,7 +308,7 @@ class GlassGroupLayer extends PaneLayer {
       for (final p in drop.pieces) {
         p.drop = drop;
       }
-      _set(i, drop.pieces, thickest, thinnest);
+      _set(i, drop.pieces, thickest, thinnest, _spacings[i]);
     }
   }
 
@@ -451,7 +480,45 @@ class GlassGroupLayer extends PaneLayer {
     }
   }
 
+  // Pairs of pieces that have flowed into each other and, with a sticky feel, keep a thread between them while they are pulled apart.
+  Set<(GlassLayer, GlassLayer)> _bonds = {};
+
+  // How far pieces reach for each other at first: the spacing, less for a feel that is less sticky.
+  double get _rest => spacing * math.min(stickiness, 1);
+
+  // How fast the reach of pieces held by a thread grows as they are pulled apart: the thread is thinner the further they are.
+  static const _thread = 2.6;
+
+  // How far pieces reach for each other, by pair. Pieces that have flowed into each other, pulled apart, keep reaching for each other as far
+  // as a stickier feel lets them: the spacing times the stickiness, by which the thread between them has thinned away.
+  Map<(_Piece, _Piece), double> _reaches(List<_Piece> pieces) {
+    final rest = _rest, far = spacing * stickiness, bonds = _bonds;
+    _bonds = {};
+    if (stickiness <= 1) return const {};
+    final reaches = <(_Piece, _Piece), double>{};
+    for (var i = 0; i < pieces.length; i++) {
+      for (var j = i + 1; j < pieces.length; j++) {
+        final a = pieces[i], b = pieces[j], key = (a.layer, b.layer);
+        final gap = a.gap(b);
+        if (gap <= rest / 2 || bonds.contains(key) && gap < far) {
+          _bonds.add(key);
+          reaches[(a, b)] = (rest + _thread * math.max(gap - rest / 2, 0))
+              .clamp(rest, far);
+        }
+      }
+    }
+    return reaches;
+  }
+
+  // How far [a] and [b], in this order among the pieces, reach for each other.
+  double _reach(_Piece a, _Piece b, Map<(_Piece, _Piece), double> reaches) =>
+      reaches[(a, b)] ?? reaches[(b, a)] ?? _rest;
+
+  /// The spacing each drop of [_together] is drawn with.
+  final _spacings = <double>[];
+
   List<List<_Piece>> _together(List<_Piece> pieces) {
+    final reaches = _reaches(pieces);
     final sets = [
       for (final p in pieces) [p],
     ];
@@ -460,7 +527,9 @@ class GlassGroupLayer extends PaneLayer {
         if (sets[i].length + sets[j].length > GlassLaws.most ||
             !sets[i].any(
               (a) => sets[j].any(
-                (b) => a.gap(b) < spacing * math.min(a.reach, b.reach),
+                (b) =>
+                    a.gap(b) <
+                    _reach(a, b, reaches) * math.min(a.reach, b.reach),
               ),
             )) {
           continue;
@@ -473,10 +542,27 @@ class GlassGroupLayer extends PaneLayer {
     for (final s in sets) {
       s.sort((a, b) => order[a]! - order[b]!);
     }
-    return sets..sort((a, b) => order[a.first]! - order[b.first]!);
+    sets.sort((a, b) => order[a.first]! - order[b.first]!);
+    _spacings
+      ..clear()
+      ..addAll([
+        for (final s in sets)
+          [
+            for (var i = 0; i < s.length; i++)
+              for (var j = i + 1; j < s.length; j++)
+                _reach(s[i], s[j], reaches),
+          ].fold(_rest, math.max),
+      ]);
+    return sets;
   }
 
-  void _set(int i, List<_Piece> pieces, double thickest, double thinnest) {
+  void _set(
+    int i,
+    List<_Piece> pieces,
+    double thickest,
+    double thinnest,
+    double spacing,
+  ) {
     final layer = pieces.first.layer,
         look = layer.laws,
         before = pieces.any((p) => p.layer.before != null),
@@ -486,6 +572,7 @@ class GlassGroupLayer extends PaneLayer {
       look.dark,
       look.dense,
       look.contrast,
+      look.optics,
       thickest,
       thinnest,
       dpr,
@@ -498,18 +585,64 @@ class GlassGroupLayer extends PaneLayer {
         p.radius,
         p.layer.pose,
         p.layer.laws.tint,
+        ...p.layer.laws.words,
+        p.layer.laws.wordInk,
+        p.layer.laws.thin,
       ],
     ];
     if (listEquals(key, _keys[i])) return;
     _keys[i] = key;
-    _draw(_slabs[i], pieces, thickest, thinnest, (l) => l.laws);
+    _draw(_slabs[i], pieces, thickest, thinnest, spacing, (l) => l.laws);
     if (before) {
       _slabs[i].mix(
         share,
-        (slab) =>
-            _draw(slab, pieces, thickest, thinnest, (l) => l.before ?? l.laws),
+        (slab) => _draw(
+          slab,
+          pieces,
+          thickest,
+          thinnest,
+          spacing,
+          (l) => l.before ?? l.laws,
+        ),
       );
     }
+  }
+
+  // The boxes words lie in on each piece, where [into] draws it: at most six, as GlassLaws.words keeps them.
+  static List<Rect> _words(
+    List<_Piece> pieces,
+    Rect Function(_Piece piece) into,
+    GlassLaws Function(GlassLayer layer) of,
+  ) => fewestBoxes([
+    for (final p in pieces)
+      if (of(p.layer) case final laws when !laws.size.isEmpty)
+        for (final w in laws.words) _into(w, laws.size, into(p)),
+  ]);
+
+  // The luminance of the ink of the words on the pieces, where all of it is light or all of it dark.
+  static double? _ink(
+    List<_Piece> pieces,
+    GlassLaws Function(GlassLayer layer) of,
+  ) {
+    double? ink;
+    for (final p in pieces) {
+      final y = of(p.layer).wordInk;
+      if (y == null) continue;
+      if (ink != null && (ink > .5) != (y > .5)) return null;
+      ink ??= y;
+    }
+    return ink;
+  }
+
+  // [box], on glass of [size], where that glass is drawn as [to].
+  static Rect _into(Rect box, Size size, Rect to) {
+    final x = to.width / size.width, y = to.height / size.height;
+    return Rect.fromLTRB(
+      to.left + box.left * x,
+      to.top + box.top * y,
+      to.left + box.right * x,
+      to.top + box.bottom * y,
+    );
   }
 
   void _draw(
@@ -517,6 +650,7 @@ class GlassGroupLayer extends PaneLayer {
     List<_Piece> pieces,
     double thickest,
     double thinnest,
+    double spacing,
     GlassLaws Function(GlassLayer layer) of,
   ) {
     final look = of(pieces.first.layer);
@@ -533,8 +667,12 @@ class GlassGroupLayer extends PaneLayer {
         contrast: look.contrast,
         rounded: false,
         tint: look.tint,
+        optics: look.optics,
         thickest: thickest,
         thinnest: thinnest,
+        words: _words(pieces, (_) => Offset.zero & size, of),
+        wordInk: _ink(pieces, of),
+        thin: look.thin,
       );
       slab.set(laws, p.now, dpr, pose: pose);
       return;
@@ -550,8 +688,12 @@ class GlassGroupLayer extends PaneLayer {
       dense: look.dense,
       contrast: look.contrast,
       rounded: false,
+      optics: look.optics,
       thickest: thickest,
       thinnest: thinnest,
+      words: _words(pieces, (p) => p.now.shift(-rect.topLeft), of),
+      wordInk: _ink(pieces, of),
+      thin: look.thin,
     );
     slab.set(
       laws,
@@ -577,6 +719,8 @@ class GlassGroupLayer extends PaneLayer {
             pose: p.layer.pose,
             own: p.layer.pose.scale * dpr,
             dye: of(p.layer).dye,
+            // Along a thread the tint reaches half as far as the spacing grew past its rest: past the middle of the longest thread drawn.
+            thread: math.max(spacing - _rest, 0) / 2 * dpr,
           ),
       ],
     );

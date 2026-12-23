@@ -303,10 +303,8 @@ void main() {
           ),
         );
         await t.pumpAndSettle();
-        final hide = find.descendant(
-          of: find.byType(GlassSidebar<int>),
-          matching: find.byType(GlassButton),
-        );
+        // On a Mac Hide Sidebar is the split view's own, where the page's bar has Show Sidebar; on an iPad the head's.
+        final hide = find.bySemanticsLabel('Hide Sidebar');
         expect(t.getCenter(hide).dy, middle, reason: '$platform');
         expect(plate(t, 'Today').$1.top, first, reason: '$platform');
         final fill = find.ancestor(

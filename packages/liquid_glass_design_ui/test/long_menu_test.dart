@@ -85,8 +85,16 @@ void main() {
           await open(t);
           expect(t.takeException(), isNull);
           expect(list().viewportDimension, height);
+          // The first row is at the button, and so is what shows first.
+          final up = at == Alignment.bottomCenter;
           expect(row(0).hitTestable(), findsOneWidget);
-          await t.dragFrom(glass(t).center, const Offset(0, -900));
+          expect(
+            t.getCenter(row(0)).dy,
+            up
+                ? greaterThan(glass(t).bottom - 40)
+                : lessThan(glass(t).top + 40),
+          );
+          await t.dragFrom(glass(t).center, Offset(0, up ? 900 : -900));
           await t.pumpAndSettle();
           expect(chosen, isEmpty);
           expect(page.offset, 0);

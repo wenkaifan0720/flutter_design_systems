@@ -71,6 +71,45 @@ void main() {
       },
     );
 
+    testWidgets(
+      'with a Mac\'s sizes a chosen word has no knobs, on an iPad\'s platform too',
+      (t) async {
+        await t.pumpWidget(
+          stage(
+            GlassSizes.desktop(
+              child: Overlay.wrap(
+                child: Center(
+                  child: SizedBox(
+                    width: 300,
+                    child: GlassTextField(
+                      controller: TextEditingController(text: 'at the station'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        final word =
+            t.getTopLeft(find.byType(EditableText)) + const Offset(30, 8);
+        await t.tapAt(word);
+        await t.pump(const Duration(milliseconds: 50));
+        await t.tapAt(word);
+        await t.pumpAndSettle();
+        final words = t.widget<EditableText>(find.byType(EditableText));
+        expect(words.controller.selection.isCollapsed, isFalse);
+        expect(
+          find.byWidgetPredicate(
+            (w) =>
+                w is CustomPaint &&
+                w.painter.runtimeType.toString() == '_KnobPainter',
+          ),
+          findsNothing,
+        );
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
     for (final (accent, dot, whose) in [
       (null, const Color(0xFF146FE1), 'the system\'s blue'),
       (

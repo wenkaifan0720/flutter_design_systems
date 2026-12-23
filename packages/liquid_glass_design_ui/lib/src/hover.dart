@@ -48,3 +48,13 @@ Color pointed(double dark, double share) => Color.lerp(
   const Color(0xFFFFFFFF),
   dark,
 )!.withValues(alpha: (.046 + .002 * dark) * share);
+
+/// [pointed] for glass that may be [dyed], on a page or in a [bar]: a light one gets a 7 % black on a page and a 10 % white in a bar (green
+/// from 122 to 113 and from 124 to 137 on a Mac's blue ones).
+Color shadeOver(double dark, {required bool dyed, required bool bar}) => dyed
+    ? Color.lerp(
+        bar ? const Color(0x1AFFFFFF) : const Color(0x12000000),
+        pointed(1, 1),
+        dark,
+      )!
+    : pointed(dark, 1);

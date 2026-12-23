@@ -144,7 +144,8 @@ void main() {
         }
         expect(
           t.getTopLeft(find.text('Guide')).dx,
-          closeTo(list.left + 42, .1),
+          closeTo(list.left + (rows == null ? 34 : 42), .1),
+          reason: "with a Mac's sizes 12 further in, as AppKit's source lists; with a phone's 20",
         );
         final row = t.getRect(find.byType(GlassListRow));
         expect(row.left, list.left + 10);

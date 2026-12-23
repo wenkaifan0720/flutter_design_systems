@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -179,6 +180,49 @@ void main() {
         t.getRect(find.text('11:40')).center.dy - row.top,
         moreOrLessEquals(26 * 1.3 / 2, epsilon: 1.5),
       );
+    },
+  );
+
+  testWidgets(
+    'a moment with something to do is a button for a finger, the keyboard and a screen reader; the others are none',
+    (t) async {
+      final semantics = t.ensureSemantics();
+      await ready(t);
+      var opened = 0;
+      await t.pumpWidget(
+        stage(
+          SizedBox(
+            width: 300,
+            child: GlassTimeline(
+              entries: [
+                GlassTimelineEntry(
+                  time: const Text('08:10'),
+                  title: const Text('Left the hut'),
+                  onTap: () => opened++,
+                ),
+                const GlassTimelineEntry(title: Text('Summit')),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(
+        t.getSemantics(find.text('Left the hut')),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+      expect(
+        t.getSemantics(find.text('Summit')),
+        isSemantics(isButton: false, hasTapAction: false),
+      );
+      await t.tap(find.text('Left the hut'));
+      expect(opened, 1);
+      await t.tap(find.text('Summit'), warnIfMissed: false);
+      expect(opened, 1);
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.pump();
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(opened, 2);
+      semantics.dispose();
     },
   );
 }

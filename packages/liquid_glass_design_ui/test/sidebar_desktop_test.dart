@@ -1,0 +1,434 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
+
+// A tab view's sidebar beside the page on a desktop, against an NSSplitViewController's sidebar on macOS 27 (220 wide in a window 1,200 by
+// 700), filmed closing and opening: it slides out past the window's edge at its full size, and back, in .25 s eased in and out (cubic .42,
+// 0, .58, 1); the page's edge stays on its edge and the page is laid out at every frame; the button that hides and shows it stands in one
+// place, the sidebar going away under it; a press on the way turns it round from where it is. On an iPad it grows out of the strip as before.
+void main() {
+  const size = Size(1440, 900), wide = 220.0;
+  const names = ['Today', 'Tasks', 'Time', 'Settings'];
+
+  late double inset;
+  late int shown;
+
+  Future<void> desk(
+    WidgetTester t, {
+    TargetPlatform platform = TargetPlatform.macOS,
+    TextDirection way = TextDirection.ltr,
+    bool still = false,
+    Size size = size,
+  }) async {
+    t.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    var columns = GlassSplitColumns.all;
+    shown = 0;
+    await t.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFF0088FF),
+        pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+          settings: settings,
+          pageBuilder: (context, _, _) => builder(context),
+        ),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: still),
+          child: Directionality(
+            textDirection: way,
+            child: RawPlatformScope(
+              platform: platform,
+              child: GlassScope(child: child!),
+            ),
+          ),
+        ),
+        home: StatefulBuilder(
+          builder: (context, setState) => GlassSplitView.tabs(
+            columns: columns,
+            onColumnsChanged: (c) => setState(() => columns = c),
+            sidebar: GlassSidebar<int>.tabs(
+              value: 0,
+              onChanged: (_) {},
+              buttons: [
+                GlassButton.round(
+                  semanticLabel: 'More',
+                  onPressed: () {},
+                  icon: const SizedBox.square(dimension: 16),
+                ),
+              ],
+              sections: [
+                GlassSidebarSection(
+                  items: [
+                    for (final (i, name) in names.indexed)
+                      GlassSidebarItem(
+                        value: i,
+                        icon: const SizedBox.square(dimension: 20),
+                        label: Text(name),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+            detail: Builder(
+              builder: (context) {
+                inset = way == TextDirection.ltr
+                    ? MediaQuery.paddingOf(context).left
+                    : MediaQuery.paddingOf(context).right;
+                return Stack(
+                  children: [
+                    const Positioned.fill(
+                      child: ColoredBox(color: Color(0xFFFFFFFF)),
+                    ),
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      // The app's own Show Sidebar, as a page's bar has it where the sidebar is hidden.
+                      child: GlassNavigationBar(
+                        title: const Text('Proof the studio map'),
+                        leading: [
+                          if (columns == GlassSplitColumns.detailOnly)
+                            GlassButtonGroup(
+                              items: [
+                                GlassBarItem.sidebar(
+                                  onPressed: () {
+                                    shown++;
+                                    setState(
+                                      () => columns = GlassSplitColumns.all,
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+
+  final side = find.byType(GlassSidebar<int>);
+  Finder toggle() => find.bySemanticsLabel(RegExp(r'^(Show|Hide) Sidebar$'));
+  Rect pane(WidgetTester t) => t.getRect(side);
+
+  // How far out it is, 0 to 1, by where it lies.
+  double out(WidgetTester t, {bool rtl = false}) => side.evaluate().isEmpty
+      ? 0
+      : rtl
+      ? (size.width - pane(t).left) / wide
+      : pane(t).right / wide;
+
+  // Frame by frame, 10 ms apart, for [ms]: how far out it is, its width, the page's inset, the toggle's place and the title's start.
+  Future<
+    List<({double out, double width, double inset, Rect toggle, double title})>
+  >
+  run(WidgetTester t, int ms, {bool rtl = false}) async {
+    final seen =
+        <
+          ({double out, double width, double inset, Rect toggle, double title})
+        >[];
+    for (var at = 0; at <= ms; at += 10) {
+      expect(toggle(), findsOneWidget, reason: 'at $at ms');
+      seen.add((
+        out: out(t, rtl: rtl),
+        width: side.evaluate().isEmpty ? wide : pane(t).width,
+        inset: inset,
+        toggle: t.getRect(toggle()),
+        title: t.getRect(find.text('Proof the studio map')).left,
+      ));
+      await t.pump(const Duration(milliseconds: 10));
+    }
+    return seen;
+  }
+
+  void expectAsAMac(
+    List<({double out, double width, double inset, Rect toggle, double title})>
+    seen, {
+    required bool opening,
+  }) {
+    for (final (i, f) in seen.indexed) {
+      final ms = i * 10.0;
+      // Eased in and out over .25 s, from the first frame.
+      final p = Curves.easeInOut.transform((ms / 250).clamp(0.0, 1.0));
+      expect(
+        f.out,
+        moreOrLessEquals(opening ? p : 1 - p, epsilon: .061),
+        reason: '$ms ms',
+      );
+      // Its size never changes, and the page's edge is on its edge.
+      expect(f.width, wide, reason: '$ms ms');
+      expect(
+        f.inset,
+        moreOrLessEquals(f.out * wide, epsilon: .01),
+        reason: '$ms ms',
+      );
+      // The button stands still; the title keeps off it.
+      expect(f.toggle, seen.first.toggle, reason: '$ms ms');
+    }
+  }
+
+  testWidgets(
+    'on a Mac it slides out past the window\'s edge at its full size and back, the page on its edge, under one button',
+    (t) async {
+      await desk(t);
+      expect(out(t), 1);
+      final open = t.getRect(toggle());
+      expect(find.bySemanticsLabel('Hide Sidebar'), findsOneWidget);
+      // The More button stays in the head, at its end.
+      expect(
+        t.getRect(find.bySemanticsLabel('More')).right,
+        greaterThan(wide - 40),
+      );
+      await t.tap(toggle());
+      await t.pump();
+      final closing = await run(t, 260);
+      expectAsAMac(closing, opening: false);
+      await t.pumpAndSettle();
+      expect(side, findsNothing);
+      expect(inset, 0);
+      // Closed, the same button in the same place shows it, and the bar's own gives way to it.
+      expect(find.bySemanticsLabel('Show Sidebar'), findsOneWidget);
+      expect(t.getRect(toggle()), open);
+      for (final f in closing) {
+        expect(f.title, greaterThanOrEqualTo(open.right + 8 - .01));
+      }
+      await t.tap(toggle());
+      await t.pump();
+      final opening = await run(t, 260);
+      expectAsAMac(opening, opening: true);
+      expect(shown, 0);
+      await t.pumpAndSettle();
+      expect(out(t), 1);
+      expect(t.getRect(toggle()), open);
+    },
+  );
+
+  testWidgets(
+    'a press on its way turns it round from where it is, the rest in .25 s, without a jump',
+    (t) async {
+      await desk(t);
+      await t.tap(toggle());
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 100));
+      final from = out(t);
+      expect(from, inExclusiveRange(.3, .9));
+      await t.tap(toggle());
+      await t.pump();
+      final back = await run(t, 260);
+      var step = 0.0;
+      for (var i = 1; i < back.length; i++) {
+        step = (back[i].out - back[i - 1].out).abs() > step
+            ? (back[i].out - back[i - 1].out).abs()
+            : step;
+      }
+      // From where it was, never further in than that, at most a step of a whole way (.25 s: 7 percent in 10 ms at its quickest).
+      expect(back.first.out, moreOrLessEquals(from, epsilon: .02));
+      expect(
+        back.map((f) => f.out).reduce((a, b) => a < b ? a : b),
+        greaterThanOrEqualTo(from - .02),
+      );
+      expect(step, lessThan(.075));
+      expect(back.last.out, 1);
+      await t.pumpAndSettle();
+      expect(out(t), 1);
+    },
+  );
+
+  testWidgets('right to left it slides out past the right edge', (t) async {
+    await desk(t, way: TextDirection.rtl);
+    final open = t.getRect(toggle());
+    expect(open.right, greaterThan(size.width - 60));
+    await t.tap(toggle());
+    await t.pump();
+    final closing = await run(t, 260, rtl: true);
+    expectAsAMac(closing, opening: false);
+    await t.pumpAndSettle();
+    expect(t.getRect(toggle()), open);
+  });
+
+  testWidgets('with Reduce Motion it is there or gone at once', (t) async {
+    await desk(t, still: true);
+    await t.tap(toggle());
+    await t.pump();
+    expect(side, findsNothing);
+    expect(inset, 0);
+    await t.tap(toggle());
+    await t.pump();
+    expect(out(t), 1);
+  });
+
+  testWidgets(
+    'on an iPad it still grows out of its place, with Hide Sidebar in its head',
+    (t) async {
+      await desk(t, platform: TargetPlatform.iOS, size: const Size(1194, 834));
+      expect(find.bySemanticsLabel('Hide Sidebar'), findsOneWidget);
+      // The head's, at its end, beside More.
+      expect(
+        t.getRect(find.bySemanticsLabel('Hide Sidebar')).left,
+        greaterThan(t.getRect(find.bySemanticsLabel('More')).left),
+      );
+      await t.tap(find.bySemanticsLabel('Hide Sidebar'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 60));
+      // Not a slide at its full size: its glass goes up into its corner.
+      final glass = t.getRect(
+        find.descendant(of: side, matching: find.byType(Glass)).first,
+      );
+      expect(glass.height, lessThan(834 - 100));
+      expect(glass.left, lessThanOrEqualTo(0));
+      await t.pumpAndSettle();
+      expect(find.bySemanticsLabel('Hide Sidebar'), findsNothing);
+    },
+  );
+
+  // A split view whose sidebar is hidden, [page] on it.
+  Future<void> hidden(
+    WidgetTester t,
+    Widget page, {
+    TextDirection way = TextDirection.ltr,
+    GlassSplitColumns columns = GlassSplitColumns.detailOnly,
+  }) async {
+    t.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFF0088FF),
+        builder: (context, _) => Overlay.wrap(
+          child: Directionality(
+            textDirection: way,
+            child: RawPlatformScope(
+              platform: TargetPlatform.macOS,
+              child: GlassScope(
+                child: GlassSplitView.tabs(
+                  columns: columns,
+                  onColumnsChanged: (_) {},
+                  sidebar: GlassSidebar<int>.tabs(
+                    value: 0,
+                    onChanged: (_) {},
+                    sections: const [
+                      GlassSidebarSection(
+                        items: [
+                          GlassSidebarItem(
+                            value: 0,
+                            icon: SizedBox.square(dimension: 20),
+                            label: Text('Today'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  detail: page,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+
+  Widget back() => GlassButtonGroup(
+    items: [GlassBarItem.back(onPressed: () {}, semanticLabel: 'Back')],
+  );
+
+  testWidgets('a page that changes leaves the sidebar where it is', (t) async {
+    await desk(t);
+    final bar = find.byType(GlassNavigationBar);
+    for (final (now, edge) in [('hidden', 0.0), ('shown', wide)]) {
+      await t.tap(toggle());
+      await t.pumpAndSettle();
+      expect(inset, edge, reason: now);
+      // The view is built anew, as by an app that shows another tab's page.
+      t
+          .state<State<StatefulBuilder>>(find.byType(StatefulBuilder).first)
+          // ignore: invalid_use_of_protected_member
+          .setState(() {});
+      for (var i = 0; i < 4; i++) {
+        await t.pump(const Duration(milliseconds: 60));
+        expect(inset, edge, reason: '$now, ${60 * (i + 1)} ms');
+      }
+    }
+    expect(bar, findsOneWidget);
+  });
+
+  for (final way in TextDirection.values) {
+    testWidgets(
+      'what a bar has at its start comes after the button, ${way.name}',
+      (t) async {
+        final rtl = way == TextDirection.rtl;
+        double from(Rect r) => rtl ? size.width - r.right : r.left;
+        double to(Rect r) => rtl ? size.width - r.left : r.right;
+        Widget bar(List<Widget> leading) => Align(
+          alignment: Alignment.topCenter,
+          child: GlassNavigationBar(leading: leading),
+        );
+        // The button's glass ends at 46, and the next comes 8 after it.
+        await hidden(t, bar(const [Text('Today')]), way: way);
+        expect(from(t.getRect(find.text('Today').last)), 54);
+        await hidden(t, bar([back()]), way: way);
+        expect(from(t.getRect(find.byType(GlassButtonGroup).first)), 54);
+        // Beside the sidebar the bar starts at the page's own edge.
+        await hidden(
+          t,
+          bar(const [Text('Words')]),
+          way: way,
+          columns: GlassSplitColumns.all,
+        );
+        expect(from(t.getRect(find.text('Words'))), wide + 10);
+        expect(to(t.getRect(toggle())), lessThan(54));
+      },
+    );
+  }
+
+  testWidgets(
+    'on a list with a page beside it the list alone keeps off the button',
+    (t) async {
+      await hidden(
+        t,
+        const GlassSplitPage(
+          content: Align(
+            alignment: Alignment.topCenter,
+            child: GlassNavigationBar(leading: [Text('List')]),
+          ),
+          detail: Align(
+            alignment: Alignment.topCenter,
+            child: GlassNavigationBar(leading: [Text('Page')]),
+          ),
+        ),
+      );
+      expect(t.getRect(find.text('List')).left, 54);
+      expect(t.getRect(find.text('Page')).left, 340 + 10);
+    },
+  );
+
+  testWidgets('tabs along the top have no second button for it', (t) async {
+    await hidden(
+      t,
+      Align(
+        alignment: Alignment.topCenter,
+        child: GlassTabBar.strip(
+          index: 0,
+          onChanged: (_) {},
+          onShowSidebar: () {},
+          tabs: const [
+            GlassTab(label: 'Today'),
+            GlassTab(label: 'Tasks'),
+          ],
+        ),
+      ),
+    );
+    expect(toggle(), findsOneWidget);
+  });
+}

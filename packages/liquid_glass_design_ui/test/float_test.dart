@@ -36,6 +36,7 @@ void main() {
     TextDirection way = TextDirection.ltr,
     double text = 1,
     bool calm = false,
+    Widget child = const ColoredBox(key: Key('tile'), color: Color(0xFFFF9F0A)),
   }) async {
     t.view
       ..physicalSize = const Size(440, 956)
@@ -72,10 +73,7 @@ void main() {
                 items: entries ?? four(),
                 preview: preview,
                 semanticLabel: 'Photo',
-                child: const ColoredBox(
-                  key: Key('tile'),
-                  color: Color(0xFFFF9F0A),
-                ),
+                child: child,
               ),
             ),
           ],
@@ -388,6 +386,26 @@ void main() {
     );
 
     testWidgets(
+      'going on into the rows of a menu that scrolls, it chooses nothing and leaves the menu open',
+      (t) async {
+        await show(t, entries: [for (var i = 0; i < 20; i++) act('Row $i')]);
+        final g = await t.startGesture(
+          t.getCenter(find.byKey(const Key('tile'))),
+        );
+        await t.pump(const Duration(milliseconds: 800));
+        await t.pumpAndSettle();
+        await g.moveTo(row(t, 'Row 3').center);
+        await t.pump();
+        await g.up();
+        await t.pumpAndSettle();
+        expect(ran, isEmpty);
+        await t.tap(find.text('Row 3'));
+        await t.pumpAndSettle();
+        expect(ran, ['Row 3']);
+      },
+    );
+
+    testWidgets(
       'a tap on a row chooses it and puts the menu away, the tile back in its place',
       (t) async {
         await show(t);
@@ -548,6 +566,38 @@ void main() {
           ),
           findsNothing,
         );
+      },
+    );
+
+    testWidgets(
+      'a blank part of what is held opens it too, by a hold and by a right click',
+      (t) async {
+        await show(
+          t,
+          child: const Center(
+            child: SizedBox.square(
+              dimension: 20,
+              child: ColoredBox(key: Key('tile'), color: Color(0xFFFF9F0A)),
+            ),
+          ),
+        );
+        const blank = Offset(150, 350);
+        final held = await t.startGesture(blank);
+        await t.pump(const Duration(milliseconds: 800));
+        await held.up();
+        await t.pumpAndSettle();
+        expect(find.text('Copy'), findsOneWidget);
+        await t.sendKeyEvent(LogicalKeyboardKey.escape);
+        await t.pumpAndSettle();
+        expect(find.text('Copy'), findsNothing);
+        final right = await t.startGesture(
+          blank,
+          kind: PointerDeviceKind.mouse,
+          buttons: kSecondaryButton,
+        );
+        await right.up();
+        await t.pumpAndSettle();
+        expect(menu(t).topLeft, blank);
       },
     );
 

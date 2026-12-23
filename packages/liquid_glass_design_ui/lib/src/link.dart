@@ -7,6 +7,7 @@ import 'glass.dart';
 import 'hover.dart' show hoverShown;
 import 'ring.dart';
 import 'run.dart';
+import 'tone.dart' show onPane;
 import 'tones.dart';
 
 const _second = Tones(
@@ -110,11 +111,16 @@ class _GlassLinkState extends State<GlassLink> {
 
   Widget _words(BuildContext context) {
     final on = widget.onPressed != null, calm = Moves.of(context) == Moves.none;
-    return CustomPaint(
+    return Ring.along(
+      shown: _states.contains(WidgetState.focused),
       // The ring lies just outside the words, so that they keep the spacing of the text around them.
-      foregroundPainter: _states.contains(WidgetState.focused)
-          ? _Ring(GlassScope.accentOf(context))
-          : null,
+      outline: (size, {required round}) =>
+          GlassShape.rounded(round ? 4 : 6).path(
+            EdgeInsets.symmetric(
+              horizontal: round ? 1 : 4,
+              vertical: round ? 0 : 1,
+            ).inflateRect(Offset.zero & size),
+          ),
       child: TonesChange(
         brightness: widget.brightness,
         builder: (context, dark, strong) => Eased(
@@ -123,10 +129,10 @@ class _GlassLinkState extends State<GlassLink> {
           curve: Curves.easeOut,
           builder: (context, press, _) {
             final colour = on
-                ? accentTone(
+                ? onPane(
                     context,
+                    accentTone(context, dark, strong),
                     dark,
-                    strong,
                   ).withValues(alpha: 1 - .45 * press)
                 : _second.at(dark, strong);
             return DefaultTextStyle.merge(
@@ -147,30 +153,6 @@ class _GlassLinkState extends State<GlassLink> {
       ),
     );
   }
-}
-
-// The keyboard's ring, a little outside the words: beside them by its own width, and over the line's leading above and below.
-class _Ring extends CustomPainter {
-  const _Ring(this.accent);
-
-  final Color accent;
-
-  @override
-  void paint(Canvas canvas, Size size) => RingPainter.draw(
-    canvas,
-    const GlassShape.rounded(6).path(
-      Rect.fromLTRB(
-        -2 * RingPainter.width,
-        -1,
-        size.width + 2 * RingPainter.width,
-        size.height + 1,
-      ),
-    ),
-    accent,
-  );
-
-  @override
-  bool shouldRepaint(_Ring old) => old.accent != accent;
 }
 
 /// A [GlassLink] reading [text] inside running text, on its line, at the size of the words around it.

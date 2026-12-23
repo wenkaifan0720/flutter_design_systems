@@ -58,8 +58,7 @@ abstract final class GlassPrograms {
   static bool get plain => withoutWasm && !_anyway;
   static var _anyway = false, _told = false;
 
-  /// Whether this is a web build without WebAssembly.
-  @visibleForTesting
+  /// Whether this is a web build without WebAssembly. A test may say so.
   static var withoutWasm = kIsWeb && !kIsWasm;
 
   /// Loads all of them, once, unless glass stays [plain]; [anyway] asks for it in every build. A failure is reported as Flutter reports

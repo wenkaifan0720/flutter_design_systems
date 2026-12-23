@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui show Image;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart' show HardwareKeyboard;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -21,6 +23,9 @@ import 'programs.dart';
 import 'ring.dart';
 import 'run.dart';
 import 'scroll_edge.dart';
+import 'shade.dart';
+import 'sizes.dart';
+import 'style.dart' show BarFrost;
 import 'tones.dart';
 import 'unfold.dart' show GlassUnfold, PressSource;
 
@@ -75,6 +80,10 @@ enum GlassBarPlace {
 /// How far apart two pieces of glass of one bar are (12 on both bars).
 const double _between = 12;
 
+// The same in a Mac's bar, where the glass is lower: ours.
+double _betweenIn(BuildContext context) =>
+    GlassSizes.isDesktopOf(context) ? 8 : _between;
+
 // Measured on Apple's.
 /// Words on bars grow with the text of the device, but no further than this: at accessibility2, Apple's titles and buttons are 21 points where
 /// they are 17 at the usual size (1.23 and 1.23).
@@ -88,6 +97,7 @@ class GlassBarItem {
     this.icon,
     this.label,
     required this.onPressed,
+    this.selected = false,
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
@@ -107,6 +117,7 @@ class GlassBarItem {
   }) : icon = const _Chevron(),
        label = null,
        menu = null,
+       selected = false,
        _ownLabel = _back;
 
   /// The button that shows a hidden sidebar: a window with a narrow pane at its start.
@@ -118,6 +129,7 @@ class GlassBarItem {
   }) : icon = const SidebarGlyph(),
        label = null,
        menu = null,
+       selected = false,
        _ownLabel = _showSidebar;
 
   /// A button that opens a menu of [menu] out of its group's glass, as More does where a bar's buttons have gone into it: the whole group
@@ -130,6 +142,7 @@ class GlassBarItem {
     this.autofocus = false,
   }) : label = null,
        onPressed = null,
+       selected = false,
        _ownLabel = null;
 
   /// Its icon. It is 24 points large at the usual size of text, and in the colour of the words.
@@ -143,6 +156,9 @@ class GlassBarItem {
 
   /// The rows of the menu it opens; null for a button that acts on its own.
   final List<GlassMenuItem>? menu;
+
+  /// Whether what it turns on or off is on, such as a filter: what is on it is white then, on the page's accent. A screen reader hears it.
+  final bool selected;
 
   /// What a screen reader calls it; when null its words, or Back and Show Sidebar in the app's language.
   final String? semanticLabel;
@@ -166,7 +182,8 @@ class GlassBarItem {
 class _Place extends InheritedWidget {
   const _Place({required this.place, required super.child});
 
-  final GlassBarPlace place;
+  // Null in what opens over the page from a bar.
+  final GlassBarPlace? place;
 
   static GlassBarPlace? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_Place>()?.place;
@@ -177,6 +194,18 @@ class _Place extends InheritedWidget {
 
 /// Whether [context] lies in a bar's row of buttons ([GlassNavigationBar], [GlassToolbar]): what is there keeps the bar's size. Not exported.
 bool inGlassBar(BuildContext context) => _Place.of(context) != null;
+
+/// [child], which opens over the page from a bar, as in no bar: its parts have a page's sizes. Not exported.
+Widget outOfGlassBar(Widget child) => _Place(place: null, child: child);
+
+/// How far down a sidebar's head starts, 64 points high: where the row of the buttons of a page's [GlassNavigationBar] beside it is in its
+/// middle, so that their titles stand on one line. Not exported.
+double glassHeadTop(BuildContext context) {
+  final top = GlassNavigationBar.topOf(context);
+  return MediaQuery.sizeOf(context).shortestSide >= 600
+      ? math.max(top - 10, 0)
+      : top - 10;
+}
 
 /// [child] with its words and symbols no larger than a bar's grow. Not exported.
 Widget glassBarText(BuildContext context, Widget child) =>
@@ -260,7 +289,7 @@ class GlassButtonGroup extends StatefulWidget {
   final Brightness? brightness;
 
   /// A colour to dye the glass in. The words on it are white, or black on a light colour; on one that lets light through, whichever of the
-  /// two reads better.
+  /// two reads better. For someone who asks for more contrast an opaque colour changes its tone until they read at 4.5:1.
   ///
   /// Off, the page's accent keeps a plain grey, and any other tint a grey as dark as itself, as a [GlassButton]'s does.
   final Color? tint;
@@ -277,6 +306,47 @@ class GlassButtonGroup extends StatefulWidget {
       ..add(EnumProperty('kind', kind))
       ..add(ColorProperty('tint', tint, defaultValue: null));
   }
+}
+
+// The numbers of a group's buttons: those of the bar it lies in, or a Mac's, the same in every bar.
+class _Keys {
+  const _Keys({
+    required this.height,
+    required this.edge,
+    required this.least,
+    required this.apart,
+    required this.words,
+    required this.beside,
+    this.text = 17,
+    this.icon = 24,
+  });
+
+  factory _Keys.of(BuildContext context, GlassBarPlace place) =>
+      GlassSizes.isDesktopOf(context)
+      ? _mac
+      : _Keys(
+          height: place.height,
+          edge: place.edge,
+          least: place.least,
+          apart: place.apart,
+          words: place.words,
+          beside: place.beside,
+        );
+
+  // A button 28 high in glass 36 high, as on a Mac's toolbar. Its place is a circle, so that a chosen one's mark and the glass's end have one
+  // middle, and the next one's stands 8 from it, as far as the next glass: ours (Apple's marks a button on 30 by 28).
+  static const _mac = _Keys(
+    height: 36,
+    edge: 4,
+    least: 28,
+    apart: 8,
+    words: 10,
+    beside: 4,
+    text: 13,
+    icon: 20,
+  );
+
+  final double height, edge, least, apart, words, beside, text, icon;
 }
 
 class _GlassButtonGroupState extends State<GlassButtonGroup> {
@@ -300,7 +370,10 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
 
   @override
   Widget build(BuildContext context) {
-    final place = widget.place ?? _Place.of(context) ?? GlassBarPlace.top,
+    final keys = _Keys.of(
+          context,
+          widget.place ?? _Place.of(context) ?? GlassBarPlace.top,
+        ),
         items = widget.items,
         tint = widget.tint;
     assert(items.isNotEmpty, 'A group has at least one button.');
@@ -322,27 +395,30 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
         widget.kind == GlassKind.clear &&
         (GlassScope.reduceTransparencyOf(context) ||
             GlassScope.highContrastOf(context));
+    final words = tint == null
+        ? null
+        : wordsOn(tint, dark || shade ? Brightness.dark : Brightness.light);
     final round = items.length == 1 && items.single.label == null;
     final shape = const GlassShape.capsule();
     final row = TonesChange(
       // On a dye the words are white; off, the dye is all but gone and they are as on any glass (137 on 215, 111 on 60). A light
       // dye takes dark words (a check of 27 on 89, 183, 255).
       brightness: tint != null && on
-          ? wordsOn(tint, dark || shade ? Brightness.dark : Brightness.light)
+          ? words
           : (shade ? Brightness.dark : widget.brightness),
       builder: (context, night, strong) => SizedBox(
-        height: place.height,
-        width: round ? place.height : null,
+        height: keys.height,
+        width: round ? keys.height : null,
         child: Padding(
-          padding: EdgeInsets.all(place.edge),
+          padding: EdgeInsets.all(keys.edge),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               for (final (i, item) in items.indexed) ...[
-                if (i > 0) SizedBox(width: place.apart),
+                if (i > 0) SizedBox(width: keys.apart),
                 _Button(
                   item: item,
-                  place: place,
+                  keys: keys,
                   round: round,
                   night: night,
                   strong: strong,
@@ -373,15 +449,27 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
     }
     return _capped(
       context,
-      Glass(
-        kind: widget.kind,
-        shape: shape,
-        brightness: widget.brightness,
-        tint: tint == null || on
-            ? tint
-            : _faded(tint, dark: dark, darker: darker),
-        touch: on ? const GlassTouch() : null,
-        child: row,
+      BarFrost(
+        words: widget.items.any((item) => item.label != null),
+        child: Glass(
+          kind: widget.kind,
+          shape: shape,
+          brightness: widget.brightness,
+          tint: tint == null
+              ? null
+              : !on
+              ? _faded(tint, dark: dark, darker: darker)
+              : GlassScope.highContrastOf(context)
+              ? strongTint(
+                  tint,
+                  words == Brightness.dark
+                      ? const Color(0xFFFFFFFF)
+                      : const Color(0xFF000000),
+                )
+              : tint,
+          touch: on ? const GlassTouch() : null,
+          child: row,
+        ),
       ),
     );
   }
@@ -391,7 +479,7 @@ class _GlassButtonGroupState extends State<GlassButtonGroup> {
 class _Button extends StatefulWidget {
   const _Button({
     required this.item,
-    required this.place,
+    required this.keys,
     required this.round,
     required this.night,
     required this.strong,
@@ -401,7 +489,7 @@ class _Button extends StatefulWidget {
   });
 
   final GlassBarItem item;
-  final GlassBarPlace place;
+  final _Keys keys;
   // A lone icon: a circle as high as the bar, whatever the icon's width.
   final bool round;
   final double night, strong;
@@ -411,15 +499,17 @@ class _Button extends StatefulWidget {
   State<_Button> createState() => _ButtonState();
 }
 
-class _ButtonState extends State<_Button> with SingleTickerProviderStateMixin {
+class _ButtonState extends State<_Button>
+    with TickerProviderStateMixin, Hovers {
   // How much of what is on it shows: held, it all but fades at once (to .10 to .14 within the first frame); let go, it comes back on a spring
-  // of .5 s without a swing (fit over 27 frames of two presses, rms .024 of the way).
+  // of .5 s without a swing (fit over 27 frames of two presses, rms .024 of the way). Under a mouse on a Mac it stays.
   static const held = .12;
   static final _back = spring(500, 0);
 
   late final _shown = AnimationController.unbounded(vsync: this, value: 1);
   Set<WidgetState> _states = const {};
   final _press = PressSource();
+  bool _clicked = false; // the last press was a mouse's on a Mac
 
   @override
   void dispose() {
@@ -429,11 +519,12 @@ class _ButtonState extends State<_Button> with SingleTickerProviderStateMixin {
 
   void _changed(Set<WidgetState> states) {
     final was = _states;
+    follow(states);
     if (setEquals(states, was)) return;
     final down = states.contains(WidgetState.pressed);
     if (down != was.contains(WidgetState.pressed) && !widget.dyed) {
       if (down || Moves.of(context) == Moves.none) {
-        _shown.value = down ? held : 1;
+        _shown.value = down && !_clicked ? held : 1;
       } else {
         _shown.animateWith(
           SpringSimulation(
@@ -451,7 +542,7 @@ class _ButtonState extends State<_Button> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final item = widget.item, place = widget.place, menu = item.menu;
+    final item = widget.item, keys = widget.keys, menu = item.menu;
     // A menu's button asks its group's glass to open it, on its first row when the keyboard pressed it.
     final act =
         item.onPressed ??
@@ -465,15 +556,13 @@ class _ButtonState extends State<_Button> with SingleTickerProviderStateMixin {
     final ink = Color.lerp(
       const Color(0xFF000000),
       const Color(0xFFFFFFFF),
-      night,
+      item.selected ? 1 : night,
     )!.withValues(alpha: off ? faint : 1);
-    final label = item.label,
-        icon = item.icon,
-        hovered = hoverShown(context, _states);
+    final label = item.label, icon = item.icon;
     Widget face = DefaultTextStyle.merge(
       // Medium, as Apple's (stems of 5 to 6 pixels at 3x, where its semibold title has 6 to 7).
       style: TextStyle(
-        fontSize: 17,
+        fontSize: keys.text,
         fontWeight: widget.dyed ? FontWeight.w600 : FontWeight.w500,
         height: 1.2,
         color: ink,
@@ -481,16 +570,20 @@ class _ButtonState extends State<_Button> with SingleTickerProviderStateMixin {
       ),
       maxLines: 1,
       child: IconTheme.merge(
-        data: IconThemeData(size: 24, color: ink, applyTextScaling: true),
+        data: IconThemeData(
+          size: keys.icon,
+          color: ink,
+          applyTextScaling: true,
+        ),
         child: label == null
             ? Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: widget.round ? 0 : place.beside,
+                  horizontal: widget.round ? 0 : keys.beside,
                 ),
                 child: Center(widthFactor: 1, child: icon),
               )
             : Padding(
-                padding: EdgeInsets.symmetric(horizontal: place.words),
+                padding: EdgeInsets.symmetric(horizontal: keys.words),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 6,
@@ -504,33 +597,49 @@ class _ButtonState extends State<_Button> with SingleTickerProviderStateMixin {
     );
     face = FadeTransition(opacity: _shown, child: face);
     final room = BoxConstraints(
-      minWidth: place.least,
-      minHeight: place.least,
-      maxHeight: place.least,
+      minWidth: keys.least,
+      minHeight: keys.least,
+      maxHeight: keys.least,
     );
     // The ring follows the button's own share of the glass: the whole capsule for a lone button.
-    final edge = place.edge, lone = widget.first && widget.last;
+    final edge = keys.edge, lone = widget.first && widget.last;
     // Under a pointer, on a desktop: a lone button darkens all over in the light and lightens in the dark, and in a group a capsule lies on the
     // button's own place (255 to 243.5, 69 to 78; 30 by 28 in a bar of 36, as ours of 40 by 36 in one of 44): a 4.6 % black, a 4.8 % white, at
     // once. On an iPad, as on an iPhone, nothing marks it before a press.
     final grow = lone ? EdgeInsets.all(edge) : EdgeInsets.zero;
+    final accent = item.selected
+        ? accentUnderWhite(context, night, contrast)
+        : const Color(0x00000000);
     return _press.wrap(
       RawButton(
         onPressed: act,
         focusNode: item.focusNode,
         autofocus: item.autofocus,
         semanticLabel: item.semanticLabel ?? item._ownLabel?.call(context),
+        semanticSelected: item.selected ? true : null,
         onStatesChanged: _changed,
-        builder: (context, states, _) => CustomPaint(
-          foregroundPainter: states.contains(WidgetState.focused)
-              ? _CellRing(GlassScope.accentOf(context), edge)
-              : null,
+        builder: (context, states, _) => Ring.along(
+          shown: states.contains(WidgetState.focused),
+          outline: (size, {required round}) =>
+              _Cell.of(Offset.zero & size, EdgeInsets.all(edge)),
           child: DecoratedBox(
             decoration: ShapeDecoration(
               shape: _Cell(grow),
-              color: pointed(night, hovered && !off ? 1 : 0),
+              color: off ? accent.withValues(alpha: .4 * accent.a) : accent,
             ),
-            child: ConstrainedBox(constraints: room, child: face),
+            child: PointerShade(
+              over: hover,
+              path: (size) => _Cell.of(Offset.zero & size, grow),
+              color: shadeOver(night, dyed: widget.dyed, bar: true),
+              held: lone ? null : _states.contains(WidgetState.pressed),
+              // What is on it is told before the button that the mouse is the one pressing.
+              child: Listener(
+                behavior: HitTestBehavior.opaque,
+                onPointerDown: (event) => _clicked =
+                    isMouse(event.kind) && GlassSizes.isDesktopOf(context),
+                child: ConstrainedBox(constraints: room, child: face),
+              ),
+            ),
           ),
         ),
       ),
@@ -575,26 +684,6 @@ class _Cell extends ShapeBorder {
   int get hashCode => grow.hashCode;
 }
 
-// The keyboard's ring round a button's share of its group: its own place, grown to the glass's edge.
-class _CellRing extends CustomPainter {
-  const _CellRing(this.accent, this.edge);
-
-  final Color accent;
-  final double edge;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    RingPainter.draw(
-      canvas,
-      _Cell.of(Offset.zero & size, EdgeInsets.all(edge)),
-      accent,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_CellRing old) => old.accent != accent || old.edge != edge;
-}
-
 // Apple's back chevron: 11 by 19 points of ink in a 44 point circle. It points to the start of the line.
 /// Tells a [GlassNavigationBar] inside a [GlassSplitView] how to show the split view's hidden sidebar (null while it shows), and in a narrow
 /// split view's stack how to go back to the column before.
@@ -607,16 +696,21 @@ class SplitBarScope extends InheritedWidget {
     this.back,
     this.backLabel,
     this.desktopRows,
+    this.toggle,
     required super.child,
   }) : beyond = 0;
 
   /// Lets the bars in [child] go on [beyond] past the page's end, over a column there such as an inspector.
-  const SplitBarScope.over(this.beyond, {super.key, required super.child})
-    : show = null,
-      showLabel = null,
-      back = null,
-      backLabel = null,
-      desktopRows = null;
+  const SplitBarScope.over(
+    this.beyond, {
+    super.key,
+    this.toggle,
+    required super.child,
+  }) : show = null,
+       showLabel = null,
+       back = null,
+       backLabel = null,
+       desktopRows = null;
 
   /// Shows the sidebar again; null where it is there.
   final VoidCallback? show;
@@ -635,6 +729,11 @@ class SplitBarScope extends InheritedWidget {
 
   /// How far a bar goes on past the end of the page's padding.
   final double beyond;
+
+  /// Where the split view's own Show Sidebar and Hide Sidebar ends, from the start of the column [child] is in: on a desktop it stands in one
+  /// place in the window, open or closed, as a Mac's does. A bar's own Show Sidebar gives way to it, and what else the bar has at its start,
+  /// and its title, keep off it. Below 0 the column starts after it. Null where there is none.
+  final double? toggle;
 
   /// The [show] of the nearest split view around [context].
   static VoidCallback? showOf(BuildContext context) =>
@@ -660,6 +759,10 @@ class SplitBarScope extends InheritedWidget {
   static bool? desktopRowsOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SplitBarScope>()?.desktopRows;
 
+  /// The [toggle] of the nearest scope around [context]; null where there is none.
+  static double? toggleOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SplitBarScope>()?.toggle;
+
   @override
   bool updateShouldNotify(SplitBarScope old) =>
       old.show != show ||
@@ -667,7 +770,8 @@ class SplitBarScope extends InheritedWidget {
       old.back != back ||
       old.backLabel != backLabel ||
       old.desktopRows != desktopRows ||
-      old.beyond != beyond;
+      old.beyond != beyond ||
+      old.toggle != toggle;
 }
 
 /// How the rows of a list in a column of its own stand on the page: the chosen one's fill [inset] from the column's sides with corners of
@@ -685,9 +789,9 @@ class ColumnRows {
   /// As the rows of a Mac's sidebar.
   static const desktop = ColumnRows._(inset: 10, words: 12, round: 8.5);
 
-  /// Those of the list's column around [context]; outside a split view, as the app presents itself.
+  /// Those of the list's column around [context]; outside a split view, as [GlassSizes] has them.
   static ColumnRows of(BuildContext context) =>
-      SplitBarScope.desktopRowsOf(context) ?? presentsAsDesktop(context)
+      SplitBarScope.desktopRowsOf(context) ?? GlassSizes.isDesktopOf(context)
       ? desktop
       : pad;
 
@@ -704,8 +808,45 @@ class StripSource extends ChangeNotifier {
   /// Where the strip's glass lay on the screen when it was painted last; null until then.
   Rect? rect;
 
+  /// The strip's kind of glass and its tint, which the sidebar's glass starts from and ends in.
+  ({GlassKind kind, Color? tint}) glass = (kind: GlassKind.regular, tint: null);
+
   /// The strip's Show Sidebar, where the keyboard goes back to with the sidebar; null without one.
   FocusNode? button;
+
+  // The layer that the strip's names and Show Sidebar are painted on.
+  _RenderWords? _words;
+
+  /// A picture of the strip's names and Show Sidebar as they were last painted, and where they lie on its glass; null until it is taken.
+  ({ui.Image image, Rect at})? get words => _picture;
+  ({ui.Image image, Rect at})? _picture;
+
+  /// Takes [words] again from what was painted last, at [ratio] pixels a point, and says whether it could: not where they have not been
+  /// painted as they are.
+  bool takeWords(double ratio) {
+    final box = _words, strip = rect;
+    if (box == null || strip == null || !box.attached || !box.hasSize) {
+      return false;
+    }
+    if (!box.painted) return false;
+    final image = box.toImageSync(pixelRatio: ratio), old = _picture?.image;
+    // The old one may be on the screen until the next frame.
+    if (old != null) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => old.dispose());
+    }
+    _picture = (
+      image: image,
+      at: (box.localToGlobal(Offset.zero) - strip.topLeft) & box.size,
+    );
+    return true;
+  }
+
+  @override
+  void dispose() {
+    _picture?.image.dispose();
+    _picture = null;
+    super.dispose();
+  }
 
   /// Whether the sidebar is out, the strip hidden under it.
   bool get hidden => _hidden;
@@ -733,10 +874,21 @@ class StripScope extends InheritedWidget {
   bool updateShouldNotify(StripScope old) => old.source != source;
 }
 
-/// A strip's glass: it tells the split view's [StripSource] where it lies and hides while the sidebar is out.
+/// A strip's glass: it tells the split view's [StripSource] where it lies and what it is, and hides while the sidebar is out.
 class StripMark extends StatelessWidget {
-  /// Marks [child] as the strip's glass.
-  const StripMark({super.key, required this.child});
+  /// Marks [child], glass of [kind] and [tint], as the strip's glass.
+  const StripMark({
+    super.key,
+    this.kind = GlassKind.regular,
+    this.tint,
+    required this.child,
+  });
+
+  /// The strip's kind of glass.
+  final GlassKind kind;
+
+  /// The strip's tint, if it has one.
+  final Color? tint;
 
   /// The strip's glass.
   final Widget child;
@@ -745,17 +897,86 @@ class StripMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final source = StripSource.of(context);
     if (source == null) return child;
+    source.glass = (kind: kind, tint: tint);
     return _Spot(
       source: source,
       child: ListenableBuilder(
         listenable: source,
+        // Hidden, it is still painted, all but unseen, so that the sidebar going back into it can take a picture of its names as they are.
+        // The shade over the page keeps it from a screen reader meanwhile.
         builder: (context, child) => IgnorePointer(
           ignoring: source.hidden,
-          child: Opacity(opacity: source.hidden ? 0 : 1, child: child),
+          child: Opacity(opacity: source.hidden ? 1 / 255 : 1, child: child),
         ),
         child: child,
       ),
     );
+  }
+}
+
+/// What lies on a strip's glass, its names and Show Sidebar, on a layer of its own when [on]: a sidebar that grows out of the strip carries
+/// a picture of them as they fade, and brings it back as it goes back in.
+class StripWords extends StatelessWidget {
+  /// Puts [child] on a layer of its own when [on].
+  const StripWords({super.key, required this.on, required this.child});
+
+  /// Whether it lies on a strip.
+  final bool on;
+
+  /// The names and Show Sidebar.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final source = StripSource.of(context);
+    return on && source != null ? _Words(source: source, child: child) : child;
+  }
+}
+
+class _Words extends SingleChildRenderObjectWidget {
+  const _Words({required this.source, super.child});
+
+  final StripSource source;
+
+  @override
+  _RenderWords createRenderObject(BuildContext context) => _RenderWords(source);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderWords renderObject) =>
+      renderObject.source = source;
+}
+
+class _RenderWords extends RenderRepaintBoundary {
+  _RenderWords(this._source);
+
+  StripSource _source;
+  set source(StripSource value) {
+    if (value == _source) return;
+    if (_source._words == this) _source._words = null;
+    _source = value;
+    if (attached) value._words = this;
+  }
+
+  // Whether it has a layer painted as it is now, to take a picture of.
+  bool get painted {
+    var painted = layer != null;
+    assert(() {
+      painted = painted && !debugNeedsPaint;
+      return true;
+    }());
+    return painted;
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _source._words = this;
+  }
+
+  @override
+  void detach() {
+    if (_source._words == this) _source._words = null;
+    super.detach();
   }
 }
 
@@ -867,17 +1088,23 @@ class _RenderMeasured extends RenderProxyBox {
 /// The sidebar's symbol, drawn in the icon's colour: a window with a narrow pane at its start, the pane's three lines of words in it.
 class SidebarGlyph extends StatelessWidget {
   /// Creates it.
-  const SidebarGlyph({super.key});
+  const SidebarGlyph({super.key, this.grown = 1});
+
+  /// How large it is against its own size, where names beside it have grown with the text.
+  final double grown;
 
   @override
   Widget build(BuildContext context) {
     final theme = IconTheme.of(context),
         size = theme.size ?? 24,
-        scale = theme.applyTextScaling ?? false
-            ? MediaQuery.textScalerOf(context).scale(size) / size
-            : 1.0;
+        across =
+            grown *
+            (theme.applyTextScaling ?? false
+                ? MediaQuery.textScalerOf(context).scale(size)
+                : size),
+        scale = across / size * Sizes.of(context).sign;
     return CustomPaint(
-      size: Size.square(size * scale),
+      size: Size.square(across),
       painter: _SidebarPainter(
         theme.color ?? const Color(0xFF000000),
         Directionality.of(context) == TextDirection.rtl,
@@ -940,11 +1167,12 @@ class _Chevron extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = IconTheme.of(context),
         size = theme.size ?? 24,
-        scale = theme.applyTextScaling ?? false
-            ? MediaQuery.textScalerOf(context).scale(size) / size
-            : 1.0;
+        across = theme.applyTextScaling ?? false
+            ? MediaQuery.textScalerOf(context).scale(size)
+            : size,
+        scale = across / size * Sizes.of(context).sign;
     return CustomPaint(
-      size: Size.square(size * scale),
+      size: Size.square(across),
       painter: _ChevronPainter(
         theme.color ?? const Color(0xFF000000),
         Directionality.of(context) == TextDirection.rtl,
@@ -1054,8 +1282,23 @@ class GlassNavigationBar extends StatefulWidget {
 
   // Measured on Apple's.
   /// How much higher the bar is with a large title on a phone, 10 points less on an iPad (168 against 116 under the safe area of 62; the title's words 13.67 under
-  /// the buttons' row and 40.67 high).
+  /// the buttons' row and 40.67 high). At a larger size of text it is [largeHeightOf].
   static const largeHeight = 62.0;
+
+  // Measured on Apple's: at the third accessibility size the title is 9.6 points higher and the first card stands 9.7 further down.
+  /// [largeHeight] at [context]'s size of text: as much more as the large title's line grows, which stops at 42 points. A page that lays
+  /// out room for the bar adds this for a large title.
+  static double largeHeightOf(BuildContext context) =>
+      largeHeight +
+      math.max(
+            0,
+            MediaQuery.textScalerOf(context)
+                    .clamp(maxScaleFactor: _mostText)
+                    .scale(_largeWords) -
+                _largeWords,
+          ) *
+          _largeLine;
+  static const _largeWords = 34.0, _largeLine = 1.2;
 
   // Measured on Apple's.
   /// How much higher the bar is where its title has a line of its own under the buttons (the title's words 21.5 under the buttons and 21
@@ -1118,16 +1361,16 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
 
   // On an iPad the large title stands 10 points higher, and the bar is 10 points less high under it (the title's words 76 to 100.5 down, the
   // list's rows from 116).
-  bool _pad = false;
-  double get _largeHigh => _pad
-      ? GlassNavigationBar.largeHeight - 10
-      : GlassNavigationBar.largeHeight;
+  double _largeHigh = GlassNavigationBar.largeHeight;
   double _offset = 0;
+  // How far down the bar goes without its large title.
+  double _foot = 0;
 
   @override
   void initState() {
     super.initState();
     widget.controller?.addListener(_scrolled);
+    FocusManager.instance.addListener(_uncover);
     _mark(widget, true);
     _scrolled();
   }
@@ -1155,6 +1398,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   @override
   void dispose() {
     _mark(widget, false);
+    FocusManager.instance.removeListener(_uncover);
     widget.controller?.removeListener(_scrolled);
     _small.dispose();
     super.dispose();
@@ -1182,9 +1426,45 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     }
   }
 
-  static Widget _row(List<Widget> children) => Row(
+  // What a key brings the focus to under the bar comes out from under it.
+  void _uncover() {
+    final part = FocusManager.instance.primaryFocus?.context;
+    if (part == null || HardwareKeyboard.instance.logicalKeysPressed.isEmpty) {
+      return;
+    }
+    // The page has scrolled as far as it goes for the part by itself.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      final controller = widget.controller;
+      if (!mounted ||
+          !part.mounted ||
+          controller == null ||
+          controller.positions.length != 1) {
+        return;
+      }
+      final page = controller.position, box = part.findRenderObject();
+      var over = Scrollable.maybeOf(part);
+      while (over != null && over.position != page) {
+        over = Scrollable.maybeOf(over.context);
+      }
+      if (over == null ||
+          page.axisDirection != AxisDirection.down ||
+          box is! RenderBox) {
+        return;
+      }
+      final foot = (context.findRenderObject()! as RenderBox)
+              .localToGlobal(Offset(0, _foot + 8))
+              .dy,
+          hidden = foot - box.localToGlobal(Offset.zero).dy;
+      if (hidden <= 0 || foot + box.size.height > page.viewportDimension) {
+        return;
+      }
+      page.jumpTo(math.max(page.pixels - hidden, page.minScrollExtent));
+    });
+  }
+
+  static Widget _row(BuildContext context, List<Widget> children) => Row(
     mainAxisSize: MainAxisSize.min,
-    spacing: _between,
+    spacing: _betweenIn(context),
     children: children,
   );
 
@@ -1193,7 +1473,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     final bar = widget,
         title = bar.title,
         subtitle = bar.subtitle,
-        beyond = SplitBarScope.beyondOf(context);
+        beyond = SplitBarScope.beyondOf(context),
+        toggle = SplitBarScope.toggleOf(context);
     var safe = MediaQuery.paddingOf(context)
         .copyWith(top: GlassNavigationBar.topOf(context));
     if (beyond > 0) {
@@ -1208,7 +1489,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
         high = pad ? 64.0 : GlassBarPlace.top.height,
         side = pad ? 10.0 : sideMargin(context);
     if (pad) safe = safe.copyWith(top: math.max(safe.top - 10, 0));
-    _pad = pad;
+    _foot = safe.top + high;
+    _largeHigh = GlassNavigationBar.largeHeightOf(context) - (pad ? 10 : 0);
     // Over a column at the page's end the titles keep off it: the room the column takes at the end of the row of buttons.
     final keep = beyond > 0
         ? math.max(
@@ -1247,8 +1529,22 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
             ),
           ],
         ),
-      ...bar.leading,
+      // Where the split view keeps its own in one place, a key of the bar's that only shows the sidebar gives way to it.
+      for (final item in bar.leading)
+        if (toggle == null || !_showsSidebar(item)) item,
     ];
+    // The room the split view's own Show Sidebar takes at the bar's start, with the gap after it: the bar's buttons and its title keep off it
+    // while the page moves under it.
+    final rtl = Directionality.of(context) == TextDirection.rtl,
+        taken = toggle == null
+            ? 0.0
+            : math.max(
+                toggle +
+                    _betweenIn(context) -
+                    side -
+                    (rtl ? safe.right : safe.left),
+                0.0,
+              );
     return _Place(
       place: GlassBarPlace.top,
       child: _capped(
@@ -1256,7 +1552,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
         TonesChange(
           brightness: bar.brightness,
           builder: (context, dark, strong) {
-            final ink = _ink.at(dark, strong);
+            final ink = _ink.at(dark, strong),
+                desk = GlassSizes.isDesktopOf(context);
             Widget? middle, line;
             if (title != null && (bar.smallTitle || !bar.large)) {
               middle = Semantics(
@@ -1269,7 +1566,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                   children: [
                     DefaultTextStyle.merge(
                       style: TextStyle(
-                        fontSize: subtitle == null ? 17 : 15,
+                        // On a Mac as large as macOS's Title 3 (15), its second line as its Subheadline (11).
+                        fontSize: desk || subtitle != null ? 15 : 17,
                         fontWeight: FontWeight.w600,
                         height: 1.22,
                         color: ink,
@@ -1282,7 +1580,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                     if (subtitle != null)
                       DefaultTextStyle.merge(
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: desk ? 11 : 12,
                           height: 1.22,
                           color: _soft.at(dark, strong),
                         ),
@@ -1315,18 +1613,19 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                   Directionality.of(context),
                   keep: keep,
                   from: over,
+                  taken: taken,
                 ),
                 children: [
                   if (leading.isNotEmpty)
-                    LayoutId(id: #leading, child: _row(leading)),
+                    LayoutId(id: #leading, child: _row(context, leading)),
                   if (middle != null) LayoutId(id: #title, child: middle),
                   // Where the bar goes on over a column at the page's end, its buttons lie over that column too.
                   if (bar.trailing.isNotEmpty)
                     LayoutId(
                       id: #trailing,
                       child: beyond > 0
-                          ? _Lift(child: _row(bar.trailing))
-                          : _row(bar.trailing),
+                          ? _Lift(child: _row(context, bar.trailing))
+                          : _row(context, bar.trailing),
                     ),
                 ],
               ),
@@ -1347,11 +1646,14 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
             // Under a large title the band goes as the title does: up with the page, and pulled down it leaves the gap clear, where the
             // refresh spinner shows (nothing of the page lies there).
             final lined = line == null ? 0.0 : GlassNavigationBar.lineHeight;
+            // Under a Mac's lower glass it ends as far below it as on a phone, 10.
             final band =
                 safe.top +
-                high -
-                GlassBarPlace.top.height +
-                GlassScrollEdge.foot +
+                (desk
+                    ? (high + _Keys._mac.height) / 2 +
+                          GlassScrollEdge.foot -
+                          GlassBarPlace.top.height
+                    : high - GlassBarPlace.top.height + GlassScrollEdge.foot) +
                 lined +
                 (large ? math.max(_largeHigh - _offset.abs(), 0.0) : 0.0);
             // The first scroll brings the edge.
@@ -1432,9 +1734,11 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                           header: true,
                                           child: DefaultTextStyle.merge(
                                             style: TextStyle(
-                                              fontSize: 34,
+                                              fontSize: GlassNavigationBar
+                                                  ._largeWords,
                                               fontWeight: FontWeight.w700,
-                                              height: 1.2,
+                                              height:
+                                                  GlassNavigationBar._largeLine,
                                               color: ink,
                                             ),
                                             maxLines: 1,
@@ -1476,7 +1780,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
 }
 
 class _TitleRow extends MultiChildLayoutDelegate {
-  _TitleRow(this.way, {this.keep = 0, this.from});
+  _TitleRow(this.way, {this.keep = 0, this.from, this.taken = 0});
 
   final TextDirection way;
 
@@ -1486,6 +1790,9 @@ class _TitleRow extends MultiChildLayoutDelegate {
   // Where the title starts; in the middle of the bar when null.
   final double? from;
 
+  // Room at the start that a button of the split view's own takes, which stands over the bar.
+  final double taken;
+
   // How close the title comes to the buttons.
   static const gap = 8.0;
 
@@ -1493,14 +1800,20 @@ class _TitleRow extends MultiChildLayoutDelegate {
   void performLayout(Size size) {
     final rtl = way == TextDirection.rtl;
     double start = 0, end = 0;
-    Size side(Object id) =>
-        hasChild(id) ? layoutChild(id, BoxConstraints.loose(size)) : Size.zero;
-    final lead = side(#leading), trail = side(#trailing);
+    Size side(Object id, [double off = 0]) => hasChild(id)
+        ? layoutChild(
+            id,
+            BoxConstraints.loose(
+              Size(math.max(size.width - off, 0), size.height),
+            ),
+          )
+        : Size.zero;
+    final lead = side(#leading, taken), trail = side(#trailing);
     if (hasChild(#leading)) {
       positionChild(
         #leading,
         Offset(
-          rtl ? size.width - lead.width : 0,
+          rtl ? size.width - taken - lead.width : taken,
           (size.height - lead.height) / 2,
         ),
       );
@@ -1514,7 +1827,10 @@ class _TitleRow extends MultiChildLayoutDelegate {
         ),
       );
     }
-    start = math.max(lead.width == 0 ? 0 : lead.width + gap, from ?? 0);
+    start = math.max(
+      lead.width == 0 ? taken : taken + lead.width + gap,
+      from ?? 0,
+    );
     end = math.max(
       trail.width == 0 ? 0 : trail.width + gap,
       keep == 0 ? 0 : keep + gap,
@@ -1537,7 +1853,127 @@ class _TitleRow extends MultiChildLayoutDelegate {
 
   @override
   bool shouldRelayout(_TitleRow old) =>
-      old.way != way || old.keep != keep || old.from != from;
+      old.way != way ||
+      old.keep != keep ||
+      old.from != from ||
+      old.taken != taken;
+}
+
+// Whether [item] of a bar is a group of Show Sidebar alone.
+bool _showsSidebar(Widget item) =>
+    item is GlassButtonGroup &&
+    item.items.isNotEmpty &&
+    item.items.every(
+      (key) => key._ownLabel == GlassBarItem._showSidebar && key.menu == null,
+    );
+
+/// A split view's own Show Sidebar and Hide Sidebar in one, where a [GlassNavigationBar] of its page has Show Sidebar: on a desktop it stays
+/// there, open or closed, while the sidebar slides out under it and back, as a Mac's does. It says how far from the start of the window it
+/// ends once it is laid out. Not exported.
+class SidebarToggle extends StatelessWidget {
+  /// Creates it.
+  const SidebarToggle({
+    super.key,
+    required this.open,
+    required this.onPressed,
+    required this.label,
+    required this.onEnd,
+  });
+
+  /// Whether the sidebar is out, or coming out.
+  final bool open;
+
+  /// Shows or hides the sidebar.
+  final VoidCallback onPressed;
+
+  /// What a screen reader says for it.
+  final String label;
+
+  /// Hears where it ends, from the window's start.
+  final ValueChanged<double> onEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    // As a page's bar lays out its first button (see GlassNavigationBar's build).
+    final media = MediaQuery.of(context),
+        pad = media.size.shortestSide >= 600,
+        side = pad ? 10.0 : sideMargin(context),
+        top = pad
+            ? math.max(GlassNavigationBar.topOf(context) - 10, 0.0)
+            : GlassNavigationBar.topOf(context),
+        rtl = Directionality.of(context) == TextDirection.rtl,
+        start = side + (rtl ? media.padding.right : media.padding.left);
+    return Padding(
+      padding: EdgeInsetsDirectional.only(top: top, start: start),
+      child: SizedBox(
+        height: pad ? 64 : GlassBarPlace.top.height,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: _Place(
+            place: GlassBarPlace.top,
+            child: _capped(
+              context,
+              _Ends(
+                start: start,
+                onEnd: onEnd,
+                child: GlassButtonGroup(
+                  items: [
+                    GlassBarItem.sidebar(
+                      onPressed: onPressed,
+                      semanticLabel: label,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Says where its child ends, [start] and its width, once laid out, when that changes.
+class _Ends extends SingleChildRenderObjectWidget {
+  const _Ends({required this.start, required this.onEnd, super.child});
+
+  final double start;
+  final ValueChanged<double> onEnd;
+
+  @override
+  _RenderEnds createRenderObject(BuildContext context) =>
+      _RenderEnds(start, onEnd);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderEnds renderObject) =>
+      renderObject
+        ..start = start
+        ..onEnd = onEnd;
+}
+
+class _RenderEnds extends RenderProxyBox {
+  _RenderEnds(this._start, this.onEnd);
+
+  ValueChanged<double> onEnd;
+  double? _told;
+
+  double _start;
+  set start(double value) {
+    if (value == _start) return;
+    _start = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final end = _start + size.width;
+    if (end == _told) return;
+    _told = end;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (attached) onEnd(end);
+    });
+  }
 }
 
 /// Room that grows in a [GlassToolbar], to push the groups on either side of it apart.
@@ -1594,31 +2030,33 @@ class GlassBarStatus extends StatelessWidget {
             GlassScope.highContrastOf(context));
     return _capped(
       context,
-      Glass(
-        kind: kind,
-        brightness: brightness,
-        child: TonesChange(
-          brightness: shade ? Brightness.dark : brightness,
-          builder: (context, night, _) => SizedBox(
-            height: place.height,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: place.edge),
-              child: Center(
-                widthFactor: 1,
-                child: DefaultTextStyle.merge(
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 1.2,
-                    color: Color.lerp(
-                      const Color(0xFF000000),
-                      const Color(0xFFFFFFFF),
-                      night,
+      BarFrost(
+        child: Glass(
+          kind: kind,
+          brightness: brightness,
+          child: TonesChange(
+            brightness: shade ? Brightness.dark : brightness,
+            builder: (context, night, _) => SizedBox(
+              height: place.height,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: place.edge),
+                child: Center(
+                  widthFactor: 1,
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.2,
+                      color: Color.lerp(
+                        const Color(0xFF000000),
+                        const Color(0xFFFFFFFF),
+                        night,
+                      ),
+                      decoration: TextDecoration.none,
                     ),
-                    decoration: TextDecoration.none,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    child: child,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  child: child,
                 ),
               ),
             ),
@@ -1665,20 +2103,25 @@ class GlassToolbar extends StatelessWidget {
         row.add(const Spacer());
       } else {
         if (i > 0 && children[i - 1] is! GlassBarSpacer) {
-          row.add(const SizedBox(width: _between));
+          row.add(SizedBox(width: _betweenIn(context)));
         }
         row.add(child);
       }
     }
-    final spread = children.any((child) => child is GlassBarSpacer);
+    final spread = children.any((child) => child is GlassBarSpacer),
+        desk = GlassSizes.isDesktopOf(context),
+        // On a Mac as far from the window's edges as the keys of its bar at the top, 10 and 14.
+        beside = desk
+            ? 10.0
+            : 28.0;
     // Glass 28 from the sides, 880 to 928 of 956 with a home indicator of 34: 6 into it. Where there is none, 12 (our own choice: the
     // room between two pieces of glass).
     final bar = Padding(
       padding: EdgeInsets.fromLTRB(
-        28 + safe.left,
+        beside + safe.left,
         0,
-        28 + safe.right,
-        safe.bottom > 0 ? math.max(safe.bottom - 6, 0) : _between,
+        beside + safe.right,
+        safe.bottom > 0 ? math.max(safe.bottom - 6, 0) : (desk ? 14 : _between),
       ),
       child: RawToolbar(
         semanticLabel: semanticLabel,

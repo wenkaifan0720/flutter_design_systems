@@ -13,6 +13,7 @@ import 'hover.dart';
 import 'progress.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'sizes.dart';
 import 'tones.dart';
 
 const _ink = Tones(
@@ -139,7 +140,9 @@ class _GlassFileDropState extends State<GlassFileDrop> {
   Widget build(BuildContext context) {
     final w = widget,
         calm = Moves.of(context) == Moves.none,
-        words = BuiltInWords.of(context);
+        words = BuiltInWords.of(context),
+        desk = GlassSizes.isDesktopOf(context),
+        corner = desk ? 10.0 : 16.0;
     final label = w.label ?? Text(words.dropFiles),
         buttonLabel = w.buttonLabel ?? Text(words.choose);
     final said =
@@ -168,17 +171,23 @@ class _GlassFileDropState extends State<GlassFileDrop> {
                 curve: Curves.easeOut,
                 builder: (context, press, _) => Ring(
                   shown: _states.contains(WidgetState.focused),
-                  shape: const GlassShape.rounded(16),
+                  shape: GlassShape.rounded(corner),
                   child: CustomPaint(
                     painter: _Dashed(
                       Color.lerp(_edge.at(dark, strong), accent, over)!,
                       accent.withValues(alpha: .07 * over + .05 * press),
+                      corner,
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
+                      padding: desk
+                          ? const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            )
+                          : const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
                       child: _Beside(
                         indent: _symbol(context, 22) + 10,
                         lead: Row(
@@ -197,7 +206,7 @@ class _GlassFileDropState extends State<GlassFileDrop> {
                             Flexible(
                               child: DefaultTextStyle.merge(
                                 style: TextStyle(
-                                  fontSize: 15,
+                                  fontSize: Sizes.of(context).words,
                                   height: 1.3,
                                   color: _ink.at(dark, strong),
                                 ),
@@ -233,6 +242,8 @@ class _GlassFileDropState extends State<GlassFileDrop> {
 // A symbol of [size] beside words of 15: it grows with them, no further than a bar's symbols do (21 / 17, as bar.dart caps them).
 double _symbol(BuildContext context, double size) =>
     size *
+    Sizes.of(context).words /
+    15 *
     MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 21 / 17).scale(15) /
     15;
 
@@ -484,7 +495,7 @@ class GlassUploadRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final there = progress >= 1;
+    final there = progress >= 1, sizes = Sizes.of(context);
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
@@ -504,11 +515,11 @@ class GlassUploadRow extends StatelessWidget {
                   MergeSemantics(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 4,
+                      spacing: GlassSizes.isDesktopOf(context) ? 2 : 4,
                       children: [
                         DefaultTextStyle.merge(
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: sizes.words,
                             height: 1.3,
                             color: _ink.at(dark, strong),
                           ),
@@ -519,7 +530,7 @@ class GlassUploadRow extends StatelessWidget {
                         if (detail case final detail?)
                           DefaultTextStyle.merge(
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: sizes.note,
                               height: 1.3,
                               color: second,
                             ),
@@ -585,7 +596,7 @@ class _CancelState extends State<_Cancel>
     onStatesChanged: _changed,
     semanticLabel:
         widget.label ?? RawWidgetsLocalizations.of(context).cancelButtonLabel,
-    minimumSize: const Size.square(40),
+    minimumSize: Size.square(math.min(40, Sizes.of(context).checkRoom)),
     builder: (context, states, _) => Eased(
       to: _states.contains(WidgetState.pressed) ? 1 : 0,
       seconds: Moves.of(context) == Moves.none ? 0 : .1,
@@ -616,17 +627,18 @@ class _CancelState extends State<_Cancel>
   );
 }
 
-// A dashed rounded edge, corners of 16, over a wash.
+// A dashed rounded edge over a wash.
 class _Dashed extends CustomPainter {
-  const _Dashed(this.color, this.wash);
+  const _Dashed(this.color, this.wash, this.corner);
 
   final Color color, wash;
+  final double corner;
 
   @override
   void paint(Canvas canvas, Size size) {
     final shape = RRect.fromRectAndRadius(
       (Offset.zero & size).deflate(.75),
-      const Radius.circular(16),
+      Radius.circular(corner),
     );
     if (wash.a > 0) canvas.drawRRect(shape, Paint()..color = wash);
     final line = Paint()

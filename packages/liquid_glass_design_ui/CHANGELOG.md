@@ -1,3 +1,100 @@
+## 0.2.0
+
+On a desktop the parts are now as small as a Mac's. Phones and iPads keep their sizes. All the glass of an app can take a style: Ice, Soap
+bubble or Crystal.
+
+### Coming from 0.1
+
+- **An app on a desktop looks different.** On macOS, Windows and Linux, and in a browser there, words are 13 points (17 before), a button is
+  24, 28 or 36 high (28, 34, 50), a key in a bar and the tabs along the top 36 (44), a list's row 32 (52), a text field 28 (48) and a switch
+  54 by 24 (63 by 28). An app's own words without a size are 13 there too. Look for gaps where a layout counts on the old heights. To keep the
+  old sizes, put `GlassSizes.touch` over the app.
+- **A `GlassMenu` that opens upwards turns its rows over**, on phones and iPads: the first of `items` is the row nearest the button, as in
+  Apple's. Set `fixedOrder` where the rows have an order of their own, such as sizes or dates. A `GlassMenuPicker` keeps its order by itself.
+- `GlassTouch.lingers` is gone. It did nothing any more: take it out.
+- `GlassSidebar.desktopRows` is deprecated: put a `GlassSizes` over the sidebar.
+- `content` in `GlassSplitView.tabs` is deprecated: give the tab a `GlassSplitPage` as its page.
+- These are null when you don't set them, for the size that suits the place: `GlassCard.padding` and `shape`, `GlassPopover.shape`,
+  `GlassHoverCard.shape`, `GlassRating.size`, `GlassFab.diameter` and `actionDiameter`. A value you set is used as it is.
+- A page that lays itself out under a large title should ask `GlassNavigationBar.largeHeightOf(context)` for the bar's height, in place of the
+  constant `largeHeight`: the bar grows with large text now.
+
+### New
+
+- **Glass styles**: `GlassApp(style: GlassStyle.ice)` sets how all the glass of an app looks and moves: `ice`, `soapBubble` or `crystal`,
+  or a `GlassStyle` of your own from how the glass lets the page through, frosts and bends it (`GlassOptics`) and how it moves
+  (`GlassFeel`). `GlassStyle.standard`, Apple's glass, stays the default. `GlassHost` and `GlassScope` take a style too, and
+  `GlassScope.styleOf` reads the one in force.
+- `GlassSizes` chooses the sizes for what is below it: `GlassSizes.touch`, `GlassSizes.desktop`, and `GlassSizes.isDesktopOf` to ask.
+- `GlassSplitPage`: the page of a tab that has a list, with the list and what is chosen in it side by side. The two come in, fade and go as one
+  page.
+- `GlassButton.color`, `GlassChip.color` and `GlassFab.color`: the colour of what is on a tint. Without them it is white, as Apple's is, which
+  is hard to read on yellow, mint and cyan.
+- `GlassFocusRing`: the keyboard's ring for a part of an app's own.
+- `GlassSidebarItem.badge`: a count or a short word at the end of a place.
+- `GlassTimelineEntry.onTap`: a moment can be a button.
+- `GlassTextFieldStyle.glass`: a text field that is a capsule of glass, for the foot of a page.
+- `GlassCard.shadow`: a card without its shadow, to stand among `GlassListSection`s.
+
+### Changed
+
+- On a desktop glass answers a mouse as a Mac's does, no longer as an iPhone's answers a finger: a pressed button is 2.6 points longer at once
+  and is never pulled out of shape, light glass gives up the pointer's shade where it is pressed, and dark glass lights up there. In a bar the
+  symbol pressed no longer fades. The glass of an alert, a popover or a toast stays as it is: only the button pressed on it changes. A finger on
+  the same screen gets the answer it always had, and so does a mouse on an iPad. Tab bars press as before.
+- On a desktop the keyboard's ring lies round a part, as a Mac's does, and closes in on it from outside; it was drawn inside the edge. It is the
+  accent with a line between it and the part, so that it reads on a page, on a card and over a photograph. A part that Tab reaches is scrolled
+  until its ring is seen whole, and out from under a `GlassNavigationBar` that has a `controller`. Phones and iPads keep the ring they had.
+- On a desktop a field that is typed in has that ring after a click as after a key: `GlassSearchField`, and every `GlassTextField` but one in a
+  list's row. A press no longer brightens the field there.
+- The charts show where the keyboard is on a desktop. They showed nothing until an arrow was pressed.
+- On a desktop the words over a chart's picked value (`GlassChartCallout`) are 11 and 15 points, on a plate with corners of 8. They were a phone's
+  12 and 20, and could reach the card above.
+- On an iPad a submenu of a `GlassMenu` opens beside the menu, level with its row. It lay over the menu, as on a phone. Escape, and the arrow
+  key towards the menu, go back.
+- `GlassSplitView.tabs`: the sidebar comes out of the tabs along the top as an iPad's does. The strip's glass slides to the corner as its
+  names fade, Hide Sidebar shows on it, and the places come in as it grows down; going back, the same in turn. Below 1,024 points the page
+  dims under it, half in 70 ms; from 1,024 the page moves aside and nothing dims. A second tap on the way turns it round from where it is.
+  On a desktop beside the page it slides out past the window's edge at its full size and back instead, as a Mac's does, in a quarter of a
+  second, the page's edge on its edge; Show Sidebar and Hide Sidebar are one button that stays where the page's bar has Show Sidebar, and a
+  group of the bar's own with Show Sidebar alone gives way to it. It grew from the strip's place with the strip gone at once, and the page
+  went dark in one step.
+- A desktop's menus are glass, and cast a Mac's wider and deeper shadow. They were a dense plate. Their words keep 4.5:1 over any page, and
+  the keys of their shortcuts stand under one another.
+- On a desktop the menu of a `GlassMenuPicker` opens over its button, with the option chosen over the button's words. It opened below. The keys
+  start at the option chosen.
+- `GlassDatePicker` on a desktop: the time is a field to type in with a small stepper beside it, in place of the wheels. The part being typed
+  lies on the accent.
+- `GlassSheet` covers the screen of a phone on its side, whatever its heights. It was a small card with little room in it.
+- A scroll with a trackpad or a mouse's wheel stays with what it began on: a page goes on moving when a date wheel, a carousel or a text area
+  comes under the pointer.
+- With Increase Contrast a tint gets deeper until the words on it read at 4.5:1: `GlassButton`, a chosen `GlassChip`, `GlassFab` and
+  `GlassButtonGroup`.
+- A popover's tail gathers light towards its tip. Over a photograph it was a darker wedge.
+- On glass, the arrows for the months in `GlassCalendar` and `GlassDatePicker` are black, or white in the dark. On a page they keep the app's
+  colour.
+- `GlassColorWell` and `GlassColorPicker`: a colour as dark or as light as the page has a thin edge.
+- Numbers in `GlassBadge`, `GlassStepProgress` and `GlassPagination` are in the digits of the app's language.
+- In a web build without WebAssembly cards and lists have plain round corners. A page of cards scrolled at a third of the frames in Firefox.
+
+### Fixed
+
+- `GlassSplitView`: a sidebar hidden with its key came back the next time the app rebuilt, and a list that came with a tab didn't show until
+  then.
+- `GlassSplitView`: what was half typed on a page was lost each time a list came or went beside it, and a fade between two tabs was cut short.
+- The title of a `GlassSidebar` was up to 14 points lower than the title of the page beside it.
+- With large text a page's large title all but touched what follows it.
+- `GlassTabBar.strip`: the symbol of Show Sidebar stayed small at large text.
+- `GlassMenu` on a phone at the accessibility text sizes: the icons took the room of the words. The rows show words alone now.
+- `GlassContextMenu`: letting go of the press that opened a menu with more rows than fit chose the row under the finger.
+- `GlassContextMenu`: a hold or a right click on a part of its child that draws nothing opens the menu too. It opened nothing.
+- `GlassChip`: over a dark photograph the words of a chip that is off couldn't be read in light mode, nor over a bright one in dark mode. Its
+  capsule is denser now. On a plain page it looks as it did.
+- `GlassColorPicker`: the saved colours took two lines on a phone 402 points wide.
+- `GlassStat`: a tile with only a footnote was 2 points higher than its neighbours.
+- With a Mac's sizes a word chosen in a field shows no knobs, whatever platform the app presents as.
+- The light under a finger went out in one frame when a sheet, a menu or a popover opened. It fades.
+
 ## 0.1.2
 
 - `GlassTabBar.rail` in a place that makes it higher than what it holds, as along a whole window, has a card's corners. With up to three

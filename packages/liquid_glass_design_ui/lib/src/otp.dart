@@ -8,6 +8,7 @@ import 'glass.dart';
 import 'laws.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'sizes.dart';
 
 /// A one-time code as plain glass boxes, one character each, over one input: a paste or the platform's autofill fills them all.
 ///
@@ -177,7 +178,11 @@ class _GlassOtpFieldState extends State<GlassOtpField>
     } else if (!_blink.isAnimating) {
       _blink.repeat();
     }
-    final scale = MediaQuery.textScalerOf(context).scale(1),
+    final sizes = Sizes.of(context),
+        scale =
+            MediaQuery.textScalerOf(context).scale(1) *
+            sizes.body /
+            Sizes.touch.body,
         wrong = _told && widget.error != null;
     return LayoutBuilder(
       builder: (context, room) {
@@ -322,15 +327,18 @@ class _GlassOtpFieldState extends State<GlassOtpField>
                           widget.error!,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: sizes.words,
                             color: ink,
                             fontWeight: FontWeight.w500,
                             decoration: TextDecoration.none,
                           ),
                         ),
                       )
-                    : const ExcludeSemantics(
-                        child: Text(' ', style: TextStyle(fontSize: 15)),
+                    : ExcludeSemantics(
+                        child: Text(
+                          ' ',
+                          style: TextStyle(fontSize: sizes.words),
+                        ),
                       ),
               ),
             ],

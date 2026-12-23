@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import 'laws.dart';
 import 'needs.dart';
+import 'style.dart';
 
 /// What can change about a pane of glass without moving it.
 typedef GlassLook = ({
@@ -14,28 +15,69 @@ typedef GlassLook = ({
   bool contrast,
   Color? tint,
   bool column,
+  bool read,
+  GlassOptics? optics,
+  // How thin a layer of its style's material a large pane is, 0 for all other glass (see GlassPanel).
+  double thin,
 });
 
-/// The look of glass at [context].
+/// The look of glass at [context]. It takes the page's [GlassStyle.optics] unless they are Apple's, or it has a [tint] of its own, or Reduce
+/// Transparency or Increase Contrast is on, which draw glass as Apple's.
+///
+/// A large pane that words are read on, [panel] of the way or as [GlassPanel] says, is a thin layer of a style's material instead: as light
+/// or dark as the page all over, with words in the page's ink. Apple's glass has no such pane.
 GlassLook lookOf(
   BuildContext context,
   GlassKind kind,
   Brightness? brightness, [
   Color? tint,
+  double? panel,
 ]) {
-  final needs = Needs.of(context);
+  final needs = Needs.of(context),
+      style = pageStyle(context),
+      material = style.optics != GlassOptics.standard,
+      // Glass with a colour of its own is Apple's glass in that colour: a style leaves it as it is.
+      styled = !material || needs.dense || needs.contrast || tint != null
+          ? null
+          : style.optics,
+      thin = material ? panel ?? GlassPanel.of(context) : 0.0,
+      dark =
+          (brightness ?? MediaQuery.platformBrightnessOf(context)) ==
+          Brightness.dark;
   return (
     kind: kind,
-    dark:
-        (brightness ?? MediaQuery.platformBrightnessOf(context)) ==
-        Brightness.dark,
+    dark: dark,
     dense: needs.dense,
     contrast: needs.contrast,
     tint: tint,
     column:
         kind == GlassKind.regular &&
         context.dependOnInheritedWidgetOfExactType<ColumnGlass>() != null,
+    read:
+        kind == GlassKind.regular &&
+        context.dependOnInheritedWidgetOfExactType<ReadGlass>() != null,
+    optics: styled,
+    thin: thin,
   );
+}
+
+/// Glass right under it is a large pane that words are read on: a sheet's, an alert's, a menu's, a popover's, a column's. In a style with a
+/// material of its own such a pane is a thin layer of it, [thin] of the way: 1 for a sheet, an alert or a popover, .75 for a menu, which
+/// keeps a quarter of the style's own light on its rim. It is as light or dark as the page all over, up to its rim, with its words in the
+/// page's ink (see shaders/pane.glsl). What lies on the pane is no pane: its glass ends this for what it holds.
+class GlassPanel extends InheritedWidget {
+  /// Makes the glass right under [child] a pane, [thin] of the way.
+  const GlassPanel({super.key, this.thin = 1, required super.child});
+
+  /// How thin a layer of the material the pane is, from 0 (none: glass as any other) to 1.
+  final double thin;
+
+  /// How thin the glass at [context] is as a pane; 0 for none.
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<GlassPanel>()?.thin ?? 0;
+
+  @override
+  bool updateShouldNotify(GlassPanel oldWidget) => oldWidget.thin != thin;
 }
 
 /// Regular glass under it is a column's, along a side of the screen: a sidebar's or an inspector's. Apple's column follows the page under
@@ -46,6 +88,72 @@ class ColumnGlass extends InheritedWidget {
 
   @override
   bool updateShouldNotify(ColumnGlass oldWidget) => false;
+}
+
+/// Glass under it is on its way out of a bar's glass into its own look, [share] of the way: a sidebar of tabs growing out of its strip and
+/// going back into it. At 0 it is the bar's glass as it lies at rest, [kind] and [tint] with a bar's frost, no column and no pane; the two
+/// looks fade one into the other on the way, so that its colour takes no step where it leaves the bar or comes back to it. Not exported.
+class GlassFromBar extends InheritedWidget {
+  /// Puts the glass in [child] [share] of the way from the bar's look to its own.
+  const GlassFromBar({
+    super.key,
+    required this.share,
+    this.kind = GlassKind.regular,
+    this.tint,
+    required super.child,
+  });
+
+  /// How much of its own look the glass has, 0 to 1.
+  final double share;
+
+  /// The bar's kind of glass.
+  final GlassKind kind;
+
+  /// The bar's tint, if it has one.
+  final Color? tint;
+
+  /// The look of the bar that the glass at [context] comes out of, beside its own [look], and how much of its own it has; null where it comes
+  /// out of none, or is all its own.
+  static ({GlassLook look, double share})? of(
+    BuildContext context,
+    GlassLook look,
+  ) {
+    final from = context.dependOnInheritedWidgetOfExactType<GlassFromBar>();
+    if (from == null || from.share >= 1) return null;
+    final style = pageStyle(context),
+        material = style.optics != GlassOptics.standard;
+    return (
+      look: (
+        kind: from.kind,
+        dark: look.dark,
+        dense: look.dense,
+        contrast: look.contrast,
+        tint: from.tint,
+        column: false,
+        read: false,
+        optics: !material || look.dense || look.contrast || from.tint != null
+            ? null
+            : barStyle(style).optics,
+        thin: 0.0,
+      ),
+      share: math.max(from.share, 0),
+    );
+  }
+
+  @override
+  bool updateShouldNotify(GlassFromBar old) =>
+      old.share != share || old.kind != kind || old.tint != tint;
+}
+
+/// Regular glass under it is a desktop's menu, whose words are small. In the dark it never gets so light that white words on it are hard to
+/// read, whatever the page is (ours: Apple's dark glass follows a white page or a bright photograph up to a middle grey), and it casts the
+/// shadow of a Mac's menu. Not exported.
+class ReadGlass extends InheritedWidget {
+  /// Makes the regular glass in [child] a desktop menu's.
+  const ReadGlass({super.key, required super.child});
+
+  @override
+  bool updateShouldNotify(ReadGlass oldWidget) => false;
 }
 
 /// Turns glass from one look into another.

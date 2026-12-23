@@ -15,6 +15,7 @@ import 'package:ui_core/ui_core.dart'
         RawMotion,
         RawWidgetsLocalizations;
 
+import 'change.dart' show GlassPanel;
 import 'dim.dart';
 import 'glass.dart';
 import 'hover.dart' show hoverShown;
@@ -23,6 +24,7 @@ import 'nav.dart' show PlainPress, offWordsAt;
 import 'popover.dart';
 import 'ring.dart';
 import 'run.dart';
+import 'sizes.dart';
 import 'tone.dart';
 import 'tones.dart';
 
@@ -97,6 +99,62 @@ const glassDimLight = Color(0x33000000), glassDimDark = Color(0x7D000000);
 /// The outline of the alert and of the confirmation dialog: 35 at the corners (fit over 14 rows).
 const glassAlertShape = GlassShape.rounded(35);
 
+// What an alert and a confirmation dialog measure: Apple's on a phone, and with a Mac's sizes what AppKit gives its own alert (260 wide,
+// answers 28 high and 6 apart, 16 from the sides, the words 22 from them and 10 between the title and the message). The corners there,
+// and the room over the title, which stands under an icon in AppKit's, are ours.
+class _Measures {
+  const _Measures._({
+    required this.shape,
+    required this.wide,
+    required this.large,
+    required this.answer,
+    required this.between,
+    required this.words,
+    required this.top,
+    required this.apart,
+    required this.under,
+  });
+
+  static const _touch = _Measures._(
+    shape: glassAlertShape,
+    wide: 320,
+    large: 402,
+    answer: 48,
+    between: 8,
+    words: 30,
+    top: 21.2,
+    apart: 5.75,
+    under: 20,
+  );
+  static const _desktop = _Measures._(
+    shape: GlassShape.rounded(26),
+    wide: 260,
+    large: 340,
+    answer: 28,
+    between: 6,
+    words: 22,
+    top: 20,
+    apart: 10,
+    under: 16,
+  );
+
+  static _Measures of(BuildContext context) =>
+      GlassSizes.isDesktopOf(context) ? _desktop : _touch;
+
+  final GlassShape shape;
+
+  // How wide an alert is, and one with text at an accessibility size; how high an answer is at the least and how far apart two are; how
+  // far the words are from the sides, the title from the top and the message from the title; and the answers from the words.
+  final double wide, large, answer, between, words, top, apart, under;
+}
+
+// The size the reader sees the page's words at, and what a phone's would be there, by which the room round them grows.
+({double shown, double phone}) _sizeAt(BuildContext context) {
+  final body = Sizes.of(context).body,
+      shown = MediaQuery.textScalerOf(context).scale(body);
+  return (shown: shown, phone: body == 17 ? shown : shown * 17 / body);
+}
+
 // An answer: a capsule 48 high, black or white at .12 over the glass (206 on 236, 60 on 32, 223 on 253); held, at .04 (225 on 235 within
 // 70 ms). With larger text it grows with its words, .6 of their size above and below them (80 high at accessibility size 2, 125 at 5), its
 // corners no rounder than 32.5. The answer an alert suggests is [filled] with the accent, its words white and of the same weight (0, 131,
@@ -125,7 +183,9 @@ class _Answer extends StatelessWidget {
         held = states.contains(WidgetState.pressed),
         over = hoverShown(context, states);
     final calm = Moves.of(context) == Moves.none,
-        size = MediaQuery.textScalerOf(context).scale(17);
+        measures = _Measures.of(context),
+        desk = GlassSizes.isDesktopOf(context),
+        size = _sizeAt(context).shown;
     return TonesChange(
       brightness: null,
       builder: (context, dark, strong) {
@@ -159,11 +219,14 @@ class _Answer extends StatelessWidget {
           child: Ring(
             shown: states.contains(WidgetState.focused),
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: 48, minWidth: least),
+              constraints: BoxConstraints(
+                minHeight: measures.answer,
+                minWidth: least,
+              ),
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: pad * size,
+                  horizontal: desk ? 12 : 16,
+                  vertical: desk ? 6 : pad * size,
                 ),
                 child: Center(
                   widthFactor: 1,
@@ -171,17 +234,19 @@ class _Answer extends StatelessWidget {
                       ? ColourOnGlass(
                           colour: _red,
                           opacity: off ? .3 : 1,
+                          // At rest, its fill is at its strongest.
+                          over: fill.withValues(alpha: .12),
                           builder: (ink) => Text(
                             action.label,
                             textAlign: TextAlign.center,
-                            style: _answerStyle(size, ink),
+                            style: _answerStyle(context, ink),
                           ),
                         )
                       : Text(
                           action.label,
                           textAlign: TextAlign.center,
                           style: _answerStyle(
-                            size,
+                            context,
                             off ? words.withValues(alpha: .3) : words,
                           ),
                         ),
@@ -213,30 +278,44 @@ class _DialogButton extends StatelessWidget {
 }
 
 // Lines as far apart as Apple's at every text size: 22 for a title of 17, 40 at 33, 62 at 53; 20 for a message of 15, 36 at 30, 58 at
-// 49: 1.115 times the size the reader sees, and 3.2. The space is shared above and below the words.
-TextStyle _lines(double base, double shown, TextStyle style) => style.copyWith(
-  fontSize: base,
-  height: (1.115 * shown + 3.2) / shown,
-  leadingDistribution: TextLeadingDistribution.even,
-  decoration: TextDecoration.none,
-);
+// 49: 1.115 times the size the reader sees, and 3.2; on a Mac 16 for 13. The space is shared above and below the words.
+TextStyle _lines(BuildContext context, double base, TextStyle style) {
+  final shown = MediaQuery.textScalerOf(context).scale(base);
+  return style.copyWith(
+    fontSize: base,
+    height: GlassSizes.isDesktopOf(context)
+        ? 16 / 13
+        : (1.115 * shown + 3.2) / shown,
+    leadingDistribution: TextLeadingDistribution.even,
+    decoration: TextDecoration.none,
+  );
+}
 
+// Semibold; on a Mac AppKit's bold.
 TextStyle _titleStyle(BuildContext context, Color ink) => _lines(
-  17,
-  MediaQuery.textScalerOf(context).scale(17),
-  TextStyle(fontWeight: FontWeight.w600, color: ink),
+  context,
+  Sizes.of(context).body,
+  TextStyle(
+    fontWeight: GlassSizes.isDesktopOf(context)
+        ? FontWeight.w700
+        : FontWeight.w600,
+    color: ink,
+  ),
 );
 
 TextStyle _messageStyle(BuildContext context, [Color? ink]) => _lines(
-  15,
-  MediaQuery.textScalerOf(context).scale(15),
+  context,
+  Sizes.of(context).words,
   TextStyle(fontWeight: FontWeight.w400, color: ink),
 );
 
 // Medium: Apple's strokes are .93 to .95 of its semibold title's at the usual size and at accessibility size 2, where regular's
 // are .67; in Arabic, whose font has no weight between, they are regular.
-TextStyle _answerStyle(double size, Color ink) =>
-    _lines(17, size, TextStyle(fontWeight: FontWeight.w500, color: ink));
+TextStyle _answerStyle(BuildContext context, Color ink) => _lines(
+  context,
+  Sizes.of(context).body,
+  TextStyle(fontWeight: FontWeight.w500, color: ink),
+);
 
 // The widest word of [text] as it is drawn: the narrowest it can be laid out without breaking one.
 double _widestWord(BuildContext context, String text, TextStyle style) {
@@ -496,9 +575,11 @@ class GlassAlert extends StatelessWidget {
     final order = actions.length > 2
         ? [...cancel, ...rest.reversed]
         : [...cancel, ...rest];
-    final size = MediaQuery.textScalerOf(context).scale(17),
+    final (shown: size, phone: size17) = _sizeAt(context);
+    final measures = _Measures.of(context),
+        desk = GlassSizes.isDesktopOf(context),
         quiet = message == null && content == null,
-        large = size >= 17 * _large;
+        large = size17 >= 17 * _large;
     // At accessibility sizes it may reach the safe area's edges (62 to 922 of 956).
     final inset = EdgeInsets.symmetric(
       horizontal: large ? 19 : 16,
@@ -512,10 +593,15 @@ class GlassAlert extends StatelessWidget {
                 MediaQuery.viewInsetsOf(context) +
                 inset)
             .vertical;
+    final answer = math.max(
+      measures.answer,
+      desk ? size * 16 / 13 + 12 : (1.115 + 2 * .6) * size + 3.2,
+    );
     final together =
-        36 +
-            order.length * (math.max(48, (1.115 + 2 * .6) * size + 3.2) + 8) -
-            8 >
+        measures.under +
+            16 +
+            order.length * (answer + measures.between) -
+            measures.between >
         tall / 2;
     final apart = _Apart();
     assert(
@@ -529,9 +615,11 @@ class GlassAlert extends StatelessWidget {
         // does: in a field the alert holds, else on no answer until Tab reaches the first. On an iPhone none of the answers of Apple's alert
         // or dialog takes focus, with Full Keyboard Access on or off, and a field's caret is in it as the alert opens. Escape still cancels.
         final answers = Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+          padding: EdgeInsets.fromLTRB(16, measures.under, 16, 16),
           child: RawActionBar(
             expanded: true,
+            spacing: measures.between,
+            overflowSpacing: measures.between,
             children: [
               for (final a in order)
                 RawButton(
@@ -551,7 +639,12 @@ class GlassAlert extends StatelessWidget {
         return RawAlertDialog(
           title: title,
           titleBuilder: (context, title) => Padding(
-            padding: const EdgeInsets.fromLTRB(30, 21.2, 30, 0),
+            padding: EdgeInsets.fromLTRB(
+              measures.words,
+              measures.top,
+              measures.words,
+              0,
+            ),
             child: Text(
               title,
               textAlign: quiet ? TextAlign.center : TextAlign.start,
@@ -565,9 +658,14 @@ class GlassAlert extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (message case final message?) ...[
-                      _ApartBox(height: _apart(size), link: apart),
+                      _ApartBox(height: _apart(size17), link: apart),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(30, 5.75, 30, 0),
+                        padding: EdgeInsets.fromLTRB(
+                          measures.words,
+                          measures.apart,
+                          measures.words,
+                          0,
+                        ),
                         child: DefaultGlassTextTone(
                           tone: GlassTextTone.secondary,
                           child: Text(message, style: _messageStyle(context)),
@@ -593,16 +691,21 @@ class GlassAlert extends StatelessWidget {
           ],
           actionBuilder: (context, action, details) => const SizedBox.shrink(),
           actionsBuilder: (context, details, _) => answers,
-          frameBuilder: (context, details, child) => Glass(
-            shape: glassAlertShape,
-            brightness: brightness,
-            touch: const GlassTouch(),
-            child: _Room(room: _room(size), apart: apart, child: child),
+          frameBuilder: (context, details, child) => GlassPanel(
+            thin: 1,
+            child: Glass(
+              shape: measures.shape,
+              brightness: brightness,
+              touch: fingerTouch,
+              child: _Room(room: _room(size17), apart: apart, child: child),
+            ),
           ),
           insetPadding: inset,
           // Always 320, a title alone too; narrower only where the screen is. With text at an accessibility size it widens to 402, 19 from
           // the sides of a phone's screen (two of Apple's at accessibility size 2, set for the whole system).
-          constraints: BoxConstraints.tightFor(width: large ? 402 : 320),
+          constraints: BoxConstraints.tightFor(
+            width: large ? measures.large : measures.wide,
+          ),
         );
       },
     );
@@ -853,13 +956,14 @@ class GlassConfirmationDialog extends StatelessWidget {
       onOpenChanged?.call(open);
       if (!open) actions.where((a) => a.cancel).firstOrNull?.onPressed?.call();
     },
-    shape: glassAlertShape,
+    shape: _Measures.of(context).shape,
     brightness: brightness,
     semanticLabel: title,
     content: (context) => TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
-        final size = MediaQuery.textScalerOf(context).scale(17),
+        final measures = _Measures.of(context),
+            beside = 2 * measures.words,
             shown = [
               for (final a in actions)
                 if (!a.cancel) a,
@@ -871,22 +975,22 @@ class GlassConfirmationDialog extends StatelessWidget {
         final wide =
             (title != null &&
                 _widestWord(context, title!, _titleStyle(context, ink)) >
-                    240 - 60) ||
+                    240 - beside) ||
             (message != null &&
                 _widestWord(context, message!, _messageStyle(context, ink)) >
-                    240 - 60) ||
+                    240 - beside) ||
             shown.any(
               (a) =>
-                  _widestWord(context, a.label, _answerStyle(size, ink)) >
+                  _widestWord(context, a.label, _answerStyle(context, ink)) >
                   240 - 64,
             );
         return SizedBox(
           width: wide
-              ? math.min(402, MediaQuery.sizeOf(context).width - 38)
+              ? math.min(measures.large, MediaQuery.sizeOf(context).width - 38)
               : 240,
           // When it is taller than the screen leaves, all of it scrolls.
           child: _Room(
-            room: _dialogRoom(size),
+            room: _dialogRoom(_sizeAt(context).phone),
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -894,7 +998,12 @@ class GlassConfirmationDialog extends StatelessWidget {
                 children: [
                   if (title case final title?)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(30, 20.67, 30, 0),
+                      padding: EdgeInsets.fromLTRB(
+                        measures.words,
+                        measures.top - .53,
+                        measures.words,
+                        0,
+                      ),
                       child: Semantics(
                         header: true,
                         child: Text(
@@ -906,9 +1015,9 @@ class GlassConfirmationDialog extends StatelessWidget {
                   if (message case final message?)
                     Padding(
                       padding: EdgeInsets.fromLTRB(
-                        30,
-                        title == null ? 21.4 : 6.25,
-                        30,
+                        measures.words,
+                        title == null ? measures.top + .2 : measures.apart + .5,
+                        measures.words,
                         0,
                       ),
                       child: DefaultGlassTextTone(
@@ -919,12 +1028,12 @@ class GlassConfirmationDialog extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.fromLTRB(
                       16,
-                      title == null && message == null ? 16 : 20,
+                      title == null && message == null ? 16 : measures.under,
                       16,
                       16,
                     ),
                     child: Column(
-                      spacing: 8,
+                      spacing: measures.between,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (final a in actions)
@@ -993,10 +1102,10 @@ class GlassBanner extends StatelessWidget {
   /// Whether it is there.
   final bool visible;
 
-  /// A picture before the message, 22 points in the accent.
+  /// A picture before the message, 22 points in the accent (17 with a Mac's sizes).
   final Widget? icon;
 
-  /// What it says, in 15 points.
+  /// What it says, in 15 points (13).
   final Widget message;
 
   /// The words of its one action, after the message in the accent; no action when null.
@@ -1059,7 +1168,9 @@ class GlassBanner extends StatelessWidget {
           label = actionLabel,
           close = onClose,
           scaler = MediaQuery.textScalerOf(context),
-          big = scaler.scale(17) >= 28;
+          big = scaler.scale(17) >= 28,
+          desk = GlassSizes.isDesktopOf(context),
+          sizes = Sizes.of(context);
       // The glyphs grow with the text, to half again their size.
       double glyph(double size) => math.min(scaler.scale(size), size * 1.5);
       final action = label == null
@@ -1068,7 +1179,7 @@ class GlassBanner extends StatelessWidget {
               onPressed: onAction,
               child: DefaultTextStyle.merge(
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: sizes.words,
                   fontWeight: FontWeight.w600,
                   color: onAction == null ? offWordsAt(dark, strong) : act,
                   decoration: TextDecoration.none,
@@ -1085,18 +1196,18 @@ class GlassBanner extends StatelessWidget {
           child: DecoratedBox(
             decoration: ShapeDecoration(
               color: wash,
-              shape: const RoundedSuperellipseBorder(
-                borderRadius: BorderRadius.all(Radius.circular(14)),
+              shape: RoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(desk ? sizes.corner : 14),
               ),
             ),
             child: Padding(
               // At the accessibility sizes the action has a line of its own, under the message, its words under the message's: its
               // button stands 6 points toward the start, inside the room the column takes.
               padding: EdgeInsetsDirectional.fromSTEB(
-                icon == null && under ? 8 : 14,
-                8,
+                icon == null && under ? 8 : (desk ? 12 : 14),
+                desk ? 5 : 8,
                 6,
-                8,
+                desk ? 5 : 8,
               ),
               child: Row(
                 crossAxisAlignment: big
@@ -1107,11 +1218,14 @@ class GlassBanner extends StatelessWidget {
                     Padding(
                       padding: EdgeInsets.only(top: big ? 4 : 0),
                       child: IconTheme.merge(
-                        data: IconThemeData(size: glyph(22), color: accent),
+                        data: IconThemeData(
+                          size: glyph(desk ? 17 : 22),
+                          color: accent,
+                        ),
                         child: ExcludeSemantics(child: icon),
                       ),
                     ),
-                    SizedBox(width: under ? 6 : 12),
+                    SizedBox(width: under ? 6 : (desk ? 8 : 12)),
                   ],
                   Expanded(
                     child: Column(
@@ -1125,8 +1239,8 @@ class GlassBanner extends StatelessWidget {
                           ),
                           child: DefaultTextStyle.merge(
                             style: TextStyle(
-                              fontSize: 15,
-                              height: 20 / 15,
+                              fontSize: sizes.words,
+                              height: desk ? 16 / 13 : 20 / 15,
                               color: ink,
                               decoration: TextDecoration.none,
                             ),
@@ -1145,7 +1259,7 @@ class GlassBanner extends StatelessWidget {
                       radius: 14,
                       padding: const EdgeInsets.all(6),
                       child: CustomPaint(
-                        size: Size.square(glyph(16)),
+                        size: Size.square(glyph(desk ? 13 : 16)),
                         painter: _Cross(ink.withValues(alpha: .5)),
                       ),
                     ),

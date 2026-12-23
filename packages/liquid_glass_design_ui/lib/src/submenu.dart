@@ -11,13 +11,20 @@ import 'run.dart' show Moves;
 /// goes back into it once [item] is null.
 class Submenu extends StatefulWidget {
   /// Shows the rows of [item].
-  const Submenu({super.key, required this.item, required this.builder});
+  const Submenu({super.key, required this.item, required this.builder})
+    : _beside = false;
+
+  /// Shows the rows of [item] beside the menu, as on an iPad: the glass grows in a [SubmenuGrowth].
+  const Submenu.beside({super.key, required this.item, required this.builder})
+    : _beside = true;
 
   /// The row whose own rows show; null when none do.
   final GlassMenuItem? item;
 
   /// Builds the glass, with what lies on it in a [SubmenuRows].
   final Widget Function(BuildContext context, GlassMenuItem item) builder;
+
+  final bool _beside;
 
   @override
   State<Submenu> createState() => _SubmenuState();
@@ -27,6 +34,13 @@ class _SubmenuState extends State<Submenu> with SingleTickerProviderStateMixin {
   static final _spring = SpringDescription.withDampingRatio(
     mass: 1,
     stiffness: 21 * 21,
+  );
+
+  // Out beside a menu, quicker; back as over one.
+  static final _outBeside = SpringDescription.withDampingRatio(
+    mass: 1,
+    stiffness: 28 * 28,
+    ratio: .8,
   );
 
   late final _grown = AnimationController(vsync: this);
@@ -59,7 +73,7 @@ class _SubmenuState extends State<Submenu> with SingleTickerProviderStateMixin {
     _grown
         .animateWith(
           SpringSimulation(
-            _spring,
+            there && widget._beside ? _outBeside : _spring,
             _grown.value,
             to,
             _grown.velocity,
@@ -88,7 +102,13 @@ class _SubmenuState extends State<Submenu> with SingleTickerProviderStateMixin {
         child: IgnorePointer(
           ignoring: !_there,
           child: FadeTransition(
-            opacity: _grown.drive(CurveTween(curve: const Interval(0, .2))),
+            opacity: _grown.drive(
+              CurveTween(
+                curve: widget._beside
+                    ? const Interval(.5, 1, curve: Curves.easeIn)
+                    : const Interval(0, .2),
+              ),
+            ),
             child: _Grown(
               grown: _grown,
               child: Builder(
@@ -98,6 +118,41 @@ class _SubmenuState extends State<Submenu> with SingleTickerProviderStateMixin {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Lets the glass of a [Submenu.beside] grow out of the point [from] of its box, its words with it.
+class SubmenuGrowth extends StatelessWidget {
+  /// Grows [child] out of [from].
+  const SubmenuGrowth({
+    super.key,
+    required this.from,
+    this.full = 1,
+    required this.child,
+  });
+
+  /// The point that stays where it is: at the menu's edge, level with the row it came out of.
+  final Offset from;
+
+  /// Its size once it is there.
+  final double full;
+
+  /// The glass.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final grown = context.dependOnInheritedWidgetOfExactType<_Grown>()!.grown;
+    return AnimatedBuilder(
+      animation: grown,
+      builder: (context, child) => Transform.scale(
+        scale: grown.value * full,
+        origin: from,
+        alignment: Alignment.topLeft,
+        child: child,
+      ),
+      child: child,
     );
   }
 }

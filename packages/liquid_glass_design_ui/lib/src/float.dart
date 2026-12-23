@@ -19,6 +19,7 @@ import 'package:ui_core/ui_core.dart'
 
 import 'alert.dart' show glassDimDark, glassDimLight;
 import 'button.dart' show GlassButtonSize;
+import 'change.dart' show GlassPanel;
 import 'desk_menu.dart';
 import 'glass.dart';
 import 'hover.dart';
@@ -30,6 +31,7 @@ import 'menu_item.dart';
 import 'ring.dart';
 import 'rows.dart';
 import 'run.dart';
+import 'sizes.dart';
 import 'submenu.dart';
 import 'tone.dart' show ColourOnGlass, GlassTextTone, glassTextStyle;
 import 'tones.dart';
@@ -542,6 +544,8 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                   ),
           },
           child: GestureDetector(
+            // All of the child answers, where it draws nothing too.
+            behavior: enabled ? HitTestBehavior.opaque : null,
             excludeFromSemantics: true,
             onSecondaryTapUp: enabled
                 ? (e) => deskMenuFor(context, e.kind)
@@ -727,13 +731,13 @@ class _LiftedState extends State<_Lifted> {
     final icons = !big && items.any((e) => e.icon != null),
         checks = items.any((e) => e.checked != null);
     // The rows scroll with the room over and under them, so that a long menu's foot is what is cut off.
-    final rows = SingleChildScrollView(
-      primary: false,
-      child: Padding(
-        padding: const EdgeInsets.all(menuPad),
-        child: RowsScope(
-          opened: widget.rows,
-          label: heading?.label ?? widget.label,
+    final rows = RowsScope(
+      opened: widget.rows,
+      label: heading?.label ?? widget.label,
+      child: SingleChildScrollView(
+        primary: false,
+        child: Padding(
+          padding: const EdgeInsets.all(menuPad),
           child: GlassRows(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -766,19 +770,22 @@ class _LiftedState extends State<_Lifted> {
         ),
       ),
     );
-    return Glass(
-      key: key,
-      shape: const GlassShape.rounded(34),
-      brightness: widget.brightness,
-      child: SizedBox(
-        width: width,
-        child: heading != null
-            ? SubmenuRows(heading: size / 17 * 42 + 2 * menuPad, child: rows)
-            : AnimatedOpacity(
-                opacity: faded ? .4 : 1,
-                duration: const Duration(milliseconds: 150),
-                child: rows,
-              ),
+    return GlassPanel(
+      thin: .75,
+      child: Glass(
+        key: key,
+        shape: const GlassShape.rounded(34),
+        brightness: widget.brightness,
+        child: SizedBox(
+          width: width,
+          child: heading != null
+              ? SubmenuRows(heading: size / 17 * 42 + 2 * menuPad, child: rows)
+              : AnimatedOpacity(
+                  opacity: faded ? .4 : 1,
+                  duration: const Duration(milliseconds: 150),
+                  child: rows,
+                ),
+        ),
       ),
     );
   }
@@ -1432,16 +1439,17 @@ class _GlassSplitButtonState extends State<GlassSplitButton> {
       :icon,
       :onPressed,
       :items,
-      :size,
       :kind,
       :brightness,
       :semanticLabel,
       :menuLabel,
     ) = widget;
-    final words = RawWidgetsLocalizations.of(context),
+    final size = widget.size.at(context),
+        words = RawWidgetsLocalizations.of(context),
         scaler = MediaQuery.textScalerOf(context),
         pad = size.padding.resolve(Directionality.of(context));
-    final high = scaler.scale(size.text * 20 / 17) + pad.vertical;
+    final line = GlassSizes.isDesktopOf(context) ? 16 / 13 : 20 / 17,
+        high = scaler.scale(size.text * line) + pad.vertical;
     final menuWords = menuLabel ?? words.splitButtonMenuLabel;
     return GlassMenu(
       items: items,
@@ -1594,6 +1602,8 @@ class _GlassSplitButtonState extends State<GlassSplitButton> {
           );
           return ClipRSuperellipse(
             borderRadius: BorderRadius.circular(high / 2),
+            // On a desktop what marks a half keeps in from the edge, and the keyboard's ring lies round it.
+            clipBehavior: desk ? Clip.none : Clip.antiAlias,
             child: IntrinsicHeight(
               child: Row(
                 mainAxisSize: MainAxisSize.min,

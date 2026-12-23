@@ -12,13 +12,15 @@ import 'package:ui_core/ui_core.dart'
         RawPopoverPlacement,
         RawPopoverTrigger;
 
+import 'bar.dart' show outOfGlassBar;
+import 'change.dart' show GlassPanel;
 import 'dim.dart';
 import 'glass.dart';
-import 'hover.dart' show presentsAsDesktop;
 import 'laws.dart';
 import 'motion.dart';
 import 'resize.dart';
 import 'run.dart';
+import 'sizes.dart';
 
 /// How far a popover is there. `doc/provenance.md` says where the numbers come from.
 class PopoverMotion extends ChangeNotifier {
@@ -182,6 +184,10 @@ typedef GlassPopoverPlace = ({Offset topLeft, Offset growsFrom}) Function(
   Rect room,
 );
 
+/// The corners of a popover's glass and a hover card's, where nobody gives others: 34, and with a Mac's sizes 20 (ours).
+GlassShape popoverShapeAt(BuildContext context) =>
+    GlassShape.rounded(GlassSizes.isDesktopOf(context) ? 20 : 34);
+
 /// Glass that comes out of [child], which it points at with its tail, and goes back into it. With [place] its caller puts it, and it has no
 /// tail.
 ///
@@ -204,7 +210,7 @@ class GlassPopover extends StatefulWidget {
     required this.open,
     this.onOpenChanged,
     this.kind = GlassKind.regular,
-    this.shape = const GlassShape.rounded(34),
+    this.shape,
     this.brightness,
     this.margin = 7,
     this.place,
@@ -224,8 +230,8 @@ class GlassPopover extends StatefulWidget {
   /// Regular or clear.
   final GlassKind kind;
 
-  /// The outline of the glass without its tail.
-  final GlassShape shape;
+  /// The outline of the glass without its tail; corners of 34 when null, and of 20 with a Mac's sizes ([GlassSizes]).
+  final GlassShape? shape;
 
   /// Light or dark glass; the platform's when null.
   final Brightness? brightness;
@@ -245,7 +251,7 @@ class GlassPopover extends StatefulWidget {
   final String? semanticLabel;
 
   /// Whether the tint of what lies under it is grey while it is there, as iOS greys it under a popover; what lies on it keeps its colour.
-  /// The calendar of a [GlassDatePicker] leaves it as it is, as iOS's does. Where the app presents as a desktop nothing greys, as on a Mac,
+  /// The calendar of a [GlassDatePicker] leaves it as it is, as iOS's does. With a Mac's sizes ([GlassSizes]) nothing greys, as on a Mac,
   /// where what lies under a popover keeps its colour, behind the glass too.
   @internal
   final bool greysTint;
@@ -355,7 +361,7 @@ class _GlassPopoverState extends State<GlassPopover>
     if (!widget.open ||
         !widget.greysTint ||
         _motion.gone ||
-        presentsAsDesktop(context)) {
+        GlassSizes.isDesktopOf(context)) {
       _tint?.drop();
       _tint = null;
       return;
@@ -456,24 +462,29 @@ class _GlassPopoverState extends State<GlassPopover>
                       at: info.anchorRect.shift(-_inset),
                       margin: EdgeInsets.all(widget.margin),
                       place: widget.place,
-                      child: Glass(
-                        kind: widget.kind,
-                        shape: widget.shape,
-                        brightness: widget.brightness,
-                        tail: _tail,
-                        // A tap on it isn't one beside it.
-                        child: Listener(
-                          behavior: HitTestBehavior.opaque,
-                          // Going back, nothing in it takes the focus.
-                          child: ExcludeFocus(
-                            excluding: !widget.open,
-                            child: Focus(
-                              focusNode: _inside,
-                              includeSemantics: false,
-                              child: RepaintBoundary(
-                                child: PresentedLevel(
-                                  level: PresentedLevel.of(this.context) + 1,
-                                  child: Builder(builder: widget.content),
+                      child: GlassPanel(
+                        thin: 1,
+                        child: Glass(
+                          kind: widget.kind,
+                          shape: widget.shape ?? popoverShapeAt(context),
+                          brightness: widget.brightness,
+                          tail: _tail,
+                          // A tap on it isn't one beside it.
+                          child: Listener(
+                            behavior: HitTestBehavior.opaque,
+                            // Going back, nothing in it takes the focus.
+                            child: ExcludeFocus(
+                              excluding: !widget.open,
+                              child: Focus(
+                                focusNode: _inside,
+                                includeSemantics: false,
+                                child: RepaintBoundary(
+                                  child: PresentedLevel(
+                                    level: PresentedLevel.of(this.context) + 1,
+                                    child: outOfGlassBar(
+                                      Builder(builder: widget.content),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),

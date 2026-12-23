@@ -2,11 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawFocusShown;
 
+import 'bar.dart' show inGlassBar;
 import 'choice.dart';
 import 'faint.dart';
 import 'glass.dart';
 import 'reach.dart';
 import 'ring.dart';
+import 'sizes.dart';
 import 'tones.dart';
 import 'whole.dart';
 
@@ -15,7 +17,10 @@ import 'whole.dart';
 ///
 /// All places are of one width, that of the widest one's words: it is as wide as its words want, or as wide as its parent makes it, in an
 /// [Expanded] or a column that stretches its children. In such a column a [Center] around it keeps it as wide as its words want. Larger words
-/// make it higher; they stay whole, and get smaller together where the longest one has no room. Needs a [GlassScope] above it.
+/// make it higher; they stay whole, and get smaller together where the longest one has no room. It is 32 high; with a Mac's sizes
+/// ([GlassSizes]) 28, and 36 in a bar. Needs a [GlassScope] above it.
+///
+/// Its trough lets the page through. Over a photograph set [trackColor] and [color], or put it on glass, so that its words can be read.
 ///
 /// ```dart
 /// GlassSegmentedControl(
@@ -97,7 +102,6 @@ class _GlassSegmentedControlState<T extends Object>
     Color(0x33767680),
     Color(0x52767680),
   );
-  static const _room = EdgeInsets.symmetric(horizontal: 8, vertical: 6);
 
   @override
   void dispose() {
@@ -105,13 +109,21 @@ class _GlassSegmentedControlState<T extends Object>
     super.dispose();
   }
 
+  // What a place keeps free round its words. In a Mac's bar, where they fill less of the height, 14 beside them on the chosen one's mark, which
+  // ends 2 before its place: ours.
+  static EdgeInsets _room({required bool bar}) =>
+      EdgeInsets.symmetric(horizontal: bar ? 16 : 8, vertical: 6);
+
+  static bool _macBar(BuildContext context) =>
+      GlassSizes.isDesktopOf(context) && inGlassBar(context);
+
   Widget _place(BuildContext context, int i, bool chosen) {
     Widget look({required bool chosen}) => DefaultTextStyle.merge(
       style: TextStyle(fontWeight: chosen ? FontWeight.w600 : FontWeight.w500),
       child: widget.children.values.elementAt(i),
     );
     return Padding(
-      padding: _room,
+      padding: _room(bar: _macBar(context)),
       child: Center(
         child: WholeWords(
           group: _words,
@@ -135,7 +147,10 @@ class _GlassSegmentedControlState<T extends Object>
 
   @override
   Widget build(BuildContext context) {
-    final values = widget.children.keys.toList(), choose = widget.onChanged;
+    final values = widget.children.keys.toList(),
+        choose = widget.onChanged,
+        sizes = Sizes.of(context),
+        bar = _macBar(context);
     assert(values.length > 1, 'There must be something to choose from.');
     assert(
       values.contains(widget.value),
@@ -152,8 +167,9 @@ class _GlassSegmentedControlState<T extends Object>
           child: WordRoom(
             group: _words,
             count: values.length,
-            beside: _room.horizontal,
-            height: 32,
+            beside: _room(bar: bar).horizontal,
+            // In a Mac's bar as high as the keys beside it.
+            height: bar ? sizes.key : sizes.segments,
             child: Ring(
               shown: _ringed,
               shape: const GlassShape.capsule(),
