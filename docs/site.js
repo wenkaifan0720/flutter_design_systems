@@ -126,7 +126,7 @@ async function renderLook(id) {
   state.preset = pairedStyle(appearance, state.preset, state.theme);
   state.preset = fillChoices(styleGroup, appearance.styles.map(([id, name]) => ({id, name})), state.preset) ?? state.preset;
   packageLink.href = 'https://pub.dev/packages/' + option.dataset.package;
-  packageLink.firstChild.textContent = option.dataset.name + ' on pub.dev ';
+  packageLink.setAttribute('aria-label', option.dataset.name + ' on pub.dev');
   for (const viewport of specimens.querySelectorAll('.viewport')) {
     const iframe = viewport.querySelector('iframe');
     followFrame(iframe);

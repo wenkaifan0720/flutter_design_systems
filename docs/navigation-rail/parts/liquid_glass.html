@@ -21,7 +21,7 @@
     <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
     </div>
     <div class="source" role="tabpanel" id="switch-destination-code" aria-labelledby="switch-destination-code-tab" hidden>
-      <div class="source-head"><span class="filename">components&#47;navigation-rail&#47;liquid_glass&#47;switch_destination.dart</span><button type="button" class="copy">Copy code</button></div>
+      <div class="source-head"><span class="filename"><span>components&#47;navigation-rail&#47;liquid_glass&#47;</span>switch_destination.dart</span><button type="button" class="copy">Copy code</button></div>
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cupertino_ui/cupertino_ui.dart'</span> <span class="hljs-keyword">show</span> CupertinoIcons;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
@@ -36,24 +36,54 @@
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_SwitchDestinationState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">SwitchDestination</span>&gt; </span>{
   <span class="hljs-built_in">int</span> selected = <span class="hljs-number">0</span>;
 
-  <span class="hljs-comment">// A tab bar upright at the side of a tablet's or a desktop's window, the page beside it.</span>
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> pages = [
+    [<span class="hljs-string">'Meet at the west entrance.'</span>, <span class="hljs-string">'Bring the route note.'</span>],
+    [<span class="hljs-string">'Recent: west entrance'</span>],
+  ];
+
+  <span class="hljs-comment">// A tab bar upright at the side of a tablet's or a desktop's window, as high as the page beside it: there it has the corners of the cards.</span>
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">740</span>),
     child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         GlassTabBar.rail(
           semanticLabel: <span class="hljs-string">'Destinations'</span>,
           index: selected,
           onChanged: (next) =&gt; setState(() =&gt; selected = next),
+          leading: Icon(
+            CupertinoIcons.compass_fill,
+            size: <span class="hljs-number">30</span>,
+            color: GlassScope.accentOf(context),
+            semanticLabel: <span class="hljs-string">'Riverside Walks'</span>,
+          ),
+          trailing: <span class="hljs-keyword">const</span> GlassAvatar(
+            initials: <span class="hljs-string">'AL'</span>,
+            size: <span class="hljs-number">32</span>,
+            semanticLabel: <span class="hljs-string">'Ana Lee'</span>,
+          ),
           tabs: <span class="hljs-keyword">const</span> [
             GlassTab(label: <span class="hljs-string">'Home'</span>, icon: Icon(CupertinoIcons.house_fill)),
             GlassTab(label: <span class="hljs-string">'Search'</span>, icon: Icon(CupertinoIcons.search)),
           ],
         ),
+        <span class="hljs-keyword">const</span> SizedBox(width: <span class="hljs-number">16</span>),
         Expanded(
-          child: Center(
-            child: Text(selected == <span class="hljs-number">0</span> ? <span class="hljs-string">'Home page'</span> : <span class="hljs-string">'Search page'</span>),
+          child: ListView(
+            children: [
+              Text(
+                selected == <span class="hljs-number">0</span> ? <span class="hljs-string">'Home page'</span> : <span class="hljs-string">'Search page'</span>,
+                style: <span class="hljs-keyword">const</span> TextStyle(
+                  fontSize: <span class="hljs-number">22</span>,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> line <span class="hljs-keyword">in</span> pages[selected]) ...[
+                <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+                GlassCard(child: Text(line)),
+              ],
+            ],
           ),
         ),
       ],
@@ -70,6 +100,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;0.1.1&#47;liquid_glass_design_ui&#47;GlassTabBar&#47;rail.html">GlassTabBar.rail API ↗</a></div>
-  <dl><div><dt><code>tabs</code></dt><dd>The places, each a name with an icon above it.</dd></div><div><dt><code>index</code></dt><dd>The place chosen.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with the place a finger, a key or a screen reader chooses; nothing can be chosen when null.</dd></div><div><dt><code>leading</code></dt><dd>What lies on the rail above its tabs, as an app’s mark.</dd></div><div><dt><code>trailing</code></dt><dd>What lies at its foot, as a button or a picture of the person.</dd></div><div><dt><code>tint</code></dt><dd>The colour of its glass; plain glass when null. On it the names are white, or black on a light colour.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;0.1.2&#47;liquid_glass_design_ui&#47;GlassTabBar&#47;rail.html">GlassTabBar.rail API ↗</a></div>
+  <dl><div><dt><code>tabs</code></dt><dd>The places, each a name with an icon above it.</dd></div><div><dt><code>index</code></dt><dd>The place chosen.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with the place a finger, a key or a screen reader chooses; nothing can be chosen when null.</dd></div><div><dt><code>leading</code></dt><dd>What lies on the rail above its tabs, as an app’s mark.</dd></div><div><dt><code>trailing</code></dt><dd>What lies at its foot, as a button or a picture of the person.</dd></div><div><dt><code>tint</code></dt><dd>The colour of its glass; plain glass when null. The names are white or black, whichever reads better on it.</dd></div><div><dt><code>shape</code></dt><dd>Its outline. When null, its ends are round about its first and last tab; with something at both ends and up to three tabs it is a capsule, and in a place that makes it higher it has a card’s corners.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it.</dd></div></dl>
 </section>
