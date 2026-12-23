@@ -309,36 +309,29 @@ extension _Tasks on _StudioState {
     final chosen = c.selecting
         ? c.selected.contains(t.id)
         : c.draft?.task.id == t.id;
-    final tile = StintRow(
-      row: BrutalListTile(
-        title: Text(w.text(t.title)),
-        subtitle: Text(
-          '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
-        ),
-        selected: chosen,
-        onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
-        trailing: const StintRowSpace(),
-        style: const BrutalStyle(
-          padding: WidgetStatePropertyAll(
-            EdgeInsetsDirectional.fromSTEB(16, 12, 0, 12),
-          ),
+    final tile = BrutalListTile(
+      title: Text(w.text(t.title)),
+      subtitle: Text(
+        '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+      ),
+      selected: chosen,
+      onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
+      style: const BrutalStyle(
+        padding: WidgetStatePropertyAll(
+          EdgeInsetsDirectional.fromSTEB(16, 12, 0, 12),
         ),
       ),
-      // The menu key stands flush with the row's end; the row's fill runs
-      // under it.
-      control: c.selecting
+      // The menu key stands flush with the row's end.
+      trailing: c.selecting
           ? Padding(
               padding: const EdgeInsetsDirectional.only(end: 12),
-              child: _OnInk(
-                on: chosen,
-                child: BrutalCheckbox(
-                  value: chosen,
-                  semanticLabel: w.text(t.title),
-                  onChanged: (_) => c.toggleSelection(t.id),
-                ),
+              child: BrutalCheckbox(
+                value: chosen,
+                semanticLabel: w.text(t.title),
+                onChanged: (_) => c.toggleSelection(t.id),
               ),
             )
-          : actionMenu(ids, '${w.actions}${w.dot}${t.id}', onInk: chosen),
+          : actionMenu(ids, '${w.actions}${w.dot}${t.id}'),
     );
     return ColoredBox(
       color: context.brutalTheme.colors.surface,
@@ -426,29 +419,25 @@ extension _Tasks on _StudioState {
     }
   }
 
-  /// The menu of what can be done with [ids]; [onInk] on a chosen row's fill.
-  Widget actionMenu(Set<String> ids, String label, {bool onInk = false}) =>
-      BrutalMenu(
-        semanticLabel: label,
-        alignEnd: true,
-        builder: (_, toggle, _) => _OnInk(
-          on: onInk,
-          child: BrutalIconButton.plain(
-            icon: const Icon(LucideIcons.ellipsis),
-            tooltip: label,
-            onPressed: toggle,
-          ),
+  /// The menu of what can be done with [ids].
+  Widget actionMenu(Set<String> ids, String label) => BrutalMenu(
+    semanticLabel: label,
+    alignEnd: true,
+    builder: (_, toggle, _) => BrutalIconButton.plain(
+      icon: const Icon(LucideIcons.ellipsis),
+      tooltip: label,
+      onPressed: toggle,
+    ),
+    items: [
+      for (final act in acts(ids))
+        BrutalMenuItem(
+          label: Text(act.name),
+          icon: Icon(act.glyph),
+          isDestructiveAction: act.destructive,
+          onPressed: act.run,
         ),
-        items: [
-          for (final act in acts(ids))
-            BrutalMenuItem(
-              label: Text(act.name),
-              icon: Icon(act.glyph),
-              isDestructiveAction: act.destructive,
-              onPressed: act.run,
-            ),
-        ],
-      );
+    ],
+  );
 
   /// Filters opens under its key on a wide window, beside the list it
   /// changes, and changes it as it goes; elsewhere a sheet, changed on Apply.
@@ -673,29 +662,4 @@ Future<T?> _raise<T>(BuildContext context, WidgetBuilder sheet) {
       child: sheet(ctx),
     ),
   );
-}
-
-/// A control [on] a chosen row's fill, drawn in the page's paper; as the page
-/// draws it otherwise.
-class _OnInk extends StatelessWidget {
-  const _OnInk({required this.on, required this.child});
-  final bool on;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.brutalTheme, c = theme.colors;
-    return BrutalTheme(
-      data: on
-          ? theme.copyWith(
-              colors: c.copyWith(
-                paper: c.foreground,
-                surface: c.foreground,
-                foreground: c.paper,
-              ),
-            )
-          : theme,
-      child: child,
-    );
-  }
 }

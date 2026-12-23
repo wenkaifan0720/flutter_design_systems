@@ -480,7 +480,7 @@ class _RecordRow extends StatelessWidget {
   final String title, meta;
   final Widget leading;
 
-  /// A control on the row's end (its menu), in place of [end].
+  /// A control on the row's end: its menu.
   final Widget? action;
 
   /// The figure at the row's end, or under its words in large type: an
@@ -491,21 +491,19 @@ class _RecordRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final folds = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
-    final row = FrostedListTile(
+    return FrostedListTile(
       title: Text(title),
       // Large type wraps the line rather than lose its date.
       meta: Text([meta, if (folds) ?end].join('\n'), maxLines: 5),
       leading: leading,
-      trailing: action != null
-          ? const StintRowSpace()
-          : end == null || folds
+      trailing: end == null || folds
           ? null
           : Text(end!, style: FrostedTheme.of(context).textTheme.bodyMedium),
+      action: action,
       selected: selected,
       titleLines: 8,
       onPressed: onPressed,
     );
-    return action == null ? row : StintRow(row: row, control: action);
   }
 }
 

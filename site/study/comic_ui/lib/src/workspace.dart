@@ -503,32 +503,33 @@ class _InkRow extends StatelessWidget {
     // The first row's words stand closer to the panel's head than its fill
     // leaves them: it reaches up by the rest.
     final above = first ? _pad - 2 : t.rule();
+    Widget lettered(Widget child) =>
+        chosen ? ComicLetteringScope(t.colors.onCaption, child: child) : child;
     final Widget tile = ComicListTile(
       title: Text(title),
       subtitle: Text(subtitle),
       leading: leading,
-      trailing: action == null ? trailing : const StintRowSpace(),
+      trailing: trailing,
+      action: action == null ? null : lettered(action!),
       isFirst: true,
       semanticLabel: semanticLabel,
       selected: chosen,
       onTap: onPressed,
-    );
-    final style = ComicStyle(
-      // The chosen row's own fill is under the tile, as wide as the rest.
-      backgroundColor: chosen
-          ? const WidgetStatePropertyAll(Color(0x00000000))
-          : null,
-      padding: WidgetStatePropertyAll(
-        EdgeInsets.fromLTRB(
-          _reach,
-          first ? _pad : _pad + above,
-          _reach,
-          _pad + rule,
+      style: ComicStyle(
+        // The chosen row's own fill is under the tile, as wide as the rest.
+        backgroundColor: chosen
+            ? const WidgetStatePropertyAll(Color(0x00000000))
+            : null,
+        padding: WidgetStatePropertyAll(
+          EdgeInsets.fromLTRB(
+            _reach,
+            first ? _pad : _pad + above,
+            _reach,
+            _pad + rule,
+          ),
         ),
       ),
     );
-    Widget lettered(Widget child) =>
-        chosen ? ComicLetteringScope(t.colors.onCaption, child: child) : child;
     return DecoratedBox(
       decoration: BoxDecoration(
         border: last
@@ -546,16 +547,8 @@ class _InkRow extends StatelessWidget {
               color: chosen ? t.colors.caption : null,
               shape: t.shapes.small,
             ),
-            // From the theme: a tile with a part at its end leaves out a style
-            // of its own.
-            child: ComicTheme(
-              data: t.copyWith(
-                components: t.components.copyWith(listTileStyle: style),
-              ),
-              child: lettered(tile),
-            ),
+            child: lettered(tile),
           ),
-          control: action == null ? null : lettered(action!),
         ),
       ),
     );

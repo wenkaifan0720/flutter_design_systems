@@ -259,42 +259,31 @@ extension _TaskDesk on _WorkspaceState {
                   children: [
                     for (final task in rows) ...[
                       const RetroDesktopDivider(),
-                      StintRow(
-                        row: RetroDesktopListTile(
-                          isFirst: true,
-                          title: Text(w.text(task.title)),
-                          subtitle: Text(
-                            '${c.projectName(task.project)}${w.dot}${w.shortDate(task.due).replaceAll(' ', '\u00a0')}',
-                          ),
-                          selected:
-                              selected.contains(task.id) ||
-                              c.draft?.task.id == task.id,
-                          leading: Icon(
-                            c.selecting
-                                ? (selected.contains(task.id)
-                                      ? LucideIcons.squareCheck
-                                      : LucideIcons.square)
-                                : (task.done
-                                      ? RetroDesktopGlyphs.circleCheck
-                                      : RetroDesktopGlyphs.fileText),
-                            size: 17,
-                          ),
-                          // No glyph: the menu key's room.
-                          trailing: const Icon(null, size: 40),
-                          onPressed: () => c.selecting
-                              ? c.toggleSelection(task.id)
-                              : open(task),
+                      RetroDesktopListTile(
+                        isFirst: true,
+                        title: Text(w.text(task.title)),
+                        subtitle: Text(
+                          '${c.projectName(task.project)}${w.dot}${w.shortDate(task.due).replaceAll(' ', '\u00a0')}',
                         ),
-                        // The menu button keeps the tile's own inset from the
-                        // list's edge.
-                        control: Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            end: RetroDesktopSpacing.s10,
-                          ),
-                          child: rowMenu({
-                            task.id,
-                          }, '${w.actions}${w.dot}${task.id}'),
+                        selected:
+                            selected.contains(task.id) ||
+                            c.draft?.task.id == task.id,
+                        leading: Icon(
+                          c.selecting
+                              ? (selected.contains(task.id)
+                                    ? LucideIcons.squareCheck
+                                    : LucideIcons.square)
+                              : (task.done
+                                    ? RetroDesktopGlyphs.circleCheck
+                                    : RetroDesktopGlyphs.fileText),
+                          size: 17,
                         ),
+                        onPressed: () => c.selecting
+                            ? c.toggleSelection(task.id)
+                            : open(task),
+                        action: rowMenu({
+                          task.id,
+                        }, '${w.actions}${w.dot}${task.id}'),
                       ),
                     ],
                   ],
