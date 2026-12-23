@@ -1,3 +1,10 @@
+## 5.3.3
+
+### Fixed
+
+- `BrutalFloatingButton` rides on the bar as the bar leaves for a page and comes back, and toasts stand above it rather than over it.
+  Asks for ui_core ^3.10.1.
+
 ## 5.3.2
 
 ### Fixed

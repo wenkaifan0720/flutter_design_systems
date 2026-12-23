@@ -1,3 +1,8 @@
+## 5.1.1
+
+- `StreamlineFloatingActionButton` rides on the bar as the bar leaves for a page and comes back, and toasts stand above it rather than over it.
+  Asks for ui_core ^3.10.1.
+
 ## 5.1.0
 
 - `StreamlineListTile`: a control at the row's end (a "more" key) keeps a node of its own, so Tab, a screen reader and,

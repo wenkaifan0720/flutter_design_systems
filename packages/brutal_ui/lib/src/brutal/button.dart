@@ -989,68 +989,72 @@ class BrutalFloatingButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
-    return RawButton(
-      mouseCursor: brutalCursor([style, theme.floatingButtonStyle]),
-      onPressed: onPressed,
-      semanticLabel: brutalTextOf(label) ?? tooltip,
-      excludeSemantics: label == null || brutalTextOf(label) != null,
-      builder: (context, states, _) {
-        final layers = [style, theme.floatingButtonStyle];
-        final layered = RawStyleOf(layers, states);
-        final face = _buttonFace(
-          theme,
-          states,
-          kind: _ButtonKind.filled,
-          destructive: false,
-          layers: layers,
-        );
-        final side = layered.minimumSize?.height ?? 64;
-        // A round key is its square; with a label, as long as its words, and
-        // as the style's sizes hold it.
-        return ConstrainedBox(
-          constraints: label == null
-              ? BoxConstraints.tight(layered.sizeOf(Size.square(side)))
-              : layered.boxOf(BoxConstraints.tightFor(height: side)),
-          child: AnimatedBrutalSurface(
-            decoration: face,
-            child: Padding(
-              padding:
-                  layered.padding(Directionality.of(context)) ??
-                  EdgeInsets.symmetric(
-                    horizontal: label == null ? 0 : BrutalSpacing.large,
-                  ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconTheme.merge(
-                    data: IconThemeData(
-                      size: layered.iconSize ?? 28,
-                      color: face.foreground,
+    return RawToasterKeepClear(
+      child: RawButton(
+        mouseCursor: brutalCursor([style, theme.floatingButtonStyle]),
+        onPressed: onPressed,
+        semanticLabel: brutalTextOf(label) ?? tooltip,
+        excludeSemantics: label == null || brutalTextOf(label) != null,
+        builder: (context, states, _) {
+          final layers = [style, theme.floatingButtonStyle];
+          final layered = RawStyleOf(layers, states);
+          final face = _buttonFace(
+            theme,
+            states,
+            kind: _ButtonKind.filled,
+            destructive: false,
+            layers: layers,
+          );
+          final side = layered.minimumSize?.height ?? 64;
+          // A round key is its square; with a label, as long as its words, and
+          // as the style's sizes hold it.
+          return ConstrainedBox(
+            constraints: label == null
+                ? BoxConstraints.tight(layered.sizeOf(Size.square(side)))
+                : layered.boxOf(BoxConstraints.tightFor(height: side)),
+            child: AnimatedBrutalSurface(
+              decoration: face,
+              child: Padding(
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    EdgeInsets.symmetric(
+                      horizontal: label == null ? 0 : BrutalSpacing.large,
                     ),
-                    child: icon,
-                  ),
-                  if (label != null) ...[
-                    const SizedBox(width: BrutalSpacing.medium),
-                    brutalSlot(
-                      label!,
-                      layered.text(
-                        theme.textTheme.label.copyWith(color: face.foreground),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconTheme.merge(
+                      data: IconThemeData(
+                        size: layered.iconSize ?? 28,
+                        color: face.foreground,
                       ),
-                      (w, s) => RawCapCenter(
-                        capHeightFactor: BrutalTheme.of(context)
-                            .capHeightFactor,
-                        child: Text(w, maxLines: 1, style: s),
-                      ),
-                      maxLines: 1,
+                      child: icon,
                     ),
+                    if (label != null) ...[
+                      const SizedBox(width: BrutalSpacing.medium),
+                      brutalSlot(
+                        label!,
+                        layered.text(
+                          theme.textTheme.label.copyWith(
+                            color: face.foreground,
+                          ),
+                        ),
+                        (w, s) => RawCapCenter(
+                          capHeightFactor: BrutalTheme.of(context)
+                              .capHeightFactor,
+                          child: Text(w, maxLines: 1, style: s),
+                        ),
+                        maxLines: 1,
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 

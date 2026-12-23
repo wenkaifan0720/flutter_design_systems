@@ -819,54 +819,64 @@ class HologramFloatingButton extends StatelessWidget {
     final layers = [style, theme.fabStyle];
     final words = label;
     final scale = MediaQuery.textScalerOf(context);
-    return RawButton(
-      onPressed: onPressed,
-      focusNode: focusNode,
-      semanticLabel: semanticLabel,
-      mouseCursor: hologramCursor(layers),
-      builder: (context, states, _) {
-        final look = RawStyleOf(layers, states);
-        final ink = c.isNight ? c.ink : c.onSolid;
-        final side = math.max(
-          look.minimumSize?.height ?? 56,
-          words == null ? 0.0 : scale.scale(22) + 32,
-        );
-        final glyph = IconTheme.merge(
-          data: IconThemeData(color: ink, size: hologramGlyphSize(context, 22)),
-          child: icon,
-        );
-        // It floats over the page: nothing under it shows through.
-        return HologramSurface(
-          kind: HologramSurfaceKind.primary,
-          states: states,
-          color: look.sideColor,
-          radius: words == null ? side / 2 : 18,
-          raised: true,
-          child: SizedBox(
-            height: side,
-            width: words == null ? side : null,
-            child: words == null
-                ? Center(child: glyph)
-                : Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(18, 0, 22, 0),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        glyph,
-                        const SizedBox(width: 10),
-                        DefaultTextStyle(
-                          style: theme.textTheme.bodyStrong.copyWith(
-                            color: ink,
+    return RawToasterKeepClear(
+      child: RawButton(
+        onPressed: onPressed,
+        focusNode: focusNode,
+        semanticLabel: semanticLabel,
+        mouseCursor: hologramCursor(layers),
+        builder: (context, states, _) {
+          final look = RawStyleOf(layers, states);
+          final ink = c.isNight ? c.ink : c.onSolid;
+          final side = math.max(
+            look.minimumSize?.height ?? 56,
+            words == null ? 0.0 : scale.scale(22) + 32,
+          );
+          final glyph = IconTheme.merge(
+            data: IconThemeData(
+              color: ink,
+              size: hologramGlyphSize(context, 22),
+            ),
+            child: icon,
+          );
+          // It floats over the page: nothing under it shows through.
+          return HologramSurface(
+            kind: HologramSurfaceKind.primary,
+            states: states,
+            color: look.sideColor,
+            radius: words == null ? side / 2 : 18,
+            raised: true,
+            child: SizedBox(
+              height: side,
+              width: words == null ? side : null,
+              child: words == null
+                  ? Center(child: glyph)
+                  : Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        18,
+                        0,
+                        22,
+                        0,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          glyph,
+                          const SizedBox(width: 10),
+                          DefaultTextStyle(
+                            style: theme.textTheme.bodyStrong.copyWith(
+                              color: ink,
+                            ),
+                            maxLines: 1,
+                            child: words,
                           ),
-                          maxLines: 1,
-                          child: words,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-          ),
-        );
-      },
+            ),
+          );
+        },
+      ),
     );
   }
 }

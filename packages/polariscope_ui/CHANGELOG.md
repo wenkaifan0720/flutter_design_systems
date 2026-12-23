@@ -1,3 +1,8 @@
+## 5.1.1
+
+- `PolariscopeFloatingActionButton` rides on the bar as the bar leaves for a page and comes back, and toasts stand above it rather than over it.
+  Asks for ui_core ^3.10.1.
+
 ## 5.1.0
 
 - `PolariscopeTextField.semanticLabel`: the field's name for a screen reader when it has no `label`, said on the entry's

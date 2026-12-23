@@ -241,71 +241,73 @@ class StreamlineFloatingActionButton extends StatelessWidget {
   static const double _size = 60;
 
   @override
-  Widget build(BuildContext context) => RawButton(
-    onPressed: onPressed,
-    focusNode: focusNode,
-    autofocus: autofocus,
-    semanticLabel: semanticLabel ?? wordsOf(label),
-    builder: (context, states, _) {
-      final m = Metal.of(context);
-      final theme = m.theme;
-      final c = m.colors;
-      final words = label;
-      final ink = c.onAccent;
-      final face = IconTheme.merge(
-        data: IconThemeData(
-          color: ink,
-          // Beside words it grows with them.
-          size: words == null
-              ? 24
-              : MediaQuery.textScalerOf(context).scale(24).clamp(24, 36),
-          applyTextScaling: false,
-        ),
-        child: words == null
-            ? Center(child: icon)
-            : Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(22, 10, 26, 10),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    icon,
-                    const Gap(10),
-                    Flexible(
-                      child: legendOf(
-                        context,
-                        words,
-                        theme.textTheme.legend.copyWith(color: ink),
-                        caps: theme.textTheme.capitals,
-                        maxLines: 2,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-      );
-      return ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: _size, minHeight: _size),
-        child: SizedBox(
-          width: words == null ? _size : null,
-          height: words == null ? _size : null,
-          child: MetalPart(
-            states: states,
-            paint: (cv, s, v) {
-              final key = m.frame(
-                cv,
-                rr(Offset.zero & s, keyCorner(s.height)),
-                4,
-                false,
-                focus: v.focus,
-              );
-              m.catalin(cv, key, c.accent, v);
-            },
-            travel: (v) => 2 * v.press,
-            child: face,
+  Widget build(BuildContext context) => RawToasterKeepClear(
+    child: RawButton(
+      onPressed: onPressed,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      semanticLabel: semanticLabel ?? wordsOf(label),
+      builder: (context, states, _) {
+        final m = Metal.of(context);
+        final theme = m.theme;
+        final c = m.colors;
+        final words = label;
+        final ink = c.onAccent;
+        final face = IconTheme.merge(
+          data: IconThemeData(
+            color: ink,
+            // Beside words it grows with them.
+            size: words == null
+                ? 24
+                : MediaQuery.textScalerOf(context).scale(24).clamp(24, 36),
+            applyTextScaling: false,
           ),
-        ),
-      );
-    },
+          child: words == null
+              ? Center(child: icon)
+              : Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(22, 10, 26, 10),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      icon,
+                      const Gap(10),
+                      Flexible(
+                        child: legendOf(
+                          context,
+                          words,
+                          theme.textTheme.legend.copyWith(color: ink),
+                          caps: theme.textTheme.capitals,
+                          maxLines: 2,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+        );
+        return ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: _size, minHeight: _size),
+          child: SizedBox(
+            width: words == null ? _size : null,
+            height: words == null ? _size : null,
+            child: MetalPart(
+              states: states,
+              paint: (cv, s, v) {
+                final key = m.frame(
+                  cv,
+                  rr(Offset.zero & s, keyCorner(s.height)),
+                  4,
+                  false,
+                  focus: v.focus,
+                );
+                m.catalin(cv, key, c.accent, v);
+              },
+              travel: (v) => 2 * v.press,
+              child: face,
+            ),
+          ),
+        );
+      },
+    ),
   );
 
   @override

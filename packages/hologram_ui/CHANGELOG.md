@@ -1,3 +1,8 @@
+## 5.1.2
+
+- `HologramFloatingButton` rides on the bar as the bar leaves for a page and comes back, and toasts stand above it rather than over it.
+  Asks for ui_core ^3.10.1.
+
 ## 5.1.1
 
 - A screen reader hears `HologramDatePicker` and `HologramDateRangePicker` once: the name, then the date in full. The

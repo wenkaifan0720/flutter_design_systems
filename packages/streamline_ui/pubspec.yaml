@@ -2,7 +2,7 @@ name: streamline_ui
 description: >-
   Flutter controls in 1930s-50s streamline chrome: polished bezels, enamel panels and cast catalin keys that travel when
   pressed, by day and by a Space-age night.
-version: 5.1.0
+version: 5.1.1
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/streamline/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/streamline_ui
@@ -33,7 +33,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.8.1
+  ui_core: ^3.10.1
 
 dev_dependencies:
   cupertino_ui: ^1.0.0

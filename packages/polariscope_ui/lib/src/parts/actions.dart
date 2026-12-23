@@ -186,60 +186,62 @@ class PolariscopeFloatingActionButton extends StatelessWidget {
   final bool autofocus;
 
   @override
-  Widget build(BuildContext context) => RawButton(
-    onPressed: onPressed,
-    focusNode: focusNode,
-    autofocus: autofocus,
-    semanticLabel: semanticLabel,
-    builder: (context, states, _) {
-      final theme = PolariscopeTheme.of(context);
-      final c = theme.colors;
-      final off = disabledIn(states);
-      final words = label;
-      final ink = off ? c.annealedInk : c.onKey;
-      Widget face = IconTheme.merge(
-        data: IconThemeData(color: ink, size: 24, applyTextScaling: false),
-        child: words == null
-            ? Center(child: icon)
-            : Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(18, 0, 22, 0),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    icon,
-                    const Gap(10),
-                    relieved(
-                      words,
-                      theme.textTheme.label.copyWith(color: ink),
-                      maxLines: 1,
-                    ),
-                  ],
+  Widget build(BuildContext context) => RawToasterKeepClear(
+    child: RawButton(
+      onPressed: onPressed,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      semanticLabel: semanticLabel,
+      builder: (context, states, _) {
+        final theme = PolariscopeTheme.of(context);
+        final c = theme.colors;
+        final off = disabledIn(states);
+        final words = label;
+        final ink = off ? c.annealedInk : c.onKey;
+        Widget face = IconTheme.merge(
+          data: IconThemeData(color: ink, size: 24, applyTextScaling: false),
+          child: words == null
+              ? Center(child: icon)
+              : Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(18, 0, 22, 0),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      icon,
+                      const Gap(10),
+                      relieved(
+                        words,
+                        theme.textTheme.label.copyWith(color: ink),
+                        maxLines: 1,
+                      ),
+                    ],
+                  ),
                 ),
+        );
+        if (!off) face = Relief(ground: c.key, printed: true, child: face);
+        return ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 60, minHeight: 60),
+          child: SizedBox(
+            width: words == null ? 60 : null,
+            height: 60,
+            child: Moulding(
+              kind: PolariscopeFloatingActionButton,
+              mould: Mould(
+                ground: off ? c.annealed : c.raised,
+                radius: 30,
+                thickness: 1.35,
+                annealed: off,
+                print: off ? null : MouldPrint(color: c.key),
               ),
-      );
-      if (!off) face = Relief(ground: c.key, printed: true, child: face);
-      return ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 60, minHeight: 60),
-        child: SizedBox(
-          width: words == null ? 60 : null,
-          height: 60,
-          child: Moulding(
-            kind: PolariscopeFloatingActionButton,
-            mould: Mould(
-              ground: off ? c.annealed : c.raised,
-              radius: 30,
-              thickness: 1.35,
-              annealed: off,
-              print: off ? null : MouldPrint(color: c.key),
+              pressed: pressedIn(states),
+              focused: focusedIn(states),
+              enabled: !off,
+              child: face,
             ),
-            pressed: pressedIn(states),
-            focused: focusedIn(states),
-            enabled: !off,
-            child: face,
           ),
-        ),
-      );
-    },
+        );
+      },
+    ),
   );
 
   @override

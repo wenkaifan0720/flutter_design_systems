@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawToasterKeepClear;
 
 import '../parts/relief.dart';
 import '../chrome_metrics.dart';
@@ -418,7 +419,7 @@ class Fluent2FloatingActionButton extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       widthFactor: 1,
       heightFactor: 1,
-      child: fab,
+      child: RawToasterKeepClear(child: fab),
     );
   }
 
