@@ -1062,6 +1062,9 @@ enum RawKeepClearEdge {
 /// bar clear along the bottom, its top header along the top and its rail or
 /// sidebar along the start.
 ///
+/// On a page of the shell, a part at the page's foot also rides on the bar
+/// as the bar leaves or comes back.
+///
 /// ```dart
 /// Column(
 ///   children: [
@@ -1093,6 +1096,7 @@ class RawToasterKeepClear extends SingleChildRenderObjectWidget {
     Directionality.maybeOf(context) ?? TextDirection.ltr,
     ModalRoute.of(context),
     KeptNavigationBar.of(context),
+    BarOverPageScope.maybeOf(context),
   );
 
   @override
@@ -1103,7 +1107,8 @@ class RawToasterKeepClear extends SingleChildRenderObjectWidget {
       ..edge = edge
       ..textDirection = Directionality.maybeOf(context) ?? TextDirection.ltr
       ..route = ModalRoute.of(context)
-      ..navigationBar = KeptNavigationBar.of(context);
+      ..navigationBar = KeptNavigationBar.of(context)
+      ..over = BarOverPageScope.maybeOf(context);
   }
 
   @override
@@ -1158,6 +1163,7 @@ class _RenderKeepClear extends RenderProxyBox {
     this._textDirection,
     this._route,
     this._navigationBar,
+    this._over,
   );
 
   RawToasterState? _toaster;
@@ -1214,6 +1220,57 @@ class _RenderKeepClear extends RenderProxyBox {
     _measure();
   }
 
+  // The shell's bar over the page it stands on. As the bar moves, a part at
+  // the page's foot rides on it: a layer of its own is moved, and nothing in
+  // the page is laid out or painted.
+  BarOverPage? _over;
+  set over(BarOverPage? value) {
+    if (identical(value, _over)) return;
+    if (attached) _over?.removeListener(_ride);
+    final had = isRepaintBoundary;
+    _over = value;
+    if (attached) value?.addListener(_ride);
+    if (isRepaintBoundary != had) markNeedsCompositingBitsUpdate();
+    markNeedsPaint();
+  }
+
+  double _lift = 0;
+
+  void _ride() {
+    markNeedsCompositedLayerUpdate();
+    markNeedsSemanticsUpdate();
+    _measure();
+  }
+
+  @override
+  bool get isRepaintBoundary => _over != null;
+
+  @override
+  OffsetLayer updateCompositedLayer({
+    required covariant TransformLayer? oldLayer,
+  }) {
+    _lift = _over?.liftOf(this, _route) ?? 0;
+    return (oldLayer ?? TransformLayer())
+      ..transform = Matrix4.translationValues(0, -_lift, 0);
+  }
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    super.applyPaintTransform(child, transform);
+    if (_lift != 0) transform.translateByDouble(0, -_lift, 0, 1);
+  }
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      _lift == 0
+      ? super.hitTest(result, position: position)
+      : result.addWithPaintOffset(
+          offset: Offset(0, -_lift),
+          position: position,
+          hitTest: (result, position) =>
+              super.hitTest(result, position: position),
+        );
+
   void _listen(ModalRoute<Object?>? route, bool on) {
     for (final animation in [route?.animation, route?.secondaryAnimation]) {
       if (on) {
@@ -1244,7 +1301,7 @@ class _RenderKeepClear extends RenderProxyBox {
     if (area is! RenderBox || !area.hasSize || !area.attached) return;
     final rect = MatrixUtils.transformRect(
       getTransformTo(area),
-      Offset.zero & size,
+      Offset(0, -_lift) & size,
     );
     final ltr = _textDirection == TextDirection.ltr;
     final side = switch (_edge) {
@@ -1282,10 +1339,12 @@ class _RenderKeepClear extends RenderProxyBox {
   void attach(PipelineOwner owner) {
     super.attach(owner);
     _listen(_route, true);
+    _over?.addListener(_ride);
   }
 
   @override
   void detach() {
+    _over?.removeListener(_ride);
     _listen(_route, false);
     _toaster?._letGo(this);
     super.detach();

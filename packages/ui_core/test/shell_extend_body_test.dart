@@ -110,18 +110,26 @@ void main() {
     expect(chosen, 1);
   });
 
-  testWidgets('as the bar springs away, the padding falls to the safe '
-      'inset and the body stays whole', (tester) async {
+  testWidgets('as the bar leaves, the padding falls to the safe inset at '
+      'once, and is the bar\'s height again when it is back', (tester) async {
     await _size(tester);
     await tester.pumpWidget(harness(_shell(mode: RawNavigationMode.bar)));
     await tester.pumpWidget(
       harness(_shell(mode: RawNavigationMode.bar, showNavigation: false)),
     );
     await tester.pump(const Duration(milliseconds: 16));
-    expect(_padding!.bottom, inExclusiveRange(34, 64));
+    expect(_rect(tester, 'nav').top, inExclusiveRange(636, 700));
+    expect(_padding!.bottom, 34);
     await tester.pumpAndSettle();
     expect(_padding!.bottom, 34);
     expect(_rect(tester, 'body'), const Rect.fromLTWH(0, 0, 800, 700));
+    await tester.pumpWidget(harness(_shell(mode: RawNavigationMode.bar)));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(_rect(tester, 'nav').top, inExclusiveRange(636, 700));
+    expect(_padding!.bottom, 34);
+    await tester.pumpAndSettle();
+    expect(_rect(tester, 'nav').top, 636);
+    expect(_padding!.bottom, 64);
   });
 
   testWidgets('a header: the body runs under it, its top padding the '

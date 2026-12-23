@@ -1,3 +1,12 @@
+## 3.10.1
+
+### Fixed
+
+- `RawAdaptiveShell`: as the bar leaves or comes back, the page under it is laid out once, not in every frame of the
+  bar's spring, so a page pushed on a phone slides in more smoothly. The page takes the bar's room as soon as the bar
+  starts to leave, and gives it back once the bar is in. What stands at the page's foot in a `RawToasterKeepClear` (a
+  row of buttons, a floating button) rides on the bar, as before; a floating button outside one goes behind it.
+
 ## 3.10.0
 
 ### Added

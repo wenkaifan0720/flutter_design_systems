@@ -479,8 +479,11 @@ enum RawBranchBackBehavior {
 ///   header from 600 up:
 ///   `(width) => width < 600 ? RawNavigationMode.bar : RawNavigationMode.top`.
 /// * With [hideBarOnPush] (the default) a page pushed on a branch takes the
-///   bar's room as the bar springs away, and the bar comes back as it pops;
-///   a rail, a sidebar or a header stays beside the page. A popup on the
+///   bar's room at once, the bar springing away over it, and the bar comes
+///   back as it pops, the page giving it its room once it is in. What stands
+///   at a page's foot in a [RawToasterKeepClear] (a row of buttons, a
+///   floating button) rides on the bar meanwhile. A rail, a sidebar or a
+///   header stays beside the page. A popup on the
 ///   branch (a dialog, a menu, a select's list, a date picker, a bottom
 ///   sheet) is no page: the bar and the page's footer stay where they are.
 ///   Turned off, the bar stays under pushed pages, as Cupertino's tab
@@ -859,9 +862,15 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
   late final AnimationController _visibility = AnimationController.unbounded(
     vsync: this,
     value: widget.showNavigation ? 1 : 0,
-  );
+  )..addStatusListener(_barSettled);
   // Where the bar's spring is going: shown or not.
   late bool _barShown = widget.showNavigation;
+  // The bar over the body, and whether the body gives it its room.
+  late final BarOverPage _over = BarOverPage(
+    _visibility.view,
+    () => _body.currentContext?.findRenderObject() as RenderBox?,
+    barHasRoom: widget.showNavigation,
+  );
 
   // The branches built so far, their own navigators' keys, whether each can
   // go back (a page or a popup over its root: Back closes it), and whether
@@ -1022,6 +1031,7 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
     final shown = widget.showNavigation && !(widget.hideBarOnPush && _pushed);
     if (shown == _barShown) return;
     _barShown = shown;
+    if (!shown) _over.barHasRoom = false;
     _visibility.animateWith(
       rawSpringSimulation(
         RawMotionPolicy.of(context).springOf(widget._token),
@@ -1030,6 +1040,12 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
         velocity: _visibility.velocity,
       ),
     );
+  }
+
+  void _barSettled(AnimationStatus status) {
+    if (status != AnimationStatus.completed) return;
+    if (!_barShown || _over.barHasRoom) return;
+    setState(() => _over.barHasRoom = true);
   }
 
   @override
@@ -1055,6 +1071,7 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
       c.dispose();
     }
     _focus.dispose();
+    _over.dispose();
     _visibility.dispose();
     super.dispose();
   }
@@ -1365,6 +1382,9 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
     // before it in its container (the pages under it), and the navigation,
     // painted before it beside it or above it, is in another.
     body = Semantics(container: true, explicitChildNodes: true, child: body);
+    // What stands at a page's foot rides on the bar as it moves.
+    if (!bar) _over.barHeight = 0;
+    body = BarOverPageScope(over: _over, child: body);
     final under = widget.extendBody;
     final content = body;
     body = Pane(
@@ -1380,7 +1400,7 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
             // The navigation takes the safe inset on its side; a body under
             // it keeps the inset, or the navigation's extent when that is
             // more.
-            removeBottom: !under && bar && _barShown,
+            removeBottom: !under && bar && _over.barHasRoom,
             removeTop: !under && top,
             removeLeft: !under && side && !rtl,
             removeRight: !under && side && rtl,
@@ -1398,7 +1418,8 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
           delegate: _UnderLayout(
             mode,
             rtl ? TextDirection.rtl : TextDirection.ltr,
-            _visibility,
+            _over,
+            barHasRoom: _over.barHasRoom,
           ),
           children: [
             LayoutId(
@@ -1412,7 +1433,7 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
     }
     final Widget frame = switch (mode) {
       RawNavigationMode.bar => CustomMultiChildLayout(
-        delegate: _BarLayout(_visibility),
+        delegate: _BarLayout(_over, barHasRoom: _over.barHasRoom),
         children: [
           LayoutId(id: _BarSlot.body, child: body),
           LayoutId(id: _BarSlot.bar, child: navigation),
@@ -1439,12 +1460,15 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
 
 enum _BarSlot { body, bar }
 
-// The body above the bar, the bar along the bottom at its own height; as
-// the bar springs away the body grows into its room.
+// The body above the bar, the bar along the bottom at its own height. The
+// body takes the bar's room as soon as the bar starts to leave, and gives it
+// back once the bar has come in, so no empty strip shows under either.
 class _BarLayout extends MultiChildLayoutDelegate {
-  _BarLayout(this.visibility) : super(relayout: visibility);
+  _BarLayout(this.over, {required this.barHasRoom})
+    : super(relayout: over.visibility);
 
-  final Animation<double> visibility;
+  final BarOverPage over;
+  final bool barHasRoom;
 
   @override
   void performLayout(Size size) {
@@ -1456,19 +1480,22 @@ class _BarLayout extends MultiChildLayoutDelegate {
         maxHeight: size.height,
       ),
     );
-    final shown = visibility.value;
-    final room = bar.height * shown.clamp(0.0, 1.0);
+    over.barHeight = bar.height;
+    final room = barHasRoom ? bar.height : 0.0;
     layoutChild(
       _BarSlot.body,
       BoxConstraints.tight(Size(size.width, size.height - room)),
     );
     positionChild(_BarSlot.body, Offset.zero);
-    positionChild(_BarSlot.bar, Offset(0, size.height - bar.height * shown));
+    positionChild(
+      _BarSlot.bar,
+      Offset(0, size.height - bar.height * over.visibility.value),
+    );
   }
 
   @override
   bool shouldRelayout(_BarLayout oldDelegate) =>
-      visibility != oldDelegate.visibility;
+      over != oldDelegate.over || barHasRoom != oldDelegate.barHasRoom;
 }
 
 // The navigation over the body, laid out as beside it (a bar along the
@@ -1476,12 +1503,17 @@ class _BarLayout extends MultiChildLayoutDelegate {
 // along the reading start at its own width); the body takes the whole shell,
 // told the navigation's extent on its side.
 class _UnderLayout extends MultiChildLayoutDelegate {
-  _UnderLayout(this.mode, this.textDirection, this.visibility)
-    : super(relayout: visibility);
+  _UnderLayout(
+    this.mode,
+    this.textDirection,
+    this.over, {
+    required this.barHasRoom,
+  }) : super(relayout: over.visibility);
 
   final RawNavigationMode mode;
   final TextDirection textDirection;
-  final Animation<double> visibility;
+  final BarOverPage over;
+  final bool barHasRoom;
 
   @override
   void performLayout(Size size) {
@@ -1496,12 +1528,12 @@ class _UnderLayout extends MultiChildLayoutDelegate {
             maxHeight: size.height,
           ),
         );
-        final shown = visibility.value;
+        over.barHeight = bar.height;
         positionChild(
           _BarSlot.bar,
-          Offset(0, size.height - bar.height * shown),
+          Offset(0, size.height - bar.height * over.visibility.value),
         );
-        inset = EdgeInsets.only(bottom: bar.height * shown.clamp(0.0, 1.0));
+        inset = EdgeInsets.only(bottom: barHasRoom ? bar.height : 0);
       case RawNavigationMode.top:
         final header = layoutChild(
           _BarSlot.bar,
@@ -1531,12 +1563,13 @@ class _UnderLayout extends MultiChildLayoutDelegate {
   bool shouldRelayout(_UnderLayout oldDelegate) =>
       mode != oldDelegate.mode ||
       textDirection != oldDelegate.textDirection ||
-      visibility != oldDelegate.visibility;
+      over != oldDelegate.over ||
+      barHasRoom != oldDelegate.barHasRoom;
 }
 
 // The body's tight size, and the navigation's extent over it. Equal only
 // with the same extent, so the body lays out again (and its padding
-// follows) as the bar springs away, as Material's Scaffold does it.
+// follows) as the bar leaves and once it is back.
 class _UnderConstraints extends BoxConstraints {
   _UnderConstraints(super.size, this.inset) : super.tight();
 

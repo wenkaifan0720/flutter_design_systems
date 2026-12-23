@@ -105,6 +105,82 @@ class KeptNavigationBar extends InheritedWidget {
   bool updateShouldNotify(KeptNavigationBar oldWidget) => false;
 }
 
+/// The shell's bar while it moves over a page that keeps one height: how far
+/// what stands at the page's foot is lifted, to ride on the bar.
+class BarOverPage extends ChangeNotifier {
+  /// Follows [visibility], the bar's spring; [page] is the shell's body.
+  BarOverPage(this.visibility, this.page, {required this._barHasRoom}) {
+    visibility.addListener(_moved);
+  }
+
+  /// How far the bar is shown: 1 in, 0 gone.
+  final Animation<double> visibility;
+
+  /// The body's box, null while it is not laid out.
+  final RenderBox? Function() page;
+
+  /// The bar's height as last laid out; 0 where there is no bar.
+  double barHeight = 0;
+
+  /// Whether the body gives the bar its room: from when the bar has come in
+  /// until it starts to leave. Meanwhile the bar moves over a body of one
+  /// size, which then isn't laid out and painted anew in every frame.
+  bool get barHasRoom => _barHasRoom;
+  bool _barHasRoom;
+  set barHasRoom(bool value) {
+    if (value == _barHasRoom) return;
+    _barHasRoom = value;
+    notifyListeners();
+  }
+
+  void _moved() {
+    if (!_barHasRoom) notifyListeners();
+  }
+
+  /// How far [part], as laid out, is lifted now: by what the bar covers of
+  /// the page, when it stands at the page's foot (on it, or over it by less
+  /// than the bar's height, as a floating button does). The page is [route]'s
+  /// where that stands in the body, wherever its transition has brought it.
+  double liftOf(RenderBox part, ModalRoute<Object?>? route) {
+    if (_barHasRoom || barHeight == 0) return 0;
+    final body = page();
+    final routed = route?.subtreeContext?.findRenderObject();
+    RenderObject? box = part.parent;
+    while (box != null && box != body && box != routed) {
+      box = box.parent;
+    }
+    if (box is! RenderBox || !box.hasSize) return 0;
+    final foot = MatrixUtils.transformPoint(
+      part.getTransformTo(box),
+      Offset(0, part.size.height),
+    ).dy;
+    if ((box.size.height - foot).abs() >= barHeight) return 0;
+    return math.max(0, barHeight * visibility.value);
+  }
+
+  @override
+  void dispose() {
+    visibility.removeListener(_moved);
+    super.dispose();
+  }
+}
+
+/// Carries a shell's [BarOverPage] to the parts of its body.
+class BarOverPageScope extends InheritedWidget {
+  /// Carries [over] to the parts in [child].
+  const BarOverPageScope({super.key, required this.over, required super.child});
+
+  /// The bar over the body.
+  final BarOverPage over;
+
+  /// The nearest shell's, without a dependency: it stays the same one.
+  static BarOverPage? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<BarOverPageScope>()?.over;
+
+  @override
+  bool updateShouldNotify(BarOverPageScope oldWidget) => false;
+}
+
 /// Carries a toaster's [KeptClear] to what opens below it.
 class KeptClearScope extends InheritedWidget {
   /// Carries [area] to what opens below it.
