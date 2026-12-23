@@ -299,8 +299,8 @@ extension _MacPages on _Desk {
     return Size(math.min(width * by, 580), math.min(height * by, 660));
   }
 
-  /// A page of the window: its name at the start of the bar, its keys at the end, what it shows in as many columns as there is room for. With
-  /// [head] the bar has that alone, at the page's own edge, which it is told.
+  /// A page of the window: its name at the start of the bar, its keys at the end, what it shows in as many columns as there is room for.
+  /// Without its [bar] it leaves the room for one that stands over it, and starts at the page's own edge, below the name there.
   Widget _macPage({
     required ScrollController scroll,
     required String title,
@@ -308,7 +308,7 @@ extension _MacPages on _Desk {
     double? most,
     List<Widget> leading = const [],
     Widget? middle,
-    Widget Function(double edge)? head,
+    bool bar = true,
     List<Widget> trailing = const [],
     Widget Function(double side)? fills,
     Widget Function(double width, double height)? body,
@@ -320,9 +320,8 @@ extension _MacPages on _Desk {
           final room = box.maxWidth - safe.horizontal, widest = most ?? _Mac.most;
           // What is left at each side of the content; the bar's words and keys keep to its edges.
           final over = math.max(0.0, (room - 2 * _Mac.gap - widest) / 2), side = over + _Mac.gap;
-          // Under a head at the page's edge the content starts there too, below its title.
-          final (start, end) = head == null ? (side, side) : (_Mac.gap, 2 * over + _Mac.gap);
-          final showSide = head == null && sidebarKey(context) && !projectColumns(context);
+          final (start, end) = bar ? (side, side) : (_Mac.gap, 2 * over + _Mac.gap);
+          final showSide = bar && sidebarKey(context) && !projectColumns(context);
           final corner = showSide && over >= 60;
           return Stack(
             children: [
@@ -341,40 +340,38 @@ extension _MacPages on _Desk {
                   ),
                 ),
               ),
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: MediaQuery(
-                  data: head != null
-                      ? media
-                      : media.copyWith(
-                          padding: safe.copyWith(left: safe.left + side - 10, right: safe.right + side - 10),
+              if (bar)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: MediaQuery(
+                    data: media.copyWith(
+                      padding: safe.copyWith(left: safe.left + side - 10, right: safe.right + side - 10),
+                    ),
+                    child: GlassNavigationBar(
+                      controller: scroll,
+                      title: middle == null ? null : Semantics(label: title, child: middle),
+                      leading: [
+                        if (showSide && !corner) sidebarButton(),
+                        ...leading,
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // With something in the middle that says the title, it is heard there.
+                            ExcludeSemantics(
+                              excluding: middle != null,
+                              child: Semantics(header: true, child: Text(title, style: _Mac.name)),
+                            ),
+                            if (subtitle != null) Text(subtitle, style: _Mac.small.copyWith(color: _Mac.second.at(context))),
+                          ],
                         ),
-                  child: GlassNavigationBar(
-                    controller: scroll,
-                    title: middle == null ? null : Semantics(label: title, child: middle),
-                    leading: [
-                      if (showSide && !corner) sidebarButton(),
-                      ...leading,
-                      head?.call(_edgeOf(context)) ??
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // With something in the middle that says the title, it is heard there.
-                              ExcludeSemantics(
-                                excluding: middle != null,
-                                child: Semantics(header: true, child: Text(title, style: _Mac.name)),
-                              ),
-                              if (subtitle != null) Text(subtitle, style: _Mac.small.copyWith(color: _Mac.second.at(context))),
-                            ],
-                          ),
-                    ],
-                    trailing: trailing,
+                      ],
+                      trailing: trailing,
+                    ),
                   ),
                 ),
-              ),
               if (corner) PositionedDirectional(top: safe.top + 14, start: 10, child: sidebarButton()),
               // The closed hand wherever the pointer goes while it holds a row.
               Positioned.fill(
@@ -848,7 +845,14 @@ extension _MacPages on _Desk {
             Row(
               children: [
                 Expanded(child: Text(w.filters, style: _Mac.headline)),
-                if (on > 0) Text(w.filtersOn(on), style: TextStyle(color: soft)),
+                // Its room is there before it is, so that nothing under it moves as the first one is chosen.
+                Visibility(
+                  visible: on > 0,
+                  maintainSize: true,
+                  maintainAnimation: true,
+                  maintainState: true,
+                  child: Text(w.filtersOn(math.max(on, 1)), style: TextStyle(color: soft)),
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -927,13 +931,15 @@ extension _MacPages on _Desk {
             height: MediaQuery.textScalerOf(context).scale(26),
             margin: outer,
             child: cells(const SizedBox.shrink(), (id) {
-              final sorted = t.sortColumn == id;
+              final sorted = t.column == id;
               return Semantics(
                 button: true,
+                header: true,
+                value: sorted ? RawWidgetsLocalizations.of(context).dataTableSortedHint(t.up ? RawSortDirection.ascending : RawSortDirection.descending) : null,
                 child: _MacTap(
                   shape: const GlassShape.rounded(5),
                   inside: false,
-                  onTap: () => t.sort(id),
+                  onTap: () => t.press(id),
                   child: SizedBox(
                     height: MediaQuery.textScalerOf(context).scale(26),
                     child: Row(
@@ -948,7 +954,7 @@ extension _MacPages on _Desk {
                             style: _Mac.small.copyWith(color: sorted ? null : soft, fontWeight: sorted ? FontWeight.w600 : FontWeight.w500),
                           ),
                         ),
-                        if (sorted) Icon(t.ascending ? CupertinoIcons.chevron_up : CupertinoIcons.chevron_down, size: 9, applyTextScaling: true),
+                        if (sorted) Icon(t.up ? CupertinoIcons.chevron_up : CupertinoIcons.chevron_down, size: 9, applyTextScaling: true),
                       ],
                     ),
                   ),
@@ -1038,54 +1044,54 @@ extension _MacPages on _Desk {
   );
 
   /// The list beside a project: clients that fold, their projects under them.
-  Widget macProjectList(double edge) => Stack(
-    children: [
-      Positioned.fill(
-        child: data(
-          () => SingleChildScrollView(
-            controller: scrolls[Place.projects],
-            padding: const EdgeInsets.fromLTRB(10, 68, 10, 20),
-            child: ListenableBuilder(
-              listenable: projectTree.controller,
-              builder: (context, _) {
-                final tree = projectTree.controller;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final client in tree.roots) ...[
-                      _macFold(projectTree.labelOf(client), tree.isExpanded(client), () => tree.isExpanded(client) ? tree.collapse(client) : tree.expand(client)),
-                      AnimatedSize(
-                        duration: _turn(context),
-                        curve: Curves.easeOutCubic,
-                        alignment: Alignment.topCenter,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (tree.isExpanded(client))
-                              for (final id in tree.childrenOf(client)) _macProjectRow(c.planOf(id), chosen: tree.isSelected(id), onTap: () => projectTree.activate(id)),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
+  Widget macProjectList() => data(
+    () => SingleChildScrollView(
+      controller: scrolls[Place.projects],
+      padding: const EdgeInsets.fromLTRB(10, 68, 10, 20),
+      child: ListenableBuilder(
+        listenable: projectTree.controller,
+        builder: (context, _) {
+          final tree = projectTree.controller;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final client in tree.roots) ...[
+                _macFold(projectTree.labelOf(client), tree.isExpanded(client), () => tree.isExpanded(client) ? tree.collapse(client) : tree.expand(client)),
+                AnimatedSize(
+                  duration: _turn(context),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (tree.isExpanded(client))
+                        for (final id in tree.childrenOf(client)) _macProjectRow(c.planOf(id), chosen: tree.isSelected(id), onTap: () => projectTree.activate(id)),
                     ],
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ],
+          );
+        },
       ),
+    ),
+  );
+
+  /// The bar over Projects' two views, the list's and the team's, with [_macProjectsHead] alone at the page's own [edge].
+  Widget macProjectsBar(double edge) => Stack(
+    children: [
       Positioned(
         top: 0,
         left: 0,
         right: 0,
-        child: GlassNavigationBar(controller: scrolls[Place.projects], leading: [_macProjectsHead(edge)]),
+        child: GlassNavigationBar(controller: projectsScroll, leading: [_macProjectsHead(edge)]),
       ),
     ],
   );
 
-  /// The head of Projects, as wide as the list's bar over the list and over the team alike: the control stays where it is as it changes the
-  /// page. It gives the room that Show Sidebar takes beside it where the page's [edge] is at the window's.
+  /// The head of Projects, as wide as the list's bar over the list and over the team alike. It gives the room that Show Sidebar takes beside it
+  /// where the page's [edge] is at the window's.
   Widget _macProjectsHead(double edge) => SizedBox(
     width: _listWide - 20 - math.max(0, _Mac.sidebar - edge),
     child: Row(
@@ -1102,14 +1108,7 @@ extension _MacPages on _Desk {
           ),
         ),
         // So wide at most that a Japanese name leaves it room.
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 196),
-          child: GlassSegmentedControl<ProjectView>(
-            value: c.projectView,
-            onChanged: c.showProjects,
-            children: {ProjectView.projects: Text(w.projects), ProjectView.team: Text(w.team)},
-          ),
-        ),
+        ConstrainedBox(constraints: const BoxConstraints(maxWidth: 196), child: _projectViews()),
       ],
     ),
   );
@@ -1374,9 +1373,9 @@ extension _MacPages on _Desk {
 
   /// The team: who, their work, the week's hours and what they are on now, a row each.
   Widget macTeam() => _macPage(
-    scroll: scrolls[Place.projects]!,
+    scroll: teamScroll,
     title: w.place(Place.projects),
-    head: _macProjectsHead,
+    bar: false,
     body: (width, _) => data(
       () => _MacRows(
         header: w.team,

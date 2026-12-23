@@ -53,7 +53,8 @@ void main() {
         if (count != null) expect(segments, findsNWidgets(count), reason: '$page at $width');
         asWideAsItsWords(tester, '$page at $width');
         if (page == 'time' || page == 'team') {
-          final list = tester.getRect(find.ancestor(of: segments, matching: find.byType(Scrollable)).first);
+          // The team's control stands over its page.
+          final list = tester.getRect(find.ancestor(of: page == 'team' ? find.text('Maya Reed') : segments, matching: find.byType(Scrollable)).first);
           expect(tester.getCenter(segments).dx, closeTo(page == 'team' && width >= 1024 ? list.left + 170 : list.center.dx, .5), reason: '$page at $width');
         }
       }

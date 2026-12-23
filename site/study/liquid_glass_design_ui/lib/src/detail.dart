@@ -23,7 +23,7 @@ extension _Detail on _Desk {
         final wide = MediaQuery.sizeOf(context).width >= 600, free = _besideKeys(context), inBar = wide && !d.isNew && viewsWide < free;
         final measured = wide && views != null
             ? _Measured(
-                onWidth: (v) => _measured(views: v),
+                onSize: (size) => _measured(views: size.width),
                 child: views,
               )
             : views;
@@ -222,36 +222,44 @@ extension _Detail on _Desk {
   }
 
   /// The Comments segment's name and, while some of the thread is unread, a red count after it in the package's badge capsule (18.33 high,
-  /// its words 12 in white, 5 in from each end), heard as one name: "Comments, 2 unread".
-  Widget _commentsTab(int count, int unread) {
-    if (unread == 0) return Text(w.commentsTab(count));
-    return Semantics(
-      label: '${w.comments}${w.unreadSuffix(unread)}',
-      excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 6,
-        children: [
-          Flexible(child: Text(w.comments, maxLines: 1, overflow: TextOverflow.ellipsis)),
-          Container(
-            height: 18.33,
-            constraints: const BoxConstraints(minWidth: 18.33),
-            padding: const EdgeInsets.symmetric(horizontal: 5),
-            decoration: ShapeDecoration(color: _Ink.red.at(context), shape: const StadiumBorder()),
-            child: Center(
-              widthFactor: 1,
-              child: Text(
-                w.number(unread),
-                maxLines: 1,
-                textScaler: TextScaler.noScaling,
-                style: const TextStyle(fontSize: 12, height: 1, fontWeight: FontWeight.w500, color: Color(0xFFFFFFFF)),
-              ),
+  /// its words 12 in white, 5 in from each end), heard as one name: "Comments, 2 unread". As wide either way: opening it reads them all, and
+  /// the segments stay where they are as the pill slides over.
+  Widget _commentsTab(int count, int unread) => Stack(
+    alignment: Alignment.center,
+    children: [
+      _kept(Text(w.commentsTab(count)), shown: unread == 0),
+      _kept(_unreadTab(unread), shown: unread > 0),
+    ],
+  );
+
+  Widget _kept(Widget child, {required bool shown}) => Visibility(visible: shown, maintainState: true, maintainAnimation: true, maintainSize: true, child: child);
+
+  Widget _unreadTab(int unread) => Semantics(
+    label: '${w.comments}${w.unreadSuffix(unread)}',
+    excludeSemantics: true,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        Flexible(child: Text(w.comments, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        Container(
+          height: 18.33,
+          constraints: const BoxConstraints(minWidth: 18.33),
+          padding: const EdgeInsets.symmetric(horizontal: 5),
+          decoration: ShapeDecoration(color: _Ink.red.at(context), shape: const StadiumBorder()),
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              w.number(unread),
+              maxLines: 1,
+              textScaler: TextScaler.noScaling,
+              style: const TextStyle(fontSize: 12, height: 1, fontWeight: FontWeight.w500, color: Color(0xFFFFFFFF)),
             ),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
 
   /// The task's files, each opening the viewer, and last the way to add more: a row that opens the device's chooser, or on a wide window
   /// where the browser hands over files dragged in, the package's place to drop them, which lights while they are over it. A file on its

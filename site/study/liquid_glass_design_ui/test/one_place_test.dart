@@ -47,6 +47,8 @@ void main() {
           await tester.pump(const Duration(milliseconds: 60));
           for (var i = 0; i < tester.widgetList(control).length; i++) {
             expect(tester.getRect(control.at(i)), before, reason: '$name on the way, $size, sidebar $shown');
+            // On the page that fades out its lens stays where it was let go, too.
+            expect(tester.widget<GlassSegmentedControl<T>>(control.at(i)).value, view, reason: '$name on the way, $size, sidebar $shown');
           }
           await tester.pumpAndSettle();
           expect(tester.widget<GlassSegmentedControl<T>>(control).value, view);
@@ -61,6 +63,24 @@ void main() {
     stays<TimeView>('page=time', [for (final v in TimeView.values.reversed) (v, w.timeView(v))], pad: pad);
   }
   stays<TaskView>('page=detail', [(TaskView.comments, w.comments), (TaskView.details, w.details)]);
+
+  // The list is 340 wide, beside a sidebar of 220 on a desktop and of 280 on an iPad.
+  for (final (query, view) in const [('page=projects', ProjectView.projects), ('page=team', ProjectView.team)]) {
+    testWidgets("on a desktop Projects' control ends where the list's bar does, over $query", (tester) async {
+      await open(tester, query, const Size(1440, 900));
+      final control = find.byType(GlassSegmentedControl<ProjectView>);
+      expect(tester.widget<GlassSegmentedControl<ProjectView>>(control).value, view);
+      expect(tester.getRect(control).right, 220 + 340 - 10);
+      await tester.tap(find.bySemanticsLabel(w.hideSidebar));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(control).right, 340 - 10);
+    }, variant: mac);
+
+    testWidgets('on an iPad it is in the middle of the list, over $query', (tester) async {
+      await open(tester, query, const Size(1194, 834));
+      expect(tester.getCenter(find.byType(GlassSegmentedControl<ProjectView>)).dx, 280 + 340 / 2);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  }
 
   testWidgets("the team's card starts under the title however wide the window is", (tester) async {
     for (final size in const [Size(1440, 900), Size(2560, 1300)]) {

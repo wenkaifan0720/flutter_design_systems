@@ -136,18 +136,20 @@ void main() {
     final handle = tester.ensureSemantics();
     await open(tester, 'page=tasks', const Size(1440, 900));
     final filter = find.byWidgetPredicate((e) => e is GlassButtonGroup && e.items.any((i) => i.selected));
+    // What is seen: the count's room is there without it.
+    Finder count() => find.text(w.filtersOn(1)).hitTestable();
     // The open tasks the page opens with are no filter.
     bool resets() => tester.widget<GlassButton>(find.widgetWithText(GlassButton, w.reset)).onPressed != null;
     expect(filter, findsNothing);
     expect(tester.getSemantics(filters()), isSemantics(label: w.filters, isButton: true));
     await tester.tap(filters());
     await tester.pumpAndSettle();
-    expect(find.text(w.filtersOn(1)), findsNothing);
+    expect(count(), findsNothing);
     expect(resets(), isFalse);
     for (final change in [w.statusName(TaskStatus.done), w.labelName(Label.review)]) {
       await tester.tap(find.text(change).last, warnIfMissed: false);
       await tester.pumpAndSettle();
-      expect(find.text(w.filtersOn(1)), findsOneWidget, reason: change);
+      expect(count(), findsOneWidget, reason: change);
       expect(filter, findsOneWidget, reason: change);
       expect(find.descendant(of: find.byType(GlassNavigationBar), matching: find.byType(GlassBadge)), findsNothing);
       // Under the keys, not over them.
@@ -155,7 +157,7 @@ void main() {
       // Back to the open tasks.
       await tester.tap(find.text(w.reset));
       await tester.pumpAndSettle();
-      expect(find.text(w.filtersOn(1)), findsNothing);
+      expect(count(), findsNothing);
       expect(filter, findsNothing);
       expect(resets(), isFalse);
       expect(tester.widget<GlassSegmentedControl<TaskStatus>>(find.byType(GlassSegmentedControl<TaskStatus>)).value, TaskStatus.open);

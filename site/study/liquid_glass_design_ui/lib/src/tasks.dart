@@ -27,6 +27,23 @@ extension _Differing on TaskFilters {
   }
 }
 
+// The column a table's rows go by: the one a heading was pressed for, else the one the list itself is sorted by.
+extension _TaskOrder on TaskTable {
+  String? get column => sortColumn ?? _own;
+
+  String? get _own => switch (c.filters.sort) {
+    TaskSort.due => 'due',
+    TaskSort.title => 'title',
+    TaskSort.priority => null,
+  };
+
+  // Done tasks go back from the latest.
+  bool get up => sortColumn != null ? ascending : !(column == 'due' && c.filters.status == TaskStatus.done);
+
+  // A press on the list's own column turns the rows over. Any other also goes back to the list's order, after both ways.
+  void press(String id) => id == _own && id == column ? sortBy(id, up ? RawSortDirection.descending : RawSortDirection.ascending) : sort(id);
+}
+
 extension _Tasks on _Desk {
   /// Asks for one of [values] on a sheet, as iOS pushes a list of choices with a search field: the chosen one checked.
   Future<T?> choose<T>(String title, Map<T, String> values, {Map<T, String> subtitles = const {}, T? value, bool searchable = false}) async {
@@ -191,7 +208,7 @@ extension _Tasks on _Desk {
               _filtersPopover(
                 // Measured with all three in it, which is what decides how many fit.
                 _Measured(
-                  onWidth: kept == 3 ? (v) => _measured(keys: v) : (_) {},
+                  onSize: kept == 3 ? (size) => _measured(keys: size.width) : (_) {},
                   child: GlassButtonGroup(items: [...keys.take(kept), if (kept < 3) more]),
                 ),
               ),
@@ -351,7 +368,7 @@ extension _Tasks on _Desk {
   Widget _taskTable(ScrollController scroll, EdgeInsets room) => ListenableBuilder(
     listenable: c.table,
     builder: (context, _) {
-      final t = c.table, sorted = t.sortColumn;
+      final t = c.table, sorted = t.column;
       return Padding(
         padding: EdgeInsets.only(left: room.left, top: room.top, right: room.right),
         child: Column(
@@ -361,9 +378,9 @@ extension _Tasks on _Desk {
               child: GlassTable(
                 controller: scroll,
                 background: false,
-                columns: [for (final id in taskColumnIds) GlassTableColumn(label: Text(taskHeading(w, id)), onSort: (_, _) => t.sort(id))],
+                columns: [for (final id in taskColumnIds) GlassTableColumn(label: Text(taskHeading(w, id)), onSort: (_, _) => t.press(id))],
                 sortColumnIndex: sorted == null ? null : taskColumnIds.indexOf(sorted),
-                sortAscending: t.ascending,
+                sortAscending: t.up,
                 rows: [
                   for (final task in t.pageRows)
                     GlassTableRow(

@@ -21,21 +21,96 @@ extension _Projects on _Desk {
   /// Whether a project's page is pushed over the list, as on a phone and an upright iPad: the tabs go while it shows.
   bool projectPushed(BuildContext context) => c.place == Place.projects && c.projectView == ProjectView.projects && openPlan != null && _tabsFor(context) != _Tabs.sidebar;
 
-  /// Projects on a phone and an upright iPad: the list, the open project pushed over it, or the team.
+  /// Projects: the list, or the team; on a phone and an upright iPad an open project pushed over them. The bar and the control between the two
+  /// views stand over both and stay as one fades into the other, so that its pill slides and it keeps the finger, the lens and the keyboard.
   Widget projectsPlace() {
-    if (c.projectView == ProjectView.team) return _team();
-    final id = openPlan;
-    return id == null ? projectList() : _project(id);
+    if (projectPushed(context)) return _project(openPlan!);
+    return Builder(
+      builder: (context) {
+        final mac = _mac(context), columns = projectColumns(context), media = MediaQuery.of(context), rtl = Directionality.of(context) == TextDirection.rtl;
+        return FocusTraversalGroup(
+          policy: OrderedTraversalPolicy(),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: FocusTraversalOrder(
+                  order: const NumericFocusOrder(1),
+                  child: FocusTraversalGroup(
+                    child: _fade(c.projectView, switch (c.projectView) {
+                      ProjectView.team => mac ? macTeam() : _team(),
+                      ProjectView.projects => columns ? projectBesideList() : projectList(),
+                    }),
+                  ),
+                ),
+              ),
+              // As wide as the list where that stands beside a page.
+              PositionedDirectional(
+                start: 0,
+                end: columns ? null : 0,
+                width: columns ? _edgeOf(context) + _listWide : null,
+                top: 0,
+                bottom: 0,
+                child: FocusTraversalOrder(
+                  order: const NumericFocusOrder(0),
+                  child: FocusTraversalGroup(
+                    child: MediaQuery(
+                      data: !columns ? media : media.copyWith(padding: rtl ? media.padding.copyWith(left: 0) : media.padding.copyWith(right: 0)),
+                      // Built once the view under it is laid out, which starts scrolled as the one before it was.
+                      child: LayoutBuilder(builder: (context, _) => mac ? macProjectsBar(_edgeOf(context)) : _projectsBar(column: columns)),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
+
+  /// The bar over Projects' two views with the place's name, and under it the control that changes them, which goes with the page. Beside the
+  /// tabs' sidebar the control is in the middle of the list, and stays there over the team.
+  Widget _projectsBar({required bool column}) {
+    final scroll = projectsScroll;
+    return page(
+      scroll: scroll,
+      title: w.place(Place.projects),
+      column: column,
+      body: (room) => Align(
+        alignment: AlignmentDirectional.topStart,
+        child: c.state != DataState.ready
+            ? null
+            // The room over it is in what rides: a finger finds it only within its own box, wherever that has gone.
+            : _Riding(
+                scroll: scroll,
+                clear: GlassNavigationBar.largeHeightOf(context),
+                child: Padding(
+                  padding: room.copyWith(bottom: 0),
+                  child: SizedBox(
+                    width: _tabsFor(context) == _Tabs.sidebar ? _listWide : double.infinity,
+                    child: _Measured(
+                      onSize: (size) {
+                        if (mounted && size.height != projectViewsHigh) redraw(() => projectViewsHigh = size.height);
+                      },
+                      child: Padding(
+                        padding: _sides(context).copyWith(bottom: 16),
+                        child: Center(heightFactor: 1, child: _projectViews()),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+
+  Widget _projectViews() =>
+      GlassSegmentedControl<ProjectView>(value: c.projectView, onChanged: c.showProjects, children: {ProjectView.projects: Text(w.projects), ProjectView.team: Text(w.team)});
 
   /// Projects in columns ([projectColumns]): the list, and beside it the open project, or a word to choose one.
   Widget projectBesideList() {
     final id = openPlan;
-    if (_mac(context)) {
-      return Builder(
-        builder: (context) => GlassSplitPage(content: macProjectList(_edgeOf(context)), detail: _fade(id, id == null ? macNoProject() : macProject(id))),
-      );
-    }
+    if (_mac(context)) return GlassSplitPage(content: macProjectList(), detail: _fade(id, id == null ? macNoProject() : macProject(id)));
     return GlassSplitPage(
       content: projectList(column: true),
       // On a ground of its own as the list is, so that both cover the page before at one pace.
@@ -50,12 +125,13 @@ extension _Projects on _Desk {
       scroll: scroll,
       title: w.place(Place.projects),
       column: column,
+      bar: false,
       body: (room) => data(
         () => _Scroll(
           controller: scroll,
           padding: room,
           children: [
-            _projectViews(),
+            SizedBox(height: projectViewsHigh),
             if (column)
               _outline()
             else
@@ -67,26 +143,6 @@ extension _Projects on _Desk {
           ],
         ),
       ),
-    );
-  }
-
-  /// The place's two views, in a segmented control in the middle under the title. Where the list stands beside a page it is in the middle of
-  /// the list, and there on the team's page too, so that it stays where it is as it changes the page.
-  Widget _projectViews() {
-    final views = Padding(
-      padding: _sides(context).copyWith(bottom: 16),
-      child: Center(
-        child: GlassSegmentedControl<ProjectView>(
-          value: c.projectView,
-          onChanged: c.showProjects,
-          children: {ProjectView.projects: Text(w.projects), ProjectView.team: Text(w.team)},
-        ),
-      ),
-    );
-    if (_tabsFor(context) != _Tabs.sidebar) return views;
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: SizedBox(width: _listWide, child: views),
     );
   }
 
@@ -432,16 +488,16 @@ extension _Projects on _Desk {
 
   /// The team: each teammate's role and week, and what they are on now.
   Widget _team() {
-    final scroll = scrolls[Place.projects]!;
     return page(
-      scroll: scroll,
+      scroll: teamScroll,
       title: w.place(Place.projects),
+      bar: false,
       body: (room) => data(
         () => _Scroll(
-          controller: scroll,
+          controller: teamScroll,
           padding: room,
           children: [
-            _projectViews(),
+            SizedBox(height: projectViewsHigh),
             GlassListSection(
               children: [
                 for (final person in team)

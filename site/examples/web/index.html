@@ -8,6 +8,8 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <style>
     html,body{margin:0;height:100%}
+    /* A browser would lay its grey over the page on a tap. */
+    html{-webkit-tap-highlight-color:transparent}
     body{background:transparent}
     #preview{position:relative;height:100%;max-width:1440px;margin-inline:auto}
     /* Flutter's own "Enable accessibility" button: a preview's first Tab stop while its semantics is off (the site's

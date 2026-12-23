@@ -9,7 +9,17 @@ import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawCarousel, RawCarouselController, RawChartValueFormat, RawDateRange, RawFocusShown, RawPlatformScope, RawTreeController, RawWidgetsLocalizations, rawLoadFonts;
+    show
+        RawCarousel,
+        RawCarouselController,
+        RawChartValueFormat,
+        RawDateRange,
+        RawFocusShown,
+        RawPlatformScope,
+        RawSortDirection,
+        RawTreeController,
+        RawWidgetsLocalizations,
+        rawLoadFonts;
 
 import 'design/theme.dart';
 
@@ -267,7 +277,12 @@ class _Desk extends State<_Workspace> {
   StintWords get w => c.words;
 
   /// Each page's scroll, which its bar's large title goes up with.
-  final scrolls = {for (final p in Place.values) p: ScrollController()};
+  late final scrolls = {for (final p in Place.values) p: p == Place.projects ? _ScrollFrom(() => teamScroll) : ScrollController()};
+
+  /// The team's, Projects' other view. Each of the two starts where the other is, so that the title and the control over both stay in place.
+  late final ScrollController teamScroll = _ScrollFrom(() => scrolls[Place.projects]!);
+  ScrollController get projectsScroll => c.projectView == ProjectView.team ? teamScroll : scrolls[Place.projects]!;
+
   final detailScroll = ScrollController();
   // The task's Details and Comments: one control over both, so that it moves when the page under it changes.
   final taskViews = GlobalKey(debugLabel: 'task views');
@@ -294,6 +309,10 @@ class _Desk extends State<_Workspace> {
 
   // A task's two views, as wide as they were laid out last.
   double viewsWide = 0;
+
+  // The control over Projects' two views with the gap under it, as high as it was laid out last (until then as at the usual text size): the
+  // room both views leave for it.
+  double projectViewsHigh = 48;
 
   // The keys at the end of the bar of the page shown, each as wide as it was laid out last.
   List<double> trailParts = const [];
@@ -398,6 +417,7 @@ class _Desk extends State<_Workspace> {
     for (final s in scrolls.values) {
       s.dispose();
     }
+    teamScroll.dispose();
     detailScroll.dispose();
     search.dispose();
     searchFocus.dispose();
@@ -437,7 +457,7 @@ class _Desk extends State<_Workspace> {
   Future<void> go(Place p) async {
     if (p == c.place && c.draft == null) {
       // A second tap on the open tab takes its page back to the top, as iOS does.
-      final scroll = scrolls[p]!;
+      final scroll = p == Place.projects ? projectsScroll : scrolls[p]!;
       if (scroll.hasClients && scroll.positions.length == 1) {
         unawaited(scroll.animateTo(0, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic));
       }
@@ -527,7 +547,7 @@ class _Desk extends State<_Workspace> {
   };
 
   /// A page under a bar of glass: [body] gets the room the bar and the tab bar take, as padding for what scrolls under them. A [middle] stands
-  /// in the title's place in the bar, where a screen reader still hears the title.
+  /// in the title's place in the bar, where a screen reader still hears the title. Without its [bar] it leaves the room for one that stands over it.
   Widget page({
     required ScrollController scroll,
     required String title,
@@ -538,6 +558,7 @@ class _Desk extends State<_Workspace> {
     List<Widget> trailing = const [],
     bool foot = true,
     bool column = false,
+    bool bar = true,
     required Widget Function(EdgeInsets room) body,
   }) => Builder(
     // The room the split view leaves beside its sidebar is in the page's own context.
@@ -552,6 +573,7 @@ class _Desk extends State<_Workspace> {
       trailing: trailing,
       foot: foot,
       column: column,
+      bar: bar,
       body: body,
     ),
   );
@@ -636,6 +658,7 @@ class _Desk extends State<_Workspace> {
     required List<Widget> trailing,
     required bool foot,
     required bool column,
+    required bool bar,
     required Widget Function(EdgeInsets room) body,
   }) {
     final safe = MediaQuery.paddingOf(context), tabs = _tabsFor(context);
@@ -669,6 +692,7 @@ class _Desk extends State<_Workspace> {
         trailing: trailing,
         foot: foot,
         column: column,
+        bar: bar,
         top: top,
         bottom: bottom,
         beside: beside,
@@ -689,6 +713,7 @@ class _Desk extends State<_Workspace> {
     required List<Widget> trailing,
     required bool foot,
     required bool column,
+    required bool bar,
     required double top,
     required double bottom,
     required EdgeInsets beside,
@@ -715,30 +740,47 @@ class _Desk extends State<_Workspace> {
             ),
           ),
         ),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: _PageWide(
-            // Under the tabs along the top the page goes with no title in the bar's middle.
-            child: GlassNavigationBar(
-              title: middle != null
-                  ? Semantics(label: title, child: middle)
-                  : title.isEmpty
-                  ? null
-                  : Text(title),
-              subtitle: subtitle,
-              large: large,
-              smallTitle: column || !stripShows(context),
-              controller: scroll,
-              leading: leading,
-              trailing: tabs == _Tabs.bar || column
-                  ? trailing
-                  : [for (final (i, key) in trailing.indexed) _Measured(onWidth: (v) => _trailPart(i, trailing.length, v), child: key)],
+        if (bar)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: _PageWide(
+              // Under the tabs along the top the page goes with no title in the bar's middle.
+              child: GlassNavigationBar(
+                title: middle != null
+                    ? Semantics(label: title, child: middle)
+                    : title.isEmpty
+                    ? null
+                    : _title(title, column: column),
+                subtitle: subtitle,
+                large: large,
+                smallTitle: column || !stripShows(context),
+                controller: scroll,
+                leading: leading,
+                trailing: tabs == _Tabs.bar || column
+                    ? trailing
+                    : [for (final (i, key) in trailing.indexed) _Measured(onSize: (size) => _trailPart(i, trailing.length, size.width), child: key)],
+              ),
             ),
           ),
-        ),
       ],
+    );
+  }
+
+  // A page's title. The bar starts it 16 in over a list beside a page and 20 over a page, as an iPad does; where one bar goes from the one to
+  // the other, as Projects' does, it glides. The bar has it twice, large and small, and each has a way of its own.
+  Widget _title(String title, {required bool column}) {
+    final start = column ? 16.0 : 20.0;
+    return Builder(
+      builder: (context) => TweenAnimationBuilder(
+        tween: Tween(end: start),
+        duration: _turn(context),
+        curve: Curves.easeOutCubic,
+        builder: (context, at, child) =>
+            Transform.translate(offset: Offset(Directionality.of(context) == TextDirection.rtl ? start - at : at - start, 0), child: child),
+        child: Text(title),
+      ),
     );
   }
 
@@ -775,7 +817,7 @@ class _Desk extends State<_Workspace> {
 
   /// A wide window's tabs as names along the top, Show Sidebar first where the window has room for the sidebar beside the page.
   Widget tabStrip() => _Measured(
-    onWidth: (v) => _measured(strip: v),
+    onSize: (size) => _measured(strip: size.width),
     child: GlassTabBar.strip(
       semanticLabel: w.workspace,
       index: c.place.index,
@@ -816,7 +858,7 @@ class _Desk extends State<_Workspace> {
       final body = switch (c.place) {
         Place.today => _mac(context) ? macToday() : today(),
         Place.tasks => detail ? (_mac(context) ? macTask() : taskDetail()) : (_mac(context) ? macTasks() : tasks()),
-        Place.projects => projectColumns(context) ? projectBesideList() : (_mac(context) ? macTeam() : projectsPlace()),
+        Place.projects => projectsPlace(),
         Place.time => _mac(context) ? macTime() : time(),
         Place.settings => _mac(context) ? macSettings() : settings(),
       };
@@ -826,7 +868,7 @@ class _Desk extends State<_Workspace> {
       final safe = MediaQuery.paddingOf(context);
       Widget screen = Stack(
         children: [
-          Positioned.fill(child: _fade((c.place, pushed, c.place == Place.projects ? c.projectView : null), body)),
+          Positioned.fill(child: _fade((c.place, pushed), body)),
           if (foot != null)
             Positioned(
               left: 0,
@@ -955,6 +997,71 @@ class _PageWide extends StatelessWidget {
       );
     },
   );
+}
+
+double _scrolledOf(ScrollController scroll) => scroll.hasClients ? scroll.positions.last.pixels : 0;
+
+/// The scroll of one of a place's two views, which starts where the [other] is.
+class _ScrollFrom extends ScrollController {
+  _ScrollFrom(this.other);
+  final ScrollController Function() other;
+  @override
+  double get initialScrollOffset => math.max(0, _scrolledOf(other()));
+}
+
+/// A part that stands over a page and goes with its [scroll], so that it can stay while the page under it changes. A finger, a wheel or a
+/// trackpad on it moves the page. Where the keyboard or a screen reader comes to it while it is under the bar, the page goes back to [clear],
+/// where it shows.
+class _Riding extends StatelessWidget {
+  const _Riding({required this.scroll, required this.clear, required this.child});
+  final ScrollController scroll;
+  final double clear;
+  final Widget child;
+
+  void _show() {
+    if (_scrolledOf(scroll) > clear) scroll.jumpTo(clear);
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: scroll,
+    builder: (context, child) => Transform.translate(offset: Offset(0, -_scrolledOf(scroll)), child: child),
+    child: Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onFocusChange: (on) {
+        if (on) _show();
+      },
+      child: _Through(onShow: _show, child: child),
+    ),
+  );
+}
+
+// Takes what a pointer does and leaves it to what lies under it too, as a part in a page that scrolls does.
+class _Through extends SingleChildRenderObjectWidget {
+  const _Through({required this.onShow, required super.child});
+  final VoidCallback onShow;
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderThrough(onShow);
+  @override
+  void updateRenderObject(BuildContext context, _RenderThrough renderObject) => renderObject.onShow = onShow;
+}
+
+class _RenderThrough extends RenderProxyBox {
+  _RenderThrough(this.onShow);
+  VoidCallback onShow;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    super.hitTest(result, position: position);
+    return false;
+  }
+
+  @override
+  void showOnScreen({RenderObject? descendant, Rect? rect, Duration duration = Duration.zero, Curve curve = Curves.ease}) {
+    onShow();
+    super.showOnScreen(descendant: descendant, rect: rect, duration: duration, curve: curve);
+  }
 }
 
 /// A page that scrolls and builds all of itself: a screen reader hears the whole page, and the tour finds every part it points at.
@@ -1120,24 +1227,24 @@ class _Heading extends StatelessWidget {
   );
 }
 
-/// Tells its child's width after each layout that changes it.
+/// Tells its child's size after each layout that changes it.
 class _Measured extends SingleChildRenderObjectWidget {
-  const _Measured({required this.onWidth, required super.child});
-  final ValueChanged<double> onWidth;
+  const _Measured({required this.onSize, required super.child});
+  final ValueChanged<Size> onSize;
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderMeasured(onWidth);
+  RenderObject createRenderObject(BuildContext context) => _RenderMeasured(onSize);
   @override
-  void updateRenderObject(BuildContext context, _RenderMeasured renderObject) => renderObject.onWidth = onWidth;
+  void updateRenderObject(BuildContext context, _RenderMeasured renderObject) => renderObject.onSize = onSize;
 }
 
 class _RenderMeasured extends RenderProxyBox {
-  _RenderMeasured(this._onWidth);
-  ValueChanged<double> _onWidth;
-  double? _told;
+  _RenderMeasured(this._onSize);
+  ValueChanged<Size> _onSize;
+  Size? _told;
 
-  // A new reader hears the width again, after the next layout.
-  set onWidth(ValueChanged<double> value) {
-    _onWidth = value;
+  // A new reader hears the size again, after the next layout.
+  set onSize(ValueChanged<Size> value) {
+    _onSize = value;
     _told = null;
     markNeedsLayout();
   }
@@ -1145,10 +1252,10 @@ class _RenderMeasured extends RenderProxyBox {
   @override
   void performLayout() {
     super.performLayout();
-    final width = size.width;
-    if (width == _told) return;
-    _told = width;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _onWidth(width));
+    final size = this.size;
+    if (size == _told) return;
+    _told = size;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onSize(size));
   }
 }
 
