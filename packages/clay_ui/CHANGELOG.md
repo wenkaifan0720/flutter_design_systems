@@ -1,3 +1,8 @@
+## 5.4.2
+
+- `ClayScreen` keeps its body as its `footer` comes or goes. The page was built anew: it jumped to its top, a field
+  lost the keyboard, and tabs jumped to the tab chosen instead of sliding to it.
+
 ## 5.4.1
 
 - A screen reader hears `ClayInputGroup`'s name before the words of its add-ons. A labelled group read its unit first

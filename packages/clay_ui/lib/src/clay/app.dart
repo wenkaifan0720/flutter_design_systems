@@ -651,28 +651,33 @@ class ClayScreen extends StatelessWidget {
     final follows = framed && scroll && foot != null;
     // Over a footer the page fades into the ground rather than stopping at
     // a line, as it does above the dock.
-    final Widget above = foot == null || sheet
+    // The body stands in the same place in the tree with a footer and
+    // without one: it keeps its scroll and its focus as a footer comes or
+    // goes.
+    final Widget above = sheet
         ? content
         : Stack(
+            fit: follows ? StackFit.loose : StackFit.passthrough,
             children: [
-              if (follows) content else Positioned.fill(child: content),
-              PositionedDirectional(
-                start: 0,
-                end: 0,
-                bottom: 0,
-                height: ClaySpacing.large,
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [ground.withValues(alpha: 0), ground],
+              content,
+              if (foot != null)
+                PositionedDirectional(
+                  start: 0,
+                  end: 0,
+                  bottom: 0,
+                  height: ClaySpacing.large,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [ground.withValues(alpha: 0), ground],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
             ],
           );
     // Under the bar the page fades into the ground once it scrolls, as it
@@ -687,10 +692,10 @@ class ClayScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (bar != null) ClayPageColumn(maxWidth: own, child: bar),
-          if (sheet || follows)
-            Flexible(child: under)
-          else
-            Expanded(child: under),
+          Flexible(
+            fit: sheet || follows ? FlexFit.loose : FlexFit.tight,
+            child: under,
+          ),
           if (foot != null)
             // Toasts stand above the foot, as above the dock, which is kept
             // clear on the page's column (its own, when it has one). On a

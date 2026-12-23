@@ -1,3 +1,9 @@
+## 5.2.5
+
+- `ExpressiveScaffold` keeps its body as its `footer`, `bottomNav` or `floating` button comes or goes. The page was
+  built anew: it jumped to its top, a field lost the keyboard, and tabs jumped to the tab chosen instead of sliding to
+  it.
+
 ## 5.2.4
 
 - A screen reader hears `ExpressiveInputGroup`'s name before the words of its add-ons. In a labelled

@@ -150,6 +150,10 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
     vsync: this,
   )..addListener(_snapTick);
 
+  /// The page over its docked chrome: under this key it keeps its scroll and
+  /// its focus as a footer, a bar or a floating button comes or goes.
+  final GlobalKey _page = GlobalKey(debugLabel: 'ExpressiveScaffold page');
+
   /// How far content has scrolled under a docked bar (≤ 0).
   double _contentOffset = 0;
 
@@ -386,6 +390,7 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
       }
     }
 
+    content = KeyedSubtree(key: _page, child: content);
     final footer = widget.footer;
     final bottomNav = widget.bottomNav;
     if (footer != null || bottomNav != null) {
