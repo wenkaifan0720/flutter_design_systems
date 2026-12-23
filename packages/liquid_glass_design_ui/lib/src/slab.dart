@@ -321,7 +321,11 @@ class GlassSlab implements Pane {
 
   ui.Picture _draw(PageShot shot, List<double> to) {
     final laws = _laws!, pieces = _pieces, sight = laws.sight;
+    // still.frag, for a single pane without a tail, is the only one that has nothing of what a style adds. The others take all their values each
+    // time, also where they are 0: one that isn't set can be anything.
     final still =
+        pieces == null &&
+        laws.tail == null &&
         identical(_pose, GlassPose.rest) &&
         (laws.tint?.a ?? 0) == 0 &&
         laws.optics == null;

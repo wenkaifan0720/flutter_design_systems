@@ -778,6 +778,40 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     expect((await see(t)).changed(right, by: 0), Rect.zero);
   });
+
+  testWidgets(
+    'a popover is standard glass again once a style is gone, and changes from there',
+    (t) async {
+      await ready(t);
+      Future<void> show(GlassStyle style, {bool? dense}) => t.pumpWidget(
+        stage(
+          Overlay.wrap(
+            child: Center(
+              child: GlassPopover(
+                open: true,
+                content: (context) => const SizedBox(width: 200, height: 120),
+                child: const SizedBox(width: 48, height: 48),
+              ),
+            ),
+          ),
+          style: style,
+          dense: dense,
+        ),
+      );
+      await show(GlassStyle.standard);
+      await t.pumpAndSettle();
+      final first = await see(t);
+      await show(GlassStyle.soapBubble);
+      await t.pumpAndSettle();
+      expect((await see(t)).changed(first), isNot(Rect.zero));
+      await show(GlassStyle.standard);
+      await t.pumpAndSettle();
+      expect((await see(t)).changed(first, by: 0), Rect.zero);
+      // The first frame of a change is still the glass it changes from.
+      await show(GlassStyle.standard, dense: true);
+      expect((await see(t)).changed(first, by: 3), Rect.zero);
+    },
+  );
 }
 
 double _lum(List<int> c) {
