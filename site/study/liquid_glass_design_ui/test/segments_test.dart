@@ -5,7 +5,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_liquid_glass_design/stint_liquid_glass_design.dart';
 
 // A segmented control is as wide as its words want on every page, never stretched over a wide window, and a page's own views lie in the
-// middle under its title.
+// middle under its title; the team's in the middle of the 340 points where the list stands on Projects.
 void main() {
   final w = StintWords(StintLanguage.en);
   final segments = find.byWidgetPredicate((widget) => widget is GlassSegmentedControl);
@@ -53,8 +53,8 @@ void main() {
         if (count != null) expect(segments, findsNWidgets(count), reason: '$page at $width');
         asWideAsItsWords(tester, '$page at $width');
         if (page == 'time' || page == 'team') {
-          final list = find.ancestor(of: segments, matching: find.byType(Scrollable)).first;
-          expect(tester.getCenter(segments).dx, closeTo(tester.getCenter(list).dx, .5), reason: '$page at $width');
+          final list = tester.getRect(find.ancestor(of: segments, matching: find.byType(Scrollable)).first);
+          expect(tester.getCenter(segments).dx, closeTo(page == 'team' && width >= 1024 ? list.left + 170 : list.center.dx, .5), reason: '$page at $width');
         }
       }
       await open(tester, 'tasks', width);

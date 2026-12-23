@@ -38,10 +38,7 @@ extension _Detail on _Desk {
           subtitle: inBar ? null : said,
           // Where the sidebar is hidden, Show Sidebar comes before Back, each in its own glass (at 10 and 66).
           leading: [
-            if (sidebarKey(context))
-              GlassButtonGroup(
-                items: [GlassBarItem.sidebar(onPressed: showSidebar, semanticLabel: w.showSidebar)],
-              ),
+            if (sidebarKey(context)) sidebarButton(),
             GlassButtonGroup(
               items: [GlassBarItem.back(onPressed: back, semanticLabel: w.back)],
             ),
@@ -332,12 +329,12 @@ extension _Detail on _Desk {
 
   // A file's picture fitted in a square of 37, as Quick Look's list of files shows them (a picture 4 by 3 is 36.7
   // by 27.3 points, a page 27 by 37.3); a file it can't show, its kind's symbol.
-  Widget _thumb(Attachment a) => SizedBox.square(
-    dimension: 37,
+  Widget _thumb(Attachment a, [double size = 37]) => SizedBox.square(
+    dimension: size,
     child: AttachmentPicture(
       a,
       fit: BoxFit.contain,
-      fallback: Icon(a.kind == AttachmentKind.picture ? CupertinoIcons.photo : CupertinoIcons.doc, size: 30, color: _Ink.secondary.at(context)),
+      fallback: Icon(a.kind == AttachmentKind.picture ? CupertinoIcons.photo : CupertinoIcons.doc, size: size * 30 / 37, color: _Ink.secondary.at(context)),
     ),
   );
 
@@ -394,101 +391,102 @@ extension _Detail on _Desk {
 
   /// What the team wrote on [task], day by day, with a field at the foot to write more.
   Widget _thread(Task task, EdgeInsets room, Widget? views) {
-    final thread = c.thread(task.id);
-    final now = c.repository.now();
-    final muted = _Ink.secondary.at(context);
     final safe = MediaQuery.paddingOf(context);
     return Column(
       children: [
-        Expanded(
-          child: ListView(
-            controller: detailScroll,
-            padding: room.copyWith(bottom: 16),
-            children: [
-              ?views,
-              if (thread.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 40),
-                  child: GlassEmptyState(icon: const Icon(CupertinoIcons.chat_bubble_2), title: Text(w.noComments)),
-                ),
-              for (final entry in thread) ...[
-                if (entry.opensDay)
-                  Padding(
-                    padding: _sides(context).copyWith(top: 14, bottom: 8),
-                    child: Center(
-                      child: Text(
-                        w.commentDay(entry.comment.at, now),
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: muted),
-                      ),
-                    ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 1),
-                  child: GlassChatBubble(
-                    side: entry.comment.person == 'maya' ? RawChatSide.outgoing : RawChatSide.incoming,
-                    text: w.text(entry.comment.text),
-                    position: entry.position,
-                    sender: entry.comment.person == 'maya' ? null : c.personName(entry.comment.person),
-                    time: entry.comment.at,
-                    status: entry.comment.status,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
+        Expanded(child: _threadList(task, room, views)),
         // Messages' field: a capsule, its send key at its end, over the foot of the screen.
-        Padding(
-          padding: EdgeInsets.fromLTRB(16 + room.left, 8, 16 + room.right, math.max(safe.bottom, 12)),
-          child: ListenableBuilder(
-            listenable: comment,
-            builder: (context, _) {
-              final empty = comment.text.trim().isEmpty;
-              void send() {
-                if (empty) return;
-                final text = comment.text;
-                comment.clear();
-                c.comment(task.id, text);
-              }
-
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                spacing: 8,
-                children: [
-                  Expanded(
-                    child: GlassTextField(
-                      controller: comment,
-                      hintText: w.writeComment,
-                      semanticLabel: w.writeComment,
-                      minLines: 1,
-                      maxLines: 5,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => send(),
-                    ),
-                  ),
-                  // As high as the field with one line, so that the key's middle stays on the field's last line: 13.8 above and below lines
-                  // 1.12 times the words and 3.1 high.
-                  SizedBox(
-                    height: 2 * 13.8 + 1.12 * MediaQuery.textScalerOf(context).scale(17) + 3.1,
-                    child: Center(
-                      widthFactor: 1,
-                      child: GlassButton.round(
-                        diameter: 36,
-                        tint: empty ? null : _Ink.accent(context),
-                        semanticLabel: w.send,
-                        onPressed: empty ? null : send,
-                        icon: const Icon(CupertinoIcons.arrow_up, size: 20),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
+        Padding(padding: EdgeInsets.fromLTRB(16 + room.left, 8, 16 + room.right, math.max(safe.bottom, 12)), child: _commentField(task)),
       ],
     );
   }
+
+  Widget _threadList(Task task, EdgeInsets room, Widget? views) {
+    final thread = c.thread(task.id), now = c.repository.now(), muted = _Ink.secondary.at(context);
+    return ListView(
+      controller: detailScroll,
+      padding: room.copyWith(bottom: 16),
+      children: [
+        ?views,
+        if (thread.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 40),
+            child: GlassEmptyState(icon: const Icon(CupertinoIcons.chat_bubble_2), title: Text(w.noComments)),
+          ),
+        for (final entry in thread) ...[
+          if (entry.opensDay)
+            Padding(
+              padding: _sides(context).copyWith(top: 14, bottom: 8),
+              child: Center(
+                child: Text(
+                  w.commentDay(entry.comment.at, now),
+                  style: TextStyle(fontSize: _mac(context) ? 11 : 12, fontWeight: FontWeight.w500, color: muted),
+                ),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 1),
+            child: GlassChatBubble(
+              side: entry.comment.person == 'maya' ? RawChatSide.outgoing : RawChatSide.incoming,
+              text: w.text(entry.comment.text),
+              position: entry.position,
+              sender: entry.comment.person == 'maya' ? null : c.personName(entry.comment.person),
+              time: entry.comment.at,
+              status: entry.comment.status,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// Where a comment is written, the key that sends it at its end.
+  Widget _commentField(Task task) => ListenableBuilder(
+    listenable: comment,
+    builder: (context, _) {
+      final mac = _mac(context), empty = comment.text.trim().isEmpty, scaler = MediaQuery.textScalerOf(context);
+      void send() {
+        if (empty) return;
+        final text = comment.text;
+        comment.clear();
+        c.comment(task.id, text);
+      }
+
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        spacing: 8,
+        children: [
+          Expanded(
+            child: GlassTextField(
+              controller: comment,
+              hintText: w.writeComment,
+              semanticLabel: w.writeComment,
+              fieldStyle: mac ? GlassTextFieldStyle.glass : GlassTextFieldStyle.filled,
+              minLines: 1,
+              maxLines: 5,
+              textInputAction: TextInputAction.send,
+              onSubmitted: (_) => send(),
+            ),
+          ),
+          // As high as the field with one line, so that the key's middle stays on the field's last line: 13.8 above and below lines
+          // 1.12 times the words and 3.1 high; on a Mac 10 and lines of 16.
+          SizedBox(
+            height: mac ? 2 * 10 + scaler.scale(16) : 2 * 13.8 + 1.12 * scaler.scale(17) + 3.1,
+            child: Center(
+              widthFactor: 1,
+              child: GlassButton.round(
+                diameter: mac ? 28 : 36,
+                tint: empty ? null : _Ink.accent(context),
+                semanticLabel: w.send,
+                onPressed: empty ? null : send,
+                icon: Icon(CupertinoIcons.arrow_up, size: mac ? 15 : 20),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
 }
 
 /// A task's files one at a time, as Quick Look shows them over the whole window, on a phone and on a wide window alike: the page's ground under the file, white or black in the dark; a bar over it with Close at its start and the file's name;
@@ -654,7 +652,7 @@ class _ViewerState extends State<_Viewer> {
                               ],
                             ),
                             const GlassBarSpacer(),
-                            Text(w.fileOf(i + 1, files.length)),
+                            Text(w.fileOf(i + 1, files.length), style: _mac(context) ? _Mac.body : null),
                           ],
                           const GlassBarSpacer(),
                           GlassButtonGroup(

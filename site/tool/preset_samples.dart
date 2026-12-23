@@ -20,7 +20,7 @@ String presetSample(String id, Json look, String style, String palette) {
   if (id == 'hologram') return hologramSample(look, style, palette);
   if (id == 'polariscope') return polariscopeSample(look, style, palette);
   if (id == 'streamline') return streamlineSample(look, style, palette);
-  if (id == 'liquid_glass') return liquidGlassSample(look, palette);
+  if (id == 'liquid_glass') return liquidGlassSample(look, style, palette);
   final theme = look['theme'] as String;
   final app = theme.replaceAll('ThemeData', 'App');
   final package = look['package'] as String;
@@ -256,9 +256,15 @@ void main() => runApp(
 // Liquid Glass: one style; a site palette is an accent of the study's
 // palettes.dart, a GlassAccent with its tones by day and by night, with and
 // without Increase Contrast. Blue is the package's own and needs no accent.
-String liquidGlassSample(Json look, String palette) {
+String liquidGlassSample(Json look, String style, String palette) {
   final first = ((look['paletteOptions'] as List).first as Map)['id'];
   final named = palette != 'preset' && palette != first;
+  final glass = switch (style) {
+    'ice' || 'crystal' => style,
+    'soap' => 'soapBubble',
+    _ => null,
+  };
+  final styled = glass == null ? '' : 'style: GlassStyle.$glass, ';
   const load = '''Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await loadGlass();''';
@@ -267,7 +273,7 @@ String liquidGlassSample(Json look, String palette) {
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
 $load
-  runApp(const GlassApp(home: Center(child: Text('Hello'))));
+  runApp(const GlassApp(${styled}home: Center(child: Text('Hello'))));
 }''';
   }
   return '''import 'package:flutter/widgets.dart';
@@ -277,7 +283,7 @@ import 'palettes.dart' as palettes;
 final accent = palettes.liquidGlassPalettes.firstWhere((p) => p.id == '$palette').accent;
 
 $load
-  runApp(GlassApp(accent: accent, home: const Center(child: Text('Hello'))));
+  runApp(GlassApp(accent: accent, ${styled}home: const Center(child: Text('Hello'))));
 }''';
 }
 

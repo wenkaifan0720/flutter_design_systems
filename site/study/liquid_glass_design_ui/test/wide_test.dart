@@ -212,7 +212,7 @@ void main() {
     expect(find.text(w.startTimer).evaluate().length, shown + 1);
     expect(find.text(w.switchTask), findsNothing);
   });
-  testWidgets('a page pushed inside a tab hides the tabs along the top, Show Sidebar before Back, and they come back after it', (tester) async {
+  testWidgets('a page pushed inside a tab hides the tabs along the top, Show Sidebar before Back where a sidebar is hidden, and they come back after it', (tester) async {
     for (final (size, hide) in [(const Size(1376, 1032), true), (const Size(1000, 1180), false)]) {
       await open(tester, 'page=tasks', size);
       if (hide) {
@@ -227,8 +227,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(GlassTabBar), findsNothing, reason: '$size');
       expect(find.descendant(of: find.byType(GlassNavigationBar), matching: find.text(w.details)), findsWidgets);
-      // Show Sidebar, the first key of the tabs along the top, comes first, the sidebar hidden or not yet out over the page.
-      expect(tester.getRect(said(w.showSidebar)).right, lessThan(tester.getRect(said(w.back)).left));
+      // Show Sidebar, the first key of the tabs along the top, comes first; where there is no sidebar Back does.
+      if (hide) {
+        expect(tester.getRect(said(w.showSidebar)).right, lessThan(tester.getRect(said(w.back)).left));
+      } else {
+        expect(said(w.showSidebar), findsNothing);
+        expect(tester.getRect(find.ancestor(of: said(w.back), matching: find.byType(GlassButtonGroup))).left, 10);
+      }
       await tester.tap(said(w.back));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
@@ -246,38 +251,6 @@ void main() {
     expect(said(w.showSidebar), findsNothing);
   });
 
-  testWidgets(
-    'under 1024 points the tabs along the top keep Show Sidebar, which brings the sidebar over the page; a tap on the shade, Hide Sidebar or a place sends it back',
-    (tester) async {
-      // (The test's font is wider than Roboto: its five tabs go to the foot under 1000 points.)
-      for (final size in const [Size(1000, 1180), Size(1020, 1366)]) {
-        await open(tester, 'page=tasks', size);
-        final strip = tester.getRect(find.byType(GlassTabBar));
-        expect(find.byType(GlassSidebar<Place>), findsNothing);
-        await tester.tap(said(w.showSidebar));
-        await tester.pumpAndSettle();
-        expect(tester.getRect(find.byType(GlassSidebar<Place>)), Rect.fromLTWH(0, 0, 280, size.height), reason: '$size');
-        // The page stays where it was, under the shade.
-        expect(tester.getRect(find.byType(GlassTabBar)), strip, reason: '$size');
-        await tester.tapAt(Offset(size.width - 60, size.height / 2));
-        await tester.pumpAndSettle();
-        expect(find.byType(GlassSidebar<Place>), findsNothing, reason: '$size');
-        await tester.tap(said(w.showSidebar));
-        await tester.pumpAndSettle();
-        await tester.tap(said(w.hideSidebar));
-        await tester.pumpAndSettle();
-        expect(find.byType(GlassSidebar<Place>), findsNothing, reason: '$size');
-        await tester.tap(said(w.showSidebar));
-        await tester.pumpAndSettle();
-        await tester.tap(find.descendant(of: find.byType(GlassSidebar<Place>), matching: find.text(w.place(Place.time))));
-        await tester.pumpAndSettle();
-        expect(find.byType(GlassSidebar<Place>), findsNothing, reason: '$size');
-        expect(tester.widget<GlassTabBar>(find.byType(GlassTabBar)).index, Place.time.index, reason: '$size');
-        await tester.pumpWidget(const SizedBox());
-      }
-    },
-  );
-
   testWidgets("Tasks' keys that go into More share its glass, and Filters there says how many are on, as its badge did in the bar", (tester) async {
     final bar = find.byType(GlassNavigationBar);
     Finder group() => find.ancestor(
@@ -285,7 +258,7 @@ void main() {
       matching: find.byType(GlassButtonGroup),
     );
     // Filters and More on one capsule (the test's wide font leaves an iPad's room for them here, with the sidebar hidden).
-    await open(tester, 'page=tasks', const Size(1160, 1180));
+    await open(tester, 'page=tasks&status=all', const Size(1160, 1180));
     await tester.tap(said(w.hideSidebar));
     await tester.pumpAndSettle();
     // Filters' label carries its count.
@@ -296,17 +269,17 @@ void main() {
     final key = tester.getSemantics(find.descendant(of: group(), matching: find.bySemanticsLabel(RegExp('^${w.filters}'))).first);
     expect(key.label, '${w.filters}, ${w.filtersOn(1)}');
     expect(key.value, isEmpty);
-    // More alone, Filters in its menu with the count under it: the open tasks are one filter.
+    // More alone, Filters in its menu with the count under it: every task instead of the open ones is one filter.
     await tester.pumpWidget(const SizedBox());
-    await open(tester, 'page=tasks', const Size(1000, 1180));
+    await open(tester, 'page=tasks&status=all', const Size(1000, 1180));
     expect(tester.widget<GlassButtonGroup>(group()).items.length, 1);
     await tester.tap(said(w.more));
     await tester.pumpAndSettle();
     expect(find.text(w.filters), findsOneWidget);
     expect(find.text(w.filtersOn(1)), findsOneWidget);
-    // With every task shown, nothing is on, and nothing is said.
+    // With the open tasks, which the page opens with, nothing is on, and nothing is said.
     await tester.pumpWidget(const SizedBox());
-    await open(tester, 'page=tasks&status=all', const Size(1000, 1180));
+    await open(tester, 'page=tasks', const Size(1000, 1180));
     await tester.tap(said(w.more));
     await tester.pumpAndSettle();
     expect(find.text(w.filters), findsOneWidget);

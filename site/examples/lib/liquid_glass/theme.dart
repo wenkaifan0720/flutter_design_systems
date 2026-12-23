@@ -15,6 +15,7 @@ Widget wrapLook(
   return GlassApp(
     brightness: brightness,
     accent: siteAccent(palette),
+    style: siteGlassStyle(preset),
     navigatorKey: navigator,
     builder: builder,
     home: home,

@@ -68,6 +68,11 @@ extension _Time on _Desk {
     ),
   );
 
+  /// The days under the week's bars: their names, or with large text on a phone, where those would be cut, the letters that tell them apart.
+  List<String> _weekNames(DateTime week) => MediaQuery.sizeOf(context).shortestSide < 600 && MediaQuery.textScalerOf(context).scale(10) > 15
+      ? w.weekdayLetters
+      : [for (var i = 0; i < 7; i++) w.weekdayShort(addDays(week, i))];
+
   List<Widget> _timesheet() {
     final week = c.week, s = c.settings;
     final total = c.totalMinutes(week), progress = c.weekProgress;
@@ -99,7 +104,7 @@ extension _Time on _Desk {
           height: 180,
           child: GlassBarChart(
             semanticLabel: w.hoursWorked,
-            categories: [for (var i = 0; i < 7; i++) w.weekdayShort(addDays(week, i))],
+            categories: _weekNames(week),
             series: [
               GlassChartSeries(label: w.hoursWorked, values: [for (final m in daily) m / 60]),
             ],
@@ -209,6 +214,7 @@ extension _Time on _Desk {
         if (!open) _closeEntry();
       },
       heights: sheetHeights(const [.75, 1]),
+      card: _mac(context) ? _macCard(400, 288) : const Size(580, 660),
       grouped: true,
       semanticLabel: w.addEntry,
       content: (context) {
@@ -245,7 +251,7 @@ extension _Time on _Desk {
                 ),
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.only(top: 6, bottom: 30),
+                    padding: EdgeInsets.only(top: 6, bottom: _mac(context) ? 12 : 30),
                     children: [
                       GlassListSection(
                         footer: said('start') ?? said('end'),

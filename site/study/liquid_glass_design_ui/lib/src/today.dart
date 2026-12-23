@@ -160,7 +160,7 @@ extension _Today on _Desk {
           Row(
             spacing: 6,
             children: [
-              Icon(CupertinoIcons.stopwatch_fill, key: const ValueKey('today-timer-lamp'), size: 18, color: running ? _Ink.orange.at(context) : muted),
+              Icon(CupertinoIcons.stopwatch_fill, key: const ValueKey('today-timer-lamp'), size: 18, applyTextScaling: true, color: running ? _Ink.orange.at(context) : muted),
               Expanded(
                 child: Text(
                   running ? w.runningTimer : w.stoppedTimer,
@@ -261,7 +261,14 @@ extension _Today on _Desk {
           spacing: 4,
           children: [
             if (c.data.timer?.taskId == task.id)
-              Icon(CupertinoIcons.stopwatch_fill, key: const ValueKey('today-plan-running'), size: 18, color: _Ink.orange.at(context), semanticLabel: w.runningTimer),
+              Icon(
+                CupertinoIcons.stopwatch_fill,
+                key: const ValueKey('today-plan-running'),
+                size: 18,
+                applyTextScaling: true,
+                color: _Ink.orange.at(context),
+                semanticLabel: w.runningTimer,
+              ),
             // A touch on the grabber alone is not one on the row.
             GestureDetector(excludeFromSemantics: true, onTap: () {}, child: grabber),
           ],
@@ -344,6 +351,7 @@ extension _Today on _Desk {
                 title: Text(w.eventAction(event, c.personName(event.person))),
                 subtitle: Text(w.text(event.subject)),
                 time: Text(w.timeAgo(event.at, snapshot.data!).replaceAll(' ', '\u{a0}')),
+                onTap: _opens(_named(event.subject)),
               ),
           ],
         ),

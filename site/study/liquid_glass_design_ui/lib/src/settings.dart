@@ -25,6 +25,19 @@ extension _Settings on _Desk {
                 ),
               ),
               row(
+                w.glass,
+                ListenableBuilder(
+                  listenable: glassStyle,
+                  builder: (context, _) => GlassMenuPicker<String>(
+                    value: glassStyle.value,
+                    options: glassStyles.keys.toList(),
+                    labelOf: w.glassStyleName,
+                    semanticLabel: w.glass,
+                    onChanged: (v) => glassStyle.value = v,
+                  ),
+                ),
+              ),
+              row(
                 w.textSize,
                 GlassMenuPicker<double>(
                   value: s.scale ?? 1,

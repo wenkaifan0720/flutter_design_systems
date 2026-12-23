@@ -4,6 +4,9 @@ part of '../stint_liquid_glass_design.dart';
 /// in the accent stand on it and the band's top is the budget.
 const _budgetBand = _Pair(Color(0x33787880), Color(0x5C787880));
 
+/// How wide the list of a [GlassSplitPage] is.
+const _listWide = 340.0;
+
 extension _Projects on _Desk {
   /// Whether Projects stands in three columns, as an iPad's split view with a list does: the tabs' sidebar, the projects under their clients,
   /// and the open project. From 1,024 points wide, where the tabs are a sidebar; the team is one page.
@@ -18,13 +21,26 @@ extension _Projects on _Desk {
   /// Whether a project's page is pushed over the list, as on a phone and an upright iPad: the tabs go while it shows.
   bool projectPushed(BuildContext context) => c.place == Place.projects && c.projectView == ProjectView.projects && openPlan != null && _tabsFor(context) != _Tabs.sidebar;
 
-  /// Projects: the list, the open project pushed over it, or the team. Beside the list ([projectColumns]) the open project, or a word to
-  /// choose one.
+  /// Projects on a phone and an upright iPad: the list, the open project pushed over it, or the team.
   Widget projectsPlace() {
     if (c.projectView == ProjectView.team) return _team();
     final id = openPlan;
-    if (projectColumns(context)) return id == null ? _chooseProject() : _project(id);
     return id == null ? projectList() : _project(id);
+  }
+
+  /// Projects in columns ([projectColumns]): the list, and beside it the open project, or a word to choose one.
+  Widget projectBesideList() {
+    final id = openPlan;
+    if (_mac(context)) {
+      return Builder(
+        builder: (context) => GlassSplitPage(content: macProjectList(_edgeOf(context)), detail: _fade(id, id == null ? macNoProject() : macProject(id))),
+      );
+    }
+    return GlassSplitPage(
+      content: projectList(column: true),
+      // On a ground of its own as the list is, so that both cover the page before at one pace.
+      detail: ColoredBox(color: _groundOf(context), child: _fade(id, id == null ? _chooseProject() : _project(id))),
+    );
   }
 
   /// The projects: under each client's name in its own section, or, as the middle column ([column]), as an outline that folds by client.
@@ -54,17 +70,25 @@ extension _Projects on _Desk {
     );
   }
 
-  /// The place's two views, in a segmented control in the middle under the title.
-  Widget _projectViews() => Padding(
-    padding: _sides(context).copyWith(bottom: 16),
-    child: Center(
-      child: GlassSegmentedControl<ProjectView>(
-        value: c.projectView,
-        onChanged: c.showProjects,
-        children: {ProjectView.projects: Text(w.projects), ProjectView.team: Text(w.team)},
+  /// The place's two views, in a segmented control in the middle under the title. Where the list stands beside a page it is in the middle of
+  /// the list, and there on the team's page too, so that it stays where it is as it changes the page.
+  Widget _projectViews() {
+    final views = Padding(
+      padding: _sides(context).copyWith(bottom: 16),
+      child: Center(
+        child: GlassSegmentedControl<ProjectView>(
+          value: c.projectView,
+          onChanged: c.showProjects,
+          children: {ProjectView.projects: Text(w.projects), ProjectView.team: Text(w.team)},
+        ),
       ),
-    ),
-  );
+    );
+    if (_tabsFor(context) != _Tabs.sidebar) return views;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: SizedBox(width: _listWide, child: views),
+    );
+  }
 
   /// A project in the list: its name, its stage and its hours against its budget.
   Widget _projectRow(ProjectPlan plan, {bool chosen = false, required VoidCallback onTap}) => GlassListRow(
@@ -92,8 +116,7 @@ extension _Projects on _Desk {
               onExpansionChanged: (open) => open ? tree.expand(client) : tree.collapse(client),
               title: Text(projectTree.labelOf(client)),
               children: [
-                for (final project in tree.childrenOf(client))
-                  _projectRow(c.planOf(project), chosen: tree.isSelected(project), onTap: () => projectTree.activate(project)),
+                for (final project in tree.childrenOf(client)) _projectRow(c.planOf(project), chosen: tree.isSelected(project), onTap: () => projectTree.activate(project)),
               ],
             ),
         ],
@@ -130,24 +153,21 @@ extension _Projects on _Desk {
   /// A project's page, as a form: where it stands and the key that moves it on; its budget, the hours used and its dates; its hours week by
   /// week against the budget; the people on it; its open tasks.
   Widget _project(String id) => page(
-    scroll: projectScroll,
+    scroll: ownOf(id).scroll,
     title: c.projectName(id),
     large: false,
     foot: false,
     leading: [
       if (projectPushed(context)) ...[
-        if (sidebarKey(context))
-          GlassButtonGroup(
-            items: [GlassBarItem.sidebar(onPressed: showSidebar, semanticLabel: w.showSidebar)],
-          ),
+        if (sidebarKey(context)) sidebarButton(),
         GlassButtonGroup(
           items: [GlassBarItem.back(onPressed: () => c.openProject(null), semanticLabel: w.back)],
         ),
       ],
     ],
     body: (room) => ListenableBuilder(
-      listenable: budget,
-      builder: (context, _) => _Scroll(controller: projectScroll, padding: room, children: _projectParts(id)),
+      listenable: ownOf(id).budget,
+      builder: (context, _) => _Scroll(controller: ownOf(id).scroll, padding: room, children: _projectParts(id)),
     ),
   );
 
@@ -170,7 +190,7 @@ extension _Projects on _Desk {
       // The budget as a form's number: typed in whole hours at the row's end, the unit after it; the hours used against it, a meter under
       // them; and the dates, whose row opens a calendar of the stretch.
       GlassListSection(
-        footer: switch (budget.error) {
+        footer: switch (ownOf(id).budget.error) {
           final error? => Semantics(
             liveRegion: true,
             child: Text(error, style: TextStyle(color: red)),
@@ -178,7 +198,7 @@ extension _Projects on _Desk {
           null => null,
         },
         children: [
-          GestureDetector(behavior: HitTestBehavior.opaque, excludeFromSemantics: true, onTap: budgetFocus.requestFocus, child: _Field(w.budget, _budgetField(id))),
+          GestureDetector(behavior: HitTestBehavior.opaque, excludeFromSemantics: true, onTap: ownOf(id).budgetFocus.requestFocus, child: _Field(w.budget, _budgetField(id))),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 11, 20, 13),
             child: Column(
@@ -269,16 +289,25 @@ extension _Projects on _Desk {
   }
 
   /// The budget's field, as wide as its figure, so the figure stands against the unit after it whatever its digits. A plain field keeps 20
-  /// points beside its words and 52 of height, for a row of its own; in this row they lie outside the figure's box, as the row has its own.
+  /// points beside its words and 52 of height, for a row of its own, 12 and 32 on a desktop; in this row they lie outside the figure's box,
+  /// as the row has its own.
   Widget _budgetField(String id) {
-    final field = budget.showing(id);
-    final style = DefaultTextStyle.of(context).style.merge(const TextStyle(fontSize: 17));
-    final painter = TextPainter(
-      text: TextSpan(text: field.text.isEmpty ? '0' : field.text, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
-    final wide = painter.width + 6, high = painter.height;
+    final (budget: field, :budgetFocus, scroll: _) = ownOf(id);
+    final desk = _mac(context);
+    final style = DefaultTextStyle.of(context).style.merge(TextStyle(fontSize: desk ? 13 : 17));
+    final painter = TextPainter(textDirection: Directionality.of(context), textScaler: MediaQuery.textScalerOf(context));
+    double measure(String text) {
+      painter
+        ..text = TextSpan(text: text, style: style)
+        ..layout();
+      return painter.width;
+    }
+
+    // A Mac's ring lies round the unit too, which stands 8 after the field's words.
+    final unit = ExcludeSemantics(
+      child: Text(w.hoursUnit, style: TextStyle(color: _Ink.secondary.at(context))),
+    );
+    final wide = measure(field.text.isEmpty ? '0' : field.text) + (desk ? 10 + measure(w.hoursUnit) : 6), high = painter.height;
     painter.dispose();
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -288,7 +317,7 @@ extension _Projects on _Desk {
           width: wide,
           height: high,
           child: OverflowBox(
-            maxWidth: wide + 40,
+            maxWidth: wide + 2 * (desk ? 12 : 20),
             maxHeight: double.infinity,
             child: GlassTextField(
               controller: field,
@@ -296,13 +325,12 @@ extension _Projects on _Desk {
               fieldStyle: GlassTextFieldStyle.plain,
               keyboardType: TextInputType.number,
               semanticLabel: w.budgetInHours,
-              onChanged: budget.changed,
+              onChanged: field.changed,
+              trailing: desk ? unit : null,
             ),
           ),
         ),
-        ExcludeSemantics(
-          child: Text(w.hoursUnit, style: TextStyle(color: _Ink.secondary.at(context))),
-        ),
+        if (!desk) unit,
       ],
     );
   }

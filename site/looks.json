@@ -1521,9 +1521,20 @@
     "theme": "GlassApp",
     "wasm": true,
     "note": "An independent Flutter look in the manner of Apple’s Liquid Glass, not affiliated with or endorsed by Apple.",
-    "version": "0.1.2",
+    "version": "0.2.0",
     "styles": {
-      "default": "Default"
+      "default": "Default",
+      "ice": "Ice",
+      "soap": "Soap bubble",
+      "crystal": "Crystal"
+    },
+    "stylesPicture": {
+      "day": "liquid-glass-styles-day.webp",
+      "night": "liquid-glass-styles-night.webp",
+      "width": 2000,
+      "height": 634,
+      "alt": "Liquid Glass in Default and its three styles, Ice, Soap bubble and Crystal, each over the same photograph",
+      "caption": "Default and the three styles side by side: a segmented control, buttons, a slider, a switch, two drops and a tab bar over the same photograph."
     },
     "paletteOptions": [
       {

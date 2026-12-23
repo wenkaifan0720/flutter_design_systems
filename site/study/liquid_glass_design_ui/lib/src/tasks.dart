@@ -11,6 +11,22 @@ class _Choice {
   String query = '';
 }
 
+/// The page opens with the open tasks, which is no filter: what counts is what differs from that.
+extension _Differing on TaskFilters {
+  /// How many filters are on.
+  // With `this`: a bare `projects` here is Stint's list of projects.
+  int get differing => (status == TaskStatus.open ? 0 : 1) + this.projects.length + assignees.length + labels.length;
+
+  /// Whether they or a search leave tasks out.
+  bool get narrows => differing > 0 || search.trim().isNotEmpty;
+
+  /// Back to what the page opens with.
+  void clear() {
+    reset();
+    status = TaskStatus.open;
+  }
+}
+
 extension _Tasks on _Desk {
   /// Asks for one of [values] on a sheet, as iOS pushes a list of choices with a search field: the chosen one checked.
   Future<T?> choose<T>(String title, Map<T, String> values, {Map<T, String> subtitles = const {}, T? value, bool searchable = false}) async {
@@ -33,6 +49,7 @@ extension _Tasks on _Desk {
       if (!open) _chosen(null);
     },
     heights: sheetHeights(const [.62, 1]),
+    card: _mac(context) ? _macCard(400, 460) : const Size(580, 660),
     grouped: true,
     semanticLabel: shownChoice?.title,
     content: (context) {
@@ -89,9 +106,9 @@ extension _Tasks on _Desk {
 
   /// The bar along the top of a sheet: a key at its start, the title in the middle, a key at its end.
   Widget _sheetBar(String title, {Widget? leading, Widget? trailing}) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+    padding: _mac(context) ? const EdgeInsets.fromLTRB(12, 12, 12, 8) : const EdgeInsets.fromLTRB(16, 14, 16, 8),
     child: SizedBox(
-      height: 44,
+      height: _mac(context) ? math.max(36, MediaQuery.textScalerOf(context).scale(20)) : 44,
       child: NavigationToolbar(
         leading: leading,
         middle: Semantics(
@@ -100,7 +117,7 @@ extension _Tasks on _Desk {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+            style: _mac(context) ? _Mac.name : const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
           ),
         ),
         trailing: trailing,
@@ -108,17 +125,23 @@ extension _Tasks on _Desk {
     ),
   );
 
+  /// The search is the list's too.
+  void clearFilters() {
+    search.clear();
+    c.filter((f) => f.clear());
+  }
+
   Widget tasks() {
     final scroll = scrolls[Place.tasks]!;
-    final f = c.filters;
+    final f = c.filters, on = f.differing;
     // A wide window: Filters in a popover under their key, and the table when the layout asks for it, as Stint's other editions there.
     final wide = MediaQuery.sizeOf(context).shortestSide >= 600, table = wide && c.taskLayout == TaskLayout.table;
     // Its name says how many are on, as Filters' row in More does; the badge's own count is left out of what is heard, so it isn't heard twice.
     final filters = GlassBarItem(
       icon: ExcludeSemantics(
-        child: GlassBadge(count: f.count, place: GlassBadgePlace.icon, child: const Icon(CupertinoIcons.line_horizontal_3_decrease)),
+        child: GlassBadge(count: on, place: GlassBadgePlace.icon, child: const Icon(CupertinoIcons.line_horizontal_3_decrease)),
       ),
-      semanticLabel: f.count == 0 ? w.filters : '${w.filters}, ${w.filtersOn(f.count)}',
+      semanticLabel: on == 0 ? w.filters : '${w.filters}, ${w.filtersOn(on)}',
       onPressed: wide ? () => redraw(() => filtersShown = true) : openFilters,
     );
     final select = GlassBarItem(
@@ -136,7 +159,7 @@ extension _Tasks on _Desk {
         if (kept < 1)
           GlassMenuItem(
             label: w.filters,
-            subtitle: f.count == 0 ? null : w.filtersOn(f.count),
+            subtitle: on == 0 ? null : w.filtersOn(on),
             icon: const Icon(CupertinoIcons.line_horizontal_3_decrease),
             onSelected: () => redraw(() => filtersShown = true),
           ),
@@ -209,20 +232,12 @@ extension _Tasks on _Desk {
                     if (shown.isEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 40),
-                        child: f.active
+                        child: f.narrows
                             ? GlassEmptyState(
                                 icon: const Icon(CupertinoIcons.search),
                                 title: Text(w.noMatches),
                                 description: Text(w.searchHelp),
-                                actions: [
-                                  GlassEmptyStateAction(
-                                    label: w.reset,
-                                    onPressed: () {
-                                      search.clear();
-                                      c.filter((f) => f.reset());
-                                    },
-                                  ),
-                                ],
+                                actions: [GlassEmptyStateAction(label: w.reset, onPressed: clearFilters)],
                               )
                             : GlassEmptyState(icon: const Icon(CupertinoIcons.checkmark_circle), title: Text(w.noTasks), description: Text(w.allClear)),
                       )
@@ -257,7 +272,7 @@ extension _Tasks on _Desk {
       title: Text(title, style: t.done ? TextStyle(color: muted) : null),
       subtitle: Text(detail),
       additionalInfo: t.priority == Priority.high
-          ? Icon(CupertinoIcons.exclamationmark, size: 18, color: _Ink.orange.at(context), semanticLabel: w.priorityName(t.priority))
+          ? Icon(CupertinoIcons.exclamationmark, size: 18, applyTextScaling: true, color: _Ink.orange.at(context), semanticLabel: w.priorityName(t.priority))
           : null,
       accessory: c.selecting ? GlassRowAccessory.none : GlassRowAccessory.chevron,
       onTap: c.selecting ? () => c.toggleSelection(t.id) : () => open(t),
@@ -484,7 +499,7 @@ extension _Tasks on _Desk {
             onTap: () {
               // The search is the list's too.
               if (live) search.clear();
-              change(() => s.reset());
+              change(() => s.clear());
             },
           ),
         ],

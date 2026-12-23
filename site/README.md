@@ -26,6 +26,13 @@ example `dependency_overrides: {minimal_ui: {path: ../packages/minimal_ui}}`, wi
 `ui_core`. `bash site/tool/build.sh --unreleased` does it for every package while any has a version pub.dev doesn't,
 and says which it built on: check a release's previews on that build, before it is published.
 
+## Put it live
+
+The live site is the `gh-pages` branch. `bash site/tool/pages.sh <commit message file>` makes its next commit from
+`build/site/` and prints the push. It replaces `docs/` and keeps the live build's scripts beside the new ones, for
+readers whose browser still has a page from before the push; the next build takes them away. A browser keeps a page for
+ten minutes, so leave that long between two pushes.
+
 ## What is where
 
 | Path | What it holds |

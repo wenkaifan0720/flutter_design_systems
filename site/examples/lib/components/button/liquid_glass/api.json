@@ -6,6 +6,7 @@
     "child": "What is on it.",
     "icon": "Comes before the `child`.",
     "tint": "A colour to dye it in, for the one thing that matters most on a screen.",
+    "color": "The colour of what is on it; white on a tint when null. Give a dark one on yellow, mint and cyan, where white is hard to read.",
     "size": "How large it is.",
     "kind": "Regular or clear glass.",
     "shape": "Its outline.",

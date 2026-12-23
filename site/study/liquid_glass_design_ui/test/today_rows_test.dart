@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -55,6 +56,20 @@ void main() {
       }
     });
   }
+
+  testWidgets('on a desktop Tab reaches a row about a task, and Enter opens it', (tester) async {
+    await open(tester, 1440);
+    final title = find.descendant(of: find.byType(GlassFocusRing), matching: find.text('Edit the walking route'));
+    bool here() => find.ancestor(of: title, matching: find.byWidgetPredicate((x) => x is GlassFocusRing && x.shown)).evaluate().isNotEmpty;
+    for (var i = 0; i < 30 && !here(); i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    expect(here(), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(opened(tester), 'Edit the walking route');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('the check, the grabber and a drag open nothing', (tester) async {
     await open(tester, 402);

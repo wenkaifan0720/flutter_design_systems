@@ -375,10 +375,15 @@ String lookFacts(String id, Json look) {
   final palettesNote = presets
       ? '$name ships its default palette. These five additional palettes use the package’s public API.'
       : '${palettes.first} is $name’s own palette. The ${numberWord(palettes.length - 1).toLowerCase()} others use the package’s public API.';
+  // A picture of every style side by side, by day and by night, where a look has one.
+  final picture = look['stylesPicture'] as Map?;
+  final stylesPicture = picture == null
+      ? ''
+      : '<figure class="styles-picture">${[for (final (mode, words) in [('day', 'in light mode'), ('night', 'in dark mode')]) '<img src="../../${versioned('assets/${picture[mode]}')}" alt="${escape(picture['alt'] as String)}, $words" width="${picture['width']}" height="${picture['height']}" loading="lazy" decoding="async">'].join()}<figcaption>${escape(picture['caption'] as String)}</figcaption></figure>\n';
   return '''
 <section class="look-facts" id="styles"><h2>${presets ? 'Style presets' : 'Palettes'}</h2>
 <p>${presets ? 'Compare the same Stint workspace in $name’s default style and a preset. Choose a palette for both, or keep each preset’s own colours.' : 'The Stint workspace in $name. Choose a palette and a brightness.'}</p>
-<div class="rows gallery-rows">${chipRow('label-gallery-style', 'Style', 'preset')}${chipRow('label-gallery-palette', 'Palette', 'palette')}<div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div>${segment('brightness', 'label-brightness', [
+$stylesPicture<div class="rows gallery-rows">${chipRow('label-gallery-style', 'Style', 'preset')}${chipRow('label-gallery-palette', 'Palette', 'palette')}<div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div>${segment('brightness', 'label-brightness', [
     ['day', 'Light'],
     ['night', 'Dark'],
   ])}</div></div></div>

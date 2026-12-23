@@ -5,7 +5,8 @@
     "onPressed": "Called after a tap, Enter or Space; the card is a button when it is set, and only a surface when it is null.",
     "enabled": "Whether it can be used: its content at half its strength when not, and it takes no press.",
     "padding": "The room between its edge and `child`.",
-    "shape": "Its outline: corners of 26 points.",
+    "shape": "Its outline: corners of 26 points when null, or of 12 with a desktop's sizes.",
+    "shadow": "Whether the soft shadow lies under it. Without it the card looks as a `GlassListSection`'s does, to stand among them.",
     "semanticLabel": "What a screen reader says for a card that presses, in place of its words."
   }
 }
