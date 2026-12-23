@@ -12,7 +12,6 @@ import 'package:flutter/gestures.dart'
         TapGestureRecognizer,
         kTouchSlop;
 import 'package:flutter/physics.dart';
-import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/semantics.dart'
     show CustomSemanticsAction, SemanticsBinding, SemanticsService;
 import 'package:flutter/scheduler.dart';
@@ -47,6 +46,7 @@ import 'glass.dart';
 import 'change.dart' show ColumnGlass, GlassFromBar, GlassPanel;
 import 'dim.dart';
 import 'button.dart' show GlassButton;
+import 'card_shape.dart';
 import 'hover.dart' show hoverShown;
 import 'laws.dart' show GlassKind;
 import 'lists.dart' show GlassList, GlassListRow, GlassListSection, RowHeld;
@@ -63,12 +63,117 @@ import 'type.dart' show inSystemFont;
 import 'unfold.dart' show UnfoldColumn;
 import 'web_focus.dart';
 
-// Apple's swipe actions: capsules 60 by 42 points, 10 apart and 10 from the row's edge, in the middle of the row's height with their names
-// 4.5 under them in 13-point grey; at the accessibility sizes circles of 50.
-const _wide = 60.0, _tall = 42.0, _taller = 50.0, _gap = 10.0, _nameGap = 4.5;
+// Apple's swipe actions: capsules 60 wide and up to 50 high, 10 apart and 10 from the row's edge, at least 4 from its top and foot, with
+// their names 4 under them in 13-point grey. Where 50 is high enough they are circles.
+const _wide = 60.0, _tallest = 50.0, _gap = 10.0, _edge = 4.0, _nameGap = 4.0;
+
+// On a row that leaves less than 32 for the capsule over a name, as one of 59 does, the name follows the icon in white: every capsule as
+// wide as the widest name needs with 14 on either side, or, where that is more than 98, each as wide as its own needs with 11.5.
+const _lowest = 32.0,
+    _even = 98.0,
+    _loose = 14.0,
+    _tight = 11.5,
+    _icon = 20.0,
+    _smallIcon = 15.5,
+    _iconGap = 4.0;
+
+// Capsules that would leave less than this of the row have no names.
+const _rowLeft = 40.0;
+
+// An action's name: 13 points, growing with the reader's text up to 17.
+const _nameSize = 13.0, _nameLine = 15.67, _nameGrows = 1.3;
+
+TextStyle _nameStyle(Color? color) => TextStyle(
+  fontSize: _nameSize,
+  height: _nameLine / _nameSize,
+  leadingDistribution: TextLeadingDistribution.even,
+  color: color,
+  decoration: TextDecoration.none,
+);
+
+TextScaler _nameScaler(BuildContext context) =>
+    MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _nameGrows);
+
+double _nameWidth(BuildContext context, String name) {
+  var style = DefaultTextStyle.of(context).style.merge(_nameStyle(null));
+  if (MediaQuery.boldTextOf(context)) {
+    style = style.merge(const TextStyle(fontWeight: FontWeight.bold));
+  }
+  final painter = TextPainter(
+    text: TextSpan(text: name, style: style),
+    textDirection: Directionality.of(context),
+    textScaler: _nameScaler(context),
+    locale: Localizations.maybeLocaleOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
+
+enum _NamePlace { under, after, none }
+
+// The room a row's actions take, and where their names are.
+class _ActionsFit {
+  const _ActionsFit._(this.wide, this.tall, this.names);
+
+  factory _ActionsFit(
+    BuildContext context,
+    List<GlassSwipeAction> actions,
+    Size? row,
+  ) {
+    final n = actions.length;
+    List<double> all(double wide) => List.filled(n, wide);
+    // Of a row that hasn't been swiped yet, nothing shows.
+    if (row == null) return _ActionsFit._(all(_wide), 0, _NamePlace.none);
+    final names = [for (final a in actions) _nameWidth(context, a.label)],
+        widest = names.fold(0.0, math.max),
+        most = row.width - _rowLeft - _gap * (n + 1);
+    final over =
+        row.height -
+        2 * _edge -
+        _nameGap -
+        _nameScaler(context).scale(_nameSize) * _nameLine / _nameSize;
+    if (over >= _lowest) {
+      final tall = math.min(over, _tallest),
+          least = tall < _tallest ? _wide : _tallest;
+      final wide = math.max(least, math.min(widest, most / n));
+      return _ActionsFit._(all(wide), tall, _NamePlace.under);
+    }
+    final tall = math.min(row.height - 2 * _edge, _tallest),
+        icon = _smallIconSize(context) + _iconGap,
+        tight = icon + 2 * _tight;
+    final wide = widest + tight <= _even
+        ? all(math.min(widest + icon + 2 * _loose, _even))
+        : [for (final name in names) name + tight];
+    return wide.fold(0.0, (a, b) => a + b) <= most
+        ? _ActionsFit._(wide, tall, _NamePlace.after)
+        : _ActionsFit._(all(_wide), tall, _NamePlace.none);
+  }
+
+  // The icon before a name grows with the reader's text up to the first accessibility size.
+  static double _smallIconSize(BuildContext context) =>
+      _smallIcon *
+      math.min(MediaQuery.textScalerOf(context).scale(17) / 17, 28 / 17);
+
+  // Each action's width, from the row's edge inwards, and the height they share.
+  final List<double> wide;
+  final double tall;
+  final _NamePlace names;
+
+  // How wide the actions from [i] on are, each with the gap before it.
+  double from(int i) =>
+      wide.skip(i).fold(0.0, (sum, wide) => sum + _gap + wide);
+
+  // Where action [i] starts, from the row's edge.
+  double near(int i) => from(0) - from(i) + _gap;
+
+  // The width the strip gives each of them.
+  double get extent => (from(0) + _gap) / math.max(wide.length, 1);
+}
 
 // The row turns into a grey card while it is off its rest, its corners rounding as it comes.
-const _round = 24.0, _cardTime = Duration(milliseconds: 250);
+const _round = 26.0, _cardTime = Duration(milliseconds: 250);
 // As the row closes its grey goes with it (closed by a tap on another row: from 60 ms after the tap, fast and then slow, gone by
 // 0.45 s; Cubic(0, 0, .2, 1) over .39 s fits it to .011), not once the actions have gone a second later.
 const _cardOut = Duration(milliseconds: 450);
@@ -212,8 +317,8 @@ class GlassSwipeRow extends StatefulWidget {
   /// Called when a side opens and when the row closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Called with true when the row turns into its card and with false when it is back at rest: a list hides the lines beside it meanwhile,
-  /// as iOS's does.
+  /// Called with true when the row turns into its card and with false when it is back at rest: a list of your own hides the lines beside it
+  /// meanwhile, as a [GlassListSection] does itself.
   final ValueChanged<bool>? onSwipeChanged;
 
   /// Light or dark; the platform's when null.
@@ -286,6 +391,7 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
   late bool _start = widget.endActions.isEmpty;
   Offset? _down;
   int _out = 0; // actions built: the row is off its rest
+  RowExitNote? _note;
   bool _closing = false,
       _held = false,
       _open = false,
@@ -293,8 +399,21 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
       _let = false,
       _swept = false;
 
+  // The row's size as of its last swipe: what the actions have room for.
+  Size? _row;
+
+  void _measure() {
+    final size = context.size;
+    if (size != _row) setState(() => _row = size);
+  }
+
   List<GlassSwipeAction> _of(bool start) =>
       start ? widget.startActions : widget.endActions;
+
+  late _ActionsFit _fit;
+
+  // Whether the start's actions are the ones a swipe shows.
+  bool get _side => _of(_start).isEmpty ? !_start : _start;
 
   @override
   void dispose() {
@@ -331,12 +450,14 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
       return KeyEventResult.ignored;
     }
     setState(() => _start = start);
-    final controller = _controller;
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      start ? controller.openStartActions() : controller.openEndActions();
-    });
+    _measure();
+    SchedulerBinding.instance.addPostFrameCallback((_) => _openOut(start));
     return KeyEventResult.ignored;
+  }
+
+  void _openOut(bool start) {
+    if (!mounted) return;
+    start ? _controller.openStartActions() : _controller.openEndActions();
   }
 
   // Armed or not, known as the actions build: the spring changes after the frame.
@@ -373,14 +494,34 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
     });
   }
 
-  void _came() {
+  void _came(GlassSwipeAction action) {
     if (_out++ > 0) return;
+    final start = widget.startActions.contains(action),
+        left = start == (Directionality.of(context) == TextDirection.rtl);
+    _note = RowExit.of(context)
+      ?..aside = left ? AxisDirection.left : AxisDirection.right;
     _card.forward();
     _tell(true);
+    // Opened by its controller, the row goes on to where its actions need it, known once they are measured.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _held) return;
+      final before = _fit.extent;
+      setState(() => _start = start);
+      _measure();
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (_open && !_held && _fit.extent != before) _openOut(start);
+      });
+    });
   }
 
   void _went() {
-    if (--_out > 0 || !mounted) return;
+    if (--_out > 0) return;
+    // The actions go once the frame is painted; the card closes in the next.
+    final note = _note;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (_out == 0) note?.aside = null;
+    });
+    if (!mounted) return;
     _closing = false;
     _open = false;
     _leaving = false;
@@ -399,16 +540,8 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
 
   @override
   Widget build(BuildContext context) {
-    final side = _of(_start).isEmpty ? !_start : _start,
-        n = math.max(_of(side).length, 1);
-    // The capsule grows with the reader's text, to a circle at the accessibility sizes (50 by 50, 10 apart).
-    final scale = MediaQuery.textScalerOf(context).scale(17) / 17,
-        round = scale >= 28 / 17;
-    final tall =
-            _tall +
-            (_taller - _tall) * ((scale - 1) / (33 / 17 - 1)).clamp(0.0, 1.0),
-        wide = round ? tall : _wide;
-    final extent = wide + _gap + _gap / n,
+    final fit = _fit = _ActionsFit(context, _of(_side), _row),
+        extent = fit.extent,
         calm = Moves.of(context) == Moves.none;
     RawSwipeAction raw(GlassSwipeAction a) => RawSwipeAction(
       label: a.label,
@@ -426,9 +559,11 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
           _down = event.position;
           _held = true;
           _closing = false;
+          _note?.closing = false;
           _let = false;
           _swept = false;
         });
+        _measure();
       },
       onPointerMove: (event) => _other ? null : _moved(event),
       onPointerUp: (_) => setState(() {
@@ -448,7 +583,7 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
           fullSwipe: widget.fullSwipe,
           fullSwipeFraction: .75,
           // Let go 30 points out and the row opens (the finger still 35 points out; let go, it opened).
-          openFraction: math.min(_opens / (n * extent), 1.0),
+          openFraction: math.min(_opens / (fit.from(0) + _gap), 1.0),
           motion: _leaving ? _leave : _slide,
           onOpenChanged: (open) {
             final list = _list;
@@ -462,10 +597,12 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
               _open = open;
               if (!open) _closing = true;
             });
+            _note?.closing = !open;
             widget.onOpenChanged?.call(open);
           },
           actionBuilder: (context, action, details) {
-            final glass = action.data! as GlassSwipeAction;
+            final glass = action.data! as GlassSwipeAction,
+                start = widget.startActions.contains(glass);
             if (details.index == 0) {
               _arming(details.armed && glass.destructive);
               if (details.armed && glass.destructive && _let) {
@@ -476,9 +613,10 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
               row: this,
               action: glass,
               details: details,
-              extent: extent,
-              wide: wide,
-              tall: tall,
+              // A controller may open the side the last swipe didn't.
+              fit: start == _side
+                  ? fit
+                  : _ActionsFit(context, _of(start), _row),
               calm: calm,
               closing: _closing,
               settling: _open && !_held,
@@ -500,7 +638,8 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
   }
 }
 
-// The row's content on its grey card.
+// The row's content on its grey card. In a list section the card starts as the part of the section's own card the row stands on, which that
+// one leaves out meanwhile.
 class _Card extends StatelessWidget {
   const _Card({
     required this.card,
@@ -513,27 +652,65 @@ class _Card extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => TonesChange(
-    brightness: brightness,
-    builder: (context, dark, strong) => AnimatedBuilder(
-      animation: card,
-      builder: (context, child) {
-        final t = card.status == AnimationStatus.reverse
-            ? 1 - _cardOutCurve.transform(1 - card.value)
-            : Curves.easeOut.transform(card.value);
-        return DecoratedBox(
-          decoration: ShapeDecoration(
-            color: _cardTones.at(dark, strong).withValues(alpha: t),
-            shape: RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.circular(_round * t),
-            ),
-          ),
-          child: child,
-        );
-      },
-      child: child,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final note = RowExit.of(context), ground = RowExit.groundOf(context);
+    return TonesChange(
+      brightness: brightness,
+      builder: (context, dark, strong) => CustomPaint(
+        painter: _CardPainter(
+          card,
+          _cardTones.at(dark, strong),
+          note,
+          ground,
+          Directionality.of(context),
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+class _CardPainter extends CustomPainter {
+  _CardPainter(this.card, this.color, this.note, this.ground, this.way)
+    : super(repaint: Listenable.merge([card, note]));
+
+  final Animation<double> card;
+  final Color color;
+  final RowExitNote? note;
+  final RowGround? ground;
+  final TextDirection way;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = card.status == AnimationStatus.reverse
+        ? 1 - _cardOutCurve.transform(1 - card.value)
+        : Curves.easeOut.transform(card.value);
+    final ground = note?.aside == null ? null : this.ground;
+    if (t == 0 && ground == null) return;
+    Radius corner(double own) => Radius.circular(own + (_round - own) * t);
+    CardShape.border(
+      BorderRadius.vertical(
+        top: corner(ground?.top ?? 0),
+        bottom: corner(ground?.bottom ?? 0),
+      ),
+    ).paintInterior(
+      canvas,
+      Offset.zero & size,
+      Paint()
+        ..color = ground == null
+            ? color.withValues(alpha: color.a * t)
+            : Color.lerp(ground.color, color, t)!,
+      textDirection: way,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CardPainter old) =>
+      old.card != card ||
+      old.color != color ||
+      old.note != note ||
+      old.ground != ground ||
+      old.way != way;
 }
 
 // One action, drawn where Apple's is: the strip's slots share its width, so each finds its own place from the way the row has gone.
@@ -542,9 +719,7 @@ class _Action extends StatefulWidget {
     required this.row,
     required this.action,
     required this.details,
-    required this.extent,
-    required this.wide,
-    required this.tall,
+    required this.fit,
     required this.calm,
     required this.closing,
     required this.settling,
@@ -553,7 +728,7 @@ class _Action extends StatefulWidget {
   final _GlassSwipeRowState row;
   final GlassSwipeAction action;
   final RawSwipeActionDetails details;
-  final double extent, wide, tall;
+  final _ActionsFit fit;
   // closing: the open row is going back; settling: let go, it is going to its rest or is there.
   final bool calm, closing, settling;
 
@@ -578,14 +753,13 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
   double _uncovered = 0;
   bool _jointly = false, _gone = false, _dim = false;
 
-  int get _n => widget.details.count;
-  double get _rest => _n * widget.extent;
+  double get _rest => widget.details.count * widget.fit.extent;
   double get _x => widget.details.reveal * _rest;
 
   @override
   void initState() {
     super.initState();
-    widget.row._came();
+    widget.row._came(widget.action);
     _update();
   }
 
@@ -607,10 +781,9 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
   void _update() {
     final w = widget,
         i = w.details.index,
-        step = w.wide + _gap,
+        half = w.fit.wide[i] / 2,
         jointly = w.closing || w.settling;
-    _uncovered = ((_x - _gap - i * step - w.wide / 2) / (w.wide / 2 + _gap))
-        .clamp(0.0, 1.0);
+    _uncovered = ((_x - w.fit.near(i) - half) / (half + _gap)).clamp(0.0, 1.0);
     final goal = w.closing ? 0.0 : (w.settling ? 1.0 : _uncovered);
     if (goal != _goal || jointly != _jointly) {
       _goal = goal;
@@ -650,33 +823,26 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final d = widget.details,
-        i = d.index,
-        n = _n,
-        x = _x,
-        rest = _rest,
-        wide = widget.wide,
-        tall = widget.tall,
-        step = wide + _gap;
+    final d = widget.details, i = d.index, x = _x, fit = widget.fit;
     // Where the capsule lies, counted from the strip's outer edge: at its rest place until the row has opened, then after the card, the
     // action at the edge stretching between them (10 and 80 after the card, the edge action from 150 after it to 10 short of the edge).
     final double near, far;
-    if (x <= rest) {
-      near = _gap + i * step;
-      far = near + wide;
+    if (x <= _rest) {
+      near = fit.near(i);
+      far = near + fit.wide[i];
     } else if (i == 0) {
       near = _gap;
-      far = x - _gap - (n - 1) * step;
+      far = x - _gap - fit.from(1);
     } else {
-      far = x - _gap - (n - 1 - i) * step;
-      near = far - wide;
+      far = x - _gap - fit.from(i + 1);
+      near = far - fit.wide[i];
     }
     final outer = Directionality.of(context) == TextDirection.rtl,
         way = Directionality.of(widget.row.context);
     return LayoutBuilder(
       builder: (context, box) {
         // The slots share the strip: the first at the edge, the rest as wide as each other.
-        final at = i == 0 ? 0.0 : x - (n - i) * box.maxWidth;
+        final at = i == 0 ? 0.0 : x - (d.count - i) * box.maxWidth;
         return Stack(
           clipBehavior: Clip.none,
           children: [
@@ -697,7 +863,6 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
                       dark,
                       strong,
                       far - near,
-                      tall,
                       d.states.contains(WidgetState.focused),
                     ),
                   ),
@@ -715,7 +880,6 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
     double dark,
     double strong,
     double span,
-    double tall,
     bool focused,
   ) {
     // Small, it is the whole capsule and its name made small, and as faint as the card has uncovered it: its size springs after, so a
@@ -729,45 +893,45 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
     if (s == 0 || clear == 0) return const SizedBox.shrink();
     final a = widget.action;
     final color = a.color ?? (a.destructive ? _red : _grey).at(dark, strong);
+    const white = Color(0xFFFFFFFF);
+    final fit = widget.fit, after = fit.names == _NamePlace.after;
+    Widget name(Color ink) => Text(
+      a.label,
+      textScaler: _nameScaler(context),
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: _nameStyle(ink),
+    );
+    final icon = IconTheme.merge(
+      data: IconThemeData(
+        size: after ? _ActionsFit._smallIconSize(context) : _icon,
+        color: white,
+      ),
+      child: a.icon,
+    );
     final capsule = Ring(
       shown: focused,
       child: SizedBox(
         width: span,
-        height: tall,
+        height: fit.tall,
         child: DecoratedBox(
           decoration: ShapeDecoration(
             color: color,
             shape: const StadiumBorder(),
           ),
           child: Center(
-            child: IconTheme.merge(
-              data: IconThemeData(
-                size: 20 * tall / _tall,
-                color: const Color(0xFFFFFFFF),
-              ),
-              child: a.icon,
-            ),
-          ),
-        ),
-      ),
-    );
-    final name = SizedBox(
-      width: span,
-      child: OverflowBox(
-        maxWidth: double.infinity,
-        fit: OverflowBoxFit.deferToChild,
-        child: Text(
-          a.label,
-          textScaler: MediaQuery.textScalerOf(context)
-              .clamp(maxScaleFactor: 1.3),
-          maxLines: 1,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 13,
-            height: 15.67 / 13,
-            leadingDistribution: TextLeadingDistribution.even,
-            color: _name.at(dark, strong),
-            decoration: TextDecoration.none,
+            child: after
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: _iconGap,
+                    children: [
+                      icon,
+                      Flexible(child: name(white)),
+                    ],
+                  )
+                : icon,
           ),
         ),
       ),
@@ -779,10 +943,11 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
           scale: s,
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            spacing: _nameGap,
             children: [
               capsule,
-              const SizedBox(height: _nameGap),
-              name,
+              if (fit.names == _NamePlace.under)
+                SizedBox(width: span, child: name(_name.at(dark, strong))),
             ],
           ),
         ),
@@ -1964,6 +2129,9 @@ const _deskWide = 220.0, _deskGap = 6.0;
 // round from where it is. From 1,024 points it grows out of the strip the same way beside the page, with no shade, the page moving aside
 // from the start on a spring (ω 20), and back as it goes.
 const _overWide = 1024.0;
+
+// How wide an upright iPad starts with a column beside the page: the sidebar without a list between them, or that list.
+const _sideUpright = 744.0, _listUpright = 800.0;
 const _overOpen = Duration(milliseconds: 620),
     _overClose = Duration(milliseconds: 280);
 
@@ -2187,7 +2355,8 @@ class GlassSidebar<T> extends StatelessWidget {
   /// Called with the place a finger or a key chooses; nothing can be chosen when null.
   final ValueChanged<T>? onChanged;
 
-  /// Buttons at the end of its head, on one capsule of glass; a [GlassSplitView] adds the one that hides the sidebar.
+  /// Buttons at the end of its head, on one capsule of glass; a [GlassSplitView] adds the one that hides the sidebar, except on a desktop,
+  /// where its own stands at the head's start.
   final List<GlassBarItem> actions;
 
   /// The buttons of a tab view's sidebar's head ([GlassSidebar.tabs]), before Hide Sidebar, as an iPad puts More there: each a circle of
@@ -2532,7 +2701,11 @@ class GlassSidebar<T> extends StatelessWidget {
                                       child: Center(
                                         child: Padding(
                                           padding: EdgeInsets.symmetric(
-                                            horizontal: capsule.isEmpty
+                                            horizontal:
+                                                capsule.isEmpty &&
+                                                    !_SplitScope.toggledOf(
+                                                      context,
+                                                    )
                                                 ? _sideIn
                                                 : 64,
                                           ),
@@ -3566,7 +3739,8 @@ class _PageKeys extends StatelessWidget {
 
 /// Which columns of a [GlassSplitView] show.
 enum GlassSplitColumns {
-  /// As iPadOS chooses for the screen: in landscape all of them, upright the page alone.
+  /// As iPadOS chooses for the screen: in landscape all of them. Upright the sidebar and the page, or, where there is a list between them,
+  /// the list and the page, a small iPad's page alone. A sidebar of tabs starts hidden upright.
   automatic,
 
   /// The sidebar, the list and the page.
@@ -3585,6 +3759,7 @@ class _SplitScope extends InheritedWidget {
     required this.tabs,
     required this.hide,
     required this.hideLabel,
+    this.toggled = false,
     this.toPage,
     this.tapped,
     this.chose,
@@ -3597,6 +3772,14 @@ class _SplitScope extends InheritedWidget {
 
   final VoidCallback? hide;
   final String? hideLabel;
+
+  // Whether the split view's own Show Sidebar and Hide Sidebar stands at the start of the sidebar's head, as on a desktop.
+  final bool toggled;
+
+  static bool toggledOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SplitScope>()?.toggled ??
+      false;
+
   // Gives the keyboard to the page.
   final VoidCallback? toPage;
 
@@ -3635,6 +3818,7 @@ class _SplitScope extends InheritedWidget {
   bool updateShouldNotify(_SplitScope old) =>
       old.hide != hide ||
       old.hideLabel != hideLabel ||
+      old.toggled != toggled ||
       old.toPage != toPage ||
       old.tapped != tapped ||
       old.chose != chose;
@@ -3657,6 +3841,11 @@ const _deskMove = Duration(milliseconds: 250);
 /// the page starts after it, and the list is plain. Where a column is
 /// hidden, the first bar that can bring it back starts with Show Sidebar: the list's [GlassNavigationBar] when the list shows, else the
 /// page's; a sidebar of tabs ([GlassSplitView.tabs]) leaves it to a [GlassTabBar.strip] instead. The sidebar's head ends with Hide Sidebar. Columns slide in and out beside the page, which narrows and widens with them.
+///
+/// On a desktop the sidebar slides out past the window's edge at its full size and back, as a Mac's does, in a quarter of a second, the
+/// columns beside it on its edge. Show Sidebar and Hide Sidebar are then one button of the split view's own that stays where the first bar
+/// has Show Sidebar, open or closed, the sidebar going under it; the bars' buttons and titles keep off it, and a group of a bar's with a
+/// [GlassBarItem.sidebar] alone gives way to it.
 ///
 /// On a narrow screen, under 600 points wide, the columns are a stack, as on an iPhone: the sidebar first, an inset list under its title,
 /// then the list and the page, each brought up over the one before by a choice there ([showNext]) and taken back by Back at the start of its
@@ -4095,10 +4284,18 @@ class _GlassSplitViewState extends State<GlassSplitView>
   // Which columns show for these columns on this screen: the sidebar, the list.
   (bool, bool) _shows(GlassSplitColumns columns, Size size) =>
       switch (columns) {
-        GlassSplitColumns.automatic =>
+        GlassSplitColumns.automatic when widget._tabs =>
           size.width >= size.height && !_overs(size)
               ? (true, _three)
               : (false, false),
+        GlassSplitColumns.automatic when size.width >= size.height => (
+          true,
+          _three,
+        ),
+        GlassSplitColumns.automatic => (
+          !_three && size.width >= _sideUpright,
+          _three && size.width >= _listUpright,
+        ),
         GlassSplitColumns.all => (true, _three),
         GlassSplitColumns.doubleColumn => (!_three, _three),
         GlassSplitColumns.detailOnly => (false, false),
@@ -4171,13 +4368,24 @@ class _GlassSplitViewState extends State<GlassSplitView>
       return;
     }
     if (_over) _go(true);
+    // On a desktop the sidebar slides out and back as a Mac's, as a tab view's does; the iPad's way keeps up with it at rest, and it with the
+    // iPad's, for rows that turn.
+    final slides = _deskRows(context), switched = slides != _slides;
+    _slides = slides;
     if (!_placed || Moves.of(context) == Moves.none) {
       _side.value = side ? 1 : 0;
+      _slideOut(side, now: true);
       _list.value = list ? 1 : 0;
       _placed = true;
       return;
     }
-    side ? _side.forward() : _side.reverse();
+    if (slides) {
+      _side.value = side ? 1 : 0;
+      _slideOut(side, now: switched);
+    } else {
+      side ? _side.forward() : _side.reverse();
+      _slideOut(side, now: true);
+    }
     list ? _list.forward() : _list.reverse();
   }
 
@@ -4315,7 +4523,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
         over = _overs(media.size),
             // On a desktop beside the page it slides out and back as a Mac's, under its own Show Sidebar and Hide Sidebar in one place.
             slides =
-            tabs && !over && desk;
+            !over && desk;
     _deskShown = desk;
     EdgeInsets inset(double by) => media.padding.copyWith(
       left: rtl ? media.padding.left : media.padding.left + by,
@@ -4340,15 +4548,17 @@ class _GlassSplitViewState extends State<GlassSplitView>
       },
       child: child,
     );
-    final page = column(
+    // Where the split view's own Show Sidebar ends, from the start of the page's column, is known in the frame.
+    Widget page(double? toggle) => column(
       _Column.page,
       _PageKeys(
         node: _pageKeys,
         onKeyEvent: _pageKey,
         child: SplitBarScope(
-          show: showOnPage,
+          // On a desktop the split view's own Show Sidebar stands where this would.
+          show: slides ? null : showOnPage,
           showLabel: widget.showSidebarLabel,
-          toggle: slides ? _toggleEnd : null,
+          toggle: toggle,
           child: _Around(
             using: switch (_chosen) {
               _Column.side when side => _Column.side,
@@ -4380,6 +4590,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
                       !_outward && _over ? _set(GlassSplitColumns.all) : hide()
                 : hide,
             hideLabel: widget.hideSidebarLabel,
+            toggled: slides,
             toPage: _pageKeys.requestFocus,
             tapped: _tappedSide,
             chose: over ? hide : null,
@@ -4389,17 +4600,16 @@ class _GlassSplitViewState extends State<GlassSplitView>
         ),
       ),
     );
-    final content = _three
-        ? column(
-            _Column.list,
-            SplitBarScope(
-              show: showOnList,
-              showLabel: widget.showSidebarLabel,
-              desktopRows: desk,
-              child: widget.content!,
-            ),
-          )
-        : null;
+    Widget content(double? toggle) => column(
+      _Column.list,
+      SplitBarScope(
+        show: slides ? null : showOnList,
+        showLabel: widget.showSidebarLabel,
+        desktopRows: desk,
+        toggle: toggle,
+        child: widget.content!,
+      ),
+    );
     return StripScope(
       source: _source,
       child: FocusTraversalGroup(
@@ -4444,7 +4654,9 @@ class _GlassSplitViewState extends State<GlassSplitView>
                         : media.copyWith(padding: inset(sideEnd)),
                     child: ExcludeFocus(
                       excluding: !_three && over && _outward,
-                      child: page,
+                      child: page(
+                        slides ? _toggleEnd - (_three ? listEnd : 0) : null,
+                      ),
                     ),
                   ),
                 ),
@@ -4466,7 +4678,9 @@ class _GlassSplitViewState extends State<GlassSplitView>
                               top: 0,
                               bottom: 0,
                               width: _listWide,
-                              child: content!,
+                              child: content(
+                                slides ? _toggleEnd - listAt : null,
+                              ),
                             ),
                         ],
                       ),
@@ -4547,7 +4761,9 @@ class _GlassSplitViewState extends State<GlassSplitView>
                       open: _slideTo == 1,
                       onPressed: _slideTo == 1
                           ? hide
-                          : () => _set(GlassSplitColumns.all),
+                          : showOnList ??
+                                showOnPage ??
+                                () => _set(GlassSplitColumns.all),
                       label: _slideTo == 1
                           ? widget.hideSidebarLabel ??
                                 BuiltInWords.of(context).hideSidebar

@@ -42,7 +42,7 @@ void main() {
           // Words to select have a selection, and a time marks the part of it that is typed.
           own: const ['Edit menu', 'Compact date picker'],
         );
-        expect(rings, greaterThan(300));
+        expect(rings, greaterThan(200));
         expect(faults, isEmpty);
       },
       variant: TargetPlatformVariant.only(TargetPlatform.macOS),

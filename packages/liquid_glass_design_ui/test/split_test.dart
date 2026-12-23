@@ -313,11 +313,46 @@ void main() {
   );
 
   testWidgets(
-    'upright the page is alone; Show Sidebar brings the sidebar beside it, sliding in as the page narrows',
+    'an upright iPad starts with the sidebar beside the page, or with the list, a small one with the page alone',
+    (t) async {
+      const mini = Size(744, 1133);
+      Future<(bool, bool)> shows(Size size, {required bool list}) async {
+        await t.pumpWidget(const SizedBox());
+        await pad(
+          t,
+          GlassSplitView(
+            sidebar: sidebar(),
+            content: list ? const Text('Letters') : null,
+            detail: page(),
+          ),
+          size: size,
+        );
+        return (
+          find.text('Inbox').evaluate().isNotEmpty,
+          find.text('Letters').evaluate().isNotEmpty,
+        );
+      }
+
+      expect(await shows(mini, list: false), (true, false));
+      expect(await shows(tall, list: false), (true, false));
+      expect(t.getRect(capsule()).right, 304);
+      expect(await shows(mini, list: true), (false, false));
+      expect(await shows(tall, list: true), (false, true));
+      expect(await shows(wide, list: true), (true, true));
+      expect(await shows(const Size(640, 900), list: false), (false, false));
+    },
+  );
+
+  testWidgets(
+    'Show Sidebar brings the sidebar beside an upright page, sliding in as the page narrows',
     (t) async {
       await pad(
         t,
-        GlassSplitView(sidebar: sidebar(), detail: page()),
+        GlassSplitView(
+          columns: GlassSplitColumns.detailOnly,
+          sidebar: sidebar(),
+          detail: page(),
+        ),
         size: tall,
       );
       expect(find.text('Inbox'), findsNothing);
@@ -399,7 +434,7 @@ void main() {
   );
 
   testWidgets(
-    'the page reads a padding that clears the sidebar, as a safe area: at the start, by its width, and none upright',
+    'the page reads a padding that clears the sidebar, as a safe area: at the start, by its width, upright too',
     (t) async {
       late EdgeInsets seen;
       Widget probe() => Builder(
@@ -426,7 +461,7 @@ void main() {
         GlassSplitView(sidebar: sidebar(), detail: probe()),
         size: tall,
       );
-      expect(seen, const EdgeInsets.only(bottom: 20));
+      expect(seen, const EdgeInsets.only(left: 320, bottom: 20));
     },
   );
 

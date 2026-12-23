@@ -486,6 +486,19 @@ class LensRoom {
     return rtl ? size.width - x : x;
   }
 
+  /// Where a lens at [x] in [old], another layout of the same places, is here: as far on its way between the same two.
+  double carried(LensRoom old, double x) {
+    final place = old.nearest(x),
+        from = old.middle(place),
+        next = place + ((x > from) == old.rtl ? -1 : 1);
+    if (next < 0 || next >= count) return middle(place) + x - from;
+    return ui.lerpDouble(
+      middle(place),
+      middle(next),
+      (x - from) / (old.middle(next) - from),
+    )!;
+  }
+
   /// The place nearest to [x].
   int nearest(double x) {
     if (widths case final widths?) {
@@ -732,16 +745,22 @@ class LensMotion extends ChangeNotifier {
     );
   }
 
-  /// Its room as it is laid out now, with the lens at [place]: what was going on goes on there.
+  /// Its room as it is laid out now, with the lens at [place]: what was going on goes on there, also in a room of another size, such as when
+  /// a count beside a segment's name goes as that one is chosen.
   void settle(LensRoom room, num place) {
     if (room == _room) return;
     final from = _room;
     _room = room;
     _goal = room.middle(place);
     _next = null;
-    if (from == null || !_ticker.isActive || from.size != room.size) {
+    final resized = from?.size != room.size;
+    if (from == null ||
+        !_ticker.isActive ||
+        resized && (from.count != room.count || room.feel.fades)) {
       _x = _goal;
       _v = 0;
+    } else if (resized) {
+      _x = room.carried(from, _x);
     }
     if (from != null) notifyListeners();
   }

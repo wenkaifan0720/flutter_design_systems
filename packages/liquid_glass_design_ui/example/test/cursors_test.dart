@@ -37,7 +37,7 @@ bool _allowed(String part, String problem) =>
     // A chart is read by a pointer resting on it, as the check allows the others, which have no name of their own.
     problem.startsWith('a control "Total"') ||
     // A click just above or under a stepper's capsule, in the room round it, steps nothing.
-    RegExp(r'^a slider "(Guests|Nights)" .*\(4 of the 8 spots')
+    RegExp(r'^a slider "(Guests|Nights|People)" .*\(4 of the 8 spots')
         .hasMatch(problem);
 
 void main() {

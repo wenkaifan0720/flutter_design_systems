@@ -56,5 +56,6 @@ void main() {
       reason: 'Tab came back to parts it had left; order: ${seen.join(' > ')}',
     );
     expect(seen.length, greaterThan(20));
+    expect(seen.first, 'the bar', reason: 'Tab starts at the top of the page');
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 }

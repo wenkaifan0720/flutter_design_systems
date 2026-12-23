@@ -568,6 +568,8 @@ class _FieldsPageState extends State<FieldsPage> {
                             onGenerateRoute: (settings) =>
                                 PageRouteBuilder<void>(
                                   settings: settings,
+                                  // The page round it keeps the keyboard.
+                                  requestFocus: false,
                                   pageBuilder: (context, _, _) =>
                                       const _PlacesScreen(),
                                 ),

@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind, kPrimaryButton;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
@@ -17,15 +16,14 @@ import 'bar.dart' show glassScreenText;
 import 'change.dart' show GlassPanel;
 import 'check_mark.dart';
 import 'desk_menu.dart';
-import 'float.dart'
-    show MenuChevron, MenuLine, menuPad, menuRed, menuUp, tallestMenu;
+import 'float.dart' show menuPad, menuUp, tallestMenu;
 import 'glass.dart';
 import 'laws.dart';
 import 'menu_item.dart';
+import 'menu_panels.dart';
 import 'resize.dart';
 import 'rows.dart';
 import 'submenu.dart';
-import 'tone.dart' show ColourOnGlass, GlassTextTone, glassTextStyle;
 import 'tones.dart';
 import 'unfold.dart';
 import 'web_focus.dart';
@@ -126,7 +124,7 @@ class GlassMenu extends StatefulWidget {
   }
 }
 
-class _GlassMenuState extends State<GlassMenu> with ClosesOnResize {
+class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
   bool _open = false;
   late List<GlassMenuItem> _items = widget.items; // as they were when it opened
   final _desk = MenuController();
@@ -137,24 +135,34 @@ class _GlassMenuState extends State<GlassMenu> with ClosesOnResize {
   final _held = DeskHeld();
   Offset? _heldAt;
   bool _heldMoved = false;
-  final _chosen = GlobalKey(); // the row checked first
   final _side = UnfoldSide();
-  // The submenus that are open, each out of a row of the one before: one at a time over a phone's menu, any number side by side on a wider
-  // screen. The rows of the menu are the first panel, those of its submenu the second.
   final _over = OverlayPortalController(debugLabel: 'GlassMenu submenu');
-  final _panels = [GlobalKey(debugLabel: 'GlassMenu rows')];
-  final _subRows = <GlassMenuItem, GlobalKey>{};
-  final _subKeys = <FocusNode>[];
-  List<_Sub> _subs = const [];
-  final _subAt =
-      <_Sub>[]; // the last at each place, which stays on its way back
 
-  static const _ink = Tones(
-    Color(0xFF000000),
-    Color(0xFFFFFFFF),
-    Color(0xFF000000),
-    Color(0xFFFFFFFF),
-  );
+  @override
+  Brightness? get brightness => widget.brightness;
+
+  @override
+  bool get showing => _open;
+
+  @override
+  RenderObject? get subGround => Overlay.of(context).context.findRenderObject();
+
+  @override
+  UnfoldSide? get order => widget.fixedOrder ? null : _side;
+
+  // It draws back towards its button.
+  @override
+  Alignment get held =>
+      _side.above ? Alignment.bottomCenter : Alignment.topCenter;
+
+  @override
+  void subComes() => _over.show();
+
+  @override
+  void choose(VoidCallback act) {
+    _set(false);
+    act();
+  }
 
   void _set(bool open) {
     final kind = _kind;
@@ -167,216 +175,9 @@ class _GlassMenuState extends State<GlassMenu> with ClosesOnResize {
     if (open == _open) return;
     setState(() {
       _open = open;
-      _subs = const [];
+      subs = const [];
       if (open) _items = widget.items;
     });
-  }
-
-  // Shows the rows of a row in the panel `depth`: over a phone's menu, beside the panel on a wider screen. The keyboard goes with them.
-  void _openSub(GlassMenuItem item, int depth) {
-    final overlay = Overlay.of(context).context.findRenderObject(),
-        key = _subRows[item],
-        row = key?.currentContext?.findRenderObject(),
-        panel = _panels[depth].currentContext?.findRenderObject(),
-        focus = FocusManager.instance.primaryFocus;
-    if (overlay is! RenderBox || row is! RenderBox || panel is! RenderBox) {
-      return;
-    }
-    Rect at(RenderBox box) =>
-        box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
-    if (_subKeys.length == depth) {
-      _panels.add(GlobalKey(debugLabel: 'GlassMenu submenu rows'));
-      _subKeys.add(
-        FocusNode(debugLabel: 'GlassMenu submenu', skipTraversal: true),
-      );
-    }
-    final sub = _Sub(
-      item,
-      panel: at(panel),
-      row: at(row),
-      asker:
-          focus?.context?.findAncestorWidgetOfExactType<GlassRow>()?.key == key
-          ? focus
-          : null,
-    );
-    setState(() {
-      _subs = [..._subs.take(depth), sub];
-      _subAt.length > depth ? _subAt[depth] = sub : _subAt.add(sub);
-    });
-    _over.show();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_subs.contains(sub)) return;
-      final keys = _subKeys[depth],
-          first = sub.asker == null
-              ? null
-              : keys.traversalDescendants.firstOrNull;
-      (first ?? keys).requestFocus();
-    });
-  }
-
-  // Puts away the submenus from this one on.
-  void _shutSubs([int from = 0]) {
-    if (from >= _subs.length) return;
-    final asker = _subs[from].asker;
-    setState(() => _subs = _subs.sublist(0, from));
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _open) asker?.requestFocus();
-    });
-  }
-
-  Widget _row(
-    BuildContext context,
-    GlassMenuItem item, {
-    required bool chosen,
-    required bool wide,
-    required double box,
-    required bool checks,
-    required double dark,
-    required double strong,
-    required int depth,
-    bool heading = false,
-  }) {
-    final more = item.items != null, does = item.onSelected;
-    final act = heading
-        ? _shutSubs
-        : more
-        ? () => _openSub(item, depth)
-        : does == null
-        ? null
-        : () {
-            _set(false);
-            does();
-          };
-    final color = item.destructive
-            ? menuRed.at(dark, strong)
-            : _ink.at(dark, strong),
-        ink = act == null ? color.withValues(alpha: color.a * .3) : color;
-    // A row that destroys something has its icon and label in red, their shade following the glass.
-    Widget inked(Widget Function(Color ink) build) => item.destructive
-        ? ColourOnGlass(
-            colour: menuRed,
-            opacity: act == null ? .3 : 1,
-            builder: build,
-          )
-        : build(ink);
-    // On iPhone a menu with rows that are on or off sets every row's words 33.3 points in, the check 12.3 in and 10.3 across, as measured.
-    final mark = checks && !wide,
-        k = MediaQuery.textScalerOf(context).scale(17) / 17,
-        large = wide && _large(context);
-    final content = ConstrainedBox(
-      // A touch menu's rows grow with the words, about twice their line: 42, 50.3, 56.7, 67.3, 80, 96.7 and 126 points at iOS's large,
-      // xxLarge, xxxLarge and accessibility 1, 2, 3 and 5 text.
-      constraints: BoxConstraints(
-        minHeight:
-            (wide ? 38 : 1.6 + 40.4 * k) +
-            (item.subtitle == null ? 0 : (wide ? 16 : 18) * k),
-      ),
-      child: Padding(
-        padding: EdgeInsetsDirectional.only(
-          start: mark ? 12.3 + 21 * k : 14,
-          end: more ? 0 : 14,
-        ),
-        child: Row(
-          spacing: wide ? 12 : 14,
-          children: [
-            // A wider menu with rows that are on or off keeps a column at their start for the check.
-            if (checks && wide)
-              SizedBox.square(
-                dimension: box,
-                child: item.checked == true
-                    ? CustomPaint(
-                        painter: CheckMarkPainter(
-                          ink,
-                          MediaQuery.textScalerOf(context)
-                              .scale(wide ? 15 : 17),
-                        ),
-                      )
-                    : null,
-              ),
-            // At accessibility sizes a menu shows its words alone.
-            if (item.icon case final icon? when !_large(context))
-              inked(
-                (ink) => IconTheme.merge(
-                  data: IconThemeData(
-                    size: wide ? 20 : 22,
-                    color: ink,
-                    applyTextScaling: true,
-                  ),
-                  child: SizedBox.square(
-                    dimension: box,
-                    child: Center(child: icon),
-                  ),
-                ),
-              ),
-            Expanded(
-              child: Padding(
-                // At accessibility sizes an iPad's rows keep about 10 points above and below their words for each 15 of the words' size (rows 61,
-                // 72, 86.5, 127.5 and 174 at accessibility 1, 2, 3 and 5).
-                padding: EdgeInsets.symmetric(vertical: large ? 10 * k : 6),
-                child: MenuWords(
-                  label: item.label!,
-                  subtitle: item.subtitle,
-                  size: wide ? 15 : 17,
-                  weight: heading ? FontWeight.w600 : null,
-                  inked: inked,
-                  grey: glassTextStyle(
-                    GlassTextTone.secondary,
-                    dark,
-                    strong,
-                    opacity: act == null ? .3 : 1,
-                  ),
-                ),
-              ),
-            ),
-            if (more)
-              SizedBox(
-                width: 40,
-                child: Center(
-                  child: MenuChevron(
-                    way: heading ? AxisDirection.down : AxisDirection.right,
-                    color: ink,
-                    height: 10 * k,
-                    weight: 1.7,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-    final words = MenuCheck(
-      checked: item.checked,
-      marks: mark,
-      ink: ink,
-      child: content,
-    );
-    final row = GlassRow(
-      key: chosen
-          ? _chosen
-          : more && !heading
-          ? _subRows.putIfAbsent(item, GlobalKey.new)
-          : null,
-      onTap: act,
-      // On a wider screen the row whose submenu is open stays marked.
-      child: more && wide
-          ? _Opened(
-              open: _subs.elementAtOrNull(depth)?.item == item,
-              ink: _ink.at(dark, strong),
-              child: words,
-            )
-          : words,
-    );
-    if (!more || !wide) return row;
-    return CallbackShortcuts(
-      bindings: {
-        SingleActivator(
-          Directionality.of(context) == TextDirection.ltr
-              ? LogicalKeyboardKey.arrowRight
-              : LogicalKeyboardKey.arrowLeft,
-        ): act!,
-      },
-      child: row,
-    );
   }
 
   void _openDesk({required bool keys}) {
@@ -424,16 +225,13 @@ class _GlassMenuState extends State<GlassMenu> with ClosesOnResize {
   @override
   void dispose() {
     _held.dispose();
-    for (final keys in _subKeys) {
-      keys.dispose();
-    }
     super.dispose();
   }
 
   // A pointer's press is told before the button asks to open: a mouse or a trackpad on a desktop gets a desktop's menu.
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).shortestSide >= 600;
+    final wide = wideMenus(context);
     return RawPopover(
       controller: _desk,
       trigger: RawPopoverTrigger.manual,
@@ -507,10 +305,10 @@ class _GlassMenuState extends State<GlassMenu> with ClosesOnResize {
       bare: !widget.glass,
       below: widget.below,
       side: _side,
-      back: _subs.isEmpty
+      back: subs.isEmpty
           ? 1
           : wide
-          ? _sideBack
+          ? subBack
           : .968,
       content: (context) => TonesChange(
         brightness: widget.brightness,
@@ -518,10 +316,9 @@ class _GlassMenuState extends State<GlassMenu> with ClosesOnResize {
         // wrapping only past that (250 up to xxxLarge, 358 on a screen of 390 from accessibility 1 on).
         builder: (context, dark, strong) => ConstrainedBox(
           constraints: wide
-              ? BoxConstraints.tightFor(width: _wideOf(context, _items))
+              ? BoxConstraints.tightFor(width: menuWidthOn(context, _items))
               : BoxConstraints(
-                  minWidth:
-                      MediaQuery.textScalerOf(context).scale(17) / 17 > 1.5
+                  minWidth: largeWords(context)
                       ? MediaQuery.sizeOf(context).width - 32
                       : 250,
                 ),
@@ -534,11 +331,6 @@ class _GlassMenuState extends State<GlassMenu> with ClosesOnResize {
     );
   }
 
-  // Accessibility text: a menu's rows then show their words alone, wrapping, with no icon, and an iPad's is 343 points wide (Passwords' and
-  // Files' More menus 224 wide up to xxxLarge, 343 from accessibility 1 on).
-  static bool _large(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(17) / 17 > 1.5;
-
   Widget _menuBody(
     BuildContext context,
     bool wide,
@@ -548,90 +340,25 @@ class _GlassMenuState extends State<GlassMenu> with ClosesOnResize {
     return OverlayPortal(
       controller: _over,
       overlayChildBuilder: (context) => wide
-          ? Stack(
-              children: [
-                for (var i = 0; i < _subKeys.length; i++)
-                  Submenu.beside(
-                    item: _subs.elementAtOrNull(i)?.item,
-                    builder: (context, item) =>
-                        _sideMenu(context, i, item, dark, strong),
-                  ),
-              ],
-            )
+          ? Stack(children: subsBeside(dark, strong))
           : Submenu(
-              item: _subs.firstOrNull?.item,
+              item: subs.firstOrNull?.item,
               builder: (context, item) =>
                   _overMenu(context, item, dark, strong),
             ),
-      child: _panel(
+      child: panel(
         0,
         // Under a phone's submenu the rows grey.
         AnimatedOpacity(
-          opacity: wide || _subs.isEmpty ? 1 : .4,
+          opacity: wide || subs.isEmpty ? 1 : .4,
           duration: const Duration(milliseconds: 150),
           child: _MenuScroll(
             padding: wide ? 8 : menuPad,
-            chosen: _chosen,
-            side: widget.fixedOrder ? null : _side,
-            child: _rows(context, _items, wide, dark, strong),
+            chosen: chosenRow,
+            side: order,
+            child: rows(context, _items, wide, dark, strong),
           ),
         ),
-      ),
-    );
-  }
-
-  // The rows of the menu or of a submenu. While a submenu of theirs is open a tap on them puts it away.
-  Widget _panel(int depth, Widget rows) {
-    final under = _subs.length > depth;
-    return GestureDetector(
-      key: _panels[depth],
-      excludeFromSemantics: true,
-      onTap: under ? () => _shutSubs(depth) : null,
-      child: AbsorbPointer(
-        absorbing: under,
-        child: ExcludeFocus(excluding: under, child: rows),
-      ),
-    );
-  }
-
-  Widget _rows(
-    BuildContext context,
-    List<GlassMenuItem> items,
-    bool wide,
-    double dark,
-    double strong, {
-    GlassMenuItem? heading,
-    int depth = 0,
-  }) {
-    final line = MenuLine(ink: _ink.at(dark, strong)),
-        first = items.indexWhere((item) => item.checked == true),
-        checks = items.any((item) => item.checked != null);
-    Widget row(GlassMenuItem item, {bool chosen = false}) => _row(
-      context,
-      item,
-      chosen: chosen,
-      wide: wide,
-      box: MediaQuery.textScalerOf(context).scale(wide ? 22 : 24),
-      checks: checks,
-      dark: dark,
-      strong: strong,
-      depth: depth,
-      heading: item == heading,
-    );
-    return GlassRows(
-      child: _MenuColumn(
-        side: widget.fixedOrder ? null : _side,
-        head: heading == null ? 0 : 2,
-        children: [
-          if (heading != null) ...[row(heading), line],
-          for (final (i, item) in items.indexed)
-            item.label == null
-                ? line
-                : row(
-                    item,
-                    chosen: depth == 0 && heading == null && i == first,
-                  ),
-        ],
       ),
     );
   }
@@ -644,7 +371,7 @@ class _GlassMenuState extends State<GlassMenu> with ClosesOnResize {
     double strong,
   ) {
     const pad = menuPad;
-    final menu = _subAt[0].panel, top = _subAt[0].row.top;
+    final menu = subAt[0].panel, top = subAt[0].row.top;
     return CustomSingleChildLayout(
       delegate: _OverRow(
         menu: menu,
@@ -665,7 +392,7 @@ class _GlassMenuState extends State<GlassMenu> with ClosesOnResize {
                   .opened,
               label: sub.label,
               child: Focus(
-                focusNode: _subKeys[0],
+                focusNode: subKeys[0],
                 includeSemantics: false,
                 child: SubmenuRows(
                   heading:
@@ -674,7 +401,7 @@ class _GlassMenuState extends State<GlassMenu> with ClosesOnResize {
                   child: SingleChildScrollView(
                     primary: false,
                     padding: const EdgeInsets.all(pad),
-                    child: _rows(
+                    child: rows(
                       context,
                       sub.items!,
                       false,
@@ -690,292 +417,6 @@ class _GlassMenuState extends State<GlassMenu> with ClosesOnResize {
         ),
       ),
     );
-  }
-
-  // On a wider screen, a row's own rows on glass of their own beside the panel it is in, the first level with it, as an iPad's.
-  Widget _sideMenu(
-    BuildContext context,
-    int depth,
-    GlassMenuItem item,
-    double dark,
-    double strong,
-  ) {
-    final ltr = Directionality.of(context) == TextDirection.ltr;
-    void shut() => _shutSubs(depth);
-    final place = _Beside(
-      _subAt[depth],
-      width: _wideOf(context, item.items!),
-      back: depth == 0 ? _sideBack : 1,
-      above: depth == 0 && _side.above,
-      ltr: ltr,
-      safe: MediaQuery.paddingOf(context),
-    );
-    return LayoutBuilder(
-      builder: (context, box) => SubmenuGrowth(
-        from: place.from(box.biggest),
-        full: _sideBack,
-        child: CustomSingleChildLayout(
-          delegate: place,
-          // Of the menu, so that a tap on it isn't one beside it.
-          child: RawPopoverTapRegion(
-            child: GlassPanel(
-              thin: .75,
-              child: Glass(
-                shape: const GlassShape.rounded(28),
-                brightness: widget.brightness,
-                child: RowsScope(
-                  opened: context
-                      .dependOnInheritedWidgetOfExactType<RowsScope>()!
-                      .opened,
-                  label: item.label,
-                  child: CallbackShortcuts(
-                    bindings: {
-                      const SingleActivator(LogicalKeyboardKey.escape): shut,
-                      SingleActivator(
-                        ltr
-                            ? LogicalKeyboardKey.arrowLeft
-                            : LogicalKeyboardKey.arrowRight,
-                      ): shut,
-                    },
-                    child: Focus(
-                      focusNode: _subKeys[depth],
-                      includeSemantics: false,
-                      child: _panel(
-                        depth + 1,
-                        SingleChildScrollView(
-                          primary: false,
-                          padding: const EdgeInsets.all(_sidePad),
-                          child: _rows(
-                            context,
-                            item.items!,
-                            true,
-                            dark,
-                            strong,
-                            depth: depth + 1,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // How wide a menu of [items] is on a wider screen: more with a chevron in it, and more at accessibility text.
-  static double _wideOf(BuildContext context, List<GlassMenuItem> items) =>
-      _large(context)
-      ? 343
-      : items.any((item) => item.items != null)
-      ? 236
-      : 224;
-}
-
-// Marks a row as a finger on it does, for as long as its submenu is [open].
-class _Opened extends StatelessWidget {
-  const _Opened({required this.open, required this.ink, required this.child});
-
-  final bool open;
-  final Color ink;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(end: open ? 1 : 0),
-    duration: const Duration(milliseconds: 150),
-    builder: (context, share, child) => DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        color: rowMark(ink, share),
-      ),
-      child: child,
-    ),
-    child: child,
-  );
-}
-
-// An open submenu: the row it came out of, where on the overlay that and the rows round it were, and the row's focus where a key opened it.
-class _Sub {
-  const _Sub(this.item, {required this.panel, required this.row, this.asker});
-
-  final GlassMenuItem item;
-  final Rect panel, row;
-  final FocusNode? asker;
-}
-
-// Beside a menu on a wider screen: how large that and the submenus are while one is open, how far a submenu lies over the edge of what it came
-// out of, and the room round its rows.
-const _sideBack = .99, _sideOver = 10.0, _sidePad = 8.0;
-
-// A submenu's glass beside the panel its row is in: after it, or before it where there is no room, and moved to where all of it shows.
-class _Beside extends SingleChildLayoutDelegate {
-  const _Beside(
-    this.sub, {
-    required this.width,
-    required this.back,
-    required this.above,
-    required this.ltr,
-    required this.safe,
-  });
-
-  final _Sub sub;
-
-  // The panel draws back to [back] of its size, towards its button.
-  final double width, back;
-  final bool above, ltr;
-  final EdgeInsets safe;
-
-  static const _room = 8.0;
-
-  @override
-  BoxConstraints getConstraintsForChild(BoxConstraints box) => BoxConstraints(
-    minWidth: width,
-    maxWidth: width,
-    maxHeight: math.max(0, box.maxHeight - safe.vertical - 2 * _room),
-  );
-
-  double _left(Size size) {
-    final panel = sub.panel,
-        over = panel.width * (1 - back) / 2 + _sideOver,
-        before = panel.left + over - width,
-        after = panel.right - over;
-    final least = safe.left + _room,
-        most = size.width - safe.right - _room - width;
-    final left = ltr
-        ? (after <= most || before < least ? after : before)
-        : (before >= least || after > most ? before : after);
-    return left.clamp(least, math.max(least, most));
-  }
-
-  // The middle of the row it came out of.
-  double get _level {
-    final held = above ? sub.panel.bottom : sub.panel.top;
-    return held + (sub.row.center.dy - held) * back;
-  }
-
-  /// Where it grows out of the panel, on an overlay of [size].
-  Offset from(Size size) {
-    final left = _left(size), after = left + width / 2 > sub.panel.center.dx;
-    return Offset(after ? left : left + width, _level);
-  }
-
-  @override
-  Offset getPositionForChild(Size size, Size child) {
-    // Out of a menu that opened upwards it ends where that does at the latest.
-    final top = safe.top + _room,
-        foot = above ? sub.panel.bottom : size.height - safe.bottom - _room;
-    return Offset(
-      _left(size),
-      (_level - sub.row.height / 2 - _sidePad).clamp(
-        top,
-        math.max(top, foot - child.height),
-      ),
-    );
-  }
-
-  @override
-  bool shouldRelayout(_Beside old) =>
-      sub != old.sub ||
-      width != old.width ||
-      back != old.back ||
-      above != old.above ||
-      ltr != old.ltr ||
-      safe != old.safe;
-}
-
-// A menu's rows, the first at the top, or on glass that lies above its button the first at the foot. The [head], a submenu's heading and the
-// line under it, stays at the top.
-class _MenuColumn extends Column {
-  const _MenuColumn({
-    required this.side,
-    required this.head,
-    required super.children,
-  }) : super(
-         mainAxisSize: MainAxisSize.min,
-         crossAxisAlignment: CrossAxisAlignment.stretch,
-       );
-
-  final UnfoldSide? side;
-  final int head;
-
-  @override
-  RenderFlex createRenderObject(BuildContext context) =>
-      _RenderMenuColumn(side, head);
-
-  @override
-  void updateRenderObject(BuildContext context, RenderFlex renderObject) {
-    super.updateRenderObject(context, renderObject);
-    (renderObject as _RenderMenuColumn).keep(side, head);
-  }
-}
-
-class _RenderMenuColumn extends RenderFlex {
-  _RenderMenuColumn(this._side, this._head)
-    : super(
-        direction: Axis.vertical,
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-      );
-
-  UnfoldSide? _side;
-  int _head;
-
-  void keep(UnfoldSide? side, int head) {
-    if (side == _side && head == _head) return;
-    if (attached) _side?.unheard(_turned);
-    _side = side;
-    _head = head;
-    if (attached) side?.hear(_turned);
-    markNeedsLayout();
-  }
-
-  @override
-  void attach(PipelineOwner owner) {
-    super.attach(owner);
-    _side?.hear(_turned);
-  }
-
-  @override
-  void detach() {
-    _side?.unheard(_turned);
-    super.detach();
-  }
-
-  // Each row and its height, as laid out.
-  List<(FlexParentData, double)> _rows = const [];
-
-  @override
-  void performLayout() {
-    super.performLayout();
-    _rows = [
-      for (final row in getChildrenAsList())
-        (row.parentData! as FlexParentData, row.size.height),
-    ];
-    if (_side?.above ?? false) _place();
-  }
-
-  // Which way the glass opens is known only after its rows are laid out. Turned over they are as high, so they only change places.
-  void _turned() {
-    if (!hasSize) return;
-    _place();
-    markNeedsPaint();
-    markNeedsSemanticsUpdate();
-  }
-
-  void _place() {
-    final rest = _rows.sublist(math.min(_head, _rows.length));
-    var y = 0.0;
-    for (final (at, high) in [
-      ..._rows.take(_head),
-      ...(_side!.above ? rest.reversed : rest),
-    ]) {
-      at.offset = Offset(at.offset.dx, y);
-      y += high;
-    }
   }
 }
 

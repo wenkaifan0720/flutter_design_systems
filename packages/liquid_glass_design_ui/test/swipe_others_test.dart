@@ -2,9 +2,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
+import 'scene.dart';
+
 // On iPhone (iOS 27.2 simulator, a List with .swipeActions), a tap on another row while one row's actions are open closes them
 // and does nothing else: the row tapped opens on the next tap.
 void main() {
+  SceneBinding.instance;
+
   testWidgets(
     'a tap on another row while one is open closes it and does nothing else; the next tap opens that row',
     (t) async {
@@ -100,52 +104,40 @@ void main() {
   });
 
   testWidgets(
-    'the open row\'s grey goes as the row closes, fast and then slow, gone by 0.45 s (swipe7), not once its actions have gone',
+    'the open row\'s grey goes as the row closes, fast and then slow, gone by 0.45 s, not once its actions have gone',
     (t) async {
-      t.view
-        ..physicalSize = const Size(390, 844)
-        ..devicePixelRatio = 1;
-      addTearDown(t.view.reset);
+      const size = Size(390, 844);
+      await ready(t, size: size);
       await t.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(size: Size(390, 844)),
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: ListView(
-              children: [
-                for (final name in ['Proof', 'Confirm'])
-                  SizedBox(
-                    height: 70,
-                    child: GlassSwipeRow(
-                      endActions: [
-                        GlassSwipeAction(
-                          label: 'Delete',
-                          icon: const Icon(IconData(0xe000)),
-                          destructive: true,
-                          onPressed: () {},
-                        ),
-                      ],
-                      child: Center(child: Text(name)),
-                    ),
+        stage(
+          size: size,
+          color: const Color(0xFFFFFFFF),
+          ListView(
+            children: [
+              for (final name in ['Proof', 'Confirm'])
+                SizedBox(
+                  height: 70,
+                  child: GlassSwipeRow(
+                    endActions: [
+                      GlassSwipeAction(
+                        label: 'Delete',
+                        icon: const Icon(IconData(0xe000)),
+                        destructive: true,
+                        onPressed: () {},
+                      ),
+                    ],
+                    child: Center(child: Text(name)),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       );
-      // The grey card under the row's content: the one decoration with a superellipse round it.
-      double grey() {
-        final boxes = t.widgetList<DecoratedBox>(
-          find.ancestor(
-            of: find.text('Proof'),
-            matching: find.byType(DecoratedBox),
-          ),
-        );
-        final card = boxes
-            .map((b) => b.decoration)
-            .whereType<ShapeDecoration>()
-            .firstWhere((d) => d.shape is RoundedSuperellipseBorder);
-        return card.color!.a;
+      // How strong the grey card under the row's content is over the white page.
+      Future<double> grey() async {
+        final row = t.getRect(find.byType(GlassSwipeRow).first);
+        final red = (await see(t)).colour(row.centerLeft + const Offset(4, 0));
+        return (255 - red.first) / (255 - 0xE5);
       }
 
       await t.timedDrag(
@@ -154,15 +146,15 @@ void main() {
         const Duration(milliseconds: 400),
       );
       await t.pumpAndSettle();
-      expect(grey(), 1);
+      expect(await grey(), 1);
       final finger = await t.startGesture(t.getCenter(find.text('Confirm')));
       await t.pump(const Duration(milliseconds: 40));
-      expect(grey(), greaterThan(.99), reason: 'not yet');
+      expect(await grey(), greaterThan(.99), reason: 'not yet');
       await t.pump(const Duration(milliseconds: 120));
-      final mid = grey();
+      final mid = await grey();
       expect(mid, lessThan(.6), reason: 'fast at first');
       await t.pump(const Duration(milliseconds: 300));
-      expect(grey(), lessThan(.01), reason: 'gone by 0.45 s');
+      expect(await grey(), lessThan(.01), reason: 'gone by 0.45 s');
       await finger.up();
       await t.pumpAndSettle();
     },

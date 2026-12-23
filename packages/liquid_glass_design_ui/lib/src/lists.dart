@@ -909,13 +909,15 @@ class _Place extends InheritedWidget {
 }
 
 // What the row in a place tells its list, however the app has wrapped it: that it is one of the list's own, which draws its separator
-// itself, and whether it is the chosen one, which has none beside it. Read as the separators are painted, when every row has been built.
-class _RowNote extends ChangeNotifier {
+// itself, and whether it is the chosen one, which has none beside it, as one swiped aside. Read as the separators are painted, when every
+// row has been built.
+class _RowNote extends RowExitNote {
   Object? _row;
   bool _chosen = false;
 
   bool get hasRow => _row != null;
   bool get chosen => _chosen;
+  bool get bare => _chosen || !lined;
 
   void tell(Object row, {required bool chosen}) {
     if (_row == row && _chosen == chosen) return;
@@ -1014,8 +1016,7 @@ class _Entry {
   _Entry(this.widget);
 
   Widget widget;
-  final note = RowExitNote();
-  final told = _RowNote();
+  final note = _RowNote();
 
   // How much of it shows, from 0 to 1, while it comes or goes; null while it stands.
   AnimationController? motion;
@@ -1161,6 +1162,8 @@ class _CardState extends State<_Card> with TickerProviderStateMixin {
       _was = widget.children;
     }
     final n = _entries.length,
+        color = widget.color,
+        radius = Sizes.of(context).corner,
         live = Iterable<int>.generate(n)
             .where((i) => !_entries[i].going)
             .toList();
@@ -1179,8 +1182,8 @@ class _CardState extends State<_Card> with TickerProviderStateMixin {
     }
 
     return _CardBody(
-      color: widget.color,
-      radius: Sizes.of(context).corner,
+      color: color,
+      radius: radius,
       children: [
         for (var i = 0; i < n; i++)
           if (_entries[i] case final e)
@@ -1190,15 +1193,23 @@ class _CardState extends State<_Card> with TickerProviderStateMixin {
               going: e.going,
               coming: e.coming,
               faded: e.faded,
+              note: e.note,
               child: _Place(
                 column: widget.column,
                 first: e.going ? e.first : (e.first = live.first == i),
                 last: e.going ? e.last : (e.last = live.last == i),
                 rule: e.going ? e.rule : (e.rule = rule(i)),
-                note: e.told,
-                next: i + 1 < n ? _entries[i + 1].told : null,
+                note: e.note,
+                next: i + 1 < n ? _entries[i + 1].note : null,
                 child: RowExit(
                   exit: e.note,
+                  ground: color == null
+                      ? null
+                      : (
+                          color: color,
+                          top: e.first ? radius : 0.0,
+                          bottom: e.last ? radius : 0.0,
+                        ),
                   child: IgnorePointer(
                     ignoring: e.going,
                     child: ExcludeSemantics(
@@ -1243,7 +1254,10 @@ class _CardBody extends MultiChildRenderObjectWidget {
 class _SlotData extends ContainerBoxParentData<RenderBox> {
   double shown = 1;
   bool going = false, coming = false, faded = true;
+  RowExitNote? note;
 
+  // Swiped aside: the page shows in its place, not the card.
+  bool get aside => note?.aside != null;
   bool get passing => going || coming;
 
   // How strong it and its slice of the card are drawn.
@@ -1257,15 +1271,21 @@ class _Slot extends ParentDataWidget<_SlotData> {
     required this.going,
     required this.coming,
     required this.faded,
+    required this.note,
     required super.child,
   });
 
   final double shown;
   final bool going, coming, faded;
+  final RowExitNote note;
 
   @override
   void applyParentData(RenderObject renderObject) {
     final data = renderObject.parentData! as _SlotData;
+    final card = renderObject.parent;
+    if (data.note != note && card is _RenderCardBody) {
+      card._follow(data, note);
+    }
     if (data.shown == shown &&
         data.going == going &&
         data.coming == coming &&
@@ -1316,6 +1336,37 @@ class _RenderCardBody extends RenderBox
   @override
   void setupParentData(RenderBox child) {
     if (child.parentData is! _SlotData) child.parentData = _SlotData();
+  }
+
+  void _follow(_SlotData data, RowExitNote? note) {
+    if (attached) {
+      data.note?.removeListener(markNeedsPaint);
+      note?.addListener(markNeedsPaint);
+    }
+    data.note = note;
+    markNeedsPaint();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    for (final child in getChildrenAsList()) {
+      (child.parentData! as _SlotData).note?.addListener(markNeedsPaint);
+    }
+  }
+
+  @override
+  void detach() {
+    super.detach();
+    for (final child in getChildrenAsList()) {
+      (child.parentData! as _SlotData).note?.removeListener(markNeedsPaint);
+    }
+  }
+
+  @override
+  void dropChild(RenderObject child) {
+    _follow(child.parentData! as _SlotData, null);
+    super.dropChild(child);
   }
 
   double _height(double Function(RenderBox child) of) {
@@ -1414,7 +1465,7 @@ class _RenderCardBody extends RenderBox
       _paintBare(context, offset, children, data);
       return;
     }
-    if (!data.any((d) => d.passing)) {
+    if (!data.any((d) => d.passing || d.aside)) {
       _drop();
       _slice(context.canvas, offset & size, _radius, _radius, color);
       defaultPaint(context, offset);
@@ -1448,15 +1499,27 @@ class _RenderCardBody extends RenderBox
       final d = data[i], child = children[i];
       if (!d.passing || d.strength <= 0) continue;
       final at = offset + d.offset, round = _radius;
-      _slice(
-        context.canvas,
-        at & child.size,
-        stands(above(i)) ? 0 : round,
-        stands(below(i)) ? 0 : round,
-        color.withValues(alpha: color.a * d.strength),
-      );
+      if (!d.aside) {
+        _slice(
+          context.canvas,
+          at & child.size,
+          stands(above(i)) ? 0 : round,
+          stands(below(i)) ? 0 : round,
+          color.withValues(alpha: color.a * d.strength),
+        );
+      }
       if (d.strength >= 1) {
-        context.paintChild(child, at);
+        if (d.aside) {
+          _paintAside(
+            context,
+            child,
+            at,
+            stands(above(i)) ? 0 : round,
+            stands(below(i)) ? 0 : round,
+          );
+        } else {
+          context.paintChild(child, at);
+        }
         continue;
       }
       faded.add(child);
@@ -1473,9 +1536,11 @@ class _RenderCardBody extends RenderBox
       _fades.remove(child)!.layer = null;
     }
     for (var a = 0; a < children.length; a++) {
-      if (data[a].passing) continue;
+      if (data[a].passing || data[a].aside) continue;
       var b = a;
-      while (b + 1 < children.length && !data[b + 1].passing) {
+      while (b + 1 < children.length &&
+          !data[b + 1].passing &&
+          !data[b + 1].aside) {
         b++;
       }
       final top = offset.dy + data[a].offset.dy,
@@ -1490,10 +1555,66 @@ class _RenderCardBody extends RenderBox
       a = b;
     }
     for (var i = 0; i < children.length; i++) {
-      if (!data[i].passing) {
-        context.paintChild(children[i], offset + data[i].offset);
+      if (data[i].passing) continue;
+      final at = offset + data[i].offset;
+      if (data[i].aside) {
+        _paintAside(
+          context,
+          children[i],
+          at,
+          corner(above(i)),
+          corner(below(i)),
+        );
+      } else {
+        context.paintChild(children[i], at);
       }
     }
+  }
+
+  // A row swiped aside, cut at the side it slides out at by the card's own corners, [top] and [bottom]. At its other end, where its actions
+  // are, nothing is cut, so that the keyboard's ring round one of them shows whole.
+  void _paintAside(
+    PaintingContext context,
+    RenderBox child,
+    Offset at,
+    double top,
+    double bottom,
+  ) {
+    final data = child.parentData! as _SlotData;
+    if (top == 0 && bottom == 0) {
+      context.paintChild(child, at);
+      return;
+    }
+    final left = data.note!.aside == AxisDirection.left,
+        reach = math.min(_radius * 2, child.size.width / 2),
+        size = child.size,
+        a = Radius.circular(top),
+        b = Radius.circular(bottom);
+    final end = Rect.fromLTWH(
+      left ? 0 : size.width - reach,
+      0,
+      reach,
+      size.height,
+    );
+    final corners = left
+        ? BorderRadius.only(topLeft: a, bottomLeft: b)
+        : BorderRadius.only(topRight: a, bottomRight: b);
+    context.pushClipPath(
+      needsCompositing,
+      at,
+      Rect.fromLTRB(0, -size.height, size.width, 2 * size.height),
+      Path()
+        ..addPath(CardShape.border(corners).getOuterPath(end), Offset.zero)
+        ..addRect(
+          Rect.fromLTRB(
+            left ? reach : 0,
+            -size.height,
+            left ? size.width : size.width - reach,
+            2 * size.height,
+          ),
+        ),
+      (context, at) => context.paintChild(child, at),
+    );
   }
 
   void _paintBare(
@@ -1575,7 +1696,7 @@ class _Ruled extends StatelessWidget {
                 place.edge(context),
                 Directionality.of(context),
                 next: place.next,
-                inside: place.note,
+                note: place.note,
               ),
         child: child,
       );
@@ -1590,20 +1711,26 @@ class _RulePainter extends CustomPainter {
     this.end,
     this.way, {
     this.next,
-    this.inside,
-  }) : super(repaint: Listenable.merge([next, inside]));
+    this.note,
+    this.own = false,
+  }) : super(repaint: Listenable.merge([next, note]));
 
   final Color color;
   final _WordsAt start;
   final double end;
   final TextDirection way;
 
-  // The row after it, and one inside what it lies under: there is no separator over a chosen row, nor a second one under a row.
-  final _RowNote? next, inside;
+  // The row it lies under and the one after: there is no separator over a chosen row, nor beside one swiped aside. The list's own rows draw
+  // their [own], and a place that holds one no second.
+  final _RowNote? next, note;
+  final bool own;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if ((next?.chosen ?? false) || (inside?.hasRow ?? false)) return;
+    if (next?.bare ?? false) return;
+    if (note case final note? when !note.lined || !own && note.hasRow) {
+      return;
+    }
     final (left, right) = way == TextDirection.ltr
         ? (start.value, size.width - end)
         : (end, size.width - start.value);
@@ -1622,7 +1749,8 @@ class _RulePainter extends CustomPainter {
       old.end != end ||
       old.way != way ||
       old.next != next ||
-      old.inside != inside;
+      old.note != note ||
+      old.own != own;
 }
 
 /// A row of a [GlassListSection]'s card: words, and what iOS's list puts beside them.
@@ -2239,6 +2367,8 @@ class _Row extends StatelessWidget {
                 edge,
                 way,
                 next: place.next,
+                note: place.note,
+                own: true,
               );
         final held = this.held;
         return Ring(

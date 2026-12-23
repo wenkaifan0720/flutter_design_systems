@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
 // The numbers are Apple's, measured on SwiftUI's swipe actions on the iOS 27.2 simulator, an iPhone 17 Pro Max: rows of 70.33 points, capsules of 60 by 42 points 10 apart and 10 from the edge, 4 under the row's top.
+// The names are short: the letters of the test font are as wide as they are high.
 void main() {
   late List<String> ran;
   late List<bool> swiped;
@@ -24,7 +25,7 @@ void main() {
 
   Future<void> show(
     WidgetTester t, {
-    List<String> end = const ['Delete', 'Flag', 'More'],
+    List<String> end = const ['Bin', 'Flag', 'More'],
     List<String> start = const [],
     TextDirection way = TextDirection.ltr,
     double text = 1,
@@ -119,12 +120,9 @@ void main() {
       lefts(t, [230, 300, 370]);
       for (final c in r) {
         expect(c.width, moreOrLessEquals(60, epsilon: .05));
-        expect(c.height, moreOrLessEquals(42, epsilon: .05));
+        expect(c.height, moreOrLessEquals(42.66, epsilon: .05));
         // The test font's line is 16 high, Apple's 15.67.
-        expect(
-          c.top,
-          moreOrLessEquals(308.67 + (70.33 - 62.17) / 2, epsilon: .2),
-        );
+        expect(c.top, moreOrLessEquals(308.67 + 4, epsilon: .2));
       }
       expect(child(t), moreOrLessEquals(20 - 220, epsilon: .01));
       expect(swiped, [true]);
@@ -134,7 +132,7 @@ void main() {
   testWidgets(
     'a side opens as far as its own actions: one at the start opens 80',
     (t) async {
-      await show(t, start: ['Unread']);
+      await show(t, start: ['Read']);
       await drag(t, 140);
       lefts(t, [10]);
       expect(child(t), moreOrLessEquals(20 + 80, epsilon: .01));
@@ -162,7 +160,7 @@ void main() {
       }
       await t.pump(const Duration(milliseconds: 400));
       final r = rects(t);
-      // The card's edge at 140: More 10 after it, Flag 80, Delete from 150 after it to 10 short of the row's.
+      // The card's edge at 140: More 10 after it, Flag 80, Bin from 150 after it to 10 short of the row's.
       final want = [(150.0, 210.0), (220.0, 280.0), (290.0, 430.0)];
       for (final (i, (l, rr)) in want.indexed) {
         expect(r[i].left, moreOrLessEquals(l, epsilon: .05));
@@ -197,7 +195,7 @@ void main() {
       // Gone within .08 s, the action run as the spring settles.
       expect(child(t), lessThan(20 - 439));
       await t.pump(const Duration(milliseconds: 120));
-      expect(ran, ['Delete']);
+      expect(ran, ['Bin']);
     },
   );
 
@@ -244,7 +242,7 @@ void main() {
         reason: 'less than a point of the card shows',
       );
       await t.pumpAndSettle();
-      expect(ran, ['Delete'], reason: 'and not again when the spring settles');
+      expect(ran, ['Bin'], reason: 'and not again when the spring settles');
     },
   );
 
@@ -263,9 +261,9 @@ void main() {
     await g.up();
     await t.pump();
     await t.pump();
-    expect(ran, ['Delete']);
+    expect(ran, ['Bin']);
     await t.pumpAndSettle();
-    expect(ran, ['Delete']);
+    expect(ran, ['Bin']);
   });
 
   testWidgets('with Reduce Motion a full swipe runs its action once, at once', (
@@ -276,9 +274,9 @@ void main() {
     await g.up();
     await t.pump();
     await t.pump();
-    expect(ran, ['Delete']);
+    expect(ran, ['Bin']);
     await t.pumpAndSettle();
-    expect(ran, ['Delete']);
+    expect(ran, ['Bin']);
   });
 
   testWidgets(
@@ -371,7 +369,7 @@ void main() {
             Offset.zero & t.getSize(find.byWidget(e.widget)),
           ).size,
       ];
-      // Held 55 out: Delete small, 22.5 by 15.75 and as faint, the others not yet there (Apple: 22.7 by 16, 39 % of its red).
+      // Held 55 out: Bin small, 22.5 by 15.75 and as faint, the others not yet there (Apple: 22.7 by 16, 39 % of its red).
       final held = seen().single;
       expect(held.width, moreOrLessEquals(22.5, epsilon: .3));
       expect(held.height, moreOrLessEquals(15.75, epsilon: .3));
@@ -399,7 +397,7 @@ void main() {
       expect(open, hasLength(3));
       for (final s in open) {
         expect(s.width, moreOrLessEquals(60, epsilon: .3));
-        expect(s.height, moreOrLessEquals(42, epsilon: .3));
+        expect(s.height, moreOrLessEquals(42.66, epsilon: .3));
       }
     },
   );
@@ -407,7 +405,7 @@ void main() {
   testWidgets(
     'at the accessibility sizes the actions are circles of 50, 10 apart',
     (t) async {
-      await show(t, text: 33 / 17);
+      await show(t, text: 33 / 17, end: const ['A', 'B', 'C']);
       await drag(t, -170);
       final r = rects(t);
       lefts(t, [260, 320, 380]);
@@ -425,9 +423,9 @@ void main() {
       await show(t, way: TextDirection.rtl);
       await drag(t, 170);
       lefts(t, [10, 80, 150]);
-      // Delete, at the edge, on the left.
+      // Bin, at the edge, on the left.
       expect(
-        t.getCenter(find.text('Delete')).dx,
+        t.getCenter(find.text('Bin')).dx,
         moreOrLessEquals(40, epsilon: .05),
       );
     },
@@ -442,7 +440,7 @@ void main() {
           in node.getSemanticsData().customSemanticsActionIds ?? <int>[])
         CustomSemanticsAction.getAction(a)?.label,
     ];
-    expect(labels, containsAll(['Delete', 'Flag', 'More']));
+    expect(labels, containsAll(['Bin', 'Flag', 'More']));
     handle.dispose();
   });
 

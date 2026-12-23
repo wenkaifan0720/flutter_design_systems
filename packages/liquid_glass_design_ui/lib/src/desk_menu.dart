@@ -4,7 +4,11 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart'
-    show BoxHitTestResult, RenderProxyBox, SemanticsRole;
+    show
+        BoxHitTestResult,
+        RenderAbstractViewport,
+        RenderProxyBox,
+        SemanticsRole;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -234,6 +238,11 @@ class _DeskMenuState extends State<DeskMenu> {
 
   final _scroll = ScrollController();
 
+  // Where the pointer was last, and whether the keys have marked a row since: one that only rests takes the mark back when it moves, not when
+  // a row comes under it as the menu scrolls.
+  Offset? _pointer;
+  bool _keyed = false;
+
   // The row that lies over the button's words: the one checked, or the first.
   int get _overRow =>
       math.max(widget.items.indexWhere((e) => e.checked ?? false), 0);
@@ -323,6 +332,19 @@ class _DeskMenuState extends State<DeskMenu> {
     });
   }
 
+  // Brings row [i] into view in a menu taller than the window, with the gap at the menu's edge.
+  void _reveal(_Level level, int i) {
+    final row = level.rows[i]?.currentContext;
+    if (row == null) return;
+    final box = row.findRenderObject()!, list = Scrollable.of(row).position;
+    final view = RenderAbstractViewport.of(box);
+    // From where it stands at the foot to where it stands at the top.
+    final last = view.getOffsetToReveal(box, 0).offset - _pad,
+        first = view.getOffsetToReveal(box, 1).offset + _pad;
+    final to = math.min(math.max(list.pixels, first), last);
+    if (to != list.pixels) list.jumpTo(to);
+  }
+
   Rect? _rowRect(_Level level, int i) {
     final row = level.rows[i]?.currentContext?.findRenderObject(),
         me = context.findRenderObject();
@@ -346,6 +368,9 @@ class _DeskMenuState extends State<DeskMenu> {
   }
 
   void _hover(int l, int i, Offset at) {
+    if (_keyed && at == _pointer) return;
+    _keyed = false;
+    _pointer = at;
     final level = _levels[l];
     final open = _levels.length > l + 1 ? level.at : null;
     if (open != null && open == i) {
@@ -436,6 +461,8 @@ class _DeskMenuState extends State<DeskMenu> {
         level.at = i;
         _levels = _levels.sublist(0, l + 1);
       });
+      _keyed = true;
+      _reveal(level, i);
     }
 
     if (key == LogicalKeyboardKey.arrowDown) {
@@ -747,55 +774,61 @@ class _Panel extends StatelessWidget {
               width: width,
               child: MouseRegion(
                 onExit: (_) => onLeave(),
-                child: SingleChildScrollView(
-                  primary: false,
-                  controller: scroll,
-                  padding: const EdgeInsets.symmetric(vertical: _pad),
-                  child: DefaultTextStyle(
-                    style: style,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = 0; i < items.length; i++)
-                          if (items[i].label == null)
-                            Padding(
-                              padding: EdgeInsetsDirectional.only(
-                                start: labelAt,
-                                end: _endAt - 3.5,
-                                top: (_sepHigh - 1) / 2,
-                                bottom: (_sepHigh - 1) / 2,
-                              ),
-                              child: SizedBox(
-                                height: 1,
-                                child: ColoredBox(
-                                  color: ink.withValues(
-                                    alpha: .10 + .04 * ink.r,
+                child: MediaQuery(
+                  // Keeps the scroll bar, 6 wide, off the round corners.
+                  data: MediaQuery.of(context).copyWith(
+                    padding: const EdgeInsets.symmetric(vertical: _radius - 3),
+                  ),
+                  child: SingleChildScrollView(
+                    primary: false,
+                    controller: scroll,
+                    padding: const EdgeInsets.symmetric(vertical: _pad),
+                    child: DefaultTextStyle(
+                      style: style,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var i = 0; i < items.length; i++)
+                            if (items[i].label == null)
+                              Padding(
+                                padding: EdgeInsetsDirectional.only(
+                                  start: labelAt,
+                                  end: _endAt - 3.5,
+                                  top: (_sepHigh - 1) / 2,
+                                  bottom: (_sepHigh - 1) / 2,
+                                ),
+                                child: SizedBox(
+                                  height: 1,
+                                  child: ColoredBox(
+                                    color: ink.withValues(
+                                      alpha: .10 + .04 * ink.r,
+                                    ),
                                   ),
                                 ),
+                              )
+                            else
+                              _Row(
+                                key: level.keyOf(i),
+                                entry: items[i],
+                                shortcut: keys[i],
+                                marked: level.at == i,
+                                open: open == i,
+                                enabled: level.canPoint(i),
+                                high: rowHigh,
+                                labelAt: labelAt,
+                                checks: checks,
+                                iconSide: icons ? iconSide : null,
+                                modsWidth: mods,
+                                lastWidth: last,
+                                keyWide: keyWide,
+                                signSide: signSide,
+                                ink: ink,
+                                onHover: (at) => onHover(i, at),
+                                onPress: () => onPress(i),
                               ),
-                            )
-                          else
-                            _Row(
-                              key: level.keyOf(i),
-                              entry: items[i],
-                              shortcut: keys[i],
-                              marked: level.at == i,
-                              open: open == i,
-                              enabled: level.canPoint(i),
-                              high: rowHigh,
-                              labelAt: labelAt,
-                              checks: checks,
-                              iconSide: icons ? iconSide : null,
-                              modsWidth: mods,
-                              lastWidth: last,
-                              keyWide: keyWide,
-                              signSide: signSide,
-                              ink: ink,
-                              onHover: (at) => onHover(i, at),
-                              onPress: () => onPress(i),
-                            ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),

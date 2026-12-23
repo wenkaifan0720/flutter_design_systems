@@ -2315,6 +2315,10 @@ class _WellPainter extends CustomPainter {
       old.colour != colour || old.edge != edge || old.wide != wide;
 }
 
+// The code of a colour without its opacity, as in 'FF4015'.
+String _hexOf(Color c) =>
+    (c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase();
+
 // Apple's colour grid: twelve columns of ten, the greys over the hues, light and dark alike.
 const _grid = <Color>[
   Color(0xFFFFFFFF),
@@ -2580,6 +2584,159 @@ Offset _spectrumOf(Color c) {
       ? across(_blackStops, 1 - hsv.value)
       : across(_whiteStops, 1 - hsv.saturation);
   return Offset(x, y);
+}
+
+/// Apple's grid: one target for a finger or a pointer, which chooses the colour under it as it comes down and as it slides.
+///
+/// It is one stop for Tab, at the colour chosen, or at the first where none of them is. The arrows go from colour to colour and stay in the grid,
+/// Home and End go to the ends of the row, Space and Return choose. For a screen reader each colour is a button.
+class _ColourGrid extends StatefulWidget {
+  const _ColourGrid({required this.value, required this.onChosen});
+
+  final Color value;
+  final ValueChanged<Color>? onChosen;
+
+  @override
+  State<_ColourGrid> createState() => _ColourGridState();
+}
+
+class _ColourGridState extends State<_ColourGrid> {
+  static const _across = 12;
+  static final _down = _grid.length ~/ _across;
+  final _nodes = [for (final _ in _grid) FocusNode(debugLabel: 'colour')];
+  final _ringed = ValueNotifier<int?>(null); // the keyboard is there
+
+  @override
+  void dispose() {
+    for (final node in _nodes) {
+      node.dispose();
+    }
+    _ringed.dispose();
+    super.dispose();
+  }
+
+  bool get _rtl => Directionality.of(context) == TextDirection.rtl;
+
+  bool _chosen(Color c) =>
+      c.toARGB32() == widget.value.withValues(alpha: 1).toARGB32();
+
+  void _at(Offset at, double side) {
+    final column = (at.dx ~/ side).clamp(0, _across - 1),
+        row = (at.dy ~/ side).clamp(0, _down - 1);
+    final c = _grid[row * _across + (_rtl ? _across - 1 - column : column)];
+    if (!_chosen(c)) widget.onChosen!(c);
+  }
+
+  KeyEventResult _key(FocusNode _, KeyEvent event) {
+    final from = _nodes.indexWhere((node) => node.hasPrimaryFocus);
+    if (event is KeyUpEvent || from < 0) return KeyEventResult.ignored;
+    final row = from ~/ _across, column = from % _across, on = _rtl ? -1 : 1;
+    final to = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowRight => (row, column + on),
+      LogicalKeyboardKey.arrowLeft => (row, column - on),
+      LogicalKeyboardKey.arrowDown => (row + 1, column),
+      LogicalKeyboardKey.arrowUp => (row - 1, column),
+      LogicalKeyboardKey.home => (row, 0),
+      LogicalKeyboardKey.end => (row, _across - 1),
+      _ => null,
+    };
+    if (to == null) return KeyEventResult.ignored;
+    final (down, across) = to;
+    if (down >= 0 && down < _down && across >= 0 && across < _across) {
+      _nodes[down * _across + across].requestFocus();
+    }
+    return KeyEventResult.handled;
+  }
+
+  // Round one colour, over those beside it and past the grid's corners.
+  Path? _round(Size size, int? i) {
+    if (i == null) return null;
+    final side = size.width / _across, column = i % _across;
+    return Path()..addRRect(
+      RRect.fromRectAndRadius(
+        Offset(
+              (_rtl ? _across - 1 - column : column) * side,
+              i ~/ _across * side,
+            ) &
+            Size.square(side),
+        const Radius.circular(2),
+      ),
+    );
+  }
+
+  Widget _colour(int i, Color c) => RawRovingFocusItem(
+    focusNode: _nodes[i],
+    order: i,
+    selected: _chosen(c),
+    child: RawButton(
+      focusNode: _nodes[i],
+      onPressed: widget.onChosen == null ? null : () => widget.onChosen!(c),
+      onStatesChanged: (states) {
+        if (states.contains(WidgetState.focused)) {
+          _ringed.value = i;
+        } else if (_ringed.value == i) {
+          _ringed.value = null;
+        }
+      },
+      selected: _chosen(c),
+      semanticSelected: _chosen(c),
+      semanticLabel: '#${_hexOf(c)}',
+      builder: (context, _, _) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: c,
+          border: _chosen(c)
+              ? const Border.fromBorderSide(
+                  BorderSide(color: Color(0xFFFFFFFF), width: 3),
+                )
+              : null,
+        ),
+        child: const SizedBox.expand(),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) => ValueListenableBuilder(
+      valueListenable: _ringed,
+      builder: (context, i, child) => Ring.along(
+        shown: i != null,
+        outline: (size, {required round}) => _round(size, i),
+        child: child,
+      ),
+      child: ClipRSuperellipse(
+        borderRadius: const BorderRadius.all(Radius.circular(10)),
+        child: Stack(
+          children: [
+            Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              includeSemantics: false,
+              onKeyEvent: _key,
+              child: RawRovingFocusGroup(
+                // Its own keys go along one line.
+                shortcuts: const {},
+                child: GridView.count(
+                  crossAxisCount: _across,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  childAspectRatio: 32.78 / 32.77,
+                  children: [for (final (i, c) in _grid.indexed) _colour(i, c)],
+                ),
+              ),
+            ),
+            if (widget.onChosen != null)
+              Positioned.fill(
+                child: _Picking(
+                  at: (at) => _at(at, room.maxWidth / _across),
+                  cursor: SystemMouseCursors.click,
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 // A field of colours under a finger, a mouse or a pen: it picks where the pointer comes down and goes on picking as it moves, in any
@@ -3048,15 +3205,6 @@ class GlassColorPicker extends StatefulWidget {
 class _GlassColorPickerState extends State<GlassColorPicker> {
   late GlassColorPickerMode _mode = widget.mode;
   late List<Color> _kept = widget.saved;
-  final _cell = ValueNotifier<int?>(
-    null,
-  ); // the grid's colour the keyboard is on
-
-  @override
-  void dispose() {
-    _cell.dispose();
-    super.dispose();
-  }
 
   @override
   void didUpdateWidget(GlassColorPicker old) {
@@ -3111,11 +3259,6 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                     style: _words(17, ink),
                   ),
                 );
-            String two(double x) => (x * 255)
-                .round()
-                .toRadixString(16)
-                .padLeft(2, '0')
-                .toUpperCase();
             int byte(double x) => (x * 255).round();
             // A channel each 72 down, its name's ink 3.33 under the top, its track 21 under.
             Widget channel(
@@ -3144,6 +3287,8 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                           track: DecoratedBox(
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
+                                begin: AlignmentDirectional.centerStart,
+                                end: AlignmentDirectional.centerEnd,
                                 colors: [
                                   at(0).withValues(alpha: 1),
                                   at(1).withValues(alpha: 1),
@@ -3162,111 +3307,9 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
               ),
             );
             final content = switch (_mode) {
-              // One target, as Apple's grid is: a finger down anywhere on it, and as it slides, chooses the colour under it. Each colour is
-              // still a button of its own for the keyboard and a screen reader.
-              GlassColorPickerMode.grid => LayoutBuilder(
-                builder: (context, room) {
-                  final rtl = Directionality.of(context) == TextDirection.rtl;
-                  void at(Offset o) {
-                    final column = (o.dx / room.maxWidth * 12).floor().clamp(
-                          0,
-                          11,
-                        ),
-                        row = (o.dy / (room.maxWidth / 12 * 32.77 / 32.78))
-                            .floor();
-                    final i =
-                        row.clamp(0, _grid.length ~/ 12 - 1) * 12 +
-                        (rtl ? 11 - column : column);
-                    if (_grid[i].toARGB32() !=
-                        value.withValues(alpha: 1).toARGB32()) {
-                      _pickKeeping(_grid[i]);
-                    }
-                  }
-
-                  final grid = ClipRSuperellipse(
-                    borderRadius: const BorderRadius.all(Radius.circular(10)),
-                    child: Stack(
-                      children: [
-                        GridView.count(
-                          crossAxisCount: 12,
-                          physics: const NeverScrollableScrollPhysics(),
-                          padding: EdgeInsets.zero,
-                          childAspectRatio: 32.78 / 32.77,
-                          children: [
-                            for (final (i, c) in _grid.indexed)
-                              RawButton(
-                                onPressed: on ? () => _pickKeeping(c) : null,
-                                onStatesChanged: (states) => _cell.value =
-                                    states.contains(WidgetState.focused)
-                                    ? i
-                                    : (_cell.value == i ? null : _cell.value),
-                                selected:
-                                    c.toARGB32() ==
-                                    value.withValues(alpha: 1).toARGB32(),
-                                semanticLabel:
-                                    '#${two(c.r)}${two(c.g)}${two(c.b)}',
-                                builder: (context, states, _) => DecoratedBox(
-                                  decoration: BoxDecoration(color: c),
-                                  position: DecorationPosition.background,
-                                  child:
-                                      c.toARGB32() ==
-                                              value
-                                                  .withValues(alpha: 1)
-                                                  .toARGB32() ||
-                                          !MacScaled.isOver(context) &&
-                                              states.contains(
-                                                WidgetState.focused,
-                                              )
-                                      ? const DecoratedBox(
-                                          decoration: BoxDecoration(
-                                            border: Border.fromBorderSide(
-                                              BorderSide(
-                                                color: Color(0xFFFFFFFF),
-                                                width: 3,
-                                              ),
-                                            ),
-                                          ),
-                                        )
-                                      : const SizedBox.expand(),
-                                ),
-                              ),
-                          ],
-                        ),
-                        if (on)
-                          Positioned.fill(
-                            child: _Picking(
-                              at: at,
-                              cursor: SystemMouseCursors.click,
-                            ),
-                          ),
-                      ],
-                    ),
-                  );
-                  if (!MacScaled.isOver(context)) return grid;
-                  // Round the colour, over those beside it and past the grid's corners.
-                  return ValueListenableBuilder(
-                    valueListenable: _cell,
-                    builder: (context, cell, child) => Ring.along(
-                      shown: cell != null,
-                      outline: (size, {required round}) {
-                        if (cell == null) return null;
-                        final side = size.width / 12, column = cell % 12;
-                        return Path()..addRRect(
-                          RRect.fromRectAndRadius(
-                            Offset(
-                                  (rtl ? 11 - column : column) * side,
-                                  cell ~/ 12 * side,
-                                ) &
-                                Size.square(side),
-                            const Radius.circular(2),
-                          ),
-                        );
-                      },
-                      child: child,
-                    ),
-                    child: grid,
-                  );
-                },
+              GlassColorPickerMode.grid => _ColourGrid(
+                value: value,
+                onChosen: on ? _pickKeeping : null,
               ),
               GlassColorPickerMode.spectrum => LayoutBuilder(
                 builder: (context, room) {
@@ -3332,11 +3375,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                         style: _words(17, accentTone(context, dark, strong)),
                       ),
                       const SizedBox(width: 16),
-                      box(
-                        '${two(value.r)}${two(value.g)}${two(value.b)}',
-                        width: 96,
-                        height: 34.67,
-                      ),
+                      box(_hexOf(value), width: 96, height: 34.67),
                     ],
                   ),
                 ],
@@ -3480,6 +3519,8 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                                   child: DecoratedBox(
                                     decoration: BoxDecoration(
                                       gradient: LinearGradient(
+                                        begin: AlignmentDirectional.centerStart,
+                                        end: AlignmentDirectional.centerEnd,
                                         colors: [
                                           opaque.withValues(alpha: 0),
                                           opaque,
@@ -3531,8 +3572,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                                 for (final c in _kept)
                                   RawButton(
                                     onPressed: on ? () => _pick(c) : null,
-                                    semanticLabel:
-                                        '#${two(c.r)}${two(c.g)}${two(c.b)}',
+                                    semanticLabel: '#${_hexOf(c)}',
                                     builder: (context, states, _) => Ring(
                                       shown: states.contains(
                                         WidgetState.focused,
@@ -3813,8 +3853,6 @@ class _GlassColorWellState extends State<GlassColorWell> {
 
   @override
   Widget build(BuildContext context) {
-    String two(double x) =>
-        (x * 255).round().toRadixString(16).padLeft(2, '0').toUpperCase();
     final c = widget.value,
         size = MediaQuery.sizeOf(context),
         wide = size.width > 580 + 16;
@@ -3826,7 +3864,7 @@ class _GlassColorWellState extends State<GlassColorWell> {
           : () => setState(() => _open = true),
       expanded: _open,
       semanticLabel: widget.semanticLabel,
-      semanticValue: '#${two(c.r)}${two(c.g)}${two(c.b)}',
+      semanticValue: '#${_hexOf(c)}',
       builder: (context, states, _) => Ring(
         shown: states.contains(WidgetState.focused),
         shape: const GlassShape.capsule(),

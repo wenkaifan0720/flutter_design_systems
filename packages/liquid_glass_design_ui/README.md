@@ -91,8 +91,8 @@ widgets which they stand among.
 
 ## Platforms
 
-Flutter 3.47 or later. Tested on iPhone and iPad simulators and in Chrome. It also builds for Android and macOS, where it has not been tested on
-devices yet; Windows and Linux are untested.
+Flutter 3.47 or later. Tested on an iPhone Air and a Pixel 10, on iPhone and iPad simulators and in Chrome. It also builds for macOS, where it
+has not been tested on a device yet; Windows and Linux are untested.
 
 ## The accent
 
@@ -160,6 +160,10 @@ Glass blurs the page under it once and keeps that while the page stays the same.
 leaves the others alone. In Chrome on a MacBook Pro with M4 Pro, a phone-size page with a navigation bar and a tab bar scrolls at 120 frames a
 second, and a slider or the tab bar follows a finger at the same rate.
 
+On an iPhone Air a page scrolls under both bars at 120 frames a second. On a Pixel 10 it reaches only about 25 so far, so on Android keep glass
+away from pages that scroll until a later version. The first start after installing stands still for one to two seconds while the phone prepares
+the shaders.
+
 When the page itself is painted again, all the glass over it blurs again. So:
 
 - Put what repaints often, such as a counter, in a `RepaintBoundary`. Then only the glass near it blurs again.
@@ -188,11 +192,18 @@ _flutter.loader.load({
 });
 ```
 
-The first time somebody opens the app, the browser compiles the shaders, and the launch screen stays up to two seconds longer for that. From
-then on it has them.
+On a phone the browser may lay a grey of its own over the whole page on a tap. This line in the `<head>` of `web/index.html` keeps it off:
+
+```html
+<style>html{-webkit-tap-highlight-color:transparent}</style>
+```
+
+The first time somebody opens the app, the browser compiles the shaders, and the launch screen stays up to two seconds longer for that. What
+opens later, as a menu or a sheet, is compiled in the seconds after that, while nobody presses. A tap before about ten seconds may wait for
+it, up to half a second. From then on, and on every later visit, the browser has it all.
 
 These two headers let Skwasm draw on a thread of its own. Chrome and Safari's engine draw the glass as fast without them. Firefox draws up to
-twice as many frames with them.
+twice as many frames with them. Use them with Flutter 3.50 or later: on 3.47 the web engine can fail with a memory error.
 
 ```
 Cross-Origin-Opener-Policy: same-origin

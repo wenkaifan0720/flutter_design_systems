@@ -1076,6 +1076,10 @@ class _GlassUnfoldState extends State<GlassUnfold>
     return KeyedSubtree(
       key: _place,
       child: Listener(
+        // All of the button answers, not its words alone.
+        behavior: button
+            ? HitTestBehavior.opaque
+            : HitTestBehavior.deferToChild,
         onPointerDown: button ? (_) => setState(() => _down = true) : null,
         onPointerUp: (_) => up(),
         onPointerCancel: (_) => up(),
@@ -1119,6 +1123,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
             imageFilter: ui.ImageFilter.blur(
               sigmaX: look.blur,
               sigmaY: look.blur,
+              tileMode: TileMode.decal,
             ),
             child: words,
           ),
@@ -1567,10 +1572,11 @@ class _WordsLayer extends ContainerLayer {
         sharp,
         Offset.zero,
         ui.Paint()
+          // Nothing lies at its edge, which is as far away as the blur reaches: any tile mode looks the same, and this one has the browser
+          // compile no programs of its own.
           ..imageFilter = ui.ImageFilter.blur(
             sigmaX: l.blur * dpr,
             sigmaY: l.blur * dpr,
-            tileMode: TileMode.decal,
           ),
       );
       final p = rec.endRecording();

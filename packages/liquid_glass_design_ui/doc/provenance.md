@@ -259,15 +259,15 @@ menu shows on a screen. Its measures were read from them, its material was not.
 | `_wait` | b_hold_m |
 | `_Grow` | b_hold_m |
 | `_GlassContextMenuState._stage` | b_hold_m |
-| `_ink` | b_ctx, b_hold_ic, c0 |
 | `menuRed` | b_ctx, menu_w, menu_k, d_menu_l, d_menu_d; r20_colors (the system red) |
 | `_gap` | b_ctx, c0, c3, c4, c6, b_hold_big |
 | `tallestMenu` | b_long (a phone 956 high), menu24_phone (874), menuP (an iPad 1,210 high) |
 | `_LiftedState._menu` | b_long |
 | `_LiftedState.build` | c6_sub |
-| `_Place.performLayout` | b_long |
+| `_LiftedState._wideMenu` | ctx_sub, ctx_pad, ctx_pad_ax |
+| `_Place.performLayout` | b_long; ctx_sub, ctx_long, ctx_land (an iPad) |
 | `MenuRow` | b_ctx, b_edit |
-| `MenuLine` | b_ctx |
+| `MenuLine` | b_ctx; an iPad's: ctx_sub, ctx_pad_ax, side_pad |
 | `menuWidth` | b_ctx, b_edit |
 | `_GlassSplitButtonState.build` | hover_all, tb_group, pad_toolbar |
 
@@ -326,9 +326,7 @@ iPad, as on an iPhone, nothing marks a part before a press.
 
 | Declaration | Captures |
 | --- | --- |
-| `_GlassMenuState._row` | stint3, m4_\*, m_alone_ax5, app_Passwords_ax\*, app_DocumentsApp_ax3 |
 | `_GlassMenuState._unfold` | app_Passwords_menul_then, app_Passwords_menud_then (the menu's frames), stint3, m4_\* |
-| `_GlassMenuState._large` | app_Passwords_xxxl, app_Passwords_ax5, app_DocumentsApp_ax3 |
 | `_MenuScroll` | menu24_phone, menuL, menuP (24 rows, a picker of 24, and 10 rows), menuB, menuD (a finger that chooses) |
 | `GlassMenuItem.subtitle` | u2sub_iph, u2sub_mini, u2c_mini, u2c_badge13 |
 
@@ -337,6 +335,14 @@ iPad, as on an iPhone, nothing marks a part before a press.
 | Declaration | Captures |
 | --- | --- |
 | `_high` | mac_b, m_file, m_photo, m_edit, m_window, wins.json |
+
+### menu_panels.dart
+
+| Declaration | Captures |
+| --- | --- |
+| `MenuPanels._row` | stint3, m4_\*, m_alone_ax5, app_Passwords_ax\*, app_DocumentsApp_ax3 |
+| `menuInk` | b_ctx, b_hold_ic, c0 |
+| `largeWords`, `menuWidthOn` | app_Passwords_xxxl, app_Passwords_ax5, app_DocumentsApp_ax3, submenu_pad, ctx_sub, ctx_pad_ax |
 
 ### menu_picker.dart
 
@@ -389,7 +395,7 @@ iPad, as on an iPhone, nothing marks a part before a press.
 | `_GlassSplitViewState._pageKey` | kf1, kv_keys |
 | `_GlassSplitViewState.build` | act_list, act_back, act_two, sb_l, r7tint, sp2_L_photo, sp3_L_photo, sp3_L_all_d |
 | `_GlassSplitViewState._stacked` | splitc_l, splitc_d, r20_splitfilm_l, r20_splitfilm_d (iPhone) |
-| `_deskMove`, `_GlassSplitViewState._slideOut`, `SidebarToggle` (bar.dart) | Apple's: an NSSplitViewController's sidebar on macOS 27.3, 220 wide in a window of 1,200 by 700, toggled by a timer of the app's own and filmed from the app's own views 120 times a second, 12 whole ways and 4 turned round, light and dark: it slides out past the window's leading edge at its full size, no fade, no change of size or corners; the page's leading edge on its trailing edge in every frame, the page laid out at each; .25 s, ease in and out (cubic .42, 0, .58, 1), from the next frame; the button stands still, open and closed, the pane going under it; turned round, from where it is, a full .25 s for what is left from rest. Ours: turned round while closing it goes back from where it is too (the Mac's pane jumps to its open place) | fix_a mac_sidebar.md, mac_sidebar_light.png, mac_sidebar_dark.png |
+| `_deskMove`, `_GlassSplitViewState._slideOut`, `SidebarToggle` (bar.dart): a tab view's sidebar and a plain one alike | Apple's: an NSSplitViewController's sidebar on macOS 27.3, 220 wide in a window of 1,200 by 700, toggled by a timer of the app's own and filmed from the app's own views 120 times a second, 12 whole ways and 4 turned round, light and dark: it slides out past the window's leading edge at its full size, no fade, no change of size or corners; the page's leading edge on its trailing edge in every frame, the page laid out at each; .25 s, ease in and out (cubic .42, 0, .58, 1), from the next frame; the button stands still, open and closed, the pane going under it; turned round, from where it is, a full .25 s for what is left from rest. Ours: turned round while closing it goes back from where it is too (the Mac's pane jumps to its open place) | fix_a mac_sidebar.md, mac_sidebar_light.png, mac_sidebar_dark.png |
 | `_overWide`, `_overOpen`, `_overClose`, `_GlassSplitViewState._overAt` | u2b_mini, u2b_mini_dark, u2b_mini2, u2b_p11; the opening and closing from the strip: sb1222_l.mov and sb1222_d.mov (iPad Pro 11-inch upright, 834 wide, three takes each, a frame every 8 ms), sb3_l.mov (iPad Pro 13-inch upright, 1032 wide) |
 | `_StackedSidebarState.build` | splitc_l, splitc_icons_l, splitc_icons_d, r20_splitfilm_l, r20_splitfilm_d (iPhone) |
 | `_GlassInspectorState.build` | in_L, in_P |
@@ -663,7 +669,8 @@ part Apple doesn't make, from our own sketches.
 | chip.dart | `_GlassChipState._ground` | Ours: on a white page the grey of a segmented control's ground, dense enough that a chip's words keep 4.5:1 on any page, 6.5:1 with Increase Contrast. Apple has no such chip |  |
 | choice.dart | `overlap` | Apple's: the tab bar's lens at rest, 13.1 wider than its place | c_tabsb1 to c_tabsb3, frames before the touch |
 | choice.dart | `_swing`, `_lag`, `_top` | Apple's: the stretch's spring is pushed by .0072 of the change of a speed felt with a lag of .26 s, at most 880 pt/s (a fit) | drag and flick scenes of tabs and segments |
-| choice.dart | `_click` | Ours: on a desktop, how long a mouse press on a segmented control may last and still be a click that moves the selection without a lens; on tabs a mouse's press is a finger's |  |
+| choice.dart | `_click` | Ours: on a desktop, how long a mouse press on a segmented control on a page may last and still be a click that moves the selection without a lens; on tabs a mouse's press is a finger's |  |
+| choice.dart | `GlassChoice.segments` with `atOnce` | Apple's: in a Mac's toolbar the lens goes to a pressed segment as the mouse goes down, is there within .3 s, stays while it is held and has gone back to the plain mark .2 s after the release | our own window on macOS 27.3, filmed at 60 frames a second on 22 December 2026, light and dark |
 | choice.dart | `_calmTabs` | Apple's: the tab bar's lens follows a finger on a spring of 37.6 rad/s, damping 1.22, and goes to a tapped place .02 s after the touch; where there is less to move (Reduce Motion), it does so as a flat lens | t_drag_slow, t_tap1, t_tap3 |
 | choice.dart | `GlassChoice.rail` and its `ends` | Ours: Apple makes no upright tab bar. The tab bar's lens (`_tabs`) turned upright: as it rises it grows 16.6 points along the rail and 16 across it, and what is on it 1.16 times; at the ends it presses against the glass 3 points past the first or the last place, shorter along the rail and wider across it, and the icon and the name there keep to its middle |  |
 | choice.dart | `_contrast` | Ours: a rail's chosen name and icon keep 4.6:1 against the place under them in the shader, so that they read at 4.5:1 on the screen once rounded to whole levels |  |
@@ -682,11 +689,12 @@ part Apple doesn't make, from our own sketches.
 | fields.dart | `_paletteGoes` | Apple's: an alert closes on a critically damped spring of stiffness 730; the command palette goes the same way | the alert films, b_alert |
 | float.dart | `menuPad` | Apple's: a glass menu's side room | b_ctx, b_edit |
 | float.dart | `menuUp` | Apple's: a submenu's heading 3.6 over a row 52 down the menu, 4.8 over one 94 down (iPhone, iOS 27.2) | c6_sub, p_top_sub, label_sub |
+| float.dart | `_LiftedState._wideMenu`, `_Place._aside` | Apple's on an iPad: a context menu has the sizes of a menu, rows 38 high and 54 with a second line, 224 wide or 236 with a submenu in it, 343 at accessibility text, its corners 28; submenus beside it. Where all its rows, those that don't show too, have room neither under nor over what is lifted, it stands 20 beside it, level with its top, 520 high at most (iPadOS 27.2, upright and on its side) | ctx_sub, ctx_pad, ctx_pad_ax, ctx_long, ctx_land |
 | group.dart | `_swells` | Apple's: glass coming out of a neighbour swells by at most 80 pt of side | p_swell |
 | laws.dart | `plain` | Ours: one fill for glass without its shaders, set against this package's own tone laws (above) over greys from black to white, not against captures. With less transparency it is within 1 level of regular glass; clear glass, which runs from 88 to 64 there and in the dark from 24 to 0, takes the middle of the greys (76 and 18). With more contrast clear glass is within 1 level, and regular glass takes what it has with both settings on, within 1 level in the light and 8 in the dark. With neither setting the tone follows the page and no one fill comes near it (up to 205 levels apart): white and #1E1E1E at 90 % are a choice, for words to be read over any page |  |
 | lens.dart | `_reach` | Ours: how far round the lens its shadow and hairline are drawn (room to draw in, not a look) |  |
 | lens.dart | `_place` | Apple's: the chosen tab's place is the bar's picture blurred by 1.75 pt | stills of the tab bar at rest |
-| lens.dart | `_glide` | Ours: a key, a tap through semantics, a change the app makes and a mouse's click on a desktop's segmented control glide the choice flat, most of the way in a quarter of a second; the lens is for what is under a finger, and a mouse's press on tabs is one, as is an iPad's pointer (a tab moves under the press, a segment on the release) | u4_ipad_rec, u4_iph_rec |
+| lens.dart | `_glide` | Ours: a key, a tap through semantics, a change the app makes and a mouse's click on a desktop's segmented control on a page glide the choice flat, most of the way in a quarter of a second; the lens is for what is under a finger, and a mouse's press on tabs is one, as is an iPad's pointer (a tab moves under the press, a segment on the release) | u4_ipad_rec, u4_iph_rec |
 | lens.dart | `_tintVeil`, `_tintShadow`, `_tintLine` | Ours: on glass of a colour of its own the lens lifts what it shows at least .12 towards white, and draws its shadow 1.6 and its rim's line 1.3 times as strong, so that it shows as it travels |  |
 | lists.dart | `_rule` | Apple's: an inset list's separators, one point and opaque (232 on white, 56 to 59 on the dark card) | tw_l, tw_l_ic, t_list_page_light |
 | lists.dart | `_cardEdge`, `ColumnRows.pad` | Apple's: a row's words 20 in on a card and 8 in in a split view's middle column, whose rows stand 16 in; its headers 39 over and 17.5 under | t_list, proj11, proj11b |
@@ -694,8 +702,8 @@ part Apple doesn't make, from our own sketches.
 | lists.dart | `_tableRule`, `_titleOff` | Apple's: a SwiftUI Table's separators (232 on white, 42 on black) and its titles where it can't be used | tw_t (iPad Pro 11-inch, iPadOS 27.2) |
 | lull.dart | `_step`, `_still`, `_moving` | Ours: it looks for a lull every 50 ms; a lull is 400 ms with nobody doing anything, and moving frames hold it off for 3 s at most |  |
 | margin.dart | `sideMargin` | Apple's: 16 points beside cards, bar buttons and large titles on a phone 402 wide, 20 on one 420 or 440 wide; the step put at 414, between the widths measured | p_settings_l (402, iPhone 17 Pro), w_FIX-d-air_rows (420, iPhone Air), captures of an iPhone 17 Pro Max (440) |
-| menu.dart | `_MenuColumn` | Apple's: a menu that opens upwards has its first item at the foot, dividers and submenus turned with the rest and a submenu's heading at the top; one with a fixed order, a context menu and one that opens downwards don't (iPhone and iPad, iOS 27.2) | p_order_bottom_auto, p_order_bottom_auto_sub, p_order_bottom_fixed, p_order_top_priority, p_ctx_bottom |
-| menu.dart | `_sideBack`, `_sideOver`, `_sidePad`, `_Beside` | Apple's on an iPad: a submenu beside its menu, the row it shows first level with the row that opened it, 10 over the edge of the menu, which draws back to .99 as the submenu is drawn at .99; before the menu where the window ends; out of a menu that opened upwards no lower than that; 236 wide with a submenu of its own, else 224 (iPadOS 27.2) | submenu_pad, order_pad, side_pad |
+| menu_panels.dart | `_MenuColumn` | Apple's: a menu that opens upwards has its first item at the foot, dividers and submenus turned with the rest and a submenu's heading at the top; one with a fixed order, a context menu and one that opens downwards don't (iPhone and iPad, iOS 27.2) | p_order_bottom_auto, p_order_bottom_auto_sub, p_order_bottom_fixed, p_order_top_priority, p_ctx_bottom |
+| menu_panels.dart | `subBack`, `_sideOver`, `_sidePad`, `_Beside` | Apple's on an iPad: a submenu beside its menu, the row it shows first level with the row that opened it, 10 over the edge of the menu, which draws back to .99 as the submenu is drawn at .99; before the menu where the window ends; out of a menu that opened upwards no lower than that; 236 wide with a submenu of its own, else 224 (iPadOS 27.2) | submenu_pad, order_pad, side_pad |
 | menu_picker.dart | `fixedOrder` | Apple's: a picker that shows its value lists its values from the top down, upwards too | p_picker_bottom_8, p_picker_bottom_24 |
 | menu_picker.dart | `_glassBlue` | Apple's: the chevron of a menu picker in a grouped sheet, (0, 123, 236) and (35, 178, 252) in the dark | build/films/r3 sd_l, sd_d |
 | motion.dart | `far`, `farLight`, `farSpread` | Apple's: the light of held glass far from where the finger came down (a fit) | q_light, q_light2, q_light3, q_press (45 pictures) |
@@ -704,8 +712,13 @@ part Apple doesn't make, from our own sketches.
 | motion.dart | `MouseLaws` | Apple's: glass pressed by a mouse on a Mac, 2.6 points longer at 30, 92 and 107 points (2.53 to 2.66, fitted on the words' picture), there in the first frame on a page and over .1 s in a toolbar, back on a spring of 205 ms; on dark glass 32 levels more light at the pointer and 14 at the ends, on light glass the pointer's shade gone there, 247 of 254 left at the ends | mac_press, mac_ways: our own AppKit and SwiftUI window, macOS 27.3, 60 frames a second |
 | motion.dart | `fingerTouch`, `GlassMotion.press` | Apple's: a button pressed by a mouse in an alert or a popover changes alone, the glass under it doesn't, and a field pressed doesn't light up; a toast's likewise, ours | mac_opens, mac_ways |
 | motion.dart | `GlassMotion.shade` | Apple's: slid off the glass, the press loses the pointer's shade at the outline and keeps its size; let go, the shade comes back as the light goes, over .45 s | mac_press, mac_ways |
+| nav.dart | `_sideUpright`, `_listUpright` | Apple's: an upright iPad opens a split view of two columns with its sidebar, and one of three with its middle column | split1, split_mini, split_iPad-A16, split_iPad-Air-13-inch-M4 |
 | nav.dart | `_round`, `_cardTime`, `_fadeOut`, `_opens` | Apple's: swipe actions on a row | b4_l, b4_big, b4_m |
 | nav.dart | `_cardOut` | Apple's: the open row's grey goes with the row, gone by .45 s | swipe7 |
+| nav.dart | `_wide`, `_tallest`, `_gap`, `_edge`, `_nameGap`, `_lowest` | Apple's: a swipe action's capsule on rows of 44 to 120: with its name under it the row less 8, 4 and the name's line, 60 wide and at most 50 high; under 32 the name goes beside the icon | swipeh, swipen_a |
+| nav.dart | `_even`, `_loose`, `_tight`, `_icon`, `_smallIcon`, `_iconGap`, `_rowLeft` | Apple's: capsules with the name beside the icon, all as wide as the widest up to 98 and each its own past it; three long names on a row 339 wide are left out. The 40 is a place between what was seen with names and without | swipen_a |
+| nav.dart | `_nameSize`, `_nameLine`, `_nameGrows` | Apple's: a name of 13, growing with the reader's text up to 17. At the accessibility sizes Apple's icon beside a name grows to 25.5 and the room round it a little; ours keep theirs | swipen_a, swipen_xxxl, swipen_ax1, swipen_ax5 |
+| row_exit.dart | `RowExitNote.lined` | Apple's: the separators beside a swiped row go at its first way and fade in as it closes | swipe1, swipen_f |
 | nav.dart | `_offPlatter`, `_onLight`, `_onDark`, `_blur`, `_saturation`, `_holdToScrub`, `_platterTime`, `_tapFade`, `_scrubFade` | Apple's: UIPageControl's dots and platter | b4x_\*, b4_l, b4_d, b4_m |
 | nav.dart | `_platterLeaves` | Apple's: the platter is gone four frames after the finger lifts | b4_m |
 | nav.dart | `_shadeIn`, `_spokeStep`, `_trail` | Apple's: pull to refresh, the spokes' shading | b4_m rf_go, r1 stills |
@@ -748,6 +761,8 @@ part Apple doesn't make, from our own sketches.
 | scroll_edge.dart | `flatBlur` | Apple's: the flat backing under a bar with less transparency or more contrast shows the page under it all but flat | b_photo_rt, b_photo_ic, b_bars |
 | sheet.dart | `_band` | Apple's: where a finger takes a sheet to the next height (253 and 265 points from the top) | o_large |
 | sheet.dart | `_lagOut`, `_lagBack`, `_lagHeld`, `_give`, `_most`, `_ahead` | Apple's: a sheet's start, its give under a finger (1 / (1 / (.505 y) + 1 / 106)) and where a letting go closes it | h_up and recordings of a sheet, 15 December 2026 |
+| sheet.dart | `_comesFrom`, `_wayTime`, `_thereIn`, `_thereOut`, `_shadedTime` | Apple's: a Mac's sheet fades in where it stands, from 33 points above its place, with its size unchanged; down in some .28 s, opaque after .14 s, the page beside it darker evenly over .25 s; it goes the same way back and fades over .27 s. Fitted frame by frame: the way within .4 points | our own window on macOS 27.3, filmed at 60 frames a second on 22 December 2026, light and dark |
+| sheet.dart | `_greyLight`, `_greyDark` | Apple's: a grey over the page under a Mac's sheet, 60 % of 171 in the light, 61 % of 21 in the dark; fitted over a photograph, pixel by pixel, within .6 of a level | the same films |
 | sheet.dart | `_spread`, `_blur` | Apple's: the shadow round an iPad card at its full height | i_card over grey |
 | sheet.dart | `_Opaque` | Apple's: an iPad's sheet at its full height, 243, 244, 242 and 20, 25, 18 in the dark, the same over white, black, grey, red and mixed pages; under a list the grouped page's 242, 242, 247 and 28, 28, 30 | our own app with SwiftUI's sheet at one and several heights, empty and with a List (iPad Pro 11-inch simulator, iPadOS 27.2), 21 December 2026 |
 | sheet.dart | `_darker`, `_lighter` | Apple's: a sheet's grabber, what lies under it made darker by 56 levels in the light and lighter by 71 in the dark, on its glass and on its opaque white alike | the sheet scene of our probe (iPhone 16e, iOS 27.2) |
@@ -776,6 +791,7 @@ part Apple doesn't make, from our own sketches.
 | type.dart | `_spaces` | Apple's, published: the "Tracking (points)" column of the "SF Pro" table (Specifications, Tracking values, iOS, iPadOS, visionOS) on the Typography page of the Human Interface Guidelines (https://developer.apple.com/design/human-interface-guidelines/typography, read on 2026-12-21; the page's own change log ends on 2025-12-16), every value from 6 to 54 points as printed. The page's macOS table differs only at 52 and 53 points, by .02. None of them is measured | |
 | type.dart | `systemLetterSpacing` between and past them | Ours: a straight line between two printed sizes, and from 54 points to the table's 0 at 80, within .05 of the values it prints there |  |
 | type.dart | 17 and 28 in `SystemTextStyle.getTextStyle` | Ours, measured: with Flutter's public `FontVariation.opticalSize` the same words come out within .6 points of Apple's width at 13 sizes from 11 to 34 points, regular and bold; the letters don't change under 17 points or over 28. That the letterforms follow the size is on the same page ("dynamic optical sizes") | typ_reg, typ_bold |
+| type.dart | `SystemTextStyle.nameFor` | Ours, measured on iOS 27.2 and macOS 27.3 at 11 to 34 points, regular and bold, against `NSAttributedString.size`: with the font named, Hebrew is within .1 % of Apple's width (12.5 % narrower to 5.6 % wider without) and Arabic within 1 % (1 to 10 % narrower). Chinese is 0.5 to 9 % wider without the name, Japanese 1.8 to 8 %, large words most: Apple sets their letters closer together the larger they are, and Flutter gives one spacing to all letters of a style, Latin ones too, so they stay as they are | type_rtl |
 | unfold.dart | `_long` | Code: a time long past, for a menu that has not moved yet |  |
 | unfold.dart | `_lag`, `_lagBack`, `_small`, `_wait`, `_back` | Apple's: a menu opens 35 ms after it is asked, from .77 x .92 of its button (a fit) | k_menu2 |
 | unfold.dart | `out` | Ours: a menu picker on the page rings its words 8 points out each side |  |

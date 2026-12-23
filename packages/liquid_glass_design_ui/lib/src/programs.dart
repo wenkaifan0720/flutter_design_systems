@@ -6,8 +6,10 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart'
     show Matrix4, WidgetsBinding, WidgetsFlutterBinding;
 
+import 'around_none.dart' if (dart.library.js_interop) 'around_web.dart';
 import 'lull.dart';
 import 'scroll_edge.dart';
+import 'warm_up.dart';
 
 /// The shader programs: one pane of glass, several that flow together, the lens of a control, and the blur of the page behind them.
 abstract final class GlassPrograms {
@@ -129,6 +131,9 @@ abstract final class GlassPrograms {
     return ui.FragmentProgram.fromAsset(asset);
   }
 
+  /// What a host draws on its page for one frame, to have it compiled. Nothing of it is to be seen.
+  static final trial = ValueNotifier<void Function(ui.Canvas)?>(null);
+
   static final _edge = Completer<void>();
   static var _edged = false;
 
@@ -138,26 +143,39 @@ abstract final class GlassPrograms {
   }
 
   /// Draws the soft edge of a bar once on the web, of [height] and as [dark] as its page, from 0 to 1, so that its programs are compiled before
-  /// anything scrolls under the bar. That takes most of a second on a visitor's first time, and next to nothing from then on.
+  /// anything scrolls under the bar. That takes most of a second on a visitor's first time, and next to nothing from then on. In an example
+  /// within another page no frame waits for it: it is drawn like the rest, in a lull.
   static Future<void> drawEdge(double dark, double height) async {
     if (!kIsWeb || plain || _edged) return;
     _edged = true;
-    final binding = WidgetsBinding.instance, lull = Lull();
-    if (binding.sendFramesToEngine) _edge.complete();
+    final binding = WidgetsBinding.instance,
+        beside = around(),
+        lull = Lull(beside);
+    if (binding.sendFramesToEngine || embedded && !(beside?.main ?? false)) {
+      _edge.complete();
+    }
     await binding.endOfFrame;
+    // A scroll that comes before them finds the edge without its blurs. Under something that never rests, such as a spinner, no lull comes:
+    // after half a minute it has them anyway.
+    GlassScrollEdge.plain.value = !GlassScrollEdge.blurred;
+    final late = Timer(
+      const Duration(seconds: 30),
+      () => GlassScrollEdge.plain.value = false,
+    );
+    if (embedded && beside == null) await lull.visit;
     // Over a page of its real size: where a blur ends at the page's border it needs other programs than within.
     final view = binding.platformDispatcher.views.first,
         dpr = view.devicePixelRatio,
         size = view.physicalSize,
         rec = ui.PictureRecorder();
     ui.Canvas(rec).drawPaint(ui.Paint()..color = const ui.Color(0xFF808080));
-    final page = rec.endRecording();
+    final page = rec.endRecording(), clock = Stopwatch()..start();
     for (final (place, blur) in GlassScrollEdge.blurs(
       ui.Size(size.width / dpr, height),
       dark,
     )) {
-      if (_edge.isCompleted) await lull.next();
-      final clock = Stopwatch()..start();
+      if (_edge.isCompleted) await lull.next(clock.elapsed);
+      clock.reset();
       final scene =
           (ui.SceneBuilder()
                 ..pushTransform(Matrix4.diagonal3Values(dpr, dpr, 1).storage)
@@ -173,6 +191,8 @@ abstract final class GlassPrograms {
       }
     }
     if (!_edge.isCompleted) _edge.complete();
+    late.cancel();
+    GlassScrollEdge.plain.value = false;
     lull.dispose();
     page.dispose();
   }
@@ -208,68 +228,44 @@ abstract final class GlassPrograms {
     ..shader = shader;
 
   // On the web the first use of a program costs a visitor a tenth of a second or two, as it is compiled then. The first frame compiles what it
-  // shows. The others follow one by one, each in a moment in which nobody presses, scrolls or types.
+  // shows. The others follow one by one, each in a moment in which nobody presses, scrolls or types: neither in the app nor in a page around it.
+  // Where nothing can be heard of that page, they wait until somebody comes to the app.
+  //
+  // In an app of another kind there are fewer, and what never rests puts them off for three seconds at most.
   static Future<void> _warm(List<ui.FragmentProgram> programs) async {
+    if (!WarmUp.wanted) return;
     await _shown();
-    final lull = Lull(), dot = ui.PictureRecorder();
+    final beside = around(),
+        lull = Lull(beside, WarmUp.web ? null : const Duration(seconds: 3));
+    if (embedded && beside == null) await lull.visit;
+    final dot = ui.PictureRecorder();
     ui.Canvas(dot).drawPaint(ui.Paint());
-    final page = dot.endRecording(), image = page.toImageSync(64, 64);
-    Future<void> use(void Function(ui.Canvas canvas) draw) async {
-      await lull.next();
+    final page = dot.endRecording(),
+        image = page.toImageSync(64, 64),
+        size = WarmUp.size,
+        clock = Stopwatch()..start();
+    for (final (:draw, :onPage) in WarmUp.drawings(programs, image)) {
+      // The last frame of what moved may still have to be drawn: it goes first.
+      if (await lull.next(clock.elapsed) && WarmUp.web) {
+        await _drawn(page.toImageSync(1, 1));
+      }
+      clock.reset();
+      if (onPage) {
+        trial.value = draw;
+        await WidgetsBinding.instance.endOfFrame;
+        // A frame that still waits to be drawn makes way for the next one.
+        await lull.settled();
+        await _drawn(page.toImageSync(1, 1));
+        trial.value = null;
+        continue;
+      }
       final rec = ui.PictureRecorder();
       draw(ui.Canvas(rec));
       final picture = rec.endRecording();
-      await _drawn(picture.toImageSync(64, 64));
+      await _drawn(
+        picture.toImageSync(size.width.toInt(), size.height.toInt()),
+      );
       picture.dispose();
-    }
-
-    for (final (i, samplers) in const [5, 3, 5, 1, 5, 5, 1].indexed) {
-      final shader = programs[i].fragmentShader();
-      for (var k = 0; k < samplers; k++) {
-        shader.setImageSampler(k, image, filterQuality: ui.FilterQuality.low);
-      }
-      await use(
-        (c) => c.drawRect(const ui.Rect.fromLTWH(0, 0, 8, 8), paint(shader)),
-      );
-      shader.dispose();
-    }
-    // What lies on glass comes out of a blur while a menu opens. The engine has other programs for each of these widths.
-    for (final sigma in const [9.0, 4.0, 3.0, 2.0, 1.0, .6, .3]) {
-      await use(
-        (c) => c.drawImage(
-          image,
-          ui.Offset.zero,
-          ui.Paint()
-            ..imageFilter = ui.ImageFilter.blur(
-              sigmaX: sigma,
-              sigmaY: sigma,
-              tileMode: ui.TileMode.decal,
-            ),
-        ),
-      );
-    }
-    // It is lit under a finger, at whole pixels and between them.
-    for (final at in const [0.0, .5]) {
-      await use(
-        (c) => c
-          ..saveLayer(null, ui.Paint())
-          ..drawImage(image, ui.Offset.zero, ui.Paint())
-          ..drawRect(
-            ui.Rect.fromLTWH(at, at, 8, 8),
-            ui.Paint()
-              ..blendMode = ui.BlendMode.srcATop
-              ..shader = ui.Gradient.radial(
-                const ui.Offset(4, 4),
-                4,
-                [
-                  for (var i = 0; i <= 12; i++)
-                    ui.Color.fromRGBO(255, 255, 255, i / 12),
-                ],
-                [for (var i = 0; i <= 12; i++) i / 12],
-              ),
-          )
-          ..restore(),
-      );
     }
     lull.dispose();
     image.dispose();

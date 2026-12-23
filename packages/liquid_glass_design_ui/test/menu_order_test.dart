@@ -65,9 +65,9 @@ void main() {
       });
   const all = ['Copy', 'Sort By', 'Delete'];
 
-  for (final (name, size) in [
-    ('a phone', const Size(390, 844)),
-    ('an iPad', const Size(820, 1180)),
+  for (final (name, size, gap) in [
+    ('a phone', const Size(390, 844), 21.0),
+    ('an iPad', const Size(820, 1180), 17.0),
   ]) {
     testWidgets('on $name the rows go down from a button at the top', (
       t,
@@ -97,7 +97,7 @@ void main() {
           t.getRect(find.ancestor(of: find.text(name), matching: row).first);
       expect(
         of('Sort By').top - of('Delete').bottom,
-        moreOrLessEquals(21, epsilon: .1),
+        moreOrLessEquals(gap, epsilon: .1),
       );
       expect(of('Copy').top, moreOrLessEquals(of('Sort By').bottom));
 

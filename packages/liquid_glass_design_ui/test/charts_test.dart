@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import 'scene.dart';
 
@@ -177,6 +178,51 @@ void main() {
     await t.pumpAndSettle();
     expect(picked, 6);
   });
+
+  for (final platform in [
+    TargetPlatform.iOS,
+    TargetPlatform.android,
+    TargetPlatform.macOS,
+  ]) {
+    testWidgets(
+      'it shows that the keyboard is on it before an arrow picks a value, and nothing for a finger, on ${platform.name}',
+      (t) async {
+        await ready(t);
+        await t.pumpWidget(
+          stage(
+            RawPlatformScope(platform: platform, child: week()),
+            color: _white,
+          ),
+        );
+        await t.pumpAndSettle();
+        final chart = t.getRect(find.byType(GlassBarChart)),
+            rest = await see(t);
+        final finger = await t.startGesture(chart.center);
+        await finger.moveBy(const Offset(40, 0));
+        await finger.up();
+        await t.pumpAndSettle();
+        expect((await see(t)).changed(rest, by: 2), Rect.zero);
+        await t.sendKeyEvent(LogicalKeyboardKey.tab);
+        await t.pumpAndSettle();
+        expect(picked, isNull);
+        final shown = await see(t), ring = shown.changed(rest, by: 2);
+        expect(ring.width, greaterThan(chart.width));
+        expect(ring.height, greaterThan(chart.height));
+        // It leaves the numbers and the names at the chart's edges alone.
+        for (var x = chart.left + 2; x < chart.right - 2; x += 3) {
+          final at = Offset(x, chart.bottom - 2);
+          expect(shown.colour(at), rest.colour(at), reason: '$at');
+        }
+        // The top number stands half over the chart's edge.
+        for (var y = chart.top - 4; y < chart.bottom; y++) {
+          for (var x = chart.right - 12; x < chart.right; x += 2) {
+            final at = Offset(x, y);
+            expect(shown.colour(at), rest.colour(at), reason: '$at');
+          }
+        }
+      },
+    );
+  }
 
   testWidgets("a screen reader hears the chart's name and its values", (
     t,
@@ -588,6 +634,68 @@ void main() {
       expect(picked, 2);
       expect(find.text('Mar'), findsOneWidget);
       expect(find.text('1,240'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    "a number's label under the axis stays within the plot: one that would pass its end is left out",
+    (t) async {
+      await ready(t);
+      for (final way in TextDirection.values) {
+        var shown = 0, out = 0;
+        // Ticks at 0, 1 and 2, the plot's end at 3: from narrow to wide, 2's label passes the end at first and then fits.
+        for (var width = 200.0; width <= 400; width += 20) {
+          Widget chart(String Function(double) name) => stage(
+            Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: width,
+                height: 240,
+                child: GlassLineChart(
+                  semanticLabel: 'Weeks',
+                  formatX: name,
+                  series: const [
+                    GlassChartSeries(
+                      label: 'Hours',
+                      x: [0, 1, 2, 3],
+                      values: [0, 0, 0, 0],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            color: _white,
+            way: way,
+          );
+          await t.pumpWidget(chart((x) => ''));
+          await t.pumpAndSettle();
+          final bare = await see(t);
+          Future<Rect> inkOf(int tick) async {
+            await t.pumpWidget(chart((x) => x == tick ? 'Week $tick' : ''));
+            await t.pumpAndSettle();
+            return (await see(t)).changed(bare);
+          }
+
+          final one = await inkOf(1), two = await inkOf(2);
+          expect(await inkOf(3), Rect.zero, reason: '3 at $width');
+          expect(one, isNot(Rect.zero), reason: '1 at $width');
+          if (two == Rect.zero) {
+            out++;
+            expect(shown, 0, reason: 'left out at $width, not when narrower');
+            continue;
+          }
+          shown++;
+          // The end is as far past 2's line as 2's is past 1's.
+          final step = (two.left - one.left).abs();
+          expect(
+            two.width + 1,
+            lessThanOrEqualTo(step),
+            reason: '$way at $width: $two passes the end',
+          );
+        }
+        expect(shown, greaterThan(0));
+        expect(out, greaterThan(0));
+      }
     },
   );
 

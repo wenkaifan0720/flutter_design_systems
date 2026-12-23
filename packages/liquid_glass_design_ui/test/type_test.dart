@@ -48,6 +48,7 @@ void main() {
     TextStyle? style,
     double scale = 1,
     bool bold = false,
+    TextDirection way = TextDirection.ltr,
   }) => MediaQuery(
     data: MediaQueryData(
       size: const Size(800, 600),
@@ -55,7 +56,7 @@ void main() {
       boldText: bold,
     ),
     child: Directionality(
-      textDirection: TextDirection.ltr,
+      textDirection: way,
       child: GlassHost(
         toasts: false,
         textStyle: style,
@@ -180,6 +181,42 @@ void main() {
       );
     }
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets(
+    'an app from right to left names the font, for its Hebrew and Arabic',
+    (t) async {
+      TextStyle of(String s) =>
+          t.renderObject<RenderParagraph>(find.text(s)).text.style!;
+      Future<void> show(TextDirection way) => t.pumpWidget(
+        app(
+          way: way,
+          const Column(
+            children: [
+              Text(words),
+              Text('large', style: TextStyle(fontSize: 34)),
+              Text('mine', style: TextStyle(fontFamily: 'Mine')),
+            ],
+          ),
+        ),
+      );
+      await show(TextDirection.rtl);
+      final apple = defaultTargetPlatform != TargetPlatform.android;
+      for (final s in [words, 'large']) {
+        expect(of(s).fontFamily, apple ? '.AppleSystemUIFont' : null);
+        expect(of(s), isA<SystemTextStyle>());
+      }
+      expect(of('mine').fontFamily, 'Mine');
+      expect(of('mine'), isNot(isA<SystemTextStyle>()));
+      await show(TextDirection.ltr);
+      expect(of(words).fontFamily, null);
+      expect(of(words), isA<SystemTextStyle>());
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+      TargetPlatform.android,
+    }),
+  );
 
   testWidgets(
     "elsewhere the font isn't Apple's, and the words stay as they are",

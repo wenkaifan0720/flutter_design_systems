@@ -13,7 +13,8 @@ import 'tones.dart';
 import 'whole.dart';
 
 /// One of a few, side by side in a trough. The chosen one rises into a clear lens when it is touched, and can be pulled along; a touch on another
-/// one brings it there.
+/// one brings it there. On a desktop a click brings it there without the lens; in a bar with a Mac's sizes ([GlassSizes]) the lens comes as
+/// the mouse goes down.
 ///
 /// All places are of one width, that of the widest one's words: it is as wide as its words want, or as wide as its parent makes it, in an
 /// [Expanded] or a column that stretches its children. In such a column a [Center] around it keeps it as wide as its words want. Larger words
@@ -208,6 +209,7 @@ class _GlassSegmentedControlState<T extends Object>
                           fill: widget.color ?? _fill.at(dark, strong),
                           brightness: widget.brightness,
                           semanticLabel: widget.semanticLabel,
+                          atOnce: bar,
                           itemBuilder: _place,
                         ),
                       ),

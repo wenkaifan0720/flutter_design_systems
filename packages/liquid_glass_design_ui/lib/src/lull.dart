@@ -1,29 +1,63 @@
 import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import 'around.dart';
+
 /// Finds moments in which nobody is doing anything, for work that would be felt otherwise.
 class Lull {
-  /// Starts to listen. [dispose] ends it.
-  Lull() {
+  /// Starts to listen, also to the page [around] the app, whose lulls are longer unless the app is the main thing there. [dispose] ends it.
+  /// What moves without an end, such as a spinner, holds a lull off for [_most] after the last touch, or for good without it.
+  Lull([this._around, this._most]) {
     GestureBinding.instance.pointerRouter.addGlobalRoute(_pointer);
     HardwareKeyboard.instance.addHandler(_key);
+    if (frames) SchedulerBinding.instance.addTimingsCallback(_tell);
+    _around?.listen(() => _quiet = _main ? 0 : _still - _reading);
   }
 
-  // Ours, in ms: it looks every 50; a lull is 400 with nobody doing anything, and frames still being drawn hold it off for 3000 at most.
-  static const _step = 50, _still = 400, _moving = 3000;
+  // Ours, in ms. A lull is a second with nobody doing anything: who taps or scrolls does so again before long. Who reads a page with examples
+  // takes longer, so since that page was opened or scrolled it is three. A mouse that moves may be on its way to a button, until it has been
+  // still for 300. It looks every 50. Work of 8 is not felt, and a frame takes 17. For
+  // news of a frame it waits 4 looks.
+  static const _still = 1000,
+      _reading = 3000,
+      _aiming = 300,
+      _step = 50,
+      _felt = 8,
+      _frame = 17,
+      _news = 4;
+
+  final Around? _around;
+  final Duration? _most;
 
   final _held = <int>{};
 
-  // How long ago somebody last did something, in ms.
-  var _quiet = _still;
+  final _visit = Completer<void>();
+
+  /// Comes back once somebody has come to the app: a finger, a mouse that only passes over it, or a key.
+  Future<void> get visit => _visit.future;
+
+  void _come() {
+    if (!_visit.isCompleted) _visit.complete();
+  }
+
+  late final bool _main = _around?.main ?? true;
+
+  // How long ago somebody last did something, in ms. Around an example it counts from below nothing, as its page is read for longer.
+  late int _quiet = _main ? _still : _still - _reading;
 
   void _pointer(PointerEvent event) {
+    _come();
     switch (event) {
-      case PointerHoverEvent() ||
-          PointerEnterEvent() ||
+      case PointerHoverEvent():
+        _quiet = math.min(_quiet, _still - _aiming);
+        return;
+      case PointerEnterEvent() ||
           PointerExitEvent() ||
           PointerAddedEvent() ||
           PointerRemovedEvent():
@@ -38,24 +72,73 @@ class Lull {
   }
 
   bool _key(KeyEvent event) {
+    _come();
     _quiet = 0;
     return false;
   }
 
-  /// Comes back once nothing has been pressed, scrolled or typed for a moment and what that set in motion has come to rest. Where something
-  /// never rests, such as a spinner, it doesn't wait for that longer than three seconds.
-  Future<void> next() async {
-    do {
+  bool get _calm =>
+      _held.isEmpty &&
+      _quiet >= _still &&
+      (!SchedulerBinding.instance.hasScheduledFrame ||
+          _quiet >= (_most?.inMilliseconds ?? double.infinity));
+
+  /// Whether to wait for each frame to be drawn. Flutter 3.47 shows an empty page on the web if a picture is read back while a frame is on
+  /// its way. A test may ask for it.
+  static var frames = kIsWeb;
+
+  // The number of the last frame known to be drawn.
+  int? _told;
+
+  void _tell(List<FrameTiming> timings) => _told = timings.last.frameNumber;
+
+  /// Whether the last frame has been drawn.
+  bool get drawn =>
+      !frames ||
+      !RendererBinding.instance.sendFramesToEngine ||
+      _told == PlatformDispatcher.instance.frameData.frameNumber;
+
+  /// Comes back once the last frame has been drawn. The browser keeps the news of a frame that follows another closely until the next one, so
+  /// where none comes this asks for it.
+  Future<void> settled() async {
+    for (var i = 1; !drawn; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: _step));
+      if (i % _news == 0) SchedulerBinding.instance.scheduleFrame();
+    }
+  }
+
+  /// Comes back once nothing has been pressed, scrolled or typed for a moment and nothing moves. Of several apps on a page one at a time comes
+  /// back.
+  ///
+  /// After something that [worked] so long that it could be felt a frame has room in any case. On the web an app may draw on the page's own
+  /// thread, and what is done there without a pause holds the page: it then hears of no touch and draws no frame.
+  ///
+  /// Tells whether it had to wait longer than that.
+  Future<bool> next([Duration worked = Duration.zero]) async {
+    var waited = false;
+    await Future<void>.delayed(
+      worked.inMilliseconds < _felt
+          ? Duration.zero
+          : const Duration(milliseconds: _frame),
+    );
+    for (var i = 1; !_calm || !drawn || !(_around?.turn() ?? true); i++) {
       await Future<void>.delayed(const Duration(milliseconds: _step));
       _quiet += _step;
-    } while (_held.isNotEmpty ||
-        _quiet < _still ||
-        (_quiet < _moving && SchedulerBinding.instance.hasScheduledFrame));
+      waited = true;
+      if (!_calm) {
+        _around?.rest();
+      } else if (!drawn && i % _news == 0) {
+        SchedulerBinding.instance.scheduleFrame();
+      }
+    }
+    return waited;
   }
 
   /// Stops listening.
   void dispose() {
     GestureBinding.instance.pointerRouter.removeGlobalRoute(_pointer);
     HardwareKeyboard.instance.removeHandler(_key);
+    if (frames) SchedulerBinding.instance.removeTimingsCallback(_tell);
+    _around?.leave();
   }
 }

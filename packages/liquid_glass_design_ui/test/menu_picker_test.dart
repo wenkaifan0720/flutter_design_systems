@@ -184,6 +184,27 @@ void main() {
     },
   );
 
+  testWidgets('pressed beside its words, they go faint as well', (t) async {
+    await ready(t);
+    await t.pumpWidget(stage(picker(_Sort.title, (_) {})));
+    final all = t.getRect(find.byType(GlassMenuPicker<_Sort>)),
+        words = find.text('Title');
+    double shown() => t
+        .widgetList<Opacity>(
+          find.ancestor(of: words, matching: find.byType(Opacity)),
+        )
+        .fold(1, (k, o) => k * o.opacity);
+    final above = all.topCenter + const Offset(0, 3);
+    expect(t.getRect(words).contains(above), isFalse);
+    expect(shown(), 1);
+    final press = await t.startGesture(above);
+    await t.pump();
+    expect(shown(), .3);
+    await press.up();
+    await t.pumpAndSettle();
+    expect(find.byType(GlassRow), findsNWidgets(_Sort.values.length));
+  });
+
   testWidgets("one that can't be used doesn't open", (t) async {
     await ready(t);
     await t.pumpWidget(stage(picker(_Sort.title, null)));

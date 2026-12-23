@@ -31,13 +31,27 @@ double systemLetterSpacing(double size) {
 /// To change it use [merge]: [copyWith] gives a plain [TextStyle], which has it back once it is merged into the page's, as a [Text]'s is.
 class SystemTextStyle extends TextStyle {
   /// Words in the system's font.
-  const SystemTextStyle({super.color, super.fontSize, super.decoration});
+  const SystemTextStyle({
+    super.color,
+    super.fontSize,
+    super.fontFamily,
+    super.decoration,
+  });
+
+  /// The font's name, for the `fontFamily` of an app that reads from right to left; null elsewhere.
+  ///
+  /// The font has no Hebrew or Arabic letters. Flutter finds Apple's own for them only when the font is named, else others: Hebrew was up
+  /// to 12 % narrower than an iPhone's, and Arabic of another hand. In Latin letters nothing changes. Chinese, Japanese and Korean do
+  /// better without the name: with it a Chinese line is as low as its letters, and in Japanese the kana are lighter than the kanji.
+  static String? nameFor(TextDirection direction) =>
+      direction == TextDirection.rtl && _onApple ? '.AppleSystemUIFont' : null;
 
   SystemTextStyle._(TextStyle s)
     : super(
         inherit: s.inherit,
         color: s.color,
         backgroundColor: s.backgroundColor,
+        fontFamily: s.fontFamily,
         fontSize: s.fontSize,
         fontWeight: s.fontWeight,
         fontStyle: s.fontStyle,
@@ -60,9 +74,9 @@ class SystemTextStyle extends TextStyle {
         overflow: s.overflow,
       );
 
-  static bool _system(TextStyle s) =>
+  bool _system(TextStyle s) =>
       s.inherit &&
-      s.fontFamily == null &&
+      s.fontFamily == fontFamily &&
       (s.fontFamilyFallback?.isEmpty ?? true);
 
   @override

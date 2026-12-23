@@ -884,6 +884,100 @@ void main() {
     });
   });
 
+  group('a menu taller than the window', () {
+    List<GlassMenuItem> many({bool sub = false}) => [
+      for (var i = 0; i < 60; i++) act('Option $i'),
+      if (sub)
+        GlassMenuItem.submenu(
+          label: 'More',
+          items: [for (var i = 0; i < 60; i++) act('Choice $i')],
+        ),
+    ];
+    void inView(WidgetTester t, String label, {int menu = 0}) {
+      final all = panel(t, menu), it = row(t, label);
+      expect(marked(t, label), isTrue, reason: label);
+      expect(it.top, greaterThanOrEqualTo(all.top + 5), reason: label);
+      expect(it.bottom, lessThanOrEqualTo(all.bottom - 5), reason: label);
+    }
+
+    Future<void> key(WidgetTester t, LogicalKeyboardKey key) async {
+      await t.sendKeyEvent(key);
+      await t.pump();
+    }
+
+    testWidgets('scrolls with the row the keys mark', (t) async {
+      await show(t, screen: const Size(1200, 500), entries: many(sub: true));
+      final mouse = await rightClick(t, const Offset(150, 150));
+      await mouse.moveTo(const Offset(1000, 400));
+      await t.pump();
+      for (var i = 0; i < 40; i++) {
+        await key(t, LogicalKeyboardKey.arrowDown);
+        inView(t, 'Option $i');
+      }
+      // One row further at a time, and back over the rows in view without a move.
+      final top = row(t, 'Option 0').top;
+      await key(t, LogicalKeyboardKey.arrowUp);
+      expect(row(t, 'Option 0').top, top);
+      await key(t, LogicalKeyboardKey.home);
+      inView(t, 'Option 0');
+      expect(row(t, 'Option 0').top, panel(t).top + 5);
+      // Round over the top to the last row, whose submenu is as tall.
+      await key(t, LogicalKeyboardKey.arrowUp);
+      inView(t, 'More');
+      expect(row(t, 'More').bottom, panel(t).bottom - 5);
+      await key(t, LogicalKeyboardKey.arrowRight);
+      inView(t, 'Choice 0', menu: 1);
+      await key(t, LogicalKeyboardKey.end);
+      inView(t, 'Choice 59', menu: 1);
+      await key(t, LogicalKeyboardKey.enter);
+      expect(ran, ['Choice 59']);
+    });
+
+    testWidgets('its scroll bar stays off the round corners', (t) async {
+      await show(t, screen: const Size(1200, 500), entries: many());
+      await rightClick(t, const Offset(150, 150));
+      final bar = t
+          .widgetList<CustomPaint>(
+            find.descendant(
+              of: find.byType(DeskMenu),
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .map((paint) => paint.foregroundPainter)
+          .whereType<ScrollbarPainter>()
+          .single;
+      expect(bar.padding, const EdgeInsets.symmetric(vertical: 9));
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+    testWidgets('scrolls to the row a letter goes to', (t) async {
+      await show(
+        t,
+        screen: const Size(1200, 500),
+        entries: [...many(), act('Zoom')],
+      );
+      await rightClick(t, const Offset(150, 150));
+      await key(t, LogicalKeyboardKey.keyZ);
+      inView(t, 'Zoom');
+    });
+
+    testWidgets('leaves the mark with the keys under a pointer that rests', (
+      t,
+    ) async {
+      await show(t, screen: const Size(1200, 500), entries: many());
+      final mouse = await rightClick(t, const Offset(150, 150));
+      final at = panel(t).center;
+      await mouse.moveTo(at);
+      await t.pumpAndSettle();
+      await key(t, LogicalKeyboardKey.end);
+      await t.pumpAndSettle();
+      inView(t, 'Option 59');
+      // It takes the mark back as soon as it moves.
+      await mouse.moveTo(at + const Offset(1, 0));
+      await t.pumpAndSettle();
+      expect(marked(t, 'Option 59'), isFalse);
+    });
+  });
+
   // A real menu of 181 by 141 points over a photograph (macOS 27.2), against the same window without it: fitted on its four sides to .001.
   testWidgets("it casts the shadow of a Mac's menu, a phone's glass its own", (
     t,

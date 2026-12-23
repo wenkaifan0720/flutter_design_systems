@@ -9,21 +9,24 @@ void main() {
   setUp(() => chosen = []);
   GlassMenuItem item(String name) =>
       GlassMenuItem(label: name, onSelected: () => chosen.add(name));
-  final items = [
-    item('Copy'),
-    GlassMenuItem.submenu(
-      label: 'Sort By',
-      items: [
-        item('Date'),
-        GlassMenuItem.submenu(
-          label: 'Name',
-          items: [item('First'), item('Last')],
-        ),
-        item('Size'),
-      ],
-    ),
-    item('Delete'),
-  ];
+  late List<GlassMenuItem> items;
+  setUp(
+    () => items = [
+      item('Copy'),
+      GlassMenuItem.submenu(
+        label: 'Sort By',
+        items: [
+          item('Date'),
+          GlassMenuItem.submenu(
+            label: 'Name',
+            items: [item('First'), item('Last')],
+          ),
+          item('Size'),
+        ],
+      ),
+      item('Delete'),
+    ],
+  );
 
   Future<void> show(
     WidgetTester t, {
@@ -251,6 +254,20 @@ void main() {
     expect(t.takeException(), isNull);
     expect(find.text('Date'), findsOneWidget);
     expect(find.text('Show Done'), findsOneWidget);
+  });
+
+  testWidgets('groups are 17 apart, the line 20 from the sides', (t) async {
+    items.insert(2, const GlassMenuItem.divider());
+    await show(t);
+    expect(row(t, 'Delete').top - row(t, 'Sort By').bottom, 17);
+    final line = t.getRect(
+      find.byWidgetPredicate(
+        (w) => w is SizedBox && w.height == 1 && w.width == double.infinity,
+      ),
+    );
+    expect(line.top - row(t, 'Sort By').bottom, 8);
+    expect(line.left - glass(t, 'Copy').left, 12);
+    expect(glass(t, 'Copy').right - line.right, 12);
   });
 
   testWidgets('on a phone it lies over the menu', (t) async {

@@ -87,4 +87,43 @@ void main() {
     expect(find.text('Changed'), findsOneWidget);
     expect(find.text('First'), findsNothing);
   });
+
+  for (final asks in const [true, false]) {
+    testWidgets(
+      'a page ${asks ? 'takes the keyboard as it appears' : 'told not to ask leaves the keyboard where it is'}',
+      (t) async {
+        final first = FocusNode();
+        addTearDown(first.dispose);
+        await t.pumpWidget(
+          WidgetsApp(
+            color: const Color(0xFF000000),
+            builder: (context, _) => GlassHost(
+              brightness: Brightness.light,
+              color: const Color(0xFFFFFFFF),
+              child: Column(
+                children: [
+                  Focus(
+                    focusNode: first,
+                    autofocus: true,
+                    child: const SizedBox.square(dimension: 40),
+                  ),
+                  Expanded(
+                    child: Navigator(
+                      onGenerateRoute: (settings) => GlassPageRoute<void>(
+                        settings: settings,
+                        requestFocus: asks,
+                        builder: (context) => const SizedBox(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await t.pump();
+        expect(first.hasPrimaryFocus, !asks);
+      },
+    );
+  }
 }

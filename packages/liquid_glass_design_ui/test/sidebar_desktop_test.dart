@@ -431,4 +431,199 @@ void main() {
     );
     expect(toggle(), findsOneWidget);
   });
+
+  // A plain split view, with a list beside the page or without.
+  Future<void> plain(
+    WidgetTester t, {
+    TargetPlatform platform = TargetPlatform.macOS,
+    bool list = false,
+    Size size = size,
+  }) async {
+    t.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    var columns = GlassSplitColumns.all;
+    await t.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFF0088FF),
+        pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+          settings: settings,
+          pageBuilder: (context, _, _) => builder(context),
+        ),
+        builder: (context, child) => RawPlatformScope(
+          platform: platform,
+          child: GlassScope(child: child!),
+        ),
+        home: StatefulBuilder(
+          builder: (context, setState) => GlassSplitView(
+            columns: columns,
+            onColumnsChanged: (c) => setState(() => columns = c),
+            sidebar: GlassSidebar<int>(
+              title: const Text('Mail'),
+              value: 0,
+              onChanged: (_) {},
+              sections: [
+                GlassSidebarSection(
+                  items: [
+                    for (final (i, name) in names.indexed)
+                      GlassSidebarItem(
+                        value: i,
+                        icon: const SizedBox.square(dimension: 20),
+                        label: Text(name),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+            content: list
+                ? const Stack(
+                    children: [
+                      Positioned.fill(
+                        child: ColoredBox(color: Color(0xFFF2F2F7)),
+                      ),
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        child: GlassNavigationBar(title: Text('Inbox')),
+                      ),
+                    ],
+                  )
+                : null,
+            detail: Builder(
+              builder: (context) {
+                inset = MediaQuery.paddingOf(context).left;
+                return const Stack(
+                  children: [
+                    Positioned.fill(
+                      child: ColoredBox(color: Color(0xFFFFFFFF)),
+                    ),
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: GlassNavigationBar(
+                        title: Text('Proof the studio map'),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+
+  testWidgets(
+    'a plain split view on a Mac slides its sidebar as a tab view\'s, under the same one button',
+    (t) async {
+      await plain(t);
+      final open = t.getRect(toggle());
+      expect(find.bySemanticsLabel('Hide Sidebar'), findsOneWidget);
+      // Its head's title keeps off it.
+      expect(
+        t.getRect(find.text('Mail')).left,
+        greaterThanOrEqualTo(open.right),
+      );
+      await t.tap(toggle());
+      await t.pump();
+      final closing = await run(t, 260);
+      expectAsAMac(closing, opening: false);
+      await t.pumpAndSettle();
+      expect(side, findsNothing);
+      expect(inset, 0);
+      // The page's bar has no Show Sidebar of its own: the one button is it, in its place.
+      expect(find.bySemanticsLabel('Show Sidebar'), findsOneWidget);
+      expect(t.getRect(toggle()), open);
+      for (final f in closing) {
+        expect(f.title, greaterThanOrEqualTo(open.right + 8 - .01));
+      }
+      await t.tap(toggle());
+      await t.pump();
+      expectAsAMac(await run(t, 260), opening: true);
+    },
+  );
+
+  testWidgets(
+    'beside a list, the list goes with the sidebar\'s edge, and the one button brings the sidebar back',
+    (t) async {
+      await plain(t, list: true);
+      final open = t.getRect(toggle()), inbox = find.text('Inbox');
+      await t.tap(toggle());
+      await t.pump();
+      for (var ms = 0; ms <= 250; ms += 10) {
+        final p = Curves.easeInOut.transform(ms / 250);
+        expect(
+          out(t),
+          moreOrLessEquals(1 - p, epsilon: .061),
+          reason: '$ms ms',
+        );
+        // Gone once it is all the way back.
+        if (side.evaluate().isNotEmpty) expect(pane(t).width, wide);
+        expect(
+          t.getRect(inbox).left,
+          greaterThanOrEqualTo(open.right + 8 - .01),
+        );
+        expect(t.getRect(toggle()), open);
+        await t.pump(const Duration(milliseconds: 10));
+      }
+      await t.pumpAndSettle();
+      // The list stays, at the window's start, its bar's title off the button.
+      expect(inbox, findsOneWidget);
+      expect(find.bySemanticsLabel('Show Sidebar'), findsOneWidget);
+      await t.tap(toggle());
+      await t.pumpAndSettle();
+      expect(out(t), 1);
+    },
+  );
+
+  testWidgets(
+    'a plain split view on an iPad keeps its way: Hide Sidebar in its head, Show Sidebar on the page\'s bar',
+    (t) async {
+      await plain(t, platform: TargetPlatform.iOS, size: const Size(1194, 834));
+      final hide = find.bySemanticsLabel('Hide Sidebar');
+      expect(find.descendant(of: side, matching: hide), findsOneWidget);
+      final open = pane(t).right;
+      await t.tap(hide);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 58));
+      // Quickest at first, not eased in: more than a third of the way after 58 ms.
+      expect(pane(t).right / open, lessThan(.7));
+      await t.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(GlassNavigationBar),
+          matching: find.bySemanticsLabel('Show Sidebar'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  // Hidden in a window of these widths, the bar's words keep off the one button, and there is one Show Sidebar to Tab to and to hear.
+  for (final width in [1024.0, 1200.0, 1400.0]) {
+    for (final list in [false, true]) {
+      testWidgets(
+        'hidden in a window ${width.round()} wide${list ? ' beside a list' : ''}, the title keeps off the one button, there once',
+        (t) async {
+          final handle = t.ensureSemantics();
+          await plain(t, list: list, size: Size(width, 900));
+          await t.tap(toggle());
+          await t.pumpAndSettle();
+          final button = t.getRect(toggle());
+          final title = t.getRect(
+            find.text(list ? 'Inbox' : 'Proof the studio map'),
+          );
+          expect(title.left, greaterThanOrEqualTo(button.right + 8 - .01));
+          expect(title.overlaps(button), isFalse);
+          expect(find.bySemanticsLabel('Show Sidebar'), findsOneWidget);
+          handle.dispose();
+        },
+      );
+    }
+  }
 }

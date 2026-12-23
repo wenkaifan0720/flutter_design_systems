@@ -1567,7 +1567,7 @@ class _ChartState extends State<_Chart> {
   );
 }
 
-// A chart that can be turned off, and that shows on a desktop when the keyboard is on it, before an arrow has picked a value.
+// A chart that can be turned off, and that shows when the keyboard is on it, before an arrow has picked a value.
 class _Answers extends StatefulWidget {
   const _Answers({required this.enabled, required this.child});
 
@@ -1577,8 +1577,7 @@ class _Answers extends StatefulWidget {
   // What the chart at [context], as it is drawn, says of its focus.
   static void tell(BuildContext context, Set<WidgetState> states) {
     final chart = context.findAncestorStateOfType<_AnswersState>()!;
-    chart._on =
-        states.contains(WidgetState.focused) && GlassSizes.isDesktopOf(context);
+    chart._on = states.contains(WidgetState.focused);
     if (chart._on == chart._shown) return;
     SchedulerBinding.instance.addPostFrameCallback((_) => chart._follow());
   }
@@ -1595,17 +1594,26 @@ class _AnswersState extends State<_Answers> {
   }
 
   @override
-  Widget build(BuildContext context) => IgnorePointer(
-    ignoring: !widget.enabled,
-    child: ExcludeFocus(
-      excluding: !widget.enabled,
-      child: Ring(
-        shown: _shown,
-        shape: const GlassShape.rounded(6),
-        child: widget.child,
+  Widget build(BuildContext context) {
+    // The numbers beside it end at its edge, and the top one stands half over it: the ring lies clear of them, 4 of it inside its outline where
+    // it doesn't lie round it.
+    final clear = _labelSize(MediaQuery.textScalerOf(context)) * .36 + 2;
+    return IgnorePointer(
+      ignoring: !widget.enabled,
+      child: ExcludeFocus(
+        excluding: !widget.enabled,
+        child: Ring.along(
+          shown: _shown,
+          outline: (size, {required round}) {
+            final by = round ? clear : clear + 4;
+            return GlassShape.rounded(6 + by)
+                .path((Offset.zero & size).inflate(by));
+          },
+          child: widget.child,
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 // A chart as drawn from RawChart's details: the grid and labels, the marks, and over them the pick.
@@ -1924,10 +1932,12 @@ class _GridPainter extends CustomPainter {
       }
     } else {
       // Numbers: a line at each tick, its label just past it.
+      final end = rtl ? plot.left : plot.right;
       for (final t in xTicks) {
         _dashes(canvas, t.position, plot.top, strip, grid);
-        // A label at the plot's far end would start past it: Apple's leaves it out (no 200 at 140 to 200).
-        if ((t.position - (rtl ? plot.left : plot.right)).abs() > .5) {
+        // Apple's leaves out the label of the plot's far end, which would start past it (no 200 at 140 to 200). Here one that would only end
+        // past it goes too.
+        if (2 + _textWidth(t.label, words) <= (t.position - end).abs() + .5) {
           _text(
             canvas,
             t.label,

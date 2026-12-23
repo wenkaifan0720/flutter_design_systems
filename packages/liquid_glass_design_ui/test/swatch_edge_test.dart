@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -98,5 +99,91 @@ void main() {
       final middle = t.getCenter(find.byType(GlassColorWell));
       expect(seen.colour(middle + const Offset(0, 7)), seen.colour(middle));
     });
+  }
+
+  testWidgets('the keyboard on a colour of the grid has a ring of its own', (
+    t,
+  ) async {
+    final seen = await show(
+      t,
+      white,
+      SizedBox(
+        width: 386,
+        child: GlassColorPicker(
+          value: const Color(0xFFFF4015),
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    List<int> at(Seen seen, String colour) => seen.colour(
+      t.getRect(find.bySemanticsLabel(colour).first).topCenter +
+          const Offset(0, 1),
+    );
+    expect(at(seen, '#FF4015'), [255, 255, 255], reason: 'the chosen one');
+    for (var i = 0; i < 12; i++) {
+      if (FocusManager.instance.primaryFocus!.debugLabel == 'colour') break;
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.pump();
+    }
+    await t.pumpAndSettle();
+    expect(at(await see(t), '#FF4015'), [0, 136, 255]);
+    await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await t.pumpAndSettle();
+    final moved = await see(t);
+    expect(at(moved, '#FF4015'), [255, 255, 255]);
+    expect(at(moved, '#FF6A00'), [0, 136, 255]);
+  });
+
+  for (final way in TextDirection.values) {
+    testWidgets(
+      'the tracks of the opacity and of a channel run the way their knobs do, ${way.name}',
+      (t) async {
+        for (final mode in [
+          GlassColorPickerMode.grid,
+          GlassColorPickerMode.sliders,
+        ]) {
+          final seen = await show(
+            t,
+            white,
+            Directionality(
+              textDirection: way,
+              child: SizedBox(
+                width: 424,
+                child: GlassColorPicker(
+                  value: const Color(0x80800000),
+                  onChanged: (_) {},
+                  mode: mode,
+                ),
+              ),
+            ),
+          );
+          // The opacity's lies under the grid; the red's is the first of the sliders.
+          final track = t.getRect(
+            find
+                .byWidgetPredicate(
+                  (w) => w.runtimeType.toString() == '_ColourSlider',
+                )
+                .first,
+          );
+          List<int> at(double share) => seen.colour(
+            Offset(
+              way == TextDirection.ltr
+                  ? track.left + track.width * share
+                  : track.right - track.width * share,
+              track.center.dy,
+            ),
+          );
+          final [red, green, _] = at(.95);
+          if (mode == GlassColorPickerMode.grid) {
+            expect(red, moreOrLessEquals(128, epsilon: 12));
+            expect(green, lessThan(20));
+            expect(at(.05)[1], greaterThan(150), reason: 'clear');
+          } else {
+            expect(red, greaterThan(230));
+            expect(at(.05)[0], lessThan(25));
+          }
+        }
+      },
+    );
   }
 }

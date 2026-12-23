@@ -286,10 +286,16 @@ class _DemoState extends State<Demo> {
         );
       }
       if (_fields) {
-        return FieldsPage(
-          brightness: _brightness,
-          kind: _kind,
-          onClose: () => setState(() => _fields = false),
+        // It has the keyboard from the start, before the small screen on it can ask for it.
+        return Focus(
+          autofocus: true,
+          skipTraversal: true,
+          includeSemantics: false,
+          child: FieldsPage(
+            brightness: _brightness,
+            kind: _kind,
+            onClose: () => setState(() => _fields = false),
+          ),
         );
       }
       if (_charts) {

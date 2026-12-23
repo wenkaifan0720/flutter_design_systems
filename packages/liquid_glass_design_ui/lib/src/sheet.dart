@@ -100,6 +100,54 @@ class SheetMotion extends ChangeNotifier {
 
   static final _spring = spring(344, 0), _flung = spring(344, .2);
 
+  // On a desktop a card doesn't rise from the foot: it fades in where it stands, coming down from a little above its place, and goes the
+  // same way back. How much there is of its way, of the card itself and of the shade beside it, each on its own time.
+  double? _above;
+  final _way = Fade(shown: false),
+      _there = Fade(shown: false),
+      _shaded = Fade(shown: false);
+  static const _wayTime = .28,
+      _thereIn = .14,
+      _thereOut = .27,
+      _shadedTime = .25;
+
+  /// How far above its place it comes from where it fades in where it stands, or null where it rises from the foot of the screen. Told
+  /// before it is laid out.
+  set above(double? value) => _above = value;
+
+  /// Whether it fades in where it stands.
+  bool get stands => _above != null;
+
+  /// How far above its place it is as it comes or goes.
+  double get higher => (_above ?? 0) * (1 - _way.x);
+
+  /// How much there is of it, 0 to 1.
+  double get there => _there.x;
+
+  void _show({required bool shown}) {
+    _way.put(shown: shown);
+    _there.put(shown: shown);
+    _shaded.put(shown: shown);
+  }
+
+  void _comeOrGo() {
+    _way.go(shown: _open, time: _wayTime, curve: Curves.easeInOut);
+    _there.go(
+      shown: _open,
+      time: _open ? _thereIn : _thereOut,
+      curve: Curves.linear,
+    );
+    _shaded.go(shown: _open, time: _shadedTime, curve: Curves.linear);
+  }
+
+  // Goes on for [dt] seconds. Whether any of it isn't done.
+  bool _fades(double dt) {
+    final way = _way.step(dt),
+        there = _there.step(dt),
+        shaded = _shaded.step(dt);
+    return way || there || shaded;
+  }
+
   // A keyboard's own curve, which a sheet keeps to as it changes place for one: critically damped at 24 a second (seven moves, 23 to 25 a
   // second each).
   static final _keys = spring(262, 0);
@@ -123,10 +171,11 @@ class SheetMotion extends ChangeNotifier {
 
   /// How much of it is there, 0 to 1: all of it at any place it can rest.
   double get share => _placed
-      ? (1 - math.max(down - _rests.last, 0) / (_away - _rests.last)).clamp(
-          0.0,
-          1.0,
-        )
+      ? _shaded.x *
+            (1 - math.max(down - _rests.last, 0) / (_away - _rests.last)).clamp(
+              0.0,
+              1.0,
+            )
       : 0;
 
   /// Whether the highest of its places is the full height of the room. Set before [rests].
@@ -232,7 +281,7 @@ class SheetMotion extends ChangeNotifier {
   }
 
   /// Whether nothing of it can be seen.
-  bool get out => !_placed || down >= _away;
+  bool get out => !_placed || down >= _away || _there.x == 0;
 
   /// Whether nothing of it is left.
   bool get gone => !_open && !_ticker.isActive;
@@ -243,7 +292,11 @@ class SheetMotion extends ChangeNotifier {
       _open &&
       !_held &&
       (!_ticker.isActive ||
-          _placed && _due <= 0 && (_y.x - _rest).abs() < .5 && _y.v.abs() < 30);
+          _placed &&
+              _due <= 0 &&
+              (_y.x - _rest).abs() < .5 &&
+              _y.v.abs() < 30 &&
+              _way.x == 1);
 
   /// Comes or goes.
   void go({required bool open, required bool still}) {
@@ -261,6 +314,7 @@ class SheetMotion extends ChangeNotifier {
       _ticker.stop();
       _fresh = false;
       _y.put(open ? _rest : _away + _beyond);
+      _show(shown: open);
       return notifyListeners();
     }
     _due = _held ? _lagHeld : (open ? _lagOut : _lagBack);
@@ -275,7 +329,11 @@ class SheetMotion extends ChangeNotifier {
     _beyond = beyond;
     if (_placed) return;
     _placed = true;
-    if (_fresh) _y.put(_away + beyond);
+    if (_fresh) {
+      final rises = _above == null;
+      _y.put(rises ? _away + beyond : _rest);
+      _show(shown: rises);
+    }
     _fresh = false;
     // Laid out a frame after it set off, as an overlay opens: it catches up with the time it waited, so that it is where it would be.
     final waited = _waited;
@@ -290,7 +348,8 @@ class SheetMotion extends ChangeNotifier {
     _due = 0;
     _push = 0;
     _held = true;
-    _ticker.stop();
+    // On a desktop it may still be fading in.
+    if (_way.x == 1 && _shaded.x == 1) _ticker.stop();
     _fade.put(opaque);
     _follow = false;
     final y = _y.x;
@@ -419,7 +478,8 @@ class SheetMotion extends ChangeNotifier {
     if (_due > 0) {
       _due -= dt;
       if (_due > 0) {
-        if (_y.step(dt) && !inLayout) notifyListeners();
+        final moved = _y.step(dt), fading = _fades(dt);
+        if ((moved || fading) && !inLayout) notifyListeners();
         return;
       }
       dt = -_due;
@@ -427,23 +487,32 @@ class SheetMotion extends ChangeNotifier {
         inLayout ? scheduleMicrotask(opened.speak) : opened.speak();
       }
       _held = false;
-      _y.go(
-        _open ? _rest : _away + _beyond,
-        _open || _push < 100 ? _spring : _flung,
-        null,
-        push: _push,
-      );
+      if (_above == null) _show(shown: true);
+      // Pulled away from its place, a card goes down from there on a desktop too.
+      final fades = _above != null && (_open || (_y.x - _rest).abs() < .5);
+      if (fades) _comeOrGo();
+      if (_open || !fades) {
+        _y.go(
+          _open ? _rest : _away + _beyond,
+          _open || _push < 100 ? _spring : _flung,
+          null,
+          push: _push,
+        );
+      }
       _push = 0;
     }
     final moved = _y.step(dt),
         fading = _fade.step(dt),
-        grounding = _ground.step(dt);
+        grounding = _ground.step(dt),
+        coming = _fades(dt);
     _noteGround(inLayout: inLayout);
     if (_follow && !moved) {
       _follow = false;
       _fade.put(_fadeTo);
     }
-    if (!moved && !fading && !grounding || !_open && out) _ticker.stop();
+    if (!moved && !fading && !grounding && !coming || !_open && out) {
+      _ticker.stop();
+    }
     if (!inLayout) notifyListeners();
   }
 
@@ -464,6 +533,9 @@ class SheetMotion extends ChangeNotifier {
 /// Along the bottom of a narrow screen it is as wide as that. On one wider than [card] it is a card: of one height, or as high as its
 /// content, in the middle of the screen; of several, standing on the foot of the screen. On a phone on its side it covers the screen, whatever
 /// its heights, as Apple's does.
+///
+/// With a Mac's sizes ([GlassSizes]) a card doesn't come up from the bottom: it fades in where it stands, coming down a little, and goes the
+/// same way.
 ///
 /// It lies in the nearest [Overlay], which has to be inside the same [GlassScope]. While it is open the keyboard stays in it, Escape and the
 /// system's back close it, and a screen reader reaches only it; the keyboard goes back to where it was in [child] as it goes.
@@ -524,7 +596,8 @@ class GlassSheet extends StatefulWidget {
   /// up into the middle of what it leaves.
   final Size card;
 
-  /// What lies over the page under it; a black that is stronger in the dark when null.
+  /// What lies over the page under it. When null, a black that is stronger in the dark; under a card with a Mac's sizes ([GlassSizes]) a
+  /// grey, which takes the colour out of the page too, as under a Mac's sheet.
   final Color? shade;
 
   /// What a screen reader calls it.
@@ -885,7 +958,8 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
         this,
       )).go(before, look, still: Moves.of(context) == Moves.none);
     }
-    final shade = widget.shade ?? Color.fromRGBO(0, 0, 0, look.dark ? .48 : .2);
+    final shade = widget.shade ?? Color.fromRGBO(0, 0, 0, look.dark ? .48 : .2),
+        greys = widget.shade ?? (look.dark ? _greyDark : _greyLight);
     // The sheet keeps to the screen's foot, under the safe area and a keyboard, as it did before: the popover's room is the whole overlay.
     // How it meets a keyboard is its own.
     final outer = RawPopoverPadding.of(context),
@@ -941,7 +1015,9 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
                             widget.onOpenChanged?.call(false);
                           },
                           excludeFromSemantics: true,
-                          child: CustomPaint(painter: _Shade(_motion, shade)),
+                          child: CustomPaint(
+                            painter: _Shade(_motion, shade, greys),
+                          ),
                         ),
                       ),
                       Positioned.fill(
@@ -978,6 +1054,12 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
                                 : card
                                 ? (several ? math.max(keys - foot, 0.0) : 0.0)
                                 : math.max(keys - margin - _sink, 0.0);
+                            _motion.above =
+                                card && GlassSizes.isDesktopOf(context)
+                                ? (Moves.of(context) == Moves.all
+                                      ? _comesFrom
+                                      : 0)
+                                : null;
                             if (card &&
                                 !several &&
                                 (heights?.single ?? 0) >= 1) {
@@ -1334,20 +1416,24 @@ class _SheetPhysics extends ScrollPhysics {
 }
 
 class _Shade extends CustomPainter {
-  _Shade(this.motion, this.colour) : super(repaint: motion);
+  _Shade(this.motion, this.rising, this.standing) : super(repaint: motion);
 
   final SheetMotion motion;
-  final Color colour;
+  // Under a sheet that rises, and under one that fades in where it stands.
+  final Color rising, standing;
 
   @override
-  void paint(Canvas canvas, Size size) => canvas.drawRect(
-    Offset.zero & size,
-    Paint()..color = colour.withValues(alpha: colour.a * motion.share),
-  );
+  void paint(Canvas canvas, Size size) {
+    final colour = motion.stands ? standing : rising;
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = colour.withValues(alpha: colour.a * motion.share),
+    );
+  }
 
   @override
   bool shouldRepaint(_Shade old) =>
-      old.colour != colour || old.motion != motion;
+      old.rising != rising || old.standing != standing || old.motion != motion;
 }
 
 // A sheet at the full height of the room is opaque over its glass and under what lies on it (white, and 28, 28, 30 in the dark; under a Form,
@@ -1600,6 +1686,13 @@ class _Grabber extends StatelessWidget {
 // points).
 const _sink = 4.4;
 
+// How far above its place a card is where it starts to fade in on a desktop, and where it has gone.
+const _comesFrom = 33.0;
+
+// What lies over the page under such a card.
+const _greyLight = Color.fromRGBO(171, 171, 171, .6),
+    _greyDark = Color.fromRGBO(21, 21, 21, .61);
+
 // A window lower than this and wider than high is a phone on its side (an iPhone's is 375 to 440 high). There a sheet's content starts this
 // far under the top, its bar's buttons 24 down, 10 more than on a sheet.
 const _low = 480.0, _coverTop = 10.0;
@@ -1769,7 +1862,8 @@ class _RenderPlace extends RenderShiftedBox {
           below -
           child.size.height +
           _motion.down -
-          (card == null ? 0 : _motion.grown),
+          (card == null ? 0 : _motion.grown) -
+          _motion.higher,
     );
   }
 
@@ -1796,7 +1890,7 @@ class _RenderPlace extends RenderShiftedBox {
     );
     (child.parentData! as BoxParentData).offset = Offset(
       (size.width - w) / 2,
-      size.height - _foot - high + math.max(down - lowest, 0),
+      size.height - _foot - high + math.max(down - lowest, 0) - _motion.higher,
     );
   }
 
@@ -1832,8 +1926,30 @@ class _RenderPlace extends RenderShiftedBox {
     );
   }
 
+  // It fades with its glass and its shadow.
+  @override
+  bool get alwaysNeedsCompositing => true;
+
+  final _fade = LayerHandle<OpacityLayer>();
+
   @override
   void paint(PaintingContext context, Offset offset) {
-    if (!_motion.out) super.paint(context, offset);
+    if (_motion.out || _motion.there == 1) {
+      _fade.layer = null;
+      if (!_motion.out) super.paint(context, offset);
+      return;
+    }
+    _fade.layer = context.pushOpacity(
+      offset,
+      (255 * _motion.there).round(),
+      super.paint,
+      oldLayer: _fade.layer,
+    );
+  }
+
+  @override
+  void dispose() {
+    _fade.layer = null;
+    super.dispose();
   }
 }

@@ -53,6 +53,13 @@ class GlassScrollEdge extends StatelessWidget {
 
   final bool _backing;
 
+  /// Whether a browser still has to compile the blurs, which would hold somebody's first scroll for half a second. Until then the edge is a
+  /// veil alone, a closer one.
+  static final plain = ValueNotifier(false);
+
+  /// Whether one has been shown with its blurs.
+  static var blurred = false;
+
   /// Where the band ends under a top bar's safe area.
   static const foot = 54.0;
 
@@ -169,28 +176,40 @@ class GlassScrollEdge extends StatelessWidget {
         color ??
         Color.lerp(const Color(0xFFFFFFFF), const Color(0xFF0E0E0E), dark)!;
     final veil = page.withValues(alpha: .8 * _cover(dark, shown));
-    return IgnorePointer(
-      child: ClipRect(
-        child: LayoutBuilder(
-          builder: (context, box) => Stack(
-            fit: StackFit.expand,
-            children: [
-              for (final (place, blur) in blurs(box.biggest, dark, shown))
-                Positioned.fromRect(
-                  rect: place,
-                  child: ClipRect(
-                    child: BackdropFilter(
-                      filter: blur,
-                      child: const SizedBox.expand(),
+    return ValueListenableBuilder(
+      valueListenable: plain,
+      builder: (context, plain, whole) {
+        if (!plain) {
+          blurred = true;
+          return whole!;
+        }
+        return IgnorePointer(
+          child: ColoredBox(color: page.withValues(alpha: .9 * shown)),
+        );
+      },
+      child: IgnorePointer(
+        child: ClipRect(
+          child: LayoutBuilder(
+            builder: (context, box) => Stack(
+              fit: StackFit.expand,
+              children: [
+                for (final (place, blur) in blurs(box.biggest, dark, shown))
+                  Positioned.fromRect(
+                    rect: place,
+                    child: ClipRect(
+                      child: BackdropFilter(
+                        filter: blur,
+                        child: const SizedBox.expand(),
+                      ),
                     ),
                   ),
-                ),
-              DecoratedBox(decoration: BoxDecoration(color: veil)),
-              if (lift)
-                const DecoratedBox(
-                  decoration: BoxDecoration(color: Color(0x09FFFFFF)),
-                ),
-            ],
+                DecoratedBox(decoration: BoxDecoration(color: veil)),
+                if (lift)
+                  const DecoratedBox(
+                    decoration: BoxDecoration(color: Color(0x09FFFFFF)),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

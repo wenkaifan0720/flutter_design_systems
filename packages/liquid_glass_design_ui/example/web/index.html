@@ -8,7 +8,8 @@
   <title>Liquid glass</title>
   <!-- No icon of its own: this keeps the browser from asking for /favicon.ico. -->
   <link rel="icon" href="data:,">
-  <style>html,body{margin:0;background:#dfe6ee}@media (prefers-color-scheme: dark){html,body{background:#101216}}</style>
+  <!-- A browser would lay its grey over the page on a tap. -->
+  <style>html{-webkit-tap-highlight-color:transparent}html,body{margin:0;background:#dfe6ee}@media (prefers-color-scheme: dark){html,body{background:#101216}}</style>
 </head>
 <body>
   <script src="flutter_bootstrap.js" async></script>

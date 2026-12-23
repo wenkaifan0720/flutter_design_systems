@@ -145,13 +145,16 @@ class _GlassHostState extends State<GlassHost> {
     Widget page = GlassScope(
       accent: widget.accent,
       style: widget.style,
-      child: ColoredBox(
-        color: ground,
+      child: CustomPaint(
+        painter: _Ground(ground, MediaQuery.devicePixelRatioOf(context)),
         // What repaints above the routes alone, such as the overlay putting in or taking out entries that draw nothing, then leaves the
         // ground's own picture as it was, so the glass on the page isn't captured again.
         child: RepaintBoundary(
           child: DefaultTextStyle(
             style: SystemTextStyle(
+              fontFamily: SystemTextStyle.nameFor(
+                Directionality.maybeOf(context) ?? TextDirection.ltr,
+              ),
               fontSize: Sizes.of(context).body,
               color: ink,
               decoration: TextDecoration.none,
@@ -188,6 +191,25 @@ class _GlassHostState extends State<GlassHost> {
       ),
     );
   }
+}
+
+// The page's colour.
+class _Ground extends CustomPainter {
+  _Ground(this.color, this.dpr) : super(repaint: GlassPrograms.trial);
+
+  final Color color;
+  final double dpr;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = color);
+    if (GlassPrograms.trial.value case final draw?) {
+      draw(canvas..scale(1 / dpr));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Ground old) => old.color != color || old.dpr != dpr;
 }
 
 /// A glass app on `WidgetsApp`: [GlassHost] under every route, pages that come in from the side ([GlassPageRoute]), ui_core's words in
@@ -634,6 +656,7 @@ class GlassPageRoute<T> extends PageRoute<T> {
     super.settings,
     this.maintainState = true,
     super.fullscreenDialog,
+    super.requestFocus,
   });
 
   /// Builds the page.

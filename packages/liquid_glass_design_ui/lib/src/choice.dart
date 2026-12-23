@@ -43,7 +43,8 @@ class GlassChoice extends StatefulWidget {
     this.brightness,
     this.semanticLabel,
     double overlap = GlassChoice.overlap,
-  }) : _atOnce = true,
+  }) : _tabbed = true,
+       _atOnce = true,
        _own = false,
        _overlap = overlap,
        _grows = 1,
@@ -68,7 +69,8 @@ class GlassChoice extends StatefulWidget {
     this.tinted = false,
     this.brightness,
     this.semanticLabel,
-  }) : _atOnce = true,
+  }) : _tabbed = true,
+       _atOnce = true,
        _own = true,
        _overlap = 0,
        _grows = 1,
@@ -96,7 +98,8 @@ class GlassChoice extends StatefulWidget {
     this.semanticLabel,
     double grows = 1,
     double ends = 3,
-  }) : _atOnce = true,
+  }) : _tabbed = true,
+       _atOnce = true,
        _own = false,
        _overlap = 0,
        _grows = grows,
@@ -110,7 +113,8 @@ class GlassChoice extends StatefulWidget {
        // 4.5:1 and a little more, which rounding to whole levels on the screen takes back.
        _contrast = 4.6;
 
-  /// The places of a segmented control: the lens can be pulled from where it is, and goes to another place once that is let go.
+  /// The places of a segmented control: the lens can be pulled from where it is, and goes to another place once that is let go. With
+  /// [atOnce] it goes to a pressed place at once, as in a tab bar.
   const GlassChoice.segments({
     super.key,
     required this.count,
@@ -120,8 +124,10 @@ class GlassChoice extends StatefulWidget {
     required Color this.fill,
     this.brightness,
     this.semanticLabel,
+    bool atOnce = false,
   }) : tinted = false,
-       _atOnce = false,
+       _tabbed = false,
+       _atOnce = atOnce,
        _own = false,
        _overlap = -4,
        _grows = 1,
@@ -267,7 +273,8 @@ class GlassChoice extends StatefulWidget {
   /// What a screen reader calls the row.
   final String? semanticLabel;
 
-  final bool _atOnce, _own; // whether a touch calls it at once, and whether places are as wide as what is on them
+  // Whether they are a tab bar's places, whether a touch calls the lens at once, and whether places are as wide as what is on them.
+  final bool _tabbed, _atOnce, _own;
   // How much wider than its place the lens is at rest, which share of its feel's growth it has, how far it stays from the upper and lower edge,
   // how much it gives way past the ends, and how much larger what it lies over gets.
   final double _overlap, _grows, _gap, _give, _swell;
@@ -397,8 +404,9 @@ class _GlassChoiceState extends State<GlassChoice>
     SchedulerBinding.instance.ensureVisualUpdate();
   }
 
-  // On a desktop a mouse click moves a segmented control's choice with no lens, as a Mac's does. Held longer than a click, or dragged, the
-  // mouse takes the lens as a finger does, from where it came down. Tabs raise it at once under any press, a mouse's too, as a finger's.
+  // On a desktop a mouse click moves a segmented control's choice with no lens, as a Mac's does on a page. Held longer than a click, or
+  // dragged, the mouse takes the lens as a finger does, from where it came down. Tabs raise it at once under any press, a mouse's too, as a
+  // finger's, and so do segments in a Mac's bar.
   void _down(Offset at) {
     if (!widget._atOnce &&
         _pull?.kind == PointerDeviceKind.mouse &&
@@ -500,7 +508,7 @@ class _GlassChoiceState extends State<GlassChoice>
       ], measures: false);
     }
     final choose = widget.onChosen;
-    if (widget._atOnce) {
+    if (widget._tabbed) {
       return RawTabGroup<int>(
         orientation: widget._axis,
         groupValue: widget.chosen,
@@ -534,7 +542,7 @@ class _GlassChoiceState extends State<GlassChoice>
       ? Column(children: [for (final place in places) Expanded(child: place)])
       : widget._own
       ? _Places(widths: _widths, measures: measures, children: places)
-      : widget._atOnce
+      : widget._tabbed
       ? Padding(
           padding: EdgeInsets.symmetric(horizontal: widget._overlap / 2),
           child: _Places(
@@ -657,7 +665,7 @@ class _GlassChoiceState extends State<GlassChoice>
                 ),
               ),
             ),
-            if (widget._atOnce)
+            if (widget._tabbed)
               Positioned.fill(
                 child: IgnorePointer(
                   child: ValueListenableBuilder(

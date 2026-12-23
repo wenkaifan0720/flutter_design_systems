@@ -670,7 +670,11 @@ class _GlassEditMenuState extends State<GlassEditMenu>
       Widget content = _Fit(natural: _seen.menuSize, child: menu);
       if (blur > .05) {
         content = ImageFiltered(
-          imageFilter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+          imageFilter: ui.ImageFilter.blur(
+            sigmaX: blur,
+            sigmaY: blur,
+            tileMode: TileMode.decal,
+          ),
           child: content,
         );
       }

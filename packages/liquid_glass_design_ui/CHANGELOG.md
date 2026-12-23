@@ -1,3 +1,42 @@
+## 0.2.1
+
+- In an app that reads from right to left, Hebrew and Arabic on Apple's devices are in the letters Apple uses, and as wide. Hebrew was up to
+  12 % too narrow, and Arabic was in another font.
+- A swiped `GlassSwipeRow` in a `GlassListSection` shows the page behind its actions, as iOS does, without the separators over and under it. It
+  showed the card.
+- On a row less than 60 points high a swipe action's name is beside its icon. It was under it, and reached into the next row. A long name widens
+  its action.
+- On an iPad a `GlassContextMenu` has an iPad's sizes: narrower, with lower rows. Its submenus open beside it, and a long menu stands beside
+  what was held.
+- The groups of a menu on an iPad are 17 points apart. They were 21, as on a phone.
+- Right to left a `GlassContextMenu` beside the middle of the screen grows out of its corner at what was held. It grew out of the other one.
+- On an upright iPad a `GlassSplitView` of two columns opens with its sidebar, and one of three with its middle column. Both opened with the
+  page alone.
+- On a desktop the sidebar of every `GlassSplitView` slides out past the window's edge at its full size and back in a quarter of a second, as a
+  Mac's does, the list and the page on its edge. A tab view's does so since 0.2.0. Show Sidebar and Hide Sidebar are one button that stays at
+  the start of the sidebar's head, open or closed, and the bars' buttons and titles keep off it.
+- On a desktop a sheet in the middle of the window fades in where it stands, and the page under it turns grey, as on a Mac. It rose
+  from the foot of the window before, over a page under black.
+- In a bar with a Mac's sizes, a `GlassSegmentedControl` brings its glass lens to a segment as the mouse goes down, as in a Mac's toolbar. It
+  went there flat, after the click.
+- On a phone and an iPad a chart shows that the keyboard is on it, as it does on a desktop. It showed nothing until an arrow was pressed.
+- A label under a chart's number axis no longer runs past the end of the plot: one that doesn't fit before it is left out.
+- The lens of a `GlassSegmentedControl` slides on where the segments change their width as one is chosen, as when a count beside a name goes. It
+  leapt there.
+- The grid of a `GlassColorPicker` is one stop for the Tab key, at the colour chosen. The arrows go from colour to colour, Home and End to the ends
+  of a row. It was 120 stops. A screen reader hears which colour is chosen.
+- Right to left the tracks of a `GlassColorPicker`'s sliders run the way their knobs do. The knob of a full opacity lay on the clear end.
+- On a desktop a menu taller than the window scrolls with the arrow keys, so that the row they mark is always in sight.
+- A `GlassMenuPicker` that isn't glass goes faint wherever it is pressed. A press beside its words opened the menu, but showed nothing.
+- On somebody's first visit to a web build the first tab, menu or sheet no longer stands still for up to half a second, from about ten seconds
+  after the page is asked for. In that time the package draws each kind of thing it shows once, out of sight, whenever nothing is pressed or
+  moves, and the browser compiles what it needs. Before that a first tap waits as it did, and what scrolls under a bar is veiled but not
+  blurred. The first page comes no later. An app in a frame of another page, such as an example in an article, begins with it once it is in
+  view and nothing on that page has been touched for three seconds, and several of them take turns. One that fills half of the window or more
+  begins as if it had the page to itself.
+- On Android the package draws nothing ahead after launch any more. It drew each shader once, small, as it still does on iOS and on a desktop.
+- `GlassPageRoute` takes `requestFocus`: false leaves the keyboard where it is, as for a `Navigator` that is only a part of a page.
+
 ## 0.2.0
 
 On a desktop the parts are now as small as a Mac's. Phones and iPads keep their sizes. All the glass of an app can take a style: Ice, Soap

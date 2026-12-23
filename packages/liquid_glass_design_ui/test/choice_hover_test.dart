@@ -15,7 +15,7 @@ import 'scene.dart';
 
 // A tab bar or a segmented control under a pointer, over a photo, light and dark. The chosen place is a pill that moves between the places, so
 // on no platform does a pointer mark one, before a press, during it or after it. On a desktop a click moves a segmented control's choice with no
-// lens; held longer than a click, or dragged, the mouse takes the lens as a finger does. A press on tabs is a finger's on every platform. On an iPad a pointer is a finger. A key or a tap through
+// lens; held longer than a click, or dragged, the mouse takes the lens as a finger does, and in a Mac's bar at once. A press on tabs is a finger's on every platform. On an iPad a pointer is a finger. A key or a tap through
 // semantics glides it, with no lens.
 void main() {
   SceneBinding.instance;
@@ -24,6 +24,8 @@ void main() {
   );
   LensMotion motion(WidgetTester t) =>
       t.widget<LensPane>(find.byType(LensPane)).motion;
+  double middle(WidgetTester t) =>
+      t.getRect(find.byType(LensPane)).left + motion(t).middle;
 
   Widget tabs(ValueChanged<int> chose) {
     var tab = 0;
@@ -296,10 +298,51 @@ void main() {
       );
     }
   }
+  // In a Mac's bar the lens comes to a pressed segment at once and stays while it is held (a film of a toolbar's on macOS 27.3); the release
+  // chooses. In an iPad's bar a segment waits for the release, as on a page.
+  for (final platform in [TargetPlatform.macOS, TargetPlatform.iOS]) {
+    final desktop = platform == TargetPlatform.macOS;
+    testWidgets(
+      'a mouse press on a segment in ${desktop ? "a Mac's bar brings the lens at once" : "an iPad's bar only marks it"}',
+      (t) async {
+        final chosen = <int>[];
+        await show(
+          t,
+          GlassToolbar(children: [segments(chosen.add)]),
+          platform,
+          false,
+        );
+        final from = middle(t),
+            at = t.getCenter(find.text('Month').first),
+            mouse = await point(t, at);
+        await mouse.down(at);
+        final rises = <double>[];
+        for (var i = 0; i < 20; i++) {
+          await see(t);
+          rises.add(motion(t).rise);
+        }
+        expect(chosen, isEmpty, reason: 'nothing is chosen until the release');
+        expect(
+          middle(t),
+          moreOrLessEquals(desktop ? at.dx : from, epsilon: 12),
+        );
+        expect(
+          rises.take(3).reduce(math.max),
+          desktop ? greaterThan(0) : 0,
+          reason: 'the lens rises at once or not at all',
+        );
+        expect(rises.last, desktop ? greaterThan(.9) : 0);
+        await mouse.up();
+        await t.pumpAndSettle();
+        expect(chosen, [2]);
+        expect(motion(t).rise, 0);
+        expect(middle(t), moreOrLessEquals(at.dx, epsilon: 12));
+      },
+    );
+  }
+
   // As an iPad and an iPhone do, a mouse's press as a finger's: a tab bar's lens goes to the tab pressed while it is
   // held, and the release commits; a segmented control only marks the place pressed, and the release moves the choice there under the lens.
-  double middle(WidgetTester t) =>
-      t.getRect(find.byType(LensPane)).left + motion(t).middle;
   for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.mouse]) {
     testWidgets(
       'on an iPad a ${kind.name} press on another tab moves the lens there before the release, which commits',

@@ -16,6 +16,9 @@ import 'solid.dart';
 
 const _page = Color(0xFFF2F2F7);
 
+// The number of a colour's code, '#FF4015'.
+int _argb(String code) => int.parse(code.substring(1), radix: 16);
+
 Widget _on(
   Widget child, {
   double text = 1,
@@ -1530,6 +1533,110 @@ void main() {
         expect(got!.a, moreOrLessEquals(.5, epsilon: .01));
         expect(find.text('OPACITY'), findsOneWidget);
         expect(find.text('50%'), findsOneWidget);
+      },
+    );
+
+    // The colour the keyboard is on.
+    String? on() => FocusManager.instance.primaryFocus?.context
+        ?.findAncestorWidgetOfExactType<RawButton>()
+        ?.semanticLabel;
+    Future<void> press(WidgetTester t, LogicalKeyboardKey key) async {
+      await t.sendKeyEvent(key);
+      await t.pump();
+    }
+
+    // Goes on with Tab until it is on a colour of the grid.
+    Future<int> tabs(WidgetTester t) async {
+      for (var i = 1; i < 12; i++) {
+        await press(t, LogicalKeyboardKey.tab);
+        if (on()?.startsWith('#') ?? false) return i;
+      }
+      fail('Tab never comes to the grid');
+    }
+
+    for (final way in TextDirection.values) {
+      testWidgets(
+        'the grid is one stop for Tab, at the colour chosen; the arrows go through it, ${way.name}',
+        (t) async {
+          await tall(t);
+          Color? got;
+          await t.pumpWidget(
+            _on(
+              Directionality(
+                textDirection: way,
+                child: picker(
+                  value: const Color(0x80FF4015),
+                  changed: (c) => got = c,
+                ),
+              ),
+            ),
+          );
+          final cells = [
+            for (final button in t.widgetList<RawButton>(
+              find.descendant(
+                of: find.byType(GridView),
+                matching: find.byType(RawButton),
+              ),
+            ))
+              button.semanticLabel,
+          ];
+          await tabs(t);
+          final from = cells.indexOf('#FF4015');
+          expect(on(), '#FF4015');
+          final (ahead, back) = way == TextDirection.ltr
+              ? (LogicalKeyboardKey.arrowRight, LogicalKeyboardKey.arrowLeft)
+              : (LogicalKeyboardKey.arrowLeft, LogicalKeyboardKey.arrowRight);
+          for (final (key, to) in [
+            (ahead, from + 1),
+            (LogicalKeyboardKey.arrowDown, from + 13),
+            (back, from + 12),
+            (LogicalKeyboardKey.arrowUp, from),
+            (LogicalKeyboardKey.home, from - from % 12),
+            // It stays in the grid.
+            (back, from - from % 12),
+            (LogicalKeyboardKey.end, from - from % 12 + 11),
+            (ahead, from - from % 12 + 11),
+          ]) {
+            await press(t, key);
+            expect(on(), cells[to], reason: '${key.keyLabel} to $to');
+          }
+          for (var i = 0; i < 12; i++) {
+            await press(t, LogicalKeyboardKey.arrowDown);
+          }
+          expect(on(), cells.last);
+          expect(got, isNull, reason: 'the arrows choose nothing');
+          await press(t, LogicalKeyboardKey.space);
+          expect(got!.toARGB32(), 0x80000000 | _argb(cells.last!));
+          await press(t, LogicalKeyboardKey.tab);
+          expect(cells, isNot(contains(on())), reason: 'the next Tab leaves');
+          await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+          await press(t, LogicalKeyboardKey.tab);
+          await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+          expect(on(), '#FF4015', reason: 'back at the colour chosen');
+        },
+      );
+    }
+
+    testWidgets(
+      'the keyboard comes to the first colour where none of them is chosen, and a screen reader hears each colour',
+      (t) async {
+        final heard = t.ensureSemantics();
+        await tall(t);
+        await t.pumpWidget(_on(picker(value: const Color(0xFF123456))));
+        await tabs(t);
+        await t.pumpAndSettle();
+        expect(on(), '#FFFFFF');
+        await t.pumpWidget(_on(picker(value: const Color(0xFFFF4015))));
+        expect(
+          t.getSemantics(find.bySemanticsLabel('#FF4015').first),
+          isSemantics(
+            label: '#FF4015',
+            isButton: true,
+            isSelected: true,
+            hasTapAction: true,
+          ),
+        );
+        heard.dispose();
       },
     );
 

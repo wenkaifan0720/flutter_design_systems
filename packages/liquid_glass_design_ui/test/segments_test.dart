@@ -304,6 +304,71 @@ void main() {
     },
   );
 
+  // A count beside a name may go as that one is chosen, and the row gets narrower with it.
+  for (final way in TextDirection.values) {
+    for (final tapped in [true, false]) {
+      testWidgets(
+        'the lens slides to a segment whose words change as it is chosen, ${way.name}, by ${tapped ? 'a tap' : 'the app'}',
+        (t) async {
+          var open = 0;
+          late StateSetter set;
+          await t.pumpWidget(
+            stage(
+              StatefulBuilder(
+                builder: (context, setter) {
+                  set = setter;
+                  return GlassSegmentedControl<int>(
+                    value: open,
+                    onChanged: (i) => setter(() => open = i),
+                    children: {
+                      0: const Text('Details'),
+                      1: Text(open == 1 ? 'Comments' : 'Comments (12)'),
+                    },
+                  );
+                },
+              ),
+              way: way,
+            ),
+          );
+          final row = find.byType(GlassSegmentedControl<int>);
+          // The middle of the lens as a share of the row, which gets narrower and wider.
+          double share() => lens(t) / t.getSize(find.byType(LensPane)).width;
+          for (final to in [1, 0]) {
+            final from = share(), wide = t.getSize(row).width;
+            if (tapped) {
+              await t.tapAt(
+                t.getRect(row).centerLeft +
+                    Offset(wide * (way == TextDirection.ltr ? to : 1 - to), 0) +
+                    Offset(
+                      to == (way == TextDirection.ltr ? 0 : 1) ? 20 : -20,
+                      0,
+                    ),
+              );
+            } else {
+              set(() => open = to);
+            }
+            final seen = [from];
+            for (var i = 0; i < 40; i++) {
+              await t.pump(const Duration(milliseconds: 16));
+              seen.add(share());
+            }
+            await t.pumpAndSettle();
+            expect(open, to);
+            expect(t.getSize(row).width, isNot(wide));
+            expect((share() - from).abs(), greaterThan(.4));
+            for (var i = 1; i < seen.length; i++) {
+              expect(
+                (seen[i] - seen[i - 1]).abs(),
+                lessThan(.2),
+                reason: '$seen',
+              );
+            }
+          }
+        },
+      );
+    }
+  }
+
   testWidgets('the keyboard shows a ring around all of it', (t) async {
     await ready(t);
     await t.pumpWidget(stage(one(), color: const Color(0xFFC0C0C0)));
