@@ -232,10 +232,7 @@ extension _Tasks on _WorkspaceState {
         actions: barKeys,
         StreamlineRefreshIndicator(
           onRefresh: c.refresh,
-          child: scrolled(
-            (_) => column([...controls, dataBody(() => empty)]),
-            measure: _reading,
-          ),
+          child: scrolled((_) => column([...controls, dataBody(() => empty)])),
         ),
       );
     }
@@ -251,14 +248,7 @@ extension _Tasks on _WorkspaceState {
             child: LayoutBuilder(
               builder: (_, box) {
                 final room = math
-                    .max(
-                      0.0,
-                      // A table runs the pane's width.
-                      math.min(
-                        box.maxWidth - 2 * margin,
-                        table ? box.maxWidth : _reading,
-                      ),
-                    )
+                    .max(0.0, box.maxWidth - 2 * margin)
                     .floorToDouble();
                 return CustomScrollView(
                   keyboardDismissBehavior:
@@ -359,9 +349,11 @@ extension _Tasks on _WorkspaceState {
       // In the page's own theme: the band's plate shape is not its menu's.
       trailing: c.selecting
           ? null
-          : StreamlineTheme(
-              data: StreamlineTheme.of(context),
-              child: rowActions(t),
+          : StintRowKey(
+              child: StreamlineTheme(
+                data: StreamlineTheme.of(context),
+                child: rowActions(t),
+              ),
             ),
       selected: selected,
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
@@ -383,7 +375,7 @@ extension _Tasks on _WorkspaceState {
           onPressed: () => remove(ids),
         ),
       ],
-      child: tile,
+      child: StintWholeRow(child: tile),
     );
   }
 

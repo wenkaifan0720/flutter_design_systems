@@ -39,12 +39,15 @@ extension _Today on _WorkspaceState {
                 key: const ValueKey('today-plan'),
                 child: tasks.isEmpty
                     ? _plain(w.noTasksToday)
-                    : HologramReorderableList<Task>(
-                        items: tasks,
-                        shrinkWrap: true,
-                        labelOf: (task) => w.text(task.title),
-                        onReorder: c.movePlan,
-                        itemBuilder: (_, task) => _planRow(task),
+                    : StintGripList(
+                        builder: (row) => HologramReorderableList<Task>(
+                          items: tasks,
+                          shrinkWrap: true,
+                          labelOf: (task) => w.text(task.title),
+                          onReorder: c.movePlan,
+                          itemBuilder: (_, task) =>
+                              row((beside) => _planRow(task, beside)),
+                        ),
                       ),
               ),
               () => HologramListRow(
@@ -486,16 +489,21 @@ extension _Today on _WorkspaceState {
         final count = w.number(c.openTasks.length), hours = w.duration(minutes);
         // Each reading a tile: its measure over its figure. Pressed, it
         // opens the place the figure comes from.
+        // In a narrow column the figures take a step down, so the hours keep
+        // to one line.
+        final figure = width < 360 ? theme.textTheme.headline : null;
         final open = _Stat(
           key: const ValueKey('today-stat-tasks'),
           label: w.openTasks,
           value: count,
+          figure: figure,
           onTap: () => go(Place.tasks),
         );
         final logged = _Stat(
           key: const ValueKey('today-stat-hours'),
           label: w.hoursThisWeek,
           value: hours,
+          figure: figure,
           onTap: () => go(Place.time),
         );
         final chart = _WeekBars(words: w, daily: daily, narrow: width < 260);
@@ -532,46 +540,60 @@ extension _Today on _WorkspaceState {
     );
   }
 
-  Widget _planRow(Task task) {
+  /// A row of the plan, with the width its list keeps beside it.
+  Widget _planRow(Task task, double beside) {
     final tracking = c.data.timer?.taskId == task.id;
     final project = c.projectName(task.project);
     final title = w.text(task.title);
-    return MergeSemantics(
-      key: ValueKey('plan-${task.id}'),
-      child: Semantics(
-        checked: task.done,
-        child: HologramListRow(
-          title: Text(
-            title,
-            style: task.done
-                ? TextStyle(
-                    decoration: TextDecoration.lineThrough,
-                    color: theme.colors.inkMuted,
+    // The list's own padding round its rows.
+    const start = 14.0, v = 10.0;
+    final grip = beside - start;
+    return StintRow(
+      reach: EdgeInsetsDirectional.fromSTEB(start, v, grip, v),
+      row: MergeSemantics(
+        key: ValueKey('plan-${task.id}'),
+        child: Semantics(
+          checked: task.done,
+          child: HologramListRow(
+            title: Text(
+              title,
+              style: task.done
+                  ? TextStyle(
+                      decoration: TextDecoration.lineThrough,
+                      color: theme.colors.inkMuted,
+                    )
+                  : null,
+            ),
+            subtitle: Text(project),
+            onTap: () => c.changeTasks([task.id], done: !task.done),
+            // A row's own padding, clear of the grip.
+            padding: EdgeInsetsDirectional.fromSTEB(
+              12 + start,
+              8 + v,
+              12 + grip,
+              8 + v,
+            ),
+            leading: ExcludeSemantics(
+              child: _Lead(
+                key: ValueKey('today-plan-lead-${task.id}'),
+                child: HologramCheckIndicator(
+                  value: task.done,
+                  states: const <WidgetState>{},
+                ),
+              ),
+            ),
+            // The running task's own lamp, lit at the row's end, and said.
+            trailing: tracking
+                ? Semantics(
+                    label: w.runningTimer,
+                    child: const _Lamp(
+                      key: ValueKey('today-plan-running'),
+                      lit: true,
+                      size: 10,
+                    ),
                   )
                 : null,
           ),
-          subtitle: Text(project),
-          onTap: () => c.changeTasks([task.id], done: !task.done),
-          leading: ExcludeSemantics(
-            child: _Lead(
-              key: ValueKey('today-plan-lead-${task.id}'),
-              child: HologramCheckIndicator(
-                value: task.done,
-                states: const <WidgetState>{},
-              ),
-            ),
-          ),
-          // The running task's own lamp, lit at the row's end, and said.
-          trailing: tracking
-              ? Semantics(
-                  label: w.runningTimer,
-                  child: const _Lamp(
-                    key: ValueKey('today-plan-running'),
-                    lit: true,
-                    size: 10,
-                  ),
-                )
-              : null,
         ),
       ),
     );
@@ -715,13 +737,23 @@ class _Stat extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onTap,
+    this.figure,
   });
   final String label, value;
   final VoidCallback onTap;
 
+  /// The figure's text style, in place of the theme's.
+  final TextStyle? figure;
+
   @override
-  Widget build(BuildContext context) =>
-      HologramStat(label: label, value: value, onPressed: onTap);
+  Widget build(BuildContext context) => HologramStat(
+    label: label,
+    value: value,
+    onPressed: onTap,
+    style: figure == null
+        ? null
+        : RawStyle(textStyle: WidgetStatePropertyAll(figure)),
+  );
 }
 
 /// A Today section: its heading over its rows on one plane, so a pair can

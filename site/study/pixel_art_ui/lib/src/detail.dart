@@ -224,6 +224,11 @@ class _EditorState extends State<_Editor> {
           final em = widget.studio.em;
           final commenting = !d.isNew && c.taskView == TaskView.comments;
           final wide = MediaQuery.sizeOf(ctx).width >= 600;
+          // Where the task covers the list the form runs the page's width;
+          // beside the list it keeps a form's measure.
+          final measure = MediaQuery.sizeOf(ctx).width < 1000
+              ? _measure
+              : _reading;
           final fields = <Widget>[
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -478,13 +483,14 @@ class _EditorState extends State<_Editor> {
                           ],
                       ],
                     ),
-                    measure: _reading,
+                    measure: measure,
                   ),
                 ),
                 // The page's primary key at its foot: Save, or the field for a
                 // comment and its Send, on the form's own edges.
                 _Foot(
                   margin: widget.studio.margin,
+                  measure: measure,
                   child: commenting
                       ? _writeComment()
                       : PixelTooltip(
@@ -509,11 +515,18 @@ class _EditorState extends State<_Editor> {
 
 /// A page's foot: a bar like the top one, its key at the end.
 class _Foot extends StatelessWidget {
-  const _Foot({required this.margin, required this.child});
+  const _Foot({
+    required this.margin,
+    required this.measure,
+    required this.child,
+  });
 
   /// The page's margin in art pixels: the foot's row stands on the form's
-  /// edges, its start on the page's margin and its end at the form's measure.
+  /// edges, its start on the page's margin and its end at the [measure].
   final int margin;
+
+  /// The form's measure in art pixels.
+  final int measure;
   final Widget child;
 
   @override
@@ -535,11 +548,11 @@ class _Foot extends StatelessWidget {
           ),
           child: LayoutBuilder(
             builder: (context, box) {
-              // The form's width: the page's measure, or what the margins
-              // leave, an even count of art pixels as the form's is.
+              // The form's width: its measure, or what the margins leave, an
+              // even count of art pixels as the form's is.
               final room = math.max(
                 0,
-                math.min(grid.floor(box.maxWidth) - margin, _reading) & ~1,
+                math.min(grid.floor(box.maxWidth) - margin, measure) & ~1,
               );
               return Align(
                 alignment: AlignmentDirectional.centerStart,

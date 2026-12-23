@@ -270,29 +270,28 @@ extension _TasksService on _ServiceState {
         ),
       );
     }
-    return ColoredBox(
-      color: selected
-          ? context.civicTheme.secondaryFill
-          : context.civicTheme.background,
-      child: Row(
-        children: [
-          Expanded(
-            child: CivicListRow(
-              title: Text(title),
-              subtitle: Text(desc),
-              showChevron: false,
-              showRule: false,
-              selected: selected,
-              semanticLabel:
-                  '$title, ${c.projectName(t.project)}, ${w.shortDate(t.due)}',
-              onTap: () => record(t),
-            ),
+    return StintRow(
+      // Its fill covers the group's rules above and under it.
+      reach: const EdgeInsets.symmetric(vertical: 1),
+      row: CivicListRow(
+        title: Text(title),
+        subtitle: Text(desc),
+        showChevron: false,
+        showRule: false,
+        selected: selected,
+        semanticLabel:
+            '$title, ${c.projectName(t.project)}, ${w.shortDate(t.due)}',
+        // The row's own padding, and at its end the menu key's 48.
+        style: const CivicStyle(
+          padding: WidgetStatePropertyAll(
+            EdgeInsetsDirectional.fromSTEB(16, 17, 68, 17),
           ),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 4),
-            child: actionMenu({t.id}, '${w.actions}${w.dot}${t.id}'),
-          ),
-        ],
+        ),
+        onTap: () => record(t),
+      ),
+      control: Padding(
+        padding: const EdgeInsetsDirectional.only(end: 4),
+        child: actionMenu({t.id}, '${w.actions}${w.dot}${t.id}'),
       ),
     );
   }

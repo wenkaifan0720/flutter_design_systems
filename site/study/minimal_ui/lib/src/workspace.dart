@@ -399,3 +399,50 @@ class _WorkspaceState extends State<_Workspace> {
     ),
   };
 }
+
+/// Rows that press, one under another on the page's own lines, a rule between
+/// them. Each row's wash runs 12 past them at either side, as a disclosure's
+/// does, and covers the rules above and under it. A row pads itself with
+/// [_washPadding].
+class _WashRows extends StatelessWidget {
+  const _WashRows(this.rows);
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final rule = context.minimalTheme.rule;
+    return MinimalListSection(
+      gutter: false,
+      dividers: const MinimalDividers.none(),
+      children: [
+        for (final (i, row) in rows.indexed)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: i == rows.length - 1 ? null : Border(bottom: rule),
+            ),
+            child: StintRow(
+              reach: EdgeInsets.fromLTRB(
+                MinimalSpacing.s12,
+                rule.width,
+                MinimalSpacing.s12,
+                0,
+              ),
+              row: row,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The padding of a row among [_WashRows]: the words on the page's lines.
+EdgeInsets _washPadding(BuildContext context) => EdgeInsets.fromLTRB(
+  MinimalSpacing.s12,
+  MinimalSpacing.s8 + context.minimalTheme.rule.width,
+  MinimalSpacing.s12,
+  MinimalSpacing.s8,
+);
+
+/// A tile's style with [_washPadding].
+MinimalStyle _washed(BuildContext context) =>
+    MinimalStyle(padding: WidgetStatePropertyAll(_washPadding(context)));

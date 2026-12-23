@@ -34,11 +34,14 @@ extension _Today on _WorkspaceState {
                 ? null
                 : FocusTraversalGroup(
                     key: const ValueKey('today-plan'),
-                    child: KeycapReorderableList<Task>(
-                      items: tasks,
-                      title: (task) => w.text(task.title),
-                      onReorder: c.movePlan,
-                      itemBuilder: (_, task) => _planRow(task),
+                    child: StintGripList(
+                      builder: (row) => KeycapReorderableList<Task>(
+                        items: tasks,
+                        title: (task) => w.text(task.title),
+                        onReorder: c.movePlan,
+                        itemBuilder: (_, task) =>
+                            row((beside) => _planRow(task, beside)),
+                      ),
                     ),
                   ),
             key: const ValueKey('today-plan-face'),
@@ -543,55 +546,71 @@ extension _Today on _WorkspaceState {
     );
   }
 
-  Widget _planRow(Task task) {
+  /// A row of the plan, with the width its list keeps beside it.
+  Widget _planRow(Task task, double beside) {
     final tracking = c.data.timer?.taskId == task.id;
     final project = c.projectName(task.project);
     final title = w.text(task.title);
-    return MergeSemantics(
-      key: ValueKey('plan-${task.id}'),
-      child: Semantics(
-        checked: task.done,
-        child: KeycapListTile(
-          title: Text(title),
-          subtitle: Text(project),
-          semanticLabel: tracking
-              ? '$title, $project, ${w.runningTimer}'
-              : '$title, $project',
-          showChevron: false,
-          onTap: () => c.changeTasks([task.id], done: !task.done),
-          style: task.done
-              ? KeycapStyle(
-                  textStyle: WidgetStatePropertyAll(
-                    TextStyle(
-                      decoration: TextDecoration.lineThrough,
-                      color: theme.colors.textMuted,
-                    ),
+    // The list keeps an inset before the row and the grip after it.
+    const start = KeycapSpacing.regular;
+    final grip = beside - start;
+    return StintRow(
+      reach: EdgeInsetsDirectional.only(start: start, end: grip),
+      row: MergeSemantics(
+        key: ValueKey('plan-${task.id}'),
+        child: Semantics(
+          checked: task.done,
+          child: KeycapListTile(
+            title: Text(title),
+            subtitle: Text(project),
+            semanticLabel: tracking
+                ? '$title, $project, ${w.runningTimer}'
+                : '$title, $project',
+            showChevron: false,
+            onTap: () => c.changeTasks([task.id], done: !task.done),
+            style: KeycapStyle(
+              // A row's own padding, clear of the grip.
+              padding: WidgetStatePropertyAll(
+                EdgeInsetsDirectional.fromSTEB(
+                  KeycapSpacing.regular + start,
+                  KeycapSpacing.small + 2,
+                  KeycapSpacing.regular + grip,
+                  KeycapSpacing.small + 2,
+                ),
+              ),
+              textStyle: task.done
+                  ? WidgetStatePropertyAll(
+                      TextStyle(
+                        decoration: TextDecoration.lineThrough,
+                        color: theme.colors.textMuted,
+                      ),
+                    )
+                  : null,
+            ),
+            leading: ExcludeSemantics(
+              child: _Lead(
+                key: ValueKey('today-plan-lead-${task.id}'),
+                child: KeycapToggleKey(
+                  theme: theme,
+                  states: const {},
+                  latched: task.done,
+                  shape: KeycapToggleShape.square,
+                  legend: (color, t) => CustomPaint(
+                    size: const Size.square(14),
+                    painter: _Tick(t, color),
                   ),
-                )
-              : null,
-          leading: ExcludeSemantics(
-            child: _Lead(
-              key: ValueKey('today-plan-lead-${task.id}'),
-              child: KeycapToggleKey(
-                theme: theme,
-                states: const {},
-                latched: task.done,
-                shape: KeycapToggleShape.square,
-                legend: (color, t) => CustomPaint(
-                  size: const Size.square(14),
-                  painter: _Tick(t, color),
                 ),
               ),
             ),
+            // The running task's own lock light, lit at the row's end.
+            trailing: tracking
+                ? const _LockLight(
+                    key: ValueKey('today-plan-running'),
+                    lit: true,
+                    size: 8,
+                  )
+                : null,
           ),
-          // The running task's own lock light, lit at the row's end.
-          trailing: tracking
-              ? const _LockLight(
-                  key: ValueKey('today-plan-running'),
-                  lit: true,
-                  size: 8,
-                )
-              : null,
         ),
       ),
     );

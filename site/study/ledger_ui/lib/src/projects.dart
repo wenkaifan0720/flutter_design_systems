@@ -92,34 +92,6 @@ extension _Projects on _BookState {
 
   Widget _centred(Widget child) => child;
 
-  /// [row], and when [chosen] the band Ledger marks the current place with,
-  /// as a chosen task's row has it.
-  Widget _chosen(bool chosen, Widget row) {
-    if (!chosen) return ColoredBox(color: ink.background, child: row);
-    final round = Radius.circular(
-      ink.shapeScheme.corners.radius(RawCorner.medium),
-    );
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        PositionedDirectional(
-          start: -12,
-          end: -12,
-          top: 0,
-          bottom: 0,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: ink.selectedFill,
-              borderRadius: BorderRadius.all(round),
-              border: Border.all(color: ink.selectedRing),
-            ),
-          ),
-        ),
-        row,
-      ],
-    );
-  }
-
   /// The hours to date against the budget, week by week: Ledger's goal
   /// chart, the budget its target's double rule.
   Widget _hoursChart(
@@ -174,14 +146,19 @@ extension _Projects on _BookState {
               for (final client in c.clientsWithWork)
                 _clientGroup(client.id, [
                   for (final plan in c.projectsFor(client.id))
-                    _chosen(
-                      plan.project == c.openedProject,
+                    _PressRow(
                       LedgerRow(
                         title: Text(c.projectName(plan.project)),
                         subtitle: Text(_projectLine(plan)),
                         trailing: _people(plan, most: 3),
-                        onTap: () => c.openProject(plan.project),
                       ),
+                      semanticLabel: [
+                        c.projectName(plan.project),
+                        _projectLine(plan),
+                        w.peopleOn(c.peopleOn(plan.project)),
+                      ].join(', '),
+                      onTap: () => c.openProject(plan.project),
+                      chosen: plan.project == c.openedProject,
                     ),
                 ]),
             ],

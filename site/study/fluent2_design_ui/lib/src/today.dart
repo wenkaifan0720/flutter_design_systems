@@ -35,24 +35,28 @@ extension _Today on _WorkspaceState {
                 key: const ValueKey('today-plan'),
                 child: plan.isEmpty
                     ? Fluent2ListItem(title: Text(w.noTasksToday))
-                    : Fluent2ReorderableListView<Task>(
-                        items: plan,
-                        shrinkWrap: true,
-                        labelOf: (task) => w.text(task.title),
-                        onReorder: c.movePlan,
-                        itemBuilder: (_, task) => _WorkRow(
-                          listed: true,
-                          key: ValueKey('plan-${task.id}'),
-                          id: 'plan-lead-${task.id}',
-                          title: w.text(task.title),
-                          detail: c.projectName(task.project),
-                          checked: task.done,
-                          lead: _PlanTick(done: task.done),
-                          runningLabel: task.id == c.data.timer?.taskId
-                              ? w.runningTimer
-                              : null,
-                          onTap: () =>
-                              c.changeTasks([task.id], done: !task.done),
+                    : StintGripList(
+                        builder: (row) => Fluent2ReorderableListView<Task>(
+                          items: plan,
+                          shrinkWrap: true,
+                          labelOf: (task) => w.text(task.title),
+                          onReorder: c.movePlan,
+                          itemBuilder: (_, task) => row(
+                            (beside) => _WorkRow(
+                              beside: beside,
+                              key: ValueKey('plan-${task.id}'),
+                              id: 'plan-lead-${task.id}',
+                              title: w.text(task.title),
+                              detail: c.projectName(task.project),
+                              checked: task.done,
+                              lead: _PlanTick(done: task.done),
+                              runningLabel: task.id == c.data.timer?.taskId
+                                  ? w.runningTimer
+                                  : null,
+                              onTap: () =>
+                                  c.changeTasks([task.id], done: !task.done),
+                            ),
+                          ),
                         ),
                       ),
               ),
@@ -777,7 +781,7 @@ class _WorkRow extends StatelessWidget {
     this.onTap,
     this.joinsAbove = false,
     this.joinsBelow = false,
-    this.listed = false,
+    this.beside,
   });
   final String id, title;
   final String? detail, stamp, runningLabel, spokenDetail;
@@ -787,10 +791,9 @@ class _WorkRow extends StatelessWidget {
   final VoidCallback? onTap;
   final bool joinsAbove, joinsBelow;
 
-  /// A row of a reorderable list, which pads its rows itself: the row keeps
-  /// only the inset that sets its lead under the leads of the rows outside
-  /// the list.
-  final bool listed;
+  /// In a list moved by grips, the width the list keeps beside the row: its
+  /// fill runs over it, under the grip.
+  final double? beside;
 
   @override
   Widget build(BuildContext context) {
@@ -819,6 +822,15 @@ class _WorkRow extends StatelessWidget {
                 ),
               ),
             ),
+          );
+    // The list's own padding round its rows, with the grip at their end.
+    final reach = beside == null
+        ? null
+        : EdgeInsetsDirectional.fromSTEB(
+            t.spacing.m,
+            t.spacing.mNudge,
+            beside! - t.spacing.m,
+            t.spacing.mNudge,
           );
     // A paired list gives its last row the height left in the card. The icon
     // and text stay one centred group there, like the rows above them.
@@ -850,11 +862,15 @@ class _WorkRow extends StatelessWidget {
             ),
           ),
         Padding(
-          padding: listed
-              ? EdgeInsetsDirectional.only(
-                  start: (16 - t.spacing.m).clamp(0.0, 16.0),
-                )
-              : const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          padding: reach == null
+              ? const EdgeInsets.symmetric(horizontal: 16, vertical: 9)
+              // The lead stands under the leads of the rows outside the list.
+              : EdgeInsetsDirectional.fromSTEB(
+                  16,
+                  reach.top,
+                  reach.end,
+                  reach.bottom,
+                ),
           child: Row(
             spacing: 12,
             children: [
@@ -912,7 +928,7 @@ class _WorkRow extends StatelessWidget {
       ],
     );
     if (onTap == null) return face;
-    return Fluent2Pressable(
+    final row = Fluent2Pressable(
       onPressed: onTap,
       semanticLabel: [
         title,
@@ -936,6 +952,7 @@ class _WorkRow extends StatelessWidget {
         child: face,
       ),
     );
+    return reach == null ? row : StintRow(reach: reach, row: row);
   }
 }
 

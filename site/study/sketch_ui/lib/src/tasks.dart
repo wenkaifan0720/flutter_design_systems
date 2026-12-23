@@ -316,8 +316,19 @@ extension _Tasks on _WorkspaceState {
       // The actions key stands at the row's end, on the row, so the chosen
       // row's wash runs under it; a control there keeps its own node. A
       // chevron beside it would be a second sign for one row.
-      trailing: c.selecting ? null : actions(ids, t.id),
+      trailing: c.selecting ? null : StintRowKey(child: actions(ids, t.id)),
       showChevron: false,
+      // The rule stands on the row's foot, so the row's fill covers it.
+      style: SketchStyle(
+        padding: WidgetStatePropertyAll(
+          EdgeInsets.fromLTRB(
+            SketchSpacing.regular,
+            SketchSpacing.small + 2,
+            SketchSpacing.regular,
+            SketchSpacing.small + 2 + (rule ? 1 : 0),
+          ),
+        ),
+      ),
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
     if (c.selecting) {
@@ -337,15 +348,20 @@ extension _Tasks on _WorkspaceState {
           onPressed: () => remove(ids),
         ),
       ],
-      child: tile,
+      child: StintWholeRow(child: tile),
     );
     if (!rule) return row;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Stack(
       children: [
         row,
-        const SketchDivider(indent: SketchSpacing.regular),
+        const Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: IgnorePointer(
+            child: SketchDivider(indent: SketchSpacing.regular),
+          ),
+        ),
       ],
     );
   }

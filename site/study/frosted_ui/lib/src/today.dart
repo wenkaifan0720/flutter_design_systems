@@ -547,36 +547,42 @@ extension _Today on _WorkspaceState {
             // before the row under it.
             FocusTraversalGroup(
               key: const ValueKey('today-plan'),
-              child: FrostedReorderableListView<Task>(
-                items: tasks,
-                shrinkWrap: true,
-                labelOf: (task) => w.text(task.title),
-                onReorder: c.movePlan,
-                itemBuilder: (_, task) => _Line(
-                  key: ValueKey('plan-${task.id}'),
-                  lead: KeyedSubtree(
-                    key: ValueKey('today-plan-lead-${task.id}'),
-                    child: projectMark(task.project),
+              child: StintGripList(
+                builder: (row) => FrostedReorderableListView<Task>(
+                  items: tasks,
+                  shrinkWrap: true,
+                  labelOf: (task) => w.text(task.title),
+                  onReorder: c.movePlan,
+                  itemBuilder: (_, task) => row(
+                    (beside) => _Line(
+                      beside: beside,
+                      key: ValueKey('plan-${task.id}'),
+                      lead: KeyedSubtree(
+                        key: ValueKey('today-plan-lead-${task.id}'),
+                        child: projectMark(task.project),
+                      ),
+                      title: w.text(task.title),
+                      meta: c.projectName(task.project),
+                      // The task the timer runs on says so as the timer does: its
+                      // live dot in the project's hue, and the words in its ink.
+                      live: c.data.timer?.taskId == task.id
+                          ? _LiveMark(
+                              key: const ValueKey('today-plan-running'),
+                              hue: context.frostedTheme.hue(
+                                projectIndex(task.project),
+                              ),
+                              label: w.runningTimer,
+                            )
+                          : null,
+                      spoken: c.data.timer?.taskId == task.id
+                          ? w.runningTimer
+                          : null,
+                      done: task.done,
+                      checked: task.done,
+                      onPressed: () =>
+                          c.changeTasks([task.id], done: !task.done),
+                    ),
                   ),
-                  title: w.text(task.title),
-                  meta: c.projectName(task.project),
-                  // The task the timer runs on says so as the timer does: its
-                  // live dot in the project's hue, and the words in its ink.
-                  live: c.data.timer?.taskId == task.id
-                      ? _LiveMark(
-                          key: const ValueKey('today-plan-running'),
-                          hue: context.frostedTheme.hue(
-                            projectIndex(task.project),
-                          ),
-                          label: w.runningTimer,
-                        )
-                      : null,
-                  spoken: c.data.timer?.taskId == task.id
-                      ? w.runningTimer
-                      : null,
-                  done: task.done,
-                  checked: task.done,
-                  onPressed: () => c.changeTasks([task.id], done: !task.done),
                 ),
               ),
             ),
@@ -775,6 +781,7 @@ class _Line extends StatelessWidget {
     this.checked,
     this.done = false,
     this.endFolds = false,
+    this.beside,
   });
   final Widget lead;
   final String title;
@@ -791,6 +798,10 @@ class _Line extends StatelessWidget {
   /// Whether large type folds [end] under the words, so the title keeps the
   /// row's width.
   final bool endFolds;
+
+  /// In a list moved by grips, the width the list keeps beside the row: its
+  /// fill runs over it, under the grip.
+  final double? beside;
   final VoidCallback? onPressed;
   final bool? checked;
   final bool done;
@@ -804,10 +815,22 @@ class _Line extends StatelessWidget {
         end != null &&
         endFolds &&
         MediaQuery.textScalerOf(context).scale(1) >= 1.6;
-    Widget row = ConstrainedBox(
+    // The list's own inset before its rows, and the grip at their end.
+    final reach = beside == null
+        ? null
+        : EdgeInsetsDirectional.only(
+            start: FrostedSpacing.s14,
+            end: beside! - FrostedSpacing.s14,
+          );
+    final Widget row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: EdgeInsetsDirectional.fromSTEB(
+          reach?.start ?? 0,
+          8,
+          reach?.end ?? 0,
+          8,
+        ),
         child: Row(
           children: [
             SizedBox(
@@ -879,16 +902,20 @@ class _Line extends StatelessWidget {
       ),
     );
     if (onPressed == null) return MergeSemantics(child: row);
-    return FrostedPressable(
+    final pressable = FrostedPressable(
       onPressed: onPressed,
       role: checked == null ? FrostedPressRole.link : FrostedPressRole.control,
       checked: checked,
       semanticLabel: [title, ?meta, ?spoken].join(', '),
-      radius: FrostedCorners.r10,
-      ringInsets: const EdgeInsets.symmetric(horizontal: -8),
+      // In a list the fill is the row's own pane, corner for corner.
+      radius: reach == null ? FrostedCorners.r10 : FrostedCorners.r12,
+      ringInsets: reach == null
+          ? const EdgeInsets.symmetric(horizontal: -8)
+          : EdgeInsets.zero,
       ringInside: true,
       child: row,
     );
+    return reach == null ? pressable : StintRow(reach: reach, row: pressable);
   }
 }
 

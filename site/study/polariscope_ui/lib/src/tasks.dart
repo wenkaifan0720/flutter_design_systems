@@ -227,10 +227,7 @@ extension _Tasks on _WorkspaceState {
         actions: barKeys,
         PolariscopeRefreshIndicator(
           onRefresh: c.refresh,
-          child: scrolled(
-            (_) => column([...controls, dataBody(() => empty)]),
-            measure: _reading,
-          ),
+          child: scrolled((_) => column([...controls, dataBody(() => empty)])),
         ),
       );
     }
@@ -246,14 +243,7 @@ extension _Tasks on _WorkspaceState {
             child: LayoutBuilder(
               builder: (_, box) {
                 final room = math
-                    .max(
-                      0.0,
-                      // A table runs the pane's width.
-                      math.min(
-                        box.maxWidth - 2 * margin,
-                        table ? box.maxWidth : _reading,
-                      ),
-                    )
+                    .max(0.0, box.maxWidth - 2 * margin)
                     .floorToDouble();
                 return CustomScrollView(
                   keyboardDismissBehavior:
@@ -351,7 +341,7 @@ extension _Tasks on _WorkspaceState {
       selected: selected,
       // The menu key stands on the row, so the chosen row's print runs under
       // it to the row's end; a control there keeps its own node.
-      trailing: c.selecting ? null : rowActions(t),
+      trailing: c.selecting ? null : StintRowKey(child: rowActions(t)),
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
     if (c.selecting) {
@@ -371,7 +361,7 @@ extension _Tasks on _WorkspaceState {
           onPressed: () => remove(ids),
         ),
       ],
-      child: tile,
+      child: StintWholeRow(child: tile),
     );
   }
 

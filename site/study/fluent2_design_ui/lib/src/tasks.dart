@@ -186,30 +186,34 @@ extension _Tasks on _WorkspaceState {
                     title: Text(w.totalTasks(tasks.length)),
                     children: [
                       for (final t in tasks)
-                        Fluent2ListItem(
+                        StintWholeRow(
                           key: ValueKey(t.id),
-                          title: Text(w.text(t.title)),
-                          subtitle: Text(
-                            '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+                          child: Fluent2ListItem(
+                            title: Text(w.text(t.title)),
+                            subtitle: Text(
+                              '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+                            ),
+                            leading: c.selecting
+                                ? null
+                                : Fluent2IconTile(
+                                    Icon(Fluent2Icons.documentTextFilled),
+                                    hue: _hue(t.project),
+                                    size: 32,
+                                  ),
+                            checked: c.selecting
+                                ? c.selected.contains(t.id)
+                                : null,
+                            onChanged: c.selecting
+                                ? (_) => c.toggleSelection(t.id)
+                                : null,
+                            selected: c.draft?.task.id == t.id,
+                            onTap: c.selecting ? null : () => open(t),
+                            action: c.selecting
+                                ? null
+                                : actions({
+                                    t.id,
+                                  }, '${w.actions}${w.dot}${t.id}'),
                           ),
-                          leading: c.selecting
-                              ? null
-                              : Fluent2IconTile(
-                                  Icon(Fluent2Icons.documentTextFilled),
-                                  hue: _hue(t.project),
-                                  size: 32,
-                                ),
-                          checked: c.selecting
-                              ? c.selected.contains(t.id)
-                              : null,
-                          onChanged: c.selecting
-                              ? (_) => c.toggleSelection(t.id)
-                              : null,
-                          selected: c.draft?.task.id == t.id,
-                          onTap: c.selecting ? null : () => open(t),
-                          action: c.selecting
-                              ? null
-                              : actions({t.id}, '${w.actions}${w.dot}${t.id}'),
                         ),
                     ],
                   ),

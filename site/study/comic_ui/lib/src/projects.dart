@@ -110,12 +110,13 @@ extension _Projects on _WorkspaceState {
                     for (final client in c.clientsWithWork)
                       _clientGroup(client.id, [
                         for (final plan in c.projectsFor(client.id))
-                          ComicListTile(
-                            isFirst: plan == c.projectsFor(client.id).first,
-                            title: Text(c.projectName(plan.project)),
-                            subtitle: Text(_projectLine(plan)),
+                          _InkRow(
+                            first: plan == c.projectsFor(client.id).first,
+                            last: plan == c.projectsFor(client.id).last,
+                            title: c.projectName(plan.project),
+                            subtitle: _projectLine(plan),
                             trailing: _people(plan, most: 3),
-                            onTap: () => c.openProject(plan.project),
+                            onPressed: () => c.openProject(plan.project),
                           ),
                       ]),
                   ],

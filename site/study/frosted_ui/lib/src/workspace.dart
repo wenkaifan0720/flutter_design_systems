@@ -399,48 +399,8 @@ class _WorkspaceState extends State<_Workspace> {
     },
   );
 
-  /// A page: [footer] on the footer's glass; [floating], a key standing on
-  /// the page itself at its foot's start, on no bar (Reminders' New
-  /// Reminder), the body keeping room under its last line for it.
+  /// A page: [footer] on the footer's glass.
   Widget page(
-    String title,
-    Widget body, {
-    String? caption,
-    List<Widget>? actions,
-    Widget? footer,
-    Widget? floating,
-  }) {
-    if (floating == null) {
-      return _page(
-        title,
-        body,
-        caption: caption,
-        actions: actions,
-        footer: footer,
-      );
-    }
-    final gutter = MediaQuery.sizeOf(context).width >= 600
-        ? FrostedChromeMetrics.gutterWide
-        : FrostedChromeMetrics.gutter;
-    return Stack(
-      children: [
-        _page(
-          title,
-          Padding(padding: const EdgeInsets.only(bottom: 56), child: body),
-          caption: caption,
-          actions: actions,
-          footer: footer,
-        ),
-        PositionedDirectional(
-          start: gutter,
-          bottom: gutter + MediaQuery.paddingOf(context).bottom,
-          child: RawToasterKeepClear(child: floating),
-        ),
-      ],
-    );
-  }
-
-  Widget _page(
     String title,
     Widget body, {
     String? caption,
@@ -520,7 +480,7 @@ class _RecordRow extends StatelessWidget {
   final String title, meta;
   final Widget leading;
 
-  /// A control at the row's end (its menu), on the chosen row's plate.
+  /// A control on the row's end (its menu), in place of [end].
   final Widget? action;
 
   /// The figure at the row's end, or under its words in large type: an
@@ -531,19 +491,21 @@ class _RecordRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final folds = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
-    return FrostedListTile(
+    final row = FrostedListTile(
       title: Text(title),
       // Large type wraps the line rather than lose its date.
       meta: Text([meta, if (folds) ?end].join('\n'), maxLines: 5),
       leading: leading,
-      trailing: end == null || folds
+      trailing: action != null
+          ? const StintRowSpace()
+          : end == null || folds
           ? null
           : Text(end!, style: FrostedTheme.of(context).textTheme.bodyMedium),
       selected: selected,
       titleLines: 8,
       onPressed: onPressed,
-      action: action,
     );
+    return action == null ? row : StintRow(row: row, control: action);
   }
 }
 
@@ -591,6 +553,9 @@ class _Actions extends StatelessWidget {
                 40 >
             share,
       );
+      // Buttons share a narrow line whole; in a share wider than Frosted
+      // draws a button (320), each keeps its own width, from the start.
+      final wide = !primaryLast && share > 320;
       final acts = [
         for (final (i, a) in items.indexed)
           if (primaryLast && i == items.length - 1)
@@ -598,16 +563,19 @@ class _Actions extends StatelessWidget {
           else
             FrostedButton.glass(
               onPressed: a.$2,
-              expand: true,
+              expand: !wide,
               child: Text(a.$1),
             ),
       ];
-      return stack
-          ? Column(
-              spacing: 8,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: acts,
-            )
+      if (stack) {
+        return Column(
+          spacing: 8,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: acts,
+        );
+      }
+      return wide
+          ? Wrap(spacing: 8, runSpacing: 8, children: acts)
           : Row(
               spacing: 8,
               children: [for (final act in acts) Expanded(child: act)],

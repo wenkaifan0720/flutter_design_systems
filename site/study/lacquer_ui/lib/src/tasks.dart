@@ -312,7 +312,7 @@ extension _Tasks on _WorkspaceState {
       selected: selected,
       // The actions key stands on the row, so the chosen row's lacquer runs
       // under it to the row's end; a control there keeps its own node.
-      trailing: c.selecting ? null : actions(ids, t.id),
+      trailing: c.selecting ? null : StintRowKey(child: actions(ids, t.id)),
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
     if (c.selecting) {
@@ -332,7 +332,7 @@ extension _Tasks on _WorkspaceState {
           onPressed: () => remove(ids),
         ),
       ],
-      child: tile,
+      child: StintWholeRow(child: tile),
     );
     // A chosen row carries its own brass rules, their lozenges on its foot:
     // a divider over them would cut the lozenges and double the rule.

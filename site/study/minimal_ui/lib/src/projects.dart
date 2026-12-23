@@ -117,6 +117,7 @@ extension _Projects on _WorkspaceState {
                             title: Text(c.projectName(plan.project)),
                             subtitle: Text(_projectLine(plan)),
                             trailing: _people(plan, most: 3),
+                            style: _washed(context),
                             onTap: () => c.openProject(plan.project),
                           ),
                       ]),
@@ -128,10 +129,8 @@ extension _Projects on _WorkspaceState {
   );
 
   /// A client's projects under its name.
-  Widget _clientGroup(String client, List<Widget> rows) => MinimalSection(
-    title: c.clientName(client),
-    child: MinimalListSection(gutter: false, children: rows),
-  );
+  Widget _clientGroup(String client, List<Widget> rows) =>
+      MinimalSection(title: c.clientName(client), child: _WashRows(rows));
 
   /// The line under a project's name: its stage and its hours of the budget.
   String _projectLine(ProjectPlan plan) => w.metaLine([

@@ -477,15 +477,17 @@ extension _Today on _WorkspaceState {
             // before View all.
             FocusTraversalGroup(
               key: const ValueKey('today-plan'),
-              child: NeumorphicReorderableListView<Task>(
-                // The rows keep Today's rhythm: each pads itself.
-                style: const NeumorphicStyle(
-                  padding: WidgetStatePropertyAll(EdgeInsets.zero),
+              child: StintGripList(
+                builder: (row) => NeumorphicReorderableListView<Task>(
+                  // The rows keep Today's rhythm: each pads itself.
+                  style: const NeumorphicStyle(
+                    padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                  ),
+                  items: tasks,
+                  labelOf: (task) => w.text(task.title),
+                  onReorder: c.movePlan,
+                  itemBuilder: (_, task) => row((grip) => _planRow(task, grip)),
                 ),
-                items: tasks,
-                labelOf: (task) => w.text(task.title),
-                onReorder: c.movePlan,
-                itemBuilder: (_, task) => _planRow(task),
               ),
             ),
           _Line(
@@ -504,41 +506,46 @@ extension _Today on _WorkspaceState {
     );
   }
 
-  Widget _planRow(Task task) {
-    return _Line(
-      key: ValueKey('plan-${task.id}'),
-      checked: task.done,
-      // The check is the row's picture: the row is the one control, and the
-      // check moves in its own motion.
-      // The kit stands a check's face on the start of its target; the
-      // picture keeps the face alone so it centres on the slot, the target
-      // reaching on past it unseen.
-      lead: SizedBox.square(
-        dimension: 28,
-        child: OverflowBox(
-          maxWidth: 64,
-          maxHeight: 64,
-          alignment: AlignmentDirectional.centerStart,
-          child: KeyedSubtree(
-            key: ValueKey('today-plan-lead-${task.id}'),
-            child: ExcludeFocus(
-              child: IgnorePointer(
-                child: ExcludeSemantics(
-                  child: NeumorphicCheckbox.round(
-                    value: task.done,
-                    onChanged: (_) {},
+  /// A row of the plan, with the width of its grip.
+  Widget _planRow(Task task, double grip) {
+    return StintRow(
+      reach: EdgeInsetsDirectional.only(end: grip),
+      row: _Line(
+        key: ValueKey('plan-${task.id}'),
+        checked: task.done,
+        // The check is the row's picture: the row is the one control, and the
+        // check moves in its own motion.
+        // The kit stands a check's face on the start of its target; the
+        // picture keeps the face alone so it centres on the slot, the target
+        // reaching on past it unseen.
+        lead: SizedBox.square(
+          dimension: 28,
+          child: OverflowBox(
+            maxWidth: 64,
+            maxHeight: 64,
+            alignment: AlignmentDirectional.centerStart,
+            child: KeyedSubtree(
+              key: ValueKey('today-plan-lead-${task.id}'),
+              child: ExcludeFocus(
+                child: IgnorePointer(
+                  child: ExcludeSemantics(
+                    child: NeumorphicCheckbox.round(
+                      value: task.done,
+                      onChanged: (_) {},
+                    ),
                   ),
                 ),
               ),
             ),
           ),
         ),
+        title: w.text(task.title),
+        note: c.projectName(task.project),
+        done: task.done,
+        live: c.data.timer?.taskId == task.id ? w.runningTimer : null,
+        onPressed: () => c.changeTasks([task.id], done: !task.done),
+        endRoom: grip,
       ),
-      title: w.text(task.title),
-      note: c.projectName(task.project),
-      done: task.done,
-      live: c.data.timer?.taskId == task.id ? w.runningTimer : null,
-      onPressed: () => c.changeTasks([task.id], done: !task.done),
     );
   }
 
@@ -704,6 +711,7 @@ class _Line extends StatelessWidget {
     this.checked,
     this.done = false,
     this.live,
+    this.endRoom = 0,
   });
   final Widget lead;
   final String title;
@@ -712,6 +720,9 @@ class _Line extends StatelessWidget {
   /// What the lamp at the row's end says when the row is live: the one task
   /// the timer runs on.
   final String? live;
+
+  /// What the row keeps clear at its end: a grip that stands on it.
+  final double endRoom;
   final VoidCallback? onPressed;
   final bool? checked;
   final bool done;
@@ -727,7 +738,7 @@ class _Line extends StatelessWidget {
     Widget row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 64),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: EdgeInsetsDirectional.fromSTEB(0, 10, endRoom, 10),
         child: Row(
           children: [
             SizedBox(

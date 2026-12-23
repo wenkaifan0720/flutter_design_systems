@@ -335,7 +335,7 @@ extension _Tasks on _WorkspaceState {
           onPressed: () => remove(ids),
         ),
       ],
-      child: tile,
+      child: StintWholeRow(child: tile),
     );
     return swipe;
   }

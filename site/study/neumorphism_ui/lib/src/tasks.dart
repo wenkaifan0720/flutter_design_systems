@@ -382,23 +382,25 @@ extension _TaskDesk on _WorkspaceState {
   // under it, and the key stays a button of its own.
   Widget _taskRow(Task t) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 14),
-    child: NeumorphicListTile(
-      isFirst: true,
-      title: Text(w.text(t.title)),
-      subtitle: Text(
-        '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+    child: StintWholeRow(
+      child: NeumorphicListTile(
+        isFirst: true,
+        title: Text(w.text(t.title)),
+        subtitle: Text(
+          '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+        ),
+        selected: c.selected.contains(t.id) || c.draft?.task.id == t.id,
+        leading: Icon(
+          c.selecting
+              ? (c.selected.contains(t.id)
+                    ? LucideIcons.squareCheck
+                    : LucideIcons.square)
+              : (t.done ? LucideIcons.circleCheck : LucideIcons.circle),
+          size: 17,
+        ),
+        action: rowMenu({t.id}, '${w.actions}${w.dot}${t.id}'),
+        onPressed: () => c.selecting ? c.toggleSelection(t.id) : open(t),
       ),
-      selected: c.selected.contains(t.id) || c.draft?.task.id == t.id,
-      leading: Icon(
-        c.selecting
-            ? (c.selected.contains(t.id)
-                  ? LucideIcons.squareCheck
-                  : LucideIcons.square)
-            : (t.done ? LucideIcons.circleCheck : LucideIcons.circle),
-        size: 17,
-      ),
-      action: rowMenu({t.id}, '${w.actions}${w.dot}${t.id}'),
-      onPressed: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     ),
   );
 

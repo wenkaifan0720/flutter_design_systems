@@ -470,33 +470,96 @@ class _Strip extends StatelessWidget {
   );
 }
 
+/// A row of a panel's list that presses. Under the pointer and in every state
+/// its fill runs [_reach] past the panel's words at either side, and over the
+/// rules above and under it.
 class _InkRow extends StatelessWidget {
   const _InkRow({
     required this.title,
     required this.subtitle,
-    required this.first,
+    this.first = true,
+    this.last = true,
     this.leading,
+    this.trailing,
+    this.semanticLabel,
     this.onPressed,
     this.chosen = false,
-    this.checked,
     this.action,
   });
   final String title, subtitle;
-  final bool first, chosen;
-  final bool? checked;
-  final Widget? leading, action;
+  final bool first, last, chosen;
+  final Widget? leading, trailing;
+  final String? semanticLabel;
   final VoidCallback? onPressed;
+
+  /// A key at the row's end, on its fill, with its own press.
+  final Widget? action;
+
+  static const _reach = 12.0, _pad = 11.0;
+
   @override
-  Widget build(BuildContext ctx) => ComicListTile(
-    title: Text(title),
-    subtitle: Text(subtitle),
-    leading: leading,
-    isFirst: first,
-    semanticLabel: '$title, $subtitle',
-    selected: checked ?? chosen,
-    onTap: onPressed,
-    action: action,
-  );
+  Widget build(BuildContext ctx) {
+    final t = ComicTheme.of(ctx), rule = last ? 0.0 : t.rule();
+    // The first row's words stand closer to the panel's head than its fill
+    // leaves them: it reaches up by the rest.
+    final above = first ? _pad - 2 : t.rule();
+    final Widget tile = ComicListTile(
+      title: Text(title),
+      subtitle: Text(subtitle),
+      leading: leading,
+      trailing: action == null ? trailing : const StintRowSpace(),
+      isFirst: true,
+      semanticLabel: semanticLabel,
+      selected: chosen,
+      onTap: onPressed,
+    );
+    final style = ComicStyle(
+      // The chosen row's own fill is under the tile, as wide as the rest.
+      backgroundColor: chosen
+          ? const WidgetStatePropertyAll(Color(0x00000000))
+          : null,
+      padding: WidgetStatePropertyAll(
+        EdgeInsets.fromLTRB(
+          _reach,
+          first ? _pad : _pad + above,
+          _reach,
+          _pad + rule,
+        ),
+      ),
+    );
+    Widget lettered(Widget child) =>
+        chosen ? ComicLetteringScope(t.colors.onCaption, child: child) : child;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: last
+            ? null
+            : Border(
+                bottom: BorderSide(color: t.colors.divider, width: rule),
+              ),
+      ),
+      child: Padding(
+        padding: EdgeInsets.only(bottom: rule),
+        child: StintRow(
+          reach: EdgeInsets.fromLTRB(_reach, above, _reach, rule),
+          row: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: chosen ? t.colors.caption : null,
+              shape: t.shapes.small,
+            ),
+            // From the theme: a tile with a part at its end leaves out a style
+            // of its own.
+            child: ComicTheme(
+              data: t.copyWith(
+                components: t.components.copyWith(listTileStyle: style),
+              ),
+              child: lettered(tile),
+            ),
+          ),
+          control: action == null ? null : lettered(action!),
+        ),
+      ),
+    );
+  }
 }
 
 Widget _tip(String label, Widget child) =>

@@ -129,25 +129,31 @@ class _RecordState extends State<_Record> {
 
   /// A file of the task: on its way, how far it has got and a key to stop
   /// it; there, a row that opens it in the viewer.
-  Widget _file(Attachment a, List<Attachment> shown) => LedgerRow(
-    leading: ExcludeSemantics(child: _thumb(a)),
-    title: Text(w.text(a.name)),
-    subtitle: Text(
-      a.uploading
-          ? w.uploading(a.sent)
-          : '${w.fileSize(a.size)}${w.dot}${c.personName(a.person)}',
-    ),
-    trailing: a.uploading
-        ? LedgerIconButton(
-            Icon(LucideIcons.x),
-            semanticLabel: w.cancelUpload,
-            onPressed: () => c.removeAttachment(a.id),
-          )
-        : null,
-    onTap: a.uploading ? null : () => _view(shown, shown.indexOf(a)),
-    // The viewer opens over the page: a button, not a link.
-    opensInPlace: true,
-  );
+  Widget _file(Attachment a, List<Attachment> shown) {
+    final row = LedgerRow(
+      leading: ExcludeSemantics(child: _thumb(a)),
+      title: Text(w.text(a.name)),
+      subtitle: Text(
+        a.uploading
+            ? w.uploading(a.sent)
+            : '${w.fileSize(a.size)}${w.dot}${c.personName(a.person)}',
+      ),
+      trailing: a.uploading
+          ? LedgerIconButton(
+              Icon(LucideIcons.x),
+              semanticLabel: w.cancelUpload,
+              onPressed: () => c.removeAttachment(a.id),
+            )
+          : null,
+    );
+    if (a.uploading) return row;
+    return _PressRow(
+      row,
+      onTap: () => _view(shown, shown.indexOf(a)),
+      // The viewer opens over the page: a button, not a link.
+      opensInPlace: true,
+    );
+  }
 
   /// The task's files and the place to add more: the key opens the
   /// device's chooser, and on the web files can be let go on it.

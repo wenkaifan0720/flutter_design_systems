@@ -36,11 +36,14 @@ extension _Today on _WorkspaceState {
           key: const ValueKey('today-plan'),
           child: tasks.isEmpty
               ? StreamlineListTile(title: Text(w.noTasksToday))
-              : StreamlineReorderableList<Task>(
-                  items: tasks,
-                  labelOf: (task) => w.text(task.title),
-                  onReorder: c.movePlan,
-                  itemBuilder: (_, task) => _planRow(task),
+              : StintGripList(
+                  builder: (row) => StreamlineReorderableList<Task>(
+                    items: tasks,
+                    labelOf: (task) => w.text(task.title),
+                    onReorder: c.movePlan,
+                    itemBuilder: (_, task) =>
+                        row((beside) => _planRow(task, beside)),
+                  ),
                 ),
         ),
         StreamlineListTile(
@@ -524,51 +527,64 @@ extension _Today on _WorkspaceState {
     );
   }
 
-  Widget _planRow(Task task) {
+  /// A row of the plan, with the width its list keeps beside it.
+  Widget _planRow(Task task, double beside) {
     final tracking = c.data.timer?.taskId == task.id;
     final title = w.text(task.title);
-    return MergeSemantics(
-      key: ValueKey('plan-${task.id}'),
-      child: Semantics(
-        checked: task.done,
-        child: StreamlineListTile(
-          title: Text(
-            title,
-            style: task.done
-                ? TextStyle(
-                    decoration: TextDecoration.lineThrough,
-                    color: theme.colors.inkSoft,
-                  )
-                : null,
-          ),
-          subtitle: Text(c.projectName(task.project)),
-          onTap: () => c.changeTasks([task.id], done: !task.done),
-          // The row is the one target: its box shows the state the row's
-          // own press sets.
-          leading: _Lead(
-            key: ValueKey('today-plan-lead-${task.id}'),
-            child: ExcludeSemantics(
-              child: ExcludeFocus(
-                child: IgnorePointer(
-                  child: StreamlineCheckbox(
-                    value: task.done,
-                    onChanged: (_) {},
+    // The list's margins: 4 round a row and 12 before its words.
+    const start = 12.0;
+    final grip = beside - 8 - start;
+    return StintRow(
+      reach: EdgeInsetsDirectional.only(start: start, end: grip),
+      row: MergeSemantics(
+        key: ValueKey('plan-${task.id}'),
+        child: Semantics(
+          checked: task.done,
+          child: StreamlineListTile(
+            title: Text(
+              title,
+              style: task.done
+                  ? TextStyle(
+                      decoration: TextDecoration.lineThrough,
+                      color: theme.colors.inkSoft,
+                    )
+                  : null,
+            ),
+            subtitle: Text(c.projectName(task.project)),
+            onTap: () => c.changeTasks([task.id], done: !task.done),
+            // The row is the one target: its box shows the state the row's
+            // own press sets.
+            leading: Padding(
+              padding: const EdgeInsetsDirectional.only(start: start),
+              child: _Lead(
+                key: ValueKey('today-plan-lead-${task.id}'),
+                child: ExcludeSemantics(
+                  child: ExcludeFocus(
+                    child: IgnorePointer(
+                      child: StreamlineCheckbox(
+                        value: task.done,
+                        onChanged: (_) {},
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
+            // The running task's own timer mark at the row's end.
+            trailing: Padding(
+              padding: EdgeInsetsDirectional.only(end: grip),
+              child: tracking
+                  ? Semantics(
+                      label: w.runningTimer,
+                      child: StreamlineIcon(
+                        StreamlineIcons.timer,
+                        key: const ValueKey('today-plan-running'),
+                        color: theme.colors.accent,
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
           ),
-          // The running task's own timer mark at the row's end.
-          trailing: tracking
-              ? Semantics(
-                  label: w.runningTimer,
-                  child: StreamlineIcon(
-                    StreamlineIcons.timer,
-                    key: const ValueKey('today-plan-running'),
-                    color: theme.colors.accent,
-                  ),
-                )
-              : null,
         ),
       ),
     );

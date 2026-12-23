@@ -184,10 +184,10 @@ extension _Tasks on _WorkspaceState {
                               title: w.text(task.title),
                               subtitle:
                                   '${c.projectName(task.project)}${w.dot}${w.shortDate(task.due)}',
+                              semanticLabel:
+                                  '${w.text(task.title)}, ${c.projectName(task.project)}${w.dot}${w.shortDate(task.due)}',
                               first: i == 0,
-                              checked: c.selecting
-                                  ? c.selected.contains(task.id)
-                                  : null,
+                              last: i == rows.length - 1,
                               chosen: c.selecting
                                   ? c.selected.contains(task.id)
                                   : c.draft?.task.id == task.id,

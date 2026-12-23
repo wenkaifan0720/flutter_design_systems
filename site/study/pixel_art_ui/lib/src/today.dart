@@ -37,11 +37,14 @@ extension _Today on _WorkspaceState {
           key: const ValueKey('today-plan'),
           child: tasks.isEmpty
               ? PixelListTile(title: Text(w.noTasksToday))
-              : PixelReorderableList<Task>(
-                  items: tasks,
-                  labelOf: (task) => w.text(task.title),
-                  onReorder: c.movePlan,
-                  itemBuilder: (_, task) => _planRow(task),
+              : StintGripList(
+                  builder: (row) => PixelReorderableList<Task>(
+                    items: tasks,
+                    labelOf: (task) => w.text(task.title),
+                    onReorder: c.movePlan,
+                    itemBuilder: (_, task) =>
+                        row((beside) => _planRow(task, beside)),
+                  ),
                 ),
         ),
         PixelListTile(
@@ -565,54 +568,71 @@ extension _Today on _WorkspaceState {
     );
   }
 
-  Widget _planRow(Task task) {
+  /// A row of the plan, with the width its list keeps beside it.
+  Widget _planRow(Task task, double beside) {
     final tracking = c.data.timer?.taskId == task.id;
     final title = w.text(task.title);
-    return MergeSemantics(
-      key: ValueKey('plan-${task.id}'),
-      child: Semantics(
-        checked: task.done,
-        child: PixelListTile(
-          title: Text(
-            title,
-            style: task.done
-                ? TextStyle(
-                    decoration: TextDecoration.lineThrough,
-                    color: theme.colors.textMuted,
-                  )
-                : null,
-          ),
-          subtitle: Text(c.projectName(task.project)),
-          onTap: () => c.changeTasks([task.id], done: !task.done),
-          // The row is the one target: its box shows the state the row's
-          // own press sets.
-          leading: _Lead(
-            key: ValueKey('today-plan-lead-${task.id}'),
-            // The box drawn without a target of its own.
-            child: RawTapTargetScope(
-              targets: const RawTapTargets(
-                touch: Size.zero,
-                pointer: Size.zero,
+    // The list's own padding round its rows.
+    final edge = grid.art(3);
+    return StintRow(
+      reach: EdgeInsetsDirectional.fromSTEB(edge, edge, beside - edge, edge),
+      row: MergeSemantics(
+        key: ValueKey('plan-${task.id}'),
+        child: Semantics(
+          checked: task.done,
+          child: PixelListTile(
+            title: Text(
+              title,
+              style: task.done
+                  ? TextStyle(
+                      decoration: TextDecoration.lineThrough,
+                      color: theme.colors.textMuted,
+                    )
+                  : null,
+            ),
+            subtitle: Text(c.projectName(task.project)),
+            onTap: () => c.changeTasks([task.id], done: !task.done),
+            // A row's own padding, clear of the grip.
+            style: PixelStyle(
+              padding: WidgetStatePropertyAll(
+                EdgeInsetsDirectional.fromSTEB(
+                  2 * edge,
+                  2 * edge,
+                  beside,
+                  2 * edge,
+                ),
               ),
-              child: ExcludeSemantics(
-                child: ExcludeFocus(
-                  child: IgnorePointer(
-                    child: PixelCheckbox(value: task.done, onChanged: (_) {}),
+            ),
+            // The row is the one target: its box shows the state the row's
+            // own press sets.
+            leading: _Lead(
+              key: ValueKey('today-plan-lead-${task.id}'),
+              // The box drawn without a target of its own.
+              child: RawTapTargetScope(
+                targets: const RawTapTargets(
+                  touch: Size.zero,
+                  pointer: Size.zero,
+                ),
+                child: ExcludeSemantics(
+                  child: ExcludeFocus(
+                    child: IgnorePointer(
+                      child: PixelCheckbox(value: task.done, onChanged: (_) {}),
+                    ),
                   ),
                 ),
               ),
             ),
+            // The running task's own lamp, lit at the row's end.
+            trailing: tracking
+                ? Semantics(
+                    label: w.runningTimer,
+                    child: const _Lamp(
+                      key: ValueKey('today-plan-running'),
+                      lit: true,
+                    ),
+                  )
+                : null,
           ),
-          // The running task's own lamp, lit at the row's end.
-          trailing: tracking
-              ? Semantics(
-                  label: w.runningTimer,
-                  child: const _Lamp(
-                    key: ValueKey('today-plan-running'),
-                    lit: true,
-                  ),
-                )
-              : null,
         ),
       ),
     );

@@ -54,11 +54,14 @@ extension _Today on _WorkspaceState {
                     // walks the whole list before the row under it.
                     : FocusTraversalGroup(
                         key: const ValueKey('today-plan'),
-                        child: MinimalReorderableListView<Task>(
-                          items: tasks,
-                          labelOf: (task) => w.text(task.title),
-                          onReorder: c.movePlan,
-                          itemBuilder: (_, task) => _planRow(task),
+                        child: StintGripList(
+                          builder: (row) => MinimalReorderableListView<Task>(
+                            items: tasks,
+                            labelOf: (task) => w.text(task.title),
+                            onReorder: c.movePlan,
+                            itemBuilder: (_, task) =>
+                                row((beside) => _planRow(task, beside)),
+                          ),
                         ),
                       ),
               ),
@@ -80,17 +83,13 @@ extension _Today on _WorkspaceState {
                   if (c.laterThisWeek.isEmpty)
                     Text(w.allClear, style: t.body)
                   else
-                    MinimalListSection(
-                      gutter: false,
-                      children: [
-                        for (final task in c.laterThisWeek)
-                          _laterRow(
-                            task,
-                            stacked:
-                                scale >= MinimalChromeMetrics.rowStackScale,
-                          ),
-                      ],
-                    ),
+                    _WashRows([
+                      for (final task in c.laterThisWeek)
+                        _laterRow(
+                          task,
+                          stacked: scale >= MinimalChromeMetrics.rowStackScale,
+                        ),
+                    ]),
                   if (narrowType)
                     Align(
                       alignment: AlignmentDirectional.centerStart,
@@ -504,6 +503,7 @@ extension _Today on _WorkspaceState {
         subtitle: Text(project),
         meta: Text(due),
         leading: mark,
+        style: _washed(context),
         onTap: () => open(task),
       );
     }
@@ -511,7 +511,7 @@ extension _Today on _WorkspaceState {
       onPressed: () => open(task),
       semanticLabel: '$title, $project, $due',
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: _washPadding(context),
         child: Row(
           spacing: 10,
           children: [
@@ -537,89 +537,96 @@ extension _Today on _WorkspaceState {
     );
   }
 
-  Widget _planRow(Task task) {
+  /// A row of the plan, with the width its list keeps beside it.
+  Widget _planRow(Task task, double beside) {
     final t = context.minimalTheme;
+    // The list keeps the grip before the row and an inset after it.
+    const end = MinimalSpacing.s12;
+    final grip = beside - end;
     final running = c.data.timer?.taskId == task.id;
-    return MinimalPressable(
-      key: ValueKey('plan-${task.id}'),
-      onPressed: () => c.changeTasks([task.id], done: !task.done),
-      checked: task.done,
-      semanticLabel: [
-        w.text(task.title),
-        c.projectName(task.project),
-        if (running) w.runningTimer,
-      ].join(', '),
-      child: ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          child: Row(
-            spacing: 12,
-            children: [
-              MinimalCheckMark(
-                key: ValueKey('today-plan-lead-${task.id}'),
-                value: task.done,
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    AnimatedDefaultTextStyle(
-                      duration: context.minimalStill
-                          ? Duration.zero
-                          : MinimalMotion.of(context).fast,
-                      style: t.body.copyWith(
-                        fontWeight: FontWeight.w500,
-                        color: task.done ? t.mutedForeground : t.foreground,
-                        decoration: task.done
-                            ? TextDecoration.lineThrough
-                            : TextDecoration.none,
-                      ),
-                      child: Text(w.text(task.title)),
-                    ),
-                    Wrap(
-                      spacing: 10,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          c.projectName(task.project),
-                          style: t.caption.copyWith(color: t.mutedForeground),
+    return StintRow(
+      reach: EdgeInsetsDirectional.only(start: grip, end: end),
+      row: MinimalPressable(
+        key: ValueKey('plan-${task.id}'),
+        onPressed: () => c.changeTasks([task.id], done: !task.done),
+        checked: task.done,
+        semanticLabel: [
+          w.text(task.title),
+          c.projectName(task.project),
+          if (running) w.runningTimer,
+        ].join(', '),
+        child: ExcludeSemantics(
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(grip, 9, end, 9),
+            child: Row(
+              spacing: 12,
+              children: [
+                MinimalCheckMark(
+                  key: ValueKey('today-plan-lead-${task.id}'),
+                  value: task.done,
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      AnimatedDefaultTextStyle(
+                        duration: context.minimalStill
+                            ? Duration.zero
+                            : MinimalMotion.of(context).fast,
+                        style: t.body.copyWith(
+                          fontWeight: FontWeight.w500,
+                          color: task.done ? t.mutedForeground : t.foreground,
+                          decoration: task.done
+                              ? TextDecoration.lineThrough
+                              : TextDecoration.none,
                         ),
-                        // The task the timer runs on says so as the timer
-                        // does: its dot and words, after the project.
-                        if (running)
-                          Text.rich(
-                            key: const ValueKey('today-plan-running'),
-                            TextSpan(
-                              children: [
-                                WidgetSpan(
-                                  alignment: PlaceholderAlignment.middle,
-                                  child: Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      end: 6,
-                                    ),
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: t.foreground,
+                        child: Text(w.text(task.title)),
+                      ),
+                      Wrap(
+                        spacing: 10,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            c.projectName(task.project),
+                            style: t.caption.copyWith(color: t.mutedForeground),
+                          ),
+                          // The task the timer runs on says so as the timer
+                          // does: its dot and words, after the project.
+                          if (running)
+                            Text.rich(
+                              key: const ValueKey('today-plan-running'),
+                              TextSpan(
+                                children: [
+                                  WidgetSpan(
+                                    alignment: PlaceholderAlignment.middle,
+                                    child: Padding(
+                                      padding: const EdgeInsetsDirectional.only(
+                                        end: 6,
                                       ),
-                                      child: const SizedBox.square(
-                                        dimension: 6,
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: t.foreground,
+                                        ),
+                                        child: const SizedBox.square(
+                                          dimension: 6,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                TextSpan(text: w.runningTimer),
-                              ],
+                                  TextSpan(text: w.runningTimer),
+                                ],
+                              ),
+                              style: t.caption.medium.c(t.foreground),
                             ),
-                            style: t.caption.medium.c(t.foreground),
-                          ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

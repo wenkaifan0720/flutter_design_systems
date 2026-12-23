@@ -477,17 +477,19 @@ class _Line extends StatelessWidget {
   final VoidCallback onOpen;
   final String? accessibleName;
   @override
-  Widget build(BuildContext ctx) => TermListTile(
-    leading: Text(mark),
-    title: Text(name),
-    subtitle: meta == null ? null : Text(meta!),
-    titleCols: titleCols,
-    trailing: keys == null || !termKeysShown(ctx)
-        ? null
-        : Text(termKeyLabel(keys!)),
-    selected: selected,
-    onTap: onOpen,
-    semanticLabel: accessibleName ?? (meta == null ? name : '$name, $meta'),
-    action: action,
+  Widget build(BuildContext ctx) => StintWholeRow(
+    child: TermListTile(
+      leading: Text(mark),
+      title: Text(name),
+      subtitle: meta == null ? null : Text(meta!),
+      titleCols: titleCols,
+      trailing: keys == null || !termKeysShown(ctx)
+          ? null
+          : Text(termKeyLabel(keys!)),
+      selected: selected,
+      onTap: onOpen,
+      semanticLabel: accessibleName ?? (meta == null ? name : '$name, $meta'),
+      action: action,
+    ),
   );
 }

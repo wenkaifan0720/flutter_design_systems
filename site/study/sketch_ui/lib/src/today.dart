@@ -43,11 +43,14 @@ extension _Today on _WorkspaceState {
                 key: const ValueKey('today-plan'),
                 child: tasks.isEmpty
                     ? _plain(w.noTasksToday, rule)
-                    : SketchReorderableList<Task>(
-                        items: tasks,
-                        labelOf: (task) => w.text(task.title),
-                        onReorder: c.movePlan,
-                        itemBuilder: (_, task) => _planRow(task, false),
+                    : StintGripList(
+                        builder: (row) => SketchReorderableList<Task>(
+                          items: tasks,
+                          labelOf: (task) => w.text(task.title),
+                          onReorder: c.movePlan,
+                          itemBuilder: (_, task) =>
+                              row((grip) => _planRow(task, grip)),
+                        ),
                       ),
               ),
               (rule) => SketchListTile(
@@ -527,43 +530,59 @@ extension _Today on _WorkspaceState {
     );
   }
 
-  Widget _planRow(Task task, bool rule) {
+  /// A row of the plan, with the width of its grip.
+  Widget _planRow(Task task, double grip) {
     final tracking = c.data.timer?.taskId == task.id;
     final project = c.projectName(task.project);
     final title = w.text(task.title);
-    return MergeSemantics(
-      key: ValueKey('plan-${task.id}'),
-      child: Semantics(
-        checked: task.done,
-        child: SketchListTile(
-          title: Text(
-            title,
-            style: task.done
-                ? TextStyle(
-                    decoration: TextDecoration.lineThrough,
-                    color: theme.colors.textMuted,
+    return StintRow(
+      reach: EdgeInsetsDirectional.only(start: grip),
+      row: MergeSemantics(
+        key: ValueKey('plan-${task.id}'),
+        child: Semantics(
+          checked: task.done,
+          child: SketchListTile(
+            title: Text(
+              title,
+              style: task.done
+                  ? TextStyle(
+                      decoration: TextDecoration.lineThrough,
+                      color: theme.colors.textMuted,
+                    )
+                  : null,
+            ),
+            subtitle: Text(project),
+            onTap: () => c.changeTasks([task.id], done: !task.done),
+            showChevron: false,
+            // A row's own padding, past the grip.
+            style: SketchStyle(
+              padding: WidgetStatePropertyAll(
+                EdgeInsetsDirectional.fromSTEB(
+                  SketchSpacing.regular + grip,
+                  SketchSpacing.small + 2,
+                  SketchSpacing.regular,
+                  SketchSpacing.small + 2,
+                ),
+              ),
+            ),
+            leading: ExcludeSemantics(
+              child: _Lead(
+                key: ValueKey('today-plan-lead-${task.id}'),
+                child: _CheckMark(value: task.done),
+              ),
+            ),
+            // The running task's own lamp, lit at the row's end, and said.
+            trailing: tracking
+                ? Semantics(
+                    label: w.runningTimer,
+                    child: const _Lamp(
+                      key: ValueKey('today-plan-running'),
+                      lit: true,
+                      size: 10,
+                    ),
                   )
                 : null,
           ),
-          subtitle: Text(project),
-          onTap: () => c.changeTasks([task.id], done: !task.done),
-          leading: ExcludeSemantics(
-            child: _Lead(
-              key: ValueKey('today-plan-lead-${task.id}'),
-              child: _CheckMark(value: task.done),
-            ),
-          ),
-          // The running task's own lamp, lit at the row's end, and said.
-          trailing: tracking
-              ? Semantics(
-                  label: w.runningTimer,
-                  child: const _Lamp(
-                    key: ValueKey('today-plan-running'),
-                    lit: true,
-                    size: 10,
-                  ),
-                )
-              : null,
         ),
       ),
     );

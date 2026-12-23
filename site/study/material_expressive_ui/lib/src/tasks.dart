@@ -221,17 +221,21 @@ extension _Tasks on _WorkspaceState {
     }
     // The ⋯ stands in the row's trailing slot, so the chosen row's container
     // runs under it to the row's end; a control there keeps its own node.
-    return ExpressiveListTile.selectable(
+    return StintWholeRow(
       key: ValueKey(t.id),
-      selected: c.draft?.task.id == t.id,
-      title: title,
-      subtitle: subtitle,
-      leading: ExpressiveAvatar(
-        name: c.personName(t.assignee),
-        size: ExpressiveAvatarSize.small,
+      child: ExpressiveListTile.selectable(
+        selected: c.draft?.task.id == t.id,
+        title: title,
+        subtitle: subtitle,
+        leading: ExpressiveAvatar(
+          name: c.personName(t.assignee),
+          size: ExpressiveAvatarSize.small,
+        ),
+        trailing: StintRowKey(
+          child: _actions({t.id}, '${w.actions}${w.dot}${t.id}'),
+        ),
+        onTap: () => open(t),
       ),
-      trailing: _actions({t.id}, '${w.actions}${w.dot}${t.id}'),
-      onTap: () => open(t),
     );
   }
 

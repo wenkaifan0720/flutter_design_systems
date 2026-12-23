@@ -354,7 +354,7 @@ extension _Tasks on _WorkspaceState {
       // The menu key stands on the row's floor, so the chosen row's lit
       // floor runs under it to the well's end; a control there keeps its own
       // node.
-      trailing: c.selecting ? null : actions(ids, t.id),
+      trailing: c.selecting ? null : StintRowKey(child: actions(ids, t.id)),
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
     if (c.selecting) {
@@ -374,7 +374,7 @@ extension _Tasks on _WorkspaceState {
           onPressed: () => remove(ids),
         ),
       ],
-      child: tile,
+      child: StintWholeRow(child: tile),
     );
   }
 

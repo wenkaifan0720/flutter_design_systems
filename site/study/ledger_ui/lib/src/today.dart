@@ -592,76 +592,97 @@ extension _Today on _BookState {
           // before the row under it.
           : FocusTraversalGroup(
               key: const ValueKey('today-plan'),
-              child: LedgerReorderableList<Task>(
-                items: tasks,
-                labelOf: (task) => w.text(task.title),
-                onReorder: c.movePlan,
-                itemBuilder: (_, task) => _planRow(task),
+              child: StintGripList(
+                builder: (row) => LedgerReorderableList<Task>(
+                  items: tasks,
+                  labelOf: (task) => w.text(task.title),
+                  onReorder: c.movePlan,
+                  // Each row pads itself, inside its fill.
+                  style: const LedgerStyle(
+                    padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                  ),
+                  itemBuilder: (_, task) =>
+                      row((grip) => _planRow(task, grip: grip)),
+                ),
               ),
             ),
     );
   }
 
-  Widget _planRow(Task task) {
+  /// A row of the plan, with its [grip]'s width beside it: its fill runs under
+  /// the grip to the list's end.
+  Widget _planRow(Task task, {required double grip}) {
     final title = w.text(task.title), project = c.projectName(task.project);
     final motion = LedgerMotion.of(context).baseDuration;
     final running = c.data.timer?.taskId == task.id;
-    return LedgerPressable(
-      key: ValueKey('plan-${task.id}'),
-      onTap: () => c.changeTasks([task.id], done: !task.done),
-      checked: task.done,
-      semanticLabel: [title, project, if (running) w.runningTimer].join(', '),
-      child: ColoredBox(
-        color: ink.background.withValues(alpha: 0),
-        child: // The list pads its rows.
-        Row(
-          spacing: 14,
-          children: [
-            LedgerCheck(
-              key: ValueKey('today-plan-lead-${task.id}'),
-              value: task.done,
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 3,
-                children: [
-                  AnimatedDefaultTextStyle(
-                    duration: motion,
-                    curve: LedgerMotion.of(context).baseCurve,
-                    style: ink.rowTitle.copyWith(
-                      color: task.done ? ink.textSecondary : ink.textPrimary,
-                      decoration: task.done
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
-                      decorationColor: ink.textSecondary,
-                    ),
-                    child: Text(title),
-                  ),
-                  Text(
-                    project,
-                    style: ink.bodySmall.colored(ink.textSecondary),
-                  ),
-                ],
+    return StintRow(
+      reach: EdgeInsetsDirectional.only(
+        start: _PressRow._reach,
+        top: LedgerLayout.hairline,
+        end: _PressRow._reach + grip,
+      ),
+      row: LedgerPressable(
+        key: ValueKey('plan-${task.id}'),
+        onTap: () => c.changeTasks([task.id], done: !task.done),
+        checked: task.done,
+        semanticLabel: [title, project, if (running) w.runningTimer].join(', '),
+        borderRadius: _PressRow._corners(ink),
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            _PressRow._reach,
+            12 + LedgerLayout.hairline,
+            _PressRow._reach + grip,
+            12,
+          ),
+          child: Row(
+            spacing: 14,
+            children: [
+              LedgerCheck(
+                key: ValueKey('today-plan-lead-${task.id}'),
+                value: task.done,
               ),
-            ),
-            // The task the timer runs on says so at the row's end, as the
-            // ledger marks a live entry: a word ringed in the green, in
-            // mono capitals. It moves with a switch and lifts on stop.
-            AnimatedSwitcher(
-              duration: motion,
-              switchInCurve: LedgerMotion.of(context).baseCurve,
-              child: running
-                  ? ExcludeSemantics(
-                      key: const ValueKey('today-plan-running'),
-                      child: LedgerTag(
-                        Text(w.runningTimer),
-                        tone: LedgerTagTone.unread,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 3,
+                  children: [
+                    AnimatedDefaultTextStyle(
+                      duration: motion,
+                      curve: LedgerMotion.of(context).baseCurve,
+                      style: ink.rowTitle.copyWith(
+                        color: task.done ? ink.textSecondary : ink.textPrimary,
+                        decoration: task.done
+                            ? TextDecoration.lineThrough
+                            : TextDecoration.none,
+                        decorationColor: ink.textSecondary,
                       ),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-          ],
+                      child: Text(title),
+                    ),
+                    Text(
+                      project,
+                      style: ink.bodySmall.colored(ink.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+              // The task the timer runs on says so at the row's end, as the
+              // ledger marks a live entry: a word ringed in the green, in
+              // mono capitals. It moves with a switch and lifts on stop.
+              AnimatedSwitcher(
+                duration: motion,
+                switchInCurve: LedgerMotion.of(context).baseCurve,
+                child: running
+                    ? ExcludeSemantics(
+                        key: const ValueKey('today-plan-running'),
+                        child: LedgerTag(
+                          Text(w.runningTimer),
+                          tone: LedgerTagTone.unread,
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -779,28 +800,30 @@ extension _Today on _BookState {
           LedgerRows(
             children: [
               for (final t in c.laterThisWeek)
-                LedgerRow(
-                  // A bullet in the plan's box column: the list's lead, and
-                  // its words on the plan's words' edge.
-                  leading: SizedBox(
-                    width: 26,
-                    child: Center(
-                      child: SizedBox(
-                        key: ValueKey('today-later-lead-${t.id}'),
-                        width: 6,
-                        height: 6,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: ink.textSecondary,
-                            shape: BoxShape.circle,
+                _PressRow(
+                  LedgerRow(
+                    // A bullet in the plan's box column: the list's lead, and
+                    // its words on the plan's words' edge.
+                    leading: SizedBox(
+                      width: 26,
+                      child: Center(
+                        child: SizedBox(
+                          key: ValueKey('today-later-lead-${t.id}'),
+                          width: 6,
+                          height: 6,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: ink.textSecondary,
+                              shape: BoxShape.circle,
+                            ),
                           ),
                         ),
                       ),
                     ),
+                    title: Text(w.text(t.title)),
+                    subtitle: Text(c.projectName(t.project)),
+                    trailingSubtitle: Text(w.weekday(t.due)),
                   ),
-                  title: Text(w.text(t.title)),
-                  subtitle: Text(c.projectName(t.project)),
-                  trailingSubtitle: Text(w.weekday(t.due)),
                   semanticLabel:
                       '${w.text(t.title)}, ${c.projectName(t.project)}, ${w.weekday(t.due)}',
                   onTap: () => open(t),

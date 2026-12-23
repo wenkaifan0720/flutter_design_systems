@@ -357,7 +357,7 @@ extension _Tasks on _WorkspaceState {
       showChevron: false,
       // The menu ball stands on the row's plate, so the chosen plate runs
       // under it to the row's end; a control there keeps its own node.
-      trailing: c.selecting ? null : actions(ids, t.id),
+      trailing: c.selecting ? null : StintRowKey(child: actions(ids, t.id)),
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
     return ClaySwipeRow(
@@ -374,7 +374,9 @@ extension _Tasks on _WorkspaceState {
           onPressed: () => remove(ids),
         ),
       ],
-      child: Semantics(selected: selected, child: tile),
+      child: StintWholeRow(
+        child: Semantics(selected: selected, child: tile),
+      ),
     );
   }
 

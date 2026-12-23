@@ -43,11 +43,14 @@ extension _Today on _WorkspaceState {
                 key: const ValueKey('today-plan'),
                 child: tasks.isEmpty
                     ? _plain(w.noTasksToday, rule)
-                    : CyberdeckReorderableList<Task>(
-                        items: tasks,
-                        labelOf: (task) => w.text(task.title),
-                        onReorder: c.movePlan,
-                        itemBuilder: (_, task, _) => _planRow(task, false),
+                    : StintGripList(
+                        builder: (row) => CyberdeckReorderableList<Task>(
+                          items: tasks,
+                          labelOf: (task) => w.text(task.title),
+                          onReorder: c.movePlan,
+                          itemBuilder: (_, task, _) =>
+                              row((beside) => _planRow(task, beside)),
+                        ),
                       ),
               ),
               (rule) => CyberdeckListTile(
@@ -531,47 +534,64 @@ extension _Today on _WorkspaceState {
     );
   }
 
-  Widget _planRow(Task task, bool rule) {
+  /// A row of the plan, with the width its list keeps beside it.
+  Widget _planRow(Task task, double beside) {
     final tracking = c.data.timer?.taskId == task.id;
     final project = c.projectName(task.project);
     final title = w.text(task.title);
-    return MergeSemantics(
-      key: ValueKey('plan-${task.id}'),
-      child: Semantics(
-        checked: task.done,
-        child: CyberdeckListTile(
-          title: Text(
-            title,
-            style: task.done
-                ? TextStyle(
-                    decoration: TextDecoration.lineThrough,
-                    color: theme.colors.textMuted,
+    // The list's own padding round its rows.
+    const h = CyberdeckSpacing.medium, v = CyberdeckSpacing.small;
+    return StintRow(
+      reach: EdgeInsetsDirectional.fromSTEB(beside - h, v, h, v),
+      row: MergeSemantics(
+        key: ValueKey('plan-${task.id}'),
+        child: Semantics(
+          checked: task.done,
+          child: CyberdeckListTile(
+            title: Text(
+              title,
+              style: task.done
+                  ? TextStyle(
+                      decoration: TextDecoration.lineThrough,
+                      color: theme.colors.textMuted,
+                    )
+                  : null,
+            ),
+            subtitle: Text(project),
+            showRule: false,
+            onTap: () => c.changeTasks([task.id], done: !task.done),
+            // A row's own padding, past the grip.
+            style: CyberdeckStyle(
+              padding: WidgetStatePropertyAll(
+                EdgeInsetsDirectional.fromSTEB(
+                  CyberdeckSpacing.regular + beside - h,
+                  v + CyberdeckSpacing.small + 2,
+                  CyberdeckSpacing.regular + h,
+                  v + CyberdeckSpacing.small + 2,
+                ),
+              ),
+            ),
+            leading: ExcludeSemantics(
+              child: _Lead(
+                key: ValueKey('today-plan-lead-${task.id}'),
+                child: CyberdeckCheckIndicator(
+                  value: task.done,
+                  states: const <WidgetState>{},
+                ),
+              ),
+            ),
+            // The running task's own lamp, lit at the row's end, and said.
+            trailing: tracking
+                ? Semantics(
+                    label: w.runningTimer,
+                    child: const _Lamp(
+                      key: ValueKey('today-plan-running'),
+                      lit: true,
+                      size: 10,
+                    ),
                   )
                 : null,
           ),
-          subtitle: Text(project),
-          showRule: rule,
-          onTap: () => c.changeTasks([task.id], done: !task.done),
-          leading: ExcludeSemantics(
-            child: _Lead(
-              key: ValueKey('today-plan-lead-${task.id}'),
-              child: CyberdeckCheckIndicator(
-                value: task.done,
-                states: const <WidgetState>{},
-              ),
-            ),
-          ),
-          // The running task's own lamp, lit at the row's end, and said.
-          trailing: tracking
-              ? Semantics(
-                  label: w.runningTimer,
-                  child: const _Lamp(
-                    key: ValueKey('today-plan-running'),
-                    lit: true,
-                    size: 10,
-                  ),
-                )
-              : null,
         ),
       ),
     );

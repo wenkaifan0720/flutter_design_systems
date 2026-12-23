@@ -15,6 +15,7 @@ export 'src/panes.dart';
 export 'src/projects.dart';
 export 'src/report.dart';
 export 'src/repository.dart';
+export 'src/row.dart';
 export 'src/shortcuts.dart';
 export 'src/side_avatar.dart';
 export 'src/side_name.dart';

@@ -175,6 +175,7 @@ class _EditorState extends State<_TaskEditor> {
             onPressed: () => c.removeAttachment(a.id),
           )
         : null,
+    style: _washed(context),
     onTap: a.uploading ? null : () => _view(shown, shown.indexOf(a)),
   );
 
@@ -203,10 +204,7 @@ class _EditorState extends State<_TaskEditor> {
         Text(w.attachments, style: theme.caption.medium.c(theme.foreground)),
         // The rows stand on the form's keyline, with the fields and facts.
         if (files.isNotEmpty)
-          MinimalListSection(
-            gutter: false,
-            children: [for (final a in files) _file(a, shown)],
-          ),
+          _WashRows([for (final a in files) _file(a, shown)]),
         drop,
       ],
     );

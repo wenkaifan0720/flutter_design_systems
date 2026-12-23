@@ -200,10 +200,7 @@ extension _TaskList on _WorkspaceState {
                     )
                   : table
                   ? taskTable(result)
-                  : MinimalListSection(
-                      gutter: false,
-                      children: [for (final t in result) _row(t)],
-                    ),
+                  : _WashRows([for (final t in result) _row(t)]),
             ),
           ],
         ),
@@ -269,35 +266,40 @@ extension _TaskList on _WorkspaceState {
       trigger: MinimalMenuTrigger.longPress,
       semanticLabel: w.actions,
       items: _items(ids),
-      child: MinimalListTile(
-        // Large text wraps a task's name rather than lose its end.
-        title: Text(w.text(t.title), maxLines: largeText(context) ? 4 : null),
-        subtitle: Text(
-          '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+      child: StintWholeRow(
+        child: MinimalListTile(
+          // Large text wraps a task's name rather than lose its end.
+          title: Text(w.text(t.title), maxLines: largeText(context) ? 4 : null),
+          subtitle: Text(
+            '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+          ),
+          selected: c.selecting
+              ? c.selected.contains(t.id)
+              : c.draft?.task.id == t.id,
+          leading: c.selecting
+              ? MinimalCheckbox(
+                  semanticLabel: w.text(t.title),
+                  value: c.selected.contains(t.id),
+                  onChanged: (_) => c.toggleSelection(t.id),
+                )
+              : Icon(
+                  t.done ? LucideIcons.circleCheck : LucideIcons.circleDashed,
+                  size: 17,
+                  color: context.minimalTheme.mutedForeground,
+                ),
+          // The ⋯ stands in the row, so a chosen row's wash runs under it.
+          trailing: c.selecting
+              ? null
+              : StintRowKey(
+                  child: MinimalMenu.button(
+                    Icon(LucideIcons.ellipsis),
+                    semanticLabel: '${w.actions}${w.dot}${t.id}',
+                    items: _items(ids),
+                  ),
+                ),
+          style: _washed(context),
+          onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
         ),
-        selected: c.selecting
-            ? c.selected.contains(t.id)
-            : c.draft?.task.id == t.id,
-        leading: c.selecting
-            ? MinimalCheckbox(
-                semanticLabel: w.text(t.title),
-                value: c.selected.contains(t.id),
-                onChanged: (_) => c.toggleSelection(t.id),
-              )
-            : Icon(
-                t.done ? LucideIcons.circleCheck : LucideIcons.circleDashed,
-                size: 17,
-                color: context.minimalTheme.mutedForeground,
-              ),
-        // The ⋯ stands in the row, so a chosen row's wash runs under it.
-        trailing: c.selecting
-            ? null
-            : MinimalMenu.button(
-                Icon(LucideIcons.ellipsis),
-                semanticLabel: '${w.actions}${w.dot}${t.id}',
-                items: _items(ids),
-              ),
-        onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
       ),
     );
   }

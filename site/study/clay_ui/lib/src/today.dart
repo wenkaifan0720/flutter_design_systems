@@ -39,11 +39,18 @@ extension _Today on _WorkspaceState {
                   ? null
                   : FocusTraversalGroup(
                       key: const ValueKey('today-plan'),
-                      child: ClayReorderableList<Task>(
-                        items: tasks,
-                        labelOf: (task) => w.text(task.title),
-                        onReorder: c.movePlan,
-                        itemBuilder: (_, task) => _planRow(task),
+                      child: StintGripList(
+                        builder: (row) => ClayReorderableList<Task>(
+                          items: tasks,
+                          // The rows draw the grips.
+                          style: const ClayStyle(
+                            iconSize: WidgetStatePropertyAll(0),
+                          ),
+                          labelOf: (task) => w.text(task.title),
+                          onReorder: c.movePlan,
+                          itemBuilder: (_, task) =>
+                              row((beside) => _planRow(task, beside)),
+                        ),
                       ),
                     ),
               key: const ValueKey('today-plan-face'),
@@ -675,38 +682,71 @@ extension _Today on _WorkspaceState {
     );
   }
 
-  Widget _planRow(Task task) {
+  /// A row of the plan, with the width its list keeps beside it.
+  Widget _planRow(Task task, double beside) {
     final tracking = c.data.timer?.taskId == task.id;
     final project = c.projectName(task.project);
     final detail = tracking ? '$project$_metaSep${w.runningTimer}' : project;
     final colors = theme.colors;
-    return ClayListTile(
-      key: ValueKey('plan-${task.id}'),
-      title: Text(w.text(task.title)),
-      subtitle: Text(detail),
-      checked: task.done,
-      semanticLabel: '${w.text(task.title)}, $detail',
-      showChevron: false,
-      onTap: () => c.changeTasks([task.id], done: !task.done),
-      style: task.done
-          ? ClayStyle(
-              textStyle: WidgetStatePropertyAll(
-                TextStyle(
-                  decoration: TextDecoration.lineThrough,
-                  color: colors.textSecondary,
+    // The list keeps the grip before the row and an inset after it.
+    const end = ClaySpacing.regular;
+    final grip = beside - end;
+    return StintRow(
+      reach: EdgeInsetsDirectional.only(start: grip, end: end),
+      row: ClayListTile(
+        key: ValueKey('plan-${task.id}'),
+        title: Text(w.text(task.title)),
+        subtitle: Text(detail),
+        checked: task.done,
+        semanticLabel: '${w.text(task.title)}, $detail',
+        showChevron: false,
+        onTap: () => c.changeTasks([task.id], done: !task.done),
+        style: ClayStyle(
+          // A row's own padding, past the grip.
+          padding: WidgetStatePropertyAll(
+            EdgeInsetsDirectional.fromSTEB(
+              ClayListTile.inset + grip,
+              ClaySpacing.small + 2,
+              ClayListTile.inset + end,
+              ClaySpacing.small + 2,
+            ),
+          ),
+          textStyle: task.done
+              ? WidgetStatePropertyAll(
+                  TextStyle(
+                    decoration: TextDecoration.lineThrough,
+                    color: colors.textSecondary,
+                  ),
+                )
+              : null,
+          foregroundColor: tracking && !task.done
+              ? WidgetStatePropertyAll(colors.accentText)
+              : null,
+        ),
+        leading: ExcludeSemantics(
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              ClayCheckMark(
+                key: ValueKey('today-plan-lead-${task.id}'),
+                value: task.done,
+                states: const {},
+              ),
+              // The row's plate covers the list's grip, so the row draws it.
+              PositionedDirectional(
+                start: -(grip + 20) / 2 - ClayListTile.inset,
+                top: 0,
+                bottom: 0,
+                child: IconTheme.merge(
+                  data: IconThemeData(size: 20, color: colors.textSecondary),
+                  child: Builder(
+                    builder: (context) =>
+                        theme.glyphs.build(context, RawGlyph.dragHandle),
+                  ),
                 ),
               ),
-            )
-          : tracking
-          ? ClayStyle(
-              foregroundColor: WidgetStatePropertyAll(colors.accentText),
-            )
-          : null,
-      leading: ExcludeSemantics(
-        child: ClayCheckMark(
-          key: ValueKey('today-plan-lead-${task.id}'),
-          value: task.done,
-          states: const {},
+            ],
+          ),
         ),
       ),
     );

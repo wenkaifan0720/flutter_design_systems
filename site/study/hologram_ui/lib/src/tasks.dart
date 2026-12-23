@@ -370,15 +370,17 @@ extension _Tasks on _WorkspaceState {
       // row's light when it is chosen, and it slides with the row.
       child: c.selecting
           ? tile
-          : Stack(
-              alignment: AlignmentDirectional.centerEnd,
-              children: [
-                tile,
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 4),
-                  child: actions(ids, t.id),
-                ),
-              ],
+          : StintWholeRow(
+              child: Stack(
+                alignment: AlignmentDirectional.centerEnd,
+                children: [
+                  tile,
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 4),
+                    child: actions(ids, t.id),
+                  ),
+                ],
+              ),
             ),
     );
     final row = swipe;

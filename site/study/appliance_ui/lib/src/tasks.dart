@@ -234,26 +234,28 @@ extension _Jobs on _WorkspaceState {
     return ApplianceContextMenu(
       entries: _items(ids),
       semanticLabel: w.actions,
-      child: ApplianceListTile(
-        title: Text(w.text(t.title)),
-        subtitle: Text(
-          '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+      child: StintWholeRow(
+        child: ApplianceListTile(
+          title: Text(w.text(t.title)),
+          subtitle: Text(
+            '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
+          ),
+          selected: c.selecting
+              ? c.selected.contains(t.id)
+              : c.draft?.task.id == t.id,
+          leading: c.selecting
+              ? ApplianceCheckbox(
+                  value: c.selected.contains(t.id),
+                  semanticLabel: w.text(t.title),
+                  onChanged: (_) => c.toggleSelection(t.id),
+                )
+              : ApplianceAvatar(name: c.personName(t.assignee), size: 30),
+          showChevron: false,
+          // The ⋯ key stands inside the row's key, latched down with it when
+          // the row is the open one, yet a key of its own.
+          trailing: c.selecting ? null : StintRowKey(child: _menu(ids)),
+          onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
         ),
-        selected: c.selecting
-            ? c.selected.contains(t.id)
-            : c.draft?.task.id == t.id,
-        leading: c.selecting
-            ? ApplianceCheckbox(
-                value: c.selected.contains(t.id),
-                semanticLabel: w.text(t.title),
-                onChanged: (_) => c.toggleSelection(t.id),
-              )
-            : ApplianceAvatar(name: c.personName(t.assignee), size: 30),
-        showChevron: false,
-        // The ⋯ key stands inside the row's key, latched down with it when
-        // the row is the open one, yet a key of its own.
-        trailing: c.selecting ? null : _menu(ids),
-        onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
       ),
     );
   }

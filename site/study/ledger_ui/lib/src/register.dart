@@ -53,17 +53,19 @@ extension _Register on _BookState {
                           LedgerRows(
                             children: [
                               for (final p in projects)
-                                LedgerRow(
-                                  title: Text(w.text(p.name)),
-                                  value: Text(
-                                    w.number(
-                                      c.openTasks
-                                          .where((t) => t.project == p.id)
-                                          .length,
+                                _PressRow(
+                                  LedgerRow(
+                                    title: Text(w.text(p.name)),
+                                    value: Text(
+                                      w.number(
+                                        c.openTasks
+                                            .where((t) => t.project == p.id)
+                                            .length,
+                                      ),
+                                      style: ink.amount,
                                     ),
-                                    style: ink.amount,
+                                    subtitle: Text(w.openTasks),
                                   ),
-                                  subtitle: Text(w.openTasks),
                                   onTap: () => c.filter((f) {
                                     f.projects = {p.id};
                                     f.status = TaskStatus.open;
@@ -371,59 +373,25 @@ extension _Register on _BookState {
     final selected = c.selecting
         ? c.selected.contains(task.id)
         : c.draft?.task.id == task.id;
-    final row = ColoredBox(
-      // A chosen row's paper is the band behind it.
-      color: selected ? const Color(0x00000000) : ink.background,
-      child: Row(
-        children: [
-          Expanded(
-            child: LedgerRow(
-              title: Text(title),
-              subtitle: Text(
-                '${c.projectName(task.project)}${w.dot}${w.shortDate(task.due)}',
-              ),
-              semanticLabel:
-                  '$title, ${c.projectName(task.project)}, ${w.shortDate(task.due)}',
-              onTap: () =>
-                  c.selecting ? c.toggleSelection(task.id) : open(task),
-            ),
-          ),
-          if (c.selecting)
-            LedgerCheckbox(
+    return _PressRow(
+      LedgerRow(
+        title: Text(title),
+        subtitle: Text(
+          '${c.projectName(task.project)}${w.dot}${w.shortDate(task.due)}',
+        ),
+        trailing: const StintRowSpace(),
+      ),
+      semanticLabel:
+          '$title, ${c.projectName(task.project)}, ${w.shortDate(task.due)}',
+      onTap: () => c.selecting ? c.toggleSelection(task.id) : open(task),
+      chosen: selected,
+      control: c.selecting
+          ? LedgerCheckbox(
               value: selected,
               semanticLabel: title,
               onChanged: (_) => c.toggleSelection(task.id),
             )
-          else
-            rowActions(task),
-        ],
-      ),
-    );
-    if (!selected) return row;
-    // The chosen row as Ledger marks the current place: its paper in a
-    // ring (the current nav link's), standing 12 out past the words at
-    // either end so they sit inside it, on the list's gutter.
-    final round = Radius.circular(
-      ink.shapeScheme.corners.radius(RawCorner.medium),
-    );
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        PositionedDirectional(
-          start: -12,
-          end: -12,
-          top: 0,
-          bottom: 0,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: ink.selectedFill,
-              borderRadius: BorderRadius.all(round),
-              border: Border.all(color: ink.selectedRing),
-            ),
-          ),
-        ),
-        row,
-      ],
+          : rowActions(task),
     );
   }
 

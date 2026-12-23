@@ -39,24 +39,29 @@ extension _Today on _WorkspaceState {
                         ),
                         child: Text(w.noTasksToday, style: t.type.body),
                       )
-                    : ComicReorderableListView<Task>(
-                        items: tasks,
-                        shrinkWrap: true,
-                        labelOf: (task) => w.text(task.title),
-                        onReorder: c.movePlan,
-                        itemBuilder: (_, task) => _PlanRow(
-                          key: ValueKey('plan-${task.id}'),
-                          lead: ValueKey('today-plan-lead-${task.id}'),
-                          title: w.text(task.title),
-                          subtitle: c.projectName(task.project),
-                          done: task.done,
-                          // The list rules its rows itself.
-                          first: true,
-                          running: c.data.timer?.taskId == task.id
-                              ? w.runningTimer
-                              : null,
-                          onChanged: (done) =>
-                              c.changeTasks([task.id], done: done),
+                    : StintGripList(
+                        builder: (row) => ComicReorderableListView<Task>(
+                          items: tasks,
+                          shrinkWrap: true,
+                          labelOf: (task) => w.text(task.title),
+                          onReorder: c.movePlan,
+                          itemBuilder: (_, task) => row(
+                            (beside) => _PlanRow(
+                              beside: beside,
+                              key: ValueKey('plan-${task.id}'),
+                              lead: ValueKey('today-plan-lead-${task.id}'),
+                              title: w.text(task.title),
+                              subtitle: c.projectName(task.project),
+                              done: task.done,
+                              // The list rules its rows itself.
+                              first: true,
+                              running: c.data.timer?.taskId == task.id
+                                  ? w.runningTimer
+                                  : null,
+                              onChanged: (done) =>
+                                  c.changeTasks([task.id], done: done),
+                            ),
+                          ),
                         ),
                       ),
               ),
@@ -702,6 +707,7 @@ class _PlanRow extends StatelessWidget {
     this.mark,
     this.onPressed,
     this.running,
+    this.beside,
   });
 
   /// The key on the leading mark: the box, or the place's glyph.
@@ -715,6 +721,10 @@ class _PlanRow extends StatelessWidget {
 
   /// The running timer's name, when this row's task is the one it times.
   final String? running;
+
+  /// In a list moved by grips, the width the list keeps beside the row: its
+  /// fill runs over it, under the grip.
+  final double? beside;
 
   @override
   Widget build(BuildContext context) {
@@ -773,8 +783,15 @@ class _PlanRow extends StatelessWidget {
               ),
             ),
           );
+    // The list's own padding: its grip before the row, 12 after it, and 8
+    // above and under.
+    final reach = beside == null
+        ? null
+        : EdgeInsetsDirectional.fromSTEB(beside! - 12, 8, 12, 8);
     final face = Padding(
-      padding: EdgeInsets.only(top: first ? 2 : 11, bottom: 11),
+      padding: reach == null
+          ? EdgeInsets.only(top: first ? 2 : 11, bottom: 11)
+          : reach.add(const EdgeInsets.only(top: 6, bottom: 7)),
       child: Row(
         children: [
           leading,
@@ -810,7 +827,7 @@ class _PlanRow extends StatelessWidget {
         ],
       ),
     );
-    return ComicRuled(
+    final row = ComicRuled(
       rule: !first,
       child: mark == null
           ? ComicPressable(
@@ -827,6 +844,7 @@ class _PlanRow extends StatelessWidget {
               child: face,
             ),
     );
+    return reach == null ? row : StintRow(reach: reach, row: row);
   }
 }
 

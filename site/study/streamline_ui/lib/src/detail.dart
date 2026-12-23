@@ -233,6 +233,11 @@ class _EditorState extends State<_Editor> {
           final em = widget.studio.em;
           final commenting = !d.isNew && c.taskView == TaskView.comments;
           final wide = MediaQuery.sizeOf(ctx).width >= 600;
+          // Where the task covers the list the form runs the page's width;
+          // beside the list it keeps a form's measure.
+          final measure = MediaQuery.sizeOf(ctx).width < 1000
+              ? _measure
+              : _reading;
           final fields = <Widget>[
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -475,7 +480,7 @@ class _EditorState extends State<_Editor> {
                           ],
                       ],
                     ),
-                    measure: _reading,
+                    measure: measure,
                   ),
                 ),
                 // The page's primary key at its foot: Save, or the field for a
@@ -483,7 +488,7 @@ class _EditorState extends State<_Editor> {
                 // row, as its other bars are.
                 _Foot(
                   child: widget.studio.atBodyEnd(
-                    measure: _reading,
+                    measure: measure,
                     commenting
                         ? _writeComment()
                         : SizedBox(

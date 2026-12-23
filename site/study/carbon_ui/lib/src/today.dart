@@ -44,11 +44,14 @@ extension _Today on _WorkspaceState {
                 key: const ValueKey('today-plan'),
                 child: tasks.isEmpty
                     ? _plain(w.noTasksToday, false)
-                    : CarbonReorderableList<Task>(
-                        items: tasks,
-                        labelOf: (task) => w.text(task.title),
-                        onReorder: c.movePlan,
-                        itemBuilder: (_, task) => _planRow(task),
+                    : StintGripList(
+                        builder: (row) => CarbonReorderableList<Task>(
+                          items: tasks,
+                          labelOf: (task) => w.text(task.title),
+                          onReorder: c.movePlan,
+                          itemBuilder: (_, task) =>
+                              row((grip) => _planRow(task, grip)),
+                        ),
                       ),
               ),
               CarbonListTile(
@@ -539,35 +542,62 @@ extension _Today on _WorkspaceState {
     );
   }
 
-  Widget _planRow(Task task) {
+  /// A row of the plan, with the width of its grip.
+  Widget _planRow(Task task, double grip) {
     final tracking = c.data.timer?.taskId == task.id;
     final project = c.projectName(task.project);
     final title = w.text(task.title);
-    return MergeSemantics(
-      key: ValueKey('plan-${task.id}'),
-      child: Semantics(
-        checked: task.done,
-        child: CarbonListTile(
-          title: Text(title),
-          subtitle: Text(project),
-          onTap: () => c.changeTasks([task.id], done: !task.done),
-          leading: ExcludeSemantics(
-            child: _Lead(
-              key: ValueKey('today-plan-lead-${task.id}'),
-              child: _CheckMark(value: task.done),
+    return StintRow(
+      reach: EdgeInsetsDirectional.only(start: grip),
+      row: MergeSemantics(
+        key: ValueKey('plan-${task.id}'),
+        child: Semantics(
+          checked: task.done,
+          child: CarbonListTile(
+            title: Text(title),
+            subtitle: Text(project),
+            onTap: () => c.changeTasks([task.id], done: !task.done),
+            showChevron: false,
+            // A row's own padding, past the grip.
+            style: CarbonStyle(
+              // The tile's own fills, clear, so the grip shows through them.
+              overlayColor: WidgetStateProperty.resolveWith(
+                (states) => states.contains(WidgetState.pressed)
+                    ? _clear(
+                        theme.colors.layerActive01,
+                        theme.colors.background,
+                      )
+                    : states.contains(WidgetState.hovered)
+                    ? _clear(theme.colors.layerHover01, theme.colors.background)
+                    : null,
+              ),
+              padding: WidgetStatePropertyAll(
+                EdgeInsetsDirectional.fromSTEB(
+                  CarbonSpacing.spacing05 + grip,
+                  14,
+                  CarbonSpacing.spacing05,
+                  14,
+                ),
+              ),
             ),
+            leading: ExcludeSemantics(
+              child: _Lead(
+                key: ValueKey('today-plan-lead-${task.id}'),
+                child: _CheckMark(value: task.done),
+              ),
+            ),
+            // The running task's own lamp, lit at the row's end, and said.
+            trailing: tracking
+                ? Semantics(
+                    label: w.runningTimer,
+                    child: const _Lamp(
+                      key: ValueKey('today-plan-running'),
+                      lit: true,
+                      size: 10,
+                    ),
+                  )
+                : null,
           ),
-          // The running task's own lamp, lit at the row's end, and said.
-          trailing: tracking
-              ? Semantics(
-                  label: w.runningTimer,
-                  child: const _Lamp(
-                    key: ValueKey('today-plan-running'),
-                    lit: true,
-                    size: 10,
-                  ),
-                )
-              : null,
         ),
       ),
     );
@@ -879,4 +909,25 @@ class _DaySlot extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The clearest colour that shows as [fill] over [ground].
+Color _clear(Color fill, Color ground) {
+  double least(double f, double g) => f == g
+      ? 0
+      : f < g
+      ? (g - f) / g
+      : (f - g) / (1 - g);
+  final a = max(
+    least(fill.r, ground.r),
+    max(least(fill.g, ground.g), least(fill.b, ground.b)),
+  );
+  if (a == 0) return ground.withValues(alpha: 0);
+  double part(double f, double g) => ((f - g * (1 - a)) / a).clamp(0.0, 1.0);
+  return Color.from(
+    alpha: a,
+    red: part(fill.r, ground.r),
+    green: part(fill.g, ground.g),
+    blue: part(fill.b, ground.b),
+  );
 }

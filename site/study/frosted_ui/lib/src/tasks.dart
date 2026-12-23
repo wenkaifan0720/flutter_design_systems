@@ -144,9 +144,21 @@ extension _TaskPages on _WorkspaceState {
             if (c.selecting)
               _selectionBar(ids)
             else
-              Text(
-                w.totalTasks(rows.length),
-                style: glass.textTheme.labelMedium,
+              Row(
+                spacing: 12,
+                children: [
+                  Expanded(
+                    child: Text(
+                      w.totalTasks(rows.length),
+                      style: glass.textTheme.labelMedium,
+                    ),
+                  ),
+                  FrostedButton.glass(
+                    icon: Icon(LucideIcons.plus),
+                    onPressed: create,
+                    child: Text(w.newTask),
+                  ),
+                ],
               ),
             // FrostedEmptyState is a glass face of its own: one face, not
             // one set in a card.
@@ -222,16 +234,6 @@ extension _TaskPages on _WorkspaceState {
         _IconAct(icon: LucideIcons.refreshCw, label: w.refresh, act: c.refresh),
         command,
       ],
-      // A top bar holds two keys; New task stands at the list's foot, on
-      // the page with no bar round it, as Reminders' New Reminder does: on
-      // a footer's glass it left the bar two-thirds empty.
-      floating: c.selecting
-          ? null
-          : FrostedButton.glass(
-              icon: Icon(LucideIcons.plus),
-              onPressed: create,
-              child: Text(w.newTask),
-            ),
     );
   }
 

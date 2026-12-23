@@ -40,11 +40,14 @@ extension _Today on _WorkspaceState {
                 ? null
                 : FocusTraversalGroup(
                     key: const ValueKey('today-plan'),
-                    child: LacquerReorderableList<Task>(
-                      items: tasks,
-                      labelOf: (task) => w.text(task.title),
-                      onReorder: c.movePlan,
-                      itemBuilder: (_, task) => _planRow(task, false),
+                    child: StintGripList(
+                      builder: (row) => LacquerReorderableList<Task>(
+                        items: tasks,
+                        labelOf: (task) => w.text(task.title),
+                        onReorder: c.movePlan,
+                        itemBuilder: (_, task) =>
+                            row((beside) => _planRow(task, beside)),
+                      ),
                     ),
                   ),
             key: const ValueKey('today-plan-face'),
@@ -533,38 +536,56 @@ extension _Today on _WorkspaceState {
     );
   }
 
-  Widget _planRow(Task task, bool rule) {
+  /// A row of the plan, with the width its list keeps beside it.
+  Widget _planRow(Task task, double beside) {
     final tracking = c.data.timer?.taskId == task.id;
     final project = c.projectName(task.project);
     final title = w.text(task.title);
-    return MergeSemantics(
-      key: ValueKey('plan-${task.id}'),
-      child: Semantics(
-        checked: task.done,
-        child: LacquerListTile(
-          title: Text(title),
-          subtitle: Text(project),
-          onTap: () => c.changeTasks([task.id], done: !task.done),
-          leading: ExcludeSemantics(
-            child: _Lead(
-              key: ValueKey('today-plan-lead-${task.id}'),
-              child: LacquerCheckIndicator(
-                value: task.done,
-                states: const <WidgetState>{},
+    // The list keeps the grip before the row and an inset after it.
+    const end = LacquerSpacing.regular;
+    final grip = beside - end;
+    return StintRow(
+      reach: EdgeInsetsDirectional.only(start: grip, end: end),
+      row: MergeSemantics(
+        key: ValueKey('plan-${task.id}'),
+        child: Semantics(
+          checked: task.done,
+          child: LacquerListTile(
+            title: Text(title),
+            subtitle: Text(project),
+            onTap: () => c.changeTasks([task.id], done: !task.done),
+            // A row's own padding, past the grip.
+            style: LacquerStyle(
+              padding: WidgetStatePropertyAll(
+                EdgeInsetsDirectional.fromSTEB(
+                  14 + grip,
+                  LacquerSpacing.medium,
+                  14 + end,
+                  LacquerSpacing.medium,
+                ),
               ),
             ),
+            leading: ExcludeSemantics(
+              child: _Lead(
+                key: ValueKey('today-plan-lead-${task.id}'),
+                child: LacquerCheckIndicator(
+                  value: task.done,
+                  states: const <WidgetState>{},
+                ),
+              ),
+            ),
+            // The running task's own lamp, lit at the row's end, and said.
+            trailing: tracking
+                ? Semantics(
+                    label: w.runningTimer,
+                    child: const _Lamp(
+                      key: ValueKey('today-plan-running'),
+                      lit: true,
+                      size: 10,
+                    ),
+                  )
+                : null,
           ),
-          // The running task's own lamp, lit at the row's end, and said.
-          trailing: tracking
-              ? Semantics(
-                  label: w.runningTimer,
-                  child: const _Lamp(
-                    key: ValueKey('today-plan-running'),
-                    lit: true,
-                    size: 10,
-                  ),
-                )
-              : null,
         ),
       ),
     );
@@ -763,7 +784,10 @@ class _WeekHours extends StatelessWidget {
         children: [
           Text(
             words.duration(scale),
-            style: theme.textTheme.figure.copyWith(color: colors.textMuted),
+            style: theme.textTheme.label.copyWith(
+              letterSpacing: 0,
+              color: colors.textMuted,
+            ),
           ),
           Expanded(
             child: Row(

@@ -1,3 +1,4 @@
+import 'package:fluent2_design_ui/fluent2_design_ui.dart' show Fluent2Pressable;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -128,11 +129,15 @@ void main() {
       repo.snapshot.tasks.singleWhere((t) => t.id == 'ST-102').done,
       isTrue,
     );
+    final control = find.descendant(
+      of: row,
+      matching: find.byType(Fluent2Pressable),
+    );
     expect(
-      tester.getSemantics(row),
+      tester.getSemantics(control),
       isSemantics(hasCheckedState: true, isChecked: true, hasTapAction: true),
     );
-    await activateWithKeyboard(row, LogicalKeyboardKey.space);
+    await activateWithKeyboard(control, LogicalKeyboardKey.space);
     expect(
       repo.snapshot.tasks.singleWhere((t) => t.id == 'ST-102').done,
       isFalse,

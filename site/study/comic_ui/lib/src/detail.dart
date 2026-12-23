@@ -116,25 +116,28 @@ class _EditorState extends State<_Editor> {
 
   /// A file of the task: on its way, how far it has got and a key to stop
   /// it; there, a row that opens it in the viewer.
-  Widget _file(Attachment a, List<Attachment> shown, {required bool first}) =>
-      ComicListTile(
-        isFirst: first,
-        leading: ExcludeSemantics(child: _thumb(a)),
-        title: Text(w.text(a.name)),
-        subtitle: Text(
-          a.uploading
-              ? w.uploading(a.sent)
-              : '${w.fileSize(a.size)}${w.dot}${c.personName(a.person)}',
-        ),
-        trailing: a.uploading
-            ? ComicIconButton(
-                const Icon(LucideIcons.x),
-                semanticLabel: w.cancelUpload,
-                onPressed: () => c.removeAttachment(a.id),
-              )
-            : null,
-        onTap: a.uploading ? null : () => _view(shown, shown.indexOf(a)),
-      );
+  Widget _file(
+    Attachment a,
+    List<Attachment> shown, {
+    required bool first,
+    required bool last,
+  }) => _InkRow(
+    first: first,
+    last: last,
+    leading: ExcludeSemantics(child: _thumb(a)),
+    title: w.text(a.name),
+    subtitle: a.uploading
+        ? w.uploading(a.sent)
+        : '${w.fileSize(a.size)}${w.dot}${c.personName(a.person)}',
+    trailing: a.uploading
+        ? ComicIconButton(
+            const Icon(LucideIcons.x),
+            semanticLabel: w.cancelUpload,
+            onPressed: () => c.removeAttachment(a.id),
+          )
+        : null,
+    onPressed: a.uploading ? null : () => _view(shown, shown.indexOf(a)),
+  );
 
   /// The task's files and the place to add more: the well's key opens the
   /// device's chooser, and on the web files can be let go on it.
@@ -150,7 +153,19 @@ class _EditorState extends State<_Editor> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          for (final (i, a) in files.indexed) _file(a, shown, first: i == 0),
+          if (files.isNotEmpty)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final a in files)
+                  _file(
+                    a,
+                    shown,
+                    first: a == files.first,
+                    last: a == files.last,
+                  ),
+              ],
+            ),
           // A phone has nothing to let go on a well that says to drop files
           // there: the look's key opens the chooser, under what they're for.
           if (phone)
@@ -576,7 +591,7 @@ class _ClockLine extends StatelessWidget {
   Widget build(BuildContext ctx) => _InkRow(
     title: label,
     subtitle: w.clock(value),
-    first: true,
+    semanticLabel: '$label, ${w.clock(value)}',
     onPressed: () async {
       var hour = value ~/ 60, minute = value % 60;
       final shared = RawWidgetsLocalizations.of(ctx);

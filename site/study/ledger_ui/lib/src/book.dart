@@ -360,6 +360,77 @@ class _BookState extends State<_Book> {
   );
 }
 
+/// A row that presses, under the pointer and in every state [_reach] past the
+/// list's edges at either side: its words stand on those edges, and its fill
+/// round them, in the page's margin. The row that is [chosen] wears the ring
+/// Ledger marks the current place with.
+class _PressRow extends StatelessWidget {
+  const _PressRow(
+    this.row, {
+    required this.onTap,
+    this.semanticLabel,
+    this.opensInPlace = false,
+    this.chosen = false,
+    this.control,
+  });
+
+  /// What the row says; it takes no press of its own.
+  final LedgerRow row;
+  final VoidCallback onTap;
+
+  /// What a screen reader says for the row, when not its words.
+  final String? semanticLabel;
+
+  /// Whether [onTap] opens something over this page: a button, not a link.
+  final bool opensInPlace;
+  final bool chosen;
+
+  /// A key at the row's end, on its fill, with its own press.
+  final Widget? control;
+
+  static const _reach = 12.0;
+
+  /// The corners of its fill.
+  static BorderRadius _corners(LedgerThemeData ink) => BorderRadius.all(
+    Radius.circular(ink.shapeScheme.corners.radius(RawCorner.medium)),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = context.ledgerTheme;
+    final round = _corners(ink);
+    return StintRow(
+      // Over the rules above and under it: its fill covers them, as in
+      // Ledger's table.
+      reach: const EdgeInsets.symmetric(
+        horizontal: _reach,
+        vertical: LedgerLayout.hairline,
+      ),
+      control: control,
+      row: DecoratedBox(
+        decoration: BoxDecoration(
+          color: chosen ? ink.selectedFill : null,
+          borderRadius: round,
+          border: chosen ? Border.all(color: ink.selectedRing) : null,
+        ),
+        child: LedgerPressable(
+          role: opensInPlace ? LedgerPressRole.button : LedgerPressRole.link,
+          semanticLabel: semanticLabel,
+          borderRadius: round,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: _reach,
+              vertical: LedgerLayout.hairline,
+            ),
+            child: row,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Spread extends StatelessWidget {
   const _Spread({required this.main, required this.side});
   final Widget main, side;

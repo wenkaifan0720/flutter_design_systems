@@ -219,10 +219,7 @@ extension _Tasks on _WorkspaceState {
         actions: barKeys,
         PixelRefreshIndicator(
           onRefresh: c.refresh,
-          child: scrolled(
-            (_) => column([...controls, dataBody(() => empty)]),
-            measure: _reading,
-          ),
+          child: scrolled((_) => column([...controls, dataBody(() => empty)])),
         ),
       );
     }
@@ -236,14 +233,7 @@ extension _Tasks on _WorkspaceState {
         onRefresh: c.refresh,
         child: LayoutBuilder(
           builder: (_, box) {
-            final room = math.max(
-              0,
-              math.min(
-                grid.floor(box.maxWidth) - 2 * margin,
-                // A table runs the pane's width.
-                table ? grid.floor(box.maxWidth) : _reading,
-              ),
-            );
+            final room = math.max(0, grid.floor(box.maxWidth) - 2 * margin);
             return CustomScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
@@ -332,7 +322,7 @@ extension _Tasks on _WorkspaceState {
       selected: selected,
       // The menu key stands on the row, so the chosen row's fill runs under
       // it to the row's end; a control there keeps its own node.
-      trailing: c.selecting ? null : rowActions(t),
+      trailing: c.selecting ? null : StintRowKey(child: rowActions(t)),
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
     if (c.selecting) {
@@ -352,7 +342,7 @@ extension _Tasks on _WorkspaceState {
           onPressed: () => remove(ids),
         ),
       ],
-      child: tile,
+      child: StintWholeRow(child: tile),
     );
   }
 

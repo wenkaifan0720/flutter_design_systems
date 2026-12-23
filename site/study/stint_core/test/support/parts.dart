@@ -8,6 +8,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'dates.dart';
+import 'rows.dart';
 
 /// Something an edition's library has no part for.
 enum Without {
@@ -38,6 +39,10 @@ enum Without {
   /// The way up from a task to its project on a wide window: the edition's
   /// bar has Back alone, as an iPad's.
   breadcrumb,
+
+  /// A menu key on a task's row: a swipe and a long press hold a task's
+  /// commands.
+  rowMenu,
 }
 
 /// Walks what an edition does with its look's parts: the week's target, the
@@ -56,6 +61,7 @@ void checkParts({
   const w = StintWords();
   bool has(Without part) => !without.contains(part);
   checkDateOrder(app: app);
+  checkRows(app: app, menus: has(Without.rowMenu));
 
   Future<StintSettings> open(
     WidgetTester tester,

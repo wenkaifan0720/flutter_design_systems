@@ -331,6 +331,7 @@ extension _Tasks on _WorkspaceState {
         '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',
       ),
       selected: selected,
+      trailing: c.selecting ? null : const StintRowSpace(),
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
     if (c.selecting) {
@@ -338,7 +339,7 @@ extension _Tasks on _WorkspaceState {
         child: Semantics(checked: selected, child: tile),
       );
     }
-    final swipe = CarbonSwipeRow(
+    final row = CarbonSwipeRow(
       endActions: [
         CarbonSwipeAction(
           label: t.done ? w.reopen : w.complete,
@@ -350,32 +351,21 @@ extension _Tasks on _WorkspaceState {
           onPressed: () => remove(ids),
         ),
       ],
-      child: tile,
-    );
-    // A row with onTap is one button and takes in what it holds, so the
-    // actions key stands beside it, its own node, inset from the page's end
-    // as the avatar is from its start.
-    final row = c.selecting
-        ? swipe
-        : ColoredBox(
-            // The open task's row is chosen whole, its actions key included,
-            // as Carbon's selected table row.
-            color: selected
-                ? CarbonTheme.of(context).colors
-                      .layerSelectedAt(CarbonLayer.levelOf(context) + 1)
-                : const Color(0x00000000),
-            child: Row(
-              children: [
-                Expanded(child: swipe),
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    end: CarbonSpacing.spacing05,
-                  ),
-                  child: actions(ids, t.id),
+      // A row with onTap is one button and takes in what it holds, so the
+      // actions key stands on it, its own node, inset from the page's end as
+      // the avatar is from its start.
+      child: c.selecting
+          ? tile
+          : StintRow(
+              row: tile,
+              control: Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  end: CarbonSpacing.spacing05,
                 ),
-              ],
+                child: actions(ids, t.id),
+              ),
             ),
-          );
+    );
     if (!rule) return row;
     return DecoratedBox(
       position: DecorationPosition.foreground,
