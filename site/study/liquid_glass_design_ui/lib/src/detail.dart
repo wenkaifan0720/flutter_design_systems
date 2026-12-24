@@ -37,12 +37,7 @@ extension _Detail on _Desk {
           foot: false,
           subtitle: inBar ? null : said,
           // Where the sidebar is hidden, Show Sidebar comes before Back, each in its own glass (at 10 and 66).
-          leading: [
-            if (sidebarKey(context)) sidebarButton(),
-            GlassButtonGroup(
-              items: [GlassBarItem.back(onPressed: back, semanticLabel: w.back)],
-            ),
-          ],
+          leading: [if (sidebarKey(context)) sidebarButton(), _backGroup(back)],
           trailing: [
             // No wider than leaves the views in the middle.
             if (inBar && said != null)
@@ -101,7 +96,7 @@ extension _Detail on _Desk {
         children: [
           GlassTextField(
             key: ValueKey('title-${t.id}'),
-            controller: _field('title', w.text(t.title)),
+            controller: _field(d, 'title', w.text(t.title)),
             hintText: w.title,
             semanticLabel: w.title,
             fieldStyle: GlassTextFieldStyle.plain,
@@ -109,7 +104,7 @@ extension _Detail on _Desk {
           ),
           GlassTextField(
             key: ValueKey('notes-${t.id}'),
-            controller: _field('notes', w.text(t.notes)),
+            controller: _field(d, 'notes', w.text(t.notes)),
             hintText: w.notes,
             semanticLabel: w.notes,
             fieldStyle: GlassTextFieldStyle.plain,
@@ -391,10 +386,17 @@ extension _Detail on _Desk {
     );
   }
 
-  /// A field's words, kept while the page rebuilds: one controller a field and task, made when it first shows.
-  TextEditingController _field(String name, String text) {
-    final key = '${c.draft!.task.id}/${c.draft!.isNew}/$name';
-    return fields.putIfAbsent(key, () => TextEditingController(text: text));
+  /// The words of a field of [d], kept while the page rebuilds: one controller a field and task, made when it first shows.
+  TextEditingController _field(TaskDraft d, String name, String text) => fields.putIfAbsent(_fieldKey(d, name), () => TextEditingController(text: text));
+
+  String _fieldKey(TaskDraft d, String name) => '${d.task.id}/${d.isNew}/$name';
+
+  /// The fields of a task that opens say what it says, not what was typed on it before and discarded.
+  void _freshFields() {
+    final d = c.draft;
+    if (d == null) return;
+    fields[_fieldKey(d, 'title')]?.text = w.text(d.task.title);
+    fields[_fieldKey(d, 'notes')]?.text = w.text(d.task.notes);
   }
 
   /// What the team wrote on [task], day by day, with a field at the foot to write more.

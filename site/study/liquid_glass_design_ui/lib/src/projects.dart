@@ -138,7 +138,7 @@ extension _Projects on _Desk {
               for (final client in c.clientsWithWork)
                 GlassListSection(
                   header: Text(c.clientName(client.id)),
-                  children: [for (final plan in c.projectsFor(client.id)) _projectRow(plan, onTap: () => c.openProject(plan.project))],
+                  children: [for (final plan in c.projectsFor(client.id)) _projectRow(plan, onTap: () => openProject(plan.project))],
                 ),
           ],
         ),
@@ -147,13 +147,16 @@ extension _Projects on _Desk {
   }
 
   /// A project in the list: its name, its stage and its hours against its budget.
-  Widget _projectRow(ProjectPlan plan, {bool chosen = false, required VoidCallback onTap}) => GlassListRow(
-    key: ValueKey('project-${plan.project}'),
-    title: Text(c.projectName(plan.project)),
-    subtitle: Text(w.metaLine([w.stageName(plan.stage), w.usedOfBudget(c.minutesOn(plan.project), plan.budget)])),
-    accessory: projectColumns(context) ? GlassRowAccessory.none : GlassRowAccessory.chevron,
-    selected: chosen,
-    onTap: onTap,
+  Widget _projectRow(ProjectPlan plan, {bool chosen = false, required VoidCallback onTap}) => _led(
+    plan.project,
+    GlassListRow(
+      key: ValueKey('project-${plan.project}'),
+      title: Text(c.projectName(plan.project)),
+      subtitle: Text(w.metaLine([w.stageName(plan.stage), w.usedOfBudget(c.minutesOn(plan.project), plan.budget)])),
+      accessory: projectColumns(context) ? GlassRowAccessory.none : GlassRowAccessory.chevron,
+      selected: chosen,
+      onTap: onTap,
+    ),
   );
 
   /// The projects under their clients as an outline, as an iPad folds the list of its middle column: each client a row that opens and closes, its projects
@@ -214,12 +217,7 @@ extension _Projects on _Desk {
     large: false,
     foot: false,
     leading: [
-      if (projectPushed(context)) ...[
-        if (sidebarKey(context)) sidebarButton(),
-        GlassButtonGroup(
-          items: [GlassBarItem.back(onPressed: () => c.openProject(null), semanticLabel: w.back)],
-        ),
-      ],
+      if (projectPushed(context)) ...[if (sidebarKey(context)) sidebarButton(), _backGroup(closeProject)],
     ],
     body: (room) => ListenableBuilder(
       listenable: ownOf(id).budget,

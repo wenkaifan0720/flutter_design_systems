@@ -154,8 +154,11 @@ final _macHeld = ValueNotifier(false);
 
 /// What answers a click: the hand over all of it, and nothing about it changes. Tab reaches it, and Enter or Space does as a click.
 class _MacTap extends StatefulWidget {
-  const _MacTap({this.shape = const GlassShape.rounded(8), this.inside = true, required this.onTap, required this.child});
+  const _MacTap({this.shape = const GlassShape.rounded(8), this.inside = true, this.node, required this.onTap, required this.child});
   final GlassShape shape;
+
+  /// What takes the keyboard, where a list leads it from row to row; one of its own when null.
+  final FocusNode? node;
 
   /// Whether the keyboard's ring lies within its edge: a row has no room round it.
   final bool inside;
@@ -167,7 +170,7 @@ class _MacTap extends StatefulWidget {
 
 class _MacTapState extends State<_MacTap> {
   // The node itself, not whether the keyboard is anywhere in it: a row's circle has a ring of its own.
-  late final _node = FocusNode()..addListener(_moved);
+  late final _node = (widget.node ?? FocusNode())..addListener(_moved);
   late final _focus = RawFocusShown((shown) => setState(() => _ringed = shown));
   bool _ringed = false;
 
@@ -175,9 +178,8 @@ class _MacTapState extends State<_MacTap> {
 
   @override
   void dispose() {
-    _node
-      ..removeListener(_moved)
-      ..dispose();
+    _node.removeListener(_moved);
+    if (widget.node == null) _node.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -194,6 +196,90 @@ class _MacTapState extends State<_MacTap> {
       child: GlassFocusRing(shown: _ringed, shape: widget.shape, inside: widget.inside, child: widget.child),
     ),
   );
+}
+
+/// Rows that are one stop for Tab, which goes from the row to what lies on it and then past them all, and comes back to the row it left. The
+/// arrows go from row to row, Home and End to the first and the last.
+class _MacKeyRows extends StatefulWidget {
+  const _MacKeyRows({required this.at, required this.controller, required this.padding, required this.count, required this.row});
+
+  /// The row that has the keyboard, or had it last; kept by the page, so that it is still the one after a visit to a task.
+  final ValueNotifier<int> at;
+  final ScrollController controller;
+  final EdgeInsets padding;
+  final int count;
+
+  /// The row at an index, whose [_MacTap] takes the node.
+  final Widget Function(int i, FocusNode node) row;
+  @override
+  State<_MacKeyRows> createState() => _MacKeyRowsState();
+}
+
+class _MacKeyRowsState extends State<_MacKeyRows> {
+  final _nodes = <FocusNode>[];
+  late final _policy = _MacRowPolicy(() => _node(_at));
+
+  int get _at => math.min(widget.at.value, widget.count - 1);
+
+  FocusNode _node(int i) {
+    while (_nodes.length <= i) {
+      final at = _nodes.length, node = FocusNode();
+      node.addListener(() {
+        if (node.hasFocus) widget.at.value = at;
+      });
+      _nodes.add(node);
+    }
+    return _nodes[i];
+  }
+
+  void _go(int to, ScrollPositionAlignmentPolicy edge) {
+    final node = _node(to.clamp(0, widget.count - 1))..requestFocus();
+    Scrollable.ensureVisible(node.context!, alignmentPolicy: edge);
+  }
+
+  @override
+  void dispose() {
+    for (final n in _nodes) {
+      n.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const up = ScrollPositionAlignmentPolicy.keepVisibleAtStart, down = ScrollPositionAlignmentPolicy.keepVisibleAtEnd;
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.arrowUp): () => _go(_at - 1, up),
+        const SingleActivator(LogicalKeyboardKey.arrowDown): () => _go(_at + 1, down),
+        const SingleActivator(LogicalKeyboardKey.home): () => _go(0, up),
+        const SingleActivator(LogicalKeyboardKey.end): () => _go(widget.count - 1, down),
+      },
+      child: FocusTraversalGroup(
+        policy: _policy,
+        child: ListView.builder(
+          controller: widget.controller,
+          padding: widget.padding,
+          // All of them are there, a hundred at most: the keyboard's row stays when it is scrolled away, and End reaches the last.
+          scrollCacheExtent: const ScrollCacheExtent.pixels(1e5),
+          itemCount: widget.count,
+          itemBuilder: (context, i) => widget.row(i, _node(i)),
+        ),
+      ),
+    );
+  }
+}
+
+/// Offers Tab one row alone, and what lies on it.
+class _MacRowPolicy extends ReadingOrderTraversalPolicy {
+  _MacRowPolicy(this.row);
+  final FocusNode Function() row;
+
+  @override
+  Iterable<FocusNode> sortDescendants(Iterable<FocusNode> descendants, FocusNode currentNode) {
+    final it = row();
+    return super.sortDescendants(descendants.where((n) => n == it || n.ancestors.contains(it)), currentNode);
+  }
 }
 
 /// A row of columns: what leads it, its title, and what else it says beside it rather than under it.
@@ -964,17 +1050,19 @@ extension _MacPages on _Desk {
           ),
           Container(height: 1, margin: outer, color: _Mac.line.at(context)),
           Expanded(
-            child: ListView.builder(
-              controller: scrolls[Place.tasks],
+            child: _MacKeyRows(
+              at: taskRow,
+              controller: scrolls[Place.tasks]!,
               padding: outer.copyWith(bottom: 20),
-              itemCount: t.pageRows.length,
-              itemBuilder: (context, i) {
+              count: t.pageRows.length,
+              row: (i, node) {
                 final task = t.pageRows[i], picked = c.selecting && c.selected.contains(task.id);
                 return Semantics(
                   key: ValueKey('mac-task-${task.id}'),
                   button: true,
                   selected: c.selecting ? picked : null,
                   child: _MacTap(
+                    node: node,
                     onTap: () => c.selecting ? c.toggleSelection(task.id) : open(task),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
@@ -991,7 +1079,7 @@ extension _MacPages on _Desk {
                               spacing: 6,
                               children: [
                                 Flexible(
-                                  child: Text(w.text(task.title), style: _Mac.body.copyWith(color: task.done ? soft : null)),
+                                  child: _led(task.id, Text(w.text(task.title), style: _Mac.body.copyWith(color: task.done ? soft : null))),
                                 ),
                                 if (task.priority == Priority.high)
                                   Icon(
@@ -1430,11 +1518,7 @@ extension _MacPages on _Desk {
           most: _Mac.form,
           title: d.isNew ? w.newTask : w.taskDetail,
           subtitle: d.isNew ? null : c.projectName(d.task.project),
-          leading: [
-            GlassButtonGroup(
-              items: [GlassBarItem.back(onPressed: back, semanticLabel: w.back)],
-            ),
-          ],
+          leading: [_backGroup(back)],
           middle: d.isNew
               ? null
               : GlassSegmentedControl<TaskView>(
@@ -1490,7 +1574,7 @@ extension _MacPages on _Desk {
     Widget set(String name, Widget value, {String? error, bool bare = false}) => _macSet(name, value, names: 128, error: error, bare: bare);
     Widget words(String name, String text, {required ValueChanged<String> onChanged, int? min, int? max}) => GlassTextField(
       key: ValueKey('$name-${t.id}'),
-      controller: _field(name, text),
+      controller: _field(d, name, text),
       hintText: name == 'title' ? w.title : w.notes,
       semanticLabel: name == 'title' ? w.title : w.notes,
       fieldStyle: GlassTextFieldStyle.plain,

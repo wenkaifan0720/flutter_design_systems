@@ -277,15 +277,24 @@ class _Desk extends State<_Workspace> {
   StintWords get w => c.words;
 
   /// Each page's scroll, which its bar's large title goes up with.
-  late final scrolls = {for (final p in Place.values) p: p == Place.projects ? _ScrollFrom(() => teamScroll) : ScrollController()};
+  late final scrolls = {
+    for (final p in Place.values)
+      p: switch (p) {
+        Place.tasks => _ScrollFrom(() => listStart),
+        Place.projects => _ScrollFrom(() => math.max(listStart, _scrolledOf(teamScroll))),
+        _ => ScrollController(),
+      },
+  };
 
   /// The team's, Projects' other view. Each of the two starts where the other is, so that the title and the control over both stay in place.
-  late final ScrollController teamScroll = _ScrollFrom(() => scrolls[Place.projects]!);
+  late final ScrollController teamScroll = _ScrollFrom(() => _scrolledOf(scrolls[Place.projects]!));
   ScrollController get projectsScroll => c.projectView == ProjectView.team ? teamScroll : scrolls[Place.projects]!;
 
   final detailScroll = ScrollController();
   // The task's Details and Comments: one control over both, so that it moves when the page under it changes.
   final taskViews = GlobalKey(debugLabel: 'task views');
+  // The task table's row that Tab comes to.
+  final taskRow = ValueNotifier(0);
   final search = TextEditingController();
   final searchFocus = FocusNode();
 
@@ -421,6 +430,8 @@ class _Desk extends State<_Workspace> {
     detailScroll.dispose();
     search.dispose();
     searchFocus.dispose();
+    taskRow.dispose();
+    _keys.dispose();
     comment.dispose();
     for (final f in fields.values) {
       f.dispose();
@@ -467,12 +478,53 @@ class _Desk extends State<_Workspace> {
   }
 
   Future<void> open(Task t) async {
-    if (c.draft?.task.id != t.id && await mayLeave() && mounted) c.openTask(t);
+    if (c.draft?.task.id != t.id && await mayLeave() && mounted) _goIn(Place.tasks, () => c.openTask(t));
   }
 
   Future<void> back() async {
-    if (await mayLeave() && mounted) c.openTask(null);
+    final id = c.draft?.task.id;
+    if (await mayLeave() && mounted) _comeBack(id, () => c.openTask(null));
   }
+
+  void openProject(String id) => _goIn(Place.projects, () => c.openProject(id));
+  void closeProject() => _comeBack(c.openedProject, () => c.openProject(null));
+
+  // What a row opens stands in the place of its list. The list comes back where it was, and one who goes in or comes back by keyboard goes on by
+  // it: at the back key, then at the row.
+  static const _backKey = 'back';
+  double _listWas = 0, listStart = 0;
+  Object? _leads;
+
+  // Whether the last input was a key: what a part that always has the keyboard would show.
+  final _keys = RawFocusShown((_) {})..onFocusChange(true);
+
+  void _goIn(Place list, VoidCallback change) {
+    _listWas = c.place == list && c.draft == null ? _scrolledOf(scrolls[list]!) : 0;
+    _turnTo(_backKey, 0, change);
+    _freshFields();
+  }
+
+  void _comeBack(Object? row, VoidCallback change) => _turnTo(row, _listWas, change);
+
+  void _turnTo(Object? leads, double start, VoidCallback change) {
+    _leads = _keys.value ? leads : null;
+    listStart = start;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _leads = null;
+      listStart = 0;
+    });
+    change();
+  }
+
+  /// The row of [id], or what stands in it, or the back key: it takes the keyboard on the page that comes, where it is what leads there.
+  Widget _led(Object id, Widget child) => _Led(key: ValueKey(('led', id)), asked: _leads == id, child: child);
+
+  Widget _backGroup(VoidCallback onPressed) => _led(
+    _backKey,
+    GlassButtonGroup(
+      items: [GlassBarItem.back(onPressed: onPressed, semanticLabel: w.back)],
+    ),
+  );
 
   void save() {
     // The key goes as the draft comes clean: focus leaves it first.
@@ -505,7 +557,7 @@ class _Desk extends State<_Workspace> {
   }
 
   Future<void> newTask() async {
-    if (await mayLeave() && mounted) c.newTask();
+    if (await mayLeave() && mounted) _goIn(Place.tasks, c.newTask);
   }
 
   /// The tour, over Today, from any place.
@@ -929,7 +981,7 @@ class _Desk extends State<_Workspace> {
               if (c.draft != null) {
                 back();
               } else if (projectPushed(context)) {
-                c.openProject(null);
+                closeProject();
               }
             },
             // The tips keep clear of the tab bar, by the room they keep from the sides: where a part has no room under it above the bar,
@@ -1001,12 +1053,51 @@ class _PageWide extends StatelessWidget {
 
 double _scrolledOf(ScrollController scroll) => scroll.hasClients ? scroll.positions.last.pixels : 0;
 
-/// The scroll of one of a place's two views, which starts where the [other] is.
+/// A page's scroll which starts at [from]: where the place's other view is, or where a list was left.
 class _ScrollFrom extends ScrollController {
-  _ScrollFrom(this.other);
-  final ScrollController Function() other;
+  _ScrollFrom(this.from);
+  final double Function() from;
   @override
-  double get initialScrollOffset => math.max(0, _scrolledOf(other()));
+  double get initialScrollOffset => math.max(0, from());
+}
+
+/// Takes the keyboard as it comes in, where it is [asked] to: the [child], or what the child is in, such as the row of a title.
+class _Led extends StatefulWidget {
+  const _Led({super.key, required this.asked, required this.child});
+  final bool asked;
+  final Widget child;
+  @override
+  State<_Led> createState() => _LedState();
+}
+
+class _LedState extends State<_Led> {
+  final _node = FocusNode(canRequestFocus: false, skipTraversal: true);
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.asked) WidgetsBinding.instance.addPostFrameCallback((_) => _take());
+  }
+
+  void _take() {
+    if (!mounted) return;
+    final inside = _node.traversalDescendants.toSet();
+    // A row, not the circle on it.
+    final to = inside.where((n) => !n.ancestors.any(inside.contains)).firstOrNull ?? _node.ancestors.firstWhere((n) => n.canRequestFocus && !n.skipTraversal);
+    to.requestFocus();
+    for (final edge in const [ScrollPositionAlignmentPolicy.keepVisibleAtEnd, ScrollPositionAlignmentPolicy.keepVisibleAtStart]) {
+      Scrollable.ensureVisible(to.context!, alignmentPolicy: edge);
+    }
+  }
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(focusNode: _node, includeSemantics: false, child: widget.child);
 }
 
 /// A part that stands over a page and goes with its [scroll], so that it can stay while the page under it changes. A finger, a wheel or a

@@ -309,7 +309,7 @@ extension _Tasks on _Desk {
       endActions: [
         if (!c.selecting) GlassSwipeAction(label: w.delete, icon: const Icon(CupertinoIcons.trash), destructive: true, onPressed: () => deleteTasks([t.id])),
       ],
-      child: Semantics(selected: c.selecting ? picked : null, child: row),
+      child: Semantics(selected: c.selecting ? picked : null, child: _led(t.id, row)),
     );
   }
 
@@ -385,7 +385,7 @@ extension _Tasks on _Desk {
                   for (final task in t.pageRows)
                     GlassTableRow(
                       key: ValueKey(task.id),
-                      cells: [for (final id in taskColumnIds) Text(t.textOf(task, id))],
+                      cells: [for (final id in taskColumnIds) id == taskColumnIds.first ? _led(task.id, Text(t.textOf(task, id))) : Text(t.textOf(task, id))],
                       selected: c.selecting && c.selected.contains(task.id),
                       onSelectChanged: (_) => c.selecting ? c.toggleSelection(task.id) : open(task),
                     ),
