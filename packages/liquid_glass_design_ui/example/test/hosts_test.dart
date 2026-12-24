@@ -4,7 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui_example/catalogue.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
+import 'package:material_ui/material_ui.dart'
+    show MaterialApp, Theme, ThemeData, ThemeMode;
 
 // The page of every part in an app on MaterialApp or CupertinoApp: it builds and scrolls from top to bottom on a phone and a desktop, with
 // its switches on, and what its buttons open opens.
@@ -83,4 +84,43 @@ void main() {
       ),
     );
   }
+
+  testWidgets('a MaterialApp gives its host the brightness of its theme', (
+    t,
+  ) async {
+    addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
+    late Color ink;
+    Future<void> show(ThemeMode mode, Brightness phone, {bool told = true}) {
+      t.platformDispatcher.platformBrightnessTestValue = phone;
+      return t.pumpWidget(
+        MaterialApp(
+          theme: ThemeData.light(),
+          darkTheme: ThemeData.dark(),
+          themeMode: mode,
+          builder: (context, child) => GlassHost(
+            brightness: told ? Theme.of(context).brightness : null,
+            child: child!,
+          ),
+          home: Builder(
+            builder: (context) {
+              ink = DefaultTextStyle.of(context).style.color!;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+    }
+
+    const black = Color(0xFF000000), white = Color(0xFFFFFFFF);
+    // Untold it goes by the phone.
+    await show(ThemeMode.dark, Brightness.light, told: false);
+    await t.pumpAndSettle();
+    expect(ink, black);
+    await show(ThemeMode.dark, Brightness.light);
+    await t.pumpAndSettle();
+    expect(ink, white);
+    await show(ThemeMode.light, Brightness.dark);
+    await t.pumpAndSettle();
+    expect(ink, black);
+  });
 }

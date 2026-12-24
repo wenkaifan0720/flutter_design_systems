@@ -104,7 +104,7 @@ Future<void> ready(WidgetTester t, {Size size = const Size(440, 480)}) async {
     ..devicePixelRatio = 1
     ..physicalSize = size;
   addTearDown(t.view.reset);
-  await t.runAsync(GlassPrograms.load);
+  await t.runAsync(() => GlassPrograms.bring(GlassProgram.values));
 }
 
 /// Shows the next frame, [wait] later, and reads it from the screen.
@@ -191,6 +191,23 @@ class _Builder implements ui.SceneBuilder {
   );
 
   @override
+  void addTexture(
+    int textureId, {
+    Offset offset = Offset.zero,
+    double width = 0,
+    double height = 0,
+    bool freeze = false,
+    FilterQuality filterQuality = FilterQuality.low,
+  }) => _to.addTexture(
+    textureId,
+    offset: offset,
+    width: width,
+    height: height,
+    freeze: freeze,
+    filterQuality: filterQuality,
+  );
+
+  @override
   ui.TransformEngineLayer pushTransform(
     Float64List matrix4, {
     ui.TransformEngineLayer? oldLayer,
@@ -236,12 +253,16 @@ class _Builder implements ui.SceneBuilder {
     ui.ClipPathEngineLayer? oldLayer,
   }) => _to.pushClipPath(path, clipBehavior: clipBehavior, oldLayer: oldLayer);
 
+  // One that is whole changes nothing here, but a browser draws what it holds apart from what lies under it.
   @override
   ui.OpacityEngineLayer pushOpacity(
     int alpha, {
     Offset? offset = Offset.zero,
     ui.OpacityEngineLayer? oldLayer,
-  }) => _to.pushOpacity(alpha, offset: offset, oldLayer: oldLayer);
+  }) {
+    if (alpha == 255) throw StateError('A whole opacity needs no layer.');
+    return _to.pushOpacity(alpha, offset: offset, oldLayer: oldLayer);
+  }
 
   @override
   ui.ImageFilterEngineLayer pushImageFilter(
@@ -283,6 +304,15 @@ class _Builder implements ui.SceneBuilder {
     ColorFilter filter, {
     ui.ColorFilterEngineLayer? oldLayer,
   }) => _to.pushColorFilter(filter, oldLayer: oldLayer);
+
+  // There are none in a test.
+  @override
+  void addPlatformView(
+    int viewId, {
+    Offset offset = Offset.zero,
+    double width = 0,
+    double height = 0,
+  }) {}
 
   // Nothing here uses the others.
   @override

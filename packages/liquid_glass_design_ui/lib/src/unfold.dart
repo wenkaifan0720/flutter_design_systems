@@ -139,6 +139,9 @@ class UnfoldMotion extends ChangeNotifier {
 
   /// Opens out of [from], inside [column] where it lies in one.
   void unfold(Rect from, Moves moves, {Rect? column}) {
+    // Its words show after a few frames, and the glass it grows out of is already on its way then.
+    GlassPrograms.want(.words);
+    GlassPrograms.want(.glass);
     _from = from;
     _column = column;
     _ask(true, moves);
@@ -1091,47 +1094,16 @@ class _GlassUnfoldState extends State<GlassUnfold>
             EdgeInsets.symmetric(horizontal: round ? 5 : 8)
                 .inflateRect(Offset.zero & size),
           ),
-          child: _home(Opacity(opacity: _down ? .3 : 1, child: _named)),
+          child: _Homing(
+            motion: _motion,
+            away: _away,
+            open: widget.open,
+            child: Opacity(opacity: _down ? .3 : 1, child: _named),
+          ),
         ),
       ),
     );
   }
-
-  final _words = GlobalKey();
-
-  // Bare words come home with the glass that folds into them, as an iPhone list's menu picker's value does: faint and small at 200 ms
-  // after a tap beside the menu, whole by 400. They are gone while it is open, and back for good once it has folded.
-  Widget _home(Widget child) => ListenableBuilder(
-    listenable: _motion,
-    builder: (context, words) {
-      if (!_away) return words!;
-      if (widget.open || !_motion.sourceThere) {
-        return Visibility.maintain(visible: false, child: words!);
-      }
-      // Without the glass under them, at the size they keep while it grows; plain layers, as they lie on the page.
-      final look = _motion.sourceWords,
-          size = look.scale * _motion.source,
-          at = _motion.sourceShift;
-      return Transform(
-        alignment: Alignment.center,
-        transform: Matrix4.diagonal3Values(size, size, 1)
-          ..setTranslationRaw(at.dx, at.dy, 0),
-        child: Opacity(
-          opacity: look.share * (_motion.sourceShare?.words ?? 1),
-          child: ImageFiltered(
-            enabled: look.blur > .05,
-            imageFilter: ui.ImageFilter.blur(
-              sigmaX: look.blur,
-              sigmaY: look.blur,
-              tileMode: TileMode.decal,
-            ),
-            child: words,
-          ),
-        ),
-      );
-    },
-    child: KeyedSubtree(key: _words, child: child),
-  );
 
   // What lies in the overlay while it is open, and while it folds back.
   Widget _stageOf(
@@ -1355,6 +1327,115 @@ class _GlassUnfoldState extends State<GlassUnfold>
   }
 }
 
+/// Bare words, which come home with the glass that folds into them, as an iPhone list's menu picker's value does: faint and small at 200 ms
+/// after a tap beside the menu, whole by 400. They are gone while it is open, and back for good once it has folded.
+///
+/// They are painted anew for each step and built for none: where a page is built in a LayoutBuilder, a widget on it that builds again has all
+/// of the page laid out and painted again, and all glass on it takes a new picture of it.
+class _Homing extends SingleChildRenderObjectWidget {
+  const _Homing({
+    required this.motion,
+    required this.away,
+    required this.open,
+    super.child,
+  });
+
+  final UnfoldMotion motion;
+  final bool away, open;
+
+  @override
+  _RenderHoming createRenderObject(BuildContext context) =>
+      _RenderHoming(motion, away: away, open: open);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderHoming renderObject) =>
+      renderObject.set(away: away, open: open);
+}
+
+class _RenderHoming extends RenderProxyBox {
+  _RenderHoming(this._motion, {required bool away, required bool open})
+    : _away = away,
+      _open = open;
+
+  final UnfoldMotion _motion;
+  bool _away, _open;
+
+  void set({required bool away, required bool open}) {
+    if (away == _away && open == _open) return;
+    if (away != _away) markNeedsCompositingBitsUpdate();
+    _away = away;
+    _open = open;
+    markNeedsPaint();
+  }
+
+  // On its way it has a layer of its own, so that the page keeps what it has painted.
+  @override
+  bool get isRepaintBoundary => _away;
+
+  void _step() {
+    if (_away && !_open) markNeedsPaint();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _motion.addListener(_step);
+  }
+
+  @override
+  void detach() {
+    _motion.removeListener(_step);
+    super.detach();
+  }
+
+  @override
+  bool paintsChild(RenderBox child) => !_away || !_open && _motion.sourceThere;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (!_away) return super.paint(context, offset);
+    if (!paintsChild(child!)) return;
+    // Without the glass under them, at the size they keep while it grows; plain layers, as they lie on the page.
+    final look = _motion.sourceWords,
+        scale = look.scale * _motion.source,
+        middle = size.center(Offset.zero),
+        to = middle + _motion.sourceShift,
+        turn = Matrix4.translationValues(to.dx, to.dy, 0)
+          ..scaleByDouble(scale, scale, 1, 1)
+          ..translateByDouble(-middle.dx, -middle.dy, 0, 1),
+        share = look.share * (_motion.sourceShare?.words ?? 1);
+    context.pushTransform(
+      true,
+      offset,
+      turn,
+      (context, offset) => context.pushOpacity(
+        offset,
+        (255 * share).round().clamp(0, 255),
+        // Cut where the blur ends: glass that lies elsewhere needs no new picture for it.
+        (context, offset) => context.pushClipRect(
+          true,
+          offset,
+          (Offset.zero & size).inflate(3 * look.blur + 1),
+          (context, offset) => look.blur > .05
+              ? context.pushLayer(
+                  ImageFilterLayer(
+                    imageFilter: ui.ImageFilter.blur(
+                      sigmaX: look.blur,
+                      sigmaY: look.blur,
+                      tileMode: TileMode.decal,
+                    ),
+                    offset: offset,
+                  ),
+                  super.paint,
+                  Offset.zero,
+                )
+              : super.paint(context, offset),
+        ),
+      ),
+    );
+  }
+}
+
 class _Stage extends MultiChildLayoutDelegate {
   _Stage(this.motion, this.margin);
 
@@ -1552,10 +1633,10 @@ class _WordsLayer extends ContainerLayer {
             l.share > .999 &&
             (l.scale - 1).abs() < 5e-4 &&
             l.bend < .02 &&
-            l.shift.distance < .02,
-        program = GlassPrograms.words;
+            l.shift.distance < .02;
     if (still) return addChildrenToScene(builder);
     if (l.share < .002 || rect.isEmpty) return;
+    final program = builder is PageRecorder ? GlassPrograms.of(.words) : null;
     if (builder is! PageRecorder || program == null) return _addPlain(builder);
     final room = (3 * l.blur).ceilToDouble() + 1,
         area = whole.inflate(room),

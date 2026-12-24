@@ -29,6 +29,7 @@ import 'resize.dart';
 import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
+import 'stays_under.dart';
 import 'tone.dart';
 import 'web_focus.dart';
 
@@ -629,7 +630,8 @@ class GlassSheet extends StatefulWidget {
   State<GlassSheet> createState() => _GlassSheetState();
 }
 
-class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
+class _GlassSheetState extends State<GlassSheet>
+    with TickerProviderStateMixin, StaysUnder {
   // ui_core's popover holds the keys, the focus and what a screen reader hears; the glass moves by itself. It closes once the glass has
   // gone, and the focus goes back as that starts.
   final _menu = MenuController();
@@ -659,6 +661,13 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
   bool _raised = false;
 
   bool _begun = false;
+
+  @override
+  BuildContext? get openPlace => widget.open ? _inside.context : null;
+
+  // Closed under an alert, it gives the keyboard back once that has gone.
+  @override
+  void coveredChanged() => covered || widget.open ? null : _giveBack();
 
   // Once, to open if it is open from the start: not again as what it depends on changes (the safe area does, as a keyboard comes), which
   // would forget where the keyboard was in the page.
@@ -712,7 +721,7 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
     _raised = false;
     setState(() => _there = false);
     SchedulerBinding.instance.addPostFrameCallback(
-      (_) => mounted && !widget.open && _menu.isOpen ? _menu.close() : null,
+      (_) => mounted && !widget.open && _menu.isOpen ? shut(_menu) : null,
     );
   }
 
@@ -734,6 +743,7 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
   void _giveBack() {
     final back = _back;
     if (!mounted || widget.open || back == null || back.context == null) return;
+    if (routeOver) return;
     if (kIsWeb && SemanticsBinding.instance.semanticsEnabled) {
       return settleFocus(
         node: back,
@@ -773,7 +783,7 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
   void _enter([int tries = 3]) {
     SchedulerBinding.instance
       ..addPostFrameCallback((_) {
-        if (!mounted || !widget.open) return;
+        if (!mounted || !widget.open || routeOver) return;
         if (_inside.context == null) {
           return tries > 0 ? _enter(tries - 1) : null;
         }
@@ -991,7 +1001,7 @@ class _GlassSheetState extends State<GlassSheet> with TickerProviderStateMixin {
           }
           return false;
         },
-        // Closed by the popover itself, as when a route covers it: the glass is gone with it.
+        // Closed by the popover itself: the glass is gone with it.
         onOpenChanged: (on) {
           if (on) return;
           if (widget.open) widget.onOpenChanged?.call(false);

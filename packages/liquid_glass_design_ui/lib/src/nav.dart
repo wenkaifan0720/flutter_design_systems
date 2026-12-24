@@ -40,6 +40,7 @@ import 'package:ui_core/ui_core.dart'
 
 import 'app.dart' show GlassPageRoute;
 import 'bar.dart';
+import 'beside.dart';
 import 'built_in_words.dart';
 import 'float.dart' show GlassContextMenu, MenuChevron;
 import 'glass.dart';
@@ -381,8 +382,17 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
         ? null
         : (_openRows[list] ??= ValueNotifier(null));
     if (group == _list) return;
-    if (_list?.value == this) _list!.value = null;
+    _forget();
     _list = group;
+  }
+
+  // The other rows are told after the frame: none of them can be built again while this one is moved or taken down.
+  void _forget() {
+    final list = _list;
+    if (list?.value != this) return;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (list!.value == this) list.value = null;
+    });
   }
 
   // Another row of the list is open.
@@ -417,7 +427,7 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
 
   @override
   void dispose() {
-    if (_list?.value == this) _list!.value = null;
+    _forget();
     _card.dispose();
     _own.dispose();
     super.dispose();
@@ -494,10 +504,9 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
     });
   }
 
-  void _came(GlassSwipeAction action) {
+  void _came(bool start) {
     if (_out++ > 0) return;
-    final start = widget.startActions.contains(action),
-        left = start == (Directionality.of(context) == TextDirection.rtl);
+    final left = start == (Directionality.of(context) == TextDirection.rtl);
     _note = RowExit.of(context)
       ?..aside = left ? AxisDirection.left : AxisDirection.right;
     _card.forward();
@@ -543,13 +552,14 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
     final fit = _fit = _ActionsFit(context, _of(_side), _row),
         extent = fit.extent,
         calm = Moves.of(context) == Moves.none;
-    RawSwipeAction raw(GlassSwipeAction a) => RawSwipeAction(
+    // Its side goes with it: the same action may be on both.
+    RawSwipeAction raw(GlassSwipeAction a, bool start) => RawSwipeAction(
       label: a.label,
       onPressed: a.destructive
           ? () => _leaving ? _sweep(a) : _destroy(a)
           : a.onPressed,
       isDestructiveAction: a.destructive,
-      data: a,
+      data: (a, start),
     );
     return Listener(
       behavior: HitTestBehavior.translucent,
@@ -577,8 +587,8 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
             IgnorePointer(ignoring: _other, child: row),
         child: RawSwipeActions(
           controller: _controller,
-          startActions: [for (final a in widget.startActions) raw(a)],
-          endActions: [for (final a in widget.endActions) raw(a)],
+          startActions: [for (final a in widget.startActions) raw(a, true)],
+          endActions: [for (final a in widget.endActions) raw(a, false)],
           actionExtent: extent,
           fullSwipe: widget.fullSwipe,
           fullSwipeFraction: .75,
@@ -601,8 +611,7 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
             widget.onOpenChanged?.call(open);
           },
           actionBuilder: (context, action, details) {
-            final glass = action.data! as GlassSwipeAction,
-                start = widget.startActions.contains(glass);
+            final (glass, start) = action.data! as (GlassSwipeAction, bool);
             if (details.index == 0) {
               _arming(details.armed && glass.destructive);
               if (details.armed && glass.destructive && _let) {
@@ -612,6 +621,7 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
             return _Action(
               row: this,
               action: glass,
+              start: start,
               details: details,
               // A controller may open the side the last swipe didn't.
               fit: start == _side
@@ -718,6 +728,7 @@ class _Action extends StatefulWidget {
   const _Action({
     required this.row,
     required this.action,
+    required this.start,
     required this.details,
     required this.fit,
     required this.calm,
@@ -727,6 +738,7 @@ class _Action extends StatefulWidget {
 
   final _GlassSwipeRowState row;
   final GlassSwipeAction action;
+  final bool start; // whether it is one of the start's
   final RawSwipeActionDetails details;
   final _ActionsFit fit;
   // closing: the open row is going back; settling: let go, it is going to its rest or is there.
@@ -759,7 +771,7 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    widget.row._came(widget.action);
+    widget.row._came(widget.start);
     _update();
   }
 
@@ -2175,15 +2187,19 @@ class _Shade extends StatelessWidget {
     if (GlassScope.reduceTransparencyOf(context)) {
       final color = Color.lerp(_denseShade, _shade.at(dark, strong), dark)!;
       return IgnorePointer(
-        child: ColoredBox(color: color.withValues(alpha: color.a * amount)),
+        child: BesideGlass(
+          child: ColoredBox(color: color.withValues(alpha: color.a * amount)),
+        ),
       );
     }
     final shade = _strongShade.at(dark, strong);
     return IgnorePointer(
-      child: CustomPaint(
-        painter: _Tint(
-          shade.withValues(alpha: shade.a * amount),
-          (1 - strong) * amount,
+      child: BesideGlass(
+        child: CustomPaint(
+          painter: _Tint(
+            shade.withValues(alpha: shade.a * amount),
+            (1 - strong) * amount,
+          ),
         ),
       ),
     );
@@ -2712,20 +2728,23 @@ class GlassSidebar<T> extends StatelessWidget {
                                           // The title grows no more than a bar's (21 points for 17).
                                           child: Semantics(
                                             header: true,
-                                            child: glassBarText(
-                                              context,
-                                              DefaultTextStyle.merge(
-                                                style: TextStyle(
-                                                  fontSize: 17,
-                                                  fontWeight: FontWeight.w600,
-                                                  height: 1.2,
-                                                  color: ink,
-                                                  decoration:
-                                                      TextDecoration.none,
+                                            child: BesideGlass(
+                                              child: glassBarText(
+                                                context,
+                                                DefaultTextStyle.merge(
+                                                  style: TextStyle(
+                                                    fontSize: 17,
+                                                    fontWeight: FontWeight.w600,
+                                                    height: 1.2,
+                                                    color: ink,
+                                                    decoration:
+                                                        TextDecoration.none,
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  child: title,
                                                 ),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                child: title,
                                               ),
                                             ),
                                           ),
@@ -2749,18 +2768,20 @@ class GlassSidebar<T> extends StatelessWidget {
                       Expanded(
                         child: _Part(
                           head: false,
-                          child: Semantics(
-                            label: semanticLabel,
-                            container: semanticLabel != null,
-                            child: FocusTraversalGroup(
-                              child: _Arrows(
-                                step: _tabs ? step : null,
-                                child: ListView(
-                                  padding: EdgeInsets.only(
-                                    bottom: safe.bottom + _sideIn,
+                          child: BesideGlass(
+                            child: Semantics(
+                              label: semanticLabel,
+                              container: semanticLabel != null,
+                              child: FocusTraversalGroup(
+                                child: _Arrows(
+                                  step: _tabs ? step : null,
+                                  child: ListView(
+                                    padding: EdgeInsets.only(
+                                      bottom: safe.bottom + _sideIn,
+                                    ),
+                                    primary: false,
+                                    children: rows,
                                   ),
-                                  primary: false,
-                                  children: rows,
                                 ),
                               ),
                             ),
@@ -5399,7 +5420,9 @@ class _GlassInspectorState extends State<GlassInspector>
                                   right: rtl ? 0 : media.padding.right,
                                 ),
                               ),
-                              child: OnGlass(child: widget.inspector),
+                              child: OnGlass(
+                                child: BesideGlass(child: widget.inspector),
+                              ),
                             ),
                           ),
                         ],

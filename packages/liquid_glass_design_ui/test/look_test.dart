@@ -11,7 +11,7 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
 import 'scene.dart';
 
-// A picture of a pane, of a group with a dyed pane, and of the lens, over a page of lines that show where the glass bends it. After a change
+// A picture of a pane, of a group with a dyed pane, of a tab bar and of the lens, over a page of lines that show where the glass bends it. After a change
 // that is meant to change them, look at the new ones: flutter test --update-goldens test/look_test.dart
 void main() {
   SceneBinding.instance;
@@ -143,6 +143,35 @@ void main() {
     await expectPicture(t, 'lens');
     await finger.up();
     await t.pumpAndSettle();
+  });
+
+  testWidgets('a tab bar that nobody touches', (t) async {
+    await ready(t, size: const Size(240, 140));
+    await t.pumpWidget(
+      page(
+        SizedBox(
+          width: 220,
+          child: GlassTabBar(
+            tabs: [
+              for (final name in const ['One', 'Two', 'Three'])
+                GlassTab(
+                  label: name,
+                  icon: Builder(
+                    builder: (context) => SizedBox.square(
+                      dimension: 24,
+                      child: ColoredBox(color: IconTheme.of(context).color!),
+                    ),
+                  ),
+                ),
+            ],
+            index: 1,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    await expectPicture(t, 'bar');
   });
 
   testWidgets("the lens a finger holds over a strip's names", (t) async {

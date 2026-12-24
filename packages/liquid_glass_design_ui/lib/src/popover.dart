@@ -21,6 +21,7 @@ import 'motion.dart';
 import 'resize.dart';
 import 'run.dart';
 import 'sizes.dart';
+import 'stays_under.dart';
 
 /// How far a popover is there. `doc/provenance.md` says where the numbers come from.
 class PopoverMotion extends ChangeNotifier {
@@ -267,7 +268,7 @@ class GlassPopover extends StatefulWidget {
 }
 
 class _GlassPopoverState extends State<GlassPopover>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, StaysUnder {
   // ui_core's popover holds the keys, the focus and what a screen reader hears; the glass moves by itself. It closes once the glass has
   // gone back, and the focus goes back as that starts.
   final _menu = MenuController();
@@ -290,6 +291,16 @@ class _GlassPopoverState extends State<GlassPopover>
   TintRaise? _tint; // the tint under it greys while it is there
 
   bool _begun = false;
+
+  @override
+  BuildContext? get openPlace => widget.open ? _inside.context : null;
+
+  // Under an alert it leaves the taps to that. Closed there, it gives the keyboard back once the alert has gone.
+  @override
+  void coveredChanged() {
+    setState(() {});
+    if (!covered && !widget.open) _giveBack();
+  }
 
   // Once, to open if it is open from the start: not again as the window changes, which would forget where the keyboard was.
   @override
@@ -329,22 +340,25 @@ class _GlassPopoverState extends State<GlassPopover>
       _tint?.drop();
       _tint = null;
       // Back to what it points at, once nothing in it holds the keyboard any more.
-      SchedulerBinding.instance.addPostFrameCallback((_) {
-        final back = _back;
-        if (!mounted ||
-            widget.open ||
-            back == null ||
-            back.hasFocus ||
-            back.context == null) {
-          return;
-        }
-        back.requestFocus();
-        FocusManager.instance.applyFocusChangesIfNeeded();
-      });
+      SchedulerBinding.instance.addPostFrameCallback((_) => _giveBack());
     }
     _motion
       ..feel = widget.feel
       ..go(open: widget.open, moves: Moves.of(context));
+  }
+
+  void _giveBack() {
+    final back = _back;
+    if (!mounted ||
+        widget.open ||
+        back == null ||
+        back.hasFocus ||
+        back.context == null ||
+        routeOver) {
+      return;
+    }
+    back.requestFocus();
+    FocusManager.instance.applyFocusChangesIfNeeded();
   }
 
   void _moved() {
@@ -352,7 +366,7 @@ class _GlassPopoverState extends State<GlassPopover>
     if (!_motion.gone || !_there) return;
     setState(() => _there = false);
     SchedulerBinding.instance.addPostFrameCallback(
-      (_) => mounted && !widget.open && _menu.isOpen ? _menu.close() : null,
+      (_) => mounted && !widget.open && _menu.isOpen ? shut(_menu) : null,
     );
   }
 
@@ -378,7 +392,7 @@ class _GlassPopoverState extends State<GlassPopover>
   void _enter([int tries = 3]) {
     SchedulerBinding.instance
       ..addPostFrameCallback((_) {
-        if (!mounted || !widget.open || _back != null) return;
+        if (!mounted || !widget.open || _back != null || routeOver) return;
         if (_inside.context == null) {
           return tries > 0 ? _enter(tries - 1) : null;
         }
@@ -415,7 +429,7 @@ class _GlassPopoverState extends State<GlassPopover>
     motion: RawMotion.none,
     blockSemantics: true,
     // A tap beside it only closes it, wherever it lands, as on an iPad: a place in the sidebar is not chosen.
-    consumeOutsideTaps: true,
+    consumeOutsideTaps: !covered,
     semanticLabel: widget.semanticLabel,
     placement: const RawPopoverPlacement(
       matchAnchorWidth: false,
@@ -429,7 +443,7 @@ class _GlassPopoverState extends State<GlassPopover>
       if (request.open != widget.open) widget.onOpenChanged?.call(request.open);
       return false;
     },
-    // Closed by the popover itself, as when a route covers it: the glass is gone with it.
+    // Closed by the popover itself: the glass is gone with it.
     onOpenChanged: (on) {
       if (on) return;
       if (widget.open) widget.onOpenChanged?.call(false);

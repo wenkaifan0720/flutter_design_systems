@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -159,16 +160,32 @@ class _RenderGlassScope extends RenderProxyBox {
   @override
   bool get isRepaintBoundary => true;
 
+  // Running while the app's first frame waits for the shaders it is drawn with: three seconds at most.
+  Timer? _waits;
+
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    GlassPrograms.ready.addListener(markNeedsPaint);
-    if (!GlassPrograms.ready.value) GlassPrograms.load();
+    GlassPrograms.news.addListener(markNeedsPaint);
+    if (GlassPrograms.plain || GlassPrograms.complete) return;
+    GlassPrograms.load();
+    final binding = WidgetsBinding.instance;
+    if (!GlassPrograms.awaited || binding.firstFrameRasterized) return;
+    binding.deferFirstFrame();
+    _waits = Timer(const Duration(seconds: 3), _show);
+  }
+
+  void _show() {
+    if (_waits == null) return;
+    _waits!.cancel();
+    _waits = null;
+    WidgetsBinding.instance.allowFirstFrame();
   }
 
   @override
   void detach() {
-    GlassPrograms.ready.removeListener(markNeedsPaint);
+    _show();
+    GlassPrograms.news.removeListener(markNeedsPaint);
     super.detach();
   }
 
@@ -179,6 +196,10 @@ class _RenderGlassScope extends RenderProxyBox {
       ..size = size
       ..dpr = _dpr;
     context.pushLayer(page, super.paint, offset);
+    // Only now is it known which they are. [GlassPrograms.news] brings it back here once they have come: that frame is the first to show.
+    if (_waits != null && GlassPrograms.ready) {
+      if (GlassPrograms.meet(page.programs.toSet())) _show();
+    }
   }
 
   @override
@@ -1059,7 +1080,22 @@ class GlassLayer extends PaneLayer {
   bool get alwaysNeedsAddToScene => true;
 
   @override
-  Iterable<Pane> panes(PageLayer page) => group == null ? [_slab] : const [];
+  Iterable<Pane> panes(PageLayer page) {
+    _slab.mark = null;
+    return group == null ? [_slab] : const [];
+  }
+
+  /// Has its glass draw [mark] in this frame, if it can; [turn] is the way from the mark's device pixels to the page's, which must be this
+  /// glass's own but for where it begins.
+  bool take(PaneMark mark, List<double> turn, PageLayer page) {
+    if (group != null || there != null || !_slab.takesMark) return false;
+    final own = _slab.placed(page);
+    for (var i = 0; i < 4; i++) {
+      if ((own[i] - turn[i]).abs() > 1e-6) return false;
+    }
+    _slab.mark = mark;
+    return true;
+  }
 
   @override
   void addToScene(ui.SceneBuilder builder) {
@@ -1102,7 +1138,7 @@ class GlassLayer extends PaneLayer {
         lit =
             pose.light + pose.lift > 0 &&
             pose.through < .01 &&
-            !_carriesGlass(this);
+            !BesideLayer.carriesGlass(this);
     if (lit) {
       final at =
           _rect.size.center(Offset.zero) +
@@ -1154,7 +1190,8 @@ class GlassLayer extends PaneLayer {
                 0,
               )..multiply(transform)).storage,
             );
-          case OpacityLayer(:final alpha?, :final offset):
+          // One that is whole is left out, as Flutter does: in a browser it would still part the words from the glass.
+          case OpacityLayer(:final alpha?, :final offset) when alpha < 255:
             builder.pushOpacity(alpha, offset: offset);
           case OffsetLayer(:final offset) || LeaderLayer(:final offset):
             builder.pushOffset(offset.dx, offset.dy);
@@ -1185,21 +1222,6 @@ class GlassLayer extends PaneLayer {
           child is ContainerLayer &&
               child is! GlassLayer &&
               _holdsToned(child)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  // Glass on glass already shows the light on what is under it.
-  static bool _carriesGlass(ContainerLayer layer) {
-    for (
-      var child = layer.firstChild;
-      child != null;
-      child = child.nextSibling
-    ) {
-      if (child is PaneLayer ||
-          child is ContainerLayer && _carriesGlass(child)) {
         return true;
       }
     }

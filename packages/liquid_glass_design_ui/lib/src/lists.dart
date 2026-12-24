@@ -1498,29 +1498,39 @@ class _RenderCardBody extends RenderBox
     for (var i = 0; i < children.length; i++) {
       final d = data[i], child = children[i];
       if (!d.passing || d.strength <= 0) continue;
-      final at = offset + d.offset, round = _radius;
+      final at = offset + d.offset,
+          covered = stands(below(i)),
+          top = stands(above(i)) ? 0.0 : _radius,
+          bottom = covered ? 0.0 : _radius;
+      if (d.strength >= 1) {
+        void whole(PaintingContext context, Offset at) {
+          if (d.aside) return _paintAside(context, child, at, top, bottom);
+          _slice(context.canvas, at & child.size, top, bottom, color);
+          context.paintChild(child, at);
+        }
+
+        // The rows after it cover it. Where none does, or their card lets it show through, it is cut off at its place.
+        if (d.shown >= 1 || covered && color.a == 1) {
+          whole(context, at);
+        } else {
+          context.pushClipRect(
+            needsCompositing,
+            at,
+            Offset.zero & Size(child.size.width, child.size.height * d.shown),
+            whole,
+            clipBehavior: Clip.antiAlias,
+          );
+        }
+        continue;
+      }
       if (!d.aside) {
         _slice(
           context.canvas,
           at & child.size,
-          stands(above(i)) ? 0 : round,
-          stands(below(i)) ? 0 : round,
+          top,
+          bottom,
           color.withValues(alpha: color.a * d.strength),
         );
-      }
-      if (d.strength >= 1) {
-        if (d.aside) {
-          _paintAside(
-            context,
-            child,
-            at,
-            stands(above(i)) ? 0 : round,
-            stands(below(i)) ? 0 : round,
-          );
-        } else {
-          context.paintChild(child, at);
-        }
-        continue;
       }
       faded.add(child);
       final fade = _fades.putIfAbsent(child, LayerHandle<OpacityLayer>.new);

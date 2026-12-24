@@ -151,15 +151,14 @@ void main() {
             .where((e) => e.findAncestorWidgetOfExactType<GlassRow>() == null)
             .toList();
         expect(words, hasLength(1));
-        var seen = true;
-        words.single.visitAncestorElements((a) {
-          final w = a.widget;
-          if (w is Visibility && !w.visible || w is Opacity && w.opacity < .5) {
-            seen = false;
-          }
-          return true;
-        });
-        return seen;
+        for (
+          var r = words.single.renderObject!;
+          r.parent != null;
+          r = r.parent!
+        ) {
+          if (!r.parent!.paintsChild(r)) return false;
+        }
+        return true;
       }
 
       expect(shown(), isTrue);

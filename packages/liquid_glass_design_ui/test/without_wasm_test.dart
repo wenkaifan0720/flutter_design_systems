@@ -36,7 +36,7 @@ void main() {
     expect(t.binding.sendFramesToEngine, isTrue, reason: 'nothing to wait for');
     await t.pumpAndSettle();
     expect(dense, isTrue);
-    expect(GlassPrograms.ready.value, isFalse);
+    expect(GlassPrograms.ready, isFalse);
     expect(PageLayer.captures, captures);
     expect(said.where((s) => s!.contains('--wasm')), hasLength(1));
   });
@@ -46,7 +46,7 @@ void main() {
     await t.pumpWidget(app(glass: true));
     await t.pumpAndSettle();
     expect(dense, isFalse);
-    expect(GlassPrograms.ready.value, isTrue);
+    expect(GlassPrograms.ready, isTrue);
     expect(PageLayer.captures, greaterThan(captures));
   });
 }

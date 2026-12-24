@@ -590,4 +590,44 @@ void main() {
     await t.pump();
     expect(now, 1);
   });
+
+  // A row of a list has four such values. Each one that listened to its route looked through all the others as it left: 5,000 rows froze the
+  // page for four seconds.
+  testWidgets('what never eases listens to nothing', (t) async {
+    final box = GlobalKey();
+    var now = 0.0;
+    Widget eased(double to) => TickerMode(
+      enabled: true,
+      child: Eased(
+        to: to,
+        seconds: .4,
+        curve: Curves.linear,
+        builder: (context, x, child) {
+          now = x;
+          return child!;
+        },
+        child: StatefulBuilder(
+          key: box,
+          builder: (context, _) => const SizedBox(),
+        ),
+      ),
+    );
+    bool heard() {
+      final route = TickerMode.getValuesNotifier(box.currentContext!);
+      // ignore: invalid_use_of_protected_member
+      return (route as ChangeNotifier).hasListeners;
+    }
+
+    await t.pumpWidget(eased(0));
+    final under = box.currentState;
+    expect(heard(), isFalse);
+    // Its first change takes its time, and what lies in it stays.
+    await t.pumpWidget(eased(1));
+    expect(heard(), isTrue);
+    await t.pump(const Duration(milliseconds: 100));
+    expect(now, moreOrLessEquals(.25, epsilon: .01));
+    await t.pumpAndSettle();
+    expect(now, 1);
+    expect(box.currentState, same(under));
+  });
 }

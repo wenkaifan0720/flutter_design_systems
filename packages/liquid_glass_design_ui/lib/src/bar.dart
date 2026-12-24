@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui show Image;
 
@@ -11,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'app.dart' show markLargeTitle;
+import 'beside.dart';
 import 'built_in_words.dart';
 import 'glass.dart';
 import 'hover.dart';
@@ -19,7 +19,6 @@ import 'margin.dart';
 import 'menu.dart' show GlassMenu;
 import 'menu_item.dart';
 import 'motion.dart';
-import 'programs.dart';
 import 'ring.dart';
 import 'run.dart';
 import 'scroll_edge.dart';
@@ -1372,8 +1371,30 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     widget.controller?.addListener(_scrolled);
     FocusManager.instance.addListener(_uncover);
     _mark(widget, true);
-    _scrolled();
+    _start();
+    // A page that is laid out after the bar has its place only then.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _at != _offset) setState(_start);
+    });
   }
+
+  // Over a page that is on its way down as it comes in, as one that comes back, the small title is there from the start.
+  void _start() {
+    _offset = _at;
+    _small.value = _isSmall ? 1 : 0;
+  }
+
+  // How far the page under the bar is scrolled.
+  double get _at {
+    final controller = widget.controller;
+    return controller != null &&
+            controller.hasClients &&
+            controller.positions.length == 1
+        ? controller.offset
+        : 0.0;
+  }
+
+  bool get _isSmall => !widget.large || _at >= _largeHigh;
 
   // A large title rides on what scrolls under it, which gives more past its edge (GlassBouncingScrollPhysics).
   static void _mark(GlassNavigationBar bar, bool on) {
@@ -1405,14 +1426,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   }
 
   void _scrolled() {
-    final controller = widget.controller;
-    final offset =
-        controller != null &&
-            controller.hasClients &&
-            controller.positions.length == 1
-        ? controller.offset
-        : 0.0;
-    final small = !widget.large || offset >= _largeHigh;
+    final offset = _at, small = _isSmall;
     if (offset != _offset && mounted) setState(() => _offset = offset);
     if (small ==
         (_small.status == AnimationStatus.forward ||
@@ -1465,7 +1479,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   static Widget _row(BuildContext context, List<Widget> children) => Row(
     mainAxisSize: MainAxisSize.min,
     spacing: _betweenIn(context),
-    children: children,
+    children: [for (final child in children) BesideGlass(child: child)],
   );
 
   @override
@@ -1618,7 +1632,11 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                 children: [
                   if (leading.isNotEmpty)
                     LayoutId(id: #leading, child: _row(context, leading)),
-                  if (middle != null) LayoutId(id: #title, child: middle),
+                  if (middle != null)
+                    LayoutId(
+                      id: #title,
+                      child: BesideGlass(child: middle),
+                    ),
                   // Where the bar goes on over a column at the page's end, its buttons lie over that column too.
                   if (bar.trailing.isNotEmpty)
                     LayoutId(
@@ -1656,10 +1674,6 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                     : high - GlassBarPlace.top.height + GlassScrollEdge.foot) +
                 lined +
                 (large ? math.max(_largeHigh - _offset.abs(), 0.0) : 0.0);
-            // The first scroll brings the edge.
-            if (bar.scrollEdge && under == 0) {
-              unawaited(GlassPrograms.drawEdge(dark, band));
-            }
             return DefaultTextStyle.merge(
               style: const TextStyle(decoration: TextDecoration.none),
               child: Stack(
@@ -1705,45 +1719,47 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                 // Pulled down, it comes down with the page too ("Inbox" 128 to 324.67 as the list goes 196.67).
                                 child: Transform.translate(
                                   offset: Offset(0, -(large ? _offset : rise)),
-                                  child: ListenableBuilder(
-                                    listenable: _small,
-                                    builder: (context, child) =>
-                                        ExcludeSemantics(
-                                          excluding: _small.value >= .5,
-                                          child: child!,
-                                        ),
-                                    child: FadeTransition(
-                                      opacity: ReverseAnimation(_small),
-                                      child: Padding(
-                                        padding: EdgeInsetsDirectional.only(
-                                          top: pad ? 3.67 : 13.67,
-                                          // On an iPad the title stands over the rows of a list: 20 in, and 16 in a narrow column.
-                                          start: over != null
-                                              ? over
-                                              : !pad
-                                              ? 0
-                                              : (box.maxWidth +
-                                                                keep +
-                                                                2 * side <
-                                                            _narrow
-                                                        ? 16
-                                                        : 20) -
-                                                    side,
-                                        ),
-                                        child: Semantics(
-                                          header: true,
-                                          child: DefaultTextStyle.merge(
-                                            style: TextStyle(
-                                              fontSize: GlassNavigationBar
-                                                  ._largeWords,
-                                              fontWeight: FontWeight.w700,
-                                              height:
-                                                  GlassNavigationBar._largeLine,
-                                              color: ink,
+                                  child: BesideGlass(
+                                    child: ListenableBuilder(
+                                      listenable: _small,
+                                      builder: (context, child) =>
+                                          ExcludeSemantics(
+                                            excluding: _small.value >= .5,
+                                            child: child!,
+                                          ),
+                                      child: FadeTransition(
+                                        opacity: ReverseAnimation(_small),
+                                        child: Padding(
+                                          padding: EdgeInsetsDirectional.only(
+                                            top: pad ? 3.67 : 13.67,
+                                            // On an iPad the title stands over the rows of a list: 20 in, and 16 in a narrow column.
+                                            start: over != null
+                                                ? over
+                                                : !pad
+                                                ? 0
+                                                : (box.maxWidth +
+                                                                  keep +
+                                                                  2 * side <
+                                                              _narrow
+                                                          ? 16
+                                                          : 20) -
+                                                      side,
+                                          ),
+                                          child: Semantics(
+                                            header: true,
+                                            child: DefaultTextStyle.merge(
+                                              style: TextStyle(
+                                                fontSize: GlassNavigationBar
+                                                    ._largeWords,
+                                                fontWeight: FontWeight.w700,
+                                                height: GlassNavigationBar
+                                                    ._largeLine,
+                                                color: ink,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              child: title,
                                             ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            child: title,
                                           ),
                                         ),
                                       ),
@@ -1761,7 +1777,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                             if (line != null)
                               SizedBox(
                                 height: GlassNavigationBar.lineHeight,
-                                child: Center(child: line),
+                                child: Center(child: BesideGlass(child: line)),
                               ),
                             SizedBox(height: large ? _largeHigh : 10),
                           ],

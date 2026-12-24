@@ -61,6 +61,9 @@ flutter run -d chrome --wasm
 what was painted before it, so there always has to be something opaque there. An app with its own `WidgetsApp` puts a `GlassHost` in its
 `builder`, round the navigator. A router's pages are `GlassPage`s.
 
+Glass is light or dark as the phone is, whatever the app's own theme says. An app that is always dark, or lets people choose, passes that on as
+the `brightness` of its `GlassApp` or `GlassHost`. In a `MaterialApp`'s `builder` that is `Theme.of(context).brightness`.
+
 ## The material
 
 - `Glass` is one pane: regular or clear, a capsule or a rounded rectangle, light or dark, tinted. With a `GlassTouch` it answers a finger.
@@ -160,9 +163,12 @@ Glass blurs the page under it once and keeps that while the page stays the same.
 leaves the others alone. In Chrome on a MacBook Pro with M4 Pro, a phone-size page with a navigation bar and a tab bar scrolls at 120 frames a
 second, and a slider or the tab bar follows a finger at the same rate.
 
-On an iPhone Air a page scrolls under both bars at 120 frames a second. On a Pixel 10 it reaches only about 25 so far, so on Android keep glass
-away from pages that scroll until a later version. The first start after installing stands still for one to two seconds while the phone prepares
-the shaders.
+Glass was measured on two phones with 120 Hz screens, in a profile build with Flutter 3.50.3. An iPhone Air draws 119 to 120 frames a second in
+everything we tried: scrolling under bars, long lists, tabs, menus, sheets, dialogs and page changes. A Pixel 10 draws 116 to 120 while a page
+scrolls under the bars, about 100 in a whole app with a long list, and 97 to 111 while tabs, menus, sheets, dialogs and pages open or change.
+
+The first start after installing takes longer than later ones, as the phone prepares the shaders once: 0.7 s to the first picture on the iPhone
+Air and 0.6 s on the Pixel 10. Later starts take 0.1 and 0.2 s.
 
 When the page itself is painted again, all the glass over it blurs again. So:
 
@@ -218,6 +224,25 @@ fast Mac. Glass is a plain fill there, as with Reduce Transparency. `GlassApp(gl
 ## Known limits
 
 - Glass doesn't see native views, such as a map, a web view or a video in one. Over them it is a solid plate.
+- Glass sees a video or a camera's picture in a Flutter `Texture`, but isn't told of its new frames: at rest it keeps the one it saw last. Paint
+  the texture again every frame while it plays, and the glass goes with it. That costs what glass over a scrolling page does.
+
+  ```dart
+  // _frames is an AnimationController of a second: repeat() it while the video plays, stop() it when the video does.
+  RepaintBoundary(
+    child: CustomPaint(painter: EveryFrame(_frames), child: VideoPlayer(video)),
+  )
+
+  class EveryFrame extends CustomPainter {
+    const EveryFrame(Listenable frames) : super(repaint: frames);
+
+    @override
+    void paint(Canvas canvas, Size size) {}
+
+    @override
+    bool shouldRepaint(EveryFrame old) => false;
+  }
+  ```
 - Glass below a `CompositedTransformFollower` that itself lies inside a `GlassGroup` follows a frame late while it moves: a follower's
   new place is known only once it is drawn. Glass on its own comes out right.
 - Menus, popovers and sheets lie on regular glass even where the page uses clear glass, so that what is on them can be read.

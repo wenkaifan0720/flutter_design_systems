@@ -136,6 +136,13 @@ class LensPull extends OneSequenceGestureRecognizer {
   @override
   void didStopTrackingLastPointer(int pointer) {}
 
+  // The part it belongs to goes with it: there is nothing left to put back, and nobody to tell.
+  @override
+  void dispose() {
+    _start = null;
+    super.dispose();
+  }
+
   @override
   String get debugDescription => 'lens pull';
 }

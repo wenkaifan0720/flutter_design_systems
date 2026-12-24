@@ -7,6 +7,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+// ignore: implementation_imports
+import 'package:liquid_glass_design_ui/src/page.dart' show PageLayer, SoftEdge;
+// ignore: implementation_imports
+import 'package:liquid_glass_design_ui/src/scroll_edge.dart';
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import 'scene.dart';
@@ -661,9 +665,10 @@ void main() {
     'with less transparency both bars blur what lies under them all but flat; with more contrast only a top bar with buttons does',
     (t) async {
       onPhone(t);
-      Iterable<double> blurs() => t
-          .widgetList<BackdropFilter>(find.byType(BackdropFilter))
-          .map((f) => (f.filter as dynamic).sigmaX as double);
+      List<double> blurs() => [
+        for (final edge in t.layers.whereType<SoftEdge>())
+          edge.blurAt(Rect.zero, t.layers.whereType<PageLayer>().first),
+      ];
       Widget both({bool buttons = true}) => Stack(
         children: [
           Positioned(
@@ -693,7 +698,7 @@ void main() {
         ],
       );
       await t.pumpWidget(phone(both()));
-      expect(find.byType(BackdropFilter), findsNothing);
+      expect(blurs(), isEmpty);
       await t.pumpWidget(
         phone(GlassScope(reduceTransparency: true, child: both())),
       );
@@ -705,8 +710,8 @@ void main() {
       expect(blurs(), [10.0], reason: 'Apple: under the bar only');
       await t.pumpWidget(phone(both(buttons: false), contrast: true));
       expect(
-        find.byType(BackdropFilter),
-        findsNothing,
+        blurs(),
+        isEmpty,
         reason: 'Apple: a bar with only a title keeps the photo as it is',
       );
     },
@@ -732,13 +737,13 @@ void main() {
         for (final at in [0.0, -30.0, -120.0]) {
           controller.jumpTo(at);
           await t.pump();
-          expect(find.byType(BackdropFilter), findsNothing, reason: 'at $at');
+          expect(find.byType(GlassScrollEdge), findsNothing, reason: 'at $at');
         }
         // The band ends 54 under the safe area, and as far again as the large title stands under the bar.
         controller.jumpTo(20);
         await t.pump();
         expect(
-          t.getSize(find.byType(BackdropFilter)).height,
+          t.getSize(find.byType(GlassScrollEdge)).height,
           62 + 54 + GlassNavigationBar.largeHeight - 20,
         );
         controller.jumpTo(0);

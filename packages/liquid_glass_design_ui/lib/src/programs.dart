@@ -4,52 +4,106 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart'
-    show Matrix4, WidgetsBinding, WidgetsFlutterBinding;
+    show WidgetsBinding, WidgetsFlutterBinding;
 
 import 'around_none.dart' if (dart.library.js_interop) 'around_web.dart';
 import 'lull.dart';
-import 'scroll_edge.dart';
 import 'warm_up.dart';
 
-/// The shader programs: one pane of glass, several that flow together, the lens of a control, and the blur of the page behind them.
+/// The shader programs: the glass, the lens of a control, and the blur of the page behind them. Those a first touch asks for come first.
+enum GlassProgram {
+  /// The lens over a chosen place.
+  lens(3),
+
+  /// One pane that is touched or tinted, or of a style with optics of its own.
+  glass(2),
+
+  /// Panes that flow together.
+  group(2),
+
+  /// One pane with a tail.
+  tail(2),
+
+  /// What lies on glass that opens or closes.
+  words(1),
+
+  /// One pane of the standard glass that is neither touched nor tinted.
+  still(2),
+
+  /// The pane of a tab bar at rest with the chosen tab's mark on it.
+  bar(3),
+
+  /// The blur, which all of the others read.
+  blur(1);
+
+  const GlassProgram(this.pictures);
+
+  /// How many pictures it reads.
+  final int pictures;
+}
+
+/// Loads the shader programs and keeps them.
+///
+/// Metal compiles a shader as it loads, and no frame is drawn meanwhile: a twentieth of a second to a quarter for each. So on iOS and macOS
+/// the first page loads only those it is drawn with, and the others follow one at a time, while nobody does anything. One that is needed before
+/// its turn is asked for at once.
 abstract final class GlassPrograms {
-  static ui.FragmentProgram? _glass,
-      _still,
-      _group,
-      _lens,
-      _blur,
-      _words,
-      _tail;
-  static Future<void>? _loading;
+  static final _there = <GlassProgram, ui.FragmentProgram>{};
+  static final _coming = <GlassProgram, Future<void>>{};
+
+  // Those that failed to load and wait to be asked for again, and those some glass was drawn without; all glass needs the blur.
+  static final _lost = <GlassProgram>{}, _missed = {GlassProgram.blur};
+
+  /// Whether the app's first frame waits for the shaders it is drawn with, three seconds at most: under a [GlassHost], and after [loadGlass].
+  static bool awaited = false;
 
   /// Where they are. In the tests of this package itself they have another path.
   @visibleForTesting
   static String folder = 'packages/liquid_glass_design_ui/shaders';
 
-  /// One pane, or null until [load] has finished.
-  static ui.FragmentProgram? get glass => _glass;
+  /// [program], or null until it is there: then it is asked for.
+  static ui.FragmentProgram? of(GlassProgram program) {
+    want(program);
+    return _there[program];
+  }
 
-  /// One pane that is neither touched nor tinted, or null until [load] has finished.
-  static ui.FragmentProgram? get still => _still;
+  /// Asks for [program] if it isn't there; [news] tells once it has come. What a touch brings up asks as the finger comes down, and has it
+  /// by the next frame.
+  static void want(GlassProgram program) {
+    if (plain || has(program)) return;
+    _missed.add(program);
+    if (!_lost.contains(program)) unawaited(bring([program]));
+  }
 
-  /// Panes that flow together, or null until [load] has finished.
-  static ui.FragmentProgram? get group => _group;
+  /// Whether [program] is there.
+  static bool has(GlassProgram program) => _there.containsKey(program);
 
-  /// The lens over a chosen place, or null until [load] has finished.
-  static ui.FragmentProgram? get lens => _lens;
+  /// The program to draw glass with that has no colour of its own and that nobody touches, or null while there is none. That of a tab bar
+  /// draws the same where it is given no mark.
+  static GlassProgram? get plainGlass => has(.still)
+      ? .still
+      : has(.bar)
+      ? .bar
+      : null;
 
-  /// What lies on glass that opens or closes, or null until [load] has finished.
-  static ui.FragmentProgram? get words => _words;
+  /// Whether all that takes these [programs] can be drawn as it will stay. Asks for what is missing.
+  static bool meet(Set<GlassProgram> programs) {
+    final needed = programs.contains(GlassProgram.bar)
+        ? programs.difference(const {GlassProgram.still})
+        : programs;
+    needed.forEach(want);
+    return needed.every(has);
+  }
 
-  /// One pane with a tail, or null until [load] has finished.
-  static ui.FragmentProgram? get tail => _tail;
+  /// Whether glass can be drawn. Until then it is a plain fill.
+  static bool get ready => has(.blur);
 
-  /// The blur, or null until [load] has finished.
-  static ui.FragmentProgram? get blur => _blur;
+  /// Whether all of them are there.
+  static bool get complete => _there.length == GlassProgram.values.length;
 
-  /// Whether all of them are there. What was drawn without them listens, to draw itself again.
-  static ValueListenable<bool> get ready => _ready;
-  static final _ready = ValueNotifier(false);
+  /// Tells when all that some glass was drawn without have come, so that it draws itself again.
+  static Listenable get news => _news;
+  static final _news = _News();
 
   // Ours: it tries again a second after a failure, then after twice as long each time, up to half a minute.
   static const _soonest = Duration(seconds: 1), _latest = Duration(seconds: 30);
@@ -58,13 +112,18 @@ abstract final class GlassPrograms {
   /// Whether glass stays a plain fill: in a web build without WebAssembly, unless the app asks for glass there too. Each capture of the page
   /// is drawn on the browser's main thread in that build, and a page with glass comes to a few frames a second.
   static bool get plain => withoutWasm && !_anyway;
-  static var _anyway = false, _told = false;
+  static var _anyway = false, _told = false, _warmed = false;
 
   /// Whether this is a web build without WebAssembly. A test may say so.
   static var withoutWasm = kIsWeb && !kIsWasm;
 
-  /// Loads all of them, once, unless glass stays [plain]; [anyway] asks for it in every build. A failure is reported as Flutter reports
-  /// errors, once, and they are asked for again until they come.
+  // Those every page with glass is drawn with, where the others are better loaded one by one.
+  static Iterable<GlassProgram> get _first => switch (defaultTargetPlatform) {
+    TargetPlatform.iOS || TargetPlatform.macOS when !kIsWeb => const [.blur],
+    _ => GlassProgram.values,
+  };
+
+  /// Loads what glass can't be drawn without, once, unless it stays [plain]; [anyway] asks for it in every build.
   static Future<void> load({bool anyway = false}) async {
     if (anyway) _anyway = true;
     if (plain) {
@@ -76,126 +135,66 @@ abstract final class GlassPrograms {
       }
       return;
     }
-    if (!_ready.value) await (_loading ??= _load());
+    await bring(_first);
   }
 
-  static Future<void> _load() async {
+  /// Loads those of [programs] that aren't there. A failure is reported as Flutter reports errors, once, and they are asked for again until
+  /// they come.
+  static Future<void> bring(Iterable<GlassProgram> programs) => Future.wait([
+    for (final p in programs)
+      if (!has(p)) _coming[p] ??= _load(p),
+  ]);
+
+  static Future<void> _load(GlassProgram program) async {
+    final asset = '$folder/${program.name}.frag';
     try {
-      final programs = await Future.wait([
-        for (final name in [
-          'glass',
-          'lens',
-          'group',
-          'words',
-          'tail',
-          'still',
-          'blur',
-        ])
-          _program('$folder/$name.frag'),
-      ]);
-      _glass = programs[0];
-      _lens = programs[1];
-      _group = programs[2];
-      _words = programs[3];
-      _tail = programs[4];
-      _still = programs[5];
-      _blur = programs[6];
-      _ready.value = true;
-      unawaited(_warm(programs));
+      // The web engine remembers a program that failed to load and never asks for it again. So the file is fetched first, and once it is here
+      // the engine finds it in the browser's cache.
+      if (kIsWeb) await rootBundle.load(asset);
+      _there[program] = await ui.FragmentProgram.fromAsset(asset);
     } catch (error, stack) {
-      _loading = null;
-      if (_wait == _soonest) {
-        FlutterError.reportError(
-          FlutterErrorDetails(
-            exception: error,
-            stack: stack,
-            library: 'liquid_glass_design_ui',
-            context: ErrorDescription('while loading the shaders of the glass'),
-            informationCollector: () => [
-              ErrorHint(
-                'Glass is drawn as a plain fill until they load. They are asked for again by themselves.',
-              ),
-            ],
-          ),
-        );
-      }
-      Timer(_wait, load);
-      _wait = _wait * 2 < _latest ? _wait * 2 : _latest;
+      unawaited(_coming.remove(program));
+      return _failed(program, error, stack);
+    }
+    if (_missed.isNotEmpty && _missed.every(has)) {
+      _missed.clear();
+      _news.tell();
+    }
+    if (!_warmed && _first.every(has)) {
+      _warmed = true;
+      unawaited(_shown().then((_) => warm()));
     }
   }
 
-  // The web engine remembers a program that failed to load and never asks for it again. So the file is fetched first, and once it is here the
-  // engine finds it in the browser's cache.
-  static Future<ui.FragmentProgram> _program(String asset) async {
-    if (kIsWeb) await rootBundle.load(asset);
-    return ui.FragmentProgram.fromAsset(asset);
+  static void _failed(GlassProgram program, Object error, StackTrace stack) {
+    final alone = _lost.isEmpty;
+    _lost.add(program);
+    if (!alone) return;
+    if (_wait == _soonest) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'liquid_glass_design_ui',
+          context: ErrorDescription('while loading the shaders of the glass'),
+          informationCollector: () => [
+            ErrorHint(
+              'Glass is drawn as a plain fill until they load. They are asked for again by themselves.',
+            ),
+          ],
+        ),
+      );
+    }
+    Timer(_wait, () {
+      final lost = [..._lost];
+      _lost.clear();
+      unawaited(bring(lost));
+    });
+    _wait = _wait * 2 < _latest ? _wait * 2 : _latest;
   }
 
   /// What a host draws on its page for one frame, to have it compiled. Nothing of it is to be seen.
   static final trial = ValueNotifier<void Function(ui.Canvas)?>(null);
-
-  static final _edge = Completer<void>();
-  static var _edged = false;
-
-  /// What the first frame waits for besides [load]: on a visitor's first time the soft edge of a bar, if there is one.
-  static Future<void> get edge async {
-    if (_edged) await _edge.future;
-  }
-
-  /// Draws the soft edge of a bar once on the web, of [height] and as [dark] as its page, from 0 to 1, so that its programs are compiled before
-  /// anything scrolls under the bar. That takes most of a second on a visitor's first time, and next to nothing from then on. In an example
-  /// within another page no frame waits for it: it is drawn like the rest, in a lull.
-  static Future<void> drawEdge(double dark, double height) async {
-    if (!kIsWeb || plain || _edged) return;
-    _edged = true;
-    final binding = WidgetsBinding.instance,
-        beside = around(),
-        lull = Lull(beside);
-    if (binding.sendFramesToEngine || embedded && !(beside?.main ?? false)) {
-      _edge.complete();
-    }
-    await binding.endOfFrame;
-    // A scroll that comes before them finds the edge without its blurs. Under something that never rests, such as a spinner, no lull comes:
-    // after half a minute it has them anyway.
-    GlassScrollEdge.plain.value = !GlassScrollEdge.blurred;
-    final late = Timer(
-      const Duration(seconds: 30),
-      () => GlassScrollEdge.plain.value = false,
-    );
-    if (embedded && beside == null) await lull.visit;
-    // Over a page of its real size: where a blur ends at the page's border it needs other programs than within.
-    final view = binding.platformDispatcher.views.first,
-        dpr = view.devicePixelRatio,
-        size = view.physicalSize,
-        rec = ui.PictureRecorder();
-    ui.Canvas(rec).drawPaint(ui.Paint()..color = const ui.Color(0xFF808080));
-    final page = rec.endRecording(), clock = Stopwatch()..start();
-    for (final (place, blur) in GlassScrollEdge.blurs(
-      ui.Size(size.width / dpr, height),
-      dark,
-    )) {
-      if (_edge.isCompleted) await lull.next(clock.elapsed);
-      clock.reset();
-      final scene =
-          (ui.SceneBuilder()
-                ..pushTransform(Matrix4.diagonal3Values(dpr, dpr, 1).storage)
-                ..addPicture(ui.Offset.zero, page)
-                ..pushClipRect(place, clipBehavior: ui.Clip.hardEdge)
-                ..pushBackdropFilter(blur))
-              .build();
-      await _drawn(scene.toImageSync(size.width.ceil(), size.height.ceil()));
-      scene.dispose();
-      // The browser still had it: the page can show, and the rest wait for a moment in which nobody presses or scrolls.
-      if (clock.elapsedMilliseconds < 100 && !_edge.isCompleted) {
-        _edge.complete();
-      }
-    }
-    if (!_edge.isCompleted) _edge.complete();
-    late.cancel();
-    GlassScrollEdge.plain.value = false;
-    lull.dispose();
-    page.dispose();
-  }
 
   // Comes back once [image] has been drawn, and frees it. One pixel is read back: that waits for all of it.
   static Future<void> _drawn(ui.Image image) async {
@@ -227,14 +226,16 @@ abstract final class GlassPrograms {
     ..isAntiAlias = false
     ..shader = shader;
 
-  // On the web the first use of a program costs a visitor a tenth of a second or two, as it is compiled then. The first frame compiles what it
-  // shows. The others follow one by one, each in a moment in which nobody presses, scrolls or types: neither in the app nor in a page around it.
-  // Where nothing can be heard of that page, they wait until somebody comes to the app.
-  //
-  // In an app of another kind there are fewer, and what never rests puts them off for three seconds at most.
-  static Future<void> _warm(List<ui.FragmentProgram> programs) async {
+  /// Loads what the first page did without, and draws each program once.
+  @visibleForTesting
+  static Future<void> warm() async {
     if (!WarmUp.wanted) return;
-    await _shown();
+    // On the web the first use of a program costs a visitor a tenth of a second or two, as it is compiled then. The first frame compiles what
+    // it shows. The others follow one by one, each in a moment in which nobody presses, scrolls or types: neither in the app nor in a page
+    // around it. Where nothing can be heard of that page, they wait until somebody comes to the app.
+    //
+    // In an app of another kind there are fewer, some of which are only loaded here. What never rests, such as a spinner, puts off those that
+    // every touch needs for three seconds at most; the others are asked for by what is drawn with them, if nothing rests before.
     final beside = around(),
         lull = Lull(beside, WarmUp.web ? null : const Duration(seconds: 3));
     if (embedded && beside == null) await lull.visit;
@@ -244,12 +245,20 @@ abstract final class GlassPrograms {
         image = page.toImageSync(64, 64),
         size = WarmUp.size,
         clock = Stopwatch()..start();
-    for (final (:draw, :onPage) in WarmUp.drawings(programs, image)) {
+    for (final (:program, :draw, :onPage) in WarmUp.drawings(image)) {
       // The last frame of what moved may still have to be drawn: it goes first.
-      if (await lull.next(clock.elapsed) && WarmUp.web) {
+      if (await lull.next(
+            after: clock.elapsed,
+            soon: program == .lens || program == .glass,
+          ) &&
+          WarmUp.web) {
         await _drawn(page.toImageSync(1, 1));
       }
       clock.reset();
+      if (program != null) {
+        await bring([program]);
+        if (!has(program)) continue;
+      }
       if (onPage) {
         trial.value = draw;
         await WidgetsBinding.instance.endOfFrame;
@@ -273,7 +282,8 @@ abstract final class GlassPrograms {
   }
 }
 
-/// Loads the glass shaders. An app without a `GlassHost` awaits it before `runApp`, so that the first frame already has its glass.
+/// Loads the glass shaders and has the app's first frame wait for those it is drawn with, as a [GlassHost] does by itself. For an app that has
+/// a [GlassScope] alone, before `runApp`.
 ///
 /// It never throws. If the shaders can't be loaded, that is reported through [FlutterError.onError], and glass is drawn as a plain fill until
 /// a later try brings them.
@@ -282,5 +292,10 @@ abstract final class GlassPrograms {
 /// [glassWithoutWasm] glass is drawn there too.
 Future<void> loadGlass({bool glassWithoutWasm = false}) {
   WidgetsFlutterBinding.ensureInitialized();
+  GlassPrograms.awaited = true;
   return GlassPrograms.load(anyway: glassWithoutWasm);
+}
+
+class _News extends ChangeNotifier {
+  void tell() => notifyListeners();
 }

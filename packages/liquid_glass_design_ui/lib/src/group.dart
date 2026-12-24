@@ -10,6 +10,7 @@ import 'laws.dart';
 import 'motion.dart';
 import 'page.dart';
 import 'presence.dart';
+import 'programs.dart';
 import 'run.dart' show Moves;
 import 'slab.dart';
 import 'style.dart';
@@ -537,6 +538,18 @@ class GlassGroupLayer extends PaneLayer {
         sets[i].addAll(sets.removeAt(j));
         j = i; // it may now reach others
       }
+    }
+    // For the frame or two until what draws several as one has come, each is drawn by itself: glass that comes out of a piece lies on it still.
+    if (sets.length < pieces.length &&
+        GlassPrograms.ready &&
+        !GlassPrograms.has(.group) &&
+        RendererBinding.instance.sendFramesToEngine) {
+      GlassPrograms.want(.group);
+      sets
+        ..clear()
+        ..addAll([
+          for (final p in pieces) [p],
+        ]);
     }
     final order = {for (var i = 0; i < pieces.length; i++) pieces[i]: i};
     for (final s in sets) {

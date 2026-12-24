@@ -69,6 +69,50 @@ void main() {
     },
   );
 
+  testWidgets('an open row that is taken out leaves the others to answer', (
+    t,
+  ) async {
+    final tapped = <String>[];
+    Widget list(List<String> names) => MediaQuery(
+      data: const MediaQueryData(size: Size(800, 600)),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: ListView(
+          children: [
+            for (final name in names)
+              SizedBox(
+                key: ValueKey(name),
+                height: 70,
+                child: GlassSwipeRow(
+                  endActions: [
+                    GlassSwipeAction(
+                      label: 'Delete',
+                      icon: const Icon(IconData(0xe000)),
+                      onPressed: () {},
+                    ),
+                  ],
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => tapped.add(name),
+                    child: Center(child: Text(name)),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    await t.pumpWidget(list(['Proof', 'Confirm', 'Send']));
+    await t.drag(find.text('Proof'), const Offset(-120, 0));
+    await t.pumpAndSettle();
+    await t.pumpWidget(list(['Confirm', 'Send']));
+    expect(t.takeException(), isNull);
+    await t.pump();
+    await t.tap(find.text('Send'));
+    await t.pumpAndSettle();
+    expect(tapped, ['Send']);
+  });
+
   testWidgets('a tap on another row with none open goes to the row', (t) async {
     final tapped = <String>[];
     await t.pumpWidget(

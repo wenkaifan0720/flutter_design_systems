@@ -8,11 +8,12 @@ import 'package:flutter/widgets.dart';
 
 import 'change.dart' show GlassLook;
 import 'glass.dart'
-    show debugCheckHasGlassPage, glassPageOf, keepInside, pageRoom;
+    show GlassLayer, debugCheckHasGlassPage, glassPageOf, keepInside, pageRoom;
 import 'hover.dart';
 import 'page.dart';
 import 'programs.dart';
 import 'slab.dart';
+import 'strips.dart' show PageLook;
 import 'style.dart' show FeelSprings, GlassFeel, GlassOptics, GlassStyle;
 
 /// How a lens bends, splits and shades what it shows near its rim. Lengths in points.
@@ -617,6 +618,10 @@ class LensMotion extends ChangeNotifier {
   /// [rise] with what it swings past.
   double get bend => math.max(_rise, 0);
 
+  /// Whether it is all the way down and flat, at its own size.
+  bool get down =>
+      _glass == 0 && bend == 0 && _line == 0 && stretch == const Size(1, 1);
+
   /// How much smaller it shows the page now for not being all the way up, and larger where it has swung past that.
   Size get zoom =>
       const Size(1, 1) +
@@ -767,6 +772,7 @@ class LensMotion extends ChangeNotifier {
 
   /// It rises under a finger, until [drop].
   void lift() {
+    GlassPrograms.want(.lens);
     _held = true;
     _glides = false;
     _up = 0;
@@ -784,6 +790,7 @@ class LensMotion extends ChangeNotifier {
     _glides = false;
     final feel = _room!.feel;
     if (feel.jumps) return jump(x);
+    GlassPrograms.want(.lens);
     if ((x - (_next ?? _goal)).abs() < .5) return feel.fades ? null : go(x);
     _next = x;
     _left = _jolt;
@@ -1148,14 +1155,14 @@ class _RenderLens extends RenderProxyBox {
   void attach(PipelineOwner owner) {
     super.attach(owner);
     _widget.motion.addListener(markNeedsPaint);
-    GlassPrograms.ready.addListener(markNeedsPaint);
+    GlassPrograms.news.addListener(markNeedsPaint);
   }
 
   @override
   void detach() {
     if (_widget.motion.pageOf == _page) _widget.motion.pageOf = null;
     _widget.motion.removeListener(markNeedsPaint);
-    GlassPrograms.ready.removeListener(markNeedsPaint);
+    GlassPrograms.news.removeListener(markNeedsPaint);
     super.detach();
   }
 
@@ -1172,8 +1179,11 @@ class _RenderLens extends RenderProxyBox {
     final motion = _widget.motion;
     if (motion.room == null) return;
     motion.pageOf = _widget.keep ? _page : null;
-    if ((motion.glass > 0 || _widget.fill == null) &&
-        GlassPrograms.ready.value) {
+    // A mark that is down is drawn by the glass under it where it can be, and looks so for the frame or two until a lens's shader has come.
+    if (GlassPrograms.ready &&
+        (_widget.fill == null && motion.down ||
+            (motion.glass > 0 || _widget.fill == null) &&
+                GlassPrograms.of(.lens) != null)) {
       _clip.layer = null;
       _fade.layer = null;
       final layer = _lens.layer ??= _LensLayer();
@@ -1248,7 +1258,7 @@ class _RenderLens extends RenderProxyBox {
   }
 }
 
-class _LensLayer extends PaneLayer implements Pane {
+class _LensLayer extends PaneLayer implements Pane, PaneMark {
   Rect _row = Rect.zero, _rect = Rect.zero;
   List<double> _look = const [], _rim = const [];
   double _dpr = 1, _fine = 1;
@@ -1265,6 +1275,11 @@ class _LensLayer extends PaneLayer implements Pane {
 
   // The blur of a place that is glass.
   static const _place = 1.75;
+
+  // Down and flat it is no lens but a mark, which the glass under it draws as part of itself where it can. This is what makes it one: whether
+  // the interface is dark, how it changes a tone, the contrast words keep on it, and the radius of its corners, 0 for a capsule's.
+  ({double dark, List<double> tone, double contrast, double corner})? _mark;
+  bool _drawn = false;
 
   // How far the page is blurred now, in points, and how much of that is seen. The least blur there is fades away.
   double _blur = 0, _soft = 0;
@@ -1293,6 +1308,14 @@ class _LensLayer extends PaneLayer implements Pane {
         grow = 1 + (room.swell - 1) * motion.rise;
     _row = row;
     _rect = motion.rect.shift(row.topLeft);
+    _mark = fill != null || !motion.down
+        ? null
+        : (
+            dark: pane.dark,
+            tone: _deep(pane.dark),
+            contrast: pane.contrast,
+            corner: (motion.corner ?? 0) * dpr,
+          );
     // Where the words grow, the bar does too. An upright bar's names are small, so they are drawn at their own size while the lens is down.
     _fine = room.swell == 1 || (upright && motion.rise == 0)
         ? 1
@@ -1378,7 +1401,76 @@ class _LensLayer extends PaneLayer implements Pane {
   bool get alwaysNeedsAddToScene => true;
 
   @override
-  Iterable<Pane> panes(PageLayer page) => [this];
+  Iterable<Pane> panes(PageLayer page) {
+    _drawn =
+        _mark != null && (_under?.take(this, _placed(page), page) ?? false);
+    return _drawn ? const [] : [this];
+  }
+
+  // The glass it lies on, with nothing between the two that would change how it looks. The words of the other tabs lie there too, but they are
+  // cut out where the mark is.
+  GlassLayer? get _under {
+    var l = parent;
+    while (l != null && (l.runtimeType == OffsetLayer || l is TransformLayer)) {
+      l = l.parent;
+    }
+    return l is GlassLayer ? l : null;
+  }
+
+  // Its device pixels on the page: two axes and an origin.
+  List<double> _placed(PageLayer page) {
+    final m = _turn(page), k = 1 / _dpr;
+    final o = MatrixUtils.transformPoint(m, _rect.topLeft),
+        x = MatrixUtils.transformPoint(m, _rect.topLeft + Offset(k, 0)) - o,
+        y = MatrixUtils.transformPoint(m, _rect.topLeft + Offset(0, k)) - o;
+    return [x.dx, x.dy, y.dx, y.dy, o.dx, o.dy];
+  }
+
+  // What is on it, as a picture that goes 2 px further than the row on each side.
+  ui.Image _wordsNow(PageLayer page) {
+    final scale = _dpr * _fine;
+    return _photo.take(
+      page,
+      _row.inflate(2 / scale),
+      scale,
+      addChildrenToScene,
+    );
+  }
+
+  @override
+  (List<double>, ui.Image) onGlass(PageLayer page, List<double> to) {
+    final m = _turn(page), turn = to[0] * to[3] - to[1] * to[2];
+    Offset place(Offset at) {
+      final p = MatrixUtils.transformPoint(m, at) - Offset(to[4], to[5]);
+      return Offset(p.dx * to[3] - p.dy * to[2], p.dy * to[0] - p.dx * to[1]) /
+          turn;
+    }
+
+    final (:dark, :tone, :contrast, :corner) = _mark!;
+    final words = _wordsNow(page),
+        middle = place(_rect.center),
+        row = place(_row.topLeft),
+        half = _rect.size * _dpr / 2,
+        r = corner > 0 ? corner : half.shortestSide;
+    double eased(double side) => ((side - r) / (.6 * r)).clamp(0, 1);
+    return (
+      [
+        middle.dx, middle.dy, half.width, half.height, //
+        r, eased(half.width), eased(half.height), dark, //
+        ...tone, //
+        2 - row.dx * _fine, 2 - row.dy * _fine, //
+        words.width.toDouble(), words.height.toDouble(), //
+        _fine, contrast, //
+      ],
+      words,
+    );
+  }
+
+  @override
+  double get blur => _place;
+
+  @override
+  Iterable<GlassProgram> get programs => const [.lens];
 
   Rect _around(double margin, PageLayer page) =>
       MatrixUtils.transformRect(_turn(page), _rect.inflate(margin));
@@ -1399,8 +1491,20 @@ class _LensLayer extends PaneLayer implements Pane {
   @override
   Rect focus(PageLayer page) => _around(_margin, page);
 
+  bool get _softly => _soft > 0 && _blur > 0;
+
+  @override
+  List<PageLook> looks(PageLayer page, Rect area) => [
+    (part: area, sigma: 0, within: null),
+    if (_softly) (part: area, sigma: _blur, within: null),
+  ];
+
+  @override
+  double shrink(PageLayer page) => 1;
+
   @override
   void addToScene(ui.SceneBuilder builder) {
+    if (_drawn) return _drop(); // the glass has drawn it
     // In a picture an app takes of a part of its page, a lens is as it was last on the page.
     if (builder is! PageRecorder) {
       if (_picture case final p?) return builder.addPicture(_rect.topLeft, p);
@@ -1408,21 +1512,12 @@ class _LensLayer extends PaneLayer implements Pane {
     }
     // Wholly off its page, as in a list taller than the screen, a lens sees nothing to bend and shows nothing.
     if (!builder.sees(this)) return _drop();
+    final program = GlassPrograms.of(.lens);
+    if (program == null) return _drop();
     final page = builder.page,
         shot = builder.shot(this),
-        m = _turn(page),
-        k = 1 / _dpr,
-        scale = _dpr * _fine;
-    final words = _photo.take(
-      page,
-      _row.inflate(2 / scale),
-      scale,
-      addChildrenToScene,
-    );
-    final o = MatrixUtils.transformPoint(m, _rect.topLeft),
-        x = MatrixUtils.transformPoint(m, _rect.topLeft + Offset(k, 0)) - o,
-        y = MatrixUtils.transformPoint(m, _rect.topLeft + Offset(0, k)) - o;
-    final to = [o.dx, o.dy, x.dx, x.dy, y.dx, y.dy];
+        words = _wordsNow(page),
+        to = _placed(page);
     if (_picture == null ||
         !identical(shot, _shot) ||
         !identical(words, _words) ||
@@ -1431,36 +1526,40 @@ class _LensLayer extends PaneLayer implements Pane {
       _shot = shot;
       _words = words;
       _toPage = to;
-      final s = _shader ??= GlassPrograms.lens!.fragmentShader(),
-          part = shot.sharpArea;
-      final values = [
+      final s = _shader ??= program.fragmentShader();
+      final values = <double>[
         _rect.width * _dpr,
         _rect.height * _dpr,
         _dpr,
         _rise,
-        to[0] - part.left,
-        to[1] - part.top,
-        part.width,
-        part.height,
-        ...to.skip(2),
+        to[4],
+        to[5],
+        0,
+        0,
+        ...to.take(4),
         ..._look, //
       ];
-      final soft = _soft > 0 && _blur > 0,
-          f = soft ? shot.focus.shift(-part.topLeft) : Offset.zero & part.size;
-      values.addAll([f.left, f.top, f.width, f.height, _soft, ..._rim]);
+      final whole = shot.map(0), soft = _softly ? 1 : 0;
+      values.addAll([
+        ...whole.take(4),
+        _soft,
+        ..._rim,
+        ...whole.skip(4),
+        ...shot.map(soft),
+      ]);
       values[18] = words.width.toDouble();
       values[19] = words.height.toDouble();
       for (final (i, v) in values.indexed) {
         s.setFloat(i, v);
       }
-      s.setImageSampler(0, shot.sharp, filterQuality: ui.FilterQuality.low);
-      s.setImageSampler(1, words, filterQuality: ui.FilterQuality.low);
-      s.setImageSampler(
-        2,
-        soft ? shot.detail(_blur) : shot.sharp,
-        filterQuality: ui.FilterQuality.low,
-      );
-      final rec = ui.PictureRecorder(), c = ui.Canvas(rec)..scale(k);
+      for (final (i, image) in [
+        shot.look(0).image,
+        words,
+        shot.look(soft).image,
+      ].indexed) {
+        s.setImageSampler(i, image, filterQuality: ui.FilterQuality.low);
+      }
+      final rec = ui.PictureRecorder(), c = ui.Canvas(rec)..scale(1 / _dpr);
       c.drawRect(
         (Offset.zero & _rect.size * _dpr).inflate(
           (_reach * _dpr).ceilToDouble(),

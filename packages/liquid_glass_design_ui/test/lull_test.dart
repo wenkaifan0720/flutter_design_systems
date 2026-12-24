@@ -9,9 +9,13 @@ import 'package:liquid_glass_design_ui/src/around.dart';
 import 'package:liquid_glass_design_ui/src/lull.dart';
 
 void main() {
-  Future<bool> Function(int ms) watch(WidgetTester tester, Lull lull) {
+  Future<bool> Function(int ms) watch(
+    WidgetTester tester,
+    Lull lull, {
+    bool soon = false,
+  }) {
     var come = false;
-    lull.next().then((_) => come = true);
+    lull.next(soon: soon).then((_) => come = true);
     return (ms) async {
       for (var t = 0; t < ms; t += 10) {
         await tester.pump(const Duration(milliseconds: 10));
@@ -74,7 +78,7 @@ void main() {
       final waited = <bool>[];
       Future<void> work() async {
         while (waited.length < 5) {
-          waited.add(await lull.next(Duration(milliseconds: worked)));
+          waited.add(await lull.next(after: Duration(milliseconds: worked)));
         }
       }
 
@@ -318,7 +322,7 @@ void main() {
     expect(await watch(tester, lull)(10), true);
   });
 
-  testWidgets('waits for a spinner only as long as it is told to', (
+  testWidgets('what is asked for soon waits for no spinner for good', (
     tester,
   ) async {
     final lull = await start(
@@ -327,15 +331,21 @@ void main() {
           null,
           const Duration(seconds: 3),
         ),
-        after = watch(tester, lull);
+        after = watch(tester, lull, soon: true);
     expect(await after(1500), false);
     expect(await after(1000), true);
-    // The next piece of work too, but nobody is held up in what they do.
-    expect(await watch(tester, lull)(50), true);
+    // The next piece of work comes a second later: two in a row would be seen in what moves.
+    final second = watch(tester, lull, soon: true);
+    expect(await second(900), false);
+    expect(await second(200), true);
     await tester.tapAt(const Offset(200, 200));
-    final next = watch(tester, lull);
+    final next = watch(tester, lull, soon: true);
     expect(await next(2500), false);
     expect(await next(1000), true);
+    final other = watch(tester, lull);
+    expect(await other(10000), false);
+    await tester.pumpWidget(const SizedBox.expand());
+    expect(await other(100), true);
   });
 
   testWidgets('waits while a spinner turns, however long', (tester) async {

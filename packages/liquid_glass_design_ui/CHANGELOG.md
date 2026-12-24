@@ -1,3 +1,42 @@
+## 0.2.2
+
+- On a Pixel 10 a page scrolls under glass at 118 frames a second instead of 25, and the first picture after installing comes after 0.6 s instead
+  of 2.3.
+- On a phone and an iPad a `GlassColorWell` is half faded while it is pressed, and the words of a `GlassDatePicker` grow faint, as Apple's do.
+  Nothing showed the press.
+- Clear glass shows the page behind it a little sharper: blurred by 1.47 points in place of 1.53, which is closer to Apple's.
+- In a browser the words that stand in a `GlassSearchField` stay as light as they are while it is pressed. They went darker.
+- A `GlassNavigationBar` with a large title that comes in over a page scrolled down already, as a list one comes back to, has its small title
+  from the start. It failed an assertion, or showed the large one until the page was scrolled.
+- Going back while a page still comes in takes a `GlassPageRoute` back from where it is. It leapt nearly out of the window in one frame.
+- A finger that takes a page back while the one before still leaves the window lets that one go on. It leapt back in.
+- A `GlassPageRoute` that stays open no longer gathers an animation for every frame of the pages that come and go over it.
+- A `GlassSwitch`, a slider, a segmented control or a tab bar that leaves the page while a finger rests on it goes quietly. It failed an
+  assertion, and a slider told the app that a drag had ended.
+- On iPhone and Mac an app shows its first page sooner: it waits only for the shaders that page is drawn with. The others follow one at a time
+  while nobody touches anything. All of them were loaded first. A button that is pressed before the one that draws its light is there grows
+  without the light.
+- The shaders of joined glass and of the lens that a press brings up are a quarter of the size they were, and a phone compiles them that much
+  faster.
+- The glass on a page shares the pictures it takes of the page and their blurs, where every pane made one or two of its own for each frame. A
+  page that scrolls under bars, a sheet that opens and a page that comes in cost a phone far less.
+- A page that scrolls under a tab bar costs less to draw. The bar draws the chosen tab's mark itself while nobody touches it: that was a lens at
+  rest too, with a picture of the bar and a blur of its own for every frame. Nor do bars and buttons make a fine blur of the page any more that
+  they never showed.
+- A `GlassMenuPicker` that opens or closes costs far less to draw. Its words on the page were built again for every frame, and all the glass on
+  the page was drawn anew with them.
+- Glass at rest stays as it is while a caret blinks or a spinner turns on a blurred panel elsewhere on the page. All of the page's glass was
+  drawn again for every one of those frames.
+- Widget tests of pages with glass run faster: those of our sample app take half as long or less.
+- A page of a thousand rows or more closes much faster: in a browser one of 5,000 stands still for .3 seconds, not 4, and one of 1,000 for
+  less than .1, not .2.
+- A `GlassSheet` and a `GlassPopover` stay open, as Apple's do, under an alert or a page that comes over them, whoever opened it: with what was
+  typed, the list where it was, and the keyboard back once it goes. They closed at once.
+- An open `GlassSwipeRow` that is taken out of its list while the others stay no longer throws in a debug build.
+- One `GlassSwipeAction` may stand on both sides of a `GlassSwipeRow`. The row threw as it was swiped to the side with more actions.
+- The last row of a `GlassListSection`, deleted by its swipe action, is cut off as what follows moves up, as on iPhone: it lay whole behind the
+  words under the group and then vanished. On a sheet or a sidebar of glass a deleted row no longer shows through the rows after it.
+
 ## 0.2.1
 
 - In an app that reads from right to left, Hebrew and Arabic on Apple's devices are in the letters Apple uses, and as wide. Hebrew was up to

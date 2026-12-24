@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawMotionMode, RawMotionScope;
@@ -187,15 +189,16 @@ class Eased extends StatefulWidget {
 }
 
 class _EasedState extends State<Eased> with SingleTickerProviderStateMixin {
-  late final _time = AnimationController(
-    vsync: this,
-    value: 1,
-    animationBehavior: AnimationBehavior.preserve,
-  );
+  // There from the first change on. Most never change, and each ticker listens to its route: a page of many rows would have thousands of
+  // them, and each one that leaves looks through all the others.
+  AnimationController? _time;
   late double _from = widget.to;
 
-  double _at(Eased widget) =>
-      _from + (widget.to - _from) * widget.curve.transform(_time.value);
+  double _at(Eased widget) => switch (_time) {
+    final time? =>
+      _from + (widget.to - _from) * widget.curve.transform(time.value),
+    null => widget.to,
+  };
 
   @override
   void didUpdateWidget(Eased old) {
@@ -203,23 +206,42 @@ class _EasedState extends State<Eased> with SingleTickerProviderStateMixin {
     if (widget.to == old.to) return;
     _from = _at(old);
     if (widget.seconds == 0) {
-      _time.value = 1;
-    } else {
-      _time.duration = Duration(microseconds: (widget.seconds * 1e6).round());
-      _time.forward(from: 0);
+      _time?.value = 1;
+      return;
     }
+    final time = _time ??= AnimationController(
+      vsync: this,
+      animationBehavior: AnimationBehavior.preserve,
+    );
+    time
+      ..duration = Duration(microseconds: (widget.seconds * 1e6).round())
+      ..forward(from: 0);
   }
 
   @override
   void dispose() {
-    _time.dispose();
+    _time?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _time,
+    animation: _time ?? kAlwaysCompleteAnimation,
     builder: (context, child) => widget.builder(context, _at(widget), child),
     child: widget.child,
   );
+}
+
+/// A critically damped spring over the whole of a transition, ending exactly at 1.
+class CriticalSpring extends Curve {
+  /// Creates it.
+  const CriticalSpring(this.rate);
+
+  /// The spring's rate times the transition's length.
+  final double rate;
+
+  @override
+  double transformInternal(double t) =>
+      (1 - (1 + rate * t) * math.exp(-rate * t)) /
+      (1 - (1 + rate) * math.exp(-rate));
 }

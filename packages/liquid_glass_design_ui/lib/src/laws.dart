@@ -760,6 +760,11 @@ class GlassLaws {
           8,
         ];
 
+  /// Whether the page's detail shows through it blurred: always through clear glass, and through regular glass once its blur is wider than
+  /// the .283 points of small glass, which `pane.glsl` makes itself.
+  bool get scatters =>
+      !dense && (kind == GlassKind.clear || detailBlur > .2833);
+
   /// The blur of the wide surroundings that large regular glass picks up, or null when it picks up none.
   double? get far =>
       thick == 0 || dense ? null : 57.67 * math.pow(thickest / 160, .8);
@@ -790,18 +795,14 @@ class GlassLaws {
     );
   }
 
-  /// Writes every uniform of `glass.frag`, in its order. [toPage] maps the glass's device pixels to the page's;
-  /// [near] is the part of the page the 16-point blur was made from, [focus] the part with the finest blur,
-  /// and [sharp] the part that isn't blurred. Only the outline follows [pose]: the bevel, the tone and the rim stay as they are at rest.
+  /// Writes every uniform of `glass.frag`, in its order. [toPage] maps the glass's device pixels to the page's, and [looks] the page's to the
+  /// pictures of it, eight numbers for each of five. Only the outline follows [pose]: the bevel, the tone and the rim stay as they are at rest.
   /// Without [material] it leaves out what [optics] add, for `still.frag`, which has none of it.
   void write(
     ui.FragmentShader shader, {
     required double dpr,
     required List<double> toPage,
-    required ui.Size page,
-    required ui.Rect near,
-    required ui.Rect focus,
-    required ui.Rect sharp,
+    required List<double> looks,
     GlassPose pose = GlassPose.rest,
     bool material = true,
   }) {
@@ -829,10 +830,7 @@ class GlassLaws {
     ];
     put([...eased(r), ...toPage.skip(4)]);
     put(toPage.take(4));
-    put([page.width, page.height, dpr, clear && !dense ? 1 : 0]);
-    for (final part in [near, focus, sharp]) {
-      put([part.left, part.top, part.width, part.height]);
-    }
+    put(looks);
     put([depth * dpr, width * dpr, lean, out * dpr]);
     final (mix, light) = _surroundings;
     put(mix);
@@ -848,7 +846,7 @@ class GlassLaws {
     put([m[4], m[5], m[6], m[7] * dpr]);
     put([m[8], m[9], m[10], m[11] * dpr]);
     put(m.getRange(12, 16));
-    put([m[17], lightest, 0, 0]);
+    put([m[17], lightest, dpr, clear && !dense ? 1 : 0]);
     put([z[0] * dpr, z[1] * dpr, z[2] * dpr, z[3]]);
     put([o[0], o[1] * dpr, o[2] * dpr, m[16]]);
     put([
@@ -870,8 +868,11 @@ class GlassLaws {
     if (material) put(this.material(own));
   }
 
-  /// Where the uniforms of `group.frag` that `glass.frag` doesn't have begin.
-  static const _more = 23 * 4 + 1;
+  /// How many numbers [write] gives each shader before those that only some of them take.
+  static const values = 30 * 4;
+
+  // Where the uniforms of `group.frag` that `glass.frag` doesn't have begin: in the last four of those.
+  static const _more = values - 3;
 
   /// The most pieces that one drawing of `group.frag` takes.
   static const most = 8;

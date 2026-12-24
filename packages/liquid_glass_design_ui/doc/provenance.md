@@ -430,6 +430,7 @@ iPad, as on an iPhone, nothing marks a part before a press.
 | `GlassDateWheel._wheels`, each column's `pad`, `at` and `round` | wheel_\* (date, time and both in 14 locales); a month first right to left, and the calendar's month and year: month_light, month_rtl_light; tw_p_open, tw_c6, both_time_open |
 | `_partsOf`, `_dateParts`, `_dayMark`, `_hours24` | wheel_\* |
 | `_capsuleFill` | tw_p, t_dates |
+| `_held`, `_heldTime` | four_light, four_dark: pressed with a finger and with a pointer, a fifth is left in light and two fifths in dark; the way there within .02 of a critically damped spring of 14.3 a second |
 | `_compactFeel` | rec_c6 (its step open_c), picker_l, picker3_l |
 | `_ownWay` | tw_p, t_dates_rtl_light |
 | `_GlassDatePickerState` | tw_c6p, tw_p_open, rec_c6, tw_c6ar, picker_l, picker4_l |
@@ -585,7 +586,7 @@ iPad, as on an iPhone, nothing marks a part before a press.
 | Declaration | Captures |
 | --- | --- |
 | `_GlassUnfoldState._gestures` | sp_menuhold, sp_menu |
-| `_GlassUnfoldState._home` | menu_l |
+| `_Homing` | menu_l |
 
 ## The glass: laws.dart and the shaders
 
@@ -599,7 +600,7 @@ h180 and h520 were held back from every fit, to check the fits on.
 | Outline of a rounded rectangle (`outline.glsl`) | a circle up to .335 r from the corner, then one smooth curve to the straight side, which it reaches at 1.60 r: inset / r = u^2 (.11036 - .20096 u + .02837 u^2 + .49601 u^3 - .181 u^4), u = (1.6007 - s) / 1.2653. Our own polynomial | a_flat, light glass on black: edge positions against our own known outline, 3 shapes by 8 corner edges |
 | Direction of the pull | towards a corner centre 1.53 r in (at most half a side); regular rectangles above 64 pt lean it .5 towards the middle, capsules .25 | b_grating, g_sizes (phase shifts of gratings seen through the glass) |
 | Lens (`GlassLaws.depth`, `width`) | shift = A (1 - sqrt(1 - s^2)), s = 1 - depth / W. The form, a bevel with a quarter-circle section, is a common public one from general optics; only its depth A and width W are ours, fitted: clear A = .65 S (at most 60), W = .36 S (at most 20); regular A = .49 S (at most 60), W = .25 S (at most 20) | b_grating, g_sizes |
-| Clear scatter | a share a of a nearly sharp page (.25 pt blur) and 1 - a of a 1.47 pt blur; a = .433 - .387 depth / half, less .49 near the rim, fading out from S 100 to 280 | b_grating, 8 periods by 20 depths |
+| Clear scatter | a share a of a nearly sharp page (.25 pt blur) and 1 - a of a 1.47 pt blur; a = .433 - .387 depth / half, less .49 near the rim, fading out from S 100 to 280 | b_grating, 8 periods by 20 depths; the width of the blur from c_pattern, all pages: the best of 1.35, 1.41, 1.47 and 1.53 |
 | Regular scatter (`_surroundings`; `pane.glsl`, the line that mixes `uMix` and `uScatter`) | page = soft + a max(d, 0) + b min(d, 0) + c p (far - l) + e p' l: soft the page blurred by 16 pt, d = the detail (refracted, blurred by .28 pt, and by 5.67 pt on the ramp) - soft, far = the page blurred wide - soft, l its brightness, p and p' powers of the glass's own openness (its brightness in the light, its darkness in the dark), T the ramp. Light: a .485 - .074 T, b .053 + .01 T, c .55 T with p^1.23, e .28 T^2 (brighter) or .15 T (darker) with p^2.2. Dark: a .05 + .02 T, b .5 - .045 T, c .24 T with p^1.65, e .22 T or .39 T^2 with p^2.9 | a and b were first fitted on c_pattern, e_half, b_grating and g_sizes together, then all five refitted with c_strong (17 strongly coloured pages) beside c_pattern: the interior within 1 level went from 215 to 242 of 306 checks. On e_half alone (a page half black, half white; five small shapes, S 36 to 64) a fit of a and b gives light a .501 ± .004, b .075 ± .002, dark a .060 ± .004, b .512 ± .001, a mean error of .56 and .57 levels against .72 and .95 at the shipped values: e_half alone would set both about .02 higher; the wider set keeps them where they are |
 | Where the rim light's colour comes from (`out`, `aroundBlur`) | regular: the page max(12, .183 S) pt outside the glass, blurred by .4 of that; clear: the bent page itself | c_pattern: ph_meadow, ph_cliffs and noise. R2 of the light's colour .84, against .36 (small glass) and .04 to .12 (large) for the page inside |
 | The outermost point of regular glass | goes over into the page just outside by .572 exp(-2.74 t^2), t the depth in points | c_strong, light and dark; the edges within 1 level went from 206 to 294 of 306, 542 to 602 of 612 on c_pattern |
@@ -620,7 +621,7 @@ h180 and h520 were held back from every fit, to check the fits on.
 | The lens's dark line | .155, .27 at the sides, by exp(-((t + .29) / .44)^2), taken from any tone, but at least .36 of the tone stays | k_ink: 66 levels off bars of 147 to 253, 29 off one of 45 |
 | The lens's shadow | .052 exp(-z^2 / 19.2)(.35 + .65 ny), 6.2 pt lower | c_lensg |
 | Words under the lens (`lens.frag`, `words.frag`) | seen from 8.45 (1 - t / 10.85)^1.75 pt further in at a height of 44, 10.32 (1 - t / 11.49)^1.75 at 75.6, powers of the height between; 1.16 times larger under the risen lens, about their own middle | c_words, c_wordt, c_tabs: rms .08 and .12 pt, worst .25 and .73 |
-| How the blurs are made (`blur.frag`) | pixels at most a sixth as wide as the blur, a Gaussian's weights out to 3 sigma, less what averaging k pixels already blurs (k / sqrt 12) | general signal processing; changes no law |
+| How the blurs are made (`blur.frag`) | every pixel, of the page or of a smaller picture of it, by a Gaussian's weights out to 2.4 sigma, less what the smaller picture already blurs; that is made of means that fall off evenly over 2 k pixels, one for every k; each reading lies between two pixels so that both count as they should | general signal processing; changes no law |
 
 ## Named constants and where they come from
 
@@ -693,14 +694,14 @@ part Apple doesn't make, from our own sketches.
 | group.dart | `_swells` | Apple's: glass coming out of a neighbour swells by at most 80 pt of side | p_swell |
 | laws.dart | `plain` | Ours: one fill for glass without its shaders, set against this package's own tone laws (above) over greys from black to white, not against captures. With less transparency it is within 1 level of regular glass; clear glass, which runs from 88 to 64 there and in the dark from 24 to 0, takes the middle of the greys (76 and 18). With more contrast clear glass is within 1 level, and regular glass takes what it has with both settings on, within 1 level in the light and 8 in the dark. With neither setting the tone follows the page and no one fill comes near it (up to 205 levels apart): white and #1E1E1E at 90 % are a choice, for words to be read over any page |  |
 | lens.dart | `_reach` | Ours: how far round the lens its shadow and hairline are drawn (room to draw in, not a look) |  |
-| lens.dart | `_place` | Apple's: the chosen tab's place is the bar's picture blurred by 1.75 pt | stills of the tab bar at rest |
+| lens.dart | `_place` | Apple's: the chosen tab's place is the bar's picture blurred by 1.75 pt. `bar.frag` reads the page in five by five places instead while the mark lies at rest, at most 5 levels from the lens's own picture over a photo and 9 over a chequerboard | stills of the tab bar at rest |
 | lens.dart | `_glide` | Ours: a key, a tap through semantics, a change the app makes and a mouse's click on a desktop's segmented control on a page glide the choice flat, most of the way in a quarter of a second; the lens is for what is under a finger, and a mouse's press on tabs is one, as is an iPad's pointer (a tab moves under the press, a segment on the release) | u4_ipad_rec, u4_iph_rec |
 | lens.dart | `_tintVeil`, `_tintShadow`, `_tintLine` | Ours: on glass of a colour of its own the lens lifts what it shows at least .12 towards white, and draws its shadow 1.6 and its rim's line 1.3 times as strong, so that it shows as it travels |  |
 | lists.dart | `_rule` | Apple's: an inset list's separators, one point and opaque (232 on white, 56 to 59 on the dark card) | tw_l, tw_l_ic, t_list_page_light |
 | lists.dart | `_cardEdge`, `ColumnRows.pad` | Apple's: a row's words 20 in on a card and 8 in in a split view's middle column, whose rows stand 16 in; its headers 39 over and 17.5 under | t_list, proj11, proj11b |
 | lists.dart | `_third` | Apple's public tertiary label colour, a link's chevron | sys_colors2, tw_l |
 | lists.dart | `_tableRule`, `_titleOff` | Apple's: a SwiftUI Table's separators (232 on white, 42 on black) and its titles where it can't be used | tw_t (iPad Pro 11-inch, iPadOS 27.2) |
-| lull.dart | `_step`, `_still`, `_moving` | Ours: it looks for a lull every 50 ms; a lull is 400 ms with nobody doing anything, and moving frames hold it off for 3 s at most |  |
+| lull.dart | `_step`, `_still`, `_reading`, `_aiming` | Ours: it looks for a lull every 50 ms; a lull is a second with nobody doing anything, three where a page around the app is read, and .3 after a mouse moved. A second also lies between two shaders loaded while something moves |  |
 | margin.dart | `sideMargin` | Apple's: 16 points beside cards, bar buttons and large titles on a phone 402 wide, 20 on one 420 or 440 wide; the step put at 414, between the widths measured | p_settings_l (402, iPhone 17 Pro), w_FIX-d-air_rows (420, iPhone Air), captures of an iPhone 17 Pro Max (440) |
 | menu_panels.dart | `_MenuColumn` | Apple's: a menu that opens upwards has its first item at the foot, dividers and submenus turned with the rest and a submenu's heading at the top; one with a fixed order, a context menu and one that opens downwards don't (iPhone and iPad, iOS 27.2) | p_order_bottom_auto, p_order_bottom_auto_sub, p_order_bottom_fixed, p_order_top_priority, p_ctx_bottom |
 | menu_panels.dart | `subBack`, `_sideOver`, `_sidePad`, `_Beside` | Apple's on an iPad: a submenu beside its menu, the row it shows first level with the row that opened it, 10 over the edge of the menu, which draws back to .99 as the submenu is drawn at .99; before the menu where the window ends; out of a menu that opened upwards no lower than that; 236 wide with a submenu of its own, else 224 (iPadOS 27.2) | submenu_pad, order_pad, side_pad |
@@ -738,11 +739,11 @@ part Apple doesn't make, from our own sketches.
 | on_glass.dart | `offTrack` | Apple's: a switch's track when off on a sidebar's or an inspector's glass, 77 levels darker than the card in the light, 107 with more contrast, 51 lighter in the dark | in_L, light, dark, photo, IC and RT |
 | on_glass.dart | `OnSheet.rule` | Apple's: the separators on a grouped sheet's glass, black at .098 by day, white at .145 by night, turning into the page's line as the sheet turns opaque | p_librarysheet_l, p_librarysheet_d |
 | page.dart | `ends` | Code: a flag value, not a measurement |  |
-| page.dart | `_mistBlur` | Apple's: clear glass scatters through a 1.47 pt blur (a fit) | b_grating, 8 periods by 20 depths |
-| page.dart | `_softBlur` | Apple's: regular glass scatters over the page blurred by 16 pt (a fit) | c_pattern, e_half, b_grating, g_sizes |
+| laws.dart | `softBlur` | Apple's: regular glass scatters over the page blurred by 16 pt (a fit) | c_pattern, e_half, b_grating, g_sizes |
 | page.dart | `_overflow` | Ours: how far a picture may draw past its bounds, as a shadow does, and still be seen to |  |
 | pickers.dart | `_height`, `_lift` | Apple's: a wheel 216 points high, its middle row 1.4 above the middle | tw_c6, t_wheels |
 | pickers.dart | `_whiteStops`, `_blackStops` | Apple's: the colour picker's spectrum, how much white and black it takes down its height | tw_c6e col_spec_light |
+| pickers.dart | `_GlassColorWellState.build`, the opacity while pressed | Apple's: half, there and back at once, for a finger and a pointer | four_light, four_dark |
 | pickers.dart | `_plusInk` | Apple's: the cross of the colour picker's plus (74 on 217 in the light, 32 in the dark) | tw_c6e col_grid_light, col_grid_dark |
 | pickers.dart | `_SavedColours` | Apple's: the saved colours in the middle of the room beside the swatch, as many on a line as fit: the first 20.3 after the swatch on a screen 402 wide, 36.67 on 440, 26.5 in the popover | p_colour, i_colour, tw_c6e col_grid_light |
 | pickers.dart | the arrows of `GlassCalendar` | Apple's: black on a sheet or a popover of glass, the accent on a page and on a sheet at its full height; the month's own chevron in the accent on both | p_multi_low, p_multi |
@@ -769,7 +770,12 @@ part Apple doesn't make, from our own sketches.
 | sheet.dart | `_low`, `_coverTop` | Apple's: on an iPhone 17 Pro on its side (874 by 402) a sheet covers the screen, whatever its detents, opaque and without a grabber, its bar's buttons 24 under the top, 10 more than upright. That it does so below 480 points of height is ours: iPhones on their side are 375 to 440 high, an iPad's windows higher | l_none, l_part, l_one, l_both |
 | submenu.dart | `_outBeside`, the fade from half its size | Apple's: beside a menu it grows out of the menu's edge at 28 a second, damped at .8, all there after .13 s, and goes back at 21 a second | side_film, side_back |
 | submenu.dart | `_spring` | Apple's: a submenu grows down out of its row, critically damped at 21 a second, there after .25 s, and goes back the same way | submenu_film |
+| slab.dart | `_clearBlur` | Apple's: clear glass scatters through a 1.47 pt blur (a fit, by the blur that strips.dart makes) | c_pattern |
 | slab.dart | `_plain`, its outline | Ours: a line half a point wide that shows where glass without its shaders ends on a page of its own colour, white at 20 % on dark and clear glass, black at 12 % on light glass. A choice, fitted to nothing |  |
+| slab.dart | `_marked` | Ours: the share of a blur of the page under a chosen tab's mark, by eye beside the lens that lay there |  |
+| slab.dart | `_unmarked` | Code: what the shader of a bar and its mark is given where there is no mark, one so far away that none of it shows |  |
+| strips.dart | `_finest`, `_most`, `_own`, `_shared`, `_pixel` | Ours: how much smaller a picture of the page may be for a blur, how few of its pixels that blur may read and how large its own may be, with no pattern to be seen in it that Apple's glass doesn't show | b_grating, c_pattern |
+| glass.dart | `_RenderGlassScope._waits` | Ours: an app's first frame waits three seconds at most for the shaders it is drawn with |  |
 | tab_bar.dart | `_railName`, `_railTouch` | Ours: Apple makes no upright tab bar. Names of 12 points, medium, following the text size up to 15, under an icon of 24 in a square of 26; each place 14 points and 40 more for every 12 points of name, all of one height; 12 points on each side of the longest name, the rail 72 to 120 wide; where a tab lies at an end, corners half a place and 4 points round, so that its mark has 4 points to the glass all the way round; with something at both ends and up to three tabs a capsule; in a place that makes it higher than what it holds, a card's corners (`Sizes.corner`). Sized for names read at arm's length, between the bar along the bottom and a sidebar's rows |  |
 | tab_bar.dart | `_railDesktop` | Names of 11 points: a Mac's Subheadline, 11 on 14 (Human Interface Guidelines, Typography). The rest ours, a phone's proportions: names up to 14, an icon of 20 in a square of 22, a place 44 high, 11 of it staying when the names grow; 10 on each side of the longest name, 8 over and under what lies at the ends, 60 to 104 wide; the lens grows by the same share less, 13.5 along and 13 across |  |
 | tab_bar.dart | `_namesOn`, `_mark`, `_chosen` | Ours: on a tint the names are white, or black where the colour's luminance is over .3; on one that lets light through, whichever reads better on the glass it makes. From half its strength the chosen tab's mark is that colour lightened towards white by the least of .24, .22 … .02 at which the names read at 4.5:1 on it, or where none will do darkened by the first of .18, .2 … .38; below that it is plain glass's. A colour the app gives the chosen tab is made darker or lighter until it reads at 4.5:1 on that mark |  |
@@ -795,6 +801,7 @@ part Apple doesn't make, from our own sketches.
 | unfold.dart | `_long` | Code: a time long past, for a menu that has not moved yet |  |
 | unfold.dart | `_lag`, `_lagBack`, `_small`, `_wait`, `_back` | Apple's: a menu opens 35 ms after it is asked, from .77 x .92 of its button (a fit) | k_menu2 |
 | unfold.dart | `out` | Ours: a menu picker on the page rings its words 8 points out each side |  |
+| unfold.dart | `_RenderHoming`, the 3 and the 1 | Code: a blur reaches three times its width, and a point more for its edge; the words are cut there |
 | upload.dart | `_gap` | Ours: the room between the two parts of a row laid side by side |  |
 | upload.dart | `_wash` | Our design: the file drop of sketch sheet E3, option A; a round button on the words' colour at 7 %, 14 % in the dark |  |
 

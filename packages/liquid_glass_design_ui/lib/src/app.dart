@@ -31,7 +31,7 @@ const glassTapTargets = RawTapTargets(
 /// An app with a single glass screen can put one round that screen instead. Menus, popovers and sheets then open on it; an alert
 /// (`showGlassAlert`) opens over the whole app and needs the host in the `builder`.
 ///
-/// It also holds the app's first frame until the glass's shaders are loaded (three seconds at most), so that an app needs no
+/// It holds the app's first frame until the shaders which that frame is drawn with are loaded (three seconds at most), so an app needs no
 /// `await loadGlass()` before `runApp`. Where they come later, as in an app that opens its first glass page after others, glass is drawn as
 /// a plain fill until they are there. A web build without WebAssembly is too slow for glass and draws it as with Reduce Transparency, unless
 /// [glassWithoutWasm] is set.
@@ -64,7 +64,8 @@ class GlassHost extends StatefulWidget {
   /// What stands on it, usually the app's navigator.
   final Widget child;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; the platform's when null, whatever the app's own theme says. In a `MaterialApp`'s `builder` give
+  /// `Theme.of(context).brightness` to follow that.
   final Brightness? brightness;
 
   /// The accent of the parts given no colour of their own, and of the keyboard's ring; [GlassAccent.blue] when null.
@@ -109,18 +110,8 @@ class _GlassHostState extends State<GlassHost> {
   @override
   void initState() {
     super.initState();
-    final binding = WidgetsBinding.instance,
-        loaded = GlassPrograms.load(anyway: widget.glassWithoutWasm);
-    if (GlassPrograms.plain ||
-        GlassPrograms.ready.value ||
-        binding.firstFrameRasterized) {
-      return;
-    }
-    binding.deferFirstFrame();
-    loaded
-        .then((_) => GlassPrograms.edge)
-        .timeout(const Duration(seconds: 3), onTimeout: () {})
-        .whenComplete(binding.allowFirstFrame);
+    GlassPrograms.awaited = true;
+    GlassPrograms.load(anyway: widget.glassWithoutWasm);
   }
 
   @override
@@ -413,17 +404,6 @@ class _GlassAppState extends State<GlassApp> {
   }
 }
 
-// A critically damped spring over the whole of a transition, [a] being its rate times the transition's length, ending exactly at 1.
-class _Spring extends Curve {
-  const _Spring(this.a);
-
-  final double a;
-
-  @override
-  double transformInternal(double t) =>
-      (1 - (1 + a * t) * math.exp(-a * t)) / (1 - (1 + a) * math.exp(-a));
-}
-
 /// Scrolling in a glass app: the platform's physics, nothing piled up at an edge, and on a desktop a thin bar in the ink where a view
 /// runs up and down; on an iPhone a thinner one shows while it moves, as iOS's indicator does.
 class GlassScrollBehavior extends ScrollBehavior {
@@ -686,7 +666,7 @@ class GlassPageRoute<T> extends PageRoute<T> {
     child: builder(context),
   );
 
-  static const _curve = _Spring(21.7 * .55);
+  static const _curve = CriticalSpring(21.7 * .55);
   static final _release = SpringDescription.withDampingRatio(
     mass: 1,
     stiffness: 23 * 23,
@@ -777,44 +757,163 @@ class GlassPageRoute<T> extends PageRoute<T> {
     }
   }
 
+  // The page that lies over this one, or lay over it and is leaving.
+  Route<dynamic>? _over;
+
+  @override
+  void didChangeNext(Route<dynamic>? nextRoute) {
+    _over = nextRoute;
+    super.didChangeNext(nextRoute);
+  }
+
+  @override
+  void didPopNext(Route<dynamic> nextRoute) {
+    _over = nextRoute;
+    super.didPopNext(nextRoute);
+  }
+
+  // Whether a finger, or the spring it lets go into, moves [route]. Each page has a finger of its own: one that takes a page leaves the one
+  // still going out over it on its way.
+  bool _byHand(Route<dynamic>? route) => switch (route) {
+    GlassPageRoute<dynamic>() => route._moving,
+    _ => navigator?.userGestureInProgress ?? false,
+  };
+
   @override
   Widget buildTransitions(
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) {
-    final rtl = Directionality.of(context) == TextDirection.rtl,
-        side = rtl ? -1.0 : 1.0,
-        hand = navigator?.userGestureInProgress ?? false;
+  ) => _swipeable(
+    _PageMoves(
+      animation: animation,
+      secondary: secondaryAnimation,
+      byHand: _moving,
+      overByHand: _byHand(_over),
+      child: child,
+    ),
+    Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0,
+  );
+
+  // The leading edge, 20 points wide, takes a finger that goes back.
+  Widget _swipeable(Widget page, double side) {
+    if (fullscreenDialog) return page;
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        page,
+        PositionedDirectional(
+          start: 0,
+          top: 0,
+          bottom: 0,
+          width: 20,
+          child: LayoutBuilder(
+            builder: (context, room) {
+              final width = MediaQuery.sizeOf(context).width;
+              return RawGestureDetector(
+                behavior: HitTestBehavior.translucent,
+                gestures: {
+                  _BackSwipe: GestureRecognizerFactoryWithHandlers<_BackSwipe>(
+                    () => _BackSwipe(() => _canSwipe, debugOwner: this),
+                    (drag) => drag
+                      // From where the finger came down, as iOS's edge does: the slop counts.
+                      ..dragStartBehavior = DragStartBehavior.down
+                      // Apple's thrown page leaves at about 9,300 points a second, past Flutter's usual cap of 8,000.
+                      ..maxFlingVelocity = 10000
+                      ..gestureSettings = MediaQuery.maybeGestureSettingsOf(
+                        context,
+                      )
+                      ..onStart = ((d) => _down = d.globalPosition)
+                      ..onUpdate = ((d) => _dragUpdate(d, side, width))
+                      ..onEnd = ((d) => _dragEnd(
+                        d.velocity.pixelsPerSecond.dx * side,
+                        width,
+                      )),
+                  ),
+                },
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// A page as it comes in over the one before, and as another comes in over it. It holds its curves for as long as the page is there: a page
+// turned round on its way goes back along the curve it came on, from where it shows.
+class _PageMoves extends StatefulWidget {
+  const _PageMoves({
+    required this.animation,
+    required this.secondary,
+    required this.byHand,
+    required this.overByHand,
+    required this.child,
+  });
+
+  // How far this page is in, and the one over it.
+  final Animation<double> animation, secondary;
+
+  // Whether a finger, or the spring it lets go into, moves this page, and the one over it. It then goes where the value says, straight.
+  final bool byHand, overByHand;
+  final Widget child;
+
+  @override
+  State<_PageMoves> createState() => _PageMovesState();
+}
+
+class _PageMovesState extends State<_PageMoves> {
+  late CurvedAnimation _in, _over;
+
+  static CurvedAnimation _curved(Animation<double> way) => CurvedAnimation(
+    parent: way,
+    curve: GlassPageRoute._curve,
+    reverseCurve: GlassPageRoute._curve.flipped,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _in = _curved(widget.animation);
+    _over = _curved(widget.secondary);
+  }
+
+  @override
+  void didUpdateWidget(_PageMoves old) {
+    super.didUpdateWidget(old);
+    if (old.animation != widget.animation) {
+      _in.dispose();
+      _in = _curved(widget.animation);
+    }
+    if (old.secondary != widget.secondary) {
+      _over.dispose();
+      _over = _curved(widget.secondary);
+    }
+  }
+
+  @override
+  void dispose() {
+    _in.dispose();
+    _over.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     if (Moves.of(context) != Moves.all) {
       // Under Reduce Motion the pages cross-fade, and under a finger the fade follows it.
-      return _swipeable(
-        FadeTransition(
-          opacity: hand
-              ? animation
-              : CurvedAnimation(parent: animation, curve: Curves.easeInOut),
-          child: child,
-        ),
-        side,
+      return FadeTransition(
+        opacity: widget.byHand
+            ? widget.animation
+            : widget.animation.drive(CurveTween(curve: Curves.easeInOut)),
+        child: widget.child,
       );
     }
-    // Under a finger, and on the spring it lets go into, the pages go where the value says, straight.
-    final Animation<double> into = hand
-            ? animation
-            : CurvedAnimation(
-                parent: animation,
-                curve: _curve,
-                reverseCurve: _curve.flipped,
-              ),
-        back = hand
-            ? secondaryAnimation
-            : CurvedAnimation(
-                parent: secondaryAnimation,
-                curve: _curve,
-                reverseCurve: _curve.flipped,
-              );
-    final page = SlideTransition(
+    final side = Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0,
+        into = widget.byHand ? widget.animation : _in,
+        back = widget.overByHand ? widget.secondary : _over;
+    return SlideTransition(
       position: Tween(begin: Offset(side, 0), end: Offset.zero).animate(into),
       child: Stack(
         clipBehavior: Clip.none,
@@ -866,56 +965,11 @@ class GlassPageRoute<T> extends PageRoute<T> {
                         ),
                       ],
                     ),
-              child: child,
+              child: widget.child,
             ),
           ),
         ],
       ),
-    );
-    return _swipeable(page, side);
-  }
-
-  // The leading edge, 20 points wide, takes a finger that goes back.
-  Widget _swipeable(Widget page, double side) {
-    if (fullscreenDialog) return page;
-    return Stack(
-      fit: StackFit.passthrough,
-      children: [
-        page,
-        PositionedDirectional(
-          start: 0,
-          top: 0,
-          bottom: 0,
-          width: 20,
-          child: LayoutBuilder(
-            builder: (context, room) {
-              final width = MediaQuery.sizeOf(context).width;
-              return RawGestureDetector(
-                behavior: HitTestBehavior.translucent,
-                gestures: {
-                  _BackSwipe: GestureRecognizerFactoryWithHandlers<_BackSwipe>(
-                    () => _BackSwipe(() => _canSwipe, debugOwner: this),
-                    (drag) => drag
-                      // From where the finger came down, as iOS's edge does: the slop counts.
-                      ..dragStartBehavior = DragStartBehavior.down
-                      // Apple's thrown page leaves at about 9,300 points a second, past Flutter's usual cap of 8,000.
-                      ..maxFlingVelocity = 10000
-                      ..gestureSettings = MediaQuery.maybeGestureSettingsOf(
-                        context,
-                      )
-                      ..onStart = ((d) => _down = d.globalPosition)
-                      ..onUpdate = ((d) => _dragUpdate(d, side, width))
-                      ..onEnd = ((d) => _dragEnd(
-                        d.velocity.pixelsPerSecond.dx * side,
-                        width,
-                      )),
-                  ),
-                },
-              );
-            },
-          ),
-        ),
-      ],
     );
   }
 }

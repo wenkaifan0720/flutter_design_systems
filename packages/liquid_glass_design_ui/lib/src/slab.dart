@@ -8,6 +8,7 @@ import 'laws.dart';
 import 'motion.dart';
 import 'page.dart';
 import 'programs.dart';
+import 'strips.dart';
 
 /// One drawing of glass: a single pane, or several that flow together.
 class GlassSlab implements Pane {
@@ -23,13 +24,20 @@ class GlassSlab implements Pane {
   double _dpr = 1, _spacing = 0, _melt = 0;
   List<List<double>>? _pieces;
 
-  ui.FragmentShader? _single, _still, _group, _tail;
+  final _shaders = <GlassProgram, ui.FragmentShader>{};
   ui.Picture? _picture;
-  Blurred? _near;
+
+  // What it was drawn with; null for a plain fill.
+  GlassProgram? _used;
   PageShot? _shot;
   List<double>? _toPage;
 
   List<Object?> _key = const [];
+
+  /// The mark on it that it draws along with itself, given anew for each frame, and only while it [takesMark].
+  PaneMark? mark;
+  List<double> _markAs = const [];
+  ui.Image? _markWords;
 
   GlassSlab? _before;
   ui.Picture? _mixed;
@@ -87,18 +95,69 @@ class GlassSlab implements Pane {
 
   GlassSlab? get _other => _share < 1 ? _before : null;
 
+  // still.frag, for a single pane without a tail, is the only one that has nothing of what a style adds.
+  bool get _plainly =>
+      _pieces == null &&
+      _laws!.tail == null &&
+      identical(_pose, GlassPose.rest) &&
+      (_laws!.tint?.a ?? 0) == 0 &&
+      _laws!.optics == null;
+
+  /// Whether it can draw a [mark] now: at rest and undyed, and where its shader doesn't need all its looks at the page for itself.
+  bool get takesMark =>
+      _plainly &&
+      _other == null &&
+      _laws!.kind == GlassKind.regular &&
+      !_laws!.scatters;
+
+  GlassProgram get _program => _pieces != null
+      ? .group
+      : _laws!.tail != null
+      ? .tail
+      : mark != null
+      ? .bar
+      : _plainly
+      ? .still
+      : .glass;
+
+  @override
+  Iterable<GlassProgram> get programs => [_program, ?_other?._program];
+
+  // Whether it goes without its light until that has faded: it began to light up before the shader that draws light was there.
+  bool _unlit = false;
+
+  // Its program or one that draws the same. While its own is on its way, that is for a frame or two the one closest to it: that of plain glass
+  // where it has no colour of its own, or none, which makes a plain fill.
+  //
+  // A touch asks for nothing: to compile what draws its light would hold up the touch itself. And light that comes up in the middle of it
+  // would be seen to.
+  GlassProgram? _choose() {
+    final own = _program,
+        lit = _pose.light > 0 || _pose.lift > 0,
+        near =
+            (own == .still || own == .bar || own == .glass) &&
+            (_laws!.tint?.a ?? 0) == 0 &&
+            _laws!.optics == null,
+        plain = near ? GlassPrograms.plainGlass : null;
+    _unlit = near && lit && (_unlit || !GlassPrograms.has(.glass));
+    final touched =
+        own == .glass &&
+        _pose.through == 0 &&
+        (_unlit || !lit && !GlassPrograms.has(.glass));
+    if (plain != null && (own == .still || touched)) return plain;
+    return GlassPrograms.of(own) != null ? own : plain;
+  }
+
   void _drop() {
     _mixed?.dispose();
     _mixed = null;
     _picture?.dispose();
     _picture = null;
-    _near?.dispose();
-    _near = null;
   }
 
   /// Makes the picture from what has been painted so far.
   void prepare(PageRecorder builder) {
-    final to = _placed(builder.page);
+    final to = placed(builder.page);
     if (!_box(
           _laws!.reach(),
           to,
@@ -107,28 +166,41 @@ class GlassSlab implements Pane {
       _drop(); // out of view
       return;
     }
-    if (!GlassPrograms.ready.value) {
+    if (!GlassPrograms.ready) {
       _picture ??= _plain();
       return;
     }
-    final shot = builder.shot(this);
+    final shot = builder.shot(this), use = _choose();
+    final (marked, words) =
+        mark?.onGlass(builder.page, to) ?? (const <double>[], null);
     if (_picture == null ||
+        use != _used ||
         !identical(shot, _shot) ||
+        !identical(words, _markWords) ||
+        !listEquals(marked, _markAs) ||
         !listEquals(to, _toPage)) {
       _shot = shot;
       _toPage = to;
+      _markAs = marked;
+      _markWords = words;
       _drop();
-      _picture = _draw(shot, to);
+      _used = use;
+      _picture = use == null ? _plain() : _draw(use, shot, 0, to);
     }
     final other = _other;
     if (other == null) return;
+    final otherwise = other._choose();
     if (other._picture == null ||
+        otherwise != other._used ||
         !identical(other._shot, shot) ||
         !listEquals(other._toPage, to)) {
       other._drop();
       other._shot = shot;
       other._toPage = to;
-      other._picture = other._draw(shot, to);
+      other._used = otherwise;
+      other._picture = otherwise == null
+          ? other._plain()
+          : other._draw(otherwise, shot, _looks, to);
       _mixed?.dispose();
       _mixed = null;
     }
@@ -250,23 +322,100 @@ class GlassSlab implements Pane {
   // back from the press that brought this one up.
   @override
   ui.Rect box(PageLayer page) =>
-      _box(_laws!.tail == null ? 0 : GlassLaws.tailed + 2, _placed(page));
+      _box(_laws!.tail == null ? 0 : GlassLaws.tailed + 2, placed(page));
+
+  // Strongly frosted glass sees the whole page, small: it can move over a page that stays as it is without a new picture of it.
+  @override
+  ui.Rect sight(PageLayer page) => shrink(page) >= 4
+      ? ui.Rect.largest
+      : _box(
+          math.max(_fine, math.max(_laws!.seen, _other?._laws!.seen ?? 0)),
+          placed(page),
+        );
 
   @override
-  ui.Rect sight(PageLayer page) =>
-      _box(math.max(_laws!.seen, _other?._laws!.seen ?? 0), _placed(page));
-
-  @override
-  ui.Rect focus(PageLayer page) =>
-      _box(math.max(_fine, _other?._fine ?? 0), _placed(page));
+  ui.Rect focus(PageLayer page) => shrink(page) >= 4
+      ? ui.Rect.largest
+      : _box(math.max(_fine, _other?._fine ?? 0), placed(page));
 
   double get _fine => math.max(
-    (_laws!.tail == null ? 5 : GlassLaws.tailed + 2) + 3 * _laws!.detailBlur,
+    _rimmed + 3 * math.max(_laws!.detailBlur, _laws!.scatters ? _clearBlur : 0),
     _laws!.sight ?? 0,
   );
 
+  // How far past its box it shows the page: its rim, or the tip of a tail.
+  double get _rimmed => _laws!.tail == null ? 5 : GlassLaws.tailed + 2;
+
+  // Apple's scatter, fitted: clear glass shows the page through a blur of 1.47 points, regular glass over it blurred by 16.
+  static const _clearBlur = 1.47;
+
+  @override
+  double shrink(PageLayer page) {
+    final other = _other, own = _shrunk(page);
+    return other == null ? own : math.min(own, other._shrunk(page));
+  }
+
+  // Nothing finer than its own blur is seen through regular glass. On the way from one shape to another the page shows as it is.
+  double _shrunk(PageLayer page) {
+    final laws = _laws!, whole = laws.kind == GlassKind.clear || laws.dense;
+    return !whole && _pose.through == 0 && laws.detailBlur * page.dpr > 12
+        ? 4
+        : 1;
+  }
+
+  // How much of the blur under a mark the page is given.
+  static const _marked = .4;
+
+  // How many looks a glass takes at the page.
+  static const _looks = 5;
+
+  @override
+  List<PageLook> looks(PageLayer page, ui.Rect area) => [
+    ..._own(page, area),
+    ...?_other?._own(page, area),
+  ];
+
+  // As the shaders name them: the page, its detail, soft, wide, and around the glass. What it doesn't need is one of the others.
+  List<PageLook> _own(PageLayer page, ui.Rect area) {
+    final laws = _laws!, to = placed(page), sight = laws.sight, far = laws.far;
+    ui.Rect within(double margin) {
+      final r = _box(margin, to).intersect(area);
+      return ui.Rect.fromLTRB(
+        r.left.floorToDouble(),
+        r.top.floorToDouble(),
+        r.right.ceilToDouble(),
+        r.bottom.ceilToDouble(),
+      );
+    }
+
+    PageLook look(double margin, double sigma, {ui.Rect? only}) =>
+        (part: within(margin), sigma: sigma, within: only);
+    final soft = look(
+      _rimmed,
+      laws.softBlur,
+      only: sight == null ? null : _box(sight, to).intersect(area),
+    );
+    return [
+      look(_rimmed, 0),
+      if (mark case final mark?)
+        look(_rimmed, _marked * mark.blur)
+      else if (laws.scatters)
+        look(
+          _rimmed,
+          laws.kind == GlassKind.clear
+              ? _clearBlur
+              : math.max(_clearBlur, laws.detailBlur),
+        )
+      else
+        soft,
+      soft,
+      far == null ? soft : look(0, far),
+      laws.out == 0 ? soft : look(laws.out, laws.aroundBlur),
+    ];
+  }
+
   /// This glass's device pixels on the page: two axes and an origin.
-  List<double> _placed(PageLayer page) {
+  List<double> placed(PageLayer page) {
     final m = wayUp(owner, page),
         o = MatrixUtils.transformPoint(m, _rect.topLeft),
         k = page.dpr / _dpr;
@@ -304,55 +453,34 @@ class GlassSlab implements Pane {
     return MatrixUtils.transformRect(turn, box);
   }
 
-  /// The part of a capture of [area] within [margin] points of this glass, in whole device pixels of that capture.
-  ui.Rect _around(double margin, List<double> to, ui.Rect area) {
-    final r = _box(margin, to).shift(-area.topLeft),
-        w = area.width,
-        h = area.height;
-    final x = r.left.roundToDouble().clamp(0.0, w - 1),
-        y = r.top.roundToDouble().clamp(0.0, h - 1);
-    return ui.Rect.fromLTRB(
-      x,
-      y,
-      r.right.roundToDouble().clamp(x + 1, w),
-      r.bottom.roundToDouble().clamp(y + 1, h),
-    );
-  }
+  // What the bar's shader is given where there is no mark: one far away, with nothing on it.
+  static const _unmarked = <double>[
+    -9999, -9999, 1, 1, //
+    1, 0, 0, 0, //
+    0, 0, 0, 0, //
+    0, 0, 1, 1, //
+    1, 0, 0, //
+  ];
 
-  ui.Picture _draw(PageShot shot, List<double> to) {
-    final laws = _laws!, pieces = _pieces, sight = laws.sight;
-    // still.frag, for a single pane without a tail, is the only one that has nothing of what a style adds. The others take all their values each
-    // time, also where they are 0: one that isn't set can be anything.
-    final still =
-        pieces == null &&
-        laws.tail == null &&
-        identical(_pose, GlassPose.rest) &&
-        (laws.tint?.a ?? 0) == 0 &&
-        laws.optics == null;
-    final s = pieces != null
-        ? _group ??= GlassPrograms.group!.fragmentShader()
-        : laws.tail != null
-        ? _tail ??= GlassPrograms.tail!.fragmentShader()
-        : still
-        ? _still ??= GlassPrograms.still!.fragmentShader()
-        : _single ??= GlassPrograms.glass!.fragmentShader();
-    final area = shot.area,
-        focus = shot.focus,
-        near = sight == null
-            ? ui.Offset.zero & area.size
-            : _around(sight, to, area);
-    final far = laws.far;
-    if (sight != null) _near = shot.near(near, laws.softBlur);
+  // From its looks in [shot], of which the [first] is its first.
+  ui.Picture _draw(
+    GlassProgram program,
+    PageShot shot,
+    int first,
+    List<double> to,
+  ) {
+    final laws = _laws!,
+        pieces = _pieces,
+        mark = program == .bar ? this.mark : null,
+        s = _shaders[program] ??= GlassPrograms.of(program)!.fragmentShader();
+    // The other shaders take all their values each time, also where they are 0: one that isn't set can be anything.
     laws.write(
       s,
       dpr: _dpr,
-      toPage: [...to.take(4), to[4] - area.left, to[5] - area.top],
-      page: area.size,
-      near: near,
-      focus: focus.shift(-area.topLeft),
-      sharp: shot.sharpArea.shift(-area.topLeft),
-      pose: _pose,
-      material: !still && pieces == null,
+      toPage: to,
+      looks: [for (var i = 0; i < _looks; i++) ...shot.map(first + i)],
+      pose: _unlit ? _pose.unlit : _pose,
+      material: program == .glass || program == .tail,
     );
     if (pieces != null) {
       laws.writeGroup(
@@ -363,22 +491,24 @@ class GlassSlab implements Pane {
         pieces: pieces,
       );
     }
-    // Clear glass reads only the first two.
-    final images = [
-      shot.sharp,
-      shot.detail(
-        laws.kind == GlassKind.clear || laws.dense ? 0 : laws.detailBlur,
-      ),
-      // Clear glass reads the soft page only where words lie on it, to frost under them.
-      _near?.image ??
-          (laws.kind == GlassKind.clear && laws.words.isEmpty
-              ? shot.mist
-              : shot.soft),
-      far == null ? shot.mist : shot.wide(far),
-      laws.out == 0 ? shot.mist : shot.wide(laws.aroundBlur),
-    ];
-    for (var i = 0; i < images.length; i++) {
-      s.setImageSampler(i, images[i], filterQuality: ui.FilterQuality.low);
+    if (program == .bar && mark == null) {
+      for (final (i, v) in _unmarked.indexed) {
+        s.setFloat(GlassLaws.values + i, v);
+      }
+    }
+    if (mark != null) {
+      // The page under it is blurred before the glass gives it its tone, and what the glass makes of it once more: together as much as asked.
+      final step = mark.blur * math.sqrt((1 - _marked * _marked) / 1.5);
+      for (final (i, v) in [..._markAs, step * _dpr].indexed) {
+        s.setFloat(GlassLaws.values + i, v);
+      }
+    }
+    for (final (i, image) in [
+      shot.look(first).image,
+      shot.look(first + 1).image,
+      if (program == .bar) _markWords ?? shot.look(first).image,
+    ].indexed) {
+      s.setImageSampler(i, image, filterQuality: ui.FilterQuality.low);
     }
     final rec = ui.PictureRecorder(), c = ui.Canvas(rec)..scale(1 / _dpr);
     c.drawRect(
@@ -394,10 +524,9 @@ class GlassSlab implements Pane {
   void dispose() {
     _drop();
     _before?.dispose();
-    _single?.dispose();
-    _still?.dispose();
-    _group?.dispose();
-    _tail?.dispose();
+    for (final s in _shaders.values) {
+      s.dispose();
+    }
   }
 }
 

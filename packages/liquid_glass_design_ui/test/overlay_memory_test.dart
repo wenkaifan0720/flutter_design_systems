@@ -9,7 +9,8 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 // ignore: implementation_imports
 import 'package:liquid_glass_design_ui/src/page.dart' show PageLayer;
 // ignore: implementation_imports
-import 'package:liquid_glass_design_ui/src/programs.dart' show GlassPrograms;
+import 'package:liquid_glass_design_ui/src/programs.dart'
+    show GlassProgram, GlassPrograms;
 
 var _live = 0;
 
@@ -170,7 +171,7 @@ void main() {
         ..devicePixelRatio = 1;
       addTearDown(t.view.reset);
       GlassPrograms.folder = 'shaders';
-      await t.runAsync(GlassPrograms.load);
+      await t.runAsync(() => GlassPrograms.bring(GlassProgram.values));
       final host = GlobalKey<_HostState>();
       await t.pumpWidget(
         WidgetsApp(

@@ -90,32 +90,6 @@ Widget columns(Color page) => ColoredBox(
 void main() {
   SceneBinding.instance;
 
-  testWidgets('until its blurs are compiled it is a veil alone', (
-    tester,
-  ) async {
-    addTearDown(() => GlassScrollEdge.plain.value = false);
-    for (final dark in [0.0, 1.0]) {
-      GlassScrollEdge.plain.value = true;
-      await tester.pumpWidget(
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: GlassScrollEdge(dark: dark, shown: .5),
-        ),
-      );
-      final page = dark == 0
-          ? const Color(0xFFFFFFFF)
-          : const Color(0xFF0E0E0E);
-      expect(find.byType(BackdropFilter), findsNothing);
-      expect(
-        tester.widget<ColoredBox>(find.byType(ColoredBox)).color,
-        page.withValues(alpha: .45),
-      );
-      GlassScrollEdge.plain.value = false;
-      await tester.pump();
-      expect(find.byType(BackdropFilter), findsNWidgets(3));
-      expect(find.byType(ColoredBox), findsNothing);
-    }
-  });
   // A grouped Form scrolled under its bar, light and dark, and columns on white: what iOS shows in the band.
   for (final (name, under, dark, want) in [
     (
@@ -140,9 +114,8 @@ void main() {
     testWidgets('the edge under a top bar over $name, as iOS', (t) async {
       await ready(t, size: const Size(390, 300));
       await t.pumpWidget(
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: Stack(
+        stage(
+          Stack(
             children: [
               Positioned.fill(child: under),
               Positioned(

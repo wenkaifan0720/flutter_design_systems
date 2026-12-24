@@ -27,22 +27,14 @@ void main() {
     await GlassPrograms.load();
     final dot = ui.PictureRecorder();
     Canvas(dot).drawPaint(Paint());
-    return WarmUp.drawings([
-      GlassPrograms.glass!,
-      GlassPrograms.lens!,
-      GlassPrograms.group!,
-      GlassPrograms.words!,
-      GlassPrograms.tail!,
-      GlassPrograms.still!,
-      GlassPrograms.blur!,
-    ], dot.endRecording().toImageSync(64, 64));
+    return WarmUp.drawings(dot.endRecording().toImageSync(64, 64));
   }
 
   testWidgets('each drawing draws something', (tester) async {
     await tester.runAsync(() async {
       final drawings = await all();
       final blank = <int>[];
-      for (final (i, (:draw, :onPage)) in drawings.indexed) {
+      for (final (i, (program: _, :draw, :onPage)) in drawings.indexed) {
         if (onPage) continue;
         final rec = ui.PictureRecorder(), canvas = Canvas(rec);
         draw(canvas);
@@ -54,7 +46,7 @@ void main() {
         if (got.every((b) => b == 0)) blank.add(i);
       }
       // The package's own shaders show nothing without their figures.
-      expect(blank.length, lessThanOrEqualTo(7));
+      expect(blank.length, lessThanOrEqualTo(9));
     });
   });
 
@@ -74,7 +66,7 @@ void main() {
     expect(WarmUp.size, const Size(64, 64));
     await tester.runAsync(() async {
       final drawings = await all();
-      expect(drawings, hasLength(7 + 7 + 2));
+      expect(drawings, hasLength(8 + 7 + 2));
       expect(drawings.where((d) => d.onPage), isEmpty);
     });
   }, variant: TargetPlatformVariant.all(excluding: {TargetPlatform.android}));
@@ -88,7 +80,7 @@ void main() {
   testWidgets('nothing shows of what is drawn on the page', (tester) async {
     await tester.runAsync(() async {
       final onPage = [
-        for (final (:draw, :onPage) in await all())
+        for (final (program: _, :draw, :onPage) in await all())
           if (onPage) draw,
       ];
       expect(onPage, isNotEmpty);

@@ -20,16 +20,18 @@ import 'grip.dart';
 import 'laws.dart' show GlassKind;
 import 'on_glass.dart' show OnSheet;
 import 'page.dart';
+import 'programs.dart' show GlassProgram;
 import 'popover.dart';
 import 'segments.dart';
 import 'sheet.dart';
 import 'button.dart';
 import 'fonts.dart';
 import 'ring.dart';
-import 'run.dart' show Moves;
+import 'run.dart' show CriticalSpring, Eased, Moves;
 import 'scaled.dart';
 import 'sizes.dart';
 import 'slab.dart' show wayUp;
+import 'strips.dart' show PageLook;
 import 'time_field.dart';
 import 'tone.dart';
 import 'tones.dart';
@@ -1903,6 +1905,10 @@ const _capsuleFill = Tones(
   Color(0x3D767680),
 );
 
+// How much of a capsule's words is left while it is pressed on a phone or an iPad, in light and in dark, and how long they take there and
+// back. A Mac's isn't measured.
+const _held = (light: .2, dark: .4), _heldTime = .5;
+
 // How a compact date picker's glass comes and goes: Apple's opens 0.094 s after the lift on a spring of 0.315 s and 0.17 bounce, and
 // closes 0.052 s after the lift of the tap beside it on 0.159 s without a bounce (the calendar's chosen day back toward its capsule,
 // three closes alike).
@@ -2200,18 +2206,31 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
                           child: Center(
                             widthFactor: 1,
                             child: ExcludeSemantics(
-                              child: Text(
-                                words[i],
-                                textDirection: _ownWay(words[i]),
-                                maxLines: 1,
-                                softWrap: false,
-                                textScaler: TextScaler.noScaling,
-                                style: _words(
-                                  body,
-                                  _open == which[i]
+                              child: Eased(
+                                to:
+                                    !desk &&
+                                        states.contains(WidgetState.pressed)
+                                    ? _held.light +
+                                          (_held.dark - _held.light) * dark
+                                    : 1,
+                                seconds: _heldTime,
+                                curve: const CriticalSpring(14.3 * _heldTime),
+                                builder: (context, left, _) {
+                                  final ink = _open == which[i]
                                       ? accentTone(context, dark, strong)
-                                      : _ink.at(dark, strong),
-                                ),
+                                      : _ink.at(dark, strong);
+                                  return Text(
+                                    words[i],
+                                    textDirection: _ownWay(words[i]),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    textScaler: TextScaler.noScaling,
+                                    style: _words(
+                                      body,
+                                      ink.withValues(alpha: ink.a * left),
+                                    ),
+                                  );
+                                },
                               ),
                             ),
                           ),
@@ -3869,12 +3888,20 @@ class _GlassColorWellState extends State<GlassColorWell> {
         shown: states.contains(WidgetState.focused),
         shape: const GlassShape.capsule(),
         child: MacScaled(
-          child: SizedBox.square(
-            dimension: wide ? 35.5 : 28,
-            child: TonesChange(
-              brightness: widget.brightness,
-              builder: (context, dark, _) => CustomPaint(
-                painter: _WellPainter(c, _edge(c, dark), wide: wide),
+          child: Opacity(
+            // Apple's is half there while pressed, at once. A Mac's isn't measured.
+            opacity:
+                states.contains(WidgetState.pressed) &&
+                    !GlassSizes.isDesktopOf(context)
+                ? .5
+                : 1,
+            child: SizedBox.square(
+              dimension: wide ? 35.5 : 28,
+              child: TonesChange(
+                brightness: widget.brightness,
+                builder: (context, dark, _) => CustomPaint(
+                  painter: _WellPainter(c, _edge(c, dark), wide: wide),
+                ),
               ),
             ),
           ),
@@ -4400,6 +4427,9 @@ class _LoupeLayer extends PaneLayer implements Pane {
   Iterable<Pane> panes(PageLayer page) => [this];
 
   @override
+  Iterable<GlassProgram> get programs => const [];
+
+  @override
   Rect box(PageLayer page) => _seen(page);
 
   @override
@@ -4407,6 +4437,14 @@ class _LoupeLayer extends PaneLayer implements Pane {
 
   @override
   Rect focus(PageLayer page) => _seen(page);
+
+  @override
+  List<PageLook> looks(PageLayer page, Rect area) => [
+    (part: area, sigma: 0, within: null),
+  ];
+
+  @override
+  double shrink(PageLayer page) => 1;
 
   @override
   void addToScene(ui.SceneBuilder builder) {
@@ -4417,16 +4455,7 @@ class _LoupeLayer extends PaneLayer implements Pane {
     if (_picture == null || _drawn != key) {
       _drop();
       _drawn = key;
-      final image = shot.sharp,
-          part = shot.sharpArea,
-          kx = image.width / part.width,
-          ky = image.height / part.height;
-      Rect from(Rect r) => Rect.fromLTRB(
-        (r.left - part.left) * kx,
-        (r.top - part.top) * ky,
-        (r.right - part.left) * kx,
-        (r.bottom - part.top) * ky,
-      );
+      final page = shot.look(0), image = page.image;
       final mid = Rect.fromLTWH(
             seen.left + _cells ~/ 2,
             seen.top + _cells ~/ 2,
@@ -4436,7 +4465,7 @@ class _LoupeLayer extends PaneLayer implements Pane {
           sharp = Paint();
       const one = Rect.fromLTWH(0, 0, 1, 1);
       final pr = ui.PictureRecorder();
-      Canvas(pr).drawImageRect(image, from(mid), one, sharp);
+      Canvas(pr).drawImageRect(image, page.of(mid), one, sharp);
       final p = pr.endRecording(), pixel = _pixel = p.toImageSync(1, 1);
       p.dispose();
 
@@ -4483,11 +4512,11 @@ class _LoupeLayer extends PaneLayer implements Pane {
         ..clipPath(Path()..addOval(inner))
         ..drawRect(inner, Paint()..color = const Color(0xFF808080));
       // Past the page's edge it shows grey.
-      final on = seen.intersect(part);
+      final on = seen.intersect(page.part);
       if (on.width > 0 && on.height > 0) {
         c.drawImageRect(
           image,
-          from(on),
+          page.of(on),
           Rect.fromLTRB(
             (on.left - seen.left) * _cell - r,
             (on.top - seen.top) * _cell - r,

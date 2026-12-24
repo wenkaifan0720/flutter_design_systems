@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
@@ -30,6 +32,9 @@ class TintDim extends ChangeNotifier {
     _changed();
     return raise;
   }
+
+  /// The level of what lies on the topmost presentation that greys; 0 when none does.
+  int get top => _raised.fold(0, (top, r) => math.max(top, r.level + 1));
 
   /// Whether the tint at [level] is grey; with [late], only once what greys it has come to rest.
   bool greys(int level, {bool late = false}) =>

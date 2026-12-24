@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/on_glass.dart' show OnGlass;
 import 'package:liquid_glass_design_ui/src/row_exit.dart';
 
 import 'scene.dart';
@@ -259,5 +260,96 @@ void main() {
         255,
       ]);
     },
+  );
+
+  // Deletes [gone], of [names], as its swipe action does and looks at every frame on its way: under its place, whose end what follows it
+  // moves up with, nothing of it shows. In the middle of a row there are no words.
+  Future<void> cutOff(
+    WidgetTester t,
+    List<String> names,
+    String gone, {
+    TextDirection way = TextDirection.ltr,
+    bool onGlass = false,
+  }) async {
+    const red = Color(0xFFFF0000);
+    await ready(t, size: size);
+    Widget list(List<String> names) {
+      final section = GlassListSection(
+        footer: const Text('Under'),
+        children: [
+          for (final name in names)
+            SizedBox(
+              key: ValueKey(name),
+              height: 52,
+              child: ColoredBox(
+                color: name == gone ? red : const Color(0x00000000),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(name),
+                ),
+              ),
+            ),
+        ],
+      );
+      return stage(
+        size: size,
+        color: page,
+        Directionality(
+          textDirection: way,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: onGlass ? OnGlass(child: section) : section,
+          ),
+        ),
+      );
+    }
+
+    final after = names.sublist(names.indexOf(gone) + 1);
+    // What follows it: the next row, or the words under the group.
+    double next() => after.isEmpty
+        ? t.getRect(find.text('Under')).top
+        : row(t, after.first).top;
+    bool isRed(List<int> c) => c[0] > c[2];
+
+    await t.pumpWidget(list(names));
+    aside(
+      t,
+      gone,
+      way == TextDirection.ltr ? AxisDirection.left : AxisDirection.right,
+    );
+    await t.pump();
+    final open = row(t, gone), gap = next() - open.bottom;
+    RowExit.swiped(t.element(find.text(gone)));
+    await t.pumpWidget(list([...names]..remove(gone)));
+    var between = 0;
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(milliseconds: 30));
+      final seen = await see(t), end = next() - gap;
+      if (end > open.top + 4 && end < open.bottom - 4) between++;
+      for (var y = open.top + 1; y < open.bottom + 30; y++) {
+        final shows = isRed(seen.colour(Offset(open.center.dx, y)));
+        if (y < end - 1) expect(shows, isTrue, reason: 'frame $i, at $y');
+        if (y > end + 1) expect(shows, isFalse, reason: 'frame $i, at $y');
+      }
+    }
+    expect(between, greaterThan(2));
+    await t.pumpAndSettle();
+    expect(find.text(gone), findsNothing);
+  }
+
+  for (final way in TextDirection.values) {
+    testWidgets(
+      'the last row deleted is cut off by the words under the group: ${way.name}',
+      (t) => cutOff(t, names, 'Lisbon', way: way),
+    );
+    testWidgets(
+      'the only row deleted is cut off by the words under the group: ${way.name}',
+      (t) => cutOff(t, ['Bergen'], 'Bergen', way: way),
+    );
+  }
+
+  testWidgets(
+    'a row deleted on glass does not show through the rows after it',
+    (t) => cutOff(t, names, 'Hobart', onGlass: true),
   );
 }

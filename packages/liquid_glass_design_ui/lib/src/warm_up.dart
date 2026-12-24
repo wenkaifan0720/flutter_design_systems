@@ -6,9 +6,14 @@ import 'package:flutter/widgets.dart' show Matrix4;
 
 import 'programs.dart';
 
-/// One drawing, for a canvas of a pixel a point. One that is `onPage` has other programs on the page itself than in a picture, so it is drawn
-/// there. Nothing of it shows: it is black taken from a colour, which leaves that colour.
-typedef WarmUpDrawing = ({void Function(ui.Canvas canvas) draw, bool onPage});
+/// One drawing, for a canvas of a pixel a point, and which of the package's shaders has to be loaded for it first. One that is `onPage` has
+/// other programs on the page itself than in a picture, so it is drawn there. Nothing of it shows: it is black taken from a colour, which
+/// leaves that colour.
+typedef WarmUpDrawing = ({
+  GlassProgram? program,
+  void Function(ui.Canvas canvas) draw,
+  bool onPage,
+});
 
 /// What the parts of this package come to draw, as short drawings of a few programs each, those that are needed soonest first.
 ///
@@ -43,46 +48,41 @@ abstract final class WarmUp {
       _oval = ui.Radius.elliptical(20, 24);
 
   /// The drawings. [image] is any picture.
-  static List<WarmUpDrawing> drawings(
-    List<ui.FragmentProgram> programs,
-    ui.Image image,
-  ) => web
-      ? _inBrowser(programs, image)
-      : [
-          if (wanted)
-            for (final draw in _elsewhere(programs, image))
-              (draw: draw, onPage: false),
-        ];
+  static List<WarmUpDrawing> drawings(ui.Image image) => web
+      ? _inBrowser(image)
+      : wanted
+      ? _elsewhere(image)
+      : const [];
 
-  static Iterable<void Function(ui.Canvas)> _elsewhere(
-    List<ui.FragmentProgram> programs,
-    ui.Image image,
-  ) sync* {
+  static List<WarmUpDrawing> _elsewhere(ui.Image image) {
     const spot = ui.Rect.fromLTWH(0, 0, 8, 8);
-    for (var i = 0; i < programs.length; i++) {
-      yield (c) => _shaded(c, programs, i, image, spot);
-    }
-    for (final sigma in const [9.0, 4.0, 3.0, 2.0, 1.0, .6, .3]) {
-      yield (c) => c.drawImage(
-        image,
-        ui.Offset.zero,
-        ui.Paint()
-          ..imageFilter = ui.ImageFilter.blur(
-            sigmaX: sigma,
-            sigmaY: sigma,
-            tileMode: ui.TileMode.decal,
+    return [
+      for (final program in GlassProgram.values)
+        (
+          program: program,
+          draw: (c) => _shaded(c, program, image, spot),
+          onPage: false,
+        ),
+      for (final draw in <void Function(ui.Canvas)>[
+        for (final sigma in const [9.0, 4.0, 3.0, 2.0, 1.0, .6, .3])
+          (c) => c.drawImage(
+            image,
+            ui.Offset.zero,
+            ui.Paint()
+              ..imageFilter = ui.ImageFilter.blur(
+                sigmaX: sigma,
+                sigmaY: sigma,
+                tileMode: ui.TileMode.decal,
+              ),
           ),
-      );
-    }
-    for (final at in const [0.0, .5]) {
-      yield (c) => _lit(c, image, spot.translate(at, at));
-    }
+        for (final at in const [0.0, .5])
+          (c) => _lit(c, image, spot.translate(at, at)),
+      ])
+        (program: null, draw: draw, onPage: false),
+    ];
   }
 
-  static List<WarmUpDrawing> _inBrowser(
-    List<ui.FragmentProgram> programs,
-    ui.Image image,
-  ) {
+  static List<WarmUpDrawing> _inBrowser(ui.Image image) {
     final fill = ui.Paint()..color = _black,
         line = ui.Paint()
           ..color = _black
@@ -121,7 +121,8 @@ abstract final class WarmUp {
       ..drawCircle(_within.center, 4, faint)
       ..restore();
 
-    void shaded(ui.Canvas c, int i) => _shaded(c, programs, i, image, _within);
+    void shaded(ui.Canvas c, GlassProgram program) =>
+        _shaded(c, program, image, _within);
 
     // How far it reaches decides on the program, in pixels: these are all there are, and beyond the last the picture is made smaller, in which
     // its size counts too.
@@ -276,14 +277,14 @@ abstract final class WarmUp {
           false,
         ),
         // The longest, a lens: a sheet has it, and what goes to another tab.
-        ((c) => shaded(c, 1), false),
+        ((c) => shaded(c, .lens), false),
         // Another tab: the page that comes. Words on the page itself count twice: the browser's canvas stands the other way up than a picture,
         // and what looks at the colours under it has programs of its own there.
         (toned, true),
         ((c) => curve(c, line), false),
         ((c) => layer(c, faint), false),
         // A button pressed: a pane, and the light under a finger, at whole pixels and between them.
-        ((c) => shaded(c, 0), false),
+        ((c) => shaded(c, .glass), false),
         for (final at in const [0.0, .25])
           ((c) => _lit(c, image, ui.Rect.fromLTWH(at, at, 8, 8)), false),
         // A menu: what lies on it comes out of a blur, and the button's shadow grows to the menu's. That takes six programs, which come by twos
@@ -314,7 +315,8 @@ abstract final class WarmUp {
         (cut(_small, (c) => curve(c, fill)), false),
         for (final draw in [
           (ui.Canvas c) => layer(c, whole),
-          (ui.Canvas c) => shaded(c, 5),
+          (ui.Canvas c) => shaded(c, .still),
+          (ui.Canvas c) => shaded(c, .bar),
           (ui.Canvas c) => c.drawCircle(_within.center, 4, line),
           corner,
           (ui.Canvas c) => c.drawRect(_within, fill),
@@ -322,7 +324,8 @@ abstract final class WarmUp {
           (cut(_large, draw), false),
         // The other long ones: panes that flow together, and a tail. A tap that comes meanwhile waits for one of them, so what the first taps take
         // is before them.
-        for (final i in const [2, 4]) ((c) => shaded(c, i), false),
+        for (final p in const <GlassProgram>[.group, .tail])
+          ((c) => shaded(c, p), false),
         // A tab's cards and rows.
         (cut(_small, _words), false),
         (cut(_small, toned), true),
@@ -350,7 +353,7 @@ abstract final class WarmUp {
         (face, false),
         (cut(_small, face), false),
         ((c) => c.drawOval(_within, line), false),
-        ((c) => shaded(c, 3), false),
+        ((c) => shaded(c, .words), false),
         // The light on a button without glass, round and not.
         ((c) => c.drawCircle(_within.center, 4, _light()), false),
         ((c) => curve(c, _light()), false),
@@ -380,7 +383,7 @@ abstract final class WarmUp {
           ),
         (cut(_large, cut(_small, _words)), false),
         ((c) => captured(c, ui.Paint()..color = _half), false),
-        (cut(_large, (c) => shaded(c, 0)), false),
+        (cut(_large, (c) => shaded(c, .glass)), false),
         // A button that comes or goes: a small thing out of a blur, and in a colour.
         (
           (c) => blurred(
@@ -404,11 +407,13 @@ abstract final class WarmUp {
             false,
           ),
         // A pane that rests, and the blur of the page.
-        for (final i in const [5, 6]) ((c) => shaded(c, i), false),
+        for (final p in const <GlassProgram>[.still, .blur])
+          ((c) => shaded(c, p), false),
         for (final to in const [_small, _large])
           (cut(to, (c) => shadow(c, _large, 12)), false),
       ])
         (
+          program: null,
           draw: (c) {
             c.scale(_scale);
             draw(c);
@@ -422,13 +427,12 @@ abstract final class WarmUp {
 
   static void _shaded(
     ui.Canvas c,
-    List<ui.FragmentProgram> programs,
-    int i,
+    GlassProgram program,
     ui.Image image,
     ui.Rect to,
   ) {
-    final shader = programs[i].fragmentShader();
-    for (var k = 0; k < const [5, 3, 5, 1, 5, 5, 1][i]; k++) {
+    final shader = GlassPrograms.of(program)!.fragmentShader();
+    for (var k = 0; k < program.pictures; k++) {
       shader.setImageSampler(k, image, filterQuality: ui.FilterQuality.low);
     }
     c.drawRect(to, GlassPrograms.paint(shader));

@@ -799,7 +799,9 @@ Future<void> showGlassAlert(
       (brightness ?? MediaQuery.platformBrightnessOf(context)) ==
       Brightness.dark;
   // The tint under it greys while it comes and is there, and comes back as it starts to go.
-  final dim = TintDimScope.maybeOf(context), level = PresentedLevel.of(context);
+  // It lies over a sheet also when the page under that asks for it.
+  final dim = TintDimScope.maybeOf(context),
+      level = math.max(PresentedLevel.of(context), dim?.top ?? 0);
   GlassAlertAction? chosen;
   final route = RawModalDialogRoute<void>(
     isAlert: true,

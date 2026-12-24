@@ -57,6 +57,76 @@ void main() {
     },
   );
 
+  for (final barFirst in [false, true]) {
+    testWidgets(
+      'over a page that comes in scrolled, laid out ${barFirst ? 'after' : 'before'} the bar, the small title is there at once',
+      (t) async {
+        t.view
+          ..physicalSize = const Size(402, 874)
+          ..devicePixelRatio = 1;
+        addTearDown(t.view.reset);
+        final scroll = ScrollController(initialScrollOffset: 600);
+        addTearDown(scroll.dispose);
+        final list = ListView(
+              controller: scroll,
+              children: [
+                for (var i = 0; i < 60; i++)
+                  SizedBox(height: 60, child: Text('Row $i')),
+              ],
+            ),
+            bar = GlassNavigationBar(
+              title: const Text('Tasks'),
+              large: true,
+              controller: scroll,
+            );
+        await t.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: MediaQuery(
+              data: const MediaQueryData(size: Size(402, 874)),
+              child: GlassScope(
+                child: Column(
+                  verticalDirection: barFirst
+                      ? VerticalDirection.down
+                      : VerticalDirection.up,
+                  children: [
+                    if (barFirst) bar,
+                    Expanded(child: list),
+                    if (!barFirst) LayoutBuilder(builder: (_, _) => bar),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await t.pump();
+        // The small title's ink and the large one's.
+        List<double> inks() => [
+          for (final e in find.text('Tasks').evaluate())
+            e.findAncestorWidgetOfExactType<FadeTransition>()!.opacity.value,
+        ]..sort();
+        double small() => t
+            .widgetList<FadeTransition>(
+              find.ancestor(
+                of: find.text('Tasks').hitTestable(),
+                matching: find.byType(FadeTransition),
+              ),
+            )
+            .first
+            .opacity
+            .value;
+        expect(inks(), [0, 1]);
+        expect(small(), 1);
+        expect(t.hasRunningAnimations, isFalse);
+        scroll.jumpTo(0);
+        await t.pump();
+        expect(t.hasRunningAnimations, isTrue);
+        await t.pumpAndSettle();
+        expect(inks(), [0, 1]);
+      },
+    );
+  }
+
   testWidgets(
     'without the small title one that is not large has a line of its own under the buttons, in the middle',
     (t) async {

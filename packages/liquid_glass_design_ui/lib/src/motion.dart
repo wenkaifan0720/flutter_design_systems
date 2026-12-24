@@ -97,6 +97,10 @@ class GlassPose {
   /// How much of the page shows through as it is, 0 to 1.
   final double through;
 
+  /// The same without any light.
+  GlassPose get unlit =>
+      GlassPose(scaleX: scaleX, scaleY: scaleY, shift: shift, through: through);
+
   /// Both scales as one.
   double get scale => math.sqrt(scaleX * scaleY);
 

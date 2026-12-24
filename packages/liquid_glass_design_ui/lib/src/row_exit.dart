@@ -5,7 +5,7 @@ typedef RowGround = ({Color color, double top, double bottom});
 
 /// Tells a list section how one of its rows is swiped. Behind a row swiped aside lies the page, not the card, as in iOS's lists. A row deleted
 /// with a destructive swipe action is not faded as it goes: the rows after it slide over it as it stands, a little quicker than after a
-/// tap, and the red action stays whole until it is covered.
+/// tap, and the red action stays whole until it is covered. Where no row comes after it, it is cut off by what follows as that moves up.
 class RowExit extends InheritedWidget {
   /// Puts [exit] round [child].
   const RowExit({

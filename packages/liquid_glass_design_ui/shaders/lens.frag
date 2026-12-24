@@ -4,12 +4,11 @@ precision highp float;
 // The lens over the chosen place of a control, and the chosen words on it. Clear glass without any scatter: at its rim it shows the page from
 // further out and the words from further in, and then splits the colours of all it shows. While it rises it turns from the flat fill into glass.
 // Lengths are in device pixels unless a comment says points; colours are sRGB, 0..1. Where the numbers come from: doc/provenance.md.
-uniform vec4 uAll[18];
+uniform vec4 uAll[21];
 #define uSize uAll[0].xy
 #define uUnit uAll[0].z      // px per point
 #define uBend uAll[0].w      // how far it has risen: 0 bends nothing
 #define uAt uAll[1].xy       // lens to page: origin
-#define uPageSize uAll[1].zw
 #define uTurn uAll[2]        // lens to page: x axis, y axis
 #define uDark uAll[3].x      // 1 in a dark interface
 #define uGlass uAll[3].y     // 0 a flat fill, 1 glass
@@ -28,7 +27,6 @@ uniform vec4 uAll[18];
 #define uBack uAll[9].xy     // right at the rim the page bends back: how much, and how far in, in points
 #define uReach uAll[9].z     // how far in from the rim the page bends, in points
 #define uLine uAll[9].w      // how much of the line and the light around it there is
-#define uFocus uAll[10]      // the part of the page in uSoft
 #define uSoftly uAll[11].x   // how much of the page is seen blurred
 #define uFar uAll[11].y      // how much further out the page is shown right at the rim, in points
 #define uSteep uAll[11].zw   // how steeply the page bends towards the rim, and back there
@@ -49,6 +47,9 @@ uniform vec4 uAll[18];
 // What a page's style adds as it rises, all 0 for the measured lens (see GlassOptics in lib/src/style.dart).
 #define uFilm uAll[17].x     // how strongly a thin film's colours show in the light the lens has of its own
 #define uStyled uAll[17].y   // 1 for a style's lens, 0 for the measured one
+// Where [p] of the lens lies in the picture of the page, and in the one of the page blurred, which hold other parts of it too: the way there
+// from the page, as an origin and a scale, and the first and the last point that belong to it.
+#define LOOK(from, ends, p) clamp(uAll[from].xy + (uAt + uTurn.xy * (p).x + uTurn.zw * (p).y) * uAll[from].zw, uAll[ends].xy, uAll[ends].zw)
 uniform sampler2D uPage;
 uniform sampler2D uWords;
 uniform sampler2D uSoft;
@@ -58,57 +59,12 @@ const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 
 #include "outline.glsl"
 
-vec3 pageAt(vec2 p) { return texture(uPage, clamp((uAt + uTurn.xy * p.x + uTurn.zw * p.y) / uPageSize, 0.0, 1.0)).rgb; }
+vec3 pageAt(vec2 p) { return texture(uPage, LOOK(10, 18, p)).rgb; }
 
 // The page blurred, as it is seen until the lens is up.
-vec3 softAt(vec2 p) { return texture(uSoft, clamp((uAt + uTurn.xy * p.x + uTurn.zw * p.y - uFocus.xy) / uFocus.zw, 0.0, 1.0)).rgb; }
+vec3 softAt(vec2 p) { return texture(uSoft, LOOK(19, 20, p)).rgb; }
 
-// What the place makes of [x] at rest.
-vec3 placeOn(vec3 x) {
-  vec3 y = uPlaceGlass < 0.5 ? mix(x, uFill.rgb, uFill.a) : clamp(uFill.x * x + uFill.y * dot(x, vec3(0.2126, 0.7152, 0.0722)) + uFill.z, 0.0, 1.0);
-  return y;
-}
-
-// How bright a colour is to the eye, as the contrast of words is measured.
-float seen(vec3 c) {
-  vec3 l = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
-  return dot(l, vec3(0.2126, 0.7152, 0.0722));
-}
-
-float contrast(float a, float b) { return (max(a, b) + 0.05) / (min(a, b) + 0.05); }
-
-// [ink] taken towards black in a light interface and white in a dark one, as little as keeps uHold against [x]. On a style's glass too dark
-// for black words to read, or too light for white ones, they are white, or black (our own rule).
-vec3 held(vec3 ink, vec3 x) {
-  float under = seen(x);
-  vec3 to = vec3(uDark);
-  if (contrast(seen(ink), under) >= uHold) return ink;
-  if (uStyled > 0.0 && contrast(seen(to), under) < uHold && contrast(seen(1.0 - to), under) > contrast(seen(to), under)) {
-    return 1.0 - to;
-  }
-  float lo = 0.0, hi = 1.0;
-  for (int i = 0; i < 8; i++) {
-    float m = 0.5 * (lo + hi);
-    if (contrast(seen(mix(ink, to, m)), under) >= uHold) {
-      hi = m;
-    } else {
-      lo = m;
-    }
-  }
-  return mix(ink, to, hi);
-}
-
-// Coloured words take from the tone under them: in the dark they get brighter by what it shares with them, in the light darker by what it lacks
-// of the rest. Black and white stay as they are.
-vec3 inkOn(vec3 x, vec4 w) {
-  if (uPlaceGlass < 0.5 || w.a < 0.004) return w.rgb;
-  vec3 ink = w.rgb / w.a, share = mix(1.0 - ink, ink, uDark);
-  float most = max(ink.r, max(ink.g, ink.b)), least = min(ink.r, min(ink.g, ink.b));
-  float tone = dot(x, share) / max(share.r + share.g + share.b, 0.001) - 1.0 + uDark;
-  vec3 y = tone * mix(0.26 + 0.1 * ink, 0.6 + 0.03 * ink, uDark) + mix(0.08, 0.05, uDark) * (x - (x.r + x.g + x.b) / 3.0);
-  vec3 a = clamp(ink + smoothstep(0.0, 0.2, most - least) * y, 0.0, 1.0);
-  return (uHold > 0.0 ? held(a, x) : a) * w.a;
-}
+#include "ink.glsl"
 
 // What is on one place, which grows around its middle. The picture has 2 px more than the row on each side.
 vec4 onPlace(vec2 q, float middle) {
@@ -244,19 +200,22 @@ vec3 whole(vec2 c, vec3 at) {
 // whole (our own rule).
 vec3 lens(vec2 c, vec3 at) {
   bare = uStyled > 0.0;
-  vec3 x = whole(c, at);
-  // Towards the rim the colours part: red comes from one side, blue from the other, green from between, each from a few places.
-  float part = max(1.0 - max(at.z, 0.0) / uFringe, 0.0) * clamp(at.z * uUnit + 0.5, 0.0, 1.0) * uBend;
-  if (part > 0.0 && uStep > 0.0) {
-    vec2 d = vec2(at.y - 0.3 * at.x, uSide * at.x + 0.06 * at.y) * uStep * uUnit;
-#define WHOLE(k) whole(c + (k) * d, place(c + (k) * d))
-    vec3 a1 = WHOLE(1.0), a2 = WHOLE(2.0), a3 = WHOLE(3.0), b1 = WHOLE(-1.0), b2 = WHOLE(-2.0), b3 = WHOLE(-3.0);
-    vec3 split = vec3(
-      0.105 * x.r + 0.17 * a1.r + 0.3 * a2.r + 0.425 * a3.r,
-      0.385 * x.g + 0.1925 * (a1.g + b1.g) + 0.115 * (a2.g + b2.g),
-      0.105 * x.b + 0.17 * b1.b + 0.3 * b2.b + 0.425 * b3.b);
-    x = mix(x, split, part);
+  // Towards the rim the colours part: red comes from one side, blue from the other, green from between, each from a few places. All of them
+  // are asked for at one place, in a loop: compilers write out every call, and seven made this shader four times as large.
+  float part = uStep > 0.0 ? max(1.0 - max(at.z, 0.0) / uFringe, 0.0) * clamp(at.z * uUnit + 0.5, 0.0, 1.0) * uBend : 0.0;
+  vec2 d = vec2(at.y - 0.3 * at.x, uSide * at.x + 0.06 * at.y) * uStep * uUnit;
+  vec3 x = vec3(0.0), split = vec3(0.0);
+  for (int i = 0; i < 7; i++) { // 0, 1, 2, 3, -1, -2, -3 steps out
+    float k = i < 4 ? float(i) : float(3 - i), far = abs(k);
+    vec3 y = whole(c + k * d, i == 0 ? at : place(c + k * d));
+    if (i == 0) {
+      x = y;
+      if (part <= 0.0) break;
+    }
+    float side = far < 0.5 ? 0.105 : far < 1.5 ? 0.17 : far < 2.5 ? 0.3 : 0.425;
+    split += y * vec3(k < 0.0 ? 0.0 : side, far < 0.5 ? 0.385 : far < 1.5 ? 0.1925 : far < 2.5 ? 0.115 : 0.0, k > 0.0 ? 0.0 : side);
   }
+  if (part > 0.0) x = mix(x, split, part);
   if (bare) {
     bare = false;
     vec4 w = wordsAt(c + uSize * 0.5);
