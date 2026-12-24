@@ -1,3 +1,8 @@
+## 5.3.2
+
+- A page takes far less graphics memory in a web build without WebAssembly, and on a phone it scrolls more smoothly. The
+  shade inside a key's dish is drawn another way and looks the same.
+
 ## 5.3.1
 
 - A screen reader hears `KeycapInputGroup`'s name before the words of its add-ons. A labelled group read its unit first

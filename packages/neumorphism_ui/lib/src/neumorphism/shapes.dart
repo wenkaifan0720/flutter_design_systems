@@ -6,6 +6,7 @@ import 'package:flutter/painting.dart';
 
 import 'package:ui_core/ui_core.dart' show RawCornerScale;
 
+import 'helpers/inner_shade.dart' show neumorphicRound;
 import 'theme.dart' show NeumorphicRadii;
 
 /// Neumorphism's rounded family. A border also describes the inset needed to
@@ -28,11 +29,11 @@ abstract class NeumorphicBorder extends OutlinedBorder {
 
   @override
   Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
-      Path()..addRRect(_outline(rect, textDirection));
+      neumorphicRound(_outline(rect, textDirection));
 
   @override
   Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
-      Path()..addRRect(_outline(rect, textDirection).deflate(side.strokeInset));
+      neumorphicRound(_outline(rect, textDirection).deflate(side.strokeInset));
 
   @override
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {

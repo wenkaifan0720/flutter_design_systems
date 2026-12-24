@@ -856,15 +856,7 @@ void paintGlossSurface(
     final shade = decoration.shade.withValues(
       alpha: (decoration.shade.a * shaded).clamp(0, 1),
     );
-    canvas.drawPath(
-      Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRect(inner.outerRect.inflate(12))
-        ..addRRect(inner.shift(Offset(0, 2.2 * shaded))),
-      Paint()
-        ..color = shade
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.2),
-    );
+    _paintRimShade(canvas, inner, 2.2 * shaded, shade);
     if (sink > 0) {
       canvas.drawRRect(
         inner.deflate(0.5),
@@ -1029,6 +1021,53 @@ void paintGlossSurface(
       pressure: decoration.travel,
     );
   }
+}
+
+// The rim's shade on a sunken [face]: [color] all round [face] moved [drop]
+// down, its edge soft. [canvas] is clipped to the face. The shade is laid over
+// the face and a soft box taken out of it. Blurred as one outline with a hole,
+// the web's engine draws a picture of it for every place a scroll takes it to,
+// and keeps them all.
+void _paintRimShade(Canvas canvas, RRect face, double drop, Color color) {
+  const soft = MaskFilter.blur(BlurStyle.normal, 2.2);
+  final lit = face.shift(Offset(0, drop));
+  if (!_oneCorner(face)) {
+    canvas.drawPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(face.outerRect.inflate(12))
+        ..addRRect(lit),
+      Paint()
+        ..color = color
+        ..maskFilter = soft,
+    );
+    return;
+  }
+  // The colour is laid down opaque and thinned with the whole layer: thinned
+  // first, its soft edge would be rounded twice and step.
+  canvas
+    ..saveLayer(
+      face.outerRect,
+      Paint()..color = Color.from(alpha: color.a, red: 0, green: 0, blue: 0),
+    )
+    ..drawColor(color.withValues(alpha: 1), BlendMode.srcOver)
+    ..drawRRect(
+      lit,
+      Paint()
+        ..blendMode = BlendMode.dstOut
+        ..maskFilter = soft,
+    )
+    ..restore();
+}
+
+// Whether [box] has one round corner all four ways: the only kind whose soft
+// edge the engine works out without a picture.
+bool _oneCorner(RRect box) {
+  final r = box.tlRadius;
+  return r.x == r.y &&
+      r == box.trRadius &&
+      r == box.brRadius &&
+      r == box.blRadius;
 }
 
 // Whether a face that holds the light lights from inside in the focus
@@ -1344,17 +1383,14 @@ class _GlazePainter extends CustomPainter {
           face,
           Paint()
             ..color = shade.withValues(alpha: (day ? 0.06 : 0.3) * value.dy),
-        )
-        ..drawPath(
-          Path()
-            ..fillType = PathFillType.evenOdd
-            ..addRect(face.outerRect.inflate(12))
-            ..addRRect(face.shift(Offset(0, 0.9 * value.dy))),
-          Paint()
-            ..color = shade.withValues(alpha: 0.4 * value.dy)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.2),
-        )
-        ..restore();
+        );
+      _paintRimShade(
+        canvas,
+        face,
+        0.9 * value.dy,
+        shade.withValues(alpha: 0.4 * value.dy),
+      );
+      canvas.restore();
     }
     _fromStart(
       canvas,

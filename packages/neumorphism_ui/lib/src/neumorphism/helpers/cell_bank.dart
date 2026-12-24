@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart' show RawCorners;
 import '../chrome_metrics.dart';
 import '../frames.dart';
 import 'geometry.dart' show neumorphicStrokePaint;
+import 'inner_shade.dart';
 import 'reach.dart';
 import '../shapes.dart';
 import '../theme.dart';
@@ -644,26 +645,19 @@ class _ChosenCell extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final shape = border.getOuterPath(outset.inflateRect(Offset.zero & size));
     if (!flat && elevation.depth > 0) {
-      final box = shape.getBounds();
-      Paint blurred(Color color, double blur) => Paint()
-        ..isAntiAlias = true
-        ..color = color.withValues(alpha: color.a * depth * elevation.strength)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur / 2);
-      Path outside(Offset by) => Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRect(box.inflate(24))
-        ..addPath(shape, by * elevation.depth);
+      void inside(Offset by, Color color) => neumorphicPaintInside(
+        canvas,
+        shape,
+        c.lit(by) * elevation.depth,
+        color.withValues(alpha: color.a * depth * elevation.strength),
+        blur: 3.5 * elevation.depth,
+        pad: 24,
+      );
       canvas.save();
       canvas.clipPath(shape);
       // The groove's pair: light from the top start, dark from the bottom end.
-      canvas.drawPath(
-        outside(c.lit(const Offset(-3, -3))),
-        blurred(c.highlight, 7 * elevation.depth),
-      );
-      canvas.drawPath(
-        outside(c.lit(const Offset(3, 3))),
-        blurred(c.shadowInset, 7 * elevation.depth),
-      );
+      inside(const Offset(-3, -3), c.highlight);
+      inside(const Offset(3, 3), c.shadowInset);
       canvas.restore();
     }
     canvas.drawPath(

@@ -1566,7 +1566,10 @@ void _edgeLine(
   canvas.restore();
 }
 
-// A shadow falling inside [body] from its top edge.
+// A shadow falling inside [body] from its top edge: laid over the body, and a
+// soft box taken out of it. Blurred as one outline with a hole, the web's engine
+// draws a picture of it for every place a scroll takes it to, and keeps them
+// all; a body that is no plain round box is still drawn so.
 void _innerShadow(
   Canvas canvas,
   _Outline body,
@@ -1574,19 +1577,48 @@ void _innerShadow(
   required double drop,
   required double blur,
 }) {
+  final soft = MaskFilter.blur(BlurStyle.normal, blur);
+  final lit = body.shift(Offset(0, drop));
   canvas.save();
   body.clip(canvas);
-  final path = Path()
-    ..fillType = PathFillType.evenOdd
-    ..addRect(body.outerRect.inflate(blur * 4 + drop))
-    ..addPath(body.shift(Offset(0, drop)).path, Offset.zero);
-  canvas.drawPath(
-    path,
-    Paint()
-      ..color = color
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur),
-  );
+  if (lit.rrect case final box? when _oneCorner(box)) {
+    // The colour is laid down opaque and thinned with the whole layer: thinned
+    // first, its soft edge would be rounded twice and step.
+    canvas
+      ..saveLayer(
+        body.outerRect,
+        Paint()..color = Color.from(alpha: color.a, red: 0, green: 0, blue: 0),
+      )
+      ..drawColor(color.withValues(alpha: 1), BlendMode.srcOver)
+      ..drawRRect(
+        box,
+        Paint()
+          ..blendMode = BlendMode.dstOut
+          ..maskFilter = soft,
+      )
+      ..restore();
+  } else {
+    canvas.drawPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(body.outerRect.inflate(blur * 4 + drop))
+        ..addPath(lit.path, Offset.zero),
+      Paint()
+        ..color = color
+        ..maskFilter = soft,
+    );
+  }
   canvas.restore();
+}
+
+// Whether [box] has one round corner all four ways: the only kind whose soft
+// edge the engine works out without a picture.
+bool _oneCorner(RRect box) {
+  final r = box.tlRadius;
+  return r.x == r.y &&
+      r == box.trRadius &&
+      r == box.brRadius &&
+      r == box.blRadius;
 }
 
 /// [StudioSurface] that moves to each new [decoration] on a critically damped

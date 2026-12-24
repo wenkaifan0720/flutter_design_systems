@@ -22,6 +22,7 @@ import '../theme.dart';
 import '../component_themes.dart';
 import '../styled.dart';
 import '../helpers/corners.dart';
+import '../helpers/inner_shade.dart';
 import '../helpers/moulded.dart';
 import '../helpers/relief.dart';
 
@@ -846,7 +847,7 @@ class _ColumnPainter extends CustomPainter {
         final r = round ? w / 2 + pad : 0.0;
         neumorphicChartGroove(
           canvas,
-          Path()..addRRect(
+          neumorphicRound(
             RRect.fromLTRBR(
               x - pad,
               _columnTop - pad,

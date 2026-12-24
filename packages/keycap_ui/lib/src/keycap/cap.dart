@@ -608,6 +608,16 @@ class _AnimatedKeycapCapState extends State<AnimatedKeycapCap>
   );
 }
 
+// Whether [box] has one round corner all four ways: the only kind whose soft
+// edge the engine works out without a picture.
+bool _oneCorner(RRect box) {
+  final r = box.tlRadius;
+  return r.x == r.y &&
+      r == box.trRadius &&
+      r == box.brRadius &&
+      r == box.blRadius;
+}
+
 // The socket a cap sits in on a card or a sheet: a well cut to the cap's
 // foot, in the well's own colours.
 @immutable
@@ -952,21 +962,45 @@ class _CapPainter extends CustomPainter {
       } else {
         canvas.clipPath(outline(top));
       }
-      final hole = Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRect(faceRect.inflate(12));
-      if (shape == null) {
-        hole.addRRect(top);
+      final shade = const Color(0xFF000000)
+          .withValues(alpha: (dark ? 0.16 : 0.10) * f.top.a * f.sculpt);
+      const soft = MaskFilter.blur(BlurStyle.normal, 2.2);
+      if (shape == null && _oneCorner(top)) {
+        // The shade over the dish, a soft box taken out of it. Blurred as one
+        // outline with a hole, the web's engine draws a picture of it for every
+        // place a scroll takes the key to, and keeps them all. The shade is laid
+        // down opaque and thinned with the whole layer: thinned first, its soft
+        // edge would be rounded twice and step.
+        canvas
+          ..saveLayer(
+            faceRect,
+            Paint()
+              ..color = Color.from(alpha: shade.a, red: 0, green: 0, blue: 0),
+          )
+          ..drawColor(shade.withValues(alpha: 1), BlendMode.srcOver)
+          ..drawRRect(
+            top,
+            Paint()
+              ..blendMode = BlendMode.dstOut
+              ..maskFilter = soft,
+          )
+          ..restore();
       } else {
-        hole.addPath(outline(top), Offset.zero);
+        final hole = Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(faceRect.inflate(12));
+        if (shape == null) {
+          hole.addRRect(top);
+        } else {
+          hole.addPath(outline(top), Offset.zero);
+        }
+        canvas.drawPath(
+          hole,
+          Paint()
+            ..color = shade
+            ..maskFilter = soft,
+        );
       }
-      canvas.drawPath(
-        hole,
-        Paint()
-          ..color = const Color(0xFF000000)
-              .withValues(alpha: (dark ? 0.16 : 0.10) * f.top.a * f.sculpt)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.2),
-      );
       canvas.restore();
     }
     // The finish: a gloss across the top of the face, a matte grain.

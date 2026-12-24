@@ -1,3 +1,8 @@
+## 5.3.2
+
+- A page scrolls more smoothly in a web build without WebAssembly, and takes far less graphics memory. The shade inside
+  a sunken edge (a field, a well, a switch's slot) is drawn another way and looks the same.
+
 ## 5.3.1
 
 - A screen reader hears the words of `StudioInputGroup`'s `Text` add-ons after its name. They were left out, so a figure

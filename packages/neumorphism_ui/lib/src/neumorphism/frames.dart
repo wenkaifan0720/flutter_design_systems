@@ -16,6 +16,7 @@ import 'helpers/geometry.dart';
 import 'theme.dart';
 import 'component_themes.dart';
 import 'styled.dart';
+import 'helpers/inner_shade.dart';
 import 'helpers/moulded.dart';
 import 'helpers/pointer_depth.dart';
 import 'helpers/risen_focus.dart';
@@ -343,19 +344,21 @@ void neumorphicPaintPressed(
               dark.$1.distance) *
           elevation.depth +
       2;
-  canvas.drawPath(
-    _outside(shape, box, c.lit(light.$1) * elevation.depth, pad),
-    _blurred(
-      strength(lightColor ?? c.highlight),
-      light.$2 * elevation.depth * elevation.blur,
-    ),
+  neumorphicPaintInside(
+    canvas,
+    shape,
+    c.lit(light.$1) * elevation.depth,
+    strength(lightColor ?? c.highlight),
+    blur: light.$2 * elevation.depth * elevation.blur / 2,
+    pad: pad,
   );
-  canvas.drawPath(
-    _outside(shape, box, c.lit(dark.$1) * elevation.depth, pad),
-    _blurred(
-      strength(darkColor ?? c.shadowInset),
-      dark.$2 * elevation.depth * elevation.blur,
-    ),
+  neumorphicPaintInside(
+    canvas,
+    shape,
+    c.lit(dark.$1) * elevation.depth,
+    strength(darkColor ?? c.shadowInset),
+    blur: dark.$2 * elevation.depth * elevation.blur / 2,
+    pad: pad,
   );
   canvas.restore();
 }
@@ -613,9 +616,13 @@ void neumorphicPaintHollowFocus(
   final shade = c.shadowInset;
   canvas.save();
   canvas.clipPath(shape);
-  canvas.drawPath(
-    _outside(shape, box, c.lit(Offset(reach, reach)), reach * 3 + 2),
-    _blurred(shade.withValues(alpha: shade.a * .7 * amount), reach * 2.5),
+  neumorphicPaintInside(
+    canvas,
+    shape,
+    c.lit(Offset(reach, reach)),
+    shade.withValues(alpha: shade.a * .7 * amount),
+    blur: reach * 2.5 / 2,
+    pad: reach * 3 + 2,
   );
   canvas.restore();
 }
@@ -674,12 +681,12 @@ class _CastPainter extends CustomPainter {
     final box = Offset.zero & size;
     final shape =
         border?.getOuterPath(box) ??
-        (Path()..addRRect(
+        neumorphicRound(
           RRect.fromRectAndRadius(
             box,
             Radius.circular(round ? size.shortestSide / 2 : radius),
           ),
-        ));
+        );
     // A colour face (the pigment on a checked box, a filled key) keeps its colour when it sinks.
     final tone = neumorphicIsColourSurface(fill, c) ? fill : null;
     final face = fill == null

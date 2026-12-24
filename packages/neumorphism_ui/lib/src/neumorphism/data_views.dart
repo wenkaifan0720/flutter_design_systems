@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import 'controls.dart';
 import 'frames.dart';
 import 'helpers/geometry.dart';
+import 'helpers/inner_shade.dart';
 import 'helpers/part_layout.dart' show neumorphicOwnSize;
 import 'helpers/moulded.dart';
 import 'helpers/relief.dart';
@@ -1088,8 +1089,9 @@ class _NeumorphicDataInk {
   // the value in four steps (below zero, on a scale that crosses it, in the
   // danger ink); zero the dimple alone.
   void paintCell(Canvas canvas, Rect cell, double f, double? signed) {
-    final dimple = Path()
-      ..addRRect(RRect.fromRectAndRadius(cell, Radius.circular(_corner(cell))));
+    final dimple = neumorphicRound(
+      RRect.fromRectAndRadius(cell, Radius.circular(_corner(cell))),
+    );
     neumorphicPaintPressed(
       canvas,
       dimple,

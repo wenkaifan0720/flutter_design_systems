@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import '../theme.dart';
+import 'inner_shade.dart';
 
 /// Presses [shape] into the ground: the wall on the light's side (the top start) in shadow, the far wall lit. Flat,
 /// or with no [relief] left, a faint wash of the quiet tone says where it is. [rtl] moves the light to the right.
@@ -20,19 +21,20 @@ void neumorphicChartGroove(
     return;
   }
   final side = rtl ? -1.0 : 1.0;
-  final frame = Path()
-    ..fillType = PathFillType.evenOdd
-    ..addRect(shape.getBounds().inflate(12))
-    ..addPath(shape, Offset.zero);
-  Paint soft(Color color) => Paint()
-    ..color = color.withValues(alpha: color.a * relief)
-    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6);
+  void inside(Offset by, Color color) => neumorphicPaintInside(
+    canvas,
+    shape,
+    by,
+    color.withValues(alpha: color.a * relief),
+    blur: 1.6,
+    pad: 12,
+  );
   canvas
     ..save()
-    ..clipPath(shape)
-    ..drawPath(frame.shift(Offset(1.5 * side, 1.5)), soft(c.shadowInset))
-    ..drawPath(frame.shift(Offset(-1.5 * side, -1.5)), soft(c.innerHighlight))
-    ..restore();
+    ..clipPath(shape);
+  inside(Offset(1.5 * side, 1.5), c.shadowInset);
+  inside(Offset(-1.5 * side, -1.5), c.innerHighlight);
+  canvas.restore();
 }
 
 /// Raises [shape] in [ink] out of the ground: lit at the top start, its shadow at the bottom end; [lifted] stands it

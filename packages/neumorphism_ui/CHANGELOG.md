@@ -1,3 +1,10 @@
+## 5.5.1
+
+### Fixed
+
+- A page takes far less graphics memory in a web build without WebAssembly. The light and the shade inside a sunken edge
+  (a field, a well, a chosen segment) are drawn another way and look the same.
+
 ## 5.5.0
 
 ### Added

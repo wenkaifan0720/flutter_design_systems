@@ -506,6 +506,8 @@ class _DotWell extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final box = Offset.zero & size;
+    // Kept as an outline: a well this small is softened a little otherwise as a
+    // box, and its picture is a small one.
     final well = Path()
       ..addRRect(
         RRect.fromRectAndRadius(box, Radius.circular(size.height / 2)),

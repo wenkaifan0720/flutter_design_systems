@@ -25,6 +25,7 @@ import 'helpers/out_of_use.dart';
 import 'helpers/moulded.dart';
 import 'helpers/relief.dart';
 import 'helpers/icon_slot.dart';
+import 'helpers/inner_shade.dart';
 
 bool _sameMonth(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month;
@@ -235,13 +236,13 @@ class _Channel extends CustomPainter {
     // A range's one day on a week's edge (its start on a Saturday) is a piece of the channel, round at both ends: as a
     // lone well's square corners it read as a day chosen apart from the run.
     final channel = run.count == 1 && run.deepFirst && run.deepLast
-        ? (Path()..addRRect(
+        ? neumorphicRound(
             RRect.fromRectAndRadius(
               own,
               Radius.circular(math.min(cap, own.shortestSide / 2)),
             ),
-          ))
-        : (Path()..addRRect(
+          )
+        : neumorphicRound(
             RRect.fromRectAndRadius(
               Rect.fromLTRB(
                 start + _wellInset,
@@ -251,7 +252,7 @@ class _Channel extends CustomPainter {
               ),
               Radius.circular(own.height / 2),
             ),
-          ));
+          );
     final face = Color.alphaBlend(
       c.pigment.withValues(alpha: preview ? .05 : .10),
       c.background,

@@ -21,6 +21,7 @@ import 'helpers/axis_labels.dart';
 import 'helpers/chart_relief.dart';
 import 'helpers/chart_table.dart';
 import 'helpers/geometry.dart' show neumorphicRoundStep;
+import 'helpers/inner_shade.dart';
 import 'helpers/moulded.dart';
 
 /// A continuous line with gaps, the same line over a filled area, or grouped columns.
@@ -843,7 +844,7 @@ class _ChartPainter extends CustomPainter {
           );
           neumorphicChartGroove(
             canvas,
-            Path()..addRRect(groove),
+            neumorphicRound(groove),
             colors,
             flat: flat,
             relief: relief,

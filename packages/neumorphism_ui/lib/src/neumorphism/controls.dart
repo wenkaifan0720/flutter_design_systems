@@ -28,6 +28,7 @@ import 'helpers/eased_lines.dart';
 import 'helpers/error_line.dart';
 import 'helpers/field_hooks.dart';
 import 'helpers/geometry.dart';
+import 'helpers/inner_shade.dart';
 import 'helpers/pointer_depth.dart';
 import 'helpers/reach.dart';
 import 'helpers/risen_focus.dart';
@@ -973,12 +974,12 @@ Path _faceOutline(
 ]) {
   final box = _faceBox(size, inset, faceSize, outset, place);
   return border?.getOuterPath(box) ??
-      (Path()..addRRect(
+      neumorphicRound(
         RRect.fromRectAndRadius(
           box,
           Radius.circular(round ? box.shortestSide / 2 : radius),
         ),
-      ));
+      );
 }
 
 /// An app's own state tint, in the surface's exact outline. The look draws none.
@@ -1056,22 +1057,21 @@ class _PressRelief extends CustomPainter {
       outset,
       place,
     );
-    final box = shape.getBounds();
     final (light, dark) = neumorphicIsColourSurface(fill, c)
         ? neumorphicTones(fill!, c)
         : (c.highlight, c.shadowInset);
-    Paint blurred(Color color) => Paint()
-      ..isAntiAlias = true
-      ..color = color.withValues(alpha: color.a * depth * elevation.strength)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3.5 * elevation.depth);
-    Path outside(Offset by) => Path()
-      ..fillType = PathFillType.evenOdd
-      ..addRect(box.inflate(24))
-      ..addPath(shape, by * elevation.depth);
+    void inside(Offset by, Color color) => neumorphicPaintInside(
+      canvas,
+      shape,
+      c.lit(by) * elevation.depth,
+      color.withValues(alpha: color.a * depth * elevation.strength),
+      blur: 3.5 * elevation.depth,
+      pad: 24,
+    );
     canvas.save();
     canvas.clipPath(shape);
-    canvas.drawPath(outside(c.lit(const Offset(-3, -3))), blurred(light));
-    canvas.drawPath(outside(c.lit(const Offset(3, 3))), blurred(dark));
+    inside(const Offset(-3, -3), light);
+    inside(const Offset(3, 3), dark);
     canvas.restore();
   }
 
@@ -1212,8 +1212,7 @@ class _ActPainter extends CustomPainter {
     final box = Offset.zero & s;
     final shape =
         border?.getOuterPath(box) ??
-        (Path()
-          ..addRRect(RRect.fromRectAndRadius(box, Radius.circular(radius))));
+        neumorphicRound(RRect.fromRectAndRadius(box, Radius.circular(radius)));
     // One depth, as every part's: the raised pair shrinks to nothing by the middle of a press, then the pigment face
     // takes its pressed pair. A release runs back from wherever it is.
     final up = math.max(0.0, 1 - 2 * down);
@@ -6245,7 +6244,7 @@ class _SliderPainter extends CustomPainter {
     final floor = Color.lerp(c.background, c.textTertiary, .22)!;
     final groove =
         border?.getOuterPath(track) ??
-        (Path()..addRRect(RRect.fromRectAndRadius(track, r)));
+        neumorphicRound(RRect.fromRectAndRadius(track, r));
     neumorphicPaintPressed(
       canvas,
       groove,
@@ -6396,9 +6395,9 @@ class _ThumbLift extends CustomPainter {
     neumorphicPaintHollowFocus(
       canvas,
       trackBorder?.getOuterPath(groove) ??
-          (Path()..addRRect(
+          neumorphicRound(
             RRect.fromRectAndRadius(groove, Radius.circular(track / 2)),
-          )),
+          ),
       c,
     );
     canvas.restore();
