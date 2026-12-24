@@ -2,6 +2,8 @@
 
 - `ClayScreen` keeps its body as its `footer` comes or goes. The page was built anew: it jumped to its top, a field
   lost the keyboard, and tabs jumped to the tab chosen instead of sliding to it.
+- A page scrolls more smoothly in a web build without WebAssembly: there Clay's corners are plain round ones, a hair
+  fuller than the eased ones. Apps and WebAssembly builds keep the eased corners.
 
 ## 5.4.1
 

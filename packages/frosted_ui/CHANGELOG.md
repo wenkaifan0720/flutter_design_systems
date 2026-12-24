@@ -1,3 +1,12 @@
+## 5.5.2
+
+### Fixed
+
+- A page scrolls more smoothly in a web build without WebAssembly: a pane's rims, its light along the top and the clip
+  round its shadow are drawn as round boxes, not as outlines. They look the same.
+- Eased corners (`RawCornerStyle.continuous`) are plain round ones of the same radius in a web build without
+  WebAssembly, where every eased outline slows a scroll. Apps and WebAssembly builds keep them eased.
+
 ## 5.5.1
 
 ### Fixed

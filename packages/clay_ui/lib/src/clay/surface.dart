@@ -15,6 +15,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'shared/focus_glow.dart';
+import 'shared/plain_corners.dart';
 import 'shared/sprites.dart';
 import 'theme.dart';
 
@@ -298,10 +299,7 @@ class ClaySurfaceDecoration with Diagnosticable {
     if (t == 0) return a.shape;
     if (t == 1) return b.shape;
     OutlinedBorder own(ClaySurfaceDecoration f) =>
-        f.shape ??
-        RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.circular(f.radius),
-        );
+        f.shape ?? clayCornerBorder(BorderRadius.circular(f.radius));
     final between = ShapeBorder.lerp(own(a), own(b), t);
     return between is OutlinedBorder ? between : (t < 0.5 ? a.shape : b.shape);
   }

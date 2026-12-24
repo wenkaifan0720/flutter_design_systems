@@ -10,6 +10,7 @@ import '../components/glass.dart';
 import '../materials.dart';
 import '../merge.dart';
 import '../theme.dart';
+import 'plain_web.dart';
 import 'styled.dart';
 
 export '../components/glass.dart' show FrostedOnGlass;
@@ -475,16 +476,22 @@ class _RenderRise extends RenderBox {
         s.offset.distance + s.spreadRadius.abs() + s.blurRadius * 2,
       );
     }
-    canvas.save();
-    canvas.clipPath(
-      Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRect(box.inflate(reach))
-        ..addPath(
-          _outline.getOuterPath(box, textDirection: _textDirection),
-          Offset.zero,
-        ),
-    );
+    // Outside the part only: clipped round it, or taken out of the shadows
+    // where such a clip costs a picture in every frame.
+    final outline = _outline.getOuterPath(box, textDirection: _textDirection);
+    final cutOut = frostedWithoutWasm;
+    if (cutOut) {
+      canvas.saveLayer(box.inflate(reach), Paint());
+    } else {
+      canvas
+        ..save()
+        ..clipPath(
+          Path()
+            ..fillType = PathFillType.evenOdd
+            ..addRect(box.inflate(reach))
+            ..addPath(outline, Offset.zero),
+        );
+    }
     for (final s in shadows.reversed) {
       if (s.color.a == 0) continue;
       canvas.drawPath(
@@ -494,6 +501,9 @@ class _RenderRise extends RenderBox {
         ),
         s.toPaint(),
       );
+    }
+    if (cutOut) {
+      canvas.drawPath(outline, Paint()..blendMode = BlendMode.dstOut);
     }
     canvas.restore();
   }
@@ -756,6 +766,34 @@ class _ThemeCut extends OutlinedBorder {
   String toString() => '_ThemeCut(${style.name}, $borderRadius)';
 }
 
+// [outline] as this build draws it. In a web build without WebAssembly an
+// eased corner is a plain round one of its radius: the engine there draws a
+// picture of every eased outline, again in each frame of a scroll. Apps and
+// WebAssembly builds keep the eased corner, and any other outline is drawn as
+// given.
+OutlinedBorder _asDrawn(OutlinedBorder outline) {
+  if (!frostedWithoutWasm) return outline;
+  return switch (outline) {
+    _ThemeCut(
+      style: RawCornerStyle.continuous,
+      :final side,
+      :final borderRadius,
+    ) =>
+      RoundedRectangleBorder(side: side, borderRadius: borderRadius),
+    RoundedSuperellipseBorder(:final side, :final borderRadius) =>
+      RoundedRectangleBorder(side: side, borderRadius: borderRadius),
+    RawCornerBorder(
+      style: RawCornerStyle.continuous,
+      styles: null,
+      full: false,
+      :final side,
+      :final borderRadius,
+    ) =>
+      RoundedRectangleBorder(side: side, borderRadius: borderRadius),
+    _ => outline,
+  };
+}
+
 /// Glass first blurs what is behind it inside its shape (sharing one read of
 /// the backdrop with its neighbours under a `BackdropGroup` when it is a
 /// sheer, pane or well; bars and slabs stand over other glass and read it
@@ -890,11 +928,12 @@ class FrostedGlass extends StatelessWidget {
     // the clip, the blur and the paint follow the eased outline, so no
     // corner snaps.
     final style = context.frostedTheme.shapeScheme.corners.style;
-    final outline =
-        shape ??
-        (style == RawCornerStyle.round
-            ? RoundedRectangleBorder(borderRadius: radius)
-            : _ThemeCut(style: style, borderRadius: radius));
+    final outline = _asDrawn(
+      shape ??
+          (style == RawCornerStyle.round
+              ? RoundedRectangleBorder(borderRadius: radius)
+              : _ThemeCut(style: style, borderRadius: radius)),
+    );
     final motion = FrostedMotion.of(context);
     return TweenAnimationBuilder<ShapeBorder?>(
       tween: _OutlineTween(end: outline),
@@ -1487,19 +1526,31 @@ class _FacePainter extends CustomPainter {
           s.offset.distance + s.spreadRadius.abs() + 3 * s.blurSigma + 1,
         );
       }
-      canvas.save();
-      canvas.clipPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(rect.inflate(reach))
-          ..addRRect(outer),
-      );
+      // The shadows lie outside the surface only: clipped round it, or, where
+      // the engine draws a picture of such a clip in every frame, laid whole
+      // and the surface's own shape taken out of them.
+      final cutOut = frostedWithoutWasm;
+      if (cutOut) {
+        canvas.saveLayer(rect.inflate(reach), Paint());
+      } else {
+        canvas
+          ..save()
+          ..clipPath(
+            Path()
+              ..fillType = PathFillType.evenOdd
+              ..addRect(rect.inflate(reach))
+              ..addRRect(outer),
+          );
+      }
       // CSS stacks a box's shadows with the first on top.
       for (final s in shadows.reversed) {
         canvas.drawRRect(
           outer.shift(s.offset).inflate(s.spreadRadius),
           s.toPaint(),
         );
+      }
+      if (cutOut) {
+        canvas.drawRRect(outer, Paint()..blendMode = BlendMode.dstOut);
       }
       canvas.restore();
     }
@@ -1518,46 +1569,30 @@ class _FacePainter extends CustomPainter {
     final inner = edged ? _inside(outer, edges) : outer;
     final dusk = shade;
     if (dusk != null) {
-      canvas.drawPath(
-        Path.combine(
-          PathOperation.difference,
-          Path()..addRRect(inner),
-          Path()..addRRect(inner.shift(const Offset(0, 2))),
-        ),
-        Paint()..color = dusk,
-      );
+      _alongEdge(canvas, inner, const Offset(0, 2), Paint()..color = dusk);
     }
     final light = sheen;
     if (light != null) {
-      canvas.drawPath(
-        Path.combine(
-          PathOperation.difference,
-          Path()..addRRect(inner),
-          Path()..addRRect(inner.shift(_toLight)),
-        ),
-        Paint()..color = light,
-      );
+      _alongEdge(canvas, inner, _toLight, Paint()..color = light);
     }
     final inRing = ring;
     if (inRing != null) {
-      canvas.drawPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRRect(inner)
-          ..addRRect(inner.deflate(_ringWidth)),
-        _rim(inRing, rect),
-      );
+      canvas.drawDRRect(inner, inner.deflate(_ringWidth), _rim(inRing, rect));
     }
     final line = edge;
     if (line != null) {
-      canvas.drawPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRRect(outer)
-          ..addRRect(inner),
-        _rim(line, rect),
-      );
+      canvas.drawDRRect(outer, inner, _rim(line, rect));
     }
+  }
+
+  // What [face] moved by [by] leaves bare of it: the light or the shade along
+  // one edge, between two round boxes and so without an outline of its own.
+  static void _alongEdge(Canvas canvas, RRect face, Offset by, Paint paint) {
+    canvas
+      ..save()
+      ..clipRRect(face)
+      ..drawDRRect(face.inflate(by.distance), face.shift(by), paint)
+      ..restore();
   }
 
   /// The same layers cut to [cut]'s path: the shadows round it, the fill,

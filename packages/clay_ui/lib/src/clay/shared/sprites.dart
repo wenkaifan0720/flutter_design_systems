@@ -14,6 +14,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
+import 'plain_corners.dart';
+
 /// The kinds of soft shading a volume is made of.
 enum ClaySpriteKind {
   /// The shadow a volume casts on the background below it.
@@ -40,17 +42,18 @@ bool clayIsRound(Size size, double radius) =>
 
 /// Adds the outline of a part filling [rect] with corners of [radius] to
 /// [path]: a stadium or a circle when [radius] reaches half the shorter
-/// side, a rounded superellipse otherwise.
+/// side, a rounded superellipse otherwise (a rounded rectangle where corners
+/// are plain, [clayPlainCorners]).
 void clayAddShape(Path path, Rect rect, double radius) {
   // Nothing of a part squeezed to no size (a band in a chart dragged shut).
   if (rect.isEmpty) return;
   // A part's corner less one inset can fall below zero on a square scheme.
   radius = math.max(0, radius);
-  if (clayIsRound(rect.size, radius)) {
+  if (clayPlainCorners || clayIsRound(rect.size, radius)) {
     path.addRRect(
       RRect.fromRectAndRadius(
         rect,
-        Radius.circular(math.min(rect.width, rect.height) / 2),
+        Radius.circular(math.min(radius, rect.shortestSide / 2)),
       ),
     );
   } else {
@@ -64,11 +67,11 @@ void clayAddShape(Path path, Rect rect, double radius) {
 void clayDrawShape(Canvas canvas, Rect rect, double radius, Paint paint) {
   if (rect.isEmpty) return;
   radius = math.max(0, radius);
-  if (clayIsRound(rect.size, radius)) {
+  if (clayPlainCorners || clayIsRound(rect.size, radius)) {
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         rect,
-        Radius.circular(math.min(rect.width, rect.height) / 2),
+        Radius.circular(math.min(radius, rect.shortestSide / 2)),
       ),
       paint,
     );
@@ -83,11 +86,11 @@ void clayDrawShape(Canvas canvas, Rect rect, double radius, Paint paint) {
 /// Clips [canvas] to the outline of a part filling [rect].
 void clayClipShape(Canvas canvas, Rect rect, double radius) {
   radius = math.max(0, radius);
-  if (clayIsRound(rect.size, radius)) {
+  if (clayPlainCorners || clayIsRound(rect.size, radius)) {
     canvas.clipRRect(
       RRect.fromRectAndRadius(
         rect,
-        Radius.circular(math.min(rect.width, rect.height) / 2),
+        Radius.circular(math.min(radius, rect.shortestSide / 2)),
       ),
     );
   } else {

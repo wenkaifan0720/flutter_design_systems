@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 import '../merge.dart';
 import '../surface.dart';
 import '../theme.dart';
+import 'plain_corners.dart';
 
 /// Scales a corner that sits between Clay's steps with the theme's control
 /// step. [radius] is the corner at Clay's own control step (16); the result
@@ -67,9 +68,7 @@ OutlinedBorder? clayCornerShape(
   if (shape != null) return clayOwnCorner(shape) ? null : shape;
   final given = layered.borderRadius;
   if (given != null) {
-    return clayOneRadius(given) == null
-        ? RoundedSuperellipseBorder(borderRadius: given)
-        : null;
+    return clayOneRadius(given) == null ? clayCornerBorder(given) : null;
   }
   final corners = layered.corners;
   if (corners == null) return null;
@@ -84,8 +83,8 @@ OutlinedBorder? clayCornerShape(
   final mine = own ?? scale.radius(base);
   Radius r(RawCorner? step) =>
       Radius.circular(step == null ? mine : scale.radius(step));
-  return RoundedSuperellipseBorder(
-    borderRadius: BorderRadiusDirectional.only(
+  return clayCornerBorder(
+    BorderRadiusDirectional.only(
       topStart: r(corners.topStart),
       topEnd: r(corners.topEnd),
       bottomStart: r(corners.bottomStart),

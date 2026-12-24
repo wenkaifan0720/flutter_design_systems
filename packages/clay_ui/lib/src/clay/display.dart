@@ -15,6 +15,7 @@ import 'localizations.dart';
 import 'merge.dart';
 import 'shared/corners.dart';
 import 'shared/menu.dart' show ClayChevronPainter;
+import 'shared/plain_corners.dart';
 import 'shared/spring.dart';
 import 'shared/words_fit.dart';
 import 'lists.dart' show ClayGroove;
@@ -1154,15 +1155,10 @@ class ClayAvatarGroup extends StatelessWidget {
     final outlined = ringFace.shape != null || ringFace.radius < (size + 4) / 2;
     final inner = clayNestedIn(ClaySurfaceDecoration.raised(c), ringFace, pad);
     final innerShape =
-        inner.shape ??
-        RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.circular(inner.radius),
-        );
+        inner.shape ?? clayCornerBorder(BorderRadius.circular(inner.radius));
     final OutlinedBorder ringShape = outlined
         ? ringFace.shape ??
-              RoundedSuperellipseBorder(
-                borderRadius: BorderRadius.circular(ringFace.radius),
-              )
+              clayCornerBorder(BorderRadius.circular(ringFace.radius))
         : const CircleBorder();
     Widget ring(Widget child) => Container(
       width: size + 4,
