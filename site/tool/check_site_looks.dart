@@ -40,11 +40,13 @@ const designSystems = [
 
 /// Fails when a look the site should show is missing: every design system in
 /// looks.json and Flutter's Material and Cupertino, each with its Stint
-/// edition, preview theme and an entry in every component. Given a built site
-/// (`build/site/docs`), it also checks each look's page, its card on the home
-/// page, its Stint edition and its part of every component page, and that every
-/// page loads its scripts, styles and icon with the version of their content
-/// and, once the example apps are built, names that build.
+/// edition, preview theme and an entry in every component. Every design system
+/// is in one of the groups of look_groups.json, and the repository's README
+/// lists the same groups. Given a built site (`build/site/docs`), it also
+/// checks each look's page, its place in the home page's and Stint's groups,
+/// its Stint edition and its part of every component page, and that every page
+/// loads its scripts, styles and icon with the version of their content and,
+/// once the example apps are built, names that build.
 ///
 ///   dart tool/check_site_looks.dart [built docs directory]
 void main(List<String> args) {
@@ -65,6 +67,30 @@ void main(List<String> args) {
   for (final id in designSystems) {
     if (!ours.contains(id)) problems.add('looks.json does not list $id');
   }
+  final groups = (jsonDecode(
+    File.fromUri(site.uri.resolve('look_groups.json')).readAsStringSync(),
+  ) as Map).cast<String, Map>();
+  for (final id in ours) {
+    final group = looks[id]!['group'];
+    if (!groups.containsKey(group)) {
+      problems.add(
+        group == null
+            ? 'looks.json gives $id no group'
+            : 'looks.json puts $id in $group, which look_groups.json does not have',
+      );
+    }
+  }
+  final grouped = {
+    for (final MapEntry(key: id, value: group) in groups.entries)
+      group['name'] as String: [
+        for (final look in ours)
+          if (looks[look]!['group'] == id) look,
+      ],
+  };
+  for (final MapEntry(key: name, value: members) in grouped.entries) {
+    if (members.isEmpty) problems.add('no look is in the group $name');
+  }
+  problems.addAll(readmeGroups(site.parent, looks, groups));
   final expected = [...ours, ...references.keys];
   final components =
       Directory.fromUri(site.uri.resolve('examples/lib/components/'))
@@ -98,8 +124,32 @@ void main(List<String> args) {
 
     final home = read('index.html');
     final stint = read('stint/index.html');
-    if (!home.contains('<h3 class="look-group">')) {
-      problems.add('the home page has no group for Flutter’s own libraries');
+    final listed = {...grouped, 'Flutter’s own libraries': references.keys};
+    final cards = {
+      for (final m in RegExp(
+        r'<h3 class="look-group">([^<]+)</h3>(.*?)</ul>',
+        dotAll: true,
+      ).allMatches(home))
+        m[1]!: RegExp(r'data-look-id="(\w+)"')
+            .allMatches(m[2]!)
+            .map((m) => m[1]!),
+    };
+    final menu = {
+      for (final m in RegExp(
+        r'<optgroup label="([^"]+)">(.*?)</optgroup>',
+        dotAll: true,
+      ).allMatches(stint))
+        m[1]!: RegExp(r'<option value="(\w+)"')
+            .allMatches(m[2]!)
+            .map((m) => m[1]!),
+    };
+    for (final (page, shown) in [('the home page', cards), ('Stint', menu)]) {
+      String lists(Map<String, Iterable<String>> groups) =>
+          [for (final g in groups.entries) '${g.key}: ${g.value.join(', ')}']
+              .join('; ');
+      if (lists(shown) != lists(listed)) {
+        problems.add('$page lists ${lists(shown)}, not ${lists(listed)}');
+      }
     }
     for (final id in expected) {
       read('looks/$id/index.html');
@@ -135,6 +185,51 @@ void main(List<String> args) {
   );
 }
 
+/// What is wrong with the looks' tables in the repository's README: each of
+/// [groups] is a heading with its line and a row for each of its looks.
+List<String> readmeGroups(
+  Directory repository,
+  Map<String, Map> looks,
+  Map<String, Map> groups,
+) {
+  final readme = File.fromUri(repository.uri.resolve('README.md'))
+      .readAsStringSync();
+  final sections = {
+    for (final m in RegExp(
+      r'^### (.+)\n+((?:(?!#).*\n)*)',
+      multiLine: true,
+    ).allMatches(readme))
+      m[1]!: m[2]!,
+  };
+  final names = [for (final group in groups.values) group['name'] as String];
+  if (sections.keys.join(', ') != names.join(', ')) {
+    return [
+      'README.md has the groups ${sections.keys.join(', ')}, not ${names.join(', ')}',
+    ];
+  }
+  final row = RegExp(r'^\| \[`(\w+)`\]', multiLine: true);
+  final problems = <String>[];
+  for (final MapEntry(key: id, value: group) in groups.entries) {
+    final section = sections[group['name']]!;
+    if (!section.startsWith('${group['line']}\n')) {
+      problems.add(
+        'README.md does not say of ${group['name']}: ${group['line']}',
+      );
+    }
+    final listed = row.allMatches(section).map((m) => m[1]).join(', ');
+    final members = looks.values
+        .where((look) => look['group'] == id)
+        .map((look) => look['package'])
+        .join(', ');
+    if (listed != members) {
+      problems.add(
+        'README.md lists $listed under ${group['name']}, not $members',
+      );
+    }
+  }
+  return problems;
+}
+
 /// The addresses in the pages of [docs] that a browser could answer with a file
 /// of an earlier build: a script, a style sheet, an icon or a picture without
 /// the version of its content, and a page that doesn't name the build of its
@@ -162,8 +257,9 @@ List<String> staleAddresses(Directory docs) {
     final page = file.path.substring(docs.path.length + 1);
     if (page.startsWith(RegExp('examples(-wasm)?/'))) continue;
     if (page.endsWith('.css')) {
-      for (final m in RegExp(r'url\("([^"]+)"\)')
-          .allMatches(file.readAsStringSync())) {
+      for (final m in RegExp(
+        r'url\("([^"]+)"\)',
+      ).allMatches(file.readAsStringSync())) {
         check(page, file.uri, m[1]!);
       }
     }

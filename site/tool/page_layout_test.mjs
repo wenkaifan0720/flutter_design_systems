@@ -141,7 +141,7 @@ function readRows() {
     ['.home-actions', ':scope > a', 8], ['.look-pick', ':scope > *', 8], ['.look-links', ':scope > a', 12],
     ['.tools', '.frame-options, .environment', 4], ['.tools .frame-options', 'button', 1], ['.tools .environment', 'button', 1],
     ['.caption', ':scope > *', 8], ['.example-tabs', 'button', 8], ['.pub-add', ':scope > *', 4], ['.foot p', 'a', 16],
-    ['.stint-tools', ':scope > *', 8], ['.sg-head', ':scope > *', 8], ['.segc', '.opt', 0],
+    ['.step-head', ':scope > *', 16], ['.stint-tools', ':scope > *', 8], ['.sg-head', ':scope > *', 8], ['.segc', '.opt', 0],
   ]) {
     for (const element of all(row)) {
       const {left, right} = box(element);
@@ -170,6 +170,15 @@ function readRows() {
       problems.push(`${grid.className}: wraps`);
     }
   }
+
+  // The groups of looks: the name apart from its looks, and one set of columns for all.
+  const picks = all('.pick');
+  for (const pick of picks) {
+    const [name, looks] = [...pick.children].map(box);
+    if (Math.max(looks.left - name.right, looks.top - name.bottom) < 6) problems.push(`.pick: ${named(pick.children[0])} touches its looks`);
+  }
+  const columns = picks.map(pick => getComputedStyle(pick.querySelector('.look-chips')).gridTemplateColumns);
+  if (new Set(columns).size > 1) problems.push('.pick: groups of different columns');
 
   // The settings beside or over Stint: one column.
   const settings = document.querySelector('#settings');

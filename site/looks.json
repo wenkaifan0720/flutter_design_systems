@@ -1,6 +1,7 @@
 {
   "appliance": {
     "name": "Appliance",
+    "group": "distinctive",
     "package": "appliance_ui",
     "swatch": "#df6428",
     "fontLoader": "applianceLoadFonts",
@@ -102,6 +103,7 @@
   },
   "brutal": {
     "name": "Brutal",
+    "group": "distinctive",
     "package": "brutal_ui",
     "swatch": "#dc5145",
     "fontLoader": "brutalLoadFonts",
@@ -214,6 +216,7 @@
   },
   "carbon": {
     "name": "Carbon",
+    "group": "general",
     "package": "carbon_ui",
     "swatch": "#0f62fe",
     "fontLoader": "carbonLoadFonts",
@@ -344,6 +347,7 @@
   },
   "civic": {
     "name": "Civic",
+    "group": "general",
     "package": "civic_ui",
     "swatch": "#24784b",
     "fontLoader": "civicLoadFonts",
@@ -435,6 +439,7 @@
   },
   "clay": {
     "name": "Clay",
+    "group": "distinctive",
     "package": "clay_ui",
     "swatch": "#ff7a5c",
     "fontLoader": "clayLoadFonts",
@@ -537,6 +542,7 @@
   },
   "comic": {
     "name": "Comic",
+    "group": "themed",
     "package": "comic_ui",
     "swatch": "#ce3d56",
     "fontLoader": "comicLoadFonts",
@@ -663,6 +669,7 @@
   },
   "cyberdeck": {
     "name": "Cyberdeck",
+    "group": "themed",
     "package": "cyberdeck_ui",
     "swatch": "#cdbd00",
     "fontLoader": "cyberdeckLoadFonts",
@@ -774,6 +781,7 @@
   },
   "fluent2": {
     "name": "Fluent 2",
+    "group": "general",
     "package": "fluent2_design_ui",
     "swatch": "#2468ad",
     "fontLoader": "fluent2LoadFonts",
@@ -877,6 +885,7 @@
   },
   "frosted": {
     "name": "Frosted",
+    "group": "general",
     "package": "frosted_ui",
     "swatch": "#2a2935",
     "fontLoader": "frostedLoadFonts",
@@ -980,6 +989,7 @@
   },
   "gloss": {
     "name": "Gloss",
+    "group": "distinctive",
     "package": "gloss_ui",
     "swatch": "#0e7652",
     "fontLoader": "loadGlossSiteFonts",
@@ -1082,6 +1092,7 @@
   },
   "hologram": {
     "name": "Hologram",
+    "group": "themed",
     "package": "hologram_ui",
     "swatch": "#61def6",
     "fontLoader": "loadHologramSite",
@@ -1190,6 +1201,7 @@
   },
   "keycap": {
     "name": "Keycap",
+    "group": "themed",
     "package": "keycap_ui",
     "swatch": "#2f59cf",
     "fontLoader": "keycapLoadFonts",
@@ -1304,6 +1316,7 @@
   },
   "lacquer": {
     "name": "Lacquer",
+    "group": "distinctive",
     "package": "lacquer_ui",
     "swatch": "#c9a35b",
     "fontLoader": "lacquerLoadFonts",
@@ -1415,6 +1428,7 @@
   },
   "ledger": {
     "name": "Ledger",
+    "group": "distinctive",
     "package": "ledger_ui",
     "swatch": "#945942",
     "fontLoader": "ledgerLoadFonts",
@@ -1515,6 +1529,7 @@
   },
   "liquid_glass": {
     "name": "Liquid Glass",
+    "group": "general",
     "package": "liquid_glass_design_ui",
     "swatch": "#0088ff",
     "fontLoader": "loadGlass",
@@ -1630,6 +1645,7 @@
   },
   "material_expressive": {
     "name": "Material Expressive",
+    "group": "general",
     "package": "material_expressive_ui",
     "swatch": "#728044",
     "fontLoader": "expressiveLoadFonts",
@@ -1733,6 +1749,7 @@
   },
   "minimal": {
     "name": "Minimal",
+    "group": "general",
     "package": "minimal_ui",
     "swatch": "#4f5c57",
     "fontLoader": "minimalLoadFonts",
@@ -1835,6 +1852,7 @@
   },
   "neumorphism": {
     "name": "Neumorphism",
+    "group": "distinctive",
     "package": "neumorphism_ui",
     "swatch": "#2e46d0",
     "fontLoader": "neumorphicLoadFonts",
@@ -1937,6 +1955,7 @@
   },
   "pixel_art": {
     "name": "Pixel",
+    "group": "themed",
     "package": "pixel_art_ui",
     "swatch": "#4660e6",
     "fontLoader": "pixelLoadFonts",
@@ -2042,6 +2061,7 @@
   },
   "polariscope": {
     "name": "Polariscope",
+    "group": "themed",
     "package": "polariscope_ui",
     "swatch": "#16191c",
     "fontLoader": "polariscopeLoadFonts",
@@ -2149,6 +2169,7 @@
   },
   "retro_desktop": {
     "name": "Retro Desktop",
+    "group": "themed",
     "package": "retro_desktop_ui",
     "swatch": "#4b3fd6",
     "fontLoader": "retroDesktopLoadFonts",
@@ -2263,6 +2284,7 @@
   },
   "sketch": {
     "name": "Sketch",
+    "group": "themed",
     "package": "sketch_ui",
     "swatch": "#2453c0",
     "fontLoader": "sketchLoadFonts",
@@ -2378,6 +2400,7 @@
   },
   "streamline": {
     "name": "Streamline",
+    "group": "themed",
     "package": "streamline_ui",
     "swatch": "#ae2529",
     "fontLoader": "streamlineLoadFonts",
@@ -2481,6 +2504,7 @@
   },
   "studio": {
     "name": "Studio",
+    "group": "themed",
     "package": "studio_ui",
     "swatch": "#aa650e",
     "fontLoader": "studioLoadFonts",
@@ -2587,6 +2611,7 @@
   },
   "terminal": {
     "name": "Terminal",
+    "group": "themed",
     "package": "terminal_ui",
     "swatch": "#0b6870",
     "fontLoader": "termLoadFonts",

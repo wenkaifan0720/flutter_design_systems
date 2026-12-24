@@ -40,7 +40,8 @@ ten minutes, so leave that long between two pushes.
 | `examples/` | The Flutter web app behind every preview. Each page's text, manifest and examples live in `lib/components/<component>/`; `lib/<look>/theme.dart` wraps an example in its look. |
 | `study/` | Stint: `stint_core`, its shared model, and one edition per look. See [Stint](study/README.md). |
 | `tool/` | The page generator and templates, the site's scripts and styles, the build and the local server. |
-| `looks.json` | The looks the site shows, in order, with Flutter's Material and Cupertino as references: each design system's shipped styles, the site palettes and the links to its own parts. `tool/check_site_looks.dart` fails the gate and the build if a look or a reference is missing. |
+| `looks.json` | The looks the site shows, in order, with Flutter's Material and Cupertino as references: each design system's group, shipped styles, the site palettes and the links to its own parts. `tool/check_site_looks.dart` fails the gate and the build if a look or a reference is missing. |
+| `look_groups.json` | The groups the looks are listed in, in order: each one's name and what it is good for. Every list of looks on the site takes them from here. The repository's README has the same groups; `tool/check_site_looks.dart` fails if it doesn't, or if a look has no group. |
 | `assets/` | The site's fonts, icon and images. |
 
 The home page, search directory and look pages are static. Each component page loads the selected look's highlighted

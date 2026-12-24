@@ -28,17 +28,23 @@ String lookOptions({String? selected}) {
     return '<option value="${entry.key}"${entry.key == selected ? ' selected' : ''}$appearance data-name="$name" data-swatch="${look['swatch']}" data-package="${look['package']}" data-study="${studyPackages.containsKey(entry.key)}"${look['wasm'] == true ? ' data-examples="${examplesOf(look)}"' : ''}${look['stintDensity'] == false ? ' data-density="false"' : ''}${look['tapFloor'] == null ? '' : ' data-tap-floor="${escape(look['tapFloor'])}"'}>$name</option>';
   }
 
-  final ours = looksIn(reference: false).map(option);
-  final flutter = looksIn(reference: true).map(option);
-  return '<optgroup label="Design systems">${ours.join()}</optgroup>'
-      '<optgroup label="$referenceHeading">${flutter.join()}</optgroup>';
+  return lookOptionGroups([...lookGroups, referenceGroup], option);
 }
+
+/// The groups of a select of looks, each look drawn by [option].
+String lookOptionGroups(
+  List<LookGroup> groups,
+  String Function(MapEntry<String, Json>) option,
+) => [
+  for (final group in groups)
+    '<optgroup label="${escape(group.name)}">${group.looks.map(option).join()}</optgroup>',
+].join();
 
 /// The design-system picker on component pages, look pages and Stint: its
 /// label, the chosen look's swatch, the select and its chevron. [id] names the
 /// select: site.js and stint.js read `#look`; a look's page navigates from
 /// `#look-directory`.
-String lookPicker(String id, {String? selected}) {
+String lookPicker(String id, {required String selected}) {
   return '<label for="$id">Design system</label>'
       '${lookSelect(
         'id="$id"',
@@ -53,9 +59,9 @@ String lookSelect(
   String attributes,
   String options, {
   required String swatchId,
-  String? selected,
+  required String selected,
 }) {
-  final colour = looks[selected ?? looks.keys.first]!['swatch'];
+  final colour = looks[selected]!['swatch'];
   return '<div class="look-select"><span id="$swatchId" class="swatch" style="background:$colour" aria-hidden="true"></span>'
       '<select $attributes>$options</select>'
       '<span class="chevron" aria-hidden="true"></span></div>';
@@ -93,10 +99,6 @@ String actions(List<String> links) =>
 /// A link that leaves the docs, marked with an arrow.
 String external(String href, String text) =>
     '<a href="$href">$text <span aria-hidden="true">↗</span></a>';
-
-/// The design systems of this collection, or Flutter's own libraries.
-Iterable<MapEntry<String, Json>> looksIn({required bool reference}) =>
-    looks.entries.where((e) => isReference(e.key) == reference);
 
 /// [n], below a hundred, in words that start a sentence: Nine, Twenty-one.
 String numberWord(int n) {
@@ -163,15 +165,16 @@ String componentDirectory(String root, {String? look}) {
   return '<div class="directory">$sections</div>';
 }
 
-String lookCards(String root) {
-  String cards(bool reference) => looksIn(reference: reference).map((e) {
-    final name = escape(e.value['name']);
-    return '<li><a href="${root}looks/${e.key}/" data-look-id="${e.key}"><i aria-hidden="true" style="background:${e.value['swatch']}"></i>$name<span aria-hidden="true">→</span></a></li>';
-  }).join();
-  return '<ul class="look-grid">${cards(false)}</ul>'
-      '<h3 class="look-group">$referenceHeading</h3>'
-      '<p class="look-group-note">Flutter’s Material and Cupertino libraries, for comparison. They are Flutter’s packages, not part of this collection.</p>'
-      '<ul class="look-grid">${cards(true)}</ul>';
+/// A card for each look, in the groups: their names are headings of [level].
+String lookCards(String root, {required int level}) {
+  String card(MapEntry<String, Json> e) =>
+      '<li><a href="${root}looks/${e.key}/" data-look-id="${e.key}"><i aria-hidden="true" style="background:${e.value['swatch']}"></i>${escape(e.value['name'])}<span aria-hidden="true">→</span></a></li>';
+  return [
+    for (final group in [...lookGroups, referenceGroup])
+      '<h$level class="look-group">${escape(group.name)}</h$level>'
+          '<p class="look-group-note">${escape(group.line)}</p>'
+          '<ul class="look-grid">${group.looks.map(card).join()}</ul>',
+  ].join();
 }
 
 /// The picture of Stint in a look that the home page shows
@@ -179,24 +182,28 @@ String lookCards(String root) {
 String picture(String look) => 'assets/stint-$look.webp';
 
 void renderDirectories() {
-  final ours = looksIn(reference: false).toList();
+  final ours = [for (final group in lookGroups) ...group.looks];
   // The look the start steps open on: the one the reader chose last
   // (home.js), else Minimal.
   final start = looks.containsKey('minimal') ? 'minimal' : ours.first.key;
   final startName = escape(looks[start]!['name']);
   final startPackage = looks[start]!['package'] as String;
-  final chips = ours
+  String chips(LookGroup group) => group.looks
       .map(
         (e) =>
             '<button type="button" data-look="${e.key}" data-name="${escape(e.value['name'])}" data-package="${e.value['package']}" data-swatch="${e.value['swatch']}" data-picture="${versioned(picture(e.key))}" aria-pressed="${e.key == start}"><i aria-hidden="true" style="background:${e.value['swatch']}"></i>${escape(e.value['name'])}</button>',
       )
       .join();
-  final options = ours
-      .map(
-        (e) =>
-            '<option value="${e.key}"${e.key == start ? ' selected' : ''}>${escape(e.value['name'])}</option>',
-      )
-      .join();
+  final picks = [
+    for (final group in lookGroups)
+      '<div class="pick"><div class="pick-group"><h3 id="pick-${group.id}">${escape(group.name)}</h3><p>${escape(group.line)}</p></div>'
+          '<div class="look-chips" role="group" aria-labelledby="pick-${group.id}">${chips(group)}</div></div>',
+  ].join();
+  final options = lookOptionGroups(
+    lookGroups,
+    (e) =>
+        '<option value="${e.key}"${e.key == start ? ' selected' : ''}>${escape(e.value['name'])}</option>',
+  );
   final setups = lookSetups({
     for (final e in ours) e.key: e.value['package'] as String,
   });
@@ -228,7 +235,7 @@ void renderDirectories() {
       <p class="lead">${numberWord(ours.length)} design systems for Flutter, one package per look, all built on one foundation, <code>ui_core</code>. Start with the look’s app widget and its default palette. Explore its style presets or bring your own colours, in light and dark themes.</p>
       ${actions(['<a class="primary-link" href="#components">Browse components <span aria-hidden="true">↓</span></a>', '<a class="second-link" data-follow-look href="stint/">Try Stint <span aria-hidden="true">→</span></a>'])}
       <div id="start" data-start="$start">
-        <section class="step"><h2 data-step="1">Pick one of ${ours.length} looks</h2><div class="look-chips" role="group" aria-label="Design system">$chips</div>${lookSelect('id="start-look" aria-label="Design system"', options, swatchId: 'start-swatch', selected: start)}</section>
+        <section class="step" id="looks"><div class="step-head"><h2 data-step="1">Pick one of ${ours.length} looks</h2><a href="looks/">All design systems <span aria-hidden="true">→</span></a></div><div class="picks">$picks</div>${lookSelect('id="start-look" aria-label="Design system"', options, swatchId: 'start-swatch', selected: start)}</section>
         <div class="home-pair">
           <a class="study-card" data-follow-look href="stint/"><img src="${versioned(picture(start))}" width="1200" height="800" alt="Stint’s Today page in $startName"><span><strong>Stint in <span data-start-name>$startName</span></strong><small>A team planner, built in every look</small><i aria-hidden="true">→</i></span></a>
           <div class="steps">
@@ -237,7 +244,7 @@ void renderDirectories() {
           </div>
         </div>
       </div>
-      <section class="directory-section" id="looks"><h2>Design systems</h2>${lookCards('./')}</section>
+      <section class="directory-section home-looks"><h2>Design systems</h2>${lookCards('./', level: 3)}</section>
       <section class="directory-section" id="components"><h2>Components</h2>${componentDirectory('./')}</section>''',
   );
   pageFile(
@@ -246,13 +253,17 @@ void renderDirectories() {
     slug: 'looks',
     title: 'Design systems',
     description: 'Browse Flutter components in each design system.',
-    content: '<h1>Design systems</h1>${lookCards('../')}',
+    content: '<h1>Design systems</h1>${lookCards('../', level: 2)}',
   );
   for (final e in looks.entries) {
     final name = escape(e.value['name']);
     final id = e.key;
     final package = e.value['package'] as String;
     final reference = e.value['reference'] as String?;
+    final group = [
+      ...lookGroups,
+      referenceGroup,
+    ].firstWhere((group) => group.looks.any((look) => look.key == id));
     final lead = reference == null
         ? 'Explore the controls in $name and the Dart code behind them.'
         : 'Flutter’s own $reference library, <code>$package</code>, shown beside the design systems for comparison. Each component page shows the $reference widget a Flutter developer would reach for, or says that $reference has none.';
@@ -267,7 +278,7 @@ void renderDirectories() {
           'Explore Flutter components and examples in ${e.value['name']}.',
       content:
           '''
-      <div class="breadcrumb"><a href="../">Design systems</a></div>
+      <div class="breadcrumb"><a href="../">Design systems</a> <span aria-hidden="true">/</span> ${escape(group.name)}</div>
       <h1>$name</h1>
       <p class="lead">$lead</p>${e.value['note'] == null ? '' : '\n      <p class="look-note">${escape(e.value['note'])}</p>'}
       <div class="look-bar"><div class="look-pick">${lookPicker('look-directory', selected: id)}</div></div>
@@ -379,7 +390,9 @@ String lookFacts(String id, Json look) {
   final picture = look['stylesPicture'] as Map?;
   final stylesPicture = picture == null
       ? ''
-      : '<figure class="styles-picture">${[for (final (mode, words) in [('day', 'in light mode'), ('night', 'in dark mode')]) '<img src="../../${versioned('assets/${picture[mode]}')}" alt="${escape(picture['alt'] as String)}, $words" width="${picture['width']}" height="${picture['height']}" loading="lazy" decoding="async">'].join()}<figcaption>${escape(picture['caption'] as String)}</figcaption></figure>\n';
+      : '<figure class="styles-picture">${[
+          for (final (mode, words) in [('day', 'in light mode'), ('night', 'in dark mode')]) '<img src="../../${versioned('assets/${picture[mode]}')}" alt="${escape(picture['alt'] as String)}, $words" width="${picture['width']}" height="${picture['height']}" loading="lazy" decoding="async">',
+        ].join()}<figcaption>${escape(picture['caption'] as String)}</figcaption></figure>\n';
   return '''
 <section class="look-facts" id="styles"><h2>${presets ? 'Style presets' : 'Palettes'}</h2>
 <p>${presets ? 'Compare the same Stint workspace in $name’s default style and a preset. Choose a palette for both, or keep each preset’s own colours.' : 'The Stint workspace in $name. Choose a palette and a brightness.'}</p>
@@ -418,11 +431,19 @@ void renderStint() {
       <div class="stint-app">
         <div class="stint-bar"><h1>Stint</h1><p class="lead">One team planner, built in every look</p>
           <span class="frame-size" hidden></span><a class="open-preview" href="../examples/?stint=$first" target="_blank" rel="noopener">Open full app <span aria-hidden="true">↗</span></a>
-          <div class="stint-tools">${lookSelect('id="look" aria-label="Design system"', lookOptions(), swatchId: 'swatch')}<button type="button" class="customise" id="customise" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h7M13 4h1M2 12h2M8 12h6"/><circle cx="11" cy="4" r="1.8"/><circle cx="6" cy="12" r="1.8"/></svg>Customise</button></div>
+          <div class="stint-tools">${lookSelect(
+          'id="look" aria-label="Design system"',
+          lookOptions(selected: first),
+          swatchId: 'swatch',
+          selected: first,
+        )}<button type="button" class="customise" id="customise" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h7M13 4h1M2 12h2M8 12h6"/><circle cx="11" cy="4" r="1.8"/><circle cx="6" cy="12" r="1.8"/></svg>Customise</button></div>
         </div>
         <noscript><p><a href="../examples/?stint=$first">Open the ${escape(looks[first]!['name'])} app</a>. Stint requires JavaScript.</p></noscript>
         <div id="unavailable" hidden><p role="status"></p>
-          <ul class="editions">${studyPackages.keys.map((id) => '<li><a href="?look=$id">${escape(looks[id]!['name'])}</a></li>').join()}</ul>
+          ${[
+          for (final group in [...lookGroups, referenceGroup]) '<h2>${escape(group.name)}</h2><ul class="editions">${[for (final look in group.looks)
+              if (studyPackages.containsKey(look.key)) '<li><a href="?look=${look.key}">${escape(look.value['name'])}</a></li>'].join()}</ul>',
+        ].join()}
         </div>
         <div class="workbench study" id="study" data-start="$first" hidden>
           <div class="stage"><div class="viewport"><div class="frame"><iframe title="Stint app"></iframe></div></div></div>

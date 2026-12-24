@@ -128,10 +128,12 @@ function filterDirectory() {
   for (const group of list.querySelectorAll('.nav-group')) {
     let count = 0;
     for (const link of group.querySelectorAll('a')) {
-      const name = normalize(group.querySelector('h3').textContent + ' ' + link.textContent);
+      const part = link.closest('.nav-part')?.querySelector('h4').textContent || '';
+      const name = normalize([group.querySelector('h3').textContent, part, link.textContent].join(' '));
       link.hidden = !terms.every(term => name.includes(term)) || (link.matches('.in-menu') && !narrowPage.matches);
       if (!link.hidden) count++;
     }
+    for (const part of group.querySelectorAll('.nav-part')) part.hidden = !part.querySelector('a:not([hidden])');
     group.hidden = count === 0;
     matches += count;
   }

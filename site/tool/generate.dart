@@ -19,6 +19,43 @@ late final Directory output;
 final libraries = Directory.fromUri(site.uri.resolve('examples/lib/'));
 final looks = readJson(site.uri.resolve('looks.json')).cast<String, Json>();
 
+/// Looks listed together: what the group is called, what it is good for, and
+/// its looks.
+typedef LookGroup = ({
+  String id,
+  String name,
+  String line,
+  List<MapEntry<String, Json>> looks,
+});
+
+/// The design systems of this collection in their groups (look_groups.json),
+/// the order every list of them on the site has.
+final List<LookGroup> lookGroups = [
+  for (final MapEntry(key: id, value: group) in readJson(
+    site.uri.resolve('look_groups.json'),
+  ).entries)
+    (
+      id: id,
+      name: group['name'] as String,
+      line: group['line'] as String,
+      looks: [
+        for (final look in looks.entries)
+          if (look.value['group'] == id) look,
+      ],
+    ),
+];
+
+/// Flutter's own libraries, listed after the design systems.
+final LookGroup referenceGroup = (
+  id: 'flutter',
+  name: 'Flutter’s own libraries',
+  line: 'Flutter’s Material and Cupertino libraries, for comparison. They are Flutter’s packages, not part of this collection.',
+  looks: [
+    for (final look in looks.entries)
+      if (isReference(look.key)) look,
+  ],
+);
+
 /// The colours the Style and Palette chips draw, which build.sh reads from
 /// each look's theme data (examples/tool/site_swatches.dart) before it
 /// generates the pages. Without a build, the chips fall back to each
@@ -39,7 +76,6 @@ String versioned(String path) =>
     '$path?v=${_versions[path] ??= versionOf(File.fromUri(output.uri.resolve(path)))}';
 const repository = 'https://github.com/wenkaifan0720/flutter_design_systems';
 const docsUrl = 'https://wenkaifan0720.github.io/flutter_design_systems/docs/';
-const referenceHeading = 'Flutter’s own libraries';
 
 /// Flutter's Material and Cupertino libraries, shown beside the design systems
 /// for comparison: they are not packages of this collection and have no style
@@ -447,19 +483,20 @@ String nav(String current, String root) {
       '<a data-component="$slug" href="$root$slug/"${selected(slug)}>${escape(component.title)}</a>',
     );
   }
-  for (final (heading, reference) in [
-    ('Design systems', false),
-    (referenceHeading, true),
-  ]) {
-    result.write('</section><section class="nav-group"><h3>$heading</h3>');
-    for (final entry in looksIn(reference: reference)) {
-      final path = 'looks/${entry.key}';
-      result.write(
-        '<a href="$root$path/"${selected(path)}>${escape(entry.value['name'])}</a>',
-      );
-    }
+  String lookLinks(LookGroup group) => [
+    for (final MapEntry(key: id, value: look) in group.looks)
+      '<a href="${root}looks/$id/"${selected('looks/$id')}>${escape(look['name'])}</a>',
+  ].join();
+  result.write('</section><section class="nav-group"><h3>Design systems</h3>');
+  for (final group in lookGroups) {
+    result.write(
+      '<div class="nav-part"><h4>${escape(group.name)}</h4>${lookLinks(group)}</div>',
+    );
   }
-  return '${result.toString()}</section>';
+  result.write(
+    '</section><section class="nav-group"><h3>${escape(referenceGroup.name)}</h3>${lookLinks(referenceGroup)}</section>',
+  );
+  return result.toString();
 }
 
 String bodyFor(
@@ -585,16 +622,16 @@ void renderComponent(String slug, String root, String relativeFile) {
   // reaches every look's code and parameters.
   void page(String id, String root, String file, {required bool own}) {
     final lookLinks = [
-      for (final MapEntry(key: other, value: look) in looks.entries)
-        '<a href="$root$slug/$other/"${other == id ? ' aria-current="page"' : ''}>${escape(look['name'])}</a>',
-    ].join(', ');
+      for (final group in [...lookGroups, referenceGroup])
+        '<br>${escape(group.name)}: ${[for (final MapEntry(key: other, value: look) in group.looks) '<a href="$root$slug/$other/"${other == id ? ' aria-current="page"' : ''}>${escape(look['name'])}</a>'].join(', ')}',
+    ].join();
     final fragment = fill(componentTemplate, {
       'root': root,
       'slug': slug,
       'title': escape(component.title),
       'group': escape(component.group),
       'lead': html(lead),
-      'lookPicker': lookPicker('look', selected: own ? id : null),
+      'lookPicker': lookPicker('look', selected: id),
       'styleRows':
           chipRow('label-style', 'Style', 'preset') +
           chipRow('label-palette', 'Palette', 'palette'),

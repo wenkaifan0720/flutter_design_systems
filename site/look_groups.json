@@ -1,0 +1,14 @@
+{
+  "general": {
+    "name": "General",
+    "line": "For apps that follow an established design language."
+  },
+  "distinctive": {
+    "name": "Distinctive",
+    "line": "For apps that want to stand out."
+  },
+  "themed": {
+    "name": "Themed",
+    "line": "For apps with a creative or fun theme."
+  }
+}
