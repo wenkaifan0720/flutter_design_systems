@@ -17,6 +17,7 @@ import 'layout.dart' show RetroDesktopReach;
 import '../pixels.dart';
 import '../shapes.dart';
 import '../theme.dart';
+import 'box_step.dart';
 import 'caps.dart';
 import 'face.dart';
 import '../tokens.dart';
@@ -350,12 +351,27 @@ class _TurnedInPainter extends RetroDesktopPixelPainter {
       // its top and its start (round the corner between them), the light the
       // rest.
       final r = px.snap(reach.inflateRect(Offset.zero & size));
+      final inner = Rect.fromLTRB(
+        r.left + w,
+        r.top + h,
+        r.right - w,
+        r.bottom - h,
+      );
+      if (retroDesktopIsBox(well)) {
+        retroDesktopBoxStep(
+          px.canvas,
+          r,
+          inner,
+          litFromRight: px.litFromRight,
+          light: shade,
+          shade: light,
+        );
+        return;
+      }
       retroDesktopBevelStep(
         px.canvas,
         well.getOuterPath(r),
-        RetroDesktopShapes.inset(well, h).getOuterPath(
-          Rect.fromLTRB(r.left + w, r.top + h, r.right - w, r.bottom - h),
-        ),
+        RetroDesktopShapes.inset(well, h).getOuterPath(inner),
         px.fall(w, h),
         shade,
         light,

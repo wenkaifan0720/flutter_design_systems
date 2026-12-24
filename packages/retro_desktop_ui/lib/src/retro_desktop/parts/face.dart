@@ -15,6 +15,7 @@ import '../pixels.dart';
 import '../press.dart';
 import '../shapes.dart';
 import '../tokens.dart';
+import 'box_step.dart';
 import 'glyph.dart';
 import 'words.dart';
 import 'face_bounds.dart';
@@ -1159,23 +1160,44 @@ class _BevelPainter extends RetroDesktopPixelPainter {
   })?
   chisel;
 
-  // One step of a bevel: the band between [outer] and [inner], light where it
-  // faces up and toward the start, shade where it faces down and toward the end.
+  // One step of a bevel: the band from [from] to [to] inside [shape]'s edge in
+  // [rect], light where it faces up and toward the start, shade where it faces
+  // down and toward the end.
   void _step(
     RetroDesktopPixelGrid px,
-    Path outer,
-    Path inner,
-    double width,
+    OutlinedBorder shape,
+    Rect rect,
+    double from,
+    double to,
     Color light,
     Color shade,
-  ) => retroDesktopBevelStep(
-    px.canvas,
-    outer,
-    inner,
-    px.fall(width, width),
-    light,
-    shade,
-  );
+  ) {
+    if (retroDesktopIsBox(shape)) {
+      retroDesktopBoxStep(
+        px.canvas,
+        rect.deflate(from),
+        rect.deflate(to),
+        litFromRight: px.litFromRight,
+        light: light,
+        shade: shade,
+      );
+      return;
+    }
+    Path at(double inset) => inset == 0
+        ? shape.getOuterPath(rect, textDirection: direction)
+        : (inset == shape.side.strokeInset
+                  ? shape
+                  : shape.copyWith(side: BorderSide(width: inset)))
+              .getInnerPath(rect, textDirection: direction);
+    retroDesktopBevelStep(
+      px.canvas,
+      at(from),
+      at(to),
+      px.fall(to - from, to - from),
+      light,
+      shade,
+    );
+  }
 
   @override
   void paint(RetroDesktopPixelGrid px, Size size) {
@@ -1243,8 +1265,9 @@ class _BevelPainter extends RetroDesktopPixelPainter {
       } else if (edge != null && !keepSide && shape.side.width > 0) {
         _step(
           px,
-          shape.getOuterPath(rect, textDirection: direction),
-          shape.getInnerPath(rect, textDirection: direction),
+          shape,
+          rect,
+          0,
           shape.side.strokeInset,
           edge.outerLight,
           edge.outerShade,
@@ -1253,8 +1276,9 @@ class _BevelPainter extends RetroDesktopPixelPainter {
           when shape.side.width > 0 && shape.side.style != BorderStyle.none) {
         _step(
           px,
-          shape.getOuterPath(rect, textDirection: direction),
-          shape.getInnerPath(rect, textDirection: direction),
+          shape,
+          rect,
+          0,
           shape.side.strokeInset,
           outlineIn ? below : shape.side.color,
           outlineIn ? shape.side.color : below,
@@ -1267,11 +1291,10 @@ class _BevelPainter extends RetroDesktopPixelPainter {
       if (stopping) stopAt(openDepth > width ? openDepth - width : 0);
       _step(
         px,
-        shape.getInnerPath(rect, textDirection: direction),
-        shape
-            .copyWith(side: BorderSide(width: shape.side.strokeInset + width))
-            .getInnerPath(rect, textDirection: direction),
-        width,
+        shape,
+        rect,
+        shape.side.strokeInset,
+        shape.side.strokeInset + width,
         edge?.innerLight ?? light,
         edge?.innerShade ?? shade,
       );

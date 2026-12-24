@@ -1,3 +1,10 @@
+## 5.5.2
+
+### Fixed
+
+- A page scrolls more smoothly in a web build without WebAssembly: the steps of a square bevel are drawn as boxes, not as
+  outlines. They look the same.
+
 ## 5.5.1
 
 ### Fixed
