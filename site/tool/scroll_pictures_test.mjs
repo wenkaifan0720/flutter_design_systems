@@ -5,14 +5,15 @@
 // or blurs (a cut or an eased corner, an outline with a hole) it first draws on the processor and hands over as a
 // picture, again for every place a scroll takes it to: a slow scroll, and memory that fills. This counts the pictures
 // handed over for each step of a wheel through Today, once it has been scrolled through a first time. Every step is
-// drawn before the next is turned, and frames aren't counted, so a slow machine finds what a fast one does.
+// drawn before the next is turned, and frames aren't counted. The graphics card's own work is left out: a machine
+// without one takes seconds for a frame, and what moves by itself on the page would be counted into each step.
 //
 // Usage, from the repository root, after `bash site/tool/build.sh`:
 //
 //   npm --prefix site/tool install
 //   npx --prefix site/tool playwright-core install chromium-headless-shell
 //   python3 site/tool/serve.py &
-//   node site/tool/scroll_pictures_test.mjs [--base URL] [--looks a,b] [--browser path/to/chrome]
+//   node site/tool/scroll_pictures_test.mjs [--base URL] [--looks a,b] [--browser path/to/chrome] [--jobs 3]
 //
 // It exits with 1 when a look goes past its limit, and prints every look's count.
 import fs from 'node:fs';
@@ -24,6 +25,8 @@ const {values: args} = parseArgs({
     base: {type: 'string', default: 'http://127.0.0.1:8000/docs/'},
     looks: {type: 'string'},
     browser: {type: 'string'},
+    // How many windows are counted at a time.
+    jobs: {type: 'string', default: '3'},
   },
 });
 const base = args.base.endsWith('/') ? args.base : args.base + '/';
@@ -38,15 +41,16 @@ const WINDOWS = {
 // The most pictures for a step of the wheel, by look: [phone, desktop]. One is room for a word drawn at a new size. The looks named
 // here draw outlines that are no round box (a hand-drawn line, a key's side walls): lower a limit once one draws fewer.
 const MOST = {
-  appliance: [8, 11],
+  appliance: [7, 8],
   cupertino: [12, 18],
+  // On the desktop it drew nearly as many before its shades were changed: 19 only guards against more.
   keycap: [9, 19],
   lacquer: [18, 13],
-  ledger: [3, 1],
+  ledger: [2, 1],
   neumorphism: [5, 1],
   pixel_art: [7, 11],
   sketch: [40, 140],
-  studio: [17, 13],
+  studio: [16, 13],
   terminal: [5, 11],
 };
 const LOAD_MS = 90000;
@@ -76,11 +80,11 @@ async function count(look, size) {
           return upload.apply(this, values);
         };
       }
-      for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
-        const draw = gl[name];
-        gl[name] = function (...values) {
+      // Noted, and not drawn: the pictures are handed over all the same.
+      for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced',
+        'drawRangeElements']) {
+        gl[name] = () => {
           seen.frames.add(frame);
-          return draw.apply(this, values);
         };
       }
     });
@@ -115,9 +119,10 @@ async function count(look, size) {
 }
 
 let failed = 0;
-for (const look of looks) {
-  for (const [i, size] of Object.keys(WINDOWS).entries()) {
-    const most = MOST[look]?.[i] ?? 1;
+const todo = looks.flatMap(look => Object.keys(WINDOWS).map((size, i) => ({look, size, most: MOST[look]?.[i] ?? 1})));
+await Promise.all(Array.from({length: Number(args.jobs)}, async () => {
+  for (let next = todo.shift(); next; next = todo.shift()) {
+    const {look, size, most} = next;
     let line;
     try {
       const found = await count(look, size);
@@ -129,7 +134,7 @@ for (const look of looks) {
     }
     console.log(line);
   }
-}
+}));
 await browser.close();
 console.log(failed ? `${failed} counts are past their limit` : 'every look scrolls within its limit');
 process.exitCode = failed ? 1 : 0;
