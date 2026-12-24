@@ -6,6 +6,10 @@ import 'package:hologram_ui/hologram_ui.dart';
 import 'support.dart';
 
 void main() {
+  // Sora's own line, not the test font's, sets where a top-aligned name would
+  // fall.
+  setUpAll(loadSora);
+
   testWidgets("a side column's name reads on one line with the page's title", (
     tester,
   ) async {
@@ -13,9 +17,6 @@ void main() {
       ..physicalSize = const Size(1440, 900)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    // Sora's own line, not the test font's, sets where a top-aligned name
-    // would fall.
-    await loadSora();
     await tester.pumpWidget(
       HologramApp(
         home: HologramScaffold(
