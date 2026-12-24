@@ -166,6 +166,34 @@ void main() {
       );
     });
 
+    // Lines or curves, a straight cut is the same outline: the corners' points
+    // and what lies between them.
+    test('a straight cut runs in lines through its corner points', () {
+      const points = {
+        RawCornerStyle.bevel: [Offset(0, 20), Offset(20, 0)],
+        RawCornerStyle.notch: [Offset(0, 20), Offset(20, 20), Offset(20, 0)],
+      };
+      for (final MapEntry(key: style, value: corner) in points.entries) {
+        final path = _border(style).getOuterPath(_rect);
+        final metric = path.computeMetrics().single;
+        final way = [
+          for (var at = 0.0; at < metric.length; at += .25)
+            metric.getTangentForOffset(at)!.position,
+        ];
+        for (final (i, from) in corner.indexed.skip(1)) {
+          final to = corner[i - 1];
+          for (final t in [0.0, .3, .5, .8, 1.0]) {
+            final p = Offset.lerp(from, to, t)!;
+            expect(
+              way.map((at) => (at - p).distance).reduce(math.min),
+              lessThan(.2),
+              reason: '${style.name} $p',
+            );
+          }
+        }
+      }
+    });
+
     test('the other styles, and a corner between styles, draw a path', () {
       for (final style in RawCornerStyle.values) {
         if (style == RawCornerStyle.round) continue;

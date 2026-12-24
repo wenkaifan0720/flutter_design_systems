@@ -794,18 +794,29 @@ class RawCornerBorder extends OutlinedBorder {
       } else {
         path.lineTo(start.dx, start.dy);
       }
-      final mix = _mix;
-      final List<_Cubic> cubics;
-      if (styled == null) {
-        cubics = mix == null ? _corner(style, ea, eb) : _mixed(mix, ea, eb);
-      } else {
-        final own = styled[i];
-        cubics = _mixOrNull(own) == null
-            ? _corner(_dominant(own), ea, eb)
-            : _mixed(own, ea, eb);
-      }
+      // The one style the corner is cut in; null, on its way between two.
+      final shares = styled?[i] ?? _mix;
+      final own = shares == null
+          ? style
+          : styled != null && _mixOrNull(shares) == null
+          ? _dominant(shares)
+          : null;
+      final cubics = own == null
+          ? _mixed(shares!, ea, eb)
+          : _corner(own, ea, eb);
+      // A straight cut is written as lines. As curves it is the same outline, but the web's engine then draws a picture
+      // of it first for every clip and every fill, again in each frame of a scroll.
+      final straight =
+          own == RawCornerStyle.bevel ||
+          own == RawCornerStyle.notch ||
+          own == RawCornerStyle.step;
       for (final (_, p1, p2, p3) in cubics) {
-        final a = at(p1), b = at(p2), c = at(p3);
+        final c = at(p3);
+        if (straight) {
+          path.lineTo(c.dx, c.dy);
+          continue;
+        }
+        final a = at(p1), b = at(p2);
         path.cubicTo(a.dx, a.dy, b.dx, b.dy, c.dx, c.dy);
       }
     }

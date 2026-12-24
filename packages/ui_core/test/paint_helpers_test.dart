@@ -251,7 +251,9 @@ void main() {
           ),
           Paint()..color = _ink,
         ),
-        {'#': _ink},
+        // The chamfer cuts its pixels exactly in half: a lighter key than the
+        // ink counts them in.
+        {'#': const Color(0xFF202020)},
       );
       // A chamfer at the top start, a notch at the top end, a stair at the
       // bottom end, the border's round at the bottom start.

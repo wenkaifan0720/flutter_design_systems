@@ -6,6 +6,8 @@
   bar's spring, so a page pushed on a phone slides in more smoothly. The page takes the bar's room as soon as the bar
   starts to leave, and gives it back once the bar is in. What stands at the page's foot in a `RawToasterKeepClear` (a
   row of buttons, a floating button) rides on the bar, as before; a floating button outside one goes behind it.
+- `RawCornerBorder`: a bevelled, notched or stepped corner is made of straight lines, the same outline as before. A web
+  build without WebAssembly drew the curves it was made of anew in every frame of a scroll.
 
 ## 3.10.0
 
