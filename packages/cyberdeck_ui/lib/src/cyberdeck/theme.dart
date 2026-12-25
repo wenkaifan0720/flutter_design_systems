@@ -1680,6 +1680,7 @@ class CyberdeckEffects with Diagnosticable {
 /// | stroke | 1 | the line; an acting outline's is half as much again, a rule's twice |
 /// | [cuts] | all | which corners every part cuts |
 /// | [lineStyle] | solid | how an edge is drawn |
+/// | [lineGlow] | 1 | how strongly a glowing edge blooms |
 /// | [focusIndicator] | pips | how the keyboard's focus shows |
 /// | [selection] | invert | how a chosen tab, segment or row shows |
 ///
@@ -1706,6 +1707,7 @@ class CyberdeckThemeData with Diagnosticable {
     this.effects = CyberdeckEffects.full,
     this.cuts = CyberdeckCuts.all,
     this.lineStyle = CyberdeckLineStyle.solid,
+    this.lineGlow = 1,
     this.focusIndicator = CyberdeckFocus.pips,
     this.selection = CyberdeckSelection.invert,
     this.tapTargets = RawTapTargets.fallback,
@@ -1805,6 +1807,7 @@ class CyberdeckThemeData with Diagnosticable {
     required this.effects,
     required this.cuts,
     required this.lineStyle,
+    required this.lineGlow,
     required this.focusIndicator,
     required this.selection,
     required this.tapTargets,
@@ -1996,6 +1999,7 @@ class CyberdeckThemeData with Diagnosticable {
     RawCornerStyle? cutStyle,
     CyberdeckCuts cuts = CyberdeckCuts.all,
     CyberdeckLineStyle lineStyle = CyberdeckLineStyle.solid,
+    double lineGlow = 1,
     CyberdeckFocus focusIndicator = CyberdeckFocus.pips,
     CyberdeckSelection selection = CyberdeckSelection.invert,
   }) {
@@ -2015,6 +2019,7 @@ class CyberdeckThemeData with Diagnosticable {
       effects: effects,
       cuts: cuts,
       lineStyle: lineStyle,
+      lineGlow: lineGlow,
       focusIndicator: focusIndicator,
       selection: selection,
     );
@@ -2040,6 +2045,11 @@ class CyberdeckThemeData with Diagnosticable {
 
   /// How a part's edge is drawn; defaults to [CyberdeckLineStyle.solid].
   final CyberdeckLineStyle lineStyle;
+
+  /// How strongly the edges glow where [lineStyle] is
+  /// [CyberdeckLineStyle.glow]: 1 is Cyberdeck's own tight bloom, 2 a wide
+  /// neon tube, 0 the bare line.
+  final double lineGlow;
 
   /// How the keyboard's focus shows; defaults to [CyberdeckFocus.pips].
   final CyberdeckFocus focusIndicator;
@@ -2444,6 +2454,7 @@ class CyberdeckThemeData with Diagnosticable {
     CyberdeckEffects? effects,
     CyberdeckCuts? cuts,
     CyberdeckLineStyle? lineStyle,
+    double? lineGlow,
     CyberdeckFocus? focusIndicator,
     CyberdeckSelection? selection,
     RawTapTargets? tapTargets,
@@ -2536,6 +2547,7 @@ class CyberdeckThemeData with Diagnosticable {
     effects: effects ?? this.effects,
     cuts: cuts ?? this.cuts,
     lineStyle: lineStyle ?? this.lineStyle,
+    lineGlow: lineGlow ?? this.lineGlow,
     focusIndicator: focusIndicator ?? this.focusIndicator,
     selection: selection ?? this.selection,
     tapTargets: tapTargets ?? this.tapTargets,
@@ -2640,6 +2652,7 @@ class CyberdeckThemeData with Diagnosticable {
       effects: CyberdeckEffects.lerp(a.effects, b.effects, t),
       cuts: t < 0.5 ? a.cuts : b.cuts,
       lineStyle: t < 0.5 ? a.lineStyle : b.lineStyle,
+      lineGlow: lerpDouble(a.lineGlow, b.lineGlow, t)!,
       focusIndicator: t < 0.5 ? a.focusIndicator : b.focusIndicator,
       selection: t < 0.5 ? a.selection : b.selection,
       tapTargets: t < 0.5 ? a.tapTargets : b.tapTargets,
@@ -2736,6 +2749,7 @@ class CyberdeckThemeData with Diagnosticable {
       other.effects == effects &&
       other.cuts == cuts &&
       other.lineStyle == lineStyle &&
+      other.lineGlow == lineGlow &&
       other.focusIndicator == focusIndicator &&
       other.selection == selection &&
       other.tapTargets == tapTargets &&
@@ -2753,6 +2767,7 @@ class CyberdeckThemeData with Diagnosticable {
     effects,
     cuts,
     lineStyle,
+    lineGlow,
     focusIndicator,
     selection,
     tapTargets,
@@ -2791,6 +2806,7 @@ class CyberdeckThemeData with Diagnosticable {
           defaultValue: CyberdeckLineStyle.solid,
         ),
       )
+      ..add(DoubleProperty('lineGlow', lineGlow, defaultValue: 1))
       ..add(
         EnumProperty<CyberdeckFocus>(
           'focusIndicator',

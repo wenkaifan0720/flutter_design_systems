@@ -377,6 +377,7 @@ class CyberdeckSectionHeader extends StatelessWidget {
             ),
             side: barSide,
             line: theme.lineStyle,
+            glow: theme.lineGlow,
           );
     final Widget header = Padding(
       padding: const EdgeInsets.only(

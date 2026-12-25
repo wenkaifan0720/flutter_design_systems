@@ -87,7 +87,7 @@ Every value Cyberdeck draws is open.
 - **Edges.** `lineStyle:` draws every part's edge `CyberdeckLineStyle.solid` (the default), `.dashed` (dashes spaced
   evenly round the cut), `.doubled` (two lines a stroke apart; a part under 24 px across keeps one), `.brackets` (the
   corners alone), `.rail` (a bar down the side at the reading start) or `.glow` (a tight bloom in the line's own
-  colour), at `shapeScheme`'s `stroke` (1 by default).
+  colour, as strong as `lineGlow:` says, 1 by default), at `shapeScheme`'s `stroke` (1 by default).
 - **Selection.** `selection: CyberdeckSelection.invert` (a chosen row, chip, tab or segment becomes a block of the
   fill colour, the default), `.underline` (a bar along its foot) or `.bracket` (a bracket the whole height of each
   end), the last two over a tint of the fill colour.

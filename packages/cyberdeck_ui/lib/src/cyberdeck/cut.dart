@@ -75,7 +75,11 @@ double cyberdeckScaledCut(
     return (
       border: corner == null
           ? shape
-          : CyberdeckCutBorder.of(corner, theme.lineStyle),
+          : CyberdeckCutBorder.of(
+              corner,
+              theme.lineStyle,
+              glow: theme.lineGlow,
+            ),
       defaultCut: defaultCut,
     );
   }
@@ -84,6 +88,7 @@ double cyberdeckScaledCut(
       border: CyberdeckCutBorder.of(
         RawCornerBorder(style: scale.style, borderRadius: borderRadius),
         theme.lineStyle,
+        glow: theme.lineGlow,
       ),
       defaultCut: defaultCut,
     );
@@ -103,6 +108,7 @@ double cyberdeckScaledCut(
     border: CyberdeckCutBorder.of(
       drawn.borderOf(corners == null ? base : corners.over(base)),
       theme.lineStyle,
+      glow: theme.lineGlow,
     ),
     defaultCut: defaultCut,
   );
@@ -614,8 +620,8 @@ Widget cyberdeckAtLeast(Size? minimum, Widget child) => minimum == null
 /// one, and an app can use it anywhere a [ShapeBorder] goes.
 ///
 /// [dashPattern] gives a dashed line's dash and gap in widths of the side
-/// ([CyberdeckLineStyle.dashed]); [glowSigma] a glow's blur
-/// ([CyberdeckLineStyle.glow]).
+/// ([CyberdeckLineStyle.dashed]); [glowSigma] a glow's blur and [glow] its
+/// strength ([CyberdeckLineStyle.glow]).
 ///
 /// ```dart
 /// const DecoratedBox(decoration: ShapeDecoration(color: Color(0xFF13101D), shape: CyberdeckCutBorder(side: BorderSide(color: Color(0xFF2FE3FF)), borderRadius: BorderRadius.all(Radius.circular(10)), line: CyberdeckLineStyle.brackets)))
@@ -633,6 +639,7 @@ class CyberdeckCutBorder extends OutlinedBorder {
     this.line = CyberdeckLineStyle.solid,
     this.dashPattern = const [6, 4],
     this.glowSigma = 1.5,
+    this.glow = 1,
   }) : _given = const RawCornerBorder(),
        _cutStyle = style,
        _radii = borderRadius,
@@ -645,6 +652,7 @@ class CyberdeckCutBorder extends OutlinedBorder {
     this.line = CyberdeckLineStyle.solid,
     this.dashPattern = const [6, 4],
     this.glowSigma = 1.5,
+    this.glow = 1,
   }) : _given = corner,
        _cutStyle = null,
        _radii = null,
@@ -684,12 +692,17 @@ class CyberdeckCutBorder extends OutlinedBorder {
   /// A glowing edge's blur: a tight bloom hugging the line, 1.5 by default.
   final double glowSigma;
 
+  /// How strongly a glowing edge blooms, a share of its own: 1 by default,
+  /// wider and brighter past it, the bare line at 0.
+  final double glow;
+
   /// [border] with its edge drawn in [line]: [border] itself when it already
   /// is.
   static CyberdeckCutBorder of(
     RawCornerBorder border,
-    CyberdeckLineStyle line,
-  ) => CyberdeckCutBorder.from(border, line: line);
+    CyberdeckLineStyle line, {
+    double glow = 1,
+  }) => CyberdeckCutBorder.from(border, line: line, glow: glow);
 
   @override
   BorderSide get side => _corner.side;
@@ -708,6 +721,7 @@ class CyberdeckCutBorder extends OutlinedBorder {
     line: line,
     dashPattern: dashPattern,
     glowSigma: glowSigma,
+    glow: glow,
   );
 
   /// This with its edge drawn in [line].
@@ -717,6 +731,7 @@ class CyberdeckCutBorder extends OutlinedBorder {
         line: line,
         dashPattern: dashPattern,
         glowSigma: glowSigma,
+        glow: glow,
       );
 
   /// The surface [by] inside this one, its corners concentric
@@ -750,6 +765,7 @@ class CyberdeckCutBorder extends OutlinedBorder {
     line: line,
     dashPattern: dashPattern,
     glowSigma: glowSigma * t,
+    glow: glow,
   );
 
   @override
@@ -763,6 +779,7 @@ class CyberdeckCutBorder extends OutlinedBorder {
       line: t < 0.5 ? (a is CyberdeckCutBorder ? a.line : line) : line,
       dashPattern: near.dashPattern,
       glowSigma: near.glowSigma,
+      glow: near.glow,
     );
   }
 
@@ -777,6 +794,7 @@ class CyberdeckCutBorder extends OutlinedBorder {
       line: t >= 0.5 ? (b is CyberdeckCutBorder ? b.line : line) : line,
       dashPattern: near.dashPattern,
       glowSigma: near.glowSigma,
+      glow: near.glow,
     );
   }
 
@@ -860,14 +878,21 @@ class CyberdeckCutBorder extends OutlinedBorder {
           );
         }
       case CyberdeckLineStyle.glow:
-        canvas.drawPath(
-          along(centre),
-          Paint()
-            ..color = side.color.withValues(alpha: side.color.a * 0.6)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = w * 1.5
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, glowSigma),
-        );
+        if (glow > 0) {
+          canvas.drawPath(
+            along(centre),
+            Paint()
+              ..color = side.color.withValues(
+                alpha: side.color.a * math.min(1, 0.6 * glow),
+              )
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = w * (0.5 + glow)
+              ..maskFilter = MaskFilter.blur(
+                BlurStyle.normal,
+                glowSigma * glow,
+              ),
+          );
+        }
         corner.paint(canvas, rect, textDirection: textDirection);
       case CyberdeckLineStyle.solid:
         break;
@@ -898,12 +923,13 @@ class CyberdeckCutBorder extends OutlinedBorder {
       other is CyberdeckCutBorder &&
           other.line == line &&
           other.glowSigma == glowSigma &&
+          other.glow == glow &&
           listEquals(other.dashPattern, dashPattern) &&
           other._corner == _corner;
 
   @override
   int get hashCode =>
-      Object.hash(_corner, line, Object.hashAll(dashPattern), glowSigma);
+      Object.hash(_corner, line, Object.hashAll(dashPattern), glowSigma, glow);
 
   @override
   String toString() =>
