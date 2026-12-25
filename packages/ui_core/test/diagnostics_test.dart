@@ -70,6 +70,7 @@ final Map<String, List<Object>> _expected = {
   'RawPasswordReveal': ['has builder'],
   'RawKeylineRegion': [],
   'RawListRow': ['has builder'],
+  'RawBesideOrUnder': ['spacing: 12.0', 'underSpacing: 2.0'],
   'RawMenuBar': ['menus: []', 'has itemBuilder', 'has surfaceBuilder'],
   'RawOtpField': ['has slotBuilder'],
   'RawButton': ['has builder'],
@@ -569,6 +570,11 @@ Map<String, Widget> _parts() {
       dividerBuilder: _b3,
     ),
     'RawListRow': RawListRow(control: _box, builder: (_, room) => room),
+    'RawBesideOrUnder': const RawBesideOrUnder(
+      spacing: 12,
+      underSpacing: 2,
+      child: _box,
+    ),
     'RawSwipeActions': const RawSwipeActions(actionBuilder: _b3, child: _box),
     'RawTagInput': RawTagInput<String>(
       values: const [],

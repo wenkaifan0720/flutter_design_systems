@@ -7,8 +7,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'control_box.dart' show RawControlBox;
+import 'internal/cut_line.dart';
 import 'internal/label_line.dart';
 import 'typeface.dart';
+import 'whole_letters.dart' show RawWholeLetters;
 
 /// Draws a one-line label or text entry so that the middle of its capitals
 /// is the middle of its own box, as [Baseline] puts a baseline where it is
@@ -44,6 +46,8 @@ import 'typeface.dart';
 /// capitals go to the middle of the box it is given. A text entry is one line
 /// where its box hugs its line, as a `RawTextEntryBox`'s does; told a taller
 /// box, it stays where it is laid out, taps and all.
+///
+/// A label cut short keeps whole letters, as in a [RawWholeLetters].
 ///
 /// Around a text entry, wrap its one-line `TextField` (its decoration
 /// collapsed), inside the design system's own box: the line is placed by the
@@ -542,7 +546,10 @@ class RenderCapCenter extends RenderProxyBox
   @override
   void paint(PaintingContext context, Offset offset) {
     final child = this.child;
-    if (child != null) context.paintChild(child, offset.translate(0, _shift));
+    if (child == null) return;
+    // Labels centred by their capitals are set on lines lower than their
+    // font's: one cut short keeps the feet of its letters.
+    paintWholeLetters(context, child, offset.translate(0, _shift));
   }
 
   @override

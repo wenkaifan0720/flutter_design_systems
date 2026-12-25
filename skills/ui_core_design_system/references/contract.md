@@ -746,6 +746,7 @@ what it already announces, and which keys it takes.
 | Disclosure, accordion | `RawDisclosure`, `RawAccordion` |
 | Reorderable list | `RawReorderableList` |
 | A list's row with a control at its end | `RawListRow` |
+| A value or a control at a row's end, under its title where it has no room | `RawBesideOrUnder` |
 | Swipe actions, pull to refresh | `RawSwipeActions`, `RawRefreshIndicator` |
 | Dialog | `RawModalDialogRoute`, `RawAlertDialog` |
 | Modal page, not a dialog | `RawModalRoute` |

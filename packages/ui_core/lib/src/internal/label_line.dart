@@ -147,7 +147,7 @@ TextStyle? lineStyle(RenderBox line) {
 /// fails Flutter's debug check against a fresh measure as it is read.
 double? laidBaseline(RenderBox line) {
   if (holdsWidgets(line) || !line.hasSize) return null;
-  final painter = _freshPainter(line);
+  final painter = freshPainter(line);
   if (painter == null) {
     return line.getDryBaseline(line.constraints, TextBaseline.alphabetic);
   }
@@ -166,7 +166,7 @@ bool laysOneLine(RenderBox line) {
   if (line is! RenderParagraph || holdsWidgets(line) || !line.hasSize) {
     return false;
   }
-  final painter = _freshPainter(line)!;
+  final painter = freshPainter(line)!;
   try {
     return painter.computeLineMetrics().length == 1;
   } finally {
@@ -174,10 +174,10 @@ bool laysOneLine(RenderBox line) {
   }
 }
 
-// [line]'s words laid out afresh as [line] lays them out, in the fonts the
-// engine has now; null for a box that is neither a paragraph nor an editable
-// holding text. The caller disposes it.
-TextPainter? _freshPainter(RenderBox line) {
+/// [line]'s words laid out afresh as [line] lays them out, in the fonts the
+/// engine has now; null for a box that is neither a paragraph nor an editable
+/// holding text. The caller disposes it.
+TextPainter? freshPainter(RenderBox line) {
   return switch (line) {
     final RenderParagraph p =>
       TextPainter(

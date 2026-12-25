@@ -1519,6 +1519,20 @@ final Map<String, DocExample> _examples = {
       pageBuilder: (context, _, _) => builder(context),
     ),
   ),
+  'RawWholeLetters': (context) => const RawWholeLetters(
+    child: Text(
+      'Paying by the end of July',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(fontSize: 14, height: 1),
+    ),
+  ),
+  'RawBesideOrUnder': (context) => const RawBesideOrUnder(
+    spacing: 12,
+    underSpacing: 2,
+    end: Text('alexandra.montgomery@northwind-traders.com'),
+    child: Text('Email'),
+  ),
   'RawListRow': (context) => RawListRow(
     control: RawButton(
       semanticLabel: 'Actions',

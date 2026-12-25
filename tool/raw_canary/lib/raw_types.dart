@@ -22,6 +22,7 @@ const List<Type> rawTypes = [
   RawBand,
   RawBandScale,
   RawBarrierBuilder,
+  RawBesideOrUnder,
   RawBottomSheetBuilder,
   RawBottomSheetController,
   RawBottomSheetDetails,

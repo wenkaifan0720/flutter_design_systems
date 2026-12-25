@@ -1,3 +1,18 @@
+## 3.12.0
+
+### Added
+
+- `RawBesideOrUnder`: a row's words with what the row ends in, a value, a tag or a control. The end stands beside the
+  words while their longest word has room beside it, and else under them, where it may take the whole width: a long
+  e-mail address on a phone neither runs off its row nor breaks the row's title.
+- `RawWholeLetters`: a label that ends in an ellipsis keeps the feet of its letters. Flutter clips a text cut short to
+  its lines, and a line set lower than the font's letters, as a control's is, took the feet of a g or a y with it. The
+  label keeps its size and its place, and one that fits is drawn as it was.
+
+### Fixed
+
+- A label cut short in a `RawCapCenter` keeps the feet of its letters as well.
+
 ## 3.11.0
 
 ### Added
