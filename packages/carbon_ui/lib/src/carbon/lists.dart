@@ -391,7 +391,8 @@ class CarbonListTile extends StatelessWidget {
   /// A widget at its end.
   final Widget? trailing;
 
-  /// Words at its end, before the chevron ("Daily").
+  /// Words at its end, before the chevron ("Daily"), or under the title where
+  /// they leave it no room for its longest word.
   final String? value;
 
   /// Below this many dp per unit of text scale, [value] stands under the
@@ -510,41 +511,48 @@ class CarbonListTile extends StatelessWidget {
                         const SizedBox(width: CarbonSpacing.spacing04 + 2),
                       ],
                       Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            DefaultTextStyle(
-                              style: theme.textTheme.body01
-                                  .merge(layered.textStyle)
-                                  .copyWith(color: words),
-                              child: title,
-                            ),
-                            if (subtitle != null)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 2),
-                                child: DefaultTextStyle(
-                                  style: theme.textTheme.helperText01.copyWith(
-                                    color: off ? c.textDisabled : null,
-                                  ),
-                                  child: subtitle!,
-                                ),
-                              ),
-                            if (value != null && valueUnder)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 2),
-                                child: Text(
+                        child: RawBesideOrUnder(
+                          spacing: CarbonSpacing.spacing04,
+                          underSpacing: 2,
+                          end: value == null || valueUnder
+                              ? null
+                              : Text(
                                   value!,
                                   style: theme.textTheme.helperText01,
                                 ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              DefaultTextStyle(
+                                style: theme.textTheme.body01
+                                    .merge(layered.textStyle)
+                                    .copyWith(color: words),
+                                child: title,
                               ),
-                          ],
+                              if (subtitle != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: DefaultTextStyle(
+                                    style: theme.textTheme.helperText01
+                                        .copyWith(
+                                          color: off ? c.textDisabled : null,
+                                        ),
+                                    child: subtitle!,
+                                  ),
+                                ),
+                              if (value != null && valueUnder)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Text(
+                                    value!,
+                                    style: theme.textTheme.helperText01,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
-                      if (value != null && !valueUnder) ...[
-                        const SizedBox(width: CarbonSpacing.spacing04),
-                        Text(value!, style: theme.textTheme.helperText01),
-                      ],
                       if (trailing != null) ...[
                         const SizedBox(width: CarbonSpacing.spacing04),
                         trailing!,

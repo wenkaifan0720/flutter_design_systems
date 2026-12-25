@@ -1,3 +1,9 @@
+## 5.4.1
+
+- `CarbonListTile.value` stands under the title, whole, where it leaves the title no room for its longest word: a long
+  e-mail address on a phone. The title broke inside its word beside it. A row with room for both looks as it did. Asks
+  for ui_core ^3.12.0.
+
 ## 5.4.0
 
 ### Added
