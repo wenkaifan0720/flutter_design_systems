@@ -593,6 +593,11 @@ class _ComicChartState extends State<ComicChart> {
                       keys: keys ? pop : null,
                       loading: widget.loading,
                       textScaler: MediaQuery.textScalerOf(context),
+                      drop: t.print.step(
+                        3 * t.depth,
+                        Directionality.of(context),
+                      ),
+                      plate: t.print.plate ?? t.colors.outline,
                     ),
                   ),
                 ),
@@ -923,7 +928,13 @@ class _ChartInk extends CustomPainter {
     this.textScaler = TextScaler.noScaling,
     this.dpr = 1,
     this.screen = const ComicDots(),
+    required this.drop,
+    required this.plate,
   });
+
+  /// Where a bar's hard shadow falls from it, the theme's print, and its colour.
+  final Offset drop;
+  final Color plate;
 
   /// The device's pixels per logical pixel: an area's dots land on whole ones.
   final double dpr;
@@ -1080,7 +1091,7 @@ class _ChartInk extends CustomPainter {
         final point = Offset(x(i), y(value));
         if (bars) {
           // A drawn block, three fifths of its slot: inked round, cast on
-          // the page by a hard shadow toward the end side. Nought keeps a
+          // the page by a hard shadow, as far as the theme's print falls. Nought keeps a
           // stub on the base line, told from a value that is missing.
           final width = math.min(
             44.0,
@@ -1098,11 +1109,13 @@ class _ChartInk extends CustomPainter {
           // shows wider, or a ring stands round it.
           final pop = picked ? keys : null;
           final face = rect.shift(pop?.lift ?? Offset.zero);
+          if (drop != Offset.zero || pop != null) {
+            canvas.drawRect(
+              rect.shift(drop),
+              Paint()..color = pop?.ink ?? plate,
+            );
+          }
           canvas
-            ..drawRect(
-              rect.shift(Offset(rtl ? -3 : 3, 3)),
-              Paint()..color = pop?.ink ?? colors.outline,
-            )
             // The bar picked takes the fill to press, alone; in a group
             // each keeps its colour and takes the heavier contour.
             ..drawRect(
@@ -1203,6 +1216,8 @@ class _ChartInk extends CustomPainter {
   bool shouldRepaint(_ChartInk old) =>
       old.dpr != dpr ||
       old.screen != screen ||
+      old.drop != drop ||
+      old.plate != plate ||
       !listEquals(old.series, series) ||
       old.bars != bars ||
       old.area != area ||

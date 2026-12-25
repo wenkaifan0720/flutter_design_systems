@@ -620,8 +620,21 @@ class ComicBalloon extends StatelessWidget {
 }
 
 class _CloudPainter extends CustomPainter {
-  _CloudPainter(this.fill, this.line, this.rx, this.ry, this.trail, this.rtl);
+  _CloudPainter(
+    this.fill,
+    this.line,
+    this.rx,
+    this.ry,
+    this.trail,
+    this.rtl,
+    this.pen,
+    this.stroke,
+  );
   final Color fill, line;
+
+  /// The theme's pen, and how heavy it draws.
+  final ComicPen pen;
+  final double stroke;
   final double rx, ry;
   final int trail; // -1 start, 1 end, 0 none
   final bool rtl;
@@ -630,7 +643,7 @@ class _CloudPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     final cx = s.width / 2;
-    final cy = rx > 0 ? ry + _bump + 2.5 + 1 : s.height / 2;
+    final cy = rx > 0 ? ry + _bump + stroke + 1 : s.height / 2;
     // Ramanujan's perimeter: enough bumps to scallop it evenly, at any size.
     final h = math.pow(rx - ry, 2) / math.pow(rx + ry, 2);
     final perimeter =
@@ -649,8 +662,10 @@ class _CloudPainter extends CustomPainter {
         ),
       );
     }
-    final stroke = comicStrokePaint(line, 5);
-    canvas.drawPath(bumps, stroke);
+    // A technical pen's line shows its outer half round the fill. Any other pen draws the cloud's one outline.
+    final technical = pen.kind == ComicPenKind.technical;
+    final ink = comicStrokePaint(line, 2 * stroke);
+    if (technical) canvas.drawPath(bumps, ink);
     if (trail != 0) {
       final dir = (trail > 0) != rtl ? 1.0 : -1.0;
       final x0 = cx + dir * rx * .48, y0 = cy + ry + _bump + 2;
@@ -660,12 +675,27 @@ class _CloudPainter extends CustomPainter {
         (11.0, 21.0, 2.4),
       ]) {
         final o = Offset(x0 + dir * dx, y0 + dy);
-        canvas.drawCircle(o, r, stroke..strokeWidth = 2.5);
+        if (technical) canvas.drawCircle(o, r, ink..strokeWidth = stroke);
         canvas.drawCircle(o, r, comicFillPaint(fill));
+        if (!technical) {
+          pen.paintPath(
+            canvas,
+            Path()..addOval(Rect.fromCircle(center: o, radius: r)),
+            line,
+            stroke,
+          );
+        }
       }
-      stroke.strokeWidth = 5;
     }
     canvas.drawPath(bumps, comicFillPaint(fill));
+    if (!technical) {
+      pen.paintPath(
+        canvas,
+        Path.combine(PathOperation.union, bumps, Path()),
+        line,
+        stroke,
+      );
+    }
   }
 
   @override
@@ -675,7 +705,9 @@ class _CloudPainter extends CustomPainter {
       o.rx != rx ||
       o.ry != ry ||
       o.trail != trail ||
-      o.rtl != rtl;
+      o.rtl != rtl ||
+      o.pen != pen ||
+      o.stroke != stroke;
 }
 
 /// A thought: a scalloped cloud grown from its text, three bubbles trailing to a side. It keeps to its column, wrapping its
@@ -729,7 +761,7 @@ class ComicThought extends StatelessWidget {
       look,
       LayoutBuilder(
         builder: (context, box) {
-          const bump = 8.6 + 2.5 + 1;
+          final bump = 8.6 + t.stroke + 1;
           final most = box.hasBoundedWidth ? box.maxWidth : 320.0;
           final room = math.max(
             40.0,
@@ -743,6 +775,8 @@ class ComicThought extends StatelessWidget {
               outline: look.sideColor ?? look.side?.color ?? c.outline,
               trail: trail ? (trailEnd ? 1 : -1) : 0,
               rtl: Directionality.of(context) == TextDirection.rtl,
+              pen: t.pen,
+              stroke: t.stroke,
               child: DefaultTextStyle.merge(
                 style: text,
                 textAlign: TextAlign.center,
@@ -780,6 +814,8 @@ class ComicThought extends StatelessWidget {
                 ry,
                 trail ? (trailEnd ? 1 : -1) : 0,
                 Directionality.of(context) == TextDirection.rtl,
+                t.pen,
+                t.stroke,
               ),
               child: Padding(
                 padding: EdgeInsets.only(bottom: trail ? ComicSpace.room : 0),
@@ -1589,6 +1625,8 @@ class _ThoughtFit extends SingleChildRenderObjectWidget {
     required this.outline,
     required this.trail,
     required this.rtl,
+    required this.pen,
+    required this.stroke,
     required super.child,
   });
 
@@ -1596,6 +1634,8 @@ class _ThoughtFit extends SingleChildRenderObjectWidget {
   final Color paper, outline;
   final int trail;
   final bool rtl;
+  final ComicPen pen;
+  final double stroke;
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderThoughtFit(
@@ -1604,6 +1644,8 @@ class _ThoughtFit extends SingleChildRenderObjectWidget {
     outline: outline,
     trail: trail,
     rtl: rtl,
+    pen: pen,
+    stroke: stroke,
   );
 
   @override
@@ -1614,6 +1656,8 @@ class _ThoughtFit extends SingleChildRenderObjectWidget {
         ..outline = outline
         ..trail = trail
         ..rtl = rtl
+        ..pen = pen
+        ..stroke = stroke
         ..markNeedsLayout();
 }
 
@@ -1624,15 +1668,19 @@ class _RenderThoughtFit extends RenderShiftedBox {
     required this.outline,
     required this.trail,
     required this.rtl,
+    required this.pen,
+    required this.stroke,
   }) : super(null);
 
   double room;
   Color paper, outline;
   int trail;
   bool rtl;
+  ComicPen pen;
+  double stroke;
   double _rx = 0, _ry = 0;
 
-  static const _bump = 8.6 + 2.5 + 1;
+  double get _bump => 8.6 + stroke + 1;
 
   @override
   void performLayout() {
@@ -1662,7 +1710,16 @@ class _RenderThoughtFit extends RenderShiftedBox {
     final canvas = context.canvas
       ..save()
       ..translate(offset.dx, offset.dy);
-    _CloudPainter(paper, outline, _rx, _ry, trail, rtl).paint(canvas, size);
+    _CloudPainter(
+      paper,
+      outline,
+      _rx,
+      _ry,
+      trail,
+      rtl,
+      pen,
+      stroke,
+    ).paint(canvas, size);
     canvas.restore();
     super.paint(context, offset);
   }

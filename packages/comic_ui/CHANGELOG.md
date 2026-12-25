@@ -13,6 +13,10 @@
 - A chosen day in a `ComicCalendar` keeps its whole outline on a narrow phone. The day beside it covered one edge.
 - The date range dialog is titled "Choose dates" and says "Start date – End date" until a day is chosen. It said "Choose
   a date" twice.
+- A bar chart's hard shadows follow `ComicThemeData.print`: its direction, depth and colour. They fell 3 px whatever it
+  said.
+- A `ComicThought`'s cloud is drawn in `ComicThemeData.pen`, at its weight and in its hand. It was always an even line
+  of 2.5.
 
 ## 5.4.1
 
