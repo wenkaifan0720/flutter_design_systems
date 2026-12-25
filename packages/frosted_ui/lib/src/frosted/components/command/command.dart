@@ -11,6 +11,7 @@ import '../../localizations.dart';
 import '../../parts/bare_field.dart';
 import '../../parts/face.dart';
 import '../../parts/hit_slop.dart';
+import '../../parts/solid.dart';
 import '../../parts/keys.dart';
 import '../../parts/menu_wake.dart';
 import '../../parts/panel.dart';
@@ -144,7 +145,7 @@ class FrostedMenuBar extends StatelessWidget {
                 radius: BorderRadius.circular(
                   t.corner(RawCorner.medium, FrostedCorners.r12),
                 ),
-                color: t.glass.fill,
+                color: frostedWash(context, t.glass.fill),
                 ring: frostedLitEdge(t, t.colorScheme.border),
               ),
             ),

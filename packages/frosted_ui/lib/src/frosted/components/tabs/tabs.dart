@@ -13,6 +13,7 @@ import '../../parts/chosen_plate.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/panel.dart' show frostedRingFor;
+import '../../parts/solid.dart';
 import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../../parts/words.dart';
@@ -322,7 +323,11 @@ class _FrostedTabBarState extends State<FrostedTabBar>
             shape: cut,
             // The chosen tab is the row's own glass lit under it, level
             // with the row: no rim, no shadow of its own.
-            color: s.fill ?? (on ? FrostedChosenPlate.fillOf(t) : null),
+            color:
+                s.fill ??
+                (on
+                    ? frostedWash(context, FrostedChosenPlate.fillOf(t))
+                    : null),
             overlayColor: s.overlay,
             edge: edge,
             edges: edges,

@@ -5,6 +5,7 @@ import '../../chrome_metrics.dart';
 import '../../theme.dart';
 import '../nav_bar.dart';
 import '../pressable/pressable.dart';
+import '../../parts/solid.dart';
 import '../../parts/styled.dart';
 import '../../parts/words.dart';
 
@@ -78,7 +79,7 @@ class FrostedNavigationRail extends StatelessWidget {
         width: 80,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: t.glass.sidebar,
+            color: frostedWash(context, t.glass.sidebar),
             border: BorderDirectional(
               end: BorderSide(
                 color: t.glass.sidebarEdge,

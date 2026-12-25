@@ -9,6 +9,9 @@
 - Turning the phone keeps the month shown.
 - The date and time dialog stands over the on-screen keyboard. It covered the time being typed.
 - The band of a chosen range is one even tone. In a window 320 wide darker lines stood between its days.
+- `FrostedThemeData.opaqueMaterials` reaches every part. The rail, tables, tabs, toggle groups, a split button, toolbars,
+  the wheel pickers' band, page numbers, the menu bar and keyboard keys let the page through and now stand on the solid
+  colour too. The same colour is used when the platform asks for high contrast, so their words read there as well.
 
 ## 5.5.2
 

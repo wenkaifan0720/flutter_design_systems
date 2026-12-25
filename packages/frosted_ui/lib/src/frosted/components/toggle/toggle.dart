@@ -13,6 +13,7 @@ import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/menu_wake.dart';
 import '../../parts/panel.dart';
+import '../../parts/solid.dart';
 import '../../theme.dart';
 import '../controls/controls.dart';
 import '../pressable/pressable.dart' show FrostedPointerHover;
@@ -130,7 +131,7 @@ class FrostedToggleGroup<T> extends StatelessWidget {
               child: FrostedGlass(
                 material: FrostedMaterial.paint,
                 radius: BorderRadius.circular(height / 2 + inset),
-                color: t.glass.tint,
+                color: frostedWash(context, t.glass.tint),
               ),
             ),
             // The strip's style is its face's: each toggle keeps its own.
@@ -556,7 +557,10 @@ class FrostedSplitButton extends StatelessWidget {
             radius: corners,
             shape: cut,
             color: glass
-                ? (pressed || open ? t.glass.fill : t.glass.fillHigh)
+                ? frostedWash(
+                    context,
+                    pressed || open ? t.glass.fill : t.glass.fillHigh,
+                  )
                 : null,
             gradients: glass ? const <Gradient>[] : [t.colorScheme.buttonFill],
             sheen: glass ? null : t.colorScheme.buttonSheen,

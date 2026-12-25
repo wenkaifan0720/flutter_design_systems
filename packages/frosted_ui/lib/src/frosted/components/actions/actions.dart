@@ -7,6 +7,7 @@ import '../../parts/cap.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/keys.dart';
+import '../../parts/solid.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../../parts/styled.dart';
@@ -175,7 +176,7 @@ class FrostedButtonGroup extends StatelessWidget {
       child: FrostedGlass(
         material: FrostedMaterial.paint,
         radius: BorderRadius.circular(h / 2),
-        color: t.glass.fillHigh,
+        color: frostedWash(context, t.glass.fillHigh),
         edge: t.glass.edge,
         sheen: t.glass.rim,
         // Acts too wide for their row (long words, large text) scroll along
@@ -275,7 +276,7 @@ class FrostedKbd extends StatelessWidget {
         constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
         padding: const EdgeInsets.symmetric(horizontal: FrostedSpacing.s6),
         decoration: BoxDecoration(
-          color: t.glass.fillHigh,
+          color: frostedWash(context, t.glass.fillHigh),
           borderRadius: BorderRadius.circular(r.clamp(4, 8)),
           border: Border.all(
             color: t.glass.edge,

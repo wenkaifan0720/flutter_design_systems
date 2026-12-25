@@ -10,6 +10,7 @@ import '../../localizations.dart';
 import '../../parts/cap.dart';
 import '../../parts/face.dart';
 import '../../parts/panel.dart';
+import '../../parts/solid.dart';
 import '../../theme.dart';
 import '../marks/marks.dart';
 import '../move/move.dart';
@@ -151,7 +152,7 @@ class FrostedDataTable<R> extends StatelessWidget {
           radius: BorderRadius.circular(
             t.corner(RawCorner.large, FrostedCorners.r18),
           ),
-          color: t.glass.fill,
+          color: frostedWash(context, t.glass.fill),
           ring: t.glass.edge,
           clipChild: true,
           child: viewport(

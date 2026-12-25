@@ -10,6 +10,7 @@ import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/hit_slop.dart';
 import '../../parts/own_pointer.dart';
+import '../../parts/solid.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../../parts/styled.dart';
@@ -330,7 +331,9 @@ class FrostedPagination extends StatelessWidget {
                   child: FrostedGlass(
                     material: FrostedMaterial.paint,
                     radius: BorderRadius.circular(d / 2),
-                    color: page == selectedIndex ? t.glass.fillHigh : null,
+                    color: page == selectedIndex
+                        ? frostedWash(context, t.glass.fillHigh)
+                        : null,
                     edge: page == selectedIndex ? t.glass.edge : null,
                     sheen: page == selectedIndex ? t.glass.rim : null,
                     padding: const EdgeInsets.symmetric(

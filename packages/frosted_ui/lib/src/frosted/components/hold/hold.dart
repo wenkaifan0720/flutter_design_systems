@@ -18,6 +18,7 @@ import '../../parts/corner.dart';
 import '../../parts/cut.dart';
 import '../../parts/face.dart';
 import '../../parts/ink_on.dart';
+import '../../parts/solid.dart';
 import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
@@ -1224,7 +1225,7 @@ class FrostedTable extends StatelessWidget {
       child: FrostedGlass(
         material: FrostedMaterial.paint,
         radius: radius,
-        color: t.glass.fill,
+        color: frostedWash(context, t.glass.fill),
         edge: t.glass.edge,
         sheen: t.glass.rim,
         clipChild: true,
