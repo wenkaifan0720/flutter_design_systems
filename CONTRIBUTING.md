@@ -41,8 +41,9 @@ are not in the repository skips those comparisons.
 ## The tools
 
 `tool/` holds the repository's own tools, which are not published: `ui_core_review`, the layout and packaging review
-the design systems' tests run; `raw_canary`, ui_core's Raw types beside Flutter's; and `skill_evals`, the sample app
-the [ui_core skill](skills/ui_core_design_system) is taken from, with the evaluation tasks and the scorer for trying
+the design systems' tests run; `raw_canary`, ui_core's Raw types beside Flutter's; [`package_skills`](tool/package_skills),
+which writes and tests the agent skill in each design system; and `skill_evals`, the sample app the
+[ui_core skill](skills/ui_core_design_system) is taken from, with the evaluation tasks and the scorer for trying
 the skill.
 
 ## Licence

@@ -4,10 +4,11 @@ name: ci
 # ui_core_test, the layout review (tool/ui_core_review), the workspace pubspec, the analysis options or this workflow
 # tests every member. Each package runs as its own job, in parallel; so does each tool under tool/. The skill's samples
 # (tool/skill_evals/samples, job ui_core_design_system) run whenever ui_core or ui_core_test does, and when the skill or
-# its samples change; the layout review runs whenever any package changes. Every week, and whenever ui_core changes,
-# the Raw-name canary runs on Flutter's beta and master. When site/ changes (and by hand, and every week) the
-# documentation site is built, every component example is checked against its preview frame, no page or preview may
-# log an error, and Stint passes its checks in every look.
+# its samples change; the layout review runs whenever any package changes, and so does the test of the packages' agent
+# skills (tool/package_skills), which also runs when a component of the documentation changes. Every week, and whenever
+# ui_core changes, the Raw-name canary runs on Flutter's beta and master. When site/ changes (and by hand, and every
+# week) the documentation site is built, every component example is checked against its preview frame, no page or
+# preview may log an error, and Stint passes its checks in every look.
 on:
   push:
     branches: [main]
@@ -105,6 +106,8 @@ jobs:
             fi
             # The layout review's suites read every package.
             if echo "$changed" | grep -qE '^packages/' && echo "$tools" | grep -qxF ui_core_review; then pick="$pick ui_core_review"; fi
+            # The packages' agent skills name the packages' parts and carry the documentation's examples.
+            if echo "$changed" | grep -qE '^(packages/|site/examples/lib/components/|site/looks\.json$)' && echo "$tools" | grep -qxF package_skills; then pick="$pick package_skills"; fi
             if [ -n "$skill" ] && echo "$changed" | grep -qE "^(skills/$skill|tool/skill_evals)/"; then pick="$pick $skill"; fi
           elif [ -n "$ONLY" ] && [ "$ONLY" != "all" ]; then
             pick=$(echo "$ONLY" | tr ',' '\n' | tr -d ' ')

@@ -1,0 +1,366 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+
+import 'library.dart';
+import 'look_page.dart';
+import 'workspace.dart';
+
+/// One component of the documentation, as one look builds it.
+class DocsPart {
+  DocsPart._(this.slug, this.title, this.group, this.order, this._folder);
+
+  /// The component's folder name.
+  final String slug;
+
+  /// Its name in the documentation.
+  final String title;
+
+  /// Its group in the documentation.
+  final String group;
+
+  /// Its place in the documentation.
+  final int order;
+
+  final Directory _folder;
+
+  /// The class or function that is the part, or null where the look has none.
+  late final String? widget;
+
+  /// Why the look has none.
+  late final String? gap;
+
+  /// The documentation's words for the parameters it shows.
+  late final Map<String, String> notes;
+
+  /// What the part is for.
+  late final String lead;
+
+  /// The examples: their heading, their text and their code.
+  late final List<(String heading, String text, String code)> examples;
+
+  /// Every component, in the documentation's order, as [look] builds it.
+  static List<DocsPart> read(Workspace workspace, String look) {
+    final parts = <DocsPart>[];
+    for (final folder in workspace.components.listSync()) {
+      final file = File(p.join(folder.path, 'component.json'));
+      if (folder is! Directory || !file.existsSync()) continue;
+      final json = _json(file);
+      final part = DocsPart._(
+        p.basename(folder.path),
+        json['title']! as String,
+        json['group']! as String,
+        json['order']! as int,
+        folder,
+      );
+      final headings = (json['examples']! as Map<String, Object?>)
+          .cast<String, String>();
+      parts.add(part.._readLook(look, headings));
+    }
+    return parts..sort((a, b) => a.order.compareTo(b.order));
+  }
+
+  void _readLook(String look, Map<String, String> headings) {
+    final api = _json(File(p.join(_folder.path, look, 'api.json')));
+    widget = api['widget'] as String?;
+    gap = api['gap'] as String?;
+    notes = ((api['parameters'] as Map<String, Object?>?) ?? {})
+        .cast<String, String>();
+    final content = File(p.join(_folder.path, 'content.md'))
+        .readAsStringSync()
+        .replaceFirst(RegExp(r'^# .*\n'), '');
+    lead = content.split(RegExp('^## ', multiLine: true)).first.trim();
+    final texts = split(content, '## ');
+    examples = [
+      if (widget != null)
+        for (final MapEntry(key: slug, value: heading) in headings.entries)
+          (
+            heading,
+            texts[heading] ?? '',
+            File(
+              p.join(_folder.path, look, '${slug.replaceAll('-', '_')}.dart'),
+            ).readAsStringSync().trim(),
+          ),
+    ];
+  }
+
+  static Map<String, Object?> _json(File file) =>
+      jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+}
+
+/// Writes [look]'s skill: its files by their path inside the skill's folder.
+Future<Map<String, String>> buildSkill(
+  Workspace workspace,
+  LookPage page,
+  PackageLibrary library,
+) async {
+  final parts = DocsPart.read(workspace, page.look);
+  final more = split(
+    page.section('More parts'),
+    '### ',
+  ).map((group, lines) => MapEntry(group, _uses(lines)));
+  final files = <String, String>{
+    'SKILL.md': _skill(workspace, page, parts),
+    'assets/screens_test.dart': await _formatted(
+      workspace,
+      _fill(
+        File(p.join(workspace.tool, 'template', 'screens_test.dart.template'))
+            .readAsStringSync(),
+        {...page.fields, 'appArgs': page.section('App in the test')},
+      ),
+    ),
+    'references/parts.md': _index(page, parts, more),
+  };
+
+  final standing = {
+    for (final part in parts) ?part.widget?.split('.').first: part.slug,
+    for (final MapEntry(key: group, value: uses) in more.entries)
+      for (final name in uses.keys) name.split('.').first: _slug(group),
+  };
+  final except = {
+    '${page.prefix}Style',
+    '${page.prefix}Theme',
+    page.theme,
+    page.app,
+  };
+
+  String pieces(Iterable<String> names, String own, {String code = ''}) {
+    final related = library.related(
+      names,
+      prefix: page.prefix,
+      code: code,
+      except: except,
+    );
+    final elsewhere = [
+      for (final name in related)
+        if (standing[name] case final slug? when slug != own)
+          '[`$name`]($slug.md)',
+    ];
+    final here = [
+      for (final name in related)
+        if (!standing.containsKey(name)) library.describe(name),
+    ].where((text) => text.isNotEmpty);
+    return [
+      if (here.isNotEmpty) '## Its pieces\n\n${here.join('\n\n')}\n\n',
+      if (elsewhere.isNotEmpty) 'Used with it: ${elsewhere.join(', ')}.\n\n',
+    ].join();
+  }
+
+  for (final part in parts) {
+    final widget = part.widget;
+    if (widget == null) continue;
+    final code = part.examples.map((e) => e.$3).join('\n');
+    files['references/parts/${part.slug}.md'] = _tidy(
+      '# ${part.title}: `$widget`\n\n${part.lead}\n\n'
+      '## How it is made\n\n'
+      '${library.describe(widget, notes: part.notes)}\n\n'
+      '${pieces([widget], part.slug, code: code)}'
+      '${[for (final (heading, text, code) in part.examples) '## $heading\n\n$text\n\n```dart\n$code\n```\n'].join('\n')}',
+    );
+  }
+  for (final MapEntry(key: group, value: uses) in more.entries) {
+    files['references/parts/${_slug(group)}.md'] = _tidy(
+      '# $group\n\n'
+      '${[for (final MapEntry(key: name, value: use) in uses.entries) '## `$name`\n\n$use\n\n${library.describe(name)}\n'].join('\n')}\n'
+      '${pieces(uses.keys, _slug(group))}',
+    );
+  }
+  if (page.lists.isNotEmpty) {
+    files['references/theme.md'] = _tidy(
+      '# Colours, text styles, distances, icons\n\n'
+      '`theme` is `${page.section('Theme')}`.\n\n'
+      '${[for (final MapEntry(key: name, value: reach) in page.lists.entries) '## `$name`: `$reach`\n\n${_values(library.values(name))}\n'].join('\n')}',
+    );
+  }
+  return files;
+}
+
+/// [code] as the workspace's own dart format writes it.
+Future<String> _formatted(Workspace workspace, String code) async {
+  final dart = p.join(workspace.dartSdk, 'bin', 'dart');
+  final process = await Process.start(dart, ['format', '--output=show']);
+  process.stdin.write(code);
+  await process.stdin.close();
+  final [text, faults] = await Future.wait([
+    process.stdout.transform(utf8.decoder).join(),
+    process.stderr.transform(utf8.decoder).join(),
+  ]);
+  if (await process.exitCode != 0) throw StateError(faults);
+  return text;
+}
+
+String _values(List<(String, String)> values) =>
+    values.length > 60 || values.every((value) => value.$2.isEmpty)
+    ? values.map((value) => '`${value.$1}`').join(', ')
+    : values
+          .map(
+            (value) =>
+                '- `${value.$1}`${value.$2.isEmpty ? '' : ': ${value.$2}'}',
+          )
+          .join('\n');
+
+String _skill(Workspace workspace, LookPage page, List<DocsPart> parts) {
+  final template = p.join(workspace.tool, 'template');
+  final rows = <String, String>{};
+  void take(String text) {
+    for (final line in text.split('\n')) {
+      final need = RegExp(r'^\| (.*?) \|').firstMatch(line)?[1];
+      if (need != null) rows[need] = line;
+    }
+  }
+
+  take(File(p.join(template, 'choices.md')).readAsStringSync());
+  take(page.section('Choices'));
+  final widgets = {for (final part in parts) part.slug: part.widget};
+  final titles = {for (final part in parts) part.slug: part.title};
+  final choices = [for (final row in rows.values) ?_row(row, widgets, titles)];
+  return _tidy(
+    _fill(File(p.join(template, 'SKILL.md')).readAsStringSync(), {
+      ...page.fields,
+      'intro': page.section('Intro'),
+      'setup': page.section('Set up'),
+      'page': page.section('A page'),
+      'choices': choices.join('\n'),
+      'rules': page.section('Rules'),
+      'never': page.section('Never'),
+      'check': page.section('Check'),
+    }),
+  );
+}
+
+/// A row of the table with the look's own names, or null where the look lacks
+/// what the row says to use.
+String? _row(
+  String row,
+  Map<String, String?> widgets,
+  Map<String, String> titles,
+) {
+  final cells = row.split(' | ');
+  var lacks = false;
+  String named(String cell, {required bool use}) =>
+      cell.replaceAllMapped(RegExp(r'\{([a-z-]+)\}'), (match) {
+        final slug = match[1]!;
+        if (!widgets.containsKey(slug)) {
+          throw StateError('The documentation has no component "$slug"');
+        }
+        final widget = widgets[slug];
+        if (widget == null && use) lacks = true;
+        return widget == null ? titles[slug]!.toLowerCase() : '`$widget`';
+      });
+  final text = [
+    cells.first,
+    named(cells[1], use: true),
+    named(cells.skip(2).join(' | '), use: false),
+  ].join(' | ');
+  return lacks ? null : text;
+}
+
+String _index(
+  LookPage page,
+  List<DocsPart> parts,
+  Map<String, Map<String, String>> more,
+) {
+  final out = StringBuffer(
+    '# The parts of ${page.package}\n\n'
+    'Find the part, then read its file: how it is made, every parameter, code '
+    'that runs.\n',
+  );
+  for (final MapEntry(key: group, value: uses) in more.entries) {
+    out.writeln(
+      '\n## $group\n\nAll in [${_slug(group)}.md](parts/${_slug(group)}.md).\n',
+    );
+    uses.forEach((name, use) => out.writeln('- `$name`: $use'));
+  }
+  String? open;
+  for (final part in parts) {
+    if (part.group != open) {
+      open = part.group;
+      out.writeln('\n## $open\n');
+    }
+    final first = RegExp(
+      r'^.*?[.!?](?=\s|$)',
+      dotAll: true,
+    ).firstMatch(part.lead)?[0]?.replaceAll('\n', ' ');
+    out.writeln(
+      part.widget == null
+          ? '- No ${part.title.toLowerCase()}: ${part.gap}'
+          : '- [${part.title}](parts/${part.slug}.md), `${part.widget}`: '
+                '${first ?? part.lead}',
+    );
+  }
+  if (page.lists.isNotEmpty) {
+    out.writeln(
+      '\n## The theme\n\n'
+      'Colours, text styles, distances and icons by name: '
+      '[theme.md](theme.md).',
+    );
+  }
+  return _tidy('$out');
+}
+
+Map<String, String> _uses(String lines) => {
+  for (final line in lines.split('\n'))
+    if (RegExp(r'^- ([\w.]+): (.*)$').firstMatch(line) case final match?)
+      match[1]!: match[2]!,
+};
+
+String _slug(String title) =>
+    title.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
+
+String _fill(String template, Map<String, String> fields) =>
+    template.replaceAllMapped(RegExp(r'\{\{(\w+)\}\}'), (match) {
+      final value = fields[match[1]];
+      if (value == null) throw StateError('No value for ${match[0]}');
+      return value;
+    });
+
+/// One blank line at most, and one line's end at the end.
+String _tidy(String text) =>
+    '${text.replaceAll(RegExp(r'\n{3,}'), '\n\n').trim()}\n';
+
+/// The simple values a template takes from a look's page.
+extension on LookPage {
+  Map<String, String> get fields => {
+    'skill': skill,
+    'package': package,
+    'name': name,
+    'app': app,
+    'fontLoader': fontLoader,
+    'description': description,
+  };
+}
+
+/// The folder of [page]'s skill in its package.
+Directory skillFolder(Workspace workspace, LookPage page) => Directory(
+  p.join(workspace.root, 'packages', page.package, 'skills', page.skill),
+);
+
+/// Writes [files] into [folder] and removes what is no longer made.
+void writeSkill(Directory folder, Map<String, String> files) {
+  for (final path in staleFiles(folder, files)) {
+    final file = File(p.join(folder.path, path));
+    if (files[path] case final text?) {
+      file
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(text);
+    } else {
+      file.deleteSync();
+    }
+  }
+}
+
+/// The paths where [folder] differs from [files].
+List<String> staleFiles(Directory folder, Map<String, String> files) {
+  final there = {
+    if (folder.existsSync())
+      for (final file in folder.listSync(recursive: true))
+        if (file is File)
+          p.split(p.relative(file.path, from: folder.path)).join('/'): file
+              .readAsStringSync(),
+  };
+  return [
+    for (final path in {...files.keys, ...there.keys})
+      if (files[path] != there[path]) path,
+  ]..sort();
+}

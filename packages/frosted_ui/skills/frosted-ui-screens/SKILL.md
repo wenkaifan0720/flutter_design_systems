@@ -1,0 +1,270 @@
+---
+name: frosted-ui-screens
+description: >-
+  Builds, changes and checks Flutter screens with the frosted_ui package, the Frosted design system: which part to use for what, its exact names and parameters, how a page is put together on a phone and a desktop, in light and dark, and a checklist to finish with. Use it whenever a Flutter app depends on frosted_ui or imports package:frosted_ui/frosted_ui.dart and any screen, form, list, settings page, dialog, menu, chart, dashboard, navigation or theme is to be made, changed or reviewed.
+metadata:
+  install-from: package
+---
+
+# Screens with frosted_ui
+
+Frosted is panes of clear glass on a pale canvas lit by soft colour, dark glass on a night canvas in dark mode. Almost
+everything is quiet: one dark button carries the page, colour stays in small marks, figures are set large.
+
+## The order of work
+
+1. **Set up** the app once (below).
+2. **List what the screen holds**, region by region, before any code. Find each region's part in
+   [references/parts.md](references/parts.md), then read that part's file in `references/parts/`: its constructors, its
+   parameters and code that runs. The names there are this version's. Write no name from memory.
+3. **Frame** the page: the app's places, then the page with its title and its one main act.
+4. **Fill** it with the parts, at first on a phone, 360 wide. Wire every control to real state. Give each region its
+   empty, loading and failed state.
+5. **Widen** it to 1440: what stood in one column stands in two, and text and fields keep a readable width.
+6. **Check** it with the list at the end. Mend what fails and run the list again, until every line passes.
+
+## Set up
+
+```sh
+flutter pub add frosted_ui lucide_icons_flutter
+```
+
+```dart
+import 'package:frosted_ui/frosted_ui.dart';
+
+void main() => runApp(
+  FrostedApp(
+    title: 'Rooms',
+    debugShowCheckedModeBanner: false,
+    home: const RoomsPage(),
+  ),
+);
+```
+
+`FrostedApp` is the whole app: light and dark after the device, the background, page motion, toasts, the words of every
+part. Put no other app widget around it. For a brand colour give it two themes: `FrostedThemeData.from(accent: …)` as
+`theme:` and the same with `brightness: Brightness.dark` as `darkTheme:`.
+
+Icons are `FrostedGlyphs.add`, `FrostedGlyphs.settings` and so on. For one it lacks, import
+`package:lucide_icons_flutter/lucide_icons.dart` and use `LucideIcons`.
+
+To write a day or a number in the reader's language, run `flutter pub add ui_core`, import `package:ui_core/ui_core.dart`
+with `show RawWidgetsLocalizations`, and use `RawWidgetsLocalizations.of(context).formatMediumDate(…)` or its
+`formatDecimal`.
+
+## A page
+
+```dart
+class RoomsPage extends StatefulWidget {
+  const RoomsPage({super.key});
+
+  @override
+  State<RoomsPage> createState() => _RoomsPageState();
+}
+
+class _RoomsPageState extends State<RoomsPage> {
+  final booked = <String>{'Library'};
+
+  Future<void> _book(String room) async {
+    final sure = await FrostedDialog.show(
+      context,
+      title: 'Book $room?',
+      message: 'Today, 14:00 to 15:00.',
+      confirmLabel: 'Book',
+      cancelLabel: 'Not now',
+    );
+    if (sure != true || !mounted) return;
+    setState(() => booked.add(room));
+    showFrostedSnackBar(context, Text('$room is booked'));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.frostedTheme;
+    final gap = FrostedBreakpoints.gap(context);
+    final rooms = FrostedListSection(
+      title: const Text('Rooms'),
+      hairlines: true,
+      rows: [
+        for (final (i, room) in const ['Library', 'Studio', 'Attic'].indexed)
+          FrostedListTile(
+            leading: FrostedMonogram(room, hue: theme.hue(i)),
+            title: Text(room),
+            meta: const Text('8 seats'),
+            trailing: booked.contains(room)
+                ? const FrostedTag(Text('Booked'), tone: FrostedTone.success)
+                : null,
+            onPressed: () => _book(room),
+          ),
+      ],
+    );
+    final use = FrostedCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const FrostedCardHeader(Text('Hours booked')),
+          FrostedBarChart(
+            label: 'Hours booked',
+            labels: const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+            series: const [
+              FrostedChartSeries('Hours', [6, 9, 7, 11, 4]),
+            ],
+          ),
+        ],
+      ),
+    );
+    return FrostedScaffold(
+      topBar: FrostedAppBar(
+        title: const Text('Rooms'),
+        caption: Text('${booked.length} booked today'),
+      ),
+      body: FrostedBreakpoints.isWide(context)
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: gap,
+              children: [
+                Expanded(flex: 3, child: rooms),
+                Expanded(flex: 2, child: use),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: gap,
+              children: [rooms, use],
+            ),
+    );
+  }
+}
+```
+
+- The body scrolls by itself: put no `ListView`, `SingleChildScrollView` or `Expanded` round it. For a list of
+  hundreds of rows set `scroll: false` on `FrostedScaffold` and give it a `ListView.builder`.
+- The page's main act stands in the `footer:` of `FrostedScaffold`, in a `FrostedButtonRow`; adding to a list is a
+  `FrostedIconButton` in the `actions:` of `FrostedAppBar`. There is no floating button.
+- Two to five main places: `FrostedAppShell` with a `FrostedScaffold` in each branch. It is the tab bar on a phone and
+  the sidebar from 1024.
+- Another page: `Navigator.of(context).push(FrostedPageRoute<void>(builder: (context) => const RoomsPage()))`. The bar
+  shows its way back by itself; draw no back button and no close.
+
+## Which part
+
+| You need | Use | Not |
+| --- | --- | --- |
+| One of 2 to 5 short values that change what is shown (week, month, year) | `FrostedSegmentedButton` | `FrostedTabBar`: each tab is a section of its own |
+| Two or more sections of one page | `FrostedTabBar` | `FrostedSegmentedButton` |
+| The app's 2 to 5 main places | `FrostedAppShell` | `FrostedTabBar`, or a `FrostedNavigationBar` and a `FrostedNavigationDrawer` joined by hand |
+| One of a few options in a form, each worth reading | `FrostedRadioGroup` | `FrostedSelect`: it hides them |
+| One of about 5 to 15 fixed options in a form | `FrostedSelect` | `FrostedMenu`: it runs commands and keeps no value |
+| One of many options, or one that is looked up | `FrostedCombobox` | `FrostedSelect`: too long to scan |
+| Several options of a list | `FrostedCheckboxGroup`, or `FrostedMultiSelect` when there are many | a column of `FrostedSwitch` |
+| A setting that takes effect at once | `FrostedSwitch` | `FrostedCheckbox` |
+| A yes or no that is sent with a form | `FrostedCheckbox` | `FrostedSwitch` |
+| A condition that narrows a list, on or off | `FrostedChip` | `FrostedTabBar`, `FrostedButton` |
+| Items of one kind, one under the other | `FrostedListTile` in a `FrostedListSection` | a `FrostedCard` for each item |
+| One subject with its own content and acts | `FrostedCard` | a `FrostedCard` in a `FrostedCard` |
+| The facts of one record | `FrostedDescriptionList` | `FrostedTable` |
+| The same facts of several records | `FrostedTable`; `FrostedDataTable` to sort, choose or page | rows spaced into columns by hand |
+| A headline figure | `FrostedStat` | large text in a `FrostedCard` |
+| Commands on one thing | `FrostedMenu` from its button; `FrostedActionSheet` on a phone | `FrostedSelect`, or a row of buttons on every item |
+| An answer that is needed before going on (delete, discard) | `FrostedDialog` | `FrostedBottomSheet`, `showFrostedSnackBar` |
+| A short task or form that leaves the page in place | `FrostedSheet.show`, with `FrostedFormSection(bare: true)` for its fields and the button in its `foot:` | `FrostedDialog`: it is for one question |
+| Details of an item beside the page, on a desktop | `FrostedSheet.showSide` | `FrostedDialog` |
+| A few words or one small control beside what they explain | `FrostedPopover` | `FrostedDialog` |
+| The name of an icon | `FrostedTooltip` | `FrostedPopover` |
+| "Saved", "Deleted" with an Undo | `showFrostedSnackBar` | `FrostedDialog`; `FrostedBanner` |
+| Something that stays true for now (offline, unpaid) | `FrostedBanner` | `showFrostedSnackBar`: it is gone in seconds |
+| What is wrong with a field | the field's own error text | `showFrostedSnackBar`, `FrostedDialog` |
+| A list with nothing in it yet | `FrostedEmptyState`, with the first act on it | a blank space |
+| A region that is loading or has failed | `FrostedStatusView`, or `FrostedSkeleton` in the shape of what comes | `FrostedCircularProgressIndicator` alone |
+| How far a task has come | `FrostedLinearProgressIndicator` | `FrostedMeter` |
+| How much of a limit is used | `FrostedMeter`, `FrostedGauge` | `FrostedLinearProgressIndicator` |
+| Values over time | `FrostedLineChart`; `FrostedAreaChart` for a running total | `FrostedBarChart` with 30 bars |
+| Amounts side by side | `FrostedBarChart` | `FrostedPieChart` |
+| Shares of a whole, up to 6 | `FrostedPieChart` | `FrostedPieChart` with more: use `FrostedBarChart` |
+| A trend inside a row or a tile | `FrostedSparkline` | `FrostedLineChart` |
+| A page of settings | `FrostedSettingsGroup` for each subject, with `FrostedSwitchRow` and `FrostedValueRow` in it | `FrostedSwitch` set beside a text by hand |
+| Fields of a form | `FrostedFormSection`; `FrostedTextFormField` in Flutter's `Form` when the text is checked | a `Column` of fields with gaps of your own |
+| A day in a form | `FrostedDateField` | `FrostedDatePicker`: it is the open calendar |
+| One filter out of a row (All, Unread, Archived) | `FrostedFilterChipGroup` | `FrostedTabBar` |
+| Money | `FrostedAmount` in a row, `FrostedMoney` for the one large figure, `FrostedAmountField` to type it | a `Text` with a sign put in by hand |
+
+Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:
+build it from the parts that exist, in the theme's colours and text styles.
+
+## What makes a screen Frosted
+
+Each rule has a way to check it.
+
+1. **One dark button.** The plain `FrostedButton` is the page's one main act. Every other button is `FrostedButton.glass`,
+   `FrostedButton.quiet` or `FrostedButton.destructive`. An open sheet or dialog counts as a page of its own.
+   *Check: on any page, at most one plain `FrostedButton` can be seen at a time.*
+2. **The canvas stays free.** `FrostedScaffold` paints the background, and the glass shows it. Lay nothing between them.
+   *Check: no `ColoredBox`, `DecoratedBox` or `Container` with a colour on any page.*
+3. **One pane deep.** `FrostedListSection`, `FrostedSettingsGroup`, `FrostedFormSection`, `FrostedTable`,
+   `FrostedDataTable`, `FrostedStat`, `FrostedBanner`, `FrostedEmptyState` and `FrostedErrorState` are panes already, so
+   none of them stands in a `FrostedCard`, and no `FrostedCard` stands in another. Charts, `FrostedDescriptionList`,
+   `FrostedAccordion` and plain text have no pane: they go in a `FrostedCard`. *Check: follow each `FrostedCard` down.*
+4. **Colour in small marks.** Colour comes from `theme.hues` or `theme.hue(i)` and stands in a `FrostedMonogram`, a
+   `FrostedIconMark`, a `FrostedHueDot`, a chart. One category keeps one hue on every page. State colours come from
+   `FrostedTone` on a `FrostedTag`, and always with a word. *Check: no text, button or pane is coloured for its looks.*
+5. **At most one lit pane.** `FrostedCard.hero` or `FrostedCard.record` with a `hue:` marks the one thing the page is
+   about. All others are the plain `FrostedCard`. *Check: count them; none is fine.*
+6. **Titles in the pane.** Give a group its title through `FrostedListSection(title: …)`, `FrostedSettingsGroup(title: …)`
+   or `FrostedCardHeader`. `FrostedSectionHeader` shows on phones only: from 1024 wide it draws nothing.
+   *Check: every group still has its title at 1440.*
+7. **Text styles by role.** `theme.textTheme.bodyMedium` for a quiet line, `theme.textTheme.bodySmall` for a note,
+   `theme.textTheme.titleLarge` for a pane's title, `theme.textTheme.stat` for a figure in a pane,
+   `theme.textTheme.displaySmall` for a large one. Quieter text takes `theme.colorScheme.textSecondary`.
+   *Check: no `TextStyle` in the app.*
+8. **Its own distances.** `FrostedBreakpoints.gap` between panes, `FrostedSpacing.s16` between fields,
+   `FrostedSpacing.s24` between groups inside one pane; `FrostedScaffold` and the panes bring their own margins.
+   *Check: no other number in a `SizedBox`, a `Padding` or the `spacing:` of a `Row` or `Column`.*
+9. **The window's width, used.** From 1024 panes stand in two or three columns and fill the window; groups of settings do
+   too. A page that is one form or one list keeps `maxWidth: 760` on `FrostedScaffold`. *Check at 1440: no field is wider
+   than 760, and no page of several panes is one narrow column beside an empty half.*
+
+## Never
+
+- No Material and no Cupertino: no import of `material.dart`, `cupertino.dart`, `material_ui` or `cupertino_ui`, so no
+  `Scaffold`, `Card`, `ListTile`, `Icons`, `Colors` or `showDialog`. `package:frosted_ui/frosted_ui.dart` brings
+  Flutter's widgets with it.
+- No copy by hand of a part that exists: no `GestureDetector` or `Container` made into a button, a chip, a card, a tag or
+  a bar. The part brings the keyboard, the screen reader, the states and the touch size; the copy brings none.
+- No colour, shadow, gradient, corner, font size or font weight of your own where the theme has one.
+- No `BackdropFilter`: `FrostedCard` is the glass a page uses.
+- No ring, outline or glow for focus or hover: the glass clears and its rim lights up by itself.
+- No capitals for labels, no line under a title, no emoji in place of an icon.
+- `FrostedAmount`, `FrostedMoney` and `FrostedFigure` write US dollars. For another currency write the amount with
+  `RawWidgetsLocalizations.of(context).formatDecimal(12.5, fractionDigits: 2)` (from `ui_core`) in
+  `theme.textTheme.amount`.
+
+## Check until every line passes
+
+Run these, and look at the pictures the test draws:
+
+```sh
+dart format lib test
+flutter analyze
+grep -rnE "material\.dart|cupertino\.dart|material_ui|cupertino_ui" lib
+grep -rnE "Color\(0x|Color\.from|Colors\.|BoxShadow|BackdropFilter|Gradient\(|TextStyle\(|fontSize:|fontWeight:" lib
+flutter test test/screens_test.dart
+```
+
+`test/screens_test.dart` is [assets/screens_test.dart](assets/screens_test.dart), copied into the app with your screens
+listed in it. It draws each one at 360 and 1440 wide, in light and dark, left to right and right to left, with text at
+100 % and 200 %, fails when something overflows, and saves the pictures in `build/screens/`.
+
+- [ ] `flutter analyze` prints "No issues found".
+- [ ] Both searches print nothing. (One colour is fine: the brand's, given to the theme.)
+- [ ] The test passes for every screen, and for every sheet and dialog of your own.
+- [ ] Light and dark: every word and every icon can be read.
+- [ ] 200 %: no word is cut, no button or field covers another.
+- [ ] Right to left: rows, icons and margins are mirrored. No `left:`, `right:`, `centerLeft` or `EdgeInsets.fromLTRB`
+      with two different sides; use `EdgeInsetsDirectional`, `AlignmentDirectional` and `PositionedDirectional`.
+- [ ] 360 wide: nothing scrolls sideways that shouldn't. 1440 wide: no field, no row and no button runs the whole
+      window's width.
+- [ ] Keyboard: Tab reaches every control in reading order, Enter or Space works it, Escape closes what opened.
+- [ ] Every icon alone on a button has its name in `semanticLabel`.
+- [ ] The nine rules above, each by its own check.
+
+Tell the user what you built, which data is made up, and any line of this list that does not pass.
