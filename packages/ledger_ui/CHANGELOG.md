@@ -1,3 +1,10 @@
+## 5.4.2
+
+### Fixed
+
+- `LedgerCommandPalette.show` opens in the theme round the button that opens it. It took the app's, so a page or a part
+  under a `LedgerTheme` of its own opened a palette in another one.
+
 ## 5.4.1
 
 ### Fixed

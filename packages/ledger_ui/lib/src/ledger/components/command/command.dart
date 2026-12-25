@@ -239,23 +239,35 @@ class LedgerCommandPalette extends StatelessWidget {
     required List<LedgerCommand> commands,
     String? hint,
     LedgerStyle? style,
-  }) => showRawCommandPalette(
-    context: context,
-    palette: (run) => LedgerCommandPalette(
-      commands: commands,
-      hintText: hint,
-      autofocus: true,
-      onSelected: run,
-      style: style,
-    ).toDesign(),
-    surfaceBuilder: (context, palette) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: LedgerSpacing.s16),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: _paletteMeasure),
-        child: ledgerOptionPaper(context, palette, style: style),
+  }) {
+    // The theme round the button that opens it, as the look's dialogs take.
+    final theme = LedgerTheme.of(context);
+    final dark = LedgerTheme.darkOf(context);
+    return showRawCommandPalette(
+      context: context,
+      palette: (run) => LedgerCommandPalette(
+        commands: commands,
+        hintText: hint,
+        autofocus: true,
+        onSelected: run,
+        style: style,
+      ).toDesign(),
+      surfaceBuilder: (context, palette) => LedgerTheme(
+        data: theme,
+        darkData: dark,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: LedgerSpacing.s16),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _paletteMeasure),
+            child: Builder(
+              builder: (context) =>
+                  ledgerOptionPaper(context, palette, style: style),
+            ),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// The opened palette's widest.
