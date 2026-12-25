@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'cut.dart';
+import 'day_scroll.dart';
 import 'error_cap.dart';
 import 'label.dart';
 import 'overlays.dart' show CyberdeckPopover;
@@ -148,8 +149,8 @@ class CyberdeckDateTimePicker extends StatelessWidget {
         },
         onCancel: info.close,
         // The panel scrolls where neither side of the field holds it whole.
-        builder: (context, picker) => SingleChildScrollView(
-          primary: false,
+        builder: (context, picker) => CyberdeckDayScroll(
+          padding: EdgeInsets.zero,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

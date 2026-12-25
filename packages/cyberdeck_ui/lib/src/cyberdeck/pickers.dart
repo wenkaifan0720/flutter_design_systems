@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'cut.dart';
+import 'day_scroll.dart';
 import 'error_cap.dart';
 import 'error_field.dart';
 import 'label.dart';
@@ -227,7 +228,7 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
                 : day.inMonth
                 ? c.text
                 : c.textFaint;
-            return RawTapTargetPadding(
+            final cell = RawTapTargetPadding(
               child: CyberdeckPips(
                 // While the grid holds the keyboard: the day it would move
                 // from is not marked at rest.
@@ -273,6 +274,16 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
                 ),
               ),
             );
+            final opens =
+                _controller.selectedDate == null &&
+                    _controller.selectedRange == null
+                ? day.isToday
+                : _controller.mode == RawCalendarMode.range
+                ? day.isRangeStart
+                : day.selected;
+            return opens && day.inMonth
+                ? CyberdeckOpeningDay(child: cell)
+                : cell;
           },
         ),
       ),
@@ -310,11 +321,7 @@ class _CalendarRoom extends InheritedWidget {
         ),
         child: Padding(
           padding: inside,
-          child: SingleChildScrollView(
-            primary: false,
-            padding: padding - inside,
-            child: child,
-          ),
+          child: CyberdeckDayScroll(padding: padding - inside, child: child),
         ),
       ),
     );
