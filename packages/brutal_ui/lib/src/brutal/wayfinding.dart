@@ -13,6 +13,7 @@ import 'actions.dart';
 import 'lists.dart';
 import 'localizations.dart';
 import 'menu.dart';
+import 'shared/on_ink.dart';
 import 'shared/state_rule.dart';
 import 'shared/pointer_rule.dart';
 import 'surface.dart';
@@ -1276,19 +1277,26 @@ Future<void> showBrutalCommandPalette(
   String? hintText,
   BrutalStyle? style,
 }) {
-  final scrim = BrutalTheme.of(context).colors.scrim;
+  // The theme round the button that opens it, as the look's dialogs take. From
+  // a button on a row's ink it is the page's, as a menu's is.
+  final theme =
+      context.getInheritedWidgetOfExactType<BrutalInkScope>()?.page ??
+      BrutalTheme.of(context);
   return showRawCommandPalette(
     context: context,
-    barrierColor: scrim,
+    barrierColor: theme.colors.scrim,
     palette: (run) => BrutalCommandPalette(
       commands: commands,
       hintText: hintText,
       autofocus: true,
       style: style,
     )._body(run),
-    surfaceBuilder: (context, palette) => Padding(
-      padding: const EdgeInsets.all(BrutalSpacing.regular),
-      child: _panel(context, style, palette),
+    surfaceBuilder: (context, palette) => BrutalTheme(
+      data: theme,
+      child: Padding(
+        padding: const EdgeInsets.all(BrutalSpacing.regular),
+        child: Builder(builder: (context) => _panel(context, style, palette)),
+      ),
     ),
   );
 }

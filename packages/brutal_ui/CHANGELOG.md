@@ -1,3 +1,10 @@
+## 5.3.4
+
+### Fixed
+
+- `showBrutalCommandPalette` opens in the theme round the button that opens it. It took the app's, so a page or a part
+  under a `BrutalTheme` of its own opened a palette in another one.
+
 ## 5.3.3
 
 ### Fixed
