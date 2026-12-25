@@ -104,7 +104,7 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Toasts | `RawToaster` | `ScaffoldMessenger` |
 | A bar toasts keep clear of | `RawToasterKeepClear` | `Scaffold.bottomNavigationBar` |
 | Toggle group | `RawSegmentedButton` | `SegmentedButton` |
-| Toolbar (one tab stop, the arrows between its controls, a "More" for what does not fit) | `RawToolbar`, `RawToolbarOverflow` | (none) |
+| Toolbar (one tab stop, the arrows between its controls, a "More" for what does not fit, by rank or from the end) | `RawToolbar`, `RawToolbarOverflow` | (none) |
 | Radio group | `RawRadioGroupTraversal`, inside Flutter's `RadioGroup`, round its `RawRadio`s | `RadioGroup` |
 | Tree | `RawTree`, `RawTreeController` | `TreeSliver` |
 | Haptics | `RawHaptics`, `RawHapticsScope` | `HapticFeedback` |

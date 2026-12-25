@@ -615,6 +615,8 @@ class RawPopover extends StatefulWidget {
     this.semanticLabel,
     this.role,
     this.blockSemantics,
+    this.holdsBack = true,
+    this.loopsFocus = true,
     this.onOpenChanged,
     this.onOpenChangeRequested,
     this.hoverOpenDelay = const Duration(milliseconds: 700),
@@ -699,6 +701,18 @@ class RawPopover extends StatefulWidget {
   ///
   /// The page is back as soon as the surface starts to close.
   final bool? blockSemantics;
+
+  /// Whether a system back (Android's button or gesture, a
+  /// `Navigator.maybePop`) closes it while it is open, and the page stays, as
+  /// by default. False leaves back to the page, for a surface beside which the
+  /// page is used on: then the page's own back button and iOS's swipe back
+  /// work under it.
+  final bool holdsBack;
+
+  /// Whether Tab goes round in it, from its last item to its first, as by
+  /// default. False lets Tab go on into the page at its ends, and from the
+  /// page into it, for a surface beside which the page is used on.
+  final bool loopsFocus;
 
   /// Called when it opens (true) or closes (false).
   final ValueChanged<bool>? onOpenChanged;
@@ -873,6 +887,22 @@ class RawPopover extends StatefulWidget {
           value: arrowKeyNavigation,
           ifTrue: 'arrowKeyNavigation',
           defaultValue: false,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'holdsBack',
+          value: holdsBack,
+          ifFalse: 'holdsBack: false',
+          defaultValue: true,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'loopsFocus',
+          value: loopsFocus,
+          ifFalse: 'loopsFocus: false',
+          defaultValue: true,
         ),
       )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
@@ -1070,31 +1100,34 @@ class _RawAnchoredOverlayState extends State<RawPopover>
           (widget.arrowKeyNavigation || widget.focusOnOpen) &&
           !_inSurface);
 
-  // Whether the surface hides the page now: once the stand-in holds the
-  // surface's place, so no frame drops both.
+  // Whether the surface hides the page now: while the stand-in holds the
+  // surface's place, so no frame drops both, or has both.
   bool get _hidesPage =>
-      _blocks &&
       _open &&
       !_closing &&
-      (_traversalParent == null || _standIn != null);
+      (_traversalParent == null ? _blocks : _standIn != null);
 
   // Puts the stand-in in while the page is to be hidden, and takes it out.
   void _syncStandIn() {
     final want =
         mounted && _blocks && _open && !_closing && _traversalParent != null;
     if (want == (_standIn != null)) return;
+    // The page left in reach by a surface that stays.
+    final stays = mounted && _open && !_closing;
+    if ((want || stays) &&
+        SchedulerBinding.instance.schedulerPhase ==
+            SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance
+        ..addPostFrameCallback((_) => _syncStandIn())
+        ..ensureVisualUpdate();
+      return;
+    }
     if (!want) {
       _standIn!
         ..remove()
         ..dispose();
       _standIn = null;
-      return;
-    }
-    if (SchedulerBinding.instance.schedulerPhase ==
-        SchedulerPhase.persistentCallbacks) {
-      WidgetsBinding.instance
-        ..addPostFrameCallback((_) => _syncStandIn())
-        ..ensureVisualUpdate();
+      if (stays) setState(() {});
       return;
     }
     final overlay = Overlay.maybeOf(
@@ -1160,7 +1193,8 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   });
   ModalRoute<Object?>? _route;
 
-  void _holdBack(bool on) => on ? _back.hold(_route) : _back.release();
+  void _holdBack(bool on) =>
+      on && widget.holdsBack ? _back.hold(_route) : _back.release();
 
   MenuController get _controller =>
       widget.controller ?? (_own ??= MenuController());
@@ -1169,7 +1203,12 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   void initState() {
     super.initState();
     _syncIntent();
+    _syncScope();
   }
+
+  void _syncScope() => _scope.traversalEdgeBehavior = widget.loopsFocus
+      ? TraversalEdgeBehavior.closedLoop
+      : TraversalEdgeBehavior.parentScope;
 
   // Whether the anchor's route is its navigator's top one; a route pushed
   // over it (an alert, a dialog, a sheet) closes the surface.
@@ -1252,6 +1291,11 @@ class _RawAnchoredOverlayState extends State<RawPopover>
         oldWidget.hoverOpenDelay != widget.hoverOpenDelay ||
         oldWidget.hoverCloseDelay != widget.hoverCloseDelay) {
       _syncIntent();
+    }
+    if (oldWidget.blockSemantics != widget.blockSemantics) _syncStandIn();
+    if (oldWidget.loopsFocus != widget.loopsFocus) _syncScope();
+    if (oldWidget.holdsBack != widget.holdsBack && _open && !_closing) {
+      _holdBack(true);
     }
   }
 
@@ -1676,7 +1720,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     }
     surface = FocusScope(
       node: _scope,
-      skipTraversal: true,
+      skipTraversal: widget.loopsFocus,
       canRequestFocus: widget.focusOnOpen || widget.arrowKeyNavigation,
       child: Focus(
         focusNode: _surfaceNode,

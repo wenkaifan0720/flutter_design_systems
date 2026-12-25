@@ -127,6 +127,25 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('blockSemantics may change while it is open', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final menu = MenuController();
+    Widget page({required bool blocks}) =>
+        _page(_popover(menu, blockSemantics: blocks));
+    await tester.pumpWidget(page(blocks: false));
+    menu.open();
+    await tester.pumpAndSettle();
+    const all = ['Before', 'Open', 'After', 'Surface', 'Inside'];
+    _expectReached(all, reason: 'open');
+    await tester.pumpWidget(page(blocks: true));
+    await tester.pumpAndSettle();
+    _expectReached(['Surface', 'Inside'], reason: 'the page is hidden');
+    await tester.pumpWidget(page(blocks: false));
+    await tester.pumpAndSettle();
+    _expectReached(all, reason: 'the page is back');
+    semantics.dispose();
+  });
+
   testWidgets('a hover card, and a surface that leaves the focus where it '
       'is, leave the page in reach', (tester) async {
     final semantics = tester.ensureSemantics();

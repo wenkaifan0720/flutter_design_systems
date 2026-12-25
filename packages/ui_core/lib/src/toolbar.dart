@@ -352,7 +352,15 @@ typedef RawToolbarOverflowBuilder = Widget Function(
 /// folded children are gone from the screen, from the focus and from a
 /// screen reader; [overflowBuilder] gets their indexes (separators at
 /// their head dropped), once a layout has folded them, and builds the
-/// control that offers them. It shows only while one is folded.
+/// control that offers them. It shows only while one is folded. A folded
+/// control that had the focus hands it to the overflow control. An
+/// overflow control of no size takes no room, nor the [spacing] before it:
+/// for a design system that offers the folded children outside the line.
+///
+/// With [priorityOf] the children fold by rank, as iOS's bar buttons fold by
+/// their visibility priority and Fluent 2's toolbar by its items' priority:
+/// the lowest first wherever it stands, and of two of the same rank the
+/// later one; what stays keeps its order.
 ///
 /// Along a row the line runs in the reader's direction: right to left, the
 /// first child stands at the right and the overflow control at the left.
@@ -387,6 +395,7 @@ class RawToolbarOverflow extends StatefulWidget {
     this.direction = Axis.horizontal,
     this.spacing = 0,
     this.isSeparator,
+    this.priorityOf,
   }) : assert(spacing >= 0);
 
   /// The controls, in order.
@@ -405,6 +414,12 @@ class RawToolbarOverflow extends StatefulWidget {
   /// controls), which never ends the line before the overflow control;
   /// null: none is.
   final bool Function(int index)? isSeparator;
+
+  /// The rank of the child at an index: as the room runs out, the lowest
+  /// rank folds first, and of two of the same rank the later one. A
+  /// separator has none: it stands while controls stand on both sides of it.
+  /// Null: the last children fold first.
+  final int Function(int index)? priorityOf;
 
   @override
   State<RawToolbarOverflow> createState() => _RawToolbarOverflowState();
@@ -432,43 +447,130 @@ class RawToolbarOverflow extends StatefulWidget {
           'isSeparator',
           isSeparator,
         ),
+      )
+      ..add(
+        ObjectFlagProperty<int Function(int index)>.has(
+          'priorityOf',
+          priorityOf,
+        ),
       );
   }
 }
 
 class _RawToolbarOverflowState extends State<RawToolbarOverflow> {
-  // How many children the last layout showed; all until one is laid out.
-  int? _shown;
+  // Which children the last layout kept in the line; all until one is laid
+  // out.
+  List<bool>? _kept;
+  final _line = GlobalKey();
+  final _more = FocusNode(
+    debugLabel: 'RawToolbarOverflow more',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
 
-  void _laidOut(int shown) {
-    if (shown == _shown) return;
+  @override
+  void dispose() {
+    _more.dispose();
+    super.dispose();
+  }
+
+  void _laidOut(List<bool> kept) {
+    if (listEquals(kept, _kept)) return;
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (mounted && shown != _shown) setState(() => _shown = shown);
+      if (!mounted || listEquals(kept, _kept)) return;
+      final focused = _focusedChild();
+      final handOver =
+          focused != null && focused < kept.length && !kept[focused];
+      setState(() => _kept = kept);
+      // A control that folds with the focus in it hands the focus to the
+      // overflow control, once that stands.
+      if (handOver) {
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          _more.descendants
+              .where((node) => node.canRequestFocus)
+              .firstOrNull
+              ?.requestFocus();
+        });
+      }
     });
+  }
+
+  // The index of the child with the focus in it, if one has.
+  int? _focusedChild() {
+    final line = _line.currentContext?.findRenderObject();
+    RenderObject? at = FocusManager.instance.primaryFocus?.context
+        ?.findRenderObject();
+    RenderObject? below;
+    while (at != null && at != line) {
+      below = at;
+      at = at.parent;
+    }
+    if (at == null || below is! RenderBox) return null;
+    final index = (line! as _RenderOverflowLine).getChildrenAsList().indexOf(
+      below,
+    );
+    return index < 0 ? null : index;
   }
 
   @override
   Widget build(BuildContext context) {
     final children = widget.children;
     final n = children.length;
-    final shown = math.min(_shown ?? n, n);
     final separator = widget.isSeparator;
-    var head = shown;
-    while (head < n && (separator?.call(head) ?? false)) {
-      head++;
+    final rank = widget.priorityOf;
+    final kept = _kept;
+    bool isSeparator(int i) => separator?.call(i) ?? false;
+    final bool Function(int i) stands;
+    var hidden = <int>[];
+    final bool folded;
+    if (rank == null) {
+      // The first of them, as many as the line showed.
+      final shown = math.min(kept?.where((k) => k).length ?? n, n);
+      stands = (i) => i < shown;
+      var head = shown;
+      while (head < n && isSeparator(head)) {
+        head++;
+      }
+      hidden = [for (var i = head; i < n; i++) i];
+      folded = shown < n;
+    } else {
+      // Those the line kept, wherever they stand. A separator between two
+      // folded controls goes with them; one at either end of them doesn't,
+      // nor the second of two that folding brought together.
+      stands = (i) => kept == null || i < kept.length && kept[i];
+      for (var i = 0; i < n; i++) {
+        if (stands(i)) continue;
+        if (isSeparator(i) && (hidden.isEmpty || isSeparator(hidden.last))) {
+          continue;
+        }
+        hidden.add(i);
+      }
+      while (hidden.isNotEmpty && isSeparator(hidden.last)) {
+        hidden.removeLast();
+      }
+      folded = hidden.isNotEmpty;
     }
-    final hidden = [for (var i = head; i < n; i++) i];
     return _OverflowLine(
+      key: _line,
       direction: widget.direction,
       spacing: widget.spacing,
-      separators: [for (var i = 0; i < n; i++) separator?.call(i) ?? false],
+      separators: [for (var i = 0; i < n; i++) isSeparator(i)],
+      ranks: rank == null
+          ? null
+          : [for (var i = 0; i < n; i++) isSeparator(i) ? 0 : rank(i)],
       textDirection: Directionality.of(context),
       onLaidOut: _laidOut,
       children: [
         for (final (i, child) in children.indexed)
-          ExcludeFocus(excluding: i >= shown, child: child),
-        ExcludeFocus(
-          excluding: shown >= n,
+          ExcludeFocus(excluding: !stands(i), child: child),
+        Focus(
+          focusNode: _more,
+          canRequestFocus: false,
+          skipTraversal: true,
+          includeSemantics: false,
+          descendantsAreFocusable: folded,
+          descendantsAreTraversable: folded,
           child: widget.overflowBuilder(context, hidden),
         ),
       ],
@@ -481,22 +583,26 @@ class _OverflowLine extends MultiChildRenderObjectWidget {
     required this.direction,
     required this.spacing,
     required this.separators,
+    required this.ranks,
     required this.textDirection,
     required this.onLaidOut,
+    super.key,
     required super.children,
   });
 
   final Axis direction;
   final double spacing;
   final List<bool> separators;
+  final List<int>? ranks;
   final TextDirection textDirection;
-  final ValueChanged<int> onLaidOut;
+  final ValueChanged<List<bool>> onLaidOut;
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderOverflowLine(
     direction: direction,
     spacing: spacing,
     separators: separators,
+    ranks: ranks,
     textDirection: textDirection,
     onLaidOut: onLaidOut,
   );
@@ -510,6 +616,7 @@ class _OverflowLine extends MultiChildRenderObjectWidget {
       ..direction = direction
       ..spacing = spacing
       ..separators = separators
+      ..ranks = ranks
       ..textDirection = textDirection
       ..onLaidOut = onLaidOut;
   }
@@ -525,6 +632,7 @@ class _RenderOverflowLine extends RenderBox
     required this._direction,
     required this._spacing,
     required this._separators,
+    required this._ranks,
     required this._textDirection,
     required this.onLaidOut,
   });
@@ -550,6 +658,13 @@ class _RenderOverflowLine extends RenderBox
     markNeedsLayout();
   }
 
+  List<int>? _ranks;
+  set ranks(List<int>? value) {
+    if (listEquals(value, _ranks)) return;
+    _ranks = value;
+    markNeedsLayout();
+  }
+
   TextDirection _textDirection;
   set textDirection(TextDirection value) {
     if (value == _textDirection) return;
@@ -557,10 +672,12 @@ class _RenderOverflowLine extends RenderBox
     markNeedsLayout();
   }
 
-  ValueChanged<int> onLaidOut;
+  ValueChanged<List<bool>> onLaidOut;
 
-  // How many of the children (the overflow control aside) stand in the line.
-  int _shown = 0;
+  // Which of the children (the overflow control aside) stand in the line, and
+  // whether the overflow control does.
+  List<bool> _kept = const [];
+  bool _folded = true;
 
   bool get _horizontal => _direction == Axis.horizontal;
 
@@ -583,7 +700,8 @@ class _RenderOverflowLine extends RenderBox
       all += extents[i] + (i > 0 ? _spacing : 0);
     }
     if (all <= room + precisionErrorTolerance) return n;
-    var used = more;
+    // A control of no size takes no spacing either.
+    var used = more > 0 ? more : -_spacing;
     var shown = 0;
     for (var i = 0; i < n; i++) {
       final next = used + extents[i] + _spacing;
@@ -596,6 +714,69 @@ class _RenderOverflowLine extends RenderBox
       shown--;
     }
     return shown;
+  }
+
+  bool _isSeparator(int i) => i < _separators.length && _separators[i];
+
+  // Which children stand when the controls in [controls] do: a separator
+  // while a control stands on both sides of it, the first of two.
+  List<bool> _standing(List<bool> controls) {
+    final n = controls.length;
+    final stand = List.filled(n, false);
+    final after = List.filled(n + 1, false);
+    for (var i = n - 1; i >= 0; i--) {
+      after[i] = after[i + 1] || !_isSeparator(i) && controls[i];
+    }
+    var control = false;
+    for (var i = 0; i < n; i++) {
+      if (_isSeparator(i)) {
+        stand[i] = control && after[i + 1];
+        if (stand[i]) control = false;
+      } else if (controls[i]) {
+        stand[i] = true;
+        control = true;
+      }
+    }
+    return stand;
+  }
+
+  // Which children stand in [room] by rank: the lowest folds first, and of
+  // two of the same rank the later one; an overflow control [more] long at
+  // the end once one has folded.
+  List<bool> _fitByRank(
+    List<double> extents,
+    double more,
+    double room,
+    List<int> ranks,
+  ) {
+    final n = extents.length;
+    double along(List<bool> stand, bool folded) {
+      final control = folded && more > 0;
+      var sum = control ? more : 0.0;
+      var count = control ? 1 : 0;
+      for (var i = 0; i < n; i++) {
+        if (!stand[i]) continue;
+        sum += extents[i];
+        count++;
+      }
+      return sum + _spacing * math.max(0, count - 1);
+    }
+
+    final all = List.filled(n, true);
+    if (along(all, false) <= room + precisionErrorTolerance) return all;
+    final controls = [for (var i = 0; i < n; i++) !_isSeparator(i)];
+    var stand = _standing(controls);
+    if (along(stand, false) <= room + precisionErrorTolerance) return stand;
+    final order = [
+      for (var i = 0; i < n; i++)
+        if (controls[i]) i,
+    ]..sort((a, b) => ranks[a] != ranks[b] ? ranks[a] - ranks[b] : b - a);
+    for (final i in order) {
+      controls[i] = false;
+      stand = _standing(controls);
+      if (along(stand, true) <= room + precisionErrorTolerance) break;
+    }
+    return stand;
   }
 
   Size _layout(BoxConstraints constraints, {required bool dry}) {
@@ -613,27 +794,41 @@ class _RenderOverflowLine extends RenderBox
     final sizes = [for (final child in items) lay(child)];
     final moreSize = lay(more);
     final room = _horizontal ? constraints.maxWidth : constraints.maxHeight;
-    final shown = _fit(
-      [for (final s in sizes) _main(s)],
-      _main(moreSize),
-      room,
-    );
-    final folded = shown < items.length;
+    final extents = [for (final s in sizes) _main(s)];
+    final ranks = _ranks;
+    final List<bool> kept;
+    final bool folded;
+    if (ranks == null || ranks.length != items.length) {
+      final shown = _fit(extents, _main(moreSize), room);
+      kept = [for (var i = 0; i < items.length; i++) i < shown];
+      folded = shown < items.length;
+    } else {
+      kept = _fitByRank(extents, _main(moreSize), room, ranks);
+      // A separator dropped from an end of the line folds nothing.
+      folded = [
+        for (var i = 0; i < items.length; i++)
+          if (!kept[i] && !_isSeparator(i)) i,
+      ].isNotEmpty;
+    }
     var along = 0.0;
     var cross = 0.0;
-    for (var i = 0; i < shown; i++) {
-      along += _main(sizes[i]) + (i > 0 ? _spacing : 0);
+    var count = 0;
+    for (var i = 0; i < items.length; i++) {
+      if (!kept[i]) continue;
+      along += _main(sizes[i]) + (count > 0 ? _spacing : 0);
       cross = math.max(cross, _cross(sizes[i]));
+      count++;
     }
-    if (folded) {
-      along += _main(moreSize) + (shown > 0 ? _spacing : 0);
+    if (folded && _main(moreSize) > 0) {
+      along += _main(moreSize) + (count > 0 ? _spacing : 0);
       cross = math.max(cross, _cross(moreSize));
     }
     final size = constraints.constrain(
       _horizontal ? Size(along, cross) : Size(cross, along),
     );
     if (!dry) {
-      _shown = shown;
+      _kept = kept;
+      _folded = folded;
       final rtl = _horizontal && _textDirection == TextDirection.rtl;
       var at = 0.0;
       void place(RenderBox child, Size s) {
@@ -646,7 +841,7 @@ class _RenderOverflowLine extends RenderBox
       }
 
       for (var i = 0; i < items.length; i++) {
-        if (i < shown) {
+        if (kept[i]) {
           place(items[i], sizes[i]);
         } else {
           (items[i].parentData! as _OverflowParentData).offset = Offset.zero;
@@ -657,7 +852,7 @@ class _RenderOverflowLine extends RenderBox
       } else {
         (more.parentData! as _OverflowParentData).offset = Offset.zero;
       }
-      onLaidOut(shown);
+      onLaidOut(kept);
     }
     return size;
   }
@@ -716,11 +911,16 @@ class _RenderOverflowLine extends RenderBox
     final children = getChildrenAsList();
     if (children.isEmpty) return const [];
     final n = children.length - 1;
+    final kept = _kept;
     return [
-      for (var i = 0; i < math.min(_shown, n); i++) children[i],
-      if (_shown < n) children.last,
+      for (var i = 0; i < n; i++)
+        if (i < kept.length && kept[i]) children[i],
+      if (_folded || kept.length != n) children.last,
     ];
   }
+
+  @override
+  bool paintsChild(RenderBox child) => _visible.contains(child);
 
   @override
   void paint(PaintingContext context, Offset offset) {

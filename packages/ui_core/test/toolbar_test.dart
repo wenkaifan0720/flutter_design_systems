@@ -574,4 +574,271 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('RawToolbarOverflow by rank', () {
+    // As a bar's eight buttons on iOS: Filter, Info and Tag low, Share and
+    // Add high, the rest in between.
+    const eight = [
+      ('Filter', 0),
+      ('Share', 2),
+      ('Favourite', 1),
+      ('Edit', 1),
+      ('Info', 0),
+      ('Add', 2),
+      ('Bookmark', 1),
+      ('Tag', 0),
+    ];
+
+    Widget ranked({
+      double width = 400,
+      List<(String, int)> items = eight,
+      List<List<int>>? seen,
+      Map<String, FocusNode>? nodes,
+      bool byRank = true,
+    }) => SizedBox(
+      width: width,
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: RawToolbar(
+          semanticLabel: 'Walk',
+          child: RawToolbarOverflow(
+            spacing: 4,
+            isSeparator: (i) => items[i].$1 == '|',
+            priorityOf: byRank ? (i) => items[i].$2 : null,
+            overflowBuilder: (context, hidden) {
+              seen?.add(hidden);
+              return _button('More', node: nodes?['More'], width: 40);
+            },
+            children: [
+              for (final (label, _) in items)
+                label == '|'
+                    ? const SizedBox(width: 9, height: 32)
+                    : _button(label, node: nodes?[label]),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    // From the start of the line.
+    double left(WidgetTester tester, String label) =>
+        tester
+            .getRect(
+              find.ancestor(
+                of: find.text(label),
+                matching: find.byType(RawButton),
+              ),
+            )
+            .left -
+        tester.getRect(find.byType(RawToolbar)).left;
+
+    testWidgets('the lowest folds first wherever it stands, the later of '
+        'two alike; what stays keeps its order', (tester) async {
+      final seen = <List<int>>[];
+      // Five of 60, four apart, and More of 40: 360.
+      await tester.pumpWidget(
+        harness(Center(child: ranked(width: 362, seen: seen))),
+      );
+      await tester.pumpAndSettle();
+      expect(seen.last, [0, 4, 7]);
+      final kept = ['Share', 'Favourite', 'Edit', 'Add', 'Bookmark', 'More'];
+      for (var i = 1; i < kept.length; i++) {
+        expect(left(tester, kept[i]), greaterThan(left(tester, kept[i - 1])));
+      }
+      expect(left(tester, 'Share'), 0, reason: 'Filter is out of the line');
+      // Room for four: Bookmark, the later of the middle ones, goes next.
+      await tester.pumpWidget(
+        harness(Center(child: ranked(width: 300, seen: seen))),
+      );
+      await tester.pumpAndSettle();
+      expect(seen.last, [0, 4, 6, 7]);
+      // And at the least, More alone.
+      await tester.pumpWidget(
+        harness(Center(child: ranked(width: 60, seen: seen))),
+      );
+      await tester.pumpAndSettle();
+      expect(seen.last, [0, 1, 2, 3, 4, 5, 6, 7]);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('all of one rank fold from the end, as without ranks', (
+      tester,
+    ) async {
+      final byRank = <List<int>>[], byPlace = <List<int>>[];
+      final same = [for (final (label, _) in eight) (label, 1)];
+      await tester.pumpWidget(
+        harness(
+          Center(
+            child: Column(
+              children: [
+                ranked(width: 362, items: same, seen: byRank),
+                ranked(width: 362, items: same, seen: byPlace, byRank: false),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(byRank.last, [5, 6, 7]);
+      expect(byPlace.last, byRank.last);
+    });
+
+    testWidgets('the keys and a screen reader go through what shows, in '
+        'reading order', (tester) async {
+      final handle = tester.ensureSemantics();
+      final nodes = _nodes([for (final (label, _) in eight) label, 'More']);
+      await tester.pumpWidget(
+        harness(Center(child: ranked(width: 362, nodes: nodes))),
+      );
+      await tester.pumpAndSettle();
+      for (final label in ['Filter', 'Info', 'Tag']) {
+        expect(find.bySemanticsLabel(label), findsNothing);
+      }
+      expect(find.bySemanticsLabel('Share'), findsOneWidget);
+      expect(find.bySemanticsLabel('More'), findsOneWidget);
+      nodes['Share']!.requestFocus();
+      await tester.pump();
+      for (final next in ['Favourite', 'Edit', 'Add', 'Bookmark', 'More']) {
+        await _key(tester, LogicalKeyboardKey.arrowRight);
+        expect(nodes[next]!.hasPrimaryFocus, isTrue, reason: next);
+      }
+      handle.dispose();
+    });
+
+    for (final byRank in [true, false]) {
+      testWidgets('a control that folds with the focus hands it to the '
+          'overflow control (${byRank ? 'by rank' : 'by place'})', (
+        tester,
+      ) async {
+        final nodes = _nodes([for (final (label, _) in eight) label, 'More']);
+        final leaving = byRank ? 'Filter' : 'Tag';
+        await tester.pumpWidget(
+          harness(
+            Center(
+              child: ranked(width: 600, nodes: nodes, byRank: byRank),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        nodes[leaving]!.requestFocus();
+        await tester.pump();
+        await tester.pumpWidget(
+          harness(
+            Center(
+              child: ranked(width: 362, nodes: nodes, byRank: byRank),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(nodes['More']!.hasPrimaryFocus, isTrue);
+        // One that stays keeps it.
+        nodes['Share']!.requestFocus();
+        await tester.pump();
+        await tester.pumpWidget(
+          harness(
+            Center(
+              child: ranked(width: 300, nodes: nodes, byRank: byRank),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(nodes['Share']!.hasPrimaryFocus, isTrue);
+      });
+    }
+
+    testWidgets('a separator stands while a control stands on both sides', (
+      tester,
+    ) async {
+      final seen = <List<int>>[];
+      // Copy folds first: Cut | Paste stay, with the separator.
+      const four = [('Cut', 1), ('|', 0), ('Copy', 0), ('Paste', 1)];
+      await tester.pumpWidget(
+        harness(
+          Center(
+            child: ranked(width: 190, items: four, seen: seen),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(seen.last, [2]);
+      // 60 + 4 + 9 + 4: Paste after the separator.
+      expect(left(tester, 'Paste') - left(tester, 'Cut'), 77);
+      // Cut folds first: the separator at the head of the line goes too,
+      // and isn't offered.
+      const three = [('Cut', 0), ('|', 1), ('Copy', 1), ('Paste', 1)];
+      await tester.pumpWidget(
+        harness(
+          Center(
+            child: ranked(width: 190, items: three, seen: seen),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(seen.last, [0]);
+      expect(left(tester, 'Copy'), 0);
+    });
+
+    testWidgets('a separator between two folded controls goes with them', (
+      tester,
+    ) async {
+      final seen = <List<int>>[];
+      const items = [('Cut', 0), ('|', 0), ('Copy', 0), ('Paste', 2)];
+      await tester.pumpWidget(
+        harness(
+          Center(
+            child: ranked(width: 120, items: items, seen: seen),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(seen.last, [0, 1, 2]);
+    });
+
+    testWidgets('an overflow control of no size takes no room nor spacing', (
+      tester,
+    ) async {
+      final seen = <List<int>>[];
+      await tester.pumpWidget(
+        harness(
+          Center(
+            child: SizedBox(
+              width: 300,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: RawToolbar(
+                  child: RawToolbarOverflow(
+                    spacing: 4,
+                    priorityOf: (i) => eight[i].$2,
+                    overflowBuilder: (context, hidden) {
+                      seen.add(hidden);
+                      return const SizedBox.shrink();
+                    },
+                    children: [for (final (label, _) in eight) _button(label)],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // Four of 60, four apart, are 252; a fifth makes 316.
+      expect(seen.last, [0, 4, 6, 7]);
+      expect(tester.getSize(find.byType(RawToolbarOverflow)).width, 252);
+    });
+
+    testWidgets('right to left: the overflow control at the left, what '
+        'stays in its order from the right', (tester) async {
+      await tester.pumpWidget(
+        harness(
+          Center(child: ranked(width: 362)),
+          textDirection: TextDirection.rtl,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(left(tester, 'More'), lessThan(left(tester, 'Bookmark')));
+      expect(left(tester, 'Share'), greaterThan(left(tester, 'Favourite')));
+      expect(find.text('Filter').hitTestable(), findsNothing);
+    });
+  });
 }

@@ -1,3 +1,26 @@
+## 3.11.0
+
+### Added
+
+- `RawToolbarOverflow.priorityOf`: a rank for each child, so that a toolbar folds by rank rather than from its end, as
+  iOS's bar buttons fold by their visibility priority and Fluent 2's toolbar by its items' priority. The lowest rank
+  folds first, wherever it stands, and of two of the same rank the later one; what stays keeps its order, and the
+  keyboard and a screen reader go through it in that order. A separator stands while a control stands on both sides of it.
+  Without `priorityOf` a toolbar folds as before.
+- An overflow control of no size takes no room in a `RawToolbarOverflow`, nor the spacing before it, for a design
+  system that offers what has folded outside the line (iOS's bottom toolbar has its More apart from the buttons' glass).
+- `RawPopover.holdsBack` and `RawPopover.loopsFocus`: false leaves the system's back to the page while the surface is
+  open, and lets Tab go on into the page at its ends, for a surface beside which the page is used on, such as a sheet
+  over its foot. `RawPopover.blockSemantics` may now change while it is open.
+
+### Fixed
+
+- A control of a `RawToolbarOverflow` that folds while it has the focus hands the focus to the overflow control. The
+  focus was lost.
+- A `RawButton` in a scroll view lets its press go where the scroll view takes the finger, by the touch slop in
+  `MediaQuery`'s gesture settings (8 on most Android phones). It looked pressed until the finger had gone 18, while the
+  list was already moving.
+
 ## 3.10.1
 
 ### Fixed

@@ -651,6 +651,51 @@ void main() {
       expect(pressedIn(frames), isFalse);
     });
 
+    // An Android phone's lists take a finger after 8 points, and what a
+    // finger scrolls is not pressed.
+    testWidgets('in a list a press is let go where the list takes the finger, '
+        'by the touch slop that MediaQuery gives', (tester) async {
+      for (final (scrolls, slop, held) in const [
+        (true, 8.0, false),
+        (true, null, true),
+        (false, 8.0, true),
+      ]) {
+        final button = RawButton(onPressed: () {}, builder: recording);
+        await tester.pumpWidget(
+          MediaQuery(
+            data: MediaQueryData(
+              gestureSettings: DeviceGestureSettings(touchSlop: slop),
+            ),
+            child: _app(
+              SizedBox(
+                key: ValueKey((scrolls, slop)),
+                height: 300,
+                child: scrolls
+                    ? ListView(children: [button, const SizedBox(height: 600)])
+                    : Align(alignment: Alignment.topLeft, child: button),
+              ),
+            ),
+          ),
+        );
+        for (final wait in const [200, 20]) {
+          frames.clear();
+          final finger = await tester.startGesture(
+            tester.getCenter(find.byType(RawButton)),
+          );
+          await tester.pump(Duration(milliseconds: wait));
+          await finger.moveBy(const Offset(0, -12));
+          await tester.pump(const Duration(milliseconds: 200));
+          expect(
+            frames.isNotEmpty && frames.last.contains(WidgetState.pressed),
+            held,
+            reason: 'scrolls: $scrolls, slop $slop, after $wait ms',
+          );
+          await finger.up();
+          await tester.pumpAndSettle();
+        }
+      }
+    });
+
     // Whether a finger's press shows 20 ms after the down (at once), or only
     // once kPressTimeout has passed.
     Future<bool> showsAtOnce(WidgetTester tester) async {

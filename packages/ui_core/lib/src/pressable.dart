@@ -13,7 +13,12 @@ library;
 import 'dart:async';
 
 import 'package:flutter/gestures.dart'
-    show PointerDeviceKind, kPressTimeout, kPrimaryMouseButton, kTouchSlop;
+    show
+        PointerDeviceKind,
+        computeHitSlop,
+        kPressTimeout,
+        kPrimaryMouseButton,
+        kTouchSlop;
 import 'package:flutter/semantics.dart'
     show
         ChildSemanticsConfigurationsResult,
@@ -101,7 +106,8 @@ enum RawButtonRole {
 /// [kPressTimeout], so a scroll that starts on it does not show it pressed; a
 /// mouse does not drag a scroll view, so its press shows at once), and stays at
 /// least [minimumPressDuration], so a quick tap, shorter than a frame's worth
-/// of the press animation, still shows its press. A drag past [kTouchSlop] lets
+/// of the press animation, still shows its press. A drag past [kTouchSlop], in
+/// a scroll view past the touch slop of [MediaQueryData.gestureSettings], lets
 /// it go at once: a scroll took the pointer. A long press holds it until the
 /// finger lifts.
 ///
@@ -703,11 +709,25 @@ class RawButtonState extends State<RawButton> {
     _downAt = event.position;
     _lifted = false;
     if (_scrollMayTake(event.kind)) {
+      _slop = computeHitSlop(
+        event.kind,
+        context
+            .getInheritedWidgetOfExactType<MediaQuery>()
+            ?.data
+            .gestureSettings,
+      );
       _pressDelay = Timer(kPressTimeout, _show);
     } else {
+      _slop = kTouchSlop;
       _show();
     }
   }
+
+  // How far the pointer goes before the press is let go: in a scroll view as
+  // far as that waits before it takes the pointer (MediaQuery's
+  // gestureSettings, 8 on most Android phones), so that nothing looks pressed
+  // while it scrolls.
+  double _slop = kTouchSlop;
 
   // Whether a scroll view round the pressable can take this pointer for a
   // drag: then the press waits kPressTimeout, as the tap recognizer's tap down
@@ -751,7 +771,7 @@ class RawButtonState extends State<RawButton> {
 
   void _move(PointerMoveEvent event) {
     if (event.pointer != _pointer) return;
-    if ((event.position - _downAt!).distance > kTouchSlop) _forget();
+    if ((event.position - _downAt!).distance > _slop) _forget();
   }
 
   void _up(PointerUpEvent event) {
