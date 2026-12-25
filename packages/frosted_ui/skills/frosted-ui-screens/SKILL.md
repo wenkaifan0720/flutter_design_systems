@@ -188,7 +188,7 @@ class _RoomsPageState extends State<RoomsPage> {
 | Shares of a whole, up to 6 | `FrostedPieChart` | `FrostedPieChart` with more: use `FrostedBarChart` |
 | A trend inside a row or a tile | `FrostedSparkline` | `FrostedLineChart` |
 | A page of settings | `FrostedSettingsGroup` for each subject, with `FrostedSwitchRow` and `FrostedValueRow` in it | `FrostedSwitch` set beside a text by hand |
-| A setting with 2 to 4 short values (theme, text size) | `FrostedSegmentedButton(labelled: true, fill: true)` in a `FrostedSettingsGroup`, so all are seen; straight in its `children:`, with no `Padding`, and with a `label:` that says something else than the group's title | a `FrostedValueRow` that hides them behind a sheet |
+| A setting with 2 to 4 short values (theme, text size) | `FrostedSegmentedButton(labelled: true, fill: true)` in a `FrostedSettingsGroup`, so all are seen; straight in its `children:`, with no `Padding`, and with a `label:` that says something else than the group's title. Two or more of them together: `FrostedFormSection(title: …)`, which keeps them apart | a `FrostedValueRow` that hides them behind a sheet |
 | A setting that opens a form or a page | `FrostedValueRow` with one or two short words as its `value:` (On, English); a name, an address, a number or an e-mail is its `subtitle:` | long words in `value:`: it never wraps, and runs off a phone with large text |
 | The figures of a page | a row of `FrostedStat` above the chart: up to four beside each other from 1024, two on a phone | figures in a column beside a chart, or one under the other over a whole window |
 | Fields of a form | `FrostedFormSection`; `FrostedTextFormField` in Flutter's `Form` when the text is checked | a `Column` of fields with gaps of your own |
@@ -241,6 +241,8 @@ Each rule has a way to check it.
   `Scaffold`, `Card`, `ListTile`, `Icons`, `Colors` or `showDialog`. `package:frosted_ui/frosted_ui.dart` brings
   Flutter's widgets with it. `DateUtils`, `TimeOfDay` and `showDatePicker` are Material's as well: a day without its
   time is `DateTime(day.year, day.month, day.day)`.
+- No class of your own called `Category`, `Visibility`, `Action` or `Page`: Flutter has these names already, and the code
+  no longer compiles. `ExpenseCategory` is clear as well.
 - No copy by hand of a part that exists: no `GestureDetector` or `Container` made into a button, a chip, a card, a tag or
   a bar. The part brings the keyboard, the screen reader, the states and the touch size; the copy brings none.
 - No colour, shadow, gradient, corner, font size or font weight of your own where the theme has one.
