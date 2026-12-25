@@ -1,3 +1,8 @@
+## 5.4.2
+
+- `TermListTile.trailing`: words too long for a line of their own under the title (an e-mail address on a phone) stand
+  there whole, on as many lines as they need. They were cut to half the row, with the rest of the line empty.
+
 ## 5.4.1
 
 ### Fixed

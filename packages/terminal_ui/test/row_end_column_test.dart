@@ -1,7 +1,7 @@
 // In a narrow list every row's words at the end stand beside the subtitle,
 // short title or long (a long one wraps), so the ends keep one column. On a
 // line they share they take at most half the row; on a line of their own
-// they may take all of it, and end in an ellipsis at the row's edge.
+// they may take all of it, and where they are longer they go on under it.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
 
@@ -86,17 +86,28 @@ void main() {
     ),
   );
 
-  testWidgets('on a line of their own (390) the words at the end take the '
-      'line, one line, within the row', (tester) async {
+  testWidgets('on lines of their own (390) the words at the end are whole, '
+      'within the row', (tester) async {
     await row(tester, 390);
     expect(tester.takeException(), isNull);
-    final end = tester.getRect(find.text(long));
+    // The row lays them out line by line.
+    final ends = find.byWidgetPredicate(
+      (w) =>
+          w is Text && (w.data?.isNotEmpty ?? false) && long.contains(w.data!),
+    );
+    expect(
+      tester.widgetList<Text>(ends).map((line) => line.data).join(' '),
+      long,
+    );
     final author = tester.getRect(find.text('Toni Morrison'));
     final tile = tester.getRect(find.byType(TermListTile));
-    expect(end.top, greaterThanOrEqualTo(author.bottom - 0.5));
-    expect(end.width, greaterThan(390 / 2));
-    expect(end.right, lessThanOrEqualTo(tile.right + 0.5));
-    expect(end.height, closeTo(TermThemeData.dark().grid.lineHeight, 0.5));
+    for (var i = 0; i < ends.evaluate().length; i++) {
+      final end = tester.getRect(ends.at(i));
+      expect(end.top, greaterThanOrEqualTo(author.bottom - 0.5));
+      expect(end.right, lessThanOrEqualTo(tile.right + 0.5));
+      expect(end.height, closeTo(TermThemeData.dark().grid.lineHeight, 0.5));
+    }
+    expect(tester.getSize(ends.first).width, greaterThan(390 / 2));
   });
 
   testWidgets('on a line they share (800) the words at the end take at most '

@@ -464,15 +464,43 @@ class TermListTile extends StatelessWidget {
                           );
                         }
                       }
-                      if (plan.endOwn) {
+                      if (plan.endOwn && plan.end == null) {
                         rows.add(
                           line([const Spacer(), ...endIn(width, alone: true)]),
                         );
                       }
-                    } else if (trailing != null && !plan.endAfter) {
+                    } else if (trailing != null &&
+                        !plan.endAfter &&
+                        plan.end == null) {
                       rows.add(
-                        line([...indent, const Spacer(), ...endIn(width)]),
+                        line([
+                          ...indent,
+                          const Spacer(),
+                          ...endIn(width - _leadOf(context, grid), alone: true),
+                        ]),
                       );
+                    }
+                    // Words at the end too long for a line of their own
+                    // start under the title's.
+                    if (plan.end case final ending?) {
+                      for (var i = 0; i < ending.length; i++) {
+                        rows.add(
+                          line([
+                            ...indent,
+                            Expanded(
+                              child: TermTheme(
+                                data: ends,
+                                child: part(
+                                  trailing! as Text,
+                                  ending,
+                                  i,
+                                  faint,
+                                ),
+                              ),
+                            ),
+                          ]),
+                        );
+                      }
                     }
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -660,11 +688,14 @@ class TermListTile extends StatelessWidget {
       // A wrapped title's last line takes the end's words where they fit.
       final endAfter =
           titles != null && _fitsAfter(context, grid, titles.last, room, width);
+      final alone = trailing != null && !beside && !endAfter;
+      final ending = alone ? _broken(grid, trailing, room) : null;
       return _Stack(
         title: titles,
+        end: ending,
         beside: beside,
         endAfter: endAfter,
-        lines: beside ? 1 : t + (trailing == null || endAfter ? 0 : 1),
+        lines: beside ? 1 : t + (alone ? ending?.length ?? 1 : 0),
       );
     }
     final own = _endOwnLine(context, grid, width);
@@ -678,11 +709,17 @@ class TermListTile extends StatelessWidget {
         own &&
         !(subtitles != null &&
             _fitsAfter(context, grid, subtitles.last, room, width));
+    // Off the title's indent, the end's line is the whole row's.
+    final ending =
+        endOwn && (_endOf(context, grid) ?? 0) + grid.cellWidth > width + 0.5
+        ? _broken(grid, trailing, room)
+        : null;
     return _Stack(
       title: titles,
       subtitle: subtitles,
+      end: ending,
       endOwn: endOwn,
-      lines: t + (subtitles?.length ?? 1) + (endOwn ? 1 : 0),
+      lines: t + (subtitles?.length ?? 1) + (endOwn ? ending?.length ?? 1 : 0),
     );
   }
 
@@ -736,6 +773,60 @@ class TermListTile extends StatelessWidget {
     }
     if (line.isNotEmpty) lines.add(line);
     return lines;
+  }
+
+  // The lines of an [end] on its own that is too long for one line [room]
+  // wide: plain `Text` broken between words, and in a word longer than the
+  // line, after a hyphen or a slash where it has one, so none of it is cut.
+  // Null where it fits on one line, or isn't read.
+  static List<String>? _broken(TermGrid grid, Widget? end, double room) {
+    if (end is! Text) return null;
+    final text = end.data;
+    if (text == null || room < grid.cols(2)) return null;
+    bool fits(String words) => grid.widthOf(words) <= room + 0.5;
+    if (!text.contains('\n') && fits('$text ')) return null;
+    final lines = <String>[];
+    for (final given in text.split('\n')) {
+      var line = '';
+      for (final word in given.split(RegExp('[ \t]+'))) {
+        final next = line.isEmpty ? word : '$line $word';
+        if (fits(next)) {
+          line = next;
+          continue;
+        }
+        if (line.isNotEmpty) lines.add(line);
+        line = word;
+        while (!fits(line)) {
+          var kept = '';
+          for (final letter in line.characters) {
+            if (kept.isNotEmpty && !fits('$kept$letter')) break;
+            kept += letter;
+          }
+          final after = kept.lastIndexOf(RegExp('[-/]')) + 1;
+          if (after > 0) kept = kept.substring(0, after);
+          lines.add(_piece(word, kept));
+          line = line.substring(kept.length);
+        }
+        if (line.length < word.length) {
+          // The word's rest stays a piece of it: words after it go on below.
+          lines.add(_piece(word, line));
+          line = '';
+        }
+      }
+      if (line.isNotEmpty) lines.add(line);
+    }
+    return lines;
+  }
+
+  // A [piece] of a [word] broken over lines, each a text of its own, reads the
+  // way the word does: a hyphen at the piece's end keeps its side in a page
+  // that reads the other way.
+  static String _piece(String word, String piece) {
+    final mark =
+        word.contains(RegExp('[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]'))
+        ? '\u200F'
+        : '\u200E';
+    return '$mark$piece$mark';
   }
 
   // Whether the title and the end fit on one line [width] wide, read from
@@ -802,8 +893,8 @@ class TermListTile extends StatelessWidget {
   }
 }
 
-// How a narrow row stands its words: [title] and [subtitle] line by line
-// where they wrap (null where each keeps its one line), whether the words at
+// How a narrow row stands its words: [title], [subtitle] and the [end] line by
+// line where they wrap (null where each keeps its one line), whether the words at
 // the end stand [beside] the title, the row one line, after a wrapped
 // title's last line ([endAfter]), or on a line of their own after the
 // subtitle ([endOwn]), and the [lines] the words take.
@@ -811,6 +902,7 @@ class _Stack {
   const _Stack({
     this.title,
     this.subtitle,
+    this.end,
     this.beside = false,
     this.endAfter = false,
     this.endOwn = false,
@@ -819,6 +911,7 @@ class _Stack {
 
   final List<String>? title;
   final List<String>? subtitle;
+  final List<String>? end;
   final bool beside;
   final bool endAfter;
   final bool endOwn;
