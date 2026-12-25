@@ -334,6 +334,19 @@ double _weekRow(BuildContext context) =>
   return (head: row + gap, body: _weekdayRow + 6 * _weekRow(context));
 }
 
+// A seventh of a month's row: a day's piece of a range's band.
+class _BandWidth extends InheritedWidget {
+  const _BandWidth({required this.width, required super.child});
+
+  final double width;
+
+  static double? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_BandWidth>()?.width;
+
+  @override
+  bool updateShouldNotify(_BandWidth old) => old.width != width;
+}
+
 /// The months a calendar shows, painted: the head with its steps, the
 /// weekdays, the day cells for their states.
 class _FrostedMonths extends StatelessWidget {
@@ -448,7 +461,17 @@ class _FrostedMonths extends StatelessWidget {
       monthsBuilder: (context, grids) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: FrostedSpacing.s24,
-        children: [for (final g in grids) Expanded(child: g)],
+        children: [
+          for (final g in grids)
+            Expanded(
+              child: controller.mode == RawCalendarMode.range
+                  ? LayoutBuilder(
+                      builder: (context, box) =>
+                          _BandWidth(width: box.maxWidth / 7, child: g),
+                    )
+                  : g,
+            ),
+        ],
       ),
       headerBuilder: (context, shown) => sides != null
           ? const SizedBox.shrink()
@@ -553,6 +576,14 @@ class _FrostedMonths extends StatelessWidget {
         // reads as one across the break. An end at its row's edge keeps its
         // half there, the range going on past it. Only the range's own ends
         // are round: the ink discs, and a preview's end.
+        //
+        // A day's piece is a seventh of the row, though the day may overhang
+        // it, and ends on whole pixels: laid over the next day's, or with a
+        // soft edge of its own, it left a darker seam across the band.
+        final overhang = math.max<double>(
+          0,
+          (target - (_BandWidth.of(context) ?? target)) / 2,
+        );
         return SizedBox(
           height: row,
           child: Stack(
@@ -560,10 +591,12 @@ class _FrostedMonths extends StatelessWidget {
             children: [
               if (band != null)
                 Positioned.fill(
+                  left: overhang,
+                  right: overhang,
                   top: (row - cell) / 2,
                   bottom: (row - cell) / 2,
                   child: half == null
-                      ? ColoredBox(color: band)
+                      ? ColoredBox(color: band, isAntiAlias: false)
                       : previewEnd
                       ? Align(
                           alignment: half,
@@ -589,7 +622,7 @@ class _FrostedMonths extends StatelessWidget {
                           child: FractionallySizedBox(
                             widthFactor: .5,
                             heightFactor: 1,
-                            child: ColoredBox(color: band),
+                            child: ColoredBox(color: band, isAntiAlias: false),
                           ),
                         ),
                 ),

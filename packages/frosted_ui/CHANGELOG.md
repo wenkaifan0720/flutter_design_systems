@@ -8,6 +8,7 @@
   narrow and short scrolls the days between the title and the buttons.
 - Turning the phone keeps the month shown.
 - The date and time dialog stands over the on-screen keyboard. It covered the time being typed.
+- The band of a chosen range is one even tone. In a window 320 wide darker lines stood between its days.
 
 ## 5.5.2
 
