@@ -61,6 +61,40 @@ class PackageLibrary {
     ].any((maker) => maker.formalParameters.any((q) => q.name == parameter));
   }
 
+  /// What [name] takes: the parameters it needs, and the others.
+  (List<String> needs, List<String> takes) parameters(String name) {
+    final [type, ...rest] = name.split('.');
+    final element = this[type];
+    final maker = switch (element) {
+      TopLevelFunctionElement() => element,
+      InterfaceElement() when rest.isNotEmpty => element.getMethod(rest.single),
+      InterfaceElement() =>
+        element.constructors
+                .where((c) => !c.name!.startsWith('_'))
+                .firstOrNull ??
+            element.methods
+                .where((m) => m.isStatic && m.name!.startsWith('show'))
+                .firstOrNull,
+      _ => null,
+    };
+    if (maker == null) return (const [], const []);
+    const everywhere = {'focusNode', 'autofocus', 'semanticLabel'};
+    final all = [
+      for (final q in _shown(maker))
+        if (!everywhere.contains(q.name)) q,
+    ];
+    return (
+      [
+        for (final q in all)
+          if (q.isRequired) q.name!,
+      ],
+      [
+        for (final q in all)
+          if (!q.isRequired) q.name!,
+      ],
+    );
+  }
+
   /// The errors in [code], read as a file of the package's tests. Nothing is
   /// written to disk.
   Future<List<CodeError>> errors(String code) async {

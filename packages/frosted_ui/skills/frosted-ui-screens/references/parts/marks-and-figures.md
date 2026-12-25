@@ -55,7 +55,7 @@ Money in a row or a column, green with a plus when it comes in.
 
 ## `FrostedMoney`
 
-The one large sum of a page.
+The one large sum of a page; leave FrostedSpacing.s8 between it and a line under it.
 
 `FrostedMoney(amount, …)`
 

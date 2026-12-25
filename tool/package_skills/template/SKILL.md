@@ -15,7 +15,8 @@ metadata:
 1. **Set up** the app once (below).
 2. **List what the screen holds**, region by region, before any code. Find each region's part in
    [references/parts.md](references/parts.md), then read that part's file in `references/parts/`: its constructors, its
-   parameters and code that runs. The names there are this version's. Write no name from memory.
+   parameters and code that runs. The names there are this version's. Write no name from memory, and read the file of a
+   part you add later too.
 3. **Frame** the page: the app's places, then the page with its title and its one main act.
 4. **Fill** it with the parts, at first on a phone, 360 wide. Wire every control to real state. Give each region its
    empty, loading and failed state.
@@ -47,7 +48,8 @@ build it from the parts that exist, in the theme's colours and text styles.
 
 - No Material and no Cupertino: no import of `material.dart`, `cupertino.dart`, `material_ui` or `cupertino_ui`, so no
   `Scaffold`, `Card`, `ListTile`, `Icons`, `Colors` or `showDialog`. `package:{{package}}/{{package}}.dart` brings
-  Flutter's widgets with it.
+  Flutter's widgets with it. `DateUtils`, `TimeOfDay` and `showDatePicker` are Material's as well: a day without its
+  time is `DateTime(day.year, day.month, day.day)`.
 - No copy by hand of a part that exists: no `GestureDetector` or `Container` made into a button, a chip, a card, a tag or
   a bar. The part brings the keyboard, the screen reader, the states and the touch size; the copy brings none.
 - No colour, shadow, gradient, corner, font size or font weight of your own where the theme has one.

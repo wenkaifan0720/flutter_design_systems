@@ -25,7 +25,7 @@ A setting with its switch; the whole row turns it.
 
 ## `FrostedValueRow`
 
-A setting that shows its value and opens a page or a sheet.
+A setting that opens a page or a sheet; one or two short words in value, anything longer in subtitle.
 
 `FrostedValueRow(…)`
 

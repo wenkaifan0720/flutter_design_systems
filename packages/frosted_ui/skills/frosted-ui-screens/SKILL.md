@@ -16,7 +16,8 @@ everything is quiet: one dark button carries the page, colour stays in small mar
 1. **Set up** the app once (below).
 2. **List what the screen holds**, region by region, before any code. Find each region's part in
    [references/parts.md](references/parts.md), then read that part's file in `references/parts/`: its constructors, its
-   parameters and code that runs. The names there are this version's. Write no name from memory.
+   parameters and code that runs. The names there are this version's. Write no name from memory, and read the file of a
+   part you add later too.
 3. **Frame** the page: the app's places, then the page with its title and its one main act.
 4. **Fill** it with the parts, at first on a phone, 360 wide. Wire every control to real state. Give each region its
    empty, loading and failed state.
@@ -139,8 +140,10 @@ class _RoomsPageState extends State<RoomsPage> {
 
 - The body scrolls by itself: put no `ListView`, `SingleChildScrollView` or `Expanded` round it. For a list of
   hundreds of rows set `scroll: false` on `FrostedScaffold` and give it a `ListView.builder`.
-- The page's main act stands in the `footer:` of `FrostedScaffold`, in a `FrostedButtonRow`; adding to a list is a
-  `FrostedIconButton` in the `actions:` of `FrostedAppBar`. There is no floating button.
+- A page with something to finish (a form, a checkout) has its main act in the `footer:` of `FrostedScaffold`, in a
+  `FrostedButtonRow`. A page to look through (a list, figures) has it in the `actions:` of `FrostedAppBar`, as a
+  `FrostedIconButton` or a small `FrostedButton`: a footer as wide as a desktop with one button in it is wrong. There is
+  no floating button.
 - Two to five main places: `FrostedAppShell` with a `FrostedScaffold` in each branch. It is the tab bar on a phone and
   the sidebar from 1024.
 - Another page: `Navigator.of(context).push(FrostedPageRoute<void>(builder: (context) => const RoomsPage()))`. The bar
@@ -183,6 +186,8 @@ class _RoomsPageState extends State<RoomsPage> {
 | Shares of a whole, up to 6 | `FrostedPieChart` | `FrostedPieChart` with more: use `FrostedBarChart` |
 | A trend inside a row or a tile | `FrostedSparkline` | `FrostedLineChart` |
 | A page of settings | `FrostedSettingsGroup` for each subject, with `FrostedSwitchRow` and `FrostedValueRow` in it | `FrostedSwitch` set beside a text by hand |
+| A setting with 2 to 4 short values (theme, text size) | `FrostedSegmentedButton(labelled: true, fill: true)` in a `FrostedSettingsGroup`, so all are seen; its `label:` says something else than the group's title | a `FrostedValueRow` that hides them behind a sheet |
+| A setting that opens a form or a page | `FrostedValueRow` with one or two short words as its `value:` (On, English); a name, an address, a number or an e-mail is its `subtitle:` | long words in `value:`: it never wraps, and runs off a phone with large text |
 | Fields of a form | `FrostedFormSection`; `FrostedTextFormField` in Flutter's `Form` when the text is checked | a `Column` of fields with gaps of your own |
 | A day in a form | `FrostedDateField` | `FrostedDatePicker`: it is the open calendar |
 | One filter out of a row (All, Unread, Archived) | `FrostedFilterChipGroup` | `FrostedTabBar` |
@@ -211,23 +216,28 @@ Each rule has a way to check it.
    about. All others are the plain `FrostedCard`. *Check: count them; none is fine.*
 6. **Titles in the pane.** Give a group its title through `FrostedListSection(title: …)`, `FrostedSettingsGroup(title: …)`
    or `FrostedCardHeader`. `FrostedSectionHeader` shows on phones only: from 1024 wide it draws nothing.
-   *Check: every group still has its title at 1440.*
+   Words in a `FrostedCard` start at its edge: `crossAxisAlignment: CrossAxisAlignment.start` on their `Column`.
+   *Check: every group still has its title at 1440, no title is said twice, and nothing is centred over a figure.*
 7. **Text styles by role.** `theme.textTheme.bodyMedium` for a quiet line, `theme.textTheme.bodySmall` for a note,
    `theme.textTheme.titleLarge` for a pane's title, `theme.textTheme.stat` for a figure in a pane,
    `theme.textTheme.displaySmall` for a large one. Quieter text takes `theme.colorScheme.textSecondary`.
    *Check: no `TextStyle` in the app.*
 8. **Its own distances.** `FrostedBreakpoints.gap` between panes, `FrostedSpacing.s16` between fields,
-   `FrostedSpacing.s24` between groups inside one pane; `FrostedScaffold` and the panes bring their own margins.
+   `FrostedSpacing.s24` between groups inside one pane, `FrostedSpacing.s8` between a large figure and its note;
+   `FrostedScaffold` and the panes bring their own margins.
    *Check: no other number in a `SizedBox`, a `Padding` or the `spacing:` of a `Row` or `Column`.*
 9. **The window's width, used.** From 1024 panes stand in two or three columns and fill the window; groups of settings do
-   too. A page that is one form or one list keeps `maxWidth: 760` on `FrostedScaffold`. *Check at 1440: no field is wider
-   than 760, and no page of several panes is one narrow column beside an empty half.*
+   too. A page that is one form or one list keeps `maxWidth: 760` on `FrostedScaffold`. `FrostedStat` tiles in one row
+   all have the same parts (each a `change:`, or none; each a `history:`, or none), so they are equally high.
+   *Check at 1440: no field is wider than 760, no page of several panes is one narrow column beside an empty half, and
+   panes in one row of figures end on one line.*
 
 ## Never
 
 - No Material and no Cupertino: no import of `material.dart`, `cupertino.dart`, `material_ui` or `cupertino_ui`, so no
   `Scaffold`, `Card`, `ListTile`, `Icons`, `Colors` or `showDialog`. `package:frosted_ui/frosted_ui.dart` brings
-  Flutter's widgets with it.
+  Flutter's widgets with it. `DateUtils`, `TimeOfDay` and `showDatePicker` are Material's as well: a day without its
+  time is `DateTime(day.year, day.month, day.day)`.
 - No copy by hand of a part that exists: no `GestureDetector` or `Container` made into a button, a chip, a card, a tag or
   a bar. The part brings the keyboard, the screen reader, the states and the touch size; the copy brings none.
 - No colour, shadow, gradient, corner, font size or font weight of your own where the theme has one.

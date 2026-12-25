@@ -110,7 +110,7 @@ Future<Map<String, String>> buildSkill(
         {...page.fields, 'appArgs': page.section('App in the test')},
       ),
     ),
-    'references/parts.md': _index(page, parts, more),
+    'references/parts.md': _index(page, library, parts, more),
   };
 
   final standing = {
@@ -258,19 +258,22 @@ String? _row(
 
 String _index(
   LookPage page,
+  PackageLibrary library,
   List<DocsPart> parts,
   Map<String, Map<String, String>> more,
 ) {
   final out = StringBuffer(
     '# The parts of ${page.package}\n\n'
-    'Find the part, then read its file: how it is made, every parameter, code '
-    'that runs.\n',
+    'Find the part, then read its file: how it is made, what each parameter '
+    'does, code that runs.\n',
   );
   for (final MapEntry(key: group, value: uses) in more.entries) {
     out.writeln(
       '\n## $group\n\nAll in [${_slug(group)}.md](parts/${_slug(group)}.md).\n',
     );
-    uses.forEach((name, use) => out.writeln('- `$name`: $use'));
+    uses.forEach(
+      (name, use) => out.writeln('- `$name`: $use${_takes(library, name)}'),
+    );
   }
   String? open;
   for (final part in parts) {
@@ -286,7 +289,7 @@ String _index(
       part.widget == null
           ? '- No ${part.title.toLowerCase()}: ${part.gap}'
           : '- [${part.title}](parts/${part.slug}.md), `${part.widget}`: '
-                '${first ?? part.lead}',
+                '${first ?? part.lead}${_takes(library, part.widget!)}',
     );
   }
   if (page.lists.isNotEmpty) {
@@ -297,6 +300,20 @@ String _index(
     );
   }
   return _tidy('$out');
+}
+
+/// What [name] needs and takes, by name, in a few words.
+String _takes(PackageLibrary library, String name) {
+  final (needs, takes) = library.parameters(name);
+  String list(Iterable<String> names) => names.map((n) => '`$n`').join(', ');
+  // The rest stands in the part's own file.
+  const most = 8;
+  final more = takes.length - most;
+  return [
+    if (needs.isNotEmpty) ' Needs ${list(needs)}.',
+    if (takes.isNotEmpty)
+      ' Takes ${list(takes.take(most))}${more > 0 ? ' and $more more' : ''}.',
+  ].join();
 }
 
 Map<String, String> _uses(String lines) => {
