@@ -422,20 +422,22 @@ extension _MacPages on _Desk {
           final (start, end) = bar ? (side, side) : (_Mac.gap, 2 * over + _Mac.gap);
           final showSide = bar && sidebarKey(context) && !projectColumns(context);
           final corner = showSide && over >= 60;
-          return Stack(
+          return _BarThenPage(
             children: [
               Positioned.fill(
-                child: Padding(
-                  padding: EdgeInsets.only(left: safe.left, right: safe.right),
-                  child: DefaultTextStyle.merge(
-                    style: _Mac.body,
-                    child: fills != null
-                        ? fills(side)
-                        : SingleChildScrollView(
-                            controller: scroll,
-                            padding: EdgeInsetsDirectional.fromSTEB(start, 72, end, 28),
-                            child: body!(room - 2 * side, box.maxHeight - 100),
-                          ),
+                child: _BarThenPage.page(
+                  Padding(
+                    padding: EdgeInsets.only(left: safe.left, right: safe.right),
+                    child: DefaultTextStyle.merge(
+                      style: _Mac.body,
+                      child: fills != null
+                          ? fills(side)
+                          : SingleChildScrollView(
+                              controller: scroll,
+                              padding: EdgeInsetsDirectional.fromSTEB(start, 72, end, 28),
+                              child: body!(room - 2 * side, box.maxHeight - 100),
+                            ),
+                    ),
                   ),
                 ),
               ),
@@ -444,34 +446,36 @@ extension _MacPages on _Desk {
                   top: 0,
                   left: 0,
                   right: 0,
-                  child: MediaQuery(
-                    data: media.copyWith(
-                      padding: safe.copyWith(left: safe.left + side - 10, right: safe.right + side - 10),
-                    ),
-                    child: GlassNavigationBar(
-                      controller: scroll,
-                      title: middle == null ? null : Semantics(label: title, child: middle),
-                      leading: [
-                        if (showSide && !corner) sidebarButton(),
-                        ...leading,
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // With something in the middle that says the title, it is heard there.
-                            ExcludeSemantics(
-                              excluding: middle != null,
-                              child: Semantics(header: true, child: Text(title, style: _Mac.name)),
-                            ),
-                            if (subtitle != null) Text(subtitle, style: _Mac.small.copyWith(color: _Mac.second.at(context))),
-                          ],
-                        ),
-                      ],
-                      trailing: trailing,
+                  child: _BarThenPage.bar(
+                    MediaQuery(
+                      data: media.copyWith(
+                        padding: safe.copyWith(left: safe.left + side - 10, right: safe.right + side - 10),
+                      ),
+                      child: GlassNavigationBar(
+                        controller: scroll,
+                        title: middle == null ? null : Semantics(label: title, child: middle),
+                        leading: [
+                          if (showSide && !corner) sidebarButton(),
+                          ...leading,
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // With something in the middle that says the title, it is heard there.
+                              ExcludeSemantics(
+                                excluding: middle != null,
+                                child: Semantics(header: true, child: Text(title, style: _Mac.name)),
+                              ),
+                              if (subtitle != null) Text(subtitle, style: _Mac.small.copyWith(color: _Mac.second.at(context))),
+                            ],
+                          ),
+                        ],
+                        trailing: trailing,
+                      ),
                     ),
                   ),
                 ),
-              if (corner) PositionedDirectional(top: safe.top + 14, start: 10, child: sidebarButton()),
+              if (corner) PositionedDirectional(top: safe.top + 14, start: 10, child: _BarThenPage.bar(sidebarButton())),
               // The closed hand wherever the pointer goes while it holds a row.
               Positioned.fill(
                 child: ValueListenableBuilder(

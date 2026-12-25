@@ -25,8 +25,14 @@ const keysOnHover = {'frosted'};
 /// Terminal shows no key hints on touch input (`termKeysShown`).
 const noKeysOnTouch = {'terminal'};
 
+/// Liquid Glass writes none on a page, as Apple's apps don't: there they
+/// stand in the menu bar.
+const noKeys = {'liquid_glass'};
+
 final apple = RegExp(r'⌘|\bCmd\b|\bCommand[+ ][A-Z]\b');
-final control = RegExp(r'\bCtrl\b|\bControl[+ ][A-Z]\b');
+
+/// Terminal writes Control as a terminal does: ^K.
+final control = RegExp(r'\bCtrl\b|\bControl[+ ][A-Z]\b|\^[A-Z]\b');
 
 void main() {
   for (final look in looks.where((l) => !references.contains(l))) {
@@ -65,6 +71,7 @@ void main() {
       final right = commandKey ? apple : control;
       final wrong = commandKey ? control : apple;
       if (!keysOnHover.contains(look) &&
+          !noKeys.contains(look) &&
           !(touch && noKeysOnTouch.contains(look))) {
         expect(
           shown.where(right.hasMatch),

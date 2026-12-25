@@ -778,22 +778,24 @@ class _Desk extends State<_Workspace> {
   }) {
     final safe = MediaQuery.paddingOf(context), tabs = _tabsFor(context);
     final over = math.max(0.0, (wide - _widest) / 2);
-    return Stack(
+    return _BarThenPage(
       children: [
         Positioned.fill(
           // What scrolls here runs under the bars; its indicator keeps to the room between the shut bar and the tab bar, as iOS's does.
-          child: Padding(
-            padding: beside,
-            child: MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                padding: safe.copyWith(
-                  top: GlassNavigationBar.topOf(context) + GlassBarPlace.top.height,
-                  bottom: foot ? _footRoom(context) : safe.bottom,
-                  left: safe.left - beside.left,
-                  right: safe.right - beside.right,
+          child: _BarThenPage.page(
+            Padding(
+              padding: beside,
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  padding: safe.copyWith(
+                    top: GlassNavigationBar.topOf(context) + GlassBarPlace.top.height,
+                    bottom: foot ? _footRoom(context) : safe.bottom,
+                    left: safe.left - beside.left,
+                    right: safe.right - beside.right,
+                  ),
                 ),
+                child: body(EdgeInsets.only(left: over, top: top, right: over, bottom: bottom)),
               ),
-              child: body(EdgeInsets.only(left: over, top: top, right: over, bottom: bottom)),
             ),
           ),
         ),
@@ -802,22 +804,24 @@ class _Desk extends State<_Workspace> {
             top: 0,
             left: 0,
             right: 0,
-            child: _PageWide(
-              // Under the tabs along the top the page goes with no title in the bar's middle.
-              child: GlassNavigationBar(
-                title: middle != null
-                    ? Semantics(label: title, child: middle)
-                    : title.isEmpty
-                    ? null
-                    : _title(title, column: column),
-                subtitle: subtitle,
-                large: large,
-                smallTitle: column || !stripShows(context),
-                controller: scroll,
-                leading: leading,
-                trailing: tabs == _Tabs.bar || column
-                    ? trailing
-                    : [for (final (i, key) in trailing.indexed) _Measured(onSize: (size) => _trailPart(i, trailing.length, size.width), child: key)],
+            child: _BarThenPage.bar(
+              _PageWide(
+                // Under the tabs along the top the page goes with no title in the bar's middle.
+                child: GlassNavigationBar(
+                  title: middle != null
+                      ? Semantics(label: title, child: middle)
+                      : title.isEmpty
+                      ? null
+                      : _title(title, column: column),
+                  subtitle: subtitle,
+                  large: large,
+                  smallTitle: column || !stripShows(context),
+                  controller: scroll,
+                  leading: leading,
+                  trailing: tabs == _Tabs.bar || column
+                      ? trailing
+                      : [for (final (i, key) in trailing.indexed) _Measured(onSize: (size) => _trailPart(i, trailing.length, size.width), child: key)],
+                ),
               ),
             ),
           ),
@@ -923,15 +927,15 @@ class _Desk extends State<_Workspace> {
       final tabs = _tabsFor(context), strip = stripShows(context) && !_tabsWait;
       final foot = pushed ? null : (selecting ? (_mac(context) ? null : selectBar()) : (tabs == _Tabs.bar ? tabBar() : null));
       final safe = MediaQuery.paddingOf(context);
-      Widget screen = Stack(
+      Widget screen = _BarThenPage(
         children: [
-          Positioned.fill(child: _fade((c.place, pushed), body)),
+          Positioned.fill(child: _BarThenPage.page(_fade((c.place, pushed), body))),
           if (foot != null)
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              child: selecting ? _PageWide(child: foot) : Padding(padding: EdgeInsets.fromLTRB(21, 0, 21, _footGap(safe)), child: foot),
+              child: _BarThenPage.foot(selecting ? _PageWide(child: foot) : Padding(padding: EdgeInsets.fromLTRB(21, 0, 21, _footGap(safe)), child: foot)),
             ),
           // In the bar's row of buttons, in its middle (44 high, 10 from the top).
           // Where Tasks' keys leave too little room in the middle, at the bar's start (a window under about 800 points).
@@ -940,15 +944,17 @@ class _Desk extends State<_Workspace> {
               top: GlassNavigationBar.topOf(context) + 10,
               left: 0,
               right: 0,
-              child: stripLeads(context)
-                  ? Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.only(start: 10 + (Directionality.of(context) == TextDirection.rtl ? safe.right : safe.left)),
-                        child: tabStrip(),
-                      ),
-                    )
-                  : Center(child: tabStrip()),
+              child: _BarThenPage.bar(
+                stripLeads(context)
+                    ? Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.only(start: 10 + (Directionality.of(context) == TextDirection.rtl ? safe.right : safe.left)),
+                          child: tabStrip(),
+                        ),
+                      )
+                    : Center(child: tabStrip()),
+              ),
             ),
         ],
       );
@@ -1037,6 +1043,26 @@ double _footGap(EdgeInsets safe) => safe.bottom > 0 ? math.max(safe.bottom - 6, 
 
 /// The room the tab bar takes at the foot of a page.
 double _footRoom(BuildContext context) => _footGap(MediaQuery.paddingOf(context)) + 62;
+
+/// A page and the bars over it, which Tab walks one after the other: the bar at the top, the page, what is at the foot. The page scrolls under
+/// its bars, and in one reading order what has gone under one would come between its keys.
+class _BarThenPage extends StatelessWidget {
+  const _BarThenPage({required this.children});
+  final List<Widget> children;
+
+  static Widget bar(Widget child) => FocusTraversalOrder(order: const NumericFocusOrder(0), child: child);
+  static Widget page(Widget child) => FocusTraversalOrder(
+    order: const NumericFocusOrder(1),
+    child: StintPane.body(child: child),
+  );
+  static Widget foot(Widget child) => FocusTraversalOrder(order: const NumericFocusOrder(2), child: child);
+
+  @override
+  Widget build(BuildContext context) => FocusTraversalGroup(
+    policy: OrderedTraversalPolicy(),
+    child: Stack(children: children),
+  );
+}
 
 /// A page's bar, which keeps to the page's width in a window wider than that: a title stands over the first card, the keys at the page's ends.
 class _PageWide extends StatelessWidget {
